@@ -60,8 +60,9 @@ public final class CgUiColorField implements CgUiDrawable {
      * Shared by every field, made at the first draw: a server assembles colour pickers and draws none, and a canvas
      * type loaded on construction would fail there. A quad takes its material's values as it is submitted.
      */
-    private static CgCanvasGradient gradient;
-    private static CgCanvasGrid checker;
+    // Threads: thread-local; documents record at once, each on its own thread.
+    private static final ThreadLocal<CgCanvasGradient> GRADIENT = new ThreadLocal<>();
+    private static final ThreadLocal<CgCanvasGrid> CHECKER_GRID = new ThreadLocal<>();
 
     private Mode mode = Mode.GRADIENT;
     private float hue;
@@ -120,9 +121,11 @@ public final class CgUiColorField implements CgUiDrawable {
     public void draw(CgUiPaintContext ctx, float mouseX, float mouseY,
                      float x, float y, float width, float height) {
         if (width <= 0f || height <= 0f) return;
+        CgCanvasGradient gradient = GRADIENT.get();
+        CgCanvasGrid checker = CHECKER_GRID.get();
         if (gradient == null) {
-            gradient = new CgCanvasGradient(CgCanvasMaterials.SCREEN);
-            checker = new CgCanvasGrid(CgCanvasMaterials.SCREEN);
+            GRADIENT.set(gradient = new CgCanvasGradient(CgCanvasMaterials.SCREEN));
+            CHECKER_GRID.set(checker = new CgCanvasGrid(CgCanvasMaterials.SCREEN));
         }
         int tint = ctx.getColor();
         switch (mode) {
@@ -132,37 +135,37 @@ public final class CgUiColorField implements CgUiDrawable {
                         .border((1f - innerRadius) * Math.min(rx, ry)).clearStops();
                 // Counter-clockwise from red: the primaries reversed over a clockwise turn.
                 for (int i = 0; i < HUES.length; i++) gradient.stop(i / 6f, HUES[HUES.length - 1 - i]);
-                submit(ctx, x, y, width, height, tint);
+                submit(gradient, ctx, x, y, width, height, tint);
             }
             case SV_SQUARE -> {
                 // White to the hue across, then black rising from transparent down: value times the saturated colour.
-                shaped(width, height, 90f).stop(0f, 0xFFFFFFFF).stop(1f, ArgbMath.fromHsv(hue, 1f, 1f, 0xFF));
-                submit(ctx, x, y, width, height, tint);
-                shaped(width, height, 180f).stop(0f, 0x00000000).stop(1f, 0xFF000000);
-                submit(ctx, x, y, width, height, tint);
+                shaped(gradient, width, height, 90f).stop(0f, 0xFFFFFFFF).stop(1f, ArgbMath.fromHsv(hue, 1f, 1f, 0xFF));
+                submit(gradient, ctx, x, y, width, height, tint);
+                shaped(gradient, width, height, 180f).stop(0f, 0x00000000).stop(1f, 0xFF000000);
+                submit(gradient, ctx, x, y, width, height, tint);
             }
             case GRADIENT -> {
                 checker.size(width, height).cell(CHECKER, CHECKER).checker(LIGHT, DARK)
                         .radii(rxTL, ryTL, rxTR, ryTR, rxBR, ryBR, rxBL, ryBL).apply();
                 ctx.quad(checker.material()).at(x, y).size(width, height).color(tint).submit();
-                shaped(width, height, 90f).stop(0f, fromArgb).stop(1f, toArgb);
-                submit(ctx, x, y, width, height, tint);
+                shaped(gradient, width, height, 90f).stop(0f, fromArgb).stop(1f, toArgb);
+                submit(gradient, ctx, x, y, width, height, tint);
             }
             case HUE_STRIP -> {
-                shaped(width, height, 90f);
+                shaped(gradient, width, height, 90f);
                 for (int i = 0; i < HUES.length; i++) gradient.stop(i / 6f, HUES[i]);
-                submit(ctx, x, y, width, height, tint);
+                submit(gradient, ctx, x, y, width, height, tint);
             }
         }
     }
 
     /** The shared gradient, linear at {@code degrees} over the box with the field's corners, its stops cleared. */
-    private CgCanvasGradient shaped(float width, float height, float degrees) {
+    private CgCanvasGradient shaped(CgCanvasGradient gradient, float width, float height, float degrees) {
         return gradient.size(width, height).angle(degrees).border(0f)
                 .radii(rxTL, ryTL, rxTR, ryTR, rxBR, ryBR, rxBL, ryBL).clearStops();
     }
 
-    private static void submit(CgUiPaintContext ctx, float x, float y, float width, float height, int tint) {
+    private static void submit(CgCanvasGradient gradient, CgUiPaintContext ctx, float x, float y, float width, float height, int tint) {
         for (int i = 0, n = gradient.windows(); i < n; i++) {
             gradient.window(i);
             ctx.quad(gradient.material()).at(x, y).size(width, height).color(tint).submit();

@@ -56,8 +56,9 @@ import java.util.List;
  */
 public final class CgUiGradient implements CgUiDrawable, CornerRadiusAware {
 
-    /** Every gradient's draw, on the frame thread; made at the first draw, since a server builds gradients and draws none. */
-    private static CgCanvasGradient gpu;
+    /** One per recording thread, made at the first draw: documents record at once, and a server draws none. */
+    // Threads: thread-local.
+    private static final ThreadLocal<CgCanvasGradient> GPU = new ThreadLocal<>();
 
     /** One colour at a fraction of the gradient's length; {@code NaN} means "spread me evenly". */
     public record Stop(float position, int argb) {}
@@ -302,7 +303,8 @@ public final class CgUiGradient implements CgUiDrawable, CornerRadiusAware {
         if (width <= 0f || height <= 0f) return;
         int tint = ctx.getColor();
         if ((tint >>> 24) == 0) return;
-        if (gpu == null) gpu = new CgCanvasGradient(CgCanvasMaterials.SCREEN);
+        CgCanvasGradient gpu = GPU.get();
+        if (gpu == null) GPU.set(gpu = new CgCanvasGradient(CgCanvasMaterials.SCREEN));
         gpu.size(width, height).radii(rxTL, ryTL, rxTR, ryTR, rxBR, ryBR, rxBL, ryBL).clearStops();
         if (radial != null) {
             centreInto(width, height, centre);
