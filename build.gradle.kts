@@ -259,6 +259,7 @@ val deploySingleJars = tasks.register("deploySingleJars") {
 //   ./gradlew prodSmoke -PcgBatch=2
 //   ./gradlew prodSmoke -PcgTargets=1165forge -PcgSmokeProps=crystalgui.desktop.complete=true,crystalgui.desktop.script=Probe.java
 //   ./gradlew prodSmoke -PcgTargets=1201forge -PcgSmokeTests=crystalgraphics:world,crystalgraphics:collision
+//   ./gradlew prodSmoke -PcgTargets=1122forge -PcgSmokeNoDesktop -PcgSmokeTests=crystalgraphics:pictures
 
 /**
  * One instance per Minecraft major, and the first and last of a major with many minors -- on every loader
@@ -297,7 +298,9 @@ val prodSmoke = tasks.register<cgbuildlogic.ProdSmoke>("prodSmoke") {
     extraProperties.set((providers.gradleProperty("cgSmokeProps").orNull ?: "")
         .split(',').map { it.trim() }.filter { it.isNotEmpty() })
     // -PcgSmokeTests=crystalgraphics:world,... more gauntlet tests, after the boot and desktop tests.
-    tests.set(listOf("crystalgraphics:boot", "crystalgui:desktop") + (providers.gradleProperty("cgSmokeTests").orNull ?: "")
+    // -PcgSmokeNoDesktop: after the boot test alone, for a test the desktop left open would cover (a parity capture).
+    val desktop = if (providers.gradleProperty("cgSmokeNoDesktop").isPresent) emptyList() else listOf("crystalgui:desktop")
+    tests.set(listOf("crystalgraphics:boot") + desktop + (providers.gradleProperty("cgSmokeTests").orNull ?: "")
         .split(',').map { it.trim() }.filter { it.isNotEmpty() })
 }
 
