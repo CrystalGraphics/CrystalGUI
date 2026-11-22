@@ -191,7 +191,7 @@ final class ItemsPage extends UIElement {
                     }
                     return frame < SETTLE ? null : Result.fail(pending + " of " + seen + " shown never drawn: " + which);
                 });
-        // {glint version, still version, first frame, atlas cells, atlas pages, first nanos, first draws, render frame}
+        // {glint version, still version, first frame, atlas cells, atlas pages, first nanos, cells laid, render frame}
         long[] seen = new long[8];
         GalleryChecks.add("items.animated", page,
                 "A glinted icon is drawn again at the animation pace (20 a second); a still one never again",
@@ -203,11 +203,11 @@ final class ItemsPage extends UIElement {
                     CgItemIcon glint = (CgItemIcon) p.glinted.picture(), calm = (CgItemIcon) p.still.picture();
                     if (glint.version() == 0 || calm.version() == 0) return frame < SETTLE ? null : Result.fail("not drawn");
                     if (calm.animated()) return Result.skip("this node cannot tell a still look; it counts as " + calm.why());
-                    // A page draws again whole where the host clears it whole, for a new cell or a first draw: measured
+                    // A page draws again whole where the host clears it whole, for a cell laid in a new slot: measured
                     // while the atlas holds steady
                     CgItemIcons.Stats atlas = CgItemIcons.stats();
                     boolean changed = seen[2] != 0 && (atlas.cells() != seen[3] || atlas.pages() != seen[4]
-                            || atlas.firstDrawsTotal() != seen[6]);
+                            || atlas.laidTotal() != seen[6]);
                     if (changed && frame >= 4 * SETTLE) return Result.fail("the atlas never held steady: " + atlas.cells()
                             + " cells on " + atlas.pages() + " pages");
                     if (seen[2] == 0 || changed) {
@@ -217,7 +217,7 @@ final class ItemsPage extends UIElement {
                         seen[3] = atlas.cells();
                         seen[4] = atlas.pages();
                         seen[5] = System.nanoTime();
-                        seen[6] = atlas.firstDrawsTotal();
+                        seen[6] = atlas.laidTotal();
                         seen[7] = atlas.frame();
                         return null;
                     }

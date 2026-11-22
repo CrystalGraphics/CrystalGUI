@@ -53,6 +53,12 @@ public final class GameGalleryTest extends DesktopRun {
         return 900;
     }
 
+    @Override
+    protected void onDesktopEnd() {
+        CgUiScreen.holdHostPointer(false);
+        super.onDesktopEnd();
+    }
+
     // Render thread: photographs a page the step asked for, and posts the next step once the last one ran
     @Override
     protected void onDesktopFrame(int frame) {
@@ -97,6 +103,8 @@ public final class GameGalleryTest extends DesktopRun {
             gallery.mainWindow().maximise();
             // Alone: a window an earlier test left, pinned above every other, would take the checks' clicks
             WindowFrame own = gallery.mainWindow().frame();
+            // The checks drive the pointer: the real cursor over a tiled client's window would move it between their events
+            CgUiScreen.holdHostPointer(true);
             for (WindowFrame w : new ArrayList<>(desktop.windowManager().windows())) if (w != own) w.minimize();
             run = new GalleryChecks.Runner(GalleryChecks.all());
             for (GalleryPage page : GalleryPage.values()) if (page.built()) toShoot.add(page);

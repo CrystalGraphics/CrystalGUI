@@ -487,6 +487,25 @@ public final class CgUiScreen {
         return mode;
     }
 
+    private static volatile boolean hostPointerHeld;
+
+    /**
+     * Holds back the host's pointer, for a run that drives the pointer itself: the real cursor over the window would
+     * otherwise move it between the run's own events. Release it when the run ends.
+     * <pre>{@code
+     * CgUiScreen.holdHostPointer(true);    // the checks inject moves and presses into the document
+     * ...
+     * CgUiScreen.holdHostPointer(false);   // the user's mouse again
+     * }</pre>
+     */
+    public static void holdHostPointer(boolean held) {
+        hostPointerHeld = held;
+    }
+
+    static boolean hostPointerHeld() {
+        return hostPointerHeld;
+    }
+
     // ── Building ────────────────────────────────────────────────────────────────────────────────
 
     /** Builds the desktop behind the loading screen, so the first open only resumes it. Render thread. */

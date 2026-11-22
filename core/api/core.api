@@ -9128,6 +9128,7 @@ com/crystalgui/screen/CgUiScreen
   method public,static document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public,static execute (Ljava/lang/Runnable;)V
   method public,static hasPainted ()Z
+  method public,static holdHostPointer (Z)V
   method public,static install ()V
   method public,static isInstalled ()Z
   method public,static isOpen ()Z

@@ -99,6 +99,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     }
 
     private boolean pointer(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
+        if (CgUiScreen.hostPointerHeld()) return true;
         return switch (CgUiScreen.mode()) {
             case DESKTOP -> {
                 consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
