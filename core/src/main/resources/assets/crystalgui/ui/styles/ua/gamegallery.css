@@ -151,6 +151,18 @@ gamegallery .gg-themed-tip {
     border-color: var(--border-subtle, #3a3d44);
 }
 
+gamegallery pictureview.gg-entity {
+    width: 60px;
+    height: 84px;
+    flex-shrink: 0;
+}
+
+gamegallery pictureview.gg-block {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+}
+
 gamegallery .gg-search {
     width: 240px;
 }

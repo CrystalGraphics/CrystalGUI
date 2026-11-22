@@ -13,8 +13,8 @@ public enum GalleryPage {
     TOOLTIPS("Tooltips", "NR3", true),
     CONTAINERS("Containers", "GS3", false),
     FLUIDS("Fluids", "GS4", false),
-    ENTITIES("Entities", "NR4", false),
-    BLOCKS("Blocks", "NR4", false),
+    ENTITIES("Entities", "NR4", true),
+    BLOCKS("Blocks", "NR4", true),
     WORLD("In the world", "NR5", false),
     SCENES("Scenes", "NR6", false),
     PERFORMANCE("Performance", "NR2", true);

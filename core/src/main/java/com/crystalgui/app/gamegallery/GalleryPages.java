@@ -20,6 +20,8 @@ final class GalleryPages {
         ItemsPage.checks();
         PerformancePage.checks();
         TooltipsPage.checks();
+        EntitiesPage.checks();
+        BlocksPage.checks();
     }
 
     @Nullable
@@ -30,6 +32,8 @@ final class GalleryPages {
             case ITEMS -> new ItemsPage();
             case PERFORMANCE -> new PerformancePage();
             case TOOLTIPS -> new TooltipsPage();
+            case ENTITIES -> new EntitiesPage();
+            case BLOCKS -> new BlocksPage();
             default -> null;
         };
     }
