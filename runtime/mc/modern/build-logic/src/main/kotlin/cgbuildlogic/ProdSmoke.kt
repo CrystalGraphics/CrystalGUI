@@ -396,9 +396,12 @@ abstract class ProdSmoke : DefaultTask() {
     /** Past LanguageProbe's last report -- its unanswered completions, at frame 660 -- when one is asked. */
     private fun lateFrame() = if (languageProbe()) 700 else 120
 
-    /** And the extra seconds those frames take; entity-saves waits out a chunk unload far from spawn and the way back. */
+    /**
+     * And the extra seconds those frames take; entity-saves waits out a chunk unload far from spawn and the way back, the
+     * Game Gallery steps its checks a frame at a time and photographs every page.
+     */
     private fun runTimeout() = runTimeoutSeconds.get() + (if (languageProbe()) 90 else 0) + (if (crystalProbe()) 30 else 0) +
-        (if ("crystalgraphics:entity-saves" in tests.get()) 180 else 0)
+        (if ("crystalgraphics:entity-saves" in tests.get()) 180 else 0) + (if ("crystalgui:game-gallery" in tests.get()) 240 else 0)
 
     /** One of CrystalGraphics' world tests, each up to twenty seconds after the desktop's. */
     private fun crystalProbe() = tests.get().any {

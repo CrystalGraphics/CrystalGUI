@@ -1,5 +1,10 @@
 package com.crystalgui.app.gamegallery;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Locale;
+
 import javax.annotation.Nullable;
 
 import org.joml.Vector2f;
@@ -8,13 +13,16 @@ import org.joml.Vector3f;
 import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.mesh.CgMeshShapes;
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.mc.item.CgItems;
 import com.crystalgraphics.mc.block.CgBlockState;
 import com.crystalgraphics.mc.level.CgBlockPos;
 import com.crystalgraphics.mc.level.CgStructure;
 import com.crystalgraphics.mc.render.world.CgPocketLevel;
+import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.serialization.nbt.CgNbt;
 import com.crystalgraphics.render.scene.component.CgMeshComponent;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.core.data.Transform2D;
@@ -58,7 +66,11 @@ final class ScenesPage extends UIElement {
     final SceneView tower, editor = new SceneView();
     final SceneMarker front, back;
     final UndoStack undo = new UndoStack();
-    final Property<CgBlockState> brush = Property.of(CgBlockState.parse("minecraft:oak_planks"));
+    /** Before the Flattening (1.8.9-1.12.2) blocks have other names: the page's are named as the version names them. */
+    private static final boolean FLATTENED = CgItems.shape() != CgItems.Shape.LEGACY;
+    private static final CgBlockState OAK = block("minecraft:oak_planks", "minecraft:planks[variant=oak]");
+
+    final Property<CgBlockState> brush = Property.of(OAK);
     final SelectTool select = new SelectTool();
     final TransformTool transform = new TransformTool();
     final BlockPlaceTool place = new BlockPlaceTool(brush);
@@ -73,14 +85,14 @@ final class ScenesPage extends UIElement {
         addClass("gg-section");
         SceneView guidebook = null;
         SceneMarker f = null, b = null;
-        try {
-            guidebook = (SceneView) UiTemplates.load("crystalgui:gallery/tower").inflate();
+        refused = CgPlatform.get(CgPocketLevel.HOST).absent();
+        if (refused == null) {
+            guidebook = (SceneView) UiTemplates.load(FLATTENED ? "crystalgui:gallery/tower" : "crystalgui:gallery/tower_legacy")
+                    .inflate();
             for (UIElement child : guidebook.children()) {
                 if (child instanceof SceneMarker m && FRONT.equals(m.block())) f = m;
                 if (child instanceof SceneMarker m && BACK.equals(m.block())) b = m;
             }
-        } catch (IllegalStateException e) {
-            refused = e.getMessage();
         }
         tower = guidebook == null ? new SceneView() : guidebook;
         front = f == null ? SceneMarker.block(FRONT) : f;
@@ -98,8 +110,8 @@ final class ScenesPage extends UIElement {
 
     private void build() {
         // The guidebook: the document's tower, turning, its windows and roof marked; a block that cycles, from Java
-        tower.cycle(CYCLES, CgBlockState.parse("minecraft:oak_planks"), CgBlockState.parse("minecraft:spruce_planks"),
-                CgBlockState.parse("minecraft:birch_planks"));
+        tower.cycle(CYCLES, OAK, block("minecraft:spruce_planks", "minecraft:planks[variant=spruce]"),
+                block("minecraft:birch_planks", "minecraft:planks[variant=birch]"));
         Slider layers = new Slider().setRange(0f, 6f).setStep(1f).setValue(6f);
         layers.attachListener(v -> tower.layers().set(v >= 6f ? SceneView.Layers.ALL : SceneView.Layers.upTo(Math.round(v))));
         Checkbox turn = new Checkbox("Turn");
@@ -153,7 +165,7 @@ final class ScenesPage extends UIElement {
 
     // A 6 x 1 x 6 floor to build on
     static CgStructure platform() {
-        return CgStructure.builder(6, 1, 6).fill(0, 0, 0, 5, 0, 5, CgBlockState.parse("minecraft:smooth_stone")).build();
+        return CgStructure.builder(6, 1, 6).fill(0, 0, 0, 5, 0, 5, block("minecraft:smooth_stone", "minecraft:stone")).build();
     }
 
     // ── Checks ───────────────────────────────────────────────────────────────────────────────
@@ -182,13 +194,21 @@ final class ScenesPage extends UIElement {
         GalleryChecks.add("scenes.transform", page, "Dragging the gizmo's x handle moves the selection along x; undo puts it back",
                 new Transforming());
         GalleryChecks.add("scenes.fill", page, "A dragged box and Enter fill it as one undo step", new Filling());
-        GalleryChecks.add("scenes.save", page, "The level saves as a structure and loads back the same", frame -> {
+        GalleryChecks.add("scenes.save", page, "The level saves as a structure file and loads back the same", frame -> {
             ScenesPage p = ready(frame);
             if (p == null) return waiting(frame);
             if (p.refused != null) return Result.skip(p.refused);
             CgStructure copy = p.editor.level().copy();
-            CgStructure back = CgStructure.fromNbt(copy.toNbt());
-            return back.equals(copy) ? Result.pass(copy.blockCount() + " blocks round trip")
+            // Through the file's own bytes: gzipped NBT, as a structure block writes it
+            ByteArrayOutputStream file = new ByteArrayOutputStream();
+            CgStructure back;
+            try {
+                CgNbt.writeBinary(file, copy.toNbt(), true);
+                back = CgStructure.read(new ByteArrayInputStream(file.toByteArray()));
+            } catch (IOException e) {
+                return Result.fail("the file did not round trip: " + e);
+            }
+            return back.equals(copy) ? Result.pass(copy.blockCount() + " blocks through a " + file.size() + "-byte file")
                     : Result.fail(copy.blockCount() + " saved, " + back.blockCount() + " loaded");
         });
     }
@@ -281,7 +301,7 @@ final class ScenesPage extends UIElement {
                 p.tower.turn().set(0f);
                 p.tower.camera().view(SceneCamera.View.FRONT);
             }
-            if (frame < from + 60) return null;
+            if (frame < from + 60 || p.tower.camera().moving()) return null;
             boolean frontHidden = p.front.isOccluded(), backHidden = p.back.isOccluded();
             p.tower.turn().set(spin);
             return !frontHidden && backHidden ? Result.pass("front shown, back occluded")
@@ -326,7 +346,7 @@ final class ScenesPage extends UIElement {
                     at = frame;
                 }
                 case 1 -> {
-                    if (frame < at + 40) return null;
+                    if (frame < at + 40 || p.editor.camera().moving()) return null;
                     click(p.editor, 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
                     stage = 2;
                     at = frame;
@@ -374,7 +394,7 @@ final class ScenesPage extends UIElement {
                     at = frame;
                 }
                 case 1 -> {
-                    if (frame < at + 40) return null;
+                    if (frame < at + 40 || p.editor.camera().moving()) return null;
                     click(p.editor, 0.5f, 0.5f, CgMouseCodes.LEFT_BUTTON);
                     stage = 2;
                     at = frame;
@@ -418,7 +438,7 @@ final class ScenesPage extends UIElement {
                     at = frame;
                 }
                 case 1 -> {
-                    if (frame < at + 40) return null;
+                    if (frame < at + 40 || p.editor.camera().moving()) return null;
                     Vector3f s = new Vector3f();
                     if (!p.editor.camera().project(c.x(), c.y(), c.z(), b.width(), b.height(), s)) return Result.fail("the cube is behind the eye");
                     move(p.editor, s.x / b.width(), s.y / b.height());
@@ -447,6 +467,9 @@ final class ScenesPage extends UIElement {
         private int stage, at;
         private double startX;
         private final float[] grab = new float[4];
+        /** How far along the handle's screen direction the drag goes, in its lengths: inside the view, as a user's. */
+        private float reach;
+        private final StringBuilder trail = new StringBuilder();
 
         @Override
         public Result step(int frame) {
@@ -467,7 +490,7 @@ final class ScenesPage extends UIElement {
                     at = frame;
                 }
                 case 1 -> {
-                    if (frame < at + 40) return null;
+                    if (frame < at + 40 || p.editor.camera().moving()) return null;
                     // The x handle's middle: 40 of its 80 units out from the pivot
                     SceneCamera cam = p.editor.camera();
                     float len = 40f * cam.worldPerPixel(c.x(), c.y(), c.z(), b.height());
@@ -478,12 +501,24 @@ final class ScenesPage extends UIElement {
                     grab[1] = e.y;
                     grab[2] = e.x - a.x;
                     grab[3] = e.y - a.y;
+                    reach = 4.5f;
+                    // A small view (854 x 480 at scale 3) holds less than four and a half handles: stop inside it
+                    for (float x = grab[0] + grab[2] * reach, y = grab[1] + grab[3] * reach;
+                         reach > 0.5f && (x < 0.05f * b.width() || x > 0.95f * b.width() || y < 0.05f * b.height()
+                                 || y > 0.95f * b.height()); x = grab[0] + grab[2] * reach, y = grab[1] + grab[3] * reach) {
+                        reach -= 0.25f;
+                    }
+                    trail.setLength(0);
+                    trail.append(String.format(Locale.ROOT, "view %.0f x %.0f, grab %.0f,%.0f, handle %.0f,%.0f, reach %.2f; x",
+                            b.width(), b.height(), grab[0], grab[1], grab[2], grab[3], reach));
+                    trail.append(String.format(Locale.ROOT, " %.2f (hover)", c.x()));
                     move(p.editor, grab[0] / b.width(), grab[1] / b.height());
                     stage = 2;
                     at = frame;
                 }
                 case 2 -> {
                     if (frame < at + 10) return null;
+                    trail.append(String.format(Locale.ROOT, " %.2f (press)", c.x()));
                     button(p.editor, grab[0] / b.width(), grab[1] / b.height(), CgMouseCodes.LEFT_BUTTON, true);
                     stage = 3;
                     at = frame;
@@ -491,24 +526,29 @@ final class ScenesPage extends UIElement {
                 case 3, 4, 5 -> {
                     if (frame < at + 4) return null;
                     // Out along the handle's own direction on screen, in three steps
-                    float k = 0.5f * (stage - 2);
-                    move(p.editor, (grab[0] + grab[2] * k * 3f) / b.width(), (grab[1] + grab[3] * k * 3f) / b.height());
+                    trail.append(String.format(Locale.ROOT, " %.2f", c.x()));
+                    float k = reach * (stage - 2) / 3f;
+                    move(p.editor, (grab[0] + grab[2] * k) / b.width(), (grab[1] + grab[3] * k) / b.height());
                     stage++;
                     at = frame;
                 }
                 case 6 -> {
                     if (frame < at + 4) return null;
-                    button(p.editor, (grab[0] + grab[2] * 4.5f) / b.width(), (grab[1] + grab[3] * 4.5f) / b.height(),
+                    trail.append(String.format(Locale.ROOT, " %.2f", c.x()));
+                    button(p.editor, (grab[0] + grab[2] * reach) / b.width(), (grab[1] + grab[3] * reach) / b.height(),
                             CgMouseCodes.LEFT_BUTTON, false);
                     stage = 7;
                     at = frame;
                 }
                 case 7 -> {
-                    if (c.x() > startX + 0.25) {
+                    // The move's own step landed (a drag moves it live before the release records it)
+                    if (c.x() > startX + 0.25 && "Move".equals(p.undo.undoLabel())) {
                         p.undo.undo();
                         stage = 8;
                         at = frame;
-                    } else if (frame > at + 60) return Result.fail("x " + c.x() + " from " + startX);
+                    } else if (frame > at + 60) {
+                        return Result.fail(String.format(Locale.ROOT, "x %.2f from %.2f (%s)", c.x(), startX, trail));
+                    }
                 }
                 default -> {
                     if (Math.abs(c.x() - startX) < 1e-3) return Result.pass("moved along x and put back");
@@ -541,7 +581,7 @@ final class ScenesPage extends UIElement {
                     at = frame;
                 }
                 case 1 -> {
-                    if (frame < at + 40) return null;
+                    if (frame < at + 40 || p.editor.camera().moving()) return null;
                     button(p.editor, 0.42f, 0.42f, CgMouseCodes.LEFT_BUTTON, true);
                     stage = 2;
                     at = frame;
@@ -624,5 +664,9 @@ final class ScenesPage extends UIElement {
         if (box == null) return new float[2];
         Vector2f s = Transform2D.apply(box.localToWorld(), fx * box.width(), fy * box.height());
         return new float[]{s.x, s.y};
+    }
+
+    private static CgBlockState block(String flattened, String legacy) {
+        return CgBlockState.parse(FLATTENED ? flattened : legacy);
     }
 }

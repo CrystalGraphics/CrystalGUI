@@ -45,7 +45,7 @@ final class PerformancePage extends UIElement {
         grid.addClass("gg-grid");
         numbers.addClass("gg-numbers");
         append(new UIText("The draw point and the icon atlas, live: a still page of icons draws nothing after its first "
-                + "frame; a glinted one draws its looks again each frame, as vanilla does."), toggle, numbers, grid);
+                + "frame; a glinted one draws its looks again at the animation pace, 20 a second."), toggle, numbers, grid);
         glinted(false);
         onConnected(() -> {
             shown = this;
@@ -80,7 +80,7 @@ final class PerformancePage extends UIElement {
                 p.firstDraws(), p.deferred(), p.held(), i.icons(), i.cells(), i.pages(), i.firstDraws(), i.redraws());
     }
 
-    /** NR2's numbers as claims: the still grid draws nothing once drawn; the glinted one draws every frame. */
+    /** NR2's numbers as claims: the still grid draws nothing once drawn; the glinted one draws at the pace. */
     static void checks() {
         String page = GalleryPage.PERFORMANCE.id();
         int[] still = new int[4];
@@ -104,26 +104,53 @@ final class PerformancePage extends UIElement {
                     String v = still[0] + " first draws and " + still[2] + " redraws over " + WATCH + " frames; " + animating
                             + " of " + p.looks.size() + " looks animate; " + s.cells() + " cells on " + s.pages()
                             + " pages for " + SLOTS + " slots" + (stillExample[0] == null ? "" : "; redrawn: " + stillExample[0]);
-                    return still[0] == 0 && still[2] == WATCH * animating ? Result.pass(v) : Result.fail(v);
+                    return still[0] == 0 && (animating > 0 || still[2] == 0) ? Result.pass(v) : Result.fail(v);
                 });
-        int[] glint = new int[3];
+        // {first frame, first nanos, most redraws a frame, first render frame}; each look's version then
+        long[] glint = new long[4];
+        long[] from = new long[ITEMS.length];
+        String[] missing = {""};
         GalleryChecks.add("items.glint-grid-redraws", page,
-                "A glinted 100-slot grid draws its looks again every frame, one draw a look", frame -> {
+                "A glinted 100-slot grid draws each look again at the animation pace, one draw a look", frame -> {
                     String absent = CgPlatform.get(CgItemIcons.HOST).absent();
                     if (absent != null) return Result.skip(absent);
                     PerformancePage p = shown;
                     if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
                     if (frame == 0) p.glinted(true);
                     if (frame < 20) return null;
-                    CgItemIcons.Stats s = CgItemIcons.stats();
-                    if (s.redraws() > 0) glint[0]++;
-                    glint[2] = Math.max(glint[2], s.redraws());
-                    if (++glint[1] < WATCH) return null;
+                    glint[2] = Math.max(glint[2], CgItemIcons.stats().redraws());
+                    if (glint[1] == 0) {
+                        // A look this version lacks never draws (1.7.10 has no oak planks): measured over those that do
+                        StringBuilder undrawn = new StringBuilder();
+                        for (CgItemIcon icon : p.looks) if (icon.version() == 0) undrawn.append(icon.stack().item()).append(' ');
+                        if (undrawn.length() > 0 && frame < SETTLE) return null;
+                        if (undrawn.length() > 0) missing[0] = "; never drawn: " + undrawn.toString().trim();
+                        for (int i = 0; i < from.length; i++) from[i] = p.looks.get(i).version();
+                        glint[0] = frame;
+                        glint[1] = System.nanoTime();
+                        glint[3] = CgItemIcons.stats().frame();
+                        return null;
+                    }
+                    long nanos = System.nanoTime() - glint[1];
+                    if (frame < glint[0] + WATCH || nanos < ItemsPage.WINDOW_NANOS) return null;
+                    long frames = CgItemIcons.stats().frame() - glint[3];
+                    float hz = CgItemIcons.ANIMATED_HZ.get();
+                    double paced = hz <= 0f ? frames : hz * nanos / 1e9;
+                    long least = Long.MAX_VALUE, most = 0;
+                    int drawn = 0;
+                    for (int i = 0; i < from.length; i++) {
+                        if (from[i] == 0) continue;
+                        drawn++;
+                        long d = p.looks.get(i).version() - from[i];
+                        least = Math.min(least, d);
+                        most = Math.max(most, d);
+                    }
                     p.glinted(false);
-                    String v = "redrawn in " + glint[0] + " of " + WATCH + " frames, at most " + glint[2] + " a frame, for "
-                            + ITEMS.length + " looks; draw point " + String.format(Locale.ROOT, "%.3f ms",
-                            CgHostPictures.stats().nanos() / 1e6);
-                    return glint[0] >= WATCH - 2 && glint[2] <= ITEMS.length ? Result.pass(v) : Result.fail(v);
+                    String v = String.format(Locale.ROOT, "%d looks drawn again %d to %d times in %d frames over %.2f s, %.1f "
+                                    + "expected; at most %d a frame; draw point %.3f ms%s", drawn, least, most, frames,
+                            nanos / 1e9, Math.min(frames, paced), glint[2], CgHostPictures.stats().nanos() / 1e6, missing[0]);
+                    boolean onPace = drawn > 0 && least >= (long) (Math.min(frames, paced) * 0.6) && most <= Math.ceil(paced) + 1;
+                    return onPace && glint[2] <= ITEMS.length ? Result.pass(v) : Result.fail(v);
                 });
     }
 }

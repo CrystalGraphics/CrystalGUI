@@ -31,6 +31,9 @@ import com.crystalgui.widget.text.UIText;
  */
 final class ItemsPage extends UIElement {
 
+    /** How long a pace is measured: ten draws at 20 a second. */
+    static final long WINDOW_NANOS = 500_000_000L;
+
     /** Icons shown at once: the first matches of the search. */
     private static final int MAX_SHOWN = 256;
     /** Icons with their vanilla drawing beside them, "vs vanilla" on. */
@@ -188,10 +191,10 @@ final class ItemsPage extends UIElement {
                     }
                     return frame < SETTLE ? null : Result.fail(pending + " of " + seen + " shown never drawn: " + which);
                 });
-        // {glint version, still version, first frame, atlas cells, atlas pages}
-        long[] seen = new long[5];
-        int[] moved = new int[1];
-        GalleryChecks.add("items.animated", page, "A glinted icon is drawn again every frame; a still one never again",
+        // {glint version, still version, first frame, atlas cells, atlas pages, first nanos, first draws, render frame}
+        long[] seen = new long[8];
+        GalleryChecks.add("items.animated", page,
+                "A glinted icon is drawn again at the animation pace (20 a second); a still one never again",
                 frame -> {
                     String absent = CgPlatform.get(CgItemIcons.HOST).absent();
                     if (absent != null) return Result.skip(absent);
@@ -200,25 +203,39 @@ final class ItemsPage extends UIElement {
                     CgItemIcon glint = (CgItemIcon) p.glinted.picture(), calm = (CgItemIcon) p.still.picture();
                     if (glint.version() == 0 || calm.version() == 0) return frame < SETTLE ? null : Result.fail("not drawn");
                     if (calm.animated()) return Result.skip("this node cannot tell a still look; it counts as " + calm.why());
-                    // A page that grows lays every cell again, as Mojang's does: measured while the atlas holds steady
+                    // A page draws again whole where the host clears it whole, for a new cell or a first draw: measured
+                    // while the atlas holds steady
                     CgItemIcons.Stats atlas = CgItemIcons.stats();
-                    boolean grew = seen[2] != 0 && (atlas.cells() != seen[3] || atlas.pages() != seen[4]);
-                    if (seen[2] == 0 || grew && frame < SETTLE) {
+                    boolean changed = seen[2] != 0 && (atlas.cells() != seen[3] || atlas.pages() != seen[4]
+                            || atlas.firstDrawsTotal() != seen[6]);
+                    if (changed && frame >= 4 * SETTLE) return Result.fail("the atlas never held steady: " + atlas.cells()
+                            + " cells on " + atlas.pages() + " pages");
+                    if (seen[2] == 0 || changed) {
                         seen[0] = glint.version();
                         seen[1] = calm.version();
                         seen[2] = frame;
                         seen[3] = atlas.cells();
                         seen[4] = atlas.pages();
-                        moved[0] = 0;
+                        seen[5] = System.nanoTime();
+                        seen[6] = atlas.firstDrawsTotal();
+                        seen[7] = atlas.frame();
                         return null;
                     }
-                    if (glint.version() != seen[0]) moved[0]++;
-                    seen[0] = glint.version();
-                    if (frame < seen[2] + 30) return null;
+                    long nanos = System.nanoTime() - seen[5];
+                    if (frame < seen[2] + 30 || nanos < WINDOW_NANOS) return null;
+                    // The draws, by the icon's version; the render thread's frames, which bound them, not this document's
+                    long moved = glint.version() - seen[0];
+                    long frames = atlas.frame() - seen[7];
+                    float hz = CgItemIcons.ANIMATED_HZ.get();
+                    double paced = hz <= 0f ? frames : hz * nanos / 1e9;
+                    double expected = Math.min(frames, paced);
                     boolean calmStill = calm.version() == seen[1];
-                    String v = "glint moved in " + moved[0] + " of 30 frames; still one " + (calmStill ? "unchanged" : "drawn again")
-                            + "; atlas " + seen[3] + " cells on " + seen[4] + " pages, now " + atlas.cells() + " on " + atlas.pages();
-                    return moved[0] >= 27 && calmStill ? Result.pass(v) : Result.fail(v);
+                    String v = String.format(Locale.ROOT, "glint drawn %d times in %d frames over %.2f s, %.1f expected at %s; "
+                                    + "still one %s; atlas %d cells on %d pages, now %d on %d", moved, frames, nanos / 1e9,
+                            expected, hz <= 0f ? "every frame" : hz + " Hz", calmStill ? "unchanged" : "drawn again", seen[3],
+                            seen[4], atlas.cells(), atlas.pages());
+                    boolean onPace = moved >= (long) (expected * 0.6) && moved <= Math.ceil(paced) + 1;
+                    return onPace && calmStill ? Result.pass(v) : Result.fail(v);
                 });
     }
 }

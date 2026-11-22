@@ -8,6 +8,7 @@ import com.crystalgui.app.gamegallery.GalleryChecks;
 import com.crystalgui.app.gamegallery.GalleryPage;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.screen.CgUiScreen;
 
 /**
@@ -94,6 +95,9 @@ public final class GameGalleryTest extends DesktopRun {
             }
             // Maximised: a small game window shows a page whole, for its checks and its photograph
             gallery.mainWindow().maximise();
+            // Alone: a window an earlier test left, pinned above every other, would take the checks' clicks
+            WindowFrame own = gallery.mainWindow().frame();
+            for (WindowFrame w : new ArrayList<>(desktop.windowManager().windows())) if (w != own) w.minimize();
             run = new GalleryChecks.Runner(GalleryChecks.all());
             for (GalleryPage page : GalleryPage.values()) if (page.built()) toShoot.add(page);
             return;

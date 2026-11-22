@@ -172,6 +172,19 @@ public final class SceneCamera {
         else set(scratch.set(target.get()), distance.get(), view.yaw, view.pitch);
     }
 
+    /**
+     * Whether a move ({@link #view(View)}, a framing) is under way: what is projected through the camera now is not
+     * where it ends.
+     * <pre>{@code
+     * view.camera().view(SceneCamera.View.FRONT);
+     * // later frames: wait for the turn before projecting a handle to the screen
+     * if (!view.camera().moving()) view.camera().project(x, y, z, w, h, out);
+     * }</pre>
+     */
+    public boolean moving() {
+        return moving;
+    }
+
     /** Toggles perspective and orthographic, as Blender's numpad 5. */
     public void toggleProjection() {
         projection.set(projection.get() == Projection.PERSPECTIVE ? Projection.ORTHOGRAPHIC : Projection.PERSPECTIVE);

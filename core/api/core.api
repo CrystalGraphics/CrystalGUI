@@ -17531,6 +17531,7 @@ com/crystalgui/widget/scene/SceneCamera
   method public frame ()V
   method public frame (Lcom/crystalgraphics/shape/bounds/CgAABBc;)V
   method public frame (Lcom/crystalgui/widget/scene/SceneSelection;)V
+  method public moving ()Z
   method public pitch ()Lcom/crystalgui/core/property/Property;
   method public project (DDDFFLorg/joml/Vector3f;)Z
   method public projection ()Lcom/crystalgui/core/property/Property;

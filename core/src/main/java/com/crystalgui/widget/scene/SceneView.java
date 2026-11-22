@@ -288,10 +288,12 @@ public class SceneView extends UIElement {
         onMouseMove.attachListener((element, event) -> {
             Box b = box();
             if (b == null) return;
+            pointerInside = true;
+            // A tool's press waits for its pick: until it and its drags have run, in order, they own the pointer
+            if (toolPressing) return;
             Vector2f local = toLocal(event.getPosition().x(), event.getPosition().y());
             pointerX = local.x;
             pointerY = local.y;
-            pointerInside = true;
             pointerMoved = true;
         }, false, true);
         onMouseLeave.attachListener((element, event) -> {
@@ -342,6 +344,7 @@ public class SceneView extends UIElement {
             call(() -> t.end(ctx, SceneTool.End.COMPLETED));
         }
         CgHostThread.RENDER.run(this::removeOwn);
+        asked.clear();
         park();
     }
 
@@ -750,6 +753,8 @@ public class SceneView extends UIElement {
         float[] at = {x, y};
         pick(x, y, hit -> {
             pickPending = false;
+            pointerX = x;
+            pointerY = y;
             SceneHit pressed = hit == null ? null : hit.pressed(button, mods);
             SceneTool t = tool.get();
             if (t != null) pressTaken = callAnswer(() -> t.press(ctx, pressed));
@@ -1192,12 +1197,15 @@ public class SceneView extends UIElement {
         @Override
         public void transform(CgPrimitiveComponent<?> c, double x, double y, double z, Quaternionfc rotation, float sx,
                               float sy, float sz) {
-            double bx = c.x(), by = c.y(), bz = c.z();
-            Quaternionf br = new Quaternionf(c.rotation()), r = new Quaternionf(rotation);
-            float bsx = c.scaleX(), bsy = c.scaleY(), bsz = c.scaleZ();
+            // Before is what this view last asked for, not the component's: that move may still wait on the render thread
+            Placed before = asked.get(c);
+            if (before == null) {
+                before = new Placed(c.x(), c.y(), c.z(), new Quaternionf(c.rotation()), c.scaleX(), c.scaleY(), c.scaleZ());
+            }
+            Placed was = before, now = new Placed(x, y, z, new Quaternionf(rotation), sx, sy, sz);
             Edit e = new Edit() {
-                @Override public void apply() { place(c, x, y, z, r, sx, sy, sz); }
-                @Override public void undo() { place(c, bx, by, bz, br, bsx, bsy, bsz); }
+                @Override public void apply() { place(c, now); }
+                @Override public void undo() { place(c, was); }
             };
             e.apply();
             if (recording != null) recording.add(e);
@@ -1213,10 +1221,18 @@ public class SceneView extends UIElement {
         }
     }
 
-    // Render thread, as the scene; the selection's outline follows on the document's
-    private void place(CgPrimitiveComponent<?> c, double x, double y, double z, Quaternionfc r, float sx, float sy, float sz) {
-        Quaternionf rotation = new Quaternionf(r);
-        CgHostThread.RENDER.run(() -> c.at(x, y, z).rotation(rotation).scale(sx, sy, sz));
+    /** A transform as asked: where, turned and scaled. */
+    private record Placed(double x, double y, double z, Quaternionf rotation, float sx, float sy, float sz) {
+    }
+
+    /** The transform each component was last asked for here, on the document's thread. */
+    private final Map<CgPrimitiveComponent<?>, Placed> asked = new IdentityHashMap<>();
+
+    // Render thread, as the scene; remembered here, and the selection's outline follows on the document's
+    private void place(CgPrimitiveComponent<?> c, Placed p) {
+        asked.put(c, p);
+        Quaternionf rotation = new Quaternionf(p.rotation());
+        CgHostThread.RENDER.run(() -> c.at(p.x(), p.y(), p.z()).rotation(rotation).scale(p.sx(), p.sy(), p.sz()));
         outline();
     }
 
