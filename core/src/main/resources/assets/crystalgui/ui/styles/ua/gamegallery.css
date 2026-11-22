@@ -1,0 +1,141 @@
+/* ua/gamegallery.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
+ * The Game Gallery (app.gamegallery): a header, the pages at the left, the page shown; and the game widgets' own
+ * geometry (widget.game).
+ * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ */
+
+/* A picture has no size of its own: a square until its sheet says otherwise, never zero */
+pictureview {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+}
+
+gamegallery {
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-width: 480px;
+    min-height: 320px;
+    font-size: 20px;
+}
+
+gamegallery .gg-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 56px;
+    flex-shrink: 0;
+    padding-left: 16px;
+    padding-right: 16px;
+    border-bottom: 1px var(--border, #2B2D30);
+}
+
+gamegallery .gg-title {
+    font-size: 24px;
+    flex-grow: 1;
+}
+
+gamegallery .gg-body {
+    flex-direction: row;
+    width: 100%;
+    height: 0px;
+    flex-grow: 1;
+}
+
+gamegallery .gg-pages {
+    flex-direction: column;
+    gap: 2px;
+    width: 220px;
+    flex-shrink: 0;
+    padding: 8px;
+    border-right: 1px var(--border, #2B2D30);
+}
+
+gamegallery .gg-page {
+    width: 100%;
+    justify-content: flex-start;
+}
+
+gamegallery .gg-page.gg-current {
+    background-color: var(--accent-subtle, #2E436E);
+}
+
+gamegallery .gg-content {
+    width: 0px;
+    flex-grow: 1;
+    height: 100%;
+    padding: 16px;
+}
+
+gamegallery .gg-section {
+    flex-direction: column;
+    gap: 8px;
+}
+
+gamegallery .gg-row {
+    flex-direction: row;
+    gap: 24px;
+    align-items: flex-start;
+}
+
+gamegallery .gg-card {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    background-color: var(--panel-bg, #1E1F22);
+    border: 1px var(--border, #2B2D30);
+}
+
+gamegallery .gg-caption {
+    font-size: 16px;
+    color: var(--text-secondary, #9DA0A8);
+}
+
+gamegallery pictureview.gg-strip {
+    width: 216px;
+    height: 48px;
+}
+
+gamegallery pictureview.gg-square {
+    width: 96px;
+    height: 96px;
+}
+
+gamegallery .gg-check {
+    flex-direction: row;
+    gap: 12px;
+    align-items: center;
+    width: 100%;
+}
+
+gamegallery .gg-status {
+    width: 72px;
+    flex-shrink: 0;
+}
+
+gamegallery .gg-status.gg-pass {
+    color: var(--success, #57965C);
+}
+
+gamegallery .gg-status.gg-fail {
+    color: var(--error, #DB5C5C);
+}
+
+gamegallery .gg-status.gg-skipped,
+gamegallery .gg-status.gg-not-run {
+    color: var(--text-secondary, #9DA0A8);
+}
+
+gamegallery .gg-check-id {
+    width: 260px;
+    flex-shrink: 0;
+}
+
+gamegallery .gg-check-value {
+    width: 0px;
+    flex-grow: 1;
+    color: var(--text-secondary, #9DA0A8);
+}

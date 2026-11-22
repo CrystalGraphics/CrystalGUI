@@ -5,6 +5,7 @@ import com.crystalgraphics.harness.SceneRegistry;
 import com.crystalgraphics.harness.config.SceneDescriptor;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
+import com.crystalgui.harness.scene.GameGalleryScene;
 import com.crystalgui.harness.scene.CgUiDesktopScene;
 import com.crystalgui.harness.scene.CgUiGalleryScene;
 import com.crystalgui.harness.scene.CgUiNewEngineGalleryScene;
@@ -55,6 +56,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(true)
                 .build(),
             () -> new VfxLabScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("game-gallery")
+                .description("Game Gallery over an empty world on the stand-in pictures host: its pages, and every check run and logged (-Dcrystalgui.gallery.page=...)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(true)
+                .build(),
+            () -> new GameGalleryScene()
         );
 
         reg.register(

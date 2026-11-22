@@ -1100,6 +1100,29 @@ batching (`CgFrame.batches()`). The layer counts account for every layer:
 | `surface-miss-revision` · `-region` · `-epoch` · `-degraded` | Why a window was walked: something in it changed, it moved within its node or was resized, the text gamma or a glyph page moved, or its text drew before its glyphs landed |
 | `segments-unkept-<reason>` | A painted segment the canvas would not keep, by `CgPaintChunk.Refusal`: `DEGRADED` is text drawn before its glyphs landed, `FRAME_TEXTURE` a draw of a texture that lives one frame |
 
+## 12g. `PictureView` — something Minecraft draws (`widget.game`)
+
+Shows a `CgPicture`: a picture Minecraft's own code draws (CrystalGraphics' `docs/MINECRAFT_OBJECTS.md`), or a kept
+layer. It fills its box at the window's scale, so it stays crisp at any size.
+
+```java
+static final CgCustomPicture RADAR = CgCustomPicture.of("mymod:radar")
+        .refresh(CgPictureRefresh.REALTIME)
+        .renderer(ctx -> ((GuiGraphics) ctx.gui()).renderItem(new ItemStack(Items.COMPASS), 0, 0));
+
+panel.append(new PictureView(RADAR));      // 64 x 64 by default
+view.picture(OTHER);                       // swap it; null shows nothing
+```
+
+```css
+.my-radar { width: 128px; height: 128px; }   /* a picture has no size of its own: the sheet gives it one */
+```
+
+- A picture shown for the first time appears a frame later: Minecraft draws it at the next draw point.
+- It repaints whenever the picture's version moves, so an animated picture animates inside a window that keeps its
+  paint, and it tells the picture it is shown every frame, so a still one is never given back while visible.
+- A renderer that throws shows Minecraft's missing texture there; nothing else on the page is affected.
+
 ## 13. Harness scenes
 
 ```bash

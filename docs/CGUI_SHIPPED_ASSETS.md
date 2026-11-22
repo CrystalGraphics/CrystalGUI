@@ -11,7 +11,7 @@
 
 | Path | Notes |
 |---|---|
-| `ui/styles/ua/*.css` | **The user-agent sheet, in fifteen parts**, joined in `StyleSheetRegistry.DEFAULT_SHEET_PARTS` order into `StyleSheet.DEFAULT`: one sheet, one parse, one variable scope, so order across parts matters as much as within one. Geometry for every widget with no theme loaded; every colour is `var(--token, #fallback)`. |
+| `ui/styles/ua/*.css` | **The user-agent sheet, in sixteen parts**, joined in `StyleSheetRegistry.DEFAULT_SHEET_PARTS` order into `StyleSheet.DEFAULT`: one sheet, one parse, one variable scope, so order across parts matters as much as within one. Geometry for every widget with no theme loaded; every colour is `var(--token, #fallback)`. |
 | `ui/themes/base.css`, `crystal-dark.css`, `crystal-light.css` | The token tables: component→system derivations, and the two themes. See `CGUI_THEMING.md`. |
 | `ui/schemes/*.css` | Editor colour schemes, the second, independent axis. `islands-dark` is the default. |
 | `ui/styles/ore.css` | The Ore theme, ported from LDLib2's `ore.lss`; sprites in `ui/sprites/ore.json`, atlas `textures/gui/ore_styles.png`. |
