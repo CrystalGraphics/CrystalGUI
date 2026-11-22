@@ -9,7 +9,7 @@ import java.util.Locale;
 public enum GalleryPage {
     CHECKS("Checks", "NR1", true),
     CUSTOM("Custom pictures", "NR1", true),
-    ITEMS("Items", "NR2", false),
+    ITEMS("Items", "NR2", true),
     TOOLTIPS("Tooltips", "NR3", false),
     CONTAINERS("Containers", "GS3", false),
     FLUIDS("Fluids", "GS4", false),
@@ -17,7 +17,7 @@ public enum GalleryPage {
     BLOCKS("Blocks", "NR4", false),
     WORLD("In the world", "NR5", false),
     SCENES("Scenes", "NR6", false),
-    PERFORMANCE("Performance", "NR2", false);
+    PERFORMANCE("Performance", "NR2", true);
 
     private final String title, step;
     private final boolean built;

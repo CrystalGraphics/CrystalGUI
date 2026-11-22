@@ -51,6 +51,17 @@ public abstract class DesktopRun extends CgGauntletController {
     protected void onOpened() {
     }
 
+    /** The test ended: release what it registered. The desktop it opened is closed after. */
+    protected void onDesktopEnd() {
+    }
+
+    @Override
+    protected final void onEnd() {
+        onDesktopEnd();
+        // The next test starts on the bare game: a desktop left up covers its captures
+        if (opened && CgUiScreen.isOpen()) CgUiScreen.close();
+    }
+
     @Override
     protected void onStateChange(CgGauntletState from, CgGauntletState to) {
         if (to.equals(CgGauntletState.TITLE)) enterWorld();

@@ -97,7 +97,7 @@ public final class DesktopTest extends DesktopRun {
     }
 
     @Override
-    protected void onEnd() {
+    protected void onDesktopEnd() {
         active = null;
         mark.stop();
     }

@@ -17,6 +17,8 @@ final class GalleryPages {
         if (registered) return;
         registered = true;
         CustomPicturesPage.checks();
+        ItemsPage.checks();
+        PerformancePage.checks();
     }
 
     @Nullable
@@ -24,6 +26,8 @@ final class GalleryPages {
         return switch (page) {
             case CHECKS -> new ChecksPage();
             case CUSTOM -> new CustomPicturesPage();
+            case ITEMS -> new ItemsPage();
+            case PERFORMANCE -> new PerformancePage();
             default -> null;
         };
     }

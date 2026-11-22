@@ -3,6 +3,7 @@ package com.crystalgui.desktop;
 import com.crystalgui.core.settings.PreferencesStore;
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.storage.config.CgLocalConfigStorage;
 import com.crystalgui.desktop.app.ApplicationKind;
@@ -622,11 +623,14 @@ public class Desktop extends UIElement implements DataProvider {
         persistence = new SessionRecord(windowManager, storage);
         persistenceId = id;
         pendingPlacements.clear();
-        for (SessionRecord.Placement placement : persistence.read(id)) {
-            pendingPlacements.put(placement.key(), placement);
+        // A gauntlet run starts from the bare desktop: windows a previous run left open would cover its captures
+        if (!CgGauntlet.running()) {
+            for (SessionRecord.Placement placement : persistence.read(id)) {
+                pendingPlacements.put(placement.key(), placement);
+            }
+            pendingMru = persistence.readMruOrder(id);
+            applications().expect(persistence.readApplications(id));
         }
-        pendingMru = persistence.readMruOrder(id);
-        applications().expect(persistence.readApplications(id));
         restoringPins = true;
         try {
             pins.restore(persistence.readPins(id));

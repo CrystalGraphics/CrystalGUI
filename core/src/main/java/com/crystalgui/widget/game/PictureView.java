@@ -96,11 +96,11 @@ public class PictureView extends UIElement {
         return false;
     }
 
-    // Each frame: the picture asked for at the size last painted, so it stays shown while its paint is kept; and
-    // painted again once it was drawn again
+    // Each frame it is laid out: the picture asked for at the size last painted, so it stays shown while its paint is
+    // kept; and painted again once it was drawn again. Hidden (no box), it lets the picture go
     private boolean follow(float deltaSeconds) {
         CgPicture p = picture;
-        if (p == null) return true;
+        if (p == null || box() == null) return true;
         if (paintedWidth > 0) p.image(paintedWidth, paintedHeight, paintedScale);
         if (p.version() != painted) repaint();
         return true;

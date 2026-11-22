@@ -256,7 +256,9 @@ public final class CgUiScreen {
     /** Puts the desktop up, touching no window on it. Client thread. */
     public static void open() {
         requireInstalled();
-        if (mayOpen()) CgScreens.open(OWNER);
+        if (!mayOpen()) return;
+        stayOpen();
+        CgScreens.open(OWNER);
     }
 
     /**
@@ -268,13 +270,25 @@ public final class CgUiScreen {
         if (!mayOpen()) return;
         raiseOnShow = true;
         launchPending = true;
+        stayOpen();
         CgScreens.open(OWNER);
     }
 
     /** {@link #open} while the loading screen shows, for a host whose first frame is the desktop. Client thread. */
     public static void openBehindLoadingScreen() {
         requireInstalled();
+        stayOpen();
         CgScreens.open(OWNER);
+    }
+
+    // Opened again while it plays itself off: its screen is still up, so the open alone changes nothing and the close
+    // would land after it. The close is called off and the desktop plays back in
+    private static void stayOpen() {
+        if (closing == null) return;
+        closing = null;
+        left = false;
+        Desktop back = desktop;
+        if (back != null) execute(back::arrive);
     }
 
     /** Closes the desktop's screen once the desktop has played itself off; at once with animations off. Client thread. */

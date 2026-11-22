@@ -1111,6 +1111,7 @@ static final CgCustomPicture RADAR = CgCustomPicture.of("mymod:radar")
         .renderer(ctx -> ((GuiGraphics) ctx.gui()).renderItem(new ItemStack(Items.COMPASS), 0, 0));
 
 panel.append(new PictureView(RADAR));      // 64 x 64 by default
+slot.append(new PictureView(CgItemIcons.of(stack)));   // an item's icon from the shared atlas
 view.picture(OTHER);                       // swap it; null shows nothing
 ```
 
@@ -1120,7 +1121,8 @@ view.picture(OTHER);                       // swap it; null shows nothing
 
 - A picture shown for the first time appears a frame later: Minecraft draws it at the next draw point.
 - It repaints whenever the picture's version moves, so an animated picture animates inside a window that keeps its
-  paint, and it tells the picture it is shown every frame, so a still one is never given back while visible.
+  paint, and it tells the picture it is shown every frame it is laid out, so a still one is never given back while
+  visible and a hidden one (no box) lets its picture go.
 - A renderer that throws shows Minecraft's missing texture there; nothing else on the page is affected.
 
 ## 13. Harness scenes

@@ -85,7 +85,7 @@ final class CustomPicturesPage extends UIElement {
     }
 
     /** The pictures probe's host code in a game; a coloured square a cell on the stand-in host's canvas. */
-    private static CgPictureRenderer drawing(List<Cell> cells) {
+    static CgPictureRenderer drawing(List<Cell> cells) {
         CgPictureRenderer minecraft = CgPicturesProbe.renderer(cells);
         return ctx -> {
             if (ctx.gui() instanceof CgCanvas canvas) {

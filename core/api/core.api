@@ -7535,9 +7535,11 @@ com/crystalgui/gauntlet/DesktopRun
   access public,abstract
   extends com/crystalgraphics/gauntlet/CgGauntletController
   method protected <init> (Z)V
+  method protected onDesktopEnd ()V
   method protected onOpened ()V
   method protected onStateChange (Lcom/crystalgraphics/gauntlet/CgGauntletState;Lcom/crystalgraphics/gauntlet/CgGauntletState;)V
   method protected,abstract onDesktopFrame (I)V
+  method protected,final onEnd ()V
   method protected,final onTick (F)V
 com/crystalgui/gauntlet/DesktopScriptTest
   access public,final

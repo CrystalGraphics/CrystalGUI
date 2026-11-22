@@ -94,6 +94,44 @@ gamegallery .gg-caption {
     color: var(--text-secondary, #9DA0A8);
 }
 
+gamegallery .gg-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: 100%;
+}
+
+gamegallery pictureview.gg-icon-16 {
+    width: 16px;
+    height: 16px;
+}
+
+gamegallery pictureview.gg-icon-32 {
+    width: 32px;
+    height: 32px;
+}
+
+gamegallery pictureview.gg-icon-64 {
+    width: 64px;
+    height: 64px;
+}
+
+gamegallery .gg-pair {
+    flex-direction: row;
+    gap: 2px;
+    padding: 2px;
+    border-width: 1px;
+    border-color: var(--border-subtle, #3a3d44);
+}
+
+gamegallery .gg-search {
+    width: 240px;
+}
+
+gamegallery .gg-numbers {
+    font-size: 14px;
+}
+
 gamegallery pictureview.gg-strip {
     width: 216px;
     height: 48px;
