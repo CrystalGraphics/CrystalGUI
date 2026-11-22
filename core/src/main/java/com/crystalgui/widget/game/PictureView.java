@@ -2,6 +2,8 @@ package com.crystalgui.widget.game;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.core.trace.UiTrace;
+import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPicture;
 import com.crystalgui.render.CgUiPaintContext;
@@ -84,7 +86,19 @@ public class PictureView extends UIElement implements Measurable {
     }
 
     @Override
+    // Zoned for the performance pass: its cost and its allocation, per frame
     public void paintContent(CgUiPaintContext ctx, Box box) {
+        long zone = CgTrace.begin(UiTrace.FRAME, "picture:paint");
+        long mark = CgTrace.allocationBegin(UiTrace.FRAME);
+        try {
+            paintContentInside(ctx, box);
+        } finally {
+            CgTrace.allocationEnd(UiTrace.FRAME, "picture:paint", mark);
+            CgTrace.end(zone);
+        }
+    }
+
+    private void paintContentInside(CgUiPaintContext ctx, Box box) {
         CgPicture p = picture;
         if (p == null || box.width() <= 0f || box.height() <= 0f) return;
         painted = p.version();
@@ -112,7 +126,19 @@ public class PictureView extends UIElement implements Measurable {
 
     // Each frame it is laid out: the picture asked for at the size last painted, so it stays shown while its paint is
     // kept; and painted again once it was drawn again. Hidden (no box), it lets the picture go
+    // Zoned for the performance pass: its cost and its allocation, per frame
     private boolean follow(float deltaSeconds) {
+        long zone = CgTrace.begin(UiTrace.FRAME, "picture:follow");
+        long mark = CgTrace.allocationBegin(UiTrace.FRAME);
+        try {
+            return followInside(deltaSeconds);
+        } finally {
+            CgTrace.allocationEnd(UiTrace.FRAME, "picture:follow", mark);
+            CgTrace.end(zone);
+        }
+    }
+
+    private boolean followInside(float deltaSeconds) {
         CgPicture p = picture;
         Box laid = box();
         if (p == null || laid == null) return true;

@@ -20,6 +20,8 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import com.crystalgui.core.trace.UiTrace;
+import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPicture;
 import com.crystalgraphics.camera.CgCamera;
@@ -522,7 +524,19 @@ public class SceneView extends UIElement {
     // ── Drawing ──────────────────────────────────────────────────────────────────────────────
 
     @Override
+    // Zoned for the performance pass: its cost and its allocation, per frame
     public void paintContent(CgUiPaintContext paint, Box box) {
+        long zone = CgTrace.begin(UiTrace.FRAME, "scene:paint");
+        long mark = CgTrace.allocationBegin(UiTrace.FRAME);
+        try {
+            paintContentInside(paint, box);
+        } finally {
+            CgTrace.allocationEnd(UiTrace.FRAME, "scene:paint", mark);
+            CgTrace.end(zone);
+        }
+    }
+
+    private void paintContentInside(CgUiPaintContext paint, Box box) {
         super.paintContent(paint, box);
         float w = box.width(), h = box.height();
         if (w <= 0f || h <= 0f) return;
@@ -583,7 +597,19 @@ public class SceneView extends UIElement {
 
     // ── Each frame ──────────────────────────────────────────────────────────────────────────
 
+    // Zoned for the performance pass: its cost and its allocation, per frame
     private boolean frame(float delta) {
+        long zone = CgTrace.begin(UiTrace.FRAME, "scene:frame");
+        long mark = CgTrace.allocationBegin(UiTrace.FRAME);
+        try {
+            return frameInside(delta);
+        } finally {
+            CgTrace.allocationEnd(UiTrace.FRAME, "scene:frame", mark);
+            CgTrace.end(zone);
+        }
+    }
+
+    private boolean frameInside(float delta) {
         readSheet();
         if (camera.advance(delta)) cameraMoved = true;
         if (navigation.get().flies() && isFocused() && pressButton < 0) fly(delta);
@@ -1040,7 +1066,19 @@ public class SceneView extends UIElement {
         return widthUnits > 0f && camera.project(x, y, z, widthUnits, heightUnits, out);
     }
 
+    // Zoned for the performance pass: its cost and its allocation, per frame
     private boolean placeMarkers(float delta) {
+        long zone = CgTrace.begin(UiTrace.FRAME, "scene:markers");
+        long mark = CgTrace.allocationBegin(UiTrace.FRAME);
+        try {
+            return placeMarkersInside(delta);
+        } finally {
+            CgTrace.allocationEnd(UiTrace.FRAME, "scene:markers", mark);
+            CgTrace.end(zone);
+        }
+    }
+
+    private boolean placeMarkersInside(float delta) {
         for (SceneMarker m : markers) m.place(this);
         return true;
     }

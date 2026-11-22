@@ -166,6 +166,7 @@ frame.
 | Language stack | frame, flow | `language/…/grammar`, `engine/AnalysedLanguageServices`, `java/*`, `js/JsLanguageServices` |
 | Node graph, shader graph | frame | `canvas:cull`, `graph:tick`, `graph:paintNode`, `graph:paintWires`, `blackboard:tick`, `sg:previews`, `sg:mainPreview`, `sg:toShaderGraph`, `sg:compile`, `sg:paintPreview`; counters `graph-*`, `sg-*` (`sg-preview-lost`: a preview that blinked) |
 | Hooks | frame | `anim-hooks`, `anim-after-layout-hooks`: a count climbing while idle is a leak |
+| Scene views and pictures | frame | `scene:frame`, `scene:markers`, `scene:paint` (`widget/scene/SceneView`), `picture:follow`, `picture:paint` (`widget/game/PictureView`), each with its allocation group |
 | The document's thread outside frames | flow | `app:launch`, `profiler:open`, `lang:analyzeNow` |
 | The desktop's screen, render thread | flow | `screen:build`, `screen:shown`, `screen:tick`, `screen:paint` (`screen/CgUiScreen`) |
 
