@@ -188,7 +188,8 @@ final class ItemsPage extends UIElement {
                     }
                     return frame < SETTLE ? null : Result.fail(pending + " of " + seen + " shown never drawn: " + which);
                 });
-        long[] seen = new long[3];
+        // {glint version, still version, first frame, atlas cells, atlas pages}
+        long[] seen = new long[5];
         int[] moved = new int[1];
         GalleryChecks.add("items.animated", page, "A glinted icon is drawn again every frame; a still one never again",
                 frame -> {
@@ -199,17 +200,24 @@ final class ItemsPage extends UIElement {
                     CgItemIcon glint = (CgItemIcon) p.glinted.picture(), calm = (CgItemIcon) p.still.picture();
                     if (glint.version() == 0 || calm.version() == 0) return frame < SETTLE ? null : Result.fail("not drawn");
                     if (calm.animated()) return Result.skip("this node cannot tell a still look; it counts as " + calm.why());
-                    if (seen[2] == 0) {
+                    // A page that grows lays every cell again, as Mojang's does: measured while the atlas holds steady
+                    CgItemIcons.Stats atlas = CgItemIcons.stats();
+                    boolean grew = seen[2] != 0 && (atlas.cells() != seen[3] || atlas.pages() != seen[4]);
+                    if (seen[2] == 0 || grew && frame < SETTLE) {
                         seen[0] = glint.version();
                         seen[1] = calm.version();
                         seen[2] = frame;
+                        seen[3] = atlas.cells();
+                        seen[4] = atlas.pages();
+                        moved[0] = 0;
                         return null;
                     }
                     if (glint.version() != seen[0]) moved[0]++;
                     seen[0] = glint.version();
                     if (frame < seen[2] + 30) return null;
                     boolean calmStill = calm.version() == seen[1];
-                    String v = "glint moved in " + moved[0] + " of 30 frames; still one " + (calmStill ? "unchanged" : "drawn again");
+                    String v = "glint moved in " + moved[0] + " of 30 frames; still one " + (calmStill ? "unchanged" : "drawn again")
+                            + "; atlas " + seen[3] + " cells on " + seen[4] + " pages, now " + atlas.cells() + " on " + atlas.pages();
                     return moved[0] >= 27 && calmStill ? Result.pass(v) : Result.fail(v);
                 });
     }

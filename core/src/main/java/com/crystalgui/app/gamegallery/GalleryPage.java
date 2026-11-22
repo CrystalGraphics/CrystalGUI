@@ -10,7 +10,7 @@ public enum GalleryPage {
     CHECKS("Checks", "NR1", true),
     CUSTOM("Custom pictures", "NR1", true),
     ITEMS("Items", "NR2", true),
-    TOOLTIPS("Tooltips", "NR3", false),
+    TOOLTIPS("Tooltips", "NR3", true),
     CONTAINERS("Containers", "GS3", false),
     FLUIDS("Fluids", "GS4", false),
     ENTITIES("Entities", "NR4", false),

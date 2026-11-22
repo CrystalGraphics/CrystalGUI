@@ -16753,8 +16753,10 @@ com/crystalgui/widget/game/PictureView
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/api/canvas/CgPicture;)V
+  method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintedVersion ()J
   method public paintsDynamically ()Z

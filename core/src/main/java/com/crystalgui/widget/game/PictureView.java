@@ -6,6 +6,7 @@ import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPicture;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -31,9 +32,11 @@ import com.crystalgui.ui.dom.UIElement;
  *       given back. A picture shown for the first time appears a frame later: Minecraft draws it at the next draw
  *       point.</li>
  *   <li>A picture that failed shows Minecraft's missing texture.</li>
+ *   <li>A picture with a size of its own (a tooltip) sizes the view where its sheet leaves width and height
+ *       {@code auto}, as an image does: {@code pictureview.tip { width: auto; height: auto }}.</li>
  * </ul>
  */
-public class PictureView extends UIElement {
+public class PictureView extends UIElement implements Measurable {
 
     public static final Name NAME = Name.of("pictureview");
 
@@ -43,6 +46,8 @@ public class PictureView extends UIElement {
     private long painted = Long.MIN_VALUE;
     private int paintedWidth, paintedHeight;
     private float paintedScale;
+    /** The natural size the last measure answered: when the picture's moves, the view is measured again. */
+    private float measuredWidth, measuredHeight;
 
     public PictureView() {
         super(NAME);
@@ -90,6 +95,15 @@ public class PictureView extends UIElement {
         canvas.picture(p, 0f, 0f, box.width(), box.height());
     }
 
+    /** The picture's natural size; none (0) where it has none, and its sheet sizes it. */
+    @Override
+    public Size measure(Constraints constraints) {
+        CgPicture p = picture;
+        measuredWidth = p == null ? 0f : p.naturalWidth();
+        measuredHeight = p == null ? 0f : p.naturalHeight();
+        return new Size(measuredWidth, measuredHeight);
+    }
+
     /** Every change to what it paints calls {@link #repaint}: a new picture, or the picture's version moving. */
     @Override
     public boolean paintsDynamically() {
@@ -100,9 +114,13 @@ public class PictureView extends UIElement {
     // kept; and painted again once it was drawn again. Hidden (no box), it lets the picture go
     private boolean follow(float deltaSeconds) {
         CgPicture p = picture;
-        if (p == null || box() == null) return true;
+        Box laid = box();
+        if (p == null || laid == null) return true;
         if (paintedWidth > 0) p.image(paintedWidth, paintedHeight, paintedScale);
+        // Sized by its picture and not measured yet: asked for all the same, so its producer measures it
+        else if (laid.width() <= 0f || laid.height() <= 0f) p.image(1, 1, 1f);
         if (p.version() != painted) repaint();
+        if (p.naturalWidth() != measuredWidth || p.naturalHeight() != measuredHeight) laid.markLayoutDirty();
         return true;
     }
 }

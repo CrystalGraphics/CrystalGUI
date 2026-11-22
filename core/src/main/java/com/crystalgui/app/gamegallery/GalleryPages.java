@@ -19,6 +19,7 @@ final class GalleryPages {
         CustomPicturesPage.checks();
         ItemsPage.checks();
         PerformancePage.checks();
+        TooltipsPage.checks();
     }
 
     @Nullable
@@ -28,6 +29,7 @@ final class GalleryPages {
             case CUSTOM -> new CustomPicturesPage();
             case ITEMS -> new ItemsPage();
             case PERFORMANCE -> new PerformancePage();
+            case TOOLTIPS -> new TooltipsPage();
             default -> null;
         };
     }

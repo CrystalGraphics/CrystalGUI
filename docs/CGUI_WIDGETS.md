@@ -1112,6 +1112,7 @@ static final CgCustomPicture RADAR = CgCustomPicture.of("mymod:radar")
 
 panel.append(new PictureView(RADAR));      // 64 x 64 by default
 slot.append(new PictureView(CgItemIcons.of(stack)));   // an item's icon from the shared atlas
+tip.append(new PictureView(CgTooltipPicture.of(stack)));    // sized by the picture: pictureview.tip { width: auto; height: auto }
 view.picture(OTHER);                       // swap it; null shows nothing
 ```
 

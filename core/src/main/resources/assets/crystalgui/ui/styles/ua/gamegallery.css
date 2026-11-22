@@ -124,6 +124,33 @@ gamegallery .gg-pair {
     border-color: var(--border-subtle, #3a3d44);
 }
 
+gamegallery .gg-slot {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+gamegallery pictureview.gg-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+gamegallery pictureview.gg-tip {
+    width: auto;
+    height: auto;
+}
+
+gamegallery .gg-themed-tip {
+    flex-direction: column;
+    padding: 6px;
+    gap: 2px;
+    border-radius: 4px;
+    background-color: var(--surface-overlay, #1b1d22);
+    border-width: 1px;
+    border-color: var(--border-subtle, #3a3d44);
+}
+
 gamegallery .gg-search {
     width: 240px;
 }
