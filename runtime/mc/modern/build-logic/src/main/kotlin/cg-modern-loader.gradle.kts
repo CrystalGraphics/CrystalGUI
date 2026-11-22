@@ -660,7 +660,7 @@ tasks.withType<JavaExec>().matching { it.name == "runServer" }.configureEach {
     usesService(smokePortLock)
 
     // CrystalGraphics' server test (the stack, no client class loaded), then CrystalGUI's half.
-    systemProperty("crystalgraphics.gauntlet", "crystalgraphics:server,crystalgui:server")
+    systemProperty("crystalgraphics.gauntlet", "crystalgraphics:server,crystalgraphics:values,crystalgui:server")
     systemProperty("crystalgraphics.gauntlet.out", serverSmokeDir.get().asFile.absolutePath)
 
     // The dedicated server otherwise opens a Swing console; a check that needs a window closed is not a

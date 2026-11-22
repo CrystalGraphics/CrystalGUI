@@ -72,7 +72,7 @@ def smoke(java, mc):
     if os.path.exists(report):
         os.remove(report)
     try:
-        subprocess.run([java, "-Xmx2G", "-Dcrystalgraphics.gauntlet=crystalgraphics:server,crystalgui:server",
+        subprocess.run([java, "-Xmx2G", "-Dcrystalgraphics.gauntlet=crystalgraphics:server,crystalgraphics:values,crystalgui:server",
                         "-Dcrystalgraphics.gauntlet.out=" + out, "-jar", server, "nogui"],
                        cwd=d, capture_output=True, timeout=400)
     except subprocess.TimeoutExpired:

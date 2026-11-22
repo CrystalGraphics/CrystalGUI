@@ -466,7 +466,7 @@ tasks.named<JavaExec>("runServer") {
 
     if (serverSmokeRequested || providers.gradleProperty("cgServerSmoke").isPresent) {
         // CrystalGraphics' server test (the stack, no client class loaded), then CrystalGUI's half.
-        systemProperty("crystalgraphics.gauntlet", "crystalgraphics:server,crystalgui:server")
+        systemProperty("crystalgraphics.gauntlet", "crystalgraphics:server,crystalgraphics:values,crystalgui:server")
         systemProperty("crystalgraphics.gauntlet.out", serverSmokeDir.get().asFile.absolutePath)
 
         // No -Xlog:class+load here, unlike the 1.20.x task: that is a Java 9+ flag and this run is on
