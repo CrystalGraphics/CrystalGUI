@@ -397,6 +397,15 @@ public class StylePropertyRegistry {
     public static final StyleProperty<StyleColor> TEXT_STROKE_COLOR =
              create(new StyleColorProperty("text-stroke-color", StyleColor.CURRENT)).setInheritable(true);
     /**
+     * A drawn line's colour, SVG's {@code stroke}: what an element that draws lines (a scene marker) strokes them with.
+     * Inherited, initially {@code currentcolor}.
+     */
+    public static final StyleProperty<StyleColor> STROKE =
+            create(new StyleColorProperty("stroke", StyleColor.CURRENT)).setInheritable(true);
+    /** A drawn line's width in pixels on screen, SVG's {@code stroke-width}: inherited, initially 1px. */
+    public static final StyleProperty<LengthPercent> STROKE_WIDTH =
+            create(new LengthPercentProperty("stroke-width", LengthPercent.px(1f))).setInheritable(true);
+    /**
      * The glyphs' own fill, the web's {@code -webkit-text-fill-color}: inherited, initially
      * {@code currentcolor}. {@code transparent} with a {@code text-stroke} is hollow text.
      */

@@ -39,7 +39,7 @@ dockarea:focus-visible,
 dockgroup:focus-visible,
 graphview:focus-visible,
 canvasview:focus-visible,
-vfxviewport:focus-visible,
+sceneview:focus-visible,
 /* A Name is per class: a subclass does not answer to its parent's tag, so both are listed. */
 surface:focus-visible,
 buildersurface:focus-visible,

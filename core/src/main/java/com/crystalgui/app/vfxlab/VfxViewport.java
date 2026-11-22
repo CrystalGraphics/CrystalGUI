@@ -1,217 +1,113 @@
 package com.crystalgui.app.vfxlab;
 
-import com.crystalgraphics.render.scene.CgScene;
-import com.crystalgraphics.render.view.CgView;
-import com.crystalgraphics.api.texture.CgTexture;
-import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgraphics.platform.input.CgModifiers;
-import com.crystalgraphics.vfx.CgVfxSystem;
-import com.crystalgui.render.CgUiPaintContext;
-import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.Name;
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.input.FocusPolicy;
-import com.crystalgui.ui.service.Drag;
-import com.crystalgui.ui.service.Input;
-import com.crystalgui.widget.text.UIText;
-import org.joml.Matrix4f;
-
-import javax.annotation.Nullable;
 import java.util.Locale;
 
+import org.joml.Vector3f;
+
+import com.crystalgraphics.render.scene.CgScene;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.widget.scene.SceneCamera;
+import com.crystalgui.widget.scene.SceneNavigation;
+import com.crystalgui.widget.scene.SceneView;
+import com.crystalgui.widget.text.UIText;
+
 /**
- * The lab's 3D view: a view of the lab's own scene, drawn whole from a camera of its own into textures this element
- * paints.
- * It moves as Roblox Studio's and Unity's scene views do: drag looks around, the wheel dollies, and once clicked WASD
- * flies where it looks, Space up and Shift down. {@link VfxLab} owns it.
+ * The lab's 3D view: a {@link SceneView} of the lab's own scene, flying as Unreal's and Unity's scene views do (drag
+ * looks around, the wheel dollies, W, A, S and D fly once it has focus, Q and E down and up, Ctrl faster), with the
+ * world's axes top right and the frame rate and particles top left. {@link VfxLab} owns it and ticks its scene.
  */
-final class VfxViewport extends UIElement {
+final class VfxViewport extends SceneView {
 
-    static final Name NAME = Name.of("vfxviewport");
+    static final String CLASS = "lab-viewport";
 
-    private static final float LOOK_PER_PIXEL = 0.005f;
-    private static final float PITCH_LIMIT = 1.55f;
-    /** Metres a second. */
-    private static final float FLY_SPEED = 12f;
-    /** Ctrl's multiple of the speed. */
-    private static final float SPRINT = 4f;
-    /** Metres a wheel notch. */
-    private static final float DOLLY = 2f;
-
-    /** materials/grid.shader's grey, what the picture is cleared to. */
-    private static final int GRID_GREY = 0xFF3D3D3D;
+    /** Where it opens: the eye from the lab's origin, looking back at it. */
+    private static final float START_X = 10f, START_Y = 4f, START_Z = 14f;
     /** Nanoseconds the frame rate is counted over. */
     private static final long FPS_WINDOW = 500_000_000L;
-    private static final float START_YAW = 0.62f, START_PITCH = -0.23f;
-    private static final float START_X = 10f, START_Y = 4f, START_Z = 14f;
     /** The axis gizmo's centre from the top-right corner, and its arms' length. */
     private static final float GIZMO_INSET = 30f, GIZMO_ARM = 18f;
     /** x red, y blue, z green, as the grid draws its axes. */
     private static final int[] GIZMO_COLORS = {0xFFFF3352, 0xFF4F8DFF, 0xFF8CDB00};
 
-    private final Matrix4f view = new Matrix4f(), projection = new Matrix4f();
-    private final Matrix4f hostProjection = new Matrix4f();
-    /** The lab's scene as this element shows it: its own camera, histories and textures. */
-    private final CgView labView;
-    /** Yaw 0 looks along -z; positive pitch looks up. Opens on the point {@link #draw} is given, from 18 m away. */
-    private volatile float yaw = START_YAW, pitch = START_PITCH, aspect = 1f;
-    /** The eye, from the point {@link #draw} is given. */
-    private volatile float eyeX = START_X, eyeY = START_Y, eyeZ = START_Z;
-    private float dragYaw, dragPitch;
-    @Nullable
-    private volatile CgTexture picture;
+    private final double originY;
     private final UIText stats = new UIText("");
-    private long fpsSince, fpsDraws;
-    private volatile int fps, particles;
+    private long fpsSince, lastVersion = Long.MIN_VALUE;
+    private int fpsDraws, fps;
+    private volatile int particles;
 
-    /** The lab's view of {@code scene}. */
-    VfxViewport(CgScene scene) {
-        labView = CgView.of(scene);
-        super(NAME);
-        setFocusPolicy(FocusPolicy.CLICK);
-        UIText hint = new UIText("Drag to look  ·  click, then WASD to fly, Ctrl to sprint  ·  Space / Shift up and down  ·  wheel to dolly");
+    /** The lab's view of {@code scene}, about the lab's origin at height {@code originY}. */
+    VfxViewport(CgScene scene, double originY) {
+        super(scene);
+        this.originY = originY;
+        addClass(CLASS);
+        navigation().set(SceneNavigation.FLY);
+        UIText hint = new UIText("Drag to look  ·  click, then WASD to fly, Q / E down and up, Ctrl faster  ·  wheel to dolly");
         hint.addClass("lab-hint");
         hint.setHitTest(false);
         stats.addClass("lab-stats");
         stats.setHitTest(false);
         append(hint, stats);
-        onMouseDown.attachListener((element, event) -> {
-            // Space on the focused viewport is flying up, not a press: no drag no pointer will end.
-            if (event.getDetail() == Input.KEYBOARD_DETAIL) return;
-            document().focus().requestFocus(this);
-            dragYaw = yaw;
-            dragPitch = pitch;
-            Drag.start(this, event.getPosition().x(), event.getPosition().y(), new Drag.Listener() {
-                @Override
-                public void onDragUpdate(float x, float y, float startX, float startY, float deltaX, float deltaY) {
-                    yaw = dragYaw - deltaX * LOOK_PER_PIXEL;
-                    pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, dragPitch - deltaY * LOOK_PER_PIXEL));
-                }
+        resetCamera();
+        onConnected(() -> {
+            UIDocument document = document();
+            if (document != null) document.animation().every(this, delta -> {
+                count();
+                stats.setText(String.format(Locale.ROOT, "%d fps  ·  %,d particles", fps, particles));
+                return true;
             });
-            event.stopPropagation();
-        }, false, true);
-        onMouseScroll.attachListener((element, event) -> {
-            // A positive notch is the wheel rolled down: back.
-            move(event.getScroll() > 0 ? -DOLLY : DOLLY, 0f, 0f);
-            event.stopPropagation();
-        }, false, true);
-        // The picture moves every frame, which the tree cannot see.
-        onConnected(() -> document().animation().every(this, delta -> {
-            if (isFocused()) fly(delta);
-            stats.setText(String.format(Locale.ROOT, "%d fps  ·  %,d particles", fps, particles));
-            repaint();
-            return true;
-        }));
+        });
     }
 
-    /** Puts the eye back where the viewport opened. */
+    /** Puts the eye back where the viewport opened, looking at the lab's origin. */
     void resetCamera() {
-        yaw = START_YAW;
-        pitch = START_PITCH;
-        eyeX = START_X;
-        eyeY = START_Y;
-        eyeZ = START_Z;
+        SceneCamera c = camera();
+        float d = (float) Math.sqrt(START_X * START_X + START_Y * START_Y + START_Z * START_Z);
+        c.target().set(new Vector3f(0f, (float) originY, 0f));
+        c.distance().set(d);
+        c.yaw().set((float) Math.atan2(START_X, START_Z));
+        c.pitch().set((float) Math.asin(START_Y / d));
     }
 
-    /** Ctrl+W and the rest are sprinting while the viewport has focus, never the keymap's chords. */
-    @Override
-    public boolean claimsChord(int key, int modifiers) {
-        return key == CgKeyCodes.KEY_W || key == CgKeyCodes.KEY_A || key == CgKeyCodes.KEY_S || key == CgKeyCodes.KEY_D
-                || key == CgKeyCodes.KEY_SPACE || key == CgKeyCodes.KEY_LSHIFT;
+    /** The particles its view drew last frame: the lab reads them on the render thread. */
+    void particles(int count) {
+        particles = count;
     }
 
-    /** Moves the eye on the held keys. */
-    private void fly(float delta) {
-        float step = FLY_SPEED * delta * (CgModifiers.hasCtrl(Input.modifiersNow()) ? SPRINT : 1f);
-        move(axis(CgKeyCodes.KEY_W, CgKeyCodes.KEY_S) * step, axis(CgKeyCodes.KEY_D, CgKeyCodes.KEY_A) * step,
-                axis(CgKeyCodes.KEY_SPACE, CgKeyCodes.KEY_LSHIFT) * step);
+    /** Where the eye is, absolute: the lab keeps its floor and sky about it. */
+    Vector3f eye() {
+        return camera().eye(new Vector3f());
     }
 
-    /** Moves the eye: {@code forward} where it looks, {@code right} level to its right, {@code up} straight up. */
-    private void move(float forward, float right, float up) {
-        float sinYaw = (float) Math.sin(yaw), cosYaw = (float) Math.cos(yaw);
-        float cosPitch = (float) Math.cos(pitch), sinPitch = (float) Math.sin(pitch);
-        eyeX += -sinYaw * cosPitch * forward + cosYaw * right;
-        eyeY += sinPitch * forward + up;
-        eyeZ += -cosYaw * cosPitch * forward - sinYaw * right;
+    /** Frees its view's picture. On the render thread. */
+    void release() {
+        view().releasePicture();
     }
 
-    private static float axis(int positive, int negative) {
-        return (Input.isKeyDownNow(positive) ? 1f : 0f) - (Input.isKeyDownNow(negative) ? 1f : 0f);
-    }
-
-    /**
-     * Draws the lab's scene from the eye, relative to ({@code x}, {@code y}, {@code z}), into the lab view's picture, on
-     * the render thread after the frame's own world. {@code width} x {@code height} is the window's: the view renders at
-     * it and is scaled into the element.
-     */
-    void draw(int width, int height, double x, double y, double z) {
-        if (width <= 0 || height <= 0) return;
-        long now = System.nanoTime();
+    // Each drawing of its view is a frame: counted over half a second
+    private void count() {
+        long version = paintedVersion(), now = System.nanoTime();
+        if (version == lastVersion) return;
+        lastVersion = version;
         if (++fpsDraws == 1) fpsSince = now;
         if (now - fpsSince >= FPS_WINDOW) {
             fps = Math.round((fpsDraws - 1) * 1e9f / (now - fpsSince));
             fpsDraws = 1;
             fpsSince = now;
         }
-
-        double atX = x + eyeX, atY = y + eyeY, atZ = z + eyeZ;
-        float cosPitch = (float) Math.cos(pitch);
-        view.setLookAt(0f, 0f, 0f, (float) -Math.sin(yaw) * cosPitch, (float) Math.sin(pitch),
-                (float) -Math.cos(yaw) * cosPitch, 0f, 1f, 0f);
-
-        hostProjection.set(CgView.main().camera().projection());
-        // The host's projection keeps its field of view and depth convention; only the aspect is the element's.
-        if (hostProjection.m00() != 0f) {
-            projection.set(hostProjection).m00(hostProjection.m00() * width / height / aspect);
-        } else {
-            projection.setPerspective((float) Math.toRadians(60), aspect, 0.05f, 1000f);
-        }
-
-        labView.camera().set(atX, atY, atZ, view, projection);
-        // Under the lab scene's environment and clock, on materials/grid.shader's grey
-        picture = labView.renderPicture(width, height, GRID_GREY);
-        particles = CgVfxSystem.particlesDrawn(labView);
-    }
-
-    /** The lab's view: its flags and overrides are the lab's own, never the game's. */
-    CgView view() {
-        return labView;
-    }
-
-    /** Where the eye is, from the point {@link #draw} is given. */
-    float eyeX() {
-        return eyeX;
-    }
-
-    float eyeY() {
-        return eyeY;
-    }
-
-    float eyeZ() {
-        return eyeZ;
-    }
-
-    /** Frees the lab view's picture. On the render thread. */
-    void release() {
-        picture = null;
-        labView.releasePicture();
     }
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
         super.paintContent(ctx, box);
-        float w = box.width(), h = box.height();
-        if (w <= 0f || h <= 0f) return;
-        aspect = w / h;
-        CgTexture texture = picture;
-        // v flipped: a picture's origin is bottom-left.
-        if (texture != null) ctx.canvas().box(0f, 0f, w, h).fill(texture).region(0f, 1f, 1f, 0f).draw();
-        paintGizmo(ctx, w - GIZMO_INSET, GIZMO_INSET);
+        float w = box.width();
+        if (w > 0f) paintGizmo(ctx, w - GIZMO_INSET, GIZMO_INSET);
     }
 
     /** The world's axes as the eye sees them, from ({@code cx}, {@code cy}). */
     private void paintGizmo(CgUiPaintContext ctx, float cx, float cy) {
+        float yaw = camera().yaw().get(), pitch = -camera().pitch().get();
         float sinYaw = (float) Math.sin(yaw), cosYaw = (float) Math.cos(yaw);
         float sinPitch = (float) Math.sin(pitch), cosPitch = (float) Math.cos(pitch);
         // Each axis on the eye's right and up: right is (cos yaw, 0, -sin yaw), up is right x forward.

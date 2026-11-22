@@ -29,7 +29,7 @@ gamegallery .gg-header {
     flex-shrink: 0;
     padding-left: 16px;
     padding-right: 16px;
-    border-bottom: 1px var(--border, #2B2D30);
+    border-bottom: 1px var(--border-base, #2B2D30);
 }
 
 gamegallery .gg-title {
@@ -50,7 +50,7 @@ gamegallery .gg-pages {
     width: 220px;
     flex-shrink: 0;
     padding: 8px;
-    border-right: 1px var(--border, #2B2D30);
+    border-right: 1px var(--border-base, #2B2D30);
 }
 
 gamegallery .gg-page {
@@ -59,7 +59,7 @@ gamegallery .gg-page {
 }
 
 gamegallery .gg-page.gg-current {
-    background-color: var(--accent-subtle, #2E436E);
+    background-color: var(--accent-soft, #2E436E);
 }
 
 gamegallery .gg-content {
@@ -86,12 +86,12 @@ gamegallery .gg-card {
     gap: 6px;
     padding: 8px;
     background-color: var(--panel-bg, #1E1F22);
-    border: 1px var(--border, #2B2D30);
+    border: 1px var(--border-base, #2B2D30);
 }
 
 gamegallery .gg-caption {
     font-size: 16px;
-    color: var(--text-secondary, #9DA0A8);
+    color: var(--fg-secondary, #9DA0A8);
 }
 
 gamegallery .gg-grid {
@@ -121,7 +121,7 @@ gamegallery .gg-pair {
     gap: 2px;
     padding: 2px;
     border-width: 1px;
-    border-color: var(--border-subtle, #3a3d44);
+    border-color: var(--border-base, #3a3d44);
 }
 
 gamegallery .gg-slot {
@@ -148,7 +148,7 @@ gamegallery .gg-themed-tip {
     border-radius: 4px;
     background-color: var(--surface-overlay, #1b1d22);
     border-width: 1px;
-    border-color: var(--border-subtle, #3a3d44);
+    border-color: var(--border-base, #3a3d44);
 }
 
 gamegallery pictureview.gg-entity {
@@ -203,7 +203,7 @@ gamegallery .gg-status.gg-fail {
 
 gamegallery .gg-status.gg-skipped,
 gamegallery .gg-status.gg-not-run {
-    color: var(--text-secondary, #9DA0A8);
+    color: var(--fg-secondary, #9DA0A8);
 }
 
 gamegallery .gg-check-id {
@@ -214,5 +214,30 @@ gamegallery .gg-check-id {
 gamegallery .gg-check-value {
     width: 0px;
     flex-grow: 1;
-    color: var(--text-secondary, #9DA0A8);
+    color: var(--fg-secondary, #9DA0A8);
+}
+
+/* Scenes: a guidebook and an editor side by side, small enough for an 854 x 480 game window */
+gamegallery sceneview.gg-guidebook {
+    width: 220px;
+    height: 200px;
+    flex-shrink: 0;
+}
+
+gamegallery sceneview.gg-editor {
+    width: 360px;
+    height: 220px;
+    flex-shrink: 0;
+}
+
+gamegallery .gg-column {
+    flex-direction: column;
+    gap: 6px;
+}
+
+gamegallery .gg-shelf {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: 360px;
 }

@@ -16,7 +16,7 @@ public enum GalleryPage {
     ENTITIES("Entities", "NR4", true),
     BLOCKS("Blocks", "NR4", true),
     WORLD("In the world", "NR5", false),
-    SCENES("Scenes", "NR6", false),
+    SCENES("Scenes", "NR8", true),
     PERFORMANCE("Performance", "NR2", true);
 
     private final String title, step;

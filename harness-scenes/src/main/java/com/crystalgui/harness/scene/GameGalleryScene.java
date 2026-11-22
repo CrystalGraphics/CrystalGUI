@@ -18,6 +18,7 @@ import com.crystalgui.screen.CgUiScreen;
  * <pre>
  * --mode=game-gallery -Dcrystalgui.gallery.page=checks   // the page shown; custom by default
  * -Dcrystalgui.gallery.run=false                         // open it without running the checks
+ * -Dcrystalgui.gallery.maximised=true                    // its window maximised: every page whole in a capture
  * </pre>
  */
 public final class GameGalleryScene implements InteractiveSceneLifecycle {
@@ -28,10 +29,12 @@ public final class GameGalleryScene implements InteractiveSceneLifecycle {
         ctx.getCamera3D().setPitch(-8f);
         GalleryPage page = GalleryPage.valueOf(System.getProperty("crystalgui.gallery.page", "custom").toUpperCase(Locale.ROOT));
         boolean run = !"false".equals(System.getProperty("crystalgui.gallery.run"));
+        boolean maximised = Boolean.getBoolean("crystalgui.gallery.maximised");
         ctx.getUi().openAtStart(() -> {
             Desktop desktop = CgUiScreen.desktop();
             GameGallery.Instance gallery = desktop == null ? null : GameGallery.openOn(desktop);
             if (gallery == null) return;
+            if (maximised) gallery.mainWindow().maximise();
             if (run) gallery.panel().runChecks();
             gallery.panel().show(page);
         });

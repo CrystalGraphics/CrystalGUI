@@ -2,7 +2,7 @@
 
 > Reference for `widget/`, in three tiers a build checks (`LayeringTest`): `control`, `display`, `text` and `scroll`
 > name nothing above them; `overlay`, `layout` and `dnd` name only those and each other; everything else
-> (`collection`, `composite`, `config`, `canvas`, `surface`, `graph`, `texteditor`) may name any widget. **A widget's
+> (`collection`, `composite`, `config`, `canvas`, `scene`, `surface`, `graph`, `texteditor`) may name any widget. **A widget's
 > tier is what it composes**, not what it is: `Dropdown` holds a `Menu`, so it cannot be in `control`.
 >
 > Companions: `CGUI_STYLE_RENDER_PIPELINE.md` (the cascade and painting), `CGUI_SERVER_AND_SERIALIZATION.md` (how
@@ -105,6 +105,7 @@ StyleGroup.importantPipeline(getStyle().getGeneralGroup(), g -> g.display(NONE))
 | `:enabled` / `:disabled` | `isEnabled()` |
 | `:checked` | `isChecked()` |
 | `:blank` | `isBlank()` |
+| `:occluded` | `isOccluded()`: behind something in a 3D view (`SceneMarker`) |
 | `:invalid` | `isInvalid()` |
 | `:hover` | `isHovered()` |
 | `:active` | `isPressed()` |
@@ -1125,6 +1126,75 @@ view.picture(OTHER);                       // swap it; null shows nothing
   paint, and it tells the picture it is shown every frame it is laid out, so a still one is never given back while
   visible and a hidden one (no box) lets its picture go.
 - A renderer that throws shows Minecraft's missing texture there; nothing else on the page is affected.
+
+## 12h. `SceneView` — 3D scenes with Minecraft's objects (`widget.scene`)
+
+One widget from a guidebook's multiblock to a structure editor: a scene of yours and its pocket level (CrystalGraphics'
+`docs/MINECRAFT_OBJECTS.md` § 9) through a camera the pointer moves. Minecraft draws the level's blocks; your meshes,
+lights and entities stand among them. While it holds nothing of yours, Minecraft draws it alone and it draws again only
+when something changes.
+
+```java
+SceneView tower = new SceneView();                                  // orbit by dragging, the wheel dollies
+tower.structure("mymod:tower");                                     // data/mymod/structure/tower.nbt, placed and framed
+tower.layers().set(SceneView.Layers.upTo(2));                       // a guidebook's layer by layer
+tower.turn().set(0.35f);                                            // a turntable, radians a second
+tower.cycle(new CgBlockPos(2, 0, 2), CgBlockState.parse("minecraft:oak_planks"), CgBlockState.parse("minecraft:spruce_planks"));
+tower.append(SceneMarker.block(new CgBlockPos(2, 3, 4)).content(new UIText("The window")));   // shown on hover
+```
+
+```json
+{ "kind": "sceneview", "state": { "structure": "mymod:tower", "layers": 2, "view": "isometric", "turn": 20 },
+  "children": [ { "kind": "scenemarker", "state": { "block": "2 3 4" },
+                  "children": [ { "kind": "text", "state": { "text": "The window" } } ] } ] }
+```
+
+An editor:
+
+```java
+SceneView editor = new SceneView();
+editor.navigation().set(SceneNavigation.BLENDER);                  // or BLOCKBENCH, FLY, a builder of your own
+editor.editedIn(undo);                                              // each tool's edit one undo step
+toolbar.append(SceneToolButton.of(editor, new SelectTool(), "select"),
+        SceneToolButton.of(editor, new TransformTool(), "move"),         // the gizmo on the selection; G, R, S
+        SceneToolButton.of(editor, new BlockPlaceTool(brush), "place"),  // a ghost where it would go
+        SceneToolButton.of(editor, new BlockBreakTool(), "break"),
+        SceneToolButton.of(editor, new BlockPickTool(brush), "pick"),
+        SceneToolButton.of(editor, new BoxFillTool(brush), "fill"));     // drag a box; Enter fills, Escape drops
+editor.onPick.connect(hit -> inspector.show(hit));                  // a press no tool took: SceneHit.Block or .Component
+CgHostThread.RENDER.run(() -> editor.scene().pointLight().at(1, 3, 1).intensity(4f).spawn());   // lights the blocks
+CgNbtCompound saved = editor.level().copy().toNbt();                // vanilla's structure file
+```
+
+```css
+sceneview::part(hover) { outline: 2px solid #00000066; }        /* vanilla's block outline */
+sceneview::part(selection) { outline: 2px solid #FFAA00FF; }
+sceneview::part(camera) { transition: all 250ms ease-out; }      /* frame() and view() move over it */
+sceneview::part(cycle) { transition: all 1s linear; }            /* each cycled block's time */
+scenemarker { stroke: #FFFFFFFF; stroke-width: 1.5px; }          /* its outline, screen pixels at any distance */
+scenemarker:occluded { opacity: 0.35; }
+```
+
+| Type | Is |
+|---|---|
+| `SceneView` | the widget: `scene()`, `level()` (made on first ask), `camera()`, `navigation()`, `tool()`, `selection()`, `hovered()`, `onPick`, `layers()`, `turn()`, `cycle`, `editedIn` |
+| `SceneCamera` | an orbit camera of `Property`s (target, distance, yaw, pitch, projection, fov, damping); `frame()`, `frame(selection)`, `view(View)`; three.js's `OrbitControls`, ported |
+| `SceneNavigation` | which drag orbits, pans, dollies or looks: `ORBIT` (a new view's), `BLENDER`, `BLOCKBENCH`, `FLY`, `builder()`. Every map takes Blender's numpad views, Home and numpad period |
+| `SceneMarker` | an element at a block, box, line or point: a hotspot whose children are its label, `:hover`, `:occluded`, `.pinned` |
+| `SceneHit` | `Block` (position, face, state, outline, point) or `Component`, with the press's button and modifiers |
+| `SceneSelection` | components and blocks; `bounds()` |
+| `widget.scene.tool` | `SceneTool` (Unreal's tool shape: begin, hover, press, drag, release, key, end), `SceneToolContext` (edits as undo steps, previews, the ray), `ScenePreview`, `TransformGizmo` (three.js's `TransformControls`), the six tools, `SceneToolButton` |
+
+- **The scene is the render thread's**: spawn and move your components there (`CgHostThread.RENDER.run`); tools change
+  the level and scene through `SceneToolContext`, which records each edit's undo.
+- **A press is picked on the render thread** and reaches the tool a frame later; its drags and release follow it in order.
+  `pick(x, y, answer)` asks the same of any point.
+- **Its level is made on first ask**; where pocket levels cannot exist (1.7.10, 1.13.2, a dedicated server) `level()`
+  throws with the reason and the view shows its scene alone. The harness runs it on a stand-in host.
+- **Several views of one scene**: `new SceneView(editor.scene())`, each with its own camera. The view that made a scene
+  ticks its clock.
+- The Game Gallery's Scenes page (`app.gamegallery.ScenesPage`) is the worked example and its checks: a guidebook tower
+  from `assets/crystalgui/gallery/tower.cgui` and an editor with every tool.
 
 ## 13. Harness scenes
 

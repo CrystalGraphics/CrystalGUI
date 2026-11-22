@@ -3027,7 +3027,6 @@ com/crystalgui/app/vfxlab/VfxLab
   field public,static,final WINDOW_KEY Ljava/lang/String;
   method public <init> ()V
   method public delete ()V
-  method public drawViewport (II)V
   method public render (D)V
 com/crystalgui/core/CrystalGuiCore
   access public
@@ -9481,8 +9480,12 @@ com/crystalgui/style/GeneralGroup
   method public scrollDuration (F)Lcom/crystalgui/style/GeneralGroup;
   method public selectionColor ()I
   method public selectionColor (I)Lcom/crystalgui/style/GeneralGroup;
+  method public stroke ()I
+  method public stroke (I)Lcom/crystalgui/style/GeneralGroup;
   method public strokeAlign ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public strokeAlign (Lcom/crystalgui/style/property/visual/text/StrokeAlign;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeWidth ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public strokeWidth (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public textAlign ()Lcom/crystalgui/style/property/visual/text/TextAlign;
   method public textAlign (Lcom/crystalgui/style/property/visual/text/TextAlign;)Lcom/crystalgui/style/GeneralGroup;
   method public textOffsetX ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
@@ -9706,6 +9709,7 @@ com/crystalgui/style/PseudoClasses
   field public,static,final FOCUS_WITHIN Lcom/crystalgui/style/PseudoClasses;
   field public,static,final HOVER Lcom/crystalgui/style/PseudoClasses;
   field public,static,final INVALID Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final OCCLUDED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final OPEN Lcom/crystalgui/style/PseudoClasses;
   field public,static,final ROOT Lcom/crystalgui/style/PseudoClasses;
   method public applies (Lcom/crystalgui/style/Styleable;)Z
@@ -9816,6 +9820,7 @@ com/crystalgui/style/Styleable
   implements com/crystalgui/style/StyleScope
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
+  method public isOccluded ()Z
   method public isOpen ()Z
   method public isRoot ()Z
   method public matchesType (Ljava/lang/String;)Z
@@ -10056,7 +10061,9 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SELECTION_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
@@ -17512,6 +17519,368 @@ com/crystalgui/widget/overlay/Tooltip
   method public showAfterDelay (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
+com/crystalgui/widget/scene/SceneCamera
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public camera (F)Lcom/crystalgraphics/camera/CgCamera;
+  method public damping ()Lcom/crystalgui/core/property/Property;
+  method public distance ()Lcom/crystalgui/core/property/Property;
+  method public eye (Lorg/joml/Vector3f;)Lorg/joml/Vector3f;
+  method public fov ()Lcom/crystalgui/core/property/Property;
+  method public frame ()V
+  method public frame (Lcom/crystalgraphics/shape/bounds/CgAABBc;)V
+  method public frame (Lcom/crystalgui/widget/scene/SceneSelection;)V
+  method public pitch ()Lcom/crystalgui/core/property/Property;
+  method public project (DDDFFLorg/joml/Vector3f;)Z
+  method public projection ()Lcom/crystalgui/core/property/Property;
+  method public ray (FFFFLorg/joml/Vector3f;Lorg/joml/Vector3f;)V
+  method public target ()Lcom/crystalgui/core/property/Property;
+  method public toggleProjection ()V
+  method public view (Lcom/crystalgui/widget/scene/SceneCamera$View;)V
+  method public worldPerPixel (DDDF)F
+  method public yaw ()Lcom/crystalgui/core/property/Property;
+com/crystalgui/widget/scene/SceneCamera$Projection
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ORTHOGRAPHIC Lcom/crystalgui/widget/scene/SceneCamera$Projection;
+  field public,static,final PERSPECTIVE Lcom/crystalgui/widget/scene/SceneCamera$Projection;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneCamera$Projection;
+  method public,static values ()[Lcom/crystalgui/widget/scene/SceneCamera$Projection;
+com/crystalgui/widget/scene/SceneCamera$View
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BACK Lcom/crystalgui/widget/scene/SceneCamera$View;
+  field public,static,final BOTTOM Lcom/crystalgui/widget/scene/SceneCamera$View;
+  field public,static,final FRONT Lcom/crystalgui/widget/scene/SceneCamera$View;
+  field public,static,final ISOMETRIC Lcom/crystalgui/widget/scene/SceneCamera$View;
+  field public,static,final LEFT Lcom/crystalgui/widget/scene/SceneCamera$View;
+  field public,static,final RIGHT Lcom/crystalgui/widget/scene/SceneCamera$View;
+  field public,static,final TOP Lcom/crystalgui/widget/scene/SceneCamera$View;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneCamera$View;
+  method public,static values ()[Lcom/crystalgui/widget/scene/SceneCamera$View;
+com/crystalgui/widget/scene/SceneHit
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract button ()I
+  method public,abstract describe ()Ljava/lang/String;
+  method public,abstract distance ()D
+  method public,abstract modifiers ()I
+  method public,abstract pressed (II)Lcom/crystalgui/widget/scene/SceneHit;
+  method public,abstract x ()D
+  method public,abstract y ()D
+  method public,abstract z ()D
+com/crystalgui/widget/scene/SceneHit$Block
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/widget/scene/SceneHit
+  method public <init> (Lcom/crystalgraphics/mc/level/CgBlockPos;Lcom/crystalgraphics/mc/level/CgDirection;Lcom/crystalgraphics/mc/block/CgBlockState;Ljava/util/List;DDDDII)V
+  method public beside ()Lcom/crystalgraphics/mc/level/CgBlockPos;
+  method public button ()I
+  method public describe ()Ljava/lang/String;
+  method public distance ()D
+  method public face ()Lcom/crystalgraphics/mc/level/CgDirection;
+  method public modifiers ()I
+  method public outline ()Ljava/util/List;
+  method public pos ()Lcom/crystalgraphics/mc/level/CgBlockPos;
+  method public pressed (II)Lcom/crystalgui/widget/scene/SceneHit$Block;
+  method public state ()Lcom/crystalgraphics/mc/block/CgBlockState;
+  method public x ()D
+  method public y ()D
+  method public z ()D
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/widget/scene/SceneHit$Component
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/widget/scene/SceneHit
+  method public <init> (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;DDDDII)V
+  method public button ()I
+  method public component ()Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;
+  method public describe ()Ljava/lang/String;
+  method public distance ()D
+  method public modifiers ()I
+  method public pressed (II)Lcom/crystalgui/widget/scene/SceneHit$Component;
+  method public x ()D
+  method public y ()D
+  method public z ()D
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/widget/scene/SceneMarker
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final BLOCK Lcom/crystalgui/ui/contract/State;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final PINNED_STATE Lcom/crystalgui/ui/contract/State;
+  field public,static,final POINT Lcom/crystalgui/ui/contract/State;
+  method protected disconnected ()V
+  method public <init> ()V
+  method public at (Lcom/crystalgraphics/mc/level/CgBlockPos;)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public block ()Lcom/crystalgraphics/mc/level/CgBlockPos;
+  method public content ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public isOccluded ()Z
+  method public isPinned ()Z
+  method public pinned (Z)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public,static block (Lcom/crystalgraphics/mc/level/CgBlockPos;)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public,static box (Lcom/crystalgraphics/shape/bounds/CgAABBc;)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public,static line (DDDDDD)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public,static point (DDD)Lcom/crystalgui/widget/scene/SceneMarker;
+com/crystalgui/widget/scene/SceneNavigation
+  access public,final
+  extends java/lang/Object
+  field public,static,final BLENDER Lcom/crystalgui/widget/scene/SceneNavigation;
+  field public,static,final BLOCKBENCH Lcom/crystalgui/widget/scene/SceneNavigation;
+  field public,static,final FLY Lcom/crystalgui/widget/scene/SceneNavigation;
+  field public,static,final ORBIT Lcom/crystalgui/widget/scene/SceneNavigation;
+  method public drag (IIZ)Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+  method public flies ()Z
+  method public,static builder ()Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
+com/crystalgui/widget/scene/SceneNavigation$Action
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final DOLLY Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+  field public,static,final LOOK Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+  field public,static,final ORBIT Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+  field public,static,final PAN Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+  method public,static values ()[Lcom/crystalgui/widget/scene/SceneNavigation$Action;
+com/crystalgui/widget/scene/SceneNavigation$Builder
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public build ()Lcom/crystalgui/widget/scene/SceneNavigation;
+  method public drag (Lcom/crystalgui/widget/scene/SceneNavigation$Action;II)Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
+  method public dragOverNothing (Lcom/crystalgui/widget/scene/SceneNavigation$Action;II)Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
+  method public flies ()Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
+com/crystalgui/widget/scene/SceneSelection
+  access public,final
+  extends java/lang/Object
+  field public,final changed Lcom/crystalgui/core/signal/Signal$Action;
+  method public <init> ()V
+  method public add (Lcom/crystalgraphics/mc/level/CgBlockPos;)Lcom/crystalgui/widget/scene/SceneSelection;
+  method public add (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;)Lcom/crystalgui/widget/scene/SceneSelection;
+  method public blocks ()Ljava/util/List;
+  method public bounds ()Lcom/crystalgraphics/shape/bounds/CgAABBc;
+  method public clear ()Lcom/crystalgui/widget/scene/SceneSelection;
+  method public components ()Ljava/util/List;
+  method public contains (Lcom/crystalgraphics/mc/level/CgBlockPos;)Z
+  method public contains (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;)Z
+  method public isEmpty ()Z
+  method public remove (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;)Lcom/crystalgui/widget/scene/SceneSelection;
+  method public set ([Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;)Lcom/crystalgui/widget/scene/SceneSelection;
+  method public setBlocks (Ljava/util/Collection;)Lcom/crystalgui/widget/scene/SceneSelection;
+  method public toggle (Lcom/crystalgraphics/mc/level/CgBlockPos;)Lcom/crystalgui/widget/scene/SceneSelection;
+  method public toggle (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;)Lcom/crystalgui/widget/scene/SceneSelection;
+com/crystalgui/widget/scene/SceneView
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,final onPick Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final LAYERS Lcom/crystalgui/ui/contract/State;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final NAVIGATION Lcom/crystalgui/ui/contract/State;
+  field public,static,final STRUCTURE Lcom/crystalgui/ui/contract/State;
+  field public,static,final TURN Lcom/crystalgui/ui/contract/State;
+  field public,static,final VIEW Lcom/crystalgui/ui/contract/State;
+  method protected disconnected ()V
+  method public <init> ()V
+  method public <init> (Lcom/crystalgraphics/render/scene/CgScene;)V
+  method public camera ()Lcom/crystalgui/widget/scene/SceneCamera;
+  method public claimsChord (II)Z
+  method public cycle (Lcom/crystalgraphics/mc/level/CgBlockPos;[Lcom/crystalgraphics/mc/block/CgBlockState;)Lcom/crystalgui/widget/scene/SceneView;
+  method public editedIn (Lcom/crystalgui/core/undo/UndoStack;)Lcom/crystalgui/widget/scene/SceneView;
+  method public history ()Lcom/crystalgui/core/undo/UndoStack;
+  method public hovered ()Lcom/crystalgui/core/property/Property;
+  method public layers ()Lcom/crystalgui/core/property/Property;
+  method public level ()Lcom/crystalgraphics/mc/render/world/CgPocketLevel;
+  method public levelIfMade ()Lcom/crystalgraphics/mc/render/world/CgPocketLevel;
+  method public navigation ()Lcom/crystalgui/core/property/Property;
+  method public navigation (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintedVersion ()J
+  method public paintsDynamically ()Z
+  method public pick (FFLjava/util/function/Consumer;)V
+  method public scene ()Lcom/crystalgraphics/render/scene/CgScene;
+  method public selection ()Lcom/crystalgui/widget/scene/SceneSelection;
+  method public structure (Lcom/crystalgraphics/mc/level/CgStructure;)Lcom/crystalgui/widget/scene/SceneView;
+  method public structure (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+  method public structureId ()Ljava/lang/String;
+  method public tool ()Lcom/crystalgui/core/property/Property;
+  method public turn ()Lcom/crystalgui/core/property/Property;
+  method public view ()Lcom/crystalgraphics/render/view/CgView;
+  method public view (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+com/crystalgui/widget/scene/SceneView$Layers
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final ALL Lcom/crystalgui/widget/scene/SceneView$Layers;
+  method public <init> (II)V
+  method public max ()I
+  method public min ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static between (II)Lcom/crystalgui/widget/scene/SceneView$Layers;
+  method public,static only (I)Lcom/crystalgui/widget/scene/SceneView$Layers;
+  method public,static upTo (I)Lcom/crystalgui/widget/scene/SceneView$Layers;
+com/crystalgui/widget/scene/tool/BlockBreakTool
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/widget/scene/tool/SceneTool
+  method public <init> ()V
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+com/crystalgui/widget/scene/tool/BlockPickTool
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/widget/scene/tool/SceneTool
+  method public <init> (Lcom/crystalgui/core/property/Property;)V
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+com/crystalgui/widget/scene/tool/BlockPlaceTool
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/widget/scene/tool/SceneTool
+  method public <init> (Lcom/crystalgui/core/property/Property;)V
+  method public brush ()Lcom/crystalgui/core/property/Property;
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+com/crystalgui/widget/scene/tool/BoxFillTool
+  access public,final
+  extends java/lang/Object
+  field public,static,final MAX_BLOCKS I
+  implements com/crystalgui/widget/scene/tool/SceneTool
+  method public <init> (Lcom/crystalgui/core/property/Property;)V
+  method public drag (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public end (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/tool/SceneTool$End;)V
+  method public hasAccept ()Z
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+  method public release (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+com/crystalgui/widget/scene/tool/ScenePreview
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract box (Lcom/crystalgraphics/shape/bounds/CgAABBc;)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract box (Lcom/crystalgraphics/shape/bounds/CgAABBc;I)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract ghost (Lcom/crystalgraphics/mc/level/CgBlockPos;Lcom/crystalgraphics/mc/block/CgBlockState;)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract line (DDDDDDI)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract lineOnTop (DDDDDDI)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract marquee (FFFF)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract removal (Lcom/crystalgraphics/shape/bounds/CgAABBc;)Lcom/crystalgui/widget/scene/tool/ScenePreview;
+com/crystalgui/widget/scene/tool/SceneTool
+  access public,abstract,interface
+  extends java/lang/Object
+  method public begin (Lcom/crystalgui/widget/scene/tool/SceneToolContext;)V
+  method public drag (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public end (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/tool/SceneTool$End;)V
+  method public hasAccept ()Z
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public key (Lcom/crystalgui/widget/scene/tool/SceneToolContext;II)Z
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+  method public release (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+com/crystalgui/widget/scene/tool/SceneTool$End
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ACCEPTED Lcom/crystalgui/widget/scene/tool/SceneTool$End;
+  field public,static,final CANCELLED Lcom/crystalgui/widget/scene/tool/SceneTool$End;
+  field public,static,final COMPLETED Lcom/crystalgui/widget/scene/tool/SceneTool$End;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/tool/SceneTool$End;
+  method public,static values ()[Lcom/crystalgui/widget/scene/tool/SceneTool$End;
+com/crystalgui/widget/scene/tool/SceneToolButton
+  access public
+  extends com/crystalgui/widget/control/Button
+  field public,static,final CLASS Ljava/lang/String;
+  method protected <init> (Lcom/crystalgui/widget/scene/SceneView;Lcom/crystalgui/widget/scene/tool/SceneTool;Ljava/lang/String;)V
+  method public isChecked ()Z
+  method public tool ()Lcom/crystalgui/widget/scene/tool/SceneTool;
+  method public,static of (Lcom/crystalgui/widget/scene/SceneView;Lcom/crystalgui/widget/scene/tool/SceneTool;Ljava/lang/String;)Lcom/crystalgui/widget/scene/tool/SceneToolButton;
+com/crystalgui/widget/scene/tool/SceneToolContext
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract button ()I
+  method public,abstract camera ()Lcom/crystalgui/widget/scene/SceneCamera;
+  method public,abstract componentsIn (FFFFLjava/util/function/Consumer;)V
+  method public,abstract edit (Ljava/lang/String;Ljava/lang/Runnable;)V
+  method public,abstract end (Lcom/crystalgui/widget/scene/tool/SceneTool$End;)V
+  method public,abstract height ()F
+  method public,abstract level ()Lcom/crystalgraphics/mc/render/world/CgPocketLevel;
+  method public,abstract modifiers ()I
+  method public,abstract pointerX ()F
+  method public,abstract pointerY ()F
+  method public,abstract preview ()Lcom/crystalgui/widget/scene/tool/ScenePreview;
+  method public,abstract ray (Lorg/joml/Vector3f;Lorg/joml/Vector3f;)V
+  method public,abstract scene ()Lcom/crystalgraphics/render/scene/CgScene;
+  method public,abstract selection ()Lcom/crystalgui/widget/scene/SceneSelection;
+  method public,abstract setBlock (Lcom/crystalgraphics/mc/level/CgBlockPos;Lcom/crystalgraphics/mc/block/CgBlockState;)V
+  method public,abstract transform (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;DDDLorg/joml/Quaternionfc;FFF)V
+  method public,abstract view ()Lcom/crystalgui/widget/scene/SceneView;
+  method public,abstract width ()F
+com/crystalgui/widget/scene/tool/SelectTool
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/widget/scene/tool/SceneTool
+  method public <init> ()V
+  method public drag (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public end (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/tool/SceneTool$End;)V
+  method public key (Lcom/crystalgui/widget/scene/tool/SceneToolContext;II)Z
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+  method public release (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+com/crystalgui/widget/scene/tool/TransformGizmo
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public active ()I
+  method public drag (Lcom/crystalgui/widget/scene/tool/SceneToolContext;)Lcom/crystalgui/widget/scene/tool/TransformGizmo$Delta;
+  method public draw (Lcom/crystalgui/widget/scene/tool/SceneToolContext;)V
+  method public grab (Lcom/crystalgui/widget/scene/tool/SceneToolContext;)Z
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;)I
+  method public mode ()Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+  method public mode (Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;)Lcom/crystalgui/widget/scene/tool/TransformGizmo;
+  method public release ()V
+  method public space ()Lcom/crystalgui/widget/scene/tool/TransformGizmo$Space;
+  method public space (Lcom/crystalgui/widget/scene/tool/TransformGizmo$Space;)Lcom/crystalgui/widget/scene/tool/TransformGizmo;
+  method public target (DDDLorg/joml/Quaternionfc;)Lcom/crystalgui/widget/scene/tool/TransformGizmo;
+com/crystalgui/widget/scene/tool/TransformGizmo$Delta
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;Lorg/joml/Vector3f;Lorg/joml/Vector3f;FF)V
+  method public angle ()F
+  method public axis ()Lorg/joml/Vector3f;
+  method public factor ()F
+  method public mode ()Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+  method public offset ()Lorg/joml/Vector3f;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/widget/scene/tool/TransformGizmo$Mode
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ROTATE Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+  field public,static,final SCALE Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+  field public,static,final TRANSLATE Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+  method public,static values ()[Lcom/crystalgui/widget/scene/tool/TransformGizmo$Mode;
+com/crystalgui/widget/scene/tool/TransformGizmo$Space
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final LOCAL Lcom/crystalgui/widget/scene/tool/TransformGizmo$Space;
+  field public,static,final WORLD Lcom/crystalgui/widget/scene/tool/TransformGizmo$Space;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/tool/TransformGizmo$Space;
+  method public,static values ()[Lcom/crystalgui/widget/scene/tool/TransformGizmo$Space;
+com/crystalgui/widget/scene/tool/TransformTool
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/widget/scene/tool/SceneTool
+  method public <init> ()V
+  method public drag (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public end (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/tool/SceneTool$End;)V
+  method public gizmo ()Lcom/crystalgui/widget/scene/tool/TransformGizmo;
+  method public hover (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
+  method public key (Lcom/crystalgui/widget/scene/tool/SceneToolContext;II)Z
+  method public press (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)Z
+  method public release (Lcom/crystalgui/widget/scene/tool/SceneToolContext;Lcom/crystalgui/widget/scene/SceneHit;)V
 com/crystalgui/widget/scroll/Scroller
   access public
   extends com/crystalgui/ui/dom/UIElement

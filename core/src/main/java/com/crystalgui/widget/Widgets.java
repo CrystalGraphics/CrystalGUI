@@ -11,6 +11,9 @@ import com.crystalgui.ui.dom.NodeContract;
 import com.crystalgui.ui.dom.NodeKinds;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
+import com.crystalgui.widget.scene.SceneView;
+import com.crystalgui.widget.game.PictureView;
+import com.crystalgui.widget.scene.SceneMarker;
 import com.crystalgui.widget.canvas.CanvasView;
 import com.crystalgui.widget.collection.list.ListView;
 import com.crystalgui.widget.collection.table.TableView;
@@ -120,6 +123,7 @@ public final class Widgets implements NodeKinds {
     private static final String OVERLAYS = "Overlays";
     private static final String COLLECTIONS = "Collections";
     private static final String FORMS = "Forms";
+    private static final String SCENES = "Scenes";
     // FORMS IS SPLIT AS UNITY'S UI BUILDER SPLITS ITS FIELDS -- numeric, text, choice, composite, value -- plus the
     // scaffolding a form is built from.
     private static final String NUMERIC_FIELDS = FORMS + "/Numeric Fields";
@@ -318,6 +322,16 @@ public final class Widgets implements NodeKinds {
                         .preview(WidgetSamples.canvasView()));
         // THE GRAPH IS HIDDEN from pickers: its state is its GraphDocument, which a document cannot hold.
         UIElementRegistry.register(GraphView.NAME, GraphView::new, NodeContract.INERT, KindInfo.hidden());
+        // INERT and hidden: a picture is code's to give, never a document's; registered so pictureview { } reaches it
+        UIElementRegistry.register(PictureView.NAME, PictureView::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(SceneView.NAME, SceneView::new, SceneView.CONTRACT,
+                KindInfo.named("Scene View").inCategory(SCENES)
+                        .synonyms("3d", "viewport", "structure", "multiblock", "level")
+                        .describedAs("A 3D view: Minecraft's blocks and your scene through a camera the pointer moves."));
+        UIElementRegistry.register(SceneMarker.NAME, SceneMarker::new, SceneMarker.CONTRACT,
+                KindInfo.named("Scene Marker").inCategory(SCENES)
+                        .synonyms("annotation", "hotspot", "label")
+                        .describedAs("A note pinned to a block or point of a scene view; its children are its label."));
         UIElementRegistry.register(GraphNode.NAME, () -> new GraphNode(""), NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(NodePort.NAME,
                 () -> new NodePort(PortDirection.INPUT, new BasicPortType("any"), ""),

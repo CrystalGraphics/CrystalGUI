@@ -17,6 +17,9 @@
 | `TextField` | `textfield` | `cgui-gallery` (TextField page) |
 | `UIText` | `text` | `cgui-text`, `cgui-text-stress` |
 | `PictureView` | `pictureview` | `game-gallery` — a `CgPicture` Minecraft draws (`widget.game`); CGUI_WIDGETS § 12g |
+| `SceneView` | `sceneview` | `game-gallery` (Scenes page) — a 3D scene with a pocket level, a camera, navigation, tools (`widget.scene`); CGUI_WIDGETS § 12h |
+| `SceneMarker` | `scenemarker` | `game-gallery` (Scenes page) — a hotspot pinned to a block or point of a `SceneView`, its children its label, `:occluded` behind blocks |
+| `SceneToolButton` | `button.scene-tool` | `game-gallery` (Scenes page) — a button making its `SceneTool` active, `:checked` while it is; a button's tag and look |
 | `EmptyState` | `emptystate` | `cgui-desktop` — any vacant panel |
 | `FrameStatsOverlay` | `framestats` | `cgui-desktop` — F7 shows, F8 expands. The frame readout over `core.trace.FrameStats`: rate, spread, misses, a coloured sparkline of the window, and the SLOWEST frame's phase breakdown. `DesktopCommands` binds F7/F8 on every surface with a desktop, so the editor and a Minecraft screen get it too; `FrameStatsOverlay.toggleOn(document)` is the one call. The plate is `hit-transparent`, never `hit-test: false`: only the sparkline takes a press, and only once an application has registered `onOpenFrame` -- the Frame Profiler does, and a press opens the frame the bar was DRAWN for |
 | `FrameStripTrack` | `framestrip` | `cgui-timeline` — one bar per frame over the whole ring. Buckets to the WORST frame in a column, never the mean, because averaging is what erases the spike the row exists to show. A violet tick under a bar marks a frame a garbage collection ran in — counted, since a young pause under 1 ms adds nothing to `gcMillis`. The wheel zooms the FRAME axis, Shift+wheel or a middle-button drag pans, a LEFT drag is a range; `onViewChanged`/`showView` keep every row on those columns in step |

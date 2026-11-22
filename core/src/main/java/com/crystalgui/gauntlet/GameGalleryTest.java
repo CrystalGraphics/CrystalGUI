@@ -92,6 +92,8 @@ public final class GameGalleryTest extends DesktopRun {
                 fail("gallery.open", desktop == null ? "no desktop" : "the Gallery did not launch");
                 return;
             }
+            // Maximised: a small game window shows a page whole, for its checks and its photograph
+            gallery.mainWindow().maximise();
             run = new GalleryChecks.Runner(GalleryChecks.all());
             for (GalleryPage page : GalleryPage.values()) if (page.built()) toShoot.add(page);
             return;

@@ -115,6 +115,11 @@ public interface Styleable extends StyleScope {
 
     boolean isBlank();
 
+    /** Hidden behind something in a 3D view ({@code :occluded}): a scene marker's own. */
+    default boolean isOccluded() {
+        return false;
+    }
+
     boolean isInvalid();
 
     boolean isHovered();

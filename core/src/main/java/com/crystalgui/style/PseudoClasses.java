@@ -38,6 +38,8 @@ public enum PseudoClasses {
      * because it was not registered here.</p>
      */
     FOCUS_WITHIN(Styleable::isFocusWithin),
+    /** Hidden behind something in a 3D view: a scene marker behind a block. */
+    OCCLUDED(Styleable::isOccluded),
     /** The top of a tree: a document, or a detached subtree's root. Where a UA sheet sets its font size. */
     OPEN(Styleable::isOpen),
     ROOT(Styleable::isRoot);

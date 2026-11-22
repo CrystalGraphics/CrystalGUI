@@ -146,7 +146,7 @@ document.styles().addStylesheet(StyleSheet.DEFAULT);                    // the b
 
 - `StyleSheet.DEFAULT` is **not** applied for you; without it widgets have no default geometry.
 - 8-digit hex is `#RRGGBBAA`, alpha last.
-- Selectors: `tag`, `.class`, `#id`, `:hover` `:focus` `:focus-visible` `:active` `:checked` `:disabled` `:blank`
+- Selectors: `tag`, `.class`, `#id`, `:hover` `:focus` `:focus-visible` `:active` `:checked` `:disabled` `:blank` `:occluded`
   `:invalid` `:enabled`, descendant and child combinators. Not supported: `:nth-child`, attribute selectors, `~`/`+`,
   `@media`, `@import`.
 - **Sizes belong in CSS**: a pixel value typed into a widget wants to be a rule, which is what makes theming

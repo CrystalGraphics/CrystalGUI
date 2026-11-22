@@ -2,8 +2,8 @@ package com.crystalgui.app.vfxlab;
 
 import com.crystalgraphics.render.scene.renderer.CgSceneRenderer;
 import com.crystalgraphics.render.view.CgView;
+import com.crystalgraphics.render.scene.component.CgMeshComponent;
 import com.crystalgraphics.render.scene.CgScene;
-import com.crystalgui.screen.CgUiScreen;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.mesh.CgMesh;
@@ -14,7 +14,6 @@ import com.crystalgraphics.frame.CgTickFunction;
 import com.crystalgraphics.frame.CgTickGroup;
 import com.crystalgraphics.frame.CgWorld;
 import com.crystalgraphics.render.post.settings.CgPostSettings;
-import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.scene.sort.CgSortLayer;
 import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.vfx.CgVfxEffect;
@@ -55,6 +54,7 @@ import com.crystalgui.widget.text.UIText;
 
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
+import org.joml.Vector3f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -71,17 +71,15 @@ import com.crystalgraphics.api.material.CgMaterialInstance;
  * parameters while it plays. Any host with a world renderer runs it, from a window on its desktop.
  *
  * <pre>{@code
- * // as an application: its world tick, its viewport and its cleanup are its own
+ * // as an application: its world tick and its cleanup are its own; its viewport is a SceneView
  * desktop.applications().install(VfxLab.KIND);
  * desktop.applications().launch(VfxLab.KIND, workspace);
  *
  * // by hand, on a host that drives it itself:
  * VfxLab lab = new VfxLab();
  * VfxLab.openOn(desktop, lab);                                  // again to raise it; closed, the window is gone
- * // on the render thread: the effects play while the world fires this...
+ * // on the render thread: the effects play while the world fires this; the viewport draws at the draw point
  * CgTickFunction frames = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, "mymod:lab", dt -> lab.render(seconds));
- * // ...and the viewport draws after the frame's world, before the desktop paints
- * lab.drawViewport(worldWidth, worldHeight);
  * // closing for good, on the render thread:
  * frames.close();
  * lab.delete();
@@ -90,7 +88,7 @@ import com.crystalgraphics.api.material.CgMaterialInstance;
  * <ul>
  *   <li>The panels may run on the document's thread: what they do to effects is queued for {@link #render}.</li>
  *   <li>Effects play in lab space, {@link #LAB_Y} below the world on a floor of their own: past every far plane of the
- *       host's camera, and the host's draws past the viewport's.</li>
+ *       host's camera, and the host's draws past the viewport's camera's.</li>
  *   <li>Edits reach every effect the lab spawned that is still playing, and every one it spawns after.</li>
  *   <li>A colour is edited as a swatch and an intensity, Unity's HDR colour: the swatch is the colour over its
  *       brightest channel, the intensity that channel. Curves, shakes and vectors are listed only.</li>
@@ -107,9 +105,9 @@ public class VfxLab extends UIElement {
     public static final String WINDOW_KEY = "crystalgui:vfx-lab";
 
     /**
-     * The lab as an application, one a desktop: its launch opens the window, plays its effects in the world's frame
-     * and draws its viewport on {@link CgRenderStage#HUD}, after the world. Closing the window quits it and releases
-     * them; the next launch is a fresh lab. Minimised, or with the desktop closed, it keeps playing.
+     * The lab as an application, one a desktop: its launch opens the window and plays its effects in the world's frame.
+     * Closing the window quits it and releases them; the next launch is a fresh lab. Minimised, or with the desktop
+     * closed, it keeps playing.
      */
     public static final ApplicationKind KIND = ApplicationKind.of("crystalgui:vfx-lab", "VFX Lab")
             .icon("crystalgui:vfx-lab")
@@ -136,9 +134,12 @@ public class VfxLab extends UIElement {
     private final CgVfxSystem vfx = new CgVfxSystem().scene(scene);
     private final Queue<Runnable> pending = new ConcurrentLinkedQueue<>();
     private final List<CgVfxEffect<?>> live = new ArrayList<>();
-    private final VfxViewport viewport = new VfxViewport(scene);
+    private final VfxViewport viewport = new VfxViewport(scene, LAB_Y + 1.5);
     private final CgMesh floor = CgMesh.build(CgVertexFormat.SPATIAL, m -> CgMeshShapes.plane(m, 1, 1, FLOOR_FADE * 2.5f, FLOOR_FADE * 2.5f));
     private final CgMesh sky = CgMeshShapes.sphere(24, 32);
+    /** The floor and sky, kept under and round the eye: spawned once the pipelines are built. Render thread. */
+    @Nullable
+    private CgMeshComponent floorPart, skyPart;
     @Nullable
     private CgMaterialInstance floorMaterial, skyMaterial;
     private CgPipelinePrecache.Request stage;
@@ -301,6 +302,7 @@ public class VfxLab extends UIElement {
         scene.tick(elapsed);
         vfx.update(scene.clock().seconds());
         vfx.submit();
+        viewport.particles(CgVfxSystem.particlesDrawn(viewport.view()));
         playing = live.size();
         if (floorMaterial == null) {
             floorMaterial = CgMaterial.load(FLOOR_SHADER).instance().set1f("_Fade", FLOOR_FADE);
@@ -312,12 +314,14 @@ public class VfxLab extends UIElement {
         }
         easeNight((float) elapsed);
         if (!stage.ready()) return;
-        double x = viewport.eyeX(), z = viewport.eyeZ();
-        // Under the eye, so flying never reaches its edge; the grid's lines are absolute and hold still.
-        scene.once().mesh(floor, floorMaterial).at(x, LAB_Y, z).layer(CgSortLayer.BACKGROUND).add();
-        // Round the eye.
-        scene.once().mesh(sky, skyMaterial).at(x, LAB_Y + 1.5 + viewport.eyeY(), z).transform(SKY_SCALE)
-                .layer(CgSortLayer.BACKGROUND).add();
+        if (floorPart == null) {
+            floorPart = scene.mesh(floor, floorMaterial).layer(CgSortLayer.BACKGROUND).spawn();
+            skyPart = scene.mesh(sky, skyMaterial).transform(SKY_SCALE).layer(CgSortLayer.BACKGROUND).spawn();
+        }
+        Vector3f eye = viewport.eye();
+        // Under the eye, so flying never reaches its edge; the grid's lines are absolute and hold still. The sky round it
+        floorPart.at(eye.x, LAB_Y, eye.z);
+        skyPart.at(eye.x, eye.y, eye.z);
     }
 
     /** Moves the sky and floor a step toward day or night: the whole change in about 0.4 s. */
@@ -331,18 +335,11 @@ public class VfxLab extends UIElement {
         skyMaterial.set1f("_Night", mix);
     }
 
-    /**
-     * Draws the viewport, on the render thread after the frame's world firing; {@code width} x {@code height} is that
-     * firing's size. Nothing while the window is hidden.
-     */
-    public void drawViewport(int width, int height) {
-        if (viewport.box() == null) return;
-        viewport.draw(width, height, 0.0, LAB_Y + 1.5, 0.0);
-    }
-
     /** Releases the effects' meshes and the viewport's target. On the render thread, when the lab closes for good. */
     public void delete() {
         vfx.delete();
+        if (floorPart != null) floorPart.remove();
+        if (skyPart != null) skyPart.remove();
         viewport.release();
     }
 
@@ -353,7 +350,6 @@ public class VfxLab extends UIElement {
         private boolean quit;
         private final AppWindow window;
         private final CgTickFunction frames;
-        private final CgRenderStage.Registration viewportDraw;
         private double seconds;
 
         Instance(AppContext app) {
@@ -363,9 +359,6 @@ public class VfxLab extends UIElement {
                 seconds += dt;
                 lab.render(seconds);
             }).whilePaused(true);
-            // After the world's firing, whose size the viewport renders at; before the desktop paints over it
-            viewportDraw = CgRenderStage.HUD.register(CgUiScreen.ORDER - 1,
-                    frame -> lab.drawViewport(frame.width(), frame.height()));
         }
 
         @Override
@@ -394,7 +387,6 @@ public class VfxLab extends UIElement {
             if (quit) return;
             quit = true;
             frames.close();
-            viewportDraw.close();
             window.destroy();
             // The document's thread; what the lab holds is the render thread's
             CgHostThread.RENDER.run(lab::delete);

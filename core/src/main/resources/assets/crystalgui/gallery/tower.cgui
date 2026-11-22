@@ -1,0 +1,29 @@
+{
+  "cgui": 2,
+  "root": {
+    "kind": "sceneview",
+    "class": "gg-guidebook",
+    "state": {
+      "structure": "crystalgui:gallery_tower",
+      "view": "isometric",
+      "turn": 20
+    },
+    "children": [
+      {
+        "kind": "scenemarker",
+        "state": { "block": "2 3 4" },
+        "children": [ { "kind": "text", "state": { "text": "The front window" } } ]
+      },
+      {
+        "kind": "scenemarker",
+        "state": { "block": "2 3 0" },
+        "children": [ { "kind": "text", "state": { "text": "The back window" } } ]
+      },
+      {
+        "kind": "scenemarker",
+        "state": { "point": "2.5 7.2 2.5", "pinned": true },
+        "children": [ { "kind": "text", "state": { "text": "The roof" } } ]
+      }
+    ]
+  }
+}

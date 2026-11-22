@@ -204,6 +204,25 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
+    /** SVG's {@code stroke}, as drawn: {@code currentcolor} resolved against {@link #color()}. */
+    public int stroke() {
+        return this.<StyleColor>getValueSave(StylePropertyRegistry.STROKE).resolve(color());
+    }
+
+    public GeneralGroup stroke(int argb) {
+        set(StylePropertyRegistry.STROKE, StyleColor.of(argb));
+        return this;
+    }
+
+    public LengthPercent strokeWidth() {
+        return getValueSave(StylePropertyRegistry.STROKE_WIDTH);
+    }
+
+    public GeneralGroup strokeWidth(LengthPercent width) {
+        set(StylePropertyRegistry.STROKE_WIDTH, width);
+        return this;
+    }
+
     public PaintOrder paintOrder() {
         return getValueSave(StylePropertyRegistry.PAINT_ORDER);
     }

@@ -114,6 +114,9 @@ public class LayeringTest {
             "com/crystalgui/widget/config/control/",
             "com/crystalgui/widget/config/inspector/",
             "com/crystalgui/widget/canvas/",
+            "com/crystalgui/widget/game/",
+            "com/crystalgui/widget/scene/",
+            "com/crystalgui/widget/scene/tool/",
             // THE SHARED EDITING ENGINE, between the plane it is built on and the first thing
             // built on it. Ordering above the middle tier claims nothing (see the note there), so
             // the position is documentation; what the entry buys is that the package is GOVERNED,

@@ -156,7 +156,8 @@ com.crystalgui.ui              a namespace, nothing at its root
   .data                        UiDataKeys; the SPI they point at (ClipboardActions) is core.data
 
 com.crystalgui.widget          the widgets, layered (LayeringTest): .control/.display/.text/.scroll < .overlay/.layout/
-                               .dnd < .collection < .composite < .config < .canvas < .graph < .texteditor.
+                               .dnd < .collection < .composite < .config < .canvas < .scene < .graph < .texteditor.
+                               .scene is the 3D view over CrystalGraphics' pocket levels and scenes, .scene.tool its tools
                                .scroll is a sibling of .layout, never a child
 
 com.crystalgui.workbench       The shell; the root holds only the hub: Workbench (implementing WorkbenchContext, the

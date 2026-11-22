@@ -1,0 +1,61 @@
+/* ua/scene.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
+ * widget.scene: SceneView and its parts (what it draws its outlines, previews and moves from), SceneMarker, the tool
+ * buttons. Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ */
+
+sceneview {
+    position: relative;
+    overflow: hidden;
+    min-width: 32px;
+    min-height: 32px;
+    background-color: #00000000;
+}
+
+/* What the view draws from: style carriers, never laid out */
+sceneview::part(hover),
+sceneview::part(selection),
+sceneview::part(camera),
+sceneview::part(cycle),
+sceneview::part(preview),
+sceneview::part(removal),
+sceneview::part(marquee) {
+    display: none;
+}
+
+/* Marks over Minecraft's picture: palette, not a theme's surface (the test's --scene- fallbacks). The hover is
+ * vanilla's block outline, black at 40% */
+sceneview::part(hover) { outline: 2px solid var(--scene-hover, #00000066); }
+sceneview::part(selection) { outline: 2px solid var(--scene-selection, #FFAA00FF); }
+sceneview::part(preview) { outline: 2px solid var(--scene-preview, #FFFFFFCC); }
+sceneview::part(removal) { outline: 2px solid var(--scene-removal, #FF4040FF); }
+sceneview::part(marquee) { outline: 1px solid var(--scene-marquee-border, #FFFFFFFF); background-color: var(--scene-marquee-bg, #FFFFFF26); }
+/* The camera's moves between views and frames */
+sceneview::part(camera) { transition: all 250ms ease-out; }
+/* The time each cycled block shows */
+sceneview::part(cycle) { transition: all 1s linear; }
+
+/* A hotspot at its anchor; its label beside it, shown on hover or pinned */
+scenemarker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    stroke: var(--scene-marker, #FFFFFFFF);
+    stroke-width: 1.5px;
+}
+scenemarker:hover { stroke: var(--scene-marker-hover, #FFAA00FF); }
+scenemarker:occluded { opacity: 0.35; }
+scenemarker > * {
+    position: absolute;
+    left: 16px;
+    top: -4px;
+    display: none;
+    padding: 2px 6px;
+    background-color: var(--tooltip-bg, #101014E0);
+    color: var(--fg, #FFFFFFFF);
+}
+scenemarker:hover > *,
+scenemarker.pinned > * { display: flex; }
+
+button.scene-tool:checked { background-color: var(--accent, #3A6EA5FF); }

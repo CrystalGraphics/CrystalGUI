@@ -5,6 +5,8 @@ import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.scene.test.HarnessWorld;
 import com.crystalgui.app.vfxlab.VfxLab;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.screen.CgUiScreen;
 
 /** An empty world with the VFX Lab open on the harness's desktop (the launcher opens it in any 3D scene). */
 public final class VfxLabScene implements InteractiveSceneLifecycle {
@@ -13,7 +15,13 @@ public final class VfxLabScene implements InteractiveSceneLifecycle {
     public void init(HarnessContext ctx) {
         ctx.getCamera3D().moveCamera(0f, 4f, 14f);
         ctx.getCamera3D().setPitch(-8f);
-        ctx.getUi().open(VfxLab.KIND);
+        // From the first frame, as the gallery opens: open() launches only once the desktop is already shown
+        ctx.getUi().openAtStart(() -> {
+            Desktop desktop = CgUiScreen.desktop();
+            if (desktop == null) return;
+            if (desktop.applications().byId(VfxLab.KIND.id()) == null) desktop.applications().install(VfxLab.KIND);
+            desktop.applications().activateOrLaunch(VfxLab.KIND, CgUiScreen.workspace());
+        });
     }
 
     @Override
