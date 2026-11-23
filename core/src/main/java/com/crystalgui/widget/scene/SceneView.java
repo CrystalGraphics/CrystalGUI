@@ -14,6 +14,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 import org.joml.Vector2f;
@@ -247,6 +248,10 @@ public class SceneView extends UIElement {
 
     private final List<SceneMarker> markers = new ArrayList<>();
     private boolean occlusionAsked;
+    /** What the last occlusion ask saw: the camera's, the level's and the anchors' stamps; asked again on a change. */
+    private long occlusionCamera = Long.MIN_VALUE, occlusionLevel = Long.MIN_VALUE, occlusionAnchors = Long.MIN_VALUE;
+    private long paintedCamera;
+    private final double[] anchorScratch = new double[3];
 
     /** A view of a scene of its own. */
     public SceneView() {
@@ -550,6 +555,7 @@ public class SceneView extends UIElement {
         float aspect = w / h;
         boolean wantView = wantsView();
         CgCamera lens = camera.camera(aspect);
+        paintedCamera = stamp(lens);
         viewPicture.camera(lens);
         if (levelPicture != null && (cameraMoved || aspect != paintedAspect)) levelPicture.camera(lens);
         cameraMoved = false;
@@ -624,7 +630,7 @@ public class SceneView extends UIElement {
 
         boolean navigating = pressButton >= 0 && !toolPressing;
         if ((pointerInside || toolPressing) && !navigating && !hoverAsked && (pointerMoved || cameraMoved)) hover();
-        if (!markers.isEmpty() && !occlusionAsked) askOcclusion();
+        if (!markers.isEmpty() && !occlusionAsked && occlusionStale()) askOcclusion();
         return true;
     }
 
@@ -1083,11 +1089,49 @@ public class SceneView extends UIElement {
         return true;
     }
 
+    // Whether occlusion may have changed since it was last asked: the camera, the level or an anchor moved
+    private boolean occlusionStale() {
+        CgPocketLevel l = level;
+        return paintedCamera != occlusionCamera || l != null && l.version() != occlusionLevel
+                || anchorsStamp() != occlusionAnchors;
+    }
+
+    // Every marker's anchor, as one number: equal while none moved
+    private long anchorsStamp() {
+        long anchors = markers.size();
+        double[] a = anchorScratch;
+        for (int i = 0; i < markers.size(); i++) {
+            markers.get(i).anchor(a, 0);
+            anchors = anchors * 31 + Double.hashCode(a[0]);
+            anchors = anchors * 31 + Double.hashCode(a[1]);
+            anchors = anchors * 31 + Double.hashCode(a[2]);
+        }
+        return anchors;
+    }
+
+    // The camera's place and turn, as one number: equal for an unmoved camera
+    private static long stamp(CgCamera c) {
+        long h = Double.hashCode(c.x());
+        h = h * 31 + Double.hashCode(c.y());
+        h = h * 31 + Double.hashCode(c.z());
+        Matrix4fc v = c.view(), p = c.projection();
+        h = h * 31 + Float.floatToIntBits(v.m02());
+        h = h * 31 + Float.floatToIntBits(v.m12());
+        h = h * 31 + Float.floatToIntBits(v.m22());
+        h = h * 31 + Float.floatToIntBits(v.m01());
+        h = h * 31 + Float.floatToIntBits(p.m00());
+        h = h * 31 + Float.floatToIntBits(p.m11());
+        return h;
+    }
+
     // Each marker's anchor against the level's blocks, from the eye: hidden where a block is nearer
     private void askOcclusion() {
         CgPocketLevel l = level;
         if (l == null || widthUnits <= 0f) return;
         occlusionAsked = true;
+        occlusionCamera = paintedCamera;
+        occlusionLevel = l.version();
+        occlusionAnchors = anchorsStamp();
         List<SceneMarker> asked = new ArrayList<>(markers);
         double[] points = new double[asked.size() * 3];
         for (int i = 0; i < asked.size(); i++) asked.get(i).anchor(points, i * 3);

@@ -87,6 +87,11 @@ public class SceneMarker extends UIElement {
     private float[] segments = new float[EDGES.length * 4];
     private int segmentCount;
     private final Vector3f projected = new Vector3f(), other = new Vector3f();
+    /** Its anchor and a box's corners, made again each placing. */
+    private final double[] anchorAt = new double[3], corners = new double[24];
+    /** The translate it last set, and the transform that set it: a still frame makes none. */
+    private float placedX = Float.NaN, placedY = Float.NaN;
+    @Nullable private Box placedOn;
 
     /** A point marker at the origin: a document's state ({@code block}, {@code point}) sets its kind and place. */
     public SceneMarker() {
@@ -207,23 +212,35 @@ public class SceneMarker extends UIElement {
     void place(SceneView v) {
         Box b = box();
         if (b == null) return;
-        double[] a = new double[3];
+        double[] a = anchorAt;
         anchor(a, 0);
         if (!v.project(a[0], a[1], a[2], projected)) {
             // Behind the eye: off the view
-            b.setTransform(Transform.translate(-1e5f, -1e5f));
+            translate(b, -1e5f, -1e5f);
             segmentCount = 0;
             return;
         }
         float ox = projected.x - b.width() / 2f, oy = projected.y - b.height() / 2f;
-        b.setTransform(Transform.translate(ox - b.x(), oy - b.y()));
+        translate(b, ox - b.x(), oy - b.y());
         segmentCount = 0;
         if (kind == Kind.LINE) {
             segment(v, at[0], at[1], at[2], at[3], at[4], at[5]);
         } else if (kind == Kind.BOX || kind == Kind.BLOCK) {
-            double[][] c = corners();
-            for (int[] e : EDGES) segment(v, c[e[0]][0], c[e[0]][1], c[e[0]][2], c[e[1]][0], c[e[1]][1], c[e[1]][2]);
+            double[] c = corners();
+            for (int[] e : EDGES) {
+                int p = e[0] * 3, q = e[1] * 3;
+                segment(v, c[p], c[p + 1], c[p + 2], c[q], c[q + 1], c[q + 2]);
+            }
         }
+    }
+
+    // A new transform only when the translate moved
+    private void translate(Box b, float x, float y) {
+        if (x == placedX && y == placedY && b == placedOn) return;
+        placedOn = b;
+        placedX = x;
+        placedY = y;
+        b.setTransform(Transform.translate(x, y));
     }
 
     private void segment(SceneView v, double x0, double y0, double z0, double x1, double y1, double z1) {
@@ -236,9 +253,25 @@ public class SceneMarker extends UIElement {
         segmentCount++;
     }
 
-    private double[][] corners() {
+    // The box's eight corners, x y z each, in EDGES' order
+    private double[] corners() {
         double x0 = at[0], y0 = at[1], z0 = at[2], x1 = at[3], y1 = at[4], z1 = at[5];
-        return new double[][]{{x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}, {x0, y0, z1}, {x0, y1, z0}, {x1, y1, z0}, {x1, y1, z1}, {x0, y1, z1}};
+        double[] c = corners;
+        corner(c, 0, x0, y0, z0);
+        corner(c, 1, x1, y0, z0);
+        corner(c, 2, x1, y0, z1);
+        corner(c, 3, x0, y0, z1);
+        corner(c, 4, x0, y1, z0);
+        corner(c, 5, x1, y1, z0);
+        corner(c, 6, x1, y1, z1);
+        corner(c, 7, x0, y1, z1);
+        return c;
+    }
+
+    private static void corner(double[] c, int i, double x, double y, double z) {
+        c[i * 3] = x;
+        c[i * 3 + 1] = y;
+        c[i * 3 + 2] = z;
     }
 
     /**

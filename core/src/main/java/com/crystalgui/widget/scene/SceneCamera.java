@@ -279,24 +279,29 @@ public final class SceneCamera {
 
     /**
      * The engine's camera for a view {@code aspect} wide to its height: relative to the eye, as a host's world camera is,
-     * so a scene far from the origin (a lab {@code 8192} below the world) draws without jitter.
+     * so a scene far from the origin (a lab {@code 8192} below the world) draws without jitter. One camera, made again
+     * by each call: copy it to keep it.
      */
     public CgCamera camera(float aspect) {
         basis();
         float d = distance.get();
-        CgCamera lens;
-        Vector3f eye;
+        Vector3f eye = lensEye;
         if (projection.get() == Projection.PERSPECTIVE) {
-            eye = eye(new Vector3f());
-            lens = CgCamera.perspective(fov.get(), aspect, Math.max(0.01f, d * 0.005f), d * 50f + 2048f);
+            eye(eye);
+            lens.perspectiveLens(fov.get(), aspect, Math.max(0.01f, d * 0.005f), d * 50f + 2048f);
         } else {
             float h = halfHeight();
-            eye = new Vector3f(target.get()).fma(-(d + ORTHO_BACK), forward);
-            lens = CgCamera.orthographic(-h * aspect, h * aspect, -h, h, 0.05f, d + ORTHO_BACK * 2f + 2048f);
+            eye.set(target.get()).fma(-(d + ORTHO_BACK), forward);
+            CgCamera.orthographicMatrix(lens.projection(), -h * aspect, h * aspect, -h, h, 0.05f, d + ORTHO_BACK * 2f + 2048f);
         }
-        Matrix4f look = new Matrix4f().setLookAt(0f, 0f, 0f, forward.x, forward.y, forward.z, 0f, 1f, 0f);
-        return lens.set(eye.x, eye.y, eye.z, look, new Matrix4f(lens.projection()));
+        look.setLookAt(0f, 0f, 0f, forward.x, forward.y, forward.z, 0f, 1f, 0f);
+        return lens.set(eye.x, eye.y, eye.z, look, lens.projection());
     }
+
+    // What camera(aspect) makes, again each call
+    private final CgCamera lens = new CgCamera();
+    private final Vector3f lensEye = new Vector3f();
+    private final Matrix4f look = new Matrix4f();
 
     /**
      * The ray through pixel {@code (px, py)} of a {@code width} x {@code height} view, top left the origin: its origin
