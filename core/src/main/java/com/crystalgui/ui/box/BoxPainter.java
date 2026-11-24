@@ -196,15 +196,13 @@ public final class BoxPainter {
                 // A turned box composites below, through its turn; a picture alone composites nowhere
                 walk.opacity(!composite || turn != null ? 0f : fades ? 1f : opacity);
                 if (walk.draws()) {
-                    long degraded = ctx.canvas().degradedDraws();
                     walking = walk;
                     try {
+                        // Text still generating leaves the layer's shown picture standing and walks it again next frame
                         paintBoxIn(box, ctx, base, asContext, 1f, true);
                     } finally {
                         walking = outer;
                     }
-                    // TEXT STILL GENERATING was not kept: the surface comes back for it while nothing else changes.
-                    if (ctx.canvas().degradedDraws() != degraded) surface.walkAgain();
                     // ITS PICTURE: the border box in the kept picture, whose corner is the walk's.
                     boundsThrough(0f, 0f, box.width(), box.height(), surfaceScratch.set(base).mul(box.localToWorld()));
                     surface.pictured(ink[0] - walk.x(), ink[1] - walk.y(), ink[2] - walk.x(), ink[3] - walk.y(),

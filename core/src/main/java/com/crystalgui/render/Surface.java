@@ -80,7 +80,7 @@ public final class Surface {
     private float x0, y0, x1, y1;
     /** Where the last walk's picture landed, in the node's device pixels. */
     private int pictureX, pictureY;
-    /** Its last walk drew text below the glyph tier it asked for: walked again until the glyphs land. */
+    /** Its box paints what the tree cannot see change: walked again next frame. */
     private boolean walkAgain;
     /** What the kept layer is walked at: moved whenever the key above changes. */
     private long walked;
@@ -134,7 +134,7 @@ public final class Surface {
     private String missed(Object box, long revision, long epoch, long stacking, float x0, float y0, float x1, float y1) {
         if (this.revision == -1L) return "surface-miss-new";
         if (this.box != box) return "surface-miss-box";
-        if (walkAgain) return "surface-miss-degraded";
+        if (walkAgain) return "surface-miss-dynamic";
         if (this.revision != revision) return "surface-miss-revision";
         if (this.x0 != x0 || this.y0 != y0 || this.x1 != x1 || this.y1 != y1) return "surface-miss-region";
         if (this.epoch != epoch) return "surface-miss-epoch";
@@ -224,8 +224,8 @@ public final class Surface {
     }
 
     /**
-     * Walks it again next frame whatever its key says, its picture standing: what was drawn below the glyph tier it
-     * asked for is painted again there, and the rest replays.
+     * Walks it again next frame whatever its key says: a box that paints dynamically, which no revision tracks. Text
+     * still generating needs none of this: its kept layer shows only complete pictures and walks again by itself.
      */
     public void walkAgain() {
         walkAgain = true;
