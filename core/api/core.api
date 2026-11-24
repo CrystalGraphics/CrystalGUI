@@ -13247,12 +13247,8 @@ com/crystalgui/ui/box/BoxTree
   method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
   method public pick (FFLjava/util/function/Predicate;)Lcom/crystalgui/ui/box/Box;
   method public root ()Lcom/crystalgui/ui/box/Box;
-  method public rootTransform ()Lorg/joml/Matrix4f;
-  method public setRootTransform (Lorg/joml/Matrix4f;)V
-  method public setUiScale (F)V
   method public syncPasses ()I
   method public transformsChanged (Lcom/crystalgui/ui/box/Box;)V
-  method public uiScale ()F
   method public unmirror (Lcom/crystalgui/ui/box/Box;)V
   method public viewportHeight ()F
   method public viewportWidth ()F

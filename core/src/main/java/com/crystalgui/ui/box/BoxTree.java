@@ -88,7 +88,8 @@ public final class BoxTree {
     private int layoutPasses;
     private int syncPasses;
     private float viewportWidth, viewportHeight;
-    private final Matrix4f rootTransform = new Matrix4f();
+    /** What the root composes from: world space is the surface's device pixels. */
+    private static final Matrix4f SURFACE = new Matrix4f();
 
     /** This tree's painter and its scratch, so documents painting on two threads share none. */
     final BoxPainter painter = new BoxPainter();
@@ -173,46 +174,7 @@ public final class BoxTree {
         return root == null ? null : root.pick(worldX, worldY, skip);
     }
 
-    /**
-     * The transform from the document's own space to the SURFACE — the one definition of what
-     * {@code uiScale} means here.
-     *
-     * <p>It seeds {@link Box#localToWorld}, so painting and hit-testing both pick it up by reading
-     * the matrix they already read: there is no second place a scale can be applied and no window in
-     * which the two can disagree. The old engine kept it on the window and had to invalidate every
-     * cached transform when it moved.</p>
-     */
-    public void setRootTransform(Matrix4f transform) {
-        rootTransform.set(transform);
-        transformsChanged();
-    }
-
-    /**
-     * The scale a host draws at, as a number rather than a matrix.
-     *
-     * <p>{@link #setRootTransform} is the general form and this is the case every host actually has:
-     * a uniform scale from logical units to surface pixels. Keeping it here rather than on the host
-     * is what stops a second definition appearing -- the old engine's rule that {@code getRootTransform()}
-     * is the ONE statement of what {@code uiScale} means, in the place this engine keeps it.</p>
-     *
-     * <p>It belongs on the transform and NOT on the projection: the text renderer picks its glyph
-     * raster size from the pose scale, so moving it into the ortho matrix would rasterise glyphs at
-     * logical size and let the projection magnify them -- blurry text.</p>
-     */
-    public void setUiScale(float scale) {
-        if (!(scale > 0f)) throw new IllegalArgumentException("uiScale must be positive, was " + scale);
-        uiScale = scale;
-        setRootTransform(new Matrix4f().scaling(scale, scale, 1f));
-    }
-
-    /** @see #setUiScale */
-    public float uiScale() {
-        return uiScale;
-    }
-
-    private float uiScale = 1f;
-
-    /** The size, in logical pixels, the document was last laid out at. */
+    /** The size, in the surface's device pixels, the document was last laid out at. */
     public float viewportWidth() {
         return viewportWidth;
     }
@@ -220,10 +182,6 @@ public final class BoxTree {
     /** @see #viewportWidth */
     public float viewportHeight() {
         return viewportHeight;
-    }
-
-    public Matrix4f rootTransform() {
-        return new Matrix4f(rootTransform);
     }
 
     // ── Mirrors ──────────────────────────────────────────────────────────────
@@ -261,8 +219,9 @@ public final class BoxTree {
     // ── The pass ─────────────────────────────────────────────────────────────
 
     /**
-     * Lays the document out at the viewport size: sync if the structure moved, restyle what changed,
-     * compute once if anything is dirty, read the results and compose the world matrices.
+     * Lays the document out at the viewport size, in the surface's device pixels: sync if the structure moved, restyle
+     * what changed, compute once if anything is dirty, read the results and compose the world matrices. The document's
+     * zoom is its style engine's ({@code StyleEngine.setZoom}), as Blink's frame zoom.
      */
     public void layout(float width, float height) {
         document.require("layout");
@@ -389,7 +348,7 @@ public final class BoxTree {
         paintEpoch++;
         long composed = CgTrace.stamp(UiTrace.FRAME);
         composedBoxes = 0;
-        compose(root, rootTransform, 0f, 0f, false);
+        compose(root, SURFACE, 0f, 0f, false);
         CgTrace.zoneDone(UiTrace.FRAME, "layout:compose", composed);
         CgTrace.add(UiTrace.FRAME, "layout-composed-boxes", composedBoxes);
         transformsDirty = false;

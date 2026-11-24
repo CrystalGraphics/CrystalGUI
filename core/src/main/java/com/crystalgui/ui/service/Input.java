@@ -60,7 +60,7 @@ import org.joml.Vector2f;
  * <h3>Coordinates</h3>
  *
  * <p>Everything here is in SURFACE pixels, which is the space the box tree's world matrices are
- * composed in ({@code BoxTree.setRootTransform}) — so a hit test needs no conversion and cannot
+ * composed in (each box's zoom over the surface's device pixels) — so a hit test needs no conversion and cannot
  * disagree with what was drawn. That is the old engine's "{@code getRootTransform()} is the only
  * definition of {@code uiScale}" invariant, moved to the one place both readers already read.</p>
  */
