@@ -1115,6 +1115,7 @@ panel.append(new PictureView(RADAR));      // 64 x 64 by default
 slot.append(new PictureView(CgItemIcons.of(stack)));   // an item's icon from the shared atlas
 tip.append(new PictureView(CgTooltipPicture.of(stack)));    // sized by the picture: pictureview.tip { width: auto; height: auto }
 view.picture(OTHER);                       // swap it; null shows nothing
+strip.zoom(2f);                            // each of its units two of the view's: drawn larger, as crisp
 ```
 
 ```css
@@ -1126,6 +1127,8 @@ view.picture(OTHER);                       // swap it; null shows nothing
   paint, and it tells the picture it is shown every frame it is laid out, so a still one is never given back while
   visible and a hidden one (no box) lets its picture go.
 - A renderer that throws shows Minecraft's missing texture there; nothing else on the page is affected.
+- `zoom` is for a renderer that draws at fixed units (16-unit items) or a picture sized by itself (a tooltip): the
+  view's box holds `1/zoom` as many of its units, and an `auto` view measures `zoom` times the picture's size.
 
 ## 12h. `SceneView` — 3D scenes with Minecraft's objects (`widget.scene`)
 

@@ -36,6 +36,8 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>A picture that failed shows Minecraft's missing texture.</li>
  *   <li>A picture with a size of its own (a tooltip) sizes the view where its sheet leaves width and height
  *       {@code auto}, as an image does: {@code pictureview.tip { width: auto; height: auto }}.</li>
+ *   <li>{@link #zoom} draws the picture's units larger in the same box, as crisp: a renderer drawing at fixed units
+ *       fills a bigger view, and a tooltip sized by its picture grows with it.</li>
  * </ul>
  */
 public class PictureView extends UIElement implements Measurable {
@@ -50,6 +52,7 @@ public class PictureView extends UIElement implements Measurable {
     private float paintedScale;
     /** The natural size the last measure answered: when the picture's moves, the view is measured again. */
     private float measuredWidth, measuredHeight;
+    private float zoom = 1f;
 
     public PictureView() {
         super(NAME);
@@ -72,6 +75,26 @@ public class PictureView extends UIElement implements Measurable {
     /** The picture's version its last paint showed; {@code Long.MIN_VALUE} before one. */
     public long paintedVersion() {
         return painted;
+    }
+
+    /**
+     * Each of the picture's units drawn {@code zoom} of this view's: Minecraft draws it that much larger, at that size.
+     *
+     * <pre>{@code
+     * new PictureView(CgTooltipPicture.of(stack)).zoom(2f);   // a tooltip twice its own size, crisp
+     * new PictureView(strip).zoom(1.5f);                      // a renderer drawing 16-unit items fills a bigger box
+     * }</pre>
+     */
+    public PictureView zoom(float zoom) {
+        if (zoom <= 0f) throw new IllegalArgumentException("zoom " + zoom);
+        if (this.zoom != zoom) {
+            this.zoom = zoom;
+            painted = Long.MIN_VALUE;
+            paintedWidth = 0;
+            markTreeDirty();
+            repaint();
+        }
+        return this;
     }
 
     /** Shows {@code picture}; null shows nothing. */
@@ -103,19 +126,19 @@ public class PictureView extends UIElement implements Measurable {
         if (p == null || box.width() <= 0f || box.height() <= 0f) return;
         painted = p.version();
         CgCanvas canvas = ctx.canvas();
-        paintedScale = canvas.deviceScale();
+        paintedScale = canvas.deviceScale() * zoom;
         paintedWidth = Math.max(1, Math.round(box.width() * paintedScale));
         paintedHeight = Math.max(1, Math.round(box.height() * paintedScale));
-        canvas.picture(p, 0f, 0f, box.width(), box.height());
+        canvas.picture(p, 0f, 0f, box.width(), box.height(), zoom);
     }
 
-    /** The picture's natural size; none (0) where it has none, and its sheet sizes it. */
+    /** The picture's natural size at the zoom; none (0) where it has none, and its sheet sizes it. */
     @Override
     public Size measure(Constraints constraints) {
         CgPicture p = picture;
         measuredWidth = p == null ? 0f : p.naturalWidth();
         measuredHeight = p == null ? 0f : p.naturalHeight();
-        return new Size(measuredWidth, measuredHeight);
+        return new Size(measuredWidth * zoom, measuredHeight * zoom);
     }
 
     /** Every change to what it paints calls {@link #repaint}: a new picture, or the picture's version moving. */

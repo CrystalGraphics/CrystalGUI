@@ -16770,6 +16770,7 @@ com/crystalgui/widget/game/PictureView
   method public paintsDynamically ()Z
   method public picture ()Lcom/crystalgraphics/api/canvas/CgPicture;
   method public picture (Lcom/crystalgraphics/api/canvas/CgPicture;)Lcom/crystalgui/widget/game/PictureView;
+  method public zoom (F)Lcom/crystalgui/widget/game/PictureView;
 com/crystalgui/widget/graph/GraphCommands
   access public,final
   extends java/lang/Object
