@@ -57,6 +57,7 @@ public final class TestPlatformService implements CgPlatformService {
             @Override public int mouseButton(int toolkitButton) { return toolkitButton; }
             @Override public void grabPointer() { }
             @Override public void movePointer(int x, int y) { }
+            @Override public boolean pointerPosition(float[] out) { return false; }
         };
     }
 

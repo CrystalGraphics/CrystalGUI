@@ -4,6 +4,7 @@ import com.crystalgraphics.trace.CgFrameRecord;
 import com.crystalgraphics.trace.CgGpuTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.trace.CgTraceSnapshot;
+import com.crystalgraphics.util.trace.CgChannels;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -105,9 +106,12 @@ public final class FrameStats {
             enabledFrame = !CgTrace.isEnabled(UiTrace.FRAME);
             enabledFlow = !CgTrace.isEnabled(UiTrace.FLOW);
             enabledGpu = !CgTrace.isEnabled(CgGpuTrace.GPU);
+            enabledPictures = !CgTrace.isEnabled(CgChannels.PICTURES);
             CgTrace.setEnabled(UiTrace.FRAME, true);
             CgTrace.setEnabled(UiTrace.FLOW, true);
             CgTrace.setEnabled(CgGpuTrace.GPU, true);
+            // The game's pictures: what a game screen spends on items, entities and blocks Minecraft draws
+            CgTrace.setEnabled(CgChannels.PICTURES, true);
         }
     }
 
@@ -126,9 +130,11 @@ public final class FrameStats {
             if (enabledFrame) CgTrace.setEnabled(UiTrace.FRAME, false);
             if (enabledFlow) CgTrace.setEnabled(UiTrace.FLOW, false);
             if (enabledGpu) CgTrace.setEnabled(CgGpuTrace.GPU, false);
+            if (enabledPictures) CgTrace.setEnabled(CgChannels.PICTURES, false);
             enabledFrame = false;
             enabledFlow = false;
             enabledGpu = false;
+            enabledPictures = false;
         }
     }
 
@@ -136,6 +142,7 @@ public final class FrameStats {
     private boolean enabledFrame;
     private boolean enabledFlow;
     private boolean enabledGpu;
+    private boolean enabledPictures;
 
     private float windowSeconds = 3f;
 
@@ -629,7 +636,9 @@ public final class FrameStats {
         }
         if (detail == Detail.FULL) addPhaseRows(out, byCost);
         else addPhaseLine(out, byCost);
-        addCountRows(out, detail, detail == Detail.FULL ? peakCounts() : counts());
+        Map<String, Integer> counts = new LinkedHashMap<>(detail == Detail.FULL ? peakCounts() : counts());
+        addPicturesRow(out, counts);
+        addCountRows(out, detail, counts);
         return out;
     }
 
@@ -656,6 +665,25 @@ public final class FrameStats {
             row.append(each);
         }
         if (row.length() > 0) out.add(new Row(row.toString(), Health.NONE));
+    }
+
+    /**
+     * The draw point's budget on a row of its own, taken out of the counts: pictures drawn, first draws, and those
+     * the budget put off to a later frame, which a screen opening shows as blank slots. Amber while any are put off.
+     */
+    private static void addPicturesRow(List<Row> out, Map<String, Integer> counts) {
+        Integer drawn = counts.remove("pictures-drawn");
+        if (drawn == null) return;
+        int first = orZero(counts.remove("pictures-first-draws"));
+        int deferred = orZero(counts.remove("pictures-deferred"));
+        int held = orZero(counts.remove("pictures-held"));
+        int cells = orZero(counts.remove("icons-cells"));
+        out.add(new Row(String.format(Locale.ROOT, "pictures %d drawn  %d new  %d late  %d held  %d icons",
+                drawn, first, deferred, held, cells), deferred > 0 ? Health.WARN : Health.NONE));
+    }
+
+    private static int orZero(@Nullable Integer n) {
+        return n == null ? 0 : n;
     }
 
     /** What a row is cut to. The three verdict rows are the widest thing here, and they fit. */

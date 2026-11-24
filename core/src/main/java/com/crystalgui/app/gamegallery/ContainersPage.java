@@ -9,6 +9,9 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.mc.container.SlotKind;
+import com.crystalgraphics.mc.block.CgBlockState;
+import com.crystalgraphics.mc.entity.CgEntityRef;
+import com.crystalgraphics.mc.fluid.CgFluidStack;
 import com.crystalgraphics.mc.item.CgCreativeTabs;
 import com.crystalgraphics.mc.item.CgIngredient;
 import com.crystalgraphics.mc.item.CgItemStack;
@@ -22,9 +25,13 @@ import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.game.BlockView;
 import com.crystalgui.widget.game.ContainerSlots;
+import com.crystalgui.widget.game.EntityView;
+import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.ItemView;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.game.SlotRole;
 
 /**
@@ -50,6 +57,16 @@ final class ContainersPage extends UIElement {
     @Nullable
     CgContainers.Menu truth;
     boolean asked;
+    /** GS4's views: two tanks, a mob from data, a player by profile, a chest and a lit furnace. */
+    final FluidView lava = new FluidView(CgFluidStack.of("minecraft:lava", 4000), 8000);
+    final FluidView water = new FluidView(CgFluidStack.of("minecraft:water", 1000), 1000);
+    final EntityView sheep = new EntityView(CgEntityRef.parse("sheep{Color:2b}"));
+    final EntityView friend = new EntityView(CgEntityRef.profile("jeb_"));
+    {
+        friend.showName().set(true);
+    }
+    final BlockView chest = new BlockView(CgBlockState.parse("minecraft:chest[facing=south]"));
+    final BlockView furnace = new BlockView(CgBlockState.parse("minecraft:furnace[facing=south,lit=true]"));
     /** A creative tab's every item: the grid, the tab shown and how many items the game listed for it (-1 until answered). */
     final UIElement tabGrid = GalleryKit.element("gg-grid");
     private final UIElement tabBar = GalleryKit.element("gg-toolbar");
@@ -61,7 +78,8 @@ final class ContainersPage extends UIElement {
      * was asked for and set, and whether the clock turned.
      */
     private long watchedVersion = -1, stillSince, watchFrom;
-    private boolean timeAsked, clockTurned;
+    private boolean timeAsked, noonAsked, clockTurned;
+    private long askedAt;
     @Nullable
     private CgItemIcon watched;
     @Nullable
@@ -100,11 +118,22 @@ final class ContainersPage extends UIElement {
         slots.panel(panel);
         inventory.append(GalleryKit.row("gg-toolbar", open), panel);
 
+        UIElement things = GalleryKit.card("Fluids, entities and blocks",
+                "Tanks animated as the game's, a mob from /summon data, a player by profile, blocks from /setblock text");
+        UIElement thingTiles = GalleryKit.element("gg-tiles");
+        thingTiles.append(GalleryKit.tile(mc(lava), "Lava", "4,000 / 8,000 mB"),
+                GalleryKit.tile(mc(water), "Water", "full, from the left"),
+                GalleryKit.tile(mc(sheep), "Sheep", "sheep{Color:2b}"),
+                GalleryKit.tile(mc(friend), "A profile", "profile jeb_"),
+                GalleryKit.tile(mc(chest), "Chest", "chest[facing=south]"),
+                GalleryKit.tile(mc(furnace), "Furnace", "furnace[lit=true]"));
+        things.append(thingTiles);
+
         UIElement tab = GalleryKit.card("A creative tab",
                 "Every item a tab of the game's creative screen lists, as ItemViews: glints and clocks animate");
         tab.append(tabBar, mc(tabGrid));
 
-        append(GalleryKit.header(GalleryPage.CONTAINERS), views, roles, inventory, tab, slots.carried());
+        append(GalleryKit.header(GalleryPage.CONTAINERS), views, roles, inventory, things, tab, slots.carried());
         onConnected(() -> {
             shown = this;
             if (tabShown == null) CgHostThread.CLIENT.call(CgCreativeTabs::tabs).then(this::listTabs);
@@ -143,7 +172,7 @@ final class ContainersPage extends UIElement {
 
     /**
      * The tools tab's clock follows the world's time, and the ingredients tab's enchanted book's glint moves, as vanilla's
-     * do: the clock's icon still, the time set to midnight, the icon drawn again; then the book's icon drawn again frame
+     * do: the clock's icon still, the time set to midnight (noon if that does not move it), the icon drawn again; then the book's icon drawn again frame
      * after frame. Null while watching.
      */
     @Nullable
@@ -180,6 +209,7 @@ final class ContainersPage extends UIElement {
         if (!timeAsked) {
             if (frame - stillSince < STILL) return null;
             timeAsked = true;
+            askedAt = frame;
             CgHostThread.CLIENT.call(() -> CgPlatform.get(CgWorldStimulus.SERVICE).time(18000L))
                     .then(set -> timeSet = set);
             return null;
@@ -194,9 +224,14 @@ final class ContainersPage extends UIElement {
             return null;
         }
         if (Boolean.FALSE.equals(timeSet)) return Result.skip("no single-player server to set the time on");
-        if (frame - watchFrom < 2 * SETTLE) return null;
+        // A world saved at midnight shows the same face at midnight: noon is half a turn from it
+        if (!noonAsked && frame - askedAt >= SETTLE) {
+            noonAsked = true;
+            CgHostThread.CLIENT.call(() -> CgPlatform.get(CgWorldStimulus.SERVICE).time(6000L)).then(set -> timeSet = set);
+        }
+        if (frame - askedAt < 2 * SETTLE) return null;
         // Tells a time never set, an icon let go (another handle now) and a look that ignored the time apart
-        return Result.fail("the clock did not turn when the time was set to midnight (set " + timeSet + ", version "
+        return Result.fail("the clock did not turn when the time was set to midnight and noon (set " + timeSet + ", version "
                 + version + " since " + watchedVersion + ", the view's icon still the one watched "
                 + (CgItemIcons.of(view.shown()) == watched) + ")");
     }
@@ -223,6 +258,29 @@ final class ContainersPage extends UIElement {
             if (p.cycled.size() >= 2) return Result.pass(p.cycled.size() + " alternatives shown by frame " + frame);
             return frame < SETTLE ? null : Result.fail("only " + p.cycled + " shown");
         });
+        GalleryChecks.add("containers.views", page, "Tanks, entities and blocks draw as the game's", frame -> {
+            ContainersPage p = shown;
+            if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
+            StringBuilder missing = new StringBuilder();
+            UIElement first = null;
+            for (PictureView v : new PictureView[] {p.sheep, p.friend, p.chest, p.furnace}) {
+                if (v.paintedVersion() != Long.MIN_VALUE) continue;
+                missing.append(v.tagName()).append(' ');
+                if (first == null) first = v;
+            }
+            for (FluidView t : new FluidView[] {p.lava, p.water}) {
+                if (t.drawn()) continue;
+                missing.append("fluidview ");
+                if (first == null) first = t;
+            }
+            // Below the page's fold nothing paints: on screen, as a player scrolls to it
+            if (first != null && first.box() != null) first.box().scrollIntoView();
+            // The profile's nametag, as the game names it
+            String tag = p.friend.nameTag();
+            if (missing.length() == 0 && "jeb_".equals(tag)) return Result.pass("6 drawn and jeb_'s nametag by frame " + frame);
+            if (missing.length() == 0) missing.append("nametag (").append(tag).append(')');
+            return frame < SETTLE ? null : Result.fail("not drawn: " + missing.toString().trim());
+        });
         GalleryChecks.add("containers.creative-tab", page, "A creative tab's every item shows in a grid", frame -> {
             ContainersPage p = shown;
             if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
@@ -241,7 +299,8 @@ final class ContainersPage extends UIElement {
         });
         GalleryChecks.add("containers.tab-animates", page, "A tab's clock turns and its glint moves", frame -> {
             ContainersPage p = shown;
-            if (p == null || p.tabListed < 0) return frame < SETTLE ? null : Result.fail("no tab shown");
+            // A tab loading counts from when it was asked for: the glint's tab follows the clock's turn
+            if (p == null || p.tabListed < 0) return frame - (p == null ? 0 : p.watchFrom) < SETTLE ? null : Result.fail("no tab shown");
             return p.animates(frame);
         });
         GalleryChecks.add("containers.slots", page, "Every inventory slot shows what the game holds there", frame -> {

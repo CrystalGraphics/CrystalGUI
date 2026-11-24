@@ -126,6 +126,18 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
      * A pointer event on a game screen: a pinned window under the point takes it first, as over another screen; every
      * other press, and every move, is the screen's. The screen has no place the game could take a press.
      */
+    /**
+     * A screen opening under the pointer hovers what is there and looks at it before the pointer moves, as vanilla's
+     * screen reads the mouse on its first frame: Blink's fake mouse move, sent once where the pointer is.
+     */
+    void pointerWhereItIs() {
+        if (CgUiScreen.hostPointerHeld() || CgInput.pointerGrabbed()) return;
+        float[] at = new float[2];
+        if (!CgInput.pointerPosition(at)) return;
+        pointer(new CgSystemInput.Mouse.Event(Math.round(at[0]), Math.round(at[1]), 0, 0, -1, false, 0f,
+                System.currentTimeMillis()), -1, false, 0f);
+    }
+
     private boolean gameScreenMouse(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
         GameScreen screen = CgUiScreen.gameScreen();
         if (screen == null) return false;

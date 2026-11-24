@@ -72,7 +72,7 @@ property straight through to `TaffyBridge`.
 entry is visible rather than merely absent: `backdrop-filter`, `background-color`, `background-image`, `background-tint`,
 `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `caret-color`, `caret-width`, `clip-path`, `color`,
 `cursor`, `cycle-period`, `font-family`, `font-size`, `font-style`, `font-weight`, `isolation`, `line-height`, `mask`, `mask-size`,
-`mask-offset`, `mask-origin`, `mask-position`, `opacity`, `outline`, `outline-color`, `outline-style`,
+`mask-offset`, `mask-origin`, `mask-position`, `object-fit`, `opacity`, `outline`, `outline-color`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `resize`, `scroll-behavior`, `scroll-duration`,
 `selection-color`, `stroke-align`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-fill-color`,

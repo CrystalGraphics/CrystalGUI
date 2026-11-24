@@ -10091,6 +10091,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final MASK_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_SIZE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final OBJECT_FIT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -16807,6 +16808,15 @@ com/crystalgui/widget/dnd/SortPlacement$Side
   field public,static,final BEFORE Lcom/crystalgui/widget/dnd/SortPlacement$Side;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/dnd/SortPlacement$Side;
   method public,static values ()[Lcom/crystalgui/widget/dnd/SortPlacement$Side;
+com/crystalgui/widget/game/BlockView
+  access public
+  extends com/crystalgui/widget/game/PictureView
+  field public,static,final BLOCK Lcom/crystalgui/ui/contract/State;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public <init> (Lcom/crystalgraphics/mc/block/CgBlockState;)V
+  method public block ()Lcom/crystalgui/core/property/Property;
 com/crystalgui/widget/game/ContainerSlots
   access public,final
   extends java/lang/Object
@@ -16821,6 +16831,47 @@ com/crystalgui/widget/game/ContainerSlots
   method public slot (I)Lcom/crystalgui/widget/game/ItemSlot;
   method public view ()Lcom/crystalgui/screen/ContainerView;
   method public,static of (Lcom/crystalgui/screen/ContainerView;)Lcom/crystalgui/widget/game/ContainerSlots;
+com/crystalgui/widget/game/EntityView
+  access public
+  extends com/crystalgui/widget/game/PictureView
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final ENTITY Lcom/crystalgui/ui/contract/State;
+  field public,static,final LOOK Lcom/crystalgui/ui/contract/State;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final NAME_PART Ljava/lang/String;
+  field public,static,final SHOW_NAME Lcom/crystalgui/ui/contract/State;
+  field public,static,final TURN Lcom/crystalgui/ui/contract/State;
+  method public <init> ()V
+  method public <init> (Lcom/crystalgraphics/mc/entity/CgEntityRef;)V
+  method public entity ()Lcom/crystalgui/core/property/Property;
+  method public look ()Lcom/crystalgui/core/property/Property;
+  method public nameTag ()Ljava/lang/String;
+  method public showName ()Lcom/crystalgui/core/property/Property;
+  method public turn ()Lcom/crystalgui/core/property/Property;
+com/crystalgui/widget/game/FluidView
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CAPACITY Lcom/crystalgui/ui/contract/State;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final FILL_FROM Lcom/crystalgui/ui/contract/State;
+  field public,static,final FLUID Lcom/crystalgui/ui/contract/State;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public <init> (Lcom/crystalgraphics/mc/fluid/CgFluidStack;I)V
+  method public capacity ()Lcom/crystalgui/core/property/Property;
+  method public drawn ()Z
+  method public fillFrom ()Lcom/crystalgui/core/property/Property;
+  method public fluid ()Lcom/crystalgui/core/property/Property;
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+com/crystalgui/widget/game/FluidView$FillFrom
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BOTTOM Lcom/crystalgui/widget/game/FluidView$FillFrom;
+  field public,static,final LEFT Lcom/crystalgui/widget/game/FluidView$FillFrom;
+  field public,static,final RIGHT Lcom/crystalgui/widget/game/FluidView$FillFrom;
+  field public,static,final TOP Lcom/crystalgui/widget/game/FluidView$FillFrom;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/game/FluidView$FillFrom;
+  method public,static values ()[Lcom/crystalgui/widget/game/FluidView$FillFrom;
 com/crystalgui/widget/game/ItemSlot
   access public
   extends com/crystalgui/widget/game/ItemView
@@ -16895,6 +16946,7 @@ com/crystalgui/widget/game/PictureView
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   implements com/crystalgui/ui/box/Measurable
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/api/canvas/CgPicture;)V
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;

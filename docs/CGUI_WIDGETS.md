@@ -1233,6 +1233,26 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
 - The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a
   whole vanilla screen on it.
 
+## 12j. Fluids, entities, blocks — `FluidView`, `EntityView`, `BlockView` (`widget.game`)
+
+Tanks, mobs and blocks, each drawn by Minecraft's own renderer.
+
+```java
+new FluidView(CgFluidStack.parse("lava 4000"), 8000);         // half a tank; fill-from top|bottom|left|right
+EntityView me = new EntityView();                              // the player
+me.look().set(true);                                           // follows the pointer, as the inventory's player
+EntityView sheep = new EntityView(CgEntityRef.parse("sheep{Color:2b}"));   // /summon data; "profile jeb_" for a friend
+sheep.turn().set(30f);
+sheep.showName().set(true);                                    // its nametag: entityview::part(name)
+new BlockView(CgBlockState.parse("minecraft:furnace[lit=true,facing=south]"));   // its block entity drawn too
+```
+
+- **`object-fit: none`** on an `entityview` draws it as this version's inventory draws its player: 30 units a block,
+  placed by that version's rule, and following the pointer from where that inventory measures it. Without it the
+  entity fills nine tenths of the box. `InventoryScreen`'s player is `object-fit: none`.
+- A `FluidView`'s tooltip is the fluid's name and `amount / capacity mB`; it animates as the game's still texture does.
+- The nametag shows once the game has made the entity, a frame or more after `entity` is set.
+
 ## 13. Harness scenes
 
 ```bash

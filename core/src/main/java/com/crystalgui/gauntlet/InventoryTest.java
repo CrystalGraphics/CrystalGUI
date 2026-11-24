@@ -4,8 +4,11 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Deque;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -47,8 +50,10 @@ import com.crystalgui.ui.dom.UIElement;
  *
  * <ul>
  *   <li>It changes the world: the player is put in survival and its inventory replaced.</li>
- *   <li>The comparison leaves out what GS3 does not draw: the player's figure (GS4's {@code EntityView}) and the recipe
- *       book's button; and the texture's transparent corners, where the world shows through.</li>
+ *   <li>Neither screen moves the pointer (that would move the player's own): both read the same one, where opening a
+ *       screen centres it, so the pointer's wash is compared and both figures look the same way.</li>
+ *   <li>The comparison leaves out the recipe book's button, not built, and the texture's transparent corners, where the
+ *       world shows through. The player's figure sways with time: {@code inventory.player} compares its silhouette.</li>
  *   <li>Each capture is kept as {@code crystalgui-inventory-vanilla.png} and {@code crystalgui-inventory-ours.png},
  *       the differing pixels as {@code inventory-diff.png}.</li>
  * </ul>
@@ -58,11 +63,20 @@ public final class InventoryTest extends CgGauntletController {
     public static final String ID = "crystalgui:inventory";
 
     private static final double SETTLE = 3, FILLED = 2, SHOWN = 1.5, ANSWER = 4, PACE = 0.4;
+    /** The median frame time ours may exceed vanilla's by. */
+    private static final float FRAME_SLACK_MS = 0.5f;
     /** Vanilla's panel, in GUI units. */
     private static final int PANEL_W = 176, PANEL_H = 166;
     /** Regions left out of the comparison, in GUI units from the panel's corner: x, y, width, height. */
+    /** The player's box: its figure sways with time, so it is checked by its silhouette ({@link #player}). */
+    private static final int[] PLAYER = {26, 8, 49, 70};
+    /**
+     * Units a hand moves with the idle sway between two photographs: vanilla's bobModelPart swings each arm out by
+     * 0.05 + 0.05 cos(age 0.09) radians, up to 0.1 over 3.5 seconds, about 1.2 units at the hand.
+     */
+    private static final int ARM_SWAY = 2;
     private static final int[][] MASKS = {
-            {26, 8, 49, 70},      // the player's figure: GS4
+            PLAYER,
             {103, 60, 22, 20},    // the recipe book's button, at (104, height / 2 - 22): not built
             {0, 0, 3, 3}, {PANEL_W - 3, 0, 3, 3}, {0, PANEL_H - 3, 3, 3}, {PANEL_W - 3, PANEL_H - 3, 3, 3},
     };
@@ -89,9 +103,10 @@ public final class InventoryTest extends CgGauntletController {
     private Phase phase = Phase.WORLD;
     private double clock, since;
     @Nullable
-    private CgGauntletCapture.Shot vanilla, ours;
+    private CgGauntletCapture.Shot vanilla, ours, first;
     private final Deque<Gesture> gestures = new ArrayDeque<>();
-    private boolean pointerMoved;
+    /** Each screen's frames while it shows, in milliseconds: the first is the frame it opened in. */
+    private final List<Float> vanillaFrames = new ArrayList<>(), oursFrames = new ArrayList<>();
     @Nullable
     private Gesture running;
     private String lastGesture = "none";
@@ -145,31 +160,36 @@ public final class InventoryTest extends CgGauntletController {
                 next(Phase.VANILLA);
             }
             case VANILLA -> {
-                // Opening a screen frees the mouse, which centres it over a slot: moved off once the screen is up
-                if (!pointerMoved) {
-                    CgInput.movePointer(1, 1);
-                    pointerMoved = true;
-                }
+                vanillaFrames.add(seconds * 1000f);
                 if (clock - since < SHOWN) return;
                 vanilla = capture("vanilla");
+                pointer("vanilla");
                 next(Phase.VANILLA_SHOT);
             }
             case VANILLA_SHOT -> {
                 if (!vanilla.done()) return;
                 CgScreens.closeFront();
-                CgUiScreen.holdHostPointer(true);
                 CgUiScreen.show(InventoryScreen.SCREEN);
                 next(Phase.OURS);
             }
             case OURS -> {
+                oursFrames.add(seconds * 1000f);
+                // Its first frame on screen, photographed: a slot blank there is a blank first frame
+                if (first == null && CgUiScreen.presentedFrames() > 0) first = capture("ours-first");
                 if (clock - since < SHOWN) return;
-                CgUiScreen.runOnScreen(d -> move(d, 1, 1));
                 ours = capture("ours");
+                pointer("ours");
                 next(Phase.OURS_SHOT);
             }
             case OURS_SHOT -> {
-                if (!ours.done()) return;
+                if (!ours.done() || (first != null && !first.done())) return;
+                frames();
                 compare("inventory.parity", ours, "inventory-diff.png");
+                player();
+                if (first == null) fail("inventory.first-frame", "our screen never showed a frame");
+                else compare("inventory.first-frame", first, "inventory-first-diff.png");
+                // The gestures drive the pointer: the real one held back from here
+                CgUiScreen.holdHostPointer(true);
                 script();
                 next(Phase.GESTURES);
             }
@@ -181,6 +201,31 @@ public final class InventoryTest extends CgGauntletController {
     private void next(Phase p) {
         phase = p;
         since = clock;
+    }
+
+    // ── Cost (GS5) ─────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Ours costs what vanilla's does: the first frame each screen shows and the median of the rest, in milliseconds of
+     * wall time. Ours may be dearer by {@link #FRAME_SLACK_MS} on the median, the run-to-run noise of a dev client.
+     */
+    private void frames() {
+        if (vanillaFrames.size() < 3 || oursFrames.size() < 3) {
+            skip("inventory.frames", "too few frames measured");
+            return;
+        }
+        float vFirst = vanillaFrames.get(1), oFirst = oursFrames.get(1);
+        float vMedian = median(vanillaFrames), oMedian = median(oursFrames);
+        check("inventory.frames", oMedian <= vMedian + FRAME_SLACK_MS, String.format(Locale.ROOT,
+                "vanilla first %.2f ms, median %.2f; ours first %.2f ms, median %.2f (%d and %d frames)",
+                vFirst, vMedian, oFirst, oMedian, vanillaFrames.size(), oursFrames.size()));
+    }
+
+    // The steady frames: the first two are the open's, measured on their own
+    private static float median(List<Float> frames) {
+        List<Float> steady = new ArrayList<>(frames.subList(2, frames.size()));
+        Collections.sort(steady);
+        return steady.get(steady.size() / 2);
     }
 
     // ── Parity ─────────────────────────────────────────────────────────────────────────────────────
@@ -225,6 +270,57 @@ public final class InventoryTest extends CgGauntletController {
         } catch (IOException e) {
             fail(check, "the captures could not be read: " + e);
         }
+    }
+
+    /**
+     * The player stands and looks as vanilla's does: both read the same pointer, so their silhouettes agree, top and
+     * bottom to a device pixel (its size and place), left and right to {@link #ARM_SWAY} (its arms sway with time), and
+     * over 97 % of the box. Colour is not compared: a swaying arm turns its faces to the light.
+     */
+    private void player() {
+        try {
+            BufferedImage a = ImageIO.read(vanilla.file().toFile()), b = ImageIO.read(ours.file().toFile());
+            int scale = Math.round(CgStageHost.frame(CgRenderStage.HUD).guiScale());
+            int gw = (a.getWidth() + scale - 1) / scale, gh = (a.getHeight() + scale - 1) / scale;
+            int x0 = ((gw - PANEL_W) / 2 + PLAYER[0]) * scale, y0 = ((gh - PANEL_H) / 2 + PLAYER[1]) * scale;
+            int w = PLAYER[2] * scale, h = PLAYER[3] * scale;
+            int[] ea = extent(a, x0, y0, w, h), eb = extent(b, x0, y0, w, h);
+            int disagree = 0;
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    if (((a.getRGB(x0 + x, y0 + y) & 0xFFFFFF) != 0) != ((b.getRGB(x0 + x, y0 + y) & 0xFFFFFF) != 0)) disagree++;
+                }
+            }
+            boolean ok = ea[1] >= 0 && Math.abs(ea[1] - eb[1]) <= 1 && Math.abs(ea[3] - eb[3]) <= 1
+                    && Math.abs(ea[0] - eb[0]) <= ARM_SWAY * scale && Math.abs(ea[2] - eb[2]) <= ARM_SWAY * scale
+                    && disagree * 100 < w * h * 3;
+            check("inventory.player", ok, String.format(Locale.ROOT,
+                    "vanilla's figure %d,%d to %d,%d, ours %d,%d to %d,%d (device pixels in the box); silhouettes disagree on %.1f %%",
+                    ea[0], ea[1], ea[2], ea[3], eb[0], eb[1], eb[2], eb[3], 100f * disagree / (w * h)));
+        } catch (IOException e) {
+            fail("inventory.player", "the captures could not be read: " + e);
+        }
+    }
+
+    // The figure's extent in the box, left, top, right, bottom: what is not the box's black; -1s for none
+    private static int[] extent(BufferedImage im, int x0, int y0, int w, int h) {
+        int[] e = {-1, -1, -1, -1};
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if ((im.getRGB(x0 + x, y0 + y) & 0xFFFFFF) == 0) continue;
+                e[0] = e[0] < 0 ? x : Math.min(e[0], x);
+                e[1] = e[1] < 0 ? y : e[1];
+                e[2] = Math.max(e[2], x);
+                e[3] = y;
+            }
+        }
+        return e;
+    }
+
+    // Where the game's pointer was at a photograph, in window pixels: two screens' hovers differ only if it moved
+    private void pointer(String who) {
+        float[] at = new float[2];
+        if (CgInput.pointerPosition(at)) info("inventory.pointer-" + who, String.format(Locale.ROOT, "%.2f, %.2f", at[0], at[1]));
     }
 
     private static boolean masked(int ux, int uy) {

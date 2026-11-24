@@ -505,6 +505,12 @@ public class StylePropertyRegistry {
      * Seconds an item view shows each alternative of what it holds (a tag, a recipe's choices) before the next, every
      * view in step, as JEI's slots cycle. A property, as {@link #TOOLTIP_DELAY} is: a timing value the sheet owns.
      */
+    /**
+     * CSS {@code object-fit} for what a game view shows: {@code none} is its natural size ({@code entityview}: as the
+     * game's inventory draws its player, 30 units a block where the inventory puts it), the rest fit it to the box.
+     */
+    public static final StyleProperty<DrawableFit> OBJECT_FIT = create("object-fit", DrawableFit.class, DrawableFit.FILL);
+
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
     public static final StyleProperty<CgUiImage> MASK = image("mask");

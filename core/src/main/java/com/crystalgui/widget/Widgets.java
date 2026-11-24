@@ -12,6 +12,9 @@ import com.crystalgui.ui.dom.NodeKinds;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
 import com.crystalgui.widget.scene.SceneView;
+import com.crystalgui.widget.game.BlockView;
+import com.crystalgui.widget.game.EntityView;
+import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.game.PictureView;
@@ -335,6 +338,18 @@ public final class Widgets implements NodeKinds {
                 KindInfo.named("Item Slot").inCategory(GAME)
                         .synonyms("slot", "recipe", "input", "output")
                         .describedAs("An item in a slot's frame, with a role: a recipe's input, output or catalyst."));
+        UIElementRegistry.register(FluidView.NAME, FluidView::new, FluidView.CONTRACT,
+                KindInfo.named("Fluid View").inCategory(GAME)
+                        .synonyms("fluid", "tank", "gauge", "liquid")
+                        .describedAs("A tank of a fluid, filled by its share of the capacity, animated as the game's."));
+        UIElementRegistry.register(EntityView.NAME, EntityView::new, EntityView.CONTRACT,
+                KindInfo.named("Entity View").inCategory(GAME)
+                        .synonyms("entity", "mob", "player", "skin", "model")
+                        .describedAs("An entity as the inventory draws its player: you, a profile, or /summon data."));
+        UIElementRegistry.register(BlockView.NAME, BlockView::new, BlockView.CONTRACT,
+                KindInfo.named("Block View").inCategory(GAME)
+                        .synonyms("block", "furnace", "chest", "machine")
+                        .describedAs("A block as the game draws it, its block entity included."));
         UIElementRegistry.register(SceneView.NAME, SceneView::new, SceneView.CONTRACT,
                 KindInfo.named("Scene View").inCategory(SCENES)
                         .synonyms("3d", "viewport", "structure", "multiblock", "level")

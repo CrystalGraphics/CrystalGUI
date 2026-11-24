@@ -18,6 +18,7 @@ import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.core.property.Property;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
@@ -129,6 +130,9 @@ public class ItemView extends UIElement {
     /** The ingredient's alternatives as last listed, and the one shown. */
     private List<CgItemStack> alternatives = List.of();
     private CgItemStack shown = CgItemStack.EMPTY;
+    /** Whether what it lists changed since it last prewarmed them, and the device size it last prewarmed at. */
+    private boolean prewarmPending;
+    private int prewarmedPx;
     @Nullable
     private Consumer<List<String>> extraLines;
     @Nullable
@@ -173,9 +177,32 @@ public class ItemView extends UIElement {
         }
         onConnected(() -> {
             UIDocument document = document();
-            if (document != null) document.animation().every(this, this::cycle);
+            if (document != null) {
+                document.animation().every(this, this::cycle);
+                document.animation().afterLayout(this, this::prewarm);
+            }
             relist();
         });
+    }
+
+    /**
+     * After a layout: what it lists, and their counts, drawn at its size at the next draw point, whatever the budget, so
+     * a screen opening shows every slot full on its first frame rather than filling in over the next few.
+     */
+    private boolean prewarm(float deltaSeconds) {
+        if (alternatives.isEmpty()) return true;
+        Box box = icon.box();
+        if (box == null || box.width() <= 0f) return true;
+        // Its size in device pixels, as it paints; a transform's scale is left out. A new zoom is a new size
+        int px = Math.max(1, Math.round(box.width() * box.zoom()));
+        if (!prewarmPending && px == prewarmedPx) return true;
+        prewarmPending = false;
+        prewarmedPx = px;
+        CgItemIcons.prewarm(alternatives, px);
+        if (Boolean.TRUE.equals(overlay.get())) {
+            for (CgItemStack s : alternatives) CgItemIcons.of(s).overlay(countText.get()).prewarm(px);
+        }
+        return true;
     }
 
     // ── What it shows ───────────────────────────────────────────────────────────────────────────────
@@ -252,6 +279,7 @@ public class ItemView extends UIElement {
     private void relist() {
         CgIngredient ingredient = items.get();
         alternatives = ingredient == null ? List.of() : ingredient.items();
+        prewarmPending = true;
         show(current(), true);
     }
 

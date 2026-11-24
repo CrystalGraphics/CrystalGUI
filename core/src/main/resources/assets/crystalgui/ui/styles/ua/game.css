@@ -1,6 +1,6 @@
 /* ua/game.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
- * widget.game: PictureView, ItemView, ItemSlot, ItemTooltip and ContainerSlots' parts, in Minecraft's units (a screen
- * laid out with ScreenKind.gameScale() writes vanilla's sizes as they are).
+ * widget.game: PictureView, EntityView, BlockView, FluidView, ItemView, ItemSlot, ItemTooltip and ContainerSlots'
+ * parts, in Minecraft's units (a screen laid out with ScreenKind.gameScale() writes vanilla's sizes as they are).
  * Minecraft's own colours are --mc- tokens, the same on every theme.
  * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
  */
@@ -10,6 +10,37 @@ pictureview {
     flex-shrink: 0;
     width: 64px;
     height: 64px;
+}
+
+/* The inventory's player box, a block item's square, a recipe viewer's tank: each tag's own, none inherits another's */
+entityview {
+    flex-shrink: 0;
+    width: 49px;
+    height: 70px;
+}
+
+/* The game's nametag: its font's 8-unit glyphs, white on its text background (Options.getBackgroundOpacity, a
+   quarter), a unit round the text */
+entityview::part(name) {
+    position: absolute;
+    top: 0px;
+    align-self: center;
+    padding: 0px 1px;
+    font-size: 8px;
+    color: #ffffff;
+    background-color: #00000040;
+}
+
+blockview {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+}
+
+fluidview {
+    flex-shrink: 0;
+    width: 16px;
+    height: 48px;
 }
 
 /* ── An item: Minecraft's 16-unit icon, its decorations over it ─────────────────────────── */

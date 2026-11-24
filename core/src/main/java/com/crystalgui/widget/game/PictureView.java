@@ -55,7 +55,12 @@ public class PictureView extends UIElement implements Measurable {
     private float zoom = 1f;
 
     public PictureView() {
-        super(NAME);
+        this(NAME);
+    }
+
+    /** A view under a tag of its own: a game widget built on this one ({@code entityview}, {@code blockview}). */
+    protected PictureView(Name name) {
+        super(name);
         onConnected(() -> {
             UIDocument document = document();
             if (document != null) document.animation().every(this, this::follow);

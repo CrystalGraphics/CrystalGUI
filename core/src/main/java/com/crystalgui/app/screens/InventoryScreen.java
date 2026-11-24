@@ -10,6 +10,7 @@ import com.crystalgui.screen.ScreenKind;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.ContainerSlots;
+import com.crystalgui.widget.game.EntityView;
 import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.PictureView;
 
@@ -25,7 +26,7 @@ import com.crystalgui.widget.game.PictureView;
  * }</pre>
  *
  * <p>Each slot has the id {@link #slotId} of its index in vanilla's {@code InventoryMenu}: 0 result, 1-4 crafting,
- * 5-8 armour (head first), 9-35 main, 36-44 hotbar, 45 offhand. The player's model is drawn by {@code EntityView}
+ * 5-8 armour (head first), 9-35 main, 36-44 hotbar, 45 offhand. The player's model follows the pointer in an {@link EntityView}
  * (GS4) into {@link #PLAYER_VIEW}; the recipe book's button is not drawn.</p>
  */
 public final class InventoryScreen {
@@ -56,7 +57,9 @@ public final class InventoryScreen {
             slot.setId(slotId(i));
             panel.append(slot);
         }
-        UIElement player = new UIElement().addClass(PLAYER_VIEW).addClass(PLACED);
+        EntityView player = new EntityView();
+        player.look().set(true);
+        player.addClass(PLAYER_VIEW).addClass(PLACED);
         player.setId("player-view");
         panel.append(player);
         PictureView title = new PictureView(CgLabelPicture.translated("container.crafting", 0xFF404040, false));
@@ -99,20 +102,23 @@ public final class InventoryScreen {
         return at;
     }
 
-    // Vanilla's texture draws the panel and its slot frames; the slots draw items and the wash over it
+    // Vanilla's texture draws the panel and its slot frames; the slots draw items and the wash over it. A slot's box is
+    // vanilla's hover area, a unit round the item (isHovering's x - 1 to x + 17): the unit an unpainted border
     private static String sheet() {
         StringBuilder css = new StringBuilder("""
                 .__game-screen__ { justify-content: center; align-items: center; }
                 .__inv__ { width: 176px; height: 166px;
                     background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256"); }
                 .__inv-placed__ { position: absolute; }
-                .__inv__ itemslot { width: 16px; height: 16px; border-width: 0px; background-color: var(--mc-none, #00000000); }
+                .__inv__ itemslot { width: 18px; height: 18px; background-color: var(--mc-none, #00000000);
+                    border-top-color: var(--mc-none, #00000000); border-right-color: var(--mc-none, #00000000);
+                    border-bottom-color: var(--mc-none, #00000000); border-left-color: var(--mc-none, #00000000); }
                 #title { left: 97px; top: 6px; width: auto; height: auto; }
-                #player-view { left: 26px; top: 8px; width: 49px; height: 70px; }
+                #player-view { left: 26px; top: 8px; width: 49px; height: 70px; object-fit: none; }
                 """);
         for (int i = 0; i < SLOTS.length; i++) {
-            css.append('#').append(slotId(i)).append(" { left: ").append(SLOTS[i][0]).append("px; top: ")
-                    .append(SLOTS[i][1]).append("px; }\n");
+            css.append('#').append(slotId(i)).append(" { left: ").append(SLOTS[i][0] - 1).append("px; top: ")
+                    .append(SLOTS[i][1] - 1).append("px; }\n");
         }
         return css.toString();
     }

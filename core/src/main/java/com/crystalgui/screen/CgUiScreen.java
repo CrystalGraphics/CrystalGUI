@@ -362,6 +362,7 @@ public final class CgUiScreen {
     static void gameScreenShown(GameScreen screen) {
         gameScreen = screen;
         decideMode(CgScreens.isOpen(OWNER));
+        INPUT.pointerWhereItIs();
     }
 
     /** A game screen is down: closed, or another screen took its place. It is dropped here. */

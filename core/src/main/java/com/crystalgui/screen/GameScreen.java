@@ -89,10 +89,19 @@ final class GameScreen {
         context = new ScreenContext(this, kind, document, root);
         scale = kind.uiScale() != 0f ? null : UiScale.bind(document, kind.id());
         if (kind.uiScale() > 0f) document.execute(() -> document.styles().setZoom(kind.uiScale(), 1f));
+        // Before the build: its first layout is at the game's scale, not a frame at 1 and then the real one
+        if (kind.uiScale() == ScreenKind.GAME_SCALE) followGameScale();
         viewport.onFault(this::fault);
         content = new CgUiViewport.Content() {
             @Override
             public boolean frame(float deltaSeconds, int width, int height) {
+                // Minecraft's GUI is a whole number of units, rounded up (Window.calculateScale): a screen in its
+                // units lays out in that space, or what it centres lands a pixel off vanilla's
+                float s = gameScale;
+                if (kind.uiScale() == ScreenKind.GAME_SCALE && s >= 1f) {
+                    width = (int) (Math.ceil(width / s) * s);
+                    height = (int) (Math.ceil(height / s) * s);
+                }
                 document.frame(deltaSeconds, width, height);
                 return true;
             }
@@ -203,8 +212,8 @@ final class GameScreen {
         }
     }
 
-    /** The game's GUI scale as last applied to the document; 0 before the first. */
-    private float gameScale;
+    /** The game's GUI scale as last applied to the document; 0 before the first. Set on the render thread. */
+    private volatile float gameScale;
 
     // A screen in Minecraft's units: the document's scale is the GUI scale the game's overlay frame last drew at
     private void followGameScale() {
