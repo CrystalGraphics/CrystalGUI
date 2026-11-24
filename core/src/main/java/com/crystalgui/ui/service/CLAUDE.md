@@ -43,6 +43,9 @@ hard-coded `if`s at the top of `consumeKeyboardEvent` is push order now, and `Mo
 **A modified chord goes to the keymap BEFORE content unless the target `claimsChord`** — which inverts
 the old yield lists a widget could forget an entry from, and which cost `TextEditor` its Ctrl+Tab.
 
+**With nothing focused a key goes to the document itself**, as the DOM's goes to the body: a listener on the
+document hears it, none on an element does. A container screen's number keys depend on it (`KeysWithoutFocusTest`).
+
 ### `Focus`
 
 One owner, and `focusable()` / `tabbable()` are still different questions — the first is "may this hold

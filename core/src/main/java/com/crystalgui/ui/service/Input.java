@@ -1088,10 +1088,13 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             return true;
         }
 
+        // With nothing focused a key goes to the document, as the DOM's goes to the body: a screen's own keys (a
+        // container's number keys) work before anything is clicked
+        UIElement target = focused != null ? focused : document;
         if (event.pressed()) {
-            KeyboardEvent.Down down = new KeyboardEvent.Down(focused, event.key(), event.character(),
+            KeyboardEvent.Down down = new KeyboardEvent.Down(target, event.key(), event.character(),
                     event.repeat(), modifiers, event.millis());
-            send(focused, down);
+            send(target, down);
             boolean consumed = down.isPropagationStopped() || down.isDefaultPrevented();
             // THE ACCESSOR, NOT THE FIELD. `chords` is null until a host installs one, and `chords()`
             // is what falls back to the document's own command registry -- so reading the field here
@@ -1126,9 +1129,9 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             // whatever just handled it.
             return consumed;
         }
-        KeyboardEvent.Up up = new KeyboardEvent.Up(focused, event.key(), event.character(),
+        KeyboardEvent.Up up = new KeyboardEvent.Up(target, event.key(), event.character(),
                 event.repeat(), modifiers, event.millis());
-        send(focused, up);
+        send(target, up);
         // The accessor here too -- a release must reach the same keymap the press did, or a
         // hold-to-open gesture never hears that its key came up. @see #consumeKeyboardEvent
         if (keymap != null) keymap.resolve(scopeFor(focused), event.key(), modifiers, false, false, event.millis());
