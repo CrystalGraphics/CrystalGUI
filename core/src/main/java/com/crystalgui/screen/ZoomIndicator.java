@@ -4,7 +4,6 @@ import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.input.FocusPolicy;
@@ -18,7 +17,7 @@ import java.util.WeakHashMap;
 /**
  * An application's zoom bubble, as Chrome's: the percentage, − and +, and Reset, at the top right of the window that
  * zoomed. It shows on every zoom (keys, wheel, its own buttons), stays while the pointer is over it, and fades a moment
- * after it leaves. It keeps the desktop's size whatever the zoom it shows.
+ * after it leaves. It is the document's chrome ({@code followsPageZoom} false): the device's size at any zoom.
  */
 final class ZoomIndicator {
 
@@ -29,7 +28,6 @@ final class ZoomIndicator {
                 padding: 8px 10px 8px 18px; border-radius: 12px;
                 background-color: var(--surface-overlay, #2B2C2F);
                 border: 1px var(--border-base, #46484C);
-                transform-origin: 100% 0%;
                 opacity: 0; transition: opacity 0.2s;
             }
             .__zoom-indicator__.__shown__ { opacity: 1; }
@@ -63,7 +61,13 @@ final class ZoomIndicator {
 
     private final UIDocument document;
     private final String app;
-    private final UIElement panel = new UIElement();
+    // The window's chrome, not its content: at the device's scale whatever the zoom it shows, as a browser's bubble
+    private final UIElement panel = new UIElement() {
+        @Override
+        public boolean followsPageZoom() {
+            return false;
+        }
+    };
     private final UIText label = new UIText("");
     private boolean hovered;
     private int shows;
@@ -114,10 +118,7 @@ final class ZoomIndicator {
             if (was != null) was.remove(panel);
             host.append(panel);
         }
-        float zoom = UiScale.of(app) / UiScale.desktop();
         label.setText(Preferences.percent(Preferences.current().zoom(app)));
-        // The desktop's size at any zoom: the bubble is the window's chrome, not its content
-        panel.generalStyle(g -> g.transform(Transform.scale(1f / zoom)));
         panel.addClass(SHOWN);
         panel.setHitTest(true);
         hold();

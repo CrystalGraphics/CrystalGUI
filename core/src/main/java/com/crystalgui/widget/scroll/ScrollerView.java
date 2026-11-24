@@ -270,7 +270,13 @@ public class ScrollerView extends UIElement {
 
         // Fills the gap the two bars leave for each other, so it isn't a hole showing the content
         // through. Same pinning/exemption as a bar; sized from their thicknesses in reserveCorner.
-        this.corner = new UIElement();
+        // At the bars' scale, as they are: the square they leave each other is theirs
+        this.corner = new UIElement() {
+            @Override
+            public boolean followsPageZoom() {
+                return false;
+            }
+        };
         this.corner.set(Attribute.PART, CORNER_PART);
         StyleGroup.defaultPipeline(corner.getStyle().getLayoutGroup(),
                 l -> l.positionType(TaffyPosition.ABSOLUTE).right(0).bottom(0));

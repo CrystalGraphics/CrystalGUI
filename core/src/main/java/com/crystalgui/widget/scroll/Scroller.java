@@ -111,6 +111,16 @@ public class Scroller extends UIElement {
 
     private final ShadowRoot shadow;
 
+    /**
+     * A scrollbar is the document's chrome, as a browser's native one: it keeps the device's scale at every page zoom
+     * (Blink's {@code ScrollbarThemeAura::ScrollbarThickness}, DIPs times {@code ScaleFromDIP}), and its sheet still
+     * styles it.
+     */
+    @Override
+    public boolean followsPageZoom() {
+        return false;
+    }
+
     public Scroller() {
         super(NAME);
         this.shadow = attachShadow();

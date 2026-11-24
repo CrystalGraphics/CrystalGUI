@@ -17930,6 +17930,7 @@ com/crystalgui/widget/scroll/Scroller
   field public,static,final VERTICAL_CLASS Ljava/lang/String;
   method public <init> ()V
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/scroll/Scroller;
+  method public followsPageZoom ()Z
   method public getOrientation ()Lcom/crystalgui/widget/scroll/Scroller$Orientation;
   method public getStepFraction ()F
   method public getValue ()F
