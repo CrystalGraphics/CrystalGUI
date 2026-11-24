@@ -55,6 +55,20 @@ theme {
     --radius-control: 8px;
     --panel-gap: 6px;
 
+    /* The Game Gallery: its washes and surfaces (ua/gamegallery.css) */
+    --gg-chip-bg: #0000000F;
+    --gg-chip-code-bg: #3574F024;
+    --gg-chip-soon-bg: #0000000A;
+    --gg-summary-bg: #0000000F;
+    --gg-cell-pair-bg: #3574F014;
+    --gg-pass-bg: #3C852726;
+    --gg-fail-bg: #E5576526;
+    --gg-not-run-bg: #0000000A;
+    --gg-hero-start: #DCE6FA;
+    --gg-hero-end: #F7F8FA;
+    --gg-code-fg: #2D5BC4;
+    --gg-stage-top: #F2F3F5;
+    --gg-slot-edge: #D3D5DB;
 }
 
 theme {

@@ -240,7 +240,7 @@ gamegallery .gg-chip {
     border-radius: 999px;
     font-size: 14px;
     color: var(--fg, #DFE1E5);
-    background-color: #FFFFFF14;
+    background-color: var(--gg-chip-bg, #FFFFFF14);
     white-space: nowrap;
 }
 
@@ -248,14 +248,14 @@ gamegallery .gg-chip-code {
     font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf";
     font-size: 13px;
     color: var(--gg-code-fg, #B8C9F5);
-    background-color: #3574F02E;
+    background-color: var(--gg-chip-code-bg, #3574F02E);
 }
 
 gamegallery .gg-chip-soon {
     padding: 1px 8px 2px 8px;
     font-size: 12px;
     color: var(--fg-hint, #7A7A7A);
-    background-color: #FFFFFF0D;
+    background-color: var(--gg-chip-soon-bg, #FFFFFF0D);
 }
 
 /* A page's checks: a dot and the words, or the dot alone in the sidebar */
@@ -266,7 +266,7 @@ gamegallery .gg-summary {
     padding: 5px 12px 6px 10px;
     border-radius: 999px;
     font-size: 14px;
-    background-color: #00000040;
+    background-color: var(--gg-summary-bg, #00000040);
     flex-shrink: 0;
 }
 
@@ -458,7 +458,7 @@ gamegallery .gg-cell:hover {
 }
 
 gamegallery .gg-cell.gg-cell-pair {
-    background-color: #3574F01A;
+    background-color: var(--gg-cell-pair-bg, #3574F01A);
 }
 
 gamegallery pictureview.gg-icon-16 {
@@ -697,7 +697,7 @@ gamegallery .gg-pass {
 }
 
 gamegallery .gg-pill.gg-pass {
-    background-color: #5FAD6526;
+    background-color: var(--gg-pass-bg, #5FAD6526);
 }
 
 gamegallery .gg-fail {
@@ -705,7 +705,7 @@ gamegallery .gg-fail {
 }
 
 gamegallery .gg-pill.gg-fail {
-    background-color: #F14C4C26;
+    background-color: var(--gg-fail-bg, #F14C4C26);
 }
 
 gamegallery .gg-skipped,
@@ -715,5 +715,5 @@ gamegallery .gg-not-run {
 
 gamegallery .gg-pill.gg-skipped,
 gamegallery .gg-pill.gg-not-run {
-    background-color: #FFFFFF0F;
+    background-color: var(--gg-not-run-bg, #FFFFFF0F);
 }

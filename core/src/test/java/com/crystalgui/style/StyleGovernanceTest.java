@@ -65,7 +65,8 @@ public class StyleGovernanceTest {
             // light theme inheriting these is the correct outcome, not an oversight.
             // `--scene-`: a scene view's outlines, previews and markers, drawn over Minecraft's picture of blocks
             // whose colours are the game's: vanilla's own outline is black at 40% on any theme.
-            List.of("--filetype-", "--graph-port-", "--framestats-", "--scene-");
+            // `--gg-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
+            List.of("--filetype-", "--graph-port-", "--framestats-", "--scene-", "--gg-brand-");
     private static final Set<String> FALLBACK_ONLY_EXCEPTIONS =
             Set.of("--graph-port-label-hover-fg");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(
