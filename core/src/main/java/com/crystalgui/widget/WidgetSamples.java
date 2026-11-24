@@ -10,6 +10,11 @@ import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
+import com.crystalgraphics.mc.block.CgBlockState;
+import com.crystalgraphics.mc.entity.CgEntityRef;
+import com.crystalgraphics.mc.fluid.CgFluidStack;
+import com.crystalgraphics.mc.item.CgIngredient;
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.config.ConfigDescriptor;
@@ -58,6 +63,11 @@ import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.display.ProgressBar;
+import com.crystalgui.widget.game.BlockView;
+import com.crystalgui.widget.game.EntityView;
+import com.crystalgui.widget.game.FluidView;
+import com.crystalgui.widget.game.ItemSlot;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.display.SymbolIcon;
 import com.crystalgui.widget.layout.PageStack;
 import com.crystalgui.widget.layout.SplitView;
@@ -304,6 +314,35 @@ public final class WidgetSamples {
             deck.append(pages);
             return deck;
         });
+    }
+
+    /** A Library card's real item: a sword, as the game draws it. */
+    public static Preview itemView() {
+        return Preview.sample(() -> new ItemView(CgItemStack.parse("minecraft:diamond_sword")));
+    }
+
+    /** A slot holding a stack of the game's, its count over it. */
+    public static Preview itemSlot() {
+        return Preview.sample(() -> new ItemSlot(CgIngredient.of(CgItemStack.of("minecraft:cobblestone", 64))));
+    }
+
+    /** A tank of lava, half full. */
+    public static Preview fluidView() {
+        return Preview.sample(() -> new FluidView(CgFluidStack.parse("lava 4000"), 8000));
+    }
+
+    /** A sheep from /summon data, turned to show its side. */
+    public static Preview entityView() {
+        return Preview.sample(() -> {
+            EntityView sheep = new EntityView(CgEntityRef.parse("sheep{Color:2b}"));
+            sheep.turn().set(30f);
+            return sheep;
+        });
+    }
+
+    /** A lit furnace, its block entity drawn. */
+    public static Preview blockView() {
+        return Preview.sample(() -> new BlockView(CgBlockState.parse("minecraft:furnace[facing=south,lit=true]")));
     }
 
     public static Preview canvasView() {

@@ -333,23 +333,28 @@ public final class Widgets implements NodeKinds {
         UIElementRegistry.register(ItemView.NAME, ItemView::new, ItemView.CONTRACT,
                 KindInfo.named("Item View").inCategory(GAME)
                         .synonyms("item", "stack", "icon", "ingredient")
-                        .describedAs("Minecraft's items as it draws them, one after another for an ingredient."));
+                        .describedAs("Minecraft's items as it draws them, one after another for an ingredient.")
+                        .preview(WidgetSamples.itemView()));
         UIElementRegistry.register(ItemSlot.NAME, ItemSlot::new, ItemSlot.CONTRACT,
                 KindInfo.named("Item Slot").inCategory(GAME)
                         .synonyms("slot", "recipe", "input", "output")
-                        .describedAs("An item in a slot's frame, with a role: a recipe's input, output or catalyst."));
+                        .describedAs("An item in a slot's frame, with a role: a recipe's input, output or catalyst.")
+                        .preview(WidgetSamples.itemSlot()));
         UIElementRegistry.register(FluidView.NAME, FluidView::new, FluidView.CONTRACT,
                 KindInfo.named("Fluid View").inCategory(GAME)
                         .synonyms("fluid", "tank", "gauge", "liquid")
-                        .describedAs("A tank of a fluid, filled by its share of the capacity, animated as the game's."));
+                        .describedAs("A tank of a fluid, filled by its share of the capacity, animated as the game's.")
+                        .preview(WidgetSamples.fluidView()));
         UIElementRegistry.register(EntityView.NAME, EntityView::new, EntityView.CONTRACT,
                 KindInfo.named("Entity View").inCategory(GAME)
                         .synonyms("entity", "mob", "player", "skin", "model")
-                        .describedAs("An entity as the inventory draws its player: you, a profile, or /summon data."));
+                        .describedAs("An entity as the inventory draws its player: you, a profile, or /summon data.")
+                        .preview(WidgetSamples.entityView()));
         UIElementRegistry.register(BlockView.NAME, BlockView::new, BlockView.CONTRACT,
                 KindInfo.named("Block View").inCategory(GAME)
                         .synonyms("block", "furnace", "chest", "machine")
-                        .describedAs("A block as the game draws it, its block entity included."));
+                        .describedAs("A block as the game draws it, its block entity included.")
+                        .preview(WidgetSamples.blockView()));
         UIElementRegistry.register(SceneView.NAME, SceneView::new, SceneView.CONTRACT,
                 KindInfo.named("Scene View").inCategory(SCENES)
                         .synonyms("3d", "viewport", "structure", "multiblock", "level")

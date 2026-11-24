@@ -2356,6 +2356,7 @@ com/crystalgui/app/uibuilder/library/LibraryStarters
   field public,static,final COLUMN Lcom/crystalgui/app/uibuilder/library/LibraryCatalog$Entry;
   field public,static,final CONFIRM_DIALOG Lcom/crystalgui/app/uibuilder/library/LibraryCatalog$Entry;
   field public,static,final FOLDER Ljava/lang/String;
+  field public,static,final FURNACE_SCREEN Lcom/crystalgui/app/uibuilder/library/LibraryCatalog$Entry;
   field public,static,final ITEM_TOOLTIP Lcom/crystalgui/app/uibuilder/library/LibraryCatalog$Entry;
   field public,static,final LABELLED_FIELD Lcom/crystalgui/app/uibuilder/library/LibraryCatalog$Entry;
   field public,static,final ROW Lcom/crystalgui/app/uibuilder/library/LibraryCatalog$Entry;
@@ -9214,6 +9215,7 @@ com/crystalgui/screen/ContainerView
   method public menu ()Lcom/crystalgraphics/mc/container/CgContainers$Menu;
   method public,static of (Lcom/crystalgui/screen/ScreenContext;)Lcom/crystalgui/screen/ContainerView;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/screen/ContainerView;
+  method public,static preview (Ljava/lang/String;)Lcom/crystalgui/screen/ContainerView;
 com/crystalgui/screen/HitRegions
   access public,final
   extends java/lang/Object
@@ -14887,6 +14889,7 @@ com/crystalgui/widget/WidgetSamples
   method public,static anchorField ()Lcom/crystalgui/ui/dom/Preview;
   method public,static arrayField ()Lcom/crystalgui/ui/dom/Preview;
   method public,static assetField ()Lcom/crystalgui/ui/dom/Preview;
+  method public,static blockView ()Lcom/crystalgui/ui/dom/Preview;
   method public,static booleanField ()Lcom/crystalgui/ui/dom/Preview;
   method public,static button ()Lcom/crystalgui/ui/dom/Preview;
   method public,static canvasView ()Lcom/crystalgui/ui/dom/Preview;
@@ -14900,9 +14903,13 @@ com/crystalgui/widget/WidgetSamples
   method public,static dialog ()Lcom/crystalgui/ui/dom/Preview;
   method public,static dropdown ()Lcom/crystalgui/ui/dom/Preview;
   method public,static element ()Lcom/crystalgui/ui/dom/Preview;
+  method public,static entityView ()Lcom/crystalgui/ui/dom/Preview;
+  method public,static fluidView ()Lcom/crystalgui/ui/dom/Preview;
   method public,static formHeader ()Lcom/crystalgui/ui/dom/Preview;
   method public,static formInfo ()Lcom/crystalgui/ui/dom/Preview;
   method public,static formNote ()Lcom/crystalgui/ui/dom/Preview;
+  method public,static itemSlot ()Lcom/crystalgui/ui/dom/Preview;
+  method public,static itemView ()Lcom/crystalgui/ui/dom/Preview;
   method public,static listView ()Lcom/crystalgui/ui/dom/Preview;
   method public,static markupView ()Lcom/crystalgui/ui/dom/Preview;
   method public,static maskField ()Lcom/crystalgui/ui/dom/Preview;
@@ -16818,6 +16825,14 @@ com/crystalgui/widget/game/BlockView
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/mc/block/CgBlockState;)V
   method public block ()Lcom/crystalgui/core/property/Property;
+com/crystalgui/widget/game/ContainerScreenKind
+  access public,final
+  extends java/lang/Object
+  method public document ()Ljava/lang/String;
+  method public kind ()Lcom/crystalgui/screen/ScreenKind;
+  method public menuType ()Ljava/lang/String;
+  method public preview ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,static of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/game/ContainerScreenKind;
 com/crystalgui/widget/game/ContainerSlots
   access public,final
   extends java/lang/Object
@@ -16826,6 +16841,7 @@ com/crystalgui/widget/game/ContainerSlots
   field public,static,final HOTBAR_PART Ljava/lang/String;
   field public,static,final PLAYER_INVENTORY_CLASS Ljava/lang/String;
   field public,static,final ROW_PART Ljava/lang/String;
+  method public bind (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
   method public carried ()Lcom/crystalgui/widget/game/ItemView;
   method public panel (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
   method public playerInventory ()Lcom/crystalgui/ui/dom/UIElement;
@@ -16882,12 +16898,14 @@ com/crystalgui/widget/game/ItemSlot
   field public,static,final HIGHLIGHT_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final ROLE Lcom/crystalgui/ui/contract/State;
+  field public,static,final SLOT Lcom/crystalgui/ui/contract/State;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/mc/item/CgIngredient;)V
   method public <init> (Lcom/crystalgraphics/mc/item/CgItemStack;)V
   method public isEnabled ()Z
   method public role ()Lcom/crystalgui/core/property/Property;
+  method public slot ()Lcom/crystalgui/core/property/Property;
   method public slotModel ()Lcom/crystalgraphics/mc/container/CgContainers$Slot;
   method public slotModel (Lcom/crystalgraphics/mc/container/CgContainers$Slot;)Lcom/crystalgui/widget/game/ItemSlot;
 com/crystalgui/widget/game/ItemTooltip

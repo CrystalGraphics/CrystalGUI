@@ -3,11 +3,13 @@ package com.crystalgui.app.uibuilder.library;
 import java.util.List;
 import java.util.function.Supplier;
 
+import com.crystalgui.screen.ContainerView;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.dom.GlyphRole;
 import com.crystalgui.ui.dom.KindInfo;
 import com.crystalgui.ui.dom.Preview;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.game.ContainerSlots;
 
 /**
  * The snippets the Library and the Insert menu offer under <i>Starters</i> — a card, a stat bar, an item tooltip —
@@ -67,8 +69,12 @@ public final class LibraryStarters {
             "crystalgui:nodes/ui/tooltip", "An item's name over its lore, on the dark purple-edged panel.",
             "lore", "hover", "item name", "description");
 
+    public static final LibraryCatalog.Entry FURNACE_SCREEN = screen("Furnace Screen", "crystalgui:screens/furnace",
+            "minecraft:furnace", "A furnace's screen: its three slots and the player's, each bound to the menu by index.",
+            "container", "smelt", "menu", "machine", "inventory");
+
     public static final List<LibraryCatalog.Entry> ALL = List.of(
-            ROW, COLUMN, CARD, TOOLBAR, LABELLED_FIELD, CONFIRM_DIALOG, STAT_BAR, STAT_LIST, ITEM_TOOLTIP);
+            ROW, COLUMN, CARD, TOOLBAR, LABELLED_FIELD, CONFIRM_DIALOG, STAT_BAR, STAT_LIST, ITEM_TOOLTIP, FURNACE_SCREEN);
 
     private LibraryStarters() {
     }
@@ -82,6 +88,23 @@ public final class LibraryStarters {
                 .glyph(icon, GlyphRole.LAYOUT).starter(build);
         if (fit == Fit.CARD) info = info.preview(Preview.sample(build).atCardWidth());
         if (fit == Fit.NARROW) info = info.preview(Preview.sample(build).width(NARROW_WIDTH));
+        return LibraryCatalog.Entry.starter(asset, label, info);
+    }
+
+    /**
+     * A container screen's document: placed as its layout alone, shown in its card over {@code menuType}'s sample stacks
+     * ({@link ContainerView#preview}), so the card shows what the screen will hold.
+     */
+    private static LibraryCatalog.Entry screen(String label, String asset, String menuType, String description,
+                                               String... synonyms) {
+        Supplier<UIElement> build = () -> UiTemplates.load(asset).inflate();
+        Supplier<UIElement> sample = () -> {
+            UIElement panel = build.get();
+            ContainerSlots.of(ContainerView.preview(menuType)).panel(panel).bind(panel);
+            return panel;
+        };
+        KindInfo info = KindInfo.named(label).inCategory(FOLDER + "/" + GAME).describedAs(description).synonyms(synonyms)
+                .glyph("crystalgui:nodes/ui/frame", GlyphRole.LAYOUT).starter(build).preview(Preview.sample(sample));
         return LibraryCatalog.Entry.starter(asset, label, info);
     }
 }

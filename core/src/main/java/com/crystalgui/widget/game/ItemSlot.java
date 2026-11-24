@@ -58,18 +58,23 @@ public class ItemSlot extends ItemView {
     public static final State<ItemSlot, SlotRole> ROLE = State.<ItemSlot, SlotRole>of("role",
             StateTypes.keyword(SlotRole.class), s -> s.role().get(), (s, role) -> s.role().set(role), SlotRole.PLAIN)
             .omittedWhen(SlotRole.PLAIN).describedAs("What the slot is for: plain, input, output, catalyst or filter.");
+    /** {@code .cgui}'s {@code slot}: which of the open menu's slots it is, by index; -1 for none. */
+    public static final State<ItemSlot, Integer> SLOT = State.<ItemSlot, Integer>of("slot", StateTypes.INT,
+            s -> s.slot().get(), (s, index) -> s.slot().set(index), -1).omittedWhen(-1)
+            .describedAs("Which of the menu's slots it is, by index: a container screen binds it to that slot.");
 
     public static final WidgetContract<ItemSlot> CONTRACT = WidgetContracts.register(
             WidgetContract.of(ItemSlot.class, "itemslot")
                     .state(ItemView.<ItemSlot>itemsState()).state(ItemView.<ItemSlot>overlayState())
                     .state(ItemView.<ItemSlot>chanceState()).state(ItemView.<ItemSlot>amountState())
-                    .state(ItemView.<ItemSlot>tooltipState()).state(ROLE)
+                    .state(ItemView.<ItemSlot>tooltipState()).state(ROLE).state(SLOT)
                     .build());
 
     /** A press on it, with the mouse button. */
     public final Signal.Value<Integer> onPressed = new Signal.Value<>();
 
     private final Property<SlotRole> role = Property.of(SlotRole.PLAIN);
+    private final Property<Integer> slot = Property.of(-1);
     private final EmptyIcon empty = new EmptyIcon();
     @Nullable
     private CgContainers.Slot model;
@@ -106,6 +111,7 @@ public class ItemSlot extends ItemView {
             if (now != null) addClass(now.className());
         });
         role.changed.connect((was, now) -> notifyStateChanged());
+        slot.changed.connect((was, now) -> notifyStateChanged());
         whileConnected(watch::start);
         onMouseDown.subscribe((el, e) -> onPressed.emit(e.getButtonId()), false, true);
     }
@@ -113,6 +119,14 @@ public class ItemSlot extends ItemView {
     /** What it is to a recipe viewer; {@link SlotRole#PLAIN} by default. */
     public Property<SlotRole> role() {
         return role;
+    }
+
+    /**
+     * Which of the open menu's slots it is, by index; -1 for none. A document's slot says it, and
+     * {@link ContainerSlots#bind} binds it to that slot.
+     */
+    public Property<Integer> slot() {
+        return slot;
     }
 
     /** The container slot it shows, from {@code CgContainers}; null for a slot no menu backs. */

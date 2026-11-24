@@ -93,6 +93,9 @@ public final class ContainerSlots {
             document.animation().every(carried, delta -> followPointer());
         });
         view.onUpdate.connect(this::update);
+        // A view that already holds a menu (a preview, or one made late) shows it at once
+        CgContainers.Menu now = view.menu();
+        if (now != null) update(new ContainerMirror.Update(now, true, false, new int[0], true, true));
     }
 
     /** Every slot of {@code view}'s menu, made as they are asked for. On the document. */
@@ -109,8 +112,29 @@ public final class ContainerSlots {
     /** The slot at {@code index} of the menu, made once. */
     public ItemSlot slot(int index) {
         ItemSlot slot = slots.get(index);
-        if (slot != null) return slot;
-        ItemSlot made = new ItemSlot();
+        return slot != null ? slot : adopt(index, new ItemSlot());
+    }
+
+    /**
+     * Binds every slot under {@code root} that names one ({@link ItemSlot#slot}, a document's {@code slot}) to that slot
+     * of the menu: what a container screen built in the UI Builder is bound by. A slot bound already keeps its own.
+     *
+     * <pre>{@code
+     * UIElement furnace = UiTemplates.load("mymod:screens/furnace").inflateInto(screen.root());
+     * ContainerSlots.of(ContainerView.of(screen)).panel(furnace).bind(furnace);
+     * }</pre>
+     */
+    public ContainerSlots bind(UIElement root) {
+        for (UIElement e : root.querySelectorAll("*")) {
+            if (!(e instanceof ItemSlot s)) continue;
+            Integer index = s.slot().get();
+            if (index != null && index >= 0 && !slots.containsKey(index)) adopt(index, s);
+        }
+        return this;
+    }
+
+    // One slot of the menu's, made here or a document's: its pointer tracked, its stack shown
+    private ItemSlot adopt(int index, ItemSlot made) {
         slots.put(index, made);
         indexOf.put(made, index);
         made.onMouseEnter.subscribe((el, e) -> hovered = index, false, true);

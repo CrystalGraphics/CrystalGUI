@@ -89,6 +89,20 @@ public final class ContainerView {
         return view;
     }
 
+    /**
+     * A view of no open menu: {@code menuType}'s slots as vanilla lays them, holding sample stacks, which nothing acts
+     * on. What the UI Builder's Library shows a container screen with.
+     *
+     * <pre>{@code
+     * ContainerSlots slots = ContainerSlots.of(ContainerView.preview("minecraft:furnace")).bind(furnaceDocument);
+     * }</pre>
+     */
+    public static ContainerView preview(String menuType) {
+        ContainerView view = new ContainerView(null);
+        view.menu = MenuSamples.of(menuType);
+        return view;
+    }
+
     /** The menu as the document last saw it; null with none. */
     @Nullable
     public CgContainers.Menu menu() {
@@ -103,7 +117,7 @@ public final class ContainerView {
     /** Sends {@code action} against the menu shown, through the game's own call. Any thread. */
     public void act(Action action) {
         CgContainers.Menu shown = menu;
-        if (shown == null) return;
+        if (shown == null || shown.id() == MenuSamples.NO_WINDOW) return;
         int id = shown.id();
         CgHostThread.CLIENT.run(() -> CgContainers.act(id, action));
     }

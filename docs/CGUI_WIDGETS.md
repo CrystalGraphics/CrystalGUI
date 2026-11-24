@@ -1230,6 +1230,11 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
   16 colours as `::highlight(mc-gold)` and the rest) or `NONE`. `ItemTooltips.attach(card, stack)` puts one on anything.
 - `:blank` when it shows nothing; an `ItemSlot` is `:disabled` where its container slot cannot be taken.
 - `ContainerView.of(element)` follows the open menu from any document while `element` is in one: a HUD's fuel gauge.
+- **A container screen built in the UI Builder**: each `itemslot` of a `.cgui` names its menu slot (`"slot": 0`), and
+  `ContainerScreenKind.of(id, "minecraft:furnace", "mymod:screens/furnace")` shows that document over the open menu,
+  `ContainerSlots.bind` binding every slot it names. `ContainerView.preview(menuType)` is the same menu's slots over
+  sample stacks, acting on nothing: what the Library's Furnace Screen starter shows. Ship a screen's styles inline, so
+  its document also places as a starter.
 - **A game screen opens drawn**, as vanilla's does: its first frames are held, the game showing through, until every
   picture it shows can draw (half a second at most). Chromium's paint holding; `CgUiViewport.Content.holds` is the hook.
 - The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a
