@@ -1,6 +1,8 @@
 package com.crystalgui.widget.game;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -53,6 +55,8 @@ import com.crystalgui.ui.event.EventTarget;
 public final class ContainerSlots {
 
     public static final String PLAYER_INVENTORY_CLASS = "__player-inventory__", CARRIED_CLASS = "__carried__";
+    /** A slot showing its share of a drag. */
+    public static final String DRAG_CLASS = "__drag__";
     public static final String ROW_PART = "row", HOTBAR_PART = "hotbar";
 
     private final ContainerView view;
@@ -73,6 +77,8 @@ public final class ContainerSlots {
     private UIDocument listening;
     private Connection[] listeners = {};
     private int connectedSlots;
+    /** Slots showing a drag's share now. */
+    private final List<Integer> previewing = new ArrayList<>();
 
     private ContainerSlots(ContainerView view) {
         this.view = Objects.requireNonNull(view, "view");
@@ -179,6 +185,7 @@ public final class ContainerSlots {
             ItemView.TooltipStyle tips = held.isEmpty() ? ItemView.TooltipStyle.MINECRAFT : ItemView.TooltipStyle.NONE;
             for (ItemSlot s : slots.values()) s.tooltip().set(tips);
         }
+        preview();
     }
 
     private static void show(ItemSlot slot, @Nullable CgContainers.Slot model) {
@@ -208,12 +215,76 @@ public final class ContainerSlots {
         for (Connection c : listeners) c.disconnect();
         listening = document;
         listeners = new Connection[] {
-                document.onMouseDown.subscribe((el, e) -> input.press(slotAt(e.getTarget()), e.getButtonId(), shift()),
-                        false, true),
-                document.onMouseUp.subscribe((el, e) -> input.release(slotAt(e.getTarget()), e.getButtonId(), shift()),
-                        false, true),
-                document.onMouseMove.subscribe((el, e) -> input.move(slotAt(e.getTarget())), false, true),
+                document.onMouseDown.subscribe((el, e) -> {
+                    input.press(slotAt(e.getTarget()), e.getButtonId(), shift());
+                    preview();
+                }, false, true),
+                document.onMouseUp.subscribe((el, e) -> {
+                    input.release(slotAt(e.getTarget()), e.getButtonId(), shift());
+                    preview();
+                }, false, true),
+                document.onMouseMove.subscribe((el, e) -> {
+                    input.move(slotAt(e.getTarget()));
+                    preview();
+                }, false, true),
                 document.onKeyDown.subscribe((el, e) -> key(e.getKeyCode()), false, true),
+        };
+    }
+
+    /**
+     * A drag's preview, ported from vanilla's {@code AbstractContainerScreen.renderSlot} and
+     * {@code recalculateQuickCraftRemaining} (1.20.1): past one slot, each crossed slot shows what it would hold, washed
+     * under its item, a count capped at the limit in yellow; the pointer shows what is left.
+     */
+    private void preview() {
+        // Every pointer move asks: nothing shown and nothing to show costs nothing
+        if (previewing.isEmpty() && (!input.dragging() || input.dragSlots().size() < 2)) return;
+        CgContainers.Menu now = menu;
+        for (int i : previewing) {
+            ItemSlot s = slots.get(i);
+            if (s == null) continue;
+            s.removeClass(DRAG_CLASS);
+            s.countText().set(null);
+            show(s, now != null && i < now.slots().size() ? now.slot(i) : null);
+        }
+        previewing.clear();
+        carried.countText().set(null);
+        CgItemStack held = now == null ? CgItemStack.EMPTY : now.carried();
+        List<Integer> drag = input.dragSlots();
+        if (now == null || held.isEmpty() || !input.dragging() || drag.size() < 2) {
+            carried.items().set(held.isEmpty() ? CgIngredient.EMPTY : CgIngredient.of(held));
+            return;
+        }
+        int left = held.count();
+        for (int i : drag) {
+            CgContainers.Slot slot = now.slot(i);
+            // Slot.getMaxStackSize(stack): the slot's limit and the item's, the smaller; a stack not read from the game has none
+            int limit = held.maxStackSize() > 0 ? Math.min(slot.layout().maxStack(), held.maxStackSize()) : slot.layout().maxStack();
+            int had = slot.stack().isEmpty() ? 0 : slot.stack().count();
+            int count = share(drag.size(), input.dragType(), held.count(), limit) + had;
+            String text = null;
+            if (count > limit) {
+                count = limit;
+                text = "§e" + limit;
+            }
+            left -= count - had;
+            ItemSlot s = slots.get(i);
+            if (s == null) continue;
+            s.items().set(CgIngredient.of(held.withCount(count)));
+            s.countText().set(text);
+            s.addClass(DRAG_CLASS);
+            previewing.add(i);
+        }
+        // Vanilla draws nothing on the pointer once the drag has shared it all
+        carried.items().set(left > 0 ? CgIngredient.of(held.withCount(left)) : CgIngredient.EMPTY);
+    }
+
+    // AbstractContainerMenu.getQuickCraftPlaceCount
+    private static int share(int slotCount, int type, int count, int limit) {
+        return switch (type) {
+            case 0 -> count / slotCount;
+            case 1 -> 1;
+            default -> limit;
         };
     }
 

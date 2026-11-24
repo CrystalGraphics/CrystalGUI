@@ -122,6 +122,8 @@ public class ItemView extends UIElement {
     private final Property<Float> chance = Property.of(Float.NaN);
     private final Property<Long> amount = Property.of(0L);
     private final Property<TooltipStyle> tooltip = Property.of(TooltipStyle.MINECRAFT);
+    /** Drawn where the count goes; a passing preview, not contracted state. */
+    private final Property<String> countText = Property.of(null);
     private final PropertyWatch itemsWatch;
 
     /** The ingredient's alternatives as last listed, and the one shown. */
@@ -165,7 +167,7 @@ public class ItemView extends UIElement {
         }
         itemsWatch = new PropertyWatch(this, items, (was, now) -> relist());
         whileConnected(itemsWatch::start);
-        for (Property<?> p : new Property<?>[] {overlay, chance, amount, tooltip}) {
+        for (Property<?> p : new Property<?>[] {overlay, chance, amount, tooltip, countText}) {
             PropertyWatch watch = new PropertyWatch(this, p, (was, now) -> show(shown, true));
             whileConnected(watch::start);
         }
@@ -194,6 +196,19 @@ public class ItemView extends UIElement {
         itemsWatch.retarget(ingredient);
         relist();
         return this;
+    }
+
+    /**
+     * Text drawn in the count's place, in Minecraft's font and formatting codes; null for the stack's own count. What a
+     * drag's preview shows over a slot and the stack left on the pointer, as vanilla's.
+     *
+     * <pre>{@code
+     * slot.countText().set("§e64");   // capped at the stack's limit: yellow
+     * slot.countText().set(null);     // the stack's own count again
+     * }</pre>
+     */
+    public Property<String> countText() {
+        return countText;
     }
 
     /** Whether its count, bar and cooldown draw over it; on, as vanilla's. */
@@ -269,7 +284,7 @@ public class ItemView extends UIElement {
         CgItemStack drawn = many > 0L ? stack.withCount(1) : stack;
         CgItemIcon picture = stack.isEmpty() ? null : CgItemIcons.of(drawn);
         icon.picture(picture);
-        decorations.picture(picture != null && Boolean.TRUE.equals(overlay.get()) ? picture.overlay() : null);
+        decorations.picture(picture != null && Boolean.TRUE.equals(overlay.get()) ? picture.overlay(countText.get()) : null);
         amountLabel.setText(many > 0L && !stack.isEmpty() ? abbreviate(many) : "");
         Float c = chance.get();
         chanceLabel.setText(c != null && !c.isNaN() && !stack.isEmpty() ? percent(c) : "");

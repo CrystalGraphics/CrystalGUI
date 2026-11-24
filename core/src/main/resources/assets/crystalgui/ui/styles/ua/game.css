@@ -69,7 +69,7 @@ itemslot {
     background-color: var(--mc-slot-fill, #8B8B8B);
 }
 
-itemslot::part(highlight) {
+itemslot::part(highlight), itemslot::part(empty) {
     position: absolute;
     left: 0px;
     top: 0px;
@@ -79,6 +79,11 @@ itemslot::part(highlight) {
 
 itemslot:hover::part(highlight) {
     background-color: var(--mc-slot-highlight, #FFFFFF80);
+}
+
+/* A drag's share: washed under its item, as vanilla's renderSlot fills it */
+itemslot.__drag__::part(icon) {
+    background-color: var(--mc-slot-drag, #FFFFFF80);
 }
 
 /* ── Its tooltip: Minecraft draws its own box; a themed one is the theme's tooltip ─────── */

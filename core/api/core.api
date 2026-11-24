@@ -7573,6 +7573,11 @@ com/crystalgui/gauntlet/GameGalleryTest
   extends com/crystalgui/gauntlet/DesktopRun
   field public,static,final ID Ljava/lang/String;
   method public <init> ()V
+com/crystalgui/gauntlet/InventoryTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/gauntlet/OpenCloseTest
   access public,final
   extends com/crystalgui/gauntlet/DesktopRun
@@ -9160,9 +9165,11 @@ com/crystalgui/screen/CgUiScreen
   method public,static openApplication ()V
   method public,static openBehindLoadingScreen ()V
   method public,static preload ()V
+  method public,static presentedFrames ()J
   method public,static rehearseStep ()Z
   method public,static replaceNextPaint (Ljava/util/function/BiConsumer;)V
   method public,static run (Ljava/lang/Runnable;)V
+  method public,static runOnScreen (Ljava/util/function/Consumer;)Z
   method public,static screen ()Lcom/crystalgui/screen/ScreenKind;
   method public,static show (Lcom/crystalgui/screen/ScreenKind;)V
   method public,static textInputArea ()[F
@@ -9189,6 +9196,7 @@ com/crystalgui/screen/ContainerInteraction
   field public,static,final NONE I
   method public <init> (Ljava/util/function/Supplier;Ljava/util/function/IntPredicate;Ljava/util/function/Consumer;Ljava/util/function/LongSupplier;)V
   method public dragSlots ()Ljava/util/List;
+  method public dragType ()I
   method public dragging ()Z
   method public dropKey (IZ)Z
   method public hotbarKey (II)Z
@@ -16803,6 +16811,7 @@ com/crystalgui/widget/game/ContainerSlots
   access public,final
   extends java/lang/Object
   field public,static,final CARRIED_CLASS Ljava/lang/String;
+  field public,static,final DRAG_CLASS Ljava/lang/String;
   field public,static,final HOTBAR_PART Ljava/lang/String;
   field public,static,final PLAYER_INVENTORY_CLASS Ljava/lang/String;
   field public,static,final ROW_PART Ljava/lang/String;
@@ -16817,6 +16826,7 @@ com/crystalgui/widget/game/ItemSlot
   extends com/crystalgui/widget/game/ItemView
   field public,final onPressed Lcom/crystalgui/core/signal/Signal$Value;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final EMPTY_PART Ljava/lang/String;
   field public,static,final HIGHLIGHT_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final ROLE Lcom/crystalgui/ui/contract/State;
@@ -16865,6 +16875,7 @@ com/crystalgui/widget/game/ItemView
   method public bind (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemView;
   method public bindItems (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemView;
   method public chance ()Lcom/crystalgui/core/property/Property;
+  method public countText ()Lcom/crystalgui/core/property/Property;
   method public isBlank ()Z
   method public items ()Lcom/crystalgui/core/property/Property;
   method public overlay ()Lcom/crystalgui/core/property/Property;

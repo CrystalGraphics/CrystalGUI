@@ -91,6 +91,11 @@ public final class ContainerInteraction {
         return dragging;
     }
 
+    /** How a drag shares the carried stack: 0 evenly (left), 1 one each (right), 2 a full stack each (middle). */
+    public int dragType() {
+        return dragType;
+    }
+
     /** A mouse button went down over {@code slot}. Buttons: 0 left, 1 right, 2 middle. */
     public void press(int slot, int button, boolean shift) {
         CgContainers.Menu menu = this.menu.get();

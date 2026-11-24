@@ -203,7 +203,7 @@ public class GameScreenTest {
             @Override public String title() { return ""; }
             @Override public int size() { return 46; }
             @Override public CgContainers.Layout layout(int slot) {
-                return new CgContainers.Layout(0, slot, 0, 0, SlotKind.CONTAINER, 64);
+                return new CgContainers.Layout(0, slot, 0, 0, SlotKind.CONTAINER, 64, null);
             }
             @Override public int stamp(int slot) { return stack(slot).hashCode(); }
             @Override public CgItemStack stack(int slot) {

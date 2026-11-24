@@ -1220,8 +1220,11 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
 - **A slot never moves an item.** `ContainerSlots` sends every press, drag and key (1-9, F, Q) through the view's one
   `ContainerInteraction`, as vanilla's clicks; what each slot shows comes back from the game.
 - **Parts**: `itemview::part(icon)`, `(overlay)`, `(chance)`, `(amount)`; `itemslot::part(highlight)`, the pointer's
-  wash; `.__player-inventory__::part(row)` and `(hotbar)`. `ua/game.css` draws vanilla's slot as a bevel of `--mc-`
+  wash, and `(empty)`, what vanilla draws in an empty slot (an armour slot's outline, its slot model's `emptyIcon`
+  texture); `.__player-inventory__::part(row)` and `(hotbar)`. `ua/game.css` draws vanilla's slot as a bevel of `--mc-`
   tokens; a vanilla-textured screen sets `background` on its panel and `background: none` on its slots.
+- **A drag previews as vanilla's**: each slot it crosses shows its share, washed (`itemslot.__drag__`), a share past the
+  limit as a yellow count; the stack on the pointer shows what is left. `countText()` is that count's text, on any view.
 - **`cycle-period`** (seconds) sets how long each alternative shows; every view steps off one clock, so they stay in step.
 - **`tooltip`**: `MINECRAFT` (default; every tooltip mod shows), `THEMED` (the lines in the theme's tooltip, Minecraft's
   16 colours as `::highlight(mc-gold)` and the rest) or `NONE`. `ItemTooltips.attach(card, stack)` puts one on anything.

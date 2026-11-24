@@ -107,7 +107,7 @@ public final class InventoryScreen {
                     background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256"); }
                 .__inv-placed__ { position: absolute; }
                 .__inv__ itemslot { width: 16px; height: 16px; border-width: 0px; background-color: var(--mc-none, #00000000); }
-                #title { left: 97px; top: 8px; width: auto; height: auto; }
+                #title { left: 97px; top: 6px; width: auto; height: auto; }
                 #player-view { left: 26px; top: 8px; width: 49px; height: 70px; }
                 """);
         for (int i = 0; i < SLOTS.length; i++) {

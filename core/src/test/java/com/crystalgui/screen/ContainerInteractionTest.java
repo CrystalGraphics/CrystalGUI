@@ -33,7 +33,7 @@ public class ContainerInteractionTest {
         List<CgContainers.Slot> slots = new ArrayList<>();
         for (int i = 0; i < stacks.length; i++) {
             // slot 4 is a result; slots 0-3 share one container
-            CgContainers.Layout layout = new CgContainers.Layout(i == 4 ? 4 : 0, i, 8 + 18 * i, 8, i == 4 ? SlotKind.RESULT : SlotKind.CONTAINER, 64);
+            CgContainers.Layout layout = new CgContainers.Layout(i == 4 ? 4 : 0, i, 8 + 18 * i, 8, i == 4 ? SlotKind.RESULT : SlotKind.CONTAINER, 64, null);
             slots.add(new CgContainers.Slot(i, stacks[i], layout, true));
         }
         return new CgContainers.Menu(3, "minecraft:generic_9x1", "Chest", slots, carried, new CgNbtCompound());

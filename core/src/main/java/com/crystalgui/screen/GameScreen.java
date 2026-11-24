@@ -1,5 +1,7 @@
 package com.crystalgui.screen;
 
+import java.util.function.Consumer;
+
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
@@ -132,6 +134,11 @@ final class GameScreen {
 
     CgScreens.Owner owner() {
         return owner;
+    }
+
+    /** Runs {@code work} on its document and waits. */
+    void run(Consumer<UIDocument> work) {
+        viewport.run(() -> work.accept(document));
     }
 
     /** Asked from any thread; the screen closes at the host's next tick. */

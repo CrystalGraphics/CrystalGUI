@@ -1,7 +1,11 @@
 package com.crystalgui.widget.game;
 
+import java.util.Objects;
+
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.paint.brush.CgBrush;
+import com.crystalgraphics.api.texture.CgSampler;
 import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.mc.container.SlotKind;
 import com.crystalgraphics.mc.item.CgIngredient;
@@ -12,6 +16,8 @@ import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Signal;
+import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
@@ -42,7 +48,11 @@ public class ItemSlot extends ItemView {
 
     public static final Name NAME = Name.of("itemslot");
 
-    public static final String HIGHLIGHT_PART = "highlight";
+    /**
+     * Parts: the pointer's wash, and what vanilla draws in the slot while it is empty (an armour slot's outline), its
+     * slot model's {@link CgContainers.Layout#emptyIcon}.
+     */
+    public static final String HIGHLIGHT_PART = "highlight", EMPTY_PART = "empty";
 
     /** {@code .cgui}'s {@code role}: plain, input, output, catalyst or filter. */
     public static final State<ItemSlot, SlotRole> ROLE = State.<ItemSlot, SlotRole>of("role",
@@ -60,6 +70,7 @@ public class ItemSlot extends ItemView {
     public final Signal.Value<Integer> onPressed = new Signal.Value<>();
 
     private final Property<SlotRole> role = Property.of(SlotRole.PLAIN);
+    private final EmptyIcon empty = new EmptyIcon();
     @Nullable
     private CgContainers.Slot model;
 
@@ -80,6 +91,11 @@ public class ItemSlot extends ItemView {
     /** For a subclass of another kind. */
     protected ItemSlot(Name name) {
         super(name);
+        empty.set(Attribute.PART, EMPTY_PART);
+        empty.setHitTest(false);
+        shadowRoot().append(empty);
+        PropertyWatch shows = new PropertyWatch(this, items(), (was, now) -> empty.repaint());
+        whileConnected(shows::start);
         UIElement highlight = new UIElement();
         highlight.set(Attribute.PART, HIGHLIGHT_PART);
         highlight.setHitTest(false);
@@ -109,6 +125,7 @@ public class ItemSlot extends ItemView {
     public ItemSlot slotModel(@Nullable CgContainers.Slot slot) {
         boolean enabledBefore = isEnabled();
         model = slot;
+        empty.texture(slot == null ? null : slot.layout().emptyIcon());
         if (enabledBefore != isEnabled()) notifyStateChanged();
         return this;
     }
@@ -117,5 +134,29 @@ public class ItemSlot extends ItemView {
     public boolean isEnabled() {
         CgContainers.Slot m = model;
         return super.isEnabled() && (m == null || m.canTake() || m.kind() != SlotKind.RESULT);
+    }
+
+    // The empty slot's picture, as vanilla's renderSlot draws it: the texture whole, while the slot shows nothing
+    private final class EmptyIcon extends UIElement {
+
+        @Nullable
+        private String texture;
+        @Nullable
+        private CgBrush brush;
+
+        void texture(@Nullable String path) {
+            if (Objects.equals(path, texture)) return;
+            texture = path;
+            brush = path == null ? null : CgBrush.texture(path).sampler(CgSampler.NEAREST_CLAMP);
+            repaint();
+        }
+
+        @Override
+        public void paintContent(CgUiPaintContext ctx, Box box) {
+            CgBrush b = brush;
+            CgIngredient shown = items().get();
+            if (b == null || (shown != null && !shown.isEmpty())) return;
+            ctx.canvas().image(b, 0f, 0f, box.width(), box.height());
+        }
     }
 }

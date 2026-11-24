@@ -40,6 +40,7 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
+import java.util.function.Consumer;
 
 /**
  * <b>The client's one desktop, and its screen.</b> A game builds and throws away its screen object constantly, so the
@@ -775,6 +776,30 @@ public final class CgUiScreen {
         CgUiViewport shown = viewport;
         if (shown == null) work.run();
         else shown.run(work);
+    }
+
+    /**
+     * Runs {@code work} on the game screen's document, if one is up, and waits: for a probe driving a screen, never per
+     * frame. False with no game screen up.
+     *
+     * <pre>{@code
+     * CgUiScreen.runOnScreen(document -> press(document.getElementById(InventoryScreen.slotId(36))));
+     * }</pre>
+     */
+    public static boolean runOnScreen(Consumer<UIDocument> work) {
+        GameScreen up = gameScreen;
+        if (up == null) return false;
+        up.run(work);
+        return true;
+    }
+
+    /**
+     * How many host frames have shown the game screen's document; 0 with none up, or before its first. What a capture
+     * of a screen's first frame waits on, since a sequenced document shows nothing for its first frames. Render thread.
+     */
+    public static long presentedFrames() {
+        GameScreen up = gameScreen;
+        return up == null ? 0L : up.viewport().presentedFrames();
     }
 
     /** Runs {@code work} on the desktop's document without waiting: a feed that edits the desktop's tree. */

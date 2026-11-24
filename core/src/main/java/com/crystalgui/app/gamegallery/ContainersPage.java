@@ -1,6 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -8,10 +9,13 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.mc.container.SlotKind;
+import com.crystalgraphics.mc.item.CgCreativeTabs;
 import com.crystalgraphics.mc.item.CgIngredient;
 import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.mc.render.item.CgItemIcon;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
 import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.platform.world.CgWorldStimulus;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.app.screens.InventoryScreen;
 import com.crystalgui.screen.CgUiScreen;
@@ -30,6 +34,9 @@ import com.crystalgui.widget.game.SlotRole;
 final class ContainersPage extends UIElement {
 
     private static final int SETTLE = 300;
+    /** Frames an icon stays undrawn before it counts as still. */
+    private static final int STILL = 30;
+    private static final String DEFAULT_TAB = "minecraft:tools_and_utilities", GLINT_TAB = "minecraft:ingredients";
 
     @Nullable
     private static volatile ContainersPage shown;
@@ -43,6 +50,22 @@ final class ContainersPage extends UIElement {
     @Nullable
     CgContainers.Menu truth;
     boolean asked;
+    /** A creative tab's every item: the grid, the tab shown and how many items the game listed for it (-1 until answered). */
+    final UIElement tabGrid = GalleryKit.element("gg-grid");
+    private final UIElement tabBar = GalleryKit.element("gg-toolbar");
+    @Nullable
+    String tabShown;
+    int tabListed = -1;
+    /**
+     * The animation check: the icon's version while still and since when, the frame its watch began, whether the time
+     * was asked for and set, and whether the clock turned.
+     */
+    private long watchedVersion = -1, stillSince, watchFrom;
+    private boolean timeAsked, clockTurned;
+    @Nullable
+    private CgItemIcon watched;
+    @Nullable
+    private volatile Boolean timeSet;
 
     ContainersPage() {
         addClass("gg-page");
@@ -77,15 +100,109 @@ final class ContainersPage extends UIElement {
         slots.panel(panel);
         inventory.append(GalleryKit.row("gg-toolbar", open), panel);
 
-        append(GalleryKit.header(GalleryPage.CONTAINERS), views, roles, inventory, slots.carried());
+        UIElement tab = GalleryKit.card("A creative tab",
+                "Every item a tab of the game's creative screen lists, as ItemViews: glints and clocks animate");
+        tab.append(tabBar, mc(tabGrid));
+
+        append(GalleryKit.header(GalleryPage.CONTAINERS), views, roles, inventory, tab, slots.carried());
         onConnected(() -> {
             shown = this;
+            if (tabShown == null) CgHostThread.CLIENT.call(CgCreativeTabs::tabs).then(this::listTabs);
             if (document() != null) document().animation().every(this, dt -> {
                 CgItemStack now = cycling.shown();
                 if (!now.isEmpty()) cycled.add(now);
                 return true;
             });
         });
+    }
+
+    // One button a tab; tools first, where the clocks and compasses are
+    private void listTabs(List<String> tabs) {
+        tabBar.removeAll();
+        for (String id : tabs) {
+            Button b = new Button(id.substring(id.indexOf(':') + 1).replace('_', ' '));
+            b.addClass("gg-segment");
+            b.attachListener(() -> showTab(id));
+            b.setId(tabButtonId(id));
+            tabBar.append(b);
+        }
+        if (!tabs.isEmpty()) showTab(tabs.contains(DEFAULT_TAB) ? DEFAULT_TAB : tabs.get(0));
+    }
+
+    private void showTab(String id) {
+        tabShown = id;
+        tabListed = -1;
+        CgHostThread.CLIENT.call(() -> CgCreativeTabs.items(id)).then(items -> {
+            if (!id.equals(tabShown)) return;
+            tabGrid.removeAll();
+            for (CgItemStack stack : items) tabGrid.append(new ItemView(stack));
+            tabListed = items.size();
+            for (UIElement b : tabBar.children()) b.toggleClass("gg-on", tabButtonId(id).equals(b.getId()));
+        });
+    }
+
+    /**
+     * The tools tab's clock follows the world's time, and the ingredients tab's enchanted book's glint moves, as vanilla's
+     * do: the clock's icon still, the time set to midnight, the icon drawn again; then the book's icon drawn again frame
+     * after frame. Null while watching.
+     */
+    @Nullable
+    private Result animates(long frame) {
+        boolean glint = GLINT_TAB.equals(tabShown);
+        String item = glint ? "minecraft:enchanted_book" : "minecraft:clock";
+        ItemView view = null;
+        for (UIElement e : tabGrid.children()) {
+            if (e instanceof ItemView v && item.equals(v.shown().item())) view = v;
+        }
+        if (view == null) {
+            if (frame - watchFrom < SETTLE) return null;
+            return clockTurned ? Result.pass("the clock turned; this version lists no " + item + " in " + tabShown)
+                    : Result.skip("no " + item + " in " + tabShown);
+        }
+        // On screen, as a player scrolls to it: an icon off the page is asked for no frame, and let go
+        if (watched == null || !watched.stack().equals(view.shown())) {
+            if (view.box() != null) view.box().scrollIntoView();
+            watched = CgItemIcons.of(view.shown());
+        }
+        long version = watched.version();
+        if (glint) {
+            // A glint is drawn again every frame: two redraws after the book is first seen
+            if (watchedVersion < 0) watchedVersion = version;
+            else if (version >= watchedVersion + 2) return Result.pass("the clock turned with the time and the book's glint moved");
+            return frame - watchFrom < SETTLE ? null : Result.fail("the book's glint was not drawn again in " + SETTLE + " frames");
+        }
+        if (version != watchedVersion && !timeAsked) {
+            // Not still yet: a first draw settling is not a clock turning
+            watchedVersion = version;
+            stillSince = frame;
+            return frame - watchFrom < SETTLE ? null : Result.fail("the clock never stopped drawing again");
+        }
+        if (!timeAsked) {
+            if (frame - stillSince < STILL) return null;
+            timeAsked = true;
+            CgHostThread.CLIENT.call(() -> CgPlatform.get(CgWorldStimulus.SERVICE).time(18000L))
+                    .then(set -> timeSet = set);
+            return null;
+        }
+        if (version > watchedVersion) {
+            clockTurned = true;
+            timeAsked = false;
+            watchedVersion = -1;
+            watched = null;
+            watchFrom = frame;
+            showTab(GLINT_TAB);
+            return null;
+        }
+        if (Boolean.FALSE.equals(timeSet)) return Result.skip("no single-player server to set the time on");
+        if (frame - watchFrom < 2 * SETTLE) return null;
+        // Tells a time never set, an icon let go (another handle now) and a look that ignored the time apart
+        return Result.fail("the clock did not turn when the time was set to midnight (set " + timeSet + ", version "
+                + version + " since " + watchedVersion + ", the view's icon still the one watched "
+                + (CgItemIcons.of(view.shown()) == watched) + ")");
+    }
+
+    private static String tabButtonId(String tab) {
+        return "tab-" + tab.replace(':', '-');
     }
 
     // Shown at Minecraft's size, three screen pixels a unit
@@ -105,6 +222,27 @@ final class ContainersPage extends UIElement {
             if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
             if (p.cycled.size() >= 2) return Result.pass(p.cycled.size() + " alternatives shown by frame " + frame);
             return frame < SETTLE ? null : Result.fail("only " + p.cycled + " shown");
+        });
+        GalleryChecks.add("containers.creative-tab", page, "A creative tab's every item shows in a grid", frame -> {
+            ContainersPage p = shown;
+            if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
+            if (p.tabShown == null) return frame < SETTLE ? null : Result.skip("the game lists no creative tabs here");
+            if (p.tabListed < 0) return frame < SETTLE ? null : Result.fail("the tab's items never came");
+            int views = 0, blank = 0;
+            for (UIElement e : p.tabGrid.children()) {
+                if (!(e instanceof ItemView v)) continue;
+                views++;
+                if (v.shown().isEmpty()) blank++;
+            }
+            if (p.tabListed > 0 && views == p.tabListed && blank == 0) {
+                return Result.pass(views + " items of " + p.tabShown + " by frame " + frame);
+            }
+            return frame < SETTLE ? null : Result.fail(views + " views of " + p.tabListed + " listed, " + blank + " blank");
+        });
+        GalleryChecks.add("containers.tab-animates", page, "A tab's clock turns and its glint moves", frame -> {
+            ContainersPage p = shown;
+            if (p == null || p.tabListed < 0) return frame < SETTLE ? null : Result.fail("no tab shown");
+            return p.animates(frame);
         });
         GalleryChecks.add("containers.slots", page, "Every inventory slot shows what the game holds there", frame -> {
             ContainersPage p = shown;
