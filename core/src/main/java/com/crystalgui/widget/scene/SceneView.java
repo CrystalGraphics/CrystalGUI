@@ -21,6 +21,7 @@ import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.api.canvas.CgCanvas;
@@ -126,15 +127,16 @@ public class SceneView extends UIElement {
             v -> v.layers.get().max(), (v, y) -> v.layers.set(y == Integer.MAX_VALUE ? Layers.ALL : Layers.upTo(y)),
             Integer.MAX_VALUE).describedAs("The highest layer shown, as a guidebook builds up.");
     /** {@code .cgui}'s {@code view}: the camera's view, {@code front} to {@code isometric}. */
-    public static final State<SceneView, String> VIEW = State.<SceneView, String>of("view", StateTypes.STRING,
-            v -> v.viewName, SceneView::view, "isometric").describedAs("The camera's view: front, back, left, right, top, bottom or isometric.");
+    public static final State<SceneView, SceneCamera.View> VIEW = State.<SceneView, SceneCamera.View>of("view",
+            StateTypes.keyword(SceneCamera.View.class), v -> v.viewShown, SceneView::view, SceneCamera.View.ISOMETRIC).describedAs("The camera's view: front, back, left, right, top, bottom or isometric.");
     /** {@code .cgui}'s {@code turn}: degrees a second the camera turns about its target, as a guidebook's turntable. */
     public static final State<SceneView, Float> TURN = State.<SceneView, Float>of("turn", StateTypes.FLOAT,
             v -> (float) Math.toDegrees(v.turn.get()), (v, degrees) -> v.turn.set((float) Math.toRadians(degrees)), 0f)
             .describedAs("Degrees a second the camera turns about its target; 0 holds it still.");
     /** {@code .cgui}'s {@code navigation}: {@code orbit}, {@code blender}, {@code blockbench} or {@code fly}. */
-    public static final State<SceneView, String> NAVIGATION = State.<SceneView, String>of("navigation", StateTypes.STRING,
-            v -> v.navigationName, SceneView::navigation, "orbit").describedAs("How the pointer moves the camera: orbit, blender, blockbench or fly.");
+    public static final State<SceneView, SceneNavigation.Preset> NAVIGATION = State.<SceneView, SceneNavigation.Preset>of(
+            "navigation", StateTypes.keyword(SceneNavigation.Preset.class), v -> v.preset, SceneView::navigation,
+            SceneNavigation.Preset.ORBIT).describedAs("How the pointer moves the camera: orbit, blender, blockbench or fly.");
 
     public static final WidgetContract<SceneView> CONTRACT = WidgetContracts.register(
             WidgetContract.of(SceneView.class, "sceneview")
@@ -202,7 +204,9 @@ public class SceneView extends UIElement {
     @Nullable
     private UndoStack undo;
 
-    private String structureId = "", viewName = "isometric", navigationName = "orbit";
+    private String structureId = "";
+    private SceneNavigation.Preset preset = SceneNavigation.Preset.ORBIT;
+    private SceneCamera.View viewShown = SceneCamera.View.ISOMETRIC;
     private final Map<CgBlockPos, CgBlockState[]> cycles = new LinkedHashMap<>();
     private float cycleClock;
     private int cycleIndex;
@@ -265,6 +269,8 @@ public class SceneView extends UIElement {
         this.scene = shared != null ? shared : new CgScene();
         this.view = CgView.of(scene);
         this.viewPicture = CgViewPicture.of(view).background(0x00000000);
+        // Contracted state: a peer sees a change only once it is announced
+        for (Property<?> p : new Property<?>[] {navigation, layers, turn}) p.changed.connect((was, now) -> notifyStateChanged());
         if (ownsScene) {
             long[] last = {System.nanoTime()};
             viewPicture.beforeDraw(() -> {
@@ -471,7 +477,14 @@ public class SceneView extends UIElement {
     /** The structure {@code id} names ({@link CgStructure#load}), placed and framed; empty places nothing. */
     public SceneView structure(String id) {
         structureId = id;
-        if (!id.isEmpty()) structure(CgStructure.load(id));
+        notifyStateChanged();
+        if (id.isEmpty()) return this;
+        // As an <img> with a missing src: the id is kept and the document still loads
+        try {
+            structure(CgStructure.load(id));
+        } catch (IllegalArgumentException missing) {
+            CrystalGuiCore.LOGGER.warn("sceneview: {}", missing.getMessage());
+        }
         return this;
     }
 
@@ -482,21 +495,21 @@ public class SceneView extends UIElement {
 
     /** Turns the camera to {@code name}'s view at once: {@code front} to {@code isometric}. A document's first view. */
     public SceneView view(String name) {
-        viewName = name;
-        camera.view(SceneCamera.View.valueOf(name.toUpperCase(Locale.ROOT)), false);
+        return view(SceneCamera.View.valueOf(name.toUpperCase(Locale.ROOT)));
+    }
+
+    /** Takes {@code view} at once: {@code SceneCamera.View.ISOMETRIC}. */
+    public SceneView view(SceneCamera.View view) {
+        viewShown = view;
+        camera.view(view, false);
+        notifyStateChanged();
         return this;
     }
 
-    /** Takes {@code name}'s navigation: {@code orbit}, {@code blender}, {@code blockbench} or {@code fly}. */
-    public SceneView navigation(String name) {
-        navigationName = name;
-        navigation.set(switch (name.toLowerCase(Locale.ROOT)) {
-            case "blender" -> SceneNavigation.BLENDER;
-            case "blockbench" -> SceneNavigation.BLOCKBENCH;
-            case "fly" -> SceneNavigation.FLY;
-            case "orbit" -> SceneNavigation.ORBIT;
-            default -> throw new IllegalArgumentException("no navigation " + name + ": orbit, blender, blockbench or fly");
-        });
+    /** Takes a preset's navigation: {@code SceneNavigation.Preset.BLENDER}. */
+    public SceneView navigation(SceneNavigation.Preset preset) {
+        this.preset = preset;
+        navigation.set(preset.navigation());
         return this;
     }
 

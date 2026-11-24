@@ -2,15 +2,19 @@ package com.crystalgui.widget.scene;
 
 import javax.annotation.Nullable;
 
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.mc.level.CgBlockPos;
+import com.crystalgraphics.serialization.CgCodecException;
+import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgraphics.shape.bounds.CgAABBc;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.State;
+import com.crystalgui.ui.contract.StateType;
 import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
@@ -47,18 +51,23 @@ public class SceneMarker extends UIElement {
 
     public static final Name NAME = Name.of("scenemarker");
 
+    /** A block position as {@code /tp} writes it: {@code "x y z"}. */
+    private static final StateType<CgBlockPos> BLOCK_POS = StateType.of(
+            CgCodecs.xmap(CgCodecs.STRING, CgBlockPos::parse, CgBlockPos::toString), CgBlockPos.class);
+    /** A point as {@code /tp} writes it: {@code "x y z"}. */
+    private static final StateType<Vector3d> POINT_XYZ = StateType.of(
+            CgCodecs.xmap(CgCodecs.STRING, SceneMarker::parsePoint, p -> p.x + " " + p.y + " " + p.z), Vector3d.class);
+
     /** {@code .cgui}'s {@code block}: the block marked, {@code "x y z"}. */
-    public static final State<SceneMarker, String> BLOCK = State.<SceneMarker, String>of("block", StateTypes.STRING,
-            m -> m.block == null ? "" : m.block.x() + " " + m.block.y() + " " + m.block.z(),
-            (m, text) -> {
-                if (!text.isEmpty()) m.at(CgBlockPos.parse(text));
-            }, "").describedAs("The block marked, as x y z.");
+    public static final State<SceneMarker, CgBlockPos> BLOCK = State.<SceneMarker, CgBlockPos>of("block", BLOCK_POS,
+            m -> m.block, (m, pos) -> {
+                if (pos != null) m.at(pos);
+            }, null).describedAs("The block marked, as x y z.");
     /** {@code .cgui}'s {@code point}: the point marked, {@code "x y z"}. */
-    public static final State<SceneMarker, String> POINT = State.<SceneMarker, String>of("point", StateTypes.STRING,
-            m -> m.kind == Kind.POINT ? m.at[0] + " " + m.at[1] + " " + m.at[2] : "",
-            (m, text) -> {
-                if (!text.isEmpty()) m.atPoint(text);
-            }, "").describedAs("The point marked, as x y z.");
+    public static final State<SceneMarker, Vector3d> POINT = State.<SceneMarker, Vector3d>of("point", POINT_XYZ,
+            m -> m.kind == Kind.POINT ? new Vector3d(m.at[0], m.at[1], m.at[2]) : null, (m, p) -> {
+                if (p != null) m.at(p.x, p.y, p.z);
+            }, null).describedAs("The point marked, as x y z.");
     /** {@code .cgui}'s {@code pinned}: the label shown always rather than on hover. */
     public static final State<SceneMarker, Boolean> PINNED_STATE = State.<SceneMarker, Boolean>of("pinned", StateTypes.BOOL,
             SceneMarker::isPinned, SceneMarker::pinned, false).describedAs("Whether the label shows always.");
@@ -149,14 +158,23 @@ public class SceneMarker extends UIElement {
         return this;
     }
 
-    // "x y z", as /tp takes a position
-    private void atPoint(String text) {
-        String[] p = text.trim().split("\\s+");
-        if (p.length != 3) throw new IllegalArgumentException("a point is x y z: " + text);
+    /** Marks the point {@code (x, y, z)} of the scene. */
+    public SceneMarker at(double x, double y, double z) {
         kind = Kind.POINT;
         block = null;
-        double x = Double.parseDouble(p[0]), y = Double.parseDouble(p[1]), z = Double.parseDouble(p[2]);
         set(x, y, z, x, y, z);
+        return this;
+    }
+
+    // "x y z", as /tp takes a position
+    private static Vector3d parsePoint(String text) {
+        String[] p = text.trim().split("\\s+");
+        try {
+            if (p.length == 3) return new Vector3d(Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2]));
+        } catch (NumberFormatException ignored) {
+            // reported below with the text
+        }
+        throw new CgCodecException("a point is x y z: " + text);
     }
 
     /** Its label: these children, shown on hover or always where {@link #pinned}. */

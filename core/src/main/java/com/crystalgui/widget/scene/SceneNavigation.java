@@ -52,6 +52,21 @@ public final class SceneNavigation {
     private record Binding(Action action, int button, int modifiers, boolean overNothing) {
     }
 
+    /** The presets by name, as a {@code .cgui} writes them: {@code "navigation": "blender"}. */
+    public enum Preset {
+        ORBIT, BLENDER, BLOCKBENCH, FLY;
+
+        /** The preset's navigation. */
+        public SceneNavigation navigation() {
+            return switch (this) {
+                case ORBIT -> SceneNavigation.ORBIT;
+                case BLENDER -> SceneNavigation.BLENDER;
+                case BLOCKBENCH -> SceneNavigation.BLOCKBENCH;
+                case FLY -> SceneNavigation.FLY;
+            };
+        }
+    }
+
     /** A viewer's: left drag orbits, right drag pans, the wheel dollies. What a new view has. */
     public static final SceneNavigation ORBIT = builder()
             .drag(Action.ORBIT, CgMouseCodes.LEFT_BUTTON, CgModifiers.NONE)

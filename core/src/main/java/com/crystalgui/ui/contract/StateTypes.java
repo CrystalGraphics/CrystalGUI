@@ -2,8 +2,10 @@ package com.crystalgui.ui.contract;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import com.crystalgraphics.serialization.CgCodec;
+import com.crystalgraphics.serialization.CgCodecException;
 import com.crystalgraphics.serialization.CgCodecs;
 
 /**
@@ -31,6 +33,24 @@ public final class StateTypes {
     /** An enum, by constant name — so adding a constant is compatible and reordering one is not. */
     public static <E extends Enum<E>> StateType<E> enumOf(Class<E> type) {
         return StateType.of(CgCodecs.enumOf(type), type);
+    }
+
+    /**
+     * An enum as a lowercase keyword, as a {@code .cgui} is written by hand: {@code "view": "isometric"} for
+     * {@code ISOMETRIC}. Read in any case; a name that is no constant fails the read.
+     *
+     * <pre>{@code
+     * State.<ItemView, TooltipStyle>of("tooltip", StateTypes.keyword(TooltipStyle.class), ...)
+     * }</pre>
+     */
+    public static <E extends Enum<E>> StateType<E> keyword(Class<E> type) {
+        return StateType.of(CgCodecs.xmap(CgCodecs.STRING, name -> {
+            try {
+                return Enum.valueOf(type, name.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw new CgCodecException("No " + type.getSimpleName() + " named '" + name + "'", e);
+            }
+        }, e -> e.name().toLowerCase(Locale.ROOT)), type);
     }
 
     /**
