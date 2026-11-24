@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -138,6 +139,35 @@ public final class GalleryPanel extends UIElement {
         run = new GalleryChecks.Runner(GalleryChecks.all());
     }
 
+    /**
+     * Steps {@code run} a frame, its current check's page shown and that page's first stage scrolled into view: a
+     * picture is drawn only while on screen, and at a high zoom the stages sit below the fold. Frame thread.
+     */
+    public void stepRun(GalleryChecks.Runner run) {
+        GalleryChecks.Check check = run.current();
+        if (check != null) {
+            for (GalleryPage page : GalleryPage.values()) if (page.id().equals(check.page()) && shown() != page) show(page);
+            if (revealed != check && reveal()) revealed = check;
+        }
+        run.frame();
+    }
+
+    // The check whose page's first stage was last scrolled into view
+    @Nullable
+    private GalleryChecks.Check revealed;
+
+    // Scrolls the shown page's first stage into view; false until it has a box
+    private boolean reveal() {
+        GalleryPage page = shown();
+        UIElement built = page == null ? null : pages.built(page);
+        UIElement stage = built == null ? null : built.querySelector(".gg-stage");
+        if (stage == null) return true;
+        if (stage.box() == null) return false;
+        // The page's own scroller only: the panel around it never scrolls
+        stage.box().scrollIntoView(Box.Reach.NEAREST);
+        return true;
+    }
+
     // Each frame: the run steps its check
     private boolean step(float deltaSeconds) {
         GalleryChecks.Runner r = run;
@@ -146,12 +176,7 @@ public final class GalleryPanel extends UIElement {
             running.setText("");
             return true;
         }
-        GalleryChecks.Check before = r.current();
-        // A check's page shows while it runs: a picture is drawn only while shown
-        if (before != null) {
-            for (GalleryPage page : GalleryPage.values()) if (page.id().equals(before.page()) && shown() != page) show(page);
-        }
-        r.frame();
+        stepRun(r);
         GalleryChecks.Check current = r.current();
         running.setText(current == null ? "" : "Checking " + current.id());
         if (r.done()) run = null;

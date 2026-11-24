@@ -25,8 +25,12 @@ import com.crystalgui.widget.layout.LayoutMinimum;
  */
 public final class ClientRoot extends UIElement implements Surface.Owner {
 
-    /** What puts it in a surface and at the document's corner; installed with the document. */
-    public static final String SHEET = ".__client__ { position: absolute; left: 0px; top: 0px; will-change: transform; }"
+    /**
+     * What puts it in a surface and at the document's corner, clipping what overflows it as a browser's viewport does:
+     * nothing past the window shows, so its surface is never larger than the window. Installed with the document.
+     */
+    public static final String SHEET = ".__client__ { position: absolute; left: 0px; top: 0px; will-change: transform;"
+            + " overflow: clip; }"
             + " .__client-front__ { z-index: 1; }"
             + " .__client-caption__ { flex-direction: row; align-items: center; }";
 

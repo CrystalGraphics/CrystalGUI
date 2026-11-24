@@ -150,12 +150,7 @@ public final class GameGalleryTest extends DesktopRun {
     // The run's check, on its page, a frame at a time; each landed result into the report
     private void stepChecks(GalleryPanel panel) {
         GalleryChecks.Check current = run.current();
-        if (current != null) {
-            for (GalleryPage page : GalleryPage.values()) {
-                if (page.id().equals(current.page()) && panel.shown() != page) panel.show(page);
-            }
-        }
-        run.frame();
+        panel.stepRun(run);
         if (current != null && run.current() != current) report(current);
     }
 

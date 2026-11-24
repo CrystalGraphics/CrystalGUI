@@ -29,13 +29,20 @@ import javax.annotation.Nullable;
  * UiScale.zoomIn("crystalgui:editor");      // the next ZOOM_STEPS entry; zoomOut, resetZoom
  * }</pre>
  *
- * <p>Easy to get wrong: a document whose scale is set by hand ({@code boxes().setUiScale}) no longer follows. A
+ * <p>Easy to get wrong: a document whose zoom is set by hand ({@code styles().setZoom}) no longer follows. A
  * fixed-scale screen does that on purpose and never binds.</p>
  */
 public final class UiScale {
 
-    /** The zoom steps, as a browser's: Ctrl + and Ctrl − move along them, Ctrl 0 returns to 1. */
-    public static final float[] ZOOM_STEPS = {0.5f, 0.67f, 0.75f, 0.8f, 0.9f, 1f, 1.1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f};
+    /**
+     * The zoom steps, Chromium's ({@code kPresetBrowserZoomFactors}, {@code blink/common/page/page_zoom.cc}): Ctrl + and
+     * Ctrl − move along them, Ctrl 0 returns to 1.
+     */
+    public static final float[] ZOOM_STEPS = {0.25f, 1f / 3f, 0.5f, 2f / 3f, 0.75f, 0.8f, 0.9f, 1f, 1.1f, 1.25f, 1.5f, 1.75f,
+            2f, 2.5f, 3f, 4f, 5f};
+
+    /** The page zoom's limits, Chromium's {@code kMinimumBrowserZoomFactor} and {@code kMaximumBrowserZoomFactor}. */
+    public static final float MIN_ZOOM = 0.25f, MAX_ZOOM = 5f;
 
     /** {@code -Dcrystalgui.ui.screenScale=<n>}: the screen's part, in place of the platform's. Gates pin it to 1. */
     private static final float SCREEN_OVERRIDE = readOverride();
@@ -75,12 +82,23 @@ public final class UiScale {
         return capped(screen() * Preferences.current().desktopScale());
     }
 
-    /** What {@code app}'s documents draw at; the desktop's for null. */
+    /**
+     * What {@code app}'s documents draw at; the desktop's for null. Its page zoom is never capped by the window, as a
+     * browser's: at 500 % a narrow window reflows the page.
+     */
     public static float of(@Nullable String app) {
-        return app == null ? desktop() : capped(desktop() * Preferences.current().zoom(app));
+        return app == null ? desktop() : desktop() * zoom(app);
     }
 
-    /** {@code scale}, no larger than leaves the surface {@link #MIN_DESKTOP_WIDTH} by {@link #MIN_DESKTOP_HEIGHT}. */
+    /** {@code app}'s page zoom, within {@link #MIN_ZOOM} and {@link #MAX_ZOOM}. */
+    public static float zoom(String app) {
+        return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Preferences.current().zoom(app)));
+    }
+
+    /**
+     * The desktop's scale, no larger than leaves the surface {@link #MIN_DESKTOP_WIDTH} by {@link #MIN_DESKTOP_HEIGHT}:
+     * the device part alone, so the desktop's own frames and taskbar always fit.
+     */
     private static float capped(float scale) {
         return Math.min(scale, cap());
     }
@@ -143,13 +161,16 @@ public final class UiScale {
         Preferences.update(p -> p.withZoom(app, 1f));
     }
 
+    // Half a percent: a stored zoom is a whole percent, so 1/3 comes back as 0.33
+    private static final float STEP_SLACK = 0.005f;
+
     /** The step {@code direction} away from {@code zoom}: the nearest listed one beyond it, clamped to the list. */
     static float stepFrom(float zoom, int direction) {
         if (direction > 0) {
-            for (float each : ZOOM_STEPS) if (each > zoom + 1e-4f) return each;
+            for (float each : ZOOM_STEPS) if (each > zoom + STEP_SLACK) return each;
             return ZOOM_STEPS[ZOOM_STEPS.length - 1];
         }
-        for (int i = ZOOM_STEPS.length - 1; i >= 0; i--) if (ZOOM_STEPS[i] < zoom - 1e-4f) return ZOOM_STEPS[i];
+        for (int i = ZOOM_STEPS.length - 1; i >= 0; i--) if (ZOOM_STEPS[i] < zoom - STEP_SLACK) return ZOOM_STEPS[i];
         return ZOOM_STEPS[0];
     }
 
@@ -160,7 +181,7 @@ public final class UiScale {
     private static void apply(UIDocument document, @Nullable String app) {
         // As Blink's frame zoom factors: the device part (screen and desktop) and the page's
         float device = desktop();
-        document.styles().setZoom(device, of(app) / device);
+        document.styles().setZoom(device, app == null ? 1f : zoom(app));
     }
 
     private static float readOverride() {

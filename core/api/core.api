@@ -566,6 +566,7 @@ com/crystalgui/app/gamegallery/GalleryPanel
   method public runChecks ()V
   method public show (Lcom/crystalgui/app/gamegallery/GalleryPage;)V
   method public shown ()Lcom/crystalgui/app/gamegallery/GalleryPage;
+  method public stepRun (Lcom/crystalgui/app/gamegallery/GalleryChecks$Runner;)V
 com/crystalgui/app/gamegallery/GameGallery
   access public,final
   extends java/lang/Object
@@ -9256,8 +9257,10 @@ com/crystalgui/screen/ScreenKind$Builder
 com/crystalgui/screen/UiScale
   access public,final
   extends java/lang/Object
+  field public,static,final MAX_ZOOM F
   field public,static,final MIN_DESKTOP_HEIGHT I
   field public,static,final MIN_DESKTOP_WIDTH I
+  field public,static,final MIN_ZOOM F
   field public,static,final ZOOM_STEPS [F
   method public,static appOf (Lcom/crystalgui/ui/dom/UIDocument;)Ljava/lang/String;
   method public,static bind (Lcom/crystalgui/ui/dom/UIDocument;Ljava/lang/String;)Lcom/crystalgui/core/signal/Connection;
@@ -9266,6 +9269,7 @@ com/crystalgui/screen/UiScale
   method public,static poll ()V
   method public,static resetZoom (Ljava/lang/String;)V
   method public,static screen ()F
+  method public,static zoom (Ljava/lang/String;)F
   method public,static zoomIn (Ljava/lang/String;)V
   method public,static zoomOut (Ljava/lang/String;)V
 com/crystalgui/screen/ZoomCommands

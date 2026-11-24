@@ -26,8 +26,13 @@ public class UiScaleTest extends UiDocumentTestBase {
         assertEquals(1.1f, UiScale.stepFrom(1f, +1), 0f);
         assertEquals(0.9f, UiScale.stepFrom(1f, -1), 0f);
         assertEquals("an unlisted zoom steps to the next listed one", 1.25f, UiScale.stepFrom(1.2f, +1), 0f);
-        assertEquals("clamped at the ends", 3f, UiScale.stepFrom(3f, +1), 0f);
-        assertEquals(0.5f, UiScale.stepFrom(0.5f, -1), 0f);
+        // Chromium's ends: 25 % and 500 %
+        assertEquals("clamped at the ends", 5f, UiScale.stepFrom(5f, +1), 0f);
+        assertEquals(0.25f, UiScale.stepFrom(0.25f, -1), 0f);
+        assertEquals("past 300 %", 4f, UiScale.stepFrom(3f, +1), 0f);
+        // A stored zoom is a whole percent: 33 % steps on to 50 %, not to a third
+        assertEquals(0.5f, UiScale.stepFrom(0.33f, +1), 0f);
+        assertEquals(0.25f, UiScale.stepFrom(0.33f, -1), 0f);
     }
 
     @Test
