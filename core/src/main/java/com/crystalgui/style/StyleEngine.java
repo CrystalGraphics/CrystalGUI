@@ -42,6 +42,41 @@ public final class StyleEngine {
      */
     private Set<Styleable> computedDropped = Collections.newSetFromMap(new IdentityHashMap<>());
 
+    private float deviceScale = 1f, pageZoom = 1f;
+
+    /**
+     * The document's zoom, as Blink's frame zoom factors: {@code device} is device pixels per DIP (the screen's scale
+     * times the desktop's), {@code page} the page's zoom. Every element restyles at the new effective zoom on the next
+     * style pass. Document thread.
+     *
+     * <pre>{@code
+     * engine.setZoom(1.5f, 1.25f);   // a 150 % screen, the app at 125 %: layoutZoom() is 1.875
+     * }</pre>
+     */
+    public void setZoom(float device, float page) {
+        if (!(device > 0f) || !(page > 0f)) throw new IllegalArgumentException("zoom must be positive: " + device + ", " + page);
+        if (device == deviceScale && page == pageZoom) return;
+        deviceScale = device;
+        pageZoom = page;
+        // Every computed style moves with its base, though no candidate did: each restyles and relays out
+        computedDropped.addAll(elements.get());
+    }
+
+    /** Device pixels per DIP: the screen's scale times the desktop's. */
+    public float deviceScale() {
+        return deviceScale;
+    }
+
+    /** The page's zoom. */
+    public float pageZoom() {
+        return pageZoom;
+    }
+
+    /** The root's effective zoom: {@link #deviceScale} times {@link #pageZoom}, as Blink's {@code LayoutZoomFactor}. */
+    public float layoutZoom() {
+        return deviceScale * pageZoom;
+    }
+
     /** {@code element} dropped its frozen answer. */
     public void computedChanged(Styleable element) {
         if (computedDropped.add(element)) {

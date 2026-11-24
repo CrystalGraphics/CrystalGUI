@@ -54,6 +54,14 @@ public interface Styleable extends StyleScope {
     @Nullable
     Styleable getParent();
 
+    /**
+     * Whether its lengths scale with the page's zoom. False for the document's own chrome, which keeps the device's
+     * scale at every zoom as a browser's scrollbars do: its effective zoom starts from {@link StyleEngine#deviceScale}.
+     */
+    default boolean followsPageZoom() {
+        return true;
+    }
+
     /** The parent an inherited property is taken from. The composed parent on the node tree. */
     @Nullable
     default Styleable inheritsFrom() {

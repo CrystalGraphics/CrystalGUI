@@ -31,12 +31,14 @@ import javax.annotation.Nullable;
  */
 public final class ComputedStyle {
 
-    private static final ComputedStyle INITIAL = new ComputedStyle(Collections.emptyMap());
+    private static final ComputedStyle INITIAL = new ComputedStyle(Collections.emptyMap(), 1f);
 
     private final Map<StyleProperty<?>, Object> values;
+    private final float effectiveZoom;
 
-    private ComputedStyle(Map<StyleProperty<?>, Object> values) {
+    private ComputedStyle(Map<StyleProperty<?>, Object> values, float effectiveZoom) {
         this.values = values;
+        this.effectiveZoom = effectiveZoom;
     }
 
     /** A style with every property at its initial — what a detached, unstyled node computes. */
@@ -49,7 +51,7 @@ public final class ComputedStyle {
      * candidates for and what it can inherit, not every registered property: the same answer, built once per element
      * per change, and opening a large panel builds thousands.
      */
-    static ComputedStyle of(ElementStyle style, @Nullable ComputedStyle inheritFrom) {
+    static ComputedStyle of(ElementStyle style, @Nullable ComputedStyle inheritFrom, float zoomBase) {
         Map<StyleProperty<?>, Object> out = new HashMap<>();
         Set<StyleProperty<?>> registered = registered();
         for (StyleProperty<?> property : style.candidates.keySet()) {
@@ -64,7 +66,21 @@ public final class ComputedStyle {
                 if (value != null) out.put(property, value);
             }
         }
-        return new ComputedStyle(Collections.unmodifiableMap(out));
+        Object zoom = out.get(StylePropertyRegistry.ZOOM);
+        return new ComputedStyle(Collections.unmodifiableMap(out), zoom == null ? zoomBase : zoomBase * (Float) zoom);
+    }
+
+    /**
+     * Device pixels per CSS pixel for this element: the document's layout zoom (screen, desktop and page) times every
+     * {@code zoom} from the root down, as Blink's {@code EffectiveZoom}. Its lengths lay out at this many device pixels
+     * each.
+     *
+     * <pre>{@code
+     * float device = style.effectiveZoom() * cssPixels;
+     * }</pre>
+     */
+    public float effectiveZoom() {
+        return effectiveZoom;
     }
 
     /**
@@ -74,7 +90,7 @@ public final class ComputedStyle {
      */
     static boolean sameInherited(@Nullable ComputedStyle a, @Nullable ComputedStyle b) {
         if (a == b) return true;
-        if (a == null || b == null) return false;
+        if (a == null || b == null || a.effectiveZoom != b.effectiveZoom) return false;
         for (StyleProperty<?> property : inheritable()) {
             if (!Objects.equals(a.values.get(property), b.values.get(property))) return false;
         }

@@ -9328,6 +9328,7 @@ com/crystalgui/style/ComputedStyle
   access public,final
   extends java/lang/Object
   method public argb (Lcom/crystalgui/style/property/StyleProperty;)I
+  method public effectiveZoom ()F
   method public get (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/Object;
   method public isSet (Lcom/crystalgui/style/property/StyleProperty;)Z
   method public setProperties ()Ljava/util/Set;
@@ -9767,6 +9768,7 @@ com/crystalgui/style/StyleEngine
   method public calculateStyle (F)V
   method public classDescendantKeysFrom (Ljava/lang/String;)Ljava/util/Set;
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
+  method public deviceScale ()F
   method public effectiveSheets ()Ljava/util/List;
   method public getSheets ()Ljava/util/List;
   method public getSheets (Lcom/crystalgui/style/StyleScope;)Ljava/util/List;
@@ -9775,13 +9777,16 @@ com/crystalgui/style/StyleEngine
   method public hasStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)Z
   method public highlightStyle (Lcom/crystalgui/style/Styleable;Ljava/lang/String;)Lcom/crystalgui/style/HighlightStyle;
   method public invalidateAllMatches ()V
+  method public layoutZoom ()F
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public pageZoom ()F
   method public rematchCountForTesting ()I
   method public rematchedForTesting ()Ljava/util/List;
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)V
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
   method public resetRematchCountForTesting ()V
+  method public setZoom (FF)V
   method public sheetsRevision ()I
   method public stateDescendantKeysFrom (Lcom/crystalgui/style/Styleable;)Ljava/util/Set;
   method public takeComputedDropped ()Ljava/util/Set;
@@ -9834,6 +9839,7 @@ com/crystalgui/style/Styleable
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/style/StyleScope
+  method public followsPageZoom ()Z
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public isOccluded ()Z
@@ -10097,6 +10103,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WILL_CHANGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final ZOOM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final Z_INDEX Lcom/crystalgui/style/property/StyleProperty;
   method public <init> ()V
   method public,static all ()Ljava/util/Collection;

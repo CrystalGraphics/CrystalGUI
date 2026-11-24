@@ -125,6 +125,12 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Integer> BACKGROUND_TINT = create(new ColorProperty("background-tint", 0xFFFFFFFF));
     public static final StyleProperty<Float> OPACITY = create("opacity", 1f).setRange(0f, 1f);
+    /**
+     * CSS {@code zoom}: scales every length of the element and what is under it, laid out again at that size rather than
+     * transformed. Composes down the tree into {@link com.crystalgui.style.ComputedStyle#effectiveZoom}, as Blink's.
+     * {@code .compact { zoom: 0.8; }}
+     */
+    public static final StyleProperty<Float> ZOOM = create("zoom", 1f).setRange(0.01f, 100f);
     // Matches real CSS: `color` inherits by default. Layout/box-model properties below (z-index,
     // clip, and everything in LayoutProperties) do not — none of them are inherited in real CSS either.
     public static final StyleProperty<Integer> COLOR = create(new ColorProperty("color", -1)).setInheritable(true);

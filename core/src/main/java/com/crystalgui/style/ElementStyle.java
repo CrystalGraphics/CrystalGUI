@@ -462,6 +462,7 @@ public final class ElementStyle {
     private ComputedStyle computedCache;
     @Nullable
     private ComputedStyle computedCacheParent;
+    private float computedCacheZoomBase;
 
     /**
      * The cascade's answer as an immutable value — see {@link ComputedStyle}. Cached until this store
@@ -475,17 +476,28 @@ public final class ElementStyle {
         if (engine != null) engine.computedChanged(host);
     }
 
+    // What its own zoom multiplies: the parent's effective zoom; at a root the document's layout zoom; for the
+    // document's chrome (a scrollbar) the device scale alone, as Blink's ScaleFromDIP
+    private float zoomBase(@Nullable ComputedStyle parentNow) {
+        StyleEngine engine = host.styleEngine();
+        if (!host.followsPageZoom()) return engine == null ? 1f : engine.deviceScale();
+        if (parentNow != null) return parentNow.effectiveZoom();
+        return engine == null ? 1f : engine.layoutZoom();
+    }
+
     public ComputedStyle computed() {
         var parent = host.inheritsFrom();
         ComputedStyle parentNow = parent == null ? null : parent.getStyle().computed();
-        if (computedCache == null) {
-            computedCache = ComputedStyle.of(this, parentNow);
+        float zoomBase = zoomBase(parentNow);
+        if (computedCache == null || computedCacheZoomBase != zoomBase) {
+            computedCache = ComputedStyle.of(this, parentNow, zoomBase);
             computedCacheParent = parentNow;
+            computedCacheZoomBase = zoomBase;
         } else if (computedCacheParent != parentNow) {
             // KEPT when nothing inherited moved: a new parent instance from a hover or a class change on a
             // container must not rebuild, reapply and relayout everything under it.
             if (!ComputedStyle.sameInherited(computedCacheParent, parentNow)) {
-                computedCache = ComputedStyle.of(this, parentNow);
+                computedCache = ComputedStyle.of(this, parentNow, zoomBase);
             }
             computedCacheParent = parentNow;
         }
