@@ -369,6 +369,37 @@ transition: transform 160ms ease;        /* interpolatable */
 - Not inheritable; it reaches descendants through the matrix chain.
 - From Java: `element.setTransform(Transform…)` (INLINE) or `style(s -> s.general(g -> g.transformOrigin(x, y)))`.
 
+## 8b′. Zoom — Blink's model
+
+Zoom is a **layout** input, as in Blink, never a paint-time scale over the document. Each element has an *effective
+zoom*: its parent's times its own `zoom` property. The root's is the document's `layoutZoom`, the device part times
+the page part (Blink's `LayoutZoomFactor`).
+
+```java
+document.styles().setZoom(device, page);        // UiScale.apply: device = screen x desktop scale, page = the app's
+float z = element.computedStyle().effectiveZoom();
+```
+
+- **Lengths are multiplied at resolution** (`ZoomedLengths`, Blink's `css_length_resolver.cc`): Taffy lays out in
+  device pixels, so text, borders and padding are laid out at their final size and nothing is resampled. `calc()`
+  zooms its lengths, never its percentages. Border and outline widths snap: a non-zero width under one device pixel
+  becomes one, otherwise it is floored (`ZoomedLengths.lineWidth`, Blink's `ClampLineWidth`).
+- **`Box` answers CSS pixels** (`x()`, `width()`, `clientWidth()`, `scrollTop()`…), divided by `Box.zoom()`, as an
+  element's `offsetWidth` does; its fields and the painter are device pixels. `localToWorld` scales by the box's zoom
+  over its host's, so a box's local space is its CSS pixels and world space is device pixels. A `Measurable` is
+  asked, and answers, in CSS pixels.
+- **The document's chrome keeps the device scale**: an element whose `followsPageZoom()` is false (`Scroller`, the
+  scroll corner, the zoom bubble) takes `deviceScale` as its base, as Blink sizes a scrollbar in DIPs.
+- **A host frames in device pixels**: `CgUiViewport`, `ClientRoot.setClientSize` and `GameScreen` pass the
+  surface's device size; the document lays out `device / layoutZoom` CSS pixels across.
+- **Steps and limits** are Chromium's (`UiScale.ZOOM_STEPS`, 25–500 %). The window caps the device part only; a page
+  zoomed past its window scrolls in the client's viewport (`ClientRoot`, the initial containing block).
+- **Ctrl + wheel** is a keymap default (`ZoomCommands`); an element binding the strokes itself (a `TextEditor`'s
+  font zoom) wins under the pointer.
+- **Glyphs at a new size**: drawn on the device's thread, a miss is rasterised inline within 2 ms a frame;
+  elsewhere it goes to the workers, and a kept layer shows only complete pictures (CrystalGraphics' `CgKeptLayer`),
+  holding its last one meanwhile — Chromium's raster workers and pending tree.
+
 ## 8c. `line-height: normal`, and why the caret ignores it
 
 `line-height` takes `normal | <number>`, default `normal`: the font's `ascender + descender + lineGap`
@@ -465,6 +496,8 @@ it rose out of.
 - **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
   interpolate component-wise. Axis variants collapse into the two-argument form.
 - **Text inside a scaled subtree rasterises at its untransformed size**, so it softens when zoomed well past 1×.
+  A `transform: scale` is paint-time; `zoom` (§8b′) lays out at the zoomed size and stays sharp.
+- **No `@media`**: an application cannot collapse its layout at a narrow window or a high zoom.
 - **No `::before`/`::after`**: use `overlay`/`outline` or a real shadow part.
 - **No `background-position`/`-size`/`-origin`**: `image()`/`sprite()` carry a crop at parse time. `overlay` and
   `outline` have their own geometry longhands (§5).

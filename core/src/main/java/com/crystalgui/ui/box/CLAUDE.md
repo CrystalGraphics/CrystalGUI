@@ -18,6 +18,15 @@ drawn at its containing block's corner.
 | `Measurable` | `Constraints`/`Size`/`Fit` — the engine ASKS a node for a size instead of being told |
 | `BoxPainter` | every box drawn in its OWN space, with the pose set from `localToWorld` |
 
+### Units: CSS pixels out, device pixels in
+
+`Box`'s public answers (`x()`, `width()`, `clientWidth()`, `contentBoxWidth()`, `scrollTop()`, `border()`…) are CSS
+pixels at the box's effective zoom; its fields (`box.width`, `box.x`) and everything Taffy and the painter touch are
+device pixels. `Box.zoom()` is the ratio. A box's local space (`toLocal`, `localToWorld`'s input) is its CSS pixels,
+world space is device pixels, so compare a size against a world position only after dividing by the zoom. A
+`Measurable` is asked in CSS pixels; `BoxTree` converts. Lengths reach Taffy already zoomed (`ZoomedLengths` in
+`BoxStyle`), percentages untouched.
+
 ### Three widths, and they are different questions
 
 `width()` is the border box. `clientWidth()` is the padding box — what scrolls. `contentBoxWidth()` is

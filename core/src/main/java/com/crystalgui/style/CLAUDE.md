@@ -77,7 +77,7 @@ entry is visible rather than merely absent: `backdrop-filter`, `background-color
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `resize`, `scroll-behavior`, `scroll-duration`,
 `selection-color`, `stroke-align`, `text-align`, `text-decoration-color`, `text-decoration-line`, `text-fill-color`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-shadow`, `text-stroke-color`, `text-stroke-width`, `tooltip-delay`,
-`transform`, `transform-origin-x`, `transform-origin-y`, `transition`, `white-space`, `will-change`, `z-index` — plus the
+`transform`, `transform-origin-x`, `transform-origin-y`, `transition`, `white-space`, `will-change`, `z-index`, `zoom` — plus the
 whole layout set from `LayoutProperties`.
 
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
