@@ -10,8 +10,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 /**
- * An application's zoom from the keyboard, as a browser's: Ctrl + and Ctrl − step along {@link UiScale#ZOOM_STEPS},
- * Ctrl 0 returns to 100 %. Each acts on the application whose document the key reached, and is remembered under
+ * An application's zoom from the keyboard and the wheel, as a browser's: Ctrl + and Ctrl − (and Ctrl + wheel) step
+ * along {@link UiScale#ZOOM_STEPS}, Ctrl 0 returns to 100 %. The wheel strokes are declared defaults, the keymap's
+ * outermost scope: an element binding them itself (a {@code TextEditor}'s font zoom) wins under the pointer. Each acts on the application whose document the key reached, and is remembered under
  * {@code appearance.zoom.<id>}.
  *
  * <pre>{@code
@@ -38,14 +39,14 @@ public final class ZoomCommands {
         Commands registry = Commands.process();
         // Both spellings: the numeric keypad's keys are other key codes.
         registry.register(Command.of(ZOOM_IN, "Zoom In")
-                .binding("Mod+Equals", "Mod+Add")
+                .binding("Mod+Equals", "Mod+Add", "Mod+WheelUp")
                 .run(context -> withApp(context, UiScale::zoomIn))
                 .enabledWhen(context -> {
                     String app = appOf(context);
                     return app != null && Preferences.current().zoom(app) < UiScale.ZOOM_STEPS[UiScale.ZOOM_STEPS.length - 1];
                 }));
         registry.register(Command.of(ZOOM_OUT, "Zoom Out")
-                .binding("Mod+Minus", "Mod+Subtract")
+                .binding("Mod+Minus", "Mod+Subtract", "Mod+WheelDown")
                 .run(context -> withApp(context, UiScale::zoomOut))
                 .enabledWhen(context -> {
                     String app = appOf(context);
