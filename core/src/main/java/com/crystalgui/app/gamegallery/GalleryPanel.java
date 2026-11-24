@@ -5,73 +5,114 @@ import java.util.Map;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.mc.render.item.CgItemIcons;
+import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.layout.PageStack;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 
 /**
- * The Gallery's window content: a header with Run checks, the pages at the left (greyed until their step lands), the
- * page shown. Styled by {@code ua/gamegallery.css}.
+ * The Gallery's window content: a sidebar of pages that stays put (greyed until their step lands, each with its checks'
+ * state), and the page shown, which scrolls on its own. Styled by {@code ua/gamegallery.css}.
  *
  * <pre>{@code
- * GalleryPanel panel = GameGallery.openOn(desktop).panel();
- * panel.show(GalleryPage.CUSTOM);
- * panel.runChecks();           // every check, one after another, a frame at a time
+ * GameGallery.openOn(desktop).withPanel(panel -> {
+ *     panel.show(GalleryPage.ITEMS);
+ *     panel.runChecks();           // every check, one after another, a frame at a time
+ * });
  * }</pre>
+ *
+ * <p>The panel lives in the Gallery's own document: touch it on that document's thread, as {@code withPanel} does.</p>
  */
 public final class GalleryPanel extends UIElement {
 
     public static final Name NAME = Name.of("gamegallery");
 
     private final PageStack<GalleryPage> pages = new PageStack<>();
-    private final Map<GalleryPage, Button> buttons = new EnumMap<>(GalleryPage.class);
-    private final UIText running = new UIText("");
+    private final ScrollerView scroll = new ScrollerView();
+    private final Map<GalleryPage, UIElement> items = new EnumMap<>(GalleryPage.class);
+    private final UIText running = GalleryKit.text("", "gg-running");
+    private final Button runButton = new Button("Run all checks");
     @Nullable
     private GalleryChecks.Runner run;
 
     public GalleryPanel() {
         super(NAME);
         GalleryPages.register();
-        UIElement header = new UIElement();
-        header.addClass("gg-header");
-        UIText title = new UIText("Game Gallery");
-        title.addClass("gg-title");
-        Button runButton = new Button("Run checks");
-        runButton.onPressed.connect(this::runChecks);
-        running.addClass("gg-caption");
-        header.append(title, running, runButton);
 
-        UIElement side = new UIElement();
-        side.addClass("gg-pages");
-        for (GalleryPage page : GalleryPage.values()) {
-            Button b = new Button(page.built() ? page.title() : page.title() + " (" + page.step() + ")");
-            b.addClass("gg-page");
-            b.setEnabled(page.built());
-            b.onPressed.connect(() -> show(page));
-            buttons.put(page, b);
-            side.append(b);
+        UIElement side = GalleryKit.element("gg-sidebar");
+        side.append(brand());
+        UIElement nav = GalleryKit.element("gg-nav");
+        for (GalleryPage.Group group : GalleryPage.Group.values()) {
+            nav.append(GalleryKit.text(group.title(), "gg-nav-group"));
+            for (GalleryPage page : GalleryPage.values()) if (page.group() == group) nav.append(navItem(page));
         }
+        side.append(nav, GalleryKit.element("gg-spacer"), foot());
 
-        pages.addClass("gg-content");
+        pages.addClass("gg-pages");
         pages.setPageFactory(GalleryPages::build);
-        UIElement body = new UIElement();
-        body.addClass("gg-body");
-        body.append(side, pages);
-        append(header, body);
-        show(GalleryPage.CUSTOM);
+        scroll.addClass("gg-scroll");
+        scroll.append(pages);
+        append(side, scroll);
+        show(GalleryPage.ITEMS);
 
         onConnected(() -> {
             if (document() != null) document().animation().every(this, this::step);
         });
     }
 
-    /** Shows {@code page}; a page not built shows nothing. */
+    // A tile drawn by Minecraft, and the Gallery's name
+    private static UIElement brand() {
+        PictureView mark = new PictureView(CgItemIcons.of(CgItemStack.of("minecraft:emerald", 1)));
+        mark.addClass("gg-brand-icon");
+        UIElement logo = GalleryKit.element("gg-brand-logo");
+        logo.append(mark);
+        UIElement words = GalleryKit.element("gg-brand-words");
+        words.append(GalleryKit.text("Game Gallery", "gg-brand-title"), GalleryKit.text("Minecraft, drawn in CrystalGUI", "gg-brand-sub"));
+        return GalleryKit.row("gg-brand", logo, words);
+    }
+
+    // Its icon drawn by Minecraft, its title, and its checks' dot or "Soon"; a press shows it, as the launcher's rows
+    private UIElement navItem(GalleryPage page) {
+        UIElement item = GalleryKit.element("gg-nav-item");
+        PictureView icon = new PictureView(CgItemIcons.of(CgItemStack.of(page.icon(), 1)));
+        icon.addClass("gg-nav-icon");
+        item.append(icon, GalleryKit.text(page.title(), "gg-nav-title"));
+        if (page.built()) {
+            item.append(new GalleryKit.CheckSummary(page, false));
+            item.onMouseDown.attachListener((el, event) -> {
+                if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+                event.stopPropagation();
+                show(page);
+            }, false, true);
+        } else {
+            item.addClass("gg-soon");
+            item.append(GalleryKit.chip("Soon", "gg-chip-soon"));
+        }
+        items.put(page, item);
+        return item;
+    }
+
+    // Run all checks, and which one is running
+    private UIElement foot() {
+        runButton.addClass("gg-run");
+        runButton.onPressed.connect(this::runChecks);
+        UIElement foot = GalleryKit.element("gg-sidebar-foot");
+        foot.append(runButton, running);
+        return foot;
+    }
+
+    /** Shows {@code page}, scrolled to its top; a page not built shows nothing. */
     public void show(GalleryPage page) {
         if (!page.built()) return;
+        if (pages.current() != page) scroll.setScroll(0f, 0f);
         pages.show(page);
-        for (Map.Entry<GalleryPage, Button> e : buttons.entrySet()) e.getValue().toggleClass("gg-current", e.getKey() == page);
+        for (Map.Entry<GalleryPage, UIElement> e : items.entrySet()) e.getValue().toggleClass("gg-current", e.getKey() == page);
     }
 
     @Nullable
@@ -92,7 +133,7 @@ public final class GalleryPanel extends UIElement {
         return built;
     }
 
-    /** Runs every check, one after another, a frame at a time; the Checks page shows them as they land. */
+    /** Runs every check, one after another, a frame at a time; each page's header shows its own as they land. */
     public void runChecks() {
         run = new GalleryChecks.Runner(GalleryChecks.all());
     }
@@ -100,7 +141,11 @@ public final class GalleryPanel extends UIElement {
     // Each frame: the run steps its check
     private boolean step(float deltaSeconds) {
         GalleryChecks.Runner r = run;
-        if (r == null) return true;
+        runButton.setEnabled(r == null);
+        if (r == null) {
+            running.setText("");
+            return true;
+        }
         GalleryChecks.Check before = r.current();
         // A check's page shows while it runs: a picture is drawn only while shown
         if (before != null) {
@@ -108,7 +153,7 @@ public final class GalleryPanel extends UIElement {
         }
         r.frame();
         GalleryChecks.Check current = r.current();
-        running.setText(current == null ? "" : "running " + current.id());
+        running.setText(current == null ? "" : "Checking " + current.id());
         if (r.done()) run = null;
         return true;
     }

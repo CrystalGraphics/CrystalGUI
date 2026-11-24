@@ -12,7 +12,6 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.PictureView;
-import com.crystalgui.widget.text.UIText;
 
 /** NR4's blocks: a plain block, a block entity (a chest), and a state with properties (a lit furnace). */
 final class BlocksPage extends UIElement {
@@ -25,19 +24,20 @@ final class BlocksPage extends UIElement {
     final List<PictureView> views = new ArrayList<>();
 
     BlocksPage() {
-        addClass("gg-section");
-        UIElement row = new UIElement();
-        row.addClass("gg-row");
-        append(row);
-        for (String state : new String[] {"minecraft:stone", "minecraft:chest[facing=south]",
-                "minecraft:furnace[facing=south,lit=true]"}) {
-            PictureView v = new PictureView(CgBlockPicture.of(CgBlockState.parse(state)));
+        addClass("gg-page");
+        UIElement card = GalleryKit.card("Block states", "Each drawn from its state alone; from 1.21.6 Minecraft's GUI draws "
+                + "a block by its item, without its block entity's data");
+        UIElement row = GalleryKit.element("gg-tiles");
+        for (String[] block : new String[][] {{"minecraft:stone", "A plain block"},
+                {"minecraft:chest[facing=north]", "A block entity"},
+                {"minecraft:furnace[facing=north,lit=true]", "A state with properties"}}) {
+            PictureView v = new PictureView(CgBlockPicture.of(CgBlockState.parse(block[0])));
             v.addClass("gg-block");
             views.add(v);
-            row.append(v);
+            row.append(GalleryKit.fullTile(v, block[1], block[0]));
         }
-        append(new UIText("Blocks as an inventory shows them (CgBlockPicture): the block's model, and its block entity's "
-                + "renderer with the state's data. From 1.21.6 Minecraft's GUI draws a block by its item, without that data."));
+        card.append(row);
+        append(GalleryKit.header(GalleryPage.BLOCKS), card);
         onConnected(() -> shown = this);
     }
 

@@ -35,8 +35,10 @@ public final class GameGalleryScene implements InteractiveSceneLifecycle {
             GameGallery.Instance gallery = desktop == null ? null : GameGallery.openOn(desktop);
             if (gallery == null) return;
             if (maximised) gallery.mainWindow().maximise();
-            if (run) gallery.panel().runChecks();
-            gallery.panel().show(page);
+            gallery.withPanel(panel -> {
+                if (run) panel.runChecks();
+                panel.show(page);
+            });
         });
     }
 

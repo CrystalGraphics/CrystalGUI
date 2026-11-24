@@ -14,7 +14,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.text.UIText;
 
@@ -32,26 +32,41 @@ final class PerformancePage extends UIElement {
     @Nullable
     private static volatile PerformancePage shown;
 
-    private final UIElement grid = new UIElement();
-    private final UIText numbers = new UIText("");
+    private final UIElement grid = GalleryKit.element("gg-grid");
+    /** The live numbers, one tile each, in {@link #NUMBERS}' order. */
+    private final List<UIText> values = new ArrayList<>();
     private boolean glinted;
     /** The grid's looks, one handle each. */
     private final List<CgItemIcon> looks = new ArrayList<>();
 
+    /** Each tile's label: the draw point's numbers, then the atlas's. */
+    private static final String[] NUMBERS = {"Draw point, ms", "Drawn", "First draws", "Deferred", "Pictures held",
+            "Icons", "Atlas cells", "Atlas pages", "Icon first draws", "Icon redraws"};
+
     PerformancePage() {
-        addClass("gg-section");
-        Button toggle = new Button("Glint every slot");
-        toggle.attachListener(() -> glinted(!glinted));
-        grid.addClass("gg-grid");
-        numbers.addClass("gg-numbers");
-        append(new UIText("The draw point and the icon atlas, live: a still page of icons draws nothing after its first "
-                + "frame; a glinted one draws its looks again at the animation pace, 20 a second."), toggle, numbers, grid);
+        addClass("gg-page");
+        UIElement stats = GalleryKit.element("gg-stats");
+        for (String label : NUMBERS) {
+            UIText value = GalleryKit.text("-", "gg-stat-value");
+            values.add(value);
+            stats.append(GalleryKit.row("gg-stat", value, GalleryKit.text(label, "gg-stat-label")));
+        }
+        UIElement live = GalleryKit.card("Live, this frame", "The last draw point's numbers and the icon atlas's: a still "
+                + "page draws nothing after its first frame");
+        live.append(stats);
+
+        Switch toggle = new Switch();
+        toggle.attachListener(this::glinted);
+        UIElement slots = GalleryKit.card("A hundred slots", "Glinted, each look is drawn again at the animation pace, 20 a "
+                + "second; still, never again");
+        slots.append(GalleryKit.row("gg-labelled", toggle, GalleryKit.text("Glint every slot", "gg-label")), grid);
+        append(GalleryKit.header(GalleryPage.PERFORMANCE), live, slots);
         glinted(false);
         onConnected(() -> {
             shown = this;
             UIDocument d = document();
             if (d != null) d.animation().every(this, dt -> {
-                numbers.setText(numbers());
+                show(numbers());
                 return true;
             });
         });
@@ -68,16 +83,23 @@ final class PerformancePage extends UIElement {
             if (i < ITEMS.length) looks.add(icon);
             PictureView v = new PictureView(icon);
             v.addClass("gg-icon-16");
-            grid.append(v);
+            UIElement cell = GalleryKit.element("gg-cell");
+            cell.append(v);
+            grid.append(cell);
         }
     }
 
-    private static String numbers() {
+    private void show(String[] now) {
+        for (int i = 0; i < now.length; i++) values.get(i).setText(now[i]);
+    }
+
+    private static String[] numbers() {
         CgHostPictures.Stats p = CgHostPictures.stats();
         CgItemIcons.Stats i = CgItemIcons.stats();
-        return String.format(Locale.ROOT, "draw point %.3f ms: %d drawn, %d first, %d deferred, %d pictures held   "
-                        + "icons: %d held, %d cells on %d pages, %d first draws, %d redraws", p.nanos() / 1e6, p.drawn(),
-                p.firstDraws(), p.deferred(), p.held(), i.icons(), i.cells(), i.pages(), i.firstDraws(), i.redraws());
+        return new String[] {String.format(Locale.ROOT, "%.3f", p.nanos() / 1e6), String.valueOf(p.drawn()),
+                String.valueOf(p.firstDraws()), String.valueOf(p.deferred()), String.valueOf(p.held()),
+                String.valueOf(i.icons()), String.valueOf(i.cells()), String.valueOf(i.pages()),
+                String.valueOf(i.firstDraws()), String.valueOf(i.redraws())};
     }
 
     /** NR2's numbers as claims: the still grid draws nothing once drawn; the glinted one draws at the pace. */

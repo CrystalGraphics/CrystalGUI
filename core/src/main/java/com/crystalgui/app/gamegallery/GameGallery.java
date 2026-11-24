@@ -1,9 +1,12 @@
 package com.crystalgui.app.gamegallery;
 
+import java.util.function.Consumer;
+
 import javax.annotation.Nullable;
 
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.desktop.app.Application;
 import com.crystalgui.desktop.app.ApplicationKind;
@@ -18,8 +21,11 @@ import com.crystalgui.fs.client.WorkspaceClient;
  *
  * <pre>{@code
  * GameGallery.openOn(desktop);                       // or the launcher's "Game Gallery"
- * GameGallery.openOn(desktop).panel().show(GalleryPage.CUSTOM);
+ * GameGallery.openOn(desktop).withPanel(panel -> panel.show(GalleryPage.CUSTOM));
  * }</pre>
+ *
+ * <p>It runs in a document of its own, so its zoom (Ctrl + / - / 0) is its own: reach the panel through
+ * {@link Instance#withPanel}, which runs on that document's thread.</p>
  *
  * <p>{@code crystalgui:game-gallery} opens it in a world, visits every built page, runs every check and photographs
  * each page.</p>
@@ -34,6 +40,7 @@ public final class GameGallery {
             .singleInstance()
             // It needs no server: it shows what this client draws
             .standalone()
+            .separateDocument()
             .launch(Instance::new);
 
     private GameGallery() {
@@ -52,14 +59,19 @@ public final class GameGallery {
 
         private final GalleryPanel panel;
         private final AppWindow window;
+        @Nullable
+        private final AppDocument document;
 
         Instance(AppContext app) {
+            document = app.document();
             panel = new GalleryPanel();
             window = app.windows().open(WindowSpec.titled("Game Gallery").key(WINDOW_KEY).content(panel));
         }
 
-        public GalleryPanel panel() {
-            return panel;
+        /** Runs {@code work} with the panel on the Gallery's document thread: at once when already there. */
+        public void withPanel(Consumer<GalleryPanel> work) {
+            if (document == null) work.accept(panel);
+            else document.execute(() -> work.accept(panel));
         }
 
         @Override

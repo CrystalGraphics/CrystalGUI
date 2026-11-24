@@ -17,7 +17,6 @@ import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.PictureView;
-import com.crystalgui.widget.text.UIText;
 
 /**
  * NR4's entities: the player following the pointer as the inventory's does, a sheep turning on a turntable, and a few
@@ -34,23 +33,30 @@ final class EntitiesPage extends UIElement {
 
     final List<PictureView> views = new ArrayList<>();
     private final CgEntityPicture player = CgEntityPicture.of(CgEntityRef.player());
-    private final CgEntityPicture turntable = CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse("minecraft:sheep{Color:2b}")));
+    private final CgEntityPicture turntable = CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse("minecraft:sheep{Color:2b}")))
+            .scale(120);
     private float spin;
 
     EntitiesPage() {
-        addClass("gg-section");
-        UIElement row = new UIElement();
-        row.addClass("gg-row");
-        append(row);
+        addClass("gg-page");
         PictureView me = view(player);
-        row.append(me, view(turntable));
-        for (String data : new String[] {"minecraft:zombie", "minecraft:villager", "minecraft:creeper"}) {
-            row.append(view(CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse(data))).pose(CgEntityPose.facing(-30, 0))));
+        me.addClass("gg-entity-large");
+        PictureView sheep = view(turntable);
+        sheep.addClass("gg-entity-large");
+        UIElement live = GalleryKit.card("Living pictures", "Posed every frame from Java, drawn by Minecraft");
+        live.append(GalleryKit.row("gg-tiles",
+                GalleryKit.fullTile(me, "You", "Looking at the pointer, as the inventory's player does"),
+                GalleryKit.fullTile(sheep, "A turntable", "CgEntityPose.facing, turned 60 degrees a second")));
+        UIElement mobs = GalleryKit.card("Made from their data", "Never added to the world; before 1.19.4 Minecraft turns "
+                + "a model only toward a pointer, so the turntable stops at about 60 degrees");
+        UIElement row = GalleryKit.element("gg-tiles");
+        for (String[] mob : new String[][] {{"minecraft:zombie", "Zombie"}, {"minecraft:villager", "Villager"},
+                {"minecraft:creeper", "Creeper"}}) {
+            row.append(GalleryKit.fullTile(view(CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse(mob[0])))
+                    .pose(CgEntityPose.facing(-30, 0))), mob[1], mob[0]));
         }
-        append(new UIText("Entities as Minecraft's renderers draw them (CgEntityPicture): you, looking at the pointer as the "
-                + "inventory's player does (CgEntityPose.followingPointer), a sheep on a turntable, and mobs made from "
-                + "their data, never added to the world. Before 1.19.4 Minecraft turns a model only toward a pointer, so "
-                + "the turntable stops at about 60 degrees."));
+        mobs.append(row);
+        append(GalleryKit.header(GalleryPage.ENTITIES), live, mobs);
         onConnected(() -> {
             shown = this;
             if (document() != null) document().animation().every(this, dt -> {

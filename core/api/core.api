@@ -538,12 +538,25 @@ com/crystalgui/app/gamegallery/GalleryPage
   field public,static,final SCENES Lcom/crystalgui/app/gamegallery/GalleryPage;
   field public,static,final TOOLTIPS Lcom/crystalgui/app/gamegallery/GalleryPage;
   field public,static,final WORLD Lcom/crystalgui/app/gamegallery/GalleryPage;
+  method public apis ()Ljava/util/List;
   method public built ()Z
+  method public group ()Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
+  method public icon ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
+  method public lead ()Ljava/lang/String;
   method public step ()Ljava/lang/String;
   method public title ()Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryPage;
   method public,static values ()[Lcom/crystalgui/app/gamegallery/GalleryPage;
+com/crystalgui/app/gamegallery/GalleryPage$Group
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final LAB Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
+  field public,static,final PICTURES Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
+  field public,static,final WORLD Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
+  method public title ()Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
+  method public,static values ()[Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
 com/crystalgui/app/gamegallery/GalleryPanel
   access public,final
   extends com/crystalgui/ui/dom/UIElement
@@ -568,7 +581,7 @@ com/crystalgui/app/gamegallery/GameGallery$Instance
   method public kind ()Lcom/crystalgui/desktop/app/ApplicationKind;
   method public mainWindow ()Lcom/crystalgui/desktop/app/AppWindow;
   method public open (Lcom/crystalgui/fs/Resource;)Z
-  method public panel ()Lcom/crystalgui/app/gamegallery/GalleryPanel;
+  method public withPanel (Ljava/util/function/Consumer;)V
 com/crystalgui/app/machine/EngineModel
   access public,final
   extends java/lang/Object

@@ -20,6 +20,7 @@ import com.crystalgraphics.probe.CgPicturesProbe.Kind;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.text.UIText;
@@ -52,8 +53,10 @@ final class ItemsPage extends UIElement {
     private static volatile ItemsPage shown;
 
     private final List<CgItemStack> items = items();
-    private final UIElement grid = new UIElement(), animated = new UIElement();
+    private final UIElement grid = GalleryKit.element("gg-grid");
     private final TextField search = new TextField();
+    private final UIText count = GalleryKit.text("", "gg-card-sub");
+    private final Map<Integer, Button> sizeButtons = new HashMap<>();
     private final Map<String, CgCustomPicture> vanilla = new HashMap<>();
     /** The glinted sword's view and a still one's: what {@link #checks} watches. */
     final PictureView glinted, still;
@@ -63,36 +66,43 @@ final class ItemsPage extends UIElement {
     private boolean versus;
 
     ItemsPage() {
-        addClass("gg-section");
-        UIElement bar = new UIElement();
-        bar.addClass("gg-row");
+        addClass("gg-page");
         search.addClass("gg-search");
+        search.setPlaceholder("Search " + items.size() + " items").setPlaceholderShownUnfocused(true);
         search.onTextChanged.connect(text -> fill());
-        bar.append(search);
+        UIElement sizes = GalleryKit.element("gg-segmented");
         for (int s : SIZES) {
-            Button b = new Button(s + "");
+            Button b = new Button(s + " px");
+            b.addClass("gg-segment");
             b.attachListener(() -> {
                 size = s;
                 fill();
             });
-            bar.append(b);
+            sizeButtons.put(s, b);
+            sizes.append(b);
         }
-        Button versusButton = new Button("vs vanilla");
-        versusButton.attachListener(() -> {
-            versus = !versus;
+        Switch versusSwitch = new Switch();
+        versusSwitch.attachListener(on -> {
+            versus = on;
             fill();
         });
-        bar.append(versusButton);
+        UIElement compare = GalleryKit.row("gg-labelled", versusSwitch, GalleryKit.text("Beside vanilla's own drawing", "gg-label"));
+        UIElement toolbar = GalleryKit.row("gg-toolbar", search, sizes, GalleryKit.element("gg-spacer"), compare);
 
-        animated.addClass("gg-row");
-        glinted = icon(CgItemStack.of("minecraft:diamond_sword", 1).withEnchantment(sharpness(), 1));
-        still = icon(CgItemStack.of("minecraft:diamond_sword", 1));
-        animated.append(card(glinted, "Glint"), card(icon(CgItemStack.of("minecraft:book", 1).withEnchantment(sharpness(), 1)),
-                "Glint"), card(icon(CgItemStack.of("minecraft:clock", 1)), "Clock"),
-                card(icon(CgItemStack.of("minecraft:compass", 1)), "Compass"), card(still, "Still"));
-        grid.addClass("gg-grid");
-        append(new UIText("Every item's icon, drawn by Minecraft into the icon atlas once, again only while it "
-                + "animates (CgItemIcons)."), bar, animated, grid);
+        glinted = showcase(CgItemStack.of("minecraft:diamond_sword", 1).withEnchantment(sharpness(), 1));
+        still = showcase(CgItemStack.of("minecraft:diamond_sword", 1));
+        UIElement animated = GalleryKit.card("Alive where Minecraft animates them",
+                "Drawn again at the game's animation pace only while they move; a still icon is drawn once");
+        animated.append(GalleryKit.row("gg-tiles",
+                GalleryKit.tile(glinted, "Glint"),
+                GalleryKit.tile(showcase(CgItemStack.of("minecraft:book", 1).withEnchantment(sharpness(), 1)), "Enchanted book"),
+                GalleryKit.tile(showcase(CgItemStack.of("minecraft:clock", 1)), "Clock"),
+                GalleryKit.tile(showcase(CgItemStack.of("minecraft:compass", 1)), "Compass"),
+                GalleryKit.tile(still, "Still")));
+
+        UIElement all = GalleryKit.card("Every item", null);
+        all.append(count, grid);
+        append(GalleryKit.header(GalleryPage.ITEMS), toolbar, animated, all);
         fill();
         onConnected(() -> shown = this);
     }
@@ -102,24 +112,36 @@ final class ItemsPage extends UIElement {
         grid.removeAll();
         views.removeAll(gridViews);
         gridViews.clear();
+        for (Map.Entry<Integer, Button> e : sizeButtons.entrySet()) e.getValue().toggleClass("gg-on", e.getKey() == size);
         String q = search.getText() == null ? "" : search.getText().trim().toLowerCase(Locale.ROOT);
-        int n = 0;
+        int n = 0, matched = 0;
         for (CgItemStack s : items) {
             if (!q.isEmpty() && !s.item().contains(q)) continue;
-            if (n++ == MAX_SHOWN) break;
+            matched++;
+            if (n == MAX_SHOWN) continue;
+            n++;
             PictureView v = icon(s);
             gridViews.add(v);
+            UIElement cell = GalleryKit.element("gg-cell");
+            cell.append(v);
             if (versus && n <= MAX_VERSUS) {
                 PictureView ref = new PictureView(vanilla.computeIfAbsent(s.item(), ItemsPage::vanilla));
                 ref.addClass("gg-icon-" + size);
-                UIElement pair = new UIElement();
-                pair.addClass("gg-pair");
-                pair.append(v, ref);
-                grid.append(pair);
-            } else {
-                grid.append(v);
+                cell.addClass("gg-cell-pair");
+                cell.append(ref);
             }
+            grid.append(cell);
         }
+        count.setText(matched == items.size() ? "Showing " + n + " of " + items.size() + " items"
+                : matched + " of " + items.size() + " items match" + (matched > n ? ", the first " + n + " shown" : ""));
+    }
+
+    // An icon on a stage of its own, at the stage's size whatever the grid's
+    private PictureView showcase(CgItemStack s) {
+        PictureView v = new PictureView(CgItemIcons.of(s));
+        v.addClass("gg-icon-showcase");
+        views.add(v);
+        return v;
     }
 
     private PictureView icon(CgItemStack s) {
@@ -127,15 +149,6 @@ final class ItemsPage extends UIElement {
         v.addClass("gg-icon-" + size);
         views.add(v);
         return v;
-    }
-
-    private static UIElement card(PictureView view, String caption) {
-        UIElement card = new UIElement();
-        card.addClass("gg-card");
-        UIText text = new UIText(caption);
-        text.addClass("gg-caption");
-        card.append(view, text);
-        return card;
     }
 
     /** The item drawn by Minecraft into a picture of its own, with the same code a slot uses. */

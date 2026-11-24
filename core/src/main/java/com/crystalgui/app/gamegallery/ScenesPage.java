@@ -33,7 +33,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.scene.SceneCamera;
 import com.crystalgui.widget.scene.SceneHit;
@@ -82,7 +82,8 @@ final class ScenesPage extends UIElement {
     private String refused;
 
     ScenesPage() {
-        addClass("gg-section");
+        addClass("gg-page");
+        append(GalleryKit.header(GalleryPage.SCENES));
         SceneView guidebook = null;
         SceneMarker f = null, b = null;
         refused = CgPlatform.get(CgPocketLevel.HOST).absent();
@@ -103,7 +104,8 @@ final class ScenesPage extends UIElement {
         } catch (IllegalStateException e) {
             // No pocket levels here (1.7.10, 1.13.2): the page says why, and its checks skip with it
             refused = e.getMessage();
-            append(new UIText("No pocket levels here: " + refused));
+            UIElement card = GalleryKit.card("No pocket levels on this version", refused);
+            append(card);
         }
         onConnected(() -> shown = this);
     }
@@ -114,13 +116,19 @@ final class ScenesPage extends UIElement {
                 block("minecraft:birch_planks", "minecraft:planks[variant=birch]"));
         Slider layers = new Slider().setRange(0f, 6f).setStep(1f).setValue(6f);
         layers.attachListener(v -> tower.layers().set(v >= 6f ? SceneView.Layers.ALL : SceneView.Layers.upTo(Math.round(v))));
-        Checkbox turn = new Checkbox("Turn");
+        layers.addClass("gg-layers");
+        Switch turn = new Switch();
         float spin = tower.turn().get();
         turn.setChecked(spin != 0f);
-        turn.onCheckedChanged.connect(on -> tower.turn().set(on ? spin : 0f));
-        UIElement guide = new UIElement();
-        guide.addClass("gg-column");
-        guide.append(tower, new UIText("Layers"), layers, turn);
+        turn.attachListener(on -> tower.turn().set(on ? spin : 0f));
+        tower.addClass("gg-guidebook");
+        UIElement stage = GalleryKit.element("gg-scene-stage");
+        stage.append(tower);
+        UIElement guide = GalleryKit.card("A guidebook's tower", "From a .cgui document: drag to orbit; Minecraft draws it "
+                + "alone and again only as it turns, and the markers fade behind blocks");
+        guide.addClass("gg-scene-card");
+        guide.append(stage, GalleryKit.row("gg-controls", GalleryKit.text("Layers", "gg-label"), layers,
+                GalleryKit.element("gg-spacer"), GalleryKit.row("gg-labelled", turn, GalleryKit.text("Turn", "gg-label"))));
 
         // The editor: Blender's navigation, the tool shelf, undo, save and load, a cube and a light of ours
         editor.addClass("gg-editor");
@@ -147,20 +155,15 @@ final class ScenesPage extends UIElement {
                 SceneToolButton.of(editor, place, "place"), SceneToolButton.of(editor, breaker, "break"),
                 SceneToolButton.of(editor, new BlockPickTool(brush), "pick"), SceneToolButton.of(editor, fill, "fill"),
                 undoButton, redoButton, save, load);
-        UIText status = new UIText("");
-        editor.hovered().changed.connect((was, hit) -> status.setText(hit == null ? "" : hit.describe()));
-        UIElement edit = new UIElement();
-        edit.addClass("gg-column");
-        edit.append(shelf, editor, status);
-
-        // Side by side, so a small game window shows both
-        UIElement row = new UIElement();
-        row.addClass("gg-row");
-        row.append(guide, edit);
-        append(row, new UIText("Left, a guidebook's tower from a .cgui document: Minecraft draws it alone and redraws it "
-                + "as it turns; drag to orbit, the slider slices it by layer, the markers fade behind blocks. Right, a "
-                + "structure editor: Blender's navigation (middle drag), its tools, undo, save and load, a mesh and a "
-                + "light of ours among the blocks."));
+        UIText status = GalleryKit.text("Point at a block", "gg-status-line");
+        editor.hovered().changed.connect((was, hit) -> status.setText(hit == null ? "Point at a block" : hit.describe()));
+        UIElement editStage = GalleryKit.element("gg-scene-stage");
+        editStage.append(editor);
+        UIElement edit = GalleryKit.card("A structure editor", "Blender's navigation (middle drag), real tools with undo, "
+                + "save and load, and a mesh and a light of ours among Minecraft's blocks");
+        edit.addClass("gg-scene-card");
+        edit.append(shelf, editStage, status);
+        append(GalleryKit.row("gg-scene-row", guide, edit));
     }
 
     // A 6 x 1 x 6 floor to build on
@@ -365,7 +368,12 @@ final class ScenesPage extends UIElement {
                     } else if (frame > at + 30) return Result.fail("undo left " + count);
                 }
                 default -> {
-                    if (count == before + 1) return Result.pass("placed, undone, redone: " + p.undo.undoLabel());
+                    if (count == before + 1) {
+                        String label = p.undo.undoLabel();
+                        // The level as the check found it: the checks after it click blocks this one would hide
+                        p.undo.undo();
+                        return Result.pass("placed, undone, redone: " + label);
+                    }
                     return frame < at + 60 ? null : Result.fail("redo left " + count);
                 }
             }
@@ -418,6 +426,8 @@ final class ScenesPage extends UIElement {
     /** Clicks the copper cube where the camera shows it: the selection holds it. */
     private static final class Selecting implements GalleryChecks.Run {
         private int stage, at;
+        // What the clicked point picks: a miss tells a click that found nothing from one that found a block
+        private volatile String picked = "not picked";
 
         @Override
         public Result step(int frame) {
@@ -450,12 +460,16 @@ final class ScenesPage extends UIElement {
                     Vector3f s = new Vector3f();
                     p.editor.camera().project(c.x(), c.y(), c.z(), b.width(), b.height(), s);
                     click(p.editor, s.x / b.width(), s.y / b.height(), CgMouseCodes.LEFT_BUTTON);
+                    float x = s.x, y = s.y;
+                    p.editor.pick(x, y, hit -> picked = (hit == null ? "nothing" : hit.toString()) + " at " + Math.round(x)
+                            + ", " + Math.round(y) + " of " + Math.round(b.width()) + " x " + Math.round(b.height()));
                     stage = 3;
                     at = frame;
                 }
                 default -> {
                     if (p.editor.selection().contains(c)) return Result.pass("the cube selected");
-                    return frame < at + 60 ? null : Result.fail("selected " + p.editor.selection().components());
+                    return frame < at + 60 ? null : Result.fail("selected " + p.editor.selection().components() + "; the point picks "
+                            + picked);
                 }
             }
             return null;

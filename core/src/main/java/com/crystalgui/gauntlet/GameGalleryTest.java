@@ -6,6 +6,7 @@ import java.util.List;
 import com.crystalgraphics.gauntlet.CgGauntletCapture;
 import com.crystalgui.app.gamegallery.GalleryChecks;
 import com.crystalgui.app.gamegallery.GalleryPage;
+import com.crystalgui.app.gamegallery.GalleryPanel;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -28,8 +29,9 @@ public final class GameGalleryTest extends DesktopRun {
     /** Frames after the open before the Gallery launches, and a page shows before its photograph. */
     private static final int OPEN_AFTER = 10, PAGE_SETTLE = 40;
 
-    // The document's thread owns these: each frame's step runs there, one at a time
-    private GameGallery.Instance gallery;
+    // Set on the shell's thread when the Gallery opens; read on the render thread
+    private volatile GameGallery.Instance gallery;
+    // The Gallery's document thread owns these: each frame's step runs there, one at a time
     private GalleryChecks.Runner run;
     private final List<GalleryPage> toShoot = new ArrayList<>();
     private int pageShownAt = -1;
@@ -79,39 +81,55 @@ public final class GameGalleryTest extends DesktopRun {
             endTest();
             return;
         }
+        GameGallery.Instance open = gallery;
+        if (open == null && frame < OPEN_AFTER) return;
         stepping = true;
-        CgUiScreen.run(() -> {
+        if (open == null) {
+            CgUiScreen.run(() -> {
+                try {
+                    open();
+                } finally {
+                    stepping = false;
+                }
+            });
+            return;
+        }
+        open.withPanel(panel -> {
             try {
-                step(frame);
+                step(panel, frame);
             } finally {
                 stepping = false;
             }
         });
     }
 
-    // On the document's thread: open, run the checks a frame at a time, then show each built page for its photograph
-    private void step(int frame) {
-        if (gallery == null) {
-            if (frame < OPEN_AFTER) return;
-            Desktop desktop = CgUiScreen.desktop();
-            gallery = desktop == null ? null : GameGallery.openOn(desktop);
-            if (gallery == null) {
-                fail("gallery.open", desktop == null ? "no desktop" : "the Gallery did not launch");
-                return;
-            }
-            // Maximised: a small game window shows a page whole, for its checks and its photograph
-            gallery.mainWindow().maximise();
-            // Alone: a window an earlier test left, pinned above every other, would take the checks' clicks
-            WindowFrame own = gallery.mainWindow().frame();
-            // The checks drive the pointer: the real cursor over a tiled client's window would move it between their events
-            CgUiScreen.holdHostPointer(true);
-            for (WindowFrame w : new ArrayList<>(desktop.windowManager().windows())) if (w != own) w.minimize();
+    // On the shell's thread: the Gallery, maximised and alone
+    private void open() {
+        Desktop desktop = CgUiScreen.desktop();
+        GameGallery.Instance opened = desktop == null ? null : GameGallery.openOn(desktop);
+        if (opened == null) {
+            fail("gallery.open", desktop == null ? "no desktop" : "the Gallery did not launch");
+            return;
+        }
+        // Maximised: a small game window shows a page whole, for its checks and its photograph
+        opened.mainWindow().maximise();
+        // Alone: a window an earlier test left, pinned above every other, would take the checks' clicks
+        WindowFrame own = opened.mainWindow().frame();
+        // The checks drive the pointer: the real cursor over a tiled client's window would move it between their events
+        CgUiScreen.holdHostPointer(true);
+        for (WindowFrame w : new ArrayList<>(desktop.windowManager().windows())) if (w != own) w.minimize();
+        gallery = opened;
+    }
+
+    // On the Gallery's document thread: run the checks a frame at a time, then show each built page for its photograph
+    private void step(GalleryPanel panel, int frame) {
+        if (run == null) {
             run = new GalleryChecks.Runner(GalleryChecks.all());
             for (GalleryPage page : GalleryPage.values()) if (page.built()) toShoot.add(page);
             return;
         }
         if (!run.done()) {
-            stepChecks();
+            stepChecks(panel);
             return;
         }
         if (toShoot.isEmpty()) {
@@ -119,8 +137,8 @@ public final class GameGalleryTest extends DesktopRun {
             return;
         }
         GalleryPage page = toShoot.get(0);
-        if (gallery.panel().shown() != page) {
-            gallery.panel().show(page);
+        if (panel.shown() != page) {
+            panel.show(page);
             pageShownAt = frame;
             return;
         }
@@ -130,11 +148,11 @@ public final class GameGalleryTest extends DesktopRun {
     }
 
     // The run's check, on its page, a frame at a time; each landed result into the report
-    private void stepChecks() {
+    private void stepChecks(GalleryPanel panel) {
         GalleryChecks.Check current = run.current();
         if (current != null) {
             for (GalleryPage page : GalleryPage.values()) {
-                if (page.id().equals(current.page()) && gallery.panel().shown() != page) gallery.panel().show(page);
+                if (page.id().equals(current.page()) && panel.shown() != page) panel.show(page);
             }
         }
         run.frame();

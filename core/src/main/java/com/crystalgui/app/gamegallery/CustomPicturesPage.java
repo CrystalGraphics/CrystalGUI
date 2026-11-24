@@ -16,7 +16,6 @@ import com.crystalgraphics.probe.CgPicturesProbe.Kind;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.PictureView;
-import com.crystalgui.widget.text.UIText;
 
 /**
  * NR1's page: pictures a mod's own Minecraft code draws, in CrystalGUI. Items, decorations and the player drawn every
@@ -36,7 +35,7 @@ final class CustomPicturesPage extends UIElement {
             new Cell(Kind.ITEM, "minecraft:shield", 130, 4, 1, 0, false),
             new Cell(Kind.ITEM, "minecraft:oak_sapling", 148, 4, 1, 0, false),
             new Cell(Kind.ITEM, "minecraft:carved_pumpkin", 166, 4, 1, 0, false));
-    private static final List<Cell> PLAYER = List.of(new Cell(Kind.PLAYER, "", 48, 90, 40, 0, false));
+    private static final List<Cell> PLAYER = List.of(new Cell(Kind.PLAYER, "", 120, 188, 92, 0, false));
 
     /** Drawn every frame: the clock and compass move, the glint runs. */
     static final CgCustomPicture LIVE = CgCustomPicture.of("crystalgui:gallery.live")
@@ -60,28 +59,25 @@ final class CustomPicturesPage extends UIElement {
             player = new PictureView(PLAYER_LIVE), failing = new PictureView(FAILING);
 
     CustomPicturesPage() {
-        addClass("gg-section");
+        addClass("gg-page");
+        // The strip's cells span 186 by 24 units: twice that fills its stage
         live.addClass("gg-strip");
         still.addClass("gg-strip");
-        player.addClass("gg-square");
+        live.zoom(2f);
+        still.zoom(2f);
+        player.addClass("gg-player");
         failing.addClass("gg-square");
-        UIElement strips = new UIElement();
-        strips.addClass("gg-row");
-        strips.append(card(live, "Drawn every frame"), card(still, "Drawn once"));
-        UIElement squares = new UIElement();
-        squares.addClass("gg-row");
-        squares.append(card(player, "The player, every frame"), card(failing, "A renderer that throws"));
-        append(new UIText("Pictures a mod's own Minecraft code draws, shown in CrystalGUI (CgCustomPicture)."), strips, squares);
+        UIElement strips = GalleryKit.card("Your renderer, your refresh",
+                "The same strip of Minecraft code, drawn into a picture every frame or only once");
+        strips.append(GalleryKit.row("gg-tiles",
+                GalleryKit.tile(live, "Every frame", "CgPictureRefresh.REALTIME: the clock and compass move"),
+                GalleryKit.tile(still, "Once", "Drawn on its first show, then only sampled")));
+        UIElement squares = GalleryKit.card("Anything Minecraft can draw", "Including what goes wrong");
+        squares.append(GalleryKit.row("gg-tiles",
+                GalleryKit.fullTile(player, "The player", "Drawn live, as the inventory draws you"),
+                GalleryKit.tile(failing, "A renderer that throws", "Minecraft's missing texture, logged once; the rest draw")));
+        append(GalleryKit.header(GalleryPage.CUSTOM), strips, squares);
         onConnected(() -> shown = this);
-    }
-
-    private static UIElement card(PictureView view, String caption) {
-        UIElement card = new UIElement();
-        card.addClass("gg-card");
-        UIText text = new UIText(caption);
-        text.addClass("gg-caption");
-        card.append(view, text);
-        return card;
     }
 
     /** The pictures probe's host code in a game; a coloured square a cell on the stand-in host's canvas. */
