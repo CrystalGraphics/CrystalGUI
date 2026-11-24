@@ -12,6 +12,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.gauntlet.DesktopScriptTest;
 import com.crystalgui.gauntlet.DesktopTest;
 import com.crystalgui.gauntlet.GameGalleryTest;
+import com.crystalgui.gauntlet.ContainerScreensTest;
 import com.crystalgui.gauntlet.InventoryTest;
 import com.crystalgui.gauntlet.OpenCloseTest;
 import com.crystalgui.render.CgUiRenderer;
@@ -53,6 +54,7 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgGauntlet.register(DesktopScriptTest.ID, DesktopScriptTest::new);
         CgGauntlet.register(GameGalleryTest.ID, GameGalleryTest::new);
         CgGauntlet.register(InventoryTest.ID, InventoryTest::new);
+        CgGauntlet.register(ContainerScreensTest.ID, ContainerScreensTest::new);
     }
     
     /** The paint preload, then the desktop built and rehearsed behind the loading screen. */

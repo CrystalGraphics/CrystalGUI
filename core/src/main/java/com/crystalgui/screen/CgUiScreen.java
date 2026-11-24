@@ -335,6 +335,17 @@ public final class CgUiScreen {
         }
     }
 
+    /**
+     * The owner of a new game screen of {@code kind}, for the host to put up itself: a host container screen over a menu
+     * the server opened ({@code CgScreens.replaceMenu}). The screen is the game screen once the host shows it. Client
+     * thread.
+     */
+    public static CgScreens.Owner ownerFor(ScreenKind kind) {
+        requireInstalled();
+        if (game == null) preload();
+        return new GameScreen(kind).owner();
+    }
+
     /** Closes the game screen at the host's next tick, if one is up. Any thread. */
     public static void closeScreen() {
         CgHostThread.CLIENT.run(() -> {

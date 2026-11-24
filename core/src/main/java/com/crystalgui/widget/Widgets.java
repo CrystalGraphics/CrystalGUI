@@ -13,6 +13,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
 import com.crystalgui.widget.scene.SceneView;
 import com.crystalgui.widget.game.BlockView;
+import com.crystalgui.widget.game.LabelView;
 import com.crystalgui.widget.game.EntityView;
 import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
@@ -355,6 +356,11 @@ public final class Widgets implements NodeKinds {
                         .synonyms("block", "furnace", "chest", "machine")
                         .describedAs("A block as the game draws it, its block entity included.")
                         .preview(WidgetSamples.blockView()));
+        UIElementRegistry.register(LabelView.NAME, LabelView::new, LabelView.CONTRACT,
+                KindInfo.named("Label View").inCategory(GAME)
+                        .synonyms("title", "label", "minecraft font", "container title")
+                        .describedAs("A line of text in Minecraft's own font: a container screen's title, as the game's.")
+                        .preview(WidgetSamples.labelView()));
         UIElementRegistry.register(SceneView.NAME, SceneView::new, SceneView.CONTRACT,
                 KindInfo.named("Scene View").inCategory(SCENES)
                         .synonyms("3d", "viewport", "structure", "multiblock", "level")

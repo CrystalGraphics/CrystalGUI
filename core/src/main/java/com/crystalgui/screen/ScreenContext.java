@@ -6,6 +6,7 @@ import com.crystalgui.ui.dom.UIElement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.IntSupplier;
 
 /**
  * What a {@link ScreenKind}'s builder is given: the screen's document and its root, and the way to close it.
@@ -76,6 +77,19 @@ public final class ScreenContext {
      */
     public void onHostFrame(Runnable work) {
         hostFrame.add(work);
+    }
+
+    /**
+     * The screen's container panel and what slot is under the pointer: what a host container screen reports as its own
+     * geometry (vanilla's {@code leftPos}, {@code topPos}, image size, hovered slot), so mods reading it find ours. On the
+     * document.
+     *
+     * <pre>{@code
+     * screen.containerPanel(furnace, slots::hovered);
+     * }</pre>
+     */
+    public void containerPanel(UIElement panel, IntSupplier hoveredSlot) {
+        screen.containerPanel(panel, hoveredSlot);
     }
 
     /** Render thread: every {@link #onHostFrame} work. */

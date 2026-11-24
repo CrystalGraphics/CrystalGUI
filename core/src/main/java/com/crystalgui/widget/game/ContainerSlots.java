@@ -173,6 +173,11 @@ public final class ContainerSlots {
         return carried;
     }
 
+    /** The menu slot under the pointer; {@link ContainerInteraction#NONE} for none. On the document. */
+    public int hovered() {
+        return hovered;
+    }
+
     /** The view its slots show. */
     public ContainerView view() {
         return view;

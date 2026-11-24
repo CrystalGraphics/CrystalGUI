@@ -11,33 +11,37 @@
     },
     "children": [
       {
-        "kind": "text",
-        "id": "title",
+        "kind": "element",
+        "id": "title-row",
         "style": {
           "position": "absolute",
           "left": "0px",
           "top": "6px",
           "width": "176px",
-          "text-align": "center",
-          "color": "#404040",
-          "font-size": "8px"
+          "align-items": "center"
         },
-        "state": {
-          "text": "Furnace"
-        }
+        "children": [
+          {
+            "kind": "labelview",
+            "id": "title",
+            "state": {
+              "text": "container.furnace",
+              "translated": true
+            }
+          }
+        ]
       },
       {
-        "kind": "text",
+        "kind": "labelview",
         "id": "inventory-title",
+        "state": {
+          "text": "container.inventory",
+          "translated": true
+        },
         "style": {
           "position": "absolute",
           "left": "8px",
-          "top": "73px",
-          "color": "#404040",
-          "font-size": "8px"
-        },
-        "state": {
-          "text": "Inventory"
+          "top": "72px"
         }
       },
       {

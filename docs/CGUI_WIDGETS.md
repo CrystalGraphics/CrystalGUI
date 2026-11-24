@@ -1235,6 +1235,12 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
   `ContainerSlots.bind` binding every slot it names. `ContainerView.preview(menuType)` is the same menu's slots over
   sample stacks, acting on nothing: what the Library's Furnace Screen starter shows. Ship a screen's styles inline, so
   its document also places as a starter.
+- **It replaces the game's screen** for every menu of its type the server opens: `.replaceGameScreen()`, once at
+  startup (`restoreGameScreen()` undoes it). The host keeps a container screen of its own over the menu, its geometry
+  ours, so sorting mods and vanilla's close still work. Its panel is a kept layer (`__container-panel__`): a still
+  frame composites it rather than walking its slots.
+- **`LabelView`** (`labelview`) is a line in Minecraft's own font, a translation key or plain text: a container title
+  that matches vanilla's pixel for pixel. `crystalgui:screens/chest` and `/furnace` title with it.
 - **A game screen opens drawn**, as vanilla's does: its first frames are held, the game showing through, until every
   picture it shows can draw (half a second at most). Chromium's paint holding; `CgUiViewport.Content.holds` is the hook.
 - The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a

@@ -31,6 +31,17 @@ entityview::part(name) {
     background-color: #00000040;
 }
 
+/* A title in Minecraft's font, sized by its text; the text part shows it where no host draws labels */
+labelview {
+    flex-shrink: 0;
+}
+
+labelview::part(text) {
+    white-space: nowrap;
+    font-size: 8px;
+    color: var(--mc-dark-gray, #404040);
+}
+
 blockview {
     flex-shrink: 0;
     width: 32px;
@@ -174,4 +185,15 @@ itemview.__carried__ {
 
 .__player-inventory__::part(hotbar) {
     margin-top: 4px;
+}
+
+/* A container screen built in the UI Builder: its panel centred, as AbstractContainerScreen centres its image */
+.__game-screen__.__container-screen__ {
+    justify-content: center;
+    align-items: center;
+}
+
+/* Its panel on a kept layer, as a window is: a still frame composites it rather than walking its slots */
+.__container-panel__ {
+    will-change: transform;
 }

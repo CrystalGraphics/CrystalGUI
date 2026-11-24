@@ -1,6 +1,7 @@
 package com.crystalgui.screen;
 
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.render.host.CgStageHost;
@@ -11,7 +12,9 @@ import com.crystalgui.desktop.app.ApplicationKind;
 import com.crystalgui.desktop.dialog.FailureWindow;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.viewport.Readouts;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.game.PictureView;
@@ -77,6 +80,20 @@ final class GameScreen {
             System.arraycopy(area, 0, out, 0, 4);
             return true;
         }
+
+        @Override
+        public boolean panel(float[] out) {
+            float[] rect = viewport.readout(CgUiViewport.CONTAINER_PANEL);
+            if (rect == null) return false;
+            System.arraycopy(rect, 0, out, 0, 4);
+            return true;
+        }
+
+        @Override
+        public int hoveredSlot() {
+            Integer slot = viewport.readout(CgUiViewport.HOVERED_SLOT);
+            return slot == null ? -1 : slot;
+        }
     };
 
     /** Longest a screen's first frame waits for its pictures. */
@@ -94,6 +111,27 @@ final class GameScreen {
             if (e instanceof PictureView v && v.waiting()) return true;
         }
         return false;
+    }
+
+    /** A container screen's panel and hovered slot (ScreenContext.containerPanel); on the document. */
+    @Nullable
+    private UIElement containerPanel;
+    private IntSupplier hoveredSlot = () -> -1;
+    /** The panel's rect last reported: a readout is a commit's, so a new array only when it moves. */
+    private float[] reportedPanel = new float[4];
+
+    void containerPanel(UIElement panel, IntSupplier hovered) {
+        containerPanel = panel;
+        hoveredSlot = hovered;
+    }
+
+    // The panel in the game's GUI units: world (device) pixels over the box's device pixels per unit
+    private float[] panelRect(Box box) {
+        float zoom = Math.max(1e-3f, box.zoom());
+        float x = box.worldX() / zoom, y = box.worldY() / zoom, w = box.width(), h = box.height();
+        float[] was = reportedPanel;
+        if (was[0] != x || was[1] != y || was[2] != w || was[3] != h) reportedPanel = new float[] {x, y, w, h};
+        return reportedPanel;
     }
 
     /** Builds the document and sends the kind's builder to it. Render thread. */
@@ -138,6 +176,15 @@ final class GameScreen {
                 if (holdingSince == 0L) holdingSince = now;
                 if (!pending(ctx) || now - holdingSince > HOLD_NANOS) contentful = true;
                 return !contentful;
+            }
+
+            @Override
+            public void readouts(Readouts out) {
+                UIElement panel = containerPanel;
+                if (panel == null) return;
+                Box box = panel.box();
+                if (box != null) out.put(CgUiViewport.CONTAINER_PANEL, panelRect(box));
+                out.put(CgUiViewport.HOVERED_SLOT, hoveredSlot.getAsInt());
             }
 
             @Override

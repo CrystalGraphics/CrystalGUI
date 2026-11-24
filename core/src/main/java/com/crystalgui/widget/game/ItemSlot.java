@@ -165,6 +165,12 @@ public class ItemSlot extends ItemView {
             repaint();
         }
 
+        /** Repainted by {@link #texture} and by the slot's items moving (its watch): a kept layer can hold it. */
+        @Override
+        public boolean paintsDynamically() {
+            return false;
+        }
+
         @Override
         public void paintContent(CgUiPaintContext ctx, Box box) {
             CgBrush b = brush;

@@ -1,0 +1,1259 @@
+{
+  "cgui": 2,
+  "root": {
+    "kind": "element",
+    "id": "chest",
+    "style": {
+      "position": "relative",
+      "width": "176px",
+      "height": "168px"
+    },
+    "children": [
+      {
+        "kind": "element",
+        "style": {
+          "position": "absolute",
+          "left": "0px",
+          "top": "0px",
+          "width": "176px",
+          "height": "71px",
+          "background-image": "image(\"minecraft:textures/gui/container/generic_54.png\", \"0 0 176 71\", \"256 256\")"
+        }
+      },
+      {
+        "kind": "element",
+        "style": {
+          "position": "absolute",
+          "left": "0px",
+          "top": "71px",
+          "width": "176px",
+          "height": "96px",
+          "background-image": "image(\"minecraft:textures/gui/container/generic_54.png\", \"0 126 176 96\", \"256 256\")"
+        }
+      },
+      {
+        "kind": "labelview",
+        "id": "title",
+        "state": {
+          "text": "container.chest",
+          "translated": true
+        },
+        "style": {
+          "position": "absolute",
+          "left": "8px",
+          "top": "6px"
+        }
+      },
+      {
+        "kind": "labelview",
+        "id": "inventory-title",
+        "state": {
+          "text": "container.inventory",
+          "translated": true
+        },
+        "style": {
+          "position": "absolute",
+          "left": "8px",
+          "top": "74px"
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-0",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 0
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-1",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 1
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-2",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 2
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-3",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 3
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-4",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 4
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-5",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 5
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-6",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 6
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-7",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 7
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-8",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "17px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 8
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-9",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 9
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-10",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 10
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-11",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 11
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-12",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 12
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-13",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 13
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-14",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 14
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-15",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 15
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-16",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 16
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-17",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "35px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 17
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-18",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 18
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-19",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 19
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-20",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 20
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-21",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 21
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-22",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 22
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-23",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 23
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-24",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 24
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-25",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 25
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-26",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "53px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 26
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-27",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 27
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-28",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 28
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-29",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 29
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-30",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 30
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-31",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 31
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-32",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 32
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-33",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 33
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-34",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 34
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-35",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "84px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 35
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-36",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 36
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-37",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 37
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-38",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 38
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-39",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 39
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-40",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 40
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-41",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 41
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-42",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 42
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-43",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 43
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-44",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "102px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 44
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-45",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 45
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-46",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 46
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-47",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 47
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-48",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 48
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-49",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 49
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-50",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 50
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-51",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 51
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-52",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 52
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-53",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "120px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 53
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-54",
+        "style": {
+          "position": "absolute",
+          "left": "7px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 54
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-55",
+        "style": {
+          "position": "absolute",
+          "left": "25px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 55
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-56",
+        "style": {
+          "position": "absolute",
+          "left": "43px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 56
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-57",
+        "style": {
+          "position": "absolute",
+          "left": "61px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 57
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-58",
+        "style": {
+          "position": "absolute",
+          "left": "79px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 58
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-59",
+        "style": {
+          "position": "absolute",
+          "left": "97px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 59
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-60",
+        "style": {
+          "position": "absolute",
+          "left": "115px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 60
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-61",
+        "style": {
+          "position": "absolute",
+          "left": "133px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 61
+        }
+      },
+      {
+        "kind": "itemslot",
+        "id": "slot-62",
+        "style": {
+          "position": "absolute",
+          "left": "151px",
+          "top": "142px",
+          "width": "18px",
+          "height": "18px",
+          "background-color": "#00000000",
+          "border-top-color": "#00000000",
+          "border-right-color": "#00000000",
+          "border-bottom-color": "#00000000",
+          "border-left-color": "#00000000"
+        },
+        "state": {
+          "slot": 62
+        }
+      }
+    ]
+  }
+}

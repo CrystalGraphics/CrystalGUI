@@ -64,6 +64,7 @@ import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.display.ProgressBar;
 import com.crystalgui.widget.game.BlockView;
+import com.crystalgui.widget.game.LabelView;
 import com.crystalgui.widget.game.EntityView;
 import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
@@ -343,6 +344,15 @@ public final class WidgetSamples {
     /** A lit furnace, its block entity drawn. */
     public static Preview blockView() {
         return Preview.sample(() -> new BlockView(CgBlockState.parse("minecraft:furnace[facing=south,lit=true]")));
+    }
+
+    public static Preview labelView() {
+        return Preview.sample(() -> {
+            LabelView title = new LabelView();
+            title.text().set("container.furnace");
+            title.translated().set(true);
+            return title;
+        });
     }
 
     public static Preview canvasView() {
