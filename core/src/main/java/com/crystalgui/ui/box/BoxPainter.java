@@ -19,6 +19,8 @@ import com.crystalgui.render.Surface;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.style.ComputedStyle;
+import com.crystalgui.style.ZoomedLengths;
+import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.BoxOrigin;
@@ -350,10 +352,19 @@ public final class BoxPainter {
     }
 
     /** The stroked outline's width: zero under {@code outline-style: none}. */
+    // In the box's CSS pixels, snapped to whole device pixels at its zoom (ZoomedLengths.lineWidth)
     private static float outlineStroke(ComputedStyle style, float width) {
         if (!style.get(StylePropertyRegistry.OUTLINE_STYLE).draws()) return 0f;
         LengthPercent lp = style.get(StylePropertyRegistry.OUTLINE_WIDTH);
-        return lp == null ? 0f : lp.resolve(width);
+        if (lp == null) return 0f;
+        float zoom = style.effectiveZoom();
+        return ZoomedLengths.lineWidth(lp.resolve(width), zoom) / zoom;
+    }
+
+    // An outline offset in the box's CSS pixels, snapped to whole device pixels (ZoomedLengths.offset)
+    private static float outlineOffset(ComputedStyle style, StyleProperty<LengthPercent> side, float against) {
+        float zoom = style.effectiveZoom();
+        return ZoomedLengths.offset(resolve(style.get(side), against), zoom) / zoom;
     }
 
     /** How far past its edge a box's stroked outline reaches, offsets included; zero with none. */
@@ -361,10 +372,10 @@ public final class BoxPainter {
         float stroke = outlineStroke(style, box.width());
         if (stroke <= 0f) return 0f;
         float w = box.width(), h = box.height();
-        return stroke + Math.max(Math.max(resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_TOP), h),
-                        resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM), h)),
-                Math.max(resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_LEFT), w),
-                        resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_RIGHT), w)));
+        return stroke + Math.max(Math.max(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, h),
+                        outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, h)),
+                Math.max(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, w),
+                        outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, w)));
     }
 
     /** @see #clipPath -- {@code left, top, width, height, rx, ry}. */
@@ -850,10 +861,10 @@ public final class BoxPainter {
         float stroke = outlineStroke(style, width);
         boolean hasDrawable = outline != CgUiImage.NONE;
         if (!hasDrawable && stroke <= 0f) return;
-        float top = resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_TOP), height);
-        float bottom = resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM), height);
-        float left = resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_LEFT), width);
-        float right = resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_RIGHT), width);
+        float top = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height);
+        float bottom = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height);
+        float left = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width);
+        float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width);
         if (hasDrawable) {
             images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
                     Math.max(0f, height + top + bottom)).draw();
@@ -914,10 +925,10 @@ public final class BoxPainter {
             // A drawable outline fills the offset rect; a stroked one grows outward from it by its own width. Offsets
             // are commonly NEGATIVE here (`*` sets -1px), so this can subtract.
             float grow = hasDrawable ? 0f : stroke;
-            left = Math.min(left, -(resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_LEFT), width) + grow));
-            right = Math.max(right, width + resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_RIGHT), width) + grow);
-            top = Math.min(top, -(resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_TOP), height) + grow));
-            bottom = Math.max(bottom, height + resolve(style.get(StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM), height) + grow);
+            left = Math.min(left, -(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width) + grow));
+            right = Math.max(right, width + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + grow);
+            top = Math.min(top, -(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height) + grow));
+            bottom = Math.max(bottom, height + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height) + grow);
         }
 
         InkOverflow declared = box.node().inkOverflow();

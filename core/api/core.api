@@ -9939,6 +9939,7 @@ com/crystalgui/style/TaffyBridge$LPSizeData
 com/crystalgui/style/ZoomedLengths
   access public,final
   extends java/lang/Object
+  method public,static lineWidth (FF)F
   method public,static of (Lcom/crystalgui/style/property/layout/grid/GridAuto;F)Lcom/crystalgui/style/property/layout/grid/GridAuto;
   method public,static of (Lcom/crystalgui/style/property/layout/grid/GridTemplate;F)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
   method public,static of (Lcom/crystalgui/style/property/layout/length/LPSize;F)Lcom/crystalgui/style/property/layout/length/LPSize;
@@ -9946,6 +9947,7 @@ com/crystalgui/style/ZoomedLengths
   method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static of (Ldev/vfyjxf/taffy/style/TrackSizingFunction;F)Ldev/vfyjxf/taffy/style/TrackSizingFunction;
+  method public,static offset (FF)F
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record

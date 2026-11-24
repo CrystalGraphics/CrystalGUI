@@ -89,7 +89,10 @@ public final class BoxStyle {
     private static LengthPercentageAuto borderWidth(ComputedStyle c, StyleProperty<LengthPercentageAuto> width,
                                                     StyleProperty<BorderStyle> style) {
         if (!c.isSet(width) || !c.get(style).draws()) return LengthPercentageAuto.ZERO;
-        return ZoomedLengths.of(c.get(width), c.effectiveZoom());
+        LengthPercentageAuto value = c.get(width);
+        // Whole device pixels, as Blink's line widths
+        if (value.isLength()) return LengthPercentageAuto.length(ZoomedLengths.lineWidth(value.getValue(), c.effectiveZoom()));
+        return ZoomedLengths.of(value, c.effectiveZoom());
     }
 
     public static void apply(TaffyBridge bridge, ComputedStyle c, boolean hosted, boolean mirrorRoot) {

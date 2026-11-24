@@ -102,6 +102,24 @@ public final class ZoomedLengths {
         return out;
     }
 
+    /**
+     * A border or outline width in device pixels: zoomed, then whole pixels, at least one where it is any at all, as
+     * Blink's {@code StyleBuilderConverter::ClampLineWidth} ({@code style_builder_converter.cc:1964}). A 1px border is
+     * one sharp device pixel at 125 %, not a blurred 1.25.
+     */
+    public static float lineWidth(float css, float zoom) {
+        float device = css * zoom;
+        if (device > 0f && device < 1f) return 1f;
+        return (float) Math.floor(Math.max(0f, device));
+    }
+
+    /** An outline offset in device pixels, snapped as Blink's {@code ConvertOutlineOffset}: whole pixels, sign kept. */
+    public static float offset(float css, float zoom) {
+        float device = Math.abs(css * zoom);
+        float snapped = device > 0f && device < 1f ? 1f : (float) Math.floor(device);
+        return css < 0f ? -snapped : snapped;
+    }
+
     // calc() is linear in its basis (piecewise, under min/max/clamp), so its lengths scale and its percentages do not
     private static CalcExpression calc(CalcExpression expression, float zoom) {
         return basis -> zoom * expression.resolve(basis / zoom);
