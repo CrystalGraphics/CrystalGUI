@@ -179,7 +179,8 @@ final class PopupPortal extends UIElement {
         Surface picture = layer.picture();
         if (picture == null || width <= 0f) return;
         // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
-        picture.drawPicture(ctx, -originX, -originY, picture.pictureWidth() / units, picture.pictureHeight() / units);
+        float s = units * appDocument.scale();   // the shell's scale
+        picture.drawPicture(ctx, -originX, -originY, picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
     }
 
     private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {

@@ -182,19 +182,20 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         BoxTree shell = document().boxes();
         client.reserve((int) Math.ceil(shell.viewportWidth() * shell.uiScale()),
                 (int) Math.ceil(shell.viewportHeight() * shell.uiScale()));
-        // The slot's device pixels, in the application's units: zoomed in, the client lays out in fewer of them
-        float units = units();
-        float width = box.width() * units, height = box.height() * units;
+        // The slot's device pixels: the client divides by its own scale as it lays out, so a zoom resizes it that frame
+        float width = box.width() * shell.uiScale(), height = box.height() * shell.uiScale();
         if (width != sentWidth || height != sentHeight) {
             sentWidth = width;
             sentHeight = height;
             appDocument.sized(this, width, height);
             appDocument.execute(() -> client.setClientSize(width, height));
         }
+        // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
-        if (picture != null) picture.drawPicture(ctx, 0f, 0f, picture.pictureWidth() / units, picture.pictureHeight() / units);
+        float s = shell.uiScale();
+        if (picture != null) picture.drawPicture(ctx, 0f, 0f, picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
-        if (!caption) paintVeil(ctx, width, height);
+        if (!caption) paintVeil(ctx, box.width(), box.height());
     }
 
     /** What a ghosted window's client is veiled with: pale and translucent, so its frozen picture reads as washed out. */

@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.render.Surface;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.layout.LayoutMinimum;
 
@@ -48,9 +49,20 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     private volatile Measure measure;
     private float seenWidth = -1f, seenHeight = -1f;
 
+    /** Its slot's size in device pixels, and what that came to in the document's units when last laid out. */
+    private float deviceWidth, deviceHeight, laidWidth = -1f, laidHeight = -1f;
+
     public ClientRoot() {
         super(NAME);
         addClass(CLASS);
+        // Each frame, after a zoom is applied and before layout: the slot in the units of the scale it lays out at
+        onConnected(() -> {
+            UIDocument document = document();
+            if (document != null) document.animation().every(this, delta -> {
+                fit();
+                return true;
+            });
+        });
     }
 
     /** Hears the size of what a caption client shows. */
@@ -93,7 +105,19 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     }
 
     /** Gives it the size its frame's client slot has, in logical pixels. The application's thread. */
-    public void setClientSize(float width, float height) {
+    public void setClientSize(float deviceWidth, float deviceHeight) {
+        this.deviceWidth = deviceWidth;
+        this.deviceHeight = deviceHeight;
+        fit();
+    }
+
+    private void fit() {
+        UIDocument document = document();
+        if (document == null || deviceWidth <= 0f) return;
+        float scale = document.boxes().uiScale(), width = deviceWidth / scale, height = deviceHeight / scale;
+        if (width == laidWidth && height == laidHeight) return;
+        laidWidth = width;
+        laidHeight = height;
         layout(l -> l.width(width).height(height));
     }
 

@@ -170,6 +170,19 @@ public final class Surface {
     }
 
     /**
+     * The box's picture in device pixels: its size on screen whatever the scale is now. A host showing it in units of
+     * its own divides this by its scale, so a picture drawn at an older zoom shows at its true size until the next lands.
+     */
+    public float pictureDeviceWidth() {
+        return pictureX1 - pictureX0;
+    }
+
+    /** @see #pictureDeviceWidth */
+    public float pictureDeviceHeight() {
+        return pictureY1 - pictureY0;
+    }
+
+    /**
      * Draws the box's picture (its border box, without what it paints past it) into {@code (x, y, width, height)} on
      * the context's canvas. Nothing when it has none.
      *

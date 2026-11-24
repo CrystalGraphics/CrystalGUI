@@ -162,13 +162,13 @@ public final class AppDocument {
     /** The content portal whose size the document lays out at. */
     @Nullable
     private volatile ClientPortal sizing;
-    /** The logical size of that window's client area, in the document's own units; 0 before there is one. */
+    /** That window's client area in device pixels; 0 before there is one. */
     private volatile float windowWidth, windowHeight;
     /** The document's uiScale as of its last commit: its zoom is its own, so its units are not the shell's. */
     private volatile float scale = 1f;
 
     /**
-     * The shell's thread: {@code portal}'s client area is now this large, in the document's units. Only the window the
+     * The shell's thread: {@code portal}'s client area is now this large, in device pixels. Only the window the
      * document follows is kept.
      */
     void sized(ClientPortal portal, float width, float height) {
@@ -182,12 +182,12 @@ public final class AppDocument {
      * window it belongs to. 0 until a window has been sized.
      */
     public float windowWidth() {
-        return windowWidth;
+        return windowWidth / document.boxes().uiScale();
     }
 
     /** @see #windowWidth */
     public float windowHeight() {
-        return windowHeight;
+        return windowHeight / document.boxes().uiScale();
     }
 
     /**

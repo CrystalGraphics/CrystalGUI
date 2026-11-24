@@ -8745,6 +8745,8 @@ com/crystalgui/render/Surface
   method public drawThumbnail (Lcom/crystalgui/render/CgUiPaintContext;FFFF)V
   method public hasPicture ()Z
   method public invalidate ()V
+  method public pictureDeviceHeight ()F
+  method public pictureDeviceWidth ()F
   method public pictureHeight ()F
   method public pictureWidth ()F
   method public pictured (FFFFFF)V
