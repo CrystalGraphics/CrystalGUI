@@ -121,7 +121,7 @@ final class ApplicationDocuments implements AppDocuments {
     /** {@code app}: whose zoom it draws at, null for the desktop's scale. {@code first}: framed before the applications'. */
     private AppDocument open(String name, @Nullable String app, CgUiViewport.Threading threading, boolean first) {
         UIDocument document = CgUiScreen.newDocument();
-        document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET + ZoomIndicator.SHEET));
+        document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
         document.useTopLayer(new PopupLayer());
         CgUiViewport viewport = CgUiViewport.open(document, threading, name);
         // Its frames execute and show nothing: the shell draws what they leave in the clients' surfaces.

@@ -2,11 +2,13 @@ package com.crystalgui.screen;
 
 import com.crystalgraphics.lifecycle.CgGraphicsLifecycle;
 import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.service.CgDisplayScale;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.service.Input;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -20,7 +22,7 @@ import javax.annotation.Nullable;
  * // The desktop's own document, its frames and taskbar: the screen and the desktop scale
  * Connection follow = UiScale.bind(document, null);
  *
- * // An application's document, and the popups it opens: times appearance.zoom.<id>
+ * // An application's document, and the popups it opens: times appearance.zoom.<id>; Ctrl + wheel zooms it
  * Connection follow = UiScale.bind(document, "crystalgui:editor");
  *
  * float now = UiScale.of("crystalgui:editor");
@@ -96,16 +98,34 @@ public final class UiScale {
         return APPS.get(document);
     }
 
-    /** Sets {@code document}'s scale, now or at its next turn, and again whenever a part of it changes. Any thread. */
+    /**
+     * Sets {@code document}'s scale, now or at its next turn, and again whenever a part of it changes; an application's
+     * also zooms with Ctrl + wheel. Any thread.
+     */
     public static Connection bind(UIDocument document, @Nullable String app) {
         if (app != null) APPS.put(document, app);
-        document.execute(() -> apply(document, app));
+        Connection[] wheel = {Connection.DISCONNECTED};
+        document.execute(() -> {
+            apply(document, app);
+            if (app != null) wheel[0] = ctrlWheel(document, app);
+        });
         Connection preferences = Preferences.PUBLISHED.changes().subscribe(document::execute, () -> apply(document, app));
         Connection screen = SCREEN_MOVED.subscribe(document::execute, () -> apply(document, app));
         return () -> {
             preferences.disconnect();
             screen.disconnect();
+            document.execute(() -> wheel[0].disconnect());
         };
+    }
+
+    // Ctrl + wheel steps the zoom, as a browser's, ahead of anything under the pointer that scrolls. The document's thread
+    private static Connection ctrlWheel(UIDocument document, String app) {
+        return document.onMouseScroll.subscribe((target, event) -> {
+            if (event.getScroll() == 0f || !CgModifiers.hasCtrl(Input.modifiersNow())) return;
+            event.stopPropagation();
+            step(app, event.getScroll() < 0f ? 1 : -1);   // wheel up (negative here) zooms in, as a browser's
+            ZoomIndicator.show(document, app);
+        }, true, false);
     }
 
     /** {@code app}'s zoom one step up. */
