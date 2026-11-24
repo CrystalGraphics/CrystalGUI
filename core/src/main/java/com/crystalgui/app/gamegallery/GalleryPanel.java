@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
 import com.crystalgraphics.platform.input.CgMouseCodes;
-import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -163,8 +162,8 @@ public final class GalleryPanel extends UIElement {
         UIElement stage = built == null ? null : built.querySelector(".gg-stage");
         if (stage == null) return true;
         if (stage.box() == null) return false;
-        // The page's own scroller only: the panel around it never scrolls
-        stage.box().scrollIntoView(Box.Reach.NEAREST);
+        // The page's scroller, and the window's viewport where the page is wider than the window
+        stage.box().scrollIntoView();
         return true;
     }
 

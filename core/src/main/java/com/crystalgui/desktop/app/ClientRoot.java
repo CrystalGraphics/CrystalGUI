@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.render.Surface;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.layout.LayoutMinimum;
@@ -31,6 +32,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      */
     public static final String SHEET = ".__client__ { position: absolute; left: 0px; top: 0px; will-change: transform;"
             + " overflow: clip; }"
+            + " .__client-viewport__ { width: 100%; height: 100%; }"
             + " .__client-front__ { z-index: 1; }"
             + " .__client-caption__ { flex-direction: row; align-items: center; }";
 
@@ -40,11 +42,18 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     private static final String CLASS = "__client__";
     private static final String FRONT = "__client-front__";
     private static final String CAPTION = "__client-caption__";
+    private static final String VIEWPORT = "__client-viewport__";
 
     @Nullable
     private volatile Surface surface;
     @Nullable
     private UIElement content;
+    /**
+     * What the content scrolls in, as a browser's root scroller: content that fits fills it exactly as before, content
+     * larger than the window (a page at a high zoom) scrolls. Made with the first content; never for a caption.
+     */
+    @Nullable
+    private ScrollerView viewport;
     /** The revision of what is inside it at the last commit checked; the application's thread. */
     private long seenRevision = -1L;
     @Nullable
@@ -96,10 +105,31 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     /** Shows {@code root} here, in place of what was. The application's thread. */
     public void setContent(@Nullable UIElement root) {
         if (content == root) return;
+        UIElement holder = holder();
         // ONLY WHAT IT SHOWED: the floats a workbench put over it are not its content.
-        if (content != null) remove(content);
+        if (content != null) holder.remove(content);
         content = root;
-        if (root != null) append(root);
+        if (root != null) holder.append(root);
+    }
+
+    // The viewport, first so the floats a workbench puts over it stay above; a caption's content sits here directly,
+    // measured at its natural size
+    private UIElement holder() {
+        if (hasClass(CAPTION)) return this;
+        if (viewport == null) {
+            // The content is the viewport's size, as the initial containing block: its percentages are the window's,
+            // and only what overflows it scrolls
+            viewport = new ScrollerView().setFitsMainAxis(true).setFitsCrossAxis(true);
+            viewport.addClass(VIEWPORT);
+            insertAt(0, viewport);
+        }
+        return viewport;
+    }
+
+    /** What its content scrolls in; null for a caption's and before any content. */
+    @Nullable
+    ScrollerView viewport() {
+        return viewport;
     }
 
     /** What it shows now. */

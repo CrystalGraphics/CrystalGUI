@@ -954,9 +954,10 @@ public final class Box {
         // Free when nothing moved.
         tree.composeIfDirty();
         float shiftX = 0f, shiftY = 0f;
+        // SCROLL CONTAINERS, as CSS's scrollIntoView: an `overflow: clip` box clips but never scrolls
         for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
-            if (!ancestor.clips()) continue;
-            if (reach == Reach.NEAREST && ancestor != nearestClipping()) break;
+            if (!ancestor.isScrollContainer()) continue;
+            if (reach == Reach.NEAREST && ancestor != nearestScroller()) break;
             // IN THE ANCESTOR'S OWN SPACE, its CSS pixels, where this box's size is converted from device pixels at the
             // ancestor's zoom. Comparing world positions, which are device pixels, against sizes revealed a box already
             // in view -- by exactly how far it sat from the ancestor, times the scale less one.
@@ -986,9 +987,9 @@ public final class Box {
         }
     }
 
-    private @Nullable Box nearestClipping() {
+    private @Nullable Box nearestScroller() {
         for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
-            if (ancestor.clips()) return ancestor;
+            if (ancestor.isScrollContainer()) return ancestor;
         }
         return null;
     }
