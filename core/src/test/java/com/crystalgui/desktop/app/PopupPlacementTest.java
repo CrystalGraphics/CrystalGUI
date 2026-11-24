@@ -103,7 +103,7 @@ public class PopupPlacementTest extends UiDocumentTestBase {
     /** Where the menu really is in the application's document, in its pixels: its box's centre. */
     private float[] menuCentrePixels() {
         Box box = menu.box();
-        float scale = document.boxes().uiScale();
+        float scale = application.scale();
         return new float[] {box.worldX() + box.width() * scale / 2f, box.worldY() + box.height() * scale / 2f};
     }
 
@@ -113,11 +113,11 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         Box window = application.active().box();
         float[] centre = menuCentrePixels();
         Box shown = portal.box();
-        float scale = document.boxes().uiScale();
+        float scale = application.scale();
         float[] occupied = layer.occupied();
-        // The picture is drawn at -origin in the portal's own units, so the menu's centre lands at:
-        float onScreenX = shown.worldX() + (centre[0] / scale - occupied[0]) * scale;
-        float onScreenY = shown.worldY() + (centre[1] / scale - occupied[1]) * scale;
+        // The picture is drawn at its own pixels, shifted by the popups' corner in the application's units
+        float onScreenX = shown.worldX() + centre[0] - occupied[0] * scale;
+        float onScreenY = shown.worldY() + centre[1] - occupied[1] * scale;
         assertEquals("across", window.worldX() + centre[0], onScreenX, 2f);
         assertEquals("down", window.worldY() + centre[1], onScreenY, 2f);
     }
@@ -137,12 +137,10 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         Box window = application.active().box();
         float[] centre = menuCentrePixels();
         Box shown = portal.box();
-        float scale = document.boxes().uiScale();
+        float scale = application.scale();
         float[] occupied = layer.occupied();
-        assertEquals("down", window.worldY() + centre[1],
-                shown.worldY() + (centre[1] / scale - occupied[1]) * scale, 2f);
-        assertEquals("across", window.worldX() + centre[0],
-                shown.worldX() + (centre[0] / scale - occupied[0]) * scale, 2f);
+        assertEquals("down", window.worldY() + centre[1], shown.worldY() + centre[1] - occupied[1] * scale, 2f);
+        assertEquals("across", window.worldX() + centre[0], shown.worldX() + centre[0] - occupied[0] * scale, 2f);
     }
 
     @Test
