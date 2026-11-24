@@ -4,6 +4,7 @@ import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -61,15 +62,24 @@ public final class ZoomCommands {
 
     /** Runs {@code action} on the application the key reached, then shows where its zoom now is. */
     private static void withApp(CommandContext context, Consumer<String> action) {
-        String app = appOf(context);
+        UIDocument document = documentOf(context);
+        String app = document == null ? null : UiScale.appOf(document);
         if (app == null) return;
         action.accept(app);
-        ZoomIndicator.show(((UIElement) context.data().source()).document(), app);
+        ZoomIndicator.show(document, app);
     }
 
     @Nullable
     private static String appOf(CommandContext context) {
+        UIDocument document = documentOf(context);
+        return document == null ? null : UiScale.appOf(document);
+    }
+
+    // With nothing focused the key resolves on the document itself, which belongs to no document
+    @Nullable
+    private static UIDocument documentOf(CommandContext context) {
         Object source = context.data().source();
-        return source instanceof UIElement element && element.document() != null ? UiScale.appOf(element.document()) : null;
+        if (source instanceof UIDocument document) return document;
+        return source instanceof UIElement element ? element.document() : null;
     }
 }

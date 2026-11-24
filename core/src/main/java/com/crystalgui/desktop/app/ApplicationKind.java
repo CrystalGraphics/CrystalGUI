@@ -188,7 +188,8 @@ public final class ApplicationKind {
 
     /**
      * Runs the application in a document of its own, on its own thread, so its layout and paint stall no other
-     * application and not the shell. Its windows' frames stay in the shell's document and show what it draws.
+     * application and not the shell. Its windows' frames stay in the shell's document and show what it draws. A scale
+     * is a document's, so this is also what gives an application a zoom of its own (Ctrl + / − / 0).
      *
      * <pre>{@code
      * ApplicationKind.of("mymod:lab", "Lab").separateDocument().launch(Lab::new);

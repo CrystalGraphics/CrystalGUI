@@ -50,6 +50,8 @@ final class PopupPortal extends UIElement {
     private float left = Float.NaN, top, width = -1f, height = -1f;
     /** Where the popups' corner is, in the application's document: what a pointer over this is relative to. */
     private float originX, originY;
+    /** The application's units in one of the shell's: its document keeps a zoom of its own. */
+    private float units = 1f;
     /** One per popup shown, in the order of {@link PopupLayer#rectangles()}. */
     private final List<Slot> slots = new ArrayList<>();
 
@@ -138,11 +140,13 @@ final class PopupPortal extends UIElement {
             return;
         }
         float scale = shell.boxes().uiScale();
+        units = scale / appDocument.scale();
         // A box's world position is in surface pixels and a style's left and top are logical: the window's is converted.
-        originX = occupied[0];
-        originY = occupied[1];
-        setPlace(windowBox.worldX() / scale + originX, windowBox.worldY() / scale + originY, occupied[2] - originX,
-                occupied[3] - originY);
+        // The popups' rectangles are the application's, in its units
+        originX = occupied[0] / units;
+        originY = occupied[1] / units;
+        setPlace(windowBox.worldX() / scale + originX, windowBox.worldY() / scale + originY, occupied[2] / units - originX,
+                occupied[3] / units - originY);
         slotsFor(layer.rectangles());
     }
 
@@ -166,7 +170,7 @@ final class PopupPortal extends UIElement {
         }
         for (int i = 0; i < rects.length; i++) {
             float[] r = rects[i];
-            slots.get(i).place(r[0] - originX, r[1] - originY, r[2] - r[0], r[3] - r[1]);
+            slots.get(i).place(r[0] / units - originX, r[1] / units - originY, (r[2] - r[0]) / units, (r[3] - r[1]) / units);
         }
     }
 
@@ -175,7 +179,7 @@ final class PopupPortal extends UIElement {
         Surface picture = layer.picture();
         if (picture == null || width <= 0f) return;
         // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
-        picture.drawPicture(ctx, -originX, -originY, picture.pictureWidth(), picture.pictureHeight());
+        picture.drawPicture(ctx, -originX, -originY, picture.pictureWidth() / units, picture.pictureHeight() / units);
     }
 
     private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {

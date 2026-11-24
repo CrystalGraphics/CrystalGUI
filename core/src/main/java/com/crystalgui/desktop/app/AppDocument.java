@@ -162,10 +162,15 @@ public final class AppDocument {
     /** The content portal whose size the document lays out at. */
     @Nullable
     private volatile ClientPortal sizing;
-    /** The logical size of that window's client area; 0 before there is one. */
+    /** The logical size of that window's client area, in the document's own units; 0 before there is one. */
     private volatile float windowWidth, windowHeight;
+    /** The document's uiScale as of its last commit: its zoom is its own, so its units are not the shell's. */
+    private volatile float scale = 1f;
 
-    /** The shell's thread: {@code portal}'s client area is now this large. Only the window the document follows is kept. */
+    /**
+     * The shell's thread: {@code portal}'s client area is now this large, in the document's units. Only the window the
+     * document follows is kept.
+     */
     void sized(ClientPortal portal, float width, float height) {
         if (portal != sizing) return;
         windowWidth = width;
@@ -183,6 +188,14 @@ public final class AppDocument {
     /** @see #windowWidth */
     public float windowHeight() {
         return windowHeight;
+    }
+
+    /**
+     * The document's {@code uiScale} as of its last commit; any thread. A shell showing the document converts with it: one
+     * of the shell's units is {@code shellScale / scale()} of the document's.
+     */
+    float scale() {
+        return scale;
     }
 
     /** {@code shown}'s thread: shows the document's popups, once, in {@code shown}'s top layer: the shell's, or a game screen's. */
@@ -511,6 +524,7 @@ public final class AppDocument {
     /** The document's thread, after each commit: tells the windows whose client changed. */
     public void committed() {
         health.committed();
+        scale = document.boxes().uiScale();
         caret = document.input().textInputArea();
         for (ClientRoot client : clients) client.committed();
         PopupLayer layer = popups();

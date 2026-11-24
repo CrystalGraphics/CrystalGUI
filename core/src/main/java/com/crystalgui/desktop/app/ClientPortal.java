@@ -163,7 +163,13 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     /** What the application's content needs, so the window around it stops where the content would clip. */
     @Override
     public float minimumSize(boolean vertical) {
-        return client.minimum(vertical);
+        return client.minimum(vertical) / units();
+    }
+
+    // The application's units in one of the shell's: its document keeps a zoom of its own
+    private float units() {
+        UIDocument shell = document();
+        return shell == null ? 1f : shell.boxes().uiScale() / appDocument.scale();
     }
 
     /** The client this shows. */
@@ -173,10 +179,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
 
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
-        float width = box.width(), height = box.height();
         BoxTree shell = document().boxes();
         client.reserve((int) Math.ceil(shell.viewportWidth() * shell.uiScale()),
                 (int) Math.ceil(shell.viewportHeight() * shell.uiScale()));
+        // The slot's device pixels, in the application's units: zoomed in, the client lays out in fewer of them
+        float units = units();
+        float width = box.width() * units, height = box.height() * units;
         if (width != sentWidth || height != sentHeight) {
             sentWidth = width;
             sentHeight = height;
@@ -184,7 +192,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             appDocument.execute(() -> client.setClientSize(width, height));
         }
         Surface picture = client.picture();
-        if (picture != null) picture.drawPicture(ctx, 0f, 0f, picture.pictureWidth(), picture.pictureHeight());
+        if (picture != null) picture.drawPicture(ctx, 0f, 0f, picture.pictureWidth() / units, picture.pictureHeight() / units);
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, width, height);
     }
