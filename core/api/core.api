@@ -9936,6 +9936,16 @@ com/crystalgui/style/TaffyBridge$LPSizeData
   method public setSize (Lcom/crystalgui/style/property/layout/length/LPSize;)V
   method public setVertical (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)V
   method public,static toLP (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;)Ldev/vfyjxf/taffy/style/LengthPercentage;
+com/crystalgui/style/ZoomedLengths
+  access public,final
+  extends java/lang/Object
+  method public,static of (Lcom/crystalgui/style/property/layout/grid/GridAuto;F)Lcom/crystalgui/style/property/layout/grid/GridAuto;
+  method public,static of (Lcom/crystalgui/style/property/layout/grid/GridTemplate;F)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
+  method public,static of (Lcom/crystalgui/style/property/layout/length/LPSize;F)Lcom/crystalgui/style/property/layout/length/LPSize;
+  method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentage;F)Ldev/vfyjxf/taffy/style/LengthPercentage;
+  method public,static of (Ldev/vfyjxf/taffy/style/LengthPercentageAuto;F)Ldev/vfyjxf/taffy/style/LengthPercentageAuto;
+  method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
+  method public,static of (Ldev/vfyjxf/taffy/style/TrackSizingFunction;F)Ldev/vfyjxf/taffy/style/TrackSizingFunction;
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record
@@ -13197,6 +13207,7 @@ com/crystalgui/ui/box/Box
   method public x ()F
   method public y ()F
   method public zIndex ()Lcom/crystalgui/style/property/visual/stacking/ZIndex;
+  method public zoom ()F
   method public,static centreIn (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/ui/box/Box;)Lorg/joml/Vector2f;
   method public,static centreIn (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/ui/box/Box;Lorg/joml/Vector2f;)Lorg/joml/Vector2f;
   method public,static originIn (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/ui/box/Box;)Lorg/joml/Vector2f;

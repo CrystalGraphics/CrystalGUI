@@ -709,13 +709,15 @@ public final class BoxTree {
         NodeId id = taffy.newLeaf(box.bridge.style);
         if (box.node instanceof Measurable) {
             Measurable measurable = (Measurable) box.node;
+            // Author code, as a page's script: asked and answering in its own CSS pixels, laid out in device pixels
             taffy.setMeasureFunc(id, (known, available) -> {
+                float z = box.zoom;
                 Measurable.Size size = measurable.measure(new Measurable.Constraints(
-                        known.width, known.height,
-                        available.width.isDefinite() ? available.width.getValue() : Float.NaN,
-                        available.height.isDefinite() ? available.height.getValue() : Float.NaN,
+                        known.width / z, known.height / z,
+                        available.width.isDefinite() ? available.width.getValue() / z : Float.NaN,
+                        available.height.isDefinite() ? available.height.getValue() / z : Float.NaN,
                         fitOf(available.width), fitOf(available.height)));
-                return new FloatSize(size.width(), size.height());
+                return new FloatSize(size.width() * z, size.height() * z);
             });
         }
         return id;
@@ -759,8 +761,8 @@ public final class BoxTree {
         Box source = boxes.get(mirror.subtree);
         if (source == null) return;
         Box root = mirror.root;
-        float width = source.width();
-        float height = source.height();
+        float width = source.width;
+        float height = source.height;
         if (width == root.pinnedWidth && height == root.pinnedHeight) return;
         root.pinnedWidth = width;
         root.pinnedHeight = height;
@@ -776,14 +778,16 @@ public final class BoxTree {
     /** Raises {@code box}'s Taffy minimums to its element's {@link UIElement#layoutFloor}, so a flex parent cannot squeeze it below its parts. */
     private static void applyLayoutFloor(Box box, ComputedStyle computed) {
         if (box.mirrorRoot) return;
+        // The element's floor and its own minimum are CSS pixels; Taffy's are device
+        float z = computed.effectiveZoom();
         float w = box.node.layoutFloor(false), h = box.node.layoutFloor(true);
         if (w > 0f) {
             TaffyDimension own = computed.get(LayoutProperties.MIN_WIDTH);
-            box.bridge.setMinWidth(TaffyDimension.length(Math.max(w, own != null && own.isLength() ? own.getValue() : 0f)));
+            box.bridge.setMinWidth(TaffyDimension.length(z * Math.max(w, own != null && own.isLength() ? own.getValue() : 0f)));
         }
         if (h > 0f) {
             TaffyDimension own = computed.get(LayoutProperties.MIN_HEIGHT);
-            box.bridge.setMinHeight(TaffyDimension.length(Math.max(h, own != null && own.isLength() ? own.getValue() : 0f)));
+            box.bridge.setMinHeight(TaffyDimension.length(z * Math.max(h, own != null && own.isLength() ? own.getValue() : 0f)));
         }
     }
 
@@ -801,6 +805,10 @@ public final class BoxTree {
         if (computed != box.appliedStyle || hosted != box.appliedHosted) {
             box.appliedHosted = hosted;
             BoxStyle.apply(box.bridge, computed, hosted, box.mirrorRoot);
+            if (box.zoom != computed.effectiveZoom()) {
+                box.zoom = computed.effectiveZoom();
+                transformsChanged(box);
+            }
             applyLayoutFloor(box, computed);
             // AND ANY PIN IS GONE WITH IT. `BoxStyle.apply` writes width, height and the minimums and
             // maximums straight from the source's computed style, so re-applying a style silently
@@ -897,7 +905,7 @@ public final class BoxTree {
         composedBoxes++;
         if (force) composeMatrix(box, hostWorld, hostScrollLeft, hostScrollTop);
         for (int ci = 0; ci < box.hosted.size(); ci++) {
-            compose(box.hosted.get(ci), box.localToWorld, box.scrollLeft(), box.scrollTop(), force);
+            compose(box.hosted.get(ci), box.localToWorld, box.deviceScrollLeft(), box.deviceScrollTop(), force);
         }
         composeInk(box);
     }
@@ -913,9 +921,14 @@ public final class BoxTree {
             hostScrollLeft = 0f;
             hostScrollTop = 0f;
         }
-        box.composedLocalX = box.x - hostScrollLeft;
-        box.composedLocalY = box.y - hostScrollTop;
+        // Layout and scroll are device pixels; a box's local space is its own CSS pixels. Its place is written in its
+        // host's local units, then scaled by its zoom over its host's: world space stays device pixels
+        Box host = box.host();
+        float hostZoom = host == null ? 1f : host.zoom;
+        box.composedLocalX = (box.x - hostScrollLeft) / hostZoom;
+        box.composedLocalY = (box.y - hostScrollTop) / hostZoom;
         box.localToWorld.set(hostWorld).translate(box.composedLocalX, box.composedLocalY, 0f);
+        if (box.zoom != hostZoom) box.localToWorld.scale(box.zoom / hostZoom, box.zoom / hostZoom, 1f);
         Transform transform = box.transform();
         box.transformed = !transform.isIdentity();
         if (box.transformed) {
@@ -934,7 +947,7 @@ public final class BoxTree {
                 // The old engine had no way to get this wrong and that is the tell: it composed the
                 // pose by hand -- `translate(left, top); scale(s, s); translate(-src.getX(), -src.getY())`
                 // -- and a pose scales about ITS origin, with `transform-origin` nowhere in it.
-                transform.applyTo(box.localToWorld, 0f, 0f, box.width, box.height, 0f, 0f);
+                transform.applyTo(box.localToWorld, 0f, 0f, box.width(), box.height(), 0f, 0f);
                 box.localToWorld.invert(box.worldToLocal);
                 return;
             }
@@ -945,9 +958,10 @@ public final class BoxTree {
             Float pinnedY = box.transformOriginY();
             LengthPercent originX = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_X);
             LengthPercent originY = style.get(StylePropertyRegistry.TRANSFORM_ORIGIN_Y);
-            transform.applyTo(box.localToWorld, 0f, 0f, box.width, box.height,
-                    pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(box.width),
-                    pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(box.height));
+            float width = box.width(), height = box.height();
+            transform.applyTo(box.localToWorld, 0f, 0f, width, height,
+                    pinnedX != null ? pinnedX : originX == null ? 0f : originX.resolve(width),
+                    pinnedY != null ? pinnedY : originY == null ? 0f : originY.resolve(height));
         }
         box.localToWorld.invert(box.worldToLocal);
     }
@@ -1099,9 +1113,9 @@ public final class BoxTree {
         if (box.clips()) {
             // The PADDING box, which is what both clip paths use -- BoxPainter's scissor and the
             // default `overflow: hidden` mask alike.
-            FloatRect b = box.border;
+            FloatRect b = box.border();
             worldAabb(box, b.left, b.top,
-                    Math.max(b.left, box.width - b.right), Math.max(b.top, box.height - b.bottom), inkClip);
+                    Math.max(b.left, box.width() - b.right), Math.max(b.top, box.height() - b.bottom), inkClip);
             x0 = Math.max(x0, inkClip[0]);
             y0 = Math.max(y0, inkClip[1]);
             x1 = Math.min(x1, inkClip[2]);

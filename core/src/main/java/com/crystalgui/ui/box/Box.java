@@ -83,7 +83,10 @@ public final class Box {
     @Nullable ComputedStyle appliedStyle;
 
     // Geometry, as the layout engine reported it.
+    /** Device pixels, as Taffy laid them out; the public accessors answer CSS pixels, divided by {@link #zoom}. */
     float x, y, width, height, contentWidth, contentHeight;
+    /** Its style's effective zoom: device pixels per CSS pixel of this box. Set with its layout style. */
+    float zoom = 1f;
     FloatRect border = new FloatRect(0f, 0f, 0f, 0f);
     FloatRect padding = new FloatRect(0f, 0f, 0f, 0f);
 
@@ -475,29 +478,46 @@ public final class Box {
         return out.add(box.width() * 0.5f, box.height() * 0.5f);
     }
 
-    /** Offset from the host's border-box origin, before the host's scroll. */
+    /**
+     * Offset from the host's border-box origin, before the host's scroll. Like every length a box answers, in its own
+     * CSS pixels: laid out at {@link #zoom()} device pixels each, as an element's {@code offsetLeft} in Blink.
+     */
     public float x() {
-        return x;
+        return x / zoom;
     }
 
     public float y() {
-        return y;
+        return y / zoom;
     }
 
     public float width() {
-        return width;
+        return width / zoom;
     }
 
     public float height() {
-        return height;
+        return height / zoom;
+    }
+
+    /**
+     * Device pixels per CSS pixel of this box: its style's effective zoom (the document's screen, desktop and page zoom,
+     * and every {@code zoom} above it). {@code float device = box.width() * box.zoom();}
+     */
+    public float zoom() {
+        return zoom;
     }
 
     public FloatRect border() {
-        return border;
+        return css(border);
     }
 
     public FloatRect padding() {
-        return padding;
+        return css(padding);
+    }
+
+    // A rect of the layout's in CSS pixels: the layout's own at zoom 1
+    private FloatRect css(FloatRect device) {
+        if (zoom == 1f) return device;
+        return new FloatRect(device.left / zoom, device.right / zoom, device.top / zoom, device.bottom / zoom);
     }
 
     /**
@@ -510,16 +530,16 @@ public final class Box {
      * <p>What a box-model overlay draws its fourth rect from. Without it such an overlay has three.</p>
      */
     public FloatRect margin() {
-        return margin;
+        return css(margin);
     }
 
     /** The extent of what is laid out inside — what a scroll offset can reach. */
     public float contentWidth() {
-        return contentWidth;
+        return contentWidth / zoom;
     }
 
     public float contentHeight() {
-        return contentHeight;
+        return contentHeight / zoom;
     }
 
     /** Where this box's origin lands in world space, transforms and scrolls applied. */
@@ -634,6 +654,16 @@ public final class Box {
         return node.scrollTop();
     }
 
+    /** The scroll offset in device pixels, as composing moves what this box hosts. */
+    float deviceScrollLeft() {
+        return node.scrollLeft() * zoom;
+    }
+
+    /** @see #deviceScrollLeft */
+    float deviceScrollTop() {
+        return node.scrollTop() * zoom;
+    }
+
     /** Scrolls what this box hosts. Clamped to the content on the next layout read. */
     public void setScroll(float left, float top) {
         // ONLY A SCROLL CONTAINER HAS A SCROLL POSITION. `visible` and `clip` do not establish one,
@@ -659,12 +689,12 @@ public final class Box {
      */
     public float scrollWidth() {
         float declared = node.scrollExtent(true);
-        return declared >= 0f ? declared : withoutLeadingBorder(contentWidth, border.left);
+        return declared >= 0f ? declared : withoutLeadingBorder(contentWidth, border.left) / zoom;
     }
 
     public float scrollHeight() {
         float declared = node.scrollExtent(false);
-        return declared >= 0f ? declared : withoutLeadingBorder(contentHeight, border.top);
+        return declared >= 0f ? declared : withoutLeadingBorder(contentHeight, border.top) / zoom;
     }
 
     /**
@@ -702,21 +732,21 @@ public final class Box {
      * padding box (what scrolls), and this the content box (where text and inline content go).</p>
      */
     public float contentBoxWidth() {
-        return Math.max(0f, width - border.left - border.right - padding.left - padding.right);
+        return Math.max(0f, width - border.left - border.right - padding.left - padding.right) / zoom;
     }
 
     /** The content box's height. @see #contentBoxWidth() */
     public float contentBoxHeight() {
-        return Math.max(0f, height - border.top - border.bottom - padding.top - padding.bottom);
+        return Math.max(0f, height - border.top - border.bottom - padding.top - padding.bottom) / zoom;
     }
 
     /** The visible width — the padding box, which is what content scrolls within. */
     public float clientWidth() {
-        return Math.max(0f, width - border.left - border.right);
+        return Math.max(0f, width - border.left - border.right) / zoom;
     }
 
     public float clientHeight() {
-        return Math.max(0f, height - border.top - border.bottom);
+        return Math.max(0f, height - border.top - border.bottom) / zoom;
     }
 
     /**
@@ -1140,7 +1170,7 @@ public final class Box {
     private boolean contains(float worldX, float worldY) {
         Vector4f p = new Vector4f(worldX, worldY, 0f, 1f);
         worldToLocal.transform(p);
-        if (p.x < 0f || p.y < 0f || p.x >= width || p.y >= height) return false;
+        if (p.x < 0f || p.y < 0f || p.x >= width() || p.y >= height()) return false;
         return insideCorners(p.x, p.y);
     }
 
@@ -1168,6 +1198,7 @@ public final class Box {
      * radii on a side add up past it.</p>
      */
     private boolean insideCorners(float x, float y) {
+        float width = width(), height = height();
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         if (r.isZero()) return true;
         return !outsideCorner(x, y, r.rxTL, r.ryTL)
@@ -1186,6 +1217,7 @@ public final class Box {
 
     /** Where this box takes the pointer, frozen for a reader that may not touch the tree. */
     public HitShape hitShape() {
+        float width = width(), height = height();
         BoxPainter.Radii r = BoxPainter.radiiOf(node.computedStyle(), width, height, tree.hitRadii);
         float[] radii = {r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL};
         return new HitShape(worldToLocal, width, height, radii);

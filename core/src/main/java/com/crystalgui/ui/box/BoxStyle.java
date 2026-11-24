@@ -2,6 +2,7 @@ package com.crystalgui.ui.box;
 
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.TaffyBridge;
+import com.crystalgui.style.ZoomedLengths;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.StyleProperty;
@@ -88,10 +89,12 @@ public final class BoxStyle {
     private static LengthPercentageAuto borderWidth(ComputedStyle c, StyleProperty<LengthPercentageAuto> width,
                                                     StyleProperty<BorderStyle> style) {
         if (!c.isSet(width) || !c.get(style).draws()) return LengthPercentageAuto.ZERO;
-        return c.get(width);
+        return ZoomedLengths.of(c.get(width), c.effectiveZoom());
     }
 
     public static void apply(TaffyBridge bridge, ComputedStyle c, boolean hosted, boolean mirrorRoot) {
+        // Taffy lays out in device pixels: every length at the box's effective zoom, as Blink resolves them
+        float z = c.effectiveZoom();
         bridge.setDisplay(c.get(LayoutProperties.DISPLAY));
         bridge.setOverflow(StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_X)),
                 StylePropertyRegistry.toTaffyOverflow(c.get(StylePropertyRegistry.OVERFLOW_Y)));
@@ -103,7 +106,7 @@ public final class BoxStyle {
         bridge.setFlexDirection(c.get(LayoutProperties.FLEX_DIRECTION));
         bridge.setFlexShrink(c.get(LayoutProperties.FLEX_SHRINK));
         bridge.setFlexWrap(c.get(LayoutProperties.FLEX_WRAP));
-        bridge.setFlexBasis(c.get(LayoutProperties.FLEX_BASIS));
+        bridge.setFlexBasis(ZoomedLengths.of(c.get(LayoutProperties.FLEX_BASIS), z));
         bridge.setFlexGrow(c.get(LayoutProperties.FLEX_GROW));
 
         // Alignment -- align-content back to CSS's `normal`.
@@ -137,27 +140,27 @@ public final class BoxStyle {
         // position -- where it would have sat in flow -- and a mirror root has no flow to fall back on.
         // Where the picture actually goes is the caller's business, written as a TRANSFORM on the
         // returned box; see BoxTree.mirror, which says so for exactly this reason.
-        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : c.get(LayoutProperties.LEFT));
-        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : c.get(LayoutProperties.TOP));
-        bridge.setRight(c.get(LayoutProperties.RIGHT));
-        bridge.setBottom(c.get(LayoutProperties.BOTTOM));
-        bridge.setWidth(c.get(LayoutProperties.WIDTH));
-        bridge.setHeight(c.get(LayoutProperties.HEIGHT));
-        bridge.setMinWidth(c.get(LayoutProperties.MIN_WIDTH));
-        bridge.setMinHeight(c.get(LayoutProperties.MIN_HEIGHT));
-        bridge.setMaxWidth(c.get(LayoutProperties.MAX_WIDTH));
-        bridge.setMaxHeight(c.get(LayoutProperties.MAX_HEIGHT));
+        bridge.setLeft(mirrorRoot ? LengthPercentageAuto.ZERO : ZoomedLengths.of(c.get(LayoutProperties.LEFT), z));
+        bridge.setTop(mirrorRoot ? LengthPercentageAuto.ZERO : ZoomedLengths.of(c.get(LayoutProperties.TOP), z));
+        bridge.setRight(ZoomedLengths.of(c.get(LayoutProperties.RIGHT), z));
+        bridge.setBottom(ZoomedLengths.of(c.get(LayoutProperties.BOTTOM), z));
+        bridge.setWidth(ZoomedLengths.of(c.get(LayoutProperties.WIDTH), z));
+        bridge.setHeight(ZoomedLengths.of(c.get(LayoutProperties.HEIGHT), z));
+        bridge.setMinWidth(ZoomedLengths.of(c.get(LayoutProperties.MIN_WIDTH), z));
+        bridge.setMinHeight(ZoomedLengths.of(c.get(LayoutProperties.MIN_HEIGHT), z));
+        bridge.setMaxWidth(ZoomedLengths.of(c.get(LayoutProperties.MAX_WIDTH), z));
+        bridge.setMaxHeight(ZoomedLengths.of(c.get(LayoutProperties.MAX_HEIGHT), z));
         // The registry's initial for a margin, a padding and a border is `auto`, which is not CSS's (0) -- and an auto margin on
         // an absolutely positioned box CENTRES it in its free space, which is how every unset margin
         // put every popup somewhere plausible and wrong. Unset means zero.
-        bridge.setMarginLeft(c.isSet(LayoutProperties.MARGIN_LEFT) ? c.get(LayoutProperties.MARGIN_LEFT) : LengthPercentageAuto.ZERO);
-        bridge.setMarginTop(c.isSet(LayoutProperties.MARGIN_TOP) ? c.get(LayoutProperties.MARGIN_TOP) : LengthPercentageAuto.ZERO);
-        bridge.setMarginRight(c.isSet(LayoutProperties.MARGIN_RIGHT) ? c.get(LayoutProperties.MARGIN_RIGHT) : LengthPercentageAuto.ZERO);
-        bridge.setMarginBottom(c.isSet(LayoutProperties.MARGIN_BOTTOM) ? c.get(LayoutProperties.MARGIN_BOTTOM) : LengthPercentageAuto.ZERO);
-        bridge.setPaddingLeft(c.isSet(LayoutProperties.PADDING_LEFT) ? c.get(LayoutProperties.PADDING_LEFT) : LengthPercentageAuto.ZERO);
-        bridge.setPaddingTop(c.isSet(LayoutProperties.PADDING_TOP) ? c.get(LayoutProperties.PADDING_TOP) : LengthPercentageAuto.ZERO);
-        bridge.setPaddingRight(c.isSet(LayoutProperties.PADDING_RIGHT) ? c.get(LayoutProperties.PADDING_RIGHT) : LengthPercentageAuto.ZERO);
-        bridge.setPaddingBottom(c.isSet(LayoutProperties.PADDING_BOTTOM) ? c.get(LayoutProperties.PADDING_BOTTOM) : LengthPercentageAuto.ZERO);
+        bridge.setMarginLeft(c.isSet(LayoutProperties.MARGIN_LEFT) ? ZoomedLengths.of(c.get(LayoutProperties.MARGIN_LEFT), z) : LengthPercentageAuto.ZERO);
+        bridge.setMarginTop(c.isSet(LayoutProperties.MARGIN_TOP) ? ZoomedLengths.of(c.get(LayoutProperties.MARGIN_TOP), z) : LengthPercentageAuto.ZERO);
+        bridge.setMarginRight(c.isSet(LayoutProperties.MARGIN_RIGHT) ? ZoomedLengths.of(c.get(LayoutProperties.MARGIN_RIGHT), z) : LengthPercentageAuto.ZERO);
+        bridge.setMarginBottom(c.isSet(LayoutProperties.MARGIN_BOTTOM) ? ZoomedLengths.of(c.get(LayoutProperties.MARGIN_BOTTOM), z) : LengthPercentageAuto.ZERO);
+        bridge.setPaddingLeft(c.isSet(LayoutProperties.PADDING_LEFT) ? ZoomedLengths.of(c.get(LayoutProperties.PADDING_LEFT), z) : LengthPercentageAuto.ZERO);
+        bridge.setPaddingTop(c.isSet(LayoutProperties.PADDING_TOP) ? ZoomedLengths.of(c.get(LayoutProperties.PADDING_TOP), z) : LengthPercentageAuto.ZERO);
+        bridge.setPaddingRight(c.isSet(LayoutProperties.PADDING_RIGHT) ? ZoomedLengths.of(c.get(LayoutProperties.PADDING_RIGHT), z) : LengthPercentageAuto.ZERO);
+        bridge.setPaddingBottom(c.isSet(LayoutProperties.PADDING_BOTTOM) ? ZoomedLengths.of(c.get(LayoutProperties.PADDING_BOTTOM), z) : LengthPercentageAuto.ZERO);
         bridge.setBorderLeft(borderWidth(c, LayoutProperties.BORDER_LEFT, StylePropertyRegistry.BORDER_LEFT_STYLE));
         bridge.setBorderTop(borderWidth(c, LayoutProperties.BORDER_TOP, StylePropertyRegistry.BORDER_TOP_STYLE));
         bridge.setBorderRight(borderWidth(c, LayoutProperties.BORDER_RIGHT, StylePropertyRegistry.BORDER_RIGHT_STYLE));
@@ -179,17 +182,17 @@ public final class BoxStyle {
         bridge.gap.setVertical(LengthPercentageAuto.AUTO);
         bridge.gap.setHorizontal(LengthPercentageAuto.AUTO);
         bridge.gap.setSize(LPSize.ZERO);
-        if (c.isSet(LayoutProperties.GAP)) bridge.gap.setSize(c.get(LayoutProperties.GAP));
-        if (c.isSet(LayoutProperties.ROW_GAP)) bridge.gap.setVertical(c.get(LayoutProperties.ROW_GAP));
-        if (c.isSet(LayoutProperties.COLUMN_GAP)) bridge.gap.setHorizontal(c.get(LayoutProperties.COLUMN_GAP));
+        if (c.isSet(LayoutProperties.GAP)) bridge.gap.setSize(ZoomedLengths.of(c.get(LayoutProperties.GAP), z));
+        if (c.isSet(LayoutProperties.ROW_GAP)) bridge.gap.setVertical(ZoomedLengths.of(c.get(LayoutProperties.ROW_GAP), z));
+        if (c.isSet(LayoutProperties.COLUMN_GAP)) bridge.gap.setHorizontal(ZoomedLengths.of(c.get(LayoutProperties.COLUMN_GAP), z));
 
         // Grid: written only when set -- the initial of a track list is nothing, and the bridge
         // converts what it is given.
-        if (c.isSet(LayoutProperties.GRID_TEMPLATE_ROWS)) bridge.setGridTemplateRows(c.get(LayoutProperties.GRID_TEMPLATE_ROWS));
-        if (c.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS)) bridge.setGridTemplateColumns(c.get(LayoutProperties.GRID_TEMPLATE_COLUMNS));
+        if (c.isSet(LayoutProperties.GRID_TEMPLATE_ROWS)) bridge.setGridTemplateRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_TEMPLATE_ROWS), z));
+        if (c.isSet(LayoutProperties.GRID_TEMPLATE_COLUMNS)) bridge.setGridTemplateColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_TEMPLATE_COLUMNS), z));
         if (c.isSet(LayoutProperties.GRID_TEMPLATE_AREAS)) bridge.setGridTemplateAreas(c.get(LayoutProperties.GRID_TEMPLATE_AREAS));
-        if (c.isSet(LayoutProperties.GRID_AUTO_ROWS)) bridge.setGridAutoRows(c.get(LayoutProperties.GRID_AUTO_ROWS));
-        if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(c.get(LayoutProperties.GRID_AUTO_COLUMNS));
+        if (c.isSet(LayoutProperties.GRID_AUTO_ROWS)) bridge.setGridAutoRows(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_ROWS), z));
+        if (c.isSet(LayoutProperties.GRID_AUTO_COLUMNS)) bridge.setGridAutoColumns(ZoomedLengths.of(c.get(LayoutProperties.GRID_AUTO_COLUMNS), z));
         if (c.isSet(LayoutProperties.GRID_AUTO_FLOW)) bridge.setGridAutoFlow(c.get(LayoutProperties.GRID_AUTO_FLOW));
         if (c.isSet(LayoutProperties.GRID_ROW)) bridge.setGridRow(c.get(LayoutProperties.GRID_ROW));
         if (c.isSet(LayoutProperties.GRID_COLUMN)) bridge.setGridColumn(c.get(LayoutProperties.GRID_COLUMN));
