@@ -37,8 +37,8 @@ import java.util.Objects;
  * @param closeKeys  {@link CgKeyCodes} keys that close it besides Escape
  * @param threading  where its document runs: {@code SEQUENCED} (default), or {@code INLINE} on the render thread for a
  *                   small screen that reads the game every frame
- * @param uiScale    the document's UI scale; 0 follows the player's preference. A screen laid out in the game's own
- *                   units pins it to 1, so its pixels are screen pixels
+ * @param uiScale    the document's UI scale; 0 follows the player's preference, {@link #GAME_SCALE} the game's GUI
+ *                   scale ({@link #gameScale})
  */
 public record ScreenKind(String id, Builder builder, Background background, boolean pausesGame, List<Integer> closeKeys,
                          ApplicationKind.Threading threading, float uiScale) {
@@ -90,6 +90,21 @@ public record ScreenKind(String id, Builder builder, Background background, bool
 
     public ScreenKind threading(ApplicationKind.Threading threading) {
         return new ScreenKind(id, builder, background, pausesGame, closeKeys, threading, uiScale);
+    }
+
+    /** {@link #uiScale}'s value for a screen laid out in Minecraft's GUI units. */
+    public static final float GAME_SCALE = -1f;
+
+    /**
+     * Lays the screen out in Minecraft's GUI units: its document's scale follows the game's GUI scale, so
+     * {@code width: 176px} is vanilla's 176 and the screen matches vanilla's pixels at every scale.
+     *
+     * <pre>{@code
+     * ScreenKind.of("mymod:crusher", build).gameScale();    // its sheet in vanilla's units
+     * }</pre>
+     */
+    public ScreenKind gameScale() {
+        return new ScreenKind(id, builder, background, pausesGame, closeKeys, threading, GAME_SCALE);
     }
 
     /** Pins the document's UI scale, ignoring the player's preference: {@code 1} makes its pixels screen pixels. */

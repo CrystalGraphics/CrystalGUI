@@ -13,6 +13,7 @@ import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.storage.CrystalGuiDownloads;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.window.WindowState;
@@ -34,6 +35,9 @@ import com.crystalgui.viewport.CgUiViewport;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
@@ -433,6 +437,29 @@ public final class CgUiScreen {
 
     // ── The host frame ──────────────────────────────────────────────────────────────────────────
 
+    /** Work run once every host frame, on the host's thread: {@link #onHostFrame}. */
+    private static final List<Runnable> HOST_FRAME = new CopyOnWriteArrayList<>();
+
+    /**
+     * Runs {@code work} on the host's thread once every host frame, where the game may be asked, until the answer is
+     * disconnected: what a document outside a game screen follows the game by. Hand what it finds to the document with
+     * {@code document.execute}.
+     *
+     * <pre>{@code
+     * Connection follow = CgUiScreen.onHostFrame(() -> {
+     *     Menu now = CgContainers.menu();                   // the game's thread
+     *     document.execute(() -> show(now));                // the document's
+     * });
+     * }</pre>
+     *
+     * A game screen's own work is {@code ScreenContext.onHostFrame}, dropped with the screen. Any thread.
+     */
+    public static Connection onHostFrame(Runnable work) {
+        Objects.requireNonNull(work, "work");
+        HOST_FRAME.add(work);
+        return () -> HOST_FRAME.remove(work);
+    }
+
     /**
      * One host frame's tick, at its end: the game read, a finished close run, the connection and language posted, a
      * pending launch retried, the next {@link Mode} decided. The client lifecycle's {@code onFrame}. Render thread.
@@ -453,6 +480,13 @@ public final class CgUiScreen {
             close.run();
         }
         connection.frame(state);
+        for (Runnable work : HOST_FRAME) {
+            try {
+                work.run();
+            } catch (RuntimeException failed) {
+                CrystalGuiCore.LOGGER.error("host-frame work failed", failed);
+            }
+        }
         GameScreen up = gameScreen;
         if (up != null) {
             up.hostFrame();

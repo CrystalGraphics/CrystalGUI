@@ -1,15 +1,8 @@
 /* ua/gamegallery.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
- * The Game Gallery (app.gamegallery): a sidebar that stays put, the page shown scrolling beside it; and the game
- * widgets' own geometry (widget.game).
+ * The Game Gallery (app.gamegallery): a sidebar that stays put, the page shown scrolling beside it. The game
+ * widgets' own geometry is ua/game.css.
  * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
  */
-
-/* A picture has no size of its own: a square until its sheet says otherwise, never zero */
-pictureview {
-    flex-shrink: 0;
-    width: 64px;
-    height: 64px;
-}
 
 /* ── The frame ─────────────────────────────────────────────────────────────────────────── */
 
@@ -325,6 +318,11 @@ gamegallery .gg-tiles {
     flex-wrap: wrap;
     gap: 16px;
     align-items: flex-start;
+}
+
+/* Minecraft's widgets at its own size, three screen pixels a unit */
+gamegallery .gg-mc {
+    zoom: 3;
 }
 
 gamegallery .gg-tile {

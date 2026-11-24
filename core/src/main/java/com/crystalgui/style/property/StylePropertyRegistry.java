@@ -501,6 +501,12 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<Float> TOOLTIP_DELAY =
             create("tooltip-delay", 0f).setRange(0f, Float.MAX_VALUE).setAllowTransition(false);
+    /**
+     * Seconds an item view shows each alternative of what it holds (a tag, a recipe's choices) before the next, every
+     * view in step, as JEI's slots cycle. A property, as {@link #TOOLTIP_DELAY} is: a timing value the sheet owns.
+     */
+    public static final StyleProperty<Float> CYCLE_PERIOD =
+            create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
     public static final StyleProperty<CgUiImage> MASK = image("mask");
     /** What of a box and its subtree is drawn: {@code none} or {@code inset(...)}. @see ClipPath */
     public static final StyleProperty<ClipPath> CLIP_PATH = create(new ClipPathProperty("clip-path"));

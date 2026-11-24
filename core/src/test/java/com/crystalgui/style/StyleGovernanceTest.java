@@ -66,7 +66,9 @@ public class StyleGovernanceTest {
             // `--scene-`: a scene view's outlines, previews and markers, drawn over Minecraft's picture of blocks
             // whose colours are the game's: vanilla's own outline is black at 40% on any theme.
             // `--gg-brand-`: the Game Gallery's mark, an emerald-to-blue gradient that is the same on every theme.
-            List.of("--filetype-", "--graph-port-", "--framestats-", "--scene-", "--gg-brand-");
+            // `--mc-`: Minecraft's own colours (a slot's bevel, its 16 text colours), drawn over its pictures, which
+            // look the same on every theme.
+            List.of("--filetype-", "--graph-port-", "--framestats-", "--scene-", "--gg-brand-", "--mc-");
     private static final Set<String> FALLBACK_ONLY_EXCEPTIONS =
             Set.of("--graph-port-label-hover-fg");
     private static final Set<String> FALLBACK_ONLY_EXACT = Set.of(

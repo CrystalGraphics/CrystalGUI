@@ -1,0 +1,141 @@
+/* ua/game.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
+ * widget.game: PictureView, ItemView, ItemSlot, ItemTooltip and ContainerSlots' parts, in Minecraft's units (a screen
+ * laid out with ScreenKind.gameScale() writes vanilla's sizes as they are).
+ * Minecraft's own colours are --mc- tokens, the same on every theme.
+ * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
+ */
+
+/* A picture has no size of its own: a square until its sheet says otherwise, never zero */
+pictureview {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+}
+
+/* ── An item: Minecraft's 16-unit icon, its decorations over it ─────────────────────────── */
+
+/* An itemslot is an item view too, but CSS knows it by its own tag: every rule names both */
+itemview, itemslot {
+    flex-shrink: 0;
+    cycle-period: 1;
+}
+
+itemview {
+    width: 16px;
+    height: 16px;
+}
+
+itemview::part(icon), itemslot::part(icon) {
+    width: 100%;
+    height: 100%;
+}
+
+itemview::part(overlay), itemslot::part(overlay) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+}
+
+itemview::part(chance), itemslot::part(chance) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    font-size: 7px;
+    color: var(--mc-yellow, #FFFF55);
+}
+
+/* Where vanilla's count goes: an amount past a stack */
+itemview::part(amount), itemslot::part(amount) {
+    position: absolute;
+    white-space: nowrap;
+    right: 0px;
+    bottom: 0px;
+    font-size: 7px;
+    color: var(--mc-white, #FFFFFF);
+}
+
+/* ── A slot, as vanilla's: 18 units, a one-unit bevel, the pointer's white wash ───────── */
+
+itemslot {
+    width: 18px;
+    height: 18px;
+    border-width: 1px;
+    border-top-color: var(--mc-slot-shade, #373737);
+    border-left-color: var(--mc-slot-shade, #373737);
+    border-bottom-color: var(--mc-slot-light, #FFFFFF);
+    border-right-color: var(--mc-slot-light, #FFFFFF);
+    background-color: var(--mc-slot-fill, #8B8B8B);
+}
+
+itemslot::part(highlight) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 16px;
+    height: 16px;
+}
+
+itemslot:hover::part(highlight) {
+    background-color: var(--mc-slot-highlight, #FFFFFF80);
+}
+
+/* ── Its tooltip: Minecraft draws its own box; a themed one is the theme's tooltip ─────── */
+
+tooltip.__item__::part(heading),
+tooltip.__item__::part(description) {
+    display: none;
+}
+
+tooltip.__minecraft__ {
+    padding: 0px;
+    border-width: 0px;
+    background-color: var(--mc-none, #00000000);
+}
+
+tooltip.__item__::part(picture) {
+    width: auto;
+    height: auto;
+}
+
+/* Minecraft's 16 text colours, on a themed tooltip's lines */
+::highlight(mc-black) { color: var(--mc-black, #000000); }
+::highlight(mc-dark_blue) { color: var(--mc-dark-blue, #0000AA); }
+::highlight(mc-dark_green) { color: var(--mc-dark-green, #00AA00); }
+::highlight(mc-dark_aqua) { color: var(--mc-dark-aqua, #00AAAA); }
+::highlight(mc-dark_red) { color: var(--mc-dark-red, #AA0000); }
+::highlight(mc-dark_purple) { color: var(--mc-dark-purple, #AA00AA); }
+::highlight(mc-gold) { color: var(--mc-gold, #FFAA00); }
+::highlight(mc-gray) { color: var(--mc-gray, #AAAAAA); }
+::highlight(mc-dark_gray) { color: var(--mc-dark-gray, #555555); }
+::highlight(mc-blue) { color: var(--mc-blue, #5555FF); }
+::highlight(mc-green) { color: var(--mc-green, #55FF55); }
+::highlight(mc-aqua) { color: var(--mc-aqua, #55FFFF); }
+::highlight(mc-red) { color: var(--mc-red, #FF5555); }
+::highlight(mc-light_purple) { color: var(--mc-light-purple, #FF55FF); }
+::highlight(mc-yellow) { color: var(--mc-yellow, #FFFF55); }
+::highlight(mc-white) { color: var(--mc-white, #FFFFFF); }
+
+/* ── A menu's slots ─────────────────────────────────────────────────────────────────────── */
+
+/* What the pointer carries: in the top layer, moved to the pointer each frame */
+itemview.__carried__ {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+}
+
+/* The player's inventory as vanilla lays it: three rows, a gap, the hotbar */
+.__player-inventory__ {
+    flex-direction: column;
+}
+
+.__player-inventory__::part(row),
+.__player-inventory__::part(hotbar) {
+    flex-direction: row;
+}
+
+.__player-inventory__::part(hotbar) {
+    margin-top: 4px;
+}

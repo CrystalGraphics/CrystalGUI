@@ -6,6 +6,8 @@ import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.mc.container.ContainerMirror;
 import com.crystalgraphics.mc.container.SlotKind;
 import com.crystalgui.core.signal.Signal;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 
 import javax.annotation.Nullable;
@@ -42,7 +44,9 @@ public final class ContainerView {
     /** Each change of the menu, on the document. */
     public final Signal.Value<ContainerMirror.Update> onUpdate = new Signal.Value<>();
 
-    private final UIDocument document;
+    /** Where updates are handed; null while an owner-scoped view's owner is in no document. */
+    @Nullable
+    private volatile UIDocument document;
     private final ContainerInteraction interaction;
     @Nullable
     private volatile CgContainers.Menu menu;
@@ -51,7 +55,7 @@ public final class ContainerView {
     private long readAt;
     private boolean readOnce;
 
-    private ContainerView(UIDocument document) {
+    private ContainerView(@Nullable UIDocument document) {
         this.document = document;
         this.interaction = new ContainerInteraction(this::menu, this::mayPlace, click -> act(click), System::currentTimeMillis);
     }
@@ -60,6 +64,28 @@ public final class ContainerView {
     public static ContainerView of(ScreenContext screen) {
         ContainerView view = new ContainerView(screen.document());
         screen.onHostFrame(view::poll);
+        return view;
+    }
+
+    /**
+     * Follows the player's open menu from any document while {@code owner} is in one: a window's, a HUD's. Polled each
+     * host frame ({@link CgUiScreen#onHostFrame}) and no longer once {@code owner} leaves its document. On the document.
+     *
+     * <pre>{@code
+     * ContainerView menu = ContainerView.of(hudPanel);
+     * menu.onUpdate.connect(update -> showFuel(update.menu()));
+     * }</pre>
+     */
+    public static ContainerView of(UIElement owner) {
+        ContainerView view = new ContainerView(null);
+        owner.whileConnected(() -> {
+            view.document = owner.document();
+            Connection hook = CgUiScreen.onHostFrame(view::poll);
+            return () -> {
+                hook.disconnect();
+                view.document = null;
+            };
+        });
         return view;
     }
 
@@ -95,6 +121,8 @@ public final class ContainerView {
 
     /** Host thread. */
     private void poll() {
+        UIDocument to = document;
+        if (to == null) return;
         long now = System.nanoTime();
         if (readOnce && now - readAt < PERIOD_NANOS) return;
         readAt = now;
@@ -102,7 +130,7 @@ public final class ContainerView {
         ContainerMirror.Update update = mirror.poll();
         if (update == null && readOnce) return;
         readOnce = true;
-        document.execute(() -> {
+        to.execute(() -> {
             menu = update == null ? null : update.menu();
             if (update != null) onUpdate.emit(update);
         });

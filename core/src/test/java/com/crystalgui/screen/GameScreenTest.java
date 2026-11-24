@@ -10,6 +10,11 @@ import com.crystalgraphics.mc.container.SlotKind;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.serialization.nbt.CgNbtCompound;
 import com.crystalgui.app.screens.InventoryScreen;
+import com.crystalgui.widget.game.ContainerSlots;
+import com.crystalgui.widget.game.ItemSlot;
+import com.crystalgui.widget.game.ItemView;
+import com.crystalgraphics.render.host.CgStageHost;
+import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgui.app.screens.ScreenExample;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -160,30 +165,33 @@ public class GameScreenTest {
         screen.owner().hidden();
     }
 
-    /** The inventory has a frame for each of vanilla's 46 menu slots, by id, and a box for the player. */
+    /** The inventory has a slot for each of vanilla's 46 menu slots, by id, laid out in vanilla's units at the game's GUI scale. */
     @Test
-    public void theInventoryHasEverySlotOfTheMenuAndAPlayerView() {
-        GameScreen screen = up(InventoryScreen.SCREEN);
+    public void theInventoryHasEverySlotOfTheMenuAtTheGamesScale() {
+        CgStageHost.frame(CgRenderStage.HUD).guiScale(3f);
+        try {
+            GameScreen screen = up(InventoryScreen.SCREEN);
+            screen.hostFrame();
 
-        assertNull(screen.fault());
-        var document = screen.viewport().document();
-        for (int i = 0; i < 46; i++) {
-            UIElement slot = document.getElementById(InventoryScreen.slotId(i));
-            assertNotNull("slot " + i, slot);
-            assertTrue(slot.hasClass(InventoryScreen.SLOT));
+            assertNull(screen.fault());
+            var document = screen.viewport().document();
+            for (int i = 0; i < 46; i++) {
+                assertTrue("slot " + i, document.getElementById(InventoryScreen.slotId(i)) instanceof ItemSlot);
+            }
+            assertNull(document.getElementById(InventoryScreen.slotId(46)));
+            assertEquals("the game's GUI scale", 3f, document.styles().layoutZoom(), 0f);
+            document.update(1280f * 3f, 720f * 3f);
+            UIElement first = document.getElementById(InventoryScreen.slotId(9));
+            assertEquals("16 units", 16f, first.box().width(), 0.5f);
+            assertEquals("8 units in", 8f, first.box().x(), 0.5f);
+            assertEquals("84 units down", 84f, first.box().y(), 0.5f);
+            UIElement panel = (UIElement) first.parent();
+            assertEquals(176f, panel.box().width(), 0.5f);
+            assertEquals("three device pixels a unit", 3f, panel.box().zoom(), 0f);
+            screen.owner().hidden();
+        } finally {
+            CgStageHost.frame(CgRenderStage.HUD).guiScale(1f);
         }
-        assertNull(document.getElementById(InventoryScreen.slotId(46)));
-        assertEquals("pinned, whatever the preference", 1f, document.styles().layoutZoom(), 0f);
-        screen.viewport().document().update(1280f, 720f);
-        UIElement first = document.getElementById(InventoryScreen.slotId(9));
-        float unit = 3f;   // a vanilla GUI unit: 3 screen pixels, the scale being pinned to 1
-        assertEquals("18 units", 18 * unit, first.box().width(), 0.5f);
-        assertEquals("8 units in", 8 * unit, first.box().x(), 0.5f);
-        assertEquals("84 units down", 84 * unit, first.box().y(), 0.5f);
-        UIElement panel = (UIElement) first.parent();
-        assertEquals(176 * unit, panel.box().width(), 0.5f);
-        assertEquals(166 * unit, panel.box().height(), 0.5f);
-        screen.owner().hidden();
     }
 
     /** The player's menu as the game would answer it: 46 slots, a stack of stone in the first of the hotbar, coal carried. */
@@ -225,10 +233,11 @@ public class GameScreenTest {
             screen.hostFrame();
             var document = screen.viewport().document();
 
-            UIElement stone = document.getElementById(InventoryScreen.slotId(36));
-            assertEquals("its name and its count", 2, stone.childCount());
-            assertEquals(0, document.getElementById(InventoryScreen.slotId(37)).childCount());
-            assertEquals("coal x2", ((UIText) document.getElementById("carried")).text());
+            ItemSlot stone = (ItemSlot) document.getElementById(InventoryScreen.slotId(36));
+            assertEquals(CgItemStack.of("minecraft:stone", 16), stone.shown());
+            assertTrue(((ItemSlot) document.getElementById(InventoryScreen.slotId(37))).isBlank());
+            ItemView carried = (ItemView) document.querySelector("." + ContainerSlots.CARRIED_CLASS);
+            assertEquals("the pointer carries coal", CgItemStack.of("minecraft:coal", 2), carried.shown());
 
             ReadOnlyVec2f at = new ReadOnlyVec2f(new Vector2f());
             document.input().send(stone, new MouseEvent.Down(stone, at, 0, 1));

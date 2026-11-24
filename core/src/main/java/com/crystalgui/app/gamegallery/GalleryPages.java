@@ -20,6 +20,7 @@ final class GalleryPages {
         ItemsPage.checks();
         PerformancePage.checks();
         TooltipsPage.checks();
+        ContainersPage.checks();
         EntitiesPage.checks();
         BlocksPage.checks();
         ScenesPage.checks();
@@ -33,6 +34,7 @@ final class GalleryPages {
             case ITEMS -> new ItemsPage();
             case PERFORMANCE -> new PerformancePage();
             case TOOLTIPS -> new TooltipsPage();
+            case CONTAINERS -> new ContainersPage();
             case ENTITIES -> new EntitiesPage();
             case BLOCKS -> new BlocksPage();
             case SCENES -> new ScenesPage();

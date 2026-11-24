@@ -1,6 +1,8 @@
 package com.crystalgui.screen;
 
 import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgraphics.render.host.CgStageHost;
+import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.ApplicationKind;
@@ -83,7 +85,7 @@ final class GameScreen {
         viewport = CgUiViewport.open(document, kind.threading() == ApplicationKind.Threading.INLINE
                 ? CgUiViewport.Threading.INLINE : CgUiViewport.Threading.fromFlags(), "screen:" + kind.id());
         context = new ScreenContext(this, kind, document, root);
-        scale = kind.uiScale() > 0f ? null : UiScale.bind(document, kind.id());
+        scale = kind.uiScale() != 0f ? null : UiScale.bind(document, kind.id());
         if (kind.uiScale() > 0f) document.execute(() -> document.styles().setZoom(kind.uiScale(), 1f));
         viewport.onFault(this::fault);
         content = new CgUiViewport.Content() {
@@ -186,11 +188,23 @@ final class GameScreen {
     /** The kind's host-frame work, once a host frame. Render thread. */
     void hostFrame() {
         if (fault != null) return;
+        if (kind.uiScale() == ScreenKind.GAME_SCALE) followGameScale();
         try {
             context.runHostFrame();
         } catch (RuntimeException | LinkageError failed) {
             fault(failed);
         }
+    }
+
+    /** The game's GUI scale as last applied to the document; 0 before the first. */
+    private float gameScale;
+
+    // A screen in Minecraft's units: the document's scale is the GUI scale the game's overlay frame last drew at
+    private void followGameScale() {
+        float now = CgStageHost.frame(CgRenderStage.HUD).guiScale();
+        if (now == gameScale || !(now > 0f)) return;
+        gameScale = now;
+        document.execute(() -> document.styles().setZoom(now, 1f));
     }
 
     /** Runs the kind's close hooks on the document and drops it. Render thread. */

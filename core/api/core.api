@@ -743,7 +743,6 @@ com/crystalgui/app/screens/InventoryScreen
   field public,static,final KIND Lcom/crystalgui/desktop/app/ApplicationKind;
   field public,static,final PLAYER_VIEW Ljava/lang/String;
   field public,static,final SCREEN Lcom/crystalgui/screen/ScreenKind;
-  field public,static,final SLOT Ljava/lang/String;
   method public,static declareKey ()V
   method public,static slotId (I)Ljava/lang/String;
 com/crystalgui/app/screens/ScreenExample
@@ -9154,6 +9153,7 @@ com/crystalgui/screen/CgUiScreen
   method public,static mode ()Lcom/crystalgui/screen/CgUiScreen$Mode;
   method public,static mouse ()Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse;
   method public,static offerLeftKey (Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;)Z
+  method public,static onHostFrame (Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public,static onHotKey (Ljava/util/function/Predicate;)Ljava/lang/Runnable;
   method public,static onKeyLeft (Ljava/util/function/Predicate;)Ljava/lang/Runnable;
   method public,static open ()V
@@ -9205,6 +9205,7 @@ com/crystalgui/screen/ContainerView
   method public interaction ()Lcom/crystalgui/screen/ContainerInteraction;
   method public menu ()Lcom/crystalgraphics/mc/container/CgContainers$Menu;
   method public,static of (Lcom/crystalgui/screen/ScreenContext;)Lcom/crystalgui/screen/ContainerView;
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/screen/ContainerView;
 com/crystalgui/screen/HitRegions
   access public,final
   extends java/lang/Object
@@ -9225,12 +9226,14 @@ com/crystalgui/screen/ScreenContext
 com/crystalgui/screen/ScreenKind
   access public,final,record
   extends java/lang/Record
+  field public,static,final GAME_SCALE F
   method public <init> (Ljava/lang/String;Lcom/crystalgui/screen/ScreenKind$Builder;Lcom/crystalgui/screen/ScreenKind$Background;ZLjava/util/List;Lcom/crystalgui/desktop/app/ApplicationKind$Threading;F)V
   method public background ()Lcom/crystalgui/screen/ScreenKind$Background;
   method public background (Lcom/crystalgui/screen/ScreenKind$Background;)Lcom/crystalgui/screen/ScreenKind;
   method public builder ()Lcom/crystalgui/screen/ScreenKind$Builder;
   method public closeKeys ()Ljava/util/List;
   method public closedBy ([I)Lcom/crystalgui/screen/ScreenKind;
+  method public gameScale ()Lcom/crystalgui/screen/ScreenKind;
   method public id ()Ljava/lang/String;
   method public pausesGame ()Z
   method public pausesGame (Z)Lcom/crystalgui/screen/ScreenKind;
@@ -10068,6 +10071,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_FAMILY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_STYLE Lcom/crystalgui/style/property/StyleProperty;
@@ -13386,6 +13390,7 @@ com/crystalgui/ui/contract/StateTypes
   method public,static enumOf (Ljava/lang/Class;)Lcom/crystalgui/ui/contract/StateType;
   method public,static floatArrayUnder (Ljava/lang/String;)Lcom/crystalgui/ui/contract/StateType;
   method public,static intArrayUnder (Ljava/lang/String;)Lcom/crystalgui/ui/contract/StateType;
+  method public,static keyword (Ljava/lang/Class;)Lcom/crystalgui/ui/contract/StateType;
   method public,static stringListUnder (Ljava/lang/String;)Lcom/crystalgui/ui/contract/StateType;
 com/crystalgui/ui/contract/WidgetContract
   access public,final
@@ -16794,6 +16799,86 @@ com/crystalgui/widget/dnd/SortPlacement$Side
   field public,static,final BEFORE Lcom/crystalgui/widget/dnd/SortPlacement$Side;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/dnd/SortPlacement$Side;
   method public,static values ()[Lcom/crystalgui/widget/dnd/SortPlacement$Side;
+com/crystalgui/widget/game/ContainerSlots
+  access public,final
+  extends java/lang/Object
+  field public,static,final CARRIED_CLASS Ljava/lang/String;
+  field public,static,final HOTBAR_PART Ljava/lang/String;
+  field public,static,final PLAYER_INVENTORY_CLASS Ljava/lang/String;
+  field public,static,final ROW_PART Ljava/lang/String;
+  method public carried ()Lcom/crystalgui/widget/game/ItemView;
+  method public panel (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public playerInventory ()Lcom/crystalgui/ui/dom/UIElement;
+  method public slot (I)Lcom/crystalgui/widget/game/ItemSlot;
+  method public view ()Lcom/crystalgui/screen/ContainerView;
+  method public,static of (Lcom/crystalgui/screen/ContainerView;)Lcom/crystalgui/widget/game/ContainerSlots;
+com/crystalgui/widget/game/ItemSlot
+  access public
+  extends com/crystalgui/widget/game/ItemView
+  field public,final onPressed Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final HIGHLIGHT_PART Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final ROLE Lcom/crystalgui/ui/contract/State;
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method public <init> ()V
+  method public <init> (Lcom/crystalgraphics/mc/item/CgIngredient;)V
+  method public <init> (Lcom/crystalgraphics/mc/item/CgItemStack;)V
+  method public isEnabled ()Z
+  method public role ()Lcom/crystalgui/core/property/Property;
+  method public slotModel ()Lcom/crystalgraphics/mc/container/CgContainers$Slot;
+  method public slotModel (Lcom/crystalgraphics/mc/container/CgContainers$Slot;)Lcom/crystalgui/widget/game/ItemSlot;
+com/crystalgui/widget/game/ItemTooltip
+  access public,final
+  extends com/crystalgui/widget/overlay/Tooltip
+  field public,static,final CLASS Ljava/lang/String;
+  field public,static,final LINES_PART Ljava/lang/String;
+  field public,static,final MINECRAFT_CLASS Ljava/lang/String;
+  field public,static,final PICTURE_PART Ljava/lang/String;
+  field public,static,final THEMED_CLASS Ljava/lang/String;
+  method public <init> (Ljava/util/function/Supplier;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)V
+  method public attachTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ItemTooltip;
+com/crystalgui/widget/game/ItemTooltips
+  access public,final
+  extends java/lang/Object
+  method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgraphics/mc/item/CgItemStack;)Lcom/crystalgui/widget/game/ItemTooltip;
+  method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemTooltip;
+com/crystalgui/widget/game/ItemView
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final AMOUNT Lcom/crystalgui/ui/contract/State;
+  field public,static,final AMOUNT_PART Ljava/lang/String;
+  field public,static,final CHANCE Lcom/crystalgui/ui/contract/State;
+  field public,static,final CHANCE_PART Ljava/lang/String;
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final ICON_PART Ljava/lang/String;
+  field public,static,final ITEMS Lcom/crystalgui/ui/contract/State;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final OVERLAY Lcom/crystalgui/ui/contract/State;
+  field public,static,final OVERLAY_PART Ljava/lang/String;
+  field public,static,final TOOLTIP Lcom/crystalgui/ui/contract/State;
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method public <init> ()V
+  method public <init> (Lcom/crystalgraphics/mc/item/CgIngredient;)V
+  method public <init> (Lcom/crystalgraphics/mc/item/CgItemStack;)V
+  method public amount ()Lcom/crystalgui/core/property/Property;
+  method public bind (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemView;
+  method public bindItems (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemView;
+  method public chance ()Lcom/crystalgui/core/property/Property;
+  method public isBlank ()Z
+  method public items ()Lcom/crystalgui/core/property/Property;
+  method public overlay ()Lcom/crystalgui/core/property/Property;
+  method public shown ()Lcom/crystalgraphics/mc/item/CgItemStack;
+  method public tooltip ()Lcom/crystalgui/core/property/Property;
+  method public tooltipLines (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/game/ItemView;
+com/crystalgui/widget/game/ItemView$TooltipStyle
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final MINECRAFT Lcom/crystalgui/widget/game/ItemView$TooltipStyle;
+  field public,static,final NONE Lcom/crystalgui/widget/game/ItemView$TooltipStyle;
+  field public,static,final THEMED Lcom/crystalgui/widget/game/ItemView$TooltipStyle;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/game/ItemView$TooltipStyle;
+  method public,static values ()[Lcom/crystalgui/widget/game/ItemView$TooltipStyle;
 com/crystalgui/widget/game/PictureView
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -16808,6 +16893,18 @@ com/crystalgui/widget/game/PictureView
   method public picture ()Lcom/crystalgraphics/api/canvas/CgPicture;
   method public picture (Lcom/crystalgraphics/api/canvas/CgPicture;)Lcom/crystalgui/widget/game/PictureView;
   method public zoom (F)Lcom/crystalgui/widget/game/PictureView;
+com/crystalgui/widget/game/SlotRole
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CATALYST Lcom/crystalgui/widget/game/SlotRole;
+  field public,static,final FILTER Lcom/crystalgui/widget/game/SlotRole;
+  field public,static,final INPUT Lcom/crystalgui/widget/game/SlotRole;
+  field public,static,final OUTPUT Lcom/crystalgui/widget/game/SlotRole;
+  field public,static,final PLAIN Lcom/crystalgui/widget/game/SlotRole;
+  method public className ()Ljava/lang/String;
+  method public,static of (Ljava/lang/String;)Lcom/crystalgui/widget/game/SlotRole;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/game/SlotRole;
+  method public,static values ()[Lcom/crystalgui/widget/game/SlotRole;
 com/crystalgui/widget/graph/GraphCommands
   access public,final
   extends java/lang/Object
@@ -17527,6 +17624,8 @@ com/crystalgui/widget/overlay/Tooltip
   field public,static,final SHORTCUT_PART Ljava/lang/String;
   field public,static,final TEXT Lcom/crystalgui/ui/contract/State;
   field public,static,final WAIT_CLASS Ljava/lang/String;
+  method protected <init> (Lcom/crystalgui/ui/dom/Name;Ljava/lang/String;)V
+  method protected,final anchorTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
   method public addRegion (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
@@ -17658,6 +17757,7 @@ com/crystalgui/widget/scene/SceneMarker
   field public,static,final POINT Lcom/crystalgui/ui/contract/State;
   method protected disconnected ()V
   method public <init> ()V
+  method public at (DDD)Lcom/crystalgui/widget/scene/SceneMarker;
   method public at (Lcom/crystalgraphics/mc/level/CgBlockPos;)Lcom/crystalgui/widget/scene/SceneMarker;
   method public block ()Lcom/crystalgraphics/mc/level/CgBlockPos;
   method public content ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/scene/SceneMarker;
@@ -17695,6 +17795,16 @@ com/crystalgui/widget/scene/SceneNavigation$Builder
   method public drag (Lcom/crystalgui/widget/scene/SceneNavigation$Action;II)Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
   method public dragOverNothing (Lcom/crystalgui/widget/scene/SceneNavigation$Action;II)Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
   method public flies ()Lcom/crystalgui/widget/scene/SceneNavigation$Builder;
+com/crystalgui/widget/scene/SceneNavigation$Preset
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BLENDER Lcom/crystalgui/widget/scene/SceneNavigation$Preset;
+  field public,static,final BLOCKBENCH Lcom/crystalgui/widget/scene/SceneNavigation$Preset;
+  field public,static,final FLY Lcom/crystalgui/widget/scene/SceneNavigation$Preset;
+  field public,static,final ORBIT Lcom/crystalgui/widget/scene/SceneNavigation$Preset;
+  method public navigation ()Lcom/crystalgui/widget/scene/SceneNavigation;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneNavigation$Preset;
+  method public,static values ()[Lcom/crystalgui/widget/scene/SceneNavigation$Preset;
 com/crystalgui/widget/scene/SceneSelection
   access public,final
   extends java/lang/Object
@@ -17738,7 +17848,7 @@ com/crystalgui/widget/scene/SceneView
   method public level ()Lcom/crystalgraphics/mc/render/world/CgPocketLevel;
   method public levelIfMade ()Lcom/crystalgraphics/mc/render/world/CgPocketLevel;
   method public navigation ()Lcom/crystalgui/core/property/Property;
-  method public navigation (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+  method public navigation (Lcom/crystalgui/widget/scene/SceneNavigation$Preset;)Lcom/crystalgui/widget/scene/SceneView;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintedVersion ()J
   method public paintsDynamically ()Z
@@ -17751,6 +17861,7 @@ com/crystalgui/widget/scene/SceneView
   method public tool ()Lcom/crystalgui/core/property/Property;
   method public turn ()Lcom/crystalgui/core/property/Property;
   method public view ()Lcom/crystalgraphics/render/view/CgView;
+  method public view (Lcom/crystalgui/widget/scene/SceneCamera$View;)Lcom/crystalgui/widget/scene/SceneView;
   method public view (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
 com/crystalgui/widget/scene/SceneView$Layers
   access public,final,record

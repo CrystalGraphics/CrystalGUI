@@ -190,7 +190,12 @@ public class Tooltip extends UIElement {
     }
 
     public Tooltip(String text) {
-        super(NAME);
+        this(NAME, text);
+    }
+
+    /** A tooltip of another kind, which a subclass's sheet addresses; {@code text} is its label. */
+    protected Tooltip(Name name, String text) {
+        super(name);
         this.shadow = attachShadow();
         this.baseText = text == null ? "" : text;
         this.label = new UIText(text == null ? "" : text);
@@ -343,8 +348,20 @@ public class Tooltip extends UIElement {
     private boolean pressedSinceEnter;
 
     public static Tooltip attach(UIElement anchor, String text) {
+        return new Tooltip(text).anchorTo(anchor);
+    }
+
+    /**
+     * Shows this tooltip while the pointer rests on {@code anchor}, as {@link #attach} does: what a subclass with
+     * content of its own attaches through.
+     *
+     * <pre>{@code
+     * new ItemTooltip(stack::get).anchorTo(slot);
+     * }</pre>
+     */
+    protected final <T extends Tooltip> T anchorTo(UIElement anchor) {
         Objects.requireNonNull(anchor, "anchor");
-        Tooltip tooltip = new Tooltip(text);
+        Tooltip tooltip = this;
         // NOT A CHILD OF THE ANCHOR, which is what the old engine did and what this engine cannot.
         //
         // A tooltip was an internal child of the thing it describes, so the cascade gave it colour and
@@ -390,7 +407,9 @@ public class Tooltip extends UIElement {
             tooltip.pressedSinceEnter = true;
             tooltip.hide();
         }, true, false);
-        return tooltip;
+        @SuppressWarnings("unchecked")
+        T self = (T) this;
+        return self;
     }
 
     /** Whether the pointer is inside {@code anchor}'s own box, which is not implied by hovering it: its descendants count. */

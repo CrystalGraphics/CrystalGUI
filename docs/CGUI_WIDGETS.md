@@ -1199,6 +1199,37 @@ scenemarker:occluded { opacity: 0.35; }
 - The Game Gallery's Scenes page (`app.gamegallery.ScenesPage`) is the worked example and its checks: a guidebook tower
   from `assets/crystalgui/gallery/tower.cgui` and an editor with every tool.
 
+## 12i. Items — `ItemView`, `ItemSlot`, `ContainerSlots` (`widget.game`)
+
+Minecraft draws every item; these place it, cycle it, decorate it and move it the way the server allows.
+
+```java
+new ItemView(CgIngredient.tag("minecraft:planks"));          // a recipe viewer's input: its alternatives in turn
+ItemSlot out = new ItemSlot(result);
+out.role().set(SlotRole.OUTPUT);                              // itemslot.output in a sheet
+out.amount().set(12_500L);                                    // "12.5k" where the count goes
+view.bind(machine.fuel());                                    // follows a Property<CgItemStack>
+
+ScreenKind.of("mymod:crusher", screen -> {                   // a container screen
+    ContainerSlots slots = ContainerSlots.of(ContainerView.of(screen)).panel(machine);
+    machine.append(slots.slot(0), slots.slot(1), slots.playerInventory());
+    screen.document().append(slots.carried());                // the stack on the pointer
+}).gameScale();                                               // the sheet in vanilla's units
+```
+
+- **A slot never moves an item.** `ContainerSlots` sends every press, drag and key (1-9, F, Q) through the view's one
+  `ContainerInteraction`, as vanilla's clicks; what each slot shows comes back from the game.
+- **Parts**: `itemview::part(icon)`, `(overlay)`, `(chance)`, `(amount)`; `itemslot::part(highlight)`, the pointer's
+  wash; `.__player-inventory__::part(row)` and `(hotbar)`. `ua/game.css` draws vanilla's slot as a bevel of `--mc-`
+  tokens; a vanilla-textured screen sets `background` on its panel and `background: none` on its slots.
+- **`cycle-period`** (seconds) sets how long each alternative shows; every view steps off one clock, so they stay in step.
+- **`tooltip`**: `MINECRAFT` (default; every tooltip mod shows), `THEMED` (the lines in the theme's tooltip, Minecraft's
+  16 colours as `::highlight(mc-gold)` and the rest) or `NONE`. `ItemTooltips.attach(card, stack)` puts one on anything.
+- `:blank` when it shows nothing; an `ItemSlot` is `:disabled` where its container slot cannot be taken.
+- `ContainerView.of(element)` follows the open menu from any document while `element` is in one: a HUD's fuel gauge.
+- The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a
+  whole vanilla screen on it.
+
 ## 13. Harness scenes
 
 ```bash

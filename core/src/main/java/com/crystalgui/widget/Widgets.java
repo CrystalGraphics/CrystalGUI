@@ -12,6 +12,8 @@ import com.crystalgui.ui.dom.NodeKinds;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
 import com.crystalgui.widget.scene.SceneView;
+import com.crystalgui.widget.game.ItemSlot;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.scene.SceneMarker;
 import com.crystalgui.widget.canvas.CanvasView;
@@ -124,6 +126,7 @@ public final class Widgets implements NodeKinds {
     private static final String COLLECTIONS = "Collections";
     private static final String FORMS = "Forms";
     private static final String SCENES = "Scenes";
+    private static final String GAME = "Game";
     // FORMS IS SPLIT AS UNITY'S UI BUILDER SPLITS ITS FIELDS -- numeric, text, choice, composite, value -- plus the
     // scaffolding a form is built from.
     private static final String NUMERIC_FIELDS = FORMS + "/Numeric Fields";
@@ -324,6 +327,14 @@ public final class Widgets implements NodeKinds {
         UIElementRegistry.register(GraphView.NAME, GraphView::new, NodeContract.INERT, KindInfo.hidden());
         // INERT and hidden: a picture is code's to give, never a document's; registered so pictureview { } reaches it
         UIElementRegistry.register(PictureView.NAME, PictureView::new, NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(ItemView.NAME, ItemView::new, ItemView.CONTRACT,
+                KindInfo.named("Item View").inCategory(GAME)
+                        .synonyms("item", "stack", "icon", "ingredient")
+                        .describedAs("Minecraft's items as it draws them, one after another for an ingredient."));
+        UIElementRegistry.register(ItemSlot.NAME, ItemSlot::new, ItemSlot.CONTRACT,
+                KindInfo.named("Item Slot").inCategory(GAME)
+                        .synonyms("slot", "recipe", "input", "output")
+                        .describedAs("An item in a slot's frame, with a role: a recipe's input, output or catalyst."));
         UIElementRegistry.register(SceneView.NAME, SceneView::new, SceneView.CONTRACT,
                 KindInfo.named("Scene View").inCategory(SCENES)
                         .synonyms("3d", "viewport", "structure", "multiblock", "level")

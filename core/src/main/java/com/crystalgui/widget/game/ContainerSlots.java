@@ -1,0 +1,264 @@
+package com.crystalgui.widget.game;
+
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeMap;
+
+import javax.annotation.Nullable;
+
+import org.joml.Vector4f;
+
+import com.crystalgraphics.mc.container.CgContainers;
+import com.crystalgraphics.mc.container.ContainerMirror;
+import com.crystalgraphics.mc.container.SlotKind;
+import com.crystalgraphics.mc.item.CgIngredient;
+import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.screen.ContainerInteraction;
+import com.crystalgui.screen.ContainerView;
+import com.crystalgui.style.property.visual.transform.Transform;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.EventTarget;
+
+/**
+ * Every slot of an open menu over one {@link ContainerView}: each shows what the game says it holds, and every press,
+ * drag and key on any of them goes through the view's one {@link ContainerInteraction}, so the server sees vanilla's
+ * traffic and stays the authority.
+ *
+ * <pre>{@code
+ * ScreenKind.of("mymod:crusher", screen -> {
+ *     ContainerSlots slots = ContainerSlots.of(ContainerView.of(screen)).panel(machine);
+ *     machine.append(slots.slot(0), slots.slot(1));
+ *     inventory.append(slots.playerInventory());          // rows and hotbar: parts `row`, `hotbar`
+ *     screen.document().append(slots.carried());           // the stack on the pointer, in the top layer
+ * });
+ * }</pre>
+ *
+ * <ul>
+ *   <li>A slot never writes a stack or sends a click itself: the mirror's deltas update it.</li>
+ *   <li>A press on the {@link #panel} between slots is nothing; anywhere else outside a slot it is a click outside
+ *       the menu, which drops what the pointer carries, as vanilla's.</li>
+ *   <li>Number keys, F and Q act on the slot under the pointer. Slot tooltips hide while something is carried.</li>
+ *   <li>Each slot knows its slot model ({@link ItemSlot#slotModel}); a result that cannot be taken is
+ *       {@code :disabled}.</li>
+ * </ul>
+ */
+public final class ContainerSlots {
+
+    public static final String PLAYER_INVENTORY_CLASS = "__player-inventory__", CARRIED_CLASS = "__carried__";
+    public static final String ROW_PART = "row", HOTBAR_PART = "hotbar";
+
+    private final ContainerView view;
+    private final ContainerInteraction input;
+    /** Slots made so far, by menu index. */
+    private final Map<Integer, ItemSlot> slots = new TreeMap<>();
+    private final Map<ItemSlot, Integer> indexOf = new IdentityHashMap<>();
+    private final ItemView carried = new ItemView();
+    @Nullable
+    private UIElement panel;
+    @Nullable
+    private UIElement playerInventory;
+    @Nullable
+    private CgContainers.Menu menu;
+    private int hovered = ContainerInteraction.NONE;
+    /** The document whose pointer and keys it listens to, and how many of its slots are there. */
+    @Nullable
+    private UIDocument listening;
+    private Connection[] listeners = {};
+    private int connectedSlots;
+
+    private ContainerSlots(ContainerView view) {
+        this.view = Objects.requireNonNull(view, "view");
+        this.input = view.interaction();
+        carried.addClass(CARRIED_CLASS);
+        carried.tooltip().set(ItemView.TooltipStyle.NONE);
+        carried.setHitTest(false);
+        carried.onConnected(() -> {
+            UIDocument document = carried.document();
+            if (document == null) return;
+            document.promote(carried);
+            document.animation().every(carried, delta -> followPointer());
+        });
+        view.onUpdate.connect(this::update);
+    }
+
+    /** Every slot of {@code view}'s menu, made as they are asked for. On the document. */
+    public static ContainerSlots of(ContainerView view) {
+        return new ContainerSlots(view);
+    }
+
+    /** The screen's panel: a press on it between slots is nothing, one beyond it a click outside the menu. */
+    public ContainerSlots panel(@Nullable UIElement panel) {
+        this.panel = panel;
+        return this;
+    }
+
+    /** The slot at {@code index} of the menu, made once. */
+    public ItemSlot slot(int index) {
+        ItemSlot slot = slots.get(index);
+        if (slot != null) return slot;
+        ItemSlot made = new ItemSlot();
+        slots.put(index, made);
+        indexOf.put(made, index);
+        made.onMouseEnter.subscribe((el, e) -> hovered = index, false, true);
+        made.onMouseLeave.subscribe((el, e) -> {
+            if (hovered == index) hovered = ContainerInteraction.NONE;
+        }, false, true);
+        made.whileConnected(() -> {
+            listen(made.document());
+            return this::unlisten;
+        });
+        CgContainers.Menu shown = menu;
+        if (shown != null && index < shown.slots().size()) show(made, shown.slot(index));
+        return made;
+    }
+
+    /**
+     * The player's inventory as vanilla lays it: three rows of nine (part {@code row}), then the hotbar (part
+     * {@code hotbar}). Filled when the menu says which of its slots they are.
+     */
+    public UIElement playerInventory() {
+        if (playerInventory != null) return playerInventory;
+        UIElement inventory = new UIElement().addClass(PLAYER_INVENTORY_CLASS);
+        ShadowRoot shadow = inventory.attachShadow();
+        for (int r = 0; r < 4; r++) {
+            UIElement line = new UIElement();
+            line.set(Attribute.PART, r < 3 ? ROW_PART : HOTBAR_PART);
+            shadow.append(line);
+        }
+        playerInventory = inventory;
+        if (menu != null) fillPlayerInventory(menu);
+        return inventory;
+    }
+
+    /** What the pointer carries, drawn at it in the top layer; append it to the document. */
+    public ItemView carried() {
+        return carried;
+    }
+
+    /** The view its slots show. */
+    public ContainerView view() {
+        return view;
+    }
+
+    // ── The game's side ─────────────────────────────────────────────────────────────────────────────
+
+    private void update(ContainerMirror.Update update) {
+        if (update.closed()) {
+            menu = null;
+            for (ItemSlot s : slots.values()) show(s, null);
+            carried.items().set(CgIngredient.EMPTY);
+            return;
+        }
+        CgContainers.Menu now = update.menu();
+        if (now == null) return;
+        boolean first = menu == null || update.opened();
+        menu = now;
+        if (first) {
+            for (Map.Entry<Integer, ItemSlot> e : slots.entrySet()) {
+                show(e.getValue(), e.getKey() < now.slots().size() ? now.slot(e.getKey()) : null);
+            }
+            if (playerInventory != null) fillPlayerInventory(now);
+        } else {
+            for (int i : update.slots()) {
+                ItemSlot s = slots.get(i);
+                if (s != null && i < now.slots().size()) show(s, now.slot(i));
+            }
+        }
+        if (first || update.carried()) {
+            CgItemStack held = now.carried();
+            carried.items().set(held.isEmpty() ? CgIngredient.EMPTY : CgIngredient.of(held));
+            // Vanilla shows no slot's tooltip while something is carried
+            ItemView.TooltipStyle tips = held.isEmpty() ? ItemView.TooltipStyle.MINECRAFT : ItemView.TooltipStyle.NONE;
+            for (ItemSlot s : slots.values()) s.tooltip().set(tips);
+        }
+    }
+
+    private static void show(ItemSlot slot, @Nullable CgContainers.Slot model) {
+        slot.slotModel(model);
+        CgItemStack stack = model == null ? CgItemStack.EMPTY : model.stack();
+        slot.items().set(stack.isEmpty() ? CgIngredient.EMPTY : CgIngredient.of(stack));
+    }
+
+    private void fillPlayerInventory(CgContainers.Menu now) {
+        UIElement inventory = playerInventory;
+        if (inventory == null || inventory.shadowRoot() == null) return;
+        UIElement[] lines = inventory.shadowRoot().children().toArray(new UIElement[0]);
+        for (UIElement line : lines) line.removeAll();
+        int main = 0;
+        for (CgContainers.Slot s : now.slots()) {
+            if (s.kind() == SlotKind.INVENTORY && main < 27) lines[main++ / 9].append(slot(s.index()));
+            else if (s.kind() == SlotKind.HOTBAR) lines[3].append(slot(s.index()));
+        }
+    }
+
+    // ── The player's side ───────────────────────────────────────────────────────────────────────────
+
+    // One set of listeners on the slots' document, held while any of its slots is there
+    private void listen(@Nullable UIDocument document) {
+        connectedSlots++;
+        if (document == null || document == listening) return;
+        for (Connection c : listeners) c.disconnect();
+        listening = document;
+        listeners = new Connection[] {
+                document.onMouseDown.subscribe((el, e) -> input.press(slotAt(e.getTarget()), e.getButtonId(), shift()),
+                        false, true),
+                document.onMouseUp.subscribe((el, e) -> input.release(slotAt(e.getTarget()), e.getButtonId(), shift()),
+                        false, true),
+                document.onMouseMove.subscribe((el, e) -> input.move(slotAt(e.getTarget())), false, true),
+                document.onKeyDown.subscribe((el, e) -> key(e.getKeyCode()), false, true),
+        };
+    }
+
+    private void unlisten() {
+        if (--connectedSlots > 0) return;
+        for (Connection c : listeners) c.disconnect();
+        listeners = new Connection[] {};
+        listening = null;
+    }
+
+    private void key(int key) {
+        UIDocument document = listening;
+        if (document == null) return;
+        if (key >= CgKeyCodes.KEY_1 && key <= CgKeyCodes.KEY_9) input.hotbarKey(hovered, key - CgKeyCodes.KEY_1);
+        else if (key == CgKeyCodes.KEY_F) input.offhandKey(hovered);
+        else if (key == CgKeyCodes.KEY_Q) input.dropKey(hovered, CgModifiers.hasCtrl(document.input().modifiers()));
+    }
+
+    private boolean shift() {
+        UIDocument document = listening;
+        return document != null && CgModifiers.hasShift(document.input().modifiers());
+    }
+
+    /** The menu slot under {@code target}; nothing on the panel between slots; outside the menu beyond it. */
+    private int slotAt(@Nullable EventTarget target) {
+        for (UIElement e = target instanceof UIElement ? (UIElement) target : null; e != null; e = e.parentElement()) {
+            if (e instanceof ItemSlot s) {
+                Integer index = indexOf.get(s);
+                if (index != null) return index;
+            }
+            if (e == panel) return ContainerInteraction.NONE;
+        }
+        return panel == null ? ContainerInteraction.NONE : CgContainers.OUTSIDE;
+    }
+
+    // Each frame: the carried stack centred on the pointer, as vanilla draws it
+    private boolean followPointer() {
+        UIDocument document = carried.document();
+        Box box = carried.box();
+        Box host = box == null ? null : box.host();
+        if (document == null || host == null) return true;
+        Vector4f p = new Vector4f(document.input().pointer().x(), document.input().pointer().y(), 0f, 1f)
+                .mul(host.worldToLocal());
+        // Both in the host's CSS pixels
+        box.setTransform(Transform.translate(p.x - box.width() / 2f, p.y - box.height() / 2f));
+        return true;
+    }
+}
