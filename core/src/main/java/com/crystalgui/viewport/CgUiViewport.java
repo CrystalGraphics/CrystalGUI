@@ -123,6 +123,14 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         /** Paints into the frame the viewport opened on {@code ctx}. */
         void paint(CgUiPaintContext ctx);
 
+        /**
+         * After paint: whether to hold this frame back, so what showed before stays on screen. Chromium's paint holding:
+         * a screen's first frame waits for what it shows to be drawable, with a time limit of the content's own.
+         */
+        default boolean holds(CgUiPaintContext ctx) {
+            return false;
+        }
+
         /** After paint: what the host may read of this frame. The viewport has put its own. */
         default void readouts(Readouts out) {
         }
@@ -463,6 +471,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     /** On the document: frames, paints and seals one frame with its readouts. A failed frame commits nothing to draw. */
     UiCommit commit(Content content, float deltaSeconds, int width, int height) {
         CgCanvasFrame frame = null;
+        boolean held = false;
         Readouts out = new Readouts();
         long started = System.nanoTime();
         try {
@@ -471,6 +480,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                 ctx.recordFrame(width, height);
                 try {
                     content.paint(ctx);
+                    held = content.holds(ctx);
                 } catch (RuntimeException | LinkageError failed) {
                     try {
                         ctx.abortFrame();
@@ -479,7 +489,8 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                     }
                     throw failed;
                 }
-                frame = ctx.seal();
+                if (held) ctx.abortFrame();
+                else frame = ctx.seal();
             }
             out.put(TEXT_INPUT_AREA, document.input().textInputArea());
             out.put(POINTER_CAPTURED, document.input().pointerCaptureTarget() != null);
@@ -495,8 +506,13 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                 moves ? CompositorMotion.motions(document, frame) : List.of());
     }
 
-    /** Presents {@code commit} at {@code stage} at once: where the frame is recorded in the host's frame. */
-    void show(@Nullable CgStageFrame stage, UiCommit commit) {
-        if (stage != null && commit.frame() != null) view.presenter().present(stage, commit.frame());
+    /**
+     * Presents {@code commit} at {@code stage} at once: where the frame is recorded in the host's frame. Whether it had
+     * a frame to show: none when nothing painted or the content held it.
+     */
+    boolean show(@Nullable CgStageFrame stage, UiCommit commit) {
+        if (commit.frame() == null) return false;
+        if (stage != null) view.presenter().present(stage, commit.frame());
+        return true;
     }
 }

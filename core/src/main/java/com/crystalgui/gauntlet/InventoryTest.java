@@ -38,14 +38,17 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
- * {@code crystalgui:inventory}: GS3's gate on a client. The player's inventory is filled, vanilla's inventory screen
- * and ours are photographed in turn and compared pixel for pixel over the panel, then vanilla's gestures are played on
- * ours and each is checked against what the server answers.
+ * {@code crystalgui:inventory}: GS3-GS5's gate on a client. The player's inventory is filled, vanilla's inventory
+ * screen and ours are photographed in turn and compared pixel for pixel over the panel, ours on its first frame too;
+ * vanilla's gestures are played on ours and each checked against what the server answers; then each screen's frame
+ * cost is compared, filled and with every slot glinting.
  *
  * <pre>{@code
  * -Dcrystalgraphics.gauntlet=crystalgui:inventory
- * // inventory.parity: true (0 of 58104 panel pixels differ)
- * // inventory.pickup: true (64 minecraft:cobblestone on the pointer)
+ * // inventory.parity: true (0 of 227790 panel pixels differ at scale 3)
+ * // inventory.first-frame: true (0 of 227790 panel pixels differ at scale 3)
+ * // inventory.pickup: true (64 cobblestone on the pointer)
+ * // inventory.glint-frames: true (36 glinting slots: vanilla median 4.12 ms, ours 4.09 (...))
  * }</pre>
  *
  * <ul>
@@ -54,6 +57,8 @@ import com.crystalgui.ui.dom.UIElement;
  *       screen centres it, so the pointer's wash is compared and both figures look the same way.</li>
  *   <li>The comparison leaves out the recipe book's button, not built, and the texture's transparent corners, where the
  *       world shows through. The player's figure sways with time: {@code inventory.player} compares its silhouette.</li>
+ *   <li>Costs are medians of steady frames over four rounds, vanilla's, ours, ours, vanilla's: one round each drifts
+ *       with the client more than the screens differ.</li>
  *   <li>Each capture is kept as {@code crystalgui-inventory-vanilla.png} and {@code crystalgui-inventory-ours.png},
  *       the differing pixels as {@code inventory-diff.png}.</li>
  * </ul>
@@ -62,7 +67,7 @@ public final class InventoryTest extends CgGauntletController {
 
     public static final String ID = "crystalgui:inventory";
 
-    private static final double SETTLE = 3, FILLED = 2, SHOWN = 1.5, ANSWER = 4, PACE = 0.4;
+    private static final double SETTLE = 3, FILLED = 2, SHOWN = 1.5, ANSWER = 4, PACE = 0.4, OPENING = 0.25;
     /** The median frame time ours may exceed vanilla's by. */
     private static final float FRAME_SLACK_MS = 0.5f;
     /** Vanilla's panel, in GUI units. */
@@ -81,6 +86,10 @@ public final class InventoryTest extends CgGauntletController {
             {0, 0, 3, 3}, {PANEL_W - 3, 0, 3, 3}, {0, PANEL_H - 3, 3, 3}, {PANEL_W - 3, PANEL_H - 3, 3, 3},
     };
     private static final String[] FILL = new String[36];
+    /** Every slot glinting: items that always shine, on every version. */
+    private static final String[] GLINT = new String[36];
+    /** A cost's rounds, true for vanilla's screen: ABBA, so a client's drift falls on both sides alike. */
+    private static final boolean[] ROUNDS = {true, false, false, true};
 
     static {
         Arrays.fill(FILL, "");
@@ -91,9 +100,12 @@ public final class InventoryTest extends CgGauntletController {
         FILL[3] = "minecraft:golden_apple 3";
         FILL[9] = "minecraft:oak_planks 10";
         FILL[35] = "minecraft:water_bucket 1";
+        for (int i = 0; i < GLINT.length; i++) {
+            GLINT[i] = i % 2 == 0 ? "minecraft:enchanted_golden_apple 1" : "minecraft:experience_bottle 1";
+        }
     }
 
-    private enum Phase { WORLD, FILL, VANILLA, VANILLA_SHOT, OURS, OURS_SHOT, GESTURES, DONE }
+    private enum Phase { WORLD, FILL, VANILLA, VANILLA_SHOT, OURS, OURS_SHOT, GESTURES, COST, REFILL, DONE }
 
     /** One gesture: its steps on the screen's document, a frame each, then what the server must answer. */
     private record Gesture(String name, List<Consumer<UIDocument>> steps, Predicate<CgContainers.Menu> done,
@@ -107,6 +119,10 @@ public final class InventoryTest extends CgGauntletController {
     private final Deque<Gesture> gestures = new ArrayDeque<>();
     /** Each screen's frames while it shows, in milliseconds: the first is the frame it opened in. */
     private final List<Float> vanillaFrames = new ArrayList<>(), oursFrames = new ArrayList<>();
+    /** A cost's steady frames, pooled per screen; the round showing; whether the inventory glints. */
+    private final List<Float> vanillaCost = new ArrayList<>(), oursCost = new ArrayList<>();
+    private int round = -1;
+    private boolean glinting;
     @Nullable
     private Gesture running;
     private String lastGesture = "none";
@@ -183,7 +199,6 @@ public final class InventoryTest extends CgGauntletController {
             }
             case OURS_SHOT -> {
                 if (!ours.done() || (first != null && !first.done())) return;
-                frames();
                 compare("inventory.parity", ours, "inventory-diff.png");
                 player();
                 if (first == null) fail("inventory.first-frame", "our screen never showed a frame");
@@ -194,6 +209,14 @@ public final class InventoryTest extends CgGauntletController {
                 next(Phase.GESTURES);
             }
             case GESTURES -> gestures();
+            case REFILL -> {
+                if (clock - since >= FILLED) nextRound();
+            }
+            case COST -> {
+                // The open's frames are the first frame's question, not this one's
+                if (clock - since > OPENING) (ROUNDS[round] ? vanillaCost : oursCost).add(seconds * 1000f);
+                if (clock - since >= SHOWN) nextRound();
+            }
             case DONE -> { }
         }
     }
@@ -205,27 +228,55 @@ public final class InventoryTest extends CgGauntletController {
 
     // ── Cost (GS5) ─────────────────────────────────────────────────────────────────────────────────
 
-    /**
-     * Ours costs what vanilla's does: the first frame each screen shows and the median of the rest, in milliseconds of
-     * wall time. Ours may be dearer by {@link #FRAME_SLACK_MS} on the median, the run-to-run noise of a dev client.
-     */
-    private void frames() {
-        if (vanillaFrames.size() < 3 || oursFrames.size() < 3) {
-            skip("inventory.frames", "too few frames measured");
+    // The next round's screen, closing the last's; after a cost's last round its verdict, then the glinting cost
+    private void nextRound() {
+        if (round >= 0 && phase == Phase.COST) {
+            if (ROUNDS[round]) CgScreens.closeFront();
+            else CgUiScreen.closeScreen(InventoryScreen.SCREEN);
+        }
+        if (++round == ROUNDS.length) {
+            cost(glinting ? "inventory.glint-frames" : "inventory.frames");
+            vanillaCost.clear();
+            oursCost.clear();
+            round = -1;
+            if (glinting || !CgPlatform.get(CgWorldStimulus.SERVICE).inventory(GLINT)) {
+                if (!glinting) skip("inventory.glint-frames", "the inventory could not be filled again");
+                next(Phase.DONE);
+                endTest();
+                return;
+            }
+            glinting = true;
+            next(Phase.REFILL);
             return;
         }
-        float vFirst = vanillaFrames.get(1), oFirst = oursFrames.get(1);
-        float vMedian = median(vanillaFrames), oMedian = median(oursFrames);
-        check("inventory.frames", oMedian <= vMedian + FRAME_SLACK_MS, String.format(Locale.ROOT,
-                "vanilla first %.2f ms, median %.2f; ours first %.2f ms, median %.2f (%d and %d frames)",
-                vFirst, vMedian, oFirst, oMedian, vanillaFrames.size(), oursFrames.size()));
+        if (ROUNDS[round]) CgScreens.openInventory();
+        else CgUiScreen.show(InventoryScreen.SCREEN);
+        next(Phase.COST);
     }
 
-    // The steady frames: the first two are the open's, measured on their own
-    private static float median(List<Float> frames) {
-        List<Float> steady = new ArrayList<>(frames.subList(2, frames.size()));
-        Collections.sort(steady);
-        return steady.get(steady.size() / 2);
+    /**
+     * Ours costs no more than vanilla's: the steady frames' medians of two rounds each, ABBA, within
+     * {@link #FRAME_SLACK_MS}; for {@code inventory.frames} with each screen's first frame from the photographed round.
+     */
+    private void cost(String name) {
+        if (vanillaCost.size() < 10 || oursCost.size() < 10) {
+            skip(name, "too few frames measured");
+            return;
+        }
+        float v = middle(vanillaCost), o = middle(oursCost);
+        String opened = glinting || vanillaFrames.size() < 2 || oursFrames.size() < 2 ? ""
+                : String.format(Locale.ROOT, "; each first frame, vanilla %.2f ms, ours %.2f", vanillaFrames.get(1),
+                oursFrames.get(1));
+        check(name, o <= v + FRAME_SLACK_MS, String.format(Locale.ROOT,
+                "%s: vanilla median %.2f ms, ours %.2f (%d and %d frames, two rounds each, ABBA)%s",
+                glinting ? "36 glinting slots" : "the filled inventory", v, o, vanillaCost.size(), oursCost.size(),
+                opened));
+    }
+
+    private static float middle(List<Float> frames) {
+        List<Float> sorted = new ArrayList<>(frames);
+        Collections.sort(sorted);
+        return sorted.get(sorted.size() / 2);
     }
 
     // ── Parity ─────────────────────────────────────────────────────────────────────────────────────
@@ -378,8 +429,9 @@ public final class InventoryTest extends CgGauntletController {
             step = 0;
             keyedOver = null;
             if (running == null) {
-                next(Phase.DONE);
-                endTest();
+                CgUiScreen.holdHostPointer(false);
+                CgUiScreen.closeScreen(InventoryScreen.SCREEN);
+                nextRound();
                 return;
             }
         }

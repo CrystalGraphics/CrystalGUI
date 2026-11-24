@@ -49,6 +49,8 @@ public class PictureView extends UIElement implements Measurable {
     /** The version the last paint showed, and the device size and scale it was asked at. */
     private long painted = Long.MIN_VALUE;
     private int paintedWidth, paintedHeight;
+    /** Its last paint asked for the picture while it held nothing: {@link #waiting}. */
+    private boolean paintedEmpty;
     private float paintedScale;
     /** The natural size the last measure answered: when the picture's moves, the view is measured again. */
     private float measuredWidth, measuredHeight;
@@ -134,7 +136,19 @@ public class PictureView extends UIElement implements Measurable {
         paintedScale = canvas.deviceScale() * zoom;
         paintedWidth = Math.max(1, Math.round(box.width() * paintedScale));
         paintedHeight = Math.max(1, Math.round(box.height() * paintedScale));
+        int pending = canvas.picturesPending();
         canvas.picture(p, 0f, 0f, box.width(), box.height(), zoom);
+        paintedEmpty = canvas.picturesPending() > pending;
+    }
+
+    /**
+     * Whether it shows nothing yet: laid out with no size (a picture sized by itself that has not measured, or whose
+     * measure layout has not laid out), or last painted while its picture held nothing, a paint kept until the picture
+     * moves. What a screen holding its first frame asks.
+     */
+    public boolean waiting() {
+        Box laid = box();
+        return picture != null && laid != null && (laid.width() <= 0f || laid.height() <= 0f || paintedEmpty);
     }
 
     /** The picture's natural size at the zoom; none (0) where it has none, and its sheet sizes it. */

@@ -1230,6 +1230,8 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
   16 colours as `::highlight(mc-gold)` and the rest) or `NONE`. `ItemTooltips.attach(card, stack)` puts one on anything.
 - `:blank` when it shows nothing; an `ItemSlot` is `:disabled` where its container slot cannot be taken.
 - `ContainerView.of(element)` follows the open menu from any document while `element` is in one: a HUD's fuel gauge.
+- **A game screen opens drawn**, as vanilla's does: its first frames are held, the game showing through, until every
+  picture it shows can draw (half a second at most). Chromium's paint holding; `CgUiViewport.Content.holds` is the hook.
 - The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a
   whole vanilla screen on it.
 

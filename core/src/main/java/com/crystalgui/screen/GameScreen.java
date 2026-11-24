@@ -14,6 +14,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
@@ -78,6 +79,23 @@ final class GameScreen {
         }
     };
 
+    /** Longest a screen's first frame waits for its pictures. */
+    private static final long HOLD_NANOS = 500_000_000L;
+
+    /** Paint holding, on the document thread: when the first held frame was, and whether a frame has shown. */
+    private long holdingSince;
+    private boolean contentful;
+
+    // A picture this frame painted with nothing, or a view still showing nothing (unsized, or its empty paint kept).
+    // Only while holding, so the walk's allocation is the first frames'
+    private boolean pending(CgUiPaintContext ctx) {
+        if (ctx.canvas().picturesPending() > 0) return true;
+        for (UIElement e : root.querySelectorAll("*")) {
+            if (e instanceof PictureView v && v.waiting()) return true;
+        }
+        return false;
+    }
+
     /** Builds the document and sends the kind's builder to it. Render thread. */
     GameScreen(ScreenKind kind) {
         this.kind = kind;
@@ -109,6 +127,17 @@ final class GameScreen {
             @Override
             public void paint(CgUiPaintContext ctx) {
                 document.paint(ctx);
+            }
+
+            // Chromium's paint holding: until a frame shows every picture it asks for, what was there stays, as
+            // vanilla's screen opens with its items drawn; a picture that never comes releases it after HOLD_NANOS
+            @Override
+            public boolean holds(CgUiPaintContext ctx) {
+                if (contentful) return false;
+                long now = System.nanoTime();
+                if (holdingSince == 0L) holdingSince = now;
+                if (!pending(ctx) || now - holdingSince > HOLD_NANOS) contentful = true;
+                return !contentful;
             }
 
             @Override

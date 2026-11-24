@@ -231,8 +231,7 @@ abstract class DocumentThread implements UIDocument.Owner {
                 UiThread.exitHost();
             }
             shown = commit;
-            viewport.show(stage, commit);
-            return true;
+            return viewport.show(stage, commit);
         }
 
         @Override
@@ -294,8 +293,7 @@ abstract class DocumentThread implements UIDocument.Owner {
                       CgUiViewport.Content content, int held, @Nullable Runnable delivery) {
             UiCommit commit = ask(() -> viewport.recordOnDocument(held, delivery, content, deltaSeconds, width, height));
             shown = commit;
-            viewport.show(stage, commit);
-            return true;
+            return viewport.show(stage, commit);
         }
 
         @Override
@@ -403,7 +401,9 @@ abstract class DocumentThread implements UIDocument.Owner {
                       CgUiViewport.Content content, int held, @Nullable Runnable delivery) {
             viewport.reconcileHeld(held);
             boolean moves = compositesMotion();
-            boolean shown = queue.present(stage, viewport.presenter(), commit -> moves && motion.move(commit)) != null;
+            UiCommit presented = queue.present(stage, viewport.presenter(), commit -> moves && motion.move(commit));
+            // A commit with no frame (nothing painted, or held) shows nothing
+            boolean shown = presented != null && presented.frame() != null;
             motion.presented(System.nanoTime());
             lastContent = content;
             lastWidth = width;

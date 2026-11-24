@@ -264,6 +264,11 @@ public class ItemView extends UIElement {
         return this;
     }
 
+    /** The icon's version its last paint showed; {@code Long.MIN_VALUE} before one. */
+    public long paintedVersion() {
+        return icon.paintedVersion();
+    }
+
     /** The stack shown now: one of the alternatives, or empty. */
     public CgItemStack shown() {
         return shown;

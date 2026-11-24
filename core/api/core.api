@@ -14845,6 +14845,7 @@ com/crystalgui/viewport/CgUiViewport$Content
   access public,abstract,interface
   extends java/lang/Object
   method public failed (Ljava/lang/Throwable;)V
+  method public holds (Lcom/crystalgui/render/CgUiPaintContext;)Z
   method public readouts (Lcom/crystalgui/viewport/Readouts;)V
   method public,abstract frame (FII)Z
   method public,abstract paint (Lcom/crystalgui/render/CgUiPaintContext;)V
@@ -16930,6 +16931,7 @@ com/crystalgui/widget/game/ItemView
   method public isBlank ()Z
   method public items ()Lcom/crystalgui/core/property/Property;
   method public overlay ()Lcom/crystalgui/core/property/Property;
+  method public paintedVersion ()J
   method public shown ()Lcom/crystalgraphics/mc/item/CgItemStack;
   method public tooltip ()Lcom/crystalgui/core/property/Property;
   method public tooltipLines (Ljava/util/function/Consumer;)Lcom/crystalgui/widget/game/ItemView;
@@ -16955,6 +16957,7 @@ com/crystalgui/widget/game/PictureView
   method public paintsDynamically ()Z
   method public picture ()Lcom/crystalgraphics/api/canvas/CgPicture;
   method public picture (Lcom/crystalgraphics/api/canvas/CgPicture;)Lcom/crystalgui/widget/game/PictureView;
+  method public waiting ()Z
   method public zoom (F)Lcom/crystalgui/widget/game/PictureView;
 com/crystalgui/widget/game/SlotRole
   access public,final,enum

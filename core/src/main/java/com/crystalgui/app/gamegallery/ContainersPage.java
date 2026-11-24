@@ -195,9 +195,12 @@ final class ContainersPage extends UIElement {
         }
         long version = watched.version();
         if (glint) {
-            // A glint is drawn again every frame: two redraws after the book is first seen
+            // A glint is drawn again every frame: two redraws after the book is first seen, and the view painted again at
+            // one, which only the page's window walking its kept layer again does
             if (watchedVersion < 0) watchedVersion = version;
-            else if (version >= watchedVersion + 2) return Result.pass("the clock turned with the time and the book's glint moved");
+            else if (version >= watchedVersion + 2 && view.paintedVersion() > watchedVersion) {
+                return Result.pass("the clock turned with the time, the book's glint moved and its window painted it again");
+            }
             return frame - watchFrom < SETTLE ? null : Result.fail("the book's glint was not drawn again in " + SETTLE + " frames");
         }
         if (version != watchedVersion && !timeAsked) {
