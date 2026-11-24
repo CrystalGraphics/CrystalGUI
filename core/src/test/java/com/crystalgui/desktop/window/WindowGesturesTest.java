@@ -636,7 +636,7 @@ public class WindowGesturesTest extends UiDocumentTestBase {
      */
     private float[] captionCentreOf(WindowFrame target) {
         Box bar = target.titleBar().box();
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         return new float[] {
                 bar.worldX() / scale + bar.width() / 2f,
                 bar.worldY() / scale + bar.height() / 2f

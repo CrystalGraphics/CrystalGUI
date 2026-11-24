@@ -42,7 +42,7 @@ public class FocusVisibleTest extends UiDocumentTestBase {
         root = new UIElement().layout(l -> l.width(400).height(400));
         for (UIElement child : children) root.append(child);
         document.append(root);
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         frame();
     }
 

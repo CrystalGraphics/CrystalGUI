@@ -122,7 +122,7 @@ public class ToolWindowFloatTest extends UiDocumentTestBase {
         // owner, so `box.x()` is an offset within that window and pressing it aims somewhere near the
         // top-left of the desktop -- the press lands on bare surface and nothing is focused, which
         // reads as the focus delegate not running.
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         pressAt(box.worldX() / scale + box.width() / 2f, box.worldY() / scale + 8f);
     }
 

@@ -42,7 +42,7 @@ public class SplitViewDragTest extends UiDocumentTestBase {
         root.append(split);
 
         document.append(root);
-        document.boxes().setUiScale(uiScale);
+        document.styles().setZoom(uiScale, 1f);
         document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:ore"));
 
         frame();

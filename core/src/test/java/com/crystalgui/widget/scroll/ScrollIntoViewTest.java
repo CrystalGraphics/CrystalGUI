@@ -100,7 +100,7 @@ public class ScrollIntoViewTest extends UiDocumentTestBase {
      */
     @Test
     public void aScaledSurfaceScrollsNeitherTooMuchNorAVisibleRow() {
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         frame();
         view.box().setScroll(0f, 0f);
         row(1).box().scrollIntoView();

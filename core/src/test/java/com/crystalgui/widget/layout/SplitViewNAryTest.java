@@ -37,7 +37,7 @@ public class SplitViewNAryTest extends UiDocumentTestBase {
         document.append(root);
         // The old UIWindow defaulted to uiScale 2 and this test's arithmetic was written against
         // that; UiDocumentTestBase sets none, so saying it is what keeps the drag distances honest.
-        document.boxes().setUiScale(UI_SCALE);
+        document.styles().setZoom(UI_SCALE, 1f);
         document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:ore"));
         frame();
         return split;

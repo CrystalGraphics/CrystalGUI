@@ -173,7 +173,7 @@ public class GameScreenTest {
             assertTrue(slot.hasClass(InventoryScreen.SLOT));
         }
         assertNull(document.getElementById(InventoryScreen.slotId(46)));
-        assertEquals("pinned, whatever the preference", 1f, document.boxes().uiScale(), 0f);
+        assertEquals("pinned, whatever the preference", 1f, document.styles().layoutZoom(), 0f);
         screen.viewport().document().update(1280f, 720f);
         UIElement first = document.getElementById(InventoryScreen.slotId(9));
         float unit = 3f;   // a vanilla GUI unit: 3 screen pixels, the scale being pinned to 1

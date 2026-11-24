@@ -90,7 +90,7 @@ final class DesktopRehearsal {
 
     private static Desktop build() {
         UIDocument document = new UIDocument();
-        document.boxes().setUiScale(UiScale.desktop());
+        document.styles().setZoom(UiScale.desktop(), 1f);
         UiThemeManager.getInstance().installInto(document.styles());
         Desktop desktop = Desktop.of(document);
         desktop.addWindow(new WindowFrame("Warm-up"));

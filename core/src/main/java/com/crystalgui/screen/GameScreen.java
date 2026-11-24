@@ -84,13 +84,12 @@ final class GameScreen {
                 ? CgUiViewport.Threading.INLINE : CgUiViewport.Threading.fromFlags(), "screen:" + kind.id());
         context = new ScreenContext(this, kind, document, root);
         scale = kind.uiScale() > 0f ? null : UiScale.bind(document, kind.id());
-        if (kind.uiScale() > 0f) document.execute(() -> document.boxes().setUiScale(kind.uiScale()));
+        if (kind.uiScale() > 0f) document.execute(() -> document.styles().setZoom(kind.uiScale(), 1f));
         viewport.onFault(this::fault);
         content = new CgUiViewport.Content() {
             @Override
             public boolean frame(float deltaSeconds, int width, int height) {
-                float uiScale = document.boxes().uiScale();
-                document.frame(deltaSeconds, width / uiScale, height / uiScale);
+                document.frame(deltaSeconds, width, height);
                 return true;
             }
 

@@ -95,8 +95,8 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     }
 
     private static float[][] rectangles(Box layer) {
-        // A box's world position is in surface pixels and its size is logical: the position is converted first.
-        float scale = layer.tree().uiScale();
+        // A box's world position is in device pixels and its size in its CSS pixels: the position is converted first.
+        float scale = layer.zoom();
         List<Box> popups = layer.children();
         float[][] out = new float[popups.size()][];
         for (int i = 0; i < out.length; i++) {

@@ -10,6 +10,7 @@ import org.joml.Vector2f;
 import com.crystalgui.graph.EdgeData;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.graph.PortRef;
+import com.crystalgui.ui.box.Box;
 
 /**
  * Every wire on a graph: what may be joined, what joining does, and how one comes apart.
@@ -249,8 +250,9 @@ final class GraphWires {
      * border's behaviour under scale — until it would stop being a line at all; see
      * {@link #MIN_DEVICE_HALF_WIDTH}. */
     float width() {
+        Box box = view.box();
         UIDocument doc = view.document();
-        float deviceScale = doc == null ? 1f : doc.boxes().uiScale();
+        float deviceScale = box != null ? box.zoom() : doc == null ? 1f : doc.styles().layoutZoom();
         float onScreen = Math.max(1e-4f, deviceScale * Math.max(1e-4f, view.getZoom()));
         return Math.max(baseWidth, MIN_DEVICE_HALF_WIDTH / onScreen);
     }

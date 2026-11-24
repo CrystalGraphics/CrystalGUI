@@ -36,7 +36,7 @@ public class TooltipTest extends UiDocumentTestBase {
 
     private void attach() {
         document.append(root);
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         settle();
     }
 

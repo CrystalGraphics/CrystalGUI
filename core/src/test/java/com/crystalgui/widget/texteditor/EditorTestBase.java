@@ -310,7 +310,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
         settle();
         editor.updateWindow();
         settle();
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         var point = editor.buffer().offsetToPoint(offset);
         float y = editor.box().y() + point.row() * editor.lineHeight() + 2f;
         // X FROM THE EDITOR'S OWN HIT TESTING, not from a per-character guess.
@@ -378,7 +378,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
     }
 
     protected void pressAt(int x, int y) {
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         int px = Math.round((editor.box().x() + x) * scale);
         int py = Math.round((editor.box().y() + y) * scale);
         input.consumeMouseEvent(new CgSystemInput.Mouse.Event(px, py, 0, 0, 0, true, 0f, 10L));
@@ -428,7 +428,7 @@ public abstract class EditorTestBase extends UiDocumentTestBase {
         // SCALED SCREEN COORDINATES. MouseEvent positions are what consumeMouseEvent produces, which is
         // layout * uiScale -- see pressAt. Passing editor-relative layout coordinates lands the press on
         // whatever row that happens to be, which is how this helper first "proved" the wrong thing.
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         float x = (caret.box().x() + 2f) * scale;
         float y = (caret.box().y() + 1f) * scale;
         var press = new com.crystalgui.ui.event.MouseEvent.Down(editor,

@@ -114,11 +114,12 @@ public final class Drag implements InputMode {
         this.activated = this.threshold <= 0f;
     }
 
-    /** What a logical distance is worth on this surface. One, for a source that is in no document yet. */
+    /** Device pixels per CSS pixel of {@code source}: its box's zoom. One, for a source that is in no document yet. */
     private static float uiScaleOf(UIElement source) {
+        Box box = source.box();
+        if (box != null) return box.zoom();
         UIDocument window = source.document();
-        float scale = window == null ? 1f : window.boxes().uiScale();
-        return scale > 0f ? scale : 1f;
+        return window == null ? 1f : window.styles().layoutZoom();
     }
 
     /** A positional drag: no payload, no threshold, live from the first movement. */

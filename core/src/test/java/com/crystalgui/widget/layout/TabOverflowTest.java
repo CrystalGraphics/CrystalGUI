@@ -100,7 +100,7 @@ public class TabOverflowTest extends UiDocumentTestBase {
     /** Selecting a tab in full view leaves the strip where it is, at any uiScale; a cut tab comes just into view. */
     @Test
     public void selectingATabScrollsOnlyWhenItIsCut() {
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         TabView tabs = strip(TabView.TabOverflow.SCROLL);
         tabs.rail().box().setScroll(40f, 0f);
         frame();

@@ -2920,10 +2920,10 @@ public class CgUiGalleryScene extends UiDocumentScene {
     protected void paintOver(CgUiPaintContext context) {
         Tab selected = pages.getSelectedTab();
         context.canvas().textDraw().at(0, 0)
-                .text(String.format("Gallery — page=%s   theme=%s   uiScale=%.2f (Ctrl+= Ctrl+-)   clicks=%d   slider=%.0f",
+                .text(String.format("Gallery — page=%s   theme=%s   zoom=%.2f (Ctrl+= Ctrl+-)   clicks=%d   slider=%.0f",
                         selected == null ? "none" : selected.getText(),
                         oreOn ? "ore" : "default",
-                        document().boxes().uiScale(),
+                        document().styles().layoutZoom(),
                         buttonClicks,
                         continuous.getValue()))
                 .font(context.getFont().atSize(28)).submit();

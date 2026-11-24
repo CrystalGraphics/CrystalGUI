@@ -44,7 +44,7 @@ public class QuickFixBulbTest extends UiDocumentTestBase {
         root.append(editor);
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         settle();
     }
 

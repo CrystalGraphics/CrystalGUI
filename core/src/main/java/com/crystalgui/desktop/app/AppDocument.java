@@ -182,12 +182,22 @@ public final class AppDocument {
      * window it belongs to. 0 until a window has been sized.
      */
     public float windowWidth() {
-        return windowWidth / document.boxes().uiScale();
+        return windowWidth / document.styles().layoutZoom();
+    }
+
+    /** The followed window's client area in device pixels, what the document is framed at; 0 before it has one. */
+    public float windowDeviceWidth() {
+        return windowWidth;
+    }
+
+    /** @see #windowDeviceWidth */
+    public float windowDeviceHeight() {
+        return windowHeight;
     }
 
     /** @see #windowWidth */
     public float windowHeight() {
-        return windowHeight / document.boxes().uiScale();
+        return windowHeight / document.styles().layoutZoom();
     }
 
     /**
@@ -361,7 +371,7 @@ public final class AppDocument {
         }
         if (receiver != null) {
             Vector2f local = portal.toLocal(x, y);
-            float scale = shell.boxes().uiScale();
+            float scale = zoomOf(portal);
             float at = local.x * scale, down = local.y * scale;
             if (released) {
                 crossing = null;
@@ -500,6 +510,14 @@ public final class AppDocument {
         return stoppedWorking;
     }
 
+    /** Device pixels per CSS pixel of {@code node}: its box's zoom, or its document's before it has one. */
+    static float zoomOf(UIElement node) {
+        Box box = node.box();
+        if (box != null) return box.zoom();
+        UIDocument document = node.document();
+        return document == null ? 1f : document.styles().layoutZoom();
+    }
+
     /** The shell's thread: dims or restores the windows to match what the document is doing. */
     void showHealth() {
         ghost = health.state() != AppHealth.State.RESPONDING ? "(Not responding)"
@@ -524,7 +542,7 @@ public final class AppDocument {
     /** The document's thread, after each commit: tells the windows whose client changed. */
     public void committed() {
         health.committed();
-        scale = document.boxes().uiScale();
+        scale = document.styles().layoutZoom();
         caret = document.input().textInputArea();
         for (ClientRoot client : clients) client.committed();
         PopupLayer layer = popups();

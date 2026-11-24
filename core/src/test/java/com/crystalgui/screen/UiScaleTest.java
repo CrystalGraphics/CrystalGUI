@@ -34,22 +34,22 @@ public class UiScaleTest extends UiDocumentTestBase {
     public void aBoundDocumentFollowsItsApplicationsZoomAndTheDesktopsScale() {
         Connection follow = UiScale.bind(document, APP);
         frame();
-        assertEquals(1f, document.boxes().uiScale(), 0f);
+        assertEquals(1f, document.styles().layoutZoom(), 0f);
         assertEquals(APP, UiScale.appOf(document));
 
         UiScale.zoomIn(APP);
         assertEquals("the zoom is stored", 1.1f, Preferences.current().zoom(APP), 1e-6f);
         assertEquals("and multiplied in", 1.1f, UiScale.of(APP), 1e-6f);
         frame();
-        assertEquals("and heard by the document", 1.1f, document.boxes().uiScale(), 1e-6f);
+        assertEquals("and heard by the document", 1.1f, document.styles().layoutZoom(), 1e-6f);
 
         Preferences.update(p -> p.withDesktopScale(2f));
         frame();
-        assertEquals("the two multiply", 2.2f, document.boxes().uiScale(), 1e-5f);
+        assertEquals("the two multiply", 2.2f, document.styles().layoutZoom(), 1e-5f);
 
         UiScale.resetZoom(APP);
         frame();
-        assertEquals(2f, document.boxes().uiScale(), 0f);
+        assertEquals(2f, document.styles().layoutZoom(), 0f);
         assertNull("a reset zoom is no entry at all", Preferences.current().asMap().get("appearance.zoom." + APP));
         follow.disconnect();
     }

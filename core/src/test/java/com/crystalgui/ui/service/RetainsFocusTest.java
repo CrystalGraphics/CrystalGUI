@@ -53,7 +53,7 @@ public class RetainsFocusTest extends UiDocumentTestBase {
         root.append(clickable);
 
         document.append(root);
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         frame();
 
         document.focus().requestFocus(field);

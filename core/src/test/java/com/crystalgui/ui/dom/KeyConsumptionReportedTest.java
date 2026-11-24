@@ -38,7 +38,7 @@ public class KeyConsumptionReportedTest extends UiDocumentTestBase {
         focusable.setFocusPolicy(FocusPolicy.FOCUSABLE);
         root.append(focusable);
         document.append(root);
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         frame();
         document.focus().requestFocus(focusable);
         frame();

@@ -114,7 +114,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
     private void fit() {
         UIDocument document = document();
         if (document == null || deviceWidth <= 0f) return;
-        float scale = document.boxes().uiScale(), width = deviceWidth / scale, height = deviceHeight / scale;
+        float scale = document.styles().layoutZoom(), width = deviceWidth / scale, height = deviceHeight / scale;
         if (width == laidWidth && height == laidHeight) return;
         laidWidth = width;
         laidHeight = height;

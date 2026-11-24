@@ -158,8 +158,9 @@ public final class UiScale {
     }
 
     private static void apply(UIDocument document, @Nullable String app) {
-        float scale = of(app);
-        if (document.boxes().uiScale() != scale) document.boxes().setUiScale(scale);
+        // As Blink's frame zoom factors: the device part (screen and desktop) and the page's
+        float device = desktop();
+        document.styles().setZoom(device, of(app) / device);
     }
 
     private static float readOverride() {

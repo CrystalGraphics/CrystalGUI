@@ -142,7 +142,7 @@ public class CgUiTextGammaScene extends UiDocumentScene {
 
     private void setScale(float scale) {
         this.scale = scale;
-        document().boxes().setUiScale(scale);
+        document().styles().setZoom(scale, 1f);
     }
 
     @Override

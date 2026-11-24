@@ -34,7 +34,7 @@ public class DialogManagerTest extends UiDocumentTestBase {
 
         document.append(root);
 
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
  // uiScale 2
         settle();
         input = document.input();

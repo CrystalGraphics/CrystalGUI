@@ -166,7 +166,8 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * never having been advanced.</p>
      */
     protected final void frame(float deltaSeconds) {
-        document.frame(deltaSeconds, viewportW, viewportH);
+        float zoom = document.styles().layoutZoom();
+        document.frame(deltaSeconds, viewportW * zoom, viewportH * zoom);
     }
 
     /**
@@ -176,6 +177,9 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      * fills the VIEWPORT and not whatever wrapper a fixture happened to build. A test that wraps its
      * content in a 400x300 node and then asserts the desktop is 400 wide is asserting against the
      * wrong box, and gets the viewport's 800 instead.</p>
+     *
+     * <p>In the root's CSS pixels: the fixture frames at this times the document's zoom, as a window whose CSS
+     * viewport is fixed.</p>
      */
     protected final void viewport(float width, float height) {
         viewportW = width;
@@ -187,7 +191,8 @@ public abstract class UiDocumentTestBase extends UiTestBase {
 
     /** Layout only — no motion, no input. For a geometry assertion that should not need a frame. */
     protected final void layoutOnly() {
-        document.layout(viewportW, viewportH);
+        float zoom = document.styles().layoutZoom();
+        document.layout(viewportW * zoom, viewportH * zoom);
     }
 
     protected final void move(float x, float y) {
@@ -277,7 +282,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
      */
     protected final int[] centreOf(UIElement node) {
         Box box = boxOf(node);
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         return new int[]{
                 Math.round(box.worldX() + box.width() / 2f * scale),
                 Math.round(box.worldY() + box.height() / 2f * scale)
@@ -286,7 +291,7 @@ public abstract class UiDocumentTestBase extends UiTestBase {
 
     /** The document's scale, so a test can express a distance in surface pixels without pinning it. */
     protected final float uiScale() {
-        return document.boxes().uiScale();
+        return document.styles().layoutZoom();
     }
 
     /**

@@ -139,7 +139,7 @@ final class PopupPortal extends UIElement {
             slotsFor(new float[0][]);
             return;
         }
-        float scale = shell.boxes().uiScale();
+        float scale = shell.styles().layoutZoom();
         units = scale / appDocument.scale();
         // A box's world position is in surface pixels and a style's left and top are logical: the window's is converted.
         // The popups' rectangles are the application's, in its units
@@ -187,7 +187,7 @@ final class PopupPortal extends UIElement {
         UIDocument shell = document();
         if (shell == null) return;
         Vector2f local = toLocal(at.x(), at.y());
-        float scale = shell.boxes().uiScale();
+        float scale = AppDocument.zoomOf(this);
         appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round((local.x + originX) * scale),
                 Math.round((local.y + originY) * scale), 0, 0, button, pressed, wheel, System.currentTimeMillis()));
     }

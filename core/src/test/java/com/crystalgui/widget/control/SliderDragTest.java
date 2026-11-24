@@ -40,7 +40,7 @@ public class SliderDragTest extends UiDocumentTestBase {
         document.removeAll();
         slider = new Slider();
         document.append(slider);
-        document.boxes().setUiScale(uiScale);
+        document.styles().setZoom(uiScale, 1f);
         document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:ore"));
 
         frame();
@@ -176,7 +176,7 @@ public class SliderDragTest extends UiDocumentTestBase {
 
         assertTrue(slider.containsSurfacePoint(localCentreX * 2f, localCentreY * 2f));
 
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         frame();
 
         assertTrue("hit-testing did not follow the new scale",

@@ -957,9 +957,9 @@ public final class Box {
         for (Box ancestor = host(); ancestor != null; ancestor = ancestor.host()) {
             if (!ancestor.clips()) continue;
             if (reach == Reach.NEAREST && ancestor != nearestClipping()) break;
-            // IN THE ANCESTOR'S OWN SPACE, where this box's width and the ancestor's are in the same units. World
-            // positions carry the surface's uiScale and sizes do not, so comparing the two revealed a box that was
-            // already in view -- by exactly how far it sat from the ancestor, times the scale less one.
+            // IN THE ANCESTOR'S OWN SPACE, its CSS pixels, where this box's size is converted from device pixels at the
+            // ancestor's zoom. Comparing world positions, which are device pixels, against sizes revealed a box already
+            // in view -- by exactly how far it sat from the ancestor, times the scale less one.
             FloatRect b = ancestor.border();
             float viewLeft = b.left;
             float viewTop = b.top;
@@ -969,8 +969,8 @@ public final class Box {
             Vector2f origin = originIn(this, ancestor);
             float left = origin.x + shiftX;
             float top = origin.y + shiftY;
-            float right = left + width;
-            float bottom = top + height;
+            float right = left + width / ancestor.zoom;
+            float bottom = top + height / ancestor.zoom;
 
             float dx = 0f, dy = 0f;
             if (right > viewRight) dx = right - viewRight;

@@ -77,7 +77,7 @@ public final class DragGhostPresenter implements DragPresenter {
         Box top = box == null ? null : box.host();
         if (top == null) return false;
         Vector4f p = new Vector4f(surfaceX, surfaceY, 0f, 1f).mul(top.worldToLocal());
-        float scale = Math.max(0.01f, document.boxes().uiScale());
+        float scale = top.zoom();
         box.setTransform(Transform.translate(p.x - preview.grabX() / scale, p.y - preview.grabY() / scale));
         return true;
     }

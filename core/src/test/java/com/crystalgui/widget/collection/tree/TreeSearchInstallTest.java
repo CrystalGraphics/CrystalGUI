@@ -88,7 +88,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         document.styleEngine().addStylesheet(StyleSheet.parse(
                 "text::highlight(find-match) { background-color: #C8873C; }"));
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         settle();
 
         search = TreeSearch.installOn(tree, host, TreeSearch.byText(s -> s), item -> { });
@@ -182,7 +182,7 @@ public class TreeSearchInstallTest extends UiDocumentTestBase {
         nestedHost.append(nestedTree);
         document.append(nestedHost);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.boxes().setUiScale(1f);
+        document.styles().setZoom(1f, 1f);
         settle();
 
         TreeSearch<String> nestedSearch =

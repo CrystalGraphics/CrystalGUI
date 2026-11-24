@@ -168,8 +168,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
 
     // The application's units in one of the shell's: its document keeps a zoom of its own
     private float units() {
-        UIDocument shell = document();
-        return shell == null ? 1f : shell.boxes().uiScale() / appDocument.scale();
+        return AppDocument.zoomOf(this) / appDocument.scale();
     }
 
     /** The client this shows. */
@@ -180,10 +179,10 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     @Override
     public void paintContent(CgUiPaintContext ctx, Box box) {
         BoxTree shell = document().boxes();
-        client.reserve((int) Math.ceil(shell.viewportWidth() * shell.uiScale()),
-                (int) Math.ceil(shell.viewportHeight() * shell.uiScale()));
-        // The slot's device pixels: the client divides by its own scale as it lays out, so a zoom resizes it that frame
-        float width = box.width() * shell.uiScale(), height = box.height() * shell.uiScale();
+        client.reserve((int) Math.ceil(shell.viewportWidth()), (int) Math.ceil(shell.viewportHeight()));
+        // The slot's device pixels: the client divides by its own zoom as it lays out, so a zoom resizes it that frame
+        float s = box.zoom();
+        float width = box.width() * s, height = box.height() * s;
         if (width != sentWidth || height != sentHeight) {
             sentWidth = width;
             sentHeight = height;
@@ -192,7 +191,6 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
-        float s = shell.uiScale();
         if (picture != null) picture.drawPicture(ctx, 0f, 0f, picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, box.width(), box.height());
@@ -240,7 +238,7 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             if (under != null) target = under;
         }
         Vector2f local = target.toLocal(at.x(), at.y());
-        float scale = shell.boxes().uiScale();
+        float scale = AppDocument.zoomOf(target);
         appDocument.aim(target.client);
         appDocument.mouse(new CgSystemInput.Mouse.Event(Math.round(local.x * scale), Math.round(local.y * scale), 0, 0,
                 button, pressed, wheel, System.currentTimeMillis()));

@@ -59,7 +59,7 @@ public class GraphEditingTest extends UiDocumentTestBase {
         root.append(graph);
 
         document.append(root);
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
         frame();
     }

@@ -46,10 +46,8 @@ final class DesktopContent implements CgUiViewport.Content {
         desktop.setCoversSurface(mode.coversSurface());
         if (mode == CgUiScreen.Mode.NONE) return false;
         if (!mode.coversSurface() && desktop.parent() == null) return false;
-        // SURFACE pixels in, LOGICAL units to lay out in: the scale lives on the box tree's root transform and nowhere
-        // else, so this is the only division and painting picks it up from the matrix it already reads.
-        float scale = document.boxes().uiScale();
-        document.frame(deltaSeconds, width / scale, height / scale);
+        // The surface's device pixels: the document's zoom is its style's, laid out in device pixels
+        document.frame(deltaSeconds, width, height);
         return true;
     }
 

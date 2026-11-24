@@ -23,7 +23,7 @@ import com.crystalgui.ui.dom.UIElement;
 public class DragThresholdScalesTest extends UiDocumentTestBase {
 
     private Drag dragFrom(float scale) {
-        document.boxes().setUiScale(scale);
+        document.styles().setZoom(scale, 1f);
         UIElement source = new UIElement();
         document.append(source);
         frame();
@@ -72,7 +72,7 @@ public class DragThresholdScalesTest extends UiDocumentTestBase {
      */
     @Test
     public void aPositionalDragIsStillLiveImmediately() {
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         UIElement source = new UIElement();
         document.append(source);
         frame();

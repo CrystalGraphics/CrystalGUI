@@ -341,7 +341,7 @@ public class TableViewTest extends UiDocumentTestBase {
     /** A real press+release at the centre of a header cell, through hit-testing. */
     private void clickHeader(int columnIndex) {
         UIElement cell = headerCell(columnIndex);
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         int x = Math.round(cell.box().worldX() + cell.box().width() / 2f * scale);
         int y = Math.round(cell.box().worldY() + cell.box().height() / 2f * scale);
 

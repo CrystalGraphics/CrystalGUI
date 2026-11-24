@@ -335,12 +335,12 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /** A window is at most the desktop: its surface is made that size once, so a resize never reallocates it. */
     @Override
     public int reserveWidth() {
-        return (int) Math.ceil(document().boxes().viewportWidth() * document().boxes().uiScale());
+        return (int) Math.ceil(document().boxes().viewportWidth());
     }
 
     @Override
     public int reserveHeight() {
-        return (int) Math.ceil(document().boxes().viewportHeight() * document().boxes().uiScale());
+        return (int) Math.ceil(document().boxes().viewportHeight());
     }
 
     /** What wants its picture: a thumbnail showing it. A window minimising wants it too. */

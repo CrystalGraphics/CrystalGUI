@@ -168,7 +168,7 @@ public final class AppWindow {
         WindowBounds outer = frame.bounds(fallbackWidth, fallbackHeight);
         // The client's size is in its document's units, which keep a zoom of their own
         UIDocument shell = frame.document();
-        float units = document == null || shell == null ? 1f : shell.boxes().uiScale() / document.scale();
+        float units = document == null || shell == null ? 1f : shell.styles().layoutZoom() / document.scale();
         float cw = document == null ? 0f : document.windowWidth() / units, ch = document == null ? 0f : document.windowHeight() / units;
         if (cw <= 0f || ch <= 0f || cw > outer.width() || ch > outer.height()) return outer;
         float side = (outer.width() - cw) / 2f;

@@ -4993,6 +4993,8 @@ com/crystalgui/desktop/app/AppDocument
   method public removeClient (Lcom/crystalgui/desktop/app/ClientRoot;)V
   method public run (Ljava/lang/Runnable;)V
   method public showPopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public windowDeviceHeight ()F
+  method public windowDeviceWidth ()F
   method public windowHeight ()F
   method public windowWidth ()F
 com/crystalgui/desktop/app/AppDocument$Backend

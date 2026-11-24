@@ -59,7 +59,7 @@ public class ScrollerDragTest extends UiDocumentTestBase {
         root.append(view);
 
         document.append(root);
-        document.boxes().setUiScale(uiScale);
+        document.styles().setZoom(uiScale, 1f);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
 
         frame();
@@ -605,7 +605,7 @@ public class ScrollerDragTest extends UiDocumentTestBase {
         root.append(view);
 
         document.append(root);
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
 
         frame();

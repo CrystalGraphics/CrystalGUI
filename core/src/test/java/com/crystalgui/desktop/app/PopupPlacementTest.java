@@ -76,11 +76,11 @@ public class PopupPlacementTest extends UiDocumentTestBase {
 
     private void openMenu(float workAreaHeight) {
         withDefaultStyles();
-        document.boxes().setUiScale(2f);
+        document.styles().setZoom(2f, 1f);
         Desktop desktop = Desktop.of(document);
         document.workArea().layout(l -> l.height(workAreaHeight));
         own = new UIDocument();
-        own.boxes().setUiScale(2f);
+        own.styles().setZoom(2f, 1f);
         own.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
         layer = new PopupLayer();
         own.useTopLayer(layer);
@@ -185,7 +185,7 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         for (int i = 0; i < 12; i++) frame();
         assertEquals("two popups are shown", 2, layer.rectangles().length);
         Box window = application.active().box();
-        float scale = document.boxes().uiScale();
+        float scale = document.styles().layoutZoom();
         float[] a = layer.rectangles()[0], b = layer.rectangles()[1];
         float gapX = ((a[0] + a[2]) / 2f + (b[0] + b[2]) / 2f) / 2f * scale;
         float gapY = ((a[1] + a[3]) / 2f + (b[1] + b[3]) / 2f) / 2f * scale;

@@ -163,9 +163,8 @@ public class CgUiTextStressScene extends UiDocumentScene {
             public boolean frame(float deltaSeconds, int width, int height) {
                 UIDocument document = document();
                 try (CgTrace.Zone ignored = CgTrace.zone(CgChannels.MISC, "document.paintFrame")) {
-                    float scale = document.boxes().uiScale();
-                    if (DRAW_LABELS) document.frame(deltaSeconds, width / scale, height / scale);
-                    else document.update(width / scale, height / scale);
+                    if (DRAW_LABELS) document.frame(deltaSeconds, width, height);
+                    else document.update(width, height);
                 }
                 return true;
             }

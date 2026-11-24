@@ -140,7 +140,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         }
 
         /**
-         * The whole document at its box tree's scale, with {@code beforePaint} run in its frame before the document
+         * The whole document at the surface's size, at its own zoom, with {@code beforePaint} run in its frame before the document
          * paints and {@code overlay} after; either null for none.
          */
         static Content whole(UIDocument document, @Nullable Consumer<CgUiPaintContext> beforePaint,
@@ -148,8 +148,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
             return new Content() {
                 @Override
                 public boolean frame(float deltaSeconds, int width, int height) {
-                    float scale = document.boxes().uiScale();
-                    document.frame(deltaSeconds, width / scale, height / scale);
+                    document.frame(deltaSeconds, width, height);
                     return true;
                 }
 

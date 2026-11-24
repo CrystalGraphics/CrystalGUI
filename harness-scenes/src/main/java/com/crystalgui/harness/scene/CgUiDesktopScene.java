@@ -455,10 +455,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (PRESENT_AGAIN && frame.getFrameNumber() > 60 && frame.getFrameNumber() % 2 == 1) {
             long n = frame.getFrameNumber();
             ui.replaceNextFrame((stage, presenter) -> {
-                viewport.run(() -> {
-                    float scale = document.boxes().uiScale();
-                    document.frame(delta, w / scale, h / scale);
-                });
+                viewport.run(() -> document.frame(delta, w, h));
                 presenter.presentAgain(stage);
                 if (n == 101) ctx.getArtifactService().requestCapture("present-again");
             });
@@ -553,7 +550,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (followWindow == null || n < 90 || n > 135) return;
         if (n == 90) {
             float[] at = viewport.ask(() -> new float[] {followWindow.titleBar().box().worldX(), followWindow.titleBar().box().worldY(),
-                    followWindow.titleBar().box().height() * document.boxes().uiScale()});
+                    followWindow.titleBar().box().height() * followWindow.titleBar().box().zoom()});
             followX = Math.round(at[0] + 40f);
             followY = Math.round(at[1] + at[2] / 2f);
             followBusy = true;
@@ -696,7 +693,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             }
             ui.replaceNextFrame((stage, presenter) -> {
                 int moved = nodesWindow.box().movedNode(id), scrolled = nodesScroller.scrolledNode(id);
-                float scale = document.boxes().uiScale();
+                float scale = document.styles().layoutZoom();
                 shown.values().translate(moved, NODES_MOVE_X * scale, NODES_MOVE_Y * scale);
                 shown.values().translate(scrolled, 0f, -NODES_SCROLL * scale);
                 // NOT KEEPING requested textures: the scroll may be inside the window's surface, whose pass must run again.
@@ -855,7 +852,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
             @Override
             public void describeWindows() {
-                float scale = desktop.document().boxes().uiScale();
+                float scale = desktop.document().styles().layoutZoom();
                 for (WindowFrame each : desktop.windowManager().windows()) {
                     Box box = each.box();
                     if (box == null) continue;
@@ -1199,7 +1196,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
                 Box box = panel.strip().box();
                 float[] p = at(panel.strip(), 0.70f, 0.6f);
                 log("strip box: worldX " + box.worldX() + " worldY " + box.worldY() + " w " + box.width()
-                        + " h " + box.height() + " uiScale " + document.boxes().uiScale()
+                        + " h " + box.height() + " zoom " + box.zoom()
                         + " -> sent (" + p[0] + ", " + p[1] + ") -> toLocal " + panel.strip().toLocal(p[0], p[1]));
                 hover(panel.strip(), 0.70f, 0.6f);
             }
@@ -1940,9 +1937,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     /**
      * A point on {@code element} as a fraction of its box, in SURFACE pixels -- what Input receives.
      *
-     * <p>Through the box's own {@code localToWorld}, NOT {@code uiScale()}: this scene scales through
-     * the root transform, so {@code uiScale()} answers 1 while every matrix carries 2. Multiplying by
-     * the former sent every scripted click to half the distance it was aimed at.</p>
+     * <p>Through the box's own {@code localToWorld}, which carries its zoom: a point in its CSS pixels lands in
+     * device pixels whatever the document's zoom.</p>
      */
     private float[] at(UIElement element, float fx, float fy) {
         Box box = element == null ? null : element.box();
