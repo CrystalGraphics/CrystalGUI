@@ -22,8 +22,9 @@ import java.util.function.Function;
  *   <li>{@link #GRINDER}: one input that refuses stone, one output that takes nothing in, the player's inventory, a data
  *       slot; the default shift-click.</li>
  *   <li>{@link #VAULT}: 54 slots in vanilla's six-row chest screen, its slots bound by name. {@code shared} opens one
- *       vault for every player, its last slot refused by the server alone.</li>
- *   <li>{@link #ARCHIVE}: 81 slots paged 27 at a time by the menu's two buttons, the page a data slot.</li>
+ *       vault for every player, its last slot refused by the server alone; {@code shared-seal} ends it for all.</li>
+ *   <li>{@link #ARCHIVE}: 81 slots paged 27 at a time by the menu's two buttons, the page a data slot; a networked
+ *       window beside the slots ({@link ArchivePanel}) shows the page and goes back to the first.</li>
  * </ul>
  *
  * Registered only where a gauntlet plays them, or a dedicated server serving one is started with
@@ -51,6 +52,8 @@ public final class ContainerExamples {
     /** How many opens {@code shared-burst} sends in one tick. */
     public static final int BURST = 20;
     private static CgItemStorage SHARED;
+    /** The shared vault's validity, as a block broken under it would end it: {@code shared-seal} ends every viewer's. */
+    private static volatile boolean sealed;
     /** What marks each archive page's first slot, page 1's one, page 2's two, page 3's three. */
     public static final String[] PAGE_MARKS = {"minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot"};
 
@@ -109,13 +112,16 @@ public final class ContainerExamples {
                         .onButton(PREVIOUS, () -> page.start(Math.max(0, page.start() - PAGE)))
                         .onButton(NEXT, () -> page.start(Math.min(PAGE * (PAGES - 1), page.start() + PAGE)))
                         .data("page", () -> page.start() / PAGE + 1)
+                        .window(ArchivePanel.TYPE, page)
                         .show("Archive");
             }
             case "shared" -> {
                 // One vault for every player; its last slot refused by the server alone, which a client cannot predict
                 if (SHARED == null) SHARED = CgItemStorage.create(54);
+                sealed = false;
                 return VAULT.open(who).storage("vault", SHARED)
                         .refuse((slot, stack) -> slot == SHARED_REFUSED)
+                        .stillValid(() -> !sealed)
                         .show("Shared Vault");
             }
             default -> {
@@ -124,7 +130,7 @@ public final class ContainerExamples {
         }
     }
 
-    /** {@code /cgui-example <grinder|vault|archive|shared>}: opens it for the player who ran it; {@code fill} fills theirs. */
+    /** {@code /cgui-example <grinder|vault|archive|shared>}: opens it for the player who ran it; {@code fill} fills theirs, {@code shared-seal} ends the shared vault. */
     private static final class Command implements CgCommands.Contribution {
 
         @Override
@@ -155,6 +161,11 @@ public final class ContainerExamples {
                 UUID id = view.apply(ctx.getSource()).id();
                 if (id == null) return 0;
                 for (int i = 0; i < BURST; i++) if (!open(id, "shared")) return 0;
+                return 1;
+            }));
+            // The shared vault no longer valid: the game closes it for every viewer, as for a broken block
+            root.then(LiteralArgumentBuilder.<S>literal("shared-seal").executes(ctx -> {
+                sealed = true;
                 return 1;
             }));
             // The player's hotbar as the multiplayer test needs it, without an operator's /item: cobblestone, then stone

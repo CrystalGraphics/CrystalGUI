@@ -596,6 +596,7 @@ public final class CgUiScreen {
         made.useLocalWorld(state::localWorldDirectory);
         DesktopWindowMount mount = new DesktopWindowMount(built, () -> appDocuments.openServer("connection"));
         mount.useScreens(new ServerScreens());
+        mount.useContainers(ContainerParts.INSTANCE);
         // WHERE A SERVER'S WINDOW IS OFFERED FIRST: the primary application takes what it recognises and hands the
         // rest back, so a client with it closed still gets every window.
         DesktopConnection wire = new DesktopConnection(built, mount, () -> {

@@ -4,6 +4,14 @@ import com.crystalgraphics.mc.container.CgItemStorage;
 import com.crystalgraphics.mc.container.CgMenus;
 import com.crystalgraphics.mc.container.ClickType;
 import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.net.CgNetwork;
+import com.crystalgraphics.net.protocol.CgProtocolConnection;
+import com.crystalgui.net.window.Networked;
+import com.crystalgui.net.window.Presentation;
+import com.crystalgui.net.window.ServerWindow;
+import com.crystalgui.net.window.ServerWindows;
+import com.crystalgui.net.window.UiType;
+import com.crystalgui.ui.dom.UIElement;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,7 +19,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
+
+import javax.annotation.Nullable;
 
 /**
  * One container open for one player, on the server: its storages, and the rules only the server answers. Made by
@@ -27,6 +38,15 @@ import java.util.function.IntSupplier;
  *         .stillValid(() -> grinder.near(serverPlayer))
  *         .onClose(grinder::stopWatching);
  * open.show("Grinder");
+ * }</pre>
+ *
+ * With a networked window in its screen, beside the slots: the author's buttons and values, the server deciding.
+ *
+ * <pre>{@code
+ * ARCHIVE.open(serverPlayer)
+ *         .storage("page", page)
+ *         .window(PagePanel.TYPE, archive)                       // io.on, project, stream: see Networked
+ *         .show("Archive");
  * }</pre>
  *
  * <ul>
@@ -61,6 +81,11 @@ public final class ServerContainer extends ContainerLogic {
     private BooleanSupplier valid = () -> true;
     private ClickFilter clicks = (slot, button, kind) -> true;
     private boolean shown, open;
+    private int menuId = -1;
+    @Nullable
+    private IntFunction<ServerWindow<?>> windowOpener;
+    @Nullable
+    private ServerWindow<?> window;
 
     ServerContainer(ContainerType type, Object player) {
         this.type = type;
@@ -110,6 +135,25 @@ public final class ServerContainer extends ContainerLogic {
         return this;
     }
 
+    /**
+     * A networked window over {@code model} in the container's screen ({@code ContainerView.windowIn}): opened with it,
+     * closed with it. Needs CrystalGUI's connection to the player; none opens without one.
+     */
+    public <P extends UIElement & Networked<M>, M> ServerContainer window(UiType<P, M> panel, @Nullable M model) {
+        Objects.requireNonNull(panel, "panel");
+        windowOpener = id -> {
+            CgProtocolConnection<Object> connection = CgNetwork.forPlayer(player);
+            return connection == null ? null : ServerWindows.of(connection).open(panel, model, Presentation.container(id));
+        };
+        return this;
+    }
+
+    /** Its networked window while open; null for none. */
+    @Nullable
+    public ServerWindow<?> window() {
+        return window;
+    }
+
     /** Whether it may stay open, asked each tick; false closes it. */
     public ServerContainer stillValid(BooleanSupplier rule) {
         this.valid = Objects.requireNonNull(rule);
@@ -142,6 +186,7 @@ public final class ServerContainer extends ContainerLogic {
         }
         bind(type.layout(sizes), group -> group.name().equals(ContainerType.PLAYER) ? CgItemStorage.of(player) : bound.get(group.name()));
         open = CgMenus.open(player, type.id(), title, this, ContainerType.encode(sizes));
+        if (open && windowOpener != null && menuId >= 0) window = windowOpener.apply(menuId);
         return open;
     }
 
@@ -180,8 +225,15 @@ public final class ServerContainer extends ContainerLogic {
     }
 
     @Override
+    public void opened(int menuId) {
+        this.menuId = menuId;
+    }
+
+    @Override
     public void closed() {
         open = false;
+        if (window != null) window.close("its container closed");
+        window = null;
         for (Runnable closer : closers) closer.run();
     }
 

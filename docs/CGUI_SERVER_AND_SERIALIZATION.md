@@ -255,7 +255,7 @@ The server holds every row and describes only those a viewer can see. `ui/rows` 
 
 ## 7c. Where a window appears — `Presentation`
 
-`ui/openWindow` carries `WINDOW`, `EDITOR_TAB`, `TOOL_WINDOW(region)` or `SCREEN`, declared beside the resolver
+`ui/openWindow` carries `WINDOW`, `EDITOR_TAB`, `TOOL_WINDOW(region)`, `SCREEN` or `CONTAINER(menuId)`, declared beside the resolver
 (`openable(type, resolver, presentation)`), never by the client. It is a hint: a host with no workbench opens a window,
 and an unrecognised placement parses as `WINDOW`.
 
@@ -263,6 +263,17 @@ and an unrecognised placement parses as `WINDOW`.
 document and shows through a portal (`DesktopWindowMount.Screens`, given by `CgUiScreen`). The player closing it
 reaches the server as `userClosed`. One screen at a time: a second replaces the first. Without a host that has
 screens, it opens as a window.
+
+`CONTAINER(menuId)` is a container's part (`ServerContainer.window(type, model)`): the window shows through a portal in
+the screen of that open menu, in its document's `menu-window` element (beside the panel where there is none), the
+slots staying the screen's. The window's open and the menu's travel apart, so `ContainerParts` holds whichever arrives
+first until the other does. The container closing closes the window; the screen going away reports `userClosed`.
+
+```java
+ARCHIVE.open(serverPlayer).storage("page", page)
+        .window(ArchivePanel.TYPE, page)          // io.on and project, as any networked window
+        .show("Archive");
+```
 
 ## 7d. Children the viewer added — `addLocal`
 

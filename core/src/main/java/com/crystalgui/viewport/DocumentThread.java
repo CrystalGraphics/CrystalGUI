@@ -59,7 +59,8 @@ abstract class DocumentThread implements UIDocument.Owner {
 
     /** {@link #offer} for a pointer event. */
     boolean offerMouse(CgSystemInput.Mouse.Event event, BooleanSupplier dispatch) {
-        return offer(dispatch);
+        // A wheel is dispatched with the frame, which hands one it leaves back: never the host's meanwhile
+        return offer(dispatch) || event.wheelDelta() != 0f;
     }
 
     /**

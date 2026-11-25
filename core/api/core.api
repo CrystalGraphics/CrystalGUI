@@ -3116,12 +3116,15 @@ com/crystalgui/container/ServerContainer
   method public onButton (ILjava/lang/Runnable;)Lcom/crystalgui/container/ServerContainer;
   method public onClick (Lcom/crystalgui/container/ServerContainer$ClickFilter;)Lcom/crystalgui/container/ServerContainer;
   method public onClose (Ljava/lang/Runnable;)Lcom/crystalgui/container/ServerContainer;
+  method public opened (I)V
   method public refuse (Lcom/crystalgui/container/ServerContainer$Refusal;)Lcom/crystalgui/container/ServerContainer;
   method public show (Ljava/lang/String;)Z
   method public stillValid ()Z
   method public stillValid (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/container/ServerContainer;
   method public storage (Ljava/lang/String;Lcom/crystalgraphics/mc/container/CgItemStorage;)Lcom/crystalgui/container/ServerContainer;
   method public type ()Lcom/crystalgui/container/ContainerType;
+  method public window ()Lcom/crystalgui/net/window/ServerWindow;
+  method public window (Lcom/crystalgui/net/window/UiType;Ljava/lang/Object;)Lcom/crystalgui/container/ServerContainer;
 com/crystalgui/container/ServerContainer$ClickFilter
   access public,abstract,interface
   extends java/lang/Object
@@ -5016,7 +5019,12 @@ com/crystalgui/desktop/DesktopWindowMount
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/function/Supplier;)V
   method public bind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;Lcom/crystalgui/desktop/DesktopWindowMount$Preferred;)V
   method public mount (Lcom/crystalgui/net/window/ClientWindowContext;)Lcom/crystalgui/net/window/WindowMount$MountedWindow;
+  method public useContainers (Lcom/crystalgui/desktop/DesktopWindowMount$Containers;)V
   method public useScreens (Lcom/crystalgui/desktop/DesktopWindowMount$Screens;)V
+com/crystalgui/desktop/DesktopWindowMount$Containers
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract attach (ILjava/util/function/BiConsumer;Ljava/lang/Runnable;)Lcom/crystalgui/desktop/DesktopWindowMount$Screens$Shown;
 com/crystalgui/desktop/DesktopWindowMount$Preferred
   access public,final,record
   extends java/lang/Record
@@ -6368,6 +6376,20 @@ com/crystalgui/document/TextDocumentModel
   method public tokenizer ()Lcom/crystalgui/text/syntax/SyntaxTokenizer;
   method public version ()I
   method public,static of ([B)Lcom/crystalgui/document/TextDocumentModel;
+com/crystalgui/example/container/ArchivePanel
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public first Lcom/crystalgui/widget/control/Button;
+  field public page Lcom/crystalgui/widget/text/UIText;
+  field public,static,final FIRST_ID Ljava/lang/String;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final PAGE_ID Ljava/lang/String;
+  field public,static,final TYPE Lcom/crystalgui/net/window/UiType;
+  implements com/crystalgui/net/window/Networked
+  method public <init> ()V
+  method public build (Lcom/crystalgraphics/mc/container/CgItemStorage$Window;)V
+  method public serve (Lcom/crystalgraphics/mc/container/CgItemStorage$Window;Lcom/crystalgui/net/window/ServerScope;)V
+  method public,static pageText (I)Ljava/lang/String;
 com/crystalgui/example/container/ContainerExamples
   access public,final
   extends java/lang/Object
@@ -8648,13 +8670,16 @@ com/crystalgui/net/window/Presentation
   method public equals (Ljava/lang/Object;)Z
   method public hashCode ()I
   method public kind ()Lcom/crystalgui/net/window/Presentation$Kind;
+  method public menuId ()I
   method public region ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
+  method public,static container (I)Lcom/crystalgui/net/window/Presentation;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation;
   method public,static toolWindow (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation;
 com/crystalgui/net/window/Presentation$Kind
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final CONTAINER Lcom/crystalgui/net/window/Presentation$Kind;
   field public,static,final EDITOR_TAB Lcom/crystalgui/net/window/Presentation$Kind;
   field public,static,final SCREEN Lcom/crystalgui/net/window/Presentation$Kind;
   field public,static,final TOOL_WINDOW Lcom/crystalgui/net/window/Presentation$Kind;
@@ -9340,6 +9365,7 @@ com/crystalgui/screen/ContainerView
   method public close ()V
   method public interaction ()Lcom/crystalgui/screen/ContainerInteraction;
   method public menu ()Lcom/crystalgraphics/mc/container/CgContainers$Menu;
+  method public windowIn (Lcom/crystalgui/ui/dom/UIElement;)V
   method public,static of (Lcom/crystalgui/screen/ScreenContext;)Lcom/crystalgui/screen/ContainerView;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/screen/ContainerView;
   method public,static preview (Ljava/lang/String;)Lcom/crystalgui/screen/ContainerView;
@@ -14818,6 +14844,7 @@ com/crystalgui/ui/service/Input
   method public mode (Ljava/lang/Class;)Lcom/crystalgui/ui/service/InputMode;
   method public modes ()Ljava/util/List;
   method public modifiers ()I
+  method public onWheelLeft (Ljava/util/function/DoubleConsumer;)V
   method public paintCursorDecoration (Lcom/crystalgui/render/CgUiPaintContext;)V
   method public pointer ()Lcom/crystalgui/core/data/ReadOnlyVec2f;
   method public pointerArt ()Lcom/crystalgui/ui/service/CursorDecoration;
@@ -14972,6 +14999,7 @@ com/crystalgui/viewport/CgUiViewport
   method public offerMouse (Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;Ljava/util/function/BooleanSupplier;)Z
   method public onFault (Ljava/util/function/Consumer;)V
   method public pollUnhandledKey ()Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;
+  method public pollUnhandledWheel ()F
   method public presentedCommit ()J
   method public presentedFrames ()J
   method public presenter ()Lcom/crystalgraphics/api/canvas/CgCanvasPresenter;
@@ -16970,8 +16998,10 @@ com/crystalgui/widget/game/ContainerScreenKind
   extends java/lang/Object
   field public,static,final CONTAINER_PANEL_CLASS Ljava/lang/String;
   field public,static,final CONTAINER_SCREEN_CLASS Ljava/lang/String;
+  field public,static,final CONTAINER_WINDOW_CLASS Ljava/lang/String;
   field public,static,final MENU_BUTTON Ljava/lang/String;
   field public,static,final MENU_DATA Ljava/lang/String;
+  field public,static,final MENU_WINDOW Ljava/lang/String;
   method public document ()Ljava/lang/String;
   method public kind ()Lcom/crystalgui/screen/ScreenKind;
   method public menuType ()Ljava/lang/String;

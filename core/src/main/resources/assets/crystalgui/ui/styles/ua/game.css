@@ -197,3 +197,10 @@ itemview.__carried__ {
 .__container-panel__ {
     will-change: transform;
 }
+
+/* A container's networked window where its document names no place for it: beside the panel, out of its flow */
+.__container-window__ {
+    position: absolute;
+    left: 100%;
+    top: 0;
+}

@@ -227,6 +227,7 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
         for (CgSystemInput.Keyboard.Event key; (key = viewport.pollUnhandledKey()) != null; ) {
             if (!offerLeftKey(key)) CgScreens.giveBack(key);
         }
+        for (float notches; !Float.isNaN(notches = viewport.pollUnhandledWheel()); ) CgScreens.giveBackWheel(notches);
     }
 
     // ── Over another screen ─────────────────────────────────────────────────────────────────────

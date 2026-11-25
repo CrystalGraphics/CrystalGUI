@@ -30,7 +30,10 @@ import com.crystalgui.screen.CgUiScreen;
  *   <li>{@code owner}: the shared vault opened twenty times in one server tick (each open's spec arrives with it), then 64
  *       cobblestone placed in its first slot; at the end, its refused slot still empty from this side too.</li>
  *   <li>{@code second}: sees the owner's placement; carries stone onto the slot the server alone refuses (this client
- *       predicts it fits) and is corrected; closes carrying a stack and finds it back in its inventory.</li>
+ *       predicts it fits) and is corrected; closes carrying a stack and finds it back in its inventory; opens it
+ *       again.</li>
+ *   <li>Last, the second ends the vault ({@code shared-seal}, its validity rule failing as a broken block's does): both
+ *       screens close. The second does it, being the later of the two to start.</li>
  *   <li>The items come from {@code /cgui-example fill}: a player on a dedicated server is no operator.</li>
  *   <li>Each client in its own game directory: two sharing {@code runs/client} stall the second login.</li>
  * </ul>
@@ -42,9 +45,9 @@ public final class AuthorContainersMpTest extends CgGauntletController {
 
     private static final String VAULT = "crystalgui:example_vault";
     private static final int SIZE = 54 + 36, COBBLE = 81, STONE = 82;
-    private static final double SETTLE = 5, STEP = 2, WAIT = 60, WATCH = 30;
+    private static final double SETTLE = 5, STEP = 2, WAIT = 60, WATCH = 30, SEALING = 150;
 
-    private enum Phase { WORLD, FILLED, OPEN, ORDER, PLACE, PLACED, WATCH, VIEW, CRAFT, CRAFTED, RETURN, RETURNED, DONE }
+    private enum Phase { WORLD, FILLED, OPEN, ORDER, PLACE, PLACED, WATCH, SEAL, VIEW, CRAFT, CRAFTED, RETURN, REOPEN, SEALED, DONE }
 
     private final boolean owner = !"second".equals(System.getProperty(ROLE, "owner"));
     private Phase phase = Phase.WORLD;
@@ -52,7 +55,7 @@ public final class AuthorContainersMpTest extends CgGauntletController {
 
     @Override
     protected int timeoutSeconds() {
-        return 240;
+        return 300;
     }
 
     @Override
@@ -130,6 +133,12 @@ public final class AuthorContainersMpTest extends CgGauntletController {
                 boolean empty = menu != null && menu.slots().size() == SIZE && menu.slot(ContainerExamples.SHARED_REFUSED).stack().isEmpty();
                 check("mp.refused-seen", empty, empty ? "the slot the server refuses is empty from here too"
                         : "the refused slot holds " + (menu == null ? "?" : menu.slot(ContainerExamples.SHARED_REFUSED).stack()));
+                // Open until the second, which starts later, ends it for both
+                next(Phase.SEAL);
+            }
+            case SEAL -> {
+                if (!closed(menu) && clock - since <= SEALING) return;
+                checkClosed(menu);
                 finish();
             }
             // ── second ──
@@ -163,10 +172,37 @@ public final class AuthorContainersMpTest extends CgGauntletController {
                 boolean back = menu != null && menu.isPlayerInventory() && holds(menu, 37, "minecraft:stone", 4);
                 check("mp.carried-returns", back, back ? "closed carrying 4 stone: they are back in the hotbar"
                         : "after closing: " + SlotGestures.describe(menu));
+                command("shared");
+                next(Phase.REOPEN);
+            }
+            case REOPEN -> {
+                if (vault(menu) && CgUiScreen.runOnScreen(d -> { })) {
+                    // Ended by the server, as a block broken under it: the owner still has it open
+                    command("shared-seal");
+                    next(Phase.SEALED);
+                } else if (clock - since > WAIT) {
+                    fail("mp.invalid", "the shared vault did not open again: the menu " + type(menu));
+                    finish();
+                }
+            }
+            case SEALED -> {
+                if (!closed(menu) && clock - since <= WAIT) return;
+                checkClosed(menu);
                 finish();
             }
-            case RETURNED, DONE -> { }
+            case DONE -> { }
         }
+    }
+
+    // Back to the player's own menu, our screen down
+    private static boolean closed(CgContainers.Menu menu) {
+        return menu != null && menu.isPlayerInventory() && !CgUiScreen.runOnScreen(d -> { });
+    }
+
+    private void checkClosed(CgContainers.Menu menu) {
+        boolean shut = closed(menu);
+        check("mp.invalid", shut, shut ? "the server's validity rule failed and closed this viewer's screen, as a broken block does"
+                : "the vault is still open: the menu " + type(menu));
     }
 
     private boolean command(String example) {

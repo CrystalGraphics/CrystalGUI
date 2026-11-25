@@ -40,12 +40,16 @@ public final class ContainerScreenKind {
     public static final String CONTAINER_SCREEN_CLASS = "__container-screen__";
     /** Its panel: a kept layer, composited and not walked on a frame nothing in it changed. */
     public static final String CONTAINER_PANEL_CLASS = "__container-panel__";
+    /** Its networked window's place where the document names none: beside the panel, out of its flow. */
+    public static final String CONTAINER_WINDOW_CLASS = "__container-window__";
 
     /**
      * A document's element ids the screen wires: {@code menu-button-N} sends the menu's button N
-     * ({@code clickMenuButton}) when pressed; a label {@code menu-data-NAME} shows the menu's data slot NAME.
+     * ({@code clickMenuButton}) when pressed; a label {@code menu-data-NAME} shows the menu's data slot NAME;
+     * {@code menu-window} holds the container's networked window ({@code ServerContainer.window}), beside the panel
+     * where the document has none.
      */
-    public static final String MENU_BUTTON = "menu-button-", MENU_DATA = "menu-data-";
+    public static final String MENU_BUTTON = "menu-button-", MENU_DATA = "menu-data-", MENU_WINDOW = "menu-window";
 
     private final ScreenKind kind;
     private final String menuType;
@@ -124,6 +128,13 @@ public final class ContainerScreenKind {
         screen.document().append(slots.carried());
         screen.containerPanel(slots);
         wire(panel, view);
+        UIElement part = panel.querySelector("#" + MENU_WINDOW);
+        if (part == null) {
+            part = new UIElement();
+            part.addClass(CONTAINER_WINDOW_CLASS);
+            panel.append(part);
+        }
+        view.windowIn(part);
     }
 
     // A document's menu buttons and data by id: menu-button-N sends the menu's button N, menu-data-NAME shows its value

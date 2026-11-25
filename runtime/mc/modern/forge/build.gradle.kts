@@ -134,20 +134,22 @@ legacyForge?.apply {
 // name 'additionalRuntimeClasspath' not found".
 if (legacyForge != null) apply(from = rootProject.file("gradle/module_integration/crystalgraphics-run.gradle.kts").toURI())
 
-// -PcgViewers: the recipe viewers a node's Prism instance carries, on its dev run, for
-// the crystalgui:recipe-viewers gauntlet. modRuntimeOnly remaps their release (SRG) jars to the dev run's names.
+// -PcgDevMods: the mods a node's Prism instance carries, and those GS9's gate plays, on its dev run, for
+// the crystalgui:recipe-viewers and crystalgui:author-containers gauntlets. modRuntimeOnly remaps their release (SRG) jars to the dev run's names.
 // Opt-in: no other build fetches them.
-val devViewers = mapOf(
-    "1.20.1" to listOf("mezz.jei:jei-1.20.1-forge:15.56.0.205"), // as 1201forgep42 carries them
+val devMods = mapOf(
+    "1.20.1" to listOf("mezz.jei:jei-1.20.1-forge:15.56.0.205", // as 1201forgep42 carries it
+        "maven.modrinth:mouse-tweaks:1.20.1-2.25.1-forge"),
 )[property("mc.version").toString()].orEmpty()
-if (legacyForge != null && providers.gradleProperty("cgViewers").isPresent && devViewers.isNotEmpty()) {
+if (legacyForge != null && providers.gradleProperty("cgDevMods").isPresent && devMods.isNotEmpty()) {
     repositories {
         maven("https://maven.blamejared.com/") { name = "BlameJared"; content { includeGroup("mezz.jei") } }
         maven("https://maven.shedaniel.me/") { name = "Shedaniel"; content { includeGroupByRegex("me\\.shedaniel(\\..+)?") } }
         maven("https://maven.architectury.dev/") { name = "Architectury"; content { includeGroup("dev.architectury") } }
         maven("https://repo.sleeping.town/") { name = "EMI"; content { includeGroup("dev.emi") } }
+        maven("https://api.modrinth.com/maven") { name = "Modrinth"; content { includeGroup("maven.modrinth") } }
     }
-    dependencies { devViewers.forEach { "modRuntimeOnly"(it) } }
+    dependencies { devMods.forEach { "modRuntimeOnly"(it) } }
 }
 
 // Extracts this node's Minecraft + Forge sources and resources into build/mc-src for local navigation.

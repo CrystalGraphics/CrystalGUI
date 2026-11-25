@@ -122,6 +122,32 @@ public final class ContainerView {
         CgHostThread.CLIENT.run(() -> CgContainers.act(id, action));
     }
 
+    /**
+     * Shows the container's networked window ({@code ServerContainer.window}) in {@code where} while this view's menu is
+     * open: the server's buttons and values beside the screen's own slots. Whichever of the window and the menu reaches
+     * the client first waits for the other; the screen closing closes the window. On the document, once.
+     *
+     * <pre>{@code
+     * ContainerView view = ContainerView.of(screen);
+     * view.windowIn(panel.querySelector("#menu-window"));
+     * }</pre>
+     */
+    public void windowIn(UIElement where) {
+        int[] hosted = {-1};
+        onUpdate.connect(update -> {
+            CgContainers.Menu now = update.closed() ? null : update.menu();
+            int id = now == null || now.id() == MenuSamples.NO_WINDOW ? -1 : now.id();
+            if (id == hosted[0] || !where.isConnected()) return;
+            if (hosted[0] >= 0) ContainerParts.INSTANCE.down(hosted[0], where);
+            hosted[0] = id;
+            if (id >= 0) ContainerParts.INSTANCE.up(id, where);
+        });
+        where.whileConnected(() -> () -> {
+            if (hosted[0] >= 0) ContainerParts.INSTANCE.down(hosted[0], where);
+            hosted[0] = -1;
+        });
+    }
+
     /** Closes the open container as the player does, telling the server. Any thread. */
     public void close() {
         act(new Action.Close());

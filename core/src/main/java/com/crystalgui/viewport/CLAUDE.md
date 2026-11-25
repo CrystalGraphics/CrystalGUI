@@ -29,7 +29,9 @@ host code runs in every threading.
   `recordFrame`/`seal`. A frame that throws a `RuntimeException` or `LinkageError` is logged, handed to
   `Content.failed`, and commits nothing to draw.
 - **Sequenced, an input event is answered "taken" before it is dispatched**; a key the document leaves comes back
-  from `pollUnhandledKey` a frame later, and `Input` answers held keys from the events offered.
+  from `pollUnhandledKey` a frame later, and `Input` answers held keys from the events offered. A wheel is taken in
+  every threading: the frame dispatches it, and one no scroller prevented and no shortcut took comes back from
+  `pollUnhandledWheel` (`Input.onWheelLeft`), which the screen hands the host (`CgScreens.giveBackWheel`).
 - **A capture or script counts `presentedFrames()`**, not frame numbers: sequenced presents nothing until the first
   commit. Four scenes pin `Threading.INLINE` because they measure or photograph exact frames: `cgui-text-stress`,
   `cgui-timeline`, `cgui-text-gamma`, `cgui-visual-layers`.

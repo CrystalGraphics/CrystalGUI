@@ -32,6 +32,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.DoubleConsumer;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
 import javax.annotation.Nullable;
@@ -184,6 +185,8 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     private @Nullable UIElement keyboardPressTarget;
     private @Nullable UIElement capture;
     private float scrollDelta;
+    /** Where a wheel nothing took goes: back to the host, as a key left is. */
+    private @Nullable DoubleConsumer wheelLeft;
 
     /** Idle wheel time that ends a latched gesture, in ms — Firefox's {@code mousewheel.transaction.timeout}. */
     public static final long WHEEL_LATCH_TIMEOUT_MS = 1500L;
@@ -395,9 +398,9 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             // a wheel is a pointing gesture, so zooming the editor you are hovering -- not the one
             // that happens to hold the caret -- is what every editor does.
             Chords wheelChords = chords();
-            if (!scroll.isDefaultPrevented() && wheelChords != null) {
-                wheelChords.wheel(scopeFor(current), scrollDelta, modifiers());
-            }
+            boolean taken = scroll.isDefaultPrevented();
+            if (!taken && wheelChords != null) taken = wheelChords.wheel(scopeFor(current), scrollDelta, modifiers());
+            if (!taken && wheelLeft != null) wheelLeft.accept(scrollDelta);
             scrollDelta = 0f;
         }
         presentCursor(current);
@@ -862,6 +865,18 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
             UIElement at = entered.get(i);
             send(at, new MouseEvent.Enter(at, pointer));
         }
+    }
+
+    /**
+     * Where a wheel goes that the frame's dispatch left: no listener prevented its default (a scroller scrolling does)
+     * and no shortcut took it. Given the notches, positive down; null drops them. Document thread.
+     *
+     * <pre>{@code
+     * document.input().onWheelLeft(unhandledWheels::add);    // a host gives them back to the game
+     * }</pre>
+     */
+    public void onWheelLeft(@Nullable DoubleConsumer sink) {
+        this.wheelLeft = sink;
     }
 
     // ── The platform sink ────────────────────────────────────────────────────

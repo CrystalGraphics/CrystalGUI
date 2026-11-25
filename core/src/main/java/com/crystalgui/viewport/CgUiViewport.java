@@ -185,6 +185,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     private final DocumentThread thread;
     private final UIDocument.Ownership ownership;
     private final Queue<CgSystemInput.Keyboard.Event> unhandledKeys = new ConcurrentLinkedQueue<>();
+    private final Queue<Float> unhandledWheels = new ConcurrentLinkedQueue<>();
 
     /** Where this document is drawn: what it records with, and what shows it at the stage that frames it. */
     private final CgUiRenderer.View view = CgUiRenderer.openView();
@@ -204,6 +205,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         this.thread = DocumentThread.of(this, threading, name);
         this.ownership = document.own(thread);
         if (thread.answersFromEvents()) document.input().answerFromEvents();
+        document.input().onWheelLeft(notches -> unhandledWheels.add((float) notches));
         if (threading != Threading.INLINE) {
             CrystalGuiCore.LOGGER.info("[cgui] document '{}' runs on its own sequence, {}", name,
                     threading == Threading.SEQUENCED ? "recording on its own" : "in lockstep");
@@ -267,7 +269,10 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         return thread.offerKey(key, dispatch, unhandledKeys);
     }
 
-    /** {@link #offer} for a pointer event, whose position the compositor follows when posted. */
+    /**
+     * {@link #offer} for a pointer event, whose position the compositor follows when posted. A wheel is always taken: the
+     * frame's dispatch decides, and one it leaves comes back from {@link #pollUnhandledWheel}.
+     */
     public boolean offerMouse(CgSystemInput.Mouse.Event event, BooleanSupplier dispatch) {
         return thread.offerMouse(event, dispatch);
     }
@@ -291,6 +296,12 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     @Nullable
     public CgSystemInput.Keyboard.Event pollUnhandledKey() {
         return unhandledKeys.poll();
+    }
+
+    /** The oldest wheel (notches, positive down) the document's frame left, or NaN. On the host's thread. */
+    public float pollUnhandledWheel() {
+        Float notches = unhandledWheels.poll();
+        return notches == null ? Float.NaN : notches;
     }
 
     // ── The frame ───────────────────────────────────────────────────────────────────────────────

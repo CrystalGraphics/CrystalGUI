@@ -270,9 +270,9 @@ only witness for relocation, remapping, downgrading and the merged descriptors.
 # ...or only the world, for a profile: -Dcrystalgraphics.gauntlet=crystalgraphics:play -Dcrystalgraphics.gauntlet.play.seconds=0
 # 26.2+: which API Minecraft renders through, and its Vulkan validation layer over ours too:
 #   -PcgGraphics=vulkan -PcgVulkanValidation    (NeoForge: earlyWindowControl = false in the run's config/fml.toml)
-# a recipe viewer on the run, as the node's P42 instance carries it (JEI: Forge 1.20.1, REI: NeoForge 26.2,
-# EMI: Fabric 1.20.1), for -Dcrystalgraphics.gauntlet=crystalgui:recipe-viewers:
-#   -PcgViewers
+# the mods a node's P42 instance carries on the run (JEI: Forge 1.20.1, REI: NeoForge 26.2, EMI: Fabric 1.20.1),
+# plus Mouse Tweaks on Forge 1.20.1, for crystalgui:recipe-viewers and crystalgui:author-containers:
+#   -PcgDevMods
 ```
 
 A world comes from `runs/client/saves/` — copy the instance's save there. The shader toolchain a GL-era client
