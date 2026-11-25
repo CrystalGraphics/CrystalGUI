@@ -2,7 +2,10 @@ package com.crystalgui.widget.game;
 
 import java.util.Objects;
 
+import com.crystalgraphics.mc.container.Action;
+import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgui.container.ContainerType;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
 import com.crystalgui.screen.ScreenContext;
@@ -11,6 +14,7 @@ import com.crystalgui.template.UiTemplate;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
 
 /**
  * A container screen whose layout is a {@code .cgui} document, built in the UI Builder: each {@code itemslot} that names
@@ -37,6 +41,12 @@ public final class ContainerScreenKind {
     /** Its panel: a kept layer, composited and not walked on a frame nothing in it changed. */
     public static final String CONTAINER_PANEL_CLASS = "__container-panel__";
 
+    /**
+     * A document's element ids the screen wires: {@code menu-button-N} sends the menu's button N
+     * ({@code clickMenuButton}) when pressed; a label {@code menu-data-NAME} shows the menu's data slot NAME.
+     */
+    public static final String MENU_BUTTON = "menu-button-", MENU_DATA = "menu-data-";
+
     private final ScreenKind kind;
     private final String menuType;
     private final String document;
@@ -50,6 +60,13 @@ public final class ContainerScreenKind {
     /** The screen {@code id} for menus of {@code menuType}, laid out by the document {@code documentAsset}. */
     public static ContainerScreenKind of(String id, String menuType, String documentAsset) {
         return new ContainerScreenKind(id, menuType, documentAsset);
+    }
+
+    /** The screen of a mod's container type, laid out by its {@link ContainerType#screen} document. */
+    public static ContainerScreenKind of(ContainerType type) {
+        String document = type.screen();
+        if (document == null) throw new IllegalArgumentException(type.id() + " names no screen document");
+        return new ContainerScreenKind(type.id(), type.id(), document);
     }
 
     /**
@@ -102,8 +119,29 @@ public final class ContainerScreenKind {
         template.installSheets(screen.document());
         UIElement panel = template.inflateInto(screen.root());
         panel.addClass(CONTAINER_PANEL_CLASS);
-        ContainerSlots slots = ContainerSlots.of(ContainerView.of(screen)).panel(panel).bind(panel);
+        ContainerView view = ContainerView.of(screen);
+        ContainerSlots slots = ContainerSlots.of(view).panel(panel).bind(panel);
         screen.document().append(slots.carried());
-        screen.containerPanel(panel, slots::hovered);
+        screen.containerPanel(slots);
+        wire(panel, view);
+    }
+
+    // A document's menu buttons and data by id: menu-button-N sends the menu's button N, menu-data-NAME shows its value
+    private static void wire(UIElement panel, ContainerView view) {
+        for (UIElement e : panel.querySelectorAll("*")) {
+            String id = e.getId();
+            if (id == null) continue;
+            if (id.startsWith(MENU_BUTTON)) {
+                Action button = new Action.Button(Integer.parseInt(id.substring(MENU_BUTTON.length())));
+                if (e instanceof Button b) b.attachListener(() -> view.act(button));
+                else e.onMouseDown.subscribe((el, ev) -> view.act(button), false, true);
+            } else if (id.startsWith(MENU_DATA) && e instanceof LabelView label) {
+                String name = id.substring(MENU_DATA.length());
+                view.onUpdate.connect(update -> {
+                    CgContainers.Menu menu = update.menu();
+                    if (menu != null && menu.state().has(name)) label.text().set(String.valueOf(menu.state().getInt(name)));
+                });
+            }
+        }
     }
 }

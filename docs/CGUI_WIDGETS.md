@@ -1206,7 +1206,7 @@ Minecraft draws every item; these place it, cycle it, decorate it and move it th
 ```java
 new ItemView(CgIngredient.tag("minecraft:planks"));          // a recipe viewer's input: its alternatives in turn
 ItemSlot out = new ItemSlot(result);
-out.role().set(SlotRole.OUTPUT);                              // itemslot.output in a sheet
+out.addClass("output");                                       // what a slot is for is the mod's own class
 out.amount().set(12_500L);                                    // "12.5k" where the count goes
 view.bind(machine.fuel());                                    // follows a Property<CgItemStack>
 
@@ -1245,6 +1245,44 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
   picture it shows can draw (half a second at most). Chromium's paint holding; `CgUiViewport.Content.holds` is the hook.
 - The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a
   whole vanilla screen on it.
+
+### Containers a mod builds — `ContainerType` (`com.crystalgui.container`)
+
+A mod's own container as a real menu of the game: its slots in named groups, their rules, registered once and opened
+by the server. CrystalGUI decides no semantics: what a slot is for is the mod's; the server decides every move, and
+every mod that works with menus (sorting, recipe viewers) works with it.
+
+```java
+public static final ContainerType GRINDER = ContainerType.builder("mymod:grinder")
+        .group("input", 1).accepts(stack -> Grinding.has(stack))
+        .group("output", 1).accepts(ContainerType.NOTHING)       // never a shift-click's target
+        .playerInventory()                                      // group "player": main rows, then the hotbar
+        .data("progress")
+        .screen("mymod:screens/grinder")                         // its .cgui; the client shows it over the menu
+        .register();                                            // mod construction, both sides
+
+GRINDER.open(serverPlayer)                                       // server thread
+        .storage("input", grinder.input()).storage("output", grinder.output())   // CgItemStorage
+        .data("progress", grinder::progress)
+        .onButton(0, grinder::toggle)                           // a document's menu-button-0
+        .stillValid(() -> grinder.near(serverPlayer))
+        .show("Grinder");
+```
+
+- **Slots in a document are named** `group:offset`: `{"kind": "itemslot", "state": {"bind": "input:0"}}`. A name that
+  is not a slot, or a container slot no element places, fails as the screen opens. Elements with id
+  `menu-button-N` send the menu's button N; a `labelview` with id `menu-data-NAME` shows data slot NAME.
+- **Storage** is CrystalGraphics' `CgItemStorage`: `create(n)` (a container of the game's), `of(blockEntity)`, or written
+  by hand. `CgItemStorage.window(storage, 27)` is a page of a larger one: move its `start` and the game sends the page.
+- **The default shift-click** is vanilla's merge (`moveItemStackTo`): from the container to the player's inventory,
+  filled from the hotbar's end; from the player to each other group in order. `.quickMove((layout, slot) -> ...)`
+  replaces it.
+- One group may be sized when it opens (`ContainerType.AT_OPEN`, then `.count("pack", n)`): a backpack.
+- **Any element is a slot**: `ContainerSlots.bind(element, index)` with `stack(index)` to show it; `gestures(index,
+  false)` leaves its presses to its owner, who sends clicks with `ContainerView.act`.
+- `CgScreens.replaceMenus(screen)` chooses a screen for any opening menu by its type, title and slot count.
+- Worked examples: `example.container.ContainerExamples` (a grinder, a vanilla-looking vault, a paged archive), opened by
+  `/cgui-example <name>` in the runs that play `crystalgui:author-containers`.
 
 ## 12j. Fluids, entities, blocks — `FluidView`, `EntityView`, `BlockView` (`widget.game`)
 

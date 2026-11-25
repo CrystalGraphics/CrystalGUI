@@ -32,7 +32,6 @@ import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.game.PictureView;
-import com.crystalgui.widget.game.SlotRole;
 
 /**
  * GS3's page: an ingredient cycling its alternatives, slots by role, and the player's own inventory through
@@ -100,13 +99,13 @@ final class ContainersPage extends UIElement {
                 GalleryKit.tile(mc(chance), "Chance", "25%"), GalleryKit.tile(mc(amount), "Amount", "12.5k"));
         views.append(tiles);
 
-        UIElement roles = GalleryKit.card("Slots", "Vanilla's bevel, in Minecraft's units; a role is a class to style");
+        UIElement roles = GalleryKit.card("Slots", "Vanilla's bevel, in Minecraft's units; what a slot is for is the mod's class to style");
         UIElement roleTiles = GalleryKit.element("gg-tiles");
-        for (SlotRole role : SlotRole.values()) {
-            ItemSlot slot = new ItemSlot(CgItemStack.of("minecraft:iron_ingot", 3));
-            slot.role().set(role);
-            roleTiles.append(GalleryKit.tile(mc(slot), role.className()));
-        }
+        ItemSlot fuel = new ItemSlot(CgItemStack.of("minecraft:coal", 3));
+        fuel.addClass("fuel");
+        roleTiles.append(GalleryKit.tile(mc(new ItemSlot()), "Empty"),
+                GalleryKit.tile(mc(new ItemSlot(CgItemStack.of("minecraft:iron_ingot", 3))), "Holding"),
+                GalleryKit.tile(mc(fuel), ".fuel", "a mod's own class"));
         roles.append(roleTiles);
 
         UIElement inventory = GalleryKit.card("Your inventory",

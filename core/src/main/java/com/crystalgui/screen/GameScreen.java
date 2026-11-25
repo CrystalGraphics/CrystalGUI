@@ -1,7 +1,6 @@
 package com.crystalgui.screen;
 
 import java.util.function.Consumer;
-import java.util.function.IntSupplier;
 
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.render.host.CgStageHost;
@@ -94,6 +93,11 @@ final class GameScreen {
             Integer slot = viewport.readout(CgUiViewport.HOVERED_SLOT);
             return slot == null ? -1 : slot;
         }
+
+        @Override
+        public float[] slotPlaces() {
+            return viewport.readout(CgUiViewport.SLOT_PLACES);
+        }
     };
 
     /** Longest a screen's first frame waits for its pictures. */
@@ -113,16 +117,35 @@ final class GameScreen {
         return false;
     }
 
-    /** A container screen's panel and hovered slot (ScreenContext.containerPanel); on the document. */
+    /** A container screen's panel and slots (ScreenContext.containerPanel); on the document. */
     @Nullable
-    private UIElement containerPanel;
-    private IntSupplier hoveredSlot = () -> -1;
-    /** The panel's rect last reported: a readout is a commit's, so a new array only when it moves. */
-    private float[] reportedPanel = new float[4];
+    private ScreenContext.ContainerPanel containerPanel;
+    /** The panel's rect and slot places last reported: a readout is a commit's, so a new array only when one moves. */
+    private float[] reportedPanel = new float[4], reportedPlaces = new float[0];
 
-    void containerPanel(UIElement panel, IntSupplier hovered) {
+    void containerPanel(ScreenContext.ContainerPanel panel) {
         containerPanel = panel;
-        hoveredSlot = hovered;
+    }
+
+    // Each slot's place from the panel's corner, in GUI units as the panel's rect is; NaN for a slot no element shows
+    private float[] slotPlaces(ScreenContext.ContainerPanel container, Box panelBox) {
+        int count = container.slotCount();
+        float[] was = reportedPlaces;
+        float[] now = was.length == count * 2 ? null : new float[count * 2];
+        float zoom = Math.max(1e-3f, panelBox.zoom());
+        for (int i = 0; i < count; i++) {
+            UIElement slot = container.slotElement(i);
+            Box box = slot == null ? null : slot.box();
+            float x = box == null ? Float.NaN : (box.worldX() - panelBox.worldX()) / zoom;
+            float y = box == null ? Float.NaN : (box.worldY() - panelBox.worldY()) / zoom;
+            if (now == null && (Float.compare(was[i * 2], x) != 0 || Float.compare(was[i * 2 + 1], y) != 0)) now = was.clone();
+            if (now != null) {
+                now[i * 2] = x;
+                now[i * 2 + 1] = y;
+            }
+        }
+        if (now != null) reportedPlaces = now;
+        return reportedPlaces;
     }
 
     // The panel in the game's GUI units: world (device) pixels over the box's device pixels per unit
@@ -180,11 +203,15 @@ final class GameScreen {
 
             @Override
             public void readouts(Readouts out) {
-                UIElement panel = containerPanel;
+                ScreenContext.ContainerPanel container = containerPanel;
+                UIElement panel = container == null ? null : container.panel();
                 if (panel == null) return;
                 Box box = panel.box();
-                if (box != null) out.put(CgUiViewport.CONTAINER_PANEL, panelRect(box));
-                out.put(CgUiViewport.HOVERED_SLOT, hoveredSlot.getAsInt());
+                if (box != null) {
+                    out.put(CgUiViewport.CONTAINER_PANEL, panelRect(box));
+                    if (container.placesSlots()) out.put(CgUiViewport.SLOT_PLACES, slotPlaces(container, box));
+                }
+                out.put(CgUiViewport.HOVERED_SLOT, container.hovered());
             }
 
             @Override

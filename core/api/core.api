@@ -3042,6 +3042,94 @@ com/crystalgui/app/vfxlab/VfxLab
   method public <init> ()V
   method public delete ()V
   method public render (D)V
+com/crystalgui/container/ContainerType
+  access public,final
+  extends java/lang/Object
+  field public,static,final ANYTHING Ljava/util/function/Predicate;
+  field public,static,final AT_OPEN I
+  field public,static,final NOTHING Ljava/util/function/Predicate;
+  field public,static,final PLAYER Ljava/lang/String;
+  method public data ()Ljava/util/List;
+  method public groups ()Ljava/util/List;
+  method public id ()Ljava/lang/String;
+  method public layout (I)Lcom/crystalgui/container/ContainerType$Layout;
+  method public layout ([I)Lcom/crystalgui/container/ContainerType$Layout;
+  method public open (Ljava/lang/Object;)Lcom/crystalgui/container/ServerContainer;
+  method public screen ()Ljava/lang/String;
+  method public,static all ()Ljava/util/Collection;
+  method public,static builder (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public,static get (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType;
+  method public,static watch (Ljava/util/function/Consumer;)V
+com/crystalgui/container/ContainerType$Builder
+  access public,final
+  extends java/lang/Object
+  method public accepts (Ljava/util/function/Predicate;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public data (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public group (Ljava/lang/String;I)Lcom/crystalgui/container/ContainerType$Builder;
+  method public maxStack (I)Lcom/crystalgui/container/ContainerType$Builder;
+  method public playerInventory ()Lcom/crystalgui/container/ContainerType$Builder;
+  method public quickMove (Lcom/crystalgui/container/ContainerType$QuickMove;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public register ()Lcom/crystalgui/container/ContainerType;
+  method public screen (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public takes (Ljava/util/function/Predicate;)Lcom/crystalgui/container/ContainerType$Builder;
+com/crystalgui/container/ContainerType$Group
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;ILjava/util/function/Predicate;Ljava/util/function/Predicate;I)V
+  method public accepts ()Ljava/util/function/Predicate;
+  method public count ()I
+  method public maxStack ()I
+  method public name ()Ljava/lang/String;
+  method public takes ()Ljava/util/function/Predicate;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/container/ContainerType$Layout
+  access public,final
+  extends java/lang/Object
+  method public count (I)I
+  method public end (I)I
+  method public groupOf (I)Lcom/crystalgui/container/ContainerType$Group;
+  method public indexOf (Ljava/lang/String;)I
+  method public isIn (ILjava/lang/String;)Z
+  method public range (Ljava/lang/String;Z)[I
+  method public size ()I
+  method public slot (Ljava/lang/String;I)I
+  method public start (I)I
+  method public type ()Lcom/crystalgui/container/ContainerType;
+com/crystalgui/container/ContainerType$QuickMove
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract targets (Lcom/crystalgui/container/ContainerType$Layout;I)[I
+com/crystalgui/container/ServerContainer
+  access public,final
+  extends com/crystalgui/container/ContainerLogic
+  method public accepts (ILcom/crystalgraphics/mc/item/CgItemStack;)Z
+  method public button (I)Z
+  method public click (IILcom/crystalgraphics/mc/container/ClickType;)Z
+  method public closed ()V
+  method public count (Ljava/lang/String;I)Lcom/crystalgui/container/ServerContainer;
+  method public data (I)I
+  method public data (Ljava/lang/String;Ljava/util/function/IntSupplier;)Lcom/crystalgui/container/ServerContainer;
+  method public isOpen ()Z
+  method public layout ()Lcom/crystalgui/container/ContainerType$Layout;
+  method public onButton (ILjava/lang/Runnable;)Lcom/crystalgui/container/ServerContainer;
+  method public onClick (Lcom/crystalgui/container/ServerContainer$ClickFilter;)Lcom/crystalgui/container/ServerContainer;
+  method public onClose (Ljava/lang/Runnable;)Lcom/crystalgui/container/ServerContainer;
+  method public refuse (Lcom/crystalgui/container/ServerContainer$Refusal;)Lcom/crystalgui/container/ServerContainer;
+  method public show (Ljava/lang/String;)Z
+  method public stillValid ()Z
+  method public stillValid (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/container/ServerContainer;
+  method public storage (Ljava/lang/String;Lcom/crystalgraphics/mc/container/CgItemStorage;)Lcom/crystalgui/container/ServerContainer;
+  method public type ()Lcom/crystalgui/container/ContainerType;
+com/crystalgui/container/ServerContainer$ClickFilter
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract allows (IILcom/crystalgraphics/mc/container/ClickType;)Z
+com/crystalgui/container/ServerContainer$Refusal
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract refuses (ILcom/crystalgraphics/mc/item/CgItemStack;)Z
 com/crystalgui/core/CrystalGuiCore
   access public
   extends java/lang/Object
@@ -6280,6 +6368,21 @@ com/crystalgui/document/TextDocumentModel
   method public tokenizer ()Lcom/crystalgui/text/syntax/SyntaxTokenizer;
   method public version ()I
   method public,static of ([B)Lcom/crystalgui/document/TextDocumentModel;
+com/crystalgui/example/container/ContainerExamples
+  access public,final
+  extends java/lang/Object
+  field public,static ARCHIVE Lcom/crystalgui/container/ContainerType;
+  field public,static GRINDER Lcom/crystalgui/container/ContainerType;
+  field public,static VAULT Lcom/crystalgui/container/ContainerType;
+  field public,static,final COMMAND Ljava/lang/String;
+  field public,static,final NEXT I
+  field public,static,final PAGE I
+  field public,static,final PAGES I
+  field public,static,final PAGE_MARKS [Ljava/lang/String;
+  field public,static,final PREVIOUS I
+  method public,static grinderOutput (Ljava/util/UUID;)Lcom/crystalgraphics/mc/container/CgItemStorage;
+  method public,static open (Ljava/util/UUID;Ljava/lang/String;)Z
+  method public,static register ()V
 com/crystalgui/example/notes/NotesKind
   access public,final
   extends java/lang/Object
@@ -7523,6 +7626,11 @@ com/crystalgui/fs/server/WorkspaceTrash$Item
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/gauntlet/AuthorContainersTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/gauntlet/ConnectionTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
@@ -9239,12 +9347,20 @@ com/crystalgui/screen/ScreenContext
   access public,final
   extends java/lang/Object
   method public close ()V
-  method public containerPanel (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/IntSupplier;)V
+  method public containerPanel (Lcom/crystalgui/screen/ScreenContext$ContainerPanel;)V
   method public document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public kind ()Lcom/crystalgui/screen/ScreenKind;
   method public onClosed (Ljava/lang/Runnable;)V
   method public onHostFrame (Ljava/lang/Runnable;)V
   method public root ()Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/screen/ScreenContext$ContainerPanel
+  access public,abstract,interface
+  extends java/lang/Object
+  method public placesSlots ()Z
+  method public,abstract hovered ()I
+  method public,abstract panel ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,abstract slotCount ()I
+  method public,abstract slotElement (I)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/screen/ScreenKind
   access public,final,record
   extends java/lang/Record
@@ -14821,6 +14937,7 @@ com/crystalgui/viewport/CgUiViewport
   field public,static,final MAX_FRAME_SECONDS F
   field public,static,final POINTER_CAPTURED Lcom/crystalgui/viewport/Readout;
   field public,static,final SEQUENCED_FLAG Ljava/lang/String;
+  field public,static,final SLOT_PLACES Lcom/crystalgui/viewport/Readout;
   field public,static,final TEXT_INPUT_AREA Lcom/crystalgui/viewport/Readout;
   implements com/crystalgraphics/platform/input/CgSystemInput$Keyboard
   implements com/crystalgraphics/platform/input/CgSystemInput$Mouse
@@ -16845,12 +16962,15 @@ com/crystalgui/widget/game/ContainerScreenKind
   extends java/lang/Object
   field public,static,final CONTAINER_PANEL_CLASS Ljava/lang/String;
   field public,static,final CONTAINER_SCREEN_CLASS Ljava/lang/String;
+  field public,static,final MENU_BUTTON Ljava/lang/String;
+  field public,static,final MENU_DATA Ljava/lang/String;
   method public document ()Ljava/lang/String;
   method public kind ()Lcom/crystalgui/screen/ScreenKind;
   method public menuType ()Ljava/lang/String;
   method public preview ()Lcom/crystalgui/ui/dom/UIElement;
   method public replaceGameScreen ()Lcom/crystalgui/widget/game/ContainerScreenKind;
   method public restoreGameScreen ()Lcom/crystalgui/widget/game/ContainerScreenKind;
+  method public,static of (Lcom/crystalgui/container/ContainerType;)Lcom/crystalgui/widget/game/ContainerScreenKind;
   method public,static of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/game/ContainerScreenKind;
 com/crystalgui/widget/game/ContainerSlots
   access public,final
@@ -16860,12 +16980,21 @@ com/crystalgui/widget/game/ContainerSlots
   field public,static,final HOTBAR_PART Ljava/lang/String;
   field public,static,final PLAYER_INVENTORY_CLASS Ljava/lang/String;
   field public,static,final ROW_PART Ljava/lang/String;
+  implements com/crystalgui/screen/ScreenContext$ContainerPanel
   method public bind (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public bind (Lcom/crystalgui/ui/dom/UIElement;I)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public bind (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/game/ContainerSlots;
   method public carried ()Lcom/crystalgui/widget/game/ItemView;
+  method public gestures (IZ)Lcom/crystalgui/widget/game/ContainerSlots;
   method public hovered ()I
+  method public panel ()Lcom/crystalgui/ui/dom/UIElement;
   method public panel (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public placesSlots ()Z
   method public playerInventory ()Lcom/crystalgui/ui/dom/UIElement;
   method public slot (I)Lcom/crystalgui/widget/game/ItemSlot;
+  method public slotCount ()I
+  method public slotElement (I)Lcom/crystalgui/ui/dom/UIElement;
+  method public stack (I)Lcom/crystalgui/core/property/Property;
   method public view ()Lcom/crystalgui/screen/ContainerView;
   method public,static of (Lcom/crystalgui/screen/ContainerView;)Lcom/crystalgui/widget/game/ContainerSlots;
 com/crystalgui/widget/game/EntityView
@@ -16913,18 +17042,18 @@ com/crystalgui/widget/game/ItemSlot
   access public
   extends com/crystalgui/widget/game/ItemView
   field public,final onPressed Lcom/crystalgui/core/signal/Signal$Value;
+  field public,static,final BIND Lcom/crystalgui/ui/contract/State;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final EMPTY_PART Ljava/lang/String;
   field public,static,final HIGHLIGHT_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final ROLE Lcom/crystalgui/ui/contract/State;
   field public,static,final SLOT Lcom/crystalgui/ui/contract/State;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/mc/item/CgIngredient;)V
   method public <init> (Lcom/crystalgraphics/mc/item/CgItemStack;)V
+  method public bind ()Lcom/crystalgui/core/property/Property;
   method public isEnabled ()Z
-  method public role ()Lcom/crystalgui/core/property/Property;
   method public slot ()Lcom/crystalgui/core/property/Property;
   method public slotModel ()Lcom/crystalgraphics/mc/container/CgContainers$Slot;
   method public slotModel (Lcom/crystalgraphics/mc/container/CgContainers$Slot;)Lcom/crystalgui/widget/game/ItemSlot;
@@ -17012,18 +17141,6 @@ com/crystalgui/widget/game/PictureView
   method public picture (Lcom/crystalgraphics/api/canvas/CgPicture;)Lcom/crystalgui/widget/game/PictureView;
   method public waiting ()Z
   method public zoom (F)Lcom/crystalgui/widget/game/PictureView;
-com/crystalgui/widget/game/SlotRole
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final CATALYST Lcom/crystalgui/widget/game/SlotRole;
-  field public,static,final FILTER Lcom/crystalgui/widget/game/SlotRole;
-  field public,static,final INPUT Lcom/crystalgui/widget/game/SlotRole;
-  field public,static,final OUTPUT Lcom/crystalgui/widget/game/SlotRole;
-  field public,static,final PLAIN Lcom/crystalgui/widget/game/SlotRole;
-  method public className ()Ljava/lang/String;
-  method public,static of (Ljava/lang/String;)Lcom/crystalgui/widget/game/SlotRole;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/game/SlotRole;
-  method public,static values ()[Lcom/crystalgui/widget/game/SlotRole;
 com/crystalgui/widget/graph/GraphCommands
   access public,final
   extends java/lang/Object

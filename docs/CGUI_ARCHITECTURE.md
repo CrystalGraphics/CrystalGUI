@@ -201,6 +201,10 @@ com.crystalgui.document        What an open document is, headless: Document (the
                                EditorInput, RecentFiles. Creation: NewDocumentKind, NewDocumentContext,
                                NewDocumentKinds
 
+com.crystalgui.container       A mod's own containers, headless: ContainerType (groups, rules, shift-click; registered
+                               once), ServerContainer (one open on the server: storages, buttons, data, validity), over
+                               CrystalGraphics' CgMenus and CgItemStorage. CGUI_WIDGETS.md § Containers a mod builds
+
 com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemException: vocabulary every tier names
   .project                     ProjectRegistry, ProjectInfo, WorkspaceProject, SourceRoots, Excludes, ProjectProvider
   .provider                    CgFileSystem (SPI), LocalFileSystem, InMemoryFileSystem (monotonic clock, reproducible

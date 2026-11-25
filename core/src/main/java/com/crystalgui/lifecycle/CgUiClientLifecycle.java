@@ -1,5 +1,6 @@
 package com.crystalgui.lifecycle;
 
+import com.crystalgui.container.ContainerType;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
 import com.crystalgraphics.gauntlet.CgGauntlet;
@@ -7,8 +8,10 @@ import com.crystalgraphics.lifecycle.CgLifecycleListener;
 import com.crystalgraphics.loading.task.CgLoadPlan;
 import com.crystalgraphics.mc.CgReloadListener;
 import com.crystalgui.app.screens.InventoryScreen;
+import com.crystalgui.widget.game.ContainerScreenKind;
 import com.crystalgui.app.screens.ScreenExample;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.gauntlet.AuthorContainersTest;
 import com.crystalgui.gauntlet.DesktopScriptTest;
 import com.crystalgui.gauntlet.DesktopTest;
 import com.crystalgui.gauntlet.GameGalleryTest;
@@ -45,6 +48,10 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         InventoryScreen.declareKey();
         CgUiStart.ahead();
         CgUiRenderer.precache();
+        // Every mod's container type with a screen shows it, registered before this or after
+        ContainerType.watch(type -> {
+            if (type.screen() != null) ContainerScreenKind.of(type).replaceGameScreen();
+        });
         gauntlet();
     }
 
@@ -57,6 +64,7 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgGauntlet.register(InventoryTest.ID, InventoryTest::new);
         CgGauntlet.register(ContainerScreensTest.ID, ContainerScreensTest::new);
         CgGauntlet.register(RecipeViewersTest.ID, RecipeViewersTest::new);
+        CgGauntlet.register(AuthorContainersTest.ID, AuthorContainersTest::new);
     }
     
     /** The paint preload, then the desktop built and rehearsed behind the loading screen. */

@@ -33,14 +33,14 @@ import com.crystalgui.widget.config.PropertyWatch;
  * fuel.onPressed.connect(button -> ...);          // what was clicked; the slot moves nothing itself
  *
  * ItemSlot input = new ItemSlot(CgIngredient.tag("#minecraft:planks"));
- * input.role().set(SlotRole.INPUT);               // a recipe viewer shows its recipes and uses
  * input.chance().set(0.25f);
+ * input.addClass("fuel");                          // what it is for is the mod's: style it by its own class
  * }</pre>
  *
  * <ul>
  *   <li><b>A slot never moves an item.</b> A bound one shows and reports presses; real items move only through a
  *       container's slots ({@code ContainerSlots}), where the server stays the authority.</li>
- *   <li>Its role is also its class ({@code itemslot.output}); part {@code highlight} is the pointer's wash.</li>
+ *   <li>Part {@code highlight} is the pointer's wash.</li>
  *   <li>{@code :disabled} where its container slot takes nothing: a result that cannot be taken.</li>
  * </ul>
  */
@@ -54,10 +54,10 @@ public class ItemSlot extends ItemView {
      */
     public static final String HIGHLIGHT_PART = "highlight", EMPTY_PART = "empty";
 
-    /** {@code .cgui}'s {@code role}: plain, input, output, catalyst or filter. */
-    public static final State<ItemSlot, SlotRole> ROLE = State.<ItemSlot, SlotRole>of("role",
-            StateTypes.keyword(SlotRole.class), s -> s.role().get(), (s, role) -> s.role().set(role), SlotRole.PLAIN)
-            .omittedWhen(SlotRole.PLAIN).describedAs("What the slot is for: plain, input, output, catalyst or filter.");
+    /** {@code .cgui}'s {@code bind}: which of a mod's container's slots it is, by group and offset ({@code input:0}). */
+    public static final State<ItemSlot, String> BIND = State.<ItemSlot, String>of("bind", StateTypes.STRING,
+            s -> s.bind().get(), (s, name) -> s.bind().set(name), "").omittedWhen("")
+            .describedAs("Which of a mod's container's slots it is, by group and offset: input:0.");
     /** {@code .cgui}'s {@code slot}: which of the open menu's slots it is, by index; -1 for none. */
     public static final State<ItemSlot, Integer> SLOT = State.<ItemSlot, Integer>of("slot", StateTypes.INT,
             s -> s.slot().get(), (s, index) -> s.slot().set(index), -1).omittedWhen(-1)
@@ -67,13 +67,13 @@ public class ItemSlot extends ItemView {
             WidgetContract.of(ItemSlot.class, "itemslot")
                     .state(ItemView.<ItemSlot>itemsState()).state(ItemView.<ItemSlot>overlayState())
                     .state(ItemView.<ItemSlot>chanceState()).state(ItemView.<ItemSlot>amountState())
-                    .state(ItemView.<ItemSlot>tooltipState()).state(ROLE).state(SLOT)
+                    .state(ItemView.<ItemSlot>tooltipState()).state(BIND).state(SLOT)
                     .build());
 
     /** A press on it, with the mouse button. */
     public final Signal.Value<Integer> onPressed = new Signal.Value<>();
 
-    private final Property<SlotRole> role = Property.of(SlotRole.PLAIN);
+    private final Property<String> bind = Property.of("");
     private final Property<Integer> slot = Property.of(-1);
     private final EmptyIcon empty = new EmptyIcon();
     @Nullable
@@ -105,20 +105,17 @@ public class ItemSlot extends ItemView {
         highlight.set(Attribute.PART, HIGHLIGHT_PART);
         highlight.setHitTest(false);
         shadowRoot().append(highlight);
-        addClass(SlotRole.PLAIN.className());
-        PropertyWatch watch = new PropertyWatch(this, role, (SlotRole was, SlotRole now) -> {
-            if (was != null) removeClass(was.className());
-            if (now != null) addClass(now.className());
-        });
-        role.changed.connect((was, now) -> notifyStateChanged());
+        bind.changed.connect((was, now) -> notifyStateChanged());
         slot.changed.connect((was, now) -> notifyStateChanged());
-        whileConnected(watch::start);
         onMouseDown.subscribe((el, e) -> onPressed.emit(e.getButtonId()), false, true);
     }
 
-    /** What it is to a recipe viewer; {@link SlotRole#PLAIN} by default. */
-    public Property<SlotRole> role() {
-        return role;
+    /**
+     * Which of a mod's container's slots it is, as {@code group:offset} ({@code ContainerType}); empty for none. A
+     * container screen binds it to that slot once the menu says where the group is.
+     */
+    public Property<String> bind() {
+        return bind;
     }
 
     /**

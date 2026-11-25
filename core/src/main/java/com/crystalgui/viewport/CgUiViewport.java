@@ -84,6 +84,11 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     public static final Readout<float[]> CONTAINER_PANEL = Readout.named("container-panel");
     /** The menu slot under the pointer on a container screen; absent with none. */
     public static final Readout<Integer> HOVERED_SLOT = Readout.named("hovered-slot");
+    /**
+     * Where each menu slot is drawn on a container screen, in the game's GUI units from the panel's corner: x, y per
+     * slot, NaN for a slot no element shows. Absent with none.
+     */
+    public static final Readout<float[]> SLOT_PLACES = Readout.named("slot-places");
 
     /** Where a document runs. */
     public enum Threading {

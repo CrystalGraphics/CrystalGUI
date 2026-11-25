@@ -61,15 +61,11 @@ public class ItemViewTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void aSlotsRoleIsItsClass() {
+    public void aSlotNamesItsContainerSlotAsState() {
         ItemSlot slot = new ItemSlot(APPLE);
-        document.append(slot);
-        frame();
-        assertTrue(slot.hasClass("plain"));
-        slot.role().set(SlotRole.OUTPUT);
-        frame();
-        assertTrue(slot.hasClass("output"));
-        assertFalse(slot.hasClass("plain"));
+        assertEquals("", ItemSlot.BIND.read(slot));
+        ItemSlot.BIND.set(slot, "input:0");
+        assertEquals("input:0", slot.bind().get());
     }
 
     @Test

@@ -54,6 +54,9 @@ dependencies {
     // CG declares commons-io compileOnly (Minecraft ships it at runtime), so it isn't inherited
     // transitively. Tests that load a resource go through CgIO -> IOUtils, so they need it directly.
     testImplementation("commons-io:commons-io:2.4")
+    // Brigadier: the worked containers' command (example.container). Every Minecraft ships it; 1.0.14 is the oldest
+    // API, CrystalGraphics' pin for platform.command.
+    compileOnly("com.mojang:brigadier:1.0.14")
     // LOG4J: COMPILED AGAINST THE OLDEST VERSION core/ MUST RUN ON, WHICH IS MINECRAFT 1.7.10's.
     //
     // 1.7.10 ships log4j 2.0-beta9. The parameterised overloads `warn(String, Object)`,

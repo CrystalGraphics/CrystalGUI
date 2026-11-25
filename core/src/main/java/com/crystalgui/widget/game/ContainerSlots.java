@@ -1,10 +1,14 @@
 package com.crystalgui.widget.game;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 
 import javax.annotation.Nullable;
@@ -18,9 +22,12 @@ import com.crystalgraphics.mc.item.CgIngredient;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgui.container.ContainerType;
+import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.screen.ContainerInteraction;
 import com.crystalgui.screen.ContainerView;
+import com.crystalgui.screen.ScreenContext;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
@@ -52,7 +59,7 @@ import com.crystalgui.ui.event.EventTarget;
  *       {@code :disabled}.</li>
  * </ul>
  */
-public final class ContainerSlots {
+public final class ContainerSlots implements ScreenContext.ContainerPanel {
 
     public static final String PLAYER_INVENTORY_CLASS = "__player-inventory__", CARRIED_CLASS = "__carried__";
     /** A slot showing its share of a drag. */
@@ -61,9 +68,15 @@ public final class ContainerSlots {
 
     private final ContainerView view;
     private final ContainerInteraction input;
-    /** Slots made so far, by menu index. */
-    private final Map<Integer, ItemSlot> slots = new TreeMap<>();
-    private final Map<ItemSlot, Integer> indexOf = new IdentityHashMap<>();
+    /** Slots made or adopted so far, by menu index; an ItemSlot among them shows its stack itself. */
+    private final Map<Integer, UIElement> slots = new TreeMap<>();
+    private final Map<UIElement, Integer> indexOf = new IdentityHashMap<>();
+    /** Each asked-for slot's stack, for an element that shows it its own way. */
+    private final Map<Integer, Property<CgItemStack>> stacks = new HashMap<>();
+    /** Slots named {@code group:offset}, bound once the menu says where each group is. */
+    private final Map<UIElement, String> named = new LinkedHashMap<>();
+    /** Slots whose presses are their owner's: vanilla's gestures off. */
+    private final Set<Integer> ownGestures = new HashSet<>();
     private final ItemView carried = new ItemView();
     @Nullable
     private UIElement panel;
@@ -111,8 +124,57 @@ public final class ContainerSlots {
 
     /** The slot at {@code index} of the menu, made once. */
     public ItemSlot slot(int index) {
-        ItemSlot slot = slots.get(index);
-        return slot != null ? slot : adopt(index, new ItemSlot());
+        UIElement slot = slots.get(index);
+        if (slot == null) return adopt(index, new ItemSlot());
+        if (slot instanceof ItemSlot s) return s;
+        throw new IllegalStateException("slot " + index + " is bound to an element that is not an ItemSlot");
+    }
+
+    /**
+     * Makes {@code element} menu slot {@code index}: any element, its presses the slot's and its stack
+     * {@link #stack}'s, to show as it likes. An {@link ItemSlot} shows its own.
+     *
+     * <pre>{@code
+     * UIElement gem = new UIElement().addClass("socket");
+     * slots.bind(gem, 3);
+     * slots.stack(3).changed.connect((was, now) -> gem.setText(now.name()));
+     * }</pre>
+     */
+    public ContainerSlots bind(UIElement element, int index) {
+        if (index < 0) throw new IllegalArgumentException("slot " + index);
+        adopt(index, element);
+        return this;
+    }
+
+    /**
+     * Makes {@code element} the slot named {@code group:offset} ({@code input:0}) of a mod's container
+     * ({@code ContainerType}), bound once the menu is open and says where its groups are.
+     */
+    public ContainerSlots bind(UIElement element, String name) {
+        int colon = name.lastIndexOf(':');
+        if (colon <= 0 || colon == name.length() - 1) throw new IllegalArgumentException("a slot name is group:offset, not " + name);
+        named.put(element, name);
+        CgContainers.Menu now = menu;
+        if (now != null) bindNamed(now);
+        return this;
+    }
+
+    /** Menu slot {@code index}'s stack, as the game holds it; empty while no menu is open. On the document. */
+    public Property<CgItemStack> stack(int index) {
+        return stacks.computeIfAbsent(index, i -> {
+            CgContainers.Menu now = menu;
+            return Property.of(now != null && i < now.slots().size() ? now.slot(i).stack() : CgItemStack.EMPTY);
+        });
+    }
+
+    /**
+     * Whether vanilla's gestures run on menu slot {@code index}: off, its presses and keys are its owner's, who sends
+     * what they mean with {@link ContainerView#act}.
+     */
+    public ContainerSlots gestures(int index, boolean on) {
+        if (on) ownGestures.remove(index);
+        else ownGestures.add(index);
+        return this;
     }
 
     /**
@@ -126,15 +188,46 @@ public final class ContainerSlots {
      */
     public ContainerSlots bind(UIElement root) {
         for (UIElement e : root.querySelectorAll("*")) {
-            if (!(e instanceof ItemSlot s)) continue;
+            if (!(e instanceof ItemSlot s) || indexOf.containsKey(s) || named.containsKey(s)) continue;
             Integer index = s.slot().get();
-            if (index != null && index >= 0 && !slots.containsKey(index)) adopt(index, s);
+            String name = s.bind().get();
+            if (index != null && index >= 0) {
+                if (!slots.containsKey(index)) adopt(index, s);
+            } else if (name != null && !name.isEmpty()) {
+                bind(s, name);
+            }
         }
         return this;
     }
 
+    // Named slots onto the open menu's: a name that is not one, or a container slot no name reaches, fails here
+    private void bindNamed(CgContainers.Menu now) {
+        if (named.isEmpty()) return;
+        ContainerType type = ContainerType.get(now.type());
+        if (type == null) throw new IllegalStateException("slots named " + named.values() + " need a ContainerType; menu " + now.type() + " has none");
+        ContainerType.Layout layout = type.layout(now.slots().size());
+        if (layout == null) throw new IllegalStateException(now.type() + " has " + now.slots().size() + " slots, which is no layout of its type");
+        for (Map.Entry<UIElement, String> e : named.entrySet()) {
+            String name = e.getValue();
+            int colon = name.lastIndexOf(':');
+            int index = layout.slot(name.substring(0, colon), Integer.parseInt(name.substring(colon + 1)));
+            if (index < 0) throw new IllegalArgumentException(name + " is not a slot of " + type.id());
+            if (!slots.containsKey(index)) adopt(index, e.getKey());
+        }
+        named.clear();
+        for (int g = 0; g < type.groups().size(); g++) {
+            String group = type.groups().get(g).name();
+            if (group.equals(ContainerType.PLAYER)) continue;
+            for (int i = layout.start(g); i < layout.end(g); i++) {
+                if (!slots.containsKey(i)) {
+                    throw new IllegalStateException(type.id() + ": slot " + group + ":" + (i - layout.start(g)) + " is placed by no element");
+                }
+            }
+        }
+    }
+
     // One slot of the menu's, made here or a document's: its pointer tracked, its stack shown
-    private ItemSlot adopt(int index, ItemSlot made) {
+    private <E extends UIElement> E adopt(int index, E made) {
         slots.put(index, made);
         indexOf.put(made, index);
         made.onMouseEnter.subscribe((el, e) -> hovered = index, false, true);
@@ -146,7 +239,7 @@ public final class ContainerSlots {
             return this::unlisten;
         });
         CgContainers.Menu shown = menu;
-        if (shown != null && index < shown.slots().size()) show(made, shown.slot(index));
+        if (shown != null && index < shown.slots().size()) show(index, shown.slot(index));
         return made;
     }
 
@@ -174,8 +267,36 @@ public final class ContainerSlots {
     }
 
     /** The menu slot under the pointer; {@link ContainerInteraction#NONE} for none. On the document. */
+    @Override
     public int hovered() {
         return hovered;
+    }
+
+    /** The panel set with {@link #panel(UIElement)}; null for none. */
+    @Override
+    @Nullable
+    public UIElement panel() {
+        return panel;
+    }
+
+    @Override
+    public int slotCount() {
+        CgContainers.Menu now = menu;
+        return now == null ? 0 : now.slots().size();
+    }
+
+    /** The element that is menu slot {@code index}; null for one not made. */
+    @Override
+    @Nullable
+    public UIElement slotElement(int index) {
+        return slots.get(index);
+    }
+
+    /** A mod's own menu ({@code ContainerType}): its slots are placed where these elements are. */
+    @Override
+    public boolean placesSlots() {
+        CgContainers.Menu now = menu;
+        return now != null && ContainerType.get(now.type()) != null;
     }
 
     /** The view its slots show. */
@@ -188,7 +309,8 @@ public final class ContainerSlots {
     private void update(ContainerMirror.Update update) {
         if (update.closed()) {
             menu = null;
-            for (ItemSlot s : slots.values()) show(s, null);
+            for (int i : slots.keySet()) show(i, null);
+            for (Property<CgItemStack> stack : stacks.values()) stack.set(CgItemStack.EMPTY);
             carried.items().set(CgIngredient.EMPTY);
             return;
         }
@@ -197,24 +319,30 @@ public final class ContainerSlots {
         boolean first = menu == null || update.opened();
         menu = now;
         if (first) {
-            for (Map.Entry<Integer, ItemSlot> e : slots.entrySet()) {
-                show(e.getValue(), e.getKey() < now.slots().size() ? now.slot(e.getKey()) : null);
+            bindNamed(now);
+            for (int i : slots.keySet()) show(i, i < now.slots().size() ? now.slot(i) : null);
+            for (Map.Entry<Integer, Property<CgItemStack>> e : stacks.entrySet()) {
+                e.getValue().set(e.getKey() < now.slots().size() ? now.slot(e.getKey()).stack() : CgItemStack.EMPTY);
             }
             if (playerInventory != null) fillPlayerInventory(now);
         } else {
-            for (int i : update.slots()) {
-                ItemSlot s = slots.get(i);
-                if (s != null && i < now.slots().size()) show(s, now.slot(i));
-            }
+            for (int i : update.slots()) if (i < now.slots().size()) show(i, now.slot(i));
         }
         if (first || update.carried()) {
             CgItemStack held = now.carried();
             carried.items().set(held.isEmpty() ? CgIngredient.EMPTY : CgIngredient.of(held));
             // Vanilla shows no slot's tooltip while something is carried
             ItemView.TooltipStyle tips = held.isEmpty() ? ItemView.TooltipStyle.MINECRAFT : ItemView.TooltipStyle.NONE;
-            for (ItemSlot s : slots.values()) s.tooltip().set(tips);
+            for (UIElement e : slots.values()) if (e instanceof ItemSlot s) s.tooltip().set(tips);
         }
         preview();
+    }
+
+    // Slot index as the game holds it: in its element, and in its stack property where one was asked for
+    private void show(int index, @Nullable CgContainers.Slot model) {
+        if (slots.get(index) instanceof ItemSlot s) show(s, model);
+        Property<CgItemStack> stack = stacks.get(index);
+        if (stack != null) stack.set(model == null ? CgItemStack.EMPTY : model.stack());
     }
 
     private static void show(ItemSlot slot, @Nullable CgContainers.Slot model) {
@@ -245,15 +373,21 @@ public final class ContainerSlots {
         listening = document;
         listeners = new Connection[] {
                 document.onMouseDown.subscribe((el, e) -> {
-                    input.press(slotAt(e.getTarget()), e.getButtonId(), shift());
+                    int slot = slotAt(e.getTarget());
+                    if (ownGestures.contains(slot)) return;
+                    input.press(slot, e.getButtonId(), shift());
                     preview();
                 }, false, true),
                 document.onMouseUp.subscribe((el, e) -> {
-                    input.release(slotAt(e.getTarget()), e.getButtonId(), shift());
+                    int slot = slotAt(e.getTarget());
+                    if (ownGestures.contains(slot)) return;
+                    input.release(slot, e.getButtonId(), shift());
                     preview();
                 }, false, true),
                 document.onMouseMove.subscribe((el, e) -> {
-                    input.move(slotAt(e.getTarget()));
+                    int slot = slotAt(e.getTarget());
+                    if (ownGestures.contains(slot)) return;
+                    input.move(slot);
                     preview();
                 }, false, true),
                 document.onKeyDown.subscribe((el, e) -> key(e.getKeyCode()), false, true),
@@ -270,8 +404,7 @@ public final class ContainerSlots {
         if (previewing.isEmpty() && (!input.dragging() || input.dragSlots().size() < 2)) return;
         CgContainers.Menu now = menu;
         for (int i : previewing) {
-            ItemSlot s = slots.get(i);
-            if (s == null) continue;
+            if (!(slots.get(i) instanceof ItemSlot s)) continue;
             s.removeClass(DRAG_CLASS);
             s.countText().set(null);
             show(s, now != null && i < now.slots().size() ? now.slot(i) : null);
@@ -297,8 +430,7 @@ public final class ContainerSlots {
                 text = "§e" + limit;
             }
             left -= count - had;
-            ItemSlot s = slots.get(i);
-            if (s == null) continue;
+            if (!(slots.get(i) instanceof ItemSlot s)) continue;
             s.items().set(CgIngredient.of(held.withCount(count)));
             s.countText().set(text);
             s.addClass(DRAG_CLASS);
@@ -326,7 +458,7 @@ public final class ContainerSlots {
 
     private void key(int key) {
         UIDocument document = listening;
-        if (document == null) return;
+        if (document == null || ownGestures.contains(hovered)) return;
         if (key >= CgKeyCodes.KEY_1 && key <= CgKeyCodes.KEY_9) input.hotbarKey(hovered, key - CgKeyCodes.KEY_1);
         else if (key == CgKeyCodes.KEY_F) input.offhandKey(hovered);
         else if (key == CgKeyCodes.KEY_Q) input.dropKey(hovered, CgModifiers.hasCtrl(document.input().modifiers()));
@@ -340,10 +472,8 @@ public final class ContainerSlots {
     /** The menu slot under {@code target}; nothing on the panel between slots; outside the menu beyond it. */
     private int slotAt(@Nullable EventTarget target) {
         for (UIElement e = target instanceof UIElement ? (UIElement) target : null; e != null; e = e.parentElement()) {
-            if (e instanceof ItemSlot s) {
-                Integer index = indexOf.get(s);
-                if (index != null) return index;
-            }
+            Integer index = indexOf.get(e);
+            if (index != null) return index;
             if (e == panel) return ContainerInteraction.NONE;
         }
         return panel == null ? ContainerInteraction.NONE : CgContainers.OUTSIDE;

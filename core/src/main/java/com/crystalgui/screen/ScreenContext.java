@@ -6,7 +6,7 @@ import com.crystalgui.ui.dom.UIElement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.IntSupplier;
+import javax.annotation.Nullable;
 
 /**
  * What a {@link ScreenKind}'s builder is given: the screen's document and its root, and the way to close it.
@@ -79,17 +79,43 @@ public final class ScreenContext {
         hostFrame.add(work);
     }
 
+    /** A container screen's panel and slots, as the host's container screen reports them; {@code ContainerSlots} is one. */
+    public interface ContainerPanel {
+
+        /** The panel; null while there is none. */
+        @Nullable
+        UIElement panel();
+
+        /** The menu slot under the pointer; -1 for none. */
+        int hovered();
+
+        /** How many slots the open menu has. */
+        int slotCount();
+
+        /** The element that is menu slot {@code index}; null for one shown by none. */
+        @Nullable
+        UIElement slotElement(int index);
+
+        /**
+         * Whether the host should move the menu's slots to where these elements are: a mod's own menu, whose slots have
+         * no place but ours. A vanilla menu's are where a matching screen draws them already.
+         */
+        default boolean placesSlots() {
+            return false;
+        }
+    }
+
     /**
-     * The screen's container panel and what slot is under the pointer: what a host container screen reports as its own
-     * geometry (vanilla's {@code leftPos}, {@code topPos}, image size, hovered slot), so mods reading it find ours. On the
-     * document.
+     * The screen's container panel and slots: what a host container screen reports as its own geometry (vanilla's
+     * {@code leftPos}, {@code topPos}, image size, hovered slot, each slot's position), so mods reading it find ours. On
+     * the document.
      *
      * <pre>{@code
-     * screen.containerPanel(furnace, slots::hovered);
+     * screen.containerPanel(ContainerSlots.of(ContainerView.of(screen)).panel(furnace).bind(furnace));
      * }</pre>
      */
-    public void containerPanel(UIElement panel, IntSupplier hoveredSlot) {
-        screen.containerPanel(panel, hoveredSlot);
+    public void containerPanel(ContainerPanel panel) {
+        screen.containerPanel(panel);
     }
 
     /** Render thread: every {@link #onHostFrame} work. */

@@ -8,6 +8,7 @@ import org.joml.Vector2f;
 
 import com.crystalgraphics.gauntlet.CgGauntletController;
 import com.crystalgraphics.gauntlet.CgGauntletState;
+import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.service.CgScreens;
@@ -112,7 +113,9 @@ public final class RecipeViewersTest extends CgGauntletController {
                 if (clock - since < SHOWN) return;
                 slotAt = null;
                 if (!CgUiScreen.runOnScreen(d -> slotAt = SlotGestures.centre(d, PLANKS_SLOT))) {
-                    fail("viewers.open", "our chest screen is not up");
+                    CgContainers.Menu menu = CgContainers.menu();
+                    fail("viewers.open", "our chest screen is not up: the menu " + (menu == null ? "none" : menu.type())
+                            + ", " + (CgScreens.anyOpen() ? "a screen" : "no screen") + " open");
                     finish();
                     return;
                 }
@@ -136,6 +139,10 @@ public final class RecipeViewersTest extends CgGauntletController {
                 CgScreens.Owner front = CgPlatform.get(CgScreens.HOST).front();
                 info("viewers.hovered", "the host screen's hovered slot is "
                         + (front == null ? "none (no engine screen in front)" : front.hoveredSlot()));
+                // Where the host's pointer landed in our document against where it was sent: a miss is a coordinate space
+                Vector2f aimed = slotAt;
+                CgUiScreen.runOnScreen(d -> info("viewers.pointer", "the document's pointer is "
+                        + d.input().pointer().x() + "," + d.input().pointer().y() + ", sent to " + aimed));
                 left = false;
                 if (leftListener == null) leftListener = CgUiScreen.onKeyLeft(k -> {
                     if (k.pressed() && k.key() == key) left = true;
