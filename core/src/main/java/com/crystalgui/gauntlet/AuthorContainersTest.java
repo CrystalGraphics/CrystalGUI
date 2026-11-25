@@ -28,6 +28,7 @@ import com.crystalgraphics.platform.world.CgWorldStimulus;
 import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.world.CgEntityQueries;
+import com.crystalgraphics.world.CgWorldQueries;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ClientPortal;
@@ -145,12 +146,18 @@ public final class AuthorContainersTest extends CgGauntletController {
                 next(Phase.VANILLA);
             }
             case VANILLA -> {
-                // The pointer off the panel for both pictures: the real cursor over the window lights a slot in one only
+                // The pointer off the panel and no toast over it, for both pictures: the real cursor over the window lights
+                // a slot in one only, and the recipes the filled hotbar unlocked announce themselves over the panel's corner
                 stimulus.hostPointer(0, 0);
+                stimulus.clearToasts();
                 if (!settled(CHEST_MENU, false)) return;
                 CgContainers.Menu menu = CgContainers.menu();
                 if (menu == null || !CHEST_MENU.equals(menu.type())) {
-                    fail("authored.vault-parity", "no vanilla double chest opened to compare with: the menu " + (menu == null ? "none" : menu.type()));
+                    // Tells a chest the client never saw (the server never set it) from one the use did not open
+                    float top = CgWorldQueries.client().collisionTop(bx - 3, by, bz);
+                    check("authored.vault-parity", false, "no vanilla double chest opened to compare with: the menu "
+                            + (menu == null ? "none" : menu.type()) + ", the block's top at " + top
+                            + (CgEntityQueries.client().localPlayer() < 0 ? ", no player" : ""));
                     CgScreens.closeFront();
                     next(Phase.GRINDER);
                     command("grinder");
@@ -167,9 +174,13 @@ public final class AuthorContainersTest extends CgGauntletController {
             }
             case OURS -> {
                 stimulus.hostPointer(0, 0);
+                stimulus.clearToasts();
                 if (!settled("crystalgui:example_vault", true)) return;
                 if (upSince < 0) {
-                    fail("authored.vault-parity", "our vault screen did not open within " + OPEN_WAIT + " s");
+                    // Tells a menu that never opened from one the game's own screen shows
+                    CgContainers.Menu menu = CgContainers.menu();
+                    check("authored.vault-parity", false, "our vault screen did not open within " + OPEN_WAIT + " s: the menu "
+                            + (menu == null ? "none" : menu.type()) + ", " + (CgScreens.anyOpen() ? "a screen" : "no screen") + " open");
                     CgScreens.closeFront();
                     command("grinder");
                     next(Phase.GRINDER);
@@ -305,7 +316,8 @@ public final class AuthorContainersTest extends CgGauntletController {
         bz = (int) Math.floor(pose[CgEntityQuery.Z]);
         // A left half facing north joins the right half east of it. West of the player, and broken at the end: the
         // tests sharing this world set their single chests east, and a half left there would join one
-        if (!stimulus.survival() || !stimulus.inventory(FILL)
+        // Peaceful: the survival player must outlive the run, and a death closes the open menu
+        if (!stimulus.survival() || !stimulus.peaceful() || !stimulus.inventory(FILL)
                 || !stimulus.container(bx - 3, by, bz, "chest[type=left,facing=north]")
                 || !stimulus.container(bx - 2, by, bz, "chest[type=right,facing=north]")
                 || !stimulus.command(ContainerExamples.COMMAND + " vault-sample")) {

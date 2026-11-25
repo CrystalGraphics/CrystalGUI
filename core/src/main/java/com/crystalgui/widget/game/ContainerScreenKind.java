@@ -2,6 +2,8 @@ package com.crystalgui.widget.game;
 
 import java.util.Objects;
 
+import javax.annotation.Nullable;
+
 import com.crystalgraphics.mc.container.Action;
 import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.platform.service.CgScreens;
@@ -10,8 +12,10 @@ import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
 import com.crystalgui.screen.ScreenContext;
 import com.crystalgui.screen.ScreenKind;
+import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.template.UiTemplate;
 import com.crystalgui.template.UiTemplates;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -123,6 +127,12 @@ public final class ContainerScreenKind {
         template.installSheets(screen.document());
         UIElement panel = template.inflateInto(screen.root());
         panel.addClass(CONTAINER_PANEL_CLASS);
+        // Where vanilla puts its image: whole GUI units ((width - imageWidth) / 2, truncated), where centring leaves a
+        // half unit on an odd width, one device pixel off at scale 2
+        screen.document().animation().afterLayout(panel, delta -> {
+            snapToUnits(panel.box());
+            return true;
+        });
         ContainerView view = ContainerView.of(screen);
         ContainerSlots slots = ContainerSlots.of(view).panel(panel).bind(panel);
         screen.document().append(slots.carried());
@@ -135,6 +145,12 @@ public final class ContainerScreenKind {
             panel.append(part);
         }
         view.windowIn(part);
+    }
+
+    private static void snapToUnits(@Nullable Box box) {
+        if (box == null) return;
+        float dx = box.x() - (float) Math.floor(box.x()), dy = box.y() - (float) Math.floor(box.y());
+        box.setTransform(dx == 0f && dy == 0f ? null : Transform.translate(-dx, -dy));
     }
 
     // A document's menu buttons and data by id: menu-button-N sends the menu's button N, menu-data-NAME shows its value

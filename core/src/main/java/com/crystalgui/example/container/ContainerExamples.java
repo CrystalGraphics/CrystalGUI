@@ -2,6 +2,7 @@ package com.crystalgui.example.container;
 
 import com.crystalgraphics.mc.container.CgItemStorage;
 import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.platform.command.CgBrigadier;
 import com.crystalgraphics.platform.command.CgCommandSource;
 import com.crystalgraphics.platform.command.CgCommands;
 import com.crystalgraphics.platform.world.CgPlayers;
@@ -81,7 +82,8 @@ public final class ContainerExamples {
                 .data("page")
                 .screen("crystalgui:screens/example_archive")
                 .register();
-        CgCommands.server(new Command());
+        // Brigadier is absent on 1.7.10 and Forge 1.8.9-1.12.2, where nothing opens these anyway
+        if (CgBrigadier.present()) CgCommands.server(new Command());
     }
 
     /** Opens example {@code name} for the player with profile {@code player}; false for no such example or player. Server. */
