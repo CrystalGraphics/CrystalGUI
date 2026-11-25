@@ -21,14 +21,19 @@ import java.util.function.Function;
  * <ul>
  *   <li>{@link #GRINDER}: one input that refuses stone, one output that takes nothing in, the player's inventory, a data
  *       slot; the default shift-click.</li>
- *   <li>{@link #VAULT}: 54 slots in vanilla's six-row chest screen, its slots bound by name.</li>
+ *   <li>{@link #VAULT}: 54 slots in vanilla's six-row chest screen, its slots bound by name. {@code shared} opens one
+ *       vault for every player, its last slot refused by the server alone.</li>
+ *   <li>{@link #ARCHIVE}: 81 slots paged 27 at a time by the menu's two buttons, the page a data slot.</li>
  * </ul>
  *
- * Registered only where a gauntlet plays them ({@link #register}), so a shipped jar adds no menu type.
+ * Registered only where a gauntlet plays them, or a dedicated server serving one is started with
+ * {@code -Dcrystalgui.container.examples=true} ({@link #register}): a shipped jar adds no menu type.
  */
 public final class ContainerExamples {
 
     public static final String COMMAND = "cgui-example";
+    /** Registers them on a server that no gauntlet runs on: a dedicated server its clients test against. */
+    public static final String PROPERTY = "crystalgui.container.examples";
 
     public static ContainerType GRINDER, VAULT, ARCHIVE;
 
@@ -41,6 +46,11 @@ public final class ContainerExamples {
     private static final Map<UUID, CgItemStorage> GRINDER_OUTPUTS = new ConcurrentHashMap<>();
     private static final Map<UUID, CgItemStorage> VAULTS = new ConcurrentHashMap<>();
     private static final Map<UUID, CgItemStorage> ARCHIVES = new ConcurrentHashMap<>();
+    /** The shared vault's slot the server refuses everything in. */
+    public static final int SHARED_REFUSED = 53;
+    /** How many opens {@code shared-burst} sends in one tick. */
+    public static final int BURST = 20;
+    private static CgItemStorage SHARED;
     /** What marks each archive page's first slot, page 1's one, page 2's two, page 3's three. */
     public static final String[] PAGE_MARKS = {"minecraft:diamond", "minecraft:emerald", "minecraft:gold_ingot"};
 
@@ -101,24 +111,26 @@ public final class ContainerExamples {
                         .data("page", () -> page.start() / PAGE + 1)
                         .show("Archive");
             }
+            case "shared" -> {
+                // One vault for every player; its last slot refused by the server alone, which a client cannot predict
+                if (SHARED == null) SHARED = CgItemStorage.create(54);
+                return VAULT.open(who).storage("vault", SHARED)
+                        .refuse((slot, stack) -> slot == SHARED_REFUSED)
+                        .show("Shared Vault");
+            }
             default -> {
                 return false;
             }
         }
     }
 
-    /** The example's output storage for {@code player}, for a test to fill; null before it was opened. Server. */
-    public static CgItemStorage grinderOutput(UUID player) {
-        return GRINDER_OUTPUTS.get(player);
-    }
-
-    /** {@code /cgui-example <grinder|vault|archive>}: opens it for the player who ran it. */
+    /** {@code /cgui-example <grinder|vault|archive|shared>}: opens it for the player who ran it; {@code fill} fills theirs. */
     private static final class Command implements CgCommands.Contribution {
 
         @Override
         public <S> void build(CommandDispatcher<S> dispatcher, Function<S, CgCommandSource> view) {
             LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.<S>literal(COMMAND);
-            for (String name : new String[]{"grinder", "vault", "archive"}) {
+            for (String name : new String[]{"grinder", "vault", "archive", "shared"}) {
                 root.then(LiteralArgumentBuilder.<S>literal(name).executes(ctx -> {
                     CgCommandSource source = view.apply(ctx.getSource());
                     UUID id = source.id();
@@ -136,6 +148,24 @@ public final class ContainerExamples {
                 CgItemStorage vault = VAULTS.computeIfAbsent(id, made -> CgItemStorage.create(54));
                 vault.set(0, CgItemStack.of("minecraft:cobblestone", 8));    // each half's first slot, as a double chest's
                 vault.set(27, CgItemStack.of("minecraft:cobblestone", 8));
+                return 1;
+            }));
+            // The shared vault opened BURST times in one server tick: as many opens, each with its spec, back to back
+            root.then(LiteralArgumentBuilder.<S>literal("shared-burst").executes(ctx -> {
+                UUID id = view.apply(ctx.getSource()).id();
+                if (id == null) return 0;
+                for (int i = 0; i < BURST; i++) if (!open(id, "shared")) return 0;
+                return 1;
+            }));
+            // The player's hotbar as the multiplayer test needs it, without an operator's /item: cobblestone, then stone
+            root.then(LiteralArgumentBuilder.<S>literal("fill").executes(ctx -> {
+                UUID id = view.apply(ctx.getSource()).id();
+                Object who = id == null ? null : CgPlayers.player(id);
+                if (who == null) return 0;
+                CgItemStorage inventory = CgItemStorage.of(who);
+                inventory.set(0, CgItemStack.of("minecraft:cobblestone", 64));
+                inventory.set(1, CgItemStack.of("minecraft:stone", 4));
+                inventory.changed();
                 return 1;
             }));
             dispatcher.register(root);

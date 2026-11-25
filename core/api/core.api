@@ -6374,13 +6374,15 @@ com/crystalgui/example/container/ContainerExamples
   field public,static ARCHIVE Lcom/crystalgui/container/ContainerType;
   field public,static GRINDER Lcom/crystalgui/container/ContainerType;
   field public,static VAULT Lcom/crystalgui/container/ContainerType;
+  field public,static,final BURST I
   field public,static,final COMMAND Ljava/lang/String;
   field public,static,final NEXT I
   field public,static,final PAGE I
   field public,static,final PAGES I
   field public,static,final PAGE_MARKS [Ljava/lang/String;
   field public,static,final PREVIOUS I
-  method public,static grinderOutput (Ljava/util/UUID;)Lcom/crystalgraphics/mc/container/CgItemStorage;
+  field public,static,final PROPERTY Ljava/lang/String;
+  field public,static,final SHARED_REFUSED I
   method public,static open (Ljava/util/UUID;Ljava/lang/String;)Z
   method public,static register ()V
 com/crystalgui/example/notes/NotesKind
@@ -7626,6 +7628,12 @@ com/crystalgui/fs/server/WorkspaceTrash$Item
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/gauntlet/AuthorContainersMpTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  field public,static,final ROLE Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/gauntlet/AuthorContainersTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController

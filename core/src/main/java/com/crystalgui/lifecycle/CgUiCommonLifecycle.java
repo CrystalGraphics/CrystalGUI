@@ -12,6 +12,7 @@ import com.crystalgraphics.probe.CgServerSmoke;
 import com.crystalgui.fs.server.ServerWorkspaceHost;
 import com.crystalgui.fs.server.WorkspaceHost;
 import com.crystalgui.example.container.ContainerExamples;
+import com.crystalgui.gauntlet.AuthorContainersMpTest;
 import com.crystalgui.gauntlet.AuthorContainersTest;
 import com.crystalgui.gauntlet.ConnectionTest;
 import com.crystalgui.gauntlet.ServerTest;
@@ -43,7 +44,8 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         CgGauntlet.register("crystalgui:server", ServerTest::new);
         CgGauntlet.register(ConnectionTest.ID, ConnectionTest::new);
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type
-        if (CgGauntlet.plays(AuthorContainersTest.ID)) ContainerExamples.register();
+        if (CgGauntlet.plays(AuthorContainersTest.ID) || CgGauntlet.plays(AuthorContainersMpTest.ID)
+                || Boolean.getBoolean(ContainerExamples.PROPERTY)) ContainerExamples.register();
         // The entry to every GPU resource CrystalGUI owns: loading it means something asked a server to paint.
         CgServerSmoke.clientOnly("com.crystalgui.render.CgUiPaintContext");
     }
