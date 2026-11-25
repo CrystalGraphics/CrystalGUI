@@ -371,17 +371,28 @@ public final class CgUiScreen {
 
     /** A game screen is up (the host's {@code shown}, again on every resize). */
     static void gameScreenShown(GameScreen screen) {
+        if (covered != null && covered != screen) covered.dispose();
+        covered = null;
         gameScreen = screen;
         decideMode(CgScreens.isOpen(OWNER));
         INPUT.pointerWhereItIs();
     }
 
-    /** A game screen is down: closed, or another screen took its place. It is dropped here. */
+    /**
+     * A game screen is down: closed, or another screen took its place. A screen over it may hand it back (a recipe
+     * viewer's page returns to its parent), and vanilla's own survive that, so it is kept, covered, until it cannot
+     * come back: nothing open, or another game screen shown.
+     */
     static void gameScreenHidden(GameScreen screen) {
         if (gameScreen == screen) gameScreen = null;
-        screen.dispose();
+        if (covered != null && covered != screen) covered.dispose();
+        covered = screen;
         decideMode(CgScreens.isOpen(OWNER));
     }
+
+    /** The game screen last covered by another screen, kept in case that screen hands it back. */
+    @Nullable
+    private static GameScreen covered;
 
     /** Never while the loading screen shows, which nothing opens over. */
     private static boolean mayOpen() {
@@ -499,6 +510,11 @@ public final class CgUiScreen {
             } catch (RuntimeException failed) {
                 CrystalGuiCore.LOGGER.error("host-frame work failed", failed);
             }
+        }
+        // Back in the world nothing can hand a covered screen back
+        if (covered != null && !CgScreens.anyOpen()) {
+            covered.dispose();
+            covered = null;
         }
         GameScreen up = gameScreen;
         if (up != null) {

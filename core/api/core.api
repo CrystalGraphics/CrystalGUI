@@ -7589,6 +7589,11 @@ com/crystalgui/gauntlet/OpenCloseTest
   extends com/crystalgui/gauntlet/DesktopRun
   field public,static,final ID Ljava/lang/String;
   method public <init> ()V
+com/crystalgui/gauntlet/RecipeViewersTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/gauntlet/ServerTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController

@@ -120,6 +120,22 @@ dependencies {
     if (mcOrdinal < 1_019_003) runtimeOnly("org.joml:joml-jdk8:1.10.1")
 }
 
+// -PcgViewers: the recipe viewers a node's Prism instance carries, on its dev run, for the crystalgui:recipe-viewers
+// gauntlet: modRuntimeOnly remaps their release jars where this node remaps, runtimeOnly takes them as they are where
+// it does not. Opt-in: no other build fetches them.
+val devViewers = mapOf(
+    "1.20.1" to listOf("dev.emi:emi-fabric:1.1.24+1.20.1"), // as 1201fabricp42 carries it
+)[mcVersion].orEmpty()
+if (!stubMode && providers.gradleProperty("cgViewers").isPresent && devViewers.isNotEmpty()) {
+    repositories {
+        maven("https://maven.blamejared.com/") { name = "BlameJared"; content { includeGroup("mezz.jei") } }
+        maven("https://maven.shedaniel.me/") { name = "Shedaniel"; content { includeGroupByRegex("me\\.shedaniel(\\..+)?") } }
+        maven("https://maven.architectury.dev/") { name = "Architectury"; content { includeGroup("dev.architectury") } }
+        maven("https://repo.sleeping.town/") { name = "EMI"; content { includeGroup("dev.emi") } }
+    }
+    dependencies { devViewers.forEach { (if (remaps) "modRuntimeOnly" else "runtimeOnly")(it) } }
+}
+
 // NO fabric.mod.json OF ITS OWN (J11.1b): a node's dev run takes the merged one, which cg-modern-loader
 // adds to its resources -- it names only the bootstrapper and ORs every node's range, so it is right
 // for every node and carries the real version rather than a `${version}` placeholder to expand.

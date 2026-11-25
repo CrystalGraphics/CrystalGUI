@@ -125,6 +125,23 @@ if (!stubMode) configure<NeoForgeExtension> {
 // name 'additionalRuntimeClasspath' not found".
 if (!stubMode && !fromParts) apply(from = rootProject.file("gradle/module_integration/crystalgraphics-run.gradle.kts").toURI())
 
+// -PcgViewers: the recipe viewers a node's Prism instance carries, on its dev run, for
+// the crystalgui:recipe-viewers gauntlet. Pinned on unobfuscated nodes only (26.x), whose release jars run as they are.
+// Opt-in: no other build fetches them.
+val devViewers = mapOf(
+    "26.2" to listOf("me.shedaniel:RoughlyEnoughItems-neoforge:26.2.820", "dev.architectury:architectury-neoforge:21.1.13",
+        "me.shedaniel.cloth:cloth-config-neoforge:26.2.155"), // as 262neoforgep42 carries them
+)[property("mc.version").toString()].orEmpty()
+if (!stubMode && providers.gradleProperty("cgViewers").isPresent && devViewers.isNotEmpty()) {
+    repositories {
+        maven("https://maven.blamejared.com/") { name = "BlameJared"; content { includeGroup("mezz.jei") } }
+        maven("https://maven.shedaniel.me/") { name = "Shedaniel"; content { includeGroupByRegex("me\\.shedaniel(\\..+)?") } }
+        maven("https://maven.architectury.dev/") { name = "Architectury"; content { includeGroup("dev.architectury") } }
+        maven("https://repo.sleeping.town/") { name = "EMI"; content { includeGroup("dev.emi") } }
+    }
+    dependencies { devViewers.forEach { "runtimeOnly"(it) } }
+}
+
 // Extracts this node's NeoForge + Minecraft sources and resources into build/mc-src for local navigation.
 // Sync (not Copy) removes stale files when the source jar changes between toolchain version bumps.
 // A real node only: in stub mode there are no sources to extract.
