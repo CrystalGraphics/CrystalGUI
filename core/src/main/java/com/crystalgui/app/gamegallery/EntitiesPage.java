@@ -107,12 +107,15 @@ final class EntitiesPage extends UIElement {
                     if (absent != null) return Result.skip(absent);
                     EntitiesPage p = shown;
                     if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
-                    int drawn = 0;
+                    // Every view whose entity exists: the harness has no player, so its "You" has none
+                    int drawn = 0, made = 0;
                     for (PictureView v : p.views) {
+                        if (((CgEntityPicture) v.picture()).entity() == null) continue;
+                        made++;
                         if (v.paintedVersion() > 0) drawn++;
                     }
-                    if (drawn == p.views.size()) return Result.pass(drawn + " drawn by frame " + frame);
-                    return frame < SETTLE ? null : Result.fail(drawn + " of " + p.views.size() + " drawn");
+                    if (made > 0 && drawn == made) return Result.pass(drawn + " drawn by frame " + frame);
+                    return frame < SETTLE ? null : Result.fail(drawn + " of " + made + " made drawn, of " + p.views.size());
                 });
         GalleryChecks.add("entities.hook", GalleryPage.ENTITIES.id(), "An entity picture's hook runs around each of its draws",
                 frame -> {
