@@ -15,6 +15,7 @@ import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateType;
@@ -59,8 +60,9 @@ import com.crystalgui.widget.text.UIText;
  *       as {@code InventoryScreen.renderEntityInInventoryFollowsMouse} turns the player.</li>
  *   <li>{@link #entity} is what a document saves: a view showing a picture of a gameplay handle or of the game's own
  *       object saves none.</li>
- *   <li>Its nametag is the part {@code name}, styled as the game's: white on a quarter-black ground, at the box's top.
- *       It shows once the game has made the entity, so a frame or more after it is set.</li>
+ *   <li>Its nametag is the part {@code name}, as the game draws one: half a block over the head, in Minecraft's font,
+ *       white on a quarter-black ground. While it shows, the entity is fitted with that room over it. It shows once the
+ *       game has made the entity, so a frame or more after it is set.</li>
  * </ul>
  */
 public class EntityView extends PictureView {
@@ -138,6 +140,9 @@ public class EntityView extends PictureView {
     private final Property<Look> look = Property.of(Look.NONE);
     private final Property<Boolean> showName = Property.of(false);
     private final UIText nameTag = new UIText();
+    /** The tag's top and glyph height as last placed, and the scratch the picture answers into. */
+    private float tagTop = Float.NaN, tagSize = Float.NaN;
+    private final float[] tag = new float[2];
     private CgEntityPicture shown;
     /** Set while {@link #show} moves {@link #entity} to the shown picture's ref, so the picture is not made again. */
     private boolean showing;
@@ -215,6 +220,15 @@ public class EntityView extends PictureView {
         return nameTag.isDisplayed() ? nameTag.text() : null;
     }
 
+    // The game's tag: its ground a unit over its glyphs (an eighth of their height), and only written when it moves
+    private void placeTag(float top, float size) {
+        if (top == tagTop && size == tagSize) return;
+        tagTop = top;
+        tagSize = size;
+        StyleGroup.inlinePipeline(nameTag.getStyle().getLayoutGroup(), l -> l.top(top - size / 8f));
+        StyleGroup.inlinePipeline(nameTag.getStyle().getGeneralGroup(), g -> g.fontSize(size));
+    }
+
     private CgEntityRef saved() {
         CgEntityRef ref = entity.get();
         return ref != null ? ref : CgEntityRef.player();
@@ -223,12 +237,15 @@ public class EntityView extends PictureView {
     // Each frame: its nametag, its fit from the sheet, and the pose with the look's angles over it
     private boolean drive() {
         CgEntityPicture picture = shown;
-        String name = Boolean.TRUE.equals(showName.get()) ? picture.name() : null;
+        boolean named = Boolean.TRUE.equals(showName.get());
+        picture.nameRoom(named);
+        String name = named ? picture.name() : null;
         nameTag.setDisplayed(name != null && !name.isEmpty());
         if (name != null && !name.equals(nameTag.text())) nameTag.setText(name);
         UIDocument document = document();
         Box box = box();
         if (document == null || box == null) return true;
+        if (nameTag.isDisplayed() && picture.nameTag(box.height(), tag)) placeTag(tag[0], tag[1]);
         boolean natural = computedStyle().get(StylePropertyRegistry.OBJECT_FIT) == DrawableFit.NONE;
         picture.inventory(natural);
         CgEntityPose base = pose.get() == null ? CgEntityPose.FRONT : pose.get();

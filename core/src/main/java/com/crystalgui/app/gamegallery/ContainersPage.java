@@ -32,6 +32,9 @@ import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.game.PictureView;
+import java.util.Locale;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.Attribute;
 
 /**
  * GS3's page: an ingredient cycling its alternatives, slots by role, and the player's own inventory through
@@ -282,6 +285,30 @@ final class ContainersPage extends UIElement {
             if (missing.length() == 0 && "jeb_".equals(tag)) return Result.pass("6 drawn and jeb_'s nametag by frame " + frame);
             if (missing.length() == 0) missing.append("nametag (").append(tag).append(')');
             return frame < SETTLE ? null : Result.fail("not drawn: " + missing.toString().trim());
+        });
+        GalleryChecks.add("containers.nametag", page, "A nametag sits over the head, inside its view, as the game's", frame -> {
+            ContainersPage p = shown;
+            if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
+            Box view = p.friend.box();
+            UIElement part = null;
+            if (p.friend.shadowRoot() != null) {
+                for (UIElement c : p.friend.shadowRoot().children()) {
+                    if (EntityView.NAME_PART.equals(c.get(Attribute.PART))) part = c;
+                }
+            }
+            Box tag = part == null ? null : part.box();
+            float[] at = new float[2];
+            if (view == null || tag == null || p.friend.nameTag() == null || !p.friend.entityPicture().nameTag(view.height(), at)) {
+                return frame < SETTLE ? null : Result.fail("the nametag never showed");
+            }
+            // The head's top: the tag's text is half a block over it, its glyphs a fifth of a block
+            float head = at[0] + 2.5f * at[1], top = tag.y(), bottom = tag.y() + tag.height();
+            if (top >= -0.5f && bottom <= head + 0.5f) {
+                return Result.pass(String.format(Locale.ROOT, "%.0f to %.0f over a head at %.0f, in a %.0f view",
+                        top, bottom, head, view.height()));
+            }
+            return frame < SETTLE ? null : Result.fail(String.format(Locale.ROOT,
+                    "the tag runs %.0f to %.0f, the head starts at %.0f", top, bottom, head));
         });
         GalleryChecks.add("containers.creative-tab", page, "A creative tab's every item shows in a grid", frame -> {
             ContainersPage p = shown;
