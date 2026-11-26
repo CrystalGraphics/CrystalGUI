@@ -134,7 +134,8 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
 
         /**
          * After paint: whether to hold this frame back, so what showed before stays on screen. Chromium's paint holding:
-         * a screen's first frame waits for what it shows to be drawable, with a time limit of the content's own.
+         * a screen's first frame waits for what it shows to be drawable, with a time limit of the content's own. The
+         * frame still executes; before anything has shown, nothing does.
          */
         default boolean holds(CgUiPaintContext ctx) {
             return false;
@@ -491,13 +492,13 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     /** On the document: frames, paints and seals one frame with its readouts. A failed frame commits nothing to draw. */
     UiCommit commit(Content content, float deltaSeconds, int width, int height) {
         CgCanvasFrame frame = null;
-        boolean held = false;
         Readouts out = new Readouts();
         long started = System.nanoTime();
         try {
             if (content.frame(deltaSeconds, width, height)) {
                 CgUiPaintContext ctx = view.paintContext();
                 ctx.recordFrame(width, height);
+                boolean held;
                 try {
                     content.paint(ctx);
                     held = content.holds(ctx);
@@ -509,8 +510,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
                     }
                     throw failed;
                 }
-                if (held) ctx.abortFrame();
-                else frame = ctx.seal();
+                frame = ctx.seal(held);
             }
             out.put(TEXT_INPUT_AREA, document.input().textInputArea());
             out.put(POINTER_CAPTURED, document.input().pointerCaptureTarget() != null);
@@ -527,12 +527,13 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     }
 
     /**
-     * Presents {@code commit} at {@code stage} at once: where the frame is recorded in the host's frame. Whether it had
-     * a frame to show: none when nothing painted or the content held it.
+     * Presents {@code commit} at {@code stage} at once: where the frame is recorded in the host's frame. Whether it
+     * showed a picture: none when nothing painted, or the content held it before anything had shown.
      */
     boolean show(@Nullable CgStageFrame stage, UiCommit commit) {
-        if (commit.frame() == null) return false;
-        if (stage != null) view.presenter().present(stage, commit.frame());
-        return true;
+        CgCanvasFrame frame = commit.frame();
+        if (frame == null) return false;
+        if (stage != null) view.presenter().present(stage, frame);
+        return frame.shows();
     }
 }

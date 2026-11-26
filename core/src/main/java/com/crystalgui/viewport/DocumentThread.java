@@ -403,8 +403,8 @@ abstract class DocumentThread implements UIDocument.Owner {
             viewport.reconcileHeld(held);
             boolean moves = compositesMotion();
             UiCommit presented = queue.present(stage, viewport.presenter(), commit -> moves && motion.move(commit));
-            // A commit with no frame (nothing painted, or held) shows nothing
-            boolean shown = presented != null && presented.frame() != null;
+            // A commit with no frame (nothing painted), or held with nothing shown yet, shows nothing
+            boolean shown = presented != null && presented.frame() != null && presented.frame().shows();
             motion.presented(System.nanoTime());
             lastContent = content;
             lastWidth = width;

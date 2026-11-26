@@ -396,9 +396,10 @@ float z = element.computedStyle().effectiveZoom();
   zoomed past its window scrolls in the client's viewport (`ClientRoot`, the initial containing block).
 - **Ctrl + wheel** is a keymap default (`ZoomCommands`); an element binding the strokes itself (a `TextEditor`'s
   font zoom) wins under the pointer.
-- **Glyphs at a new size**: drawn on the device's thread, a miss is rasterised inline within 2 ms a frame;
-  elsewhere it goes to the workers, and a kept layer shows only complete pictures (CrystalGraphics' `CgKeptLayer`),
-  holding its last one meanwhile — Chromium's raster workers and pending tree.
+- **Glyphs at a new size**: a miss is rasterised inline, on whichever thread records, within 2 ms a frame; past
+  that it goes to the workers. A picture on show is complete: a document's frame and a kept layer each hold their last
+  picture while a new one has a glyph missing, 3 frames at most (CrystalGraphics' `CgPictureHold`) — Chromium's
+  pending tree. A lower tier's stand-in is whole, so it shows, and paints again until the real glyph arrives.
 
 ## 8c. `line-height: normal`, and why the caret ignores it
 

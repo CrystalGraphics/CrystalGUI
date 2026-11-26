@@ -40,7 +40,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 
 | Group | Methods |
 |---|---|
-| Frame | `recordFrame(w, h)` / `seal()`, `abortFrame()` for a paint that threw, `frameId()` |
+| Frame | `recordFrame(w, h)` / `seal()` (`seal(true)` holds the last picture on show), `abortFrame()` for a paint that threw, `frameId()` |
 | Canvas | `canvas()`: the frame's `CgCanvas`. Placing, clipping and fading are its `save`/`setTransform`/`translate`/`clip`/`opacity`/`restore`; a group is `layer(...)` |
 | Draw | nothing of its own: every item is the canvas's (`fill`, `box(...)`, `image`, `spline()`, `textDraw()`), and every item, text included, takes the canvas's opacity |
 | Pixels | the canvas's too: `deviceScale()`, `rectilinear()`, `snapX`/`snapY`, `outsideClip(...)`, `degradedDraws()` |

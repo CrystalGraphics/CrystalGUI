@@ -116,14 +116,24 @@ public final class CgUiPaintContext {
 
     /**
      * Ends the frame {@link #recordFrame} started and builds it: ordered, batched and packed, with nothing left that
-     * refers to this context, which may record its next frame at once. Touches no GPU.
+     * refers to this context, which may record its next frame at once. Touches no GPU. A frame whose text came out
+     * incomplete shows the last complete picture instead, for a few frames at most
+     * ({@link CgCanvasRecorder#seal(boolean)}).
      */
     public CgCanvasFrame seal() {
+        return seal(false);
+    }
+
+    /**
+     * As {@link #seal()}, the last picture shown in place of this frame's while {@code held}: Chromium's paint holding,
+     * a screen's first frames waiting for what they show. A held frame still executes.
+     */
+    public CgCanvasFrame seal(boolean held) {
         try {
             if (!frameActive) throw new IllegalStateException("seal() without recordFrame()");
             sweepSurfaces();
             long timed = CgTrace.stamp(UiTrace.FRAME);
-            CgCanvasFrame frame = frames.seal();
+            CgCanvasFrame frame = frames.seal(held);
             CgTrace.add(UiTrace.FRAME, "drawcalls", frame.batches());   // after batching: the real count
             CgTrace.zoneDone(UiTrace.FRAME, "glend:build", timed);
             return frame;

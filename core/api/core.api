@@ -8861,6 +8861,7 @@ com/crystalgui/render/CgUiPaintContext
   method public replayEpoch ()J
   method public requestTexture (Ljava/lang/String;II)Lcom/crystalgraphics/render/graph/CgGraphTexture;
   method public seal ()Lcom/crystalgraphics/api/canvas/CgCanvasFrame;
+  method public seal (Z)Lcom/crystalgraphics/api/canvas/CgCanvasFrame;
   method public segmentDrawn ([F)Z
   method public surface (Ljava/lang/Object;FFFF)Lcom/crystalgui/render/Surface;
   method public textGamma (Lcom/crystalgraphics/text/render/CgTextGamma;)V
