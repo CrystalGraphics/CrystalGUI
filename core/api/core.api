@@ -17043,15 +17043,33 @@ com/crystalgui/widget/game/EntityView
   field public,static,final LOOK Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NAME_PART Ljava/lang/String;
+  field public,static,final POSED Lcom/crystalgui/ui/contract/State;
   field public,static,final SHOW_NAME Lcom/crystalgui/ui/contract/State;
-  field public,static,final TURN Lcom/crystalgui/ui/contract/State;
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/mc/entity/CgEntityRef;)V
+  method public <init> (Lcom/crystalgraphics/mc/render/entity/CgEntityPicture;)V
   method public entity ()Lcom/crystalgui/core/property/Property;
+  method public entityPicture ()Lcom/crystalgraphics/mc/render/entity/CgEntityPicture;
   method public look ()Lcom/crystalgui/core/property/Property;
   method public nameTag ()Ljava/lang/String;
+  method public pose ()Lcom/crystalgui/core/property/Property;
+  method public show (Lcom/crystalgraphics/mc/render/entity/CgEntityPicture;)Lcom/crystalgui/widget/game/EntityView;
   method public showName ()Lcom/crystalgui/core/property/Property;
-  method public turn ()Lcom/crystalgui/core/property/Property;
+com/crystalgui/widget/game/EntityView$Look
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/widget/game/EntityView$Look;
+  field public,static,final POINTER Lcom/crystalgui/widget/game/EntityView$Look;
+  method public <init> (ZFF)V
+  method public none ()Z
+  method public pointer ()Z
+  method public toString ()Ljava/lang/String;
+  method public x ()F
+  method public y ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static at (FF)Lcom/crystalgui/widget/game/EntityView$Look;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/widget/game/EntityView$Look;
 com/crystalgui/widget/game/FluidView
   access public
   extends com/crystalgui/ui/dom/UIElement

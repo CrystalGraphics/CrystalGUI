@@ -1291,10 +1291,11 @@ Tanks, mobs and blocks, each drawn by Minecraft's own renderer.
 ```java
 new FluidView(CgFluidStack.parse("lava 4000"), 8000);         // half a tank; fill-from top|bottom|left|right
 EntityView me = new EntityView();                              // the player
-me.look().set(true);                                           // follows the pointer, as the inventory's player
+me.look().set(EntityView.Look.POINTER);                        // follows the pointer, as the inventory's player
 EntityView sheep = new EntityView(CgEntityRef.parse("sheep{Color:2b}"));   // /summon data; "profile jeb_" for a friend
-sheep.turn().set(30f);
+sheep.pose().set(CgEntityPose.facing(30, 0).walking(0.3f));    // turned, walking: CgEntityPose
 sheep.showName().set(true);                                    // its nametag: entityview::part(name)
+EntityView mine = new EntityView(CgEntityPicture.of(myZombie).hook(equip));   // a picture of the author's
 new BlockView(CgBlockState.parse("minecraft:furnace[lit=true,facing=south]"));   // its block entity drawn too
 ```
 
@@ -1302,6 +1303,10 @@ new BlockView(CgBlockState.parse("minecraft:furnace[lit=true,facing=south]"));  
   placed by that version's rule, and following the pointer from where that inventory measures it. Without it the
   entity fills nine tenths of the box. `InventoryScreen`'s player is `object-fit: none`.
 - A `FluidView`'s tooltip is the fluid's name and `amount / capacity mB`; it animates as the game's still texture does.
+- `pose` is the author's; `look` (`none`, `pointer`, or a point `<x> <y>` of the view's) writes its angles over it
+  each frame, keeping its walk and swing. In `.cgui`: `<entityview entity="sheep{Color:2b}" pose="body 30 walk 0.3"
+  look="pointer"/>`.
+- `entity` is what a document saves; a view showing a picture of a gameplay handle or the game's own object saves none.
 - The nametag shows once the game has made the entity, a frame or more after `entity` is set.
 
 ## 13. Harness scenes

@@ -12,6 +12,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 
 import com.crystalgraphics.mc.block.CgBlockState;
 import com.crystalgraphics.mc.entity.CgEntityRef;
+import com.crystalgraphics.mc.render.entity.CgEntityPose;
 import com.crystalgraphics.mc.fluid.CgFluidStack;
 import com.crystalgraphics.mc.item.CgIngredient;
 import com.crystalgraphics.mc.item.CgItemStack;
@@ -332,11 +333,11 @@ public final class WidgetSamples {
         return Preview.sample(() -> new FluidView(CgFluidStack.parse("lava 4000"), 8000));
     }
 
-    /** A sheep from /summon data, turned to show its side. */
+    /** A sheep from /summon data, turned to show its side and walking. */
     public static Preview entityView() {
         return Preview.sample(() -> {
             EntityView sheep = new EntityView(CgEntityRef.parse("sheep{Color:2b}"));
-            sheep.turn().set(30f);
+            sheep.pose().set(CgEntityPose.facing(30, 0).walking(0.3f));
             return sheep;
         });
     }

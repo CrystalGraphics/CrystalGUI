@@ -58,7 +58,7 @@ public final class InventoryScreen {
             panel.append(slot);
         }
         EntityView player = new EntityView();
-        player.look().set(true);
+        player.look().set(EntityView.Look.POINTER);
         player.addClass(PLAYER_VIEW).addClass(PLACED);
         player.setId("player-view");
         panel.append(player);

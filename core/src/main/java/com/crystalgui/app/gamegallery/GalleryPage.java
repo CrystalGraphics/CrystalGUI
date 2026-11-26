@@ -23,7 +23,7 @@ public enum GalleryPage {
     FLUIDS("Fluids", "GS4", false, Group.PICTURES, "minecraft:water_bucket", "", ""),
     ENTITIES("Entities", "NR4", true, Group.WORLD, "minecraft:saddle",
             "Entities drawn by Minecraft's own renderers: you, following the pointer, and mobs made from their data.",
-            "CgEntityPicture", "CgEntityPose"),
+            "CgEntityPicture", "CgEntityPose", "CgEntityHook"),
     BLOCKS("Blocks", "NR4", true, Group.WORLD, "minecraft:crafting_table",
             "Blocks as an inventory shows them: the model, and a block entity's renderer with the state's data.",
             "CgBlockPicture", "CgBlockState"),

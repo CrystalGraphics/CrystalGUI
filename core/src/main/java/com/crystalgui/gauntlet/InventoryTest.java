@@ -54,7 +54,7 @@ import com.crystalgui.ui.dom.UIElement;
  * }</pre>
  *
  * <ul>
- *   <li>It changes the world: the player is put in survival and its inventory replaced.</li>
+ *   <li>It changes the world: the player is put in survival, the world made peaceful, and its inventory replaced.</li>
  *   <li>Neither screen moves the pointer (that would move the player's own): both read the same one, where opening a
  *       screen centres it, so the pointer's wash is compared and both figures look the same way.</li>
  *   <li>The comparison leaves out the recipe book's button, not built, and the texture's transparent corners, where the
@@ -149,7 +149,8 @@ public final class InventoryTest extends CgGauntletController {
                     stimulus.keepRunning();
                     since = clock;
                 } else if (clock - since > SETTLE) {
-                    if (!stimulus.survival() || !stimulus.inventory(FILL)) {
+                    // Peaceful: the survival player must outlive this test and the ones after it in the world
+                    if (!stimulus.survival() || !stimulus.peaceful() || !stimulus.inventory(FILL)) {
                         skip("inventory", "no single-player server to fill the inventory on");
                         next(Phase.DONE);
                         endTest();

@@ -2,12 +2,14 @@ package com.crystalgui.app.gamegallery;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.annotation.Nullable;
 
 import org.joml.Vector2f;
 
 import com.crystalgraphics.mc.entity.CgEntityData;
+import com.crystalgraphics.mc.entity.CgEntityHook;
 import com.crystalgraphics.mc.entity.CgEntityRef;
 import com.crystalgraphics.mc.render.entity.CgEntityPicture;
 import com.crystalgraphics.mc.render.entity.CgEntityPictures;
@@ -20,7 +22,7 @@ import com.crystalgui.widget.game.PictureView;
 
 /**
  * NR4's entities: the player following the pointer as the inventory's does, a sheep turning on a turntable, and a few
- * mobs made from their data.
+ * mobs made from their data, each posed (NR22); the player's picture carries a hook that counts its draws.
  */
 final class EntitiesPage extends UIElement {
 
@@ -32,7 +34,19 @@ final class EntitiesPage extends UIElement {
     private static volatile EntitiesPage shown;
 
     final List<PictureView> views = new ArrayList<>();
-    private final CgEntityPicture player = CgEntityPicture.of(CgEntityRef.player());
+    /** The player picture's hook: how often it ran before and after a draw. Render thread writes, the checks read. */
+    final AtomicInteger before = new AtomicInteger(), after = new AtomicInteger();
+    private final CgEntityPicture player = CgEntityPicture.of(CgEntityRef.player()).hook(new CgEntityHook() {
+        @Override
+        public void before(Object entity, float partialTick) {
+            before.incrementAndGet();
+        }
+
+        @Override
+        public void after(Object entity) {
+            after.incrementAndGet();
+        }
+    });
     private final CgEntityPicture turntable = CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse("minecraft:sheep{Color:2b}")))
             .scale(120);
     private float spin;
@@ -47,14 +61,12 @@ final class EntitiesPage extends UIElement {
         live.append(GalleryKit.row("gg-tiles",
                 GalleryKit.fullTile(me, "You", "Looking at the pointer, as the inventory's player does"),
                 GalleryKit.fullTile(sheep, "A turntable", "CgEntityPose.facing, turned 60 degrees a second")));
-        UIElement mobs = GalleryKit.card("Made from their data", "Never added to the world; before 1.19.4 Minecraft turns "
-                + "a model only toward a pointer, so the turntable stops at about 60 degrees");
+        UIElement mobs = GalleryKit.card("Made from their data", "Never added to the world, each posed: walking, its head "
+                + "turned past its body, an arm swinging");
         UIElement row = GalleryKit.element("gg-tiles");
-        for (String[] mob : new String[][] {{"minecraft:zombie", "Zombie"}, {"minecraft:villager", "Villager"},
-                {"minecraft:creeper", "Creeper"}}) {
-            row.append(GalleryKit.fullTile(view(CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse(mob[0])))
-                    .pose(CgEntityPose.facing(-30, 0))), mob[1], mob[0]));
-        }
+        row.append(mob("minecraft:zombie", "Zombie, walking", CgEntityPose.facing(-30, 0).walking(0.4f)));
+        row.append(mob("minecraft:villager", "Villager, looking aside", CgEntityPose.FRONT.body(-30).head(20, 10)));
+        row.append(mob("minecraft:skeleton", "Skeleton, swinging", CgEntityPose.facing(-30, 0).swinging(0.5f)));
         mobs.append(row);
         append(GalleryKit.header(GalleryPage.ENTITIES), live, mobs);
         onConnected(() -> {
@@ -66,6 +78,10 @@ final class EntitiesPage extends UIElement {
                 return true;
             });
         });
+    }
+
+    private UIElement mob(String id, String title, CgEntityPose pose) {
+        return GalleryKit.fullTile(view(CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse(id))).pose(pose)), title, id);
     }
 
     private PictureView view(CgEntityPicture picture) {
@@ -97,6 +113,17 @@ final class EntitiesPage extends UIElement {
                     }
                     if (drawn == p.views.size()) return Result.pass(drawn + " drawn by frame " + frame);
                     return frame < SETTLE ? null : Result.fail(drawn + " of " + p.views.size() + " drawn");
+                });
+        GalleryChecks.add("entities.hook", GalleryPage.ENTITIES.id(), "An entity picture's hook runs around each of its draws",
+                frame -> {
+                    String absent = CgPlatform.get(CgEntityPictures.HOST).absent();
+                    if (absent != null) return Result.skip(absent);
+                    EntitiesPage p = shown;
+                    if (p == null) return frame < SETTLE ? null : Result.fail("the page never showed");
+                    int b = p.before.get(), a = p.after.get();
+                    // A draw may be under way on the render thread: before leads after by at most one
+                    if (b > 0 && (b == a || b == a + 1)) return Result.pass(a + " draws hooked by frame " + frame);
+                    return frame < SETTLE ? null : Result.fail("before ran " + b + " times, after " + a);
                 });
     }
 }
