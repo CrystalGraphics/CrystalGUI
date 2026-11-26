@@ -188,6 +188,8 @@ final class ScenesPage extends UIElement {
         });
         GalleryChecks.add("scenes.pick", page, "A pointer over the tower meets its block", new Picked());
         GalleryChecks.add("scenes.pick-window", page, "A pointer anywhere over a glass window meets it", new PickedWindow());
+        GalleryChecks.add("scenes.marker-area", page, "A pointer anywhere over a marked block hovers its marker, as an "
+                + "image map's area", new MarkerArea());
         GalleryChecks.add("scenes.layers", page, "Layers hide what lies above: a ray down the wall stops at the top layer shown",
                 new Layered());
         GalleryChecks.add("scenes.markers", page, "A marker behind a block is :occluded, one in front is not", new Markers());
@@ -298,6 +300,49 @@ final class ScenesPage extends UIElement {
             StringBuilder out = new StringBuilder();
             for (String m : missed) if (m != null) out.append(out.length() == 0 ? "" : "; ").append(m);
             return out.length() == 0 ? Result.pass("25 points, edges too, meet the window") : Result.fail(out.toString());
+        }
+    }
+
+    /**
+     * From the front, still: with the pointer near the front window's corner, far from its hotspot, and the view's pick
+     * meeting the window, a hit test there lands on the window's marker. Asked of the hit test, not the hover, which
+     * a live cursor elsewhere on the screen moves between frames.
+     */
+    private static final class MarkerArea implements GalleryChecks.Run {
+        private int from = -1;
+        private float spin;
+
+        @Override
+        public Result step(int frame) {
+            ScenesPage p = ready(frame);
+            if (p == null) return waiting(frame);
+            if (p.refused != null) return Result.skip(p.refused);
+            Box b = p.tower.box();
+            if (from < 0) {
+                from = frame;
+                reveal(p.tower);
+                spin = p.tower.turn().get();
+                p.tower.turn().set(0f);
+                p.tower.camera().view(SceneCamera.View.FRONT);
+            }
+            if (frame < from + 60 || p.tower.camera().moving() || b == null) return null;
+            int t = frame - from - 60;
+            Vector3f at = new Vector3f();
+            // A tenth in from the face's corner
+            if (!p.tower.camera().project(FRONT.x() + 0.1, FRONT.y() + 0.1, FRONT.z() + 1.0, b.width(), b.height(), at)) {
+                return Result.fail("the window is behind the eye");
+            }
+            float fx = at.x / b.width(), fy = at.y / b.height();
+            if (t % 10 == 0) move(p.tower, fx, fy);
+            if (t < 10) return null;
+            boolean meets = p.tower.hovered().get() instanceof SceneHit.Block hit && hit.pos().equals(FRONT);
+            if (!meets) return t < 120 ? null : Result.fail("the view never pointed at the window: " + p.tower.hovered().get());
+            float[] s = surface(p.tower, fx, fy);
+            Box under = p.tower.document().boxes().hitTest(s[0], s[1]);
+            UIElement hit = under == null ? null : under.node();
+            p.tower.turn().set(spin);
+            return hit == p.front ? Result.pass("a hit test at the front window's corner lands on its marker")
+                    : Result.fail("a hit test at the corner lands on " + (hit == null ? "nothing" : hit.getClass().getSimpleName()));
         }
     }
 

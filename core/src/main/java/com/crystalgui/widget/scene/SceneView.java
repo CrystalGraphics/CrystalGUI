@@ -657,6 +657,8 @@ public class SceneView extends UIElement {
         if (deviceWidth > 0) {
             p.image(deviceWidth, deviceHeight, deviceScale);
             if (next != null) next.image(deviceWidth, deviceHeight, deviceScale);
+            CgPicture warm = warm();
+            if (warm != null && warm != next) warm.image(deviceWidth, deviceHeight, deviceScale);
         }
         if (cameraMoved || p.version() != paintedVersion || wantsView() != showingView
                 || next != null && next.version() != switchedFrom) repaint();
@@ -665,6 +667,19 @@ public class SceneView extends UIElement {
         if ((pointerInside || toolPressing) && !navigating && !hoverAsked && (pointerMoved || cameraMoved)) hover();
         if (!markers.isEmpty() && !occlusionAsked && occlusionStale()) askOcclusion();
         return true;
+    }
+
+    /**
+     * The picture not shown, kept drawn while the view may switch to it: a picture left unasked forgets its image and
+     * its view of the level within frames, and the first it draws again is empty. Only a level with nothing of yours in
+     * the scene switches (an outline or preview of the view's own), and only while the pointer is in it or one shows.
+     */
+    @Nullable
+    private CgPicture warm() {
+        CgLevelPicture l = levelPicture;
+        if (l == null || scene.primitives().size() > own.size()) return null;
+        if (showingView) return l;
+        return pointerInside ? viewPicture : null;
     }
 
     private void readSheet() {
@@ -1108,6 +1123,15 @@ public class SceneView extends UIElement {
 
     void removeMarker(SceneMarker marker) {
         markers.remove(marker);
+    }
+
+    /**
+     * Whether the pointer's pick meets the block at {@code pos}: where a block's marker takes the pointer. Answered from the
+     * hover already picked, a frame behind the pointer as it is; cleared as the pointer leaves the view, and a point
+     * outside the view is never asked, since the view clips.
+     */
+    boolean pointsAt(CgBlockPos pos) {
+        return hovered.get() instanceof SceneHit.Block hit && hit.pos().equals(pos);
     }
 
     /** Where a world point falls in the view, in its units from the top left; false behind the eye or unlaid. */

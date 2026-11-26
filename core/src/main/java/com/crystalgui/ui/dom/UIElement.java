@@ -1085,6 +1085,27 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return set(Attribute.HIT_TEST, hitTest);
     }
 
+    /**
+     * Whether the pointer at a surface point is on this element though outside its box: an area whose shape is not its
+     * box, as an image map's {@code <area>} (Blink's {@code HTMLAreaElement::PointInArea}). Hit-testing asks it where
+     * the box missed, so the element takes the pointer, {@code :hover} and the events there. False by default.
+     *
+     * <pre>{@code
+     * @Override
+     * public boolean hitsOutsideBox(float worldX, float worldY) {
+     *     return region.contains(worldX, worldY);      // surface pixels, as the pointer's
+     * }
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Document thread, per pointer move: answer from what is already known, never compute a pick here.</li>
+     *   <li>A clipping ancestor still bounds it: outside that ancestor's box the question is never asked.</li>
+     * </ul>
+     */
+    public boolean hitsOutsideBox(float worldX, float worldY) {
+        return false;
+    }
+
     public final boolean isHitTest() {
         return get(Attribute.HIT_TEST);
     }

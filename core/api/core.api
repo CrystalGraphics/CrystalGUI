@@ -13984,6 +13984,7 @@ com/crystalgui/ui/dom/UIElement
   method public forceState (Lcom/crystalgui/style/PseudoClasses;Ljava/lang/Boolean;)Lcom/crystalgui/ui/dom/UIElement;
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public generalStyle (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
+  method public hitsOutsideBox (FF)Z
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
   method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public insertAt (ILcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
@@ -18055,6 +18056,7 @@ com/crystalgui/widget/scene/SceneMarker
   method public at (Lcom/crystalgraphics/mc/level/CgBlockPos;)Lcom/crystalgui/widget/scene/SceneMarker;
   method public block ()Lcom/crystalgraphics/mc/level/CgBlockPos;
   method public content ([Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/scene/SceneMarker;
+  method public hitsOutsideBox (FF)Z
   method public isOccluded ()Z
   method public isPinned ()Z
   method public pinned (Z)Lcom/crystalgui/widget/scene/SceneMarker;

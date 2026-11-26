@@ -1087,7 +1087,8 @@ public final class Box {
         // The distinction wanted here is the one `skip` already draws a line under: not the answer,
         // and no statement at all about what is inside.
         if (box.stackingOnly) return null;
-        return inside && !skip.test(box) ? box : null;
+        // An area whose shape is not its box (an image map's) answers where the box missed
+        return (inside || box.node().hitsOutsideBox(worldX, worldY)) && !skip.test(box) ? box : null;
     }
 
     /**
@@ -1143,7 +1144,8 @@ public final class Box {
             Box box = lifted.get(i);
             // NOTHING IT PAINTS IS THERE: its ink holds every box it could answer with, and a context lists every
             // realised row of every virtualised list, so this is what keeps a pointer move from walking them all.
-            if (!box.inkContains(worldX, worldY)) continue;
+            // An area outside its box (an image map's) answers for itself: its ink is only its box's
+            if (!box.inkContains(worldX, worldY) && !box.node().hitsOutsideBox(worldX, worldY)) continue;
             if (!reachable(box, context, worldX, worldY, respectHitTest)) continue;
             Box hit = search(box, worldX, worldY, skip, respectHitTest, box.isStackingContext());
             if (hit != null) return hit;

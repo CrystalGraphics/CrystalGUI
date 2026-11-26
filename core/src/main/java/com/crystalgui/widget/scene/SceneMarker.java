@@ -43,7 +43,8 @@ import com.crystalgui.ui.dom.UIElement;
  *   <li>Its outline is stroked in screen pixels at any distance; {@code :occluded} is behind a block.</li>
  *   <li>A child of a {@link SceneView}; elsewhere it shows nothing.</li>
  *   <li>Its box is the hotspot at its anchor (a block's or box's centre, a line's middle, the point), sized by the sheet;
- *       the pointer over it is {@code :hover}. Its outline is drawn around it from the view's camera.</li>
+ *       the pointer over it is {@code :hover}, and so is the pointer anywhere over its block where the view's pick meets
+ *       it, as an image map's area. Its outline is drawn around it from the view's camera.</li>
  *   <li>{@code :occluded} lags the camera by a frame: the level is asked on the render thread.</li>
  * </ul>
  */
@@ -219,6 +220,13 @@ public class SceneMarker extends UIElement {
         out[offset] = (at[0] + at[3]) / 2;
         out[offset + 1] = (at[1] + at[4]) / 2;
         out[offset + 2] = (at[2] + at[5]) / 2;
+    }
+
+    /** A block's marker takes the pointer over its block, where its view's pick meets it, as an image map's area. */
+    @Override
+    public boolean hitsOutsideBox(float worldX, float worldY) {
+        SceneView v = view;
+        return block != null && v != null && v.pointsAt(block);
     }
 
     /** Whether a pick that met {@code pos} met this marker's own block, which does not hide it. */
