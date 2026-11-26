@@ -1106,6 +1106,29 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return false;
     }
 
+    /**
+     * The child whose background this element paints across its whole box instead of the child, as a browser's
+     * canvas paints the root element's (CSS Backgrounds 3 §2.11.2): content that overflows and is scrolled to never
+     * shows a gap in another colour. Null by default; a window's viewport answers its content.
+     *
+     * <pre>{@code
+     * @Override
+     * public UIElement backgroundFrom() {
+     *     return content;              // a direct child; it paints its border, never its background
+     * }
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Only a direct child is honoured.</li>
+     *   <li>The colour and image move; the child's border, backdrop and shadow stay its own.</li>
+     *   <li>Call {@link #repaint()} when the child's computed style changes, which this element cannot see.</li>
+     * </ul>
+     */
+    @Nullable
+    public UIElement backgroundFrom() {
+        return null;
+    }
+
     public final boolean isHitTest() {
         return get(Attribute.HIT_TEST);
     }

@@ -789,8 +789,10 @@ public final class BoxPainter {
         }
 
         // CSS's order: the colour, then the image over it, then the border. The tint multiplies the image alone.
-        CgUiImage background = style.get(StylePropertyRegistry.BACKGROUND_IMAGE);
-        int backgroundColor = style.get(StylePropertyRegistry.BACKGROUND_COLOR);
+        // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
+        ComputedStyle painted = backgroundStyle(box.node(), style);
+        CgUiImage background = painted == null ? CgUiImage.NONE : painted.get(StylePropertyRegistry.BACKGROUND_IMAGE);
+        int backgroundColor = painted == null ? 0 : painted.get(StylePropertyRegistry.BACKGROUND_COLOR);
         boolean filled = (backgroundColor >>> 24) != 0;
         if (background == CgUiImage.NONE) {
             CgUiImagePainter.Draw draw = filled ? images.fill(ctx, backgroundColor, 0f, 0f, width, height)
@@ -800,7 +802,16 @@ public final class BoxPainter {
         }
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
         border(images.image(ctx, background, 0f, 0f, width, height)
-                .color(style.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners), box, style).draw();
+                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners), box, style).draw();
+    }
+
+    /** Whose background {@code node} paints: its own, a child's it was handed, or none when its parent paints it. */
+    @Nullable
+    private static ComputedStyle backgroundStyle(UIElement node, ComputedStyle own) {
+        UIElement parent = node.parentElement();
+        if (parent != null && parent.backgroundFrom() == node) return null;
+        UIElement from = node.backgroundFrom();
+        return from != null && from.parentElement() == node ? from.computedStyle() : own;
     }
 
     /** {@code draw} with the box's border, each side at its own width and colour; as it was with none. */

@@ -343,11 +343,15 @@ tabview.__right__ > .__strip__ > .__strip-fade__.__end__ {
     bottom: 0;
     background: linear-gradient(to bottom, transparent, var(--tab-strip-bg, #2A2A2A));
 }
+/* A side rail's bar lies over the rail's outer edge, between its header and footer (TabView places top and bottom) */
 tabview.__left__ .__strip-bar__,
 tabview.__right__ .__strip-bar__ {
+    position: absolute;
     width: 4px;
     height: auto;
 }
+tabview.__left__ .__strip-bar__ { right: 0; }
+tabview.__right__ .__strip-bar__ { left: 0; }
 
 tabview .__panes__ {
     background: var(--tab-pane-bg, #3A3A3A);

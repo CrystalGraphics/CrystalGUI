@@ -18,6 +18,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.widget.scroll.Scroller;
 import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.widget.text.UIText;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.TaffyDisplay;
 import javax.annotation.Nullable;
@@ -44,6 +45,22 @@ import java.util.List;
  * TabView tabs = new TabView();
  * tabs.addTab("Settings").content().append(mySettingsPanel);
  * </pre>
+ *
+ * <p>Down a side it is a navigation rail (WinUI's {@code NavigationView}, VS Code's sidebar): what sits above and
+ * below the tabs stays put while the tabs scroll between them, so the rail never outgrows its window at any zoom.</p>
+ * <pre>
+ * tabs.setTabSide(TabView.TabSide.LEFT);
+ * tabs.header().append(brand);                      // pinned above the tabs
+ * tabs.addHeading("World");                         // a label between tabs, never selected
+ * tabs.addTab("Entities").setPreIcon(icon);
+ * tabs.footer().append(runButton);                  // pinned below
+ * </pre>
+ *
+ * <ul>
+ *   <li>{@link #header()} and {@link #footer()} are empty, and take no room, until filled. On a top or bottom strip
+ *       they sit above and below the tabs.</li>
+ *   <li>A heading scrolls with the tabs; arrow keys pass over it.</li>
+ * </ul>
  *
  * <h3>Why it is this flat</h3>
  * <p>LDLib2's equivalent is eight wrapper elements deep before a single tab exists, because its strip
@@ -173,6 +190,12 @@ public class TabView extends UIElement {
     /** The actions at the end of the strip — an editor group's ⋮. Empty, and taking no room, until filled. */
     public static final String STRIP_ACTIONS_CLASS = "__strip-actions__";
 
+    /** What stays put before and after the tabs: a side rail's brand and footer. @see #header() */
+    public static final String STRIP_HEADER_CLASS = "__strip-header__";
+    public static final String STRIP_FOOTER_CLASS = "__strip-footer__";
+    /** A label between tabs in the rail. @see #addHeading */
+    public static final String HEADING_CLASS = "__tab-heading__";
+
     /** Fires whenever the selected tab changes. Carries {@code null} when the last tab is removed. */
     public final Signal.Value<Tab> onTabSelected = new Signal.Value<>();
 
@@ -180,6 +203,7 @@ public class TabView extends UIElement {
     private final ScrollerView rail;
     private final Scroller bar;
     private final UIElement stripActions = new UIElement();
+    private final UIElement stripHeader = new UIElement(), stripFooter = new UIElement();
     private final UIElement fadeStart = stripFade(FADE_START_CLASS);
     private final UIElement fadeEnd = stripFade(FADE_END_CLASS);
     private final UIElement panes;
@@ -227,7 +251,11 @@ public class TabView extends UIElement {
         this.rail.addClass(RAIL_CLASS);
         this.rail.setScrollbarsVisible(false);
         StyleGroup.defaultPipeline(rail.getStyle().getLayoutGroup(), l -> l.flexGrow(1));
+        stripHeader.addClass(STRIP_HEADER_CLASS);
+        stripFooter.addClass(STRIP_FOOTER_CLASS);
+        this.strip.append(stripHeader);
         this.strip.append(this.rail);
+        this.strip.append(stripFooter);
 
         this.bar = new Scroller();
         this.bar.addClass(STRIP_BAR_CLASS);
@@ -378,8 +406,10 @@ public class TabView extends UIElement {
     public Tab adoptTabAt(Tab tab, int index) {
         int at = Math.max(0, Math.min(tabs.size(), index));
 
+        // Before the tab now at that index, or last: headings share the rail, so a tab's index is not its place in it
+        int railAt = at < tabs.size() ? rail.children().indexOf(tabs.get(at)) : rail.children().size();
         tabs.add(at, tab);
-        rail.insertAt(at, tab);
+        rail.insertAt(railAt, tab);
         panes.insertAt(at, tab.content());
 
         // Button already emits onPressed only when the release lands on the press target, and gets
@@ -390,6 +420,17 @@ public class TabView extends UIElement {
         else updateTabStops(); // a fresh Tab arrives tabbable (Button's default) — demote it
         syncStripEmptiness();
         return tab;
+    }
+
+    /**
+     * Adds a label after the tabs so far: a group's name in a navigation rail. It scrolls with the tabs, is never
+     * selected, and arrow keys pass over it.
+     */
+    public UIElement addHeading(String text) {
+        UIElement heading = new UIText(text);
+        heading.addClass(HEADING_CLASS);
+        rail.append(heading);
+        return heading;
     }
 
     /**
@@ -638,6 +679,16 @@ public class TabView extends UIElement {
         return stripActions;
     }
 
+    /** What stays put before the tabs, above them. Empty, taking no room, until filled. */
+    public UIElement header() {
+        return stripHeader;
+    }
+
+    /** What stays put after the tabs, below them. Empty, taking no room, until filled. */
+    public UIElement footer() {
+        return stripFooter;
+    }
+
     /**
      * Moves the header strip to an edge.
      *
@@ -659,10 +710,14 @@ public class TabView extends UIElement {
         // The strip stacks rail-then-bar ACROSS the tabs' own axis: a row of tabs gets the bar
         // beneath it, a column of tabs gets it alongside. So the strip's direction is the opposite
         // of the rail's.
-        StyleGroup.defaultPipeline(strip.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(vertical ? FlexDirection.ROW : FlexDirection.COLUMN));
-        StyleGroup.defaultPipeline(rail.getStyle().getLayoutGroup(),
-                l -> l.flexDirection(vertical ? FlexDirection.COLUMN : FlexDirection.ROW));
+        // A SIDE RAIL'S STRIP IS A COLUMN of header, rail and footer, its bar laid over the rail's edge (the sheet's); a
+        // top strip stacks rail-then-bar down, as before. The rail fills what the slots leave, and scrolls past it.
+        StyleGroup.defaultPipeline(strip.getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.COLUMN));
+        StyleGroup.defaultPipeline(rail.getStyle().getLayoutGroup(), l -> {
+            l.flexDirection(vertical ? FlexDirection.COLUMN : FlexDirection.ROW);
+            if (vertical) l.height(0);
+            else l.heightAuto();
+        });
         // A ZERO flex basis on the panes' MAIN axis, and it is not cosmetic.
         //
         // flex-grow alone is not enough, because flex-shrink is 0 here: with an `auto` basis the panes
@@ -758,6 +813,7 @@ public class TabView extends UIElement {
             Box railBox = rail.box();
             if (railBox == null) return;
             boolean vertical = tabSide.isVertical();
+            if (vertical) placeOverRail(railBox);
             float max = vertical ? railBox.maxScrollTop() : railBox.maxScrollLeft();
             float content = contentExtent(railBox, !vertical);
             float client = vertical ? railBox.clientHeight() : railBox.clientWidth();
@@ -782,6 +838,21 @@ public class TabView extends UIElement {
             syncingBar = false;
         }
     }
+
+    /** A side rail's bar and fades span the rail alone, not the header and footer pinned around it. */
+    private void placeOverRail(Box railBox) {
+        Box header = stripHeader.box(), footer = stripFooter.box();
+        float top = header == null ? 0f : header.height();
+        float bottom = footer == null ? 0f : footer.height();
+        if (top == placedTop && bottom == placedBottom) return;
+        placedTop = top;
+        placedBottom = bottom;
+        StyleGroup.inlinePipeline(bar.getStyle().getLayoutGroup(), l -> l.top(top).bottom(bottom));
+        StyleGroup.inlinePipeline(fadeStart.getStyle().getLayoutGroup(), l -> l.top(top));
+        StyleGroup.inlinePipeline(fadeEnd.getStyle().getLayoutGroup(), l -> l.bottom(bottom));
+    }
+
+    private float placedTop = -1f, placedBottom = -1f;
 
     private static UIElement stripFade(String end) {
         UIElement fade = new UIElement();

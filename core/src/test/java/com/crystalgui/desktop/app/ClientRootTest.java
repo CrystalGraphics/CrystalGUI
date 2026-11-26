@@ -55,6 +55,38 @@ public class ClientRootTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aRegionSpillingOutOfContentThatFitsIsNamedAndAPageLargerThanTheWindowIsNot() {
+        document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET
+                + ".page { width: 100%; height: 100%; flex-direction: row; } .side { width: 100px; height: 100%; }"));
+        ClientRoot client = new ClientRoot();
+        UIElement page = new UIElement();
+        page.addClass("page");
+        UIElement side = new UIElement();
+        side.addClass("side");
+        UIElement tall = new UIElement().layout(l -> l.width(100).height(500));
+        side.append(tall);
+        page.append(side);
+        client.setContent(page);
+        document.append(client);
+        client.setClientSize(400f, 300f);
+        frame();
+        frame();
+        assertEquals("the window scrolls to the spill", 200f, client.viewport().box().maxScrollTop(), 0.5f);
+        assertSame("what reaches past the content", tall, client.overflowing());
+
+        tall.layout(l -> l.height(100));
+        frame();
+        frame();
+        assertNull("nothing spills", client.overflowing());
+
+        UIElement long_ = new UIElement().layout(l -> l.width(400).height(900));
+        client.setContent(long_);
+        frame();
+        frame();
+        assertNull("a page longer than the window is what the scroll is for", client.overflowing());
+    }
+
+    @Test
     public void aCaptionsContentIsNotInAViewport() {
         ClientRoot caption = new ClientRoot();
         caption.asCaption();

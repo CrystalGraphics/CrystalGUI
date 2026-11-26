@@ -1,7 +1,11 @@
 package com.crystalgui.desktop.app;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import javax.annotation.Nullable;
 
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.Surface;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
@@ -119,11 +123,98 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         if (viewport == null) {
             // The content is the viewport's size, as the initial containing block: its percentages are the window's,
             // and only what overflows it scrolls
-            viewport = new ScrollerView().setFitsMainAxis(true).setFitsCrossAxis(true);
+            viewport = new Viewport();
+            viewport.setFitsMainAxis(true).setFitsCrossAxis(true);
             viewport.addClass(VIEWPORT);
             insertAt(0, viewport);
         }
         return viewport;
+    }
+
+    /** The root scroller, and the canvas: it paints its content's background over the whole window. */
+    private final class Viewport extends ScrollerView {
+        @Nullable
+        private Object seenStyle;
+
+        Viewport() {
+            // AFTER STYLE, BEFORE PAINT: a change to the content's background is this box's to draw
+            onConnected(() -> {
+                UIDocument document = document();
+                if (document != null) document.animation().afterLayout(this, delta -> {
+                    Object style = content == null ? null : content.computedStyle();
+                    if (style != seenStyle) {
+                        seenStyle = style;
+                        repaint();
+                    }
+                    findSpill();
+                    return true;
+                });
+            });
+        }
+
+        @Override
+        @Nullable
+        public UIElement backgroundFrom() {
+            return content;
+        }
+
+        /**
+         * A window scrolls for one of three reasons: its content is larger than it (a page at a high zoom), the window is
+         * smaller than its content's stated minimum ({@link LayoutMinimum}, which a screen too small at a high zoom
+         * cannot give), or its content fits and something inside spills out of it, a region that should have scrolled on
+         * its own. The third is a layout bug in the application, reported here once per element and size.
+         */
+        private void findSpill() {
+            Box view = box();
+            UIElement root = content;
+            Box page = root == null ? null : root.box();
+            UIElement found = null;
+            if (view != null && page != null
+                    && page.width() <= view.clientWidth() + SLACK && page.height() <= view.clientHeight() + SLACK) {
+                // Only along an axis the window gives the content all it asks for
+                boolean down = view.maxScrollTop() > SLACK && view.clientHeight() >= minimumHeight - SLACK;
+                boolean across = view.maxScrollLeft() > SLACK && view.clientWidth() >= minimumWidth - SLACK;
+                if (down || across) found = outermostSpill(page, 0f, 0f,
+                        across ? page.width() : Float.POSITIVE_INFINITY, down ? page.height() : Float.POSITIVE_INFINITY);
+            }
+            if (found == overflowing) return;
+            overflowing = found;
+            if (found == null) return;
+            String report = found + " in " + found.parentElement() + " at " + Math.round(view.clientWidth()) + "x"
+                    + Math.round(view.clientHeight());
+            synchronized (REPORTED) {
+                if (REPORTED.size() >= MAX_REPORTS || !REPORTED.add(report)) return;
+            }
+            CrystalGuiCore.LOGGER.warn("[cgui] {} reaches past its window's content, so the whole window scrolls: let its"
+                    + " container scroll on its own (a ScrollerView, or a TabView rail)", report);
+        }
+    }
+
+    /** The outermost box under {@code box} reaching past {@code w} by {@code h} from its origin; boxes that clip hold theirs. */
+    @Nullable
+    private static UIElement outermostSpill(Box box, float x, float y, float w, float h) {
+        for (Box child : box.children()) {
+            float cx = x + child.x(), cy = y + child.y();
+            if (cx + child.width() > w + SLACK || cy + child.height() > h + SLACK) return child.node();
+            if (child.clips()) continue;
+            UIElement inner = outermostSpill(child, cx, cy, w, h);
+            if (inner != null) return inner;
+        }
+        return null;
+    }
+
+    private static final float SLACK = 0.5f;
+    private static final int MAX_REPORTS = 64;
+    private static final Set<String> REPORTED = new HashSet<>();
+
+    /** What spills out of its content and so scrolls the window, though the content fits it; null when nothing does. */
+    @Nullable
+    private UIElement overflowing;
+
+    /** @see AppWindow#overflowing */
+    @Nullable
+    UIElement overflowing() {
+        return overflowing;
     }
 
     /** What its content scrolls in; null for a caption's and before any content. */

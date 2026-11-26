@@ -5135,6 +5135,7 @@ com/crystalgui/desktop/app/AppWindow
   method public onClosed (Ljava/lang/Runnable;)Lcom/crystalgui/desktop/app/AppWindow;
   method public onHidden (Ljava/lang/Runnable;)Lcom/crystalgui/desktop/app/AppWindow;
   method public openOwned (Lcom/crystalgui/desktop/app/WindowSpec;)Lcom/crystalgui/desktop/app/AppWindow;
+  method public overflowing ()Lcom/crystalgui/ui/dom/UIElement;
   method public resizeTo (FF)Lcom/crystalgui/desktop/app/AppWindow;
   method public restore ()V
   method public setContent (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/AppWindow;
@@ -13973,6 +13974,7 @@ com/crystalgui/ui/dom/UIElement
   method public applyResizeOrigin (FF)V
   method public attachShadow ()Lcom/crystalgui/ui/dom/ShadowRoot;
   method public attachShadow (Z)Lcom/crystalgui/ui/dom/ShadowRoot;
+  method public backgroundFrom ()Lcom/crystalgui/ui/dom/UIElement;
   method public canMoveResizeOrigin ()Z
   method public claimKeys (Lcom/crystalgui/ui/input/KeyClaim;)Lcom/crystalgui/ui/dom/UIElement;
   method public claimsChord (II)Z
@@ -17595,6 +17597,7 @@ com/crystalgui/widget/layout/TabView
   field public,static,final FADE_CLASS Ljava/lang/String;
   field public,static,final FADE_END_CLASS Ljava/lang/String;
   field public,static,final FADE_START_CLASS Ljava/lang/String;
+  field public,static,final HEADING_CLASS Ljava/lang/String;
   field public,static,final LEFT_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PANES_CLASS Ljava/lang/String;
@@ -17606,11 +17609,14 @@ com/crystalgui/widget/layout/TabView
   field public,static,final STRIP_ACTIONS_CLASS Ljava/lang/String;
   field public,static,final STRIP_BAR_CLASS Ljava/lang/String;
   field public,static,final STRIP_CLASS Ljava/lang/String;
+  field public,static,final STRIP_FOOTER_CLASS Ljava/lang/String;
+  field public,static,final STRIP_HEADER_CLASS Ljava/lang/String;
   field public,static,final TOP_CLASS Ljava/lang/String;
   field public,static,final WRAP_CLASS Ljava/lang/String;
   method protected connected ()V
   method public <init> ()V
   method public acceptsPublicChildren ()Z
+  method public addHeading (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public addTab (Ljava/lang/String;)Lcom/crystalgui/widget/layout/Tab;
   method public addTabAt (Ljava/lang/String;I)Lcom/crystalgui/widget/layout/Tab;
   method public adoptDescribedChild (Lcom/crystalgui/ui/dom/UIElement;)V
@@ -17620,12 +17626,14 @@ com/crystalgui/widget/layout/TabView
   method public claimsKey (ICI)Z
   method public clearTabs ()V
   method public describedChildren ()Ljava/util/List;
+  method public footer ()Lcom/crystalgui/ui/dom/UIElement;
   method public getSelectedIndex ()I
   method public getSelectedTab ()Lcom/crystalgui/widget/layout/Tab;
   method public getTab (I)Lcom/crystalgui/widget/layout/Tab;
   method public getTabCount ()I
   method public getTabSide ()Lcom/crystalgui/widget/layout/TabView$TabSide;
   method public getTabs ()Ljava/util/List;
+  method public header ()Lcom/crystalgui/ui/dom/UIElement;
   method public panes ()Lcom/crystalgui/ui/dom/UIElement;
   method public rail ()Lcom/crystalgui/widget/scroll/ScrollerView;
   method public removeTab (Lcom/crystalgui/widget/layout/Tab;)Z

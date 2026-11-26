@@ -1,5 +1,5 @@
 /* ua/gamegallery.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
- * The Game Gallery (app.gamegallery): a sidebar that stays put, the page shown scrolling beside it. The game
+ * The Game Gallery (app.gamegallery): a TabView rail that stays put, the page shown scrolling beside it. The game
  * widgets' own geometry is ua/game.css.
  * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
  */
@@ -17,31 +17,36 @@ gamegallery {
     background-color: var(--surface-panel, #191A1C);
 }
 
-gamegallery .gg-sidebar {
-    flex-direction: column;
+/* The rail: its brand and check runner pinned, its pages scrolling between them at any zoom */
+gamegallery tabview.gg-tabs {
+    --tab-strip-bg: var(--surface-base, #26282B);
+}
+
+gamegallery tabview.gg-tabs > .__strip__ {
     width: 272px;
-    height: 100%;
     flex-shrink: 0;
     padding: 20px 14px 16px 14px;
     background-color: var(--surface-base, #26282B);
     border-right: 1px var(--divider, #2B2D30);
 }
 
-gamegallery .gg-spacer {
-    flex-grow: 1;
+gamegallery tabview.gg-tabs .__rail__ {
+    gap: 2px;
 }
 
-/* The page, and only the page, scrolls */
-gamegallery .gg-pages {
-    width: 0px;
-    flex-grow: 1;
-    height: 100%;
+gamegallery tabview.gg-tabs .__panes__ {
+    background: var(--surface-panel, #191A1C);
 }
 
 /* Each page's own scroller */
 gamegallery .gg-scroll {
     width: 100%;
     height: 100%;
+}
+
+/* What pushes the rest of a row to its end */
+gamegallery .gg-spacer {
+    flex-grow: 1;
 }
 
 /* ── The sidebar ───────────────────────────────────────────────────────────────────────── */
@@ -87,11 +92,6 @@ gamegallery .gg-brand-sub {
     color: var(--fg-secondary, #9DA0A8);
 }
 
-gamegallery .gg-nav {
-    flex-direction: column;
-    gap: 2px;
-}
-
 gamegallery .gg-nav-group {
     padding: 16px 10px 6px 10px;
     font-size: 13px;
@@ -101,12 +101,16 @@ gamegallery .gg-nav-group {
 
 gamegallery .gg-nav-item {
     flex-direction: row;
+    justify-content: flex-start;
     align-items: center;
     gap: 12px;
     width: 100%;
     min-height: 40px;
+    flex-shrink: 0;
     padding: 4px 12px 4px 10px;
     color: var(--fg-secondary, #9DA0A8);
+    background: #00000000;
+    border: 0px;
     border-radius: var(--radius-control, 8px);
     cursor: pointer;
     transition: background-color 140ms ease-out, color 140ms ease-out;
@@ -117,9 +121,21 @@ gamegallery .gg-nav-item:hover {
     color: var(--fg, #DFE1E5);
 }
 
-gamegallery .gg-nav-item.gg-current {
+gamegallery tab.gg-nav-item:checked {
     background-color: var(--accent-soft, #2E436E);
     color: var(--fg, #DFE1E5);
+}
+
+gamegallery tab.gg-nav-item::part(label) {
+    width: 0px;
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+gamegallery tab.gg-nav-item::part(pre-icon) {
+    margin-right: 0px;
 }
 
 gamegallery .gg-nav-item.gg-soon {

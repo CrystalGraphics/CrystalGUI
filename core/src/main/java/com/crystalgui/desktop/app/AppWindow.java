@@ -100,6 +100,22 @@ public final class AppWindow {
         return frame;
     }
 
+    /**
+     * What reaches past this window's content and so makes the whole window scroll, though the content itself fits it:
+     * a region that should scroll on its own and does not. The engine logs each once; null while nothing does.
+     *
+     * <pre>{@code
+     * UIElement spill = window.overflowing();   // after a frame at the zoom in question
+     * if (spill != null) fail(spill + " in " + spill.parentElement());
+     * }</pre>
+     *
+     * <p>Application's document thread. Always null for a window whose content runs in the shell's document.</p>
+     */
+    @Nullable
+    public UIElement overflowing() {
+        return client == null ? null : client.overflowing();
+    }
+
     /** The element the window shows its content in; append to it, or replace it with {@link #setContent}. */
     public UIElement content() {
         return client != null ? client : frame.content();

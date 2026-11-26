@@ -7,19 +7,19 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
-import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.game.PictureView;
-import com.crystalgui.widget.layout.PageStack;
+import com.crystalgui.widget.layout.Tab;
+import com.crystalgui.widget.layout.TabView;
 import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 
 /**
- * The Gallery's window content: a sidebar of pages that stays put (greyed until their step lands, each with its checks'
- * state), and the page shown, each page in a scroller of its own that keeps its place while another shows, as a
- * browser's tabs do. Styled by {@code ua/gamegallery.css}.
+ * The Gallery's window content: a {@link TabView} rail down the left, its brand above and its check runner below, the
+ * pages grouped between them (greyed until their step lands, each with its checks' state), and the page shown, each in
+ * a scroller of its own that keeps its place while another shows. Styled by {@code ua/gamegallery.css}.
  *
  * <pre>{@code
  * GameGallery.openOn(desktop).withPanel(panel -> {
@@ -34,8 +34,8 @@ public final class GalleryPanel extends UIElement {
 
     public static final Name NAME = Name.of("gamegallery");
 
-    private final PageStack<GalleryPage> pages = new PageStack<>();
-    private final Map<GalleryPage, UIElement> items = new EnumMap<>(GalleryPage.class);
+    private final TabView tabs = new TabView();
+    private final Map<GalleryPage, Tab> pages = new EnumMap<>(GalleryPage.class);
     private final UIText running = GalleryKit.text("", "gg-running");
     private final Button runButton = new Button("Run all checks");
     @Nullable
@@ -45,18 +45,19 @@ public final class GalleryPanel extends UIElement {
         super(NAME);
         GalleryPages.register();
 
-        UIElement side = GalleryKit.element("gg-sidebar");
-        side.append(brand());
-        UIElement nav = GalleryKit.element("gg-nav");
+        tabs.addClass("gg-tabs");
+        tabs.setTabSide(TabView.TabSide.LEFT);
+        tabs.header().append(brand());
         for (GalleryPage.Group group : GalleryPage.Group.values()) {
-            nav.append(GalleryKit.text(group.title(), "gg-nav-group"));
-            for (GalleryPage page : GalleryPage.values()) if (page.group() == group) nav.append(navItem(page));
+            tabs.addHeading(group.title()).addClass("gg-nav-group");
+            for (GalleryPage page : GalleryPage.values()) if (page.group() == group) navItem(page);
         }
-        side.append(nav, GalleryKit.element("gg-spacer"), foot());
-
-        pages.addClass("gg-pages");
-        pages.setPageFactory(GalleryPanel::scrolled);
-        append(side, pages);
+        tabs.footer().append(foot());
+        // Each page is built on its first showing, into a scroller of its own
+        tabs.onTabSelected.connect(tab -> {
+            for (Map.Entry<GalleryPage, Tab> e : pages.entrySet()) if (e.getValue() == tab) build(e.getKey(), tab);
+        });
+        append(tabs);
         show(GalleryPage.ITEMS);
 
         onConnected(() -> {
@@ -75,25 +76,22 @@ public final class GalleryPanel extends UIElement {
         return GalleryKit.row("gg-brand", logo, words);
     }
 
-    // Its icon drawn by Minecraft, its title, and its checks' dot or "Soon"; a press shows it, as the launcher's rows
-    private UIElement navItem(GalleryPage page) {
-        UIElement item = GalleryKit.element("gg-nav-item");
+    // A built page is a tab: its icon drawn by Minecraft, its title, its checks' dot. One not built is a row saying "Soon"
+    private void navItem(GalleryPage page) {
         PictureView icon = new PictureView(CgItemIcons.of(CgItemStack.of(page.icon(), 1)));
         icon.addClass("gg-nav-icon");
-        item.append(icon, GalleryKit.text(page.title(), "gg-nav-title"));
         if (page.built()) {
-            item.append(new GalleryKit.CheckSummary(page, false));
-            item.onMouseDown.attachListener((el, event) -> {
-                if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
-                event.stopPropagation();
-                show(page);
-            }, false, true);
-        } else {
-            item.addClass("gg-soon");
-            item.append(GalleryKit.chip("Soon", "gg-chip-soon"));
+            Tab tab = tabs.addTab(page.title());
+            tab.addClass("gg-nav-item");
+            tab.setPreIcon(icon);
+            tab.setPostIcon(new GalleryKit.CheckSummary(page, false));
+            pages.put(page, tab);
+            return;
         }
-        items.put(page, item);
-        return item;
+        UIElement soon = GalleryKit.element("gg-nav-item");
+        soon.addClass("gg-soon");
+        soon.append(icon, GalleryKit.text(page.title(), "gg-nav-title"), GalleryKit.chip("Soon", "gg-chip-soon"));
+        tabs.rail().append(soon);
     }
 
     // Run all checks, and which one is running
@@ -105,27 +103,30 @@ public final class GalleryPanel extends UIElement {
         return foot;
     }
 
-    // A page in its own scroller: hidden with display: none, it keeps its offset for when it shows again
-    @Nullable
-    private static UIElement scrolled(GalleryPage page) {
+    // A page in its own scroller, the first time it shows: hidden with its pane, it keeps its offset
+    private static void build(GalleryPage page, Tab tab) {
+        if (!tab.content().children().isEmpty()) return;
         UIElement built = GalleryPages.build(page);
-        if (built == null) return null;
+        if (built == null) return;
         ScrollerView scroll = new ScrollerView();
         scroll.addClass("gg-scroll");
         scroll.append(built);
-        return scroll;
+        tab.content().append(scroll);
     }
 
     /** Shows {@code page} where it was last scrolled to; a page not built shows nothing. */
     public void show(GalleryPage page) {
-        if (!page.built()) return;
-        pages.show(page);
-        for (Map.Entry<GalleryPage, UIElement> e : items.entrySet()) e.getValue().toggleClass("gg-current", e.getKey() == page);
+        Tab tab = pages.get(page);
+        if (tab == null) return;
+        build(page, tab);
+        tabs.selectTab(tab);
     }
 
     @Nullable
     public GalleryPage shown() {
-        return pages.current();
+        Tab selected = tabs.getSelectedTab();
+        for (Map.Entry<GalleryPage, Tab> e : pages.entrySet()) if (e.getValue() == selected) return e.getKey();
+        return null;
     }
 
     /** Runs every check, one after another, a frame at a time; each page's header shows its own as they land. */
@@ -152,9 +153,8 @@ public final class GalleryPanel extends UIElement {
 
     // Scrolls the shown page's first stage into view; false until it has a box
     private boolean reveal() {
-        GalleryPage page = shown();
-        UIElement built = page == null ? null : pages.built(page);
-        UIElement stage = built == null ? null : built.querySelector(".gg-stage");
+        Tab tab = tabs.getSelectedTab();
+        UIElement stage = tab == null ? null : tab.content().querySelector(".gg-stage");
         if (stage == null) return true;
         if (stage.box() == null) return false;
         // The page's scroller, and the window's viewport where the page is wider than the window

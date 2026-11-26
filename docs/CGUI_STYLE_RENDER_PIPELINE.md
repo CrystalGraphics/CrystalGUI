@@ -394,6 +394,12 @@ float z = element.computedStyle().effectiveZoom();
   surface's device size; the document lays out `device / layoutZoom` CSS pixels across.
 - **Steps and limits** are Chromium's (`UiScale.ZOOM_STEPS`, 25–500 %). The window caps the device part only; a page
   zoomed past its window scrolls in the client's viewport (`ClientRoot`, the initial containing block).
+- **The viewport paints its content's background**, CSS Backgrounds 3 §2.11.2's canvas: colour and image fill the
+  whole window, and the content leaves them out (`UIElement.backgroundFrom`), so scrolling never shows a gap.
+- **A spill is reported, not scrolled silently**: content that fits its window while something inside reaches past it
+  makes the window scroll, which is a region that should have scrolled on its own. `ClientRoot` names it once in the
+  log and `AppWindow.overflowing()` answers it; the Game Gallery's `checks.apps-fit` opens every installed
+  application at 150 % and 200 % and fails on one.
 - **Ctrl + wheel** is a keymap default (`ZoomCommands`); an element binding the strokes itself (a `TextEditor`'s
   font zoom) wins under the pointer.
 - **Glyphs at a new size**: a miss is rasterised inline, on whichever thread records, within 2 ms a frame; past

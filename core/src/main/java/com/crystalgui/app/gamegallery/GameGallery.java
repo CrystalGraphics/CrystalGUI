@@ -46,6 +46,15 @@ public final class GameGallery {
     private GameGallery() {
     }
 
+    /** The desktop the running Gallery is on: what its checks open other applications on. */
+    @Nullable
+    private static volatile Desktop desktop;
+
+    @Nullable
+    static Desktop desktop() {
+        return desktop;
+    }
+
     /** Opens the Gallery on {@code desktop}, or brings the one there forward; null where it could not launch. */
     @Nullable
     public static Instance openOn(Desktop desktop) {
@@ -64,6 +73,7 @@ public final class GameGallery {
 
         Instance(AppContext app) {
             document = app.document();
+            desktop = app.desktop();
             panel = new GalleryPanel();
             window = app.windows().open(WindowSpec.titled("Game Gallery").key(WINDOW_KEY).content(panel));
         }

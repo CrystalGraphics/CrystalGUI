@@ -24,6 +24,7 @@ final class GalleryPages {
         EntitiesPage.checks();
         BlocksPage.checks();
         ScenesPage.checks();
+        AppsFit.checks();
     }
 
     @Nullable

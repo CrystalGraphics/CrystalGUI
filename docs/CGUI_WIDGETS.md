@@ -547,6 +547,20 @@ tv.setTabOverflow(TabView.TabOverflow.WRAP);    // SCROLL (default) | SQUEEZE | 
 tv.stripActions().append(menuButton);          // controls at the strip's end, never scrolled under
 ```
 
+A side strip is a **navigation rail** (WinUI's `NavigationView`, VS Code's sidebar): what is pinned above and below
+stays put while the tabs scroll between, so the rail fits its window at any zoom.
+
+```java
+tv.setTabSide(TabView.TabSide.LEFT);
+tv.header().append(brand);                      // pinned above the tabs
+tv.addHeading("World");                         // a label between tabs: scrolls with them, never selected
+tv.addTab("Entities").setPreIcon(icon);         // Button's pre/post icon parts
+tv.footer().append(runButton);                  // pinned below
+```
+
+- `header()` and `footer()` are empty, and take no room, until filled. A side rail's bar lies over the rail's outer
+  edge between them; the Game Gallery is the worked example (`GalleryPanel`).
+
 - **When tabs do not fit** (IntelliJ's "Show tabs in"): `SCROLL` pans the rail and fades the overflowing end;
   `SQUEEZE` shares the width equally, capped at natural width, cutting labels; `WRAP` breaks into rows. The mode is a
   class on the view (`__tabs-squeeze__`, `__tabs-wrap__`). `stripActions()` sits over the strip's end; a strip that
