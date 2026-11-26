@@ -8,6 +8,7 @@ import com.crystalgraphics.mc.level.CgBlockPos;
 import com.crystalgraphics.mc.level.CgDirection;
 import com.crystalgraphics.render.scene.component.CgPrimitiveComponent;
 import com.crystalgraphics.shape.bounds.CgAABBc;
+import javax.annotation.Nullable;
 
 /**
  * What a pointer is over in a {@link SceneView}: a {@link Block} of its level or a {@link Component} of its scene, the
@@ -23,7 +24,8 @@ import com.crystalgraphics.shape.bounds.CgAABBc;
  *
  * <ul>
  *   <li>A block is met by Minecraft's own clip against its outline shape (a stair's step); a component by its world
- *       box, as the view picks.</li>
+ *       box, as the view picks. Either names the face met, and {@code beside()} the cell a block placed against it
+ *       goes in.</li>
  *   <li>{@link #button} is -1 for a hover.</li>
  * </ul>
  */
@@ -74,9 +76,22 @@ public sealed interface SceneHit permits SceneHit.Block, SceneHit.Component {
         }
     }
 
-    /** A component of the view's scene: a mesh, a light, an entity, an item. */
-    record Component(CgPrimitiveComponent<?> component, double x, double y, double z, double distance, int button,
-                     int modifiers) implements SceneHit {
+    /**
+     * A component of the view's scene: a mesh, a light, an entity, an item. {@code face} is the side of its world box the
+     * ray entered; null where it has no box or the eye is inside it.
+     */
+    record Component(CgPrimitiveComponent<?> component, @Nullable CgDirection face, double x, double y, double z,
+                     double distance, int button, int modifiers) implements SceneHit {
+        /** The cell just past the face met, as a block's {@link Block#beside}; null with no face. */
+        @Nullable
+        public CgBlockPos beside() {
+            if (face == null) return null;
+            // A hair out along the face, so a face on a cell's edge names the cell past it
+            double e = 1e-4;
+            return new CgBlockPos((int) Math.floor(x + face.stepX() * e), (int) Math.floor(y + face.stepY() * e),
+                    (int) Math.floor(z + face.stepZ() * e));
+        }
+
         @Override
         public String describe() {
             return component.getClass().getSimpleName() + " at " + Math.round(component.x() * 100) / 100.0 + ", "
@@ -85,7 +100,7 @@ public sealed interface SceneHit permits SceneHit.Block, SceneHit.Component {
 
         @Override
         public Component pressed(int button, int modifiers) {
-            return new Component(component, x, y, z, distance, button, modifiers);
+            return new Component(component, face, x, y, z, distance, button, modifiers);
         }
     }
 }

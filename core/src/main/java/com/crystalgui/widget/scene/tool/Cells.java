@@ -13,10 +13,14 @@ final class Cells {
     private Cells() {
     }
 
-    /** Where a block placed now goes: against the face met, or the ground cell under the pointer; null for neither. */
+    /**
+     * Where a block placed now goes: against the face met, a block's or a component's, or the ground cell under the
+     * pointer; null for none.
+     */
     @Nullable
     static CgBlockPos placing(SceneToolContext ctx, @Nullable SceneHit hit) {
         if (hit instanceof SceneHit.Block b) return b.beside();
+        if (hit instanceof SceneHit.Component c && c.beside() != null) return c.beside();
         return ground(ctx);
     }
 

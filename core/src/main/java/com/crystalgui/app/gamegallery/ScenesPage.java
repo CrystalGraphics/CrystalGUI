@@ -187,11 +187,14 @@ final class ScenesPage extends UIElement {
             return frame < SETTLE ? null : Result.fail("tower " + t + ", editor " + e);
         });
         GalleryChecks.add("scenes.pick", page, "A pointer over the tower meets its block", new Picked());
+        GalleryChecks.add("scenes.pick-window", page, "A pointer anywhere over a glass window meets it", new PickedWindow());
         GalleryChecks.add("scenes.layers", page, "Layers hide what lies above: a ray down the wall stops at the top layer shown",
                 new Layered());
         GalleryChecks.add("scenes.markers", page, "A marker behind a block is :occluded, one in front is not", new Markers());
         GalleryChecks.add("scenes.cycle", page, "A cycling block shows its alternatives in turn", new Cycling());
         GalleryChecks.add("scenes.place", page, "A click with the place tool sets the brush's block, one undo step", new Placing());
+        GalleryChecks.add("scenes.place-on-component", page, "A click with the place tool on a component of ours places "
+                + "against its face, not in it", new PlacingOnComponent());
         GalleryChecks.add("scenes.break", page, "A click with the break tool removes the block, one undo step", new Breaking());
         GalleryChecks.add("scenes.select", page, "A click on a component of ours selects it", new Selecting());
         GalleryChecks.add("scenes.transform", page, "Dragging the gizmo's x handle moves the selection along x; undo puts it back",
@@ -249,6 +252,52 @@ final class ScenesPage extends UIElement {
             if (!answered) return frame < SETTLE ? null : Result.fail("no answer");
             return hit instanceof SceneHit.Block block ? Result.pass(block.describe())
                     : Result.fail("met " + (hit == null ? "nothing" : hit.describe()));
+        }
+    }
+
+    /** From the front, still: a 5 x 5 grid over the front window's face, its edges too, each meets the window. */
+    private static final class PickedWindow implements GalleryChecks.Run {
+        private int from = -1, answered;
+        private final String[] missed = new String[25];
+        private float spin;
+
+        @Override
+        public Result step(int frame) {
+            ScenesPage p = ready(frame);
+            if (p == null) return waiting(frame);
+            if (p.refused != null) return Result.skip(p.refused);
+            Box b = p.tower.box();
+            if (from < 0) {
+                from = frame;
+                reveal(p.tower);
+                spin = p.tower.turn().get();
+                p.tower.turn().set(0f);
+                p.tower.camera().view(SceneCamera.View.FRONT);
+            }
+            if (frame < from + 60 || p.tower.camera().moving() || b == null) return null;
+            if (frame == from + 60) {
+                Vector3f at = new Vector3f();
+                for (int i = 0; i < 25; i++) {
+                    int n = i;
+                    double x = FRONT.x() + 0.05 + 0.225 * (i % 5), y = FRONT.y() + 0.05 + 0.225 * (i / 5);
+                    if (!p.tower.camera().project(x, y, FRONT.z() + 1.0, b.width(), b.height(), at)) {
+                        missed[n] = "behind the eye";
+                        answered++;
+                        continue;
+                    }
+                    p.tower.pick(at.x, at.y, h -> {
+                        boolean met = h instanceof SceneHit.Block block && block.pos().equals(FRONT);
+                        if (!met) missed[n] = String.format(Locale.ROOT, "(%.2f, %.2f) met %s", x, y,
+                                h == null ? "nothing" : h.describe());
+                        answered++;
+                    });
+                }
+            }
+            if (answered < 25) return frame < from + 400 ? null : Result.fail(answered + " of 25 answered");
+            p.tower.turn().set(spin);
+            StringBuilder out = new StringBuilder();
+            for (String m : missed) if (m != null) out.append(out.length() == 0 ? "" : "; ").append(m);
+            return out.length() == 0 ? Result.pass("25 points, edges too, meet the window") : Result.fail(out.toString());
         }
     }
 
@@ -417,6 +466,63 @@ final class ScenesPage extends UIElement {
                 default -> {
                     if (count == before) return Result.pass("broken and put back");
                     return frame < at + 30 ? null : Result.fail("undo left " + count);
+                }
+            }
+            return null;
+        }
+    }
+
+    /** From above, the place tool clicks the copper cube's top: the brush's block lands on it, the cell above. */
+    private static final class PlacingOnComponent implements GalleryChecks.Run {
+        private int stage, at;
+        private CgBlockPos above;
+        private String picked = "unasked";
+
+        @Override
+        public Result step(int frame) {
+            ScenesPage p = ready(frame);
+            if (p == null) return waiting(frame);
+            if (p.refused != null) return Result.skip(p.refused);
+            CgMeshComponent c = p.cube;
+            if (c == null) return frame < SETTLE ? null : Result.fail("the cube never spawned");
+            Box b = p.editor.box();
+            if (b == null) return null;
+            switch (stage) {
+                case 0 -> {
+                    reveal(p.editor);
+                    p.editor.tool().set(p.place);
+                    p.editor.camera().view(SceneCamera.View.TOP);
+                    above = new CgBlockPos((int) Math.floor(c.x()), (int) Math.floor(c.y()) + 1, (int) Math.floor(c.z()));
+                    stage = 1;
+                    at = frame;
+                }
+                case 1 -> {
+                    if (frame < at + 40 || p.editor.camera().moving()) return null;
+                    Vector3f s = new Vector3f();
+                    if (!p.editor.camera().project(c.x(), c.y() + 0.5, c.z(), b.width(), b.height(), s)) return Result.fail("the cube is behind the eye");
+                    move(p.editor, s.x / b.width(), s.y / b.height());
+                    stage = 2;
+                    at = frame;
+                }
+                case 2 -> {
+                    if (frame < at + 10) return null;
+                    Vector3f s = new Vector3f();
+                    p.editor.camera().project(c.x(), c.y() + 0.5, c.z(), b.width(), b.height(), s);
+                    float x = s.x, y = s.y;
+                    p.editor.pick(x, y, hit -> picked = (hit == null ? "nothing" : hit.toString()) + " at " + Math.round(x)
+                            + ", " + Math.round(y) + " of " + Math.round(b.width()) + " x " + Math.round(b.height()));
+                    click(p.editor, s.x / b.width(), s.y / b.height(), CgMouseCodes.LEFT_BUTTON);
+                    stage = 3;
+                    at = frame;
+                }
+                default -> {
+                    CgBlockState there = p.editor.level().block(above.x(), above.y(), above.z());
+                    if (there != null && there.equals(p.brush.get())) {
+                        p.undo.undo();
+                        return Result.pass(there.block() + " placed on the cube, at " + above.x() + ", " + above.y() + ", " + above.z());
+                    }
+                    return frame < at + 60 ? null : Result.fail("nothing at " + above.x() + ", " + above.y() + ", " + above.z()
+                            + "; the point picks " + picked);
                 }
             }
             return null;

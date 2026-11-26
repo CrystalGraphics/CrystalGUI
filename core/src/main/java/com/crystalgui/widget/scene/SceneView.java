@@ -31,6 +31,7 @@ import com.crystalgraphics.easing.CgEasings;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.mc.block.CgBlockState;
 import com.crystalgraphics.mc.level.CgBlockPos;
+import com.crystalgraphics.mc.level.CgDirection;
 import com.crystalgraphics.mc.level.CgStructure;
 import com.crystalgraphics.mc.render.world.CgBlockStateComponent;
 import com.crystalgraphics.mc.render.world.CgLevelPicture;
@@ -220,10 +221,14 @@ public class SceneView extends UIElement {
     private int deviceWidth, deviceHeight;
     private boolean showingView;
     private long paintedVersion = Long.MIN_VALUE;
+    /** The picture switched to and not shown yet, and its version at the switch: it shows once that moves. */
+    @Nullable
+    private CgPicture switchedTo;
+    private long switchedFrom;
     private boolean cameraMoved = true;
     private float paintedAspect;
 
-    // The view's own components, made and changed on the render thread; never picked
+    // The view's own components, made and changed on the render thread; each made unpickable
     private final Set<Object> own = Collections.newSetFromMap(Collections.synchronizedMap(new IdentityHashMap<>()));
     @Nullable
     private volatile CgLineBatchComponent outlines, overlays;
@@ -577,9 +582,19 @@ public class SceneView extends UIElement {
         CgPicture want = wantView || levelPicture == null ? viewPicture : levelPicture;
         CgPicture other = want == viewPicture ? levelPicture : viewPicture;
         CgPicture shown = want;
-        // A picture's first frame at a size has nothing yet: the other one stands in until it has
-        if (want.image(deviceWidth, deviceHeight, deviceScale) == null && other != null
-                && other.image(deviceWidth, deviceHeight, deviceScale) != null) shown = other;
+        // A picture switched to holds what it drew when last asked, or nothing: the one showing stands in until it
+        // has drawn again since the switch, so a turning camera never shows a frame from its last turn
+        boolean switching = (want == viewPicture) != showingView && paintedVersion != Long.MIN_VALUE;
+        if (!switching) {
+            switchedTo = null;
+        } else if (switchedTo != want) {
+            switchedTo = want;
+            switchedFrom = want.version();
+        }
+        boolean fresh = want.image(deviceWidth, deviceHeight, deviceScale) != null
+                && (!switching || want.version() != switchedFrom);
+        if (!fresh && other != null && other.image(deviceWidth, deviceHeight, deviceScale) != null) shown = other;
+        if (shown == want) switchedTo = null;
         showingView = shown == viewPicture;
         paintedVersion = shown.version();
         canvas.picture(shown, 0f, 0f, w, h);
@@ -638,8 +653,13 @@ public class SceneView extends UIElement {
 
         // Keep the shown picture asked for while the paint is kept, and repaint when it changes
         CgPicture p = showingView || levelPicture == null ? viewPicture : levelPicture;
-        if (deviceWidth > 0) p.image(deviceWidth, deviceHeight, deviceScale);
-        if (cameraMoved || p.version() != paintedVersion || wantsView() != showingView) repaint();
+        CgPicture next = switchedTo;
+        if (deviceWidth > 0) {
+            p.image(deviceWidth, deviceHeight, deviceScale);
+            if (next != null) next.image(deviceWidth, deviceHeight, deviceScale);
+        }
+        if (cameraMoved || p.version() != paintedVersion || wantsView() != showingView
+                || next != null && next.version() != switchedFrom) repaint();
 
         boolean navigating = pressButton >= 0 && !toolPressing;
         if ((pointerInside || toolPressing) && !navigating && !hoverAsked && (pointerMoved || cameraMoved)) hover();
@@ -722,20 +742,22 @@ public class SceneView extends UIElement {
         }
         if (components) {
             CgPrimitiveComponent<?> c = view.pick(px, py);
-            if (c != null && !own.contains(c)) {
+            if (c != null) {
                 CgAABBc b = c.worldBounds();
-                double t = b == null ? Math.sqrt(sq(c.x() - o.x) + sq(c.y() - o.y) + sq(c.z() - o.z)) : enter(o, d, b);
+                CgDirection[] face = new CgDirection[1];
+                double t = b == null ? Math.sqrt(sq(c.x() - o.x) + sq(c.y() - o.y) + sq(c.z() - o.z)) : enter(o, d, b, face);
                 if (t >= 0 && (best == null || t < best.distance())) {
-                    best = new SceneHit.Component(c, o.x + d.x * t, o.y + d.y * t, o.z + d.z * t, t, -1, 0);
+                    best = new SceneHit.Component(c, face[0], o.x + d.x * t, o.y + d.y * t, o.z + d.z * t, t, -1, 0);
                 }
             }
         }
         return best;
     }
 
-    // Where a ray enters a box (slabs); 0 from inside, -1 for a miss
-    private static double enter(Vector3f o, Vector3f d, CgAABBc b) {
+    // Where a ray enters a box (slabs), and the face it enters by in face[0]; 0 and no face from inside, -1 for a miss
+    private static double enter(Vector3f o, Vector3f d, CgAABBc b, CgDirection[] face) {
         double near = 0, far = Double.POSITIVE_INFINITY;
+        face[0] = null;
         double[] origin = {o.x, o.y, o.z}, dir = {d.x, d.y, d.z};
         double[] min = {b.minX(), b.minY(), b.minZ()}, max = {b.maxX(), b.maxY(), b.maxZ()};
         for (int i = 0; i < 3; i++) {
@@ -744,12 +766,20 @@ public class SceneView extends UIElement {
                 continue;
             }
             double t0 = (min[i] - origin[i]) / dir[i], t1 = (max[i] - origin[i]) / dir[i];
-            near = Math.max(near, Math.min(t0, t1));
+            double in = Math.min(t0, t1);
+            if (in > near) {
+                near = in;
+                // Moving up an axis enters by its low face
+                face[0] = dir[i] > 0 ? LOW_FACES[i] : HIGH_FACES[i];
+            }
             far = Math.min(far, Math.max(t0, t1));
             if (near > far) return -1;
         }
         return near;
     }
+
+    private static final CgDirection[] LOW_FACES = {CgDirection.WEST, CgDirection.DOWN, CgDirection.NORTH};
+    private static final CgDirection[] HIGH_FACES = {CgDirection.EAST, CgDirection.UP, CgDirection.SOUTH};
 
     private static double sq(double v) {
         return v * v;
@@ -918,8 +948,8 @@ public class SceneView extends UIElement {
     // Render thread
     private void spawnOwn() {
         if (outlines != null) return;
-        CgLineBatchComponent o = CgLineBatchComponent.of(scene).thickness(2f).spawn();
-        CgLineBatchComponent v = CgLineBatchComponent.of(scene).thickness(2f).foreground(true).spawn();
+        CgLineBatchComponent o = CgLineBatchComponent.of(scene).thickness(2f).pickable(false).spawn();
+        CgLineBatchComponent v = CgLineBatchComponent.of(scene).thickness(2f).foreground(true).pickable(false).spawn();
         own.add(o);
         own.add(v);
         outlines = o;
@@ -1059,10 +1089,10 @@ public class SceneView extends UIElement {
             for (int i = 0; i < wanted.size(); i++) {
                 Ghost w = wanted.get(i);
                 if (i < ghosts.size()) {
-                    ghosts.get(i).block(w.state()).at(w.pos().x() + 0.5, w.pos().y(), w.pos().z() + 0.5);
+                    ghosts.get(i).block(w.state()).at(w.pos().x(), w.pos().y(), w.pos().z());
                 } else {
                     CgBlockStateComponent g = CgBlockStateComponent.of(scene, w.state())
-                            .at(w.pos().x() + 0.5, w.pos().y(), w.pos().z() + 0.5).spawn();
+                            .at(w.pos().x(), w.pos().y(), w.pos().z()).pickable(false).spawn();
                     own.add(g);
                     ghosts.add(g);
                 }

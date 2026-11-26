@@ -18,7 +18,8 @@ import com.crystalgui.widget.text.UIText;
 
 /**
  * The Gallery's window content: a sidebar of pages that stays put (greyed until their step lands, each with its checks'
- * state), and the page shown, which scrolls on its own. Styled by {@code ua/gamegallery.css}.
+ * state), and the page shown, each page in a scroller of its own that keeps its place while another shows, as a
+ * browser's tabs do. Styled by {@code ua/gamegallery.css}.
  *
  * <pre>{@code
  * GameGallery.openOn(desktop).withPanel(panel -> {
@@ -34,7 +35,6 @@ public final class GalleryPanel extends UIElement {
     public static final Name NAME = Name.of("gamegallery");
 
     private final PageStack<GalleryPage> pages = new PageStack<>();
-    private final ScrollerView scroll = new ScrollerView();
     private final Map<GalleryPage, UIElement> items = new EnumMap<>(GalleryPage.class);
     private final UIText running = GalleryKit.text("", "gg-running");
     private final Button runButton = new Button("Run all checks");
@@ -55,10 +55,8 @@ public final class GalleryPanel extends UIElement {
         side.append(nav, GalleryKit.element("gg-spacer"), foot());
 
         pages.addClass("gg-pages");
-        pages.setPageFactory(GalleryPages::build);
-        scroll.addClass("gg-scroll");
-        scroll.append(pages);
-        append(side, scroll);
+        pages.setPageFactory(GalleryPanel::scrolled);
+        append(side, pages);
         show(GalleryPage.ITEMS);
 
         onConnected(() -> {
@@ -107,10 +105,20 @@ public final class GalleryPanel extends UIElement {
         return foot;
     }
 
-    /** Shows {@code page}, scrolled to its top; a page not built shows nothing. */
+    // A page in its own scroller: hidden with display: none, it keeps its offset for when it shows again
+    @Nullable
+    private static UIElement scrolled(GalleryPage page) {
+        UIElement built = GalleryPages.build(page);
+        if (built == null) return null;
+        ScrollerView scroll = new ScrollerView();
+        scroll.addClass("gg-scroll");
+        scroll.append(built);
+        return scroll;
+    }
+
+    /** Shows {@code page} where it was last scrolled to; a page not built shows nothing. */
     public void show(GalleryPage page) {
         if (!page.built()) return;
-        if (pages.current() != page) scroll.setScroll(0f, 0f);
         pages.show(page);
         for (Map.Entry<GalleryPage, UIElement> e : items.entrySet()) e.getValue().toggleClass("gg-current", e.getKey() == page);
     }
@@ -118,19 +126,6 @@ public final class GalleryPanel extends UIElement {
     @Nullable
     public GalleryPage shown() {
         return pages.current();
-    }
-
-    /** The page built for {@code page}, building it now if it was never shown; null for a page not built. */
-    @Nullable
-    public UIElement page(GalleryPage page) {
-        if (!page.built()) return null;
-        GalleryPage was = pages.current();
-        UIElement built = pages.built(page);
-        if (built != null) return built;
-        pages.show(page);
-        built = pages.built(page);
-        if (was != null) pages.show(was);
-        return built;
     }
 
     /** Runs every check, one after another, a frame at a time; each page's header shows its own as they land. */

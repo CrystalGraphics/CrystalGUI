@@ -562,7 +562,6 @@ com/crystalgui/app/gamegallery/GalleryPanel
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> ()V
-  method public page (Lcom/crystalgui/app/gamegallery/GalleryPage;)Lcom/crystalgui/ui/dom/UIElement;
   method public runChecks ()V
   method public show (Lcom/crystalgui/app/gamegallery/GalleryPage;)V
   method public shown ()Lcom/crystalgui/app/gamegallery/GalleryPage;
@@ -18027,11 +18026,13 @@ com/crystalgui/widget/scene/SceneHit$Component
   access public,final,record
   extends java/lang/Record
   implements com/crystalgui/widget/scene/SceneHit
-  method public <init> (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;DDDDII)V
+  method public <init> (Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;Lcom/crystalgraphics/mc/level/CgDirection;DDDDII)V
+  method public beside ()Lcom/crystalgraphics/mc/level/CgBlockPos;
   method public button ()I
   method public component ()Lcom/crystalgraphics/render/scene/component/CgPrimitiveComponent;
   method public describe ()Ljava/lang/String;
   method public distance ()D
+  method public face ()Lcom/crystalgraphics/mc/level/CgDirection;
   method public modifiers ()I
   method public pressed (II)Lcom/crystalgui/widget/scene/SceneHit$Component;
   method public x ()D

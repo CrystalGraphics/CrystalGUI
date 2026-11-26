@@ -32,14 +32,16 @@ gamegallery .gg-spacer {
 }
 
 /* The page, and only the page, scrolls */
-gamegallery .gg-scroll {
+gamegallery .gg-pages {
     width: 0px;
     flex-grow: 1;
     height: 100%;
 }
 
-gamegallery .gg-pages {
+/* Each page's own scroller */
+gamegallery .gg-scroll {
     width: 100%;
+    height: 100%;
 }
 
 /* ── The sidebar ───────────────────────────────────────────────────────────────────────── */
