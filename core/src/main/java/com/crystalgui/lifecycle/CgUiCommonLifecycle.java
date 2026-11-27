@@ -22,6 +22,8 @@ import com.crystalgui.gauntlet.ConnectionTest;
 import com.crystalgui.gauntlet.RecipeViewersTest;
 import com.crystalgui.gauntlet.ServerTest;
 import com.crystalgui.net.window.WindowProtocol;
+import com.crystalgraphics.net.CgServerMounts;
+import com.crystalgui.template.UiTemplate;
 
 /**
  * CrystalGUI's start on both sides, which no host names: the window protocol, the workspace a server serves, the
@@ -48,6 +50,10 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
     public void onPreInit() {
         // EVERY JAR'S LIST, ONCE, BEFORE THE GAME'S REGISTRIES CLOSE: a container type a plug-in lists is a menu type.
         CrystalGuiPlugins.load();
+        // What a server may mount on a client without its mod: its pages and sheets, held to this build's page format
+        CgServerMounts.allowKind("page", path -> path.endsWith(".cgui"));
+        CgServerMounts.allowKind("sheet", path -> path.endsWith(".css"));
+        CgServerMounts.supports("cgui.format", UiTemplate.FORMAT);
         CgGauntlet.register("crystalgui:server", ServerTest::new);
         CgGauntlet.register(ConnectionTest.ID, ConnectionTest::new);
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type
