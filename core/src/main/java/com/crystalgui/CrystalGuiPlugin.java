@@ -34,6 +34,8 @@ import com.crystalgui.workbench.extension.WorkbenchExtension;
  *       their registry's first read, so a dedicated server running every plug-in constructs none of them.</li>
  *   <li>One line in {@code META-INF/services/com.crystalgui.CrystalGuiPlugin} a jar; a second class there is a second
  *       plug-in, which works but says the jar twice.</li>
+ *   <li>An application's server half ({@code ApplicationKind.Builder.server}) runs once at common init because it is
+ *       listed here; nothing else calls it.</li>
  *   <li>A plug-in that throws costs only what it listed: the rest of CrystalGUI starts without it, and the log names
  *       it.</li>
  * </ul>

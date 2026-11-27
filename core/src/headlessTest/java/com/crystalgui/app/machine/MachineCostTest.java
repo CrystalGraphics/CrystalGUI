@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.After;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.crystalgraphics.net.object.CgNetTestRig;
@@ -26,11 +25,6 @@ import com.crystalgui.ui.dom.UIElement;
 public class MachineCostTest {
 
     private AppTestRig rig;
-
-    @BeforeClass
-    public static void server() {
-        MachineExample.registerServer();
-    }
 
     @After
     public void tearDown() {

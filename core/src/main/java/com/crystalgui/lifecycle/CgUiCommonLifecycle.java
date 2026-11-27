@@ -8,7 +8,6 @@ import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgraphics.lifecycle.CgEngineLifecycle;
 import com.crystalgraphics.lifecycle.CgLifecycleListener;
 import com.crystalgraphics.net.CgNetwork;
-import com.crystalgui.app.machine.MachineExample;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.platform.service.CgServers;
@@ -29,8 +28,8 @@ import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.gauntlet.BankTest;
 
 /**
- * CrystalGUI's start on both sides, which no host names: the window protocol, the workspace a server serves, the
- * worked example, and its tests for a dedicated server's run.
+ * CrystalGUI's start on both sides, which no host names: the window protocol, the workspace a server serves, every
+ * listed application's server half, and its tests for a dedicated server's run.
  *
  * <p>Declared {@code common} in {@code META-INF/crystalgraphics/listeners}; {@link CgUiClientLifecycle} is the client's.</p>
  */
@@ -78,7 +77,8 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
     public void onInit() {
         if (CgGauntlet.plays(ConnectionTest.ID)) ConnectionTest.declare();
         CgNetwork.onPeerClosed(this::forget);
-        MachineExample.registerServer();
+        // Every listed application's server half, once: a mod lists its kind and calls nothing
+        CrystalGuiPlugins.serveApplications();
         CgEngineLifecycle.onServerTick(this::serverTick);
     }
 

@@ -32,7 +32,7 @@ import com.crystalgui.fs.client.WorkspaceClient;
  * {@code .cgui} documents over one account; its Java is this class.
  *
  * <pre>{@code
- * BankExample.register();                                   // the server, once
+ * BankExample.register();                                   // a run that serves it
  * BankExample.APP.open(player).on(BankExample.ACCOUNT.over(account)).show();
  * }</pre>
  */
@@ -74,28 +74,6 @@ public final class BankExample {
     static {
         FOLDER = unpack();
         ApplicationFiles.source(NAMESPACE, FOLDER);
-        ACCOUNT.onCall(DEPOSIT, (account, player, amount, reply) -> {
-            if (amount == null || amount <= 0 || amount > account.carried) {
-                APP().notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_carrying", String.valueOf(amount));
-                reply.fail(NAMESPACE + ".not_carrying");
-                return;
-            }
-            account.carried -= amount;
-            account.gold += amount;
-            account.history.add("+" + amount);
-            reply.ok(account.gold);
-        });
-        ACCOUNT.onCall(WITHDRAW, (account, player, amount, reply) -> {
-            if (amount == null || amount <= 0 || amount > account.gold) {
-                APP().notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_enough", String.valueOf(amount));
-                reply.fail(NAMESPACE + ".not_enough");
-                return;
-            }
-            account.gold -= amount;
-            account.carried += amount;
-            account.history.add("-" + amount);
-            reply.ok(account.gold);
-        });
     }
 
     public static final ApplicationKind APP = ApplicationKind.define(NAMESPACE + ":bank").title("@" + NAMESPACE + ".title")
@@ -103,24 +81,13 @@ public final class BankExample {
             .routes(r -> r.page("main", NAMESPACE + ":ui/bank").page("history", NAMESPACE + ":ui/history"))
             .start("main").offered()
             .commands(c -> c.server(INTEREST, "@" + NAMESPACE + ".pay_interest").permission(PAY_INTEREST))
-            .openedBy((player, page) -> APP().open(player).on(ACCOUNT_KEY, account(player)).at(page).show()).build();
-
-    static {
-        // a tenth of every account's balance, for whoever an operator is
-        APP.onServerCommand(INTEREST, (player, reply) -> {
-            for (Account account : ACCOUNTS.values()) {
-                int paid = account.gold / 10;
-                account.gold += paid;
-                if (paid > 0) account.history.add("+" + paid);
-            }
-            reply.ok(true);
-        });
-    }
+            .openedBy((player, page) -> APP().open(player).on(ACCOUNT_KEY, account(player)).at(page).show())
+            .server(BankExample::serve).build();
 
     private BankExample() {
     }
 
-    // the handlers run after APP is built; a method keeps the static order readable
+    // the opener runs after APP is built; a method keeps the static order readable
     private static ApplicationKind APP() {
         return APP;
     }
@@ -151,9 +118,47 @@ public final class BankExample {
         return app;
     }
 
-    /** Loads the example: its files offered, its kind built and checked. */
+    /**
+     * Serves the example: its files offered, its server half run. Listed by no plug-in, since a client must build it from
+     * the server's files, so a run that serves it calls this.
+     */
     public static void register() {
-        // class initialisation does the work
+        APP.serve();
+    }
+
+    /** Its server half: the two calls, and the interest an operator pays. */
+    private static void serve(ApplicationKind kind) {
+        ACCOUNT.onCall(DEPOSIT, (account, player, amount, reply) -> {
+            if (amount == null || amount <= 0 || amount > account.carried) {
+                kind.notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_carrying", String.valueOf(amount));
+                reply.fail(NAMESPACE + ".not_carrying");
+                return;
+            }
+            account.carried -= amount;
+            account.gold += amount;
+            account.history.add("+" + amount);
+            reply.ok(account.gold);
+        });
+        ACCOUNT.onCall(WITHDRAW, (account, player, amount, reply) -> {
+            if (amount == null || amount <= 0 || amount > account.gold) {
+                kind.notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_enough", String.valueOf(amount));
+                reply.fail(NAMESPACE + ".not_enough");
+                return;
+            }
+            account.gold -= amount;
+            account.carried += amount;
+            account.history.add("-" + amount);
+            reply.ok(account.gold);
+        });
+        // a tenth of every account's balance, for whoever an operator is
+        kind.onServerCommand(INTEREST, (player, reply) -> {
+            for (Account account : ACCOUNTS.values()) {
+                int paid = account.gold / 10;
+                account.gold += paid;
+                if (paid > 0) account.history.add("+" + paid);
+            }
+            reply.ok(true);
+        });
     }
 
     /** Its files, copied out of the jar into a folder the server can serve. */

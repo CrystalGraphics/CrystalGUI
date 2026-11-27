@@ -9,7 +9,6 @@ import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.crystalgui.app.machine.ui.EnginePage;
@@ -25,11 +24,6 @@ import com.crystalgui.widget.text.UIText;
 public class MachineExampleTest {
 
     private AppTestRig rig;
-
-    @BeforeClass
-    public static void server() {
-        MachineExample.registerServer();
-    }
 
     @Before
     public void setUp() {

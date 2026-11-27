@@ -12,31 +12,24 @@ import com.crystalgui.widget.game.ItemSlot;
 
 /**
  * The furnace with real item slots: the game's menu, where recipe viewers and sorting mods look, bound by name on any
- * page. Registered by a mod's init on both sides, because a menu type is registered with the game.
+ * page. Listed by a mod's plug-in like any application: the listing loads this class at start, on both sides, before
+ * the game's registries close, which is when a menu type must exist.
  *
  * <pre>{@code
- * FurnaceSlots.register();                                         // mod construction, both sides
- * FurnaceSlots.open(player, fuel, input, output);                  // server
+ * add.application(FurnaceSlots.KIND);                              // the mod's CrystalGuiPlugin
+ * FurnaceSlots.open(player, furnace, fuel, input, output);         // server
  * }</pre>
  */
 public final class FurnaceSlots {
 
-    public static ContainerType TYPE;
-    public static ApplicationKind KIND;
-
-    private FurnaceSlots() {
-    }
-
     // docs:begin slots
-    public static void register() {
-        TYPE = ContainerType.define("cguiexample:furnace")
-                .group("fuel", 1).group("input", 1)
-                .group("output", 1).accepts(ContainerType.NOTHING)        // the furnace fills it; a player only takes
-                .playerInventory()
-                .build();
-        KIND = ApplicationKind.define("cguiexample:furnace_slots").title("Furnace")
-                .state(FurnaceApp.STATE).container(TYPE).content(FurnaceSlots::page).build();
-    }
+    public static final ContainerType TYPE = ContainerType.define("cguiexample:furnace")
+            .group("fuel", 1).group("input", 1)
+            .group("output", 1).accepts(ContainerType.NOTHING)            // the furnace fills it; a player only takes
+            .playerInventory()
+            .build();
+    public static final ApplicationKind KIND = ApplicationKind.define("cguiexample:furnace_slots").title("Furnace")
+            .state(FurnaceApp.STATE).container(TYPE).content(FurnaceSlots::page).build();
 
     private static UIElement page(AppContext app) {
         UIElement page = new UIElement();
@@ -50,4 +43,7 @@ public final class FurnaceSlots {
                 .container(c -> c.storage("fuel", fuel).storage("input", input).storage("output", output)).show();
     }
     // docs:end slots
+
+    private FurnaceSlots() {
+    }
 }

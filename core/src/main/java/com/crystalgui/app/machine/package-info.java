@@ -13,7 +13,7 @@
  * </table>
  *
  * <pre>{@code
- * MachineExample.registerServer();          // server init
+ * add.application(MachineExample.KIND);    // a plug-in lists it; its server half runs at common init
  * MachineExample.KIND.open().show();        // a client asks; the server opens it
  * }</pre>
  */

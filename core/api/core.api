@@ -28,6 +28,7 @@ com/crystalgui/CrystalGuiPlugins
   method public,static load ()V
   method public,static plugins ()Ljava/util/List;
   method public,static primary ()Lcom/crystalgui/application/ApplicationKind;
+  method public,static serveApplications ()V
   method public,static surfaceExtensions ()Ljava/util/List;
   method public,static workbenchExtensions ()Ljava/util/List;
 com/crystalgui/app/AppKinds
@@ -722,7 +723,6 @@ com/crystalgui/app/machine/MachineExample
   field public,static,final TAKE Lcom/crystalgraphics/net/object/CgNetCommand;
   field public,static,final TYPE Lcom/crystalgraphics/net/object/CgNetType;
   method public,static machine ()Lcom/crystalgui/app/machine/Machine;
-  method public,static registerServer ()V
 com/crystalgui/app/machine/ui/EnginePage
   access public,final
   extends com/crystalgui/ui/dom/UIElement
@@ -3167,6 +3167,7 @@ com/crystalgui/application/ApplicationKind
   method public requiresScripts ()Z
   method public routes ()Lcom/crystalgui/application/nav/Routes;
   method public screen ()Lcom/crystalgui/application/ApplicationKind$Screen;
+  method public serve ()V
   method public serverCommands ()Ljava/util/List;
   method public settings ()Ljava/util/List;
   method public settingsPath ()Ljava/lang/String;
@@ -3210,6 +3211,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public requiresScripts ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public routes (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public screen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public server (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public settings ([Lcom/crystalgui/core/settings/Setting;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public sheet (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public start (Ljava/lang/Object;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -7295,15 +7297,19 @@ com/crystalgui/example/furnace/FurnaceApp
   field public,static,final TYPE Lcom/crystalgraphics/net/object/CgNetType;
   method public,static furnaceOf (Ljava/util/UUID;)Lcom/crystalgui/example/furnace/Furnace;
   method public,static open (Ljava/util/UUID;Lcom/crystalgui/example/furnace/Furnace;)Lcom/crystalgui/application/session/AppSession;
-  method public,static registerServer ()V
   method public,static tick ()V
+com/crystalgui/example/furnace/FurnacePlugin
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/CrystalGuiPlugin
+  method public <init> ()V
+  method public register (Lcom/crystalgui/CrystalGuiPlugin$Registrar;)V
 com/crystalgui/example/furnace/FurnaceSlots
   access public,final
   extends java/lang/Object
-  field public,static KIND Lcom/crystalgui/application/ApplicationKind;
-  field public,static TYPE Lcom/crystalgui/container/ContainerType;
+  field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+  field public,static,final TYPE Lcom/crystalgui/container/ContainerType;
   method public,static open (Ljava/util/UUID;Lcom/crystalgui/example/furnace/Furnace;Lcom/crystalgraphics/mc/container/CgItemStorage;Lcom/crystalgraphics/mc/container/CgItemStorage;Lcom/crystalgraphics/mc/container/CgItemStorage;)Lcom/crystalgui/application/session/AppSession;
-  method public,static register ()V
 com/crystalgui/example/notes/NotesKind
   access public,final
   extends java/lang/Object

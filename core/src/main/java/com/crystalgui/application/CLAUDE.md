@@ -48,6 +48,10 @@ constants on the client: `app.call(name, p -> ...)` is answered by `KIND.onCall(
 `app.notify` heard by `KIND.onNotify`; an unhandled name is refused (`app/unhandled`) and logged once on each side.
 `KIND.notifyUser(player, severity, key, args).at(route)` is a toast with no session open, whose action asks to open it.
 
+- **The server half is the kind's**: `.server(kind -> ...)` registers its handlers (`onAsk`, `onCall`, its types'
+  `onCommand`), and `ApplicationKind.serve()` runs it once a process. Common init serves every kind a plug-in lists and
+  `AppTestRig` its own kinds, so a mod calls nothing; a kind no plug-in lists (the bank, which a client must build from
+  the server's files) is served by the run that adds it.
 - **The wire**: two messages of CrystalGUI's own, `crystalgui:app/open` and `crystalgui:app/close`, either way. The
   session itself is a networked object (`crystalgui:app/session`) watched by its one player; visibility, the by-name
   channel and navigation are its commands, call and event. `AppSession.declare()` runs at common pre-init, before any

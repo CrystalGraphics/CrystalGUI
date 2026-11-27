@@ -218,7 +218,22 @@ public static final ApplicationKind KIND = ApplicationKind.define("cguiexample:f
         .routes(r -> r.page("main", FurnacePage::new).page("stats", StatsPage::new)).start("main")
         // a client command: a key, a menu or a palette runs it, here
         .commands(c -> c.add("cguiexample.furnace.purge", "Purge the furnace", app -> app.state(STATE).send(PURGE, null)))
+        .server(FurnaceApp::serve)                                  // its server half, below
         .build();
+```
+
+A mod lists the kind in its `CrystalGuiPlugin`, as it lists any application, and that is all the wiring there is: its
+server half (`.server(...)`, §4.4) runs once at common init, on a dedicated server and on a client for its
+integrated server.
+
+```java
+public final class FurnacePlugin implements CrystalGuiPlugin {
+    @Override
+    public void register(Registrar add) {
+        add.application(FurnaceApp.KIND).application(FurnaceSlots.KIND);
+    }
+}
+// META-INF/services/com.crystalgui.CrystalGuiPlugin  ->  com.crystalgui.example.furnace.FurnacePlugin
 ```
 
 - **`comparesOnTouch()`**: the server compares the object only when told, `TYPE.touch(furnace)` after a change, and a
@@ -282,11 +297,12 @@ listed in every client's palette and refused without its permission, is the seco
 | a message with no type of its own | by name: `app.call(name, payload)`, `app.notify(name, payload)`; the kind's `onCall(name, ...)`, `onNotify(name, ...)` |
 | a client-only UI asking once | a `CgRequest`: `REQUEST.ask(value)`, `REQUEST.onServer(...)` |
 
-The server's half, which runs at common init:
+The server's half, the kind's `.server(FurnaceApp::serve)`: handed the built kind, run once a process for every kind
+a plug-in lists, so it registers handlers and nothing else.
 
 ```java
-/** The server's half: what a command and a call do, and what answers a client that asks to open it. Once. */
-public static void registerServer() {
+/** The server's half: what a command and a call do, and what answers a client that asks to open it. */
+private static void serve(ApplicationKind kind) {
     TYPE.onCommand(PURGE, (furnace, player, none) -> {
         furnace.lit = false;
         furnace.burn = 0f;
@@ -303,7 +319,7 @@ public static void registerServer() {
         reply.ok(furnace.label);
     });
     // a client asked (its launcher, a key): open it on the furnace that player is at, or refuse
-    KIND.onAsk(ask -> {
+    kind.onAsk(ask -> {
         Furnace furnace = furnaceOf(ask.player().id());
         ask.open().on(STATE, furnace).stillValid(() -> FURNACES.get(ask.player().id()) == furnace).show();
     });
@@ -345,18 +361,17 @@ public static final CgNetType<CgNetObject> MEMORY = CgNetType.define("cguiexampl
 
 ### 4.6 Its slots
 
-Item slots are the game's menu, the one thing that is not a key: recipe viewers and sorting mods look there.
+Item slots are the game's menu, the one thing that is not a key: recipe viewers and sorting mods look there. A menu
+type must exist before the game's registries close, and it does: the plug-in's listing loads the class at start.
 
 ```java
-public static void register() {
-    TYPE = ContainerType.define("cguiexample:furnace")
-            .group("fuel", 1).group("input", 1)
-            .group("output", 1).accepts(ContainerType.NOTHING)        // the furnace fills it; a player only takes
-            .playerInventory()
-            .build();
-    KIND = ApplicationKind.define("cguiexample:furnace_slots").title("Furnace")
-            .state(FurnaceApp.STATE).container(TYPE).content(FurnaceSlots::page).build();
-}
+public static final ContainerType TYPE = ContainerType.define("cguiexample:furnace")
+        .group("fuel", 1).group("input", 1)
+        .group("output", 1).accepts(ContainerType.NOTHING)            // the furnace fills it; a player only takes
+        .playerInventory()
+        .build();
+public static final ApplicationKind KIND = ApplicationKind.define("cguiexample:furnace_slots").title("Furnace")
+        .state(FurnaceApp.STATE).container(TYPE).content(FurnaceSlots::page).build();
 
 private static UIElement page(AppContext app) {
     UIElement page = new UIElement();
@@ -436,7 +451,8 @@ rig.tick(30);
 assertTrue(FurnaceApp.furnaceOf(rig.client(0).id()).lit);
 ```
 
-`rig.client(i).hide(app)` and `show(app)`, `close(app)`, `latencyTicks(n)` and `net()` (its bytes) are the rest;
+The rig runs each kind's server half as common init would, so a test calls nothing first. `rig.client(i).hide(app)`
+and `show(app)`, `close(app)`, `latencyTicks(n)` and `net()` (its bytes) are the rest;
 `FurnaceExampleTest` is the whole of it.
 
 ### Seeing what it does

@@ -21,8 +21,8 @@ import com.crystalgui.core.settings.Setting;
  * each player, and the server's half. {@code CGUI_BUILDING_UIS.md} §4 is this class read in order.
  *
  * <pre>{@code
- * FurnaceApp.registerServer();                                  // common init: the server's handlers
- * FurnaceApp.KIND.open(player).on(FurnaceApp.STATE, furnace).show();
+ * add.application(FurnaceApp.KIND);                             // the mod's CrystalGuiPlugin: its server half runs
+ * FurnaceApp.open(player, furnace);                             // server: a right click on the block
  * }</pre>
  */
 public final class FurnaceApp {
@@ -61,6 +61,7 @@ public final class FurnaceApp {
             .routes(r -> r.page("main", FurnacePage::new).page("stats", StatsPage::new)).start("main")
             // a client command: a key, a menu or a palette runs it, here
             .commands(c -> c.add("cguiexample.furnace.purge", "Purge the furnace", app -> app.state(STATE).send(PURGE, null)))
+            .server(FurnaceApp::serve)                                  // its server half, below
             .build();
     // docs:end kind
 
@@ -78,8 +79,8 @@ public final class FurnaceApp {
     }
 
     // docs:begin server
-    /** The server's half: what a command and a call do, and what answers a client that asks to open it. Once. */
-    public static void registerServer() {
+    /** The server's half: what a command and a call do, and what answers a client that asks to open it. */
+    private static void serve(ApplicationKind kind) {
         TYPE.onCommand(PURGE, (furnace, player, none) -> {
             furnace.lit = false;
             furnace.burn = 0f;
@@ -96,7 +97,7 @@ public final class FurnaceApp {
             reply.ok(furnace.label);
         });
         // a client asked (its launcher, a key): open it on the furnace that player is at, or refuse
-        KIND.onAsk(ask -> {
+        kind.onAsk(ask -> {
             Furnace furnace = furnaceOf(ask.player().id());
             ask.open().on(STATE, furnace).stillValid(() -> FURNACES.get(ask.player().id()) == furnace).show();
         });

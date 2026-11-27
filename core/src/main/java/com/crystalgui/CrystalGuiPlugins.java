@@ -90,6 +90,14 @@ public final class CrystalGuiPlugins {
         APPLICATIONS.add(kind);
     }
 
+    /**
+     * Runs every listed application's server half ({@link ApplicationKind#serve}), once each. Common init calls it; a host
+     * that stands in for common init calls it too.
+     */
+    public static void serveApplications() {
+        for (ApplicationKind kind : applications()) kind.serve();
+    }
+
     /** Every application listed, in listing order. */
     public static synchronized List<ApplicationKind> applications() {
         load();

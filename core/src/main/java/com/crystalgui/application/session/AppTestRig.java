@@ -57,12 +57,14 @@ public final class AppTestRig implements AutoCloseable {
 
     private AppTestRig(int count, ApplicationKind... kinds) {
         AppSession.declare();
+        // THE SERVER HALF AS COMMON INIT RUNS IT, once a process
+        for (ApplicationKind kind : kinds) kind.serve();
         net = CgNetTestRig.of(count);
         for (int i = 0; i < count; i++) clients.add(new Client(net.client(i), kinds));
         tick(25);
     }
 
-    /** {@code clients} clients, each with {@code kinds} installed, connected and greeted. */
+    /** {@code clients} clients, each with {@code kinds} installed, connected and greeted; each kind's server half run. */
     public static AppTestRig of(int clients, ApplicationKind... kinds) {
         return new AppTestRig(clients, kinds);
     }

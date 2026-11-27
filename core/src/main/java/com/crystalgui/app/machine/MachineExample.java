@@ -21,7 +21,7 @@ import com.crystalgui.application.state.StateKey;
  * from the launcher, the server deciding.
  *
  * <pre>{@code
- * MachineExample.registerServer();                         // server init, once
+ * add.application(MachineExample.KIND);                    // listed by a plug-in: its server half runs at common init
  * MachineExample.KIND.open().show();                       // a client: asks the server, which opens it
  * }</pre>
  *
@@ -72,9 +72,8 @@ public final class MachineExample {
             .routes(r -> r.page("main", MainPage::build).page("engine", EnginePage::build).page("streams", StreamsPage::build))
             .start("main")
             .openedBy((player, page) -> kind().open(player).on(STATE, MACHINE).at(page).show())
+            .server(MachineExample::serve)
             .build();
-
-    private static boolean registered;
 
     private MachineExample() {
     }
@@ -84,18 +83,16 @@ public final class MachineExample {
         return MACHINE;
     }
 
-    // the handlers below run after KIND is built; a method keeps the static order readable
+    // the opener runs after KIND is built; a method keeps the static order readable
     private static ApplicationKind kind() {
         return KIND;
     }
 
-    /** Its server half: the machine ticked with the world, its commands, calls and log. Idempotent. */
-    public static synchronized void registerServer() {
-        if (registered) return;
-        registered = true;
+    /** Its server half: the machine ticked with the world, its commands, calls and log. */
+    private static void serve(ApplicationKind kind) {
         CgEngineLifecycle.onServerTick(MACHINE::tick);
         // a client's launcher asks; the server opens its machine, at the page asked for
-        KIND.onAsk(ask -> ask.open().on(STATE, MACHINE).show());
+        kind.onAsk(ask -> ask.open().on(STATE, MACHINE).show());
         TYPE.onCommand(PURGE, (m, player, none) -> m.purge());
         TYPE.onCommand(RESTART, (m, player, none) -> {
             if (m.engine.restart()) m.append("engine restarted");
@@ -125,12 +122,12 @@ public final class MachineExample {
             m.append("renamed to " + m.label);
             reply.ok(m.label);
         });
-        KIND.onCall(SUMMARY, (session, payload, reply) -> reply.ok(out -> {
+        kind.onCall(SUMMARY, (session, payload, reply) -> reply.ok(out -> {
             out.putInt("cycles", MACHINE.cycles);
             out.putInt("lines", MACHINE.logSize());
             out.putBool("running", MACHINE.running);
         }));
-        KIND.onOpen(session -> LOG.serve(session, logOf(session.state(STATE))));
+        kind.onOpen(session -> LOG.serve(session, logOf(session.state(STATE))));
     }
 
     private static RowSource<Machine.Line> logOf(Machine machine) {

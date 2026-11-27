@@ -39,6 +39,7 @@ import java.util.Objects;
 import com.crystalgui.application.page.ApplicationFiles;
 import com.crystalgui.application.nav.Route;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import com.crystalgui.application.session.OpenCommand;
 
 /**
@@ -122,6 +123,9 @@ public final class ApplicationKind {
     private final boolean requiresScripts;
     @Nullable
     private final String fromServer;
+    @Nullable
+    private final Consumer<ApplicationKind> server;
+    private final AtomicBoolean served = new AtomicBoolean();
 
     private ApplicationKind(Builder b) {
         this.id = b.id;
@@ -155,6 +159,7 @@ public final class ApplicationKind {
         this.offered = b.offered;
         this.requiresScripts = b.requiresScripts;
         this.fromServer = b.fromServer;
+        this.server = b.server;
     }
 
     /**
@@ -402,6 +407,15 @@ public final class ApplicationKind {
     }
 
     /**
+     * Runs its server half ({@link Builder#server}) once a process; again does nothing. Common init runs it for every
+     * kind a plug-in lists, and {@code AppTestRig} for its kinds, so a mod never calls
+     * it.
+     */
+    public void serve() {
+        if (server != null && served.compareAndSet(false, true)) server.accept(this);
+    }
+
+    /**
      * Server: answers a client's {@code KIND.open().show()}, by opening it or refusing; with none, every ask is refused.
      *
      * <pre>{@code
@@ -645,6 +659,8 @@ public final class ApplicationKind {
         private boolean requiresScripts;
         @Nullable
         private String fromServer;
+        @Nullable
+        private Consumer<ApplicationKind> server;
         private float compactBelow;
         @Nullable
         private Routes routes;
@@ -809,6 +825,31 @@ public final class ApplicationKind {
         /** Marks a kind a client built from {@code namespace}'s files, not from an installed mod. The client's alone. */
         public Builder fromServer(String namespace) {
             this.fromServer = Objects.requireNonNull(namespace, "namespace");
+            return this;
+        }
+
+        /**
+         * Its server half: what its commands and calls do, and what answers a client that asks to open it. Run once a
+         * process, at common init, for a kind a plug-in lists, on a dedicated server and on a client (its integrated
+         * server) alike; handed the built kind, so its handlers need no reference to the constant being declared.
+         *
+         * <pre>{@code
+         * public static final ApplicationKind KIND = ApplicationKind.define("mymod:shop").state(STOCK)
+         *         .content(ShopPage::new).server(Shop::serve).build();
+         *
+         * static void serve(ApplicationKind kind) {
+         *     STOCK_TYPE.onCall(BUY, (stock, player, item, reply) -> reply.ok(stock.sell(item)));
+         *     kind.onAsk(ask -> ask.open().on(STOCK, stockOf(ask.player())).show());
+         * }
+         * }</pre>
+         *
+         * <ul>
+         *   <li>It registers handlers and nothing else: it runs before any world, and on a client that never hosts one.</li>
+         *   <li>A kind no plug-in lists is served by nothing; a run that adds one itself calls {@link ApplicationKind#serve}.</li>
+         * </ul>
+         */
+        public Builder server(Consumer<ApplicationKind> half) {
+            this.server = Objects.requireNonNull(half, "half");
             return this;
         }
 

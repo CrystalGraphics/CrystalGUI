@@ -7,7 +7,6 @@ import static org.junit.Assert.assertTrue;
 import java.util.UUID;
 
 import org.junit.After;
-import org.junit.BeforeClass;
 import org.junit.Test;
 
 import com.crystalgui.application.Application;
@@ -18,11 +17,6 @@ import com.crystalgui.ui.dom.UIDocument;
 public class FurnaceExampleTest {
 
     private AppTestRig rig;
-
-    @BeforeClass
-    public static void server() {
-        FurnaceApp.registerServer();
-    }
 
     @After
     public void tearDown() {
