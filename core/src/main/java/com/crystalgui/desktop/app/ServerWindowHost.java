@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.Application;
+
 import com.crystalgui.net.window.WindowMount;
 
 import javax.annotation.Nullable;

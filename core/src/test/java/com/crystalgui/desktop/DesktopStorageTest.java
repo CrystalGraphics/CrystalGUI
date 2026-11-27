@@ -31,11 +31,11 @@ public class DesktopStorageTest {
     @Test
     public void storageLandsUnderTheCrystalguiRoot() {
         Path installation = installation("configured");
-        Desktop desktop = Desktop.of(new UIDocument()).useStorage(installation);
+        Desktop desktop = Desktop.of(new UIDocument()); desktop.runtime().useStorage(installation);
 
         assertEquals("the store goes under crystalgui/workspace-config, never beside it",
-                CrystalGuiStorage.configIn(installation), desktop.config().directory());
-        assertEquals(CrystalGuiStorage.LAYOUT.cacheIn(installation), desktop.cacheRoot());
+                CrystalGuiStorage.configIn(installation), desktop.runtime().config().directory());
+        assertEquals(CrystalGuiStorage.LAYOUT.cacheIn(installation), desktop.runtime().cacheRoot());
     }
 
     /**
@@ -47,11 +47,11 @@ public class DesktopStorageTest {
     @Test
     public void theRootSegmentIsAddedExactlyOnce() {
         Path installation = installation("once");
-        Desktop desktop = Desktop.of(new UIDocument()).useStorage(installation);
+        Desktop desktop = Desktop.of(new UIDocument()); desktop.runtime().useStorage(installation);
 
         // Path elements, not a string split: a regex would have to know the platform separator, and
         // getting that wrong is how this assertion first passed on nothing at all.
-        long roots = StreamSupport.stream(desktop.config().directory().spliterator(), false)
+        long roots = StreamSupport.stream(desktop.runtime().config().directory().spliterator(), false)
                 .filter(segment -> CrystalGuiStorage.LAYOUT.root().equals(segment.toString()))
                 .count();
         assertEquals("exactly one crystalgui segment", 1L, roots);
@@ -60,14 +60,14 @@ public class DesktopStorageTest {
     @Test
     public void theCacheDirectoryIsNamedButNotCreated() {
         Path installation = installation("lazy-cache");
-        Desktop desktop = Desktop.of(new UIDocument()).useStorage(installation);
+        Desktop desktop = Desktop.of(new UIDocument()); desktop.runtime().useStorage(installation);
 
         assertTrue("the config store makes its directory eagerly",
-                desktop.config().directory().toFile().isDirectory());
+                desktop.runtime().config().directory().toFile().isDirectory());
         // cache/ is a Path and not a store on purpose: an empty cache/ standing there before anything
         // derived exists is a directory nobody can explain.
         assertFalse("cache/ is not created merely by being named",
-                desktop.cacheRoot().toFile().exists());
+                desktop.runtime().cacheRoot().toFile().exists());
     }
 
     /**
@@ -78,12 +78,11 @@ public class DesktopStorageTest {
     public void aLocallyServedWorkspaceStoresBesideItsWorld() {
         Path installation = installation("local-host");
         Path world = installation("a-save").resolve("saves").resolve("New World");
-        Desktop desktop = Desktop.of(new UIDocument())
-                .useStorage(installation)
-                .useLocalWorld(() -> world);
+        Desktop desktop = Desktop.of(new UIDocument());
+        desktop.runtime().useStorage(installation).useLocalWorld(() -> world);
 
         assertEquals(CrystalGuiStorage.configIn(world).resolve("projects").resolve("abc123"),
-                desktop.workspaceStore("abc123").directory());
+                desktop.runtime().workspaceStore("abc123").directory());
     }
 
     /**
@@ -93,10 +92,10 @@ public class DesktopStorageTest {
     @Test
     public void aRemoteWorkspaceStoresInThisInstallation() {
         Path installation = installation("remote-host");
-        Desktop desktop = Desktop.of(new UIDocument()).useStorage(installation);
+        Desktop desktop = Desktop.of(new UIDocument()); desktop.runtime().useStorage(installation);
 
         assertEquals(CrystalGuiStorage.configIn(installation).resolve("projects").resolve("server99"),
-                desktop.workspaceStore("server99").directory());
+                desktop.runtime().workspaceStore("server99").directory());
     }
 
     /**
@@ -108,12 +107,12 @@ public class DesktopStorageTest {
     public void anUnconfiguredDesktopHasNowhereToWrite() {
         Desktop desktop = Desktop.of(new UIDocument());
 
-        assertNull(desktop.config());
-        assertNull(desktop.cacheRoot());
+        assertNull(desktop.runtime().config());
+        assertNull(desktop.runtime().cacheRoot());
         // And it refuses rather than writing somewhere nobody chose. Recording the arrangement is a
         // no-op for the same reason; neither throws, because a host with no storage is a supported
         // state and not an error.
         desktop.persistAs("nowhere");
-        assertNull(desktop.config());
+        assertNull(desktop.runtime().config());
     }
 }

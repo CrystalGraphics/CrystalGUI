@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.FaultReport;
+
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;

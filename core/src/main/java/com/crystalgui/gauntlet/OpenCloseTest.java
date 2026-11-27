@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.StartingMark;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
@@ -65,7 +65,7 @@ public final class OpenCloseTest extends DesktopRun {
         Button pinned = desktop.taskbar().pinEntryFor(kind);
         info("open-close.from", pinned != null ? "the taskbar" : "the launcher");
         if (pinned != null) pinned.onPressed.emit();
-        else desktop.applications().launchInStartingWindow(kind, desktop.workspace());
+        else desktop.applicationHost().launchInStartingWindow(kind, desktop.runtime().workspace());
         watchHandover(desktop);
     }
 
@@ -101,7 +101,7 @@ public final class OpenCloseTest extends DesktopRun {
             if (phase != '.') seen[0] = true;
             frames.append(' ').append(at).append(phase).append(gap);
             if (phase == 'h') {
-                frames.append('/').append(desktop.workspace() == null ? -1 : desktop.workspace().health().inFlight());
+                frames.append('/').append(desktop.runtime().workspace() == null ? -1 : desktop.runtime().workspace().health().inFlight());
             }
             if ((phase == 'l' || phase == 'x') && gap > worst[0]) {
                 worst[0] = gap;

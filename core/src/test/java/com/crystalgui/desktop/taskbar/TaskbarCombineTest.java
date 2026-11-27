@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
@@ -9,9 +11,9 @@ import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
+import com.crystalgui.application.Application;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowCommands;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -151,7 +153,7 @@ public class TaskbarCombineTest extends UiDocumentTestBase {
     public void aLaunchedPinKeepsThePlaceItWasMovedTo() {
         ApplicationKind late = ApplicationKind.of("test:late", "Late").standalone();
         late.launch(context -> {
-            WindowFrame frame = context.desktop().addWindow(new WindowFrame("Late"));
+            WindowFrame frame = AppWindows.of(context).desktop().addWindow(new WindowFrame("Late"));
             frame.setApplication(late);
             return new Running(late, frame);
         });

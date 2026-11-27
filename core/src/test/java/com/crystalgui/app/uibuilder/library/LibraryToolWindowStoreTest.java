@@ -77,10 +77,10 @@ public class LibraryToolWindowStoreTest extends UiDocumentTestBase {
     @Test
     public void aGroupMadeInTheLibraryIsWrittenToTheExtensionsStoreSuppliedAfterTheWorkbench() throws Exception {
         Desktop desktop = Desktop.of(document);
-        desktop.useStorage(installation.getRoot().toPath());
+        desktop.runtime().useStorage(installation.getRoot().toPath());
         // AFTER construction, as WorkbenchApplication does it.
         workbench.useConfig(new CgInMemoryConfigStorage());
-        workbench.useExtensionStores(desktop::extensionStore);
+        workbench.useExtensionStores(desktop.runtime()::extensionStore);
         UIElement root = new UIElement().layout(l -> l.width(1200).height(800));
         root.append(workbench);
         document.append(root);

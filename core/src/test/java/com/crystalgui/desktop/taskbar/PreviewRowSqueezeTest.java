@@ -1,7 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;

@@ -1,4 +1,4 @@
-package com.crystalgui.desktop.app;
+package com.crystalgui.application;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -196,7 +196,7 @@ public final class ApplicationKind {
      * }</pre>
      *
      * <p>Until every application has one this is a choice, and an application opts in: its factory then runs on the
-     * document's thread, and anything it reads from {@link AppContext#desktop()} it reads from there.</p>
+     * document's thread, and anything it reads from {@link AppContext#runtime()} it reads from there.</p>
      */
     public ApplicationKind separateDocument() {
         check();
@@ -402,8 +402,9 @@ public final class ApplicationKind {
         return false;
     }
 
+    /** What builds an instance, or null for a kind that launches none. */
     @Nullable
-    Function<AppContext, Application> factory() {
+    public Function<AppContext, Application> factory() {
         return factory;
     }
 }

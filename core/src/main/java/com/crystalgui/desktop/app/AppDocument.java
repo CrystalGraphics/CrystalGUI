@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.Application;
+
+import com.crystalgui.application.ApplicationDocument;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -42,7 +45,7 @@ import org.joml.Vector2f;
  *   <li>The host builds it ({@link AppDocuments}); the registry closes it when its application quits.</li>
  * </ul>
  */
-public final class AppDocument {
+public final class AppDocument implements ApplicationDocument {
 
     /** What the host ends the document with, and the input it takes: a viewport is one. */
     public interface Backend extends CgSystemInput.Mouse, CgSystemInput.Keyboard {
@@ -341,7 +344,7 @@ public final class AppDocument {
      * The shell's thread, for each pointer event while this document holds the pointer: draws the document's running drag
      * (its preview, wherever the pointer is) and, when it carries a value, offers it to what the pointer is over. Another
      * application's window hears it as a drag of its own; the bare desktop on release opens it in a window of this
-     * application ({@link ApplicationRegistry#openDropped}).
+     * application ({@link DesktopApplicationHost#openDropped}).
      *
      * <p>A drag whose payload holds nodes is not portable and never leaves; only its ghost is the shell's.</p>
      */
@@ -377,13 +380,13 @@ public final class AppDocument {
                 crossing = null;
                 receiver.execute(() -> {
                     boolean taken = receiver.document.input().foreignDrag().drop(at, down);
-                    if (!taken && desktop != null) shell.execute(() -> desktop.applications().offerDropped(receiver, payload));
+                    if (!taken && desktop != null) shell.execute(() -> desktop.applicationHost().offerDropped(receiver, payload));
                 });
             } else {
                 receiver.execute(() -> receiver.document.input().foreignDrag().move(payload, at, down));
             }
         } else if (released && portal == null && !chrome && desktop != null) {
-            desktop.applications().openDropped(this, payload);
+            desktop.applicationHost().openDropped(this, payload);
         }
     }
 
@@ -482,7 +485,8 @@ public final class AppDocument {
     }
 
     /** What the application is called in a fault's report. */
-    void name(String name) {
+    @Override
+    public void name(String name) {
         this.name = name;
     }
 

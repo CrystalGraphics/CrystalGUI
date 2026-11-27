@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Application;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -41,7 +44,7 @@ public class SessionRestoreTest {
             context.saveState("opened-" + restored.size());
             WindowFrame main = new WindowFrame("Restored").setKey("test:restored").setApplication(kind);
             main.markApplicationMain();
-            context.desktop().addWindow(main);
+            AppWindows.of(context).desktop().addWindow(main);
             return new Running(kind, main);
         });
     }
@@ -79,7 +82,7 @@ public class SessionRestoreTest {
         CgInMemoryConfigStorage storage = new CgInMemoryConfigStorage();
         Desktop first = desktopOn(storage);
         Application app = first.applications().launch(kind, (WorkspaceClient) null);
-        app.mainWindow().destroy();
+        DesktopApplicationHost.mainOf(app).destroy();
         first.savePersistedState();
 
         Desktop second = desktopOn(storage);

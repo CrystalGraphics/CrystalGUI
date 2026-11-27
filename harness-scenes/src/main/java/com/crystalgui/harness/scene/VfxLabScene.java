@@ -20,7 +20,7 @@ public final class VfxLabScene implements InteractiveSceneLifecycle {
             Desktop desktop = CgUiScreen.desktop();
             if (desktop == null) return;
             if (desktop.applications().byId(VfxLab.KIND.id()) == null) desktop.applications().install(VfxLab.KIND);
-            desktop.applications().activateOrLaunch(VfxLab.KIND, CgUiScreen.workspace());
+            desktop.applicationHost().activateOrLaunch(VfxLab.KIND, CgUiScreen.workspace());
         });
     }
 

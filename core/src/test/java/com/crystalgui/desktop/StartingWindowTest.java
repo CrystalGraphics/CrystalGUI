@@ -1,10 +1,12 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.StartingMark;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
@@ -38,14 +40,14 @@ public class StartingWindowTest extends UiDocumentTestBase {
             built++;
             WindowFrame main = new WindowFrame("Slow").setKey("test:slow").setApplication(kind);
             main.markApplicationMain();
-            context.desktop().addWindow(main);
+            AppWindows.of(context).desktop().addWindow(main);
             return new Running(kind, main);
         });
         desktop.applications().install(kind);
         quick.launch(context -> {
             WindowFrame main = new WindowFrame("Quick").setKey("test:quick").setApplication(quick);
             main.markApplicationMain();
-            context.desktop().addWindow(main);
+            AppWindows.of(context).desktop().addWindow(main);
             return new Running(quick, main);
         });
         desktop.applications().install(quick);
@@ -64,7 +66,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
 
     @Test
     public void theWindowOpensAtOnceAndTheApplicationTakesItsPlace() {
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         assertTrue("no window on the frame it was asked for", desktop.isStarting(kind));
         assertEquals("built before its window showed", 0, built);
         WindowFrame starter = desktop.windowManager().registry().windows().get(0);
@@ -86,13 +88,13 @@ public class StartingWindowTest extends UiDocumentTestBase {
     @Test
     public void geometryChangedWhileItLoadsOutlivesTheRecord() {
         // A record for the application: it opened and closed once
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         frames(4);
         desktop.windowManager().registry().windows().get(0).requestClose();
         frames(2);
         assertTrue(desktop.windowManager().registry().windows().isEmpty());
 
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         WindowFrame starter = desktop.windowManager().registry().windows().get(0);
         starter.resizeTo(300f, 220f);
         frame();
@@ -103,7 +105,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
         main.requestClose();
         frames(2);
 
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         desktop.windowManager().registry().windows().get(0).maximize();
         frames(4);
         main = desktop.windowManager().registry().windows().get(0);
@@ -115,7 +117,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
     @Test
     public void theStarterFadesOutOverTheApplicationAndGoesAfter() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         frame();
         frames(3);
         assertTrue("it built before its mark had come in", desktop.isStarting(kind));
@@ -138,7 +140,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
 
     @Test
     public void closingTheStartingWindowCancelsTheLaunch() {
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         desktop.windowManager().registry().windows().get(0).destroy();
         frames(4);
         assertEquals("it built an application nobody wanted any more", 0, built);
@@ -149,7 +151,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
     @Test
     public void closingTheStartingWindowAfterTheBuildClosesTheApplication() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         frames(3);
         Thread.sleep(2150);   // the mark is whole: the application builds
         frames(2);
@@ -171,7 +173,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
 
     @Test
     public void aDesktopClosedWhileStartingBuildsOnceItIsBack() {
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         desktop.suspend();
         frames(4);
         assertEquals("it built with the desktop closed", 0, built);
@@ -184,7 +186,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
     @Test
     public void closedWhileItsMarkComesInItGoesAndBuildsNothing() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         WindowFrame starter = desktop.windowManager().registry().windows().get(0);
         frames(3);
         UIElement close = null;
@@ -204,7 +206,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
     @Test
     public void minimisedWhileItsMarkComesInItBuildsAndWaitsMinimised() throws InterruptedException {
         Desktop.setAnimationsEnabled(true);
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         WindowFrame starter = desktop.windowManager().registry().windows().get(0);
         frames(3);
         starter.minimize();
@@ -229,7 +231,7 @@ public class StartingWindowTest extends UiDocumentTestBase {
     @Test
     public void aStartingWindowClosingIsNoLongerStarting() {
         Desktop.setAnimationsEnabled(true);
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         WindowFrame starter = desktop.windowManager().registry().windows().get(0);
         frames(3);
         starter.requestClose();
@@ -239,16 +241,16 @@ public class StartingWindowTest extends UiDocumentTestBase {
 
     @Test
     public void anApplicationThatDoesNotOptInOpensWithNoStartingWindow() {
-        desktop.applications().launchInStartingWindow(quick, null);
+        desktop.applicationHost().launchInStartingWindow(quick, null);
         assertFalse("a starting window it never asked for", desktop.isStarting(quick));
         assertEquals("test:quick", desktop.windowManager().registry().windows().get(0).key());
     }
 
     @Test
     public void aSecondClickWhileStartingOpensNoSecondWindow() {
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         WindowFrame starter = desktop.windowManager().registry().windows().get(0);
-        desktop.applications().launchInStartingWindow(kind, null);
+        desktop.applicationHost().launchInStartingWindow(kind, null);
         assertSame(starter, desktop.windowManager().registry().windows().get(0));
         assertEquals(1, desktop.windowManager().registry().windows().size());
     }

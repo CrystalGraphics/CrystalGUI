@@ -1,6 +1,6 @@
 package com.crystalgui.desktop.window;
 
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import com.crystalgui.core.signal.Signal;

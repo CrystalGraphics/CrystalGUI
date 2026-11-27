@@ -4,7 +4,7 @@ import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.SystemMenu;

@@ -6,7 +6,7 @@ import com.crystalgraphics.lifecycle.CgEngineLifecycle;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.app.machine.ui.MachinePanel;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.net.window.ClientWindows;
 import com.crystalgui.net.window.Presentation;
 import com.crystalgui.net.window.ServerWindows;
@@ -49,7 +49,7 @@ public final class MachineExample {
 
     public static final ApplicationKind KIND = ApplicationKind.of(ID, "Machine Example")
             .keywords("machine", "example", "server", "panel")
-            .action(context -> requestPanel(context.desktop().connection()));
+            .action(context -> requestPanel(context.runtime().connection()));
 
     private MachineExample() {
     }

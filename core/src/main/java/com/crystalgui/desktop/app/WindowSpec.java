@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+
 import java.util.ArrayList;
 import java.util.List;
 

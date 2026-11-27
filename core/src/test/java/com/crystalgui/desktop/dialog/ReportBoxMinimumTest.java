@@ -29,7 +29,7 @@ public class ReportBoxMinimumTest extends UiDocumentTestBase {
         animationsWere = WindowAnimator.isEnabled();
         WindowAnimator.setEnabled(false);
         withDefaultStyles();
-        Desktop desktop = Desktop.of(document).useStorage(Files.createTempDirectory("report"));
+        Desktop desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("report"));
         StringBuilder trace = new StringBuilder();
         for (int i = 0; i < 12; i++) trace.append("  at some.package.Type.method(Type.java:").append(i).append(")\n");
         frame = FailureWindow.openReport(desktop, null, "Boom", "Boom", trace.toString(),

@@ -23,7 +23,7 @@ import com.crystalgui.core.dispose.Disposer;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.Application;
+import com.crystalgui.application.Application;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.project.ProjectRegistry;
@@ -158,8 +158,8 @@ public class ApplicationRetentionTest {
     private Map<String, Integer> census() {
         Map<String, Integer> counts = new LinkedHashMap<>();
         counts.put("Disposer.liveCount()", Disposer.liveCount());
-        counts.put("Notifications.onDidChange", desktop.notifications().onDidChange.subscriberCount());
-        counts.put("Notifications.onDidChangeUnread", desktop.notifications().onDidChangeUnread.subscriberCount());
+        counts.put("Notifications.onDidChange", desktop.runtime().notifications().onDidChange.subscriberCount());
+        counts.put("Notifications.onDidChangeUnread", desktop.runtime().notifications().onDidChangeUnread.subscriberCount());
         counts.put("InspectorRegistry sections", InspectorRegistry.all().size());
         counts.put("ProjectSourcesRegistry", ProjectSourcesRegistry.size());
         counts.put("WorkspaceClient.onDidReconnect", workspace.onDidReconnect.connectionCount());

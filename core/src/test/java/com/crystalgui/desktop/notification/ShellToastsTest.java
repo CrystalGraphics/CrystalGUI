@@ -46,7 +46,7 @@ public class ShellToastsTest extends UiDocumentTestBase {
 
         assertEquals("one toast, above every window", 1, cardsIn(toasts));
         assertEquals("and it is in the desktop's list, which any application's view reads",
-                1, desktop.notifications().history().size());
-        assertTrue(NotificationService.current() == desktop.notifications());
+                1, desktop.runtime().notifications().history().size());
+        assertTrue(NotificationService.current() == desktop.runtime().notifications());
     }
 }

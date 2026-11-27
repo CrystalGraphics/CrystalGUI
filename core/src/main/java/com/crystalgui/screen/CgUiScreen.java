@@ -1,5 +1,7 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.loading.CgLoadingScreen;
 import com.crystalgraphics.platform.input.CgInputStage;
@@ -19,7 +21,7 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopWindowMount;
-import com.crystalgui.desktop.app.Application;
+import com.crystalgui.application.Application;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ServerWindowHost;
 import com.crystalgui.net.window.WindowMount;
@@ -591,9 +593,10 @@ public final class CgUiScreen {
         UiScale.bind(built, null);
         // THE HOST SAYS WHERE crystalgui/ IS AND NOTHING ELSE: the desktop derives its config, its cache and its
         // arrangement from that one directory.
-        Desktop made = Desktop.of(built).useStorage(state.installationDirectory());
-        CrystalGuiDownloads.LOCATIONS.useCacheRoot(made.cacheRoot());
-        made.useLocalWorld(state::localWorldDirectory);
+        Desktop made = Desktop.of(built);
+        made.runtime().useStorage(state.installationDirectory());
+        CrystalGuiDownloads.LOCATIONS.useCacheRoot(made.runtime().cacheRoot());
+        made.runtime().useLocalWorld(state::localWorldDirectory);
         DesktopWindowMount mount = new DesktopWindowMount(built, () -> appDocuments.openServer("connection"));
         mount.useScreens(new ServerScreens());
         mount.useContainers(ContainerParts.INSTANCE);
@@ -603,19 +606,19 @@ public final class CgUiScreen {
             Application app = primary;
             if (!(app instanceof ServerWindowHost host)) return null;
             // Built on the application's own thread: the workbench's panels are its.
-            AppDocument home = made.applications().documentOf(app);
+            AppDocument home = made.applications().documentOf(app) instanceof AppDocument own ? own : null;
             WindowMount offered = home == null ? host.windowMount(mount) : home.ask(() -> host.windowMount(mount));
             return offered == null ? null : new DesktopWindowMount.Preferred(offered, home);
         });
-        made.useWorkspace(wire::workspace);
-        made.useConnection(wire::bound);
+        made.runtime().useWorkspace(wire::workspace);
+        made.runtime().useConnection(wire::bound);
         made.persistAs(DESKTOP_ID);
 
         game = state;
         document = built;
         desktop = made;
         connection = wire;
-        made.applications().useDocuments(appDocuments);
+        made.applicationHost().useDocuments(appDocuments);
         viewport = CgUiViewport.open(built, CgUiViewport.Threading.fromFlags(), "desktop");
         Mode[] modes = Mode.values();
         DesktopContent[] byMode = new DesktopContent[modes.length];
@@ -660,14 +663,14 @@ public final class CgUiScreen {
         }
         // THE WORKSPACE FIRST: the launch reads one, and the first open comes before any tick has bound it.
         connection.bind(game.connection());
-        Application app = shown.applications().openPrimary(connection.workspace());
+        Application app = shown.applicationHost().openPrimary(connection.workspace());
         if (app == null) {
             launchPending = true;
             return;
         }
         launchPending = false;
         raiseOnShow = false;
-        WindowFrame window = app.mainWindow().frame();
+        WindowFrame window = DesktopApplicationHost.mainOf(app).frame();
         if (app != primary) {
             primary = app;
             // Its X quits it: the next open launches a fresh one rather than reporting one that is gone

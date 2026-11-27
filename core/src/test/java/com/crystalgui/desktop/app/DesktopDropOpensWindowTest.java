@@ -1,5 +1,9 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.AppContext;
+
 import static org.junit.Assert.assertEquals;
 
 import java.io.IOException;
@@ -53,7 +57,6 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
 
         Pad(AppContext context, ApplicationKind kind) {
             this.kind = kind;
-            OPENED.add(context.open());
             UIElement handle = new UIElement();
             handle.layout(l -> l.width(80f).height(60f));
             handle.setHitTest(true);
@@ -63,7 +66,7 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
                         public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
                         }
                     }), false, true);
-            main = context.windows().open(WindowSpec.titled("Pad").content(handle).size(300, 200).at(20, 20));
+            main = AppWindows.of(context).open(WindowSpec.titled("Pad").content(handle).size(300, 200).at(20, 20));
         }
 
         @Override
@@ -102,12 +105,12 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
         animationsWere = WindowAnimator.isEnabled();
         WindowAnimator.setEnabled(false);
         withDefaultStyles();
-        desktop = Desktop.of(document).useStorage(Files.createTempDirectory("drop"));
+        desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("drop"));
         kind = ApplicationKind.of("test:pad", "Pad").standalone().separateDocument()
                 .launch(context -> new Pad(context, KIND_HOLDER[0]));
         KIND_HOLDER[0] = kind;
         desktop.applications().install(kind);
-        desktop.applications().useDocuments(k -> {
+        desktop.applicationHost().useDocuments(k -> {
             UIDocument own = new UIDocument();
             own.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
             own.useTopLayer(new PopupLayer());
@@ -143,7 +146,7 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
     public void aDragReleasedOnTheBareDesktopOpensItsFileInAWindowOfTheSameApplication() {
         desktop.applications().launch(kind, (com.crystalgui.fs.client.WorkspaceClient) null);
         settle();
-        assertEquals("one window before", 1, OPENED.size());
+        assertEquals("nothing opened before", 0, OPENED.size());
         Box box = documents.get(0).active().box();
         float x = box.worldX() + 20f, y = box.worldY() + 20f;
         press(x, y);
@@ -154,7 +157,7 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
         settle();
         release(700f, 500f);
         settle();
-        assertEquals("the file reached a window of the application: " + OPENED, 2, OPENED.size());
-        assertEquals(FILE.resources(), OPENED.get(1));
+        assertEquals("the file reached a window of the application: " + OPENED, 1, OPENED.size());
+        assertEquals(FILE.resources(), OPENED.get(0));
     }
 }

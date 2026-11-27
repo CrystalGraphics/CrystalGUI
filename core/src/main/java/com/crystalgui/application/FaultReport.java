@@ -1,4 +1,4 @@
-package com.crystalgui.desktop.app;
+package com.crystalgui.application;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;

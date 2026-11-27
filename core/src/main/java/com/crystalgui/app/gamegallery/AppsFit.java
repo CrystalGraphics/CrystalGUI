@@ -1,5 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -9,8 +11,8 @@ import javax.annotation.Nullable;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.screen.UiScale;
 import com.crystalgui.ui.dom.UIDocument;
@@ -71,7 +73,7 @@ final class AppsFit implements GalleryChecks.Run {
         if (++waited < SETTLE_FRAMES) return null;
         if (!asked) {
             asked = true;
-            AppWindow window = running.mainWindow();
+            AppWindow window = DesktopApplicationHost.mainOf(running);
             window.execute(() -> {
                 UIElement spill = window.overflowing();
                 answer.set(spill == null ? "" : spill + " in " + spill.parentElement());
@@ -122,7 +124,7 @@ final class AppsFit implements GalleryChecks.Run {
     private void next(UIDocument shell, Desktop desktop, @Nullable Application running) {
         ApplicationKind k = kinds.get(kind);
         setZoom(k, before);
-        if (running != null && opened) shell.execute(() -> running.mainWindow().close());
+        if (running != null && opened) shell.execute(() -> DesktopApplicationHost.mainOf(running).close());
         kind++;
         begin(shell, desktop);
     }

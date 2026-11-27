@@ -8,8 +8,8 @@ import com.crystalgui.app.machine.MachineExample;
 import com.crystalgui.app.screens.InventoryScreen;
 import com.crystalgui.app.screens.ScreenExample;
 import com.crystalgui.app.vfxlab.VfxLab;
-import com.crystalgui.desktop.app.ApplicationKinds;
-import com.crystalgui.desktop.app.ApplicationRegistry;
+import com.crystalgui.application.ApplicationKinds;
+import com.crystalgui.application.ApplicationRegistry;
 
 /**
  * <b>The products this jar offers a desktop</b> - the application layer's {@link ApplicationKinds}

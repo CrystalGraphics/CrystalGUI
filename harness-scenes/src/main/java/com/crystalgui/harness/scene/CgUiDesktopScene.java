@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgraphics.harness.ui.HarnessServer;
 import com.crystalgraphics.harness.ui.HarnessUi;
@@ -239,7 +241,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     /** Runs {@code work} on the editor's own document: its tree is touched by that thread alone. */
     private void onEditor(Runnable work) {
-        editor.mainWindow().execute(work);
+        DesktopApplicationHost.mainOf(editor).execute(work);
     }
     private int backgroundWindows;
 
@@ -370,7 +372,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
         // A SIZE THIS SCENE CHOOSES, over whatever the arrangement record says: the whole exercise here
         // is watching the editor share a desktop, so it starts small enough to see the other windows.
-        editor.mainWindow().moveTo(600, 110).resizeTo(1200, 800);
+        DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
     }
 
     private UIElement paragraph(String... lines) {
@@ -996,7 +998,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
             @Override
             public float[] region() {
-                UIElement window = editor == null ? null : editor.mainWindow().frame();
+                UIElement window = editor == null ? null : DesktopApplicationHost.mainOf(editor).frame();
                 float[] corner = at(window, 0f, 0f);
                 float[] far = at(window, 1f, 1f);
                 return new float[]{corner[0], corner[1], far[0] - corner[0], far[1] - corner[1]};
@@ -2187,6 +2189,6 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     }
 
     private ProfilerSettings profilerSettings() {
-        return ProfilerSettings.of(desktop);
+        return ProfilerSettings.of(desktop.runtime());
     }
 }

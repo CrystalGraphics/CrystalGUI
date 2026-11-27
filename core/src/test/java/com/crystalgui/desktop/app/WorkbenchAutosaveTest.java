@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Application;
+
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -72,7 +75,7 @@ public class WorkbenchAutosaveTest {
         WindowAnimator.setEnabled(false);
         home = Files.createTempDirectory("autosave");
         surface = new UIDocument();
-        desktop = Desktop.of(surface).useStorage(home);
+        desktop = Desktop.of(surface); desktop.runtime().useStorage(home);
         desktop.applications().install(KIND);
         CgConfigStorage unused = new CgInMemoryConfigStorage();
         app = (WorkbenchApplication) desktop.applications().launch(KIND, workspace, unused);

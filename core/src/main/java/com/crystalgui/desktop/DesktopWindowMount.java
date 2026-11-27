@@ -14,7 +14,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.app.AppDocument;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -345,7 +345,7 @@ public final class DesktopWindowMount implements WindowMount {
             desktop.addWindow(frame, false);
         } catch (RuntimeException failed) {
             String name = app != null ? app.name() : frame.getTitle();
-            desktop.reportFailure(app != null ? app.id() : null, name, name + " could not be opened.", failed);
+            desktop.runtime().reportFailure(app != null ? app.id() : null, name, name + " could not be opened.", failed);
             throw failed;
         }
         return frame;

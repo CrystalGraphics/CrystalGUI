@@ -6,9 +6,11 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.storage.config.CgLocalConfigStorage;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.StartingMark;
-import com.crystalgui.desktop.app.ApplicationRegistry;
+import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.application.ApplicationRuntime;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.window.WindowState;
@@ -160,7 +162,7 @@ public class Desktop extends UIElement implements DataProvider {
         // notification centre). An application's own list is a view of the same service.
         overlayLayer.append(new NotificationBalloons());
         // STATIC ROUTES ONLY: the service outlives a desktop's screen, so nothing it holds may name the desktop.
-        NotificationService.install(notifications(), Desktop::notificationsOfRunningDocument,
+        NotificationService.install(runtime.notifications(), Desktop::notificationsOfRunningDocument,
                 Desktop::focusedApplicationOfRunningDocument);
         // AFTER the layer, so the strip is laid out below it. That order IS the work area: the taskbar is
         // laid out rather than overlaid, so what is left for windows needs no bar-shaped subtraction
@@ -326,6 +328,7 @@ public class Desktop extends UIElement implements DataProvider {
         UIDocument current = document();
         if (current == null) return;
         lastDocument = current;
+        runtime.attach(current);
         // WHAT THE TASKBAR LEAVES, told to the document so a layer that may not name a compositor can
         // still be clamped by one -- a Dialog is the case. It stays true for a suspend without being
         // withdrawn: the layer goes out of the tree with us, and workArea() falls back on its own.
@@ -467,60 +470,6 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     /**
-     * Tells the user something could not be opened: a modal box over the desktop with a red mark, {@code message}
-     * and the cause's root message, and an OK.
-     *
-     * <pre>{@code
-     * try {
-     *     open();
-     * } catch (RuntimeException failed) {
-     *     desktop.reportFailure("Machine Example", "Machine Example could not be opened.", failed);
-     * }
-     * }</pre>
-     *
-     * <p>Callable from any thread: it posts to the document's sequence when it is on another. A desktop with no
-     * document yet reports nothing.</p>
-     *
-     * @param title   the caption: the application or window that failed
-     * @param message the sentence saying what did not happen
-     * @param cause   why, or null
-     */
-    public void reportFailure(String title, String message, @Nullable Throwable cause) {
-        reportFailure(null, title, message, cause);
-    }
-
-    /**
-     * As above, for an application: the box is that application's window, so it takes the application's taskbar
-     * button, flashes it for attention as Windows' does, and closes, minimises and switches like any window.
-     *
-     * <pre>{@code
-     * desktop.reportFailure("mymod:editor", "My Editor", "My Editor could not be opened.", failed);
-     * }</pre>
-     *
-     * <p>One box per application: a second failure brings the open one forward.</p>
-     *
-     * @param applicationId the {@code ApplicationKind} id, or null for a failure with no application
-     */
-    public void reportFailure(@Nullable String applicationId, String title, String message, @Nullable Throwable cause) {
-        UIDocument document = document();
-        if (document == null) return;
-        Runnable show = () -> {
-            WindowFrame open = applicationId == null ? null : failureWindows.get(applicationId);
-            if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) {
-                windowManager.activateByUser(open);
-                return;
-            }
-            ApplicationKind kind = applicationId == null ? null : applications().byId(applicationId);
-            WindowFrame box = FailureWindow.open(this, kind, title, message, cause);
-            if (applicationId != null) {
-                failureWindows.put(applicationId, box);
-                box.onDestroyed.connect(() -> failureWindows.remove(applicationId, box));
-            }
-        };
-        document.execute(show);
-    }
-
-    /**
      * Runs {@code hook} every frame of the desktop's document, for as long as the desktop is on it; a hook that answers
      * false ends.
      *
@@ -535,9 +484,6 @@ public class Desktop extends UIElement implements DataProvider {
         UIDocument shell = document();
         if (shell != null) shell.animation().every(windows, hook);
     }
-
-    /** Each application's open failure window. */
-    private final Map<String, WindowFrame> failureWindows = new HashMap<>();
 
     /** Puts a hidden window back on the layer. Driven by {@link WindowFrame#show}, which owns the state. */
     public void reattach(WindowFrame frame) {
@@ -595,14 +541,6 @@ public class Desktop extends UIElement implements DataProvider {
     @Nullable
     private String persistenceId;
 
-    /** This desktop's own store — preferences, the arrangement, every workspace's state. */
-    @Nullable
-    private CgConfigStorage config;
-
-    /** {@code crystalgui/cache}. Disposable in its entirety. @see #useStorage */
-    @Nullable
-    private Path cacheRoot;
-
     /** Recorded placements not yet claimed by a window, by key. @see #persistTo */
     private final Map<String, SessionRecord.Placement> pendingPlacements = new HashMap<>();
     private List<String> pendingMru = List.of();
@@ -617,9 +555,7 @@ public class Desktop extends UIElement implements DataProvider {
         // AND IT BECOMES THIS DESKTOP'S STORE, which is what an application launched onto it is given.
         // A caller that named one place for the arrangement did not mean a second place for everything
         // else. @see #useStorage
-        this.config = storage;
-        desktopSettings.useStorage(storage);
-        applications().autostart();
+        runtime.useConfig(storage);
         persistence = new SessionRecord(windowManager, storage);
         persistenceId = id;
         pendingPlacements.clear();
@@ -629,7 +565,11 @@ public class Desktop extends UIElement implements DataProvider {
                 pendingPlacements.put(placement.key(), placement);
             }
             pendingMru = persistence.readMruOrder(id);
-            applications().expect(persistence.readApplications(id));
+            List<ApplicationRegistry.SessionApp> apps = new ArrayList<>();
+            for (SessionRecord.App app : persistence.readApplications(id)) {
+                apps.add(new ApplicationRegistry.SessionApp(app.id(), app.state()));
+            }
+            applications().expect(apps);
         }
         restoringPins = true;
         try {
@@ -645,121 +585,42 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     /**
-     * Where this desktop keeps everything, under the game's directory: its config store and cache root come from
-     * {@link CrystalGuiStorage}. Call once, before launching anything; there is no default.
+     * Where this desktop's applications live: their kinds and instances, stores, services, notices and connection.
      *
      * <pre>{@code
-     * desktop.useStorage(gameDir);                 // where crystalgui/ goes
-     * desktop.applications().launch(kind, workspace);
-     * desktop.persistAs("client");                 // and start recording the arrangement
+     * desktop.runtime().useStorage(gameDir);             // where crystalgui/ goes, before anything launches
+     * desktop.runtime().applications().launch(kind, workspace);
+     * desktop.persistAs("client");                       // and start recording the arrangement
      * }</pre>
      */
-    private final ConcurrentHashMap<Class<?>, Object> services = new ConcurrentHashMap<>();
-
-    /**
-     * A service this desktop keeps for one of its applications, made on first use: state that belongs to the desktop
-     * and not to a process, so two desktops never share it.
-     *
-     * <pre>{@code
-     * ProfilerSettings settings = desktop.service(ProfilerSettings.class, ProfilerSettings::new);
-     * }</pre>
-     */
-    public <T> T service(Class<T> type, Supplier<? extends T> create) {
-        return type.cast(services.computeIfAbsent(type, key -> create.get()));
+    public ApplicationRuntime runtime() {
+        return runtime;
     }
 
-    public Desktop useStorage(Path installation) {
-        this.config = new CgLocalConfigStorage(CrystalGuiStorage.configIn(installation));
-        desktopSettings.useStorage(config);
-        PreferencesStore.attach(config);
-        // A PATH, NOT A STORAGE: CgLocalConfigStorage creates its directory eagerly, and a cache/ that
-        // exists before anything derived does is a directory nobody can explain.
-        this.cacheRoot = CrystalGuiStorage.LAYOUT.cacheIn(installation);
-        // AUTOSTART AS SOON AS THERE IS SOMEWHERE TO READ SETTINGS FROM: a hook that records from the
-        // first frame is only worth anything before the first frame.
-        applications().autostart();
-        return this;
+    /** How this desktop shows its runtime's applications: documents, boxes and the launch gestures that need a window. */
+    public DesktopApplicationHost applicationHost() {
+        return applicationHost;
     }
 
     /**
-     * Starts recording the arrangement under {@code id}, in the store {@link #useStorage} gave.
-     *
-     * <p>Separate from {@code useStorage} because the two want opposite moments: storage has to exist
-     * before anything launches, and the arrangement has to be applied <em>after</em> a host has opened
-     * its windows, or the record loses to whatever was opened next.</p>
+     * Starts recording the arrangement under {@code id}, in the store {@link ApplicationRuntime#useStorage} gave. Apart
+     * from storage because the two want opposite moments: storage before anything launches, the arrangement after a
+     * host has opened its windows.
      */
     public Desktop persistAs(String id) {
+        CgConfigStorage config = runtime.config();
         if (config == null) {
             CrystalGuiCore.LOGGER.warn("[cgui] the desktop has nowhere to write, so the arrangement "
-                    + "'{}' is not recorded. Call useStorage(installation) first.", id);
+                    + "'{}' is not recorded. Call runtime().useStorage(installation) first.", id);
             return this;
         }
         return persistTo(config, id);
     }
 
-    /**
-     * Where a workspace served by <b>this process</b> keeps its files, or null when there is none.
-     *
-     * <p>Re-asked, never cached: a client joins and leaves single-player worlds without the desktop
-     * being rebuilt.</p>
-     */
-    @Nullable
-    private Supplier<Path> localWorld;
-
-    /** Tells this desktop how to find the world it is itself serving. @see #workspaceStore */
-    public Desktop useLocalWorld(@Nullable Supplier<Path> worldDirectory) {
-        this.localWorld = worldDirectory;
-        return this;
-    }
-
-    @Nullable
-    private Supplier<WorkspaceClient> workspace;
-
-    /**
-     * Tells this desktop how to find the workspace its host is connected to, which every launch from the shell
-     * (a pin, Start, an entry's menu) runs against. Asked at each launch, since a host rebinds it on reconnect.
-     *
-     * <pre>{@code
-     * desktop.useWorkspace(host::workspace);
-     * }</pre>
-     */
-    public Desktop useWorkspace(@Nullable Supplier<WorkspaceClient> connected) {
-        this.workspace = connected;
-        return this;
-    }
-
-    @Nullable
-    private Supplier<CgProtocolConnection<Object>> connection;
-
-    /** Tells this desktop which connection its host is on. Asked at each use, since a host rebinds it on reconnect. */
-    public Desktop useConnection(@Nullable Supplier<CgProtocolConnection<Object>> connected) {
-        this.connection = connected;
-        return this;
-    }
-
-    /** The host's connection to its server, or null when there is none. What an application asks its server through. */
-    @Nullable
-    public CgProtocolConnection<Object> connection() {
-        return connection == null ? null : connection.get();
-    }
-
-    /**
-     * What anything on this desktop says happened, and where it is kept: the history, the unread count, the groups.
-     *
-     * <pre>{@code
-     * desktop.notifications().onDidChange.subscribe(event -> …);
-     * desktop.notifications().show(Notification.info("Saved"));
-     * }</pre>
-     */
-    public NotificationService notifications() {
-        return service(NotificationService.class, NotificationService::new);
-    }
-
     @Nullable
     private static NotificationService notificationsOfRunningDocument() {
-        UIDocument running = UIDocument.current();
-        Desktop desktop = running == null ? null : ifPresent(running);
-        return desktop == null ? null : desktop.notifications();
+        ApplicationRuntime running = ApplicationRuntime.current();
+        return running == null ? null : running.notifications();
     }
 
     /** {@code {id, name}} of the application in front on the running document's desktop, or null when none is. */
@@ -772,50 +633,6 @@ public class Desktop extends UIElement implements DataProvider {
         return kind == null ? null : new String[] {kind.id(), kind.displayName()};
     }
 
-    /** The host's workspace, or null when there is no connection, as on a title screen. @see #useWorkspace */
-    @Nullable
-    public WorkspaceClient workspace() {
-        return workspace == null ? null : workspace.get();
-    }
-
-    /**
-     * Where one workspace's own state goes: its session, backups and local history. Beside the world when this
-     * process serves it; otherwise in this installation's tree, keyed by the identity the server greeted with.
-     * Placement by process stops being right once a client also serves its own global root.
-     */
-    public CgConfigStorage workspaceStore(String identity) {
-        Path world = localWorld == null ? null : localWorld.get();
-        CgConfigStorage root = world == null
-                ? config()
-                : new CgLocalConfigStorage(CrystalGuiStorage.configIn(world));
-        return root.scoped(CrystalGuiStorage.PROJECTS).scoped(identity);
-    }
-
-    /**
-     * Where one workbench extension keeps what a user made with it, the same in every application and workspace
-     * on this installation — or null when this desktop was given nowhere to write.
-     *
-     * <pre>{@code
-     * CgConfigStorage library = desktop.extensionStore("crystalgui:uibuilder");   // …/extensions/crystalgui.uibuilder
-     * }</pre>
-     */
-    @Nullable
-    public CgConfigStorage extensionStore(String extensionId) {
-        return config == null ? null : config.scoped(CrystalGuiStorage.EXTENSIONS).scoped(extensionId);
-    }
-
-    /** Where this desktop's private records go, or null when it was never given anywhere. */
-    @Nullable
-    public CgConfigStorage config() {
-        return config;
-    }
-
-    /** Where derived output goes — disposable in its entirety. Null when there is nowhere to write. */
-    @Nullable
-    public Path cacheRoot() {
-        return cacheRoot;
-    }
-
     /**
      * Writes the arrangement now.
      *
@@ -825,7 +642,9 @@ public class Desktop extends UIElement implements DataProvider {
      */
     public void savePersistedState() {
         if (persistence != null && persistenceId != null) {
-            persistence.save(persistenceId, pendingPlacements.values(), pins.ids(), applications().sessionApps());
+            List<SessionRecord.App> apps = new ArrayList<>();
+            for (ApplicationRegistry.SessionApp app : applications().sessionApps()) apps.add(new SessionRecord.App(app.id(), app.state()));
+            persistence.save(persistenceId, pendingPlacements.values(), pins.ids(), apps);
         }
     }
 
@@ -1008,7 +827,7 @@ public class Desktop extends UIElement implements DataProvider {
      * one may run for the session.
      */
     private boolean loading() {
-        WorkspaceClient at = workspace();
+        WorkspaceClient at = runtime.workspace();
         return at != null && at.health().inFlight() > 0;
     }
 
@@ -1097,7 +916,7 @@ public class Desktop extends UIElement implements DataProvider {
         if (windowManager.registry().size() < 2) return;
         KeyChord chord = Keymap.acceleratorFor(this, DesktopCommands.SWITCH_WINDOW);
         if (chord == null || !SWITCHER_ANNOUNCED.compareAndSet(false, true)) return;
-        notifications().show(Notification.info("Window minimised")
+        runtime.notifications().show(Notification.info("Window minimised")
                 .withDetail("Press " + chord + " to switch between windows")
                 .withNeverShowAgain("desktop.switcherHint"));
     }
@@ -1188,7 +1007,14 @@ public class Desktop extends UIElement implements DataProvider {
         onSuspendedChanged.emit(true);
     }
 
-    private final ApplicationRegistry applications = new ApplicationRegistry(this);
+    private final ApplicationRuntime runtime = new ApplicationRuntime();
+    private final DesktopApplicationHost applicationHost = new DesktopApplicationHost(this, runtime);
+
+    {
+        runtime.useHost(applicationHost);
+        runtime.onStorage.connect(() -> this.desktopSettings.useStorage(runtime.config()));
+        runtime.applications().onSessionChanged.connect(this::saveSoon);
+    }
 
     private final TaskbarPins pins = new TaskbarPins();
     /** Over this node's own settings store, so the shell's settings resolve through the settings tree. */
@@ -1227,7 +1053,7 @@ public class Desktop extends UIElement implements DataProvider {
      * neither should have to know the other exists.</p>
      */
     public ApplicationRegistry applications() {
-        return applications;
+        return runtime.applications();
     }
 
     /** The applications pinned to the taskbar, saved with the arrangement. @see TaskbarPins */

@@ -56,7 +56,7 @@ public final class FrameProfilerExtension implements WorkbenchExtension {
                 .view(context -> {
                     if (panel[0] == null) {
                         Desktop desktop = Desktop.ifPresent(workbench.document());
-                        panel[0] = new FrameProfilerPanel(desktop != null ? ProfilerSettings.of(desktop) : new ProfilerSettings());
+                        panel[0] = new FrameProfilerPanel(desktop != null ? ProfilerSettings.of(desktop.runtime()) : new ProfilerSettings());
                     }
                     return panel[0];
                 })

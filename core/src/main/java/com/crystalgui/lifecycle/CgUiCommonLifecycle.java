@@ -7,6 +7,8 @@ import com.crystalgraphics.lifecycle.CgEngineLifecycle;
 import com.crystalgraphics.lifecycle.CgLifecycleListener;
 import com.crystalgraphics.net.CgNetwork;
 import com.crystalgui.app.machine.MachineExample;
+import com.crystalgui.application.ApplicationRuntime;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.platform.service.CgServers;
 import com.crystalgraphics.probe.CgServerSmoke;
 import com.crystalgui.fs.server.ServerWorkspaceHost;
@@ -49,6 +51,8 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
                 || Boolean.getBoolean(ContainerExamples.PROPERTY)) ContainerExamples.register();
         // The entry to every GPU resource CrystalGUI owns: loading it means something asked a server to paint.
         CgServerSmoke.clientOnly("com.crystalgui.render.CgUiPaintContext");
+        // How a desktop shows applications: a server lists the kinds and never shows one.
+        CgServerSmoke.clientOnly("com.crystalgui.desktop.app.DesktopApplicationHost");
     }
 
     /** After the network installs: contributors bind onto every connection opened from here. */
@@ -64,6 +68,8 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
     @Override
     public synchronized void onServerStarting(@Nullable Object server) {
         if (workspace != null || !CgServers.running()) return;
+        CrystalGuiCore.LOGGER.info("[cgui] the server knows {} application kinds",
+                ApplicationRuntime.server().applications().installed().size());
         workspace = new WorkspaceHost(WorkspaceHost.DEFAULT_PROJECT_ID, "Workspace", ServerWorkspaceHost.INSTANCE);
         workspace.contribute();
     }

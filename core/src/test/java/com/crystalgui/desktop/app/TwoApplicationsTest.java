@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Application;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
@@ -174,10 +177,10 @@ public class TwoApplicationsTest {
 
         // D3. One centre, and it is the desktop's -- which is why it is the one thing here that stays
         // process-wide: every OS has exactly one and it is inside no application.
-        int before = desktop.notifications().history().size();
-        desktop.notifications().show(Notification.info("something happened"));
+        int before = desktop.runtime().notifications().history().size();
+        desktop.runtime().notifications().show(Notification.info("something happened"));
         assertEquals("a notification landed in more than one place, or in none",
-                before + 1, desktop.notifications().history().size());
+                before + 1, desktop.runtime().notifications().history().size());
     }
 
     /**
@@ -259,7 +262,7 @@ public class TwoApplicationsTest {
         secondGraphWindow.setApplication(GRAPHS_ONLY);
 
         List<WindowFrame> strip = desktop.windowManager().registry().taskbarOrder();
-        assertEquals(List.of(graphs.mainWindow().frame(), secondGraphWindow, bare.mainWindow().frame()), strip);
+        assertEquals(List.of(DesktopApplicationHost.mainOf(graphs).frame(), secondGraphWindow, DesktopApplicationHost.mainOf(bare).frame()), strip);
     }
 
     /**
@@ -272,13 +275,13 @@ public class TwoApplicationsTest {
     @Test
     public void anApplicationsMainWindowIsNotEvicted() {
         WorkbenchApplication graphs = launch(GRAPHS_ONLY);
-        graphs.mainWindow().frame().hide();
+        DesktopApplicationHost.mainOf(graphs).frame().hide();
 
         desktop.windowManager().registry().setHiddenCap(0);
         desktop.windowManager().registry().evictIfNeeded();
 
         assertTrue("the application's main window was evicted, which quit a product silently",
-                desktop.windowManager().registry().windows().contains(graphs.mainWindow().frame()));
+                desktop.windowManager().registry().windows().contains(DesktopApplicationHost.mainOf(graphs).frame()));
         assertEquals("...and the application went with it", 1, desktop.applications().running().size());
     }
 

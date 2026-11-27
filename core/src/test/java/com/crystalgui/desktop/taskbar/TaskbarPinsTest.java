@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
@@ -9,8 +11,8 @@ import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -63,7 +65,7 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
         return kind.launch(context -> {
             WindowFrame frame = new WindowFrame(name);
             frame.setApplication(kind);
-            context.desktop().addWindow(frame);
+            AppWindows.of(context).desktop().addWindow(frame);
             return new Stub(kind, frame);
         });
     }
@@ -129,7 +131,7 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
         Desktop.setAnimationsEnabled(true);
         ApplicationKind lab = ApplicationKind.of("test:late", "Late").standalone();
         lab.launch(context -> {
-            WindowFrame frame = context.desktop().addWindow(new WindowFrame("Late"));
+            WindowFrame frame = AppWindows.of(context).desktop().addWindow(new WindowFrame("Late"));
             frame.setApplication(lab);
             return new Stub(lab, frame);
         });
@@ -207,7 +209,7 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
         single.launch(context -> {
             WindowFrame frame = new WindowFrame("Single");
             frame.setApplication(single);
-            context.desktop().addWindow(frame);
+            AppWindows.of(context).desktop().addWindow(frame);
             return new Stub(single, frame);
         });
         desktop.applications().install(single);

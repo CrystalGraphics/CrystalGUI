@@ -1,7 +1,7 @@
 package com.example.fieldnotes;
 
-import com.crystalgui.desktop.app.ApplicationKinds;
-import com.crystalgui.desktop.app.ApplicationRegistry;
+import com.crystalgui.application.ApplicationKinds;
+import com.crystalgui.application.ApplicationRegistry;
 
 /** Puts Field Notes in every desktop's launcher. Found through {@code META-INF/services}. */
 public final class FieldNotesKinds implements ApplicationKinds {

@@ -1,8 +1,10 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.taskbar.Taskbar;
@@ -37,7 +39,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
         viewport(800f, 600f);
         document.append(new UIElement().layout(l -> l.width(800).height(600)));
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        desktop = Desktop.of(document).useStorage(Paths.get("build", "tmp", "launcher-click-test").toAbsolutePath());
+        desktop = Desktop.of(document); desktop.runtime().useStorage(Paths.get("build", "tmp", "launcher-click-test").toAbsolutePath());
         for (int i = 0; i < 10; i++) frame();
         start = desktop.taskbar().start();
     }
@@ -65,7 +67,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
         desktop.applications().install(ApplicationKind.of("test:alpha", "Alpha").standalone().launch(context -> {
             launched[0]++;
             WindowFrame frame = new WindowFrame("Alpha");
-            context.desktop().addWindow(frame);
+            AppWindows.of(context).desktop().addWindow(frame);
             return new Stub(frame);
         }));
         start.toggle();
@@ -103,7 +105,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
     public void anApplicationStartedFromElsewhereClosesTheMenu() {
         ApplicationKind alpha = ApplicationKind.of("test:alpha", "Alpha").standalone().launch(context -> {
             WindowFrame frame = new WindowFrame("Alpha");
-            context.desktop().addWindow(frame);
+            AppWindows.of(context).desktop().addWindow(frame);
             return new Stub(frame);
         });
         desktop.applications().install(alpha);
@@ -161,7 +163,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
         desktop.applications().install(ApplicationKind.of("test:alpha", "Alpha").standalone().launch(context -> {
             launched[0]++;
             WindowFrame frame = new WindowFrame("Alpha");
-            context.desktop().addWindow(frame);
+            AppWindows.of(context).desktop().addWindow(frame);
             return new Stub(frame);
         }));
         start.toggle();

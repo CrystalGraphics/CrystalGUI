@@ -9,7 +9,7 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.desktop.DesktopCommands;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.service.AnchoredPlacement;

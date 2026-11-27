@@ -72,7 +72,7 @@ final class DesktopConnection {
                 // AN ATTACHMENT ON THE CONNECTION, not a constructor: this wire is shared, and a second workspace on it
                 // would be a second subscriber to fs.changed. A backup store is given by the application once the
                 // server has greeted, when which workspace this is can be known.
-                service = Workspace.of(live).useStores(Desktop.of(document)::workspaceStore);
+                service = Workspace.of(live).useStores(Desktop.of(document).runtime()::workspaceStore);
                 workspace = service.client("Desktop");
                 bound = live;
             } else if (bound != live) {

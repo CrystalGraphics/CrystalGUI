@@ -1,16 +1,18 @@
 package com.crystalgui.harness.isolation;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.crystalgui.core.async.UiSequence;
-import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
-import com.crystalgui.desktop.app.ApplicationKinds;
-import com.crystalgui.desktop.app.ApplicationRegistry;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.ApplicationKinds;
+import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
@@ -98,7 +100,7 @@ public final class IsolationApps implements ApplicationKinds {
 
         Base(AppContext context, ApplicationKind kind, String title, Panel content, int width, int height) {
             this.kind = kind;
-            this.window = context.windows().open(WindowSpec.titled(title).content(content).size(width, height).at(60, 60));
+            this.window = AppWindows.of(context).open(WindowSpec.titled(title).content(content).size(width, height).at(60, 60));
         }
 
         @Override

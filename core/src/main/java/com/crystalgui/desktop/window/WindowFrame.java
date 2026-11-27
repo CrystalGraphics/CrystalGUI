@@ -5,7 +5,7 @@ import com.crystalgui.desktop.manager.WindowManager;
 import com.crystalgui.desktop.manager.WindowRecord;
 import com.crystalgui.widget.layout.LayoutMinimum;
 import com.crystalgui.widget.layout.MinimumSize;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.window.WindowClamp;
 import com.crystalgui.core.window.WindowPolicy;

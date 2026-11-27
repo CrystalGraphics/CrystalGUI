@@ -1,0 +1,544 @@
+package com.crystalgui.application;
+
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+import javax.annotation.Nullable;
+
+import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgraphics.trace.CgTrace;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.dispose.Disposable;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.core.provider.Providers;
+import com.crystalgui.core.signal.Signal;
+import com.crystalgui.core.storage.CrystalGuiStorage;
+import com.crystalgui.core.trace.UiTrace;
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.WorkspaceClient;
+
+/**
+ * What is <b>installed</b> in a runtime, and what is <b>running</b>: every question about products rather than about
+ * windows. Reached with {@code runtime.applications()}.
+ *
+ * <pre>{@code
+ * ApplicationRegistry apps = runtime.applications();
+ * apps.install(Planner.KIND);                          // or listed by an ApplicationKinds service
+ * Application planner = apps.launch(Planner.KIND, workspace);
+ * ApplicationKind opener = apps.handlerFor(resource);  // which product opens this file
+ * apps.onDidChange.connect(launcher::refresh);
+ * }</pre>
+ *
+ * <ul>
+ *   <li>Every {@link ApplicationKinds} service on the classpath is run against it once, at the first question, so
+ *       what a runtime offers is a function of the jars present.</li>
+ *   <li>{@link #launch} scopes the storage it is given by the kind's id, so two applications keep separate sessions and
+ *       preferences.</li>
+ *   <li>The host's thread: every method but {@link #forget}, which an application calls from its own.</li>
+ * </ul>
+ */
+public final class ApplicationRegistry {
+
+    /** A third fault of one kind within this long is a crash loop: its box says it keeps stopping. */
+    public static final long LOOP_NANOS = 60_000_000_000L;
+    public static final int LOOP_FAULTS = 3;
+
+    private final ApplicationRuntime runtime;
+    private final List<ApplicationKind> installed = new ArrayList<>();
+    private final List<Application> running = new ArrayList<>();
+    /** Each running application's own client on the workspace, released when it quits. */
+    private final Map<Application, WorkspaceClient> clients = new IdentityHashMap<>();
+    /** The documents applications run in, until they quit. */
+    private final Map<Application, ApplicationDocument> documentsOf = new IdentityHashMap<>();
+    /** The document each launch's context builds in, so the host can find it before the application exists. */
+    private final Map<AppContext, ApplicationDocument> contexts = new IdentityHashMap<>();
+    /** When each kind last faulted, newest last: three within {@link #LOOP_NANOS} is a crash loop. */
+    private final Map<String, ArrayDeque<Long>> recentFaults = new HashMap<>();
+    /** Kinds already told they need a server, so a host retrying every frame says so once. */
+    private final Set<String> refusedForNoServer = new HashSet<>();
+
+    /** Something was installed, launched or quit: what a launcher and a taskbar redraw from. */
+    public final Signal.Action onDidChange = new Signal.Action();
+
+    /** An application gave state to keep for the next session: a host that records the session writes it soon. */
+    public final Signal.Action onSessionChanged = new Signal.Action();
+
+    private boolean bootstrapped;
+    private boolean autostarted;
+    @Nullable
+    private ApplicationKind primary;
+
+    ApplicationRegistry(ApplicationRuntime runtime) {
+        this.runtime = runtime;
+    }
+
+    /**
+     * Runs every {@link ApplicationKinds} service once. Called at the top of every read, so a launcher drawing a list,
+     * an "open with" lookup and a launch all find the same set.
+     *
+     * <p>Loaded with this class's loader, never the context one: on 1.7.10 the context loader is LaunchWrapper's, which
+     * finds nothing or a second copy of everything.</p>
+     */
+    public void bootstrap() {
+        if (bootstrapped) return;
+        // SET BEFORE THE LOOP: a service installs, and install bootstraps.
+        bootstrapped = true;
+        Providers.forEach(ApplicationKinds.class, ApplicationRegistry.class.getClassLoader(), kinds -> {
+            try {
+                kinds.register(this);
+            } catch (RuntimeException | LinkageError failed) {
+                CrystalGuiCore.LOGGER.error("[cgui] the ApplicationKinds service '{}' failed to install "
+                        + "its applications: {}", kinds.getClass().getName(), failed.getMessage(), failed);
+            }
+        }, broken -> CrystalGuiCore.LOGGER.error("[cgui] an ApplicationKinds service could not be loaded; "
+                + "its applications are not installed", broken));
+    }
+
+    /**
+     * Makes an application available. Install what you offer as the runtime appears, never on first open: a pin saved
+     * by an earlier run shows only once its application is.
+     *
+     * <pre>{@code
+     * runtime.applications().install(picker.kind());
+     * }</pre>
+     *
+     * @return a handle that withdraws it; running instances are left alone
+     */
+    public Disposable install(ApplicationKind kind) {
+        if (kind == null) return () -> { };
+        bootstrap();
+        for (ApplicationKind already : installed) {
+            if (already.id().equals(kind.id())) {
+                // Two manifests under one id is a packaging mistake; silently it is one entry opening another's product.
+                CrystalGuiCore.LOGGER.warn("[cgui] an application is already installed under '{}'; "
+                        + "the second manifest is ignored", kind.id());
+                return () -> { };
+            }
+        }
+        kind.freeze();
+        installed.add(kind);
+        if (autostarted) runAutostart(kind);
+        onDidChange.emit();
+        return () -> {
+            if (installed.remove(kind)) onDidChange.emit();
+        };
+    }
+
+    /**
+     * Installs {@code kind} as the primary application: what a host's "open the application" key launches, and what
+     * fills an empty desktop. The first claim wins; a second is logged and installed as an ordinary application.
+     *
+     * <pre>{@code
+     * public void register(ApplicationRegistry applications) {
+     *     applications.installPrimary(MyEditor.KIND);
+     * }
+     * }</pre>
+     */
+    public Disposable installPrimary(ApplicationKind kind) {
+        Disposable handle = install(kind);
+        if (primary != null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' asked to be the primary application, which '{}' already is",
+                    kind.id(), primary.id());
+            return handle;
+        }
+        primary = kind;
+        return () -> {
+            if (primary == kind) primary = null;
+            handle.dispose();
+        };
+    }
+
+    /** What {@link #installPrimary} declared, or null. */
+    @Nullable
+    public ApplicationKind primary() {
+        bootstrap();
+        return primary;
+    }
+
+    /**
+     * Runs every installed application's {@link ApplicationKind#autostart} hook, once, when the runtime first has
+     * storage; a kind installed afterwards runs its hook on install. A hook that throws costs its own application.
+     */
+    public void autostart() {
+        if (autostarted || runtime.config() == null) return;
+        autostarted = true;
+        bootstrap();
+        for (ApplicationKind kind : List.copyOf(installed)) runAutostart(kind);
+    }
+
+    private void runAutostart(ApplicationKind kind) {
+        Consumer<AppContext> hook = kind.autostartHook();
+        CgConfigStorage storage = runtime.config();
+        if (hook == null || storage == null) return;
+        try {
+            hook.accept(new AppContext(kind, runtime, scoped(kind, storage), cacheFor(kind, runtime.cacheRoot()), null));
+        } catch (RuntimeException | LinkageError failed) {
+            CrystalGuiCore.LOGGER.error("[cgui] the autostart of '{}' failed: {}", kind.id(), failed.getMessage(), failed);
+            // A NOTICE, NOT A BOX: nobody asked for this application, so nothing is waiting on it.
+            FaultReport report = FaultReport.of(FaultReport.Kind.COULDNT_START, kind.displayName(), failed);
+            runtime.notifications().show(Notification.error(report.title()).from(kind.id(), kind.displayName())
+                    .withDetail(report.reason()));
+        }
+    }
+
+    /** Everything installed, in installation order. */
+    public List<ApplicationKind> installed() {
+        bootstrap();
+        return List.copyOf(installed);
+    }
+
+    @Nullable
+    public ApplicationKind byId(String id) {
+        bootstrap();
+        for (ApplicationKind kind : installed) {
+            if (kind.id().equals(id)) return kind;
+        }
+        return null;
+    }
+
+    /**
+     * Launches onto the runtime's own storage: the usual call. Refuses by name when nobody said where the runtime
+     * writes, rather than inventing somewhere.
+     *
+     * @return the instance, or null when it could not be started or ran as an {@link ApplicationKind#action}
+     */
+    @Nullable
+    public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+        return launch(kind, workspace, List.of());
+    }
+
+    /** As {@link #launch(ApplicationKind, WorkspaceClient)}, handing {@code open} to the instance once it is built. */
+    @Nullable
+    public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, List<Resource> open) {
+        CgConfigStorage storage = runtime.config();
+        if (storage == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not launched: the runtime has nowhere to write. "
+                    + "Call useStorage(installation) first.", kind.id());
+            return null;
+        }
+        return launch(kind, workspace, storage, runtime.cacheRoot(), open);
+    }
+
+    /** Launches onto {@code storage}, with nowhere to cache derived output. */
+    @Nullable
+    public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage) {
+        return launch(kind, workspace, storage, null, List.of());
+    }
+
+    /** Launches onto {@code storage} and {@code cacheRoot} ({@code crystalgui/cache}, or null for none). */
+    @Nullable
+    public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
+                              @Nullable Path cacheRoot) {
+        return launch(kind, workspace, storage, cacheRoot, List.of());
+    }
+
+    /**
+     * Starts one, or brings forward the instance a {@link ApplicationKind#singleInstance()} kind has, handing it
+     * {@code open}. Refuses, with a named reason, when the kind cannot run here: no factory, or no workspace where its
+     * manifest needs one.
+     */
+    @Nullable
+    public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
+                              @Nullable Path cacheRoot, List<Resource> open) {
+        bootstrap();
+        if (kind.isSingleInstance()) {
+            Application already = firstRunning(kind);
+            if (already != null) {
+                already.activate();
+                // AND THE ARGUMENT STILL LANDS, in the instance already running, as a second open does on macOS.
+                for (Resource resource : open) already.open(resource);
+                return already;
+            }
+        }
+        if (kind.requiresConnection() && workspace == null) {
+            if (refusedForNoServer.add(kind.id())) {
+                CrystalGuiCore.LOGGER.warn("[cgui] '{}' needs a server and there is none; it was not launched.",
+                        kind.id());
+            }
+            return null;
+        }
+        if (kind.factory() == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] the application '{}' declares no launch factory", kind.id());
+            return null;
+        }
+        ApplicationDocument document = kind.hasSeparateDocument() ? runtime.host().openDocument(kind) : null;
+        String clientName = kind.displayName();
+        WorkspaceClient[] madeClient = {null};
+        AppContext[] madeContext = {null};
+        // THE CLIENT AND THE APPLICATION IN ONE HOP to the document's thread: a client answers where it was made.
+        Supplier<Application> build = () -> {
+            WorkspaceClient client = workspace == null ? null : workspace.service().client(clientName);
+            madeClient[0] = client;
+            AppContext made = new AppContext(kind, runtime, scoped(kind, storage), cacheFor(kind, cacheRoot), client);
+            madeContext[0] = made;
+            if (document != null) contexts.put(made, document);
+            return kind.factory().apply(made);
+        };
+        Application application;
+        long launching = CgTrace.stamp(UiTrace.FLOW);
+        try {
+            application = document == null ? build.get() : document.ask(build);
+            CgTrace.zoneDone(UiTrace.FLOW, "app:launch", launching);
+        } catch (RuntimeException | LinkageError failed) {
+            // AN APPLICATION THAT THROWS COSTS ITS OWN LAUNCH AND NOTHING ELSE.
+            CrystalGuiCore.LOGGER.error("[cgui] the application '{}' failed to launch: {}",
+                    kind.id(), failed.getMessage(), failed);
+            couldntStart(kind, failed);
+            ended(madeContext[0], madeClient[0], document);
+            return null;
+        }
+        if (application == null) {
+            ended(madeContext[0], madeClient[0], document);
+            return null;
+        }
+        if (madeClient[0] != null) clients.put(application, madeClient[0]);
+        if (document != null) {
+            documentsOf.put(application, document);
+            document.name(kind.displayName());
+        }
+        refusedForNoServer.remove(kind.id());
+        running.add(application);
+        runtime.host().launched(application, document, () -> quit(application));
+        if (!open.isEmpty()) {
+            Runnable hand = () -> {
+                for (Resource resource : open) application.open(resource);
+            };
+            if (document == null) hand.run();
+            else document.execute(hand);
+        }
+        onDidChange.emit();
+        return application;
+    }
+
+    private void ended(@Nullable AppContext context, @Nullable WorkspaceClient client,
+                       @Nullable ApplicationDocument document) {
+        if (context != null) contexts.remove(context);
+        if (client != null) client.dispose();
+        if (document != null) document.close();
+    }
+
+    /** The launch of {@code kind} threw: the host says so, as "keeps stopping" on a third within a minute. */
+    void couldntStart(ApplicationKind kind, Throwable cause) {
+        FaultReport report = FaultReport.of(FaultReport.Kind.COULDNT_START, kind.displayName(), cause);
+        boolean loop = recordFault(kind.id(), System.nanoTime()) >= LOOP_FAULTS;
+        runtime.host().couldntStart(kind, loop ? report.as(FaultReport.Kind.KEEPS_STOPPING) : report);
+    }
+
+    /** Launches the kind that opens {@code resource}, handing it over; the instance running already gets it if one does. */
+    @Nullable
+    public Application open(Resource resource, @Nullable WorkspaceClient workspace, CgConfigStorage storage) {
+        return open(resource, workspace, storage, null);
+    }
+
+    /** As {@link #open(Resource, WorkspaceClient, CgConfigStorage)}, with somewhere to cache. */
+    @Nullable
+    public Application open(Resource resource, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
+                            @Nullable Path cacheRoot) {
+        ApplicationKind kind = handlerFor(resource);
+        if (kind == null) return null;
+        return launch(kind, workspace, storage, cacheRoot, List.of(resource));
+    }
+
+    /**
+     * Which application opens {@code resource}, from the manifests alone. A running instance is preferred to one only
+     * installed, so "open with" lands in the window somebody already has open.
+     */
+    @Nullable
+    public ApplicationKind handlerFor(Resource resource) {
+        bootstrap();
+        for (Application live : running) {
+            if (live.kind().handles(resource)) return live.kind();
+        }
+        for (ApplicationKind kind : installed) {
+            if (kind.handles(resource)) return kind;
+        }
+        return null;
+    }
+
+    /**
+     * {@code resources} dragged out of {@code source}'s application: opened in a window of that application, its single
+     * instance or a new one.
+     */
+    public void openDropped(Application source, List<Resource> resources) {
+        CgConfigStorage storage = runtime.config();
+        if (storage == null) return;
+        ApplicationKind kind = source.kind();
+        launch(kind, clients.get(source), storage, runtime.cacheRoot(), resources);
+    }
+
+    /** Disposes {@code application} where it was built and waits: for a host going down. */
+    public void dispose(Application application) {
+        ApplicationDocument document = documentsOf.get(application);
+        if (document == null) application.dispose();
+        else document.run(application::dispose);
+    }
+
+    /** Quits {@code application} once its main window is gone: its own {@code dispose()}, then off the list. */
+    void quit(Application application) {
+        if (!running.contains(application)) return;
+        ApplicationDocument document = documentsOf.get(application);
+        // ITS DISPOSE RUNS WHERE IT WAS BUILT, ahead of the document's end.
+        if (document == null) application.dispose();
+        else document.execute(application::dispose);
+        forget(application);
+    }
+
+    // ── The session ─────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** What each application last gave {@code AppContext.saveState}, by kind id; the last session's until then. */
+    private final Map<String, String> states = new ConcurrentHashMap<>();
+    /** The applications the last session left running, not yet relaunched. */
+    private List<SessionApp> awaiting = List.of();
+
+    /** An application a session left running, and the state it gave. */
+    public record SessionApp(String id, String state) {
+    }
+
+    /** The host hands over what the last session recorded: the state each application left, and which were running. */
+    public void expect(List<SessionApp> recorded) {
+        awaiting = List.copyOf(recorded);
+        for (SessionApp app : recorded) {
+            if (!app.state().isEmpty()) states.put(app.id(), app.state());
+        }
+    }
+
+    /**
+     * Relaunches every application the last session left running, once, each with the state it left. One that is not
+     * installed, is running already or refuses to launch is skipped.
+     *
+     * <pre>{@code
+     * runtime.applications().restoreSession(workspace);    // when the desktop is first shown
+     * }</pre>
+     */
+    public void restoreSession(@Nullable WorkspaceClient workspace) {
+        List<SessionApp> todo = awaiting;
+        awaiting = List.of();
+        for (SessionApp app : todo) {
+            ApplicationKind kind = byId(app.id());
+            if (kind == null || !running(kind).isEmpty()) continue;
+            try {
+                launch(kind, workspace);
+            } catch (RuntimeException | LinkageError refused) {
+                CrystalGuiCore.LOGGER.error("[cgui] '{}' could not be restored", kind.id(), refused);
+                couldntStart(kind, refused);
+            }
+        }
+    }
+
+    /** Records the state {@code kindId}'s application gave. Any thread. */
+    void rememberState(String kindId, String state) {
+        states.put(kindId, state);
+    }
+
+    /** What {@code kindId}'s application last gave {@code saveState}, or null. */
+    @Nullable
+    String stateOf(String kindId) {
+        return states.get(kindId);
+    }
+
+    /** The running applications, one per kind, with their state: what the session records. */
+    public List<SessionApp> sessionApps() {
+        List<SessionApp> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (Application live : running) {
+            String id = live.kind().id();
+            if (seen.add(id)) out.add(new SessionApp(id, states.getOrDefault(id, "")));
+        }
+        return out;
+    }
+
+    // ── Instances ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** The document {@code application} runs in, or null when it runs on the host's thread. */
+    @Nullable
+    public ApplicationDocument documentOf(Application application) {
+        return documentsOf.get(application);
+    }
+
+    /** The document the launch that made {@code context} builds in, or null. */
+    @Nullable
+    public ApplicationDocument documentOf(AppContext context) {
+        return contexts.get(context);
+    }
+
+    /** The application that runs in {@code document}, or null. */
+    @Nullable
+    public Application applicationOf(ApplicationDocument document) {
+        for (Map.Entry<Application, ApplicationDocument> entry : documentsOf.entrySet()) {
+            if (entry.getValue() == document) return entry.getKey();
+        }
+        return null;
+    }
+
+    /** Every running instance, in launch order. */
+    public List<Application> running() {
+        bootstrap();
+        return List.copyOf(running);
+    }
+
+    /** Every running instance of one kind. */
+    public List<Application> running(ApplicationKind kind) {
+        List<Application> matches = new ArrayList<>();
+        for (Application live : running) {
+            if (live.kind().id().equals(kind.id())) matches.add(live);
+        }
+        return matches;
+    }
+
+    @Nullable
+    private Application firstRunning(ApplicationKind kind) {
+        List<Application> matches = running(kind);
+        return matches.isEmpty() ? null : matches.get(0);
+    }
+
+    /**
+     * Drops a running instance from the list. Called by an instance from its own {@code dispose()}, and by the runtime
+     * when its main window goes: a registry that learned only of what it quit would list what anyone else shut down.
+     * Any thread.
+     */
+    public void forget(Application application) {
+        runtime.host().execute(() -> forgetNow(application));
+    }
+
+    private void forgetNow(Application application) {
+        // ITS STICKY NOTIFICATIONS GO WITH IT: there is nothing left to act on them.
+        runtime.notifications().closeFrom(application.kind().id());
+        WorkspaceClient client = clients.remove(application);
+        if (client != null) client.dispose();
+        ApplicationDocument document = documentsOf.remove(application);
+        contexts.values().removeIf(open -> open == document);
+        runtime.host().forgotten(application, document);
+        if (document != null) document.close();
+        if (running.remove(application)) onDidChange.emit();
+    }
+
+    /** Notes a fault of {@code kindId} at {@code now} and answers how many fell within the last minute. */
+    public int recordFault(String kindId, long now) {
+        ArrayDeque<Long> times = recentFaults.computeIfAbsent(kindId, id -> new ArrayDeque<>());
+        while (!times.isEmpty() && now - times.peekFirst() > LOOP_NANOS) times.pollFirst();
+        times.addLast(now);
+        return times.size();
+    }
+
+    /** Each application's own corner of a shared config directory. */
+    private static CgConfigStorage scoped(ApplicationKind kind, CgConfigStorage storage) {
+        return storage.scoped(CrystalGuiStorage.APPS).scoped(kind.id());
+    }
+
+    /** The same corner of {@code cache/}, sanitised: an id's colon cannot be a directory on Windows. */
+    @Nullable
+    private static Path cacheFor(ApplicationKind kind, @Nullable Path cacheRoot) {
+        if (cacheRoot == null) return null;
+        return cacheRoot.resolve(CrystalGuiStorage.APPS).resolve(kind.id().replace(':', '.').replace('/', '.'));
+    }
+}

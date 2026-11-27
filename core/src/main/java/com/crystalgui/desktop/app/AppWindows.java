@@ -1,5 +1,8 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.AppContext;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,12 +14,11 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
- * An application's windows: where it opens them, and how it finds them again. Reached with
- * {@link AppContext#windows()}.
+ * An application's windows on a desktop: where it opens them, and how it finds them again.
  *
  * <pre>{@code
- * AppWindow main = app.windows().open(WindowSpec.titled("Planner").size(900, 600));
- * for (AppWindow window : app.windows().all()) window.minimise();
+ * AppWindow main = AppWindows.of(app).open(WindowSpec.titled("Planner").size(900, 600));
+ * for (AppWindow window : AppWindows.of(app).all()) window.minimise();
  * }</pre>
  *
  * <p>The first window an application opens is its main window, the one that is the application: closing it quits
@@ -29,9 +31,27 @@ public final class AppWindows {
     @Nullable
     private final AppDocument document;
 
+    /** The desktop these windows open on. */
+    public Desktop desktop() {
+        return desktop;
+    }
+
     /** The application these windows belong to. */
     public AppDocument application() {
         return document;
+    }
+
+    /**
+     * The windows of the application {@code app} launched, on the desktop that shows its runtime.
+     *
+     * @throws IllegalStateException when its runtime is shown by no desktop
+     */
+    public static AppWindows of(AppContext app) {
+        if (!(app.runtime().host() instanceof DesktopApplicationHost host)) {
+            throw new IllegalStateException(app.kind().id() + " runs where no desktop shows it");
+        }
+        AppDocument document = app.runtime().applications().documentOf(app) instanceof AppDocument own ? own : null;
+        return new AppWindows(host.desktop(), app.kind(), document);
     }
 
     AppWindows(Desktop desktop, ApplicationKind kind, @Nullable AppDocument document) {

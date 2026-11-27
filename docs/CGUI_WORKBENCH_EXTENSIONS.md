@@ -633,7 +633,7 @@ public final class MyApplications implements ApplicationKinds {
 }
 ```
 ```
-src/main/resources/META-INF/services/com.crystalgui.desktop.app.ApplicationKinds
+src/main/resources/META-INF/services/com.crystalgui.application.ApplicationKinds
 ```
 
 `applications.installPrimary(KIND)` also makes it what the desktop's "open the application" key launches. CrystalGUI

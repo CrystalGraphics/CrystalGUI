@@ -1,15 +1,17 @@
 package com.crystalgui.app.cues;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgraphics.frame.CgTickFunction;
 import com.crystalgraphics.frame.CgTickGroup;
 import com.crystalgraphics.frame.CgWorld;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
-import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.desktop.app.WindowSpec;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
@@ -197,7 +199,7 @@ public final class CueSelector {
                 column.show("");
                 columns.put(e.getKey(), column);
             }
-            window = app.windows().open(WindowSpec.titled("Cues").key(ID).content(build()));
+            window = AppWindows.of(app).open(WindowSpec.titled("Cues").key(ID).content(build()));
             tick = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, ID, dt -> sync());
         }
 

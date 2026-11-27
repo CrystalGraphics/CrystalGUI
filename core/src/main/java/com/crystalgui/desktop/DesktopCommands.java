@@ -5,8 +5,8 @@ import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuEntry;
 import com.crystalgui.core.command.MenuId;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.taskbar.TaskbarCombine;
 import com.crystalgui.desktop.taskbar.TaskbarDesigner;
 import com.crystalgui.desktop.window.WindowCommands;
@@ -303,7 +303,7 @@ public final class DesktopCommands {
     public static void open(Desktop desktop, ApplicationKind kind) {
         // THE HOST'S WORKSPACE, or an application that needs a server is refused even with one connected
         // ITS WINDOW AT ONCE, and the application built into it, however long that takes
-        desktop.applications().launchInStartingWindow(kind, desktop.workspace());
+        desktop.applicationHost().launchInStartingWindow(kind, desktop.runtime().workspace());
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.crystalgui.app.frameprofiler;
 
+import com.crystalgui.application.ApplicationRuntime;
+
 import com.crystalgraphics.trace.CgFrameImages;
 import com.crystalgraphics.trace.CgGpuTrace;
 import com.crystalgraphics.trace.CgTrace;
@@ -24,7 +26,7 @@ import java.util.List;
  * What the frame profiler records and how it shows it, kept in the profiler's own {@code settings.json}.
  *
  * <pre>{@code
- * ProfilerSettings settings = ProfilerSettings.of(desktop);
+ * ProfilerSettings settings = ProfilerSettings.of(app.runtime());
  * int frames = settings.get(ProfilerSettings.FRAMES);
  * settings.set(ProfilerSettings.FRAMES, 10_000);   // saved, and the ring resized at once
  * }</pre>
@@ -146,12 +148,12 @@ public final class ProfilerSettings {
     }
 
     /**
-     * The profiler settings of {@code desktop}, made on first use and loaded from the profiler's own storage there.
-     * Every window and panel of one desktop shares it, since the ring they configure is one.
+     * The profiler settings of {@code runtime}, made on first use and loaded from the profiler's own storage there.
+     * Every window and panel of one runtime shares it, since the ring they configure is one.
      */
-    public static ProfilerSettings of(Desktop desktop) {
-        ProfilerSettings found = desktop.service(ProfilerSettings.class, ProfilerSettings::new);
-        CgConfigStorage config = desktop.config();
+    public static ProfilerSettings of(ApplicationRuntime runtime) {
+        ProfilerSettings found = runtime.service(ProfilerSettings.class, ProfilerSettings::new);
+        CgConfigStorage config = runtime.config();
         if (config != null) found.useStorage(config.scoped(CrystalGuiStorage.APPS).scoped(FrameProfiler.ID));
         return found;
     }

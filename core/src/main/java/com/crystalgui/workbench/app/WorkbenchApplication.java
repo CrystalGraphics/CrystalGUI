@@ -1,5 +1,7 @@
 package com.crystalgui.workbench.app;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -25,9 +27,9 @@ import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.window.WindowPolicy;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
-import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.FloatSpace;
 import com.crystalgui.desktop.app.ServerWindowHost;
 import com.crystalgui.desktop.window.WindowChrome;
@@ -255,15 +257,16 @@ public class WorkbenchApplication extends UIElement
         super(NAME);
         AppContext context = builder.context;
         this.kind = context.kind();
-        this.desktop = context.desktop();
-        this.workspace = context.workspace();
+        AppWindows windows = AppWindows.of(context);
+        this.desktop = windows.desktop();
+        this.workspace = context.service(WorkspaceClient.class);
         this.storage = context.storage();
         setFocusPolicy(FocusPolicy.NONE);
 
         this.workbench = new Workbench(workspace, builder.extensions);
         // BOTH CHANNELS INTO ONE LINE. A notification is an event and wins the line when it arrives; the
         // ambient text is what is left showing between them.
-        lifetime.add(desktop.notifications().onDidChange.subscribe(event -> {
+        lifetime.add(context.notifications().onDidChange.subscribe(event -> {
             if (event.kind() == NotificationEvent.Kind.ADDED && event.notification() != null) {
                 onStatus.emit(event.notification().getMessage());
             }
@@ -283,7 +286,7 @@ public class WorkbenchApplication extends UIElement
         // products on one desktop do not write each other's settings.json (D20).
         workbench.useConfig(storage);
         // AND WHAT A USER MAKES WITH AN EXTENSION, which is neither this application's nor one workspace's.
-        workbench.useExtensionStores(desktop::extensionStore);
+        workbench.useExtensionStores(context.runtime()::extensionStore);
         // AND THE CACHE ROOT IN THE SAME BREATH, because extensions activate while the workbench is
         // being built and ask for their cache directory as they do -- a root supplied after this line
         // is a root nobody ever sees. @see Workbench#useCache
@@ -297,7 +300,7 @@ public class WorkbenchApplication extends UIElement
         // WHOSE IT IS AND ITS KEY BEFORE IT IS ADDED: the desktop places a window by its key and sizes an
         // application's main window by its kind as it adds it, so one named afterwards reopened at the default.
         String iconName = builder.icon != null ? builder.icon : kind.icon();
-        this.window = context.windows().open(WindowSpec.titled(builder.title == null ? kind.displayName() : builder.title)
+        this.window = windows.open(WindowSpec.titled(builder.title == null ? kind.displayName() : builder.title)
                 .key(builder.key).icon(iconName).policy(builder.policy).titleShown(builder.titleShown));
         if (iconName != null) {
             // AND WHATEVER THIS DOCK TEARS OUT WEARS IT TOO. A tab dragged into a window of its own
@@ -311,7 +314,7 @@ public class WorkbenchApplication extends UIElement
         workbench.dock().setTornWindowApplication(kind);
         // AND ITS FLOATS ARE WINDOWS OF THE DESKTOP, owned by this one: a tool window or a torn-out tab can leave the
         // window the workbench is in, while what they show stays in this application's document.
-        workbench.useFloats(FloatSpace.of(context.windows(), window));
+        workbench.useFloats(FloatSpace.of(windows, window));
         // setContent, not content().append -- it is what ADOPTS the workbench's menu bar into the
         // caption, so the window has one header rather than two stacked on each other.
         window.setContent(this);
@@ -334,7 +337,6 @@ public class WorkbenchApplication extends UIElement
         // reply landed stayed reachable through the client's in-flight table.
         if (workspace.hasGreeted()) askForProjects();
 
-        for (Resource resource : context.open()) open(resource);
     }
 
     // ── Application ─────────────────────────────────────────────────────────────────────────────
@@ -574,7 +576,7 @@ public class WorkbenchApplication extends UIElement
         // directory of its own, so a client that has joined ten servers keeps ten sets of unsaved work
         // rather than one shared pile -- and the record inside it is named after the APPLICATION,
         // because the directory has already said which workspace this is.
-        CgConfigStorage mine = desktop.workspaceStore(identityFor(workspace, roots));
+        CgConfigStorage mine = desktop.runtime().workspaceStore(identityFor(workspace, roots));
         sessionKey = kind.id();
         // BACKUPS AND HISTORY TOO, and not before now: the desktop's connection binding used to set a store
         // here that every workspace shared.

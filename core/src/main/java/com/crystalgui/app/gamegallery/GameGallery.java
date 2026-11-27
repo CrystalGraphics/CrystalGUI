@@ -1,15 +1,17 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -72,10 +74,11 @@ public final class GameGallery {
         private final AppDocument document;
 
         Instance(AppContext app) {
-            document = app.document();
-            desktop = app.desktop();
+            AppWindows windows = AppWindows.of(app);
+            document = windows.application();
+            desktop = windows.desktop();
             panel = new GalleryPanel();
-            window = app.windows().open(WindowSpec.titled("Game Gallery").key(WINDOW_KEY).content(panel));
+            window = windows.open(WindowSpec.titled("Game Gallery").key(WINDOW_KEY).content(panel));
         }
 
         /** Runs {@code work} with the panel on the Gallery's document thread: at once when already there. */

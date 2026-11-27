@@ -731,7 +731,7 @@ window, unlike IntelliJ's per-stripe areas.
 
 A floating tool window (`ToolWindowFloat`) and a torn-out editor (`DockWindow`) are desktop windows, their views
 staying in the workbench's document and shown through a `ClientPortal`. `Workbench.useFloats(FloatSpace.of(
-context.windows(), main))` says how to open them: tool windows are owned by `main` (above it, hidden and closed with
+AppWindows.of(context), main))` says how to open them: tool windows are owned by `main` (above it, hidden and closed with
 it, no taskbar entry), torn-out editors are peers. Without it they open on the workbench's own document.
 
 ### Two widgets that are not workbench-specific
@@ -796,9 +796,10 @@ ApplicationKind.of("mymod:notes", "Notes")
                 .start());
 ```
 
-A line in `META-INF/services/com.crystalgui.desktop.app.ApplicationKinds` names a class that puts the manifest into
-the registry; every desktop runs those services once, lazily. `launch(kind, workspace, storage)` returns an
-`Application`: `mainWindow()`, `open(resource)`, `activate()`, `dispose()`. `ApplicationRegistry.install(kind)` is
+A line in `META-INF/services/com.crystalgui.application.ApplicationKinds` names a class that puts the manifest into
+the registry; every application runtime runs those services once, lazily. `launch(kind, workspace, storage)` returns
+an `Application`: `mainWindow()`, `open(resource)`, `activate()`, `dispose()`; the files a launch was asked to open
+reach it through `open(resource)` once it is built. `ApplicationRegistry.install(kind)` is
 for a manifest built at run time. A second product is a second manifest, never a second shell: `WorkbenchApplication`
 is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 
@@ -809,7 +810,7 @@ is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 | Installing is not launching | a launcher, `handlerFor(resource)` and search all answer with nothing running |
 | Closing is not quitting | under `HIDE_ON_CLOSE` the application keeps running; `Application.dispose()` quits. `WindowRegistry.evictIfNeeded` never evicts a main window |
 | Each application has its own storage | `CgConfigStorage.scoped(applicationId)`, applied before the factory runs |
-| Preferences are yours, workspace state the workspace's | `AppContext.storage()` is `workspace-config/apps/<id>/`; sessions, backups and history go under `workspace-config/projects/<identity>/` through `AppContext.workspaces()`, once the greeting gives an identity (`restoreWhenReady`) |
+| Preferences are yours, workspace state the workspace's | `AppContext.storage()` is `workspace-config/apps/<id>/`; sessions, backups and history go under `workspace-config/projects/<identity>/` through `app.runtime().workspaceStore(identity)`, once the greeting gives an identity (`restoreWhenReady`) |
 | `cache/` is disposable | `AppContext.cache()` is `crystalgui/cache/apps/<id>/`; deleting it loses nothing. Only `CrystalGuiStorage` spells the tree |
 | A session is keyed by (application id, workspace identity) | the identity is the server's `workspaceId`, or a hash of the sorted project ids |
 | An id nothing contributed is a logged absence | `crystalgui:scripting` is simply missing on a host with no engine band |
@@ -977,7 +978,7 @@ StatusBarEntryAccessor caret = StatusBar.addEntry(
 
 ## The notification model
 
-`NotificationService` (`desktop.notifications()`, one per desktop): one observable collection with typed changes,
+`NotificationService` (`runtime.notifications()`, one per application runtime): one observable collection with typed changes,
 VS Code's `NotificationsModel`. Its changes are a `Broadcast`, heard on the subscriber's own document a turn later.
 
 ```java

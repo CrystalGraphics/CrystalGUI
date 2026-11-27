@@ -1,7 +1,7 @@
 package com.crystalgui.screen;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 
 import java.util.List;
 import java.util.Objects;

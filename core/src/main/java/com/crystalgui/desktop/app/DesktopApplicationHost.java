@@ -1,0 +1,411 @@
+package com.crystalgui.desktop.app;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationDocument;
+import com.crystalgui.application.ApplicationHost;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.application.ApplicationRuntime;
+import com.crystalgui.application.FaultReport;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.core.window.WindowState;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.dialog.FailureWindow;
+import com.crystalgui.desktop.window.StartingMark;
+import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.document.DraggedResources;
+import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.service.TransferData;
+
+/**
+ * How a desktop shows its runtime's applications: their documents, their windows, the Not responding and Stopped
+ * working boxes, and the launch gestures that need a window (a starting window, the most recent instance).
+ *
+ * <pre>{@code
+ * DesktopApplicationHost host = desktop.applicationHost();
+ * host.useDocuments(kind -> screen.openDocument(kind));        // each application in a document of its own
+ * host.activateOrLaunch(VfxLab.KIND, workspace);               // what a key bound to it means
+ * }</pre>
+ *
+ * <ul>
+ *   <li>The shell's thread, every method.</li>
+ *   <li>With no documents installed, every application builds in the shell's document.</li>
+ * </ul>
+ */
+public final class DesktopApplicationHost implements ApplicationHost {
+
+    /** Frames a starting window shows before its application builds: one recorded and presented, then the build. */
+    private static final int STARTING_FRAMES = 2;
+    /** The longest a build waits for its starting window's mark to come in. */
+    private static final long STARTING_LONGEST_NANOS = 3_000_000_000L;
+    private static final int DETAIL_LINES = 12;
+
+    private final Desktop desktop;
+    private final ApplicationRuntime runtime;
+    @Nullable
+    private AppDocuments documents;
+    /** Every running application's document, watched once a frame. */
+    private final Map<AppDocument, Application> watched = new IdentityHashMap<>();
+    /** The Not responding box each hung document has open. */
+    private final Map<AppDocument, WindowFrame> hangDialogs = new IdentityHashMap<>();
+    /** The Stopped working box each faulted document has open. */
+    private final Map<AppDocument, WindowFrame> faultDialogs = new IdentityHashMap<>();
+    /** Each application's open failure window, by its kind's id. */
+    private final Map<String, WindowFrame> failureWindows = new java.util.HashMap<>();
+    private boolean watching;
+
+    public DesktopApplicationHost(Desktop desktop, ApplicationRuntime runtime) {
+        this.desktop = desktop;
+        this.runtime = runtime;
+    }
+
+    /** The desktop this shows on. */
+    public Desktop desktop() {
+        return desktop;
+    }
+
+    /** Runs each application of a {@link ApplicationKind#separateDocument() separate} kind in a document {@code documents} builds. */
+    public void useDocuments(@Nullable AppDocuments documents) {
+        this.documents = documents;
+    }
+
+    // ── ApplicationHost ─────────────────────────────────────────────────────────────────────────────────────────
+
+    @Override
+    @Nullable
+    public ApplicationDocument openDocument(ApplicationKind kind) {
+        if (documents == null) return null;
+        AppDocument made = documents.open(kind);
+        runtime.attach(made.document());
+        return made;
+    }
+
+    @Override
+    public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
+        if (document instanceof AppDocument own) {
+            own.hungPoke(() -> showNotResponding(own, application));
+            watched.put(own, application);
+            watch();
+        }
+        // ITS MAIN WINDOW DESTROYED IS THE APPLICATION QUIT: every application gets this here, so none hooks its own.
+        AppWindow main = mainOf(application);
+        if (main != null) main.frame().onDestroyed.connect(quit);
+    }
+
+    @Override
+    public void forgotten(Application application, @Nullable ApplicationDocument document) {
+        if (!(document instanceof AppDocument own)) return;
+        watched.remove(own);
+        destroy(hangDialogs.remove(own));
+        destroy(faultDialogs.remove(own));
+    }
+
+    @Override
+    public void couldntStart(ApplicationKind kind, FaultReport report) {
+        execute(() -> {
+            List<FailureWindow.Action> actions = new ArrayList<>();
+            actions.add(details(kind, report));
+            actions.add(new FailureWindow.Action("Close", () -> { }));
+            FailureWindow.open(desktop, kind, kind.displayName(), report.title(), report.reason(), actions);
+        });
+    }
+
+    /** One box an application: a second failure brings the open one forward. A desktop with no document reports nothing. */
+    @Override
+    public void reportFailure(@Nullable ApplicationKind kind, String title, String message, @Nullable Throwable cause) {
+        UIDocument document = desktop.document();
+        if (document == null) return;
+        document.execute(() -> {
+            String id = kind == null ? null : kind.id();
+            WindowFrame open = id == null ? null : failureWindows.get(id);
+            if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) {
+                desktop.windowManager().activateByUser(open);
+                return;
+            }
+            WindowFrame box = FailureWindow.open(desktop, kind, title, message, cause);
+            if (id != null) {
+                failureWindows.put(id, box);
+                box.onDestroyed.connect(() -> failureWindows.remove(id, box));
+            }
+        });
+    }
+
+    @Override
+    public void execute(Runnable work) {
+        UIDocument shell = desktop.document();
+        if (shell == null) work.run();
+        else shell.execute(work);
+    }
+
+    // ── The launch gestures ─────────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Launches {@code kind} as a click on Start, a pin or a key does: behind its starting window when it opts in to one
+     * ({@link ApplicationKind#startingWindow}), which opens on this frame while the application builds into it;
+     * otherwise built and activated now.
+     *
+     * <ul>
+     *   <li>A single-instance kind already running is brought forward, with no window.</li>
+     *   <li>A kind that cannot start here (no factory, no server it needs) is refused at once, with no window.</li>
+     *   <li>Closing the starting window before the build cancels the launch.</li>
+     * </ul>
+     */
+    public void launchInStartingWindow(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+        ApplicationRegistry applications = runtime.applications();
+        applications.bootstrap();
+        boolean runsAlready = kind.isSingleInstance() && !applications.running(kind).isEmpty();
+        boolean refused = kind.factory() == null || (kind.requiresConnection() && workspace == null)
+                || runtime.config() == null;
+        UIDocument document = desktop.document();
+        if (!kind.hasStartingWindow() || runsAlready || refused || document == null) {
+            Application launched = applications.launch(kind, workspace);
+            if (launched != null) launched.activate();
+            return;
+        }
+        if (desktop.isStarting(kind)) {
+            desktop.windowManager().activate(desktop.openStartingWindow(kind));
+            return;
+        }
+        WindowFrame starter = desktop.openStartingWindow(kind);
+        boolean[] launched = {false};
+        Connection[] waiting = {Connection.DISCONNECTED};
+        // ON THE DESKTOP, AGAIN ON EVERY CONNECT: a hook goes with its node, so one on the starter died with a minimise.
+        waiting[0] = desktop.whileConnected(() -> {
+            UIDocument at = desktop.document();
+            if (launched[0] || at == null) return Connection.DISCONNECTED;
+            boolean[] stopped = {false};
+            int[] frames = {0};
+            long asked = System.nanoTime();
+            at.animation().every(desktop, delta -> {
+                if (stopped[0] || launched[0]) return false;
+                if (!desktop.isStarting(kind)) {
+                    launched[0] = true;
+                    waiting[0].disconnect();
+                    return false;
+                }
+                // FLYING TO THE TASKBAR: the build replaces this window, and replacing it mid-flight cuts the flight
+                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return true;
+                boolean away = starter.state() == WindowState.HIDDEN;
+                // ITS MARK ON SCREEN WHOLE BEFORE THE BUILD, which holds this document while it runs
+                boolean shown = away || ++frames[0] >= STARTING_FRAMES && StartingMark.settled(starter);
+                if (!shown && System.nanoTime() - asked < STARTING_LONGEST_NANOS) return true;
+                launched[0] = true;
+                waiting[0].disconnect();
+                if (!desktop.isStarting(kind)) return false;
+                Application application = applications.launch(kind, workspace);
+                if (desktop.isStarting(kind)) {
+                    AppWindow main = application == null ? null : mainOf(application);
+                    desktop.endStartingWindow(kind, main == null ? null : main.frame());
+                }
+                if (application != null && !away) application.activate();
+                return false;
+            });
+            return () -> stopped[0] = true;
+        });
+    }
+
+    /**
+     * Brings back the application if it runs, and launches it behind a starting window if not: what a key bound to it,
+     * or a click on its button, means. Of several running, the one whose window was active most recently.
+     *
+     * @return the instance brought back, or null when one was launched, since it builds a frame later
+     */
+    @Nullable
+    public Application activateOrLaunch(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+        Application recent = null;
+        int best = Integer.MAX_VALUE;
+        List<WindowFrame> mru = desktop.windowManager().registry().mruOrder();
+        for (Application live : runtime.applications().running(kind)) {
+            AppWindow main = mainOf(live);
+            int at = main == null ? -1 : mru.indexOf(main.frame());
+            if (recent == null || (at >= 0 && at < best)) {
+                recent = live;
+                if (at >= 0) best = at;
+            }
+        }
+        if (recent == null) {
+            launchInStartingWindow(kind, workspace);
+            return null;
+        }
+        recent.activate();
+        return recent;
+    }
+
+    /**
+     * The primary application with a window: the running one, else launched now. What a host's "open the editor" key
+     * asks for before it raises the window.
+     *
+     * <ul>
+     *   <li>Null when no primary is installed, or it refused to launch yet: a host retries next frame.</li>
+     *   <li>Launches nothing when one runs, so a second key press raises rather than duplicates.</li>
+     * </ul>
+     */
+    @Nullable
+    public Application openPrimary(@Nullable WorkspaceClient workspace) {
+        ApplicationKind kind = runtime.applications().primary();
+        if (kind == null) return null;
+        for (Application live : runtime.applications().running(kind)) {
+            if (mainOf(live) != null) return live;
+        }
+        Application launched;
+        try {
+            launched = runtime.applications().launch(kind, workspace);
+        } catch (RuntimeException refused) {
+            CrystalGuiCore.LOGGER.debug("[cgui] '{}' cannot launch yet", kind.id(), refused);
+            return null;
+        }
+        return launched == null || mainOf(launched) == null ? null : launched;
+    }
+
+    /** A value drag from {@code from}'s application released on the bare desktop: its resources open there. */
+    void openDropped(AppDocument from, Object payload) {
+        DraggedResources dragged = TransferData.find(payload, DraggedResources.class);
+        Application source = runtime.applications().applicationOf(from);
+        if (dragged == null || source == null) return;
+        runtime.applications().openDropped(source, dragged.resources());
+    }
+
+    /** A value drag released on {@code target}'s window that no element took: the application is offered its resources. */
+    void offerDropped(AppDocument target, Object payload) {
+        DraggedResources dragged = TransferData.find(payload, DraggedResources.class);
+        Application receiver = runtime.applications().applicationOf(target);
+        if (dragged == null || receiver == null) return;
+        target.execute(() -> {
+            for (Resource resource : dragged.resources()) receiver.open(resource);
+        });
+    }
+
+    // ── The watch ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    private void watch() {
+        if (watching) return;
+        watching = true;
+        desktop.everyFrame(delta -> {
+            check(System.nanoTime());
+            return true;
+        });
+    }
+
+    /**
+     * Once a frame: dims the windows of a document that does not answer and offers its box, climbs the close ladder of
+     * one being closed, and finishes a close that has ended.
+     */
+    public void check(long now) {
+        for (Map.Entry<AppDocument, Application> entry : new ArrayList<>(watched.entrySet())) {
+            AppDocument document = entry.getKey();
+            Application application = entry.getValue();
+            for (Throwable cause; (cause = document.pollFault()) != null; ) fault(document, application, cause, now);
+            AppHealth health = document.health();
+            if (health.step(now)) {
+                if (health.state() == AppHealth.State.NOT_RESPONDING) document.hungSince(now);
+                document.showHealth();
+            }
+            if (health.state() == AppHealth.State.NOT_RESPONDING && !health.isPatient()
+                    && document.hungFor(now) >= AppHealth.HANG_NANOS) {
+                showNotResponding(document, application);
+            }
+            if (health.state() == AppHealth.State.RESPONDING) {
+                WindowFrame box = hangDialogs.remove(document);
+                if (box != null && box.state() != WindowState.DESTROYED) box.requestClose();
+                document.showHealth();
+            }
+            if (health.ended()) finishClose(document, application);
+        }
+    }
+
+    /** The Not responding box for {@code document}: End Process or Wait. One a document. */
+    private void showNotResponding(AppDocument document, Application application) {
+        if (document.health().state() != AppHealth.State.NOT_RESPONDING) return;
+        WindowFrame open = hangDialogs.get(document);
+        if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) {
+            desktop.windowManager().activateByUser(open);
+            return;
+        }
+        FaultReport report = document.health().report();
+        ApplicationKind kind = application.kind();
+        String name = kind.displayName();
+        // WINDOWS' WORDING; the stack is for the log below, which means nothing to the person at the box.
+        WindowFrame box = FailureWindow.open(desktop, kind, name, name + " is not responding.",
+                "The program may respond again if you wait.\nDo you want to end this process?", List.of(
+                        new FailureWindow.Action("End Process", () -> document.health().close(System.nanoTime())),
+                        new FailureWindow.Action("Wait", () -> document.health().patient())));
+        centreOver(box, application);
+        hangDialogs.put(document, box);
+        if (report != null) CrystalGuiCore.LOGGER.warn("[cgui] {}", report.text());
+    }
+
+    /**
+     * An exception escaped {@code document}'s frame, a window's build or handler: its windows stay, dimmed, and the box
+     * offers Details or Close. A third fault of the kind within a minute is titled "keeps stopping".
+     */
+    private void fault(AppDocument document, Application application, Throwable cause, long now) {
+        if (document.isStoppedWorking()) return;
+        ApplicationKind kind = application.kind();
+        FaultReport report = FaultReport.of(FaultReport.Kind.STOPPED, kind.displayName(), cause);
+        if (runtime.applications().recordFault(kind.id(), now) >= ApplicationRegistry.LOOP_FAULTS) {
+            report = report.as(FaultReport.Kind.KEEPS_STOPPING);
+        }
+        document.stoppedWorking();
+        CrystalGuiCore.LOGGER.error("[cgui] {}", report.text());
+        List<FailureWindow.Action> actions = new ArrayList<>();
+        actions.add(details(kind, report));
+        actions.add(new FailureWindow.Action("Close", () -> document.health().close(System.nanoTime())));
+        WindowFrame box = FailureWindow.open(desktop, kind, kind.displayName(), report.title(), report.reason(), actions);
+        centreOver(box, application);
+        faultDialogs.put(document, box);
+    }
+
+    /** The ladder ended: the application's windows go and it is taken off the list. */
+    private void finishClose(AppDocument document, Application application) {
+        destroy(hangDialogs.remove(document));
+        destroy(faultDialogs.remove(document));
+        for (WindowFrame frame : new ArrayList<>(document.frames())) frame.dismiss();
+        watched.remove(document);
+        runtime.applications().forget(application);
+    }
+
+    /** The Details button: a second box with the report's top lines, and Copy for the whole of it. */
+    private FailureWindow.Action details(ApplicationKind kind, FaultReport report) {
+        return FailureWindow.Action.opening("Details", () -> {
+            String text = report.text();
+            // THE FONT HAS NO TAB GLYPH: it draws as a box and ends the line's wrap opportunities.
+            String[] lines = text.replace("\t", "  ").split("\n");
+            int first = lines.length > 0 && lines[0].equals(report.title()) ? 1 : 0;
+            int last = Math.min(lines.length, first + DETAIL_LINES);
+            StringBuilder shown = new StringBuilder();
+            for (int i = first; i < last; i++) shown.append(lines[i]).append('\n');
+            if (lines.length > last) shown.append("... ").append(lines.length - last).append(" more");
+            FailureWindow.openReport(desktop, kind, kind.displayName(), report.title(), shown.toString(), List.of(
+                    new FailureWindow.Action("Copy", () -> CgHostThread.CLIENT.run(() -> CgClipboard.set(text))),
+                    new FailureWindow.Action("Close", () -> { })));
+        });
+    }
+
+    /** A message about {@code application} opens on its main window, not the middle of the desktop. */
+    private static void centreOver(WindowFrame box, Application application) {
+        AppWindow main = mainOf(application);
+        if (main != null && main.frame() != null) box.setCentreOver(main.frame());
+    }
+
+    /** The desktop's window of {@code application}'s main window, or null when it has none here. */
+    @Nullable
+    public static AppWindow mainOf(Application application) {
+        return application.mainWindow() instanceof AppWindow window ? window : null;
+    }
+
+    private static void destroy(@Nullable WindowFrame box) {
+        if (box != null && box.state() != WindowState.DESTROYED) box.destroy();
+    }
+}

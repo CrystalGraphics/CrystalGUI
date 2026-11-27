@@ -8,7 +8,7 @@ import com.crystalgui.core.notify.NotificationGroups;
 import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.Application;
+import com.crystalgui.application.Application;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 

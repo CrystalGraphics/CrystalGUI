@@ -1,7 +1,7 @@
 package com.crystalgui.desktop.manager;
 
 import com.crystalgui.core.window.WindowState;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.SnapZones;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.window.WindowRegistry;

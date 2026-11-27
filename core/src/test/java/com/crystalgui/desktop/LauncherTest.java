@@ -1,8 +1,10 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.taskbar.Taskbar;
@@ -44,7 +46,7 @@ public class LauncherTest extends UiDocumentTestBase {
                 .keywords(keywords)
                 .launch(context -> {
                     WindowFrame frame = new WindowFrame(name);
-                    context.desktop().addWindow(frame);
+                    AppWindows.of(context).desktop().addWindow(frame);
                     return new Stub(id, name, frame);
                 });
     }

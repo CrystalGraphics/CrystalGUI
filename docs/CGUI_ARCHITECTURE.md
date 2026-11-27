@@ -87,11 +87,18 @@ com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(documen
   .switcher                    WindowSwitcher: Mod+Tab, MRU order, live thumbnails
   .launcher                    LauncherButton, Launcher (the ApplicationRegistry rendered and searched); names no
                                application
-  .app                         ApplicationKinds (the ServiceLoader SPI), ApplicationKind (the manifest: id, name, icon,
-                               keywords, files opened, singleInstance, launch, autostart), Application (a running
-                               instance; dispose is quitting), ApplicationRegistry (per Desktop), AppContext (windows(),
-                               storage, cache, files), AppWindows / AppWindow / WindowSpec (an application asks for a
+  .app                         DesktopApplicationHost (how a desktop shows its runtime's applications: their documents,
+                               the Not responding and Stopped working boxes, starting windows, activateOrLaunch),
+                               AppDocument, AppWindows.of(app) / AppWindow / WindowSpec (an application asks for a
                                window and never builds a frame)
+
+com.crystalgui.application     The application runtime, apart from where it is shown; names no desktop type
+  (root)                       ApplicationRuntime (one per shell, ApplicationRuntime.of(document): stores, services,
+                               notifications, failures, the connection; server() on a dedicated server),
+                               ApplicationRegistry (kinds and running instances), ApplicationKinds (the ServiceLoader
+                               SPI), ApplicationKind (the manifest), Application (a running instance; dispose is
+                               quitting), AppContext (kind, runtime, storage, cache, services), ApplicationHost (what
+                               shows them), ApplicationDocument, ApplicationWindow, FaultReport
 
 com.crystalgraphics.platform   CrystalGraphics' platform SPI, consumed here
   (root)                       CgPlatform, CgPlatformService (the closed bundle a loader registers), CgService (an open

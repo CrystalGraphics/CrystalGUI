@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
 import java.util.Locale;
 
 import com.crystalgraphics.harness.FrameInfo;
@@ -34,7 +36,7 @@ public final class GameGalleryScene implements InteractiveSceneLifecycle {
             Desktop desktop = CgUiScreen.desktop();
             GameGallery.Instance gallery = desktop == null ? null : GameGallery.openOn(desktop);
             if (gallery == null) return;
-            if (maximised) gallery.mainWindow().maximise();
+            if (maximised) DesktopApplicationHost.mainOf(gallery).maximise();
             gallery.withPanel(panel -> {
                 if (run) panel.runChecks();
                 panel.show(page);

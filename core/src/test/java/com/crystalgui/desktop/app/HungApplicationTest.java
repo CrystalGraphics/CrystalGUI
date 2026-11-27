@@ -1,5 +1,9 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.AppContext;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -71,7 +75,7 @@ public class HungApplicationTest extends UiDocumentTestBase {
             this.kind = kind;
             UIElement content = new UIElement();
             content.layout(l -> l.width(80f).height(60f));
-            main = context.windows().open(WindowSpec.titled("Pad").content(content).size(300, 200).at(20, 20));
+            main = AppWindows.of(context).open(WindowSpec.titled("Pad").content(content).size(300, 200).at(20, 20));
         }
 
         @Override
@@ -110,12 +114,12 @@ public class HungApplicationTest extends UiDocumentTestBase {
         animationsWere = WindowAnimator.isEnabled();
         WindowAnimator.setEnabled(false);
         withDefaultStyles();
-        desktop = Desktop.of(document).useStorage(Files.createTempDirectory("hung"));
+        desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("hung"));
         kind = ApplicationKind.of("test:hung", "Hung").standalone().separateDocument()
                 .launch(context -> new Pad(context, kind));
         desktop.applications().install(kind);
         probe = new Probe();
-        desktop.applications().useDocuments(k -> {
+        desktop.applicationHost().useDocuments(k -> {
             UIDocument own = new UIDocument();
             own.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
             own.useTopLayer(new PopupLayer());
@@ -133,19 +137,19 @@ public class HungApplicationTest extends UiDocumentTestBase {
     }
 
     private WindowFrame mainFrame() {
-        return running.mainWindow().frame();
+        return DesktopApplicationHost.mainOf(running).frame();
     }
 
     @Test
     public void aDocumentWithInputWaitingForFiveSecondsIsDimmedAndOffersItsDialog() {
         long now = System.nanoTime();
         application.mouse(new CgSystemInput.Mouse.Event(5, 5, 0, 0, -1, false, 0f, 0L));
-        desktop.applications().check(now + SECOND);
+        desktop.applicationHost().check(now + SECOND);
         assertFalse(mainFrame().isGhosted());
-        desktop.applications().check(now + 6 * SECOND);
+        desktop.applicationHost().check(now + 6 * SECOND);
         assertTrue("dimmed", mainFrame().isGhosted());
         int windows = desktop.windowManager().registry().windows().size();
-        desktop.applications().check(now + 12 * SECOND);
+        desktop.applicationHost().check(now + 12 * SECOND);
         assertEquals("its dialog opened", windows + 1, desktop.windowManager().registry().windows().size());
     }
 
@@ -153,9 +157,9 @@ public class HungApplicationTest extends UiDocumentTestBase {
     public void aCommitRestoresIt() {
         long now = System.nanoTime();
         application.mouse(new CgSystemInput.Mouse.Event(5, 5, 0, 0, -1, false, 0f, 0L));
-        desktop.applications().check(now + 6 * SECOND);
+        desktop.applicationHost().check(now + 6 * SECOND);
         application.committed();
-        desktop.applications().check(now + 7 * SECOND);
+        desktop.applicationHost().check(now + 7 * SECOND);
         assertFalse(mainFrame().isGhosted());
     }
 
@@ -163,12 +167,12 @@ public class HungApplicationTest extends UiDocumentTestBase {
     public void closingClimbsTheLadderAndTakesTheApplicationOff() {
         long now = System.nanoTime();
         application.mouse(new CgSystemInput.Mouse.Event(5, 5, 0, 0, -1, false, 0f, 0L));
-        desktop.applications().check(now + 6 * SECOND);
+        desktop.applicationHost().check(now + 6 * SECOND);
         application.health().close(now + 6 * SECOND);
         assertEquals("rung 1", 1, probe.aborted);
-        desktop.applications().check(now + 9 * SECOND);
+        desktop.applicationHost().check(now + 9 * SECOND);
         assertEquals("rung 3 after two seconds", 1, probe.abandoned);
-        desktop.applications().check(now + 10 * SECOND);
+        desktop.applicationHost().check(now + 10 * SECOND);
         assertFalse("off the running list", desktop.applications().running().contains(running));
         assertEquals("its window is gone", WindowState.DESTROYED, mainFrame().state());
     }

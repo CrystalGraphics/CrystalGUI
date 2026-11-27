@@ -114,7 +114,7 @@ import com.crystalgui.text.lang.ProjectSourcesRegistry;
  * <p>What it is <em>not</em> is a product. It ships no tool windows and no panels of its own: the project
  * tree, Problems, Notifications and the Inspector are all {@link WorkbenchExtension}s, and
  * {@code new Workbench(workspace, List.of())} is a perfectly good workbench with none of them that will
- * still open a file. An {@link com.crystalgui.desktop.app.ApplicationKind} names the ids it wants and
+ * still open a file. An {@link com.crystalgui.application.ApplicationKind} names the ids it wants and
  * gets those.</p>
  *
  * <p>You normally get one from {@code WorkbenchApplication}. Extensions never name this class - they are

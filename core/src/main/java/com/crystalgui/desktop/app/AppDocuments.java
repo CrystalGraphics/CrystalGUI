@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+
 /**
  * What builds an application's document: the host that frames documents implements it and hands it to the registry.
  * A desktop without one runs every application in its own document, as a test does.

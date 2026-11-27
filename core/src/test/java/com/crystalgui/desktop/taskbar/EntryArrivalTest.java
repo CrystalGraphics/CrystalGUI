@@ -1,11 +1,13 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -22,7 +24,7 @@ public class EntryArrivalTest extends UiDocumentTestBase {
         return kind.launch(context -> {
             WindowFrame frame = new WindowFrame(name);
             frame.setApplication(kind);
-            context.desktop().addWindow(frame);
+            AppWindows.of(context).desktop().addWindow(frame);
             return new Stub(kind, frame);
         });
     }

@@ -1,5 +1,7 @@
 package com.crystalgui.gauntlet;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
 import com.crystalgui.screen.UiScale;
 import com.crystalgui.screen.CgUiScreen;
 import java.util.List;
@@ -19,7 +21,7 @@ import com.crystalgraphics.platform.service.CgGameSession;
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.Application;
+import com.crystalgui.application.Application;
 import com.crystalgui.desktop.window.SystemMenu;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.Resource;
@@ -272,7 +274,7 @@ public final class DesktopScriptTest extends CgGauntletController {
                 }
                 say("opening " + JAVA_PROBE_FILE);
                 // ON THE EDITOR'S OWN DOCUMENT: its services belong to that sequence, not the desktop's.
-                CgUiScreen.application().mainWindow().execute(() -> workbench.editors().open(Resource.parse(JAVA_PROBE_FILE)));
+                DesktopApplicationHost.mainOf(CgUiScreen.application()).execute(() -> workbench.editors().open(Resource.parse(JAVA_PROBE_FILE)));
                 step = Step.SHOOT_JAVA;
                 // The open is a round trip to the workspace, and the first analysis has to open an
                 // engine band before it can answer anything.

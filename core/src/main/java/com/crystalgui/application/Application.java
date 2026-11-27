@@ -1,4 +1,4 @@
-package com.crystalgui.desktop.app;
+package com.crystalgui.application;
 
 import javax.annotation.Nullable;
 
@@ -46,8 +46,8 @@ public interface Application extends Disposable {
     /** The manifest this was launched from. */
     ApplicationKind kind();
 
-    /** The window this application IS. Never null: an application with no window is not running. */
-    AppWindow mainWindow();
+    /** The window this application IS, of its host's own type. Never null: an application with no window is not running. */
+    ApplicationWindow mainWindow();
 
     /**
      * Opens {@code resource} in this instance.

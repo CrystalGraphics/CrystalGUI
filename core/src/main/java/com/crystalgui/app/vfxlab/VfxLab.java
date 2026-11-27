@@ -1,5 +1,7 @@
 package com.crystalgui.app.vfxlab;
 
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgraphics.render.scene.renderer.CgSceneRenderer;
 import com.crystalgraphics.render.view.CgView;
 import com.crystalgraphics.render.scene.component.CgMeshComponent;
@@ -30,11 +32,11 @@ import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.property.Property;
 import com.crystalgraphics.job.CgHostThread;
-import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.desktop.app.WindowSpec;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
@@ -353,7 +355,7 @@ public class VfxLab extends UIElement {
         private double seconds;
 
         Instance(AppContext app) {
-            window = app.windows().open(WindowSpec.titled("VFX Lab").key(WINDOW_KEY).content(lab));
+            window = AppWindows.of(app).open(WindowSpec.titled("VFX Lab").key(WINDOW_KEY).content(lab));
             // On the world's clock: an effect plays as fast as the world it is in, and holds while it is paused
             frames = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, "crystalgui:vfx-lab", dt -> {
                 seconds += dt;

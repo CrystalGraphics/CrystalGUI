@@ -1,0 +1,77 @@
+package com.crystalgui.application;
+
+import javax.annotation.Nullable;
+
+import com.crystalgui.core.CrystalGuiCore;
+
+/**
+ * Where a runtime's applications are shown: what the {@link ApplicationRuntime} asks whenever showing is involved. The
+ * runtime decides what runs and what failed; its host makes the documents, watches them, and draws the boxes.
+ *
+ * <pre>{@code
+ * ApplicationRuntime runtime = new ApplicationRuntime();
+ * runtime.useHost(myHost);          // the desktop installs itself; a runtime with none logs what it would show
+ * }</pre>
+ *
+ * <ul>
+ *   <li>Every call comes on the host's thread ({@link #execute}), but {@link #reportFailure}, which any thread may
+ *       cause.</li>
+ *   <li>{@link #NONE} is a dedicated server's, and a runtime's until a host is installed: no documents, failures
+ *       logged.</li>
+ * </ul>
+ */
+public interface ApplicationHost {
+
+    /** A document of its own for an application of {@code kind}, or null to build it on the host's thread. */
+    @Nullable
+    ApplicationDocument openDocument(ApplicationKind kind);
+
+    /**
+     * {@code application} was built and is running. The host shows it, watches {@code document}, and calls {@code quit}
+     * once its main window is gone.
+     */
+    void launched(Application application, @Nullable ApplicationDocument document, Runnable quit);
+
+    /** {@code application} is off the list: what the host still shows for it goes. */
+    void forgotten(Application application, @Nullable ApplicationDocument document);
+
+    /** The launch of {@code kind} threw; the box, the notice or the log line that says so. */
+    void couldntStart(ApplicationKind kind, FaultReport report);
+
+    /** Something failed that someone should hear of: the box with {@code title} and {@code message}. Any thread. */
+    void reportFailure(@Nullable ApplicationKind kind, String title, String message, @Nullable Throwable cause);
+
+    /** Runs {@code work} on the host's thread: at once when there is none. */
+    void execute(Runnable work);
+
+    /** No host: nothing shown, failures logged. */
+    ApplicationHost NONE = new ApplicationHost() {
+        @Override
+        public ApplicationDocument openDocument(ApplicationKind kind) {
+            return null;
+        }
+
+        @Override
+        public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
+        }
+
+        @Override
+        public void forgotten(Application application, @Nullable ApplicationDocument document) {
+        }
+
+        @Override
+        public void couldntStart(ApplicationKind kind, FaultReport report) {
+            CrystalGuiCore.LOGGER.error("[cgui] {}", report.text());
+        }
+
+        @Override
+        public void reportFailure(@Nullable ApplicationKind kind, String title, String message, @Nullable Throwable cause) {
+            CrystalGuiCore.LOGGER.error("[cgui] {}: {}", title, message, cause);
+        }
+
+        @Override
+        public void execute(Runnable work) {
+            work.run();
+        }
+    };
+}

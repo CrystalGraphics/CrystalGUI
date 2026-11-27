@@ -2,7 +2,7 @@ package com.crystalgui.app.crystaleditor;
 
 import java.util.List;
 
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.example.notes.NotesKind;
 import com.crystalgui.app.shadergraph.ShaderGraphContribution;

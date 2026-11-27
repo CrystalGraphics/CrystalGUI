@@ -1,7 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
 import com.crystalgui.core.signal.Signal;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 
 import javax.annotation.Nullable;
 

@@ -7,7 +7,7 @@ import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.dialog.FailureWindow;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.dom.UIDocument;

@@ -1,4 +1,4 @@
-package com.crystalgui.desktop.app;
+package com.crystalgui.application;
 
 /**
  * The seam a jar declares its applications through — implement it and the desktop lists your product.
@@ -18,7 +18,7 @@ package com.crystalgui.desktop.app;
  * }
  * }</pre>
  *
- * <p>then name it in {@code META-INF/services/com.crystalgui.desktop.app.ApplicationKinds}. It needs a
+ * <p>then name it in {@code META-INF/services/com.crystalgui.application.ApplicationKinds}. It needs a
  * public no-argument constructor, which is {@code ServiceLoader}'s rule. A service that throws costs its
  * own products and nothing else — the desktop still comes up.</p>
  *

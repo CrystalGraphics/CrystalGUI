@@ -3,7 +3,7 @@ package com.crystalgui.app.screens;
 import com.crystalgraphics.mc.render.label.CgLabelPicture;
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
 import com.crystalgui.screen.ScreenKind;

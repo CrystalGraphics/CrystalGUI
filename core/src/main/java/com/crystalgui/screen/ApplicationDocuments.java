@@ -8,7 +8,7 @@ import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.AppDocuments;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.app.PopupLayer;
 import com.crystalgui.render.CgUiPaintContext;

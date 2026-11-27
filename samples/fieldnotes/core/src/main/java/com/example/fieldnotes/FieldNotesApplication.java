@@ -1,8 +1,8 @@
 package com.example.fieldnotes;
 
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.app.LaunchContext;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.Resource;

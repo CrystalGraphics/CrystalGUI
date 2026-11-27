@@ -2,7 +2,7 @@ package com.crystalgui.app.screens;
 
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.desktop.app.ApplicationKind;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ScreenKind;
 import com.crystalgui.style.sheet.StyleSheet;

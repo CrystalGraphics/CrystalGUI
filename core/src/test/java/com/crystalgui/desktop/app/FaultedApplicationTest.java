@@ -1,5 +1,10 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.application.ApplicationRegistry;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -66,7 +71,7 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
             this.kind = kind;
             UIElement content = new UIElement();
             content.layout(l -> l.width(80f).height(60f));
-            main = context.windows().open(WindowSpec.titled("Pad").content(content).size(300, 200).at(20, 20));
+            main = AppWindows.of(context).open(WindowSpec.titled("Pad").content(content).size(300, 200).at(20, 20));
         }
 
         @Override
@@ -106,14 +111,14 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
         WindowAnimator.setEnabled(false);
         failsToStart = null;
         withDefaultStyles();
-        desktop = Desktop.of(document).useStorage(Files.createTempDirectory("faulted"));
+        desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("faulted"));
         kind = ApplicationKind.of("test:faulted", "Faulty").standalone().separateDocument().launch(context -> {
             if (failsToStart instanceof Error error) throw error;
             if (failsToStart instanceof RuntimeException failed) throw failed;
             return new Pad(context, kind);
         });
         desktop.applications().install(kind);
-        desktop.applications().useDocuments(k -> {
+        desktop.applicationHost().useDocuments(k -> {
             UIDocument own = new UIDocument();
             own.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
             own.useTopLayer(new PopupLayer());
@@ -153,8 +158,8 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
     public void anExceptionFromTheDocumentDimsItsWindowAndShowsTheBox() {
         int before = windows();
         application.fault(new IllegalStateException("no shader"));
-        desktop.applications().check(System.nanoTime());
-        assertTrue("dimmed", running.mainWindow().frame().isGhosted());
+        desktop.applicationHost().check(System.nanoTime());
+        assertTrue("dimmed", DesktopApplicationHost.mainOf(running).frame().isGhosted());
         assertEquals("its box opened", before + 1, windows());
         assertTrue("names the application", titled("Faulty has stopped working"));
     }
@@ -162,7 +167,7 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
     @Test
     public void theBoxOpensCentredOnTheApplicationsWindow() {
         application.fault(new IllegalStateException("no shader"));
-        desktop.applications().check(System.nanoTime());
+        desktop.applicationHost().check(System.nanoTime());
         frame();
         frame();
         WindowFrame box = null;
@@ -170,7 +175,7 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
             if (each.hasClass(FailureWindow.CLASS)) box = each;
         }
         assertTrue(box != null);
-        var over = running.mainWindow().frame().box();
+        var over = DesktopApplicationHost.mainOf(running).frame().box();
         var at = box.box();
         assertEquals("horizontally", over.x() + over.width() / 2f, at.x() + at.width() / 2f, 1f);
         assertEquals("vertically", over.y() + over.height() / 2f, at.y() + at.height() / 2f, 1f);
@@ -179,16 +184,16 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
     @Test
     public void aSecondFaultWhileTheBoxIsOpenIsNotAnotherBox() {
         application.fault(new IllegalStateException("one"));
-        desktop.applications().check(System.nanoTime());
+        desktop.applicationHost().check(System.nanoTime());
         int shown = windows();
         application.fault(new IllegalStateException("two"));
-        desktop.applications().check(System.nanoTime());
+        desktop.applicationHost().check(System.nanoTime());
         assertEquals(shown, windows());
     }
 
     @Test
     public void aLaunchThatThrowsShowsCouldntStartAndLeavesNoApplication() {
-        desktop.applications().launch(kind, (WorkspaceClient) null).mainWindow().frame().requestClose();
+        DesktopApplicationHost.mainOf(desktop.applications().launch(kind, (WorkspaceClient) null)).frame().requestClose();
         failsToStart = new IllegalStateException("no shader");
         int running = desktop.applications().running().size();
         assertNull(desktop.applications().launch(ApplicationKind.of("test:other", "Other").standalone()
@@ -228,11 +233,11 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
         for (int i = 0; i < 3; i++) {
             AppDocument document = application;
             document.fault(new IllegalStateException("loop " + i));
-            desktop.applications().check(System.nanoTime());
+            desktop.applicationHost().check(System.nanoTime());
             if (i < 2) {
                 assertTrue(titled("Faulty has stopped working"));
                 document.health().close(System.nanoTime());
-                desktop.applications().check(System.nanoTime());
+                desktop.applicationHost().check(System.nanoTime());
                 running = desktop.applications().launch(kind, (WorkspaceClient) null);
                 frame();
             }

@@ -1,5 +1,9 @@
 package com.crystalgui.app.frameprofiler;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
+import com.crystalgui.desktop.app.AppWindows;
+
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
@@ -7,11 +11,11 @@ import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.app.Application;
-import com.crystalgui.desktop.app.ApplicationKind;
-import com.crystalgui.desktop.app.AppContext;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.Application;
+import com.crystalgui.application.Application;
 import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.fs.client.WorkspaceClient;
 import java.util.Iterator;
@@ -70,7 +74,7 @@ public final class FrameProfiler {
                     Desktop desktop = source == null ? null : Desktop.ifPresent(source.document());
                     if (desktop == null) return;
                     Iterator<Application> running = desktop.applications().running(KIND).iterator();
-                    AppWindow open = running.hasNext() ? running.next().mainWindow() : null;
+                    AppWindow open = running.hasNext() ? DesktopApplicationHost.mainOf(running.next()) : null;
                     if (open != null && open.isActive()) open.close();
                     else openOn(desktop);
                 })
@@ -131,7 +135,7 @@ public final class FrameProfiler {
             .standalone()
             // BEFORE THE FIRST FRAME, whether or not the window is ever opened: the ring's size and
             // "record from launch" are only worth anything if they apply before anything is recorded.
-            .autostart(context -> ProfilerSettings.of(context.desktop()).atLaunch())
+            .autostart(context -> ProfilerSettings.of(context.runtime()).atLaunch())
             .launch(Instance::new);
 
     /**
@@ -152,7 +156,7 @@ public final class FrameProfiler {
     @Nullable
     public static AppWindow openOn(Desktop desktop) {
         Application running = desktop.applications().launch(KIND, (WorkspaceClient) null);
-        return running == null ? null : running.mainWindow();
+        return running == null ? null : DesktopApplicationHost.mainOf(running);
     }
 
     /** One running profiler. */
@@ -163,8 +167,8 @@ public final class FrameProfiler {
         Instance(AppContext app) {
             long opening = CgTrace.stamp(UiTrace.FLOW);
             // THE SAME FILE A LAUNCH READS, for a window opened by key rather than through the registry.
-            FrameProfilerPanel panel = new FrameProfilerPanel(ProfilerSettings.of(app.desktop()));
-            window = app.windows().open(WindowSpec.titled("Frame Profiler").key(WINDOW_KEY).content(panel));
+            FrameProfilerPanel panel = new FrameProfilerPanel(ProfilerSettings.of(app.runtime()));
+            window = AppWindows.of(app).open(WindowSpec.titled("Frame Profiler").key(WINDOW_KEY).content(panel));
             // THE GEAR, left of the pin: the settings are the window's own, so they are reached from its
             // caption rather than from a menu this window does not have.
             AppWindow.CaptionAction gear = window.addSettingsAction(panel::toggleSettings);
