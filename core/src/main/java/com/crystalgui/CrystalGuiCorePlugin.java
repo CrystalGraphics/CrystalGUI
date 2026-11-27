@@ -29,6 +29,7 @@ import com.crystalgui.workbench.extension.NotificationsExtension;
 import com.crystalgui.workbench.extension.PresenceExtension;
 import com.crystalgui.workbench.extension.ProblemsExtension;
 import com.crystalgui.workbench.extension.ProjectExtension;
+import com.crystalgui.app.screens.InventoryScreen;
 
 /**
  * What CrystalGUI's own jar adds: its applications, its element tags by layer, and its surface and workbench
@@ -51,7 +52,8 @@ public final class CrystalGuiCorePlugin implements CrystalGuiPlugin {
                 .application(MachineExample.KIND)
                 .application(ScreenExample.KIND)
                 .application(GameGallery.KIND)
-                .application(FrameProfiler.KIND);
+                .application(FrameProfiler.KIND)
+                .application(InventoryScreen.KIND);
 
         add.elements(Widgets::new)
                 .elements(ChromeKinds::new)

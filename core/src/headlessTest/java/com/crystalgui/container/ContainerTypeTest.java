@@ -28,11 +28,11 @@ public class ContainerTypeTest {
     }
 
     private static ContainerType grinder() {
-        return ContainerType.builder(id())
+        return ContainerType.define(id())
                 .group("input", 1).accepts(stack -> !stack.item().equals("minecraft:stone"))
                 .group("output", 1).accepts(ContainerType.NOTHING)
                 .playerInventory()
-                .register();
+                .build();
     }
 
     @Test
@@ -60,7 +60,7 @@ public class ContainerTypeTest {
 
     @Test
     public void theGroupSizedAtOpenTakesWhatTheOthersLeave() {
-        ContainerType pack = ContainerType.builder(id()).group("pack", ContainerType.AT_OPEN).playerInventory().register();
+        ContainerType pack = ContainerType.define(id()).group("pack", ContainerType.AT_OPEN).playerInventory().build();
         ContainerType.Layout layout = pack.layout(36 + 18);
         assertEquals(18, layout.count(0));
         assertEquals(18, layout.slot(ContainerType.PLAYER, 0));
@@ -71,13 +71,13 @@ public class ContainerTypeTest {
     @Test
     public void aSecondGroupSizedAtOpenOrTwiceNamedIsRefused() {
         try {
-            ContainerType.builder(id()).group("a", ContainerType.AT_OPEN).group("b", ContainerType.AT_OPEN);
+            ContainerType.define(id()).group("a", ContainerType.AT_OPEN).group("b", ContainerType.AT_OPEN);
             fail("two groups sized at open");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("a and b"));
         }
         try {
-            ContainerType.builder(id()).group("a", 1).group("a", 2);
+            ContainerType.define(id()).group("a", 1).group("a", 2);
             fail("a group twice");
         } catch (IllegalArgumentException expected) {
             assertTrue(expected.getMessage().contains("group a twice"));
@@ -87,9 +87,9 @@ public class ContainerTypeTest {
     @Test
     public void registeringAnIdTwiceIsRefused() {
         String id = id();
-        ContainerType.builder(id).group("a", 1).register();
+        ContainerType.define(id).group("a", 1).build();
         try {
-            ContainerType.builder(id).group("a", 1).register();
+            ContainerType.define(id).group("a", 1).build();
             fail("registered twice");
         } catch (IllegalStateException expected) {
             assertTrue(expected.getMessage().contains(id));
@@ -105,23 +105,23 @@ public class ContainerTypeTest {
 
     @Test
     public void thePlayersStackGoesToEachGroupThatTakesAnythingInOrder() {
-        ContainerType furnace = ContainerType.builder(id()).group("input", 1).group("fuel", 1).group("result", 1)
-                .accepts(ContainerType.NOTHING).playerInventory().register();
+        ContainerType furnace = ContainerType.define(id()).group("input", 1).group("fuel", 1).group("result", 1)
+                .accepts(ContainerType.NOTHING).playerInventory().build();
         ContainerType.Layout layout = furnace.layout(new int[]{1, 1, 1, 36});
         assertArrayEquals(new int[]{0, 1, 0, 1, 2, 0}, furnace.quickMove().targets(layout, 10));
     }
 
     @Test
     public void withNoPlayersGroupAStackGoesToTheOthers() {
-        ContainerType two = ContainerType.builder(id()).group("left", 2).group("right", 2).register();
+        ContainerType two = ContainerType.define(id()).group("left", 2).group("right", 2).build();
         ContainerType.Layout layout = two.layout(new int[]{2, 2});
         assertArrayEquals(new int[]{2, 4, 0}, two.quickMove().targets(layout, 0));
     }
 
     @Test
     public void anAuthorsShiftClickReplacesTheDefault() {
-        ContainerType own = ContainerType.builder(id()).group("a", 1).playerInventory()
-                .quickMove((layout, slot) -> layout.range("a", false)).register();
+        ContainerType own = ContainerType.define(id()).group("a", 1).playerInventory()
+                .quickMove((layout, slot) -> layout.range("a", false)).build();
         ContainerType.Layout layout = own.layout(new int[]{1, 36});
         assertArrayEquals(new int[]{0, 1, 0}, own.quickMove().targets(layout, 5));
     }

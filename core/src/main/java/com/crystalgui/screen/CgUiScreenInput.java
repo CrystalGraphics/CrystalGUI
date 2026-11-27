@@ -90,18 +90,27 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     @Override
     public boolean composition(String text, int caret) {
         CgUiScreen.Mode mode = CgUiScreen.mode();
-        if (mode == CgUiScreen.Mode.GAME_SCREEN) {
-            ScreenUp screen = CgUiScreen.screenUp();
-            CgUiViewport own = screen == null ? null : screen.viewport();
-            CgUiViewport shell = CgUiScreen.viewport();
-            return own != null ? own.consumeComposition(text, caret) : shell != null && shell.consumeComposition(text, caret);
-        }
         CgUiViewport viewport = CgUiScreen.viewport();
-        return mode == CgUiScreen.Mode.DESKTOP && viewport != null && viewport.consumeComposition(text, caret);
+        return (mode == CgUiScreen.Mode.DESKTOP || mode == CgUiScreen.Mode.GAME_SCREEN) && viewport != null
+                && viewport.consumeComposition(text, caret);
+    }
+
+    /** A pointer event as the host delivers one, in the surface's pixels: a scripted gesture's, past a held pointer. */
+    boolean hostPointer(CgSystemInput.Mouse.Event e) {
+        return route(e, e.button(), e.state(), e.wheelDelta());
+    }
+
+    /** A key as the host delivers one: a scripted gesture's. */
+    boolean hostKey(CgSystemInput.Keyboard.Event e) {
+        return keyboard(e);
     }
 
     private boolean pointer(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
         if (CgUiScreen.hostPointerHeld()) return true;
+        return route(e, button, pressed, wheel);
+    }
+
+    private boolean route(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
         return switch (CgUiScreen.mode()) {
             case DESKTOP -> {
                 consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
@@ -143,13 +152,8 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     private boolean gameScreenMouse(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
         ScreenUp screen = CgUiScreen.screenUp();
         if (screen == null) return false;
-        if (screen.viewport() == null) {
-            // AN APPLICATION'S SCREEN IS THE SHELL'S LAYER: the shell's own hit test picks it or a pinned window over it.
-            consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
-            return true;
-        }
-        if (desktopIsPinned() && overlayMouse(CgInput.pointerGrabbed(), e.x(), e.y(), button, pressed, wheel)) return true;
-        screen.viewport().consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
+        // AN APPLICATION'S SCREEN IS THE SHELL'S LAYER: the shell's own hit test picks it or a pinned window over it.
+        consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
         return true;
     }
 
@@ -161,19 +165,13 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     private boolean gameScreenKey(CgSystemInput.Keyboard.Event e) {
         ScreenUp screen = CgUiScreen.screenUp();
         if (screen == null) return false;
-        if (keyboardIsOurs && screen.viewport() != null) return viewportKey(e);
         if (e.pressed() && e.character() == 0 && screen.closesOn(e.key()) && CgUiScreen.textInputArea() == null) {
             screen.requestClose();
             return true;
         }
-        return screen.viewport() != null ? screen.viewport().consumeKeyboardEvent(e) : consumeKeyboardEvent(e);
+        return consumeKeyboardEvent(e);
     }
 
-    /** Whether the desktop draws anything over a game screen: a window is pinned, or nothing has been framed yet. */
-    private static boolean desktopIsPinned() {
-        CgUiViewport viewport = CgUiScreen.viewport();
-        return viewport != null && !Boolean.FALSE.equals(viewport.readout(DesktopContent.PINNED));
-    }
 
     // ── On the desktop's screen, and by hand ────────────────────────────────────────────────────
 

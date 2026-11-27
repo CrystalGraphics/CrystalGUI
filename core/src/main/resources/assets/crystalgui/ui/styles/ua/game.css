@@ -1,6 +1,6 @@
 /* ua/game.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
  * widget.game: PictureView, EntityView, BlockView, FluidView, ItemView, ItemSlot, ItemTooltip and ContainerSlots'
- * parts, in Minecraft's units (a screen laid out with ScreenKind.gameScale() writes vanilla's sizes as they are).
+ * parts, in Minecraft's units (a page laid out at the game's GUI scale, screen(s -> s.gameScale()), writes vanilla's sizes as they are).
  * Minecraft's own colours are --mc- tokens, the same on every theme.
  * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
  */

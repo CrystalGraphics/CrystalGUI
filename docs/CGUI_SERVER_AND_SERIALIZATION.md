@@ -255,7 +255,7 @@ The server holds every row and describes only those a viewer can see. `ui/rows` 
 
 ## 7c. Where a window appears — `Presentation`
 
-`ui/openWindow` carries `WINDOW`, `EDITOR_TAB`, `TOOL_WINDOW(region)`, `SCREEN` or `CONTAINER(menuId)`, declared beside the resolver
+`ui/openWindow` carries `WINDOW`, `EDITOR_TAB`, `TOOL_WINDOW(region)` or `SCREEN`, declared beside the resolver
 (`openable(type, resolver, presentation)`), never by the client. It is a hint: a host with no workbench opens a window,
 and an unrecognised placement parses as `WINDOW`.
 
@@ -264,16 +264,8 @@ document and shows through a portal (`DesktopWindowMount.Screens`, given by `CgU
 reaches the server as `userClosed`. One screen at a time: a second replaces the first. Without a host that has
 screens, it opens as a window.
 
-`CONTAINER(menuId)` is a container's part (`ServerContainer.window(type, model)`): the window shows through a portal in
-the screen of that open menu, in its document's `menu-window` element (beside the panel where there is none), the
-slots staying the screen's. The window's open and the menu's travel apart, so `ContainerParts` holds whichever arrives
-first until the other does. The container closing closes the window; the screen going away reports `userClosed`.
-
-```java
-ARCHIVE.open(serverPlayer).storage("page", page)
-        .window(ArchivePanel.TYPE, page)          // io.on and project, as any networked window
-        .show("Archive");
-```
+A container's controls are not a server window: a container is shown by an application whose session opens its
+menu (§7e, `Opening.container`), its buttons that application's commands and its values its state.
 
 ## 7d. Children the viewer added — `addLocal`
 
@@ -313,6 +305,10 @@ constants on the client: `app.call(name, p -> ...)` is answered by `KIND.onCall(
   `UNSUPPORTED` (the client has no such kind, answered at once and counted), `REFUSED`, `NOT_ARRIVED` (its state did not
   arrive in time; the client shows the error and closes).
 - **Per-player state**: `.perPlayer(TYPE)` spawns one object for each session, watched by its player alone.
+- **A container** (`ApplicationKind.Builder.container(type)`): `.container(c -> c.storage("input", input))` opens the
+  game's menu for the player as the session shows, its id in the open message, and the client pairs the two. Hidden,
+  the menu closes and the session stays; shown, it reopens; the menu closing ends the session as `CLIENT`, the session
+  ending closes the menu. A menu the server could not open ends the session `UNSUPPORTED`.
 - **Versions**: by name and tolerant; an open is refused only under a `.floor(namespace, version)` the kind names.
 - **`AppTestRig`** (main, beside `CgNetTestRig`): a server and clients in one JUnit test, each client its own runtime,
   each application a real document on a sequence the rig drains each tick. It does not lay out: a test that checks

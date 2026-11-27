@@ -27,7 +27,6 @@ import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.screen.ContainerInteraction;
 import com.crystalgui.screen.ContainerView;
-import com.crystalgui.screen.ScreenContext;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
@@ -35,6 +34,8 @@ import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.EventTarget;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.core.CrystalGuiCore;
 
 /**
  * Every slot of an open menu over one {@link ContainerView}: each shows what the game says it holds, and every press,
@@ -42,12 +43,12 @@ import com.crystalgui.ui.event.EventTarget;
  * traffic and stays the authority.
  *
  * <pre>{@code
- * ScreenKind.of("mymod:crusher", screen -> {
- *     ContainerSlots slots = ContainerSlots.of(ContainerView.of(screen)).panel(machine);
- *     machine.append(slots.slot(0), slots.slot(1));
- *     inventory.append(slots.playerInventory());          // rows and hotbar: parts `row`, `hotbar`
- *     screen.document().append(slots.carried());           // the stack on the pointer, in the top layer
- * });
+ * new ItemSlot().bind("input:0");                        // a container application's page: joins its slots itself
+ *
+ * ContainerSlots slots = ContainerSlots.scoped(machine);  // or by hand, in a page of the application
+ * machine.append(slots.slot(0), slots.slot(1));
+ * inventory.append(slots.playerInventory());              // rows and hotbar: parts `row`, `hotbar`
+ * document.append(slots.carried());                       // the stack on the pointer, in the top layer
  * }</pre>
  *
  * <ul>
@@ -59,7 +60,7 @@ import com.crystalgui.ui.event.EventTarget;
  *       {@code :disabled}.</li>
  * </ul>
  */
-public final class ContainerSlots implements ScreenContext.ContainerPanel {
+public final class ContainerSlots {
 
     public static final String PLAYER_INVENTORY_CLASS = "__player-inventory__", CARRIED_CLASS = "__carried__";
     /** A slot showing its share of a drag. */
@@ -84,7 +85,15 @@ public final class ContainerSlots implements ScreenContext.ContainerPanel {
     private UIElement playerInventory;
     @Nullable
     private CgContainers.Menu menu;
-    private int hovered = ContainerInteraction.NONE;
+    private volatile int hovered = ContainerInteraction.NONE;
+    /** Each menu slot's place from the panel's corner in device pixels, x, y, NaN for none: published each frame. */
+    private volatile float[] places;
+    /** The panel's size in device pixels, published each frame; null with no panel laid out. */
+    private volatile float[] panelSize;
+    /** Names already reported as no slot of their container. */
+    private final Set<String> reported = new HashSet<>();
+    /** Each application's slots, by its document: what the host's container screen reads. */
+    private static final Map<UIDocument, ContainerSlots> BY_DOCUMENT = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     /** The document whose pointer and keys it listens to, and how many of its slots are there. */
     @Nullable
     private UIDocument listening;
@@ -114,6 +123,85 @@ public final class ContainerSlots implements ScreenContext.ContainerPanel {
     /** Every slot of {@code view}'s menu, made as they are asked for. On the document. */
     public static ContainerSlots of(ContainerView view) {
         return new ContainerSlots(view);
+    }
+
+    /**
+     * The slots of {@code element}'s application: one for each application, over the player's menu, made the first time
+     * a slot of it joins the tree. Null outside an application. On the document.
+     *
+     * <pre>{@code
+     * ContainerSlots slots = ContainerSlots.scoped(this);       // in a page of a container application
+     * slots.stack(3).changed.connect((was, now) -> gem.setText(now.name()));
+     * }</pre>
+     */
+    @Nullable
+    public static ContainerSlots scoped(UIElement element) {
+        AppContext app = AppContext.of(element);
+        UIDocument document = element.document();
+        if (app == null || document == null) return null;
+        ContainerSlots known = BY_DOCUMENT.get(document);
+        if (known != null) return known;
+        UIElement root = element;
+        while (root.parentElement() != null) root = root.parentElement();
+        ContainerSlots made = of(ContainerView.of(root, app.kind().menuType())).panel(root);
+        BY_DOCUMENT.put(document, made);
+        document.animation().afterLayout(root, delta -> {
+            made.publish();
+            return true;
+        });
+        return made;
+    }
+
+    /** The slots of the application in {@code document}, as last laid out; null for none. Any thread. */
+    @Nullable
+    public static ContainerSlots of(UIDocument document) {
+        return BY_DOCUMENT.get(document);
+    }
+
+    /** A slot joining the tree: bound by its index or its name, as it says. */
+    public void join(ItemSlot slot) {
+        if (indexOf.containsKey(slot) || named.containsKey(slot)) return;
+        Integer index = slot.slot().get();
+        String name = slot.bind().get();
+        if (index != null && index >= 0) {
+            if (!slots.containsKey(index)) adopt(index, slot);
+        } else if (name != null && !name.isEmpty()) {
+            bind(slot, name);
+        }
+    }
+
+    /** The panel's size, then each menu slot's place from its corner, in device pixels: what the host's screen reads. */
+    private void publish() {
+        UIElement shown = panel;
+        Box box = shown == null ? null : shown.box();
+        if (box == null) {
+            panelSize = null;
+            return;
+        }
+        CgContainers.Menu now = menu;
+        int count = now == null ? 0 : now.slots().size();
+        float[] out = new float[count * 2];
+        java.util.Arrays.fill(out, Float.NaN);
+        for (Map.Entry<Integer, UIElement> e : slots.entrySet()) {
+            Box at = e.getValue().box();
+            if (at == null || e.getKey() >= count) continue;
+            out[e.getKey() * 2] = at.worldX() - box.worldX();
+            out[e.getKey() * 2 + 1] = at.worldY() - box.worldY();
+        }
+        places = out;
+        panelSize = new float[] {box.width() * box.zoom(), box.height() * box.zoom()};
+    }
+
+    /** Each menu slot's place from the panel's corner in device pixels, x, y, NaN for none; null before a layout. Any thread. */
+    @Nullable
+    public float[] places() {
+        return places;
+    }
+
+    /** The panel's width and height in device pixels; null before a layout. Any thread. */
+    @Nullable
+    public float[] panelSize() {
+        return panelSize;
     }
 
     /** The screen's panel: a press on it between slots is nothing, one beyond it a click outside the menu. */
@@ -210,20 +298,20 @@ public final class ContainerSlots implements ScreenContext.ContainerPanel {
         for (Map.Entry<UIElement, String> e : named.entrySet()) {
             String name = e.getValue();
             int colon = name.lastIndexOf(':');
-            int index = layout.slot(name.substring(0, colon), Integer.parseInt(name.substring(colon + 1)));
-            if (index < 0) throw new IllegalArgumentException(name + " is not a slot of " + type.id());
+            int index;
+            try {
+                index = layout.slot(name.substring(0, colon), Integer.parseInt(name.substring(colon + 1)));
+            } catch (NumberFormatException notAnOffset) {
+                index = -1;
+            }
+            // REPORTED ONCE: a page may name a group its container lacks, and shows the slot empty
+            if (index < 0) {
+                if (reported.add(name)) CrystalGuiCore.LOGGER.warn("[cgui] '{}' is no slot of {}: it shows empty", name, type.id());
+                continue;
+            }
             if (!slots.containsKey(index)) adopt(index, e.getKey());
         }
         named.clear();
-        for (int g = 0; g < type.groups().size(); g++) {
-            String group = type.groups().get(g).name();
-            if (group.equals(ContainerType.PLAYER)) continue;
-            for (int i = layout.start(g); i < layout.end(g); i++) {
-                if (!slots.containsKey(i)) {
-                    throw new IllegalStateException(type.id() + ": slot " + group + ":" + (i - layout.start(g)) + " is placed by no element");
-                }
-            }
-        }
     }
 
     // One slot of the menu's, made here or a document's: its pointer tracked, its stack shown
@@ -266,34 +354,29 @@ public final class ContainerSlots implements ScreenContext.ContainerPanel {
         return carried;
     }
 
-    /** The menu slot under the pointer; {@link ContainerInteraction#NONE} for none. On the document. */
-    @Override
+    /** The menu slot under the pointer; {@link ContainerInteraction#NONE} for none. Any thread. */
     public int hovered() {
         return hovered;
     }
 
     /** The panel set with {@link #panel(UIElement)}; null for none. */
-    @Override
     @Nullable
     public UIElement panel() {
         return panel;
     }
 
-    @Override
     public int slotCount() {
         CgContainers.Menu now = menu;
         return now == null ? 0 : now.slots().size();
     }
 
     /** The element that is menu slot {@code index}; null for one not made. */
-    @Override
     @Nullable
     public UIElement slotElement(int index) {
         return slots.get(index);
     }
 
     /** A mod's own menu ({@code ContainerType}): its slots are placed where these elements are. */
-    @Override
     public boolean placesSlots() {
         CgContainers.Menu now = menu;
         return now != null && ContainerType.get(now.type()) != null;
@@ -390,7 +473,10 @@ public final class ContainerSlots implements ScreenContext.ContainerPanel {
                     input.move(slot);
                     preview();
                 }, false, true),
-                document.onKeyDown.subscribe((el, e) -> key(e.getKeyCode()), false, true),
+                // A key a slot acted on is handled: left unhandled, it reaches the host's screen, which acts on it again
+                document.onKeyDown.subscribe((el, e) -> {
+                    if (key(e.getKeyCode())) e.preventDefault();
+                }, false, true),
         };
     }
 
@@ -456,12 +542,14 @@ public final class ContainerSlots implements ScreenContext.ContainerPanel {
         listening = null;
     }
 
-    private void key(int key) {
+    /** Whether the key acted on the hovered slot. */
+    private boolean key(int key) {
         UIDocument document = listening;
-        if (document == null || ownGestures.contains(hovered)) return;
-        if (key >= CgKeyCodes.KEY_1 && key <= CgKeyCodes.KEY_9) input.hotbarKey(hovered, key - CgKeyCodes.KEY_1);
-        else if (key == CgKeyCodes.KEY_F) input.offhandKey(hovered);
-        else if (key == CgKeyCodes.KEY_Q) input.dropKey(hovered, CgModifiers.hasCtrl(document.input().modifiers()));
+        if (document == null || ownGestures.contains(hovered)) return false;
+        if (key >= CgKeyCodes.KEY_1 && key <= CgKeyCodes.KEY_9) return input.hotbarKey(hovered, key - CgKeyCodes.KEY_1);
+        if (key == CgKeyCodes.KEY_F) return input.offhandKey(hovered);
+        if (key == CgKeyCodes.KEY_Q) return input.dropKey(hovered, CgModifiers.hasCtrl(document.input().modifiers()));
+        return false;
     }
 
     private boolean shift() {

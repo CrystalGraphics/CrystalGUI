@@ -22,6 +22,9 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.application.state.StateKey;
 import com.crystalgui.core.notify.Notification;
+import com.crystalgui.container.ContainerSessions;
+import com.crystalgui.container.ServerContainer;
+import com.crystalgraphics.platform.world.CgPlayers;
 
 /**
  * One application open for one player, on the server: the states it watches for that player, where it is, and how it
@@ -81,6 +84,9 @@ public final class AppSession {
     final Map<StateKey<?>, Object> models = new LinkedHashMap<>();
     /** Objects made for this session (a plain model's, a per-player one), ended with it. */
     final List<CgNetObject> owned = new ArrayList<>();
+    /** Its container, while its menu is open; null for none. */
+    @Nullable
+    ServerContainer container;
     @Nullable
     final SessionWire.SessionData data;
     @Nullable
@@ -89,6 +95,11 @@ public final class AppSession {
     @Nullable
     private CloseReason endedAs;
     private boolean shown = true;
+    /** What fills its container, kept to open its menu again on a show. */
+    @Nullable
+    Consumer<ServerContainer> fill;
+    /** Its menu is being closed for a hide, which does not end it. */
+    private boolean hidingMenu;
 
     private AppSession(Opening o, @Nullable CgProtocolConnection<Object> connection, boolean opens) {
         this.kind = o.kind;
@@ -215,6 +226,9 @@ public final class AppSession {
         if (reason != CloseReason.CONNECTION_LOST) for (CgNetObject obj : states.values()) if (!obj.isRemoved()) obj.unwatch(player);
         for (CgNetObject obj : owned) obj.despawn();
         if (object != null) object.despawn();
+        ServerContainer menu = container;
+        container = null;
+        if (menu != null) ContainerSessions.close(menu);
         if (connection != null && object != null) ServerSessions.of(connection).ended(this);
         for (Consumer<CloseReason> listener : closed) listener.accept(reason);
         closed.clear();
@@ -226,6 +240,16 @@ public final class AppSession {
         if (shown == now || !isOpen()) return;
         shown = now;
         boolean remade = false;
+        // HIDDEN, ITS MENU CLOSES; shown, it opens again: one menu a player, and a hidden one costs nothing
+        if (!now && container != null) {
+            ServerContainer menu = container;
+            container = null;
+            hidingMenu = true;
+            ContainerSessions.close(menu);
+            hidingMenu = false;
+        } else if (now && kind.container() != null && container == null) {
+            remade = openMenu();
+        }
         for (Map.Entry<StateKey<?>, CgNetObject> e : states.entrySet()) {
             CgNetObject obj = e.getValue();
             if (!now) {
@@ -244,6 +268,18 @@ public final class AppSession {
         }
         // its client rebinds what was made again, by the open's new ids
         if (remade) sendOpen();
+    }
+
+    /** Opens its container's menu: true when it opened, its id then in the next open sent. */
+    boolean openMenu() {
+        ServerContainer made = ContainerSessions.begin(kind.container(), CgPlayers.player(player));
+        if (fill != null) fill.accept(made);
+        container = made;
+        if (ContainerSessions.open(made, kind.displayName(), this::isOpen, () -> {
+            if (!hidingMenu && container == made) end(CloseReason.CLIENT, "its menu closed", true);
+        })) return true;
+        container = null;
+        return false;
     }
 
     /** Server thread, each tick: whether it should end. */
@@ -273,7 +309,7 @@ public final class AppSession {
         Map<String, Integer> ids = new LinkedHashMap<>();
         for (Map.Entry<StateKey<?>, CgNetObject> e : states.entrySet()) ids.put(e.getKey().name(), e.getValue().id());
         SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), id(), asked, ids,
-                data == null ? "" : data.route, as.name(), Map.of()));
+                data == null ? "" : data.route, as.name(), Map.of(), container == null ? -1 : container.menuId()));
     }
 
     // ── Opening ─────────────────────────────────────────────────────────────────────────────────
@@ -294,6 +330,8 @@ public final class AppSession {
         String route = "";
         @Nullable
         BooleanSupplier stillValid;
+        @Nullable
+        Consumer<ServerContainer> container;
         Presentation as;
         int asked;
 
@@ -330,6 +368,20 @@ public final class AppSession {
         /** Asked each tick while open; false ends it as {@link CloseReason#NOT_VALID}. */
         public Opening stillValid(BooleanSupplier check) {
             this.stillValid = check;
+            return this;
+        }
+
+        /**
+         * Fills its container ({@code ApplicationKind.Builder.container}): storages, counts, the server's refusals. Its menu
+         * opens with the session and closes with it; the player closing it ends the session.
+         *
+         * <pre>{@code
+         * .container(c -> c.storage("stock", trader.stock).refuse((slot, stack) -> trader.closed()))
+         * }</pre>
+         */
+        public Opening container(Consumer<ServerContainer> fill) {
+            if (kind.container() == null) throw new IllegalStateException(kind.id() + " holds no container: declare it with .container(type)");
+            this.container = fill;
             return this;
         }
 
@@ -383,6 +435,12 @@ public final class AppSession {
             KindHandlers handlers = KindHandlers.byId(kind.id());
             if (handlers != null) for (Consumer<AppSession> open : handlers.opens) open.accept(session);
             sessions.add(session);
+            // ITS MENU FIRST, then the open naming it: the client pairs them by the menu's id
+            session.fill = container;
+            if (kind.container() != null && !session.openMenu()) {
+                session.end(CloseReason.UNSUPPORTED, "this server cannot open " + kind.container().id(), false);
+                return session;
+            }
             session.sendOpen();
             return session;
         }
@@ -442,7 +500,7 @@ public final class AppSession {
             CgStateMap<Object> map = new CgStateMap<>(CgPlainOps.INSTANCE);
             toast(severity, key, args, route).accept(map);
             SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, 0, Map.of(), route, kind.presents().name(),
-                    map.encode()));
+                    map.encode(), -1));
         }
 
         /** Whether {@code connection}'s client has not answered an open of {@code kind} unsupported. */

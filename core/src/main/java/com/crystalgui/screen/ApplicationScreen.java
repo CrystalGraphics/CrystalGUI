@@ -24,7 +24,6 @@ import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.desktop.window.LoadingMark;
@@ -35,6 +34,14 @@ import com.crystalgui.desktop.window.LoadingMark;
  * its client, under every pinned window, so switching it to a window and back moves a portal and nothing else.
  */
 final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopApplicationHost.Releasable {
+
+    /** Its layer: the whole window, its content centred. */
+    static final String ROOT_CLASS = "__game-screen__";
+    /** The panel a fault becomes, in its host over the content. */
+    static final String FAULT_CLASS = "__screen-fault__";
+    static final String FAULT_HOST_CLASS = "__screen-fault-host__";
+    static final String FAULT_TITLE_CLASS = "__screen-fault-title__";
+    static final String FAULT_DETAIL_CLASS = "__screen-fault-detail__";
 
     static final String APP_SCREEN_CLASS = "__app-screen__";
     /** The strip at its top edge: the content's caption actions, and the switch back to a window. */
@@ -60,6 +67,9 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     private boolean hudHidden;
     @Nullable
     private ClientRoot client;
+    /** Where its content shows in the shell: what its menu's panel is, as a container application. */
+    @Nullable
+    private UIElement portal;
     @Nullable
     private ClientRoot actionsClient;
 
@@ -74,16 +84,24 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             CgUiScreen.execute(() -> {
                 desktop.windowManager().registry().release(retained);
                 CgUiScreen.showApplicationLayer(layer);
+                // THE KEYBOARD IS ITS FROM THE OPEN, as a game screen's: a number key over a slot before any click
+                if (portal != null) CgUiScreen.shellDocument().focus().requestPointerFocus(portal);
             });
             visible.accept(true);
         }
 
-        /** Closed by the player, or covered: kept and hidden, unless its kind or a close destroys it. */
+        /** Closed by the player: kept and hidden, unless its kind or a close destroys it. Covered over an open menu: kept up. */
         @Override
         public void hidden() {
             CgUiScreen.execute(() -> CgUiScreen.hideApplicationLayer(layer));
             CgUiScreen.gameScreenLeft(ApplicationScreen.this);
-            if (destroying || application == null || kind.screen().destroysOnClose()) {
+            // COVERED, ITS MENU STILL OPEN (a recipe viewer over it, handed back by Escape): neither hidden nor closed, so
+            // a container's session keeps its menu
+            boolean menuOpen = kind.menuType() != null && !CgUiScreen.menuClosed();
+            if (menuOpen && !destroying && application != null) return;
+            // A GAME'S MENU'S APPLICATION ENDS WITH THE MENU
+            boolean menuEnded = kind.menuType() != null && kind.container() == null;
+            if (destroying || application == null || kind.screen().destroysOnClose() || menuEnded) {
                 dispose();
                 return;
             }
@@ -158,13 +176,14 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
                 visible, evict);
         screen.build(content);
         if (presentation == Presentation.HUD) CgUiScreen.showApplicationLayer(screen.layer);
-        else CgHostThread.CLIENT.run(screen::open);
+        // A MENU'S SCREEN IS THE HOST'S CONTAINER SCREEN, which pairs with it as the menu opens: a container's or the game's
+        else if (kind.menuType() == null) CgHostThread.CLIENT.run(screen::open);
         return screen;
     }
 
     /** The shell's thread. */
     private void build(UIElement content) {
-        layer.addClass(GameScreen.ROOT_CLASS);
+        layer.addClass(ROOT_CLASS);
         layer.addClass(APP_SCREEN_CLASS);
         layer.addClass("__app-" + kind.id().replace(':', '-') + "__");
         if (presentation == Presentation.HUD) {
@@ -182,7 +201,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         } else {
             // CENTRED IN ITS CLIENT, at its own size, unless it fills: a portal has no size but the one it is given.
             client = document.ask(() -> document.openClient(kind.screen().filling() ? content : centred(content)));
-            layer.append(document.portalTo(client));
+            portal = document.portalTo(client);
+            layer.append(portal);
             // ITS POPUPS IN THE SHELL'S TOP LAYER, as a window's are.
             document.showPopupsIn(CgUiScreen.shellDocument());
             // ITS CAPTION ACTIONS IN A CLIENT OF THEIR OWN, as a window adopts them, beside the switch.
@@ -306,13 +326,13 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             layer.removeAll();
             layer.set(Attribute.HIT_TRANSPARENT, false);
             UIElement host = new UIElement();
-            host.addClass(GameScreen.FAULT_HOST_CLASS);
+            host.addClass(FAULT_HOST_CLASS);
             UIElement panel = new UIElement();
-            panel.addClass(GameScreen.FAULT_CLASS);
+            panel.addClass(FAULT_CLASS);
             UIText title = new UIText(report.title());
-            title.addClass(GameScreen.FAULT_TITLE_CLASS);
+            title.addClass(FAULT_TITLE_CLASS);
             UIText why = new UIText(report.reason());
-            why.addClass(GameScreen.FAULT_DETAIL_CLASS);
+            why.addClass(FAULT_DETAIL_CLASS);
             Button close = new Button("Close");
             close.onPressed.connect(this::close);
             panel.append(title, why, close);
@@ -335,22 +355,27 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
 
     // ── ScreenUp ────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /** Where its content shows in the shell, its layer when it has no document of its own. */
+    UIElement panelElement() {
+        return portal != null ? portal : layer;
+    }
+
+    @Override
+    public long presentedFrames() {
+        return document != null ? document.presentedFrames() : -1L;
+    }
+
+    /** Whether its content is {@code shown}'s. */
+    boolean shows(UIDocument shown) {
+        return document != null && document.document() == shown;
+    }
+
     @Override
     public CgScreens.Owner owner() {
         return owner;
     }
 
-    @Override
-    @Nullable
-    public CgUiViewport viewport() {
-        return null;
-    }
 
-    @Override
-    @Nullable
-    public CgUiViewport.Content content() {
-        return null;
-    }
 
     @Override
     public boolean closesOn(int key) {
@@ -369,9 +394,6 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         return asked;
     }
 
-    @Override
-    public void hostFrame() {
-    }
 
     @Override
     public void run(Consumer<UIDocument> work) {

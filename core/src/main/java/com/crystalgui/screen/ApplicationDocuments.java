@@ -12,6 +12,8 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.app.ClientRoot;
 import com.crystalgui.desktop.app.PopupLayer;
 import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.viewport.CgUiViewport;
@@ -22,6 +24,8 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import javax.annotation.Nullable;
+import com.crystalgraphics.render.host.CgStageHost;
+import com.crystalgraphics.render.stage.CgRenderStage;
 
 /**
  * The documents applications run in, one viewport each: built when an application launches, framed on every host
@@ -59,6 +63,11 @@ final class ApplicationDocuments implements AppDocuments {
         @Override
         public void suspend(boolean suspended) {
             this.suspended = suspended;
+        }
+
+        @Override
+        public long presentedFrames() {
+            return viewport.presentedFrames();
         }
 
         @Override
@@ -116,16 +125,39 @@ final class ApplicationDocuments implements AppDocuments {
 
     @Override
     public AppDocument open(ApplicationKind kind) {
-        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), false);
+        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), false, kind.screen().followsGameScale());
     }
 
     @Override
     public AppDocument openServer(String name) {
-        return open("server:" + name, null, CgUiViewport.Threading.fromFlags(), true);
+        return open("server:" + name, null, CgUiViewport.Threading.fromFlags(), true, false);
+    }
+
+    /** Longest a game-scale page's first frame waits for its content and pictures. */
+    private static final long HOLD_NANOS = 500_000_000L;
+
+    /** A view still showing nothing (unsized, or its empty paint kept); only while holding, so the walk is the first frames'. */
+    private static boolean waiting(UIDocument document) {
+        for (UIElement e : document.querySelectorAll("*")) {
+            if (e instanceof PictureView v && v.waiting()) return true;
+        }
+        return false;
+    }
+
+    /** A document in the game's GUI units: its zoom the GUI scale the game's overlay frame last drew at. */
+    private static Connection followGameScale(UIDocument document) {
+        float[] applied = {0f};
+        return CgUiScreen.onHostFrame(() -> {
+            float now = CgStageHost.frame(CgRenderStage.HUD).guiScale();
+            if (now == applied[0] || !(now > 0f)) return;
+            applied[0] = now;
+            document.execute(() -> document.styles().setZoom(now, 1f));
+        });
     }
 
     /** {@code app}: whose zoom it draws at, null for the desktop's scale. {@code first}: framed before the applications'. */
-    private AppDocument open(String name, @Nullable String app, CgUiViewport.Threading threading, boolean first) {
+    private AppDocument open(String name, @Nullable String app, CgUiViewport.Threading threading, boolean first,
+                             boolean gameScale) {
         UIDocument document = CgUiScreen.newDocument();
         document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
         document.useTopLayer(new PopupLayer());
@@ -167,6 +199,23 @@ final class ApplicationDocuments implements AppDocuments {
                 }
             }
 
+            // Chromium's paint holding, for a page drawn as the game draws a screen: until its content is built and a
+            // frame shows every picture it asks for, nothing is presented, as vanilla's screen opens with its items
+            // drawn; a picture that never comes releases it after HOLD_NANOS
+            private long holdingSince;
+            private boolean contentful = !gameScale;
+
+            @Override
+            public boolean holds(CgUiPaintContext ctx) {
+                if (contentful) return false;
+                long now = System.nanoTime();
+                if (holdingSince == 0L) holdingSince = now;
+                AppDocument app = made[0];
+                boolean pending = app == null || !app.hasClient() || ctx.canvas().picturesPending() > 0 || waiting(document);
+                if (!pending || now - holdingSince > HOLD_NANOS) contentful = true;
+                return !contentful;
+            }
+
             @Override
             public void readouts(Readouts out) {
                 if (made[0] != null) made[0].committed();
@@ -177,7 +226,7 @@ final class ApplicationDocuments implements AppDocuments {
                 if (made[0] != null) made[0].fault(cause);
             }
         };
-        Connection scale = UiScale.bind(document, app);
+        Connection scale = gameScale ? followGameScale(document) : UiScale.bind(document, app);
         Entry entry = new Entry(this, viewport, content, scale);
         entry.first = first;
         made[0] = new AppDocument(document, entry);

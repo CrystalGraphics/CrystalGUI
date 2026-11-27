@@ -59,7 +59,7 @@
       },
       {
         "kind": "labelview",
-        "id": "menu-button-0",
+        "id": "page-previous",
         "state": {
           "text": "<",
           "translated": false
@@ -72,7 +72,7 @@
       },
       {
         "kind": "labelview",
-        "id": "menu-data-page",
+        "id": "page-number",
         "state": {
           "text": "1",
           "translated": false
@@ -85,7 +85,7 @@
       },
       {
         "kind": "labelview",
-        "id": "menu-button-1",
+        "id": "page-next",
         "state": {
           "text": ">",
           "translated": false

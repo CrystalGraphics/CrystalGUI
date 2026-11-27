@@ -21,7 +21,7 @@ import com.crystalgraphics.platform.world.CgWorldStimulus;
 import com.crystalgraphics.world.CgEntityQueries;
 import com.crystalgui.example.container.ContainerExamples;
 import com.crystalgui.screen.CgUiScreen;
-import com.crystalgui.widget.game.ContainerScreenKind;
+import com.crystalgui.widget.game.MenuApplication;
 
 /**
  * {@code crystalgui:recipe-viewers}: a recipe viewer and Mouse Tweaks on our container screens, on a client that carries
@@ -66,7 +66,7 @@ public final class RecipeViewersTest extends CgGauntletController {
 
     private enum Phase { WORLD, FILLED, OPEN, POINT, KEY, ANSWER, BACK, GRINDER, MOVE, WHEEL, WHEELED, DONE }
 
-    private final ContainerScreenKind chest = ContainerScreenKind.of("crystalgui:test-chest", CHEST_MENU, "crystalgui:screens/chest");
+    private final MenuApplication chest = MenuApplication.of("crystalgui:test-chest", CHEST_MENU, "crystalgui:screens/chest");
 
     private Phase phase = Phase.WORLD;
     private double clock, since;

@@ -152,8 +152,8 @@ com.crystalgui.ui.contract     What a kind of widget is: WidgetContract (name, o
 
 com.crystalgui.screen          The client's one desktop: CgUiScreen (install, open, close, Mode, the tick, the paint at
                                HUD and SCREEN), CgUiScreenInput (the one input router), DesktopConnection, GameState,
-                               DesktopContent, HitRegions; game screens: ApplicationScreen (an application as a screen or on the HUD), ScreenUp, and for container screens ScreenKind, ScreenContext, GameScreen,
-                               ServerScreens; UiScale (the owner of the UI scale)
+                               DesktopContent, HitRegions; game screens: ApplicationScreen (an application as a screen or on the HUD), ScreenUp,
+                               ServerScreens (a server window as a screen); the menu owner, ContainerView, ContainerInteraction; UiScale (the owner of the UI scale)
 
 com.crystalgui.viewport        One document on screen: CgUiViewport (the document's thread, input, frames) over a
                                DocumentThread per threading (inline, lockstep, sequenced), CommitQueue,

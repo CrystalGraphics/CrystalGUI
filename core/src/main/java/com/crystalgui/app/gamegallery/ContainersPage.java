@@ -21,7 +21,6 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.world.CgWorldStimulus;
 import com.crystalgui.app.gamegallery.GalleryChecks.Result;
 import com.crystalgui.app.screens.InventoryScreen;
-import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -115,7 +114,7 @@ final class ContainersPage extends UIElement {
                 "Live, through ContainerSlots: what the game holds, and every press sent as vanilla's click");
         Button open = new Button("Open the inventory screen");
         open.addClass("gg-segment");
-        open.attachListener(() -> CgUiScreen.show(InventoryScreen.SCREEN));
+        open.attachListener(() -> InventoryScreen.show());
         UIElement panel = mc(slots.playerInventory());
         slots.panel(panel);
         inventory.append(GalleryKit.row("gg-toolbar", open), panel);

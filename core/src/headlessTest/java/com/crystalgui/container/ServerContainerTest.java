@@ -22,11 +22,10 @@ public class ServerContainerTest {
     private static final Object PLAYER = new Object();
 
     private static ContainerType machine() {
-        return ContainerType.builder("test:machine_" + IDS.incrementAndGet())
+        return ContainerType.define("test:machine_" + IDS.incrementAndGet())
                 .group("input", 2).accepts(stack -> !stack.item().equals("minecraft:stone"))
                 .group("output", 1).accepts(ContainerType.NOTHING)
-                .data("progress")
-                .register();
+                .build();
     }
 
     @Test
@@ -48,7 +47,7 @@ public class ServerContainerTest {
 
     @Test
     public void theGroupSizedAtOpenNeedsItsCount() {
-        ContainerType pack = ContainerType.builder("test:pack_" + IDS.incrementAndGet()).group("pack", ContainerType.AT_OPEN).register();
+        ContainerType pack = ContainerType.define("test:pack_" + IDS.incrementAndGet()).group("pack", ContainerType.AT_OPEN).build();
         try {
             pack.open(PLAYER).storage("pack", CgItemStorage.list(9)).show("Pack");
             fail("no count");
@@ -93,22 +92,13 @@ public class ServerContainerTest {
     }
 
     @Test
-    public void buttonsDataClicksValidityAndCloseAreTheAuthors() {
-        AtomicInteger pressed = new AtomicInteger();
+    public void clicksAreTheAuthorsValidityAndCloseTheSessions() {
         AtomicBoolean near = new AtomicBoolean(true), closed = new AtomicBoolean();
         ServerContainer open = machine().open(PLAYER).storage("input", CgItemStorage.list(2)).storage("output", CgItemStorage.list(1))
-                .onButton(3, pressed::incrementAndGet)
-                .data("progress", () -> 42)
-                .onClick((slot, button, kind) -> kind != ClickType.THROW)
-                .stillValid(near::get)
-                .onClose(() -> closed.set(true));
-        open.show("Machine");
-        assertTrue(open.button(3));
-        assertFalse(open.button(4));
-        assertEquals(1, pressed.get());
-        assertEquals(1, open.dataCount());
-        assertEquals("progress", open.dataName(0));
-        assertEquals(42, open.data(0));
+                .onClick((slot, button, kind) -> kind != ClickType.THROW);
+        ContainerSessions.open(open, "Machine", near::get, () -> closed.set(true));
+        assertFalse("buttons are commands now", open.button(3));
+        assertEquals("no data slots: a field of the state", 0, open.dataCount());
         assertTrue(open.click(0, 0, ClickType.PICKUP));
         assertFalse(open.click(0, 0, ClickType.THROW));
         assertTrue(open.stillValid());
@@ -116,15 +106,5 @@ public class ServerContainerTest {
         assertFalse(open.stillValid());
         open.closed();
         assertTrue(closed.get());
-    }
-
-    @Test
-    public void dataTheTypeNeverDeclaredIsRefused() {
-        try {
-            machine().open(PLAYER).data("heat", () -> 1);
-            fail("undeclared data");
-        } catch (IllegalArgumentException expected) {
-            assertTrue(expected.getMessage().contains("no data heat"));
-        }
     }
 }

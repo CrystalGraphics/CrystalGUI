@@ -81,6 +81,11 @@ public final class AppDocument implements ApplicationDocument {
         default void suspend(boolean suspended) {
         }
 
+        /** How many frames of it have been presented: none while a held first frame waits. Any thread. */
+        default long presentedFrames() {
+            return 0L;
+        }
+
         /** Ends the thread and frees what the document drew with; the host's thread, once. */
         void close();
     }
@@ -435,6 +440,16 @@ public final class AppDocument implements ApplicationDocument {
         client.setContent(content);
         addClient(client);
         return client;
+    }
+
+    /** How many of its frames have been presented: the first is its first with content. Any thread. */
+    public long presentedFrames() {
+        return backend.presentedFrames();
+    }
+
+    /** Whether any client root holds content yet: false while the application's content is being built. Any thread. */
+    public boolean hasClient() {
+        return !clients.isEmpty();
     }
 
     /** A portal that shows {@code client} in another document, and hands it that document's input. Built where it is shown. */

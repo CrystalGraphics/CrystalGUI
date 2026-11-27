@@ -17,7 +17,6 @@ import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.platform.service.CgI18n;
 import java.util.function.Predicate;
-import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.application.nav.Routes;
 import com.crystalgui.application.nav.Navigator;
@@ -34,6 +33,7 @@ import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgui.core.notify.Notification;
 import java.util.Map;
 import java.util.LinkedHashMap;
+import com.crystalgui.container.ContainerType;
 
 /**
  * An application's declaration: what it is called, what it shows, what it opens and how each host treats it, all
@@ -98,6 +98,10 @@ public final class ApplicationKind {
     private final List<KindCommand> commands;
     private final List<StateKey<?>> states;
     private final List<CgNetType<?>> perPlayer;
+    @Nullable
+    private final ContainerType container;
+    @Nullable
+    private final String menu;
     private final Map<String, Integer> floors;
     private final float compactBelow;
     @Nullable
@@ -125,6 +129,8 @@ public final class ApplicationKind {
         this.commands = List.copyOf(b.commands);
         this.states = List.copyOf(b.states);
         this.perPlayer = List.copyOf(b.perPlayer);
+        this.container = b.container;
+        this.menu = b.menu;
         this.floors = Map.copyOf(b.floors);
         this.compactBelow = b.compactBelow;
         this.routes = b.routes;
@@ -270,6 +276,20 @@ public final class ApplicationKind {
     /** Its per-player states: one object each session spawns on its player, theirs alone. @see Builder#perPlayer */
     public List<CgNetType<?>> perPlayer() {
         return perPlayer;
+    }
+
+    /** The container its open holds, the game's menu its slots show; null for none. @see Builder#container */
+    @Nullable
+    public ContainerType container() {
+        return container;
+    }
+
+    /**
+     * The game's menu type it shows: its container's, or the vanilla menu it claims ({@link Builder#menu}); null for none.
+     */
+    @Nullable
+    public String menuType() {
+        return container != null ? container.id() : menu;
     }
 
     /** The versions a client must have, by namespace, for the server to open it there. @see Builder#floor */
@@ -502,6 +522,10 @@ public final class ApplicationKind {
         private final List<KindCommand> commands = new ArrayList<>();
         private final List<StateKey<?>> states = new ArrayList<>();
         private final List<CgNetType<?>> perPlayer = new ArrayList<>();
+        @Nullable
+        private ContainerType container;
+        @Nullable
+        private String menu;
         private final Map<String, Integer> floors = new LinkedHashMap<>();
         private float compactBelow;
         @Nullable
@@ -583,6 +607,36 @@ public final class ApplicationKind {
         public Builder perPlayer(CgNetType<?> type) {
             perPlayer.add(type);
             return state(type);
+        }
+
+        /**
+         * Item slots: each open holds a {@code type} container, the game's own menu, so recipe viewers and sorting mods
+         * see it. Its slots bind by name on any page or dialog ({@code new ItemSlot().bind("stock:0")}); the server fills
+         * it at the open ({@code .container(c -> c.storage("stock", stock))}). One menu a player: a second container
+         * application's menu ends the first's.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:trader").state(TRADER).container(TraderApp.SLOTS).content(app -> new TraderView(app))
+         * }</pre>
+         */
+        public Builder container(ContainerType type) {
+            this.container = type;
+            return this;
+        }
+
+        /**
+         * Shows every menu of the game's own {@code menuType} ({@code minecraft:furnace}) the game opens: the client launches
+         * it as the menu opens, over that menu, and it ends with it. Its slots bind by index ({@code "slot": 0}). Nothing
+         * but the game opens it. A kind holds a {@link #container} or a menu, not both.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:furnace").menu("minecraft:furnace").presents(Presentation.SCREEN)
+         *         .screen(s -> s.gameScale()).content(app -> MenuPage.of("mymod:screens/furnace")).build();
+         * }</pre>
+         */
+        public Builder menu(String menuType) {
+            this.menu = menuType;
+            return this;
         }
 
         /**
@@ -853,6 +907,7 @@ public final class ApplicationKind {
         private boolean neverTimesOut;
         private Background background = Background.DIM;
         private boolean fills;
+        private boolean gameScale;
         private int[] closeKeys = new int[0];
 
         /** What is drawn behind its content. */
@@ -875,6 +930,20 @@ public final class ApplicationKind {
         }
 
         /** Its content fills the game window, where by default it is centred at its own size. */
+        /**
+         * Laid out in the game's GUI units, at the game's GUI scale: a page drawn as vanilla draws a container, its sheet
+         * in vanilla's units. In every host.
+         */
+        public Screen gameScale() {
+            this.gameScale = true;
+            return this;
+        }
+
+        /** Whether it is laid out at the game's GUI scale. @see #gameScale() */
+        public boolean followsGameScale() {
+            return gameScale;
+        }
+
         public Screen fills() {
             this.fills = true;
             return this;

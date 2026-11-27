@@ -22,6 +22,7 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.contract.PropertyWatch;
+import com.crystalgui.core.signal.Connection;
 
 /**
  * A slot, as vanilla's: its background, a white wash under the pointer, the item with its count, and Minecraft's
@@ -108,6 +109,28 @@ public class ItemSlot extends ItemView {
         bind.changed.connect((was, now) -> notifyStateChanged());
         slot.changed.connect((was, now) -> notifyStateChanged());
         onMouseDown.subscribe((el, e) -> onPressed.emit(e.getButtonId()), false, true);
+        // A SLOT THAT NAMES ONE joins its application's menu as it joins the tree: any page, any dialog
+        whileConnected(() -> {
+            String named = bind.get();
+            Integer index = slot.get();
+            if ((named == null || named.isEmpty()) && (index == null || index < 0)) return Connection.DISCONNECTED;
+            ContainerSlots slots = ContainerSlots.scoped(this);
+            if (slots != null) slots.join(this);
+            return Connection.DISCONNECTED;
+        });
+    }
+
+    /**
+     * Makes it the slot named {@code group:offset} of its application's container: bound as it joins the tree, on any
+     * page or dialog.
+     *
+     * <pre>{@code
+     * new ItemSlot().bind("stock:0");
+     * }</pre>
+     */
+    public ItemSlot bind(String name) {
+        bind.set(name);
+        return this;
     }
 
     /**

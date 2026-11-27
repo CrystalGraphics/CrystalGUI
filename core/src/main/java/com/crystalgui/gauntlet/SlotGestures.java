@@ -3,8 +3,8 @@ package com.crystalgui.gauntlet;
 import org.joml.Vector2f;
 
 import com.crystalgraphics.mc.container.CgContainers;
-import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.app.screens.InventoryScreen;
+import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
@@ -41,8 +41,7 @@ final class SlotGestures {
 
     static void press(UIDocument d, int slot, int button, boolean down) {
         Vector2f at = centre(d, slot);
-        d.input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) at.x, (int) at.y, 0, 0, button, down, 0f,
-                System.currentTimeMillis()));
+        CgUiScreen.hostPointer(d, at.x, at.y, button, down);
     }
 
     static void move(UIDocument d, int slot) {
@@ -51,7 +50,7 @@ final class SlotGestures {
     }
 
     static void move(UIDocument d, int x, int y) {
-        d.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, -1, false, 0f, -1));
+        CgUiScreen.hostPointer(d, x, y, -1, false);
     }
 
     static void tap(UIDocument d, int key) {
@@ -60,7 +59,7 @@ final class SlotGestures {
     }
 
     static void key(UIDocument d, int key, boolean down) {
-        d.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event((char) 0, key, down, false, System.currentTimeMillis()));
+        CgUiScreen.hostKey(key, down);
     }
 
     // A slot's centre in the surface's pixels

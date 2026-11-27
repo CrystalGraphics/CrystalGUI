@@ -81,6 +81,15 @@ public final class CrystalGuiPlugins {
                 broken));
     }
 
+    /**
+     * Lists {@code kind} as a plug-in's application, for one a run adds itself (a test's example): before any runtime has
+     * read the list, so every runtime installs it.
+     */
+    public static synchronized void add(ApplicationKind kind) {
+        load();
+        APPLICATIONS.add(kind);
+    }
+
     /** Every application listed, in listing order. */
     public static synchronized List<ApplicationKind> applications() {
         load();

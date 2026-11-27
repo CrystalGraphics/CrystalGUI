@@ -12,7 +12,6 @@ import javax.annotation.Nullable;
  * ServerWindows.of(connection).open(MachinePanel.TYPE, machine, Presentation.EDITOR_TAB);
  * ServerWindows.of(connection).open(LogPanel.TYPE, log, Presentation.toolWindow("panel"));
  * ServerWindows.of(connection).open(FurnacePanel.TYPE, furnace, Presentation.SCREEN);
- * ServerWindows.of(connection).open(PagePanel.TYPE, archive, Presentation.container(menuId));
  * }</pre>
  *
  * <p>A <b>hint</b>, and the word is doing work: the server says what it would like and the client says
@@ -30,8 +29,7 @@ import javax.annotation.Nullable;
  *
  * <h3>One string on the wire</h3>
  *
- * <p>{@code "window"}, {@code "tab"}, {@code "tool:<region>"}, {@code "screen"} or
- * {@code "container:<menu id>"}. String-shaped so it survives into a
+ * <p>{@code "window"}, {@code "tab"}, {@code "tool:<region>"} or {@code "screen"}. String-shaped so it survives into a
  * saved layout as an ordinary {@code DockPanelRef} state entry, and so a client that predates a region
  * name it does not know can fall back rather than fail to parse.</p>
  */
@@ -46,9 +44,7 @@ public final class Presentation {
         /** A tool window on a rail — the region names which one. */
         TOOL_WINDOW,
         /** A screen of the game: the panel fills the window with no desktop around it, as a furnace's or a chest's does. */
-        SCREEN,
-        /** A part of an open container's screen: its {@code menu-window} element, beside the slots. */
-        CONTAINER
+        SCREEN
     }
 
     /** A desktop window. The default, and what a host with nowhere else to put one falls back to. */
@@ -64,26 +60,10 @@ public final class Presentation {
 
     @Nullable
     private final String region;
-    private final int menuId;
 
     private Presentation(Kind kind, @Nullable String region) {
-        this(kind, region, -1);
-    }
-
-    private Presentation(Kind kind, @Nullable String region, int menuId) {
         this.kind = kind;
         this.region = region;
-        this.menuId = menuId;
-    }
-
-    /**
-     * Inside the screen of the container open as menu {@code menuId}, in its {@code menu-window} element: the container's
-     * buttons and values, its slots staying the screen's. Whichever reaches the client first waits for the other. A
-     * client with no such screen opens it as a window.
-     */
-    public static Presentation container(int menuId) {
-        if (menuId < 0) throw new IllegalArgumentException("menu id " + menuId);
-        return new Presentation(Kind.CONTAINER, null, menuId);
     }
 
     /**
@@ -107,11 +87,6 @@ public final class Presentation {
         return region;
     }
 
-    /** The menu whose screen it shows in, for a container's part; -1 for every other kind. */
-    public int menuId() {
-        return menuId;
-    }
-
     /** The wire form. @see #parse */
     public String encode() {
         switch (kind) {
@@ -121,8 +96,6 @@ public final class Presentation {
                 return "tool:" + region;
             case SCREEN:
                 return "screen";
-            case CONTAINER:
-                return "container:" + menuId;
             default:
                 return "window";
         }
@@ -140,13 +113,6 @@ public final class Presentation {
         String text = encoded.trim().toLowerCase(Locale.ROOT);
         if (text.equals("tab")) return EDITOR_TAB;
         if (text.equals("screen")) return SCREEN;
-        if (text.startsWith("container:")) {
-            try {
-                return container(Integer.parseInt(text.substring("container:".length())));
-            } catch (IllegalArgumentException malformed) {
-                return WINDOW;
-            }
-        }
         if (text.startsWith("tool:")) {
             String named = text.substring("tool:".length());
             return named.isEmpty() ? WINDOW : toolWindow(named);
@@ -159,12 +125,12 @@ public final class Presentation {
         if (this == other) return true;
         if (!(other instanceof Presentation)) return false;
         Presentation that = (Presentation) other;
-        return kind == that.kind && menuId == that.menuId && Objects.equals(region, that.region);
+        return kind == that.kind && Objects.equals(region, that.region);
     }
 
     @Override
     public int hashCode() {
-        return 31 * (31 * kind.hashCode() + Objects.hashCode(region)) + menuId;
+        return 31 * kind.hashCode() + Objects.hashCode(region);
     }
 
     @Override

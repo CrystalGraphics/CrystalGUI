@@ -89,21 +89,8 @@ public final class DesktopWindowMount implements WindowMount {
         }
     }
 
-    /**
-     * Where a container's part goes ({@code Presentation.container(menuId)}): the screen of that open menu, beside its
-     * slots.
-     */
-    public interface Containers {
 
-        /**
-         * Builds the part into menu {@code menuId}'s screen once it is up (at once if it is), on that screen's document:
-         * {@code build} gets the document and the element the part fills. {@code closedByUser} when that screen goes away
-         * for any reason but {@link Screens.Shown#close}.
-         */
-        Screens.Shown attach(int menuId, BiConsumer<UIDocument, UIElement> build, Runnable closedByUser);
-    }
-
-    /** How a server's window is put up as part of the game's screens: a whole screen, or a container's part. */
+    /** How a server's window is put up as a game screen. */
     @FunctionalInterface
     private interface Shower {
         Screens.Shown show(BiConsumer<UIDocument, UIElement> build, Runnable closedByUser);
@@ -112,8 +99,6 @@ public final class DesktopWindowMount implements WindowMount {
     private final UIDocument shell;
     @Nullable
     private volatile Screens screens;
-    @Nullable
-    private volatile Containers containers;
     @Nullable
     private final Supplier<AppDocument> documents;
     /** The connection's document, made when the first connection binds; null where none is built. */
@@ -151,18 +136,11 @@ public final class DesktopWindowMount implements WindowMount {
         this.screens = screens;
     }
 
-    /** Gives windows that are a container's part their container's screen; without it they open as windows. */
-    public void useContainers(@Nullable Containers containers) {
-        this.containers = containers;
-    }
 
     private boolean asksForScreen(ClientWindowContext context) {
         return screens != null && context.presentation().kind() == Presentation.Kind.SCREEN;
     }
 
-    private boolean asksForContainer(ClientWindowContext context) {
-        return containers != null && context.presentation().kind() == Presentation.Kind.CONTAINER;
-    }
 
     /** The connection's document, built on first ask; the shell's thread. Null where none is built. */
     @Nullable
@@ -220,15 +198,11 @@ public final class DesktopWindowMount implements WindowMount {
             if (asksForScreen(routed.original)) {
                 return routed.home.toConnection(() -> openScreen(routed.original, routed.client));
             }
-            if (asksForContainer(routed.original)) {
-                return routed.home.toConnection(() -> openInContainer(routed.original, routed.client));
-            }
             return routed.home.toConnection(() -> open(routed.original, routed.client));
         }
         AppDocument connection = host;
         if (connection == null) return openInShell(context);
         if (asksForScreen(context)) return openScreen(context, connection.openClient(context.root()));
-        if (asksForContainer(context)) return openInContainer(context, connection.openClient(context.root()));
         return open(context, connection.openClient(context.root()));
     }
 
@@ -255,16 +229,11 @@ public final class DesktopWindowMount implements WindowMount {
      * closing it is reported; the server or the connection ending it is not.
      */
     private MountedWindow openScreen(ClientWindowContext context, ClientRoot client) {
-        return openShown(context, client, true, (build, closed) -> screens.show(title(context), build, closed));
+        return openShown(context, client, (build, closed) -> screens.show(title(context), build, closed));
     }
 
-    /** The connection's thread: {@code client} in its container's screen, a portal beside the slots. */
-    private MountedWindow openInContainer(ClientWindowContext context, ClientRoot client) {
-        int menuId = context.presentation().menuId();
-        return openShown(context, client, false, (build, closed) -> containers.attach(menuId, build, closed));
-    }
 
-    private MountedWindow openShown(ClientWindowContext context, ClientRoot client, boolean focus, Shower shower) {
+    private MountedWindow openShown(ClientWindowContext context, ClientRoot client, Shower shower) {
         AppDocument connection = host;
         AtomicBoolean released = new AtomicBoolean();
         AtomicReference<UIDocument> showing = new AtomicReference<>();
@@ -281,7 +250,7 @@ public final class DesktopWindowMount implements WindowMount {
                 ClientPortal portal = connection.portalTo(client);
                 root.append(portal);
                 connection.showPopupsIn(screen);
-                if (focus) screen.focus().requestFocus(portal);
+                screen.focus().requestFocus(portal);
             }, () -> connection.execute(() -> {
                 release.run();
                 context.userClosed();
@@ -293,7 +262,7 @@ public final class DesktopWindowMount implements WindowMount {
         return new MountedScreen(shown, client, release);
     }
 
-    /** A server's window shown as a screen, or as a container's part. */
+    /** A server's window shown as a screen. */
     private static final class MountedScreen implements MountedWindow {
 
         private final Screens.Shown shown;

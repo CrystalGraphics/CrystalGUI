@@ -9,6 +9,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.viewport.Readout;
 import com.crystalgui.viewport.Readouts;
+import com.crystalgui.ui.dom.UIElement;
 
 /**
  * What the desktop paints in one {@link CgUiScreen.Mode}, as its viewport frames it, and what the screen reads back
@@ -29,6 +30,9 @@ final class DesktopContent implements CgUiViewport.Content {
 
     /** Where a press lands, frozen with the frame: what the router answers from over another screen. */
     static final Readout<HitRegions> HIT_REGIONS = Readout.named("desktop-hit-regions");
+
+    /** A menu's window's client box in device pixels, x, y, width, height: the host container screen's panel. */
+    static final Readout<float[]> MENU_PANEL = Readout.named("desktop-menu-panel");
 
     private final Desktop desktop;
     private final UIDocument document;
@@ -74,6 +78,12 @@ final class DesktopContent implements CgUiViewport.Content {
         out.put(PINNED, desktop.windowManager().hasPinnedWindows() || desktop.showsScreen());
         // Only over the game is a press routed from the frame; the desktop's own screen dispatches it.
         if (!mode.coversSurface() && mode != CgUiScreen.Mode.NONE) out.put(HIT_REGIONS, HitRegions.capture(document));
+        UIElement menu = CgUiScreen.menuPanel;
+        Box client = menu == null ? null : menu.box();
+        if (client != null) {
+            float zoom = client.zoom();
+            out.put(MENU_PANEL, new float[] {client.worldX(), client.worldY(), client.width() * zoom, client.height() * zoom});
+        }
     }
 
     /** A fault in a frame must not take the game down: the HUD mode is dropped, the windows kept on the desktop. */

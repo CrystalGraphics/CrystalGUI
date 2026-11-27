@@ -1,31 +1,43 @@
 package com.crystalgui.example.container;
 
-import com.crystalgraphics.mc.container.CgItemStorage;
-import com.crystalgraphics.mc.item.CgItemStack;
-import com.crystalgraphics.platform.command.CgBrigadier;
-import com.crystalgraphics.platform.command.CgCommandSource;
-import com.crystalgraphics.platform.command.CgCommands;
-import com.crystalgraphics.platform.world.CgPlayers;
-import com.crystalgui.container.ContainerType;
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
+import com.crystalgraphics.mc.container.CgItemStorage;
+import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.net.object.CgNetCommand;
+import com.crystalgraphics.net.object.CgNetType;
+import com.crystalgraphics.platform.command.CgBrigadier;
+import com.crystalgraphics.platform.command.CgCommandSource;
+import com.crystalgraphics.platform.command.CgCommands;
+import com.crystalgraphics.platform.world.CgPlayers;
+import com.crystalgraphics.serialization.CgCodecs;
+import com.crystalgraphics.serialization.CgObjectCodec;
+import com.crystalgui.CrystalGuiPlugins;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.application.session.AppSession;
+import com.crystalgui.container.ContainerType;
+import com.crystalgui.template.UiTemplates;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.game.LabelView;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+
 /**
- * Containers as a mod builds them, from CrystalGUI's public API alone: what GS9's gauntlets open and the Game Gallery
- * shows. Each player has their own, kept for the session; {@code /cgui-example grinder} opens one.
+ * Container applications as a mod builds them, from CrystalGUI's public API alone: what GS9's gauntlets open and the Game
+ * Gallery shows. Each player has their own, kept for the session; {@code /cgui-example grinder} opens one.
  *
  * <ul>
- *   <li>{@link #GRINDER}: one input that refuses stone, one output that takes nothing in, the player's inventory, a data
- *       slot; the default shift-click.</li>
- *   <li>{@link #VAULT}: 54 slots in vanilla's six-row chest screen, its slots bound by name. {@code shared} opens one
- *       vault for every player, its last slot refused by the server alone; {@code shared-seal} ends it for all.</li>
- *   <li>{@link #ARCHIVE}: 81 slots paged 27 at a time by the menu's two buttons, the page a data slot; a networked
- *       window beside the slots ({@link ArchivePanel}) shows the page and goes back to the first.</li>
+ *   <li>{@link #GRINDER_APP}: one input that refuses stone, one output that takes nothing in, the player's inventory;
+ *       the default shift-click.</li>
+ *   <li>{@link #VAULT_APP}: 54 slots laid out as vanilla's six-row chest, bound by name. {@code shared} opens one vault
+ *       for every player, its last slot refused by the server alone; {@code shared-seal} ends it for all.</li>
+ *   <li>{@link #ARCHIVE_APP}: 81 slots paged 27 at a time, the page a field of its state and its buttons commands.</li>
  * </ul>
  *
  * Registered only where a gauntlet plays them, or a dedicated server serving one is started with
@@ -38,16 +50,29 @@ public final class ContainerExamples {
     public static final String PROPERTY = "crystalgui.container.examples";
 
     public static ContainerType GRINDER, VAULT, ARCHIVE;
+    public static ApplicationKind GRINDER_APP, VAULT_APP, ARCHIVE_APP;
 
     /** The archive's page: 27 of its 81 slots at a time. */
     public static final int PAGE = 27, PAGES = 3;
-    /** The archive's buttons ({@code menu-button-0} and {@code -1} in its document). */
-    public static final int PREVIOUS = 0, NEXT = 1;
+    /** Ids a test finds the archive's controls by; the page number shows the state's page, 1 to {@link #PAGES}. */
+    public static final String PREVIOUS_ID = "page-previous", NEXT_ID = "page-next", PAGE_ID = "page-number", FIRST_ID = "page-first";
+
+    /** The archive's state: the page shown, 1 to {@link #PAGES}. */
+    public static final class Archive {
+        public int page = 1;
+        /** The page's window over the player's archive: the server's alone, never sent. */
+        CgItemStorage.Window window;
+        public static final CgObjectCodec<Archive> CODEC = CgCodecs.fieldsOf(Archive.class).readOnly("page").skip("window").build();
+    }
+
+    public static final CgNetCommand<Void> PREVIOUS = CgNetCommand.of("previous"), NEXT = CgNetCommand.of("next"),
+            FIRST = CgNetCommand.of("first");
+    public static CgNetType<Archive> ARCHIVE_STATE;
 
     private static final Map<UUID, CgItemStorage> GRINDER_INPUTS = new ConcurrentHashMap<>();
     private static final Map<UUID, CgItemStorage> GRINDER_OUTPUTS = new ConcurrentHashMap<>();
     private static final Map<UUID, CgItemStorage> VAULTS = new ConcurrentHashMap<>();
-    private static final Map<UUID, CgItemStorage> ARCHIVES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Archive> ARCHIVES = new ConcurrentHashMap<>();
     /** The shared vault's slot the server refuses everything in. */
     public static final int SHARED_REFUSED = 53;
     /** How many opens {@code shared-burst} sends in one tick. */
@@ -61,84 +86,129 @@ public final class ContainerExamples {
     private ContainerExamples() {
     }
 
-    /** Their types and the command that opens them. Mod construction, both sides; once. */
+    /** Their types, applications and the command that opens them. Mod construction, both sides; once. */
     public static synchronized void register() {
         if (GRINDER != null) return;
-        GRINDER = ContainerType.builder("crystalgui:example_grinder")
+        GRINDER = ContainerType.define("crystalgui:example_grinder")
                 .group("input", 1).accepts(stack -> !stack.item().equals("minecraft:stone"))
                 .group("output", 1).accepts(ContainerType.NOTHING)
                 .playerInventory()
-                .data("progress")
-                .screen("crystalgui:screens/example_grinder")
-                .register();
-        VAULT = ContainerType.builder("crystalgui:example_vault")
+                .build();
+        VAULT = ContainerType.define("crystalgui:example_vault")
                 .group("vault", 54)
                 .playerInventory()
-                .screen("crystalgui:screens/example_vault")
-                .register();
-        ARCHIVE = ContainerType.builder("crystalgui:example_archive")
+                .build();
+        ARCHIVE = ContainerType.define("crystalgui:example_archive")
                 .group("page", PAGE)
                 .playerInventory()
-                .data("page")
-                .screen("crystalgui:screens/example_archive")
-                .register();
+                .build();
+        ARCHIVE_STATE = CgNetType.define("crystalgui:example_archive", Archive.CODEC).commands(PREVIOUS, NEXT, FIRST).build();
+        ARCHIVE_STATE.onCommand(PREVIOUS, (archive, player, none) -> turn(archive, archive.page - 1));
+        ARCHIVE_STATE.onCommand(NEXT, (archive, player, none) -> turn(archive, archive.page + 1));
+        ARCHIVE_STATE.onCommand(FIRST, (archive, player, none) -> turn(archive, 1));
+        GRINDER_APP = ApplicationKind.define("crystalgui:example_grinder").title("Grinder").container(GRINDER)
+                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(app -> page("crystalgui:screens/example_grinder", "Grinder")).build();
+        VAULT_APP = ApplicationKind.define("crystalgui:example_vault").title("Large Chest").container(VAULT)
+                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(app -> page("crystalgui:screens/example_vault", "Large Chest")).build();
+        ARCHIVE_APP = ApplicationKind.define("crystalgui:example_archive").title("Archive").state(ARCHIVE_STATE).container(ARCHIVE)
+                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(ContainerExamples::archive).build();
+        CrystalGuiPlugins.add(GRINDER_APP);
+        CrystalGuiPlugins.add(VAULT_APP);
+        CrystalGuiPlugins.add(ARCHIVE_APP);
         // Brigadier is absent on 1.7.10 and Forge 1.8.9-1.12.2, where nothing opens these anyway
         if (CgBrigadier.present()) CgCommands.server(new Command());
+    }
+
+    private static UIElement page(String asset, String title) {
+        UIElement root = new UIElement();
+        UIElement page = UiTemplates.load(asset).inflateInto(root);
+        UIElement heading = page.getElementById("title");
+        if (heading instanceof LabelView label) label.text().set(title);
+        return root;
+    }
+
+    /** The archive's page: its slots bound by name, its page number a field, its buttons commands. */
+    private static UIElement archive(AppContext app) {
+        UIElement root = page("crystalgui:screens/example_archive", "Archive");
+        var state = app.state(ARCHIVE_STATE);
+        if (root.getElementById(PAGE_ID) instanceof LabelView number) {
+            number.text().bindTo(state.value(archive -> archive.page), String::valueOf);
+        }
+        onPress(root.getElementById(PREVIOUS_ID), () -> state.send(PREVIOUS, null));
+        onPress(root.getElementById(NEXT_ID), () -> state.send(NEXT, null));
+        Button first = new Button("First page");
+        first.setId(FIRST_ID);
+        root.append(first);
+        onPress(first, () -> state.send(FIRST, null));
+        return root;
+    }
+
+    // A button's press, or a press on any other element the document laid out as one
+    private static void onPress(UIElement element, Runnable action) {
+        if (element instanceof Button button) button.attachListener(action);
+        else if (element != null) element.onMouseDown.subscribe((el, e) -> action.run(), false, true);
+    }
+
+    private static void turn(Archive archive, int page) {
+        archive.page = Math.max(1, Math.min(PAGES, page));
+        if (archive.window != null) archive.window.start((archive.page - 1) * PAGE);
     }
 
     /** Opens example {@code name} for the player with profile {@code player}; false for no such example or player. Server. */
     public static boolean open(UUID player, String name) {
         Object who = CgPlayers.player(player);
         if (who == null) return false;
+        AppSession session;
         switch (name) {
             case "grinder" -> {
                 CgItemStorage input = GRINDER_INPUTS.computeIfAbsent(player, id -> CgItemStorage.create(1));
                 CgItemStorage output = GRINDER_OUTPUTS.computeIfAbsent(player, id -> CgItemStorage.create(1));
-                return GRINDER.open(who).storage("input", input).storage("output", output)
-                        .data("progress", () -> input.get(0).count() * 10)
-                        .show("Grinder");
+                session = GRINDER_APP.open(player).container(c -> c.storage("input", input).storage("output", output)).show();
             }
             case "vault" -> {
                 CgItemStorage vault = VAULTS.computeIfAbsent(player, id -> CgItemStorage.create(54));
-                return VAULT.open(who).storage("vault", vault).show("Large Chest");
+                session = VAULT_APP.open(player).container(c -> c.storage("vault", vault)).show();
+            }
+            case "vault-window" -> {
+                // The same vault in a desktop window: the host's container screen under the desktop, the window its panel
+                CgItemStorage vault = VAULTS.computeIfAbsent(player, id -> CgItemStorage.create(54));
+                session = VAULT_APP.open(player).container(c -> c.storage("vault", vault)).as(Presentation.WINDOW).show();
             }
             case "archive" -> {
-                // One storage of three pages; the menu's 27 slots are a window over it, moved by two buttons
-                CgItemStorage archive = ARCHIVES.computeIfAbsent(player, id -> {
+                // One storage of three pages; the menu's 27 slots are a window over it, moved by the page's commands
+                Archive archive = ARCHIVES.computeIfAbsent(player, id -> {
                     CgItemStorage made = CgItemStorage.create(PAGE * PAGES);
                     for (int p = 0; p < PAGES; p++) made.set(p * PAGE, CgItemStack.of(PAGE_MARKS[p], p + 1));
-                    return made;
+                    Archive state = new Archive();
+                    state.window = CgItemStorage.window(made, PAGE);
+                    return state;
                 });
-                CgItemStorage.Window page = CgItemStorage.window(archive, PAGE);
-                return ARCHIVE.open(who).storage("page", page)
-                        .onButton(PREVIOUS, () -> page.start(Math.max(0, page.start() - PAGE)))
-                        .onButton(NEXT, () -> page.start(Math.min(PAGE * (PAGES - 1), page.start() + PAGE)))
-                        .data("page", () -> page.start() / PAGE + 1)
-                        .window(ArchivePanel.TYPE, page)
-                        .show("Archive");
+                session = ARCHIVE_APP.open(player).on(ARCHIVE_STATE, archive)
+                        .container(c -> c.storage("page", archive.window)).show();
             }
             case "shared" -> {
                 // One vault for every player; its last slot refused by the server alone, which a client cannot predict
                 if (SHARED == null) SHARED = CgItemStorage.create(54);
                 sealed = false;
-                return VAULT.open(who).storage("vault", SHARED)
-                        .refuse((slot, stack) -> slot == SHARED_REFUSED)
+                session = VAULT_APP.open(player)
+                        .container(c -> c.storage("vault", SHARED).refuse((slot, stack) -> slot == SHARED_REFUSED))
                         .stillValid(() -> !sealed)
-                        .show("Shared Vault");
+                        .show();
             }
             default -> {
                 return false;
             }
         }
+        return session.isOpen();
     }
 
-    /** {@code /cgui-example <grinder|vault|archive|shared>}: opens it for the player who ran it; {@code fill} fills theirs, {@code shared-seal} ends the shared vault. */
+    /** {@code /cgui-example <grinder|vault|vault-window|archive|shared>}: opens it for the player who ran it; {@code fill} fills theirs, {@code reset} empties their examples, {@code shared-seal} ends the shared vault. */
     private static final class Command implements CgCommands.Contribution {
 
         @Override
         public <S> void build(CommandDispatcher<S> dispatcher, Function<S, CgCommandSource> view) {
             LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.<S>literal(COMMAND);
-            for (String name : new String[]{"grinder", "vault", "archive", "shared"}) {
+            for (String name : new String[]{"grinder", "vault", "vault-window", "archive", "shared"}) {
                 root.then(LiteralArgumentBuilder.<S>literal(name).executes(ctx -> {
                     CgCommandSource source = view.apply(ctx.getSource());
                     UUID id = source.id();
@@ -149,6 +219,16 @@ public final class ContainerExamples {
                     return 1;
                 }));
             }
+            // The player's examples emptied, as a run that found them filled by another starts
+            root.then(LiteralArgumentBuilder.<S>literal("reset").executes(ctx -> {
+                UUID id = view.apply(ctx.getSource()).id();
+                if (id == null) return 0;
+                GRINDER_INPUTS.remove(id);
+                GRINDER_OUTPUTS.remove(id);
+                VAULTS.remove(id);
+                ARCHIVES.remove(id);
+                return 1;
+            }));
             // What the stimulus puts in a vanilla chest: the vault holds the same, for a picture against it
             root.then(LiteralArgumentBuilder.<S>literal("vault-sample").executes(ctx -> {
                 UUID id = view.apply(ctx.getSource()).id();
@@ -158,14 +238,14 @@ public final class ContainerExamples {
                 vault.set(27, CgItemStack.of("minecraft:cobblestone", 8));
                 return 1;
             }));
-            // The shared vault opened BURST times in one server tick: as many opens, each with its spec, back to back
+            // The shared vault opened BURST times in one server tick: as many opens, back to back
             root.then(LiteralArgumentBuilder.<S>literal("shared-burst").executes(ctx -> {
                 UUID id = view.apply(ctx.getSource()).id();
                 if (id == null) return 0;
                 for (int i = 0; i < BURST; i++) if (!open(id, "shared")) return 0;
                 return 1;
             }));
-            // The shared vault no longer valid: the game closes it for every viewer, as for a broken block
+            // The shared vault no longer valid: every viewer's session ends, as for a broken block
             root.then(LiteralArgumentBuilder.<S>literal("shared-seal").executes(ctx -> {
                 sealed = true;
                 return 1;

@@ -2,7 +2,6 @@ package com.crystalgui.lifecycle;
 
 import com.crystalgui.app.frameprofiler.FrameProfiler;
 
-import com.crystalgui.container.ContainerType;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
 import com.crystalgraphics.gauntlet.CgGauntlet;
@@ -10,11 +9,11 @@ import com.crystalgraphics.lifecycle.CgLifecycleListener;
 import com.crystalgraphics.loading.task.CgLoadPlan;
 import com.crystalgraphics.mc.CgReloadListener;
 import com.crystalgui.app.screens.InventoryScreen;
-import com.crystalgui.widget.game.ContainerScreenKind;
 import com.crystalgui.app.screens.ScreenExample;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.gauntlet.AuthorContainersMpTest;
 import com.crystalgui.gauntlet.AuthorContainersTest;
+import com.crystalgui.gauntlet.ContainerWindowTest;
 import com.crystalgui.gauntlet.DesktopScriptTest;
 import com.crystalgui.gauntlet.DesktopTest;
 import com.crystalgui.gauntlet.GameGalleryTest;
@@ -54,10 +53,6 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         FrameProfiler.register();
         CgUiStart.ahead();
         CgUiRenderer.precache();
-        // Every mod's container type with a screen shows it, registered before this or after
-        ContainerType.watch(type -> {
-            if (type.screen() != null) ContainerScreenKind.of(type).replaceGameScreen();
-        });
         gauntlet();
     }
 
@@ -72,6 +67,7 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgGauntlet.register(ContainerScreensTest.ID, ContainerScreensTest::new);
         CgGauntlet.register(RecipeViewersTest.ID, RecipeViewersTest::new);
         CgGauntlet.register(AuthorContainersTest.ID, AuthorContainersTest::new);
+        CgGauntlet.register(ContainerWindowTest.ID, ContainerWindowTest::new);
         CgGauntlet.register(AuthorContainersMpTest.ID, AuthorContainersMpTest::new);
     }
     

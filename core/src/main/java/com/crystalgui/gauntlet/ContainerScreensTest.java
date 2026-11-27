@@ -28,7 +28,7 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.world.CgEntityQueries;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.screen.CgUiScreen;
-import com.crystalgui.widget.game.ContainerScreenKind;
+import com.crystalgui.widget.game.MenuApplication;
 
 /**
  * {@code crystalgui:container-screens}: GS8A's gate on a client. A chest and a furnace the server opens, shown by our
@@ -75,8 +75,8 @@ public final class ContainerScreensTest extends CgGauntletController {
 
     private enum Phase { WORLD, FILLED, VANILLA, VANILLA_SHOT, OURS, OURS_SHOT, COST, FURNACE, GESTURES, DONE }
 
-    private final ContainerScreenKind chest = ContainerScreenKind.of("crystalgui:test-chest", CHEST_MENU, "crystalgui:screens/chest");
-    private final ContainerScreenKind furnace = ContainerScreenKind.of("crystalgui:test-furnace", FURNACE_MENU, "crystalgui:screens/furnace");
+    private final MenuApplication chest = MenuApplication.of("crystalgui:test-chest", CHEST_MENU, "crystalgui:screens/chest");
+    private final MenuApplication furnace = MenuApplication.of("crystalgui:test-furnace", FURNACE_MENU, "crystalgui:screens/furnace");
     private final FrameCost cost = new FrameCost();
     private final GestureScript gestures = new GestureScript("containers.furnace.",
             m -> FURNACE_MENU.equals(m.type()), this::check);

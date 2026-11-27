@@ -19,10 +19,10 @@ import com.crystalgui.net.mirror.UIElementMirror;
 import com.google.gson.JsonElement;
 
 /**
- * A container screen built in the UI Builder: its document survives its own encoding, names every slot of its menu,
+ * A menu page built in the UI Builder: its document survives its own encoding, names every slot of its menu,
  * and over a preview of that menu each slot shows the slot it names.
  */
-public class ContainerScreenKindTest extends UiDocumentTestBase {
+public class MenuPageTest extends UiDocumentTestBase {
 
     private static final String FURNACE = "crystalgui:screens/furnace";
 

@@ -1246,11 +1246,9 @@ out.addClass("output");                                       // what a slot is 
 out.amount().set(12_500L);                                    // "12.5k" where the count goes
 view.bind(machine.fuel());                                    // follows a Property<CgItemStack>
 
-ScreenKind.of("mymod:crusher", screen -> {                   // a container screen
-    ContainerSlots slots = ContainerSlots.of(ContainerView.of(screen)).panel(machine);
-    machine.append(slots.slot(0), slots.slot(1), slots.playerInventory());
-    screen.document().append(slots.carried());                // the stack on the pointer
-}).gameScale();                                               // the sheet in vanilla's units
+ContainerSlots slots = ContainerSlots.scoped(machine);       // a container application's page: its menu's slots
+machine.append(slots.slot(0), slots.slot(1), slots.playerInventory());
+document.append(slots.carried());                             // the stack on the pointer
 ```
 
 - **A slot never moves an item.** `ContainerSlots` sends every press, drag and key (1-9, F, Q) through the view's one
@@ -1266,48 +1264,61 @@ ScreenKind.of("mymod:crusher", screen -> {                   // a container scre
   16 colours as `::highlight(mc-gold)` and the rest) or `NONE`. `ItemTooltips.attach(card, stack)` puts one on anything.
 - `:blank` when it shows nothing; an `ItemSlot` is `:disabled` where its container slot cannot be taken.
 - `ContainerView.of(element)` follows the open menu from any document while `element` is in one: a HUD's fuel gauge.
-- **A container screen built in the UI Builder**: each `itemslot` of a `.cgui` names its menu slot (`"slot": 0`), and
-  `ContainerScreenKind.of(id, "minecraft:furnace", "mymod:screens/furnace")` shows that document over the open menu,
-  `ContainerSlots.bind` binding every slot it names. `ContainerView.preview(menuType)` is the same menu's slots over
-  sample stacks, acting on nothing: what the Library's Furnace Screen starter shows. Ship a screen's styles inline, so
-  its document also places as a starter.
-- **It replaces the game's screen** for every menu of its type the server opens: `.replaceGameScreen()`, once at
-  startup (`restoreGameScreen()` undoes it). The host keeps a container screen of its own over the menu, its geometry
-  ours, so sorting mods and vanilla's close still work. Its panel is a kept layer (`__container-panel__`): a still
-  frame composites it rather than walking its slots.
+- **A container is shown by an application.** Its page's slots come from `ContainerSlots.scoped(element)`, one per
+  application document, following only its own menu type; an `ItemSlot` naming a slot (`"slot": 0`, `"bind":
+  "input:0"`) joins it as it connects, on any page or dialog of that application. The host keeps a container screen of
+  its own over the menu (`CgUiScreen.menuOwner()`), its panel the application's (its screen's portal, or its window's
+  client box) and its slots ours, so sorting mods, recipe viewers and vanilla's close still work.
+- **A vanilla menu's page built in the UI Builder**: `MenuPage.of("mymod:screens/furnace")` is the page, the document's
+  root its panel, snapped to whole GUI units as vanilla places its image (a kept layer, `__container-panel__`).
+  `MenuApplication.of(id, "minecraft:furnace", "mymod:screens/furnace")` is a kind claiming that menu type
+  (`ApplicationKind.Builder.menu`), shown as a screen at the game's GUI scale: `.replaceGameScreen()` installs it,
+  `restoreGameScreen()` undoes it. For a vanilla menu, `menu-button-N` sends the menu's button N and a `labelview`
+  `menu-data-NAME` shows its value. `MenuPage.preview(document, menuType)` is the same page over sample stacks, acting
+  on nothing: what the Library's Furnace Screen starter shows. Ship a page's styles inline, so it places as a starter.
+- **Its keys are handled where a slot acts on them**: a number, F or Q key over a slot is the page's and never reaches
+  the host's screen, which would act on it again.
 - **`LabelView`** (`labelview`) is a line in Minecraft's own font, a translation key or plain text: a container title
   that matches vanilla's pixel for pixel. `crystalgui:screens/chest` and `/furnace` title with it.
-- **A game screen opens drawn**, as vanilla's does: its first frames are held, the game showing through, until every
-  picture it shows can draw (half a second at most). Chromium's paint holding; `CgUiViewport.Content.holds` is the hook.
+- **A game screen opens drawn**, as vanilla's does: a page at the game's GUI scale (`screen(s -> s.gameScale())`)
+  holds its first frames, the game showing through, until its content is built and every picture it shows can draw
+  (half a second at most). Chromium's paint holding; `CgUiViewport.Content.holds` is the hook.
+- **It takes the keyboard as it opens**, as vanilla's screen does: a number key over a slot needs no click first.
 - The Game Gallery's Containers page (`app.gamegallery.ContainersPage`) is the worked example; `InventoryScreen` is a
-  whole vanilla screen on it.
+  whole vanilla screen on it, an application over the player's own menu: its key shows it as a screen, the launcher in a
+  window.
 
 ### Containers a mod builds — `ContainerType` (`com.crystalgui.container`)
 
-A mod's own container as a real menu of the game: its slots in named groups, their rules, registered once and opened
-by the server. CrystalGUI decides no semantics: what a slot is for is the mod's; the server decides every move, and
-every mod that works with menus (sorting, recipe viewers) works with it.
+A mod's own container as a real menu of the game: its slots in named groups, their rules, defined once, held by an
+application kind and opened by the server with that application's session. CrystalGUI decides no semantics: what a
+slot is for is the mod's; the server decides every move, and every mod that works with menus (sorting, recipe viewers)
+works with it. What is not a slot (a progress, a mode, a button) is the application's state and commands, never the
+menu's int data or buttons.
 
 ```java
-public static final ContainerType GRINDER = ContainerType.builder("mymod:grinder")
+public static final ContainerType GRINDER = ContainerType.define("mymod:grinder")
         .group("input", 1).accepts(stack -> Grinding.has(stack))
         .group("output", 1).accepts(ContainerType.NOTHING)       // never a shift-click's target
         .playerInventory()                                      // group "player": main rows, then the hotbar
-        .data("progress")
-        .screen("mymod:screens/grinder")                         // its .cgui; the client shows it over the menu
-        .register();                                            // mod construction, both sides
+        .build();                                               // mod construction, both sides
 
-GRINDER.open(serverPlayer)                                       // server thread
-        .storage("input", grinder.input()).storage("output", grinder.output())   // CgItemStorage
-        .data("progress", grinder::progress)
-        .onButton(0, grinder::toggle)                           // a document's menu-button-0
+public static final ApplicationKind GRINDER_APP = ApplicationKind.define("mymod:grinder").title("Grinder")
+        .container(GRINDER).state(Grinder.STATE)                // its progress a field, its toggle a command
+        .presents(Presentation.SCREEN).screen(s -> s.gameScale())
+        .content(app -> MenuPage.of("mymod:screens/grinder")).build();
+
+GRINDER_APP.open(serverPlayer).on(Grinder.STATE, grinder)        // server thread
+        .container(c -> c.storage("input", grinder.input()).storage("output", grinder.output()))
         .stillValid(() -> grinder.near(serverPlayer))
-        .show("Grinder");
+        .show();
 ```
 
-- **Slots in a document are named** `group:offset`: `{"kind": "itemslot", "state": {"bind": "input:0"}}`. A name that
-  is not a slot, or a container slot no element places, fails as the screen opens. Elements with id
-  `menu-button-N` send the menu's button N; a `labelview` with id `menu-data-NAME` shows data slot NAME.
+- **The menu is the session's**: it opens as the session does, its id in the open; hiding the application (a window
+  minimised) closes the menu and keeps the session, showing it reopens it; the menu closing ends the session, and the
+  session ending closes the menu. In a desktop window, the host's container screen sits under the desktop.
+- **Slots in a document are named** `group:offset`: `{"kind": "itemslot", "state": {"bind": "input:0"}}`, or bound by
+  hand with `new ItemSlot().bind("input:0")`. A name that is not a slot is reported once as the menu opens.
 - **Storage** is CrystalGraphics' `CgItemStorage`: `create(n)` (a container of the game's), `of(blockEntity)`, or written
   by hand. `CgItemStorage.window(storage, 27)` is a page of a larger one: move its `start` and the game sends the page.
 - **The default shift-click** is vanilla's merge (`moveItemStackTo`): from the container to the player's inventory,
@@ -1317,8 +1328,9 @@ GRINDER.open(serverPlayer)                                       // server threa
 - **Any element is a slot**: `ContainerSlots.bind(element, index)` with `stack(index)` to show it; `gestures(index,
   false)` leaves its presses to its owner, who sends clicks with `ContainerView.act`.
 - `CgScreens.replaceMenus(screen)` chooses a screen for any opening menu by its type, title and slot count.
-- Worked examples: `example.container.ContainerExamples` (a grinder, a vanilla-looking vault, a paged archive), opened by
-  `/cgui-example <name>` in the runs that play `crystalgui:author-containers`.
+- Worked examples: `example.container.ContainerExamples` (a grinder, a vanilla-looking vault, the vault in a window, a
+  paged archive whose page is a field of its state and whose buttons are commands), opened by `/cgui-example <name>`
+  in the runs that play `crystalgui:author-containers` or `crystalgui:container-window`.
 
 ## 12j. Fluids, entities, blocks — `FluidView`, `EntityView`, `BlockView` (`widget.game`)
 

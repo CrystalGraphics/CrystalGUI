@@ -8,7 +8,6 @@ import static com.crystalgui.gauntlet.SlotGestures.press;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
@@ -21,7 +20,6 @@ import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.platform.world.CgEntityQuery;
 import com.crystalgraphics.platform.world.CgWorldStimulus;
@@ -30,15 +28,12 @@ import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.world.CgEntityQueries;
 import com.crystalgraphics.world.CgWorldQueries;
 import com.crystalgui.core.data.Transform2D;
-import com.crystalgui.desktop.app.AppDocument;
-import com.crystalgui.desktop.app.ClientPortal;
-import com.crystalgui.example.container.ArchivePanel;
 import com.crystalgui.example.container.ContainerExamples;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.game.LabelView;
 
 /**
  * {@code crystalgui:author-containers}: GS9A's single-player gate. Containers a mod builds with {@code ContainerType}
@@ -50,8 +45,7 @@ import com.crystalgui.widget.text.UIText;
  * -Dcrystalgraphics.gauntlet=crystalgui:author-containers -Dcrystalgraphics.pictures.check=off
  * // authored.vault-parity: true (0 of ... panel pixels differ at scale 3)
  * // authored.quickmove: true (8 iron ore in the input)
- * // authored.page: true (the next button moved the slots to page 2)
- * // authored.window: true, authored.value: true, authored.window-button: true (the archive's networked window)
+ * // authored.page: true (the next command moved the slots to page 2)
  * }</pre>
  *
  * <ul>
@@ -86,7 +80,7 @@ public final class AuthorContainersTest extends CgGauntletController {
     }
 
     private enum Phase { WORLD, FILLED, VANILLA, VANILLA_SHOT, OURS, OURS_SHOT, COST, GRINDER, GESTURES, ARCHIVE, PAGES,
-        WINDOW, WINDOW_VALUE, WINDOW_BUTTON, DONE }
+        DONE }
 
     private final FrameCost cost = new FrameCost();
     private final GestureScript gestures = new GestureScript("authored.", m -> GRINDER.equals(m.type()), this::check);
@@ -102,7 +96,6 @@ public final class AuthorContainersTest extends CgGauntletController {
     private CgGauntletCapture.Shot vanilla, ours;
     /** The archive window's page text, read on its document. */
     @Nullable
-    private volatile String windowText;
 
     @Override
     protected int timeoutSeconds() {
@@ -122,6 +115,7 @@ public final class AuthorContainersTest extends CgGauntletController {
             stimulus.breakBlock(bx - 2, by, bz);
         }
         CgUiScreen.holdHostPointer(false);
+        CgScreens.closeFront();
         CgScreens.closeFront();
     }
 
@@ -235,39 +229,7 @@ public final class AuthorContainersTest extends CgGauntletController {
                 next(Phase.PAGES);
             }
             case PAGES -> {
-                if (pages.tick(clock)) next(Phase.WINDOW);
-            }
-            // The archive's networked window, in our screen beside its slots: the server's value, then its button
-            case WINDOW -> {
-                String want = ArchivePanel.pageText(0);
-                if (!want.equals(readWindow())) {
-                    if (clock - since > OPEN_WAIT) {
-                        fail("authored.window", "the archive's window is not in our screen: its page reads " + windowText);
-                        finish();
-                    }
-                    return;
-                }
-                check("authored.window", true, "the archive's networked window is in our screen, reading " + want);
-                CgUiScreen.runOnScreen(d -> pressElement(d, "menu-button-1"));
-                next(Phase.WINDOW_VALUE);
-            }
-            case WINDOW_VALUE -> {
-                String want = ArchivePanel.pageText(ContainerExamples.PAGE);
-                if (!want.equals(readWindow()) && clock - since <= OPEN_WAIT) return;
-                boolean shows = want.equals(windowText);
-                check("authored.value", shows, shows ? "the server's projected page followed the next button: " + want
-                        : "the window reads " + windowText + " after the next button, not " + want);
-                CgUiScreen.runOnScreen(d -> inWindow(d, w -> pressElement(w, ArchivePanel.FIRST_ID)));
-                next(Phase.WINDOW_BUTTON);
-            }
-            case WINDOW_BUTTON -> {
-                CgContainers.Menu menu = CgContainers.menu();
-                String want = ArchivePanel.pageText(0);
-                boolean back = menu != null && ARCHIVE.equals(menu.type()) && page(menu, 1) && want.equals(readWindow());
-                if (!back && clock - since <= OPEN_WAIT) return;
-                check("authored.window-button", back, back ? "the window's button, answered by the server, moved the slots to page 1"
-                        : "after the window's button the window reads " + windowText + ": " + SlotGestures.describe(menu));
-                finish();
+                if (pages.tick(clock)) finish();
             }
             case DONE -> { }
         }
@@ -301,6 +263,7 @@ public final class AuthorContainersTest extends CgGauntletController {
         endTest();
     }
 
+
     private void command(String example) {
         CgPlatform.get(CgWorldStimulus.SERVICE).command(ContainerExamples.COMMAND + " " + example);
     }
@@ -320,6 +283,7 @@ public final class AuthorContainersTest extends CgGauntletController {
         if (!stimulus.survival() || !stimulus.peaceful() || !stimulus.inventory(FILL)
                 || !stimulus.container(bx - 3, by, bz, "chest[type=left,facing=north]")
                 || !stimulus.container(bx - 2, by, bz, "chest[type=right,facing=north]")
+                || !stimulus.command(ContainerExamples.COMMAND + " reset")
                 || !stimulus.command(ContainerExamples.COMMAND + " vault-sample")) {
             skip("authored", "no single-player server to open the containers on");
             finish();
@@ -361,34 +325,23 @@ public final class AuthorContainersTest extends CgGauntletController {
 
     // The archive: page n's first slot holds n of its mark; the menu's buttons move the window, its data names the page
     private void archiveScript() {
-        pages.add("page-data", m -> page(m, 1), "page 1 shown, the menu's data reading 1", d -> { });
-        pages.add("page", m -> page(m, 2), "the next button moved the slots to page 2", d -> pressElement(d, "menu-button-1"));
-        pages.add("page-back", m -> page(m, 1), "the previous button moved them back", d -> pressElement(d, "menu-button-0"));
+        pages.add("page-state", m -> page(m, 1), "page 1: its slots and the state's page number", d -> { });
+        pages.add("page", m -> page(m, 2), "the next command moved the slots to page 2", d -> pressElement(d, ContainerExamples.NEXT_ID));
+        pages.add("page-back", m -> page(m, 1), "the previous command moved them back", d -> pressElement(d, ContainerExamples.PREVIOUS_ID));
+        pages.add("page-first", m -> page(m, 1), "next, then first, back to page 1",
+                d -> pressElement(d, ContainerExamples.NEXT_ID), d -> pressElement(d, ContainerExamples.FIRST_ID));
     }
 
-    // The window's page text as last read; asks for a fresh one
-    @Nullable
-    private String readWindow() {
-        CgUiScreen.runOnScreen(d -> inWindow(d, w -> {
-            UIElement page = w.getElementById(ArchivePanel.PAGE_ID);
-            windowText = page instanceof UIText text ? text.getText() : null;
-        }));
-        return windowText;
-    }
-
-    // Work on the document of the networked window our screen shows through a portal, on that document's thread
-    private static void inWindow(UIDocument screen, Consumer<UIDocument> work) {
-        for (UIElement e : screen.querySelectorAll("*")) {
-            if (!(e instanceof ClientPortal portal)) continue;
-            AppDocument app = portal.application();
-            app.execute(() -> work.accept(app.document()));
-            return;
-        }
-    }
-
+    // Page n: the slots' window on it, and the page the application's state shows
     private static boolean page(CgContainers.Menu m, int n) {
         CgItemStack first = m.slot(0).stack();
-        return ContainerExamples.PAGE_MARKS[n - 1].equals(first.item()) && first.count() == n && m.state().getInt("page") == n;
+        if (!ContainerExamples.PAGE_MARKS[n - 1].equals(first.item()) || first.count() != n) return false;
+        String[] shown = new String[1];
+        CgUiScreen.runOnScreen(d -> {
+            UIElement number = d.getElementById(ContainerExamples.PAGE_ID);
+            shown[0] = number instanceof LabelView label ? label.text().get() : null;
+        });
+        return String.valueOf(n).equals(shown[0]);
     }
 
     // A press on the element with id {@code id}, at its centre
@@ -397,8 +350,9 @@ public final class AuthorContainersTest extends CgGauntletController {
         Box box = e == null ? null : e.box();
         if (box == null) return;
         Vector2f at = Transform2D.apply(box.localToWorld(), box.width() / 2f, box.height() / 2f);
-        d.input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) at.x, (int) at.y, 0, 0, 0, true, 0f, System.currentTimeMillis()));
-        d.input().consumeMouseEvent(new CgSystemInput.Mouse.Event((int) at.x, (int) at.y, 0, 0, 0, false, 0f, System.currentTimeMillis()));
+        CgUiScreen.hostPointer(d, at.x, at.y, -1, false);
+        CgUiScreen.hostPointer(d, at.x, at.y, 0, true);
+        CgUiScreen.hostPointer(d, at.x, at.y, 0, false);
     }
 
     // The grinder's slots: 0 input (refuses stone), 1 output (takes nothing), 2-28 the player's rows, 29-37 the

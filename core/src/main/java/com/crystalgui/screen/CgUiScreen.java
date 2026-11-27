@@ -9,6 +9,8 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.mc.container.CgContainers;
+import com.crystalgui.ui.box.Box;
 import com.crystalgraphics.loading.CgLoadingScreen;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgKeyBindings;
@@ -17,6 +19,7 @@ import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.lifecycle.rehearsal.CgRehearsal;
+import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
 import com.crystalgraphics.trace.CgTrace;
@@ -51,6 +54,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.function.Consumer;
+import com.crystalgui.widget.game.ContainerSlots;
 
 /**
  * <b>The client's one desktop, and its screen.</b> A game builds and throws away its screen object constantly, so the
@@ -63,7 +67,7 @@ import java.util.function.Consumer;
  * CgUiScreen.open();                // the Show Desktop key: the desktop, nothing on it touched
  * CgUiScreen.openApplication();     // the primary application forward, launched if nothing runs it
  * CgUiScreen.close();               // it plays itself off, then its screen closes
- * CgUiScreen.show(SETTINGS);        // a ScreenKind of ours over the game, no desktop; one at a time
+ * MyApp.KIND.open().as(Presentation.SCREEN).show();   // an application over the game, no desktop; one at a time
  * CgUiScreen.closeScreen();         // that screen, at the next tick
  * CgUiScreen.dispose();             // game shutdown
  * }</pre>
@@ -103,7 +107,7 @@ public final class CgUiScreen {
     public enum Mode {
         /** Our screen is up: the whole desktop, taking input. */
         DESKTOP,
-        /** One of our {@link ScreenKind}s is up, with its own document; pinned windows draw over it and take their presses. */
+        /** An application's screen is up, a layer of the shell; pinned windows draw over it and take their presses. */
         GAME_SCREEN,
         /** Another screen is up over pinned windows: the window layer, taking the presses that land on it. */
         OVERLAY,
@@ -244,6 +248,202 @@ public final class CgUiScreen {
         }
     };
 
+    /**
+     * The window a menu shows in, on the desktop: its client box is the host container screen's panel. Set by the menu's
+     * owner as the menu opens; read on the document by its readout.
+     */
+    @Nullable
+    static volatile UIElement menuPanel;
+    /** The document of the application its menu shows in: whose slots the host's screen reads. */
+    @Nullable
+    private static volatile UIDocument menuDocument;
+    /** The desktop's screen comes back at the next tick, without playing in: a menu shown on it closed. */
+    private static volatile boolean returnAfterMenu;
+
+    /** The desktop as a menu's target: it stays up and draws as it does, its panel the window's client box. */
+    private static final CgScreens.Owner DESKTOP_TARGET = new CgScreens.Owner() {
+        @Override
+        public void shown() {
+            returnAfterMenu = false;
+            // IN PLACE: the desktop's own screen was replaced, not closed, so it does not play in again
+            onScreen = true;
+            CgUiScreen.shown();
+        }
+
+        @Override
+        public void hidden() {
+            CgUiScreen.hidden();
+            returnAfterMenu = true;
+        }
+
+        @Override
+        public boolean hidesHud() {
+            return true;
+        }
+
+        @Override
+        public boolean textInputArea(float[] out) {
+            return OWNER.textInputArea(out);
+        }
+
+        @Override
+        public boolean panel(float[] out) {
+            return menuPanelRect(out);
+        }
+    };
+
+    /** Where the menu's host screen goes now: the desktop, or an application shown as a screen. */
+    private static volatile CgScreens.Owner menuTarget = DESKTOP_TARGET;
+
+    /**
+     * The owner of every menu a container application shows: the host's container screen over the game's menu, drawn by
+     * its target. Answered at once as the menu opens; its application, arriving later, retargets it.
+     */
+    private static final CgScreens.Owner MENU_OWNER = new CgScreens.Owner() {
+        @Override
+        public void shown() {
+            // ANOTHER MENU than the paired one (it replaced it while a screen covered it): its application pairs afresh
+            if (menuTarget != DESKTOP_TARGET && openMenuId() != pairedMenu) unpair();
+            menuTarget.shown();
+        }
+
+        @Override
+        public void hidden() {
+            CgScreens.Owner was = menuTarget;
+            was.hidden();
+            // THE PAIRING ENDS WITH ITS MENU, not with a screen covering it (a recipe viewer's, handed back by Escape):
+            // the game resets the player's menu before its screen goes
+            if (was != DESKTOP_TARGET && openMenuId() != pairedMenu) unpair();
+        }
+
+        @Override
+        public void escape() {
+            CgScreens.close(this);
+        }
+
+        @Override
+        public boolean pausesGame() {
+            return menuTarget.pausesGame();
+        }
+
+        @Override
+        public boolean hidesHud() {
+            return menuTarget.hidesHud();
+        }
+
+        @Override
+        public boolean textInputArea(float[] out) {
+            return menuTarget.textInputArea(out);
+        }
+
+        @Override
+        public boolean panel(float[] out) {
+            return menuPanelRect(out);
+        }
+
+        @Override
+        public int hoveredSlot() {
+            ContainerSlots slots = menuSlots();
+            return slots == null ? -1 : slots.hovered();
+        }
+
+        /** A mod's container places its slots where the application's are; a vanilla menu's stay where they were. */
+        @Override
+        public float[] slotPlaces() {
+            ContainerSlots slots = menuSlots();
+            float[] places = slots == null || !slots.placesSlots() ? null : slots.places();
+            if (places == null) return null;
+            float scale = guiScale();
+            float[] out = new float[places.length];
+            for (int i = 0; i < out.length; i++) out[i] = places[i] / scale;
+            return out;
+        }
+    };
+
+    /** The menu the paired application shows, by id; -1 for none. */
+    private static volatile int pairedMenu = -1;
+
+    private static void unpair() {
+        menuTarget = DESKTOP_TARGET;
+        menuPanel = null;
+        menuDocument = null;
+        pairedMenu = -1;
+    }
+
+    /** The open container's menu id; -1 for none, only the player's inventory. */
+    private static int openMenuId() {
+        CgContainers.Menu open = CgContainers.menu();
+        return open == null || open.isPlayerInventory() ? -1 : open.id();
+    }
+
+    /** Whether the player has no container open: only their own inventory's menu. */
+    static boolean menuClosed() {
+        CgContainers.Menu open = CgContainers.menu();
+        return open == null || open.isPlayerInventory();
+    }
+
+    /** The owner the host is given for a container application's menu. Client thread. */
+    public static CgScreens.Owner menuOwner() {
+        return MENU_OWNER;
+    }
+
+    /** A container application's menu shows in {@code window} on the desktop: its client box is the panel. */
+    public static void menuInWindow(WindowFrame window) {
+        menuPanel = window.content();
+        retarget(DESKTOP_TARGET);
+    }
+
+    /** A container application's menu shows as its screen, whose owner is {@code screen}, in {@code panel}. */
+    static void menuInScreen(CgScreens.Owner screen, UIElement panel) {
+        menuPanel = panel;
+        retarget(screen);
+    }
+
+    /** The host's screen's panel, in the game's GUI units: where the application's content shows. */
+    private static boolean menuPanelRect(float[] out) {
+        CgUiViewport shown = viewport;
+        float[] rect = shown == null ? null : shown.readout(DesktopContent.MENU_PANEL);
+        if (rect == null) return false;
+        // the game's GUI units, which the host's screen is laid out in
+        float scale = guiScale();
+        for (int i = 0; i < 4; i++) out[i] = rect[i] / scale;
+        return true;
+    }
+
+    private static float guiScale() {
+        return Math.max(1e-3f, CgStageHost.frame(CgRenderStage.HUD).guiScale());
+    }
+
+    /** The paired application's slots, or null. */
+    @Nullable
+    private static ContainerSlots menuSlots() {
+        UIDocument own = menuDocument;
+        return own == null ? null : ContainerSlots.of(own);
+    }
+
+    /** Moves a shown menu to {@code next}: the one it leaves hidden, the next shown. */
+    private static void retarget(CgScreens.Owner next) {
+        CgScreens.Owner was = menuTarget;
+        if (was == next) return;
+        menuTarget = next;
+        if (!CgScreens.isOpen(MENU_OWNER)) return;
+        // LEAVING THE DESKTOP for an application's screen: the desktop goes away, not back
+        if (was == DESKTOP_TARGET) CgUiScreen.hidden();
+        else was.hidden();
+        next.shown();
+    }
+
+
+    /** Whether the desktop is in front: its own screen, or a menu's host screen it draws. */
+    private static boolean oursInFront() {
+        return CgScreens.isOpen(OWNER) || CgScreens.isOpen(MENU_OWNER) && menuTarget == DESKTOP_TARGET;
+    }
+
+    /** Whether a container application's menu shows now. */
+    public static boolean showsMenu() {
+        return installed && CgScreens.isOpen(MENU_OWNER);
+    }
+
     private CgUiScreen() {
     }
 
@@ -261,6 +461,26 @@ public final class CgUiScreen {
         if (attached) return;
         attached = true;
         CgInputStage.SCREEN.register(ORDER, INPUT);
+        // EVERY MENU A CONTAINER APPLICATION HOLDS: the host's container screen, drawn where its application shows
+        CgScreens.replaceMenus(new CgScreens.MenuScreen() {
+            @Override
+            public CgScreens.Owner open(String menuType) {
+                ApplicationRuntime runtime = ApplicationRuntime.client();
+                if (runtime == null) return null;
+                for (ApplicationKind kind : runtime.applications().installed()) {
+                    if (!menuType.equals(kind.menuType())) continue;
+                    // THE GAME'S OWN MENU: nothing else opens its application, so the client does, over it
+                    if (kind.container() == null) runtime.host().execute(() -> {
+                        // uninstalled since the menu opened: the game's own screen is gone, the desktop draws it
+                        if (!runtime.applications().installed().contains(kind)) return;
+                        Application app = runtime.applications().open(kind, runtime.workspace(), kind.presents());
+                        if (app != null) runtime.host().menu(app, -1);
+                    });
+                    return MENU_OWNER;
+                }
+                return null;
+            }
+        });
         CgRenderStage.HUD.register(ORDER, frame -> paint(frame, false));
         CgRenderStage.SCREEN.register(ORDER, frame -> paint(frame, true));
         // Touches no window, so a desktop left with everything minimised comes back that way
@@ -321,46 +541,7 @@ public final class CgUiScreen {
 
     /** Whether the desktop's screen is the one in front. */
     public static boolean isOpen() {
-        return installed && CgScreens.isOpen(OWNER);
-    }
-
-    /**
-     * Puts {@code kind} up over the game, with no desktop, in place of any screen that is up: built on a document of
-     * its own, dropped when it closes. Windows pinned on the desktop stay over it. Showing the one that is up does
-     * nothing. Any thread: from another it is posted to the client's.
-     *
-     * <pre>{@code
-     * CgKeyBindings.declare("mymod:settings", CgKeyCodes.KEY_O, "mymod:keys", () -> CgUiScreen.show(SETTINGS));
-     * }</pre>
-     */
-    public static void show(ScreenKind kind) {
-        CgHostThread.CLIENT.run(() -> showHere(kind));
-    }
-
-    private static void showHere(ScreenKind kind) {
-        requireInstalled();
-        ScreenUp up = gameScreen;
-        if (up instanceof GameScreen same && same.kind().equals(kind) || !mayOpen()) return;
-        // The desktop's viewport frames the pinned windows over it and decides the mode, so it is built first.
-        if (game == null) preload();
-        ScreenUp next = new GameScreen(kind);
-        CgScreens.open(next.owner());
-        if (gameScreen != next) {
-            // No host took it (a server, a test): nothing will call hidden, so it ends here.
-            CrystalGuiCore.LOGGER.warn("[cgui] the screen '{}' did not open: no host screen", kind.id());
-            next.dispose();
-        }
-    }
-
-    /**
-     * The owner of a new game screen of {@code kind}, for the host to put up itself: a host container screen over a menu
-     * the server opened ({@code CgScreens.replaceMenu}). The screen is the game screen once the host shows it. Client
-     * thread.
-     */
-    public static CgScreens.Owner ownerFor(ScreenKind kind) {
-        requireInstalled();
-        if (game == null) preload();
-        return new GameScreen(kind).owner();
+        return installed && oursInFront();
     }
 
     /** Closes the game screen at the host's next tick, if one is up. Any thread. */
@@ -371,25 +552,12 @@ public final class CgUiScreen {
         });
     }
 
-    /** Closes the game screen at the host's next tick, if {@code kind} is the one up. Any thread. */
-    public static void closeScreen(ScreenKind kind) {
-        CgHostThread.CLIENT.run(() -> {
-            if (gameScreen instanceof GameScreen up && up.kind().equals(kind)) CgScreens.close(up.owner());
-        });
-    }
-
-    /** The kind of the game screen that is up, or null. */
-    @Nullable
-    public static ScreenKind screen() {
-        return gameScreen instanceof GameScreen up ? up.kind() : null;
-    }
-
     /** A game screen is up (the host's {@code shown}, again on every resize). */
     static void gameScreenShown(ScreenUp screen) {
         if (covered != null && covered != screen) covered.dispose();
         covered = null;
         gameScreen = screen;
-        decideMode(CgScreens.isOpen(OWNER));
+        decideMode(oursInFront());
         INPUT.pointerWhereItIs();
     }
 
@@ -402,13 +570,13 @@ public final class CgUiScreen {
         if (gameScreen == screen) gameScreen = null;
         if (covered != null && covered != screen) covered.dispose();
         covered = screen;
-        decideMode(CgScreens.isOpen(OWNER));
+        decideMode(oursInFront());
     }
 
     /** A screen gone from the game that the caller keeps itself: never the one covered, so nothing disposes it. */
     static void gameScreenLeft(ScreenUp screen) {
         if (gameScreen == screen) gameScreen = null;
-        decideMode(CgScreens.isOpen(OWNER));
+        decideMode(oursInFront());
     }
 
     /** The game screen last covered by another screen, kept in case that screen hands it back. */
@@ -440,6 +608,7 @@ public final class CgUiScreen {
      * session. A pending launch is abandoned, or it would open a window the next time the desktop appeared.
      */
     static void hidden() {
+        if (returnAfterMenu) return;
         closing = null;
         left = false;
         launchPending = false;
@@ -535,7 +704,7 @@ public final class CgUiScreen {
      * });
      * }</pre>
      *
-     * A game screen's own work is {@code ScreenContext.onHostFrame}, dropped with the screen. Any thread.
+     * Work tied to a document stops itself when that document is released ({@link UIDocument#isReleased}). Any thread.
      */
     public static Connection onHostFrame(Runnable work) {
         Objects.requireNonNull(work, "work");
@@ -556,6 +725,12 @@ public final class CgUiScreen {
         if (state == null) return;
         long ticking = CgTrace.stamp(UiTrace.FLOW);
         state.read();
+        if (returnAfterMenu && !CgScreens.anyOpen()) {
+            returnAfterMenu = false;
+            unpair();
+            onScreen = true;
+            CgScreens.open(OWNER);
+        }
         Runnable close = closing;
         if (close != null && (left || System.nanoTime() - closingSince > LEAVE_LONGEST_NANOS)) {
             closing = null;
@@ -576,12 +751,9 @@ public final class CgUiScreen {
             covered = null;
         }
         ScreenUp up = gameScreen;
-        if (up != null) {
-            up.hostFrame();
-            if (up.takeCloseRequest()) CgScreens.close(up.owner());
-        }
+        if (up != null && up.takeCloseRequest()) CgScreens.close(up.owner());
         if (launchPending) execute(CgUiScreen::bringForward);
-        decideMode(CgScreens.isOpen(OWNER));
+        decideMode(oursInFront());
         CgTrace.zoneDone(UiTrace.FLOW, "screen:tick", ticking);
     }
 
@@ -656,7 +828,6 @@ public final class CgUiScreen {
         made.runtime().useLocalWorld(state::localWorldDirectory);
         DesktopWindowMount mount = new DesktopWindowMount(built, () -> appDocuments.openServer("connection"));
         mount.useScreens(new ServerScreens());
-        mount.useContainers(ContainerParts.INSTANCE);
         // WHERE A SERVER'S WINDOW IS OFFERED FIRST: the primary application takes what it recognises and hands the
         // rest back, so a client with it closed still gets every window.
         DesktopConnection wire = new DesktopConnection(built, mount, () -> {
@@ -689,6 +860,16 @@ public final class CgUiScreen {
             public void showDesktop() {
                 CgHostThread.CLIENT.run(() -> {
                     if (!isOpen()) open();
+                });
+            }
+
+            @Override
+            public void menu(ApplicationFrame frame, @Nullable WindowFrame window, @Nullable UIDocument appDocument) {
+                CgHostThread.CLIENT.run(() -> {
+                    pairedMenu = openMenuId();
+                    menuDocument = appDocument;
+                    if (window != null) menuInWindow(window);
+                    else if (frame instanceof ApplicationScreen screen) menuInScreen(screen.owner(), screen.panelElement());
                 });
             }
         });
@@ -860,9 +1041,7 @@ public final class CgUiScreen {
     /** The focus owner's caret area in surface pixels, {@code [x, y, width, height]}, of the frame on screen; or null. */
     @Nullable
     public static float[] textInputArea() {
-        ScreenUp up = gameScreen;
-        CgUiViewport own = up == null || mode != Mode.GAME_SCREEN ? null : up.viewport();
-        CgUiViewport shown = own != null ? own : viewport;
+        CgUiViewport shown = viewport;
         return shown == null ? null : shown.readout(CgUiViewport.TEXT_INPUT_AREA);
     }
 
@@ -907,8 +1086,10 @@ public final class CgUiScreen {
     public static long presentedFrames() {
         ScreenUp up = gameScreen;
         if (up == null) return 0L;
-        CgUiViewport own = up.viewport() != null ? up.viewport() : viewport;
-        return own == null ? 0L : own.presentedFrames();
+        long presented = up.presentedFrames();
+        if (presented >= 0L) return presented;
+        CgUiViewport shell = viewport;
+        return shell == null ? 0L : shell.presentedFrames();
     }
 
     /** Runs {@code work} on the desktop's document without waiting: a feed that edits the desktop's tree. */
@@ -999,16 +1180,8 @@ public final class CgUiScreen {
         try {
             // THE CLIENTS FIRST: their surfaces have executed when the desktop's frame draws them.
             appDocuments.frame(stage);
-            ScreenUp up = now == Mode.GAME_SCREEN ? gameScreen : null;
-            if (up != null && up.viewport() != null) {
-                up.viewport().frame(stage, up.content());
-                INPUT.returnUnhandledKeys(up.viewport());
-            }
-            // Over a game screen the desktop draws only what is pinned. The readout is the last frame's: nothing on the
-            // desktop can be pinned while this screen holds the input.
             // An application's screen is the shell's own layer, so the shell always frames under one.
-            if ((up == null || up.viewport() == null || !Boolean.FALSE.equals(shown.readout(DesktopContent.PINNED)))
-                    && shown.frame(stage, byMode[now.ordinal()])) {
+            if (shown.frame(stage, byMode[now.ordinal()])) {
                 painted = true;
             }
             CgTrace.zoneDone(UiTrace.FLOW, "screen:paint", painting);
@@ -1024,6 +1197,40 @@ public final class CgUiScreen {
     @Nullable
     static ScreenUp screenUp() {
         return gameScreen;
+    }
+
+    /**
+     * Sends a pointer event at {@code x, y} in {@code document}'s pixels as the host's pointer, so every document on the
+     * path (the shell, a screen's application through its portal) sees the same pointer: a scripted gesture's press,
+     * delivered while {@link #holdHostPointer} keeps the real one out. A move is {@code button} -1. Any thread.
+     *
+     * <pre>{@code
+     * CgUiScreen.hostPointer(document, x, y, 0, true);    // a left press where a slot is
+     * }</pre>
+     */
+    public static void hostPointer(UIDocument document, float x, float y, int button, boolean pressed) {
+        float ox = 0f, oy = 0f;
+        // An application's screen shows in the shell through its portal: the shell's pixels are the portal's offset on
+        if (gameScreen instanceof ApplicationScreen app && app.shows(document)) {
+            Box at = app.panelElement().box();
+            if (at != null) {
+                ox = at.worldX();
+                oy = at.worldY();
+            }
+        }
+        CgSystemInput.Mouse.Event event = new CgSystemInput.Mouse.Event(Math.round(x + ox), Math.round(y + oy), 0, 0,
+                button, pressed, 0f, button < 0 ? -1L : System.currentTimeMillis());
+        CgHostThread.CLIENT.run(() -> INPUT.hostPointer(event));
+    }
+
+    /**
+     * Sends {@code key} pressed or released as the host's keyboard: a scripted gesture's key, in order with its
+     * {@link #hostPointer} events. Any thread.
+     */
+    public static void hostKey(int key, boolean pressed) {
+        CgSystemInput.Keyboard.Event event = new CgSystemInput.Keyboard.Event((char) 0, key, pressed, false,
+                System.currentTimeMillis());
+        CgHostThread.CLIENT.run(() -> INPUT.hostKey(event));
     }
 
     static CgUiScreenInput input() {

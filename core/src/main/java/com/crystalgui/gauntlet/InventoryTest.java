@@ -12,8 +12,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 import javax.imageio.ImageIO;
@@ -27,17 +25,12 @@ import com.crystalgraphics.mc.container.CgContainers;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.service.CgScreens;
 import com.crystalgraphics.platform.world.CgWorldStimulus;
 import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgui.app.screens.InventoryScreen;
 import com.crystalgui.screen.CgUiScreen;
-import com.crystalgui.core.data.Transform2D;
-import com.crystalgui.ui.box.Box;
-import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.ui.dom.UIElement;
 
 /**
  * {@code crystalgui:inventory}: GS3-GS5's gate on a client. The player's inventory is filled, vanilla's inventory
@@ -106,7 +99,7 @@ public final class InventoryTest extends CgGauntletController {
         }
     }
 
-    private enum Phase { WORLD, FILL, VANILLA, VANILLA_SHOT, OURS, OURS_SHOT, GESTURES, COST, REFILL, DONE }
+    private enum Phase { WORLD, FILL, VANILLA, VANILLA_SHOT, VANILLA_GONE, OURS, OURS_SHOT, GESTURES, COST, REFILL, DONE }
 
     private Phase phase = Phase.WORLD;
     private double clock, since;
@@ -134,7 +127,7 @@ public final class InventoryTest extends CgGauntletController {
     @Override
     protected void onEnd() {
         CgUiScreen.holdHostPointer(false);
-        CgUiScreen.closeScreen(InventoryScreen.SCREEN);
+        InventoryScreen.close();
     }
 
     // Render thread, which is the client's
@@ -174,7 +167,12 @@ public final class InventoryTest extends CgGauntletController {
             case VANILLA_SHOT -> {
                 if (!vanilla.done()) return;
                 CgScreens.closeFront();
-                CgUiScreen.show(InventoryScreen.SCREEN);
+                next(Phase.VANILLA_GONE);
+            }
+            // Ours once vanilla's is gone: a close still on its way would take ours instead
+            case VANILLA_GONE -> {
+                if (CgScreens.anyOpen()) return;
+                InventoryScreen.show();
                 next(Phase.OURS);
             }
             case OURS -> {
@@ -221,7 +219,7 @@ public final class InventoryTest extends CgGauntletController {
     private void nextRound() {
         if (round >= 0 && phase == Phase.COST) {
             if (FrameCost.ROUNDS[round]) CgScreens.closeFront();
-            else CgUiScreen.closeScreen(InventoryScreen.SCREEN);
+            else InventoryScreen.close();
         }
         if (++round == FrameCost.ROUNDS.length) {
             cost(glinting ? "inventory.glint-frames" : "inventory.frames");
@@ -238,7 +236,7 @@ public final class InventoryTest extends CgGauntletController {
             return;
         }
         if (FrameCost.ROUNDS[round]) CgScreens.openInventory();
-        else CgUiScreen.show(InventoryScreen.SCREEN);
+        else InventoryScreen.show();
         next(Phase.COST);
     }
 
@@ -366,7 +364,7 @@ public final class InventoryTest extends CgGauntletController {
     private void gestures() {
         if (!gestures.tick(clock)) return;
         CgUiScreen.holdHostPointer(false);
-        CgUiScreen.closeScreen(InventoryScreen.SCREEN);
+        InventoryScreen.close();
         nextRound();
     }
 

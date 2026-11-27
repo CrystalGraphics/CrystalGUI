@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
@@ -67,7 +70,9 @@ public final class DesktopApplicationHost implements ApplicationHost {
     private boolean watching;
     /** Where each running application shows, opened by its host from its content. */
     // Threads: guarded by its own monitor; weak, so a quit application is not kept by it.
-    private static final Map<Application, ApplicationFrame> FRAMES = new java.util.WeakHashMap<>();
+    private static final Map<Application, ApplicationFrame> FRAMES = new WeakHashMap<>();
+    /** Applications whose menu was paired before their frame was made; guarded by FRAMES. */
+    private static final Set<Application> PAIRING = Collections.newSetFromMap(new WeakHashMap<>());
     @Nullable
     private Screens screens;
 
@@ -87,6 +92,12 @@ public final class DesktopApplicationHost implements ApplicationHost {
 
         /** Puts the desktop's own screen up: an application moved from a screen to a window is seen there. */
         void showDesktop();
+
+        /**
+         * A container application's menu shows in {@code frame}: in {@code window} on the desktop (its client box the
+         * panel), or as the application's screen when {@code window} is null.
+         */
+        void menu(ApplicationFrame frame, @Nullable WindowFrame window, @Nullable UIDocument document);
     }
 
     /** A host that can let an application go without ending it, for another host to show it. */
@@ -191,9 +202,12 @@ public final class DesktopApplicationHost implements ApplicationHost {
         Presentation shownAs = frame.presentation();
         if (own == null) SizeClasses.follow(content, shownAs, kind.compactBelow());
         else own.execute(() -> SizeClasses.follow(content, shownAs, kind.compactBelow()));
+        boolean pairing;
         synchronized (FRAMES) {
             FRAMES.put(application, frame);
+            pairing = PAIRING.remove(application);
         }
+        if (pairing) pair(application, frame);
         if (own == null) application.shown();
         else own.execute(application::shown);
     }
@@ -203,6 +217,26 @@ public final class DesktopApplicationHost implements ApplicationHost {
         UIDocument shell = desktop.home();
         if (shell == null) work.run();
         else shell.post(work);
+    }
+
+    @Override
+    public void menu(Application application, int menuId) {
+        ApplicationFrame frame = frameOf(application);
+        if (frame == null) {
+            // ITS CONTENT IS STILL BEING BUILT: paired as its frame is made
+            synchronized (FRAMES) {
+                PAIRING.add(application);
+            }
+            return;
+        }
+        pair(application, frame);
+    }
+
+    private void pair(Application application, ApplicationFrame frame) {
+        if (screens == null) return;
+        ApplicationDocument own = runtime.applications().documentOf(application);
+        screens.menu(frame, frame instanceof WindowHost window ? window.window().frame() : null,
+                own == null ? null : own.document());
     }
 
     @Override

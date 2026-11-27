@@ -15,7 +15,6 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.CompositionEvent;
 import com.crystalgui.ui.event.KeyboardEvent;
-import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.service.CursorSource;
 import com.crystalgui.widget.layout.MinimumSize;
@@ -87,8 +86,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
             UIDocument shell = document();
             if (shell != null && shell.input().pointerCaptureTarget() == this) shell.input().releasePointerCapture();
         }, false, true);
-        onMouseScroll.attachListener((element, event) -> pointer(event.getPosition(), -1, false, event.getScroll()),
-                false, true);
+        // THE APPLICATION'S WHEEL: what it leaves goes back to the game from its own document, so the shell's is taken
+        onMouseScroll.attachListener((element, event) -> {
+            event.preventDefault();
+            pointer(event.getPosition(), -1, false, event.getScroll());
+        }, false, true);
         onMouseLeave.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
         // The run an input method is composing belongs to the application's field, not to the shell's focus owner.
         events.getGroup(CompositionEvent.class).attachListener((element, event) -> {

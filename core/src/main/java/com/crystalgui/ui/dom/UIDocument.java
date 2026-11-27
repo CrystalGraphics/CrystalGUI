@@ -192,6 +192,7 @@ public final class UIDocument extends UIElement {
             if (owner != by) return;
             owner = null;
             frameThread = null;
+            released = true;
         }
     }
 
@@ -209,7 +210,23 @@ public final class UIDocument extends UIElement {
         if (this.owner != null) throw new IllegalStateException("The document is already owned by " + this.owner.name());
         this.owner = owner;
         frameThread = null;
+        released = false;
         return new Ownership(owner);
+    }
+
+    /** Set when an owner gives the document back, until another owns it. */
+    private volatile boolean released;
+
+    /**
+     * Whether its owner gave it back (a closed viewport) and nothing owns it since: work polled for it from elsewhere,
+     * a host-frame hook, stops here. Any thread.
+     *
+     * <pre>{@code
+     * if (document.isReleased()) { hook.disconnect(); return; }   // the application closed with the node still in it
+     * }</pre>
+     */
+    public boolean isReleased() {
+        return released;
     }
 
     /** Whether the calling code is on this document's thread: its owner's, else the one that framed it. */

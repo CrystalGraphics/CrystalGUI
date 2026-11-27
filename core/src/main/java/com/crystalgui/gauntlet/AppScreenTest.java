@@ -103,9 +103,12 @@ public final class AppScreenTest extends CgGauntletController {
                 endTest();
                 return;
             }
-            runtime.applications().install(PROBE);
-            runtime.applications().install(THROWS);
-            PROBE.open().show();
+            // on the runtime's thread, whose sequence the registry's signals belong to
+            runtime.host().execute(() -> {
+                runtime.applications().install(PROBE);
+                runtime.applications().install(THROWS);
+                PROBE.open().show();
+            });
             return;
         }
         frame++;

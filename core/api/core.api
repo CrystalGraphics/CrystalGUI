@@ -21,6 +21,7 @@ com/crystalgui/CrystalGuiPlugin$Registrar
 com/crystalgui/CrystalGuiPlugins
   access public,final
   extends java/lang/Object
+  method public,static add (Lcom/crystalgui/application/ApplicationKind;)V
   method public,static applications ()Ljava/util/List;
   method public,static elements ()Ljava/util/List;
   method public,static languages ()Ljava/util/List;
@@ -771,9 +772,11 @@ com/crystalgui/app/screens/InventoryScreen
   access public,final
   extends java/lang/Object
   field public,static,final ID Ljava/lang/String;
+  field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
   field public,static,final PLAYER_VIEW Ljava/lang/String;
-  field public,static,final SCREEN Lcom/crystalgui/screen/ScreenKind;
+  method public,static close ()V
   method public,static declareKey ()V
+  method public,static show ()V
   method public,static slotId (I)Ljava/lang/String;
 com/crystalgui/app/screens/ScreenExample
   access public,final
@@ -3129,6 +3132,7 @@ com/crystalgui/application/ApplicationHost
   extends java/lang/Object
   field public,static,final NONE Lcom/crystalgui/application/ApplicationHost;
   method public loading (Lcom/crystalgui/application/Application;Z)V
+  method public menu (Lcom/crystalgui/application/Application;I)V
   method public post (Ljava/lang/Runnable;)V
   method public,abstract activate (Lcom/crystalgui/application/Application;)V
   method public,abstract close (Lcom/crystalgui/application/Application;)V
@@ -3147,6 +3151,7 @@ com/crystalgui/application/ApplicationKind
   method public availableTo (Ljava/lang/Object;)Z
   method public commands ()Ljava/util/List;
   method public compactBelow ()F
+  method public container ()Lcom/crystalgui/container/ContainerType;
   method public displayName ()Ljava/lang/String;
   method public factory ()Ljava/util/function/Function;
   method public floors ()Ljava/util/Map;
@@ -3158,6 +3163,7 @@ com/crystalgui/application/ApplicationKind
   method public isSingleInstance ()Z
   method public keywordList ()Ljava/util/List;
   method public makeLoadingView ()Lcom/crystalgui/ui/dom/UIElement;
+  method public menuType ()Ljava/lang/String;
   method public notifyUser (Ljava/lang/Object;Lcom/crystalgui/core/notify/Notification$Severity;Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/application/session/AppSession$Notice;
   method public onAsk (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind;
   method public onCall (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CallHandler;)Lcom/crystalgui/application/ApplicationKind;
@@ -3187,6 +3193,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public build ()Lcom/crystalgui/application/ApplicationKind;
   method public commands (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public compactBelow (F)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public container (Lcom/crystalgui/container/ContainerType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public content (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public floor (Ljava/lang/String;I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public historyLimit (I)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3195,6 +3202,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public keywords ([Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public launch (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public loadingView (Ljava/util/function/Supplier;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public menu (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public multiInstance ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public needs (Ljava/lang/Class;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public opens ([Lcom/crystalgui/document/DocumentKind$Matcher;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3250,6 +3258,8 @@ com/crystalgui/application/ApplicationKind$Screen
   method public destroysOnClose ()Z
   method public filling ()Z
   method public fills ()Lcom/crystalgui/application/ApplicationKind$Screen;
+  method public followsGameScale ()Z
+  method public gameScale ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public neverTimesOut ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public neverTimesOutWhenHidden ()Z
   method public pausesGame ()Z
@@ -3534,6 +3544,7 @@ com/crystalgui/application/session/AppSession$Opening
   method public <init> (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/Object;)V
   method public as (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/session/AppSession$Opening;
   method public at (Ljava/lang/String;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public container (Ljava/util/function/Consumer;)Lcom/crystalgui/application/session/AppSession$Opening;
   method public on (Lcom/crystalgraphics/net/object/CgNetObject;)Lcom/crystalgui/application/session/AppSession$Opening;
   method public on (Lcom/crystalgraphics/net/object/CgNetType;Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession$Opening;
   method public on (Lcom/crystalgui/application/state/StateKey;Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession$Opening;
@@ -3667,6 +3678,12 @@ com/crystalgui/application/state/StateKey
   method public type ()Lcom/crystalgraphics/net/object/CgNetType;
   method public,static of (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/state/StateKey;
   method public,static of (Ljava/lang/String;Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/state/StateKey;
+com/crystalgui/container/ContainerSessions
+  access public,final
+  extends java/lang/Object
+  method public,static begin (Lcom/crystalgui/container/ContainerType;Ljava/lang/Object;)Lcom/crystalgui/container/ServerContainer;
+  method public,static close (Lcom/crystalgui/container/ServerContainer;)V
+  method public,static open (Lcom/crystalgui/container/ServerContainer;Ljava/lang/String;Ljava/util/function/BooleanSupplier;Ljava/lang/Runnable;)Z
 com/crystalgui/container/ContainerType
   access public,final
   extends java/lang/Object
@@ -3674,28 +3691,23 @@ com/crystalgui/container/ContainerType
   field public,static,final AT_OPEN I
   field public,static,final NOTHING Ljava/util/function/Predicate;
   field public,static,final PLAYER Ljava/lang/String;
-  method public data ()Ljava/util/List;
   method public groups ()Ljava/util/List;
   method public id ()Ljava/lang/String;
   method public layout (I)Lcom/crystalgui/container/ContainerType$Layout;
   method public layout ([I)Lcom/crystalgui/container/ContainerType$Layout;
-  method public open (Ljava/lang/Object;)Lcom/crystalgui/container/ServerContainer;
-  method public screen ()Ljava/lang/String;
   method public,static all ()Ljava/util/Collection;
-  method public,static builder (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public,static define (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
   method public,static get (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType;
   method public,static watch (Ljava/util/function/Consumer;)V
 com/crystalgui/container/ContainerType$Builder
   access public,final
   extends java/lang/Object
   method public accepts (Ljava/util/function/Predicate;)Lcom/crystalgui/container/ContainerType$Builder;
-  method public data (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
+  method public build ()Lcom/crystalgui/container/ContainerType;
   method public group (Ljava/lang/String;I)Lcom/crystalgui/container/ContainerType$Builder;
   method public maxStack (I)Lcom/crystalgui/container/ContainerType$Builder;
   method public playerInventory ()Lcom/crystalgui/container/ContainerType$Builder;
   method public quickMove (Lcom/crystalgui/container/ContainerType$QuickMove;)Lcom/crystalgui/container/ContainerType$Builder;
-  method public register ()Lcom/crystalgui/container/ContainerType;
-  method public screen (Ljava/lang/String;)Lcom/crystalgui/container/ContainerType$Builder;
   method public takes (Ljava/util/function/Predicate;)Lcom/crystalgui/container/ContainerType$Builder;
 com/crystalgui/container/ContainerType$Group
   access public,final,record
@@ -3735,21 +3747,15 @@ com/crystalgui/container/ServerContainer
   method public closed ()V
   method public count (Ljava/lang/String;I)Lcom/crystalgui/container/ServerContainer;
   method public data (I)I
-  method public data (Ljava/lang/String;Ljava/util/function/IntSupplier;)Lcom/crystalgui/container/ServerContainer;
   method public isOpen ()Z
   method public layout ()Lcom/crystalgui/container/ContainerType$Layout;
-  method public onButton (ILjava/lang/Runnable;)Lcom/crystalgui/container/ServerContainer;
+  method public menuId ()I
   method public onClick (Lcom/crystalgui/container/ServerContainer$ClickFilter;)Lcom/crystalgui/container/ServerContainer;
-  method public onClose (Ljava/lang/Runnable;)Lcom/crystalgui/container/ServerContainer;
   method public opened (I)V
   method public refuse (Lcom/crystalgui/container/ServerContainer$Refusal;)Lcom/crystalgui/container/ServerContainer;
-  method public show (Ljava/lang/String;)Z
   method public stillValid ()Z
-  method public stillValid (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/container/ServerContainer;
   method public storage (Ljava/lang/String;Lcom/crystalgraphics/mc/container/CgItemStorage;)Lcom/crystalgui/container/ServerContainer;
   method public type ()Lcom/crystalgui/container/ContainerType;
-  method public window ()Lcom/crystalgui/net/window/ServerWindow;
-  method public window (Lcom/crystalgui/net/window/UiType;Ljava/lang/Object;)Lcom/crystalgui/container/ServerContainer;
 com/crystalgui/container/ServerContainer$ClickFilter
   access public,abstract,interface
   extends java/lang/Object
@@ -5659,12 +5665,7 @@ com/crystalgui/desktop/DesktopWindowMount
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/function/Supplier;)V
   method public bind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;Lcom/crystalgui/desktop/DesktopWindowMount$Preferred;)V
   method public mount (Lcom/crystalgui/net/window/ClientWindowContext;)Lcom/crystalgui/net/window/WindowMount$MountedWindow;
-  method public useContainers (Lcom/crystalgui/desktop/DesktopWindowMount$Containers;)V
   method public useScreens (Lcom/crystalgui/desktop/DesktopWindowMount$Screens;)V
-com/crystalgui/desktop/DesktopWindowMount$Containers
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract attach (ILjava/util/function/BiConsumer;Ljava/lang/Runnable;)Lcom/crystalgui/desktop/DesktopWindowMount$Screens$Shown;
 com/crystalgui/desktop/DesktopWindowMount$Preferred
   access public,final,record
   extends java/lang/Record
@@ -5703,11 +5704,13 @@ com/crystalgui/desktop/app/AppDocument
   method public document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public execute (Ljava/lang/Runnable;)V
   method public fault (Ljava/lang/Throwable;)V
+  method public hasClient ()Z
   method public hidePopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
   method public name (Ljava/lang/String;)V
   method public openClient (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/ClientRoot;
   method public popups ()Lcom/crystalgui/desktop/app/PopupLayer;
   method public portalTo (Lcom/crystalgui/desktop/app/ClientRoot;)Lcom/crystalgui/desktop/app/ClientPortal;
+  method public presentedFrames ()J
   method public removeClient (Lcom/crystalgui/desktop/app/ClientRoot;)V
   method public run (Ljava/lang/Runnable;)V
   method public showPopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
@@ -5725,6 +5728,7 @@ com/crystalgui/desktop/app/AppDocument$Backend
   method public abort ()V
   method public consumeComposition (Ljava/lang/String;I)Z
   method public interrupt ()V
+  method public presentedFrames ()J
   method public runningThread ()Ljava/lang/Thread;
   method public stopped ()Z
   method public suspend (Z)V
@@ -5825,6 +5829,7 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public launchBehindLoading (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)V
   method public launched (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;)V
   method public loading (Lcom/crystalgui/application/Application;Z)V
+  method public menu (Lcom/crystalgui/application/Application;I)V
   method public openDocument (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/ApplicationDocument;
   method public openPrimary (Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
   method public post (Ljava/lang/Runnable;)V
@@ -5841,6 +5846,7 @@ com/crystalgui/desktop/app/DesktopApplicationHost$Releasable
 com/crystalgui/desktop/app/DesktopApplicationHost$Screens
   access public,abstract,interface
   extends java/lang/Object
+  method public,abstract menu (Lcom/crystalgui/application/ApplicationFrame;Lcom/crystalgui/desktop/window/WindowFrame;Lcom/crystalgui/ui/dom/UIDocument;)V
   method public,abstract show (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/desktop/app/AppDocument;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lcom/crystalgui/application/ApplicationFrame;
   method public,abstract showDesktop ()V
 com/crystalgui/desktop/app/FloatSpace
@@ -6932,37 +6938,38 @@ com/crystalgui/document/TextDocumentModel
   method public tokenizer ()Lcom/crystalgui/text/syntax/SyntaxTokenizer;
   method public version ()I
   method public,static of ([B)Lcom/crystalgui/document/TextDocumentModel;
-com/crystalgui/example/container/ArchivePanel
-  access public,final
-  extends com/crystalgui/ui/dom/UIElement
-  field public first Lcom/crystalgui/widget/control/Button;
-  field public page Lcom/crystalgui/widget/text/UIText;
-  field public,static,final FIRST_ID Ljava/lang/String;
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final PAGE_ID Ljava/lang/String;
-  field public,static,final TYPE Lcom/crystalgui/net/window/UiType;
-  implements com/crystalgui/net/window/Networked
-  method public <init> ()V
-  method public build (Lcom/crystalgraphics/mc/container/CgItemStorage$Window;)V
-  method public serve (Lcom/crystalgraphics/mc/container/CgItemStorage$Window;Lcom/crystalgui/net/window/ServerScope;)V
-  method public,static pageText (I)Ljava/lang/String;
 com/crystalgui/example/container/ContainerExamples
   access public,final
   extends java/lang/Object
   field public,static ARCHIVE Lcom/crystalgui/container/ContainerType;
+  field public,static ARCHIVE_APP Lcom/crystalgui/application/ApplicationKind;
+  field public,static ARCHIVE_STATE Lcom/crystalgraphics/net/object/CgNetType;
   field public,static GRINDER Lcom/crystalgui/container/ContainerType;
+  field public,static GRINDER_APP Lcom/crystalgui/application/ApplicationKind;
   field public,static VAULT Lcom/crystalgui/container/ContainerType;
+  field public,static VAULT_APP Lcom/crystalgui/application/ApplicationKind;
   field public,static,final BURST I
   field public,static,final COMMAND Ljava/lang/String;
-  field public,static,final NEXT I
+  field public,static,final FIRST Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final FIRST_ID Ljava/lang/String;
+  field public,static,final NEXT Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final NEXT_ID Ljava/lang/String;
   field public,static,final PAGE I
   field public,static,final PAGES I
+  field public,static,final PAGE_ID Ljava/lang/String;
   field public,static,final PAGE_MARKS [Ljava/lang/String;
-  field public,static,final PREVIOUS I
+  field public,static,final PREVIOUS Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final PREVIOUS_ID Ljava/lang/String;
   field public,static,final PROPERTY Ljava/lang/String;
   field public,static,final SHARED_REFUSED I
   method public,static open (Ljava/util/UUID;Ljava/lang/String;)Z
   method public,static register ()V
+com/crystalgui/example/container/ContainerExamples$Archive
+  access public,final
+  extends java/lang/Object
+  field public page I
+  field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
+  method public <init> ()V
 com/crystalgui/example/notes/NotesKind
   access public,final
   extends java/lang/Object
@@ -8240,6 +8247,11 @@ com/crystalgui/gauntlet/ContainerScreensTest
   extends com/crystalgraphics/gauntlet/CgGauntletController
   field public,static,final ID Ljava/lang/String;
   method public <init> ()V
+com/crystalgui/gauntlet/ContainerWindowTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/gauntlet/DesktopRun
   access public,abstract
   extends com/crystalgraphics/gauntlet/CgGauntletController
@@ -9209,16 +9221,13 @@ com/crystalgui/net/window/Presentation
   method public equals (Ljava/lang/Object;)Z
   method public hashCode ()I
   method public kind ()Lcom/crystalgui/net/window/Presentation$Kind;
-  method public menuId ()I
   method public region ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
-  method public,static container (I)Lcom/crystalgui/net/window/Presentation;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation;
   method public,static toolWindow (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation;
 com/crystalgui/net/window/Presentation$Kind
   access public,final,enum
   extends java/lang/Enum
-  field public,static,final CONTAINER Lcom/crystalgui/net/window/Presentation$Kind;
   field public,static,final EDITOR_TAB Lcom/crystalgui/net/window/Presentation$Kind;
   field public,static,final SCREEN Lcom/crystalgui/net/window/Presentation$Kind;
   field public,static,final TOOL_WINDOW Lcom/crystalgui/net/window/Presentation$Kind;
@@ -9836,17 +9845,20 @@ com/crystalgui/screen/CgUiScreen
   method public,static application ()Lcom/crystalgui/application/Application;
   method public,static close ()V
   method public,static closeScreen ()V
-  method public,static closeScreen (Lcom/crystalgui/screen/ScreenKind;)V
   method public,static desktop ()Lcom/crystalgui/desktop/Desktop;
   method public,static dispose ()V
   method public,static document ()Lcom/crystalgui/ui/dom/UIDocument;
   method public,static execute (Ljava/lang/Runnable;)V
   method public,static hasPainted ()Z
   method public,static holdHostPointer (Z)V
+  method public,static hostKey (IZ)V
+  method public,static hostPointer (Lcom/crystalgui/ui/dom/UIDocument;FFIZ)V
   method public,static install ()V
   method public,static isInstalled ()Z
   method public,static isOpen ()Z
   method public,static keyboard ()Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard;
+  method public,static menuInWindow (Lcom/crystalgui/desktop/window/WindowFrame;)V
+  method public,static menuOwner ()Lcom/crystalgraphics/platform/service/CgScreens$Owner;
   method public,static mode ()Lcom/crystalgui/screen/CgUiScreen$Mode;
   method public,static mouse ()Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse;
   method public,static offerLeftKey (Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;)Z
@@ -9856,15 +9868,13 @@ com/crystalgui/screen/CgUiScreen
   method public,static open ()V
   method public,static openApplication ()V
   method public,static openBehindLoadingScreen ()V
-  method public,static ownerFor (Lcom/crystalgui/screen/ScreenKind;)Lcom/crystalgraphics/platform/service/CgScreens$Owner;
   method public,static preload ()V
   method public,static presentedFrames ()J
   method public,static rehearseStep ()Z
   method public,static replaceNextPaint (Ljava/util/function/BiConsumer;)V
   method public,static run (Ljava/lang/Runnable;)V
   method public,static runOnScreen (Ljava/util/function/Consumer;)Z
-  method public,static screen ()Lcom/crystalgui/screen/ScreenKind;
-  method public,static show (Lcom/crystalgui/screen/ScreenKind;)V
+  method public,static showsMenu ()Z
   method public,static textInputArea ()[F
   method public,static tick ()V
   method public,static viewport ()Lcom/crystalgui/viewport/CgUiViewport;
@@ -9905,9 +9915,8 @@ com/crystalgui/screen/ContainerView
   method public close ()V
   method public interaction ()Lcom/crystalgui/screen/ContainerInteraction;
   method public menu ()Lcom/crystalgraphics/mc/container/CgContainers$Menu;
-  method public windowIn (Lcom/crystalgui/ui/dom/UIElement;)V
-  method public,static of (Lcom/crystalgui/screen/ScreenContext;)Lcom/crystalgui/screen/ContainerView;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/screen/ContainerView;
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/screen/ContainerView;
   method public,static preview (Ljava/lang/String;)Lcom/crystalgui/screen/ContainerView;
 com/crystalgui/screen/HitRegions
   access public,final
@@ -9917,58 +9926,6 @@ com/crystalgui/screen/HitRegions
   method public size ()I
   method public takes (FF)Z
   method public,static capture (Lcom/crystalgui/ui/dom/UIDocument;)Lcom/crystalgui/screen/HitRegions;
-com/crystalgui/screen/ScreenContext
-  access public,final
-  extends java/lang/Object
-  method public close ()V
-  method public containerPanel (Lcom/crystalgui/screen/ScreenContext$ContainerPanel;)V
-  method public document ()Lcom/crystalgui/ui/dom/UIDocument;
-  method public kind ()Lcom/crystalgui/screen/ScreenKind;
-  method public onClosed (Ljava/lang/Runnable;)V
-  method public onHostFrame (Ljava/lang/Runnable;)V
-  method public root ()Lcom/crystalgui/ui/dom/UIElement;
-com/crystalgui/screen/ScreenContext$ContainerPanel
-  access public,abstract,interface
-  extends java/lang/Object
-  method public placesSlots ()Z
-  method public,abstract hovered ()I
-  method public,abstract panel ()Lcom/crystalgui/ui/dom/UIElement;
-  method public,abstract slotCount ()I
-  method public,abstract slotElement (I)Lcom/crystalgui/ui/dom/UIElement;
-com/crystalgui/screen/ScreenKind
-  access public,final,record
-  extends java/lang/Record
-  field public,static,final GAME_SCALE F
-  method public <init> (Ljava/lang/String;Lcom/crystalgui/screen/ScreenKind$Builder;Lcom/crystalgui/screen/ScreenKind$Background;ZLjava/util/List;Lcom/crystalgui/viewport/CgUiViewport$Threading;F)V
-  method public background ()Lcom/crystalgui/screen/ScreenKind$Background;
-  method public background (Lcom/crystalgui/screen/ScreenKind$Background;)Lcom/crystalgui/screen/ScreenKind;
-  method public builder ()Lcom/crystalgui/screen/ScreenKind$Builder;
-  method public closeKeys ()Ljava/util/List;
-  method public closedBy ([I)Lcom/crystalgui/screen/ScreenKind;
-  method public gameScale ()Lcom/crystalgui/screen/ScreenKind;
-  method public id ()Ljava/lang/String;
-  method public pausesGame ()Z
-  method public pausesGame (Z)Lcom/crystalgui/screen/ScreenKind;
-  method public threading ()Lcom/crystalgui/viewport/CgUiViewport$Threading;
-  method public threading (Lcom/crystalgui/viewport/CgUiViewport$Threading;)Lcom/crystalgui/screen/ScreenKind;
-  method public uiScale ()F
-  method public uiScale (F)Lcom/crystalgui/screen/ScreenKind;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-  method public,static of (Ljava/lang/String;Lcom/crystalgui/screen/ScreenKind$Builder;)Lcom/crystalgui/screen/ScreenKind;
-com/crystalgui/screen/ScreenKind$Background
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final BLUR Lcom/crystalgui/screen/ScreenKind$Background;
-  field public,static,final DIM Lcom/crystalgui/screen/ScreenKind$Background;
-  field public,static,final NONE Lcom/crystalgui/screen/ScreenKind$Background;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/screen/ScreenKind$Background;
-  method public,static values ()[Lcom/crystalgui/screen/ScreenKind$Background;
-com/crystalgui/screen/ScreenKind$Builder
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract build (Lcom/crystalgui/screen/ScreenContext;)V
 com/crystalgui/screen/UiScale
   access public,final
   extends java/lang/Object
@@ -14450,6 +14407,7 @@ com/crystalgui/ui/dom/UIDocument
   method public isCurrent ()Z
   method public isMutating ()Z
   method public isPromoted (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public isReleased ()Z
   method public later (Ljava/lang/Runnable;)V
   method public layout (FF)V
   method public lifecycle ()Lcom/crystalgui/ui/service/Lifecycle;
@@ -15537,13 +15495,10 @@ com/crystalgui/ui/text/HighlightRegistry
 com/crystalgui/viewport/CgUiViewport
   access public,final
   extends java/lang/Object
-  field public,static,final CONTAINER_PANEL Lcom/crystalgui/viewport/Readout;
-  field public,static,final HOVERED_SLOT Lcom/crystalgui/viewport/Readout;
   field public,static,final LOCKSTEP_FLAG Ljava/lang/String;
   field public,static,final MAX_FRAME_SECONDS F
   field public,static,final POINTER_CAPTURED Lcom/crystalgui/viewport/Readout;
   field public,static,final SEQUENCED_FLAG Ljava/lang/String;
-  field public,static,final SLOT_PLACES Lcom/crystalgui/viewport/Readout;
   field public,static,final TEXT_INPUT_AREA Lcom/crystalgui/viewport/Readout;
   implements com/crystalgraphics/platform/input/CgSystemInput$Keyboard
   implements com/crystalgraphics/platform/input/CgSystemInput$Mouse
@@ -17553,23 +17508,6 @@ com/crystalgui/widget/game/BlockView
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/mc/block/CgBlockState;)V
   method public block ()Lcom/crystalgui/core/property/Property;
-com/crystalgui/widget/game/ContainerScreenKind
-  access public,final
-  extends java/lang/Object
-  field public,static,final CONTAINER_PANEL_CLASS Ljava/lang/String;
-  field public,static,final CONTAINER_SCREEN_CLASS Ljava/lang/String;
-  field public,static,final CONTAINER_WINDOW_CLASS Ljava/lang/String;
-  field public,static,final MENU_BUTTON Ljava/lang/String;
-  field public,static,final MENU_DATA Ljava/lang/String;
-  field public,static,final MENU_WINDOW Ljava/lang/String;
-  method public document ()Ljava/lang/String;
-  method public kind ()Lcom/crystalgui/screen/ScreenKind;
-  method public menuType ()Ljava/lang/String;
-  method public preview ()Lcom/crystalgui/ui/dom/UIElement;
-  method public replaceGameScreen ()Lcom/crystalgui/widget/game/ContainerScreenKind;
-  method public restoreGameScreen ()Lcom/crystalgui/widget/game/ContainerScreenKind;
-  method public,static of (Lcom/crystalgui/container/ContainerType;)Lcom/crystalgui/widget/game/ContainerScreenKind;
-  method public,static of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/game/ContainerScreenKind;
 com/crystalgui/widget/game/ContainerSlots
   access public,final
   extends java/lang/Object
@@ -17578,15 +17516,17 @@ com/crystalgui/widget/game/ContainerSlots
   field public,static,final HOTBAR_PART Ljava/lang/String;
   field public,static,final PLAYER_INVENTORY_CLASS Ljava/lang/String;
   field public,static,final ROW_PART Ljava/lang/String;
-  implements com/crystalgui/screen/ScreenContext$ContainerPanel
   method public bind (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
   method public bind (Lcom/crystalgui/ui/dom/UIElement;I)Lcom/crystalgui/widget/game/ContainerSlots;
   method public bind (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/widget/game/ContainerSlots;
   method public carried ()Lcom/crystalgui/widget/game/ItemView;
   method public gestures (IZ)Lcom/crystalgui/widget/game/ContainerSlots;
   method public hovered ()I
+  method public join (Lcom/crystalgui/widget/game/ItemSlot;)V
   method public panel ()Lcom/crystalgui/ui/dom/UIElement;
   method public panel (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public panelSize ()[F
+  method public places ()[F
   method public placesSlots ()Z
   method public playerInventory ()Lcom/crystalgui/ui/dom/UIElement;
   method public slot (I)Lcom/crystalgui/widget/game/ItemSlot;
@@ -17595,6 +17535,8 @@ com/crystalgui/widget/game/ContainerSlots
   method public stack (I)Lcom/crystalgui/core/property/Property;
   method public view ()Lcom/crystalgui/screen/ContainerView;
   method public,static of (Lcom/crystalgui/screen/ContainerView;)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public,static of (Lcom/crystalgui/ui/dom/UIDocument;)Lcom/crystalgui/widget/game/ContainerSlots;
+  method public,static scoped (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/game/ContainerSlots;
 com/crystalgui/widget/game/EntityView
   access public
   extends com/crystalgui/widget/game/PictureView
@@ -17669,6 +17611,7 @@ com/crystalgui/widget/game/ItemSlot
   method public <init> (Lcom/crystalgraphics/mc/item/CgIngredient;)V
   method public <init> (Lcom/crystalgraphics/mc/item/CgItemStack;)V
   method public bind ()Lcom/crystalgui/core/property/Property;
+  method public bind (Ljava/lang/String;)Lcom/crystalgui/widget/game/ItemSlot;
   method public isEnabled ()Z
   method public slot ()Lcom/crystalgui/core/property/Property;
   method public slotModel ()Lcom/crystalgraphics/mc/container/CgContainers$Slot;
@@ -17739,6 +17682,22 @@ com/crystalgui/widget/game/LabelView
   method public shadow ()Lcom/crystalgui/core/property/Property;
   method public text ()Lcom/crystalgui/core/property/Property;
   method public translated ()Lcom/crystalgui/core/property/Property;
+com/crystalgui/widget/game/MenuApplication
+  access public,final
+  extends java/lang/Object
+  method public kind ()Lcom/crystalgui/application/ApplicationKind;
+  method public replaceGameScreen ()Lcom/crystalgui/widget/game/MenuApplication;
+  method public restoreGameScreen ()Lcom/crystalgui/widget/game/MenuApplication;
+  method public,static of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/game/MenuApplication;
+com/crystalgui/widget/game/MenuPage
+  access public,final
+  extends java/lang/Object
+  field public,static,final CONTAINER_PANEL_CLASS Ljava/lang/String;
+  field public,static,final CONTAINER_SCREEN_CLASS Ljava/lang/String;
+  field public,static,final MENU_BUTTON Ljava/lang/String;
+  field public,static,final MENU_DATA Ljava/lang/String;
+  method public,static of (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static preview (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/widget/game/PictureView
   access public
   extends com/crystalgui/ui/dom/UIElement

@@ -60,6 +60,13 @@ public interface ApplicationHost {
     /** Runs {@code work} on the host's thread: at once when there is none. */
     void execute(Runnable work);
 
+    /**
+     * {@code application}'s container has opened as the game's menu {@code menuId}: the host's container screen over it
+     * is drawn where the application shows. Nothing with no frame.
+     */
+    default void menu(Application application, int menuId) {
+    }
+
     /** Runs {@code work} on the host's thread on its next turn, never within this call. Any thread. */
     default void post(Runnable work) {
         execute(work);

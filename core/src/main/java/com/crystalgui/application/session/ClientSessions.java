@@ -175,7 +175,11 @@ public final class ClientSessions {
                 if (!e.getValue().equals(was)) again.bound.remove(e.getKey());
             }
             Application app = again.app;
-            here.host().execute(() -> here.host().activate(app));
+            here.host().execute(() -> {
+                here.host().activate(app);
+                // ITS MENU OPENED AGAIN, as it is shown again
+                if (open.menu() >= 0) here.host().menu(app, open.menu());
+            });
             if (!open.route().isEmpty()) navigate(again, open.route());
             answerAsk(open.asked(), app);
             return;
@@ -193,6 +197,7 @@ public final class ClientSessions {
             s.app = app;
             s.context = applications.contextOf(app);
             if (s.context != null) BY_CONTEXT.put(s.context, s);
+            if (open.menu() >= 0) here.host().menu(app, open.menu());
             if (!s.route.isEmpty()) navigate(s, s.route);
             answerAsk(open.asked(), app);
         });
@@ -361,7 +366,7 @@ public final class ClientSessions {
         int token = nextAsk++;
         CgPendingReply<Application> answer = new CgPendingReply<>(null);
         asks.put(token, answer);
-        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, as.name(), Map.of()));
+        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, as.name(), Map.of(), -1));
         return answer;
     }
 

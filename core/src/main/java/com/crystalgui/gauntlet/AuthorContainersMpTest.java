@@ -1,5 +1,7 @@
 package com.crystalgui.gauntlet;
 
+import javax.annotation.Nullable;
+
 import com.crystalgraphics.gauntlet.CgGauntletController;
 import com.crystalgraphics.gauntlet.CgGauntletState;
 import com.crystalgraphics.mc.container.Action;
@@ -50,7 +52,10 @@ public final class AuthorContainersMpTest extends CgGauntletController {
     private enum Phase { WORLD, FILLED, OPEN, ORDER, PLACE, PLACED, WATCH, SEAL, VIEW, CRAFT, CRAFTED, RETURN, REOPEN, SEALED, DONE }
 
     private final boolean owner = !"second".equals(System.getProperty(ROLE, "owner"));
-    private Phase phase = Phase.WORLD;
+    /** The shared vault's menu as last seen open while watching. */
+    @Nullable
+    private CgContainers.Menu watched;
+        private Phase phase = Phase.WORLD;
     private double clock, since;
 
     @Override
@@ -129,10 +134,13 @@ public final class AuthorContainersMpTest extends CgGauntletController {
                 next(Phase.WATCH);
             }
             case WATCH -> {
-                if (clock - since < WATCH) return;
-                boolean empty = menu != null && menu.slots().size() == SIZE && menu.slot(ContainerExamples.SHARED_REFUSED).stack().isEmpty();
+                // The vault as last seen open: the second may seal it for both before the watch ends
+                if (menu != null && menu.slots().size() == SIZE) watched = menu;
+                if (clock - since < WATCH && !closed(menu)) return;
+                CgContainers.Menu seen = watched;
+                boolean empty = seen != null && seen.slot(ContainerExamples.SHARED_REFUSED).stack().isEmpty();
                 check("mp.refused-seen", empty, empty ? "the slot the server refuses is empty from here too"
-                        : "the refused slot holds " + (menu == null ? "?" : menu.slot(ContainerExamples.SHARED_REFUSED).stack()));
+                        : "the refused slot holds " + (seen == null ? "? (the vault never seen open)" : seen.slot(ContainerExamples.SHARED_REFUSED).stack()));
                 // Open until the second, which starts later, ends it for both
                 next(Phase.SEAL);
             }

@@ -23,7 +23,7 @@
 | `ui/icons/ATTRIBUTION.md` | **An obligation**: MIT and Apache 2.0 require the notices to travel with the jar. Indexed from `THIRD-PARTY.md`. |
 | `sources/**` | Injected into the jar by `tasks.jar`, not in `src/main/resources`: the API's `.java` files, so the documentation popup quotes real declarations (`SourceArchives.ResourceArchive`). `BundledSources` scans the classpath for `assets/<namespace>/sources/`, so any mod makes its API quotable by shipping its sources there. |
 | `screens/chest.cgui` | A three-row chest as vanilla draws it: `generic_54` in its two parts, its titles in `labelview`s. The container gauntlet's parity screen. |
-| `screens/furnace.cgui` | A furnace screen as the UI Builder writes one: vanilla's texture, each `itemslot` naming its menu slot. `ContainerScreenKind` shows it; the Library lists it as the Furnace Screen starter. Styles inline, so it places as a starter too. |
+| `screens/furnace.cgui` | A furnace screen as the UI Builder writes one: vanilla's texture, each `itemslot` naming its menu slot. `MenuPage` lays it out; the Library lists it as the Furnace Screen starter. Styles inline, so it places as a starter too. |
 | `textures/gui/gdp_styles.png`, `Spritesheet_UI_Flat.png` | Referenced by nothing today. |
 | `ui/fonts/Minecraft.otf`, `MinecraftRegular.otf` | Public-domain Minecraft fonts. |
 | `ui/fonts/IBMPlexSans-Regular.ttf`, `JetBrainsMono-Regular.ttf` | The UI face and the code face, SIL OFL 1.1, each licence beside it. A glyph neither covers comes from the installed fonts (`CgSystemFonts`). |

@@ -4,10 +4,14 @@ package com.crystalgui.app.screens;
 import com.crystalgraphics.mc.render.label.CgLabelPicture;
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
-import com.crystalgui.screen.ScreenKind;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.application.ApplicationRuntime;
+import com.crystalgui.application.Application;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.ContainerSlots;
 import com.crystalgui.widget.game.EntityView;
@@ -16,14 +20,14 @@ import com.crystalgui.widget.game.PictureView;
 
 /**
  * <b>The player's inventory as a game screen</b>, as vanilla draws it: its texture, its slots in their places, its
- * title in the game's font, at the game's GUI scale. The first screen built on {@link ContainerSlots}: a container screen,
- * so a {@code ScreenKind} until containers become applications; opened by its key, not the launcher.
+ * title in the game's font, at the game's GUI scale, over the player's own menu. An application: shown as a screen by
+ * its key, and in a desktop window from the launcher.
  *
  * <pre>{@code
  * InventoryScreen.declareKey();                 // once, at client start: "Inventory" in the game's controls, unbound
- * CgUiScreen.show(InventoryScreen.SCREEN);
+ * InventoryScreen.KIND.open().show();         // as a screen
  *
- * ItemSlot first = (ItemSlot) screen.document().getElementById(InventoryScreen.slotId(36));   // the hotbar's first
+ * ItemSlot first = (ItemSlot) document.getElementById(InventoryScreen.slotId(36));   // the hotbar's first
  * }</pre>
  *
  * <p>Each slot has the id {@link #slotId} of its index in vanilla's {@code InventoryMenu}: 0 result, 1-4 crafting,
@@ -46,11 +50,16 @@ public final class InventoryScreen {
     /** The screen's sheet, in vanilla's units: the screen is laid out at the game's GUI scale. */
     private static final StyleSheet SHEET = StyleSheet.parse(sheet());
 
-    /** What the screen is: built each time it is shown, on its own document. */
-    public static final ScreenKind SCREEN = ScreenKind.of(ID, screen -> {
-        screen.document().styles().addStylesheet(SHEET);
+    /** What it is: an application shown as a screen at the game's GUI scale, over the player's own menu. */
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Inventory").icon("minecraft:chest")
+            .presents(Presentation.SCREEN).screen(s -> s.gameScale().closedBy(CgKeyCodes.KEY_E).destroyOnClose())
+            .window(w -> w.size(176, 166)).content(app -> page()).build();
+
+    /** The page: the panel, its slots the player's menu's, the player's model, the title. On its document. */
+    private static UIElement page() {
+        UIElement root = new UIElement();
         UIElement panel = new UIElement().addClass(PANEL);
-        ContainerView view = ContainerView.of(screen);
+        ContainerView view = ContainerView.of(panel);
         ContainerSlots slots = ContainerSlots.of(view).panel(panel);
         for (int i = 0; i < SLOTS.length; i++) {
             ItemSlot slot = slots.slot(i);
@@ -66,13 +75,24 @@ public final class InventoryScreen {
         PictureView title = new PictureView(CgLabelPicture.translated("container.crafting", 0xFF404040, false));
         title.addClass(PLACED).setId("title");
         panel.append(title);
-        screen.root().append(panel);
-        screen.document().append(slots.carried());
-        // A container the server opened (a chest, a furnace) is another screen's
-        view.onUpdate.connect(update -> {
-            if (!update.closed() && update.menu() != null && !update.menu().isPlayerInventory()) screen.close();
+        root.append(panel);
+        boolean[] styled = {false};
+        root.onConnected(() -> {
+            UIDocument document = root.document();
+            if (document == null || styled[0]) return;
+            styled[0] = true;
+            document.styles().addStylesheet(SHEET);
+            document.append(slots.carried());
         });
-    }).closedBy(CgKeyCodes.KEY_E).gameScale();
+        // A container the server opened (a chest, a furnace) is another application's
+        view.onUpdate.connect(update -> {
+            if (!update.closed() && update.menu() != null && !update.menu().isPlayerInventory()) {
+                AppContext app = AppContext.of(root);
+                if (app != null) app.close();
+            }
+        });
+        return root;
+    }
 
     private InventoryScreen() {
     }
@@ -82,9 +102,21 @@ public final class InventoryScreen {
         return "slot-" + index;
     }
 
+    /** Shows it as a screen, as its key does. Client. */
+    public static void show() {
+        KIND.open().show();
+    }
+
+    /** Closes it where it shows. Client. */
+    public static void close() {
+        ApplicationRuntime runtime = ApplicationRuntime.client();
+        if (runtime == null) return;
+        for (Application app : runtime.applications().running(KIND)) runtime.host().close(app);
+    }
+
     /** Lists the inventory in the game's controls, unbound until the player binds it. Client start. */
     public static void declareKey() {
-        CgKeyBindings.declare(ID, CgKeyCodes.KEY_NONE, "crystalgui:keys", () -> CgUiScreen.show(SCREEN));
+        CgKeyBindings.declare(ID, CgKeyCodes.KEY_NONE, "crystalgui:keys", InventoryScreen::show);
     }
 
     private static int[][] slots() {
@@ -102,7 +134,6 @@ public final class InventoryScreen {
     // vanilla's hover area, a unit round the item (isHovering's x - 1 to x + 17): the unit an unpainted border
     private static String sheet() {
         StringBuilder css = new StringBuilder("""
-                .__game-screen__ { justify-content: center; align-items: center; }
                 .__inv__ { width: 176px; height: 166px;
                     background: image("minecraft:textures/gui/container/inventory.png", "0 0 176 166", "256 256"); }
                 .__inv-placed__ { position: absolute; }

@@ -26,7 +26,8 @@ final class SessionWire {
      * {@code session} 0 and {@code asked} its token. With {@code session} and {@code asked} both 0, a notice for the
      * kind, which no session holds.
      */
-    record Open(String kind, int session, int asked, Map<String, Integer> states, String route, String as, Object notice) {
+    record Open(String kind, int session, int asked, Map<String, Integer> states, String route, String as, Object notice,
+                int menu) {
         static final CgCodec<Open> CODEC = CgCodecs.record(
                 CgCodecs.field("k", CgCodecs.STRING, Open::kind),
                 CgCodecs.field("s", CgCodecs.INT, Open::session),
@@ -35,6 +36,7 @@ final class SessionWire {
                 CgCodecs.field("r", CgCodecs.STRING, Open::route),
                 CgCodecs.field("p", CgCodecs.STRING, Open::as),
                 CgCodecs.field("n", CgCodecs.PLAIN, Open::notice),
+                CgCodecs.field("m", CgCodecs.INT, Open::menu),
                 Open::new);
     }
 

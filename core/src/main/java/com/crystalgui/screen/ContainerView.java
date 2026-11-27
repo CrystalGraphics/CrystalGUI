@@ -13,19 +13,18 @@ import com.crystalgui.ui.dom.UIDocument;
 import javax.annotation.Nullable;
 
 /**
- * A game screen's view of the player's open container: the game's menu mirrored on the host's thread, each change
- * handed to the document as a delta, and the player's actions sent back through the game's own call.
+ * A document's view of the player's open container: the game's menu mirrored on the host's thread, each change
+ * handed to the document as a delta, and the player's actions sent back through the game's own call. An application's
+ * slots read it through {@code ContainerSlots}; a page that draws a menu its own way reads it directly.
  *
  * <pre>{@code
- * ScreenKind.of("mymod:chest", screen -> {
- *     ContainerView view = ContainerView.of(screen);
- *     view.onUpdate.connect(update -> {                                // on the document
- *         if (update.closed()) { screen.close(); return; }
- *         for (int i : update.slots()) show(i, update.menu().slot(i).stack());   // only what changed
- *     });
- *     ContainerInteraction input = view.interaction();                 // vanilla's gestures: press, move, release, keys
- *     slotElement.onMouseDown.subscribe((el, e) -> input.press(slotIndex, e.getButtonId(), shift), false, true);
+ * ContainerView view = ContainerView.of(panel);                        // while panel is in a document
+ * view.onUpdate.connect(update -> {                                    // on the document
+ *     if (update.closed()) return;
+ *     for (int i : update.slots()) show(i, update.menu().slot(i).stack());   // only what changed
  * });
+ * ContainerInteraction input = view.interaction();                     // vanilla's gestures: press, move, release, keys
+ * slotElement.onMouseDown.subscribe((el, e) -> input.press(slotIndex, e.getButtonId(), shift), false, true);
  * }</pre>
  *
  * <ul>
@@ -52,19 +51,17 @@ public final class ContainerView {
     private volatile CgContainers.Menu menu;
     // The host thread's.
     private ContainerMirror mirror;
+    /** The only menu type followed; null for all. */
+    @Nullable
+    private String menuType;
+    // The host thread's: whether the last update handed on was a menu of ours.
+    private boolean ours;
     private long readAt;
     private boolean readOnce;
 
     private ContainerView(@Nullable UIDocument document) {
         this.document = document;
         this.interaction = new ContainerInteraction(this::menu, this::mayPlace, click -> act(click), System::currentTimeMillis);
-    }
-
-    /** Opens the view on {@code screen}: polled every host frame while it is up, dropped with it. On the document. */
-    public static ContainerView of(ScreenContext screen) {
-        ContainerView view = new ContainerView(screen.document());
-        screen.onHostFrame(view::poll);
-        return view;
     }
 
     /**
@@ -77,12 +74,31 @@ public final class ContainerView {
      * }</pre>
      */
     public static ContainerView of(UIElement owner) {
+        return of(owner, null);
+    }
+
+    /**
+     * As {@link #of(UIElement)}, following only menus of {@code menuType}: another type's menu reads as none, a container
+     * application's view while the game shows another's. Null follows every menu.
+     */
+    public static ContainerView of(UIElement owner, @Nullable String menuType) {
         ContainerView view = new ContainerView(null);
+        view.menuType = menuType;
         owner.whileConnected(() -> {
             view.document = owner.document();
-            Connection hook = CgUiScreen.onHostFrame(view::poll);
+            Connection[] hook = new Connection[1];
+            hook[0] = CgUiScreen.onHostFrame(() -> {
+                // A closed application's document is released with its nodes still connected
+                UIDocument polled = view.document;
+                if (polled != null && polled.isReleased()) {
+                    hook[0].disconnect();
+                    view.document = null;
+                    return;
+                }
+                view.poll();
+            });
             return () -> {
-                hook.disconnect();
+                hook[0].disconnect();
                 view.document = null;
             };
         });
@@ -122,31 +138,6 @@ public final class ContainerView {
         CgHostThread.CLIENT.run(() -> CgContainers.act(id, action));
     }
 
-    /**
-     * Shows the container's networked window ({@code ServerContainer.window}) in {@code where} while this view's menu is
-     * open: the server's buttons and values beside the screen's own slots. Whichever of the window and the menu reaches
-     * the client first waits for the other; the screen closing closes the window. On the document, once.
-     *
-     * <pre>{@code
-     * ContainerView view = ContainerView.of(screen);
-     * view.windowIn(panel.querySelector("#menu-window"));
-     * }</pre>
-     */
-    public void windowIn(UIElement where) {
-        int[] hosted = {-1};
-        onUpdate.connect(update -> {
-            CgContainers.Menu now = update.closed() ? null : update.menu();
-            int id = now == null || now.id() == MenuSamples.NO_WINDOW ? -1 : now.id();
-            if (id == hosted[0] || !where.isConnected()) return;
-            if (hosted[0] >= 0) ContainerParts.INSTANCE.down(hosted[0], where);
-            hosted[0] = id;
-            if (id >= 0) ContainerParts.INSTANCE.up(id, where);
-        });
-        where.whileConnected(() -> () -> {
-            if (hosted[0] >= 0) ContainerParts.INSTANCE.down(hosted[0], where);
-            hosted[0] = -1;
-        });
-    }
 
     /** Closes the open container as the player does, telling the server. Any thread. */
     public void close() {
@@ -170,9 +161,18 @@ public final class ContainerView {
         ContainerMirror.Update update = mirror.poll();
         if (update == null && readOnce) return;
         readOnce = true;
+        if (update != null && menuType != null) {
+            boolean mine = update.menu() != null && menuType.equals(update.menu().type());
+            if (!mine) {
+                if (!ours) return;
+                update = new ContainerMirror.Update(null, false, true, new int[0], false, false);
+            }
+            ours = mine;
+        }
+        ContainerMirror.Update handed = update;
         to.execute(() -> {
-            menu = update == null ? null : update.menu();
-            if (update != null) onUpdate.emit(update);
+            menu = handed == null ? null : handed.menu();
+            if (handed != null) onUpdate.emit(handed);
         });
     }
 }

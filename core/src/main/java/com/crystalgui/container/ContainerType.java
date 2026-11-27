@@ -23,46 +23,49 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
- * A container a mod builds: its slots in named groups and the rules for each, registered once and opened by the server
- * for a player as a real menu of the game, so the server decides every move and every mod that works with menus works
- * with it. What a slot means is the mod's; CrystalGUI only keeps the rules it is given.
+ * A container a mod builds: its slots in named groups and the rules for each, declared once and opened by the server
+ * with an application, as a real menu of the game, so the server decides every move and every mod that works with menus
+ * works with it. What a slot means is the mod's; CrystalGUI only keeps the rules it is given.
  *
  * <pre>{@code
- * public static final ContainerType GRINDER = ContainerType.builder("mymod:grinder")
+ * public static final ContainerType GRINDER = ContainerType.define("mymod:grinder")
  *         .group("input", 1).accepts(stack -> Grinding.has(stack))
  *         .group("output", 1).accepts(ContainerType.NOTHING)
  *         .playerInventory()
- *         .data("progress")
- *         .screen("mymod:screens/grinder")
- *         .register();                                   // at mod construction, both sides
+ *         .build();                                      // at mod construction, both sides
+ * public static final ApplicationKind APP = ApplicationKind.define("mymod:grinder").state(STATE).container(GRINDER)
+ *         .content(app -> new GrinderView(app)).build();
  *
  * // the server, when the player uses the block
- * GRINDER.open(serverPlayer)
- *         .storage("input", grinder.input()).storage("output", grinder.output())
- *         .data("progress", grinder::progress)
+ * APP.open(serverPlayer).on(STATE, grinder.state)
+ *         .container(c -> c.storage("input", grinder.input()).storage("output", grinder.output()))
  *         .stillValid(() -> grinder.near(serverPlayer))
- *         .show("Grinder");
+ *         .show();
+ *
+ * // the client, on any page or dialog of the application
+ * new ItemSlot().bind("input:0");
  * }</pre>
  *
  * A backpack: one group sized when it opens, and its own shift-click.
  *
  * <pre>{@code
- * ContainerType BACKPACK = ContainerType.builder("mymod:backpack")
+ * ContainerType BACKPACK = ContainerType.define("mymod:backpack")
  *         .group("pack", ContainerType.AT_OPEN)
  *         .playerInventory()
  *         .quickMove((layout, slot) -> layout.isIn(slot, "pack") ? layout.range("player", true) : layout.range("pack", false))
- *         .register();
- * BACKPACK.open(player).count("pack", bag.size()).storage("pack", bag.storage()).show("Backpack");
+ *         .build();
+ * BACKPACK_APP.open(player).container(c -> c.count("pack", bag.size()).storage("pack", bag.storage())).show();
  * }</pre>
  *
  * <ul>
- *   <li>{@link Builder#register} at mod construction, in code both sides run: the game's registries close after it.</li>
+ *   <li>{@link Builder#build} at mod construction, in code both sides run: the game's registries close after it.</li>
  *   <li>The rules run on both sides: the client predicts with them as vanilla's client menus do. A rule only the server
  *       can answer is {@link ServerContainer#refuse}.</li>
+ *   <li>What a screen read from data slots is a field of the application's state, and its buttons are commands.</li>
  *   <li>The default shift-click: from any group but the player's, to the player's, filling from the end as vanilla's
  *       chest does; from the player's, to each other group in order. A group that {@link #NOTHING} is put in is never a
  *       target.</li>
- *   <li>A slot is found by name in a screen as {@code group:offset} ({@code input:0}).</li>
+ *   <li>A slot is found by name as {@code group:offset} ({@code input:0}).</li>
  * </ul>
  */
 public final class ContainerType {
@@ -90,20 +93,16 @@ public final class ContainerType {
 
     private final String id;
     private final List<Group> groups;
-    private final List<String> data;
     private final QuickMove quickMove;
-    @Nullable
-    private final String screen;
 
     private ContainerType(Builder b) {
         this.id = b.id;
         this.groups = Collections.unmodifiableList(new ArrayList<>(b.groups));
-        this.data = Collections.unmodifiableList(new ArrayList<>(b.data));
         this.quickMove = b.quickMove != null ? b.quickMove : ContainerType::defaultQuickMove;
-        this.screen = b.screen;
     }
 
-    public static Builder builder(String id) {
+    /** Begins declaring the container type {@code id}. */
+    public static Builder define(String id) {
         return new Builder(id);
     }
 
@@ -113,10 +112,7 @@ public final class ContainerType {
         return REGISTERED.get(id);
     }
 
-    /**
-     * Hands {@code watcher} every type registered so far, then each one registered after: how the client gives each type
-     * with a {@link #screen} its screen, without this package naming one.
-     */
+    /** Hands {@code watcher} every type declared so far, then each one declared after. */
     public static void watch(Consumer<ContainerType> watcher) {
         List<ContainerType> now;
         synchronized (REGISTERED) {
@@ -141,23 +137,12 @@ public final class ContainerType {
         return groups;
     }
 
-    /** Its data slots' names, in order. */
-    public List<String> data() {
-        return data;
-    }
-
-    /** The screen document a client shows it with; null for the game's plain screen. */
-    @Nullable
-    public String screen() {
-        return screen;
-    }
-
     QuickMove quickMove() {
         return quickMove;
     }
 
-    /** Begins opening it for {@code player} (the host's server player). Server thread. */
-    public ServerContainer open(Object player) {
+    /** Begins opening it for {@code player} (the host's server player): the session's, at an application's open. */
+    ServerContainer open(Object player) {
         return new ServerContainer(this, player);
     }
 
@@ -324,12 +309,8 @@ public final class ContainerType {
 
         private final String id;
         private final List<Group> groups = new ArrayList<>();
-        private final List<String> data = new ArrayList<>();
         @Nullable
         private QuickMove quickMove;
-        @Nullable
-        private String screen;
-
         private Builder(String id) {
             this.id = Objects.requireNonNull(id, "id");
         }
@@ -366,27 +347,14 @@ public final class ContainerType {
             return group(PLAYER, 36);
         }
 
-        /** An integer data slot, synced to the client as vanilla's are; its value is the server's ({@link ServerContainer#data}). */
-        public Builder data(String name) {
-            if (data.contains(name)) throw new IllegalArgumentException(id + ": data " + name + " twice");
-            data.add(name);
-            return this;
-        }
-
         /** Its own shift-click, in place of the default. */
         public Builder quickMove(QuickMove rule) {
             this.quickMove = Objects.requireNonNull(rule);
             return this;
         }
 
-        /** The document a client shows it with ({@code mymod:screens/grinder}). */
-        public Builder screen(String document) {
-            this.screen = document;
-            return this;
-        }
-
-        /** Registers it: a menu type of the game's, made on every side that runs this. Mod construction. */
-        public ContainerType register() {
+        /** Declares it: a menu type of the game's, made on every side that runs this. Mod construction. */
+        public ContainerType build() {
             if (groups.isEmpty()) throw new IllegalStateException(id + " has no slots");
             ContainerType type = new ContainerType(this);
             synchronized (REGISTERED) {
@@ -407,21 +375,8 @@ public final class ContainerType {
     /** A client's copy: the player's own inventory, plain storage for the rest, which the server's sync fills. */
     static final class ClientContainer extends ContainerLogic {
 
-        private final int[] data;
-
         ClientContainer(Layout layout, CgItemStorage playerInventory) {
             super(layout, group -> group.name().equals(PLAYER) ? playerInventory : null);
-            this.data = new int[layout.type.data.size()];
-        }
-
-        @Override
-        public int data(int i) {
-            return data[i];
-        }
-
-        @Override
-        public void data(int i, int value) {
-            data[i] = value;
         }
     }
 }

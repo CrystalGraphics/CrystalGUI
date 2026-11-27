@@ -64,13 +64,14 @@ abstract class ContainerLogic implements CgMenus.Logic {
         return layout.type.quickMove().targets(layout, slot);
     }
 
+    /** None: what a screen reads is a field of its application's state. */
     @Override
     public int dataCount() {
-        return layout.type.data().size();
+        return 0;
     }
 
     @Override
     public String dataName(int i) {
-        return layout.type.data().get(i);
+        throw new IndexOutOfBoundsException("no data slots: " + i);
     }
 }

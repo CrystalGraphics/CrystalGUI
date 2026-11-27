@@ -390,7 +390,7 @@ float z = element.computedStyle().effectiveZoom();
   asked, and answers, in CSS pixels.
 - **The document's chrome keeps the device scale**: an element whose `followsPageZoom()` is false (`Scroller`, the
   scroll corner, the zoom bubble) takes `deviceScale` as its base, as Blink sizes a scrollbar in DIPs.
-- **A host frames in device pixels**: `CgUiViewport`, `ClientRoot.setClientSize` and `GameScreen` pass the
+- **A host frames in device pixels**: `CgUiViewport` and `ClientRoot.setClientSize` pass the
   surface's device size; the document lays out `device / layoutZoom` CSS pixels across.
 - **Steps and limits** are Chromium's (`UiScale.ZOOM_STEPS`, 25–500 %). The window caps the device part only; a page
   zoomed past its window scrolls in the client's viewport (`ClientRoot`, the initial containing block).
