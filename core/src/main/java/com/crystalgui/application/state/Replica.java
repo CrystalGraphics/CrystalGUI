@@ -24,6 +24,7 @@ import com.crystalgraphics.net.object.CgNetCall;
 import com.crystalgraphics.net.object.CgNetCommand;
 import com.crystalgraphics.net.object.CgNetEvent;
 import com.crystalgraphics.net.object.CgNetField;
+import com.crystalgraphics.net.object.CgNetList;
 import com.crystalgraphics.net.object.CgNetObject;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.serialization.CgCodec;
@@ -115,6 +116,18 @@ public final class Replica<T> {
                 if (at < 0) continue;
                 CgObjectCodec.Key<T, Object> any = (CgObjectCodec.Key<T, Object>) k;
                 setters[at] = (m, v) -> {
+                    if (v instanceof CgNetList.Entries<?> entries) {
+                        // a keyed list arrives as its entries: the instance holds a plain list of them
+                        List<Object> rows = (List<Object>) entries.snapshot();
+                        List<Object> held = any.setter() == null ? (List<Object>) any.getter().apply((T) m) : null;
+                        if (held != null) {
+                            held.clear();
+                            held.addAll(rows);
+                        } else if (any.setter() != null) {
+                            ((BiConsumer<Object, Object>) (BiConsumer<?, ?>) any.setter()).accept(m, rows);
+                        }
+                        return;
+                    }
                     if (any.setter() != null) ((BiConsumer<Object, Object>) (BiConsumer<?, ?>) any.setter()).accept(m, v);
                     else any.codec().decode(CgPlainOps.INSTANCE, any.codec().encode(CgPlainOps.INSTANCE, v), any.getter().apply((T) m));
                 };

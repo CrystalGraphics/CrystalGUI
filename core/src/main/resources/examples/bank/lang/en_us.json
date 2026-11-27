@@ -9,5 +9,6 @@
   "cguibank.back": "Back",
   "cguibank.not_carrying": "You do not carry %s gold",
   "cguibank.not_enough": "Your balance is under %s gold",
+  "cguibank.pay_interest": "Pay the bank's interest",
   "cguibank.interest": "Interest a year: %s gold"
 }

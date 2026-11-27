@@ -29,6 +29,7 @@ public final class KindHandlers {
     final List<Consumer<AppSession>> opens = new CopyOnWriteArrayList<>();
     final Map<String, AppSession.CallHandler> calls = new ConcurrentHashMap<>();
     final Map<String, AppSession.NotifyHandler> notifies = new ConcurrentHashMap<>();
+    final Map<String, AppSession.CommandHandler> commands = new ConcurrentHashMap<>();
 
     private KindHandlers(ApplicationKind kind) {
         this.kind = kind;
@@ -63,5 +64,9 @@ public final class KindHandlers {
     /** @see ApplicationKind#onNotify */
     public void onNotify(String name, AppSession.NotifyHandler handler) {
         notifies.put(name, handler);
+    }
+
+    public void onServerCommand(String id, AppSession.CommandHandler handler) {
+        commands.put(id, handler);
     }
 }

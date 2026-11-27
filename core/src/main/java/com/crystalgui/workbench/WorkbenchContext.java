@@ -36,6 +36,7 @@ import com.crystalgui.workbench.dock.DockArea;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
 import com.crystalgui.workbench.dock.panel.DockPanelDescriptor;
 import com.crystalgui.workbench.dock.panel.DockPanelRegistry;
+import com.crystalgui.workbench.server.ServerPanels;
 import com.crystalgui.workbench.extension.SessionSlice;
 import com.crystalgui.workbench.toolwindow.ToolWindowKind;
 import com.crystalgui.workbench.toolwindow.ToolWindowManager;
@@ -125,6 +126,16 @@ public interface WorkbenchContext extends SettingsScope {
 
     /** typeId → what it is and how to build one. */
     DockPanelRegistry<UIElement> panels();
+
+    /**
+     * Its tabs over a server's state: an extension registers each, and a saved one is asked for again by its key.
+     *
+     * <pre>{@code
+     * workbench.serverPanels().register(Machines.PANEL);
+     * workbench.serverPanels().open(Machines.PANEL, "furnace-12");
+     * }</pre>
+     */
+    ServerPanels serverPanels();
 
     /** The tool windows and their regions. */
     ToolWindowManager toolWindowManager();

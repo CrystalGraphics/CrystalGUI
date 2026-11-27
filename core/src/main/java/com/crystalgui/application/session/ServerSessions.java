@@ -16,6 +16,8 @@ import org.apache.logging.log4j.Logger;
 
 import com.crystalgraphics.net.CgNetwork;
 import com.crystalgraphics.net.CgPeer;
+import com.crystalgraphics.net.CgPermission;
+import com.crystalgraphics.net.CgRequest;
 import com.crystalgraphics.net.object.CgNetCall;
 import com.crystalgraphics.net.object.CgNetObject;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
@@ -164,6 +166,31 @@ final class ServerSessions {
             return;
         }
         handler.notify(session, new CgStateMap<>(CgPlainOps.INSTANCE, named.payload()));
+    }
+
+    /** A client ran {@code run}'s server command: refused without its permission, else its kind's handler answers. */
+    static void ran(CgPeer peer, SessionWire.Run run, CgRequest.Reply<Boolean> reply) {
+        KindHandlers handlers = KindHandlers.byId(run.kind());
+        ApplicationKind.ServerCommand declared = null;
+        if (handlers != null) for (ApplicationKind.ServerCommand c : handlers.kind.serverCommands()) if (c.id().equals(run.command())) declared = c;
+        if (declared == null) {
+            reply.fail(ClientSessions.NO_COMMAND);
+            return;
+        }
+        if (declared.permission() != null) {
+            CgPermission permission = CgPermission.named(declared.permission());
+            if (permission == null || !permission.has(peer)) {
+                reply.fail(ClientSessions.NOT_PERMITTED);
+                return;
+            }
+        }
+        AppSession.CommandHandler handler = handlers.commands.get(declared.id());
+        if (handler == null) {
+            unhandled(handlers.kind, declared.id());
+            reply.fail(ClientSessions.UNHANDLED);
+            return;
+        }
+        handler.run(peer, reply);
     }
 
     static void called(SessionWire.SessionData data, CgPeer peer, SessionWire.Named named, CgNetCall.Reply<Object> reply) {

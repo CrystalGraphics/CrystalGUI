@@ -28,6 +28,9 @@ import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.notify.Notification;
+import com.crystalgui.application.session.ClientSessions;
+import com.crystalgraphics.net.CgPermission;
+import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.SettingsCategory;
 import com.crystalgui.core.settings.SettingsRegistry;
@@ -137,11 +140,35 @@ public final class ApplicationRegistry {
         installed.add(kind);
         declareSettings(kind);
         declareCommands(kind);
+        List<Disposable> servers = declareServerCommands(kind);
         if (autostarted) runAutostart(kind);
         onDidChange.emit();
         return () -> {
+            for (Disposable d : servers) d.dispose();
             if (installed.remove(kind)) onDidChange.emit();
         };
+    }
+
+    /**
+     * Its server's commands, in this runtime's list: each enabled by its permission as the server last answered it, and
+     * run by asking the server, whose refusal is shown.
+     */
+    private List<Disposable> declareServerCommands(ApplicationKind kind) {
+        List<Disposable> out = new ArrayList<>();
+        for (ApplicationKind.ServerCommand declared : kind.serverCommands()) {
+            Command command = Command.of(declared.id(), ApplicationKind.text(declared.label()))
+                    .enabledWhen(ctx -> declared.permission() == null || CgPermission.granted(declared.permission()))
+                    .run(() -> runtime.clientThread().execute(() -> {
+                        CgProtocolConnection<Object> connection = ClientSessions.connectionOf(runtime);
+                        if (connection == null) return;
+                        ClientSessions.of(connection).run(kind, declared.id()).onError(error -> runtime.notifications()
+                                .show(Notification.warning(ApplicationKind.text(declared.label()) + ": " + error.code())
+                                        .from(kind.id(), kind.displayName())));
+                    }));
+            if (declared.key() != null) command.binding(declared.key());
+            out.add(runtime.commands().register(command));
+        }
+        return out;
     }
 
     /**

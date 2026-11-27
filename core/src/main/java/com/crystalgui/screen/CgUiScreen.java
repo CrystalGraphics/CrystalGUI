@@ -33,8 +33,6 @@ import com.crystalgui.desktop.DesktopWindowMount;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.AppDocument;
-import com.crystalgui.desktop.app.ServerWindowHost;
-import com.crystalgui.net.window.WindowMount;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -828,16 +826,8 @@ public final class CgUiScreen {
         made.runtime().useLocalWorld(state::localWorldDirectory);
         DesktopWindowMount mount = new DesktopWindowMount(built, () -> appDocuments.openServer("connection"));
         mount.useScreens(new ServerScreens());
-        // WHERE A SERVER'S WINDOW IS OFFERED FIRST: the primary application takes what it recognises and hands the
-        // rest back, so a client with it closed still gets every window.
-        DesktopConnection wire = new DesktopConnection(built, mount, () -> {
-            Application app = primary;
-            if (!(app instanceof ServerWindowHost host)) return null;
-            // Built on the application's own thread: the workbench's panels are its.
-            AppDocument home = made.applications().documentOf(app) instanceof AppDocument own ? own : null;
-            WindowMount offered = home == null ? host.windowMount(mount) : home.ask(() -> host.windowMount(mount));
-            return offered == null ? null : new DesktopWindowMount.Preferred(offered, home);
-        });
+        // a server's windows open on the desktop: a workbench's server panels ask for their state themselves
+        DesktopConnection wire = new DesktopConnection(built, mount, () -> null);
         made.runtime().useWorkspace(wire::workspace);
         made.runtime().useConnection(wire::bound);
         made.persistAs(DESKTOP_ID);

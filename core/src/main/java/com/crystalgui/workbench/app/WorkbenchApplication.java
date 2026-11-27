@@ -32,14 +32,12 @@ import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.FloatSpace;
-import com.crystalgui.desktop.app.ServerWindowHost;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.document.Document;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
-import com.crystalgui.net.window.WindowMount;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.Name;
@@ -93,7 +91,7 @@ import com.crystalgui.workbench.editor.EditorService;
  * ask - and a workspace that never connects simply leaves the workbench empty rather than hanging.</p>
  */
 public class WorkbenchApplication extends UIElement
-        implements Application, WindowChrome, DataProvider, ServerWindowHost {
+        implements Application, WindowChrome, DataProvider {
 
     /** {@code ua/workbench.css} names the tag. Was {@code crystaleditor}, when there was one product. */
     public static final Name NAME = Name.of("application");
@@ -317,15 +315,6 @@ public class WorkbenchApplication extends UIElement
 
     public Workbench workbench() {
         return workbench;
-    }
-
-    /**
-     * A server's windows go to this workbench first — an editor tab or a tool window where it names
-     * one, the desktop for everything else. @see Workbench#windowMount
-     */
-    @Override
-    public WindowMount windowMount(@Nullable WindowMount desktopMount) {
-        return workbench.windowMount(desktopMount);
     }
 
     public WorkspaceClient workspace() {

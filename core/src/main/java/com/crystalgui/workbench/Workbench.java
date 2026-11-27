@@ -70,7 +70,7 @@ import com.crystalgui.workbench.dock.drag.DockPlacement;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
 import com.crystalgui.workbench.region.DockRegion;
 import com.crystalgui.workbench.region.RegionDropOverlay;
-import com.crystalgui.net.window.WindowMount;
+import com.crystalgui.workbench.server.ServerPanels;
 import com.crystalgui.workbench.dock.panel.DockPanelRegistry;
 import com.crystalgui.widget.texteditor.TextEditor;
 import com.crystalgui.workbench.decoration.DiagnosticDecorations;
@@ -1283,36 +1283,14 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
         return registry;
     }
 
-    /** @see #windowMount */
     @Nullable
-    private NetworkedPanels networkedPanels;
+    private ServerPanels serverPanels;
 
-    /**
-     * <b>Where a server's windows land on this workbench</b> — a tab, a rail, or the desktop.
-     *
-     * <pre>{@code
-     * ClientWindows.of(connection).setMount(workbench.windowMount(desktopMount));
-     * }</pre>
-     *
-     * <p>Install it as the client's one {@link WindowMount}. It honours the
-     * placement each server names and hands everything else — including anything it does not recognise
-     * — to {@code desktop}, so a window always opens somewhere. A host with no workbench installs its
-     * desktop mount directly and every window opens there, which is the hint working rather than
-     * failing.</p>
-     *
-     * <p>One per workbench, built on first ask: the manifest of what has been seen is what a restore
-     * reads, and a second instance would restore a layout it had no descriptors for.</p>
-     */
-    public NetworkedPanels windowMount(@Nullable WindowMount desktop) {
-        if (networkedPanels == null) networkedPanels = new NetworkedPanels(this, desktop);
-        return networkedPanels;
-    }
-
-
-    /** The networked panels on this workbench, or null before anything asked for a mount. */
-    @Nullable
-    public NetworkedPanels networkedPanels() {
-        return networkedPanels;
+    /** @see WorkbenchContext#serverPanels */
+    @Override
+    public ServerPanels serverPanels() {
+        if (serverPanels == null) serverPanels = new ServerPanels(this);
+        return serverPanels;
     }
 
     /** @see WorkbenchContext#projectListing */

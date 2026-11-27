@@ -177,7 +177,8 @@ com.crystalgui.widget          the widgets, layered (LayeringTest): .control/.di
 com.crystalgui.workbench       The shell; the root holds only the hub: Workbench (implementing WorkbenchContext, the
                                surface extensions are written against), WorkbenchSession (the arrangement record),
                                WorkbenchSettings, WorkbenchKinds, WorkbenchMenus, and what coordinates several
-                               sub-packages: DocumentTabs, SaveActions, NetworkedPanels
+                               sub-packages: DocumentTabs, SaveActions
+  .server                      ServerPanel, ServerPanels: tabs over a server's state, an extension's, restored by key
   .app                         WorkbenchApplication (the runtime every workbench product shares, built from a
                                manifest's extension ids), WorkbenchApplicationCommands (Save File, Save/Restore Layout)
   .extension                   WorkbenchExtension, WorkbenchExtensions (ServiceLoader), SessionSlice, and the engine's
@@ -242,7 +243,7 @@ com.crystalgui.net             ServerUiSession, ClientUiSession, ClientUiSession
                                one interface), UIElementMirror, TreeOps
   .protocol                    UiMethods
   .window                      the layer a mod uses: Networked<M>, UiType, ServerScope/ClientScope, ServerWindow<P>,
-                               ServerWindows/ClientWindows, WindowMount, Presentation, RowSource/RemoteRows
+                               ServerWindows/ClientWindows, WindowMount, Presentation, RowSource
                                (CGUI_BUILDING_UIS.md)
   .projection                  Declare a read/write pair once; written only on change and only while watched. `each`
                                for keyed lists; AutoProjection reports what it could not wire

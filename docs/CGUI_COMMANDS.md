@@ -548,7 +548,7 @@ cannot be given an icon at a call site; each has to take one from the thing it n
 | `WorkbenchMenus` | `workbench.editor.<identity>` | the open document's `DocumentKind` icon |
 | `StripeView` | one per rail button | the panel descriptor, same as the rail draws |
 | `Workbench` | `Show <panel>` per tool window | same descriptor |
-| `RemoteCommands` | whatever a server contributes | the wire — needs an icon field in the protocol |
+| a kind's server commands (`ApplicationRegistry`) | whatever a server's kind declares with `c.server(...)` | the kind's file — needs an icon field |
 
 The last row is the only one that needs a protocol change; the rest are a lookup the builder
 already has in hand.

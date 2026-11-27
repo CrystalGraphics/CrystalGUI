@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.net.object.CgNetTestRig;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationDocument;
@@ -108,6 +109,8 @@ public final class AppTestRig implements AutoCloseable {
             runtime.useConfig(new CgInMemoryConfigStorage());
             runtime.useClientThread(Runnable::run);
             runtime.useConnection(net::connection);
+            // EACH CLIENT ITS OWN COMMANDS: the process list is one, and the clients share a process
+            runtime.useCommands(new Commands());
             runtime.attach(shell);
             for (ApplicationKind kind : kinds) runtime.applications().install(kind);
             ClientSessions.of(net.connection()).runtime(runtime);

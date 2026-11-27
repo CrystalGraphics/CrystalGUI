@@ -202,6 +202,8 @@ dependencies {
     "headlessTestImplementation"("com.crystalgraphics:core:$crystalgraphics")
     // what CrystalGraphics' shipped jar carries for a dedicated server: its engine reads its built-in kinds from YAML
     "headlessTestImplementation"("org.yaml:snakeyaml:2.7")
+    // AppTestRig's server reads the same kinds; a workbench over server state is tested with fonts, in test
+    testImplementation("org.yaml:snakeyaml:2.7")
     "headlessTestImplementation"("org.apache.logging.log4j:log4j-core:2.26.1")
     "headlessTestImplementation"("com.google.code.gson:gson:2.11.0")
     "headlessTestImplementation"(project(":taffy"))

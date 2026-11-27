@@ -3,6 +3,7 @@ package com.crystalgui.application.session;
 import java.util.Map;
 
 import com.crystalgraphics.net.CgMessage;
+import com.crystalgraphics.net.CgRequest;
 import com.crystalgraphics.net.object.CgNetCall;
 import com.crystalgraphics.net.object.CgNetCommand;
 import com.crystalgraphics.net.object.CgNetEvent;
@@ -59,6 +60,13 @@ final class SessionWire {
     }
 
     /** The session's object: the route the server navigated it to. */
+    record Run(String kind, String command) {
+        static final CgCodec<Run> CODEC = CgCodecs.record(
+                CgCodecs.field("k", CgCodecs.STRING, Run::kind),
+                CgCodecs.field("c", CgCodecs.STRING, Run::command),
+                Run::new);
+    }
+
     public static final class SessionData {
         public String route = "";
         static final CgObjectCodec<SessionData> CODEC = CgCodecs.fieldsOf(SessionData.class).readOnly("route").build();
@@ -66,6 +74,8 @@ final class SessionWire {
 
     static final CgMessage<Open> OPEN = CgMessage.both("crystalgui:app/open", Open.CODEC);
     static final CgMessage<Close> CLOSE = CgMessage.both("crystalgui:app/close", Close.CODEC);
+    /** A server command, run by a client: answered once the kind's handler has. */
+    static final CgRequest<Run, Boolean> RUN = CgRequest.toServer("crystalgui:app/run", Run.CODEC, CgCodecs.BOOL);
 
     /** Client: shown or hidden, so the server watches its states or stops. */
     static final CgNetCommand<Boolean> SHOWN = CgNetCommand.of("shown", CgCodecs.BOOL);
@@ -87,6 +97,7 @@ final class SessionWire {
         OPEN.onReceiveOn((connection, open) -> ClientSessions.of(connection).opened(open));
         CLOSE.onReceiveFrom((peer, close) -> ServerSessions.of(peer).closedByClient(close));
         CLOSE.onReceiveOn((connection, close) -> ClientSessions.of(connection).closedByServer(close));
+        RUN.onServer(ServerSessions::ran);
         SESSION.onCommand(SHOWN, (data, peer, shown) -> ServerSessions.shown(data, peer, shown));
         SESSION.onCommand(NOTIFY, (data, peer, named) -> ServerSessions.notified(data, peer, named));
         SESSION.onCall(CALL, (data, peer, named, reply) -> ServerSessions.called(data, peer, named, reply));

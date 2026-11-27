@@ -9,5 +9,6 @@
   "cguibank.back": "Zurück",
   "cguibank.not_carrying": "Du trägst keine %s Gold bei dir",
   "cguibank.not_enough": "Dein Guthaben liegt unter %s Gold",
+  "cguibank.pay_interest": "Zinsen der Bank auszahlen",
   "cguibank.interest": "Zinsen im Jahr: %s Gold"
 }

@@ -30,6 +30,7 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.Presentation;
+import com.crystalgui.application.state.Replica;
 import com.crystalgui.application.state.StateKey;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.notify.Notification;
@@ -65,6 +66,10 @@ public final class ClientSessions {
     public static final String NO_SESSION = "app/no_session";
     /** A call's refusal: the server has no handler for its name. */
     public static final String UNHANDLED = "app/unhandled";
+    /** A server command's refusal: the player lacks its permission. */
+    public static final String NOT_PERMITTED = "app/not_permitted";
+    /** A server command's refusal: the server's kind declares no such command. */
+    public static final String NO_COMMAND = "app/no_command";
 
     private static final Set<ClientSessions> LIVE = ConcurrentHashMap.newKeySet();
     private static final Map<AppContext, Session> BY_CONTEXT = Collections.synchronizedMap(new IdentityHashMap<>());
@@ -97,6 +102,9 @@ public final class ClientSessions {
         String route;
         @Nullable
         CgNetObject object;
+        /** What holds it in place of an application, or null. */
+        @Nullable
+        Holder holder;
 
         Session(int id, ApplicationKind kind, Map<String, Integer> states, String route) {
             this.id = id;
@@ -105,6 +113,35 @@ public final class ClientSessions {
             this.route = route;
         }
     }
+
+    /**
+     * What takes a session in place of an application: a workbench's panel over the server's state. Told on the client
+     * thread; it moves to its own.
+     *
+     * <pre>{@code
+     * ClientSessions.of(connection).ask(Shop.KIND, "stock", new ClientSessions.Holder() {
+     *     public <T> Replica<T> state(StateKey<T> key)       { return replicas.of(key); }
+     *     public void opened(Runnable close)                 { show(); }
+     *     public void closed(CloseReason why, String detail) { drop(); }
+     * });
+     * }</pre>
+     */
+    public interface Holder {
+        /** Its replica of {@code key}: the session binds it once the state's object arrives. */
+        <T> Replica<T> state(StateKey<T> key);
+
+        /** The server opened it; {@code close} ends it from this side. */
+        void opened(Runnable close);
+
+        /** It ended, or was refused before it opened. */
+        void closed(CloseReason reason, String detail);
+    }
+
+    private record Held(ApplicationKind kind, Holder holder) {
+    }
+
+    /** Asks waiting on their answer with what will hold them, by token. */
+    private final Map<Integer, Held> holders = new HashMap<>();
 
     private ClientSessions(CgProtocolConnection<Object> connection) {
         this.connection = connection;
@@ -115,6 +152,8 @@ public final class ClientSessions {
             for (Session s : List.copyOf(sessions.values())) end(s, CloseReason.CONNECTION_LOST, true);
             for (CgPendingReply<Application> ask : asks.values()) ask.fail(new CgReplyError(CloseReason.CONNECTION_LOST.name(), reason));
             asks.clear();
+            for (Held held : holders.values()) held.holder.closed(CloseReason.CONNECTION_LOST, reason);
+            holders.clear();
         });
     }
 
@@ -168,7 +207,8 @@ public final class ClientSessions {
             return;
         }
         ApplicationRegistry applications = here.applications();
-        ApplicationKind kind = applications.byId(open.kind());
+        Held held = open.asked() == 0 ? null : holders.get(open.asked());
+        ApplicationKind kind = held != null ? held.kind : applications.byId(open.kind());
         if (kind == null && waitsForMount(open)) return;
         if (kind == null) {
             unsupported++;
@@ -185,6 +225,11 @@ public final class ClientSessions {
             return;
         }
         Session again = sessions.get(open.session());
+        if (held != null || again != null && again.holder != null) {
+            holders.remove(open.asked());
+            held(open, kind, held, again);
+            return;
+        }
         if (again != null && again.app != null) {
             // a state made again on the server (a model's object ends while hidden): bound anew by its new id
             for (Map.Entry<String, Integer> e : open.states().entrySet()) {
@@ -220,6 +265,24 @@ public final class ClientSessions {
         });
     }
 
+    // a session a holder takes: no application, its states bound to the holder's replicas
+    private void held(SessionWire.Open open, ApplicationKind kind, @Nullable Held held, @Nullable Session again) {
+        if (again != null) {
+            for (Map.Entry<String, Integer> e : open.states().entrySet()) {
+                Integer was = again.states.put(e.getKey(), e.getValue());
+                if (!e.getValue().equals(was)) again.bound.remove(e.getKey());
+            }
+            return;
+        }
+        Session s = new Session(open.session(), kind, open.states(), open.route());
+        s.holder = held.holder;
+        sessions.put(s.id, s);
+        // closed from the holder's thread; sessions are the client thread's
+        s.holder.opened(() -> runtime().clientThread().execute(() -> {
+            if (sessions.get(s.id) == s) end(s, CloseReason.CLIENT, true);
+        }));
+    }
+
     void closedByServer(SessionWire.Close close) {
         if (close.session() == 0) {
             failAsk(close.asked(), close.reason(), close.detail());
@@ -238,6 +301,7 @@ public final class ClientSessions {
         if (tell && !connection.isClosed() && reason != CloseReason.CONNECTION_LOST) {
             SessionWire.CLOSE.send(connection, new SessionWire.Close(s.id, 0, reason.name(), ""));
         }
+        if (s.holder != null) s.holder.closed(reason, "");
         Application app = s.app;
         if (app == null) return;
         ApplicationRuntime here = runtime();
@@ -334,6 +398,11 @@ public final class ClientSessions {
         ApplicationRuntime here = runtime;
         if (here == null && sessions.isEmpty()) return;
         for (Session s : List.copyOf(sessions.values())) {
+            if (s.holder != null) {
+                s.object = s.object != null && !s.object.isRemoved() ? s.object : CgNetObjects.find(connection, s.id);
+                bind(s);
+                continue;
+            }
             if (s.app == null) continue;
             ApplicationRegistry.Life life = runtime().applications().lifeOf(s.app);
             if (life == ApplicationRegistry.Life.DESTROYED) {
@@ -361,7 +430,7 @@ public final class ClientSessions {
     /** Each state's object, bound to its replica once it has arrived; the error and a close once waited too long. */
     private void bind(Session s) {
         AppContext context = s.context;
-        if (context == null) return;
+        if (context == null && s.holder == null) return;
         boolean missing = false;
         for (Map.Entry<String, Integer> e : s.states.entrySet()) {
             if (Boolean.TRUE.equals(s.bound.get(e.getKey()))) continue;
@@ -375,11 +444,16 @@ public final class ClientSessions {
                 missing = true;
                 continue;
             }
-            context.state(key).bind(obj);
+            if (s.holder != null) s.holder.state(key).bind(obj);
+            else context.state(key).bind(obj);
             s.bound.put(e.getKey(), true);
         }
         if (!missing) return;
         if (++s.waited < notArrivedTicks) return;
+        if (s.holder != null) {
+            end(s, CloseReason.NOT_ARRIVED, true);
+            return;
+        }
         ApplicationRuntime here = runtime();
         here.host().reportFailure(s.kind, s.kind.displayName(), "Its state never arrived from the server.", null);
         end(s, CloseReason.NOT_ARRIVED, true);
@@ -417,6 +491,8 @@ public final class ClientSessions {
     }
 
     private void failAsk(int token, String code, String detail) {
+        Held held = token == 0 ? null : holders.remove(token);
+        if (held != null) held.holder.closed(CloseReason.parse(code), detail);
         CgPendingReply<Application> ask = token == 0 ? null : asks.remove(token);
         if (ask != null) ask.fail(new CgReplyError(code, detail));
     }
@@ -474,6 +550,24 @@ public final class ClientSessions {
         asks.put(token, answer);
         SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, as.name(), Map.of(), -1));
         return answer;
+    }
+
+    /**
+     * Asks the server to open {@code kind} at {@code route} for {@code holder}, which takes the session in place of an
+     * application: its states bound to the holder's replicas, its end and a refusal told to it.
+     */
+    public void ask(ApplicationKind kind, String route, Holder holder) {
+        int token = nextAsk++;
+        holders.put(token, new Held(kind, holder));
+        SessionWire.OPEN.send(connection, new SessionWire.Open(kind.id(), 0, token, Map.of(), route, kind.presents().name(), Map.of(), -1));
+    }
+
+    /**
+     * Runs {@code kind}'s server command {@code id}: answered true once the server's handler has, or refused with
+     * {@code app/not_permitted} for a player without its permission.
+     */
+    public CgReply<Boolean> run(ApplicationKind kind, String id) {
+        return SessionWire.RUN.ask(connection, new SessionWire.Run(kind.id(), id));
     }
 
     /** The client's connection, for {@code runtime}: its own where it names one, else the process's. */

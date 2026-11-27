@@ -181,6 +181,16 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
      */
     public final Signal.Value<Integer> onRowActivated = new Signal.Value<>();
 
+    /**
+     * Fires when the rows it shows change, {@link #firstShown()} to {@link #lastShown()}: what a list whose rows
+     * arrive from elsewhere asks for.
+     *
+     * <pre>{@code
+     * view.onWindowMoved.connect(() -> rows.showing(view.firstShown(), view.lastShown()));
+     * }</pre>
+     */
+    public final Signal.Action onWindowMoved = new Signal.Action();
+
     public ListView(ObservableList<T> model) {
         this(NAME, model);
         refusePublicChildren();
@@ -682,6 +692,7 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
 
         firstRealised = first;
         lastRealised = last;
+        onWindowMoved.emit();
         // Deferred by a frame, deliberately — see restoreFocusIfRealised.
         focusRestoreWanted = focusedIndex >= 0;
         
@@ -1445,6 +1456,16 @@ public class ListView<T> extends ScrollerView implements ClipboardActions, DataP
 
     public int realisedCount() {
         return realised.size();
+    }
+
+    /** The first row it shows, overscan included; -1 before its first window. @see #onWindowMoved */
+    public int firstShown() {
+        return firstRealised;
+    }
+
+    /** The last row it shows, overscan included; -1 before its first window. @see #onWindowMoved */
+    public int lastShown() {
+        return lastRealised;
     }
 
     /**

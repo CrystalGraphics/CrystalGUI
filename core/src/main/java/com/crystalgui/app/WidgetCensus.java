@@ -128,7 +128,7 @@ public final class WidgetCensus {
         WidgetContracts.localOnly(ListView.class,
                 "Derived. A served collection is a `ServerScope.stream` on a CONTAINER: the server "
                         + "describes the rows a viewer can see, they arrive as ordinary described "
-                        + "children, and the client builds a ListView over a RemoteRows around them. So "
+                        + "children, and the client builds a ListView over a RowWindow's rows. So "
                         + "the rows travel and the view of them does not -- which is also why "
                         + "describedChildren() answers nothing here: the realised window is what is on "
                         + "screen, not what the list HAS.");

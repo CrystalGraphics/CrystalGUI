@@ -48,7 +48,9 @@ com/crystalgui/app/bank/BankExample
   field public,static,final APP Lcom/crystalgui/application/ApplicationKind;
   field public,static,final DEPOSIT Lcom/crystalgraphics/net/object/CgNetCommand;
   field public,static,final FIXTURE Ljava/util/Map;
+  field public,static,final INTEREST Ljava/lang/String;
   field public,static,final NAMESPACE Ljava/lang/String;
+  field public,static,final PAY_INTEREST Lcom/crystalgraphics/net/CgPermission;
   field public,static,final PROPERTY Ljava/lang/String;
   field public,static,final WITHDRAW Lcom/crystalgraphics/net/object/CgNetCommand;
   method public,static account (Ljava/util/UUID;)Lcom/crystalgui/app/bank/BankExample$Account;
@@ -637,159 +639,95 @@ com/crystalgui/app/gamegallery/GameGallery$Instance
   extends java/lang/Object
   implements com/crystalgui/application/Application
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
-com/crystalgui/app/machine/EngineModel
+com/crystalgui/app/machine/Engine
   access public,final
   extends java/lang/Object
-  method public isStalled ()Z
-  method public load ()F
+  field public load F
+  field public stalled Z
+  field public temperature F
+  method public <init> ()V
   method public output ()F
-  method public restart ()V
-  method public setLoad (F)V
-  method public temperature ()F
-com/crystalgui/app/machine/MachineDemo
+  method public restart ()Z
+com/crystalgui/app/machine/Machine
   access public,final
   extends java/lang/Object
-  method public,static main ([Ljava/lang/String;)V
+  field public cycles I
+  field public label Ljava/lang/String;
+  field public progress F
+  field public running Z
+  field public throughput F
+  field public,final engine Lcom/crystalgui/app/machine/Engine;
+  field public,final slots Ljava/util/List;
+  field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
+  method public <init> ()V
+  method public append (Ljava/lang/String;)V
+  method public logSize ()I
+  method public purge ()V
+  method public take (I)Z
+  method public tick ()V
+com/crystalgui/app/machine/Machine$Line
+  access public,final
+  extends java/lang/Object
+  field public index I
+  field public text Ljava/lang/String;
+  field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
+  method public <init> ()V
+com/crystalgui/app/machine/Machine$Slot
+  access public,final
+  extends java/lang/Object
+  field public count I
+  field public index I
+  field public item Ljava/lang/String;
+  field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
+  method public <init> ()V
 com/crystalgui/app/machine/MachineExample
   access public,final
   extends java/lang/Object
+  field public,static,final ANNOUNCE Lcom/crystalgraphics/net/object/CgNetEvent;
+  field public,static,final BLANK Ljava/lang/String;
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+  field public,static,final LOG Lcom/crystalgui/application/state/RowWindow;
+  field public,static,final PURGE Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final RENAME Lcom/crystalgraphics/net/object/CgNetCall;
+  field public,static,final RESTART Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final SHOUT Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final STATE Lcom/crystalgui/application/state/StateKey;
+  field public,static,final STATS Lcom/crystalgraphics/net/object/CgNetCall;
+  field public,static,final SUMMARY Ljava/lang/String;
+  field public,static,final TAKE Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final TYPE Lcom/crystalgraphics/net/object/CgNetType;
+  method public,static machine ()Lcom/crystalgui/app/machine/Machine;
   method public,static registerServer ()V
-  method public,static requestPanel (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
-com/crystalgui/app/machine/MachineModel
-  access public,final
-  extends java/lang/Object
-  method public <init> ()V
-  method public append (Ljava/lang/String;)V
-  method public completedCycles ()I
-  method public engine ()Lcom/crystalgui/app/machine/EngineModel;
-  method public isRunning ()Z
-  method public label ()Ljava/lang/String;
-  method public log ()Ljava/util/List;
-  method public log (II)Ljava/util/List;
-  method public logSize ()I
-  method public progress ()F
-  method public purge ()V
-  method public setLabel (Ljava/lang/String;)V
-  method public setRunning (Z)V
-  method public setThroughput (F)V
-  method public slotCount ()I
-  method public slots ()Ljava/util/List;
-  method public slots (II)Ljava/util/List;
-  method public take (I)Z
-  method public throughput ()F
-  method public tick ()V
-com/crystalgui/app/machine/MachineModel$Slot
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (ILjava/lang/String;I)V
-  method public count ()I
-  method public index ()I
-  method public item ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/app/machine/MachineTrace
-  access public,final
-  extends java/lang/Object
-  field public,static enabled Z
-  field public,static,final CLIENT Ljava/lang/String;
-  field public,static,final SERVER Ljava/lang/String;
-  method public,static log (Ljava/lang/String;Ljava/lang/String;)V
-com/crystalgui/app/machine/ui/EnginePanel
+com/crystalgui/app/machine/ui/EnginePage
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public clientWire Lcom/crystalgui/widget/text/UIText;
-  field public heat Lcom/crystalgui/widget/display/ProgressBar;
-  field public load Lcom/crystalgui/widget/control/Slider;
-  field public reading Lcom/crystalgui/widget/text/UIText;
-  field public restart Lcom/crystalgui/widget/control/Button;
-  field public result Lcom/crystalgui/widget/text/UIText;
-  field public serverWire Lcom/crystalgui/widget/text/UIText;
-  field public tune Lcom/crystalgui/widget/control/Button;
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final TYPE Lcom/crystalgui/net/window/UiType;
-  implements com/crystalgui/net/window/Networked
-  method public <init> ()V
-  method public build (Lcom/crystalgui/app/machine/EngineModel;)V
-  method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public closed (Lcom/crystalgui/application/session/CloseReason;)V
-  method public onRestarted (Ljava/lang/Runnable;)Lcom/crystalgui/app/machine/ui/EnginePanel;
-  method public serve (Lcom/crystalgui/app/machine/EngineModel;Lcom/crystalgui/net/window/ServerScope;)V
-com/crystalgui/app/machine/ui/MachinePanel
+  field public,final load Lcom/crystalgui/widget/control/Slider;
+  field public,final reading Lcom/crystalgui/widget/text/UIText;
+  field public,final restart Lcom/crystalgui/widget/control/Button;
+  method public,static build (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/app/machine/ui/MainPage
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public announce Lcom/crystalgui/widget/control/Button;
-  field public askStats Lcom/crystalgui/widget/control/Button;
-  field public badRename Lcom/crystalgui/widget/control/Button;
-  field public clientLine Lcom/crystalgui/widget/text/UIText;
-  field public engine Lcom/crystalgui/app/machine/ui/EnginePanel;
-  field public heartbeat Lcom/crystalgui/widget/control/Button;
-  field public label Lcom/crystalgui/widget/control/TextField;
-  field public pingClient Lcom/crystalgui/widget/control/Button;
-  field public power Lcom/crystalgui/widget/control/Switch;
-  field public progress Lcom/crystalgui/widget/display/ProgressBar;
-  field public purge Lcom/crystalgui/widget/control/Button;
-  field public serverLine Lcom/crystalgui/widget/text/UIText;
-  field public showEngine Lcom/crystalgui/widget/control/Button;
-  field public status Lcom/crystalgui/widget/text/UIText;
-  field public streams Lcom/crystalgui/app/machine/ui/StreamsPanel;
-  field public throughput Lcom/crystalgui/widget/control/Slider;
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final TYPE Lcom/crystalgui/net/window/UiType;
-  implements com/crystalgui/net/window/Networked
-  method public <init> ()V
-  method public build (Lcom/crystalgui/app/machine/MachineModel;)V
-  method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public closed (Lcom/crystalgui/application/session/CloseReason;)V
-  method public key (Lcom/crystalgui/app/machine/MachineModel;)Ljava/lang/String;
-  method public serve (Lcom/crystalgui/app/machine/MachineModel;Lcom/crystalgui/net/window/ServerScope;)V
-  method public title (Lcom/crystalgui/app/machine/MachineModel;)Ljava/lang/String;
-com/crystalgui/app/machine/ui/MachineStyles
-  access public,final
-  extends java/lang/Object
-  field public,static,final CSS Ljava/lang/String;
-  field public,static,final DEMO_CLASS Ljava/lang/String;
-  field public,static,final DIRECTION_CLASS Ljava/lang/String;
-  field public,static,final ENGINE_CLASS Ljava/lang/String;
-  field public,static,final ENGINE_OPEN_CLASS Ljava/lang/String;
-  field public,static,final HINT_CLASS Ljava/lang/String;
-  field public,static,final KIND_CLASS Ljava/lang/String;
-  field public,static,final KIND_NOTIFY_CLASS Ljava/lang/String;
-  field public,static,final KIND_REFUSED_CLASS Ljava/lang/String;
-  field public,static,final KIND_REQUEST_CLASS Ljava/lang/String;
-  field public,static,final LABEL_CLASS Ljava/lang/String;
-  field public,static,final METHOD_CLASS Ljava/lang/String;
-  field public,static,final OUTCOME_CLASS Ljava/lang/String;
-  field public,static,final PANEL_CLASS Ljava/lang/String;
-  field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final SHEET Lcom/crystalgui/net/SheetRef;
-  field public,static,final SLOT_CLASS Ljava/lang/String;
-  field public,static,final STATUS_CLASS Ljava/lang/String;
-  field public,static,final STREAMS_CLASS Ljava/lang/String;
-  field public,static,final STREAM_COLUMN_CLASS Ljava/lang/String;
-  field public,static,final TAKE_CLASS Ljava/lang/String;
-  field public,static,final TITLE_CLASS Ljava/lang/String;
-  field public,static,final WHO_CLIENT_CLASS Ljava/lang/String;
-  field public,static,final WHO_SERVER_CLASS Ljava/lang/String;
-  field public,static,final WIRE_CLASS Ljava/lang/String;
-com/crystalgui/app/machine/ui/StreamsPanel
+  field public,final announce Lcom/crystalgui/widget/control/Button;
+  field public,final blank Lcom/crystalgui/widget/control/Button;
+  field public,final name Lcom/crystalgui/widget/control/TextField;
+  field public,final power Lcom/crystalgui/widget/control/Switch;
+  field public,final rename Lcom/crystalgui/widget/control/Button;
+  field public,final result Lcom/crystalgui/widget/text/UIText;
+  field public,final slotRows Lcom/crystalgui/core/property/ObservableList;
+  field public,final slots Lcom/crystalgui/widget/collection/list/ListView;
+  field public,final stats Lcom/crystalgui/widget/control/Button;
+  field public,final status Lcom/crystalgui/widget/text/UIText;
+  field public,final summary Lcom/crystalgui/widget/control/Button;
+  field public,final throughput Lcom/crystalgui/widget/control/Slider;
+  method public,static build (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/app/machine/ui/StreamsPage
   access public,final
   extends com/crystalgui/ui/dom/UIElement
-  field public files Lcom/crystalgui/ui/dom/UIElement;
-  field public filesTitle Lcom/crystalgui/widget/text/UIText;
-  field public inventory Lcom/crystalgui/ui/dom/UIElement;
-  field public inventoryTitle Lcom/crystalgui/widget/text/UIText;
-  field public log Lcom/crystalgui/ui/dom/UIElement;
-  field public logTitle Lcom/crystalgui/widget/text/UIText;
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  field public,static,final TYPE Lcom/crystalgui/net/window/UiType;
-  implements com/crystalgui/net/window/Networked
-  method public <init> ()V
-  method public build (Lcom/crystalgui/app/machine/MachineModel;)V
-  method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public serve (Lcom/crystalgui/app/machine/MachineModel;Lcom/crystalgui/net/window/ServerScope;)V
+  field public,final log Lcom/crystalgui/widget/collection/list/ListView;
+  field public,final rows Lcom/crystalgui/application/state/RowWindow$Rows;
+  method public,static build (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/app/screens/InventoryScreen
   access public,final
   extends java/lang/Object
@@ -3194,6 +3132,7 @@ com/crystalgui/application/ApplicationKind
   method public onCall (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CallHandler;)Lcom/crystalgui/application/ApplicationKind;
   method public onNotify (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$NotifyHandler;)Lcom/crystalgui/application/ApplicationKind;
   method public onOpen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind;
+  method public onServerCommand (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CommandHandler;)Lcom/crystalgui/application/ApplicationKind;
   method public open ()Lcom/crystalgui/application/ApplicationKind$Opening;
   method public open (Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession$Opening;
   method public opener ()Lcom/crystalgui/application/ApplicationKind$Opener;
@@ -3203,6 +3142,7 @@ com/crystalgui/application/ApplicationKind
   method public requiresScripts ()Z
   method public routes ()Lcom/crystalgui/application/nav/Routes;
   method public screen ()Lcom/crystalgui/application/ApplicationKind$Screen;
+  method public serverCommands ()Ljava/util/List;
   method public settings ()Ljava/util/List;
   method public settingsPath ()Ljava/lang/String;
   method public sheets ()Ljava/util/List;
@@ -3271,11 +3211,18 @@ com/crystalgui/application/ApplicationKind$KindCommands
   access public,final
   extends java/lang/Object
   method public add (Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$KindCommands$Added;
+  method public server (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$KindCommands$ServerAdded;
 com/crystalgui/application/ApplicationKind$KindCommands$Added
   access public,final
   extends java/lang/Object
   method public enabledWhen (Ljava/util/function/Predicate;)Lcom/crystalgui/application/ApplicationKind$KindCommands$Added;
   method public key (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$KindCommands$Added;
+com/crystalgui/application/ApplicationKind$KindCommands$ServerAdded
+  access public,final
+  extends java/lang/Object
+  method public key (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$KindCommands$ServerAdded;
+  method public permission (Lcom/crystalgraphics/net/CgPermission;)Lcom/crystalgui/application/ApplicationKind$KindCommands$ServerAdded;
+  method public permission (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$KindCommands$ServerAdded;
 com/crystalgui/application/ApplicationKind$Opener
   access public,abstract,interface
   extends java/lang/Object
@@ -3311,6 +3258,17 @@ com/crystalgui/application/ApplicationKind$Screen$Background
   field public,static,final NONE Lcom/crystalgui/application/ApplicationKind$Screen$Background;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Screen$Background;
   method public,static values ()[Lcom/crystalgui/application/ApplicationKind$Screen$Background;
+com/crystalgui/application/ApplicationKind$ServerCommand
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+  method public id ()Ljava/lang/String;
+  method public key ()Ljava/lang/String;
+  method public label ()Ljava/lang/String;
+  method public permission ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/application/ApplicationKind$Window
   access public,final
   extends java/lang/Object
@@ -3399,6 +3357,7 @@ com/crystalgui/application/ApplicationRuntime
   method public attach (Lcom/crystalgui/ui/dom/UIDocument;)V
   method public cacheRoot ()Ljava/nio/file/Path;
   method public clientThread ()Ljava/util/concurrent/Executor;
+  method public commands ()Lcom/crystalgui/core/command/Commands;
   method public config ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
   method public connection ()Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
   method public extensionStore (Ljava/lang/String;)Lcom/crystalgraphics/storage/config/CgConfigStorage;
@@ -3411,6 +3370,7 @@ com/crystalgui/application/ApplicationRuntime
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public useClientThread (Ljava/util/concurrent/Executor;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useClock (Ljava/util/function/LongSupplier;)V
+  method public useCommands (Lcom/crystalgui/core/command/Commands;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useConfig (Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useConnection (Ljava/util/function/Supplier;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useHost (Lcom/crystalgui/application/ApplicationHost;)V
@@ -3775,6 +3735,10 @@ com/crystalgui/application/session/AppSession$CallHandler
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract call (Lcom/crystalgui/application/session/AppSession;Lcom/crystalgraphics/serialization/CgStateMap;Lcom/crystalgui/application/session/AppSession$Reply;)V
+com/crystalgui/application/session/AppSession$CommandHandler
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract run (Lcom/crystalgraphics/net/CgPeer;Lcom/crystalgraphics/net/CgRequest$Reply;)V
 com/crystalgui/application/session/AppSession$Notice
   access public,final
   extends java/lang/Object
@@ -3835,13 +3799,17 @@ com/crystalgui/application/session/AppTestRig$Client
 com/crystalgui/application/session/ClientSessions
   access public,final
   extends java/lang/Object
+  field public,static,final NOT_PERMITTED Ljava/lang/String;
+  field public,static,final NO_COMMAND Ljava/lang/String;
   field public,static,final NO_SESSION Ljava/lang/String;
   field public,static,final UNHANDLED Ljava/lang/String;
   method public application (I)Lcom/crystalgui/application/Application;
   method public ask (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;Lcom/crystalgui/application/Presentation;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public ask (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;Lcom/crystalgui/application/session/ClientSessions$Holder;)V
   method public endedAs (I)Lcom/crystalgui/application/session/CloseReason;
   method public mounted (Ljava/lang/String;Ljava/nio/file/Path;)V
   method public notArrivedTicks (I)Lcom/crystalgui/application/session/ClientSessions;
+  method public run (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
   method public runtime (Lcom/crystalgui/application/ApplicationRuntime;)Lcom/crystalgui/application/session/ClientSessions;
   method public unmounted (Ljava/lang/String;)V
   method public unsupported ()I
@@ -3850,6 +3818,12 @@ com/crystalgui/application/session/ClientSessions
   method public,static notify (Lcom/crystalgui/application/AppContext;Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/application/session/ClientSessions;
   method public,static onNotify (Lcom/crystalgui/application/AppContext;Ljava/lang/String;Ljava/util/function/Consumer;)V
+com/crystalgui/application/session/ClientSessions$Holder
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract closed (Lcom/crystalgui/application/session/CloseReason;Ljava/lang/String;)V
+  method public,abstract opened (Ljava/lang/Runnable;)V
+  method public,abstract state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/state/Replica;
 com/crystalgui/application/session/CloseReason
   access public,final,enum
   extends java/lang/Enum
@@ -3872,6 +3846,7 @@ com/crystalgui/application/session/KindHandlers
   method public onCall (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CallHandler;)V
   method public onNotify (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$NotifyHandler;)V
   method public onOpen (Ljava/util/function/Consumer;)V
+  method public onServerCommand (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CommandHandler;)V
   method public,static of (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/session/KindHandlers;
 com/crystalgui/application/session/OpenCommand
   access public,final
@@ -3929,6 +3904,32 @@ com/crystalgui/application/state/Replica$Report
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/application/state/RowSource
+  access public,abstract,interface
+  extends java/lang/Object
+  method public version ()J
+  method public,abstract count ()I
+  method public,abstract rows (II)Ljava/util/List;
+  method public,static of (Ljava/util/List;)Lcom/crystalgui/application/state/RowSource;
+com/crystalgui/application/state/RowWindow
+  access public,final
+  extends java/lang/Object
+  field public,static,final MAX_SIZE I
+  method public rows (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/application/state/RowWindow$Rows;
+  method public serve (Lcom/crystalgui/application/session/AppSession;Lcom/crystalgui/application/state/RowSource;)V
+  method public type ()Lcom/crystalgraphics/net/object/CgNetType;
+  method public,static of (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgCodec;Ljava/util/function/Function;)Lcom/crystalgui/application/state/RowWindow;
+com/crystalgui/application/state/RowWindow$Rows
+  access public,final
+  extends java/lang/Object
+  method public follow (Lcom/crystalgui/widget/collection/list/ListView;)V
+  method public model ()Lcom/crystalgui/core/property/ObservableList;
+  method public showing (II)V
+  method public total ()I
+com/crystalgui/application/state/RowWindow$Window
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
 com/crystalgui/application/state/StateKey
   access public,final
   extends java/lang/Object
@@ -6131,10 +6132,6 @@ com/crystalgui/desktop/app/PopupLayer
   method public picture ()Lcom/crystalgui/render/Surface;
   method public rectangles ()[[F
   method public surface (Lcom/crystalgui/render/Surface;)V
-com/crystalgui/desktop/app/ServerWindowHost
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract windowMount (Lcom/crystalgui/net/window/WindowMount;)Lcom/crystalgui/net/window/WindowMount;
 com/crystalgui/desktop/app/WindowSpec
   access public,final
   extends java/lang/Object
@@ -9202,52 +9199,6 @@ com/crystalgui/net/ViewCommand
   field public,static,final TEXT Ljava/lang/String;
   field public,static,final TOOLTIP Ljava/lang/String;
   field public,static,final WIDTH Ljava/lang/String;
-com/crystalgui/net/command/CommandProtocol
-  access public,final
-  extends java/lang/Object
-  field public,static,final COMMANDS Ljava/lang/String;
-  field public,static,final CONTRIBUTE Ljava/lang/String;
-  field public,static,final ENABLED Ljava/lang/String;
-  field public,static,final ID Ljava/lang/String;
-  field public,static,final INVOKE Ljava/lang/String;
-  field public,static,final LABEL Ljava/lang/String;
-  field public,static,final SET_ENABLED Ljava/lang/String;
-  field public,static,final WITHDRAW Ljava/lang/String;
-com/crystalgui/net/command/CommandProtocolBinding
-  access public,final
-  extends java/lang/Object
-  method public,static register ()V
-  method public,static resetForTesting ()V
-  method public,static setPolicy (Lcom/crystalgui/net/command/RemoteCommandPolicy;)V
-  method public,static setRegistry (Lcom/crystalgui/core/command/Commands;)V
-com/crystalgui/net/command/RemoteCommandPolicy
-  access public,final
-  extends java/lang/Object
-  field public,static,final DEFAULT Lcom/crystalgui/net/command/RemoteCommandPolicy;
-  field public,static,final MAX_COMMANDS I
-  field public,static,final MAX_LABEL_LENGTH I
-  field public,static,final REFUSE_ALL Lcom/crystalgui/net/command/RemoteCommandPolicy;
-  field public,static,final RESERVED_PREFIX Ljava/lang/String;
-  method public acceptsAny ()Z
-  method public refuse (Ljava/lang/String;)Ljava/lang/String;
-  method public sanitiseLabel (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-com/crystalgui/net/command/RemoteCommands
-  access public,final
-  extends java/lang/Object
-  method public contributed ()Ljava/util/Set;
-  method public isEnabled (Ljava/lang/String;)Z
-  method public onFailure (Ljava/util/function/Consumer;)Lcom/crystalgui/net/command/RemoteCommands;
-  method public withdrawAll ()V
-  method public,static install (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;Lcom/crystalgui/core/command/Commands;)Lcom/crystalgui/net/command/RemoteCommands;
-  method public,static install (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;Lcom/crystalgui/core/command/Commands;Lcom/crystalgui/net/command/RemoteCommandPolicy;)Lcom/crystalgui/net/command/RemoteCommands;
-com/crystalgui/net/command/ServerCommands
-  access public,final
-  extends java/lang/Object
-  method public contribute (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgraphics/net/protocol/CgCall$Handler;)Lcom/crystalgui/net/command/ServerCommands;
-  method public offered ()Ljava/util/Set;
-  method public setEnabled (Ljava/lang/String;Z)Lcom/crystalgui/net/command/ServerCommands;
-  method public withdraw (Ljava/lang/String;)Lcom/crystalgui/net/command/ServerCommands;
-  method public,static forConnection (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/command/ServerCommands;
 com/crystalgui/net/mirror/ClientTreeMirror
   access public,final
   extends java/lang/Object
@@ -9512,21 +9463,6 @@ com/crystalgui/net/window/Presentation$Kind
   field public,static,final WINDOW Lcom/crystalgui/net/window/Presentation$Kind;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation$Kind;
   method public,static values ()[Lcom/crystalgui/net/window/Presentation$Kind;
-com/crystalgui/net/window/RemoteRows
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/net/window/RemoteRows$Requester;Ljava/util/function/Supplier;)V
-  method public count ()I
-  method public indexOfKey (Ljava/lang/Object;)I
-  method public keyAt (I)Ljava/lang/Object;
-  method public model ()Lcom/crystalgui/core/property/ObservableList;
-  method public received (ILjava/util/List;Ljava/util/List;)V
-  method public setCount (I)V
-  method public showing (II)V
-com/crystalgui/net/window/RemoteRows$Requester
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract request (IILjava/util/function/IntConsumer;)V
 com/crystalgui/net/window/RowSource
   access public,abstract,interface
   extends java/lang/Object
@@ -16021,6 +15957,7 @@ com/crystalgui/widget/collection/list/ListView
   extends com/crystalgui/widget/scroll/ScrollerView
   field public,final onRowActivated Lcom/crystalgui/core/signal/Signal$Value;
   field public,final onSelectionChanged Lcom/crystalgui/core/signal/Signal$Value;
+  field public,final onWindowMoved Lcom/crystalgui/core/signal/Signal$Action;
   field public,static,final FOCUSED_CLASS Ljava/lang/String;
   field public,static,final HORIZONTAL_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
@@ -16054,6 +15991,7 @@ com/crystalgui/widget/collection/list/ListView
   method public cut ()V
   method public describedChildren ()Ljava/util/List;
   method public dispose ()V
+  method public firstShown ()I
   method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public getFocusedIndex ()I
   method public getModel ()Lcom/crystalgui/core/property/ObservableList;
@@ -16066,6 +16004,7 @@ com/crystalgui/widget/collection/list/ListView
   method public isListeningToModel ()Z
   method public isRecyclingRow ()Z
   method public isSelected (I)Z
+  method public lastShown ()I
   method public paste ()V
   method public pooledCount ()I
   method public putData (Lcom/crystalgui/core/data/DataKey;Ljava/lang/Object;)Lcom/crystalgui/widget/collection/list/ListView;
@@ -20693,27 +20632,6 @@ com/crystalgui/workbench/EditorTabCommands
   field public,static,final COPY_RELATIVE_PATH Ljava/lang/String;
   field public,static,final RENAME_FILE Ljava/lang/String;
   method public,static register ()V
-com/crystalgui/workbench/NetworkedPanels
-  access public,final
-  extends java/lang/Object
-  field public,static,final WINDOW_KEY Ljava/lang/String;
-  implements com/crystalgui/net/window/WindowMount
-  method public <init> (Lcom/crystalgui/workbench/Workbench;Lcom/crystalgui/net/window/WindowMount;)V
-  method public isLive (Ljava/lang/String;Ljava/lang/String;)Z
-  method public manifest ()Ljava/util/List;
-  method public mount (Lcom/crystalgui/net/window/ClientWindowContext;)Lcom/crystalgui/net/window/WindowMount$MountedWindow;
-  method public restoreManifest (Ljava/util/List;)V
-  method public,static refFor (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/workbench/dock/layout/DockPanelRef;
-com/crystalgui/workbench/NetworkedPanels$Entry
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
-  method public presentation ()Ljava/lang/String;
-  method public title ()Ljava/lang/String;
-  method public typeId ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
 com/crystalgui/workbench/SaveActions
   access public,final
   extends java/lang/Object
@@ -20810,7 +20728,6 @@ com/crystalgui/workbench/Workbench
   method public kinds ()Lcom/crystalgui/document/DocumentKinds;
   method public markers ()Lcom/crystalgui/text/diagnostic/Markers;
   method public menuBar ()Lcom/crystalgui/workbench/chrome/menu/MenuBarView;
-  method public networkedPanels ()Lcom/crystalgui/workbench/NetworkedPanels;
   method public newDocuments ()Lcom/crystalgui/document/NewDocumentKinds;
   method public onDidOpenDocument ()Lcom/crystalgui/core/signal/Signal$Value;
   method public open (Lcom/crystalgui/workbench/dock/panel/DockInput;)Lcom/crystalgui/workbench/dock/layout/DockLeaf;
@@ -20846,6 +20763,7 @@ com/crystalgui/workbench/Workbench
   method public runWhenReady (Lcom/crystalgui/workbench/editor/EditorService$Tab;Ljava/lang/Runnable;)V
   method public saveActiveFile ()Z
   method public saveAll ()I
+  method public serverPanels ()Lcom/crystalgui/workbench/server/ServerPanels;
   method public setJobScheduler (Lcom/crystalgui/core/async/JobScheduler;)Lcom/crystalgui/workbench/Workbench;
   method public setQuickOpen (Lcom/crystalgui/workbench/chrome/palette/QuickPick;)Lcom/crystalgui/workbench/Workbench;
   method public showPanel (Ljava/lang/String;)Z
@@ -20861,7 +20779,6 @@ com/crystalgui/workbench/Workbench
   method public useConfig (Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/workbench/Workbench;
   method public useExtensionStores (Ljava/util/function/Function;)Lcom/crystalgui/workbench/Workbench;
   method public useFloats (Lcom/crystalgui/desktop/app/FloatSpace;)V
-  method public windowMount (Lcom/crystalgui/net/window/WindowMount;)Lcom/crystalgui/workbench/NetworkedPanels;
   method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
 com/crystalgui/workbench/Workbench$RootWatch
   access public,final
@@ -20910,6 +20827,7 @@ com/crystalgui/workbench/WorkbenchContext
   method public,abstract registerToolWindow (Lcom/crystalgui/workbench/toolwindow/ToolWindowKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public,abstract revealPanel (Ljava/lang/String;)Z
   method public,abstract saveActiveFile ()Z
+  method public,abstract serverPanels ()Lcom/crystalgui/workbench/server/ServerPanels;
   method public,abstract showPanel (Ljava/lang/String;)Z
   method public,abstract statusBar ()Lcom/crystalgui/core/notify/StatusBar;
   method public,abstract toolWindowManager ()Lcom/crystalgui/workbench/toolwindow/ToolWindowManager;
@@ -20975,7 +20893,6 @@ com/crystalgui/workbench/app/WorkbenchApplication
   field public,static,final USER_SETTINGS_FILE Ljava/lang/String;
   implements com/crystalgui/application/Application
   implements com/crystalgui/core/data/DataProvider
-  implements com/crystalgui/desktop/app/ServerWindowHost
   implements com/crystalgui/desktop/window/WindowChrome
   method protected <init> (Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;)V
   method protected connected ()V
@@ -20995,7 +20912,6 @@ com/crystalgui/workbench/app/WorkbenchApplication
   method public session ()Lcom/crystalgui/workbench/WorkbenchSession;
   method public settingsHost ()Lcom/crystalgui/core/settings/Settings;
   method public shown ()V
-  method public windowMount (Lcom/crystalgui/net/window/WindowMount;)Lcom/crystalgui/net/window/WindowMount;
   method public workbench ()Lcom/crystalgui/workbench/Workbench;
   method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
   method public,static of (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/workbench/app/WorkbenchApplication$Builder;
@@ -22438,6 +22354,29 @@ com/crystalgui/workbench/search/QueryLocation
   method public name ()Ljava/lang/String;
   method public point ()Lcom/crystalgui/text/TextPoint;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/workbench/search/QueryLocation;
+com/crystalgui/workbench/server/ServerPanel
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/application/state/StateKey;Ljava/lang/String;Ljava/util/function/Function;)V
+  method public content ()Ljava/util/function/Function;
+  method public id ()Ljava/lang/String;
+  method public kind ()Lcom/crystalgui/application/ApplicationKind;
+  method public state ()Lcom/crystalgui/application/state/StateKey;
+  method public title ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static of (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/application/state/StateKey;Ljava/lang/String;Ljava/util/function/Function;)Lcom/crystalgui/workbench/server/ServerPanel;
+com/crystalgui/workbench/server/ServerPanels
+  access public,final
+  extends java/lang/Object
+  field public,static,final KEY Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/workbench/Workbench;)V
+  method public isLive (Lcom/crystalgui/workbench/server/ServerPanel;Ljava/lang/String;)Z
+  method public open (Lcom/crystalgui/workbench/server/ServerPanel;Ljava/lang/String;)V
+  method public register (Lcom/crystalgui/workbench/server/ServerPanel;)V
+  method public runtime (Lcom/crystalgui/application/ApplicationRuntime;)Lcom/crystalgui/workbench/server/ServerPanels;
+  method public,static refFor (Lcom/crystalgui/workbench/server/ServerPanel;Ljava/lang/String;)Lcom/crystalgui/workbench/dock/layout/DockPanelRef;
 com/crystalgui/workbench/stripe/StripeCommands
   access public,final
   extends java/lang/Object

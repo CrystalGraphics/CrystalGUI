@@ -148,6 +148,18 @@ public final class ApplicationFiles {
         }
         if (kind.offered()) out.addProperty("offered", true);
         if (kind.requiresScripts()) out.addProperty("requiresScripts", true);
+        if (!kind.serverCommands().isEmpty()) {
+            JsonArray commands = new JsonArray();
+            for (ApplicationKind.ServerCommand c : kind.serverCommands()) {
+                JsonObject command = new JsonObject();
+                command.addProperty("id", c.id());
+                command.addProperty("label", c.label());
+                if (c.permission() != null) command.addProperty("permission", c.permission());
+                if (c.key() != null) command.addProperty("key", c.key());
+                commands.add(command);
+            }
+            out.add("commands", commands);
+        }
         JsonArray states = new JsonArray();
         for (StateKey<?> key : kind.states()) {
             JsonObject s = new JsonObject();
@@ -212,6 +224,20 @@ public final class ApplicationFiles {
         }
         if (in.has("offered") && in.get("offered").getAsBoolean()) b.offered();
         if (in.has("requiresScripts") && in.get("requiresScripts").getAsBoolean()) b.requiresScripts();
+        if (in.has("commands")) {
+            JsonArray commands = in.getAsJsonArray("commands");
+            b.commands(c -> {
+                for (JsonElement e : commands) {
+                    JsonObject command = e.getAsJsonObject();
+                    String commandId = command.get("id").getAsString();
+                    // A SERVER NAMES ONLY ITS OWN: a file's command never takes the id of one of the client's
+                    if (!commandId.startsWith(namespace + ".")) throw new IllegalArgumentException(id + "'s command " + commandId + " is not of " + namespace);
+                    ApplicationKind.KindCommands.ServerAdded added = c.server(commandId, command.get("label").getAsString());
+                    if (command.has("permission")) added.permission(command.get("permission").getAsString());
+                    if (command.has("key")) added.key(command.get("key").getAsString());
+                }
+            });
+        }
         for (JsonElement s : in.getAsJsonArray("states")) {
             JsonObject state = s.getAsJsonObject();
             String typeName = state.get("type").getAsString();

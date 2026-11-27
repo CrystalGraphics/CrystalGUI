@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.crystalgraphics.net.CgPermission;
 import com.crystalgraphics.net.object.CgNetCommand;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.serialization.CgCodecs;
@@ -58,6 +59,11 @@ public final class BankExample {
     public static final CgNetType<Account> ACCOUNT = CgNetType.define(NAMESPACE + ":account", Account.CODEC)
             .commands(DEPOSIT, WITHDRAW).build();
     public static final StateKey<Account> ACCOUNT_KEY = StateKey.of(ACCOUNT);
+    /** Who may pay the bank's interest: the server's operators. */
+    public static final CgPermission PAY_INTEREST = CgPermission.define(NAMESPACE + ":interest")
+            .defaultsTo(CgPermission.OPERATORS).build();
+    /** A server command: every player's palette lists it, an operator's runs it. */
+    public static final String INTEREST = NAMESPACE + ".interest";
 
     private static final Path FOLDER;
     private static final String[] FILES = {"ui/bank.cgui", "ui/history.cgui", "ui/styles/bank.css",
@@ -90,7 +96,20 @@ public final class BankExample {
             .state(ACCOUNT_KEY).sheet(NAMESPACE + ":bank").window(w -> w.size(320, 300))
             .routes(r -> r.page("main", NAMESPACE + ":ui/bank").page("history", NAMESPACE + ":ui/history"))
             .start("main").offered()
+            .commands(c -> c.server(INTEREST, "@" + NAMESPACE + ".pay_interest").permission(PAY_INTEREST))
             .openedBy((player, page) -> APP().open(player).on(ACCOUNT_KEY, account(player)).at(page).show()).build();
+
+    static {
+        // a tenth of every account's balance, for whoever an operator is
+        APP.onServerCommand(INTEREST, (player, reply) -> {
+            for (Account account : ACCOUNTS.values()) {
+                int paid = account.gold / 10;
+                account.gold += paid;
+                if (paid > 0) account.history.add("+" + paid);
+            }
+            reply.ok(true);
+        });
+    }
 
     private BankExample() {
     }

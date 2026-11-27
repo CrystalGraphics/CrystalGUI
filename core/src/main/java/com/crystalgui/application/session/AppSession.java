@@ -13,6 +13,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.net.CgNetwork;
 import com.crystalgraphics.net.CgPeer;
+import com.crystalgraphics.net.CgRequest;
 import com.crystalgraphics.net.object.CgNetObject;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
@@ -52,6 +53,12 @@ public final class AppSession {
     @FunctionalInterface
     public interface CallHandler {
         void call(AppSession session, CgStateMap<Object> payload, Reply reply);
+    }
+
+    /** A server command's handler: the player who ran it, and the reply that ends their ask. */
+    @FunctionalInterface
+    public interface CommandHandler {
+        void run(CgPeer player, CgRequest.Reply<Boolean> reply);
     }
 
     /** A by-name notice's server handler: the session and the payload. */

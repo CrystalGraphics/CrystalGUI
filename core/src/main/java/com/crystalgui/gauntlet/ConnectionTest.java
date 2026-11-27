@@ -1,7 +1,15 @@
 package com.crystalgui.gauntlet;
 
+import com.crystalgui.core.property.Property;
+import com.crystalgui.application.state.StateKey;
+import com.crystalgui.application.state.Replica;
+import com.crystalgui.application.session.CloseReason;
+import com.crystalgui.application.session.ClientSessions;
+import com.crystalgui.app.machine.MachineExample;
+import com.crystalgui.app.machine.Machine;
 import com.crystalgui.screen.CgUiScreen;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -23,15 +31,11 @@ import com.crystalgraphics.lifecycle.CgEngineLifecycle;
 import com.crystalgraphics.gauntlet.CgGauntletState;
 import com.crystalgraphics.gauntlet.CgGauntletController;
 import com.crystalgraphics.gauntlet.CgGauntlet;
-import com.crystalgraphics.net.CgInMemoryTransport;
 import com.crystalgraphics.net.CgMessage;
 import com.crystalgraphics.net.CgPeer;
 import com.crystalgraphics.net.CgRequest;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
-import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgCodecs;
-import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.world.CgEntityQueries;
 import com.crystalgraphics.world.CgWorldQueries;
@@ -41,19 +45,6 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.fs.server.WorkspaceHost;
-import com.crystalgui.net.ClientUiSession;
-import com.crystalgui.net.ServerUiSession;
-import com.crystalgui.net.mirror.UIElementMirror;
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.ui.dom.UIElementRegistry;
-import com.crystalgui.ui.dom.UIElementTreeSource;
-import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.control.Slider;
-import com.crystalgui.widget.display.ProgressBar;
-import com.crystalgui.widget.layout.Tab;
-import com.crystalgui.widget.layout.TabView;
-import com.crystalgui.widget.overlay.Dropdown;
-import com.crystalgui.widget.text.UIText;
 
 /**
  * <b>Everything that needs a real connection, checked over one.</b>
@@ -175,14 +166,11 @@ public final class ConnectionTest extends CgGauntletController {
         }
     }
 
-    private static final String TREE = "tree";
-    private static final String TABS = "tabs and their contents (C3)";
-    private static final String WIDGET_STATE = "widget state (C4)";
-    private static final String STATE_DELTA = "state delta";
-    private static final String EVENT = "event, client -> server";
-    private static final String CALL = "call, server -> client";
-    private static final String RESHAPE = "reshape and renumbering (C2)";
-    private static final String FANOUT = "a second viewer on a live session (C1)";
+    private static final String APP_OPEN = "the server opens an application's state for its player";
+    private static final String STATE_DELTA = "a change on the server reaches the client's replica";
+    private static final String EDIT = "a client's edit reaches the server";
+    private static final String CALL = "a typed call is answered by the server";
+    private static final String EVENT = "an event from the server reaches the client";
     private static final String LISTING = "a listing off the server's disk (B1/B2)";
     private static final String WRITE = "conditional write and the etag cache (C5)";
     private static final String LOOP_ALIVE = "the game loop turns with the desktop up";
@@ -191,17 +179,14 @@ public final class ConnectionTest extends CgGauntletController {
     private static final String REQUEST = "a typed request is answered by the server, naming who asked";
 
     private static final List<Check> CHECKS = Arrays.asList(
-            // INTEGRATED, all eight of them: the session checks need the SERVER half of this probe,
-            // and that only exists where the server is in this process. A client joined to a dedicated
-            // server can drive the workspace and nothing else, which is what the file checks below are.
-            new Check(TREE, Topology.INTEGRATED, Role.NONE),
-            new Check(TABS, Topology.INTEGRATED, Role.NONE),
-            new Check(WIDGET_STATE, Topology.INTEGRATED, Role.NONE),
+            // INTEGRATED: the edit is read where it lands, on the server half of this process. The rest of the
+            // application's checks would pass against a dedicated server too, but the machine example's
+            // server half is what answers them, and only this process's server is known to carry it.
+            new Check(APP_OPEN, Topology.INTEGRATED, Role.NONE),
             new Check(STATE_DELTA, Topology.INTEGRATED, Role.NONE),
-            new Check(EVENT, Topology.INTEGRATED, Role.NONE),
+            new Check(EDIT, Topology.INTEGRATED, Role.NONE),
             new Check(CALL, Topology.INTEGRATED, Role.NONE),
-            new Check(RESHAPE, Topology.INTEGRATED, Role.NONE),
-            new Check(FANOUT, Topology.INTEGRATED, Role.NONE),
+            new Check(EVENT, Topology.INTEGRATED, Role.NONE),
             new Check(AUDIENCES, Topology.INTEGRATED, Role.NONE),
             new Check(REQUEST, Topology.INTEGRATED, Role.NONE),
             // ON A DEDICATED SERVER THESE TWO ARE THE PROOF THE FILES ARE THE SERVER'S. In single player
@@ -268,26 +253,21 @@ public final class ConnectionTest extends CgGauntletController {
 
     private static boolean audienceSent;
     private static boolean asked;
-    private static boolean audienceListening;
+    private static volatile boolean audienceListening;
     private static volatile boolean elsewhereArrived;
 
-    private static volatile ServerUiSession<UIElement, Object> server;
-    private static volatile ClientUiSession<UIElement, Object> client;
-
-    private static Slider serverSlider;
-
-    private static CgInMemoryTransport<Object>[] extraLink;
-    private static CgProtocolConnection<Object> extraServer;
-    private static CgProtocolConnection<Object> extraClient;
-
-    /** Set once the client's session is listening, so the server does not open into nothing. */
-    private static volatile boolean clientReady;
-
-    private static volatile boolean deltaSent;
-    private static volatile boolean eventSent;
-    private static volatile boolean callSent;
-    private static volatile boolean reshapeSent;
-    private static volatile boolean fanoutStarted;
+    /** The machine example's state on this client, once the server opened it; its session's close. */
+    @Nullable
+    private static volatile Replica<Machine> replica;
+    @Nullable
+    private static volatile Runnable closeApp;
+    private static boolean appAsked, renameSent, editSent, shoutSent, appClosed;
+    private static volatile boolean editTo;
+    private static String renamedTo = "";
+    @Nullable
+    private static Property<String> label;
+    @Nullable
+    private static Property<Boolean> running;
     private static volatile boolean reported;
 
     private static WorkspaceClient files;
@@ -301,8 +281,8 @@ public final class ConnectionTest extends CgGauntletController {
 
     private static int screenCloses;
 
-    private static boolean detached;
     private static boolean worldRequested;
+    private static boolean inWorldCounted;
     private static boolean watching;
     private static boolean writerCreated;
     private static boolean writerCreating;
@@ -317,7 +297,7 @@ public final class ConnectionTest extends CgGauntletController {
     /** The test playing; null outside a run's turn. */
     private static volatile ConnectionTest active;
 
-    /** Whether a run is playing it, which owns {@code ui/openWindow} meanwhile. */
+    /** Whether a run is playing it. */
     public static boolean enabled() {
         return active != null;
     }
@@ -370,74 +350,10 @@ public final class ConnectionTest extends CgGauntletController {
     /** Once per server tick. */
     private static void serverTick() {
         if (!enabled() || reported) return;
-        if (!audienceSent && clientReady) sendAudiences();
-
-        if (server == null) {
-            // THE CLIENT HAS TO BE LISTENING FIRST. `ui/openWindow` is a notification, so a client with
-            // no handler yet does not queue it or ask again -- it drops it and waits for ever, saying
-            // only "No notification handler for 'ui/openWindow'" in its own log. Both halves are driven
-            // by ticks in one process and nothing orders them; here the server's connection opened five
-            // seconds before the client's.
-            //
-            // Waiting, not re-announcing: ServerUiSession.open() throws on a second call, by design --
-            // a session is opened once and a reshape is a delta.
-            if (!clientReady) return;
-            CgProtocolConnection<Object> connection = connectionToFirstPlayer();
-            if (connection == null) return;
-            openServer(connection);
-            return;
-        }
-
-        // Riding a connection, so this only flushes what the tree changed.
-        server.tick();
-        pumpExtraViewer();
-
-        if (!done(TREE)) return;
-
-        if (!deltaSent) {
-            deltaSent = true;
-            serverSlider.setValue(0.75f);
-            return;
-        }
-        if (!done(STATE_DELTA) || !done(EVENT)) return;
-
-        if (!callSent) {
-            callSent = true;
-            CgStateMap<Object> args = new CgStateMap<>(CgPlainOps.INSTANCE);
-            args.putString("from", "server");
-            server.call("probe/ping", args,
-                    result -> {
-                        if ("server".equals(result.getString("pong", ""))) pass(CALL);
-                    },
-                    error -> CrystalGuiCore.LOGGER.error("[connection] call failed: {}", error));
-            return;
-        }
-        if (!done(CALL)) return;
-
-        // C2 -- a child added AFTER open, which used to need a whole re-open. Inserted at index 0, so
-        // every id after it shifts and a later state update has to still land on the right element.
-        if (!reshapeSent) {
-            reshapeSent = true;
-            server.root().insertAt(0, new UIText("added after open"));
-            CrystalGuiCore.LOGGER.info("[connection] inserted a child at index 0 — every id after it shifts");
-            return;
-        }
-
-        // C1 -- a second viewer on the LIVE session. Its far end is in-memory because a single-player
-        // world has one connection; the fan-out path itself is the real one.
-        if (done(RESHAPE) && !fanoutStarted) {
-            fanoutStarted = true;
-            extraLink = CgInMemoryTransport.pair();
-            extraServer = CgProtocols.open(extraLink[0], CgPlainOps.INSTANCE, () -> { }, "probe-viewer");
-            extraClient = CgProtocols.open(extraLink[1], CgPlainOps.INSTANCE, () -> { }, null);
-            ClientUiSession<UIElement, Object> viewer =
-                    new ClientUiSession<>(new UIElementMirror<>(extraClient.ops()), extraClient);
-            viewer.onWindowOpened(root -> {
-                if (root != null) pass(FANOUT);
-            });
-            server.addViewer(extraServer);
-            CrystalGuiCore.LOGGER.info("[connection] added a second viewer; count={}", server.viewerCount());
-        }
+        // THE CLIENT HAS TO BE LISTENING FIRST: a message with no handler yet is dropped, not queued
+        if (!audienceSent && audienceListening) sendAudiences();
+        // THE CLIENT'S EDIT, READ WHERE IT LANDS: the server's own machine
+        if (editSent && !done(EDIT) && MachineExample.machine().running == editTo) pass(EDIT);
     }
 
     /**
@@ -457,56 +373,6 @@ public final class ConnectionTest extends CgGauntletController {
         AUDIENCE.send(CgAudience.dimension(elsewhere), "elsewhere");
         AUDIENCE.send(CgAudience.near(player, at[0], at[1], at[2], 16), "near");
         CrystalGuiCore.LOGGER.info("[connection] sent near ({}) and to {}", here, elsewhere);
-    }
-
-    /** Both ends of the synthetic viewer's link, on the thread that owns the tree. */
-    private static void pumpExtraViewer() {
-        if (extraLink == null) return;
-        extraLink[0].deliver();
-        extraLink[1].deliver();
-        extraServer.tick();
-        extraClient.tick();
-    }
-
-    /** A tree that exercises C3 and C4 as well as the basics. */
-    private static void openServer(CgProtocolConnection<Object> connection) {
-        UIElement root = new UIElement();
-        root.append(new UIText("hello from the server"));
-
-        Button button = new Button("Press me");
-        root.append(button);
-
-        serverSlider = new Slider();
-        serverSlider.setRange(0f, 1f);
-        root.append(serverSlider);
-
-        // C3: tabs are content, and their contents are content too.
-        TabView tabs = new TabView();
-        Tab first = tabs.addTab("Editor");
-        first.content().append(new UIText("inside the first tab"));
-        Tab second = tabs.addTab("Settings");
-        second.content().append(new Slider());
-        tabs.selectIndex(1);
-        root.append(tabs);
-
-        // C4: two widgets whose state had no way of travelling until this phase.
-        ProgressBar progress = new ProgressBar();
-        progress.setFraction(0.42f);
-        root.append(progress);
-
-        Dropdown dropdown = new Dropdown("choose");
-        dropdown.addOptions("alpha", "beta", "gamma");
-        dropdown.select(2);
-        root.append(dropdown);
-
-        ServerUiSession<UIElement, Object> session = new ServerUiSession<>(
-                WINDOW_ID, new UIElementTreeSource(root),
-                new UIElementMirror<>(connection.ops()), connection);
-        session.on(button, Button.ACTIVATE, ctx -> pass(EVENT));
-        session.open();
-        server = session;
-        CrystalGuiCore.LOGGER.info("[connection] server session opened on the real connection, {} children",
-                root.children().size());
     }
 
     // ── The client half ─────────────────────────────────────────────────────────────────────────
@@ -554,6 +420,12 @@ public final class ConnectionTest extends CgGauntletController {
             return;
         }
 
+        // THE DEADLINE IS FROM HERE: the ticks spent loading the world are the world's, not the checks'
+        if (!inWorldCounted) {
+            inWorldCounted = true;
+            ticks = 0;
+        }
+
         // The two-client roles never open a session: they are about the workspace and nothing else.
         if (ROLE != Role.NONE) {
             driveRole(ROLE);
@@ -582,133 +454,95 @@ public final class ConnectionTest extends CgGauntletController {
             }
         }
 
-        if (client == null) {
-            CgProtocolConnection<Object> connection = CgNetwork.client();
-            if (connection == null) {
-                if (++ticks % 100 == 0) {
-                    CrystalGuiCore.LOGGER.info("[connection] in a world, waiting for a connection ({} ticks)",
-                            ticks);
-                }
-                if (ticks > DEADLINE_TICKS) finish(false, "no client connection");
-                return;
-            }
-            openClient(connection);
+        CgProtocolConnection<Object> connection = CgNetwork.client();
+        if (connection == null) {
+            if (++ticks % 100 == 0) CrystalGuiCore.LOGGER.info("[connection] in a world, waiting for a connection ({} ticks)", ticks);
+            if (ticks > DEADLINE_TICKS) finish(false, "no client connection");
+            return;
+        }
+        if (!appAsked) {
+            appAsked = true;
+            askForTheMachine(connection);
             return;
         }
         ticks++;
-
-        // THE SESSION IS HANDED BACK BEFORE THE DESKTOP OPENS, and it has to be.
-        //
-        // `ui/openWindow` has one owner per connection: this session while the session checks run, and
-        // ClientWindows once a real desktop is up. Without the handover the desktop's own mount threw
-        // from the router mid-tick -- which is how the editor-open probe ended up a separate class with
-        // its own flag, never opening a session at all. @see ClientUiSession#detach()
-        if (done(WRITE) && !detached) {
-            detached = true;
-            client.detach();
-            CrystalGuiCore.LOGGER.info("[connection] session checks done; handing ui/openWindow back so the "
-                    + "desktop can open");
-            return;
-        }
-        // THE REPORT COMES FIRST, because the early return below used to skip it: a client whose tree
-        // never arrived sat silent for ever, and "where did it stop" was unanswerable from the log.
         if (ticks % 60 == 0) report("waiting");
 
-        if (detached) {
+        // THE APPLICATION'S SESSION ENDS BEFORE THE DESKTOP OPENS: the desktop's own checks are about the desktop
+        if (done(WRITE) && !appClosed) {
+            appClosed = true;
+            Runnable close = closeApp;
+            if (close != null) close.run();
+            CrystalGuiCore.LOGGER.info("[connection] application checks done; its session closed");
+            return;
+        }
+        if (appClosed) {
             driveLoopAlive();
-        } else if (client.root() != null) {
-            checkDescribedState();
-            checkDelta();
-            pressWhenReady();
-            checkReshape();
+        } else if (replica != null && replica.present().get()) {
+            driveApplication();
             driveFiles();
         }
         if (everythingRunnableIsDone()) finish(true, "");
         else if (ticks > DEADLINE_TICKS) finish(false, "timed out");
     }
 
-    private static void openClient(CgProtocolConnection<Object> connection) {
-        UIElementRegistry.bootstrap();
-        ClientUiSession<UIElement, Object> session =
-                new ClientUiSession<>(new UIElementMirror<>(connection.ops()), connection);
-        session.onWindowOpened(root -> {
-            if (root != null) pass(TREE);
-            CrystalGuiCore.LOGGER.info("[connection] tree rebuilt: {} children",
-                    root == null ? -1 : root.children().size());
+    /** Asks the server for the machine example's state, held here rather than shown: the probe draws nothing. */
+    private static void askForTheMachine(CgProtocolConnection<Object> connection) {
+        Replica<Machine> m = Replica.of(MachineExample.STATE, Runnable::run, Runnable::run);
+        label = m.value(x -> x.label);
+        running = m.edited(x -> x.running, (x, v) -> x.running = v);
+        m.on(MachineExample.ANNOUNCE, text -> {
+            if ("probe".equals(text)) pass(EVENT);
         });
-        session.onCall("probe/ping", (args, respond) -> {
-            CgStateMap<Object> out = new CgStateMap<>(CgPlainOps.INSTANCE);
-            out.putString("pong", args.getString("from", "?"));
-            respond.ok(out);
-        });
-        client = session;
-        // LAST, and it is what releases the server half. @see #serverTick
-        clientReady = true;
-        CrystalGuiCore.LOGGER.info("[connection] client session listening; the server may open its window");
-    }
-
-    /** C3 and C4, read off the rebuilt tree. */
-    private static void checkDescribedState() {
-        if (done(TABS) && done(WIDGET_STATE)) return;
-        List<UIElement> children = client.root().children();
-        // The reshape inserts at 0, so index off the END -- which is also a small check that the tree
-        // really is the one that was described.
-        int n = children.size();
-        if (n < 3) return;
-        UIElement tabsElement = children.get(n - 3);
-        UIElement progressElement = children.get(n - 2);
-        UIElement dropdownElement = children.get(n - 1);
-
-        if (tabsElement instanceof TabView) {
-            TabView tabs = (TabView) tabsElement;
-            if (tabs.getTabs().size() == 2) {
-                boolean labels = "Editor".equals(tabs.getTabs().get(0).getText())
-                        && "Settings".equals(tabs.getTabs().get(1).getText());
-                boolean content = !tabs.getTabs().get(0).content().children().isEmpty();
-                if (labels && content && tabs.getSelectedIndex() == 1) pass(TABS);
+        Map<StateKey<?>, Replica<?>> held = new HashMap<>();
+        held.put(MachineExample.STATE, m);
+        ClientSessions.of(connection).ask(MachineExample.KIND, "", new ClientSessions.Holder() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> Replica<T> state(StateKey<T> key) {
+                // EVERY STATE OF THE KIND, its per-player window's too
+                return (Replica<T>) held.computeIfAbsent(key, k -> Replica.of(key, Runnable::run, Runnable::run));
             }
+
+            @Override
+            public void opened(Runnable close) {
+                closeApp = close;
+                replica = m;
+                pass(APP_OPEN);
+            }
+
+            @Override
+            public void closed(CloseReason reason, String detail) {
+                if (!appClosed) CrystalGuiCore.LOGGER.error("[connection] the machine's session ended: {} {}", reason, detail);
+            }
+        });
+        CrystalGuiCore.LOGGER.info("[connection] asked the server for the machine example");
+    }
+
+    /** A rename asked and answered, its change arriving; an edit sent; an event heard. One step a tick. */
+    private static void driveApplication() {
+        Replica<Machine> m = replica;
+        if (!renameSent) {
+            renameSent = true;
+            renamedTo = "probe " + (System.nanoTime() % 1000);
+            m.call(MachineExample.RENAME, renamedTo).reply()
+                    .then(now -> {
+                        if (renamedTo.equals(now)) pass(CALL);
+                    })
+                    .onError(e -> CrystalGuiCore.LOGGER.error("[connection] the rename was refused: {}", e.code()));
+            return;
         }
-
-        boolean progressOk = progressElement instanceof ProgressBar
-                && Math.abs(((ProgressBar) progressElement).fraction() - 0.42f) < 1e-4f;
-        boolean dropdownOk = dropdownElement instanceof Dropdown
-                && ((Dropdown) dropdownElement).getOptionCount() == 3
-                && "gamma".equals(((Dropdown) dropdownElement).getSelectedOption());
-        if (progressOk && dropdownOk) pass(WIDGET_STATE);
-    }
-
-    private static void checkDelta() {
-        if (done(STATE_DELTA) || !deltaSent) return;
-        List<UIElement> children = client.root().children();
-        if (children.size() < 4) return;
-        UIElement mirrored = children.get(children.size() - 4);
-        if (mirrored instanceof Slider && Math.abs(((Slider) mirrored).getValue() - 0.75f) < 1e-4f) {
-            pass(STATE_DELTA);
+        if (!done(STATE_DELTA) && renamedTo.equals(label.get())) pass(STATE_DELTA);
+        if (!done(STATE_DELTA)) return;
+        if (!editSent) {
+            editSent = true;
+            editTo = !Boolean.TRUE.equals(running.get());
+            running.set(editTo);
+            return;
         }
-    }
-
-    private static void pressWhenReady() {
-        if (eventSent || !done(STATE_DELTA)) return;
-        List<UIElement> children = client.root().children();
-        if (children.size() < 5) return;
-        UIElement mirrored = children.get(children.size() - 5);
-        if (!(mirrored instanceof Button)) return;
-        eventSent = true;
-        // The REAL widget: what reports is a listener the client attached from the description.
-        ((Button) mirrored).onPressed.emit();
-    }
-
-    /** C2 — the child arrived, and the slider's update still landed after renumbering. */
-    private static void checkReshape() {
-        if (done(RESHAPE) || !reshapeSent) return;
-        List<UIElement> children = client.root().children();
-        if (children.size() != 7) return;
-        if (!(children.get(0) instanceof UIText)) return;
-        if (!"added after open".equals(((UIText) children.get(0)).getText())) return;
-        // And the slider is still the slider, at its shifted index.
-        UIElement slider = children.get(children.size() - 4);
-        if (slider instanceof Slider && Math.abs(((Slider) slider).getValue() - 0.75f) < 1e-4f) {
-            pass(RESHAPE);
+        if (done(EDIT) && !shoutSent) {
+            shoutSent = true;
+            m.send(MachineExample.SHOUT, "probe");
         }
     }
 
@@ -742,7 +576,7 @@ public final class ConnectionTest extends CgGauntletController {
      * the permission check <em>working</em> rather than a fault. Op the dev player to exercise it.</p>
      */
     private static void driveFiles() {
-        if (!done(RESHAPE)) return;
+        if (!done(EVENT)) return;
         WorkspaceClient live = workspace();
         if (live == null) return;
         if (!live.onHome(ConnectionTest::driveFiles)) return;
@@ -807,12 +641,13 @@ public final class ConnectionTest extends CgGauntletController {
         if (done(LOOP_ALIVE)) return;
         if (topology() != Topology.INTEGRATED) return;
 
-        if (!desktopOpened) {
+        // ASKED AGAIN until it shows: the desktop does not open over the loading screen
+        if (!CgScreens.anyOpen()) {
+            if (!desktopOpened || ticks % 20 == 0) CgUiScreen.openApplication();
             desktopOpened = true;
-            CgUiScreen.openApplication();
             return;
         }
-        if (!CgScreens.anyOpen() || loopAskStarted) return;
+        if (loopAskStarted) return;
 
         WorkspaceClient live = workspace();
         if (live == null || !live.onHome(ConnectionTest::driveLoopAlive)) return;

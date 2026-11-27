@@ -1,5 +1,6 @@
 package com.crystalgui.application;
 
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.settings.Preferences;
 import java.util.function.LongSupplier;
 import java.nio.file.Path;
@@ -306,5 +307,21 @@ public final class ApplicationRuntime {
     @Nullable
     public CgProtocolConnection<Object> connection() {
         return connection == null ? null : connection.get();
+    }
+
+    private volatile Commands commands = Commands.process();
+
+    /**
+     * Where its installed kinds' server commands are listed: the process list, so every surface's palette has them,
+     * unless named. A test rig with several clients in one process names one each.
+     */
+    public ApplicationRuntime useCommands(Commands commands) {
+        this.commands = Objects.requireNonNull(commands, "commands");
+        return this;
+    }
+
+    /** @see #useCommands */
+    public Commands commands() {
+        return commands;
     }
 }

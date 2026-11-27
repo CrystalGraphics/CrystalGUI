@@ -591,6 +591,32 @@ dock.setForeignDrop(opener.fileDrops());                                        
 - `panelsFor` runs on every move of the drag (cached per payload): keep it cheap.
 - The dock places the tab; the panel factory reads the file.
 
+## Tabs over a server's state — `ServerPanels`
+
+A tab whose content is a server's state (a machine, a shop's stock) is a `ServerPanel`: a kind the server opens for
+the player, as for any application, and a content factory over the client's `Replica` of its state. An extension
+registers it; the workbench asks the server by the tab's key.
+
+```java
+public static final ServerPanel<Machine> PANEL = ServerPanel.of(Machines.KIND, Machines.STATE, "Machine",
+        machine -> new MachineView(machine));
+
+// a WorkbenchExtension's activate(workbench)
+workbench.serverPanels().register(PANEL);
+workbench.serverPanels().open(PANEL, "furnace-12");      // the key the server's onAsk reads as its route
+
+Machines.KIND.onAsk(ask -> ask.open().on(Machines.STATE, machineAt(ask.route())).show());   // the server
+```
+
+- **The tab shows the loading view** until the server answers, and **a refusal drops it**: a tab that can never be
+  filled is worse than none.
+- **A saved layout restores it by key**: the extension registers the type at activation, before the layout is read,
+  so the ref decodes, and its content asks the server again. A lost connection keeps the tab loading; the next
+  connection is asked.
+- **Closing the tab ends its session** on the server.
+- An application's own view docked as a tab is not offered: a panel is the extension's, over a state, never another
+  application's document.
+
 ## Opening things
 
 **One opener, and it is the dock's.**

@@ -29,6 +29,7 @@ import com.crystalgui.application.session.AppSession;
 import com.crystalgui.application.session.ClientSessions;
 import com.crystalgui.application.session.KindHandlers;
 import com.crystalgraphics.net.CgNetwork;
+import com.crystalgraphics.net.CgPermission;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgui.core.notify.Notification;
 import java.util.Map;
@@ -101,6 +102,7 @@ public final class ApplicationKind {
     private final Hud hud;
     private final List<Setting<?>> settings;
     private final List<KindCommand> commands;
+    private final List<ServerCommand> serverCommands;
     private final List<StateKey<?>> states;
     private final List<CgNetType<?>> perPlayer;
     @Nullable
@@ -139,6 +141,7 @@ public final class ApplicationKind {
         this.hud = b.hud;
         this.settings = List.copyOf(b.settings);
         this.commands = List.copyOf(b.commands);
+        this.serverCommands = List.copyOf(b.serverCommands);
         this.states = List.copyOf(b.states);
         this.perPlayer = List.copyOf(b.perPlayer);
         this.container = b.container;
@@ -260,14 +263,19 @@ public final class ApplicationKind {
         return id.replace(':', '.');
     }
 
-    /** Its commands, as declared. */
     /** The states it holds, each read by {@code app.state(key)} and by its name in a document. */
     public List<StateKey<?>> states() {
         return states;
     }
 
+    /** Its commands, as declared. */
     public List<KindCommand> commands() {
         return commands;
+    }
+
+    /** Its server's commands: each a request the server answers, listed on every client that installs it. */
+    public List<ServerCommand> serverCommands() {
+        return serverCommands;
     }
 
     /** Its pages, or null when it declares none. */
@@ -422,6 +430,25 @@ public final class ApplicationKind {
      */
     public ApplicationKind onCall(String name, AppSession.CallHandler handler) {
         KindHandlers.of(this).onCall(name, handler);
+        return this;
+    }
+
+    /**
+     * Server: runs its server command {@code id} ({@code .commands(c -> c.server(id, ...))}) for a player who asked. One
+     * without the command's permission is refused before this runs.
+     *
+     * <pre>{@code
+     * Bank.KIND.onServerCommand("bank.interest", (player, reply) -> {
+     *     payInterest(player.id());
+     *     reply.ok(true);
+     * });
+     * }</pre>
+     */
+    public ApplicationKind onServerCommand(String id, AppSession.CommandHandler handler) {
+        boolean declared = false;
+        for (ServerCommand c : serverCommands) declared |= c.id().equals(id);
+        if (!declared) throw new IllegalArgumentException(this.id + " declares no server command '" + id + "'");
+        KindHandlers.of(this).onServerCommand(id, handler);
         return this;
     }
 
@@ -603,6 +630,7 @@ public final class ApplicationKind {
         private final Hud hud = new Hud();
         private final List<Setting<?>> settings = new ArrayList<>();
         private final List<KindCommand> commands = new ArrayList<>();
+        private final List<ServerCommand> serverCommands = new ArrayList<>();
         private final List<StateKey<?>> states = new ArrayList<>();
         private final List<CgNetType<?>> perPlayer = new ArrayList<>();
         @Nullable
@@ -894,10 +922,11 @@ public final class ApplicationKind {
          *
          * <pre>{@code
          * .commands(c -> c.add("trader.refresh", "@mymod.trader.refresh", app -> refresh(app)).key("F5"))
+         * .commands(c -> c.server("bank.interest", "@mybank.interest").permission(Bank.PAY_INTEREST))
          * }</pre>
          */
         public Builder commands(Consumer<KindCommands> declare) {
-            declare.accept(new KindCommands(commands));
+            declare.accept(new KindCommands(commands, serverCommands));
             return this;
         }
 
@@ -1156,12 +1185,61 @@ public final class ApplicationKind {
                               @Nullable Predicate<AppContext> enabled) {
     }
 
+    /**
+     * A command the server answers: listed in the palette, keymap and menus of every client that installs its kind
+     * (one from a server's files included), enabled by its permission, and run on the server by the kind's
+     * {@code onServerCommand}, which the server refuses for a player without the permission.
+     */
+    public record ServerCommand(String id, String label, @Nullable String permission, @Nullable String key) {
+    }
+
     /** Where a kind's commands are declared. */
     public static final class KindCommands {
         private final List<KindCommand> into;
+        private final List<ServerCommand> servers;
 
-        KindCommands(List<KindCommand> into) {
+        KindCommands(List<KindCommand> into, List<ServerCommand> servers) {
             this.into = into;
+            this.servers = servers;
+        }
+
+        /**
+         * A command the server runs, its label text or {@code "@key"}: anyone's palette lists it, and it asks the server,
+         * whose {@code onServerCommand(id, ...)} answers. No application need be open.
+         */
+        public ServerAdded server(String id, String label) {
+            servers.add(new ServerCommand(id, label, null, null));
+            return new ServerAdded(servers, servers.size() - 1);
+        }
+
+        /** A server's command just added. */
+        public static final class ServerAdded {
+            private final List<ServerCommand> into;
+            private final int at;
+
+            ServerAdded(List<ServerCommand> into, int at) {
+                this.into = into;
+                this.at = at;
+            }
+
+            /** Enabled for a player who has {@code permission}, and refused by the server for one who has not. */
+            public ServerAdded permission(CgPermission permission) {
+                return permission(permission.id());
+            }
+
+            /** {@link #permission(CgPermission)} by id: what a kind from a server's files names. */
+            public ServerAdded permission(String permission) {
+                ServerCommand c = into.get(at);
+                into.set(at, new ServerCommand(c.id(), c.label(), permission, c.key()));
+                return this;
+            }
+
+            /** Its default key, as the keymap writes one. */
+            public ServerAdded key(String stroke) {
+                ServerCommand c = into.get(at);
+                into.set(at, new ServerCommand(c.id(), c.label(), c.permission(), stroke));
+                return this;
+            }
         }
 
         /** A command, its label text or {@code "@key"}. */
