@@ -125,6 +125,8 @@ public final class FrameProfiler {
                     .page("live", app -> panelOf(app).following())
                     .page(FrameAt.class, (app, at) -> panelOf(app).pausedAt(at.frameIndex())))
             .start(LIVE)
+            // Hidden for any time, it opens where it was: a frame being read is not a stale view.
+            .screen(s -> s.neverTimesOut())
             .build();
 
     /**

@@ -35,6 +35,9 @@ public interface ApplicationFrame {
     /** Ends it, as its own close gesture does; the application quits with it. */
     void close();
 
+    /** Puts it away, kept: a window minimised, a screen closed without destroying it, a HUD toggled off. */
+    void hide();
+
     /** Replaces what it shows with the fault view for {@code report}, which the player closes. */
     void showFault(FaultReport report);
 

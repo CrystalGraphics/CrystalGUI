@@ -27,6 +27,8 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import javax.annotation.Nullable;
+
 /**
  * The cue picker, an application: a window with a column per namespace, each its cues as a tree of their paths'
  * folders. A press on a cue plays it where the viewer stands; on a folder, folds it. The cue playing is lit, and the
@@ -174,7 +176,9 @@ public final class CueSelector {
         private final CueSelection selection = CueSelection.client();
         private final SearchField search = new SearchField();
         private final UIText status = new UIText("");
-        private final CgTickFunction tick;
+        /** Its world tick, while it shows: hidden, it runs nothing of its own and posts nothing. */
+        @Nullable
+        private CgTickFunction tick;
         /** What a press asked for, played on the world's tick: the selection belongs to the client thread, the tree to this document's. */
         private final Queue<Runnable> asked = new ConcurrentLinkedQueue<>();
         private final Runnable refresh = this::refresh;
@@ -199,6 +203,20 @@ public final class CueSelector {
             }
             document = AppWindows.of(app).application();
             view = build();
+            tick = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, ID, dt -> sync());
+        }
+
+        @Override
+        public void hidden() {
+            if (tick != null) tick.close();
+            tick = null;
+        }
+
+        /** Current again: the next tick reads the selection whole, as a first one does. */
+        @Override
+        public void shown() {
+            if (tick != null) return;
+            seen = -1;
             tick = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, ID, dt -> sync());
         }
 
@@ -421,7 +439,8 @@ public final class CueSelector {
 
         @Override
         public void dispose() {
-            tick.close();
+            if (tick != null) tick.close();
+            tick = null;
         }
     }
 }

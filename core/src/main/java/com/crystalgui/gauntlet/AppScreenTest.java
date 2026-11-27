@@ -8,6 +8,8 @@ import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
+import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.app.vfxlab.VfxLab;
 import com.crystalgui.app.gamegallery.GameGallery;
 import com.crystalgui.app.gamegallery.GalleryPage;
 import com.crystalgui.app.frameprofiler.FrameProfilerPanel;
@@ -130,7 +132,15 @@ public final class AppScreenTest extends CgGauntletController {
             });
             case 10 * STEP -> CgUiScreen.run(this::faultShown);
             case 11 * STEP -> openAtRoutes();
-            case 13 * STEP -> endTest();
+            case 13 * STEP -> keptScreenOpened();
+            case 14 * STEP -> CgUiScreen.run(this::keptScreenHidden);
+            case 16 * STEP -> CgUiScreen.run(this::keptScreenIdle);
+            case 17 * STEP -> keptScreenBack();
+            case 18 * STEP -> VfxLab.KIND.open().as(Presentation.SCREEN).show();
+            case 19 * STEP -> CgUiScreen.run(() -> hide(VfxLab.KIND));
+            case 20 * STEP -> CgUiScreen.run(() -> check("app-screen.destroy-on-close", running(VfxLab.KIND) == null,
+                    "the VFX Lab closed as a screen is gone"));
+            case 21 * STEP -> endTest();
             default -> {
             }
         }
@@ -273,19 +283,73 @@ public final class AppScreenTest extends CgGauntletController {
         check("app-screen.gear-" + where, toggled[0], "the gear toggles the settings in a " + where);
     }
 
+    /** The Gallery's frames, counted on its own document: none while it is hidden. */
+    private final java.util.concurrent.atomic.AtomicInteger galleryFrames = new java.util.concurrent.atomic.AtomicInteger();
+    private int framesWhenHidden;
+    @Nullable
+    private Application kept;
+
+    /** A screen the player closes is kept: opened here on its Checks page, its frames counted. */
+    private void keptScreenOpened() {
+        GameGallery.KIND.open().as(Presentation.SCREEN).at(GalleryPage.CHECKS).show().then(view -> {
+            kept = view.application();
+            UIElement root = view.view();
+            if (root != null) root.document().animation().every(root, delta -> {
+                galleryFrames.incrementAndGet();
+                return true;
+            });
+        }).onError(error -> fail("app-screen.kept", "the Gallery did not open as a screen: " + error));
+    }
+
+    /** Closed as the player closes a screen: hidden, not ended. */
+    private void keptScreenHidden() {
+        if (kept == null) {
+            fail("app-screen.kept-hidden", "no Gallery screen");
+            return;
+        }
+        CgUiScreen.desktop().applicationHost().hide(kept);
+    }
+
+    private void keptScreenIdle() {
+        Application app = kept;
+        if (app == null) return;
+        ApplicationRegistry registry = CgUiScreen.desktop().applications();
+        framesWhenHidden = galleryFrames.get();
+        check("app-screen.kept-hidden", registry.running().contains(app) && registry.lifeOf(app) == ApplicationRegistry.Life.HIDDEN,
+                "closed, the screen's instance is kept and hidden: " + registry.lifeOf(app));
+    }
+
+    /** Opened again: the same instance, where it was, framing again; and it ran no frame while hidden. */
+    private void keptScreenBack() {
+        int whileHidden = galleryFrames.get() - framesWhenHidden;
+        check("app-screen.hidden-no-frame", whileHidden == 0, "the hidden screen ran " + whileHidden + " frames");
+        GameGallery.KIND.open().as(Presentation.SCREEN).show().then(view -> {
+            boolean same = view.application() == kept;
+            Object at = view.nav().current();
+            check("app-screen.kept-where-it-was", same && at == GalleryPage.CHECKS,
+                    "opened again: the same instance " + same + ", on " + at);
+            CgUiScreen.execute(() -> close(GameGallery.KIND));
+        }).onError(error -> fail("app-screen.kept-where-it-was", "it did not open again: " + error));
+    }
+
+    private static void hide(ApplicationKind kind) {
+        Application app = running(kind);
+        if (app != null) CgUiScreen.desktop().applicationHost().hide(app);
+    }
+
     /** {@code KIND.open().at(route)}: the Gallery on a named page, the profiler on a frame. */
     private void openAtRoutes() {
         GameGallery.KIND.open().as(Presentation.WINDOW).at(GalleryPage.CHECKS).show().then(view -> {
             GalleryPage shown = GameGallery.panel(view).shown();
             check("app-screen.open-at-page", view.nav().current() == GalleryPage.CHECKS && shown == GalleryPage.CHECKS,
                     "the Gallery opened on its Checks page: " + shown);
-            CgUiScreen.run(() -> close(GameGallery.KIND));
+            CgUiScreen.execute(() -> close(GameGallery.KIND));
         }).onError(error -> fail("app-screen.open-at-page", "the Gallery did not open: " + error));
         FrameProfiler.KIND.open().as(Presentation.WINDOW).at(new FrameProfiler.FrameAt(1L)).show().then(view -> {
             boolean paused = view.nav().page() instanceof FrameProfilerPanel panel && !panel.model().isFollowing();
             check("app-screen.open-at-frame", view.nav().current() instanceof FrameProfiler.FrameAt && paused,
                     "the profiler opened paused on a frame");
-            CgUiScreen.run(() -> close(FrameProfiler.KIND));
+            CgUiScreen.execute(() -> close(FrameProfiler.KIND));
         }).onError(error -> fail("app-screen.open-at-frame", "the profiler did not open: " + error));
     }
 

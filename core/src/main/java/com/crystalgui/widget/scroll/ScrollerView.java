@@ -1,5 +1,7 @@
 package com.crystalgui.widget.scroll;
 
+import com.crystalgui.ui.contract.ViewState;
+import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.ui.input.keymap.KeyStroke;
 import com.crystalgui.ui.dom.*;
@@ -50,7 +52,7 @@ import javax.annotation.Nullable;
  * wrapper wrapping a viewContainer, plus two five-node scrollers — 13 nodes and five levels before your
  * content. This has a slot and three parts.</p>
  */
-public class ScrollerView extends UIElement {
+public class ScrollerView extends UIElement implements ViewState {
 
     // The scroll extents live on the BOX now -- they are geometry, and geometry is not the node's.
     // Wrapped here rather than spelled at each of the dozen call sites, and answering 0 with no box,
@@ -625,6 +627,28 @@ public class ScrollerView extends UIElement {
      * rather than by a call, which is the honest direction: the bar's state is derived from measured
      * sizes and nothing else.</p>
      */
+    @Override
+    public void saveView(CgStateMap<?> out) {
+        float[] aim = restoring;
+        out.putFloat("scrollLeft", aim != null ? aim[0] : getTargetScrollLeft())
+                .putFloat("scrollTop", aim != null ? aim[1] : getTargetScrollTop());
+    }
+
+    /** Aimed at by a restore before this view had a size, which would clamp it to 0; applied after its next layout. */
+    private float[] restoring;
+
+    @Override
+    public void restoreView(CgStateMap<?> in) {
+        restoring = new float[] {in.getFloat("scrollLeft", 0f), in.getFloat("scrollTop", 0f)};
+        if (box() != null && box().scrollHeight() > 0f) applyRestore();
+    }
+
+    private void applyRestore() {
+        float[] aim = restoring;
+        restoring = null;
+        if (aim != null) setScroll(aim[0], aim[1]);
+    }
+
     public ScrollerView setScroll(float left, float top) {
         scrollAimingAt(left, top);
         if (!syncing) refreshScrollers();
@@ -658,6 +682,7 @@ public class ScrollerView extends UIElement {
     }
 
     private boolean refreshAfterLayout(float deltaSeconds) {
+        if (restoring != null) applyRestore();
         if (!syncing) refreshScrollers();
         return true;
     }

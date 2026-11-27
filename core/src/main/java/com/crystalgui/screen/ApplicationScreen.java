@@ -1,5 +1,6 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.desktop.window.WindowRegistry;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -47,7 +48,15 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     private final AppDocument document;
     private final Desktop desktop;
     private final Runnable quit;
+    /** Told as it hides and shows: the instance's life. */
+    private final Consumer<Boolean> visible;
+    /** Hidden, it counts against the desktop's one cap of hidden things; past it, evicted. */
+    private final WindowRegistry.Retained retained;
     private final UIElement layer = new UIElement();
+    /** Its close is a destroy: {@code close()} or {@code release()}, not the player's close of a kept screen. */
+    private boolean destroying;
+    /** On the HUD, toggled off. */
+    private boolean hudHidden;
     @Nullable
     private ClientRoot client;
     @Nullable
@@ -61,13 +70,24 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         @Override
         public void shown() {
             CgUiScreen.gameScreenShown(ApplicationScreen.this);
-            CgUiScreen.execute(() -> CgUiScreen.showApplicationLayer(layer));
+            CgUiScreen.execute(() -> {
+                desktop.windowManager().registry().release(retained);
+                CgUiScreen.showApplicationLayer(layer);
+            });
+            visible.accept(true);
         }
 
+        /** Closed by the player, or covered: kept and hidden, unless its kind or a close destroys it. */
         @Override
         public void hidden() {
             CgUiScreen.execute(() -> CgUiScreen.hideApplicationLayer(layer));
-            CgUiScreen.gameScreenHidden(ApplicationScreen.this);
+            CgUiScreen.gameScreenLeft(ApplicationScreen.this);
+            if (destroying || application == null || kind.screen().destroysOnClose()) {
+                dispose();
+                return;
+            }
+            visible.accept(false);
+            CgUiScreen.execute(() -> desktop.windowManager().registry().retain(retained));
         }
 
         @Override
@@ -106,7 +126,20 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     };
 
     private ApplicationScreen(@Nullable Application application, ApplicationKind kind, Presentation presentation,
-                              @Nullable AppDocument document, Desktop desktop, Runnable quit) {
+                              @Nullable AppDocument document, Desktop desktop, Runnable quit,
+                              Consumer<Boolean> visible, Runnable evict) {
+        this.visible = visible;
+        this.retained = new WindowRegistry.Retained() {
+            @Override
+            public boolean canDiscard() {
+                return true;
+            }
+
+            @Override
+            public void evict() {
+                evict.run();
+            }
+        };
         this.application = application;
         this.kind = kind;
         this.presentation = presentation;
@@ -117,9 +150,11 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
 
     /** {@link DesktopApplicationHost.Screens}: shows {@code content} as a screen or on the HUD. The shell's thread. */
     static ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
-                                 UIElement content, Presentation presentation, Runnable quit) {
+                                 UIElement content, Presentation presentation, Runnable quit,
+                                 Consumer<Boolean> visible, Runnable evict) {
         Desktop desktop = CgUiScreen.desktop();
-        ApplicationScreen screen = new ApplicationScreen(application, kind, presentation, document, desktop, quit);
+        ApplicationScreen screen = new ApplicationScreen(application, kind, presentation, document, desktop, quit,
+                visible, evict);
         screen.build(content);
         if (presentation == Presentation.HUD) CgUiScreen.showApplicationLayer(screen.layer);
         else CgHostThread.CLIENT.run(screen::open);
@@ -196,12 +231,36 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
 
     @Override
     public void activate() {
-        if (presentation == Presentation.SCREEN && CgUiScreen.screenUp() != this) CgHostThread.CLIENT.run(this::open);
+        if (presentation == Presentation.HUD) {
+            if (!hudHidden) return;
+            hudHidden = false;
+            desktop.windowManager().registry().release(retained);
+            CgUiScreen.showApplicationLayer(layer);
+            visible.accept(true);
+            return;
+        }
+        if (CgUiScreen.screenUp() != this) CgHostThread.CLIENT.run(this::open);
+    }
+
+    @Override
+    public void hide() {
+        if (presentation == Presentation.HUD) {
+            if (hudHidden) return;
+            hudHidden = true;
+            CgUiScreen.hideApplicationLayer(layer);
+            visible.accept(false);
+            desktop.windowManager().registry().retain(retained);
+            return;
+        }
+        CgHostThread.CLIENT.run(() -> {
+            if (CgUiScreen.screenUp() == this) CgScreens.close(owner);
+        });
     }
 
     @Override
     public void close() {
-        if (presentation == Presentation.HUD) {
+        destroying = true;
+        if (presentation == Presentation.HUD || hudHidden) {
             dispose();
             return;
         }
@@ -302,7 +361,10 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     public void dispose() {
         if (ended) return;
         ended = true;
-        CgUiScreen.execute(() -> CgUiScreen.hideApplicationLayer(layer));
+        CgUiScreen.execute(() -> {
+            desktop.windowManager().registry().release(retained);
+            CgUiScreen.hideApplicationLayer(layer);
+        });
         ClientRoot shown = client, actions = actionsClient;
         if (document != null && shown != null) document.execute(() -> document.removeClient(shown));
         if (document != null && actions != null) document.execute(() -> document.removeClient(actions));

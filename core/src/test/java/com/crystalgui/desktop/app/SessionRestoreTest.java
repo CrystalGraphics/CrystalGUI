@@ -2,6 +2,7 @@ package com.crystalgui.desktop.app;
 
 import com.crystalgui.ui.dom.UIElement;
 
+import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Application;
 
@@ -33,10 +34,21 @@ public class SessionRestoreTest {
     public void define() {
         animationsWere = Desktop.animationsEnabled();
         Desktop.setAnimationsEnabled(false);
-        kind = ApplicationKind.define("test:restored").title("Restored").multiInstance().content(context -> {
-            context.restoreState(restored::add);
-            context.saveState("opened-" + restored.size());
-            return new UIElement();
+        kind = ApplicationKind.define("test:restored").title("Restored").multiInstance().launch(context -> new Application() {
+            @Override
+            public UIElement content() {
+                return new UIElement();
+            }
+
+            @Override
+            public void save(CgStateMap<?> out) {
+                out.putString("opened", "opened-" + restored.size());
+            }
+
+            @Override
+            public void restore(CgStateMap<?> in) {
+                restored.add(in.getString("opened", ""));
+            }
         }).build();
     }
 

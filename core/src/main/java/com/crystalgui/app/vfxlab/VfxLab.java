@@ -54,7 +54,6 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -62,6 +61,11 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+
+import javax.annotation.Nullable;
+
 import com.crystalgraphics.api.material.CgMaterialInstance;
 
 /**
@@ -110,6 +114,8 @@ public class VfxLab extends UIElement {
     public static final ApplicationKind KIND = ApplicationKind.define("crystalgui:vfx-lab").title("VFX Lab")
             .icon("crystalgui:vfx-lab")
             .keywords("vfx", "effects", "particles", "lab")
+            // Closing it ends it, releasing its effects and meshes; minimised, it is kept and frozen.
+            .screen(s -> s.destroyOnClose())
             .launch(Instance::new).build();
 
     /** Lab space's floor: effects spawn above the origin of it, aimed along +x. */
@@ -339,19 +345,61 @@ public class VfxLab extends UIElement {
     }
 
     /** One running lab: its window, its effects' tick and its viewport's draw. */
-    private static final class Instance implements Application {
+    static final class Instance implements Application {
 
-        private final VfxLab lab = new VfxLab();
+        @Nullable
+        private final VfxLab lab;
+        private final CgWorld world;
+        /** The lab's frame at its own clock's seconds, and its release: the lab's own, a recorder in a test. */
+        private final DoubleConsumer render;
+        private final Runnable delete;
+        /** Runs the release where the lab's GPU state lives: the render thread. */
+        private final Consumer<Runnable> onRender;
         private boolean quit;
-        private final CgTickFunction frames;
+        /** Its world tick while it shows. Hidden, it is closed: the lab freezes, its GPU state kept. */
+        @Nullable
+        private CgTickFunction frames;
+        /** The lab's own clock: only the ticks it was given, so a show resumes where the hide stopped. */
         private double seconds;
 
         Instance(AppContext app) {
-            // On the world's clock: an effect plays as fast as the world it is in, and holds while it is paused
-            frames = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, "crystalgui:vfx-lab", dt -> {
+            this(new VfxLab(), CgWorld.client());
+        }
+
+        private Instance(VfxLab lab, CgWorld world) {
+            this(lab, world, lab::render, lab::delete, CgHostThread.RENDER::run);
+        }
+
+        /** Over {@code world}, with the lab's two calls given: a headless test's seam, no device and no viewport. */
+        Instance(@Nullable VfxLab lab, CgWorld world, DoubleConsumer render, Runnable delete, Consumer<Runnable> onRender) {
+            this.lab = lab;
+            this.world = world;
+            this.render = render;
+            this.delete = delete;
+            this.onRender = onRender;
+            frames = schedule();
+        }
+
+        // On the world's clock: an effect plays as fast as the world it is in. It runs while the game is paused, which
+        // is the game's state, not this instance's.
+        private CgTickFunction schedule() {
+            return world.schedule().add(CgTickGroup.SUBMIT, "crystalgui:vfx-lab", dt -> {
                 seconds += dt;
-                lab.render(seconds);
+                render.accept(seconds);
             }).whilePaused(true);
+        }
+
+        @Override
+        public void hidden() {
+            if (frames != null) frames.close();
+            frames = null;
+        }
+
+        /** Added again, its first tick given 0: never the time it spent hidden, which would burst every effect. */
+        @Override
+        public void shown() {
+            if (quit || frames != null) return;
+            frames = schedule();
         }
 
         @Override
@@ -364,9 +412,10 @@ public class VfxLab extends UIElement {
         public void dispose() {
             if (quit) return;
             quit = true;
-            frames.close();
+            if (frames != null) frames.close();
+            frames = null;
             // The document's thread; what the lab holds is the render thread's
-            CgHostThread.RENDER.run(lab::delete);
+            onRender.accept(delete);
         }
     }
 

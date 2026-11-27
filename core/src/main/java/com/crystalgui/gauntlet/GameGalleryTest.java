@@ -106,7 +106,7 @@ public final class GameGalleryTest extends DesktopRun {
     // The Gallery opened as a client opens it; then, on the shell's thread, maximised and alone
     private void open() {
         GameGallery.KIND.open().as(Presentation.WINDOW).show()
-                .then(view -> CgUiScreen.run(() -> {
+                .then(view -> CgUiScreen.execute(() -> {
                     try {
                         arrange(view);
                     } finally {

@@ -40,6 +40,8 @@ final class ApplicationDocuments implements AppDocuments {
         final ApplicationDocuments owner;
         AppDocument document;
         boolean first;
+        /** Its instance is hidden: not framed, so it lays nothing out and its lane is empty. */
+        volatile boolean suspended;
 
         Entry(ApplicationDocuments owner, CgUiViewport viewport, CgUiViewport.Content content, Connection scale) {
             this.owner = owner;
@@ -52,6 +54,11 @@ final class ApplicationDocuments implements AppDocuments {
         @Override
         public void close() {
             owner.closing.add(this);
+        }
+
+        @Override
+        public void suspend(boolean suspended) {
+            this.suspended = suspended;
         }
 
         @Override
@@ -208,7 +215,7 @@ final class ApplicationDocuments implements AppDocuments {
 
     private void frameAll(CgStageFrame stage, boolean first) {
         for (Entry entry : open) {
-            if (entry.first != first) continue;
+            if (entry.first != first || entry.suspended) continue;
             entry.viewport.frame(stage, entry.content);
             // What the application left, such as an Escape nothing in it took, goes where the desktop's own go.
             CgUiScreen.input().returnUnhandledKeys(entry.viewport);

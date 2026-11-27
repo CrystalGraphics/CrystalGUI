@@ -38,6 +38,10 @@ public interface ApplicationDocument {
     /** Names it, as traces and hang reports show it. */
     void name(String name);
 
+    /** Stops framing it while its instance is hidden, and frames it again once shown; work posted to it still runs. */
+    default void suspend(boolean suspended) {
+    }
+
     /** Ends it, with whatever it still holds. */
     void close();
 }

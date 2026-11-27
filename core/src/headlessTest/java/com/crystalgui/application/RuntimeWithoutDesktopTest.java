@@ -49,6 +49,10 @@ public class RuntimeWithoutDesktopTest {
         }
 
         @Override
+        public void hide(Application application) {
+        }
+
+        @Override
         public void activate(Application application) {
         }
 
@@ -121,8 +125,9 @@ public class RuntimeWithoutDesktopTest {
         Assume.assumeNotNull(root);
         Path runtime = Paths.get(root, "core", "src", "main", "java", "com", "crystalgui", "application");
         List<String> offences = new ArrayList<>();
-        try (Stream<Path> files = Files.list(runtime)) {
-            for (Path file : (Iterable<Path>) files::iterator) {
+        // THE WHOLE RUNTIME, its packages too (nav): none of it may name the desktop.
+        try (Stream<Path> files = Files.walk(runtime)) {
+            for (Path file : (Iterable<Path>) files.filter(f -> f.toString().endsWith(".java"))::iterator) {
                 String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
                 if (text.contains("com.crystalgui.desktop")) offences.add(file.getFileName() + " names com.crystalgui.desktop");
                 if (file.getFileName().toString().equals("AppContext.java") && text.matches("(?s).*\\bDesktop\\b.*")) {

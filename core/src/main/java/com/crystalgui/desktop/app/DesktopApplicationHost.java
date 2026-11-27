@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import java.util.function.Consumer;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -86,7 +87,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
          * launch that failed, shown only to say so.
          */
         ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
-                              UIElement content, Presentation presentation, Runnable quit);
+                              UIElement content, Presentation presentation, Runnable quit, Consumer<Boolean> visible,
+                              Runnable evict);
 
         /** Puts the desktop's own screen up: an application moved from a screen to a window is seen there. */
         void showDesktop();
@@ -185,9 +187,11 @@ public final class DesktopApplicationHost implements ApplicationHost {
             // a content's menu bar into the caption.
             AppWindow main = own == null ? openMain(kind, null, spec, content)
                     : own.ask(() -> openMain(kind, own, spec, content));
-            frame = new WindowHost(main, quit, report -> faultBox(own, application, report));
+            frame = new WindowHost(main, quit, report -> faultBox(own, application, report),
+                    visible(application, Presentation.WINDOW));
         } else {
-            frame = screens.show(application, kind, own, content, as, quit);
+            frame = screens.show(application, kind, own, content, as, quit, visible(application, as),
+                    () -> execute(() -> runtime.applications().evict(application)));
         }
         Presentation shownAs = frame.presentation();
         if (own == null) SizeClasses.follow(content, shownAs, kind.compactBelow());
@@ -211,6 +215,20 @@ public final class DesktopApplicationHost implements ApplicationHost {
         AppWindow main = AppWindows.open(desktop, kind, own, spec);
         main.setContent(content);
         return main;
+    }
+
+    /** What a host's frame reports as it hides and shows: the instance's life, on this host's thread. */
+    private Consumer<Boolean> visible(Application application, Presentation as) {
+        return shown -> execute(() -> {
+            if (shown) runtime.applications().shown(application);
+            else runtime.applications().hidden(application, as);
+        });
+    }
+
+    @Override
+    public void hide(Application application) {
+        ApplicationFrame frame = frameOf(application);
+        if (frame != null) frame.hide();
     }
 
     @Override
@@ -243,7 +261,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     public void couldntStart(ApplicationKind kind, @Nullable Presentation as, FaultReport report) {
         // ASKED FOR AS A SCREEN, said in a screen: the desktop's box would be behind no desktop at all.
         if (as != null && as != Presentation.WINDOW && screens != null) {
-            execute(() -> screens.show(null, kind, null, new UIElement(), as, () -> { }).showFault(report));
+            execute(() -> screens.show(null, kind, null, new UIElement(), as, () -> { }, shown -> { }, () -> { }).showFault(report));
             return;
         }
         execute(() -> {

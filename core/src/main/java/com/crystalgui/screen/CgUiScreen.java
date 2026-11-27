@@ -405,6 +405,12 @@ public final class CgUiScreen {
         decideMode(CgScreens.isOpen(OWNER));
     }
 
+    /** A screen gone from the game that the caller keeps itself: never the one covered, so nothing disposes it. */
+    static void gameScreenLeft(ScreenUp screen) {
+        if (gameScreen == screen) gameScreen = null;
+        decideMode(CgScreens.isOpen(OWNER));
+    }
+
     /** The game screen last covered by another screen, kept in case that screen hands it back. */
     @Nullable
     private static ScreenUp covered;
@@ -675,8 +681,8 @@ public final class CgUiScreen {
             @Override
             public ApplicationFrame show(@Nullable Application application, ApplicationKind kind,
                                          @Nullable AppDocument document, UIElement content, Presentation as,
-                                         Runnable quit) {
-                return ApplicationScreen.show(application, kind, document, content, as, quit);
+                                         Runnable quit, Consumer<Boolean> visible, Runnable evict) {
+                return ApplicationScreen.show(application, kind, document, content, as, quit, visible, evict);
             }
 
             @Override

@@ -46,6 +46,8 @@ public final class Preferences {
     /** The desktop's scale, multiplied with the screen's. */
     public static final String DESKTOP_SCALE = "appearance.scale";
     public static final String LOCALE = "appearance.locale";
+    /** Minutes a screen may stay hidden before it opens at its start again; 15 by default. */
+    public static final String IDLE_RESET = "applications.idleResetMinutes";
     /** {@code appearance.zoom.<application id>}: one application's zoom, multiplied with the desktop's scale. */
     public static final String ZOOM_PREFIX = "appearance.zoom.";
     private static final String LEGACY_UI_SCALE = "appearance.uiScale";
@@ -63,6 +65,7 @@ public final class Preferences {
         declare(SCHEME);
         declare(DESKTOP_SCALE);
         declare(LOCALE);
+        declare(IDLE_RESET);
     }
 
     private final Map<String, String> values;
@@ -128,6 +131,17 @@ public final class Preferences {
     }
 
     /** The desktop's scale, on top of the screen's; 1 where the user never chose one. */
+    /** Minutes a hidden screen is kept as it was; past them it opens at its start. 15 by default; 0 or less, never. */
+    public int idleResetMinutes() {
+        String raw = values.get(IDLE_RESET);
+        if (raw == null) return 15;
+        try {
+            return Integer.parseInt(raw.trim());
+        } catch (NumberFormatException bad) {
+            return 15;
+        }
+    }
+
     public float desktopScale() {
         return parse(values.get(DESKTOP_SCALE), 1f);
     }

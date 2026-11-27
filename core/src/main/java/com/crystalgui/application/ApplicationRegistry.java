@@ -375,6 +375,18 @@ public final class ApplicationRegistry {
         refusedForNoServer.remove(kind.id());
         running.add(application);
         kinds.put(application, kind);
+        // BUILT FROM ITS SNAPSHOT, where one was left, before its first frame.
+        String snapshot = snapshots.remove(kind.id());
+        if (snapshot != null && !snapshot.isEmpty()) {
+            AppContext context = madeContext[0];
+            onApplication(application, () -> {
+                try {
+                    InstanceSnapshot.read(application, context, snapshot);
+                } catch (RuntimeException unreadable) {
+                    CrystalGuiCore.LOGGER.warn("[cgui] '{}' opened fresh: its snapshot did not read", kind.id(), unreadable);
+                }
+            });
+        }
         runtime.host().launched(application, document, as, () -> quit(application));
         if (!open.isEmpty()) {
             Runnable hand = () -> {
@@ -460,14 +472,97 @@ public final class ApplicationRegistry {
         forget(application);
     }
 
+    // ── The life of an instance ─────────────────────────────────────────────────────────────────────────────────
+
+    /** Where an instance is in its life, the same in every host. */
+    public enum Life {
+        /** Drawn; its document framed. */
+        SHOWN,
+        /** Put away and kept: no frame, no layout, its document not framed; {@code hidden()} told. */
+        HIDDEN,
+        /** Disposed; the next open is a new instance. */
+        DESTROYED
+    }
+
+    private static final class Lived {
+        Life state = Life.SHOWN;
+        long hiddenAt;
+        @Nullable
+        Presentation hiddenAs;
+    }
+
+    private final Map<Application, Lived> lives = new IdentityHashMap<>();
+
+    /** Where {@code application} is in its life. The host's thread. */
+    public Life lifeOf(Application application) {
+        Lived life = lives.get(application);
+        return life != null ? life.state : running.contains(application) ? Life.SHOWN : Life.DESTROYED;
+    }
+
+    /**
+     * A host put it away, keeping it ({@code as} where it showed): it is told {@code hidden()} and its document is no
+     * longer framed. Nothing when it is not shown. The host's thread.
+     */
+    public void hidden(Application application, Presentation as) {
+        if (!running.contains(application)) return;
+        Lived life = lives.computeIfAbsent(application, a -> new Lived());
+        if (life.state != Life.SHOWN) return;
+        life.state = Life.HIDDEN;
+        life.hiddenAt = runtime.nanos();
+        life.hiddenAs = as;
+        ApplicationDocument document = documentsOf.get(application);
+        onApplication(application, application::hidden);
+        if (document != null) document.suspend(true);
+        writeDown(application, null);
+    }
+
+    /**
+     * A host shows it again: its document framed, and {@code shown()} told. A screen hidden past the idle time is
+     * reset first, unless its kind {@code neverTimesOut()}. Nothing when it is not hidden. The host's thread.
+     */
+    public void shown(Application application) {
+        Lived life = lives.get(application);
+        if (life == null || life.state != Life.HIDDEN) return;
+        life.state = Life.SHOWN;
+        long idle = runtime.idleResetNanos();
+        boolean stale = life.hiddenAs == Presentation.SCREEN && idle > 0L
+                && !kindOf(application).screen().neverTimesOutWhenHidden() && runtime.nanos() - life.hiddenAt > idle;
+        ApplicationDocument document = documentsOf.get(application);
+        if (document != null) document.suspend(false);
+        AppContext context = contextOf(application);
+        onApplication(application, () -> {
+            if (stale) resetNow(application, context);
+            application.shown();
+        });
+    }
+
+    /** Puts {@code application} back where a fresh instance starts. The host's thread. */
+    public void reset(Application application) {
+        AppContext context = contextOf(application);
+        onApplication(application, () -> resetNow(application, context));
+    }
+
+    // On the application's thread
+    private static void resetNow(Application application, @Nullable AppContext context) {
+        if (context != null && context.kind().routes() != null) context.nav().reset();
+        application.reset();
+    }
+
+    /** Runs {@code work} where {@code application} lives: its document's thread, else here. */
+    private void onApplication(Application application, Runnable work) {
+        ApplicationDocument document = documentsOf.get(application);
+        if (document == null) work.run();
+        else document.execute(work);
+    }
+
     // ── The session ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    /** What each application last gave {@code AppContext.saveState}, by kind id; the last session's until then. */
-    private final Map<String, String> states = new ConcurrentHashMap<>();
+    /** The snapshot an instance of each kind left, by kind id: evicted, or running when the last session ended. */
+    private final Map<String, String> snapshots = new ConcurrentHashMap<>();
     /** The applications the last session left running, not yet relaunched. */
     private List<SessionApp> awaiting = List.of();
 
-    /** An application a session left running, and the state it gave. */
+    /** An application a session left running, and its snapshot. */
     public record SessionApp(String id, String state) {
     }
 
@@ -475,7 +570,7 @@ public final class ApplicationRegistry {
     public void expect(List<SessionApp> recorded) {
         awaiting = List.copyOf(recorded);
         for (SessionApp app : recorded) {
-            if (!app.state().isEmpty()) states.put(app.id(), app.state());
+            if (!app.state().isEmpty()) snapshots.put(app.id(), app.state());
         }
     }
 
@@ -502,26 +597,65 @@ public final class ApplicationRegistry {
         }
     }
 
-    /** Records the state {@code kindId}'s application gave. Any thread. */
-    void rememberState(String kindId, String state) {
-        states.put(kindId, state);
-    }
-
-    /** What {@code kindId}'s application last gave {@code saveState}, or null. */
-    @Nullable
-    String stateOf(String kindId) {
-        return states.get(kindId);
-    }
-
-    /** The running applications, one per kind, with their state: what the session records. */
+    /**
+     * The running applications, one per kind, each with its last snapshot: what the session records. The host's
+     * thread, and it never waits on an application: one with a document of its own gives the snapshot it last wrote
+     * and is asked for a fresh one, which saves the session again if it changed.
+     */
     public List<SessionApp> sessionApps() {
         List<SessionApp> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (Application live : running) {
             String id = kindOf(live).id();
-            if (seen.add(id)) out.add(new SessionApp(id, states.getOrDefault(id, "")));
+            if (!seen.add(id)) continue;
+            if (documentsOf.get(live) == null) written.put(live, write(live));
+            else writeDown(live, null);
+            out.add(new SessionApp(id, written.getOrDefault(live, "")));
         }
         return out;
+    }
+
+    /**
+     * Ends a hidden {@code application} to free what it holds, keeping its snapshot: the next open of its kind is
+     * built from it, the same as the instance that went. What a cap of hidden instances does. The host's thread.
+     */
+    public void evict(Application application) {
+        if (!running.contains(application)) return;
+        writeDown(application, snapshot -> {
+            if (!snapshot.isEmpty()) snapshots.put(kindOf(application).id(), snapshot);
+            runtime.host().close(application);
+        });
+    }
+
+    /** Each running instance's last snapshot, written on its own thread: what a session's save reads without waiting. */
+    private final Map<Application, String> written = new IdentityHashMap<>();
+
+    /**
+     * Asks {@code application} to write itself down on its own thread; the text comes back on the host's thread, to
+     * {@code then}, or kept as its last snapshot with the session saved again when it changed. The shell never waits
+     * on an application here: the application may be waiting on the shell.
+     */
+    private void writeDown(Application application, @Nullable Consumer<String> then) {
+        onApplication(application, () -> {
+            String text = write(application);
+            runtime.host().execute(() -> {
+                if (!running.contains(application)) return;
+                String was = written.put(application, text);
+                if (then != null) then.accept(text);
+                else if (!text.equals(was)) onSessionChanged.emit();
+            });
+        });
+    }
+
+    /** {@code application} written down, on its own thread; empty when writing it failed. */
+    private String write(Application application) {
+        try {
+            return InstanceSnapshot.write(application, contextOf(application));
+        } catch (RuntimeException failed) {
+            CrystalGuiCore.LOGGER.error("[cgui] '{}' could not be written down; it will open fresh",
+                    kindOf(application).id(), failed);
+            return "";
+        }
     }
 
     // ── Instances ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -623,6 +757,8 @@ public final class ApplicationRegistry {
         runtime.host().forgotten(application, document);
         if (document != null) document.close();
         kinds.remove(application);
+        lives.remove(application);
+        written.remove(application);
         instances.values().remove(application);
         if (running.remove(application)) onDidChange.emit();
     }

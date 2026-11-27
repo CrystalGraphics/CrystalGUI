@@ -1,5 +1,8 @@
 package com.crystalgui.application.nav;
 
+import com.google.gson.JsonElement;
+import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgraphics.serialization.CgStateMap;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -63,9 +66,12 @@ public final class Navigator extends UIElement implements DataProvider {
     private final NavigationHistory<Entry> history;
     /** The page of each entry still in the history. */
     private final Map<Entry, UIElement> pages = new IdentityHashMap<>();
+    /** Saved state for an entry whose page is not built yet: applied as it is. */
+    private final Map<Entry, CgStateMap<JsonElement>> pending = new IdentityHashMap<>();
     /** What had focus on each page when it was hidden. */
     private final Map<Entry, UIElement> focus = new IdentityHashMap<>();
     private final Map<String, Navigator> nested = new java.util.HashMap<>();
+    private final Object start;
     private final UIElement pageLayer = new UIElement();
     private final UIElement dialogLayer = new UIElement();
     private final List<Dialog> dialogs = new ArrayList<>();
@@ -85,6 +91,7 @@ public final class Navigator extends UIElement implements DataProvider {
         this.app = app;
         this.routes = routes;
         this.parent = parent;
+        this.start = start;
         this.history = new NavigationHistory<>(limit);
         NavCommands.register();
         addClass(CLASS);
@@ -160,6 +167,19 @@ public final class Navigator extends UIElement implements DataProvider {
         return true;
     }
 
+    /**
+     * Back to where it opened: every dialog dismissed, every page dropped, its start shown, built fresh. What an idle
+     * screen and {@code AppContext.reset()} do.
+     */
+    public void reset() {
+        while (!dialogs.isEmpty()) dialogs.get(dialogs.size() - 1).answer(null);
+        for (Navigator inner : nested.values()) inner.reset();
+        shown = null;
+        for (Entry entry : new ArrayList<>(pages.keySet())) drop(entry);
+        history.clear();
+        go(new Entry(start), false);
+    }
+
     /** Shows the page Back left; false with nothing ahead. Escape never goes forward. */
     public boolean forward() {
         Entry leaving = history.current();
@@ -202,6 +222,73 @@ public final class Navigator extends UIElement implements DataProvider {
     @Nullable
     public UIElement page() {
         return shown == null ? null : pages.get(shown);
+    }
+
+    // ── The snapshot ────────────────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Writes its stack: each route a codec can write, with its page's state (built or still pending), and which is
+     * current. Dialogs are not kept. Its document's thread.
+     */
+    public void save(CgStateMap<JsonElement> out) {
+        List<Entry> held = history.entries();
+        Entry current = history.current();
+        List<Object[]> kept = new ArrayList<>();
+        int at = 0;
+        for (Entry entry : held) {
+            Routes.Registered declared = routes.find(entry.route);
+            if (declared == null || declared.encode == null) continue;
+            if (entry == current) at = kept.size();
+            UIElement page = pages.get(entry);
+            CgStateMap<JsonElement> state = page != null ? PageState.save(page) : pending.get(entry);
+            kept.add(new Object[] {declared.key, declared.encode.apply(entry.route), state});
+        }
+        out.putList("stack", kept, (map, one) -> {
+            map.putString("k", (String) one[0]).putString("v", (String) one[1]);
+            @SuppressWarnings("unchecked")
+            CgStateMap<JsonElement> state = (CgStateMap<JsonElement>) one[2];
+            if (state != null && !state.isEmpty()) map.putRaw("state", state.encode());
+        });
+        out.putInt("at", at);
+    }
+
+    /**
+     * Replaces its stack with what {@link #save} wrote: the current page built and given its state, the others as
+     * they are visited. An entry no page declares any more is left out. Its document's thread.
+     */
+    public void restore(CgStateMap<JsonElement> in) {
+        List<Object[]> saved = in.getList("stack", map -> new Object[] {
+                map.getString("k", ""), map.getString("v", ""), map.getRaw("state")});
+        List<Entry> entries = new ArrayList<>();
+        List<JsonElement> states = new ArrayList<>();
+        int at = in.getInt("at", 0), kept = -1;
+        for (int i = 0; i < saved.size(); i++) {
+            Object[] one = saved.get(i);
+            Routes.Registered declared = routes.byKey((String) one[0]);
+            if (declared == null || declared.decode == null) continue;
+            Object route;
+            try {
+                route = declared.decode.apply((String) one[1]);
+            } catch (RuntimeException unreadable) {
+                continue;
+            }
+            if (route == null) continue;
+            entries.add(new Entry(route));
+            states.add((JsonElement) one[2]);
+            if (i <= at) kept = entries.size() - 1;
+        }
+        if (entries.isEmpty()) return;
+        while (!dialogs.isEmpty()) dialogs.get(dialogs.size() - 1).answer(null);
+        if (shown != null) hide(shown);
+        shown = null;
+        for (Entry entry : new ArrayList<>(pages.keySet())) drop(entry);
+        history.clear();
+        for (int i = 0; i < entries.size(); i++) {
+            history.visit(entries.get(i));
+            if (states.get(i) != null) pending.put(entries.get(i), new CgStateMap<>(CgJsonOps.INSTANCE, states.get(i)));
+        }
+        for (int back = entries.size() - 1 - Math.max(0, kept); back > 0; back--) history.back();
+        show(history.current());
     }
 
     // ── Dialogs ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -293,6 +380,8 @@ public final class Navigator extends UIElement implements DataProvider {
             page = build(entry.route);
             if (page == null) page = new UIElement();
             pages.put(entry, page);
+            CgStateMap<JsonElement> saved = pending.remove(entry);
+            if (saved != null) PageState.restore(page, saved);
         }
         shown = entry;
         if (page.parentElement() != pageLayer) pageLayer.append(page);
@@ -341,6 +430,7 @@ public final class Navigator extends UIElement implements DataProvider {
     private void drop(Entry entry) {
         UIElement page = pages.remove(entry);
         focus.remove(entry);
+        pending.remove(entry);
         // ONE ELEMENT MAY BE SEVERAL ROUTES' PAGE (a tabbed panel): it leaves only with the last of them
         if (page != null && !pages.containsValue(page) && page.parentElement() == pageLayer) pageLayer.remove(page);
     }

@@ -77,6 +77,10 @@ public final class AppDocument implements ApplicationDocument {
             return false;
         }
 
+        /** Stops or restarts framing it: its instance hidden or shown. Any thread. */
+        default void suspend(boolean suspended) {
+        }
+
         /** Ends the thread and frees what the document drew with; the host's thread, once. */
         void close();
     }
@@ -482,6 +486,11 @@ public final class AppDocument implements ApplicationDocument {
 
     AppHealth health() {
         return health;
+    }
+
+    @Override
+    public void suspend(boolean suspended) {
+        backend.suspend(suspended);
     }
 
     /** What the application is called in a fault's report. */

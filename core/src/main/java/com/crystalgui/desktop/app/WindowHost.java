@@ -19,9 +19,16 @@ final class WindowHost implements ApplicationFrame {
     /** Let go for another host: its destroy is not the application's quit. */
     private boolean released;
 
-    WindowHost(AppWindow window, Runnable quit, Consumer<FaultReport> fault) {
+    WindowHost(AppWindow window, Runnable quit, Consumer<FaultReport> fault, Consumer<Boolean> visible) {
         this.window = window;
         this.fault = fault;
+        // MINIMISED OR PUT AWAY BY ITS X (hideOnClose) IS HIDDEN; restored is shown. Released, it is another host's.
+        window.frame().onHidden.connect(() -> {
+            if (!released) visible.accept(false);
+        });
+        window.frame().onShown.connect(ignored -> {
+            if (!released) visible.accept(true);
+        });
         // ITS MAIN WINDOW DESTROYED IS THE APPLICATION QUIT: every application gets this here, so none hooks its own.
         window.frame().onDestroyed.connect(() -> {
             if (!released) quit.run();
@@ -51,6 +58,11 @@ final class WindowHost implements ApplicationFrame {
     @Override
     public void close() {
         if (!isClosed()) window.destroy();
+    }
+
+    @Override
+    public void hide() {
+        if (!isClosed()) window.minimise();
     }
 
     @Override

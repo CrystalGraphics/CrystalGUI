@@ -1,5 +1,7 @@
 package com.crystalgui.application;
 
+import com.crystalgui.core.settings.Preferences;
+import java.util.function.LongSupplier;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -128,6 +130,24 @@ public final class ApplicationRuntime {
     }
 
     /** What is installed and what is running. */
+    private volatile LongSupplier clock = System::nanoTime;
+
+    /** Now, in nanoseconds: what an instance's idle time is measured on. */
+    public long nanos() {
+        return clock.getAsLong();
+    }
+
+    /** Measures time on {@code nanos} instead of the system's: a test's fake clock. */
+    public void useClock(LongSupplier nanos) {
+        this.clock = nanos;
+    }
+
+    /** How long a screen may stay hidden before it opens at its start, from the player's preference; 0 for never. */
+    public long idleResetNanos() {
+        int minutes = Preferences.current().idleResetMinutes();
+        return minutes <= 0 ? 0L : minutes * 60_000_000_000L;
+    }
+
     public ApplicationRegistry applications() {
         return applications;
     }

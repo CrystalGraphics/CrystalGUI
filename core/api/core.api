@@ -3080,9 +3080,8 @@ com/crystalgui/application/AppContext
   method public kind ()Lcom/crystalgui/application/ApplicationKind;
   method public nav ()Lcom/crystalgui/application/nav/Navigator;
   method public notifications ()Lcom/crystalgui/core/notify/NotificationService;
-  method public restoreState (Ljava/util/function/Consumer;)Z
+  method public reset ()V
   method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
-  method public saveState (Ljava/lang/String;)V
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public storage ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
@@ -3095,10 +3094,14 @@ com/crystalgui/application/Application
   method public dispose ()V
   method public hidden ()V
   method public open (Lcom/crystalgui/fs/Resource;)Z
+  method public reset ()V
+  method public restore (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public save (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public shown ()V
 com/crystalgui/application/ApplicationDocument
   access public,abstract,interface
   extends java/lang/Object
+  method public suspend (Z)V
   method public,abstract ask (Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public,abstract close ()V
   method public,abstract document ()Lcom/crystalgui/ui/dom/UIDocument;
@@ -3110,6 +3113,7 @@ com/crystalgui/application/ApplicationFrame
   extends java/lang/Object
   method public,abstract activate ()V
   method public,abstract close ()V
+  method public,abstract hide ()V
   method public,abstract isClosed ()Z
   method public,abstract overflowing ()Lcom/crystalgui/ui/dom/UIElement;
   method public,abstract presentation ()Lcom/crystalgui/application/Presentation;
@@ -3123,6 +3127,7 @@ com/crystalgui/application/ApplicationHost
   method public,abstract couldntStart (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/application/Presentation;Lcom/crystalgui/application/FaultReport;)V
   method public,abstract execute (Ljava/lang/Runnable;)V
   method public,abstract forgotten (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;)V
+  method public,abstract hide (Lcom/crystalgui/application/Application;)V
   method public,abstract launched (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;)V
   method public,abstract openDocument (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/ApplicationDocument;
   method public,abstract present (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/Presentation;)V
@@ -3266,9 +3271,11 @@ com/crystalgui/application/ApplicationRegistry
   method public dispose (Lcom/crystalgui/application/Application;)V
   method public documentOf (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/application/ApplicationDocument;
   method public documentOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationDocument;
+  method public evict (Lcom/crystalgui/application/Application;)V
   method public expect (Ljava/util/List;)V
   method public forget (Lcom/crystalgui/application/Application;)V
   method public handlerFor (Lcom/crystalgui/fs/Resource;)Lcom/crystalgui/application/ApplicationKind;
+  method public hidden (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/Presentation;)V
   method public install (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public installPrimary (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/core/dispose/Disposable;
   method public installed ()Ljava/util/List;
@@ -3279,16 +3286,27 @@ com/crystalgui/application/ApplicationRegistry
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;)Lcom/crystalgui/application/Application;
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;Ljava/util/List;)Lcom/crystalgui/application/Application;
   method public launch (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Ljava/util/List;)Lcom/crystalgui/application/Application;
+  method public lifeOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationRegistry$Life;
   method public open (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/Application;
   method public open (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/application/Application;
   method public open (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;)Lcom/crystalgui/application/Application;
   method public openDropped (Lcom/crystalgui/application/Application;Ljava/util/List;)V
   method public primary ()Lcom/crystalgui/application/ApplicationKind;
   method public recordFault (Ljava/lang/String;J)I
+  method public reset (Lcom/crystalgui/application/Application;)V
   method public restoreSession (Lcom/crystalgui/fs/client/WorkspaceClient;)V
   method public running ()Ljava/util/List;
   method public running (Lcom/crystalgui/application/ApplicationKind;)Ljava/util/List;
   method public sessionApps ()Ljava/util/List;
+  method public shown (Lcom/crystalgui/application/Application;)V
+com/crystalgui/application/ApplicationRegistry$Life
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final DESTROYED Lcom/crystalgui/application/ApplicationRegistry$Life;
+  field public,static,final HIDDEN Lcom/crystalgui/application/ApplicationRegistry$Life;
+  field public,static,final SHOWN Lcom/crystalgui/application/ApplicationRegistry$Life;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationRegistry$Life;
+  method public,static values ()[Lcom/crystalgui/application/ApplicationRegistry$Life;
 com/crystalgui/application/ApplicationRegistry$SessionApp
   access public,final,record
   extends java/lang/Record
@@ -3310,10 +3328,13 @@ com/crystalgui/application/ApplicationRuntime
   method public connection ()Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
   method public extensionStore (Ljava/lang/String;)Lcom/crystalgraphics/storage/config/CgConfigStorage;
   method public host ()Lcom/crystalgui/application/ApplicationHost;
+  method public idleResetNanos ()J
+  method public nanos ()J
   method public notifications ()Lcom/crystalgui/core/notify/NotificationService;
   method public reportFailure (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
+  method public useClock (Ljava/util/function/LongSupplier;)V
   method public useConfig (Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useConnection (Ljava/util/function/Supplier;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useHost (Lcom/crystalgui/application/ApplicationHost;)V
@@ -3405,12 +3426,17 @@ com/crystalgui/application/nav/Navigator
   method public parentNavigator ()Lcom/crystalgui/application/nav/Navigator;
   method public push (Ljava/lang/Object;)V
   method public replace (Ljava/lang/Object;)V
+  method public reset ()V
+  method public restore (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public routes ()Ljava/util/List;
+  method public save (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/application/nav/Navigator;
 com/crystalgui/application/nav/Page
   access public,abstract,interface
   extends java/lang/Object
   method public hidden ()V
+  method public restore (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public save (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public shown ()V
 com/crystalgui/application/nav/Route
   access public,final
@@ -3428,6 +3454,7 @@ com/crystalgui/application/nav/Routes
   access public,final
   extends java/lang/Object
   method public <init> ()V
+  method public codec (Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/crystalgui/application/nav/Routes;
   method public once ()Lcom/crystalgui/application/nav/Routes;
   method public page (Ljava/lang/Class;Lcom/crystalgui/application/nav/Routes$Factory;)Lcom/crystalgui/application/nav/Routes;
   method public page (Ljava/lang/String;Ljava/util/function/Function;)Lcom/crystalgui/application/nav/Routes;
@@ -4819,6 +4846,7 @@ com/crystalgui/core/settings/Preferences
   access public,final
   extends java/lang/Object
   field public,static,final DESKTOP_SCALE Ljava/lang/String;
+  field public,static,final IDLE_RESET Ljava/lang/String;
   field public,static,final LOCALE Ljava/lang/String;
   field public,static,final PUBLISHED Lcom/crystalgui/core/async/Published;
   field public,static,final SCHEME Ljava/lang/String;
@@ -4826,6 +4854,7 @@ com/crystalgui/core/settings/Preferences
   field public,static,final ZOOM_PREFIX Ljava/lang/String;
   method public asMap ()Ljava/util/Map;
   method public desktopScale ()F
+  method public idleResetMinutes ()I
   method public keymap ()Ljava/util/Map;
   method public locale ()Ljava/util/Locale;
   method public raw (Ljava/lang/String;)Ljava/lang/String;
@@ -5472,6 +5501,7 @@ com/crystalgui/desktop/app/AppDocument
   method public removeClient (Lcom/crystalgui/desktop/app/ClientRoot;)V
   method public run (Ljava/lang/Runnable;)V
   method public showPopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public suspend (Z)V
   method public windowDeviceHeight ()F
   method public windowDeviceWidth ()F
   method public windowHeight ()F
@@ -5487,6 +5517,7 @@ com/crystalgui/desktop/app/AppDocument$Backend
   method public interrupt ()V
   method public runningThread ()Ljava/lang/Thread;
   method public stopped ()Z
+  method public suspend (Z)V
   method public,abstract close ()V
 com/crystalgui/desktop/app/AppDocuments
   access public,abstract,interface
@@ -5580,6 +5611,7 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public desktop ()Lcom/crystalgui/desktop/Desktop;
   method public execute (Ljava/lang/Runnable;)V
   method public forgotten (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;)V
+  method public hide (Lcom/crystalgui/application/Application;)V
   method public launchInStartingWindow (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)V
   method public launched (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationDocument;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;)V
   method public openDocument (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/ApplicationDocument;
@@ -5597,7 +5629,7 @@ com/crystalgui/desktop/app/DesktopApplicationHost$Releasable
 com/crystalgui/desktop/app/DesktopApplicationHost$Screens
   access public,abstract,interface
   extends java/lang/Object
-  method public,abstract show (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/desktop/app/AppDocument;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;)Lcom/crystalgui/application/ApplicationFrame;
+  method public,abstract show (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/desktop/app/AppDocument;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/application/Presentation;Ljava/lang/Runnable;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Lcom/crystalgui/application/ApplicationFrame;
   method public,abstract showDesktop ()V
 com/crystalgui/desktop/app/FloatSpace
   access public,final
@@ -6391,6 +6423,9 @@ com/crystalgui/desktop/window/WindowRegistry
   method public moveInTaskbar (Lcom/crystalgui/desktop/window/WindowFrame;Lcom/crystalgui/desktop/window/WindowFrame;)V
   method public mruOrder ()Ljava/util/List;
   method public opened (Lcom/crystalgui/desktop/window/WindowFrame;)V
+  method public release (Lcom/crystalgui/desktop/window/WindowRegistry$Retained;)V
+  method public retain (Lcom/crystalgui/desktop/window/WindowRegistry$Retained;)V
+  method public retained ()Ljava/util/List;
   method public setHiddenCap (I)V
   method public size ()I
   method public switcherOrder ()Ljava/util/List;
@@ -6398,6 +6433,11 @@ com/crystalgui/desktop/window/WindowRegistry
   method public taskbarOrder ()Ljava/util/List;
   method public windows ()Ljava/util/List;
   method public withdrawn (Lcom/crystalgui/desktop/window/WindowFrame;)V
+com/crystalgui/desktop/window/WindowRegistry$Retained
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract canDiscard ()Z
+  method public,abstract evict ()V
 com/crystalgui/document/AbstractDocumentModel
   access public,abstract
   extends java/lang/Object
@@ -13874,6 +13914,11 @@ com/crystalgui/ui/contract/StateTypes
   method public,static intArrayUnder (Ljava/lang/String;)Lcom/crystalgui/ui/contract/StateType;
   method public,static keyword (Ljava/lang/Class;)Lcom/crystalgui/ui/contract/StateType;
   method public,static stringListUnder (Ljava/lang/String;)Lcom/crystalgui/ui/contract/StateType;
+com/crystalgui/ui/contract/ViewState
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract restoreView (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public,abstract saveView (Lcom/crystalgraphics/serialization/CgStateMap;)V
 com/crystalgui/ui/contract/WidgetContract
   access public,final
   extends java/lang/Object
@@ -18687,6 +18732,7 @@ com/crystalgui/widget/scroll/ScrollerView
   field public,static,final SCROLL_VIEW_CLASS Ljava/lang/String;
   field public,static,final V_GUTTER_CLASS Ljava/lang/String;
   field public,static,final V_SCROLLER_PART Ljava/lang/String;
+  implements com/crystalgui/ui/contract/ViewState
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method protected connected ()V
   method protected,final setContentScrollExempt (Z)V
@@ -18696,6 +18742,8 @@ com/crystalgui/widget/scroll/ScrollerView
   method public horizontalScroller ()Lcom/crystalgui/widget/scroll/Scroller;
   method public isScrollbarsVisible ()Z
   method public refreshScrollers ()V
+  method public restoreView (Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public saveView (Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public setFitsCrossAxis (Z)Lcom/crystalgui/widget/scroll/ScrollerView;
   method public setFitsMainAxis (Z)Lcom/crystalgui/widget/scroll/ScrollerView;
   method public setScroll (FF)Lcom/crystalgui/widget/scroll/ScrollerView;

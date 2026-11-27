@@ -1,7 +1,6 @@
 package com.crystalgui.application;
 
 import java.nio.file.Path;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -147,31 +146,17 @@ public final class AppContext {
     }
 
     /**
-     * Gives the runtime the state this application wants back after a restart; call it when the state changes. Any
-     * thread. The last string wins; a restart with none starts clean.
+     * Puts it back where a fresh instance starts: its navigator at its start, its pages rebuilt, and
+     * {@link Application#reset()} told. Any thread.
      *
      * <pre>{@code
-     * context.saveState(layout.toJson());
+     * newGame.onPressed.connect(app::reset);
      * }</pre>
      */
-    public void saveState(String state) {
-        runtime.applications().rememberState(kind.id(), state);
-        runtime.host().execute(() -> runtime.applications().onSessionChanged.emit());
-    }
-
-    /**
-     * Hands {@code apply} the state the last session left, if there was one, before the application's first frame.
-     *
-     * <pre>{@code
-     * context.restoreState(json -> layout.load(json));    // in the constructor
-     * }</pre>
-     *
-     * @return whether there was state to apply
-     */
-    public boolean restoreState(Consumer<String> apply) {
-        String state = runtime.applications().stateOf(kind.id());
-        if (state == null || state.isEmpty()) return false;
-        apply.accept(state);
-        return true;
+    public void reset() {
+        runtime.host().execute(() -> {
+            Application application = runtime.applications().applicationOf(this);
+            if (application != null) runtime.applications().reset(application);
+        });
     }
 }

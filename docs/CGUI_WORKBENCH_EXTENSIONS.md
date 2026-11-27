@@ -694,6 +694,38 @@ TRADER.open().at(new Offer(3)).show().then(view -> view.execute(() -> view.nav()
 - `AppContext.of(element)` finds the application from any element in it, so a component in any page needs nothing
   passed to it. `Navigator.of(element)` finds the innermost navigator; `nested(name, start)` is a tab's own stack.
 
+### Its life: shown, hidden, destroyed
+
+An instance is shown, hidden or destroyed, the same in every host, and hears `shown()` and `hidden()` on each change:
+
+| | hides it | destroys it |
+|---|---|---|
+| a window | minimise; its X under `window(w -> w.hideOnClose())` | its X (the default) |
+| a screen | the player's close | its close under `screen(s -> s.destroyOnClose())` |
+| the HUD | toggled off | removed |
+
+- Hidden, it runs no frame and lays nothing out; work of its own outside its document (a world tick) follows
+  `hidden()` and `shown()`, and a clock it keeps is never handed the hidden time.
+- A screen hidden longer than the player's idle time (15 minutes, `Preferences.IDLE_RESET`) opens at its start again,
+  unless `screen(s -> s.neverTimesOut())`; nothing else resets it, not a change of world, server or dimension.
+  `app.reset()` is the author's own, and `Application.reset()` is told either way.
+- Hidden instances share the desktop's one cap (8): past it, the least recently used is evicted and rebuilt from its
+  snapshot when opened again. The same snapshot brings an application back after a restart:
+
+```java
+// its navigator's stack, each page's widgets with an id (text, a selected tab, a scroll), kept by themselves
+.routes(r -> r.page("offers", OffersView::new)
+        .page(Offer.class, (app, offer) -> new OfferView(app, offer)).codec(o -> "" + o.index(), s -> new Offer(Integer.parseInt(s))))
+
+// what else it needs back
+@Override public void save(CgStateMap<?> out) { out.putString("filter", filter.getText()); }
+@Override public void restore(CgStateMap<?> in) { filter.setText(in.getString("filter", "")); }
+```
+
+- A route an enum or a name is kept by itself; any other needs `.codec(...)`, or it is left out of the snapshot.
+- A page's own state beyond its widgets goes in `Page.save` and `Page.restore`; a widget keeping how it is looked at
+  implements `ViewState`.
+
 Offer it to every desktop by listing it in your jar's plug-in:
 
 ```java

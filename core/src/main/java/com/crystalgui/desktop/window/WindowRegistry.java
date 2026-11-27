@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.window;
 
+import java.util.IdentityHashMap;
 import com.crystalgui.application.ApplicationKind;
 import java.util.Map;
 import java.util.LinkedHashMap;
@@ -65,6 +66,23 @@ public final class WindowRegistry {
     private final List<WindowFrame> mru = new ArrayList<>();
 
     private int hiddenCap = DEFAULT_HIDDEN_CAP;
+
+    /**
+     * Something hidden that is not a window and counts against the same cap: an application shown as a screen or on
+     * the HUD, put away.
+     */
+    public interface Retained {
+        /** Whether it may go now; one with unsaved work answers no, as a window's discard guard does. */
+        boolean canDiscard();
+
+        /** The cap ran out: free it, keeping what brings it back. */
+        void evict();
+    }
+
+    private final List<Retained> retained = new ArrayList<>();
+    /** When each window was last activated and each retained entry put away: the cap's order, least recent first. */
+    private final Map<Object, Long> lastUsed = new IdentityHashMap<>();
+    private long uses;
 
     /**
      * <b>Every</b> live window in open order, visible or hidden — tool windows included.
@@ -180,6 +198,25 @@ public final class WindowRegistry {
         return hiddenCap;
     }
 
+    /** Counts {@code entry} as hidden, the most recent, and evicts past the cap. Once each; {@link #release} ends it. */
+    public void retain(Retained entry) {
+        if (retained.contains(entry)) return;
+        retained.add(entry);
+        lastUsed.put(entry, ++uses);
+        evictIfNeeded();
+    }
+
+    /** {@code entry} is shown again, or gone: no longer counted. */
+    public void release(Retained entry) {
+        retained.remove(entry);
+        lastUsed.remove(entry);
+    }
+
+    /** The retained entries, least recently put away first. */
+    public List<Retained> retained() {
+        return new ArrayList<>(retained);
+    }
+
     // ── What the desktop tells it ───────────────────────────────────────────
 
     public void opened(WindowFrame frame) {
@@ -195,6 +232,7 @@ public final class WindowRegistry {
 
     public void activated(WindowFrame frame) {
         if (!live.contains(frame)) return;
+        lastUsed.put(frame, ++uses);
         mru.remove(frame);
         mru.add(0, frame);
         changed();
@@ -209,6 +247,7 @@ public final class WindowRegistry {
     public void withdrawn(WindowFrame frame) {
         live.remove(frame);
         mru.remove(frame);
+        lastUsed.remove(frame);
         try {
             changed();
         } catch (RuntimeException ignored) {
@@ -219,6 +258,7 @@ public final class WindowRegistry {
     void destroyed(WindowFrame frame) {
         live.remove(frame);
         mru.remove(frame);
+        lastUsed.remove(frame);
         changed();
     }
 
@@ -282,17 +322,29 @@ public final class WindowRegistry {
      * window at all.</p>
      */
     public void evictIfNeeded() {
-        List<WindowFrame> hidden = hidden();
-        if (hidden.size() <= hiddenCap) return;
+        List<Object> candidates = new ArrayList<>(hidden());
+        candidates.addAll(retained);
+        if (candidates.size() <= hiddenCap) return;
 
-        List<WindowFrame> leastRecentFirst = new ArrayList<>(hidden);
-        // Sorted by MRU position descending -- indexOf is O(n) over a list of windows, which is the size
-        // this whole class is written for.
-        leastRecentFirst.sort((a, b) -> Integer.compare(mru.indexOf(b), mru.indexOf(a)));
+        // LEAST RECENTLY USED FIRST, windows and retained entries on one clock: a window never activated is oldest,
+        // then the MRU's own order (activation stamps it), with a retained entry stamped as it was put away.
+        candidates.sort((a, b) -> {
+            int byUse = Long.compare(lastUsed.getOrDefault(a, 0L), lastUsed.getOrDefault(b, 0L));
+            if (byUse != 0 || !(a instanceof WindowFrame fa) || !(b instanceof WindowFrame fb)) return byUse;
+            return Integer.compare(mru.indexOf(fb), mru.indexOf(fa));
+        });
 
-        int over = hidden.size() - hiddenCap;
-        for (WindowFrame frame : leastRecentFirst) {
+        int over = candidates.size() - hiddenCap;
+        for (Object candidate : candidates) {
             if (over <= 0) break;
+            if (candidate instanceof Retained entry) {
+                if (!entry.canDiscard()) continue;
+                release(entry);
+                entry.evict();
+                over--;
+                continue;
+            }
+            WindowFrame frame = (WindowFrame) candidate;
             // DIRTY WORK IS NEVER DISCARDED SILENTLY. The guard is the content's answer, and it is the
             // same one a close asks -- so a window that would refuse to close also refuses to evaporate
             // while nobody is looking. It stays over the cap, which is the honest outcome: the cap is a

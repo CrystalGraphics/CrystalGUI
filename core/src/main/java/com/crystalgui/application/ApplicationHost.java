@@ -42,6 +42,9 @@ public interface ApplicationHost {
     /** Ends {@code application} as its host's close gesture does. */
     void close(Application application);
 
+    /** Puts {@code application} away, kept, as its host's hiding gesture does; {@link #activate} shows it again. */
+    void hide(Application application);
+
     /** {@code application} is off the list: what the host still shows for it goes. */
     void forgotten(Application application, @Nullable ApplicationDocument document);
 
@@ -75,6 +78,10 @@ public interface ApplicationHost {
 
         @Override
         public void activate(Application application) {
+        }
+
+        @Override
+        public void hide(Application application) {
         }
 
         @Override

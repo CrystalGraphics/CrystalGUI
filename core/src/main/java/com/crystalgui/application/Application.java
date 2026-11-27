@@ -2,6 +2,7 @@ package com.crystalgui.application;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
@@ -58,6 +59,29 @@ public interface Application extends Disposable {
 
     /** Its host hid it: minimised, or its screen closed while it is kept. */
     default void hidden() {
+    }
+
+    /**
+     * Its own state back to where a fresh instance starts: told after its navigator went back to its start, when a
+     * screen was hidden past the idle time or {@code AppContext.reset()} was called. Its document's thread.
+     */
+    default void reset() {
+    }
+
+    /**
+     * Writes what it needs back when it is built again, after an eviction or a restart; its navigator's pages are
+     * written on their own. Its document's thread.
+     *
+     * <pre>{@code
+     * @Override public void save(CgStateMap<?> out) { out.putString("filter", filter.getText()); }
+     * @Override public void restore(CgStateMap<?> in) { filter.setText(in.getString("filter", "")); }
+     * }</pre>
+     */
+    default void save(CgStateMap<?> out) {
+    }
+
+    /** Takes back what {@link #save} wrote, before its first frame. Its document's thread. */
+    default void restore(CgStateMap<?> in) {
     }
 
     @Override
