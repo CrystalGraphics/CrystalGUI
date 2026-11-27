@@ -19,6 +19,9 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIDocument;
+import java.util.concurrent.Executor;
+import java.util.Objects;
+import com.crystalgraphics.job.CgHostThread;
 
 /**
  * Where applications live on a client, apart from where they are shown: the kinds and running instances
@@ -278,6 +281,22 @@ public final class ApplicationRuntime {
     }
 
     /** Tells this runtime which connection its host is on. Asked at each use, since a host rebinds it on reconnect. */
+    /**
+     * Where work that touches networked objects runs: the client thread, unless named. A test rig, whose clients run
+     * on its own thread, names that.
+     */
+    public ApplicationRuntime useClientThread(Executor thread) {
+        this.clientThread = Objects.requireNonNull(thread, "thread");
+        return this;
+    }
+
+    /** @see #useClientThread */
+    public Executor clientThread() {
+        return clientThread;
+    }
+
+    private volatile Executor clientThread = CgHostThread.CLIENT::run;
+
     public ApplicationRuntime useConnection(@Nullable Supplier<CgProtocolConnection<Object>> connected) {
         this.connection = connected;
         return this;

@@ -1,12 +1,14 @@
-package com.crystalgui.net.window;
+package com.crystalgui.application.session;
 
 import javax.annotation.Nullable;
 
 /**
- * <b>Why a window ended</b>, and the same answer on both sides of the wire.
+ * <b>Why an application's session ended</b>, and the same answer on both sides of the wire.
  *
- * <p>Top-level rather than nested in {@code ServerWindow}, because a CLIENT panel is told it too and a
- * client naming a server class to hear about its own teardown is backwards.</p>
+ * <pre>{@code
+ * session.onClosed(reason -> { if (reason == CloseReason.CONNECTION_LOST) saveForLater(); });
+ * session.close(CloseReason.SERVER);
+ * }</pre>
  *
  * <p>It used to differ per side, and the old javadoc said so outright: the server was handed a reason
  * NAME and the client "the detail string the wire carried". So the same panel class, asked the same
@@ -19,10 +21,16 @@ public enum CloseReason {
         SERVER,
         /** The user closed the frame. {@code ui/close}, the direction that used to be missing. */
         CLIENT,
-        /** {@link Networked#stillValid} answered false. */
+        /** Its {@code stillValid} answered false. */
         NOT_VALID,
         /** The peer went away: a logout, a kick, a server stop. Nothing was sent; nobody was there. */
         CONNECTION_LOST,
+        /** The player's client cannot show the kind: answered at once, by the client. */
+        UNSUPPORTED,
+        /** An open was refused: by the kind's {@code onAsk}, or under a floor the mod named. */
+        REFUSED,
+        /** Its state never arrived on the client: the error was shown and it closed. */
+        NOT_ARRIVED,
 
     /**
      * The CLIENT discarded it to stay under its retention cap — nobody asked for it.

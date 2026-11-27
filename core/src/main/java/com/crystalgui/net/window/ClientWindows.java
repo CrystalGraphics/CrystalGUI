@@ -1,5 +1,6 @@
 package com.crystalgui.net.window;
 
+import com.crystalgui.application.session.CloseReason;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;

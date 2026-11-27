@@ -26,6 +26,14 @@ import com.crystalgui.document.DocumentKind;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.application.session.AppSession;
+import com.crystalgui.application.session.ClientSessions;
+import com.crystalgui.application.session.KindHandlers;
+import com.crystalgraphics.net.CgNetwork;
+import com.crystalgraphics.net.protocol.CgProtocolConnection;
+import com.crystalgui.core.notify.Notification;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 /**
  * An application's declaration: what it is called, what it shows, what it opens and how each host treats it, all
@@ -89,6 +97,8 @@ public final class ApplicationKind {
     private final List<Setting<?>> settings;
     private final List<KindCommand> commands;
     private final List<StateKey<?>> states;
+    private final List<CgNetType<?>> perPlayer;
+    private final Map<String, Integer> floors;
     private final float compactBelow;
     @Nullable
     private final Routes routes;
@@ -114,6 +124,8 @@ public final class ApplicationKind {
         this.settings = List.copyOf(b.settings);
         this.commands = List.copyOf(b.commands);
         this.states = List.copyOf(b.states);
+        this.perPlayer = List.copyOf(b.perPlayer);
+        this.floors = Map.copyOf(b.floors);
         this.compactBelow = b.compactBelow;
         this.routes = b.routes;
         this.start = b.start;
@@ -255,6 +267,92 @@ public final class ApplicationKind {
      * Trader.KIND.open().as(Presentation.WINDOW).show();      // on the desktop
      * }</pre>
      */
+    /** Its per-player states: one object each session spawns on its player, theirs alone. @see Builder#perPlayer */
+    public List<CgNetType<?>> perPlayer() {
+        return perPlayer;
+    }
+
+    /** The versions a client must have, by namespace, for the server to open it there. @see Builder#floor */
+    public Map<String, Integer> floors() {
+        return floors;
+    }
+
+    /**
+     * Server: opens it for {@code player} (a platform player, its {@code UUID} or its {@code CgPeer}), until
+     * {@code show()}, which answers the {@link AppSession}.
+     *
+     * <pre>{@code
+     * AppSession session = Shop.KIND.open(player).on(Shop.STOCK, stock).at("buy").show();
+     * Pet.KIND.open(player).on(petObject).stillValid(() -> pet.isAlive()).show();
+     * }</pre>
+     */
+    public AppSession.Opening open(Object player) {
+        return new AppSession.Opening(this, player);
+    }
+
+    /**
+     * Server: answers a client's {@code KIND.open().show()}, by opening it or refusing; with none, every ask is refused.
+     *
+     * <pre>{@code
+     * Shop.KIND.onAsk(ask -> ask.open().on(Shop.STOCK, stockFor(ask.player())).show());
+     * }</pre>
+     */
+    public ApplicationKind onAsk(Consumer<AppSession.Ask> handler) {
+        KindHandlers.of(this).onAsk(handler);
+        return this;
+    }
+
+    /** Server: {@code handler} with each session as it opens, before its client is told: where a mod adds its state. */
+    public ApplicationKind onOpen(Consumer<AppSession> handler) {
+        KindHandlers.of(this).onOpen(handler);
+        return this;
+    }
+
+    /**
+     * Server: answers the by-name call {@code name} ({@code app.call(name, ...)} on the client). A name with no handler
+     * is refused, and logged once on each side.
+     *
+     * <pre>{@code
+     * Machine.KIND.onCall("machine/search", (session, payload, reply) ->
+     *         reply.ok(out -> out.putInt("found", search(payload.getString("text", "")))));
+     * }</pre>
+     */
+    public ApplicationKind onCall(String name, AppSession.CallHandler handler) {
+        KindHandlers.of(this).onCall(name, handler);
+        return this;
+    }
+
+    /** Server: hears the by-name notice {@code name} ({@code app.notify(name, ...)} on the client). */
+    public ApplicationKind onNotify(String name, AppSession.NotifyHandler handler) {
+        KindHandlers.of(this).onNotify(name, handler);
+        return this;
+    }
+
+    /**
+     * Server: whether {@code player}'s client can show it: it greeted with CrystalGUI, meets the kind's floors, and has
+     * not answered an open of it {@code UNSUPPORTED} on this connection.
+     */
+    public boolean availableTo(Object player) {
+        CgProtocolConnection<Object> connection = CgNetwork.forPlayer(AppSession.idOf(player));
+        if (connection == null || CgNetwork.helloVersion(connection, "crystalgui") < 0) return false;
+        for (Map.Entry<String, Integer> floor : floors.entrySet()) {
+            if (CgNetwork.helloVersion(connection, floor.getKey()) < floor.getValue()) return false;
+        }
+        return AppSession.Notice.supported(connection, this);
+    }
+
+    /**
+     * Server: a toast for {@code player} with no session open; its action opens the kind, at {@link AppSession.Notice#at}
+     * where one is given. Sent at the next tick.
+     *
+     * <pre>{@code
+     * Mail.KIND.notifyUser(player, Notification.Severity.INFO, "mymod.mail.new", sender).at("inbox");
+     * }</pre>
+     */
+    public AppSession.Notice notifyUser(Object player, Notification.Severity severity, String key, String... args) {
+        return new AppSession.Notice(this, player, severity, key, args);
+    }
+
     public Opening open() {
         return new Opening(this);
     }
@@ -308,6 +406,19 @@ public final class ApplicationKind {
 
         /** The host's thread: opens it, and the reply hears of any failure, so a caller is never left waiting. */
         private void openOn(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
+            // ITS STATE IS THE SERVER'S: the server opens it, through the kind's onAsk
+            CgProtocolConnection<Object> connection = kind.states().isEmpty() ? null : ClientSessions.connectionOf(runtime);
+            if (connection != null) {
+                String route = at == null ? "" : at.toString();
+                runtime.clientThread().execute(() -> ClientSessions.of(connection).ask(kind, route, where)
+                        .then(app -> runtime.host().execute(() -> {
+                            AppContext context = runtime.applications().contextOf(app);
+                            if (context == null) reply.fail(CgReplyError.failed(new IllegalStateException("'" + kind.id() + "' did not open")));
+                            else reply.resolve(new ApplicationView(context, app, runtime.applications().documentOf(app)));
+                        }))
+                        .onError(reply::fail));
+                return;
+            }
             try {
                 opened(runtime, runtime.applications().open(kind, runtime.workspace(), where), reply);
             } catch (RuntimeException | LinkageError failed) {
@@ -390,6 +501,8 @@ public final class ApplicationKind {
         private final List<Setting<?>> settings = new ArrayList<>();
         private final List<KindCommand> commands = new ArrayList<>();
         private final List<StateKey<?>> states = new ArrayList<>();
+        private final List<CgNetType<?>> perPlayer = new ArrayList<>();
+        private final Map<String, Integer> floors = new LinkedHashMap<>();
         private float compactBelow;
         @Nullable
         private Routes routes;
@@ -455,6 +568,29 @@ public final class ApplicationKind {
                 if (held.name().equals(key.name())) throw new IllegalArgumentException(id + " holds a state named '" + key.name() + "' already");
             }
             states.add(key);
+            return this;
+        }
+
+        /**
+         * State the server keeps about one player's view (a page, a chosen offer): each session spawns one object of
+         * {@code type} on its player, theirs alone, for the session's life. Read as {@code app.state(type)} and
+         * {@code session.state(type)}. A type defined from a codec with a factory.
+         *
+         * <pre>{@code
+         * .perPlayer(TraderApp.CHOICE)
+         * }</pre>
+         */
+        public Builder perPlayer(CgNetType<?> type) {
+            perPlayer.add(type);
+            return state(type);
+        }
+
+        /**
+         * Opens it only on a client with {@code namespace} at {@code version} or newer; an older one is refused, both
+         * versions named. The only refusal a server makes by version.
+         */
+        public Builder floor(String namespace, int version) {
+            floors.put(namespace, version);
             return this;
         }
 

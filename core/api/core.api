@@ -691,7 +691,7 @@ com/crystalgui/app/machine/ui/EnginePanel
   method public <init> ()V
   method public build (Lcom/crystalgui/app/machine/EngineModel;)V
   method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public closed (Lcom/crystalgui/net/window/CloseReason;)V
+  method public closed (Lcom/crystalgui/application/session/CloseReason;)V
   method public onRestarted (Ljava/lang/Runnable;)Lcom/crystalgui/app/machine/ui/EnginePanel;
   method public serve (Lcom/crystalgui/app/machine/EngineModel;Lcom/crystalgui/net/window/ServerScope;)V
 com/crystalgui/app/machine/ui/MachinePanel
@@ -719,7 +719,7 @@ com/crystalgui/app/machine/ui/MachinePanel
   method public <init> ()V
   method public build (Lcom/crystalgui/app/machine/MachineModel;)V
   method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public closed (Lcom/crystalgui/net/window/CloseReason;)V
+  method public closed (Lcom/crystalgui/application/session/CloseReason;)V
   method public key (Lcom/crystalgui/app/machine/MachineModel;)Ljava/lang/String;
   method public serve (Lcom/crystalgui/app/machine/MachineModel;Lcom/crystalgui/net/window/ServerScope;)V
   method public title (Lcom/crystalgui/app/machine/MachineModel;)Ljava/lang/String;
@@ -3076,10 +3076,13 @@ com/crystalgui/application/AppContext
   extends java/lang/Object
   field public,static,final DATA_KEY Lcom/crystalgui/core/data/DataKey;
   method public cache ()Ljava/nio/file/Path;
+  method public call (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgraphics/job/reply/CgReply;
   method public close ()V
   method public kind ()Lcom/crystalgui/application/ApplicationKind;
   method public nav ()Lcom/crystalgui/application/nav/Navigator;
   method public notifications ()Lcom/crystalgui/core/notify/NotificationService;
+  method public notify (Ljava/lang/String;Ljava/util/function/Consumer;)V
+  method public onNotify (Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public reset ()V
   method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
@@ -3141,10 +3144,12 @@ com/crystalgui/application/ApplicationKind
   access public,final
   extends java/lang/Object
   field public,static,final DATA_KEY Lcom/crystalgui/core/data/DataKey;
+  method public availableTo (Ljava/lang/Object;)Z
   method public commands ()Ljava/util/List;
   method public compactBelow ()F
   method public displayName ()Ljava/lang/String;
   method public factory ()Ljava/util/function/Function;
+  method public floors ()Ljava/util/Map;
   method public handles (Lcom/crystalgui/fs/Resource;)Z
   method public hud ()Lcom/crystalgui/application/ApplicationKind$Hud;
   method public icon ()Ljava/lang/String;
@@ -3153,7 +3158,14 @@ com/crystalgui/application/ApplicationKind
   method public isSingleInstance ()Z
   method public keywordList ()Ljava/util/List;
   method public makeLoadingView ()Lcom/crystalgui/ui/dom/UIElement;
+  method public notifyUser (Ljava/lang/Object;Lcom/crystalgui/core/notify/Notification$Severity;Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/application/session/AppSession$Notice;
+  method public onAsk (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind;
+  method public onCall (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CallHandler;)Lcom/crystalgui/application/ApplicationKind;
+  method public onNotify (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$NotifyHandler;)Lcom/crystalgui/application/ApplicationKind;
+  method public onOpen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind;
   method public open ()Lcom/crystalgui/application/ApplicationKind$Opening;
+  method public open (Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public perPlayer ()Ljava/util/List;
   method public presents ()Lcom/crystalgui/application/Presentation;
   method public requiresConnection ()Z
   method public routes ()Lcom/crystalgui/application/nav/Routes;
@@ -3176,6 +3188,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public commands (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public compactBelow (F)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public content (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public floor (Ljava/lang/String;I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public historyLimit (I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public hud (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3185,6 +3198,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public multiInstance ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public needs (Ljava/lang/Class;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public opens ([Lcom/crystalgui/document/DocumentKind$Matcher;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public perPlayer (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public presents (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public preventPinning ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public routes (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3333,6 +3347,7 @@ com/crystalgui/application/ApplicationRuntime
   method public applications ()Lcom/crystalgui/application/ApplicationRegistry;
   method public attach (Lcom/crystalgui/ui/dom/UIDocument;)V
   method public cacheRoot ()Ljava/nio/file/Path;
+  method public clientThread ()Ljava/util/concurrent/Executor;
   method public config ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
   method public connection ()Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
   method public extensionStore (Ljava/lang/String;)Lcom/crystalgraphics/storage/config/CgConfigStorage;
@@ -3343,6 +3358,7 @@ com/crystalgui/application/ApplicationRuntime
   method public reportFailure (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
+  method public useClientThread (Ljava/util/concurrent/Executor;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useClock (Ljava/util/function/LongSupplier;)V
   method public useConfig (Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/application/ApplicationRuntime;
   method public useConnection (Ljava/util/function/Supplier;)Lcom/crystalgui/application/ApplicationRuntime;
@@ -3471,6 +3487,130 @@ com/crystalgui/application/nav/Routes$Factory
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract build (Lcom/crystalgui/application/AppContext;Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/application/session/AppSession
+  access public,final
+  extends java/lang/Object
+  method public close (Lcom/crystalgui/application/session/CloseReason;)V
+  method public closedAs ()Lcom/crystalgui/application/session/CloseReason;
+  method public id ()I
+  method public isOpen ()Z
+  method public kind ()Lcom/crystalgui/application/ApplicationKind;
+  method public navigate (Ljava/lang/String;)V
+  method public notify (Ljava/lang/String;Ljava/util/function/Consumer;)V
+  method public notifyUser (Lcom/crystalgui/core/notify/Notification$Severity;Ljava/lang/String;[Ljava/lang/String;)V
+  method public object (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgraphics/net/object/CgNetObject;
+  method public on (Lcom/crystalgraphics/net/object/CgNetObject;)Lcom/crystalgui/application/session/AppSession;
+  method public on (Lcom/crystalgui/application/state/StateKey;Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession;
+  method public onClosed (Ljava/util/function/Consumer;)Lcom/crystalgui/application/session/AppSession;
+  method public player ()Ljava/util/UUID;
+  method public state (Lcom/crystalgraphics/net/object/CgNetType;)Ljava/lang/Object;
+  method public state (Lcom/crystalgui/application/state/StateKey;)Ljava/lang/Object;
+  method public,static declare ()V
+  method public,static idOf (Ljava/lang/Object;)Ljava/util/UUID;
+com/crystalgui/application/session/AppSession$Ask
+  access public,final
+  extends java/lang/Object
+  method public open ()Lcom/crystalgui/application/session/AppSession$Opening;
+  method public player ()Lcom/crystalgraphics/net/CgPeer;
+  method public refuse (Ljava/lang/String;)V
+  method public route ()Ljava/lang/String;
+com/crystalgui/application/session/AppSession$CallHandler
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract call (Lcom/crystalgui/application/session/AppSession;Lcom/crystalgraphics/serialization/CgStateMap;Lcom/crystalgui/application/session/AppSession$Reply;)V
+com/crystalgui/application/session/AppSession$Notice
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/Object;Lcom/crystalgui/core/notify/Notification$Severity;Ljava/lang/String;[Ljava/lang/String;)V
+  method public at (Ljava/lang/String;)Lcom/crystalgui/application/session/AppSession$Notice;
+  method public,static supported (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;Lcom/crystalgui/application/ApplicationKind;)Z
+com/crystalgui/application/session/AppSession$NotifyHandler
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract notify (Lcom/crystalgui/application/session/AppSession;Lcom/crystalgraphics/serialization/CgStateMap;)V
+com/crystalgui/application/session/AppSession$Opening
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/Object;)V
+  method public as (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public at (Ljava/lang/String;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public on (Lcom/crystalgraphics/net/object/CgNetObject;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public on (Lcom/crystalgraphics/net/object/CgNetType;Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public on (Lcom/crystalgui/application/state/StateKey;Ljava/lang/Object;)Lcom/crystalgui/application/session/AppSession$Opening;
+  method public show ()Lcom/crystalgui/application/session/AppSession;
+  method public stillValid (Ljava/util/function/BooleanSupplier;)Lcom/crystalgui/application/session/AppSession$Opening;
+com/crystalgui/application/session/AppSession$Reply
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract fail (Ljava/lang/String;)V
+  method public,abstract ok (Ljava/util/function/Consumer;)V
+com/crystalgui/application/session/AppTestRig
+  access public,final
+  extends java/lang/Object
+  implements java/lang/AutoCloseable
+  method public client (I)Lcom/crystalgui/application/session/AppTestRig$Client;
+  method public close ()V
+  method public latencyTicks (I)Lcom/crystalgui/application/session/AppTestRig;
+  method public net ()Lcom/crystalgraphics/net/object/CgNetTestRig;
+  method public tick (I)Lcom/crystalgui/application/session/AppTestRig;
+  method public,static of (I[Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/session/AppTestRig;
+com/crystalgui/application/session/AppTestRig$Client
+  access public,final
+  extends java/lang/Object
+  method public close (Lcom/crystalgui/application/Application;)V
+  method public context (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/AppContext;
+  method public documentOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/ui/dom/UIDocument;
+  method public failures ()Ljava/util/List;
+  method public hide (Lcom/crystalgui/application/Application;)V
+  method public id ()Ljava/util/UUID;
+  method public loading (Lcom/crystalgui/application/Application;)Z
+  method public net ()Lcom/crystalgraphics/net/object/CgNetTestRig$Client;
+  method public notices ()Ljava/util/List;
+  method public open (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public running (Lcom/crystalgui/application/ApplicationKind;)Ljava/util/List;
+  method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
+  method public sessions ()Lcom/crystalgui/application/session/ClientSessions;
+  method public show (Lcom/crystalgui/application/Application;)V
+  method public state (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/state/Replica;
+com/crystalgui/application/session/ClientSessions
+  access public,final
+  extends java/lang/Object
+  field public,static,final NO_SESSION Ljava/lang/String;
+  field public,static,final UNHANDLED Ljava/lang/String;
+  method public application (I)Lcom/crystalgui/application/Application;
+  method public ask (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;Lcom/crystalgui/application/Presentation;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public endedAs (I)Lcom/crystalgui/application/session/CloseReason;
+  method public notArrivedTicks (I)Lcom/crystalgui/application/session/ClientSessions;
+  method public runtime (Lcom/crystalgui/application/ApplicationRuntime;)Lcom/crystalgui/application/session/ClientSessions;
+  method public unsupported ()I
+  method public,static call (Lcom/crystalgui/application/AppContext;Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public,static connectionOf (Lcom/crystalgui/application/ApplicationRuntime;)Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
+  method public,static notify (Lcom/crystalgui/application/AppContext;Ljava/lang/String;Ljava/util/function/Consumer;)V
+  method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/application/session/ClientSessions;
+  method public,static onNotify (Lcom/crystalgui/application/AppContext;Ljava/lang/String;Ljava/util/function/Consumer;)V
+com/crystalgui/application/session/CloseReason
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CLIENT Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final CONNECTION_LOST Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final NOT_ARRIVED Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final NOT_VALID Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final REFUSED Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final RETENTION Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final SERVER Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final UNKNOWN Lcom/crystalgui/application/session/CloseReason;
+  field public,static,final UNSUPPORTED Lcom/crystalgui/application/session/CloseReason;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/application/session/CloseReason;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/application/session/CloseReason;
+  method public,static values ()[Lcom/crystalgui/application/session/CloseReason;
+com/crystalgui/application/session/KindHandlers
+  access public,final
+  extends java/lang/Object
+  method public onAsk (Ljava/util/function/Consumer;)V
+  method public onCall (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$CallHandler;)V
+  method public onNotify (Ljava/lang/String;Lcom/crystalgui/application/session/AppSession$NotifyHandler;)V
+  method public onOpen (Ljava/util/function/Consumer;)V
+  method public,static of (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/application/session/KindHandlers;
 com/crystalgui/application/state/Draft
   access public,final
   extends java/lang/Object
@@ -9043,23 +9183,11 @@ com/crystalgui/net/window/ClientWindows
   method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/window/ClientWindows;
   method public,static requestOpen (Lcom/crystalgui/net/window/UiType;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;)V
   method public,static requestOpen (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;)V
-com/crystalgui/net/window/CloseReason
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final CLIENT Lcom/crystalgui/net/window/CloseReason;
-  field public,static,final CONNECTION_LOST Lcom/crystalgui/net/window/CloseReason;
-  field public,static,final NOT_VALID Lcom/crystalgui/net/window/CloseReason;
-  field public,static,final RETENTION Lcom/crystalgui/net/window/CloseReason;
-  field public,static,final SERVER Lcom/crystalgui/net/window/CloseReason;
-  field public,static,final UNKNOWN Lcom/crystalgui/net/window/CloseReason;
-  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/net/window/CloseReason;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/net/window/CloseReason;
-  method public,static values ()[Lcom/crystalgui/net/window/CloseReason;
 com/crystalgui/net/window/Networked
   access public,abstract,interface
   extends java/lang/Object
   method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public closed (Lcom/crystalgui/net/window/CloseReason;)V
+  method public closed (Lcom/crystalgui/application/session/CloseReason;)V
   method public key (Ljava/lang/Object;)Ljava/lang/String;
   method public mayClose ()Z
   method public serve (Ljava/lang/Object;Lcom/crystalgui/net/window/ServerScope;)V

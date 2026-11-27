@@ -281,6 +281,43 @@ ARCHIVE.open(serverPlayer).storage("page", page)
 `insertAt` keeps locals as the tail of the light list, so index N means the same on both sides. A child appended by
 hand instead shifts every server insert by one.
 
+## 7e. Application sessions — `AppSession`, `onAsk`, `AppTestRig`
+
+An application whose state is the server's is opened **by the server**, for one player, and answers an `AppSession`:
+
+```java
+AppSession session = Shop.KIND.open(player)            // a platform player, its UUID or its CgPeer
+        .on(Shop.STOCK, stock)                         // a plain model, networked by its codec for this session
+        .on(petObject)                                 // or an object networked already
+        .at("buy").stillValid(() -> shop.isLoaded())
+        .show();
+session.navigate("checkout");
+session.notify("shop/restocked", p -> p.putInt("items", 12));    // heard by app.onNotify on the client
+session.onClosed(reason -> shop.release(player));
+```
+
+A client asks with `KIND.open().at(route).show()`; for a kind declaring `.state(...)` that goes to the server, which
+answers through the kind's `onAsk` by opening or refusing (`ask.refuse(reason)` reaches the client's `show()` as its
+error). Another mod adds its own state in `KIND.onOpen(session -> session.on(KEY, obj))`. The by-name channel needs no
+constants on the client: `app.call(name, p -> ...)` is answered by `KIND.onCall(name, (session, payload, reply) -> ...)`,
+`app.notify` heard by `KIND.onNotify`; an unhandled name is refused (`app/unhandled`) and logged once on each side.
+`KIND.notifyUser(player, severity, key, args).at(route)` is a toast with no session open, whose action asks to open it.
+
+- **The wire**: two messages of CrystalGUI's own, `crystalgui:app/open` and `crystalgui:app/close`, either way. The
+  session itself is a networked object (`crystalgui:app/session`) watched by its one player; visibility, the by-name
+  channel and navigation are its commands, call and event. `AppSession.declare()` runs at common pre-init, before any
+  hello.
+- **Its life**: shown, it watches its states for its player; hidden (the client's application put away) it unwatches
+  them, so it costs no bytes, and a model's object that ended at that unwatch is made again on the show and rebound by
+  its new id. It ends with the same `CloseReason` on both sides: `SERVER`, `CLIENT`, `NOT_VALID`, `CONNECTION_LOST`,
+  `UNSUPPORTED` (the client has no such kind, answered at once and counted), `REFUSED`, `NOT_ARRIVED` (its state did not
+  arrive in time; the client shows the error and closes).
+- **Per-player state**: `.perPlayer(TYPE)` spawns one object for each session, watched by its player alone.
+- **Versions**: by name and tolerant; an open is refused only under a `.floor(namespace, version)` the kind names.
+- **`AppTestRig`** (main, beside `CgNetTestRig`): a server and clients in one JUnit test, each client its own runtime,
+  each application a real document on a sequence the rig drains each tick. It does not lay out: a test that checks
+  layout runs in `core/src/test`, where fonts are.
+
 ## 8. Known gaps
 
 - **No slots/inventory**: the Minecraft half of a container GUI does not exist.

@@ -18,7 +18,7 @@ import com.crystalgui.net.protocol.UiMethods;
 import com.crystalgui.net.window.ClientScope;
 import com.crystalgui.net.window.ClientWindowContext;
 import com.crystalgui.net.window.ClientWindows;
-import com.crystalgui.net.window.CloseReason;
+import com.crystalgui.application.session.CloseReason;
 import com.crystalgui.net.window.Networked;
 import com.crystalgui.net.window.ServerScope;
 import com.crystalgui.net.window.ServerWindow;

@@ -1,5 +1,6 @@
 package com.crystalgui.net.window;
 
+import com.crystalgui.application.session.CloseReason;
 import javax.annotation.Nullable;
 
 import com.crystalgui.ui.dom.UIElement;

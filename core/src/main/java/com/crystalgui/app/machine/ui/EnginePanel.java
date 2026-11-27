@@ -7,7 +7,7 @@ import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.app.machine.EngineModel;
 import com.crystalgui.app.machine.MachineTrace;
 import com.crystalgui.net.window.ClientScope;
-import com.crystalgui.net.window.CloseReason;
+import com.crystalgui.application.session.CloseReason;
 import com.crystalgui.net.window.Networked;
 import com.crystalgui.net.window.ServerScope;
 import com.crystalgui.net.window.UiType;

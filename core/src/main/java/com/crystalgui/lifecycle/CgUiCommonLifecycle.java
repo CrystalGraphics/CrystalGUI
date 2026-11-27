@@ -23,6 +23,7 @@ import com.crystalgui.gauntlet.RecipeViewersTest;
 import com.crystalgui.gauntlet.ServerTest;
 import com.crystalgui.net.window.WindowProtocol;
 import com.crystalgraphics.net.CgServerMounts;
+import com.crystalgui.application.session.AppSession;
 import com.crystalgui.template.UiTemplate;
 
 /**
@@ -54,6 +55,8 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         CgServerMounts.allowKind("page", path -> path.endsWith(".cgui"));
         CgServerMounts.allowKind("sheet", path -> path.endsWith(".css"));
         CgServerMounts.supports("cgui.format", UiTemplate.FORMAT);
+        // Before any connection opens: the hello lists what a session sends
+        AppSession.declare();
         CgGauntlet.register("crystalgui:server", ServerTest::new);
         CgGauntlet.register(ConnectionTest.ID, ConnectionTest::new);
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type

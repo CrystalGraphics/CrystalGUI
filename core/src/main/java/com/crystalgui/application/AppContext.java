@@ -19,6 +19,10 @@ import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.application.state.StateKey;
+import com.crystalgui.application.session.ClientSessions;
+import com.crystalgraphics.job.reply.CgReply;
+import com.crystalgraphics.serialization.CgStateMap;
+import java.util.function.Consumer;
 
 /**
  * What an application is handed when it launches: its kind, the runtime it lives in, its own storage and cache, and its
@@ -111,12 +115,35 @@ public final class AppContext {
     @SuppressWarnings("unchecked")
     public <T> Replica<T> state(StateKey<T> key) {
         if (!kind.states().contains(key)) throw new IllegalArgumentException(kind.id() + " holds no state " + key);
-        return (Replica<T>) states.computeIfAbsent(key, k -> Replica.of(key, sequence, CgHostThread.CLIENT::run));
+        return (Replica<T>) states.computeIfAbsent(key, k -> Replica.of(key, sequence, runtime.clientThread()));
     }
 
     /** {@link #state(StateKey)} for a type that is its own key. */
     public <T> Replica<T> state(CgNetType<T> type) {
         return state(StateKey.of(type));
+    }
+
+    /**
+     * A by-name call to the server's session of this application, answered by the kind's {@code onCall(name, ...)}.
+     * Refused with {@code app/unhandled} where the server has no handler, and with {@code app/no_session} where no
+     * server opened it.
+     *
+     * <pre>{@code
+     * app.call("machine/search", p -> p.putString("text", query)).then(found -> show(found.getInt("found", 0)));
+     * }</pre>
+     */
+    public CgReply<CgStateMap<Object>> call(String name, Consumer<CgStateMap<Object>> payload) {
+        return ClientSessions.call(this, name, payload);
+    }
+
+    /** A by-name notice to the server's session, heard by the kind's {@code onNotify(name, ...)}. */
+    public void notify(String name, Consumer<CgStateMap<Object>> payload) {
+        ClientSessions.notify(this, name, payload);
+    }
+
+    /** {@code handler} with each by-name notice {@code name} the server's {@code session.notify} sends, on this thread. */
+    public void onNotify(String name, Consumer<CgStateMap<Object>> handler) {
+        ClientSessions.onNotify(this, name, handler);
     }
 
     public Navigator nav() {

@@ -1,5 +1,6 @@
 package com.crystalgui.net.window;
 
+import com.crystalgui.application.session.CloseReason;
 import com.crystalgui.net.mirror.UIElementMirror;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementTreeSource;
