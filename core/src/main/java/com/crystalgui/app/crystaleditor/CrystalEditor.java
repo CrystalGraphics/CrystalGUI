@@ -112,8 +112,8 @@ public final class CrystalEditor {
     // install() IS GONE, and nothing replaced it.
     //
     // It did two things, and both are now discovered: the manifest is offered to every desktop by
-    // `com.crystalgui.app.Applications` (an ApplicationKinds service), and the shader-graph extension
-    // by a line in META-INF/services -- which is where it belonged, because contributing it from HERE
+    // `CrystalGuiCorePlugin`, the jar's plug-in, and the shader-graph extension by a line in the same
+    // list -- which is where it belonged, because contributing it from HERE
     // made an application responsible for a feature's availability. What is left in this file is a
     // constant, which is what "a manifest is data" has to mean if it means anything: a host that adds
     // this jar to its classpath offers the editor, and one that does not, does not.

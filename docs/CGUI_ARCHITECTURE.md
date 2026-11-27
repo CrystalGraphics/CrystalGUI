@@ -92,11 +92,14 @@ com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(documen
                                AppDocument, AppWindows.of(app) / AppWindow / WindowSpec (an application asks for a
                                window and never builds a frame)
 
+com.crystalgui (root)          CrystalGuiPlugin (the one class a jar lists what it adds in: applications, element
+                               tags, languages, surface and workbench extensions), CrystalGuiPlugins (every plug-in,
+                               run once at common pre-init; each registry reads its own slice)
+
 com.crystalgui.application     The application runtime, apart from where it is shown; names no desktop type
   (root)                       ApplicationRuntime (one per shell, ApplicationRuntime.of(document): stores, services,
                                notifications, failures, the connection; server() on a dedicated server),
-                               ApplicationRegistry (kinds and running instances), ApplicationKinds (the ServiceLoader
-                               SPI), ApplicationKind (the manifest), Application (a running instance; dispose is
+                               ApplicationRegistry (kinds and running instances), ApplicationKind (the manifest), Application (a running instance; dispose is
                                quitting), AppContext (kind, runtime, storage, cache, services), ApplicationHost (what
                                shows them), ApplicationDocument, ApplicationWindow, FaultReport
 

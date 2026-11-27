@@ -4,8 +4,8 @@ package com.crystalgui.text.syntax;
  * <b>A jar that knows languages declares them here</b> — the {@code ServiceLoader} seam behind
  * {@link LanguageRegistry}.
  *
- * <p>Implement it, ship a {@code META-INF/services/com.crystalgui.text.syntax.LanguageKinds} entry
- * naming the class, and every grammar, tokenizer and engine that jar carries is in front of
+ * <p>Implement it, list it in your jar's {@code CrystalGuiPlugin} ({@code add.languages(MyLanguages::new)}),
+ * and every grammar, tokenizer and engine that jar carries is in front of
  * {@code core/}'s keyword lexers from the first time anything asks what a file is. Nothing calls
  * anything: being on the classpath is the whole mechanism.</p>
  *

@@ -1,5 +1,7 @@
 package com.crystalgui.harness.isolation;
 
+import com.crystalgui.CrystalGuiPlugin;
+
 import com.crystalgui.desktop.app.AppWindows;
 
 import java.util.ArrayList;
@@ -11,8 +13,6 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.application.ApplicationKinds;
-import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
@@ -32,7 +32,7 @@ import dev.vfyjxf.taffy.style.FlexDirection;
  *   <li><b>Won't Start</b> and <b>Missing Class</b>: a launch that throws, and one that fails to link.</li>
  * </ul>
  */
-public final class IsolationApps implements ApplicationKinds {
+public final class IsolationApps implements CrystalGuiPlugin {
 
     /** {@code ServiceLoader} needs a public no-argument constructor. */
     public IsolationApps() {
@@ -63,12 +63,9 @@ public final class IsolationApps implements ApplicationKinds {
             });
 
     @Override
-    public void register(ApplicationRegistry applications) {
-        applications.install(DROP_PAD);
-        applications.install(FREEZER);
-        applications.install(CRASHER);
-        applications.install(WONT_START);
-        applications.install(MISSING_CLASS);
+    public void register(Registrar add) {
+        add.application(DROP_PAD).application(FREEZER).application(CRASHER).application(WONT_START)
+                .application(MISSING_CLASS);
     }
 
     /** A column of a note and buttons: the whole of each application's window. */

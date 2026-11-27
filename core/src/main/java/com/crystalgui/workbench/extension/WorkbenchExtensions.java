@@ -1,5 +1,9 @@
 package com.crystalgui.workbench.extension;
 
+import java.util.function.Supplier;
+
+import com.crystalgui.CrystalGuiPlugins;
+
 import com.crystalgui.core.async.Contributions;
 import com.crystalgui.core.async.Owner;
 import java.util.ArrayList;
@@ -9,7 +13,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import com.crystalgui.core.provider.Providers;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.workbench.WorkbenchContext;
@@ -104,10 +107,14 @@ public final class WorkbenchExtensions {
         // legitimately might, and re-entering here would run every service twice.
         bootstrapped = true;
         // A SERVICE THAT WILL NOT LOAD COSTS ITS OWN FEATURE AND NOT THE WORKBENCH.
-        Providers.forEach(WorkbenchExtension.class, WorkbenchExtensions.class.getClassLoader(),
-                WorkbenchExtensions::contribute,
-                broken -> CrystalGuiCore.LOGGER.error("[cgui] a WorkbenchExtension service could not be "
-                        + "loaded; its feature is absent on this host", broken));
+        for (Supplier<? extends WorkbenchExtension> extension : CrystalGuiPlugins.workbenchExtensions()) {
+            try {
+                contribute(extension.get());
+            } catch (RuntimeException | LinkageError broken) {
+                CrystalGuiCore.LOGGER.error("[cgui] a workbench extension could not be made; its feature is absent "
+                        + "on this host", broken);
+            }
+        }
     }
 
     /**

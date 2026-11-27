@@ -796,8 +796,8 @@ ApplicationKind.of("mymod:notes", "Notes")
                 .start());
 ```
 
-A line in `META-INF/services/com.crystalgui.application.ApplicationKinds` names a class that puts the manifest into
-the registry; every application runtime runs those services once, lazily. `launch(kind, workspace, storage)` returns
+The jar's `CrystalGuiPlugin` lists the manifest (`add.application(KIND)`); every application runtime installs what
+the plug-ins list, once, lazily. `launch(kind, workspace, storage)` returns
 an `Application`: `mainWindow()`, `open(resource)`, `activate()`, `dispose()`; the files a launch was asked to open
 reach it through `open(resource)` once it is built. `ApplicationRegistry.install(kind)` is
 for a manifest built at run time. A second product is a second manifest, never a second shell: `WorkbenchApplication`
@@ -839,7 +839,7 @@ public final class NotesKind implements WorkbenchExtension {
 - One class per feature; keep the declaration a `static final` so a launcher can read it without activating.
 - The engine's own panels (Project, Problems, Notifications, Presence, the Inspector) are extensions too:
   `new Workbench(workspace, List.of())` has no tool windows.
-- `META-INF/services/com.crystalgui.workbench.extension.WorkbenchExtension` says the jar has the feature; a manifest's
+- A line in the jar's `CrystalGuiPlugin` (`add.workbenchExtension(MyFeature::new)`) says the jar has the feature; a manifest's
   `with(...)` enables it. `WorkbenchExtensions.contribute(extension)` is for one built at run time.
 - An extension is written against `WorkbenchContext`, never `Workbench` (`LayeringTest`).
 

@@ -1,6 +1,7 @@
 package com.crystalgui.text.syntax;
 
-import com.crystalgui.core.provider.Providers;
+import com.crystalgui.CrystalGuiPlugins;
+
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.async.Contributions;
@@ -208,17 +209,19 @@ public final class LanguageRegistry {
         if (bootstrapped) return;
         // Before the loop: a service reads the registry back while registering
         bootstrapped = true;
-        Providers.forEach(LanguageKinds.class, LanguageRegistry.class.getClassLoader(), kinds -> {
+        for (Supplier<? extends LanguageKinds> group : CrystalGuiPlugins.languages()) {
+            LanguageKinds kinds;
             try {
+                kinds = group.get();
                 kinds.register();
-                CONTRIBUTORS.add(kinds.getClass().getName());
-                CrystalGuiCore.LOGGER.info("[cgui] languages contributed by {}", kinds.getClass().getName());
             } catch (RuntimeException | LinkageError failed) {
-                CrystalGuiCore.LOGGER.error("[cgui] the language contributor {} failed; its languages are "
-                        + "absent on this host", kinds.getClass().getName(), failed);
+                CrystalGuiCore.LOGGER.error("[cgui] a language group failed; its languages are absent on this host",
+                        failed);
+                continue;
             }
-        }, broken -> CrystalGuiCore.LOGGER.error("[cgui] a LanguageKinds service could not be loaded; its "
-                + "languages are absent on this host", broken));
+            CONTRIBUTORS.add(kinds.getClass().getName());
+            CrystalGuiCore.LOGGER.info("[cgui] languages contributed by {}", kinds.getClass().getName());
+        }
     }
 
     /** Which contributors ran, by class name, in discovery order. */

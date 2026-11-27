@@ -14,9 +14,8 @@ import com.crystalgui.workbench.extension.WorkbenchExtension;
  * dirty one; an unsaved list survives a quit; and the tab says which file it is - none of which is
  * written here, because all of it is the document layer's.</p>
  *
- * <p><b>Nothing calls this.</b> One line in
- * {@code META-INF/services/com.crystalgui.workbench.extension.WorkbenchExtension} is how the jar says it
- * has the feature, and an application's manifest names {@link #ID} to enable it.</p>
+ * <p><b>Nothing calls this.</b> A line in the jar's {@code CrystalGuiPlugin} is how the jar says it has
+ * the feature, and an application's manifest names {@link #ID} to enable it.</p>
  *
  * <h3>Copy this shape</h3>
  *

@@ -23,8 +23,7 @@ import com.crystalgui.widget.surface.SurfaceContext;
  * }
  * }</pre>
  *
- * <p>plus one line in
- * {@code META-INF/services/com.crystalgui.widget.surface.extension.SurfaceExtension}.</p>
+ * <p>plus a line in your jar's {@code CrystalGuiPlugin}: {@code add.surfaceExtension(MyMode::new)}.</p>
  *
  * <h3>The handle is the contract</h3>
  *

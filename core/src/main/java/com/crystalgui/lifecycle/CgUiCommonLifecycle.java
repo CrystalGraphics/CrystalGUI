@@ -1,5 +1,7 @@
 package com.crystalgui.lifecycle;
 
+import com.crystalgui.CrystalGuiPlugins;
+
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.gauntlet.CgGauntlet;
@@ -44,6 +46,8 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
     /** Its tests for an unattended run, and the class a dedicated server must never load. */
     @Override
     public void onPreInit() {
+        // EVERY JAR'S LIST, ONCE, BEFORE THE GAME'S REGISTRIES CLOSE: a container type a plug-in lists is a menu type.
+        CrystalGuiPlugins.load();
         CgGauntlet.register("crystalgui:server", ServerTest::new);
         CgGauntlet.register(ConnectionTest.ID, ConnectionTest::new);
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type

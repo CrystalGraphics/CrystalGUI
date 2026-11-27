@@ -16,8 +16,8 @@ import com.crystalgui.fs.Resource;
  *
  * <p>The same job as freedesktop's {@code .desktop} entry, macOS's {@code Info.plist} or Windows'
  * AppUserModelID: everything about a product that can be answered <b>without launching it</b>. Declare
- * one as a {@code static final} beside your application and hand it to the desktop through an
- * {@link ApplicationKinds} service.</p>
+ * one as a {@code static final} beside your application and list it in your jar's
+ * {@link com.crystalgui.CrystalGuiPlugin}.</p>
  *
  * <pre>{@code
  * public static final ApplicationKind KIND = ApplicationKind.of("mymod:editor", "My Editor")

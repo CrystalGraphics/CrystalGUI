@@ -17,7 +17,6 @@ import com.crystalgui.workbench.WorkbenchContext;
  *     public static final String ID = "crystalgui:notes";
  *     public static final DocumentKind KIND = DocumentKind.of(ID, "Notes")...;
  *
- *     public NotesKind() { }                       // ServiceLoader's rule
  *     public String id() { return ID; }
  *     public Disposable activate(WorkbenchContext workbench) {
  *         return workbench.kinds().contribute(workbench.owner(), KIND);
@@ -25,7 +24,7 @@ import com.crystalgui.workbench.WorkbenchContext;
  * }
  * }</pre>
  *
- * <p>plus one line in {@code META-INF/services/com.crystalgui.workbench.extension.WorkbenchExtension}.
+ * <p>plus a line in your jar's {@code CrystalGuiPlugin}: {@code add.workbenchExtension(NotesKind::new)}.
  * <b>One class per feature</b>: put {@code activate} on the thing itself rather than writing a separate
  * {@code *Extension} beside it - the two would share one lifetime and one id, and the second file's
  * only real content would be the first one's name.</p>

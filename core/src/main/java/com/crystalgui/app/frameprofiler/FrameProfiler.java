@@ -60,8 +60,8 @@ public final class FrameProfiler {
     private static boolean registered;
 
     /**
-     * The command, and the frame readout's door — idempotent, from the application layer's
-     * {@code ApplicationKinds} service, because the desktop may not name an application.
+     * The command, and the frame readout's door — idempotent, from the client's lifecycle, because the desktop
+     * may not name an application and a server has no command to give it.
      *
      * <p>No key of its own: the launcher and the taskbar open it. F7 and F8 are the readout's.</p>
      */

@@ -37,7 +37,7 @@ import java.util.Locale;
  * <h3>It names no application</h3>
  *
  * <p>Everything here is an {@link ApplicationKind} read out of the desktop's own registry, so a mod
- * that ships an {@code ApplicationKinds} service appears in this list without editing a line of it —
+ * whose {@code CrystalGuiPlugin} lists an application appears in this list without editing a line of it —
  * which is the whole point of the manifest seam, and the reason this can live in {@code desktop} at
  * all. A launcher that named Crystal Editor would have to live above it and could never be reached
  * from the taskbar.</p>

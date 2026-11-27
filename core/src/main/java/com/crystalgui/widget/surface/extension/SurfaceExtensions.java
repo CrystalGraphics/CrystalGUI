@@ -1,5 +1,9 @@
 package com.crystalgui.widget.surface.extension;
 
+import java.util.function.Supplier;
+
+import com.crystalgui.CrystalGuiPlugins;
+
 import com.crystalgui.core.async.Contributions;
 import com.crystalgui.core.async.Owner;
 import java.util.ArrayList;
@@ -9,7 +13,6 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
-import com.crystalgui.core.provider.Providers;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.widget.surface.SurfaceContext;
@@ -87,10 +90,14 @@ public final class SurfaceExtensions {
         // Set before the loop: a service's constructor may legitimately read this, and re-entering
         // would run every service twice.
         bootstrapped = true;
-        Providers.forEach(SurfaceExtension.class, SurfaceExtensions.class.getClassLoader(),
-                SurfaceExtensions::contribute,
-                broken -> CrystalGuiCore.LOGGER.error("[cgui] a SurfaceExtension service could not be "
-                        + "loaded; its feature is absent on this host", broken));
+        for (Supplier<? extends SurfaceExtension> extension : CrystalGuiPlugins.surfaceExtensions()) {
+            try {
+                contribute(extension.get());
+            } catch (RuntimeException | LinkageError broken) {
+                CrystalGuiCore.LOGGER.error("[cgui] a surface extension could not be made; its feature is absent "
+                        + "on this host", broken);
+            }
+        }
     }
 
     /**

@@ -38,7 +38,6 @@ public final class MyFeature implements WorkbenchExtension {
     public static final String ID = "mymod:myfeature";
 
     /** ServiceLoader's rule: public, no arguments. */
-    public MyFeature() { }
 
     @Override public String id() { return ID; }
 
@@ -87,13 +86,10 @@ public Disposable activate(WorkbenchContext workbench) {
 
 These are two different things.
 
-**Found** — one line in your jar, and nothing calls it:
+**Found** — a line in your jar's plug-in, and nothing calls it:
 
-```
-src/main/resources/META-INF/services/com.crystalgui.workbench.extension.WorkbenchExtension
-```
-```
-mymod.MyFeature
+```java
+add.workbenchExtension(MyFeature::new);       // in your CrystalGuiPlugin's register
 ```
 
 **Turned on** — an application's manifest names your id:
@@ -623,20 +619,20 @@ public static final ApplicationKind KIND = ApplicationKind.of("mymod:recipes", "
                 .start());
 ```
 
-Offer it to every desktop with an `ApplicationKinds` service:
+Offer it to every desktop by listing it in your jar's plug-in:
 
 ```java
-public final class MyApplications implements ApplicationKinds {
-    @Override public void register(ApplicationRegistry applications) {
-        applications.install(KIND);
+public final class MyModUi implements CrystalGuiPlugin {
+    @Override public void register(Registrar add) {
+        add.application(KIND);
     }
 }
 ```
 ```
-src/main/resources/META-INF/services/com.crystalgui.application.ApplicationKinds
+src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin   ->   mymod.MyModUi
 ```
 
-`applications.installPrimary(KIND)` also makes it what the desktop's "open the application" key launches. CrystalGUI
+`add.primaryApplication(KIND)` also makes it what the desktop's "open the application" key launches. CrystalGUI
 claims that for Crystal Editor; the first claim wins and a second is logged.
 
 The manifest is **data**: "open with" and a launcher read `opens` without launching anything.
@@ -677,7 +673,7 @@ public final class MyFeature implements WorkbenchExtension {
     @Override public String id() { return ID; }
     @Override public Disposable activate(WorkbenchContext w) { ... }
 }
-// META-INF/services/com.crystalgui.workbench.extension.WorkbenchExtension  ->  mymod.MyFeature
+// your CrystalGuiPlugin:  add.workbenchExtension(MyFeature::new)
 // ...then an ApplicationKind names MyFeature.ID in .with(...)
 ```
 
@@ -692,7 +688,7 @@ public final class MyFeature implements WorkbenchExtension {
 | An explorer decoration | `workbench.decorations().addProvider(p)` | returned |
 | Diagnostics | `workbench.markers().forResource(r).changeOne(owner, list)` | `remove(owner)` |
 | Session state | `workbench.registerSessionSlice(slice)` | returned |
-| A whole application | `ApplicationKind.of(...)` + an `ApplicationKinds` service | — |
+| A whole application | `ApplicationKind.of(...)`, listed by your `CrystalGuiPlugin` | — |
 
 **Six things that are silent when you get them wrong**
 

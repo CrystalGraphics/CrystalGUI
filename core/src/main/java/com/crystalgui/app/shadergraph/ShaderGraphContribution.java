@@ -30,9 +30,8 @@ import javax.annotation.Nullable;
  * types, because the set is open by construction.</p>
  *
  * <p>So the package that owns the type declares it, and an application's only decision is which
- * contributions to enable — <b>an id in a list</b>. Nothing calls this: one line in
- * {@code META-INF/services/com.crystalgui.workbench.extension.WorkbenchExtension} is how the jar says it has the
- * feature. It used to be contributed by {@code CrystalEditor}, which made a feature's availability a
+ * contributions to enable — <b>an id in a list</b>. Nothing calls this: a line in the jar's
+ * {@code CrystalGuiPlugin} is how the jar says it has the feature. It used to be contributed by {@code CrystalEditor}, which made a feature's availability a
  * product's responsibility and put it out of reach of every other product.</p>
  */
 public final class ShaderGraphContribution implements WorkbenchExtension {

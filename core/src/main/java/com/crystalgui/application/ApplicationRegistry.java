@@ -1,5 +1,8 @@
 package com.crystalgui.application;
 
+import com.crystalgui.CrystalGuiPlugin;
+import com.crystalgui.CrystalGuiPlugins;
+
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -20,7 +23,6 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.notify.Notification;
-import com.crystalgui.core.provider.Providers;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.trace.UiTrace;
@@ -33,15 +35,15 @@ import com.crystalgui.fs.client.WorkspaceClient;
  *
  * <pre>{@code
  * ApplicationRegistry apps = runtime.applications();
- * apps.install(Planner.KIND);                          // or listed by an ApplicationKinds service
+ * apps.install(Planner.KIND);                          // or listed by a CrystalGuiPlugin
  * Application planner = apps.launch(Planner.KIND, workspace);
  * ApplicationKind opener = apps.handlerFor(resource);  // which product opens this file
  * apps.onDidChange.connect(launcher::refresh);
  * }</pre>
  *
  * <ul>
- *   <li>Every {@link ApplicationKinds} service on the classpath is run against it once, at the first question, so
- *       what a runtime offers is a function of the jars present.</li>
+ *   <li>Every application a {@link CrystalGuiPlugin} lists is installed at the first question, so what a runtime
+ *       offers is a function of the jars present.</li>
  *   <li>{@link #launch} scopes the storage it is given by the kind's id, so two applications keep separate sessions and
  *       preferences.</li>
  *   <li>The host's thread: every method but {@link #forget}, which an application calls from its own.</li>
@@ -83,25 +85,18 @@ public final class ApplicationRegistry {
     }
 
     /**
-     * Runs every {@link ApplicationKinds} service once. Called at the top of every read, so a launcher drawing a list,
-     * an "open with" lookup and a launch all find the same set.
-     *
-     * <p>Loaded with this class's loader, never the context one: on 1.7.10 the context loader is LaunchWrapper's, which
-     * finds nothing or a second copy of everything.</p>
+     * Installs every application the plug-ins list, once. Called at the top of every read, so a launcher drawing a
+     * list, an "open with" lookup and a launch all find the same set.
      */
     public void bootstrap() {
         if (bootstrapped) return;
         // SET BEFORE THE LOOP: a service installs, and install bootstraps.
         bootstrapped = true;
-        Providers.forEach(ApplicationKinds.class, ApplicationRegistry.class.getClassLoader(), kinds -> {
-            try {
-                kinds.register(this);
-            } catch (RuntimeException | LinkageError failed) {
-                CrystalGuiCore.LOGGER.error("[cgui] the ApplicationKinds service '{}' failed to install "
-                        + "its applications: {}", kinds.getClass().getName(), failed.getMessage(), failed);
-            }
-        }, broken -> CrystalGuiCore.LOGGER.error("[cgui] an ApplicationKinds service could not be loaded; "
-                + "its applications are not installed", broken));
+        ApplicationKind first = CrystalGuiPlugins.primary();
+        for (ApplicationKind kind : CrystalGuiPlugins.applications()) {
+            if (kind == first) installPrimary(kind);
+            else install(kind);
+        }
     }
 
     /**

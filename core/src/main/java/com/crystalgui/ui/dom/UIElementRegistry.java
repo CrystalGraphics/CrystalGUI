@@ -1,8 +1,9 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.CrystalGuiPlugins;
+
 import com.crystalgui.core.async.Contributions;
 import com.crystalgui.core.async.Owner;
-import com.crystalgui.core.provider.Providers;
 import com.crystalgui.core.CrystalGuiCore;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -100,14 +101,13 @@ public final class UIElementRegistry {
             if (bootstrapped || bootstrapping) return;
             bootstrapping = true;
             try {
-                Providers.forEach(NodeKinds.class, UIElementRegistry.class.getClassLoader(), kinds -> {
+                for (Supplier<? extends NodeKinds> group : CrystalGuiPlugins.elements()) {
                     try {
-                        kinds.register();
+                        group.get().register();
                     } catch (RuntimeException | LinkageError e) {
-                        CrystalGuiCore.LOGGER.error("A NodeKinds service failed to register its kinds: {}",
-                                kinds.getClass().getName(), e);
+                        CrystalGuiCore.LOGGER.error("An element group failed to register its kinds", e);
                     }
-                }, broken -> CrystalGuiCore.LOGGER.error("A NodeKinds service could not be loaded", broken));
+                }
             } finally {
                 bootstrapping = false;
                 bootstrapped = true;

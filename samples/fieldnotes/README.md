@@ -71,7 +71,7 @@ runtime/mc/modern/
 | A bootstrapper per loader, at one name | What the loader constructs whatever version runs; it asks CrystalGraphics' variant selector (`com.crystalgraphics:mc-shared`) which variant to start |
 | `com.crystalgui` on each loader node, naming its own target | Puts CrystalGUI and CrystalGraphics on that node's dev run |
 | The rename per loader | Forge 1.20.1 runs SRG, Fabric intermediary, NeoForge Mojang's names: each thin jar is renamed to what its loader runs before the merge |
-| `ApplicationKinds` in `META-INF/services` | How a jar puts an application in every desktop's launcher; the merge unions service files |
+| `CrystalGuiPlugin` in `META-INF/services` | How a jar lists what it adds (its applications among them); the merge unions service files |
 
 ## Adding a version or a loader
 

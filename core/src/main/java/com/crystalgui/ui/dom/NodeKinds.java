@@ -39,11 +39,11 @@ package com.crystalgui.ui.dom;
  * }
  * }</pre>
  *
- * <p>and a line naming it in {@code META-INF/services/com.crystalgui.ui.dom.NodeKinds}. The
- * implementation needs a public no-argument constructor, which is {@code ServiceLoader}'s rule.</p>
+ * <p>and a line listing it in your jar's {@code CrystalGuiPlugin}: {@code add.elements(MyWidgets::new)}. It is
+ * made and run at the registry's first read, never at start.</p>
  *
- * <p><b>Registering is idempotent and re-registering a name replaces it</b>, so the order services
- * are discovered in is not something a layer has to reason about — but two layers claiming one name
+ * <p><b>Registering is idempotent and re-registering a name replaces it</b>, so the order groups
+ * are listed in is not something a layer has to reason about — but two layers claiming one name
  * is a collision nobody would see, which is what {@code NodeKindsCoverageTest} checks.</p>
  */
 public interface NodeKinds {

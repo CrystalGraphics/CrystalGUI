@@ -1,5 +1,7 @@
 package com.crystalgui.lifecycle;
 
+import com.crystalgui.app.frameprofiler.FrameProfiler;
+
 import com.crystalgui.container.ContainerType;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
@@ -47,6 +49,8 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgUiScreen.install();
         ScreenExample.declareKey();
         InventoryScreen.declareKey();
+        // The profiler's command and the readout's door: how a client reaches it, so not a server's business.
+        FrameProfiler.register();
         CgUiStart.ahead();
         CgUiRenderer.precache();
         // Every mod's container type with a screen shows it, registered before this or after
