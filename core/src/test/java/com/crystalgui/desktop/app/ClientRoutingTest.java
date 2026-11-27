@@ -43,7 +43,7 @@ public class ClientRoutingTest extends UiDocumentTestBase {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:routing", "Routing").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:routing").title("Routing").multiInstance().build();
 
     private boolean animationsWere;
     private UIDocument applicationDocument;

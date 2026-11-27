@@ -16,7 +16,6 @@ import org.junit.Test;
 
 import com.crystalgraphics.storage.config.CgLocalConfigStorage;
 import com.crystalgui.core.notify.Notification;
-import com.crystalgui.fs.Resource;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -38,6 +37,10 @@ public class RuntimeWithoutDesktopTest {
         @Override
         public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
             launched.add(application);
+        }
+
+        @Override
+        public void activate(Application application) {
         }
 
         @Override
@@ -69,25 +72,6 @@ public class RuntimeWithoutDesktopTest {
         }
 
         @Override
-        public ApplicationKind kind() {
-            return context.kind();
-        }
-
-        @Override
-        public ApplicationWindow mainWindow() {
-            return new ApplicationWindow() { };
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;
-        }
-
-        @Override
-        public void activate() {
-        }
-
-        @Override
         public void dispose() {
             context.runtime().applications().forget(this);
         }
@@ -100,7 +84,7 @@ public class RuntimeWithoutDesktopTest {
         Recorded host = new Recorded();
         runtime.useHost(host);
         runtime.useConfig(new CgLocalConfigStorage(home));
-        ApplicationKind kind = ApplicationKind.of("test:pad", "Pad").standalone().launch(Pad::new);
+        ApplicationKind kind = ApplicationKind.define("test:pad").title("Pad").multiInstance().launch(Pad::new).build();
         runtime.applications().install(kind);
 
         Application app = runtime.applications().launch(kind, null);

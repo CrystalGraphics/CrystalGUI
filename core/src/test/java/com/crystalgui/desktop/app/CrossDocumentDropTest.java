@@ -53,7 +53,7 @@ public class CrossDocumentDropTest extends UiDocumentTestBase {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:cross", "Cross").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:cross").title("Cross").multiInstance().build();
     private static final DraggedResources FILE = new DraggedResources(List.of(Resource.of("scratch", "Main.java")));
 
     private boolean animationsWere;

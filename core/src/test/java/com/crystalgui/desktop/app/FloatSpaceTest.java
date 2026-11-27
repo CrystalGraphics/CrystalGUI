@@ -47,7 +47,7 @@ public class FloatSpaceTest extends UiDocumentTestBase {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:floats", "Floats").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:floats").title("Floats").multiInstance().build();
 
     private boolean animationsWere;
     private Desktop desktop;

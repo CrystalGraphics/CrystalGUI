@@ -7,7 +7,6 @@ import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.dialog.FailureWindow;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.ui.dom.UIDocument;
@@ -163,7 +162,7 @@ final class GameScreen {
         document = CgUiScreen.newDocument();
         root.addClass(ROOT_CLASS);
         root.addClass("__background-" + kind.background().name().toLowerCase(java.util.Locale.ROOT) + "__");
-        viewport = CgUiViewport.open(document, kind.threading() == ApplicationKind.Threading.INLINE
+        viewport = CgUiViewport.open(document, kind.threading() == CgUiViewport.Threading.INLINE
                 ? CgUiViewport.Threading.INLINE : CgUiViewport.Threading.fromFlags(), "screen:" + kind.id());
         context = new ScreenContext(this, kind, document, root);
         scale = kind.uiScale() != 0f ? null : UiScale.bind(document, kind.id());

@@ -1,15 +1,14 @@
 package com.crystalgui.desktop;
 
-import com.crystalgui.desktop.app.AppWindows;
+import com.crystalgui.ui.dom.UIElement;
 
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.application.Application;
+import com.crystalgui.fs.client.WorkspaceClient;
+
+
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.taskbar.Taskbar;
-import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Before;
@@ -40,15 +39,11 @@ public class LauncherTest extends UiDocumentTestBase {
         document.update(800f, 600f);
     }
 
-    /** A manifest with a launch factory that opens one bare window. */
+    /** A manifest whose launch opens one bare window. */
     private static ApplicationKind kindOf(String id, String name, String... keywords) {
-        return ApplicationKind.of(id, name)
+        return ApplicationKind.define(id).title(name).multiInstance().needs(WorkspaceClient.class)
                 .keywords(keywords)
-                .launch(context -> {
-                    WindowFrame frame = new WindowFrame(name);
-                    AppWindows.of(context).desktop().addWindow(frame);
-                    return new Stub(id, name, frame);
-                });
+                .content(app -> new UIElement()).build();
     }
 
     private Launcher launcherOn(Desktop on) {
@@ -190,30 +185,4 @@ public class LauncherTest extends UiDocumentTestBase {
         assertFalse("clicking the start button while open did not close it", launcher.isOpen());
     }
 
-    /** One running application, for a manifest that has to return something. */
-    private record Stub(String id, String name, WindowFrame window) implements Application {
-
-        @Override
-        public ApplicationKind kind() {
-            return ApplicationKind.of(id, name);
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return AppWindow.of(window);
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;
-        }
-
-        @Override
-        public void activate() {
-        }
-
-        @Override
-        public void dispose() {
-        }
-    }
 }

@@ -53,7 +53,9 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type
         if (CgGauntlet.plays(AuthorContainersTest.ID) || CgGauntlet.plays(AuthorContainersMpTest.ID) || CgGauntlet.plays(RecipeViewersTest.ID)
                 || Boolean.getBoolean(ContainerExamples.PROPERTY)) ContainerExamples.register();
-        // The entry to every GPU resource CrystalGUI owns: loading it means something asked a server to paint.
+        // The entry to every GPU resource CrystalGUI owns: loading it means something asked a server to paint. Every
+        // kind is listed here, the Frame Profiler's page among them, which paints through it: a page's class may load
+        // on a server (its factory is linked), and none may run.
         CgServerSmoke.clientOnly("com.crystalgui.render.CgUiPaintContext");
         // How a desktop shows applications: a server lists the kinds and never shows one.
         CgServerSmoke.clientOnly("com.crystalgui.desktop.app.DesktopApplicationHost");

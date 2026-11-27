@@ -607,17 +607,31 @@ An extension adds to somebody's workbench. If you want your *own* application �
 its own window, its own set of extensions — declare an `ApplicationKind`.
 
 ```java
-public static final ApplicationKind KIND = ApplicationKind.of("mymod:recipes", "Recipe Editor")
+public static final ApplicationKind KIND = ApplicationKind.define("mymod:recipes")
+        .title("Recipe Editor")                     // or "@mymod.recipes.title", in the player's language
         .icon("mymod:logo")
         .opens(DocumentKind.FilePatterns.extension("recipe"))
-        .singleInstance()
+        .needs(WorkspaceClient.class)               // a workbench is over a server's workspace
+        .window(w -> w.hideOnClose())
         .launch(context -> WorkbenchApplication.of(context)
                 .with(ProjectExtension.ID, ProblemsExtension.ID, MyFeature.ID)
-                .title("Recipe Editor")
-                .key("recipes:main")
-                .policy(WindowPolicy.HIDE_ON_CLOSE)
-                .start());
+                .start())
+        .build();
 ```
+
+A tool with one page needs no `Application` at all:
+
+```java
+public static final ApplicationKind PICKER = ApplicationKind.define("mymod:picker")
+        .title("Picker")
+        .window(w -> w.size(820, 460))
+        .content(app -> new PickerView(app.storage()))
+        .build();
+```
+
+- Opening a kind again brings back its open instance; `multiInstance()` opens another.
+- It needs no server unless it says `needs(WorkspaceClient.class)`.
+- `settings(...)` lists its settings on a page of their own; their ids start with its id (`mymod.recipes.*`).
 
 Offer it to every desktop by listing it in your jar's plug-in:
 
@@ -645,10 +659,12 @@ restoring its docks, an editor indexing a project, a tool loading assets — sho
 so the click is answered at once:
 
 ```java
-public static final ApplicationKind KIND = ApplicationKind.of("mymod:recipes", "Recipe Editor")
+public static final ApplicationKind KIND = ApplicationKind.define("mymod:recipes")
+        .title("Recipe Editor")
         .icon("mymod:logo")
         .startingWindow()
-        .launch(context -> ...);
+        .launch(context -> ...)
+        .build();
 ```
 
 The window opens on the click, at the size and place the application last had, with the icon growing in
@@ -688,7 +704,7 @@ public final class MyFeature implements WorkbenchExtension {
 | An explorer decoration | `workbench.decorations().addProvider(p)` | returned |
 | Diagnostics | `workbench.markers().forResource(r).changeOne(owner, list)` | `remove(owner)` |
 | Session state | `workbench.registerSessionSlice(slice)` | returned |
-| A whole application | `ApplicationKind.of(...)`, listed by your `CrystalGuiPlugin` | — |
+| A whole application | `ApplicationKind.define(...)…build()`, listed by your `CrystalGuiPlugin` | — |
 
 **Six things that are silent when you get them wrong**
 

@@ -2,7 +2,6 @@ package com.crystalgui.harness.isolation;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-import com.crystalgui.desktop.app.AppWindows;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,10 +9,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.application.AppContext;
-import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -38,29 +35,27 @@ public final class IsolationApps implements CrystalGuiPlugin {
     public IsolationApps() {
     }
 
-    public static final ApplicationKind DROP_PAD = ApplicationKind.of("harness:drop-pad", "Drop Pad")
+    public static final ApplicationKind DROP_PAD = ApplicationKind.define("harness:drop-pad").title("Drop Pad").multiInstance()
             .keywords("drop", "drag", "files", "isolation")
-            .windowSize(720, 560).standalone().separateDocument().launch(DropPad::new);
+            .window(win -> win.size(720, 560)).launch(DropPad::new).build();
 
-    public static final ApplicationKind FREEZER = ApplicationKind.of("harness:freezer", "Freezer")
+    public static final ApplicationKind FREEZER = ApplicationKind.define("harness:freezer").title("Freezer").multiInstance()
             .keywords("hang", "freeze", "not responding", "isolation")
-            .windowSize(760, 600).standalone().separateDocument().launch(Freezer::new);
+            .window(win -> win.size(760, 600)).launch(Freezer::new).build();
 
-    public static final ApplicationKind CRASHER = ApplicationKind.of("harness:crasher", "Crasher")
+    public static final ApplicationKind CRASHER = ApplicationKind.define("harness:crasher").title("Crasher").multiInstance()
             .keywords("crash", "fault", "stopped working", "isolation")
-            .windowSize(760, 680).standalone().separateDocument().launch(Crasher::new);
+            .window(win -> win.size(760, 680)).launch(Crasher::new).build();
 
-    public static final ApplicationKind WONT_START = ApplicationKind.of("harness:wont-start", "Won't Start")
-            .keywords("couldn't start", "launch", "isolation")
-            .standalone().separateDocument().launch(context -> {
+    public static final ApplicationKind WONT_START = ApplicationKind.define("harness:wont-start").title("Won't Start").multiInstance()
+            .keywords("couldn't start", "launch", "isolation").launch(context -> {
                 throw new IllegalStateException("this application never starts");
-            });
+            }).build();
 
-    public static final ApplicationKind MISSING_CLASS = ApplicationKind.of("harness:missing-class", "Missing Class")
-            .keywords("linkage", "couldn't start", "isolation")
-            .standalone().separateDocument().launch(context -> {
+    public static final ApplicationKind MISSING_CLASS = ApplicationKind.define("harness:missing-class").title("Missing Class").multiInstance()
+            .keywords("linkage", "couldn't start", "isolation").launch(context -> {
                 throw new NoClassDefFoundError("com/example/MissingDependency");
-            });
+            }).build();
 
     @Override
     public void register(Registrar add) {
@@ -92,35 +87,15 @@ public final class IsolationApps implements CrystalGuiPlugin {
     }
 
     private abstract static class Base implements Application {
-        private final ApplicationKind kind;
-        private final AppWindow window;
+        private final Panel content;
 
-        Base(AppContext context, ApplicationKind kind, String title, Panel content, int width, int height) {
-            this.kind = kind;
-            this.window = AppWindows.of(context).open(WindowSpec.titled(title).content(content).size(width, height).at(60, 60));
+        Base(Panel content) {
+            this.content = content;
         }
 
         @Override
-        public ApplicationKind kind() {
-            return kind;
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return window;
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;
-        }
-
-        @Override
-        public void activate() {
-        }
-
-        @Override
-        public void dispose() {
+        public UIElement content() {
+            return content;
         }
     }
 
@@ -135,7 +110,7 @@ public final class IsolationApps implements CrystalGuiPlugin {
         }
 
         private DropPad(AppContext context, Panel panel, UIText received) {
-            super(context, DROP_PAD, "Drop Pad", panel, 360, 280);
+            super(panel);
             this.received = received;
             panel.append(received);
         }
@@ -155,7 +130,7 @@ public final class IsolationApps implements CrystalGuiPlugin {
         }
 
         private Freezer(AppContext context, Panel panel) {
-            super(context, FREEZER, "Freezer", panel, 380, 300);
+            super(panel);
             panel.button("Busy 8 s (sleep, then recovers)", () -> sleep(8000));
             panel.button("Loop through the engine (Close aborts it cleanly)", () -> {
                 while (true) UiSequence.checkpoint();
@@ -209,7 +184,7 @@ public final class IsolationApps implements CrystalGuiPlugin {
         }
 
         private Crasher(AppContext context, Panel panel) {
-            super(context, CRASHER, "Crasher", panel, 380, 340);
+            super(panel);
             panel.button("Throw in this click handler", () -> {
                 throw new IllegalStateException("thrown from a click handler");
             });

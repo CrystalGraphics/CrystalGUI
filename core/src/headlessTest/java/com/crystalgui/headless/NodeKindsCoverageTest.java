@@ -3,6 +3,7 @@ package com.crystalgui.headless;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import com.crystalgui.CrystalGuiPlugin;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
@@ -144,7 +145,7 @@ public class NodeKindsCoverageTest {
             // its own imports rather than the classpath.
             if (!UIElementRegistry.isRegistered(entry.getValue())) {
                 missing.add(entry.getKey().getName() + " declares " + entry.getValue()
-                        + " -- add it to its layer's NodeKinds service");
+                        + " -- add it to its layer's NodeKinds, listed by the jar's plug-in");
             }
         }
         assertTrue(String.join("\n", missing), missing.isEmpty());
@@ -185,16 +186,16 @@ public class NodeKindsCoverageTest {
         for (Name name : UIElementRegistry.names()) locals.add(name.local());
         assertTrue("the three built-ins are always there", locals.containsAll(
                 List.of("element", "slot", "document")));
-        assertTrue("and a LAYER's kinds arrived through the service, with nothing having "
+        assertTrue("and a LAYER's kinds arrived through its plug-in, with nothing having "
                 + "constructed one: " + locals, locals.size() > 3);
     }
 
-    /** The service file exists and names something loadable — the one non-code half of the wiring. */
+    /** The plug-in file exists and names something loadable: the one non-code half of the wiring. */
     @Test
     public void theServiceFileNamesLoadableImplementations() throws IOException {
         Path root = ClassReferences.mainClassesRoot(NodeKindsCoverageTest.class);
         Path services = root.getParent().getParent().getParent()
-                .resolve("resources/main/META-INF/services/com.crystalgui.ui.dom.NodeKinds");
+                .resolve("resources/main/META-INF/services/com.crystalgui.CrystalGuiPlugin");
         if (!Files.isRegularFile(services)) {
             // Built by a task that has not run, or a layout this test does not know. The registry
             // half is covered above; this one is about the file being wrong rather than absent.
@@ -208,8 +209,8 @@ public class NodeKindsCoverageTest {
             named++;
             try {
                 Class<?> type = Class.forName(name, false, getClass().getClassLoader());
-                if (!com.crystalgui.ui.dom.NodeKinds.class.isAssignableFrom(type)) {
-                    bad.add(name + " does not implement NodeKinds");
+                if (!CrystalGuiPlugin.class.isAssignableFrom(type)) {
+                    bad.add(name + " does not implement CrystalGuiPlugin");
                 }
             } catch (ClassNotFoundException e) {
                 bad.add(name + " is not on the classpath");

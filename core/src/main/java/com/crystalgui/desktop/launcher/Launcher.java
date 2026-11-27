@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.launcher;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.core.signal.Connection;
@@ -51,7 +53,7 @@ import java.util.Locale;
  */
 public class Launcher extends Popover {
 
-    public static final Name NAME = Name.of("launcher");
+    public static final Name NAME = DesktopKinds.LAUNCHER;
 
     public static final String ROW_CLASS = "__app-row__";
     public static final String ROW_NAME_CLASS = "__app-name__";

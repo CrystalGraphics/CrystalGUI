@@ -42,7 +42,7 @@ public class PopupLayerTest {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:popups", "Popups").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:popups").title("Popups").multiInstance().build();
 
     private boolean animationsWere;
     private UIDocument applicationDocument;

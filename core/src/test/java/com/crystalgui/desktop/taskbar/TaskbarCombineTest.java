@@ -1,6 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgui.desktop.app.AppWindows;
+import com.crystalgui.ui.dom.UIElement;
+
 
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -10,9 +11,6 @@ import com.crystalgui.core.command.MenuSection;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.application.Application;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowCommands;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -37,7 +35,7 @@ import static org.junit.Assert.assertTrue;
 public class TaskbarCombineTest extends UiDocumentTestBase {
 
     private Desktop desktop;
-    private final ApplicationKind cues = ApplicationKind.of("test:cues", "Cues").standalone();
+    private final ApplicationKind cues = ApplicationKind.define("test:cues").title("Cues").multiInstance().build();
 
     @Before
     public void openADesktop() {
@@ -111,7 +109,7 @@ public class TaskbarCombineTest extends UiDocumentTestBase {
     @Test
     public void anUncombinedWindowMovesPastAnotherApplicationAlone() {
         desktop.desktopSettings().setTaskbarCombine(TaskbarCombine.NEVER);
-        ApplicationKind editor = ApplicationKind.of("test:editor", "Editor").standalone();
+        ApplicationKind editor = ApplicationKind.define("test:editor").title("Editor").multiInstance().build();
         WindowFrame cuesOne = open("One");
         WindowFrame edit = desktop.addWindow(new WindowFrame("Edit").setApplication(editor));
         WindowFrame cuesTwo = open("Two");
@@ -131,7 +129,7 @@ public class TaskbarCombineTest extends UiDocumentTestBase {
     /** Pinned too: one window past another pinned application moves alone, and the pins keep their order. */
     @Test
     public void aPinnedApplicationsWindowMovesPastAnotherPinAlone() {
-        ApplicationKind editor = ApplicationKind.of("test:editor", "Editor").standalone();
+        ApplicationKind editor = ApplicationKind.define("test:editor").title("Editor").multiInstance().build();
         desktop.desktopSettings().setTaskbarCombine(TaskbarCombine.NEVER);
         desktop.pins().pin(cues);
         desktop.pins().pin(editor);
@@ -148,15 +146,11 @@ public class TaskbarCombineTest extends UiDocumentTestBase {
         assertEquals(List.of("test:cues", "test:editor"), desktop.pins().ids());
     }
 
-    /** A pin moved, then launched: its window takes the pin's place, though it joins before it is named. */
+    /** A pin moved, then launched: its window takes the pin's place. */
     @Test
     public void aLaunchedPinKeepsThePlaceItWasMovedTo() {
-        ApplicationKind late = ApplicationKind.of("test:late", "Late").standalone();
-        late.launch(context -> {
-            WindowFrame frame = AppWindows.of(context).desktop().addWindow(new WindowFrame("Late"));
-            frame.setApplication(late);
-            return new Running(late, frame);
-        });
+        ApplicationKind late = ApplicationKind.define("test:late").title("Late").multiInstance()
+                .content(app -> new UIElement()).build();
         desktop.applications().install(late);
         desktop.persistTo(new CgInMemoryConfigStorage(), "combine");
         desktop.desktopSettings().setTaskbarCombine(TaskbarCombine.NEVER);
@@ -176,12 +170,6 @@ public class TaskbarCombineTest extends UiDocumentTestBase {
                 taskbar.entryRow());
     }
 
-    private record Running(ApplicationKind kind, WindowFrame window) implements Application {
-        @Override public AppWindow mainWindow() { return AppWindow.of(window); }
-        @Override public boolean open(Resource resource) { return false; }
-        @Override public void activate() { }
-        @Override public void dispose() { }
-    }
 
     @Test
     public void theSettingComesBackAfterARestart() {

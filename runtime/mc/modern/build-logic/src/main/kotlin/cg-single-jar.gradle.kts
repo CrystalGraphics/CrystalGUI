@@ -191,10 +191,9 @@ registerSingleJarPipeline(SingleJarSpec(
             "MixinConfigs" to modDescriptors.getValue("main").manifestMixinConfigs(),
             "Fabric-Loom-Mixin-Remap-Type" to "",
         ))
-        // core's own eight, which is the whole of what this jar contributes since J8. The language
-        // stack's two providers are asserted on the LANGUAGE jar, below.
+        // core's one plug-in, which lists everything this jar contributes. The language jar's is asserted below.
         expectServices.set(mapOf(
-            "com.crystalgui.workbench.extension.WorkbenchExtension" to "com.crystalgui.workbench",
+            "com.crystalgui.CrystalGuiPlugin" to "com.crystalgui.CrystalGuiCorePlugin",
         ))
     },
     publication = ShippedJar("com.crystalgui", "crystalgui", "CrystalGUI",
@@ -325,8 +324,7 @@ registerSingleJarPipeline(SingleJarSpec(
             "Fabric-Loom-Mixin-Remap-Type" to "",
         ))
         expectServices.set(mapOf(
-            "com.crystalgui.text.syntax.LanguageKinds" to "com.crystalgui.language.LanguageStack",
-            "com.crystalgui.workbench.extension.WorkbenchExtension" to "com.crystalgui.language",
+            "com.crystalgui.CrystalGuiPlugin" to "com.crystalgui.language.LanguagePlugin",
         ))
     },
     publication = ShippedJar("com.crystalgui", "crystalgui-language", "CrystalGUI Language",

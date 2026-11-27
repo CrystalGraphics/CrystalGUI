@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.switcher;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -98,7 +100,7 @@ public class WindowSwitcher extends UIElement {
      * from the other side, and {@code NodeKindsCoverageTest} is what makes it a compile-time
      * question rather than an unstyled widget somebody reports.</p>
      */
-    public static final Name NAME = Name.of("windowswitcher");
+    public static final Name NAME = DesktopKinds.WINDOW_SWITCHER;
 
     public static final String SWITCHER_CLASS = "__window-switcher__";
     public static final String PANEL_CLASS = "__switcher-panel__";

@@ -1,5 +1,7 @@
 package com.crystalgui.app.cues;
 
+import com.crystalgui.desktop.app.AppDocument;
+
 import com.crystalgui.desktop.app.AppWindows;
 
 import com.crystalgraphics.frame.CgTickFunction;
@@ -8,11 +10,8 @@ import com.crystalgraphics.frame.CgWorld;
 import com.crystalgui.core.collection.tree.TreeDataSource;
 import com.crystalgui.core.collection.tree.TreeRow;
 import com.crystalgui.application.AppContext;
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
 import com.crystalgui.widget.composite.SearchField;
@@ -50,13 +49,11 @@ public final class CueSelector {
     public static final String ID = "crystalgui:cue-selector";
 
     /** The picker as an application: a window per launch. */
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Cues")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Cues").multiInstance()
             .icon(ID)
             .keywords("cues", "hits", "kit")
-            .windowFraction(0.5f)
-            .standalone()
-            .separateDocument()
-            .launch(Instance::new);
+            .window(win -> win.fraction(0.5f))
+            .launch(Instance::new).build();
 
     private CueSelector() {
     }
@@ -171,7 +168,8 @@ public final class CueSelector {
     /** One window: the registry's cues at launch, and the world tick that plays what a press asked for. */
     private static final class Instance implements Application {
 
-        private final AppWindow window;
+        private final UIElement view;
+        private final AppDocument document;
         private final Map<String, Column> columns = new LinkedHashMap<>();
         private final CueSelection selection = CueSelection.client();
         private final SearchField search = new SearchField();
@@ -199,7 +197,8 @@ public final class CueSelector {
                 column.show("");
                 columns.put(e.getKey(), column);
             }
-            window = AppWindows.of(app).open(WindowSpec.titled("Cues").key(ID).content(build()));
+            document = AppWindows.of(app).application();
+            view = build();
             tick = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, ID, dt -> sync());
         }
 
@@ -330,7 +329,7 @@ public final class CueSelector {
                 shownTenths = -1;
                 redraw = true;
             }
-            int tenths = (int) (shown() * 10) + (finished() ? 1000 : 0);
+            int tenths = (int) (shownAge() * 10) + (finished() ? 1000 : 0);
             boolean text = tenths != shownTenths;
             if (text) {
                 shownTenths = tenths;
@@ -338,7 +337,7 @@ public final class CueSelector {
             }
             if (redraw || text) {
                 changed = changed || redraw;
-                window.execute(refresh);
+                document.execute(refresh);
             }
         }
 
@@ -356,7 +355,7 @@ public final class CueSelector {
         }
 
         /** The age, held at the duration once the hit has run its length. */
-        private double shown() {
+        private double shownAge() {
             double duration = selection.duration();
             return duration > 0 ? Math.min(selection.age(), duration) : selection.age();
         }
@@ -368,7 +367,7 @@ public final class CueSelector {
             double duration = selection.duration();
             if (finished()) return String.format(Locale.ROOT, "done  |  %.1f s  |  fires %d", duration, selection.fires());
             if (duration <= 0) return String.format(Locale.ROOT, "playing  |  %.1f s  |  fires %d", selection.age(), selection.fires());
-            return String.format(Locale.ROOT, "playing  |  %.1f / %.1f s  |  fires %d", shown(), duration, selection.fires());
+            return String.format(Locale.ROOT, "playing  |  %.1f / %.1f s  |  fires %d", shownAge(), duration, selection.fires());
         }
 
         private final class Rows implements TreeRenderer<Node> {
@@ -415,19 +414,14 @@ public final class CueSelector {
             }
         }
 
-        @Override public ApplicationKind kind() { return KIND; }
-        @Override public AppWindow mainWindow() { return window; }
-        @Override public boolean open(Resource resource) { return false; }
-
         @Override
-        public void activate() {
-            window.activate();
+        public UIElement content() {
+            return view;
         }
 
         @Override
         public void dispose() {
             tick.close();
-            window.destroy();
         }
     }
 }

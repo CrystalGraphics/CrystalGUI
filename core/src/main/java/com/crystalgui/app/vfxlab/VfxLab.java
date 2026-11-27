@@ -1,6 +1,5 @@
 package com.crystalgui.app.vfxlab;
 
-import com.crystalgui.desktop.app.AppWindows;
 
 import com.crystalgraphics.render.scene.renderer.CgSceneRenderer;
 import com.crystalgraphics.render.view.CgView;
@@ -33,11 +32,8 @@ import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.property.Property;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgui.application.AppContext;
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.collection.tree.TreeRenderer;
@@ -111,13 +107,10 @@ public class VfxLab extends UIElement {
      * Closing the window quits it and releases them; the next launch is a fresh lab. Minimised, or with the desktop
      * closed, it keeps playing.
      */
-    public static final ApplicationKind KIND = ApplicationKind.of("crystalgui:vfx-lab", "VFX Lab")
+    public static final ApplicationKind KIND = ApplicationKind.define("crystalgui:vfx-lab").title("VFX Lab")
             .icon("crystalgui:vfx-lab")
             .keywords("vfx", "effects", "particles", "lab")
-            .singleInstance()
-            .standalone()
-            .separateDocument()
-            .launch(Instance::new);
+            .launch(Instance::new).build();
 
     /** Lab space's floor: effects spawn above the origin of it, aimed along +x. */
     public static final double LAB_Y = -8192.0;
@@ -350,12 +343,10 @@ public class VfxLab extends UIElement {
 
         private final VfxLab lab = new VfxLab();
         private boolean quit;
-        private final AppWindow window;
         private final CgTickFunction frames;
         private double seconds;
 
         Instance(AppContext app) {
-            window = AppWindows.of(app).open(WindowSpec.titled("VFX Lab").key(WINDOW_KEY).content(lab));
             // On the world's clock: an effect plays as fast as the world it is in, and holds while it is paused
             frames = CgWorld.client().schedule().add(CgTickGroup.SUBMIT, "crystalgui:vfx-lab", dt -> {
                 seconds += dt;
@@ -364,23 +355,8 @@ public class VfxLab extends UIElement {
         }
 
         @Override
-        public ApplicationKind kind() {
-            return KIND;
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return window;
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;
-        }
-
-        @Override
-        public void activate() {
-            window.activate();
+        public UIElement content() {
+            return lab;
         }
 
         /** Stops playing and releases the lab: its window closed, or the host shutting down. */
@@ -389,7 +365,6 @@ public class VfxLab extends UIElement {
             if (quit) return;
             quit = true;
             frames.close();
-            window.destroy();
             // The document's thread; what the lab holds is the render thread's
             CgHostThread.RENDER.run(lab::delete);
         }

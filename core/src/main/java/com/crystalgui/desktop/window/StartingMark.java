@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.window;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.ui.dom.Name;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
@@ -35,7 +37,7 @@ import javax.annotation.Nullable;
  */
 public final class StartingMark extends UIElement {
 
-    public static final Name NAME = Name.of("startingmark");
+    public static final Name NAME = DesktopKinds.STARTING_MARK;
 
     /** On the mark; its icon is the {@code __window-icon__} child. */
     public static final String MARK_CLASS = "__starting-mark__";

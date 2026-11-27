@@ -1,6 +1,5 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgui.desktop.app.AppWindows;
 
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -10,11 +9,8 @@ import com.crystalgui.core.command.MenuSection;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.desktop.window.SystemMenu;
@@ -61,13 +57,7 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
 
     /** A standalone application whose launch opens one window that names it. */
     private static ApplicationKind kindOf(String id, String name) {
-        ApplicationKind kind = ApplicationKind.of(id, name).standalone();
-        return kind.launch(context -> {
-            WindowFrame frame = new WindowFrame(name);
-            frame.setApplication(kind);
-            AppWindows.of(context).desktop().addWindow(frame);
-            return new Stub(kind, frame);
-        });
+        return ApplicationKind.define(id).title(name).multiInstance().content(app -> new UIElement()).build();
     }
 
     private Taskbar taskbar() {
@@ -129,12 +119,7 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
     @Test
     public void aWindowNamedAfterItOpensStillTakesThePinsButton() {
         Desktop.setAnimationsEnabled(true);
-        ApplicationKind lab = ApplicationKind.of("test:late", "Late").standalone();
-        lab.launch(context -> {
-            WindowFrame frame = AppWindows.of(context).desktop().addWindow(new WindowFrame("Late"));
-            frame.setApplication(lab);
-            return new Stub(lab, frame);
-        });
+        ApplicationKind lab = kindOf("test:late", "Late");
         desktop.applications().install(lab);
         desktop.persistTo(new CgInMemoryConfigStorage(), "pins");
         desktop.pins().pin(lab);
@@ -172,7 +157,8 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
     @Test
     public void onlyAPinnableWindowOffersPin() {
         ApplicationKind lab = kindOf("test:lab", "Lab");
-        ApplicationKind viewer = kindOf("test:viewer", "Viewer").preventPinning();
+        ApplicationKind viewer = ApplicationKind.define("test:viewer").title("Viewer").multiInstance().preventPinning()
+                .content(app -> new UIElement()).build();
         desktop.applications().install(lab);
         desktop.applications().install(viewer);
         WindowFrame bare = desktop.addWindow(new WindowFrame("Bare"));
@@ -205,13 +191,7 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
     /** Probe: the jump list's application row, clicked, raises a single-instance application behind another. */
     @Test
     public void theApplicationRowRaisesARunningSingleInstance() {
-        ApplicationKind single = ApplicationKind.of("test:single", "Single").standalone().singleInstance();
-        single.launch(context -> {
-            WindowFrame frame = new WindowFrame("Single");
-            frame.setApplication(single);
-            AppWindows.of(context).desktop().addWindow(frame);
-            return new Stub(single, frame);
-        });
+        ApplicationKind single = ApplicationKind.define("test:single").title("Single").content(app -> new UIElement()).build();
         desktop.applications().install(single);
         desktop.persistTo(new CgInMemoryConfigStorage(), "pins");
         DesktopCommands.open(desktop, single);
@@ -237,26 +217,4 @@ public class TaskbarPinsTest extends UiDocumentTestBase {
         assertSame("the application row did not raise the running instance", window, desktop.windowManager().activeWindow());
     }
 
-    private record Stub(ApplicationKind kind, WindowFrame window) implements Application {
-
-        @Override
-        public AppWindow mainWindow() {
-            return AppWindow.of(window);
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;
-        }
-
-        @Override
-        public void activate() {
-            Desktop on = Desktop.ifPresent(window.document());
-            if (on != null) on.windowManager().activate(window, true);
-        }
-
-        @Override
-        public void dispose() {
-        }
-    }
 }

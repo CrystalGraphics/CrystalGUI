@@ -45,8 +45,8 @@ import com.crystalgui.workbench.app.WorkbenchApplication;
 /** A workbench writes its session after its arrangement changes, not only when it quits. */
 public class WorkbenchAutosaveTest {
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:autosave", "Autosave")
-            .launch(context -> WorkbenchApplication.of(context).title("Autosave").start());
+    private static final ApplicationKind KIND = ApplicationKind.define("test:autosave").title("Autosave").multiInstance().needs(WorkspaceClient.class)
+            .launch(context -> WorkbenchApplication.of(context).start()).build();
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd, clientEnd;

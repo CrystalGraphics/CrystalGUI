@@ -77,23 +77,21 @@ public class TwoApplicationsTest {
     private static final String PROJECT = "scratch";
 
     /** A second product over the same engine: the same window, a shorter list. */
-    private static final ApplicationKind GRAPHS_ONLY = ApplicationKind.of("test:graphs", "Graphs")
+    private static final ApplicationKind GRAPHS_ONLY = ApplicationKind.define("test:graphs").title("Graphs").multiInstance().needs(WorkspaceClient.class)
             .icon("crystalgui:package")
             .opens(DocumentKind.FilePatterns.extension("shadergraph"))
             .launch(context -> WorkbenchApplication.of(context)
                     .with("crystalgui:shadergraph")
-                    .title("Graphs")
-                    .key("graphs:main")
-                    .start());
+                    .start()).build();
 
     /** A type nothing else on the classpath claims. @see #openWithIsAnsweredFromTheManifestBeforeAnythingIsLaunched */
-    private static final ApplicationKind ONLY_MINE = ApplicationKind.of("test:only-mine", "Only Mine")
+    private static final ApplicationKind ONLY_MINE = ApplicationKind.define("test:only-mine").title("Only Mine").multiInstance().needs(WorkspaceClient.class)
             .opens(DocumentKind.FilePatterns.extension("twoapps"))
-            .launch(context -> WorkbenchApplication.of(context).title("Only Mine").start());
+            .launch(context -> WorkbenchApplication.of(context).start()).build();
 
     /** A third with no features at all — the counter-control for "did the list do anything". */
-    private static final ApplicationKind BARE = ApplicationKind.of("test:bare", "Bare")
-            .launch(context -> WorkbenchApplication.of(context).title("Bare").start());
+    private static final ApplicationKind BARE = ApplicationKind.define("test:bare").title("Bare").multiInstance().needs(WorkspaceClient.class)
+            .launch(context -> WorkbenchApplication.of(context).start()).build();
 
     private CgInMemoryTransport<Object>[] link;
     private CgProtocolConnection<Object> serverEnd;
@@ -162,7 +160,7 @@ public class TwoApplicationsTest {
         WorkbenchApplication bare = launch(BARE);
 
         assertEquals("both are running", 2, desktop.applications().running().size());
-        assertNotSame("two windows, not one", graphs.mainWindow(), bare.mainWindow());
+        assertNotSame("two windows, not one", DesktopApplicationHost.mainOf(graphs), DesktopApplicationHost.mainOf(bare));
 
         // D4. One line of text cannot serve two products.
         assertNotSame("the two share a status bar, so whatever either says overwrites the other",
@@ -288,9 +286,8 @@ public class TwoApplicationsTest {
     /** Single-instance: a second launch activates the one that is running, and takes its argument. */
     @Test
     public void aSecondLaunchOfASingleInstanceApplicationActivatesTheFirst() {
-        ApplicationKind single = ApplicationKind.of("test:single", "Single")
-                .singleInstance()
-                .launch(context -> WorkbenchApplication.of(context).title("Single").start());
+        ApplicationKind single = ApplicationKind.define("test:single").title("Single").needs(WorkspaceClient.class)
+                .launch(context -> WorkbenchApplication.of(context).start()).build();
         WorkbenchApplication first = launch(single);
         Application again = desktop.applications().launch(single, workspace, storage);
 

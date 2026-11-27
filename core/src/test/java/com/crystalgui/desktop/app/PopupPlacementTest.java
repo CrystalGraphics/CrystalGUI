@@ -49,7 +49,7 @@ public class PopupPlacementTest extends UiDocumentTestBase {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:placed", "Placed").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:placed").title("Placed").multiInstance().build();
 
     private boolean animationsWere;
 

@@ -1,5 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.ui.dom.UIElement;
+
 import com.crystalgui.desktop.app.AppWindows;
 
 import java.util.function.Consumer;
@@ -9,11 +11,8 @@ import javax.annotation.Nullable;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppDocument;
-import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.app.WindowSpec;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 
 /**
@@ -37,13 +36,10 @@ public final class GameGallery {
     public static final String ID = "crystalgui:game-gallery";
     private static final String WINDOW_KEY = ID;
 
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Game Gallery")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Game Gallery")
             .keywords("minecraft", "items", "entities", "blocks", "tooltips", "pictures", "gallery", "checks")
-            .singleInstance()
             // It needs no server: it shows what this client draws
-            .standalone()
-            .separateDocument()
-            .launch(Instance::new);
+            .launch(Instance::new).build();
 
     private GameGallery() {
     }
@@ -69,7 +65,6 @@ public final class GameGallery {
     public static final class Instance implements Application {
 
         private final GalleryPanel panel;
-        private final AppWindow window;
         @Nullable
         private final AppDocument document;
 
@@ -78,7 +73,6 @@ public final class GameGallery {
             document = windows.application();
             desktop = windows.desktop();
             panel = new GalleryPanel();
-            window = windows.open(WindowSpec.titled("Game Gallery").key(WINDOW_KEY).content(panel));
         }
 
         /** Runs {@code work} with the panel on the Gallery's document thread: at once when already there. */
@@ -88,28 +82,8 @@ public final class GameGallery {
         }
 
         @Override
-        public ApplicationKind kind() {
-            return KIND;
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return window;
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;
-        }
-
-        @Override
-        public void activate() {
-            window.activate();
-        }
-
-        @Override
-        public void dispose() {
-            window.destroy();
+        public UIElement content() {
+            return panel;
         }
     }
 }

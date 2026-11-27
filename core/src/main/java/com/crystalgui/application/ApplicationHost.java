@@ -32,6 +32,9 @@ public interface ApplicationHost {
      */
     void launched(Application application, @Nullable ApplicationDocument document, Runnable quit);
 
+    /** Brings {@code application} forward: shown if hidden, raised if behind, focused either way. */
+    void activate(Application application);
+
     /** {@code application} is off the list: what the host still shows for it goes. */
     void forgotten(Application application, @Nullable ApplicationDocument document);
 
@@ -53,6 +56,10 @@ public interface ApplicationHost {
 
         @Override
         public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
+        }
+
+        @Override
+        public void activate(Application application) {
         }
 
         @Override

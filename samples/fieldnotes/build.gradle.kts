@@ -93,7 +93,7 @@ registerSingleJarPipeline(SingleJarSpec(
         relocatedClasses.set(mapOf("com/example/fieldnotes/mc/modern/Game.class" to modernLoaderNodes(project).size))
         requiredEntries.set(listOf("META-INF/mods.toml", "META-INF/neoforge.mods.toml", "fabric.mod.json",
             "pack.mcmeta", "META-INF/$modId/variants.json") + bootstrappers + descriptor.shippedEntryPaths())
-        expectServices.set(mapOf("com.crystalgui.application.ApplicationKinds" to "com.example.fieldnotes.FieldNotesKinds"))
+        expectServices.set(mapOf("com.crystalgui.CrystalGuiPlugin" to "com.example.fieldnotes.FieldNotesKinds"))
     },
 ))
 

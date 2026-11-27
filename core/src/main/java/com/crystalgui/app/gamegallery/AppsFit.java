@@ -107,7 +107,7 @@ final class AppsFit implements GalleryChecks.Run {
         setZoom(k, ZOOMS[0]);
         shell.execute(() -> {
             boolean wasRunning = false;
-            for (Application a : desktop.applications().running()) wasRunning |= a.kind() == k;
+            for (Application a : desktop.applications().running()) wasRunning |= desktop.applications().kindOf(a) == k;
             opened = !wasRunning;
             Application app;
             try {
@@ -116,7 +116,7 @@ final class AppsFit implements GalleryChecks.Run {
                 launched.set(e.getClass().getSimpleName());
                 return;
             }
-            launched.set(app == null || app.mainWindow() == null ? "did not open a window here" : app);
+            launched.set(app == null || DesktopApplicationHost.mainOf(app) == null ? "did not open a window here" : app);
         });
     }
 

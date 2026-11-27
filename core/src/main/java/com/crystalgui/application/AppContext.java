@@ -15,7 +15,7 @@ import com.crystalgui.fs.client.WorkspaceClient;
  * services. The argument of {@link ApplicationKind#launch}'s factory; the registry builds it, you never do.
  *
  * <pre>{@code
- * public static final ApplicationKind KIND = ApplicationKind.of("mymod:planner", "Planner").launch(Planner::new);
+ * public static final ApplicationKind KIND = ApplicationKind.define("mymod:planner").title("Planner").multiInstance().needs(WorkspaceClient.class).launch(Planner::new).build();
  *
  * Planner(AppContext app) {
  *     main = AppWindows.of(app).open(WindowSpec.titled("Planner").content(new PlannerView()));

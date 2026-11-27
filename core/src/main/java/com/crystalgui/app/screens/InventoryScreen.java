@@ -1,5 +1,7 @@
 package com.crystalgui.app.screens;
 
+import com.crystalgui.fs.client.WorkspaceClient;
+
 import com.crystalgraphics.mc.render.label.CgLabelPicture;
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -74,9 +76,9 @@ public final class InventoryScreen {
     }).closedBy(CgKeyCodes.KEY_E).gameScale();
 
     /** The launcher's entry: shows the screen in place of the desktop. */
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Inventory")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Inventory").multiInstance().needs(WorkspaceClient.class)
             .keywords("inventory", "player", "container", "screen")
-            .action(context -> CgUiScreen.show(SCREEN));
+            .action(context -> CgUiScreen.show(SCREEN)).build();
 
     private InventoryScreen() {
     }

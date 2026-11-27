@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
@@ -76,7 +78,7 @@ import java.util.Map;
 public class Taskbar extends UIElement {
 
     /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
-    public static final Name NAME = Name.of("taskbar");
+    public static final Name NAME = DesktopKinds.TASKBAR;
 
     /** The centred island the entries live in — the part that actually paints. */
     public static final String ENTRIES_CLASS = "__entries__";

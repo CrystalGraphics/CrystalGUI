@@ -1,11 +1,7 @@
 package com.crystalgui.desktop;
 
-import com.crystalgui.core.settings.PreferencesStore;
-import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.gauntlet.CgGauntlet;
-import com.crystalgraphics.net.protocol.CgProtocolConnection;
-import com.crystalgraphics.storage.config.CgLocalConfigStorage;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.StartingMark;
 import com.crystalgui.application.ApplicationRegistry;
@@ -15,7 +11,6 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.motion.WindowAnimator;
-import com.crystalgui.desktop.dialog.FailureWindow;
 import com.crystalgui.desktop.switcher.WindowSwitcher;
 import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.desktop.taskbar.TaskbarPins;
@@ -24,7 +19,6 @@ import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.window.WindowKeyboardMove;
 import com.crystalgui.desktop.manager.SessionRecord;
 import com.crystalgui.desktop.manager.WindowManager;
-import com.crystalgui.desktop.window.WindowRegistry;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgui.core.command.Commands;
@@ -32,7 +26,6 @@ import com.crystalgui.core.command.MenuId;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.notify.Notification;
-import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
@@ -49,15 +42,11 @@ import dev.vfyjxf.taffy.style.FlexDirection;
 
 import javax.annotation.Nullable;
 
-import java.nio.file.Path;
-import java.util.function.Supplier;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -80,7 +69,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class Desktop extends UIElement implements DataProvider {
 
     /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
-    public static final Name NAME = Name.of("desktop");
+    public static final Name NAME = DesktopKinds.DESKTOP;
 
     /** The layer frames live on, and the work area they are bounded by. */
     public static final String WINDOW_LAYER_CLASS = "__windows__";
@@ -679,7 +668,7 @@ public class Desktop extends UIElement implements DataProvider {
 
     /**
      * Forgets every saved window size and position, and puts each open application's main window back at its default
-     * size ({@link ApplicationKind#windowSize}, else most of the screen). The next launch of anything opens at its default.
+     * size (its kind's {@code window(w -> w.size(..))}, else most of the screen). The next launch of anything opens at its default.
      *
      * <pre>{@code
      * desktop.resetWindowPlacements();    // the taskbar's "Reset window sizes"

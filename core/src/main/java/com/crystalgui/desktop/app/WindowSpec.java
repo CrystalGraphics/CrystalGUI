@@ -1,6 +1,5 @@
 package com.crystalgui.desktop.app;
 
-import com.crystalgui.application.ApplicationKind;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +29,7 @@ import lombok.experimental.Accessors;
  *
  * <ul>
  *   <li>Every setter returns the spec, so a request reads as one expression.</li>
- *   <li>An unset size or place is the manager's to choose: the kind's {@link ApplicationKind#windowSize}, then the
+ *   <li>An unset size or place is the manager's to choose: the kind's {@code window(w -> w.size(..))}, then the
  *       cascade. A {@link #key} that has been seen before restores the last place and size instead.</li>
  *   <li>Set {@link #content} here rather than after opening: the window is then placed and sized with it.</li>
  *   <li>A spec can open more than one window; it holds no state of a window.</li>
@@ -77,6 +76,8 @@ public final class WindowSpec {
     private boolean tool;
     @Setter(AccessLevel.NONE)
     private boolean maximizable = true;
+    @Setter(AccessLevel.NONE)
+    private boolean main;
     /** Style classes on the frame, so a sheet can tell this window from another. */
     @Setter(AccessLevel.NONE)
     private final List<String> classes = new ArrayList<>();
@@ -138,6 +139,12 @@ public final class WindowSpec {
     /** The X hides the window instead of destroying it; a taskbar entry brings it back. */
     public WindowSpec hideOnClose() {
         this.policy = WindowPolicy.HIDE_ON_CLOSE;
+        return this;
+    }
+
+    /** The application's main window, though another of its kind is up: the host's, swapping out a starting window. */
+    WindowSpec asMain() {
+        this.main = true;
         return this;
     }
 }

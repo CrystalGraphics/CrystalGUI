@@ -784,22 +784,24 @@ the *shell* (`Desktop`) composites windows; an *application* is a manifest plus 
 (`Workbench`) is what a workbench is; an *extension* attaches a feature to one.
 
 ```java
-ApplicationKind.of("mymod:notes", "Notes")
+ApplicationKind.define("mymod:notes")
+        .title("Notes")
         .icon("mymod:notes")
         .opens(DocumentKind.FilePatterns.extension("notes"))
-        .singleInstance()
+        .needs(WorkspaceClient.class)
+        .window(w -> w.hideOnClose())
         .launch(context -> WorkbenchApplication.of(context)
                 .with("crystalgui:notes")            // the extension ids this product turns on
-                .title("Notes")
-                .key("notes:main")
-                .policy(WindowPolicy.HIDE_ON_CLOSE)
-                .start());
+                .start())
+        .build();
 ```
 
 The jar's `CrystalGuiPlugin` lists the manifest (`add.application(KIND)`); every application runtime installs what
 the plug-ins list, once, lazily. `launch(kind, workspace, storage)` returns
-an `Application`: `mainWindow()`, `open(resource)`, `activate()`, `dispose()`; the files a launch was asked to open
-reach it through `open(resource)` once it is built. `ApplicationRegistry.install(kind)` is
+the `Application` its factory built (`content()`, `open(resource)`, `shown()`, `hidden()`, `dispose()`); the host opens
+its main window from `content()`, activates it and quits it when that window goes. The files a launch was asked to open
+reach it through `open(resource)` once it is built. A kind with one page says `content(app -> view)` and has no
+`Application` of its own. `ApplicationRegistry.install(kind)` is
 for a manifest built at run time. A second product is a second manifest, never a second shell: `WorkbenchApplication`
 is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 

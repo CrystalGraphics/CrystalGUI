@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.window;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.desktop.manager.WindowManager;
 import com.crystalgui.desktop.manager.WindowRecord;
@@ -100,7 +102,7 @@ import java.util.function.BooleanSupplier;
 public class WindowFrame extends UIElement implements Disposable, DataProvider, Surface.Owner, MinimumSize {
 
     /** The cascade identity `ua/desktop.css` names. @see com.crystalgui.ui.dom.Name */
-    public static final Name NAME = Name.of("window");
+    public static final Name NAME = DesktopKinds.WINDOW;
 
     /**
      * The class every frame wears, and what {@code ua/desktop.css} actually keys on.
@@ -1744,7 +1746,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      *
      * <pre>{@code
      * WindowFrame box = FailureWindow.open(desktop, kind, title, message, "", actions);
-     * box.setCentreOver(application.mainWindow().frame());
+     * box.setCentreOver(DesktopApplicationHost.mainOf(application).frame());
      * }</pre>
      */
     public WindowFrame setCentreOver(@Nullable WindowFrame over) {

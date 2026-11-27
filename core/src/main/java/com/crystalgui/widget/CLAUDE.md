@@ -45,7 +45,7 @@
 | `WindowFrame` | `window` | `cgui-desktop` — opened with `desktop.addWindow(frame)` |
 | `Taskbar` | `taskbar` | `cgui-desktop` — the `WindowRegistry`, rendered; built by `Desktop` |
 | `LauncherButton` | `launcherbutton` | `cgui-desktop` — the start button, leftmost on the taskbar. Built by `Taskbar`; nobody constructs one |
-| `Launcher` | `launcher` | `cgui-desktop` — **what CAN run**, beside the strip that shows what IS running: every `ApplicationKind` the desktop has installed, searched by name, id and `keywords()`. It names no application, which is what lets it live in `desktop` — a mod's `ApplicationKinds` service appears in it with no edit here |
+| `Launcher` | `launcher` | `cgui-desktop` — **what CAN run**, beside the strip that shows what IS running: every `ApplicationKind` the desktop has installed, searched by name, id and `keywords()`. It names no application, which is what lets it live in `desktop` — a kind a mod's `CrystalGuiPlugin` lists appears in it with no edit here |
 | `WindowSwitcher` | — (not registered) | `cgui-desktop` — `Mod+Tab`; built by `Desktop`, nobody constructs one |
 
 ### Conventions — all enforced in code

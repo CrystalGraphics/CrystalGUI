@@ -101,7 +101,7 @@ com.crystalgui.application     The application runtime, apart from where it is s
                                notifications, failures, the connection; server() on a dedicated server),
                                ApplicationRegistry (kinds and running instances), ApplicationKind (the manifest), Application (a running instance; dispose is
                                quitting), AppContext (kind, runtime, storage, cache, services), ApplicationHost (what
-                               shows them), ApplicationDocument, ApplicationWindow, FaultReport
+                               shows them), ApplicationDocument, FaultReport
 
 com.crystalgraphics.platform   CrystalGraphics' platform SPI, consumed here
   (root)                       CgPlatform, CgPlatformService (the closed bundle a loader registers), CgService (an open

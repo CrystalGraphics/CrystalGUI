@@ -7,43 +7,45 @@ import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.platform.service.CgI18n;
 import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.settings.Setting;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.fs.Resource;
+import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.ui.dom.UIElement;
 
 /**
- * An installed application's <b>manifest</b> — what it is called, what it opens, and how to start it.
- *
- * <p>The same job as freedesktop's {@code .desktop} entry, macOS's {@code Info.plist} or Windows'
- * AppUserModelID: everything about a product that can be answered <b>without launching it</b>. Declare
- * one as a {@code static final} beside your application and list it in your jar's
- * {@link com.crystalgui.CrystalGuiPlugin}.</p>
+ * An application's declaration: what it is called, what it shows, what it opens and how each host treats it, all
+ * answerable without launching it. Declared once, as a constant in common code, and listed by the jar's
+ * {@link com.crystalgui.CrystalGuiPlugin}.
  *
  * <pre>{@code
- * public static final ApplicationKind KIND = ApplicationKind.of("mymod:editor", "My Editor")
- *         .icon("mymod:logo")
- *         .opens(DocumentKind.FilePatterns.extension("java"))
- *         .singleInstance()
- *         .launch(ctx -> WorkbenchApplication.of(ctx)
- *                 .with("crystalgui:explorer", "crystalgui:problems")
- *                 .title("My Editor")
- *                 .key("myeditor:main")
- *                 .start());
+ * public static final ApplicationKind SETTINGS = ApplicationKind.define("mymod:settings")
+ *         .title("@mymod.settings.title")                    // a translation key; plain text works too
+ *         .content(app -> new SettingsView())
+ *         .build();
  * }</pre>
  *
- * <h3>Who reads it</h3>
+ * <p>An application that owns more than its page (a workbench, a service) hands over an {@link Application}:</p>
  *
- * <p>{@link ApplicationRegistry#installed()} lists it for a launcher; {@link ApplicationRegistry#handlerFor}
- * matches {@link #opens} to answer "open with"; {@link ApplicationRegistry#launch} checks
- * {@link #isSingleInstance()} before starting a second one and {@link #requiresConnection()} before
- * starting one at all. The builder is frozen the first time any of them asks, so a manifest cannot
- * change under a desktop that has already listed it.</p>
+ * <pre>{@code
+ * public static final ApplicationKind EDITOR = ApplicationKind.define("mymod:editor")
+ *         .title("My Editor").icon("mymod:logo")
+ *         .opens(DocumentKind.FilePatterns.extension("java"))
+ *         .needs(WorkspaceClient.class)                       // offered only with a server
+ *         .window(w -> w.size(1100, 720).minSize(480, 320))
+ *         .launch(app -> WorkbenchApplication.of(app).with("crystalgui:explorer").start())
+ *         .build();
+ * }</pre>
  *
- * <h3>A second product is a list, not a subclass</h3>
- *
- * <p>The engine behind a workbench-shaped application is always {@code WorkbenchApplication}; what makes
- * an editor different from a graph-only tool is which extension ids it names and what it calls itself.
- * That is why {@link #launch} takes a factory rather than a class to extend.</p>
+ * <ul>
+ *   <li>{@code build()} freezes it; the kind has no setters. One {@code define … build} a kind.</li>
+ *   <li>Opening a kind again brings back the instance that is open; {@link Builder#multiInstance()} opens another.</li>
+ *   <li>It needs no server unless it says what it needs ({@link Builder#needs}).</li>
+ *   <li>Its settings' ids start with its id ({@code mymod:settings} owns {@code mymod.settings.*}); another id
+ *       fails at {@code build()}, by name.</li>
+ * </ul>
  */
 public final class ApplicationKind {
 
@@ -54,317 +56,74 @@ public final class ApplicationKind {
     public static final DataKey<ApplicationKind> DATA_KEY = DataKey.create("applicationKind", ApplicationKind.class);
 
     private final String id;
-    private final String displayName;
-
+    private final String title;
     @Nullable
-    private String icon;
-    private final List<String> keywords = new ArrayList<>();
+    private final String icon;
+    private final List<String> keywords;
+    private final List<DocumentKind.Matcher> opens;
     @Nullable
-    private final List<DocumentKind.Matcher> opens = new ArrayList<>();
+    private final Function<AppContext, Application> factory;
+    private final boolean multiInstance;
+    private final boolean preventPinning;
+    private final List<Class<?>> needs;
+    private final boolean startingWindow;
     @Nullable
-    private Function<AppContext, Application> factory;
-    private boolean singleInstance;
-    private boolean separateDocument;
-    private Threading threading = Threading.SEQUENCED;
-    private boolean preventPinning;
-    private boolean requiresConnection = true;
-    private boolean startingWindow;
-    @Nullable
-    private Consumer<AppContext> autostart;
-    private float windowWidth, windowHeight;
-    private float windowFraction;
-    private boolean frozen;
+    private final Consumer<AppContext> autostart;
+    private final Presentation presents;
+    private final Window window;
+    private final Screen screen;
+    private final Hud hud;
+    private final List<Setting<?>> settings;
+    private final List<KindCommand> commands;
 
-    private ApplicationKind(String id, String displayName) {
-        this.id = id;
-        this.displayName = displayName;
-    }
-
-    /** @param id namespaced and stable — a session record and a window key are both keyed on it */
-    public static ApplicationKind of(String id, String displayName) {
-        return new ApplicationKind(id, displayName);
-    }
-
-    public ApplicationKind icon(String iconName) {
-        check();
-        this.icon = iconName;
-        return this;
-    }
-
-    /**
-     * The size its main window opens at, in logical pixels, until the desktop has recorded one: the size an
-     * application asks for when its window is made, as Windows' {@code CreateWindow} takes it.
-     *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:picker", "Picker").windowSize(820, 460).launch(...);
-     * }</pre>
-     *
-     * <ul>
-     *   <li>Only the main window ({@code WindowFrame.markApplicationMain}); another window sizes itself.</li>
-     *   <li>A kind that names none opens at the desktop's default, most of the screen, centred.</li>
-     *   <li>Clamped to the desktop like any size, so a small screen gets a smaller window.</li>
-     * </ul>
-     */
-    public ApplicationKind windowSize(float width, float height) {
-        check();
-        this.windowWidth = width;
-        this.windowHeight = height;
-        return this;
+    private ApplicationKind(Builder b) {
+        this.id = b.id;
+        this.title = b.title == null ? b.id : b.title;
+        this.icon = b.icon;
+        this.keywords = List.copyOf(b.keywords);
+        this.opens = List.copyOf(b.opens);
+        this.factory = b.factory;
+        this.multiInstance = b.multiInstance;
+        this.preventPinning = b.preventPinning;
+        this.needs = List.copyOf(b.needs);
+        this.startingWindow = b.startingWindow;
+        this.autostart = b.autostart;
+        this.presents = b.presents;
+        this.window = b.window;
+        this.screen = b.screen;
+        this.hud = b.hud;
+        this.settings = List.copyOf(b.settings);
+        this.commands = List.copyOf(b.commands);
     }
 
     /**
-     * The size its main window opens at as a fraction of the desktop, for an application that is a small tool rather
-     * than a workspace: the default is most of the screen. A {@link #windowSize} in pixels wins over it.
+     * Starts the declaration of the application {@code id}.
      *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:cues", "Cues").windowFraction(0.25f).launch(...);
-     * }</pre>
+     * @param id namespaced and stable: a session record, a window key and its settings' ids are keyed on it
      */
-    public ApplicationKind windowFraction(float fraction) {
-        check();
-        this.windowFraction = fraction;
-        return this;
-    }
-
-    /** @see #windowFraction; 0 when it names none */
-    public float windowFraction() {
-        return windowFraction;
-    }
-
-    /** @see #windowSize; 0 when it names none */
-    public float windowWidth() {
-        return windowWidth;
-    }
-
-    /** @see #windowSize; 0 when it names none */
-    public float windowHeight() {
-        return windowHeight;
-    }
-
-    /**
-     * Other words this application answers to in the launcher's search.
-     *
-     * <p>The display name is always matched and needs no entry here; this is for what somebody types
-     * when they do not know what the thing is called — {@code "fps"} and {@code "performance"} for a
-     * profiler, {@code "code"} for an editor. freedesktop's {@code Keywords=} and macOS's Spotlight
-     * aliases are the same idea.</p>
-     *
-     * <p><b>It exists because the launcher does.</b> This slot was deliberately withheld while nothing
-     * read it: a manifest reads like a complete declaration, so an author writing
-     * {@code .keywords("code")} against a launcher that never consulted it would reasonably conclude
-     * their application was findable by it, and be wrong with no way to tell. {@code category(...)} is
-     * still absent for exactly that reason — nothing groups applications yet.</p>
-     */
-    public ApplicationKind keywords(String... words) {
-        check();
-        if (words != null) {
-            for (String word : words) {
-                if (word != null && !word.isBlank()) keywords.add(word.trim());
-            }
-        }
-        return this;
-    }
-
-    /**
-     * The files this application opens — its associations.
-     *
-     * <p>Answerable with nothing running, which is the requirement: "open with" is asked of an
-     * application that may never have been launched, so it cannot be derived by building one and asking
-     * its workbench what kinds it registered.</p>
-     */
-    public ApplicationKind opens(DocumentKind.Matcher... files) {
-        check();
-        for (DocumentKind.Matcher matcher : files) opens.add(matcher);
-        return this;
-    }
-
-    /** Where an application's document runs. */
-    public enum Threading {
-        /** On a thread of its own, recording while the render thread presents: the default. */
-        SEQUENCED,
-        /** On the client thread, for a small interface that reads the game every frame; its cost is the game's. */
-        INLINE
-    }
-
-    /**
-     * Runs the application in a document of its own, on its own thread, so its layout and paint stall no other
-     * application and not the shell. Its windows' frames stay in the shell's document and show what it draws. A scale
-     * is a document's, so this is also what gives an application a zoom of its own (Ctrl + / − / 0).
-     *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:lab", "Lab").separateDocument().launch(Lab::new);
-     * }</pre>
-     *
-     * <p>Until every application has one this is a choice, and an application opts in: its factory then runs on the
-     * document's thread, and anything it reads from {@link AppContext#runtime()} it reads from there.</p>
-     */
-    public ApplicationKind separateDocument() {
-        check();
-        this.separateDocument = true;
-        return this;
-    }
-
-    /** Where its document runs, {@link Threading#SEQUENCED} unless said; read only with {@link #separateDocument}. */
-    public ApplicationKind threading(Threading threading) {
-        check();
-        this.threading = threading;
-        return this;
-    }
-
-    /** How one is started. Required — a manifest nothing can launch is a listing with no product. */
-    public ApplicationKind launch(Function<AppContext, Application> factory) {
-        check();
-        this.factory = factory;
-        return this;
-    }
-
-    /**
-     * A launcher entry that runs {@code hook} and starts no application: whatever it opens is its own window,
-     * owned by whoever opened it, so nothing is registered as running, grouped or quit with it.
-     *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:panel", "Panel").action(ctx -> askServerForPanel());
-     * }</pre>
-     *
-     * <ul>
-     *   <li>{@link ApplicationRegistry#launch} answers null for it, which here means "ran", not "refused".</li>
-     *   <li>Never pinnable: a pin would have no window to bring back.</li>
-     *   <li>Replaces {@link #launch}; a kind has one or the other.</li>
-     * </ul>
-     */
-    public ApplicationKind action(Consumer<AppContext> hook) {
-        check();
-        this.factory = context -> {
-            hook.accept(context);
-            return null;
-        };
-        this.preventPinning = true;
-        return this;
-    }
-
-    /**
-     * One instance at a time; launching again activates what is running.
-     *
-     * <p>Win32's single-instance mutex and macOS's {@code LSMultipleInstancesProhibited}. Right for a
-     * workbench, whose whole promise is that closing it keeps everything: a second one would be a
-     * second dock over the same documents.</p>
-     */
-    public ApplicationKind singleInstance() {
-        check();
-        this.singleInstance = true;
-        return this;
-    }
-
-    /**
-     * Never pinned to the taskbar: its windows offer no Pin row. Windows' {@code PreventPinning}.
-     *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:viewer", "Viewer").preventPinning();   // only opened from a file
-     * }</pre>
-     *
-     * <p>For an application that only makes sense opened from somewhere else, so a pin that launches it bare
-     * would open nothing useful. One with no {@link #launch} factory is never pinnable anyway.</p>
-     */
-    public ApplicationKind preventPinning() {
-        check();
-        this.preventPinning = true;
-        return this;
-    }
-
-    /**
-     * That this application is useless without a server, and a launcher should say so.
-     *
-     * <p>The default, because the applications here are workbenches over a workspace. One that is not
-     * — a settings window, a log viewer — says {@link #standalone()} and is offered on a title
-     * screen.</p>
-     */
-    public ApplicationKind standalone() {
-        check();
-        this.requiresConnection = false;
-        return this;
-    }
-
-    /**
-     * Opens a starting window at once when launched: the application's frame with its icon growing in, about 1.45 s,
-     * then the application built into it and revealed as the icon leaves. Android's starting window and Windows'
-     * splash. Without it, a launch builds the application on the click and shows its window when it is ready.
-     *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:editor", "My Editor")
-     *         .startingWindow()                    // its build holds the desktop for half a second
-     *         .launch(ctx -> ...);
-     * }</pre>
-     *
-     * <p><b>Opt in when the build takes 0.2 s or more</b> (a workbench, an editor indexing a project, a
-     * tool loading assets), so the click is answered on its frame rather than by a frozen desktop; or when the
-     * application simply wants the loading visuals. A quick one (a settings window, a log viewer) leaves it off:
-     * a starting window for one that opens in a frame only delays it by the icon's 1.45 s.</p>
-     *
-     * <ul>
-     *   <li>The build runs once the icon has come in, and holds the desktop while it runs, as any build does.</li>
-     *   <li>Minimised meanwhile, the application builds at once and waits minimised; closed, it never builds.</li>
-     *   <li>Its window takes the starting window's place, size and taskbar slot.</li>
-     * </ul>
-     */
-    public ApplicationKind startingWindow() {
-        check();
-        this.startingWindow = true;
-        return this;
-    }
-
-    /** @see #startingWindow() */
-    public boolean hasStartingWindow() {
-        return startingWindow;
-    }
-
-    /**
-     * Work to do when a desktop starts, whether or not this application is ever opened.
-     *
-     * <p>freedesktop's autostart entry, for what an application must set up <b>before</b> its window
-     * exists — a profiler that records from the first frame, a tool that restores a background service.
-     * Run once per desktop, as soon as the desktop has storage, with this application's own
-     * {@link AppContext#storage()} and no workspace.</p>
-     *
-     * <pre>{@code
-     * ApplicationKind.of("mymod:profiler", "Profiler")
-     *         .autostart(ctx -> MySettings.load(ctx.storage()).applyAtLaunch())
-     *         .launch(ctx -> ...);
-     * }</pre>
-     *
-     * <p>It must be quick and must not open a window: it runs inside the host's startup, before the
-     * first frame.</p>
-     */
-    public ApplicationKind autostart(Consumer<AppContext> hook) {
-        check();
-        this.autostart = hook;
-        return this;
-    }
-
-    @Nullable
-    Consumer<AppContext> autostartHook() {
-        return autostart;
-    }
-
-    private void check() {
-        if (frozen) throw new IllegalStateException("'" + id + "' is registered; a manifest is data");
-    }
-
-    /** Called by the registry on install: a manifest that could change afterwards is not one. */
-    void freeze() {
-        frozen = true;
+    public static Builder define(String id) {
+        return new Builder(id);
     }
 
     public String id() {
         return id;
     }
 
+    /** Its title in the player's language now: a key it was given as {@code "@key"} translated, else the text itself. */
     public String displayName() {
-        return displayName;
+        return text(title);
     }
 
-    /** @see #keywords(String...) */
+    /** {@code "@key"} as the player's language says it now, the key itself where no table holds it; other text as is. */
+    public static String text(String declared) {
+        if (declared.length() < 2 || declared.charAt(0) != '@') return declared;
+        String key = declared.substring(1);
+        return CgI18n.translate(key, key);
+    }
+
+    /** @see Builder#keywords(String...) */
     public List<String> keywordList() {
-        return List.copyOf(keywords);
+        return keywords;
     }
 
     @Nullable
@@ -372,28 +131,27 @@ public final class ApplicationKind {
         return icon;
     }
 
-    public boolean hasSeparateDocument() {
-        return separateDocument;
-    }
-
-    public Threading threading() {
-        return threading;
-    }
-
+    /** One instance a key: opening it again brings the open one back. False for {@link Builder#multiInstance()}. */
     public boolean isSingleInstance() {
-        return singleInstance;
+        return !multiInstance;
     }
 
-    /** Whether a pin could start it again: it has a launch factory and does not {@link #preventPinning}. */
+    /** Whether a pin could start it again: it has a launch factory and does not {@link Builder#preventPinning}. */
     public boolean isPinnable() {
         return factory != null && !preventPinning;
     }
 
+    /** Whether it needs a server: it declared a service only a connection gives. */
     public boolean requiresConnection() {
-        return requiresConnection;
+        return needs.contains(WorkspaceClient.class);
     }
 
-    /** Whether this application declares it opens {@code resource}. @see #opens */
+    /** @see Builder#startingWindow() */
+    public boolean hasStartingWindow() {
+        return startingWindow;
+    }
+
+    /** Whether this application declares it opens {@code resource}. @see Builder#opens */
     public boolean handles(Resource resource) {
         String name = resource.name();
         for (DocumentKind.Matcher matcher : opens) {
@@ -406,5 +164,440 @@ public final class ApplicationKind {
     @Nullable
     public Function<AppContext, Application> factory() {
         return factory;
+    }
+
+    @Nullable
+    Consumer<AppContext> autostartHook() {
+        return autostart;
+    }
+
+    /** The host it opens in unless an open names another. */
+    public Presentation presents() {
+        return presents;
+    }
+
+    /** How a window treats it. */
+    public Window window() {
+        return window;
+    }
+
+    /** How a game screen treats it. */
+    public Screen screen() {
+        return screen;
+    }
+
+    /** How the HUD treats it. */
+    public Hud hud() {
+        return hud;
+    }
+
+    /** Its settings, listed on its own page of the settings. */
+    public List<Setting<?>> settings() {
+        return settings;
+    }
+
+    /** The settings page its settings are listed on: its id with {@code :} as {@code .}. */
+    public String settingsPath() {
+        return id.replace(':', '.');
+    }
+
+    /** Its commands, as declared. */
+    public List<KindCommand> commands() {
+        return commands;
+    }
+
+    /** @see Window#width() */
+    public float windowWidth() {
+        return window.width;
+    }
+
+    /** @see Window#height() */
+    public float windowHeight() {
+        return window.height;
+    }
+
+    /** @see Window#fraction() */
+    public float windowFraction() {
+        return window.fraction;
+    }
+
+    @Override
+    public String toString() {
+        return id;
+    }
+
+    /**
+     * An application's declaration as it is written, frozen by {@link #build()}.
+     *
+     * <pre>{@code
+     * ApplicationKind.define("mymod:cues").title("Cues").window(w -> w.fraction(0.5f)).launch(Cues::new).build();
+     * }</pre>
+     */
+    public static final class Builder {
+
+        private final String id;
+        @Nullable
+        private String title;
+        @Nullable
+        private String icon;
+        private final List<String> keywords = new ArrayList<>();
+        private final List<DocumentKind.Matcher> opens = new ArrayList<>();
+        @Nullable
+        private Function<AppContext, Application> factory;
+        private boolean multiInstance;
+        private boolean preventPinning;
+        private final List<Class<?>> needs = new ArrayList<>();
+        private boolean startingWindow;
+        @Nullable
+        private Consumer<AppContext> autostart;
+        private Presentation presents = Presentation.WINDOW;
+        private final Window window = new Window();
+        private final Screen screen = new Screen();
+        private final Hud hud = new Hud();
+        private final List<Setting<?>> settings = new ArrayList<>();
+        private final List<KindCommand> commands = new ArrayList<>();
+        private boolean built;
+
+        private Builder(String id) {
+            if (id == null || id.indexOf(':') <= 0) throw new IllegalArgumentException("an application's id is namespaced, mymod:name: " + id);
+            this.id = id;
+        }
+
+        /** Its title: text, or {@code "@key"} for the player's language. Its id when it names none. */
+        public Builder title(String text) {
+            this.title = text;
+            return this;
+        }
+
+        public Builder icon(String iconName) {
+            this.icon = iconName;
+            return this;
+        }
+
+        /**
+         * Other words the launcher's search finds it by, beside its title: {@code "fps"} for a profiler, {@code "code"}
+         * for an editor.
+         */
+        public Builder keywords(String... words) {
+            if (words != null) {
+                for (String word : words) {
+                    if (word != null && !word.isBlank()) keywords.add(word.trim());
+                }
+            }
+            return this;
+        }
+
+        /** The files it opens: answerable with nothing running, which "open with" needs. */
+        public Builder opens(DocumentKind.Matcher... files) {
+            for (DocumentKind.Matcher matcher : files) opens.add(matcher);
+            return this;
+        }
+
+        /**
+         * What it shows: its one page, built in its own document. The host puts it in its main window.
+         *
+         * <pre>{@code
+         * .content(app -> new SettingsView(app.storage()))
+         * }</pre>
+         */
+        public Builder content(Function<AppContext, ? extends UIElement> view) {
+            this.factory = app -> new Shown(view.apply(app));
+            return this;
+        }
+
+        /** An application that owns more than its page: {@code factory} answers it, and its {@code content()}. */
+        public Builder launch(Function<AppContext, Application> factory) {
+            this.factory = factory;
+            return this;
+        }
+
+        /**
+         * A launcher entry that runs {@code hook} and starts no application. Never pinnable. Goes when the host that
+         * replaces each of its users does.
+         */
+        public Builder action(Consumer<AppContext> hook) {
+            this.factory = context -> {
+                hook.accept(context);
+                return null;
+            };
+            this.preventPinning = true;
+            return this;
+        }
+
+        /** Opening it again opens another instance, where by default the open one is brought back. */
+        public Builder multiInstance() {
+            this.multiInstance = true;
+            return this;
+        }
+
+        /** Never pinned to the taskbar: for one that only makes sense opened from somewhere else. */
+        public Builder preventPinning() {
+            this.preventPinning = true;
+            return this;
+        }
+
+        /**
+         * A service it cannot work without. {@code WorkspaceClient.class} is a server's: the kind is offered only with a
+         * connection, and its launch without one is refused by name.
+         */
+        public Builder needs(Class<?> service) {
+            needs.add(service);
+            return this;
+        }
+
+        /** Opens its frame at once while it builds into it. Goes when the host's loading view replaces it. */
+        public Builder startingWindow() {
+            this.startingWindow = true;
+            return this;
+        }
+
+        /**
+         * Work to do when a runtime starts, whether or not it is ever opened: quick, no window, with its own storage.
+         *
+         * <pre>{@code
+         * .autostart(app -> MySettings.load(app.storage()).applyAtLaunch())
+         * }</pre>
+         */
+        public Builder autostart(Consumer<AppContext> hook) {
+            this.autostart = hook;
+            return this;
+        }
+
+        /** The host it opens in unless an open names another; {@link Presentation#WINDOW} by default. */
+        public Builder presents(Presentation host) {
+            this.presents = host;
+            return this;
+        }
+
+        /** How a window treats it. */
+        public Builder window(Consumer<Window> edit) {
+            edit.accept(window);
+            return this;
+        }
+
+        /** How a game screen treats it. */
+        public Builder screen(Consumer<Screen> edit) {
+            edit.accept(screen);
+            return this;
+        }
+
+        /** How the HUD treats it. */
+        public Builder hud(Consumer<Hud> edit) {
+            edit.accept(hud);
+            return this;
+        }
+
+        /**
+         * Its settings, listed on a page of their own under its title. Each id starts with the kind's id, its {@code :}
+         * a dot.
+         *
+         * <pre>{@code
+         * static final Setting<Boolean> HINTS = Setting.bool("mymod.trader.hints", "Show hints", true);
+         * ApplicationKind.define("mymod:trader").settings(HINTS)...
+         * }</pre>
+         */
+        public Builder settings(Setting<?>... declared) {
+            for (Setting<?> setting : declared) settings.add(setting);
+            return this;
+        }
+
+        /**
+         * Its commands: what keys, menus and buttons run, by id.
+         *
+         * <pre>{@code
+         * .commands(c -> c.add("trader.refresh", "@mymod.trader.refresh", app -> refresh(app)).key("F5"))
+         * }</pre>
+         */
+        public Builder commands(Consumer<KindCommands> declare) {
+            declare.accept(new KindCommands(commands));
+            return this;
+        }
+
+        /** Freezes it. Once a builder. */
+        public ApplicationKind build() {
+            if (built) throw new IllegalStateException("'" + id + "' is built already");
+            built = true;
+            String path = id.replace(':', '.') + ".";
+            for (Setting<?> setting : settings) {
+                if (!setting.getId().startsWith(path)) {
+                    throw new IllegalStateException("'" + id + "' declares setting '" + setting.getId()
+                            + "', whose id must start with '" + path + "' to list on its page");
+                }
+            }
+            return new ApplicationKind(this);
+        }
+    }
+
+    /** How a window treats an application. */
+    public static final class Window {
+        private float width;
+        private float height;
+        private float fraction;
+        private float minWidth;
+        private float minHeight;
+        private boolean hideOnClose;
+        private boolean untitled;
+
+        Window() {
+        }
+
+        /** The size its main window opens at, in logical pixels, until one is recorded; clamped to the desktop. */
+        public Window size(float width, float height) {
+            this.width = width;
+            this.height = height;
+            return this;
+        }
+
+        /** The size it opens at as a fraction of the desktop, for a small tool; a pixel size wins over it. */
+        public Window fraction(float fraction) {
+            this.fraction = fraction;
+            return this;
+        }
+
+        /** The smallest a user may resize it to. */
+        public Window minSize(float width, float height) {
+            this.minWidth = width;
+            this.minHeight = height;
+            return this;
+        }
+
+        /** Its X hides it rather than ending it. */
+        public Window hideOnClose() {
+            this.hideOnClose = true;
+            return this;
+        }
+
+        /** Its caption shows no title text, for a product whose icon is its name; the taskbar still reads the title. */
+        public Window untitled() {
+            this.untitled = true;
+            return this;
+        }
+
+        public boolean titleShown() {
+            return !untitled;
+        }
+
+        /** 0 when it names none. */
+        public float width() {
+            return width;
+        }
+
+        /** 0 when it names none. */
+        public float height() {
+            return height;
+        }
+
+        /** 0 when it names none. */
+        public float fraction() {
+            return fraction;
+        }
+
+        public float minWidth() {
+            return minWidth;
+        }
+
+        public float minHeight() {
+            return minHeight;
+        }
+
+        public boolean hidesOnClose() {
+            return hideOnClose;
+        }
+    }
+
+    /** How a game screen treats an application. */
+    public static final class Screen {
+        private boolean pausesGame = true;
+        private boolean destroyOnClose;
+        private boolean neverTimesOut;
+
+        Screen() {
+        }
+
+        /** Whether the game pauses under it in single player; it does by default. */
+        public Screen pausesGame(boolean pauses) {
+            this.pausesGame = pauses;
+            return this;
+        }
+
+        /** Its close ends it rather than hiding it. */
+        public Screen destroyOnClose() {
+            this.destroyOnClose = true;
+            return this;
+        }
+
+        /** Hidden, it is kept however long it stays hidden. */
+        public Screen neverTimesOut() {
+            this.neverTimesOut = true;
+            return this;
+        }
+
+        public boolean pausesGame() {
+            return pausesGame;
+        }
+
+        public boolean destroysOnClose() {
+            return destroyOnClose;
+        }
+
+        public boolean neverTimesOutWhenHidden() {
+            return neverTimesOut;
+        }
+    }
+
+    /** How the HUD treats an application. */
+    public static final class Hud {
+        Hud() {
+        }
+    }
+
+    /** A command a kind declares: run by id from a key, a menu or a button. */
+    public record KindCommand(String id, String label, Consumer<AppContext> run, @Nullable String key) {
+    }
+
+    /** Where a kind's commands are declared. */
+    public static final class KindCommands {
+        private final List<KindCommand> into;
+
+        KindCommands(List<KindCommand> into) {
+            this.into = into;
+        }
+
+        /** A command, its label text or {@code "@key"}. */
+        public Added add(String id, String label, Consumer<AppContext> run) {
+            into.add(new KindCommand(id, label, run, null));
+            return new Added(into, into.size() - 1);
+        }
+
+        /** A command just added, to bind a key to. */
+        public static final class Added {
+            private final List<KindCommand> into;
+            private final int at;
+
+            Added(List<KindCommand> into, int at) {
+                this.into = into;
+                this.at = at;
+            }
+
+            /** Its default key, as the keymap writes one ({@code "F5"}, {@code "ctrl+R"}). */
+            public void key(String stroke) {
+                KindCommand c = into.get(at);
+                into.set(at, new KindCommand(c.id(), c.label(), c.run(), stroke));
+            }
+        }
+    }
+
+    /** The application a {@link Builder#content} kind runs: its one page, nothing else. */
+    private static final class Shown implements Application {
+        private final UIElement view;
+
+        Shown(UIElement view) {
+            this.view = view;
+        }
+
+        @Override
+        public UIElement content() {
+            return view;
+        }
     }
 }

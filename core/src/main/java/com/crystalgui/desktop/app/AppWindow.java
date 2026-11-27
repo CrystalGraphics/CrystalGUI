@@ -2,7 +2,6 @@ package com.crystalgui.desktop.app;
 
 import com.crystalgui.application.Application;
 
-import com.crystalgui.application.ApplicationWindow;
 import java.util.function.BooleanSupplier;
 
 import javax.annotation.Nullable;
@@ -37,7 +36,7 @@ import com.crystalgui.widget.control.Button;
  *   <li>{@link #destroy()} ends a window without asking; {@link #close()} asks first, as the X does.</li>
  * </ul>
  */
-public final class AppWindow implements ApplicationWindow {
+public final class AppWindow {
 
     private final WindowFrame frame;
     @Nullable

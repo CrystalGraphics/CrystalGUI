@@ -23,6 +23,9 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.notify.Notification;
+import com.crystalgui.core.settings.Setting;
+import com.crystalgui.core.settings.SettingsCategory;
+import com.crystalgui.core.settings.SettingsRegistry;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.trace.UiTrace;
@@ -58,6 +61,8 @@ public final class ApplicationRegistry {
     private final ApplicationRuntime runtime;
     private final List<ApplicationKind> installed = new ArrayList<>();
     private final List<Application> running = new ArrayList<>();
+    /** The kind each running instance was launched from. */
+    private final Map<Application, ApplicationKind> kinds = new IdentityHashMap<>();
     /** Each running application's own client on the workspace, released when it quits. */
     private final Map<Application, WorkspaceClient> clients = new IdentityHashMap<>();
     /** The documents applications run in, until they quit. */
@@ -120,8 +125,8 @@ public final class ApplicationRegistry {
                 return () -> { };
             }
         }
-        kind.freeze();
         installed.add(kind);
+        declareSettings(kind);
         if (autostarted) runAutostart(kind);
         onDidChange.emit();
         return () -> {
@@ -129,13 +134,20 @@ public final class ApplicationRegistry {
         };
     }
 
+    /** Its settings on a page of their own under its title; a declaration is global, so a second runtime repeats it. */
+    private static void declareSettings(ApplicationKind kind) {
+        if (kind.settings().isEmpty()) return;
+        SettingsCategory.page(kind.settingsPath(), kind.displayName());
+        for (Setting<?> setting : kind.settings()) SettingsRegistry.get().register(setting);
+    }
+
     /**
      * Installs {@code kind} as the primary application: what a host's "open the application" key launches, and what
      * fills an empty desktop. The first claim wins; a second is logged and installed as an ordinary application.
      *
      * <pre>{@code
-     * public void register(ApplicationRegistry applications) {
-     *     applications.installPrimary(MyEditor.KIND);
+     * public void register(Registrar add) {               // in your CrystalGuiPlugin
+     *     add.primaryApplication(MyEditor.KIND);
      * }
      * }</pre>
      */
@@ -215,6 +227,7 @@ public final class ApplicationRegistry {
     /** As {@link #launch(ApplicationKind, WorkspaceClient)}, handing {@code open} to the instance once it is built. */
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, List<Resource> open) {
+        requireListed(kind);
         CgConfigStorage storage = runtime.config();
         if (storage == null) {
             CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not launched: the runtime has nowhere to write. "
@@ -238,18 +251,18 @@ public final class ApplicationRegistry {
     }
 
     /**
-     * Starts one, or brings forward the instance a {@link ApplicationKind#singleInstance()} kind has, handing it
+     * Starts one, or brings forward the instance a single-instance kind has, handing it
      * {@code open}. Refuses, with a named reason, when the kind cannot run here: no factory, or no workspace where its
      * manifest needs one.
      */
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open) {
-        bootstrap();
+        requireListed(kind);
         if (kind.isSingleInstance()) {
             Application already = firstRunning(kind);
             if (already != null) {
-                already.activate();
+                runtime.host().activate(already);
                 // AND THE ARGUMENT STILL LANDS, in the instance already running, as a second open does on macOS.
                 for (Resource resource : open) already.open(resource);
                 return already;
@@ -266,7 +279,7 @@ public final class ApplicationRegistry {
             CrystalGuiCore.LOGGER.warn("[cgui] the application '{}' declares no launch factory", kind.id());
             return null;
         }
-        ApplicationDocument document = kind.hasSeparateDocument() ? runtime.host().openDocument(kind) : null;
+        ApplicationDocument document = runtime.host().openDocument(kind);
         String clientName = kind.displayName();
         WorkspaceClient[] madeClient = {null};
         AppContext[] madeContext = {null};
@@ -303,6 +316,7 @@ public final class ApplicationRegistry {
         }
         refusedForNoServer.remove(kind.id());
         running.add(application);
+        kinds.put(application, kind);
         runtime.host().launched(application, document, () -> quit(application));
         if (!open.isEmpty()) {
             Runnable hand = () -> {
@@ -352,7 +366,7 @@ public final class ApplicationRegistry {
     public ApplicationKind handlerFor(Resource resource) {
         bootstrap();
         for (Application live : running) {
-            if (live.kind().handles(resource)) return live.kind();
+            if (kindOf(live).handles(resource)) return kindOf(live);
         }
         for (ApplicationKind kind : installed) {
             if (kind.handles(resource)) return kind;
@@ -367,7 +381,7 @@ public final class ApplicationRegistry {
     public void openDropped(Application source, List<Resource> resources) {
         CgConfigStorage storage = runtime.config();
         if (storage == null) return;
-        ApplicationKind kind = source.kind();
+        ApplicationKind kind = kindOf(source);
         launch(kind, clients.get(source), storage, runtime.cacheRoot(), resources);
     }
 
@@ -446,7 +460,7 @@ public final class ApplicationRegistry {
         List<SessionApp> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (Application live : running) {
-            String id = live.kind().id();
+            String id = kindOf(live).id();
             if (seen.add(id)) out.add(new SessionApp(id, states.getOrDefault(id, "")));
         }
         return out;
@@ -475,6 +489,26 @@ public final class ApplicationRegistry {
         return null;
     }
 
+    private void requireListed(ApplicationKind kind) {
+        if (!isInstalled(kind)) {
+            throw new IllegalStateException("'" + kind.id() + "' is opened but not listed: add it in your jar's "
+                    + "CrystalGuiPlugin (add.application(KIND)), or install it on this runtime first");
+        }
+    }
+
+    /** Whether {@code kind} is installed here, by a plug-in or by {@link #install}. */
+    public boolean isInstalled(ApplicationKind kind) {
+        bootstrap();
+        return installed.contains(kind);
+    }
+
+    /** The kind {@code application} was launched from. */
+    public ApplicationKind kindOf(Application application) {
+        ApplicationKind kind = kinds.get(application);
+        if (kind == null) throw new IllegalArgumentException("not running here: " + application);
+        return kind;
+    }
+
     /** Every running instance, in launch order. */
     public List<Application> running() {
         bootstrap();
@@ -485,7 +519,7 @@ public final class ApplicationRegistry {
     public List<Application> running(ApplicationKind kind) {
         List<Application> matches = new ArrayList<>();
         for (Application live : running) {
-            if (live.kind().id().equals(kind.id())) matches.add(live);
+            if (kindOf(live).id().equals(kind.id())) matches.add(live);
         }
         return matches;
     }
@@ -507,13 +541,15 @@ public final class ApplicationRegistry {
 
     private void forgetNow(Application application) {
         // ITS STICKY NOTIFICATIONS GO WITH IT: there is nothing left to act on them.
-        runtime.notifications().closeFrom(application.kind().id());
+        ApplicationKind kind = kinds.get(application);
+        if (kind != null) runtime.notifications().closeFrom(kind.id());
         WorkspaceClient client = clients.remove(application);
         if (client != null) client.dispose();
         ApplicationDocument document = documentsOf.remove(application);
         contexts.values().removeIf(open -> open == document);
         runtime.host().forgotten(application, document);
         if (document != null) document.close();
+        kinds.remove(application);
         if (running.remove(application)) onDidChange.emit();
     }
 

@@ -1,5 +1,7 @@
 package com.crystalgui.app.machine;
 
+import com.crystalgui.fs.client.WorkspaceClient;
+
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.lifecycle.CgEngineLifecycle;
@@ -47,9 +49,9 @@ public final class MachineExample {
     /** The launcher entry's id, which the panel's type names as its application. */
     public static final String ID = "crystalgui:machine-example";
 
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Machine Example")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Machine Example").multiInstance().needs(WorkspaceClient.class)
             .keywords("machine", "example", "server", "panel")
-            .action(context -> requestPanel(context.runtime().connection()));
+            .action(context -> requestPanel(context.runtime().connection())).build();
 
     private MachineExample() {
     }

@@ -2,12 +2,9 @@ package com.crystalgui.app.frameprofiler;
 
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
-import com.crystalgui.desktop.app.AppWindows;
 
-import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
-import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.desktop.Desktop;
@@ -16,7 +13,6 @@ import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.application.Application;
-import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.fs.client.WorkspaceClient;
 import java.util.Iterator;
 import com.crystalgui.fs.Resource;
@@ -120,7 +116,7 @@ public final class FrameProfiler {
     private FrameProfiler() {
     }
 
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Frame Profiler")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Frame Profiler")
             .icon("crystalgui:frame-profiler")
             // WHAT SOMEBODY TYPES WHEN THEY DO NOT KNOW WHAT IT IS CALLED. Nobody looking for a
             // dropped frame searches for "frame profiler"; they search for "fps" or "lag".
@@ -128,15 +124,12 @@ public final class FrameProfiler {
             // IT OPENS NOTHING. A trace file will be a DocumentKind when export grows a reader; until
             // then declaring a handler for one would put the profiler in "open with" for a file it
             // cannot read, which is worse than not being listed.
-            .singleInstance()
             // ITS OWN DOCUMENT: its model and panel are heavy, and nothing else on the desktop waits for them.
-            .separateDocument()
             // IT NEEDS NO SERVER: it measures whatever this process is doing, a title screen included.
-            .standalone()
             // BEFORE THE FIRST FRAME, whether or not the window is ever opened: the ring's size and
             // "record from launch" are only worth anything if they apply before anything is recorded.
             .autostart(context -> ProfilerSettings.of(context.runtime()).atLaunch())
-            .launch(Instance::new);
+            .launch(Instance::new).build();
 
     /**
      * Opens the profiler on {@code document}'s desktop, or raises the one already there.
@@ -162,28 +155,29 @@ public final class FrameProfiler {
     /** One running profiler. */
     private static final class Instance implements Application {
 
-        private final AppWindow window;
+        private final FrameProfilerPanel panel;
+        private boolean geared;
 
         Instance(AppContext app) {
             long opening = CgTrace.stamp(UiTrace.FLOW);
             // THE SAME FILE A LAUNCH READS, for a window opened by key rather than through the registry.
-            FrameProfilerPanel panel = new FrameProfilerPanel(ProfilerSettings.of(app.runtime()));
-            window = AppWindows.of(app).open(WindowSpec.titled("Frame Profiler").key(WINDOW_KEY).content(panel));
-            // THE GEAR, left of the pin: the settings are the window's own, so they are reached from its
-            // caption rather than from a menu this window does not have.
-            AppWindow.CaptionAction gear = window.addSettingsAction(panel::toggleSettings);
-            panel.onSettingsToggled.connect(gear::lit);
+            panel = new FrameProfilerPanel(ProfilerSettings.of(app.runtime()));
             CgTrace.zoneDone(UiTrace.FLOW, "profiler:open", opening);
         }
 
         @Override
-        public ApplicationKind kind() {
-            return KIND;
+        public UIElement content() {
+            return panel;
         }
 
+        /** THE GEAR, left of the pin, once its window is up: the settings are the window's own. */
         @Override
-        public AppWindow mainWindow() {
-            return window;
+        public void shown() {
+            AppWindow window = DesktopApplicationHost.mainOf(this);
+            if (geared || window == null) return;
+            geared = true;
+            AppWindow.CaptionAction gear = window.addSettingsAction(panel::toggleSettings);
+            panel.onSettingsToggled.connect(gear::lit);
         }
 
         @Override
@@ -192,13 +186,7 @@ public final class FrameProfiler {
         }
 
         @Override
-        public void activate() {
-            window.activate();
-        }
-
-        @Override
         public void dispose() {
-            window.destroy();
         }
     }
 }

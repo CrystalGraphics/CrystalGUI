@@ -5,7 +5,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.screen.CgUiScreen;
-import com.crystalgui.fs.client.Workspace;
+import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.gauntlet.DesktopTest;
 
 /**
@@ -68,7 +68,7 @@ public final class FieldNotes {
             return;
         }
         // No workspace: the window needs no server.
-        boolean launched = desktop.applications().launch(FieldNotesApplication.KIND, (Workspace) null) != null;
+        boolean launched = desktop.applications().launch(FieldNotesApplication.KIND, (WorkspaceClient) null) != null;
         LOGGER.info("[fieldnotes] probe: window launched {} -- {}", launched, where);
     }
 }

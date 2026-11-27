@@ -10,8 +10,6 @@ import javax.annotation.Nullable;
 
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.ui.dom.UIDocument;
-import com.crystalgui.ui.dom.UIElement;
 
 /**
  * An application's windows on a desktop: where it opens them, and how it finds them again.
@@ -131,7 +129,7 @@ public final class AppWindows {
         if (spec.owner() != null) frame.setOwnerWindow(spec.owner().frame());
         if (kind != null) {
             frame.setApplication(kind);
-            if (spec.owner() == null && !hasMain(desktop, kind)) frame.markApplicationMain();
+            if (spec.main() || spec.owner() == null && !hasMain(desktop, kind)) frame.markApplicationMain();
         }
         if (spec.width() > 0 && spec.height() > 0) frame.resizeTo(spec.width(), spec.height());
         if (spec.placed()) frame.moveTo(spec.left(), spec.top());

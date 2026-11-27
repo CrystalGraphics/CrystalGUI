@@ -50,7 +50,7 @@ public class ClientInputTest extends UiDocumentTestBase {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:input", "Input").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:input").title("Input").multiInstance().build();
 
     private boolean animationsWere;
     private UIDocument applicationDocument;

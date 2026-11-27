@@ -1,15 +1,10 @@
 package com.crystalgui.desktop.taskbar;
 
-import com.crystalgui.desktop.app.AppWindows;
 
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
@@ -20,13 +15,7 @@ import static org.junit.Assert.assertTrue;
 
 public class EntryArrivalTest extends UiDocumentTestBase {
     private static ApplicationKind kindOf(String id, String name) {
-        ApplicationKind kind = ApplicationKind.of(id, name).standalone();
-        return kind.launch(context -> {
-            WindowFrame frame = new WindowFrame(name);
-            frame.setApplication(kind);
-            AppWindows.of(context).desktop().addWindow(frame);
-            return new Stub(kind, frame);
-        });
+        return ApplicationKind.define(id).title(name).multiInstance().content(app -> new UIElement()).build();
     }
 
     /** Visible entries never overlap: a new one is measured out of flow at the strip's start, and was drawn there. */
@@ -65,10 +54,4 @@ public class EntryArrivalTest extends UiDocumentTestBase {
         }
     }
 
-    private record Stub(ApplicationKind kind, WindowFrame window) implements Application {
-        @Override public AppWindow mainWindow() { return AppWindow.of(window); }
-        @Override public boolean open(Resource r) { return false; }
-        @Override public void activate() { }
-        @Override public void dispose() { }
-    }
 }

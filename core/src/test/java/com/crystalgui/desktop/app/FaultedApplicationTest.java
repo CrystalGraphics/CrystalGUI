@@ -64,33 +64,22 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
     }
 
     private static final class Pad implements Application {
-        private final AppWindow main;
-        private final ApplicationKind kind;
+        private final UIElement content;
 
         Pad(AppContext context, ApplicationKind kind) {
-            this.kind = kind;
             UIElement content = new UIElement();
             content.layout(l -> l.width(80f).height(60f));
-            main = AppWindows.of(context).open(WindowSpec.titled("Pad").content(content).size(300, 200).at(20, 20));
+            this.content = content;
         }
 
         @Override
-        public ApplicationKind kind() {
-            return kind;
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return main;
+        public UIElement content() {
+            return content;
         }
 
         @Override
         public boolean open(Resource resource) {
             return false;
-        }
-
-        @Override
-        public void activate() {
         }
 
         @Override
@@ -112,11 +101,11 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
         failsToStart = null;
         withDefaultStyles();
         desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("faulted"));
-        kind = ApplicationKind.of("test:faulted", "Faulty").standalone().separateDocument().launch(context -> {
+        kind = ApplicationKind.define("test:faulted").title("Faulty").multiInstance().window(win -> win.size(300, 200)).launch(context -> {
             if (failsToStart instanceof Error error) throw error;
             if (failsToStart instanceof RuntimeException failed) throw failed;
             return new Pad(context, kind);
-        });
+        }).build();
         desktop.applications().install(kind);
         desktop.applicationHost().useDocuments(k -> {
             UIDocument own = new UIDocument();
@@ -196,10 +185,11 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
         DesktopApplicationHost.mainOf(desktop.applications().launch(kind, (WorkspaceClient) null)).frame().requestClose();
         failsToStart = new IllegalStateException("no shader");
         int running = desktop.applications().running().size();
-        assertNull(desktop.applications().launch(ApplicationKind.of("test:other", "Other").standalone()
-                .separateDocument().launch(context -> {
-                    throw new IllegalStateException("no shader");
-                }), (WorkspaceClient) null));
+        ApplicationKind other = ApplicationKind.define("test:other").title("Other").multiInstance().launch(context -> {
+            throw new IllegalStateException("no shader");
+        }).build();
+        desktop.applications().install(other);
+        assertNull(desktop.applications().launch(other, (WorkspaceClient) null));
         frame();
         assertEquals("nothing joined the list", running, desktop.applications().running().size());
         assertTrue(titled("Other couldn't start"));
@@ -208,10 +198,10 @@ public class FaultedApplicationTest extends UiDocumentTestBase {
     @Test
     public void aLinkageErrorIsTheSameFault() {
         failsToStart = new NoClassDefFoundError("com/example/Missing");
-        ApplicationKind broken = ApplicationKind.of("test:linkage", "Linked").standalone().separateDocument()
+        ApplicationKind broken = ApplicationKind.define("test:linkage").title("Linked").multiInstance()
                 .launch(context -> {
                     throw new NoClassDefFoundError("com/example/Missing");
-                });
+                }).build();
         desktop.applications().install(broken);
         assertNull(desktop.applications().launch(broken, (WorkspaceClient) null));
         frame();

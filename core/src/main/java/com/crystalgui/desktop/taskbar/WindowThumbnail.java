@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.core.window.WindowState;
@@ -44,7 +46,7 @@ import javax.annotation.Nullable;
 public class WindowThumbnail extends UIElement {
 
     /** Its own kind: a subclass declaring none would report {@code element} and match every bare rule. */
-    public static final Name NAME = Name.of("windowthumbnail");
+    public static final Name NAME = DesktopKinds.WINDOW_THUMBNAIL;
 
     /** On the element, so a theme can letterbox, border or round the picture. */
     public static final String THUMBNAIL_CLASS = "__thumbnail__";

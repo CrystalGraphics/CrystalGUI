@@ -1,6 +1,7 @@
 package com.crystalgui.workbench.app;
 
 import com.crystalgui.desktop.app.AppWindows;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -34,7 +35,6 @@ import com.crystalgui.desktop.app.FloatSpace;
 import com.crystalgui.desktop.app.ServerWindowHost;
 import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.desktop.app.WindowSpec;
 import com.crystalgui.document.Document;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
@@ -66,10 +66,11 @@ import com.crystalgui.workbench.editor.EditorService;
  * <pre>{@code
  * .launch(ctx -> WorkbenchApplication.of(ctx)
  *         .with("crystalgui:explorer", "crystalgui:problems", "crystalgui:scripting")
- *         .title("Crystal Editor")
- *         .key("editor:main")
  *         .start())
  * }</pre>
+ *
+ * <p>Its window's title, icon and what its X does are the kind's ({@code window(w -> w.untitled().hideOnClose())}):
+ * the host opens the window with this as its content.</p>
  *
  * <p>The chain ends in {@code start()} on purpose: the workbench and its window are built once the
  * declaration is complete, so nothing is constructed before the extension list is known and nothing is
@@ -127,8 +128,9 @@ public class WorkbenchApplication extends UIElement
     private final WorkspaceClient workspace;
     private final CgConfigStorage storage;
     private final Workbench workbench;
-    private final AppWindow window;
     private final WorkbenchSession session;
+    private final AppContext context;
+    private boolean floating;
 
     /** Marked internal exactly ONCE, while empty. {@code markAsInternal()} RECURSES. */
     private final UIElement content = new UIElement();
@@ -184,14 +186,6 @@ public class WorkbenchApplication extends UIElement
 
         private final AppContext context;
         private final List<String> extensions = new ArrayList<>();
-        @Nullable
-        private String title;
-        @Nullable
-        private String key;
-        @Nullable
-        private String icon;
-        private WindowPolicy policy = WindowPolicy.DESTROY_ON_CLOSE;
-        private boolean titleShown = true;
 
         private Builder(AppContext context) {
             this.context = context;
@@ -214,39 +208,6 @@ public class WorkbenchApplication extends UIElement
             return this;
         }
 
-        public Builder title(String windowTitle) {
-            this.title = windowTitle;
-            return this;
-        }
-
-        /** A stable name for the window, so its geometry survives a restart. @see WindowSpec#key */
-        public Builder key(String windowKey) {
-            this.key = windowKey;
-            return this;
-        }
-
-        /** Defaults to the manifest's. */
-        /**
-         * Draws no title in the caption -- for a product whose ICON already says what it is.
-         *
-         * <p>The title is still set: the taskbar entry, the window switcher and the icon's own
-         * monogram fallback all read it. @see WindowFrame#setTitleShown</p>
-         */
-        public Builder withoutWindowTitle() {
-            this.titleShown = false;
-            return this;
-        }
-
-        public Builder icon(String namespacedIcon) {
-            this.icon = namespacedIcon;
-            return this;
-        }
-
-        public Builder policy(WindowPolicy windowPolicy) {
-            this.policy = windowPolicy;
-            return this;
-        }
-
         /** Builds the workbench, activates the extensions, and opens the window. */
         public WorkbenchApplication start() {
             return new WorkbenchApplication(this);
@@ -256,6 +217,7 @@ public class WorkbenchApplication extends UIElement
     protected WorkbenchApplication(Builder builder) {
         super(NAME);
         AppContext context = builder.context;
+        this.context = context;
         this.kind = context.kind();
         AppWindows windows = AppWindows.of(context);
         this.desktop = windows.desktop();
@@ -297,27 +259,13 @@ public class WorkbenchApplication extends UIElement
         this.session = new WorkbenchSession(workbench);
         loadPreferences();
 
-        // WHOSE IT IS AND ITS KEY BEFORE IT IS ADDED: the desktop places a window by its key and sizes an
-        // application's main window by its kind as it adds it, so one named afterwards reopened at the default.
-        String iconName = builder.icon != null ? builder.icon : kind.icon();
-        this.window = windows.open(WindowSpec.titled(builder.title == null ? kind.displayName() : builder.title)
-                .key(builder.key).icon(iconName).policy(builder.policy).titleShown(builder.titleShown));
+        String iconName = kind.icon();
         if (iconName != null) {
-            // AND WHATEVER THIS DOCK TEARS OUT WEARS IT TOO. A tab dragged into a window of its own
-            // is still this product -- it was monogramming the first letter of its own title instead,
-            // so a torn-out Main.java opened under a red S.
+            // AND WHATEVER THIS DOCK TEARS OUT WEARS IT TOO: a tab dragged into a window of its own is still this product.
             workbench.dock().setTornWindowIcon(iconName);
         }
-        // AND WHOSE IT IS, which is what keeps its taskbar entry beside this product's own windows
-        // instead of in the group belonging to nobody -- a group that sorts FIRST, so a torn-out tab
-        // landed to the LEFT of the editor it came out of.
+        // AND WHOSE IT IS, which keeps a torn-out tab's taskbar entry beside this product's windows.
         workbench.dock().setTornWindowApplication(kind);
-        // AND ITS FLOATS ARE WINDOWS OF THE DESKTOP, owned by this one: a tool window or a torn-out tab can leave the
-        // window the workbench is in, while what they show stays in this application's document.
-        workbench.useFloats(FloatSpace.of(windows, window));
-        // setContent, not content().append -- it is what ADOPTS the workbench's menu bar into the
-        // caption, so the window has one header rather than two stacked on each other.
-        window.setContent(this);
 
         // THE RESTORE HANGS OFF THE WIRE, not off a host's latch. Both signals fire again on a
         // reconnect, which is what makes rejoining a DIFFERENT server read that server's record --
@@ -342,29 +290,29 @@ public class WorkbenchApplication extends UIElement
     // ── Application ─────────────────────────────────────────────────────────────────────────────
 
     @Override
-    public ApplicationKind kind() {
-        return kind;
+    public UIElement content() {
+        return this;
     }
 
+    /**
+     * ITS FLOATS ARE WINDOWS OF THE DESKTOP, owned by its main window, so once that window is up: a tool window or a
+     * torn-out tab can leave it while what they show stays in this application's document.
+     */
     @Override
-    public AppWindow mainWindow() {
-        return window;
+    public void shown() {
+        if (floating) return;
+        AppWindow main = DesktopApplicationHost.mainOf(this);
+        if (main == null) return;
+        floating = true;
+        workbench.useFloats(FloatSpace.of(AppWindows.of(context), main));
     }
 
     @Override
     public boolean open(Resource resource) {
         if (resource == null) return false;
         workbench.openResource(resource, null);
-        activate();
+        context.runtime().host().activate(this);
         return true;
-    }
-
-    @Override
-    public void activate() {
-        // THREE STATES AND THEY ARE NOT THE SAME: hidden (minimised, or closed under HIDE_ON_CLOSE)
-        // needs showing, visible-but-behind needs raising, in-front needs only the keyboard. `show`
-        // covers the first two and `activate` the last, so asking for both is correct rather than lazy.
-        window.activate();
     }
 
     public Workbench workbench() {
@@ -533,21 +481,21 @@ public class WorkbenchApplication extends UIElement
         // A SAVE ASKED FOR AND NOT MADE SAYS WHY. Each of these is right to skip -- no key means the workspace never
         // answered, so there is no session to write over -- and each looked, from outside, like saving did nothing.
         if (sessionKey == null) {
-            CrystalGuiCore.LOGGER.info("[session] {} not saved: the workspace never named it", kind().id());
+            CrystalGuiCore.LOGGER.info("[session] {} not saved: the workspace never named it", kind.id());
             return;
         }
         if (surface == null) return;
         Box box = surface.box();
         if (box == null) {
-            CrystalGuiCore.LOGGER.info("[session] {} not saved: its surface is not laid out", kind().id());
+            CrystalGuiCore.LOGGER.info("[session] {} not saved: its surface is not laid out", kind.id());
             return;
         }
         try {
             session.save(sessionKey, (int) box.width(), (int) box.height());
-            CrystalGuiCore.LOGGER.info("[session] {} saved as {}", kind().id(), sessionKey);
+            CrystalGuiCore.LOGGER.info("[session] {} saved as {}", kind.id(), sessionKey);
         } catch (RuntimeException failed) {
             // NOT RETHROWN: this runs on the way out, and a throw here skipped the rest of quitting.
-            CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind().id(), failed);
+            CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind.id(), failed);
         }
         savePreferences();
     }
@@ -636,7 +584,7 @@ public class WorkbenchApplication extends UIElement
         try {
             session.save(sessionKey, (int) box.width(), (int) box.height());
         } catch (RuntimeException failed) {
-            CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind().id(), failed);
+            CrystalGuiCore.LOGGER.error("[session] {} not saved: writing it failed", kind.id(), failed);
         }
         return true;
     }
@@ -757,12 +705,12 @@ public class WorkbenchApplication extends UIElement
         disposed = true;
         // Closed by its X, the window detached this before it was destroyed, which wrote the state
         // (disconnected): a second write now would measure nothing
-        if (window.state() != WindowState.DESTROYED) saveState();
+        AppWindow main = DesktopApplicationHost.mainOf(this);
+        if (main != null && main.state() != WindowState.DESTROYED) saveState();
         lifetime.disconnectAll();
+        // Forgetting destroys the main window, which detaches this element and fires `disconnected` -- so the state
+        // above is written BEFORE it, deliberately: by then there is no document left to measure.
         desktop.applications().forget(this);
-        // The window's own destroy detaches this element, which is what fires `disconnected` -- so the
-        // state above is written BEFORE it, deliberately: by then there is no document left to measure.
-        window.destroy();
         workbench.dispose();
     }
 }

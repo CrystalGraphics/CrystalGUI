@@ -44,7 +44,7 @@ public class PreviewRowSqueezeTest extends UiDocumentTestBase {
 
     @Test
     public void manyWindowsAllFitTheScreen() {
-        ApplicationKind cues = ApplicationKind.of("test:cues", "Cues").standalone();
+        ApplicationKind cues = ApplicationKind.define("test:cues").title("Cues").multiInstance().build();
         WindowFrame first = null;
         for (int i = 0; i < 24; i++) {
             WindowFrame frame = desktop.addWindow(new WindowFrame("Cues " + i).setApplication(cues));

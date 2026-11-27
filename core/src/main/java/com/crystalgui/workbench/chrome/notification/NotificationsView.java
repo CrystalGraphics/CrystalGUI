@@ -188,7 +188,9 @@ public class NotificationsView extends UIElement {
     private void rebuild() {
         list.removeAll();
         cards.clear();
-        List<Notification> history = NotificationService.current().history();
+        // Built where no desktop installed a service (a server decoding a tree, a test): an empty column.
+        NotificationService service = NotificationService.current();
+        List<Notification> history = service == null ? List.of() : service.history();
         // NEWEST FIRST, which is the opposite of the history's own order. What you want on opening the
         // panel is what just happened, and a list that grows downwards puts it off the bottom of a full
         // one -- the reason both references lead with the most recent.
@@ -202,7 +204,8 @@ public class NotificationsView extends UIElement {
     }
 
     private void refreshEmptyState() {
-        boolean nothing = NotificationService.current().isEmpty();
+        NotificationService service = NotificationService.current();
+        boolean nothing = service == null || service.isEmpty();
         empty.setDisplayed(nothing);
         list.setDisplayed(!nothing);
     }

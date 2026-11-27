@@ -52,11 +52,9 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
     }
 
     private static final class Pad implements Application {
-        private final AppWindow main;
-        private final ApplicationKind kind;
+        private final UIElement content;
 
         Pad(AppContext context, ApplicationKind kind) {
-            this.kind = kind;
             UIElement handle = new UIElement();
             handle.layout(l -> l.width(80f).height(60f));
             handle.setHitTest(true);
@@ -66,27 +64,18 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
                         public void onDragUpdate(float x, float y, float startX, float startY, float dx, float dy) {
                         }
                     }), false, true);
-            main = AppWindows.of(context).open(WindowSpec.titled("Pad").content(handle).size(300, 200).at(20, 20));
+            this.content = handle;
         }
 
         @Override
-        public ApplicationKind kind() {
-            return kind;
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return main;
+        public UIElement content() {
+            return content;
         }
 
         @Override
         public boolean open(Resource resource) {
             OPENED.add(List.of(resource));
             return true;
-        }
-
-        @Override
-        public void activate() {
         }
 
         @Override
@@ -106,8 +95,8 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
         WindowAnimator.setEnabled(false);
         withDefaultStyles();
         desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("drop"));
-        kind = ApplicationKind.of("test:pad", "Pad").standalone().separateDocument()
-                .launch(context -> new Pad(context, KIND_HOLDER[0]));
+        kind = ApplicationKind.define("test:pad").title("Pad").multiInstance().window(win -> win.size(300, 200))
+                .launch(context -> new Pad(context, KIND_HOLDER[0])).build();
         KIND_HOLDER[0] = kind;
         desktop.applications().install(kind);
         desktop.applicationHost().useDocuments(k -> {

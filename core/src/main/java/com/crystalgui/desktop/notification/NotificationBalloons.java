@@ -5,7 +5,6 @@ import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.NotificationDisplay;
 import com.crystalgui.core.notify.NotificationEvent;
 import com.crystalgui.core.notify.NotificationGroups;
-import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.Application;
@@ -242,8 +241,8 @@ public class NotificationBalloons extends UIElement {
         Desktop desktop = Desktop.ifPresent(document());
         if (desktop == null) return;
         for (Application running : desktop.applications().running()) {
-            if (running.kind().id().equals(source)) {
-                running.activate();
+            if (desktop.applications().kindOf(running).id().equals(source)) {
+                desktop.runtime().host().activate(running);
                 return;
             }
         }

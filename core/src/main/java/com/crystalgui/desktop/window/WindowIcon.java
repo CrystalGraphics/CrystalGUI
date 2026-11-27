@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.window;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgraphics.api.vector.svg.CgSvg;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.StyleGroup;
@@ -58,7 +60,7 @@ import java.util.Objects;
  */
 public class WindowIcon extends UIElement {
 
-    public static final Name NAME = Name.of("windowicon");
+    public static final Name NAME = DesktopKinds.WINDOW_ICON;
 
     /**
      * On the element. Sizes come from the context class beside it ({@code __icon__},

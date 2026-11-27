@@ -1,16 +1,13 @@
 package com.crystalgui.desktop;
 
-import com.crystalgui.desktop.app.AppWindows;
 
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.application.Application;
+
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.launcher.Launcher;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.widget.overlay.Tooltip;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
@@ -64,12 +61,10 @@ public class LauncherClickTest extends UiDocumentTestBase {
     @Test
     public void aSinglePressOnAnAppInTheMenuLaunchesIt() {
         int[] launched = { 0 };
-        desktop.applications().install(ApplicationKind.of("test:alpha", "Alpha").standalone().launch(context -> {
+        desktop.applications().install(ApplicationKind.define("test:alpha").title("Alpha").multiInstance().content(app -> {
             launched[0]++;
-            WindowFrame frame = new WindowFrame("Alpha");
-            AppWindows.of(context).desktop().addWindow(frame);
-            return new Stub(frame);
-        }));
+            return new UIElement();
+        }).build());
         start.toggle();
         for (int i = 0; i < 5; i++) frame();
         Launcher launcher = start.launcher();
@@ -103,11 +98,7 @@ public class LauncherClickTest extends UiDocumentTestBase {
     /** The row's own menu launches without the row's press; the menu must still close over the window it opened. */
     @Test
     public void anApplicationStartedFromElsewhereClosesTheMenu() {
-        ApplicationKind alpha = ApplicationKind.of("test:alpha", "Alpha").standalone().launch(context -> {
-            WindowFrame frame = new WindowFrame("Alpha");
-            AppWindows.of(context).desktop().addWindow(frame);
-            return new Stub(frame);
-        });
+        ApplicationKind alpha = ApplicationKind.define("test:alpha").title("Alpha").multiInstance().content(app -> new UIElement()).build();
         desktop.applications().install(alpha);
         start.toggle();
         for (int i = 0; i < 5; i++) frame();
@@ -160,12 +151,10 @@ public class LauncherClickTest extends UiDocumentTestBase {
     public void aPressOnTheRowsContextMenuDoesNotLaunchIt() {
         int[] launched = { 0 };
         desktop.persistTo(new com.crystalgraphics.storage.config.CgInMemoryConfigStorage(), "pins");
-        desktop.applications().install(ApplicationKind.of("test:alpha", "Alpha").standalone().launch(context -> {
+        desktop.applications().install(ApplicationKind.define("test:alpha").title("Alpha").multiInstance().content(app -> {
             launched[0]++;
-            WindowFrame frame = new WindowFrame("Alpha");
-            AppWindows.of(context).desktop().addWindow(frame);
-            return new Stub(frame);
-        }));
+            return new UIElement();
+        }).build());
         start.toggle();
         for (int i = 0; i < 5; i++) frame();
         Launcher launcher = start.launcher();
@@ -203,11 +192,4 @@ public class LauncherClickTest extends UiDocumentTestBase {
         return null;
     }
 
-    private record Stub(WindowFrame window) implements Application {
-        @Override public ApplicationKind kind() { return ApplicationKind.of("test:alpha", "Alpha"); }
-        @Override public AppWindow mainWindow() { return AppWindow.of(window); }
-        @Override public boolean open(Resource resource) { return false; }
-        @Override public void activate() { }
-        @Override public void dispose() { }
-    }
 }

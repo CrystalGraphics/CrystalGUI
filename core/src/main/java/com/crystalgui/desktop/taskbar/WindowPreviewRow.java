@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -22,7 +24,7 @@ import java.util.List;
  */
 public final class WindowPreviewRow extends UIElement {
 
-    public static final Name NAME = Name.of("windowpreviewrow");
+    public static final Name NAME = DesktopKinds.WINDOW_PREVIEW_ROW;
     public static final String ROW_CLASS = "__preview-row__";
 
     /** A card was clicked: its window should come forward. */

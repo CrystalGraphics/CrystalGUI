@@ -27,6 +27,7 @@ import com.crystalgui.document.DraggedResources;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.TransferData;
 
 /**
@@ -65,6 +66,9 @@ public final class DesktopApplicationHost implements ApplicationHost {
     /** Each application's open failure window, by its kind's id. */
     private final Map<String, WindowFrame> failureWindows = new java.util.HashMap<>();
     private boolean watching;
+    /** Each running application's main window, opened by its host from its content. */
+    // Threads: guarded by its own monitor; weak, so a quit application is not kept by it.
+    private static final Map<Application, AppWindow> MAINS = new java.util.WeakHashMap<>();
 
     public DesktopApplicationHost(Desktop desktop, ApplicationRuntime runtime) {
         this.desktop = desktop;
@@ -76,7 +80,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
         return desktop;
     }
 
-    /** Runs each application of a {@link ApplicationKind#separateDocument() separate} kind in a document {@code documents} builds. */
+    /** Runs each application in a document {@code documents} builds. */
     public void useDocuments(@Nullable AppDocuments documents) {
         this.documents = documents;
     }
@@ -99,13 +103,46 @@ public final class DesktopApplicationHost implements ApplicationHost {
             watched.put(own, application);
             watch();
         }
+        UIElement content = document == null ? application.content() : document.ask(application::content);
+        if (content == null) return;
+        ApplicationKind kind = runtime.applications().kindOf(application);
+        AppDocument own = document instanceof AppDocument d ? d : null;
+        WindowSpec spec = WindowSpec.titled(kind.displayName()).key(kind.id()).titleShown(kind.window().titleShown()).asMain();
+        if (kind.icon() != null) spec.icon(kind.icon());
+        // No size here: the desktop sizes an application's main window from its record, else its kind, as it adds it.
+        if (kind.window().hidesOnClose()) spec.hideOnClose();
+        // OPENED WHERE ITS CONTENT LIVES, the client built on the application's own thread; setContent, which adopts a
+        // content's menu bar into the caption.
+        AppWindow main = own == null ? openMain(kind, null, spec, content)
+                : own.ask(() -> openMain(kind, own, spec, content));
+        synchronized (MAINS) {
+            MAINS.put(application, main);
+        }
         // ITS MAIN WINDOW DESTROYED IS THE APPLICATION QUIT: every application gets this here, so none hooks its own.
+        main.frame().onDestroyed.connect(quit);
+        if (own == null) application.shown();
+        else own.execute(application::shown);
+    }
+
+    private AppWindow openMain(ApplicationKind kind, @Nullable AppDocument own, WindowSpec spec, UIElement content) {
+        AppWindow main = AppWindows.open(desktop, kind, own, spec);
+        main.setContent(content);
+        return main;
+    }
+
+    @Override
+    public void activate(Application application) {
         AppWindow main = mainOf(application);
-        if (main != null) main.frame().onDestroyed.connect(quit);
+        if (main != null) main.activate();
     }
 
     @Override
     public void forgotten(Application application, @Nullable ApplicationDocument document) {
+        AppWindow main;
+        synchronized (MAINS) {
+            main = MAINS.remove(application);
+        }
+        if (main != null && main.state() != WindowState.DESTROYED) main.destroy();
         if (!(document instanceof AppDocument own)) return;
         watched.remove(own);
         destroy(hangDialogs.remove(own));
@@ -171,7 +208,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
         UIDocument document = desktop.document();
         if (!kind.hasStartingWindow() || runsAlready || refused || document == null) {
             Application launched = applications.launch(kind, workspace);
-            if (launched != null) launched.activate();
+            if (launched != null) activate(launched);
             return;
         }
         if (desktop.isStarting(kind)) {
@@ -209,7 +246,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
                     AppWindow main = application == null ? null : mainOf(application);
                     desktop.endStartingWindow(kind, main == null ? null : main.frame());
                 }
-                if (application != null && !away) application.activate();
+                if (application != null && !away) activate(application);
                 return false;
             });
             return () -> stopped[0] = true;
@@ -239,7 +276,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
             launchInStartingWindow(kind, workspace);
             return null;
         }
-        recent.activate();
+        activate(recent);
         return recent;
     }
 
@@ -334,7 +371,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
             return;
         }
         FaultReport report = document.health().report();
-        ApplicationKind kind = application.kind();
+        ApplicationKind kind = runtime.applications().kindOf(application);
         String name = kind.displayName();
         // WINDOWS' WORDING; the stack is for the log below, which means nothing to the person at the box.
         WindowFrame box = FailureWindow.open(desktop, kind, name, name + " is not responding.",
@@ -352,7 +389,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
      */
     private void fault(AppDocument document, Application application, Throwable cause, long now) {
         if (document.isStoppedWorking()) return;
-        ApplicationKind kind = application.kind();
+        ApplicationKind kind = runtime.applications().kindOf(application);
         FaultReport report = FaultReport.of(FaultReport.Kind.STOPPED, kind.displayName(), cause);
         if (runtime.applications().recordFault(kind.id(), now) >= ApplicationRegistry.LOOP_FAULTS) {
             report = report.as(FaultReport.Kind.KEEPS_STOPPING);
@@ -399,10 +436,12 @@ public final class DesktopApplicationHost implements ApplicationHost {
         if (main != null && main.frame() != null) box.setCentreOver(main.frame());
     }
 
-    /** The desktop's window of {@code application}'s main window, or null when it has none here. */
+    /** {@code application}'s main window on a desktop, or null when it has none there. Any thread. */
     @Nullable
     public static AppWindow mainOf(Application application) {
-        return application.mainWindow() instanceof AppWindow window ? window : null;
+        synchronized (MAINS) {
+            return MAINS.get(application);
+        }
     }
 
     private static void destroy(@Nullable WindowFrame box) {

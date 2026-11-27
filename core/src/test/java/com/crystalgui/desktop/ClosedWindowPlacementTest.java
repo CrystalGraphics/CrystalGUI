@@ -59,7 +59,7 @@ public class ClosedWindowPlacementTest extends UiDocumentTestBase {
 
     @Test
     public void aMainWindowOpensAtItsKindsSize() {
-        ApplicationKind kind = ApplicationKind.of("test:sized", "Sized").windowSize(500, 300).standalone();
+        ApplicationKind kind = ApplicationKind.define("test:sized").title("Sized").multiInstance().window(win -> win.size(500, 300)).build();
         WindowFrame window = new WindowFrame("Sized").setKey("test:sized").setApplication(kind);
         window.markApplicationMain();
         desktop.addWindow(window);
@@ -70,7 +70,7 @@ public class ClosedWindowPlacementTest extends UiDocumentTestBase {
 
     @Test
     public void anApplicationsWindowNothingSizedTakesMostOfTheDesktop() {
-        ApplicationKind kind = ApplicationKind.of("test:plain", "Plain").standalone();
+        ApplicationKind kind = ApplicationKind.define("test:plain").title("Plain").multiInstance().build();
         WindowFrame window = new WindowFrame("Plain").setKey("test:plain").setApplication(kind);
         window.markApplicationMain();
         desktop.addWindow(window);

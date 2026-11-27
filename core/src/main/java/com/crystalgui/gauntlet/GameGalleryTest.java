@@ -1,5 +1,9 @@
 package com.crystalgui.gauntlet;
 
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+
+import com.crystalgui.desktop.app.AppWindow;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -112,9 +116,10 @@ public final class GameGalleryTest extends DesktopRun {
             return;
         }
         // Maximised: a small game window shows a page whole, for its checks and its photograph
-        opened.mainWindow().maximise();
+        AppWindow main = DesktopApplicationHost.mainOf(opened);
+        main.maximise();
         // Alone: a window an earlier test left, pinned above every other, would take the checks' clicks
-        WindowFrame own = opened.mainWindow().frame();
+        WindowFrame own = main.frame();
         // The checks drive the pointer: the real cursor over a tiled client's window would move it between their events
         CgUiScreen.holdHostPointer(true);
         for (WindowFrame w : new ArrayList<>(desktop.windowManager().windows())) if (w != own) w.minimize();

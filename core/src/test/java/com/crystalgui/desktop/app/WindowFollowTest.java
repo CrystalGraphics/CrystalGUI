@@ -5,8 +5,6 @@ import com.crystalgui.application.ApplicationKind;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -55,7 +53,7 @@ public class WindowFollowTest extends UiDocumentTestBase {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:follow", "Follow").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:follow").title("Follow").multiInstance().build();
 
     private boolean animationsWere;
     private AppDocument application;

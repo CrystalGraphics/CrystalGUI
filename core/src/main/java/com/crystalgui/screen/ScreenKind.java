@@ -1,7 +1,8 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.viewport.CgUiViewport;
+
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.application.ApplicationKind;
 
 import java.util.List;
 import java.util.Objects;
@@ -41,7 +42,7 @@ import java.util.Objects;
  *                   scale ({@link #gameScale})
  */
 public record ScreenKind(String id, Builder builder, Background background, boolean pausesGame, List<Integer> closeKeys,
-                         ApplicationKind.Threading threading, float uiScale) {
+                         CgUiViewport.Threading threading, float uiScale) {
 
     /** What is drawn behind a screen's content. */
     public enum Background {
@@ -69,7 +70,7 @@ public record ScreenKind(String id, Builder builder, Background background, bool
 
     /** A screen that dims the game, leaves it running and closes on Escape. */
     public static ScreenKind of(String id, Builder builder) {
-        return new ScreenKind(id, builder, Background.DIM, false, List.of(), ApplicationKind.Threading.SEQUENCED, 0f);
+        return new ScreenKind(id, builder, Background.DIM, false, List.of(), CgUiViewport.Threading.SEQUENCED, 0f);
     }
 
     public ScreenKind background(Background background) {
@@ -88,7 +89,7 @@ public record ScreenKind(String id, Builder builder, Background background, bool
         return new ScreenKind(id, builder, background, pausesGame, List.of(boxed), threading, uiScale);
     }
 
-    public ScreenKind threading(ApplicationKind.Threading threading) {
+    public ScreenKind threading(CgUiViewport.Threading threading) {
         return new ScreenKind(id, builder, background, pausesGame, closeKeys, threading, uiScale);
     }
 

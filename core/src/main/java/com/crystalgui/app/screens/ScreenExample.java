@@ -1,5 +1,7 @@
 package com.crystalgui.app.screens;
 
+import com.crystalgui.fs.client.WorkspaceClient;
+
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.application.ApplicationKind;
@@ -43,9 +45,9 @@ public final class ScreenExample {
     });
 
     /** The launcher's entry: shows the screen in place of the desktop. */
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Screen Example")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Screen Example").multiInstance().needs(WorkspaceClient.class)
             .keywords("screen", "game", "example")
-            .action(context -> CgUiScreen.show(SCREEN));
+            .action(context -> CgUiScreen.show(SCREEN)).build();
 
     private ScreenExample() {
     }

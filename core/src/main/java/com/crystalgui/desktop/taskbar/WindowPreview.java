@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.window.WindowIcon;
@@ -46,7 +48,7 @@ public class WindowPreview extends UIElement {
      * from the other side, and {@code NodeKindsCoverageTest} is what makes it a compile-time
      * question rather than an unstyled widget somebody reports.</p>
      */
-    public static final Name NAME = Name.of("windowpreview");
+    public static final Name NAME = DesktopKinds.WINDOW_PREVIEW;
 
     public static final String PREVIEW_CLASS = "__window-preview__";
     public static final String HEADER_CLASS = "__preview-header__";

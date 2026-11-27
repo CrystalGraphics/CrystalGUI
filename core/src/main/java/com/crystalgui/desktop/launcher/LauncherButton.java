@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.launcher;
 
+import com.crystalgui.desktop.DesktopKinds;
+
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.ui.dom.Name;
@@ -26,7 +28,7 @@ import com.crystalgui.widget.control.Button;
  */
 public class LauncherButton extends Button {
 
-    public static final Name NAME = Name.of("launcherbutton");
+    public static final Name NAME = DesktopKinds.LAUNCHER_BUTTON;
 
     /** The slot the sheet draws the start mark into: the logo's C and gem, {@code crystalgui:start}. */
     public static final String MARK_CLASS = "__start-mark__";

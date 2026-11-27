@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.ui.dom.UIElement;
+
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.Application;
 
@@ -16,8 +18,6 @@ import org.junit.Test;
 
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIDocument;
 
@@ -28,25 +28,16 @@ public class SessionRestoreTest {
     private ApplicationKind kind;
     private boolean animationsWere;
 
-    private record Running(ApplicationKind kind, WindowFrame window) implements Application {
-        @Override public AppWindow mainWindow() { return AppWindow.of(window); }
-        @Override public boolean open(Resource resource) { return false; }
-        @Override public void activate() { }
-        @Override public void dispose() { }
-    }
 
     @Before
     public void define() {
         animationsWere = Desktop.animationsEnabled();
         Desktop.setAnimationsEnabled(false);
-        kind = ApplicationKind.of("test:restored", "Restored").standalone().launch(context -> {
+        kind = ApplicationKind.define("test:restored").title("Restored").multiInstance().content(context -> {
             context.restoreState(restored::add);
             context.saveState("opened-" + restored.size());
-            WindowFrame main = new WindowFrame("Restored").setKey("test:restored").setApplication(kind);
-            main.markApplicationMain();
-            AppWindows.of(context).desktop().addWindow(main);
-            return new Running(kind, main);
-        });
+            return new UIElement();
+        }).build();
     }
 
     @After

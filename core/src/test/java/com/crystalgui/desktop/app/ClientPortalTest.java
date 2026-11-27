@@ -46,7 +46,7 @@ public class ClientPortalTest {
         }
     }
 
-    private static final ApplicationKind KIND = ApplicationKind.of("test:own", "Own").standalone().separateDocument();
+    private static final ApplicationKind KIND = ApplicationKind.define("test:own").title("Own").multiInstance().build();
 
     private boolean animationsWere;
     private Desktop desktop;

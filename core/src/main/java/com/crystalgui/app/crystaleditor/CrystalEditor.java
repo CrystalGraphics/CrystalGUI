@@ -1,5 +1,7 @@
 package com.crystalgui.app.crystaleditor;
 
+import com.crystalgui.fs.client.WorkspaceClient;
+
 import java.util.List;
 
 import com.crystalgui.application.ApplicationKind;
@@ -78,7 +80,7 @@ public final class CrystalEditor {
      * methods that took them: nothing read either, so the manifest read like a searchable declaration
      * against a desktop that has no search. They come back at W8 beside the thing that consults them.</p>
      */
-    public static final ApplicationKind KIND = ApplicationKind.of(ID, "Crystal Editor")
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Crystal Editor").needs(WorkspaceClient.class)
             .icon("crystalgui:logo")
             // A workbench restoring a project's docks and documents: its build holds the desktop for a second
             .startingWindow()
@@ -97,17 +99,11 @@ public final class CrystalEditor {
                     DocumentKind.FilePatterns.extension("glsl"),
                     DocumentKind.FilePatterns.extension("css"),
                     DocumentKind.FilePatterns.extension("notes"))
-            .singleInstance()
-            .separateDocument()
+            // THE LOGO IS THE NAME: the caption carries the icon, and the taskbar and switcher read the title.
+            .window(win -> win.untitled())
             .launch(context -> WorkbenchApplication.of(context)
                     .with(EXTENSIONS)
-                    .title("Crystal Editor")
-                    // THE LOGO IS THE NAME. The caption carries this product's icon, and spelling it
-                    // out beside it says the same thing twice. Still SET, because the taskbar entry
-                    // and the window switcher read it. @see WindowFrame#setTitleShown
-                    .withoutWindowTitle()
-                    .key("editor:main")
-                    .start());
+                    .start()).build();
 
     // install() IS GONE, and nothing replaced it.
     //

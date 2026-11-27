@@ -68,33 +68,22 @@ public class HungApplicationTest extends UiDocumentTestBase {
     }
 
     private static final class Pad implements Application {
-        private final AppWindow main;
-        private final ApplicationKind kind;
+        private final UIElement content;
 
         Pad(AppContext context, ApplicationKind kind) {
-            this.kind = kind;
             UIElement content = new UIElement();
             content.layout(l -> l.width(80f).height(60f));
-            main = AppWindows.of(context).open(WindowSpec.titled("Pad").content(content).size(300, 200).at(20, 20));
+            this.content = content;
         }
 
         @Override
-        public ApplicationKind kind() {
-            return kind;
-        }
-
-        @Override
-        public AppWindow mainWindow() {
-            return main;
+        public UIElement content() {
+            return content;
         }
 
         @Override
         public boolean open(Resource resource) {
             return false;
-        }
-
-        @Override
-        public void activate() {
         }
 
         @Override
@@ -115,8 +104,8 @@ public class HungApplicationTest extends UiDocumentTestBase {
         WindowAnimator.setEnabled(false);
         withDefaultStyles();
         desktop = Desktop.of(document); desktop.runtime().useStorage(Files.createTempDirectory("hung"));
-        kind = ApplicationKind.of("test:hung", "Hung").standalone().separateDocument()
-                .launch(context -> new Pad(context, kind));
+        kind = ApplicationKind.define("test:hung").title("Hung").multiInstance().window(win -> win.size(300, 200))
+                .launch(context -> new Pad(context, kind)).build();
         desktop.applications().install(kind);
         probe = new Probe();
         desktop.applicationHost().useDocuments(k -> {
@@ -128,6 +117,7 @@ public class HungApplicationTest extends UiDocumentTestBase {
             return application;
         });
         running = desktop.applications().launch(kind, (WorkspaceClient) null);
+        main = DesktopApplicationHost.mainOf(running).frame();
         frame();
     }
 
@@ -136,8 +126,11 @@ public class HungApplicationTest extends UiDocumentTestBase {
         WindowAnimator.setEnabled(animationsWere);
     }
 
+    /** Kept from the launch: the host forgets it with the application. */
+    private WindowFrame main;
+
     private WindowFrame mainFrame() {
-        return DesktopApplicationHost.mainOf(running).frame();
+        return main;
     }
 
     @Test

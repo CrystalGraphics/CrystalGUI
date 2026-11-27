@@ -1,16 +1,12 @@
 package com.crystalgui.desktop;
 
-import com.crystalgui.desktop.app.AppWindows;
 
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.core.window.WindowState;
-import com.crystalgui.desktop.app.AppWindow;
-import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.StartingMark;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.After;
@@ -27,29 +23,21 @@ public class StartingWindowTest extends UiDocumentTestBase {
 
     private Desktop desktop;
     private int built;
-    private final ApplicationKind kind = ApplicationKind.of("test:slow", "Slow").windowSize(400, 260).standalone()
-            .startingWindow();
-    private final ApplicationKind quick = ApplicationKind.of("test:quick", "Quick").standalone();
+    private ApplicationKind kind;
+    private ApplicationKind quick;
 
     @Before
     public void openADesktop() {
         Desktop.setAnimationsEnabled(false);
         document.styles().addStylesheet(StyleSheet.DEFAULT);
         desktop = Desktop.of(document);
-        kind.launch(context -> {
-            built++;
-            WindowFrame main = new WindowFrame("Slow").setKey("test:slow").setApplication(kind);
-            main.markApplicationMain();
-            AppWindows.of(context).desktop().addWindow(main);
-            return new Running(kind, main);
-        });
+        kind = ApplicationKind.define("test:slow").title("Slow").multiInstance().window(win -> win.size(400, 260))
+                .startingWindow().content(app -> {
+                    built++;
+                    return new UIElement();
+                }).build();
         desktop.applications().install(kind);
-        quick.launch(context -> {
-            WindowFrame main = new WindowFrame("Quick").setKey("test:quick").setApplication(quick);
-            main.markApplicationMain();
-            AppWindows.of(context).desktop().addWindow(main);
-            return new Running(quick, main);
-        });
+        quick = ApplicationKind.define("test:quick").title("Quick").multiInstance().content(app -> new UIElement()).build();
         desktop.applications().install(quick);
         desktop.persistTo(new CgInMemoryConfigStorage(), "starting");
         document.update(800f, 600f);
@@ -255,10 +243,4 @@ public class StartingWindowTest extends UiDocumentTestBase {
         assertEquals(1, desktop.windowManager().registry().windows().size());
     }
 
-    private record Running(ApplicationKind kind, WindowFrame window) implements Application {
-        @Override public AppWindow mainWindow() { return AppWindow.of(window); }
-        @Override public boolean open(Resource resource) { return false; }
-        @Override public void activate() { }
-        @Override public void dispose() { }
-    }
 }

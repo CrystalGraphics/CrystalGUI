@@ -109,8 +109,7 @@ final class ApplicationDocuments implements AppDocuments {
 
     @Override
     public AppDocument open(ApplicationKind kind) {
-        return open("app:" + kind.id(), kind.id(), kind.threading() == ApplicationKind.Threading.INLINE
-                ? CgUiViewport.Threading.INLINE : CgUiViewport.Threading.fromFlags(), false);
+        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), false);
     }
 
     @Override

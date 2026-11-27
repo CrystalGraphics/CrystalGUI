@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.taskbar;
 
+import com.crystalgui.fs.client.WorkspaceClient;
+
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.window.WindowRegistry;
@@ -268,7 +270,7 @@ public class TaskbarEntryTest extends UiDocumentTestBase {
     /** Dragging an entry along the bar: the registry's order is what moves, a group as one, and an edge is reachable. */
     @Test
     public void anEntryMovesBeforeAnotherAndAnApplicationMovesWhole() {
-        ApplicationKind kind = ApplicationKind.of("test:pair", "Pair");
+        ApplicationKind kind = ApplicationKind.define("test:pair").title("Pair").multiInstance().needs(WorkspaceClient.class).build();
         WindowFrame lone = desktop().addWindow(new WindowFrame("Lone"));
         WindowFrame first = desktop().addWindow(new WindowFrame("Pair 1"));
         first.setApplication(kind);

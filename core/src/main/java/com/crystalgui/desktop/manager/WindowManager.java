@@ -392,7 +392,7 @@ public final class WindowManager {
 
     /**
      * Sizes an application's main window that nobody sized and nothing recorded: its kind's
-     * {@link ApplicationKind#windowSize}, else {@value #DEFAULT_WINDOW_FRACTION} of the work area (Windows'
+     * {@code window(w -> w.size(..))}, else {@value #DEFAULT_WINDOW_FRACTION} of the work area (Windows'
      * {@code CW_USEDEFAULT}). The size only; the cascade places it. With no measured work area yet it waits
      * for the first layout.
      */
