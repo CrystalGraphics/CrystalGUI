@@ -3920,13 +3920,25 @@ com/crystalgui/application/state/Replica$Asked
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/application/state/Replica$Counted
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;JJJ)V
+  method public dropped ()J
+  method public malformed ()J
+  method public name ()Ljava/lang/String;
+  method public refused ()J
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/application/state/Replica$Inspection
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;ZZLjava/util/Map;IJJJJJJLjava/util/List;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;ZZLjava/util/Map;IJJJJJJLjava/util/List;Ljava/util/List;)V
   method public asked ()J
   method public bound ()I
   method public bytes ()J
+  method public declared ()Ljava/util/List;
   method public editable ()Z
   method public edits ()J
   method public editsRefused ()J
@@ -7261,6 +7273,37 @@ com/crystalgui/example/container/ContainerExamples$Archive
   field public page I
   field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
   method public <init> ()V
+com/crystalgui/example/furnace/Furnace
+  access public,final
+  extends java/lang/Object
+  field public burn F
+  field public label Ljava/lang/String;
+  field public lit Z
+  field public smelted I
+  field public,static,final CODEC Lcom/crystalgraphics/serialization/CgObjectCodec;
+  method public <init> ()V
+com/crystalgui/example/furnace/FurnaceApp
+  access public,final
+  extends java/lang/Object
+  field public,static,final HINTS Lcom/crystalgui/core/settings/Setting;
+  field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+  field public,static,final LAST_LABEL Lcom/crystalgraphics/net/object/CgNetField;
+  field public,static,final MEMORY Lcom/crystalgraphics/net/object/CgNetType;
+  field public,static,final PURGE Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final RENAME Lcom/crystalgraphics/net/object/CgNetCall;
+  field public,static,final STATE Lcom/crystalgui/application/state/StateKey;
+  field public,static,final TYPE Lcom/crystalgraphics/net/object/CgNetType;
+  method public,static furnaceOf (Ljava/util/UUID;)Lcom/crystalgui/example/furnace/Furnace;
+  method public,static open (Ljava/util/UUID;Lcom/crystalgui/example/furnace/Furnace;)Lcom/crystalgui/application/session/AppSession;
+  method public,static registerServer ()V
+  method public,static tick ()V
+com/crystalgui/example/furnace/FurnaceSlots
+  access public,final
+  extends java/lang/Object
+  field public,static KIND Lcom/crystalgui/application/ApplicationKind;
+  field public,static TYPE Lcom/crystalgui/container/ContainerType;
+  method public,static open (Ljava/util/UUID;Lcom/crystalgui/example/furnace/Furnace;Lcom/crystalgraphics/mc/container/CgItemStorage;Lcom/crystalgraphics/mc/container/CgItemStorage;Lcom/crystalgraphics/mc/container/CgItemStorage;)Lcom/crystalgui/application/session/AppSession;
+  method public,static register ()V
 com/crystalgui/example/notes/NotesKind
   access public,final
   extends java/lang/Object

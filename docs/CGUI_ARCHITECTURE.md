@@ -296,7 +296,7 @@ per capability, each read through its owner and carrying its own absent value.
 | Doc | For |
 |---|---|
 | **`CGUI_SETUP.md`** | **Setting up a mod on CrystalGUI**: one Minecraft version (the `com.crystalgui` plugin) or one jar across many (`targets {}`) |
-| **`CGUI_BUILDING_UIS.md`** | **Using CrystalGUI**: a client-only UI, a networked one, and how to choose, by example, ending in a symptom→cause table |
+| **`CGUI_BUILDING_UIS.md`** | **Using CrystalGUI**: a client-only UI, an application over server state (one chapter, from `com.crystalgui.example.furnace`), and how to choose, ending in a symptom→cause table |
 | **`CGUI_BUILD.md`** | The build: layout, commands, what each check sees, adding a Minecraft version |
 | **`CGUI_CROSS_VERSION.md`** | Code against every Minecraft version and loader; the `cross-version` skill is its checklist |
 | **`CGUI_PROFILING.md`** | Profiling CrystalGUI in one run; after CrystalGraphics' `docs/PROFILING.md`. The `profiling` skill is its checklist |

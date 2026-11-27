@@ -396,6 +396,16 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **The engine loader is the context loader only for calls into the engine**, up to `initStandardObjects`, never for the script's own run | every `ServiceLoader` in the application resolves against the engine |
 | **A completion fallback fires on no type**, never an empty member list | a string offers the last run's globals as members |
 
+## Applications over server state
+
+| Invariant | Consequence if violated |
+|---|---|
+| **A watched type's object is despawned on a client at the unwatch a hide makes, and spawned again, under the same id, at the show**: whatever follows it binds again when its object is removed (`ClientSessions.bind`) | with a second viewer keeping the object alive, a hidden application comes back showing what it held when it was hidden, forever (`MachineCostTest`'s warm open) |
+| **A `comparesOnTouch()` type sends a server-side change only once `TYPE.touch(model)` is called**; a client's edit touches for you, and a getter that touches mid-read covers the keys after it | the change never reaches a viewer, and nothing fails: the development check logs it only at the last unwatch |
+| **A type without `comparesOnTouch()` encodes every list and codec key of every watched object every tick** to find nothing changed | a quiet tick allocates a list's encoding per viewer: 140 KB a tick for the machine example's row windows and slots |
+| **A primitive key declared by hand boxes unless it is read through `CgObjectCodec.readsFloat`** (and `readsInt`, `readsLong`, `readsDouble`); `fieldsOf`'s own primitive fields never box | a `Float` per key per watched object per tick, on the server |
+| **A tick's allocation is measured above the rig's own, after a warm-up of thousands of ticks**: tests earlier in the JVM leave mounts ticking in it, and the JIT removes iterators only once the loop compiles | a figure that moves with test order, or a residual that is the JIT's |
+
 ## A server's page scripts
 
 The user, 2026-11-27: *"No matter how trusted a server is, it must NEVER play around with a client's machine beyond the
@@ -445,6 +455,7 @@ already established CG/CGUI wires."*
 | A `CompositeEdit` undoes in reverse | an edge is restored into an occupied input |
 | Truncation changes no geometry: `UIText.displayedText()` observes it | — |
 | A closed `Dialog` measures 0: `show()` first | "does it fit?" passes as `0 <= 0` |
+| **A `--tests` pattern that matches nothing reports nothing**: a deleted test's name, or one in another source set (`PlanCitationsResolveTest` is `headlessTest`'s), passes silently. Check each named class has a result file of this run | a test listed as green that never ran |
 | **A test detaches what it built** (`UiDocumentTestBase`; `removeAll()` otherwise; `DetachedDocumentsAreCollectedTest`) | process-wide signals keep documents alive until the heap runs out |
 
 ## Everything else

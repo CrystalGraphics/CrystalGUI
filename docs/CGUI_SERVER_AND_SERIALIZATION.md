@@ -1,7 +1,7 @@
-# CrystalGUI on a Server — Serialization, Documents, Sessions
+# CrystalGUI on a Server — Serialization and Documents
 
-> Reference for `serialization/`, `ui/contract/`, `template/` (the `.cgui` format and its codec, `template/mirror/`)
-> and `application/session/` (an application's sessions between a server and its clients). The codecs, requests,
+> Reference for `serialization/`, `ui/contract/` and `template/` (the `.cgui` format and its codec, `template/mirror/`),
+> and the documents a server serves (`application/page/`). An application's sessions are `application/CLAUDE.md`. The codecs, requests,
 > networked objects and byte transport under them are CrystalGraphics' (`com.crystalgraphics.serialization`,
 > `com.crystalgraphics.net`, its `docs/NETWORKING.md`).
 >
@@ -115,48 +115,7 @@ byte[] canon = CgContentHash.canonicalBytes(ops, value);   // for tests / equali
 The canonical form tags each container with its type and count, and sorts map keys. A document's hash is its
 identity: a server's mount sends a file a client lacks by its hash, and a page's live reload compares it.
 
-## 5. Application sessions — `AppSession`, `onAsk`, `AppTestRig`
-
-An application whose state is the server's is opened **by the server**, for one player, and answers an `AppSession`:
-
-```java
-AppSession session = Shop.KIND.open(player)            // a platform player, its UUID or its CgPeer
-        .on(Shop.STOCK, stock)                         // a plain model, networked by its codec for this session
-        .on(petObject)                                 // or an object networked already
-        .at("buy").stillValid(() -> shop.isLoaded())
-        .show();
-session.navigate("checkout");
-session.notify("shop/restocked", p -> p.putInt("items", 12));    // heard by app.onNotify on the client
-session.onClosed(reason -> shop.release(player));
-```
-
-A client asks with `KIND.open().at(route).show()`; for a kind declaring `.state(...)` that goes to the server, which
-answers through the kind's `onAsk` by opening or refusing (`ask.refuse(reason)` reaches the client's `show()` as its
-error). Another mod adds its own state in `KIND.onOpen(session -> session.on(KEY, obj))`. The by-name channel needs no
-constants on the client: `app.call(name, p -> ...)` is answered by `KIND.onCall(name, (session, payload, reply) -> ...)`,
-`app.notify` heard by `KIND.onNotify`; an unhandled name is refused (`app/unhandled`) and logged once on each side.
-`KIND.notifyUser(player, severity, key, args).at(route)` is a toast with no session open, whose action asks to open it.
-
-- **The wire**: two messages of CrystalGUI's own, `crystalgui:app/open` and `crystalgui:app/close`, either way. The
-  session itself is a networked object (`crystalgui:app/session`) watched by its one player; visibility, the by-name
-  channel and navigation are its commands, call and event. `AppSession.declare()` runs at common pre-init, before any
-  hello.
-- **Its life**: shown, it watches its states for its player; hidden (the client's application put away) it unwatches
-  them, so it costs no bytes, and a model's object that ended at that unwatch is made again on the show and rebound by
-  its new id. It ends with the same `CloseReason` on both sides: `SERVER`, `CLIENT`, `NOT_VALID`, `CONNECTION_LOST`,
-  `UNSUPPORTED` (the client has no such kind, answered at once and counted), `REFUSED`, `NOT_ARRIVED` (its state did not
-  arrive in time; the client shows the error and closes).
-- **Per-player state**: `.perPlayer(TYPE)` spawns one object for each session, watched by its player alone.
-- **A container** (`ApplicationKind.Builder.container(type)`): `.container(c -> c.storage("input", input))` opens the
-  game's menu for the player as the session shows, its id in the open message, and the client pairs the two. Hidden,
-  the menu closes and the session stays; shown, it reopens; the menu closing ends the session as `CLIENT`, the session
-  ending closes the menu. A menu the server could not open ends the session `UNSUPPORTED`.
-- **Versions**: by name and tolerant; an open is refused only under a `.floor(namespace, version)` the kind names.
-- **`AppTestRig`** (main, beside `CgNetTestRig`): a server and clients in one JUnit test, each client its own runtime,
-  each application a real document on a sequence the rig drains each tick. It does not lay out: a test that checks
-  layout runs in `core/src/test`, where fonts are.
-
-## 6. Applications from a server's files — `ApplicationFiles`, `DocumentPage`
+## 5. Applications from a server's files — `ApplicationFiles`, `DocumentPage`
 
 What lets a client without a mod run its application ([`CGUI_BUILDING_UIS.md` §4b](CGUI_BUILDING_UIS.md#4b-a-ui-the-client-has-no-code-for)):
 
@@ -180,13 +139,13 @@ What lets a client without a mod run its application ([`CGUI_BUILDING_UIS.md` §
 - **What a document cannot do**: name a class, reach the shell's chrome (the host's mark lives in the caption, outside
   its document), run anything but the listed actions, or exceed the expression caps (`Expr.MAX_*`).
 
-## 7. Known gaps
+## 6. Known gaps
 
 - **A part of a state is not opened from a page**: a child object of a codec type reaches a client only once the
   server watches it for that viewer, and a `Replica` does not ask for one yet.
 - **`TextEditor` and `GraphView` have no `.cgui` state**: a document is the filesystem's business.
 
-## 8. The headless contract
+## 7. The headless contract
 
 `core/src/headlessTest/`, its own source set in `core/build.gradle.kts`, attached to `check`. Its classpath is a
 dedicated server's: CrystalGraphics `core` and `platform`, no GL context or fonts. If a class runs here, it runs on a

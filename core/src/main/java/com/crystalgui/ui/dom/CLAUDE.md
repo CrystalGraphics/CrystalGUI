@@ -61,7 +61,7 @@ default, in lockstep, or inline on the host's thread. The document knows only it
 `CgHostThread.SERVER.call(...)` answering a `CgReply` on the UI's thread, and `UINode.extract(read, use)` for a value read
 every frame and used when it changes. Instant where the named thread is the one framing the document; otherwise one
 hop, the answer landing at the next frame. Each loader answers the threads through CrystalGraphics' `CgGameThreads`; the guide is
-`docs/CGUI_BUILDING_UIS.md` §7c.
+`docs/CGUI_BUILDING_UIS.md` §4c.
 
 ### `ShadowRoot` and `UISlot`
 

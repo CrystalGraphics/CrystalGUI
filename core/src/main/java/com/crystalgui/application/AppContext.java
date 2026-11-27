@@ -15,7 +15,6 @@ import com.crystalgui.fs.client.WorkspaceClient;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
-import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.application.state.StateKey;

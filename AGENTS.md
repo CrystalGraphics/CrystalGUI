@@ -16,7 +16,7 @@
 Read the files relevant to your task scope **before** doing any work.
 
 **Guides load themselves.** A folder with a `CLAUDE.md` puts its guide into your context the first time you Read a
-file anywhere under it: `ui/dom`, `ui/box`, `ui/service`, `style`, `render`, `widget`, `template`, `serialization`, `lifecycle`,
+file anywhere under it: `application`, `ui/dom`, `ui/box`, `ui/service`, `style`, `render`, `widget`, `template`, `serialization`, `lifecycle`,
 `text/cursor`, `core/cursor`, `core/cache`, `runtime/mc`, `harness-scenes`, `download`, and every CrystalGraphics package. Nothing under `resources/` has
 one, since all of it ships: before touching an asset, read the doc in the table below. **So Read a file before you change it, and never change one through the
 shell that you have not Read**: a shell edit loads nothing, and the guide holds the rules you would then break.
@@ -26,7 +26,7 @@ shell that you have not Read**: a shell edit loads nothing, and the guide holds 
 | Always | `docs/CGUI_INVARIANTS.md` — **the section for whatever you are about to touch**, not the whole file |
 | Touching style, CSS, painting, drawables, compositing | `docs/CGUI_STYLE_RENDER_PIPELINE.md` |
 | Writing or modifying a widget | `docs/CGUI_WIDGETS.md` |
-| Touching `serialization/` or `net/` | `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
+| Touching `serialization/` or `template/` | `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
 | Touching `dock/`, `workbench/` or `editor/` | `docs/CGUI_WORKBENCH_SERVICES.md` — **and add any new service API to it in the same commit** |
 | Touching `fs/`, `document/` or `workbench/editor/` | `docs/CGUI_WORKBENCH_SERVICES.md` §Resources and §Opening things — the same rule applies |
 | Touching any rendering/buffer/shader/VAO/mesh code | `CrystalGraphics/AGENTS.md` — it loads itself with any CrystalGraphics file and any file under CrystalGUI's `render/` or `lifecycle/`; read it by hand for rendering work anywhere else |
@@ -149,7 +149,7 @@ resolved to local source. Each row in full: [`docs/CGUI_ARCHITECTURE.md`](docs/C
 | Source set | CrystalGraphics on classpath? | What belongs there |
 |---|---|---|
 | `core/src/test/` | ✅ `testImplementation` | Anything needing `CgIO`, fonts, `StyleSheet`, sprites, drawables |
-| `core/src/headlessTest/` | ✅ `core` and `platform`, **no GL context and no fonts** | Everything a dedicated server must run: `serialization/`, `net/`, tree/state logic, and **`text.lang` — the language SPIs, which run here precisely because no engine and no grammar is on this classpath** |
+| `core/src/headlessTest/` | ✅ `core` and `platform`, **no GL context and no fonts** | Everything a dedicated server must run: `serialization/`, `application/` (sessions over `AppTestRig`), tree/state logic, and **`text.lang` — the language SPIs, which run here precisely because no engine and no grammar is on this classpath** |
 | `language/src/test/` | ✅ (plus the tree-sitter natives) | Grammars, queries, the tokenizer. Skips cleanly when a native will not load on the running platform |
 | harness scenes | ✅ full GL | Anything visual |
 

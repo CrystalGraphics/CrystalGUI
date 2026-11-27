@@ -97,6 +97,14 @@ public class AppInspectorTest {
             assertEquals("deposit", last.name());
             assertEquals("refused: " + BankExample.NAMESPACE + ".not_carrying", last.outcome());
             assertTrue("bytes a second, from the change since the last look", shown.bytesPerSecond() > 0);
+            assertTrue("its declarations listed, with what the server dropped and counted of each",
+                    state.declared().stream().anyMatch(c -> c.name().equals("deposit")));
+
+            // the view: a tree whose new application and replica open on their first look
+            InspectorView view = new InspectorView(rig.client(0).context(bank));
+            view.show(apps);
+            assertTrue(view.tree.isExpanded(new InspectorView.Node(BankExample.APP.id(), "")));
+            assertTrue(view.tree.isExpanded(new InspectorView.Node(BankExample.APP.id() + "/" + state.key(), "")));
         } finally {
             open.dispose();
         }

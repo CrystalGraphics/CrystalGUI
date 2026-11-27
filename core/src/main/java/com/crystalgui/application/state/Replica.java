@@ -596,7 +596,8 @@ public final class Replica<T> {
      *
      * <pre>{@code
      * Replica.Asked<Integer> buying = shop.call(BUY, 2);
-     * buy.disabledBy(buying.pending());
+     * buy.setEnabled(false);
+     * buying.pending().changed.connect((was, now) -> buy.setEnabled(!now));   // enabled again at the answer
      * buying.reply().then(left -> stock.setText(left + " left"));
      * }</pre>
      */
@@ -650,7 +651,14 @@ public final class Replica<T> {
      */
     public record Inspection(String key, String type, boolean present, boolean editable, Map<String, Object> fields,
                              int bound, long sent, long asked, long refused, long edits, long editsRefused, long bytes,
-                             List<Request> recent) {
+                             List<Request> recent, List<Counted> declared) {
+    }
+
+    /**
+     * One of its type's commands or calls, and what the server dropped and counted of it: in this process, so a
+     * single-player game's or a test rig's; a dedicated server keeps its own.
+     */
+    public record Counted(String name, long refused, long dropped, long malformed) {
     }
 
     /**
@@ -671,10 +679,12 @@ public final class Replica<T> {
         synchronized (recent) {
             last = List.copyOf(recent);
         }
+        List<Counted> declared = new ArrayList<>();
+        for (CgNetCommand<?> c : type.commands()) declared.add(new Counted(c.name(), c.refused(), c.dropped(), c.malformed()));
         CgNetObject o = obj;
         return new Inspection(key.name(), type.name(), present.get(), editable.get(), values,
                 byGetter.size() + byField.size() + edited.size(), sent, asked, refused, edits, editsRefused,
-                o == null ? 0 : o.bytesReceived(), last);
+                o == null ? 0 : o.bytesReceived(), last, declared);
     }
 
     /**

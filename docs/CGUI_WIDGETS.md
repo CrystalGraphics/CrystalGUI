@@ -183,7 +183,7 @@ assigned before dispatch, so `preventDefault()` cannot do this. Hand focus back 
   uses `presentInline()` (popovers, menus, dialogs, tooltips) or `presentFocused()` (a text field). The shipped
   samples are `widget.WidgetSamples`, styled by `ua/samples.css`.
 - **State a server sends or a client reports is declared on a `WidgetContract`**
-  (`CGUI_BUILDING_UIS.md` § 11, `CGUI_SERVER_AND_SERIALIZATION.md` § 2).
+  (`CGUI_BUILDING_UIS.md` § 7, `CGUI_SERVER_AND_SERIALIZATION.md` § 2).
 
 ### Binding a slot — one contract for every widget
 

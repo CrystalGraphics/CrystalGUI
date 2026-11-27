@@ -839,6 +839,8 @@ is the shared runtime, and `CrystalEditor` is a manifest and three choices.
 | Closing is not quitting | under `HIDE_ON_CLOSE` the application keeps running; `Application.dispose()` quits. `WindowRegistry.evictIfNeeded` never evicts a main window |
 | Each application has its own storage | `CgConfigStorage.scoped(applicationId)`, applied before the factory runs |
 | Preferences are yours, workspace state the workspace's | `AppContext.storage()` is `workspace-config/apps/<id>/`; sessions, backups and history go under `workspace-config/projects/<identity>/` through `app.runtime().workspaceStore(identity)`, once the greeting gives an identity (`restoreWhenReady`) |
+| A player's preference is a `Setting`, not storage | the kind declares it (`.settings(HINTS)`) and Preferences lists it under the application; a page reads it with `resolve(HINTS)`. What the server remembers of a player is a `perHolder()`, `persisted()` networked object (`CGUI_BUILDING_UIS.md` §4.5) |
+| Server state and server commands are the runtime's, not the workbench's | an application's replicas, sessions and `.commands(c -> c.server(...))` live in `application` and reach a workbench through `ApplicationRuntime` (`commands()`) and `ServerPanels` (§ Tabs over a server's state); a workbench never opens a session of its own |
 | `cache/` is disposable | `AppContext.cache()` is `crystalgui/cache/apps/<id>/`; deleting it loses nothing. Only `CrystalGuiStorage` spells the tree |
 | A session is keyed by (application id, workspace identity) | the identity is the server's `workspaceId`, or a hash of the sorted project ids |
 | An id nothing contributed is a logged absence | `crystalgui:scripting` is simply missing on a host with no engine band |

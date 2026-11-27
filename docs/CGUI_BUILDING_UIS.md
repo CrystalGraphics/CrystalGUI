@@ -9,19 +9,14 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 1. [Which kind of UI do I want?](#1-which-kind-of-ui-do-i-want)
 2. [A client-only UI](#2-a-client-only-ui)
 3. [Styling](#3-styling)
-4. [A UI over server state](#4-a-ui-over-server-state)
+4. [An application](#4-an-application): its state, pages, asking the server, preferences, slots, sizes, closing, testing
 4b. [A UI the client has no code for](#4b-a-ui-the-client-has-no-code-for)
-5. [Reacting to the user](#5-reacting-to-the-user)
-6. [Asking the server](#6-asking-the-server)
-7. [Pages](#7-pages)
-7b. [Long lists: inventories, logs and files](#7b-long-lists-inventories-logs-and-files)
-7c. [Reading and changing the game](#7c-reading-and-changing-the-game)
-8. [Opening and closing](#8-opening-and-closing)
-9. [Remembering things](#9-remembering-things)
-10. [Owning a file type](#10-owning-a-file-type)
-11. [Writing your own widget](#11-writing-your-own-widget)
-11b. [Drawing under or over the UI](#11b-drawing-under-or-over-the-ui)
-12. [Cheat sheet](#12-cheat-sheet)
+4c. [Reading and changing the game](#4c-reading-and-changing-the-game)
+5. [Remembering things](#5-remembering-things)
+6. [Owning a file type](#6-owning-a-file-type)
+7. [Writing your own widget](#7-writing-your-own-widget)
+7b. [Drawing under or over the UI](#7b-drawing-under-or-over-the-ui)
+8. [Cheat sheet](#8-cheat-sheet)
 
 ## 0. Setting up your build
 
@@ -33,10 +28,10 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 | You want… | Use | Runs on |
 |---|---|---|
 | A settings screen, a HUD, a tool panel: nothing another player needs to see | **client-only** | the client |
-| A machine, a shop, a shared control panel: a server owns the truth | **an application over server state** | the server owns it, the client shows it: [§4](#4-a-ui-over-server-state) |
-| The client has the data, but a button must reach the server | **client-only, plus a request** | the client: [§6](#6-asking-the-server) |
+| A machine, a shop, a shared control panel: a server owns the truth | **an application over server state** | the server owns it, the client shows it: [§4](#4-an-application) |
+| The client has the data, but a button must reach the server | **client-only, plus a request** | the client: [§4.4](#44-asking-the-server) |
 | A server-side mod's screen, for players who never install it | **pages from documents** | the client, from the server's files: [§4b](#4b-a-ui-the-client-has-no-code-for) |
-| A file format of your own, opening in the editor | **a document kind** | the client, over the workspace: [§10](#10-owning-a-file-type) |
+| A file format of your own, opening in the editor | **a document kind** | the client, over the workspace: [§6](#6-owning-a-file-type) |
 
 **Does the client already have the data?** A chest pauses before it opens, because the server must say what is
 inside; your inventory opens at once. If a server owns the data, build an application over its state and let the
@@ -176,76 +171,279 @@ float now = UiScale.of("mymod:inventory");
 - Files written before this (`.cgui` format 1, graphs `v` 1, desktop sessions 2, workbench sessions 6) are read at twice
   their lengths once, then saved in the new form.
 
-## 4. A UI over server state
+## 4. An application
 
-The server owns an object; each player who opens the application sees it through a **replica** on their client, kept
-current by the engine. You write the object, a view of it, and what a player may ask. Nothing is sent by hand.
+Anything a player opens is an **application**: a window on the desktop, a screen in the game, a panel on the HUD,
+the same code in each. When a server owns what it shows, the server holds an object, each player who opens the
+application sees it through a **replica** on their client, and the engine keeps it current. You write the object, the
+pages that show it, and what a player may ask; nothing is sent by hand.
 
-### The model: a class and its codec
+This chapter builds one, a furnace, from `com.crystalgui.example.furnace`. Every block below is that package's code,
+and `FurnaceExampleTest` runs it on a server and a client in one test.
+
+### 4.1 Its state: a class and its codec
 
 ```java
-public final class Furnace {
-    public boolean running;
-    public float burn;                      // 0..1
-    public String label = "Furnace";
-    public static final CgObjectCodec<Furnace> CODEC = CgCodecs.fieldsOf(Furnace.class)
-            .readOnly("burn").readOnly("label").range("burn", 0, 1).build();
-}
+
+/** A viewer may switch it, so its client edits it. */
+public boolean lit;
+/** 0 to 1, the server's alone. */
+public float burn;
+public int smelted;
+public String label = "Furnace";
+
+public static final CgObjectCodec<Furnace> CODEC = CgCodecs.fieldsOf(Furnace.class)
+        .readOnly("burn").readOnly("smelted").readOnly("label").range("burn", 0, 1).build();
 ```
 
-Each field is a key. A key a viewer may change is edited from the client, under its `range`; `readOnly` keys are the
-server's alone, and `serverOnly` ones never leave it. A keyed list (`keyedListOf`) sends an element that changed, not
-the list.
+Each field is a **key**. A key a viewer may change is edited from the client, under its `range`; a `readOnly` key is
+the server's alone, and a `serverOnly` one never leaves it. A `keyedListOf` list sends the element that changed, not
+the list (§4.8).
 
-### The kind and its state
+### 4.2 What crosses, and the kind
 
 ```java
+/** A command: the server acts, and answers nothing. */
 public static final CgNetCommand<Void> PURGE = CgNetCommand.of("purge");
-public static final CgNetType<Furnace> TYPE = CgNetType.define("mymod:furnace", Furnace.CODEC).commands(PURGE).build();
+/** A call: the server answers once, or refuses with a reason. What must not run twice is a call. */
+public static final CgNetCall<String, String> RENAME = CgNetCall.of("rename", CgCodecs.STRING, CgCodecs.STRING);
+
+public static final CgNetType<Furnace> TYPE = CgNetType.define("cguiexample:furnace", Furnace.CODEC)
+        .commands(PURGE).calls(RENAME).comparesOnTouch().build();
 public static final StateKey<Furnace> STATE = StateKey.of(TYPE);
 
-public static final ApplicationKind KIND = ApplicationKind.define("mymod:furnace").title("Furnace")
-        .state(STATE).content(FurnaceView::new).build();
+public static final ApplicationKind KIND = ApplicationKind.define("cguiexample:furnace").title("Furnace")
+        .state(STATE)
+        .settings(HINTS)
+        .routes(r -> r.page("main", FurnacePage::new).page("stats", StatsPage::new)).start("main")
+        // a client command: a key, a menu or a palette runs it, here
+        .commands(c -> c.add("cguiexample.furnace.purge", "Purge the furnace", app -> app.state(STATE).send(PURGE, null)))
+        .build();
 ```
 
-### The view: read, edit, ask
+- **`comparesOnTouch()`**: the server compares the object only when told, `TYPE.touch(furnace)` after a change, and a
+  client's edit touches it for you. Without it the server encodes the object every tick to find what changed:
+  correct, and the cost of a quiet tick.
+- **Pages are routes**: a page is a function of the application's context, `app.nav()` keeps the stack, and moving
+  between pages is the client's alone, so it sends nothing. The server may open at one (`.at("stats")`).
+
+### 4.3 A page: read, edit, ask
 
 ```java
-FurnaceView(AppContext app) {
+FurnacePage(AppContext app) {
+    addClass("furnace");
     Replica<Furnace> furnace = app.state(FurnaceApp.STATE);
-    power.bindBidirectional(Switch.CHECKED, furnace.edited(f -> f.running, (f, on) -> f.running = on));
-    burn.bind(ProgressBar.FRACTION, furnace.value(f -> f.burn));
-    purge.onPressed.connect(() -> furnace.send(FurnaceApp.PURGE, null));
+
+    lit.bindBidirectional(Switch.CHECKED, furnace.edited(f -> f.lit, (f, on) -> f.lit = on));   // edited: the server checks it
+    burn.bind(ProgressBar.FRACTION, furnace.value(f -> f.burn));                                 // read
+    summary.bind(UIText.TEXT, furnace.value(f -> f.label + ": " + f.smelted + " smelted"));
+
+    purge.onPressed.connect(() -> furnace.send(FurnaceApp.PURGE, null));                        // a command
+    rename.onPressed.connect(() -> {
+        var call = furnace.call(FurnaceApp.RENAME, name.getText());                             // a call
+        rename.setEnabled(false);                                                               // never twice at once
+        call.pending().changed.connect((was, now) -> rename.setEnabled(!now));
+        call.reply().then(now -> status.setText("Renamed " + now))
+                .onError(e -> status.setText("Refused: " + e.code()));
+    });
+    stats.onPressed.connect(() -> app.nav().push("stats"));                                     // a page
+
+    append(summary, lit, burn, name, rename, purge, stats, status, hint);
+    // a preference is read where the page is, walking out to whoever holds it
+    whileConnected(() -> {
+        hint.setDisplayed(resolve(FurnaceApp.HINTS));
+        return () -> { };
+    });
 }
 ```
 
-- `value` reads, `edited` reads and changes (shown at once; a refusal marks the control `:invalid`), `list` is an
-  `ObservableList` a list widget takes, `present()` is false until the state has arrived (the host shows its loading
-  view meanwhile).
-- `send` asks the server to act and asks nothing back; `call` answers ([§6](#6-asking-the-server)).
+- **`value`** reads a key and **`edited`** reads and changes one: shown at once, sent, and checked on the server; a
+  refusal marks the control `:invalid`. **`list`** is an `ObservableList` a list widget takes. **`present()`** is false
+  until the state has arrived, and the host shows its loading view meanwhile.
+- **`send`** is a command: the server acts and answers nothing. **`call`** answers once, or refuses with a reason, the
+  error's **code**. `pending()` is true until then.
 
-### Opening it
+### 4.4 Asking the server
 
-The server opens it for a player, on the object that player is looking at:
+**"Command" means two things here.** A *networked command* (`CgNetCommand`) is a player asking the server to act on
+an object: `send`. An *application command* (`.commands(c -> c.add(...))`) is something a key, a menu or the palette
+runs on the client, by id; it may well send a networked command, as the furnace's purge does. A server's own command,
+listed in every client's palette and refused without its permission, is the second kind declared with
+`c.server(id, label).permission(P)` and answered by `KIND.onServerCommand(id, ...)`.
 
-```java
-FurnaceApp.KIND.open(player).on(FurnaceApp.STATE, furnace).stillValid(() -> !furnace.isRemoved()).show();
-```
+**An action that must not run twice is a call.** A command can be sent again before the first has landed; a call's
+`pending()` disables its button until the server has answered, and the answer says what happened.
 
-A client asks instead, from its launcher or a key: `FurnaceApp.KIND.open().show()` reaches the kind's `onAsk` on the
-server, which opens it or refuses with a reason:
-
-```java
-FurnaceApp.KIND.onAsk(ask -> ask.open().on(FurnaceApp.STATE, furnaceNear(ask.player())).show());
-```
-
-### What runs where
-
-| Where | What |
+| You want | Use |
 |---|---|
-| server | the model; `onCommand`, `onCall` and `onAsk`; `open(player)` |
-| client | the view; what it binds and what it asks |
-| both | the declarations: the codec, the type, the kind, the commands. Common code, at init |
+| the server to act, nothing back | a command: `CgNetCommand`, `replica.send`, `TYPE.onCommand` |
+| an answer, or a refusal with its reason | a call: `CgNetCall`, `replica.call`, `TYPE.onCall` |
+| the server telling every viewer something | an event: `CgNetEvent`, the server's `obj.emit`, the client's `replica.on` |
+| a message with no type of its own | by name: `app.call(name, payload)`, `app.notify(name, payload)`; the kind's `onCall(name, ...)`, `onNotify(name, ...)` |
+| a client-only UI asking once | a `CgRequest`: `REQUEST.ask(value)`, `REQUEST.onServer(...)` |
+
+The server's half, which runs at common init:
+
+```java
+/** The server's half: what a command and a call do, and what answers a client that asks to open it. Once. */
+public static void registerServer() {
+    TYPE.onCommand(PURGE, (furnace, player, none) -> {
+        furnace.lit = false;
+        furnace.burn = 0f;
+        TYPE.touch(furnace);                                    // compared on touch: say it changed
+    });
+    TYPE.onCall(RENAME, (furnace, player, name, reply) -> {
+        if (name == null || name.isBlank()) {
+            reply.fail("cguiexample.furnace.blank");            // the client's onError gets this as its code
+            return;
+        }
+        furnace.label = name.strip();
+        TYPE.touch(furnace);
+        MEMORY.of(player.id()).set(LAST_LABEL, furnace.label);
+        reply.ok(furnace.label);
+    });
+    // a client asked (its launcher, a key): open it on the furnace that player is at, or refuse
+    KIND.onAsk(ask -> {
+        Furnace furnace = furnaceOf(ask.player().id());
+        ask.open().on(STATE, furnace).stillValid(() -> FURNACES.get(ask.player().id()) == furnace).show();
+    });
+}
+
+/** Opens it for {@code player} on {@code furnace}: what a right click on the block does. Server. */
+public static AppSession open(UUID player, Furnace furnace) {
+    AppSession session = KIND.open(player).on(STATE, furnace).stillValid(() -> FURNACES.get(player) == furnace).show();
+    session.onClosed(reason -> {
+        if (reason == CloseReason.NOT_VALID) FURNACES.remove(player, furnace);
+    });
+    return session;
+}
+```
+
+**The server does not take a client's word for it.** The sender is always the connection's, never a field. An edit
+outside a key's rules, a command from a player not watching the object and a call the handler refuses are each
+refused and counted; a client that skips its own grey-out reaches the same refusal.
+
+### 4.5 What the player chose, and what the server remembers
+
+```java
+/** A preference: this client's, kept with its desktop, listed under the application in Preferences. */
+public static final Setting<Boolean> HINTS = Setting.bool("cguiexample.furnace.hints", "Show hints", true);
+
+/** The server's memory of a player: their last name for a furnace, saved with the world, theirs on every server. */
+public static final CgNetField<String> LAST_LABEL = CgNetField.of("last_label", CgCodecs.STRING).serverOnly();
+public static final CgNetType<CgNetObject> MEMORY = CgNetType.define("cguiexample:furnace_memory")
+        .fields(LAST_LABEL).perHolder().persisted().build();
+```
+
+- **A player's preference is a setting**: declared on the kind (`.settings(HINTS)`), listed under the application in
+  Preferences, kept with that client's desktop. A page reads it where it is, `resolve(HINTS)`, walking out to whoever
+  holds it.
+- **What the server remembers of a player is a `perHolder()`, `persisted()` object**: one per player, made on first
+  `MEMORY.of(player)`, saved with the world and theirs on every client they join from. Neither is the application's
+  state, which lives as long as the object it shows.
+- A client-only widget's own state survives a restart with an id and `setSessionPersistent(true)` (§5).
+
+### 4.6 Its slots
+
+Item slots are the game's menu, the one thing that is not a key: recipe viewers and sorting mods look there.
+
+```java
+public static void register() {
+    TYPE = ContainerType.define("cguiexample:furnace")
+            .group("fuel", 1).group("input", 1)
+            .group("output", 1).accepts(ContainerType.NOTHING)        // the furnace fills it; a player only takes
+            .playerInventory()
+            .build();
+    KIND = ApplicationKind.define("cguiexample:furnace_slots").title("Furnace")
+            .state(FurnaceApp.STATE).container(TYPE).content(FurnaceSlots::page).build();
+}
+
+private static UIElement page(AppContext app) {
+    UIElement page = new UIElement();
+    page.append(new ItemSlot().bind("fuel:0"), new ItemSlot().bind("input:0"), new ItemSlot().bind("output:0"));
+    return page;
+}
+
+/** Server: the menu opens with the application, over the furnace's own storages. */
+public static AppSession open(UUID player, Furnace furnace, CgItemStorage fuel, CgItemStorage input, CgItemStorage output) {
+    return KIND.open(player).on(FurnaceApp.STATE, furnace)
+            .container(c -> c.storage("fuel", fuel).storage("input", input).storage("output", output)).show();
+}
+```
+
+- A slot binds when it joins the tree, on any page or dialog; one naming a group its container lacks is reported once.
+- **In a window, the slots are the host's**: while the application shows, the host's own container screen is the
+  screen under the desktop, its panel the window's client box, so recipe viewers and sorting mods see the slots as
+  they would in a game screen. Hidden, the menu closes; shown again, it reopens. One menu a player is the game's rule:
+  a second container application's menu ends the first's, whose slots then read empty.
+- Forge 1.7.10 and Forge 1.8–1.12 have no menu types to register; a container application there answers its absent
+  value.
+
+### 4.7 Where it shows, and one sheet for every size
+
+The same application shows in a desktop window, as a game screen or on the HUD (`.presents(...)`, or the player's
+choice). Its root carries the host's size class, so **one sheet serves every host**:
+
+```css
+.furnace.in-window { padding: 8px; }
+.furnace.in-screen { padding: 16px; }
+.furnace.compact   { flex-direction: column; }   /* a narrow window, or a small game window */
+```
+
+`.in-window`, `.in-screen`, `.in-hud`, and `.compact` while the client box is narrower than the kind's
+`.compactBelow(width)`. A `px` is a pixel at 100 % (§3), so the sheet does not change with the player's scale.
+
+### 4.8 Long lists
+
+- **A screen or two of rows**: a keyed list in the model (`CgCodecs.keyedListOf`), read with `replica.list(...)`.
+- **Thousands**: a `RowWindow`. Each viewer's window is a per-player object whose bounds the client sets as it scrolls;
+  the server fills it from a `RowSource`, and only those rows cross. `com.crystalgui.app.machine` uses one for its log.
+
+```java
+public static final RowWindow<Line> LOG = RowWindow.of("mymod:machine/log", Line.CODEC, l -> l.index);
+KIND = ApplicationKind.define("mymod:machine").perPlayer(LOG.type())...build();
+KIND.onOpen(session -> LOG.serve(session, machine.logSource()));         // server
+
+RowWindow.Rows<Line> rows = LOG.rows(app);                               // client
+rows.follow(new ListView<>(rows.model()));
+```
+
+### 4.9 Opening, closing and coming back
+
+**Opening is the server's decision**, as Minecraft opens containers: `KIND.open(player)...show()` (a block's right
+click), or the kind's `onAsk` answering a client that asked from its launcher or a key (§4.4).
+
+**Closing** comes from either end, with one reason both sides see (`CloseReason`: `SERVER`, `CLIENT`, `NOT_VALID`,
+`CONNECTION_LOST`, `UNSUPPORTED`, `REFUSED`, `NOT_ARRIVED`, `RETENTION`). `stillValid` is asked each tick; false ends it
+as `NOT_VALID`, as a broken block ends a container. `session.close(reason)` ends it from the server and
+`session.onClosed(...)` hears either end.
+
+**Minimised or hidden**, an application keeps its session and stops being sent its state; shown again, it shows what
+it held at once and is current a round trip later.
+
+### 4.10 Testing it, with no game
+
+`AppTestRig` is a server and clients in one JVM, with real frames and pages, on a dedicated server's classpath:
+
+```java
+rig = AppTestRig.of(1, FurnaceApp.KIND);
+rig.client(0).open(FurnaceApp.KIND, "");                      // the client asks; onAsk opens it
+rig.tick(8);
+Application app = rig.client(0).running(FurnaceApp.KIND).get(0);
+FurnacePage page = (FurnacePage) rig.client(0).documentOf(app).getElementsByClassName("furnace").get(0);
+rig.client(0).run(app, () -> page.lit.setChecked(true));      // on the application's thread
+rig.tick(30);
+assertTrue(FurnaceApp.furnaceOf(rig.client(0).id()).lit);
+```
+
+`rig.client(i).hide(app)` and `show(app)`, `close(app)`, `latencyTicks(n)` and `net()` (its bytes) are the rest;
+`FurnaceExampleTest` is the whole of it.
+
+### Seeing what it does
+
+The launcher's **Application Inspector** lists every running application and, under each, its replicas: every field's
+value, how many properties read it, what it sent and asked, what the server refused and why, and the bytes a second
+its state costs.
 
 ## 4b. A UI the client has no code for
 
@@ -384,89 +582,7 @@ told.
 server's scripts (the engine asks once). Without either, the page shows without its script and says so; a kind that
 cannot work without (`.requiresScripts()`) is refused instead.
 
-## 5. Reacting to the user
-
-A widget's events are local: connect to them as you would anywhere (`button.onPressed.connect(...)`,
-`Slider.VALUE_CHANGED.attach(slider, v -> ...)`). What reaches the server is one of two things:
-
-- **An edit**, through `edited`: the server stores it if the key may be edited, clamped to its `range`, and every viewer
-  sees the result.
-- **A command**, through `send`: the type's `onCommand` runs on the server with who sent it.
-
-```java
-FurnaceApp.TYPE.onCommand(FurnaceApp.PURGE, (furnace, player, none) -> furnace.purge());   // server, at init
-```
-
-### The server does not take your client's word for it
-
-The sender is always the connection's, never a field. An edit outside a key's rules is refused, a command from a
-player who is not watching the object is refused, and each is counted. A client that skips its own grey-out reaches
-the same refusal.
-
-## 6. Asking the server
-
-| You want | Use |
-|---|---|
-| An answer | a call: `CgNetCall` on the type, `furnace.call(CALL, arg)` on the client, `TYPE.onCall` on the server |
-| The server telling every viewer something | an event: `CgNetEvent`, the server's `obj.emit(EVENT, value)`, the client's `furnace.on(EVENT, ...)` |
-| A message with no type of its own | by name: `app.call(name, payload)` and `app.notify(name, payload)`, the kind's `onCall(name, ...)` and `onNotify(name, ...)` on the server |
-| A command anyone's palette lists | a server command: `.commands(c -> c.server(id, label).permission(P))` and `KIND.onServerCommand(id, ...)` |
-
-```java
-public static final CgNetCall<String, String> RENAME = CgNetCall.of("rename", CgCodecs.STRING, CgCodecs.STRING);
-
-TYPE.onCall(RENAME, (furnace, player, name, reply) -> {                       // server
-    if (name.isBlank()) reply.fail("mymod.furnace.blank");
-    else reply.ok(furnace.label = name);
-});
-furnace.call(RENAME, typed).reply()                                           // client
-        .then(now -> status.setText("renamed " + now))
-        .onError(e -> status.setText("refused: " + e.code()));               // the reason is the code
-```
-
-A call's `pending()` is true until it answers: a button disabled by it does not send twice.
-
-### If your UI is client-only
-
-Its data is the client's, but an action may still be the server's: a `CgRequest` from CrystalGraphics is a question
-with one answer, asked with `REQUEST.ask(value)` and answered by `REQUEST.onServer(...)`.
-
-## 7. Pages
-
-An application with more than one screen has routes; a page is a function of the application's context, and the
-navigator keeps the stack:
-
-```java
-ApplicationKind.define("mymod:machine").state(STATE)
-        .routes(r -> r.page("main", MainPage::new).page("engine", EnginePage::new)).start("main").build();
-
-engine.onPressed.connect(() -> app.nav().push("engine"));
-back.onPressed.connect(() -> app.nav().back());
-```
-
-The server may open at a page (`.at("engine")`). `com.crystalgui.app.machine` is a worked example of three pages over
-one machine.
-
-## 7b. Long lists: inventories, logs and files
-
-- **A list the size of a screen or two**: a keyed list in the model (`CgCodecs.keyedListOf`), read with
-  `replica.list(...)`. An element that changes is sent alone.
-- **A list too long to send** (thousands of rows): a `RowWindow`. Each viewer's window is a per-player object whose
-  bounds the client sets as it scrolls; the server fills it from a `RowSource`, and only those rows cross.
-
-```java
-public static final RowWindow<Line> LOG = RowWindow.of("mymod:machine/log", Line.CODEC, l -> l.index);
-KIND = ApplicationKind.define("mymod:machine").perPlayer(LOG.type())...build();
-KIND.onOpen(session -> LOG.serve(session, machine.logSource()));         // server
-
-RowWindow.Rows<Line> rows = LOG.rows(app);                               // client
-ListView<Line> view = new ListView<>(rows.model());
-rows.follow(view);                                                       // asks for what the list shows
-```
-
-- **Someone else's protocol already serves it** (the workspace's files): read it there, through its own client.
-
-## 7c. Reading and changing the game
+## 4c. Reading and changing the game
 
 A window may run on a thread of its own, and the game's world, player and inventories live on the game's threads. UI
 code asks a **`CgHostThread`** (CrystalGraphics' `com.crystalgraphics.job`) to do the work there and gets the answer
@@ -524,30 +640,7 @@ CgHostThread.SERVER.call(() -> level().getBlockState(pos))                      
   reads nothing, `run` drops the work with a warning and `call` fails with `CgHostThread.UNAVAILABLE`. Use an
   application over server state for the server's truth.
 
-## 8. Opening and closing
-
-**Opening is the server's decision**, as Minecraft opens containers: `KIND.open(player)...show()`, or the kind's
-`onAsk` answering a client that asked ([§4](#opening-it)).
-
-**Closing** comes from either end, with one reason both sides see (`CloseReason`: `SERVER`, `CLIENT`, `NOT_VALID`,
-`CONNECTION_LOST`, `UNSUPPORTED`, `REFUSED`, `NOT_ARRIVED`, `RETENTION`):
-
-```java
-AppSession session = KIND.open(player).on(STATE, furnace).stillValid(() -> !furnace.isRemoved()).show();
-session.close(CloseReason.SERVER);                       // the server ends it
-session.onClosed(reason -> forget(furnace));             // either end did
-```
-
-Minimised or hidden, an application keeps its session and stops being sent its state; shown again, it arrives
-current.
-
-### Seeing what it does
-
-The launcher's **Application Inspector** lists every running application and, under each, its replicas: every field's
-value, how many properties read it, what it sent and asked, what the server refused and why, and the bytes a second
-its state costs. A refused edit or call shows there with its reason, the code `reply.fail` gave.
-
-## 9. Remembering things
+## 5. Remembering things
 
 For a **client-only** UI, widget state survives a restart. Give the widget a stable id and opt in:
 
@@ -557,9 +650,9 @@ divider.setSessionPersistent(true);
 ```
 
 What is remembered is the widget's own authored state (a divider's position, a field's text, a selection), for any
-widget with a contract. View state (scroll, hover, focus) is neither remembered nor sent.
+widget with a contract. View state (scroll, hover, focus) is not remembered.
 
-## 10. Owning a file type
+## 6. Owning a file type
 
 A file format of your own that opens in the editor like any other: **one declaration**.
 
@@ -668,7 +761,7 @@ ContentProviders.contribute("mymod-generated", new MyProvider()); // the process
 | Everyone sees the same scroll position | view state is in `encode()`: use `writeViewState` |
 | A second split pane shows a stale copy | the view follows its widgets, not the model's signal |
 
-## 11. Writing your own widget
+## 7. Writing your own widget
 
 For a widget of your own that **carries state** or **reports interactions**. One declaration is read by everything:
 the `.cgui` codec, a document's `bind` and `on`, and session persistence. Without it a widget works in code but
@@ -781,7 +874,7 @@ WidgetContracts.localOnly(MyOverlay.class,
         "View state: a drag ghost positioned by the input layer, with nothing a document could say of it.");
 ```
 
-## 11b. Drawing under or over the UI
+## 7b. Drawing under or over the UI
 
 Something that is not a widget (a HUD badge, a picture behind every screen) draws at one of CrystalGraphics' GUI
 stages: `CgRenderStage.SCREEN` (over any screen) or `CgRenderStage.HUD` (over the in-game HUD). CrystalGUI's desktop
@@ -809,7 +902,7 @@ badge.close();   // and it stops
   CrystalGraphics' scene or world stages (`CgScene.client()`, `CgRenderStage.TRANSLUCENT`;
   [`docs/SETUP.md`](../CrystalGraphics/docs/SETUP.md) § *Drawing from your mod*).
 
-## 12. Cheat sheet
+## 8. Cheat sheet
 
 ```java
 // ── client-only ────────────────────────────────────────────────────────────

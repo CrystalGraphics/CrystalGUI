@@ -95,7 +95,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > `CgRenderStage.SCREEN` over a screen. `CgUiScreen.install` puts the compositor on both at `CgUiScreen.ORDER`: the HUD
 > arm on `HUD`; on `SCREEN` whichever arm is current -- our own screen's desktop, the overlay over somebody else's, or
 > the HUD arm on the frame a screen closed itself while it drew. One arm a frame. While the loading screen is up,
-> `SCREEN` rehearses a throwaway desktop (`DesktopRehearsal`, `docs/CGUI_BUILDING_UIS.md` § 11b). In a gauntlet run
+> `SCREEN` rehearses a throwaway desktop (`DesktopRehearsal`, `docs/CGUI_BUILDING_UIS.md` § 7b). In a gauntlet run
 > `DesktopTest` draws a mark on both the way a mod does, and its `desktop.stage-screen` check fails a client whose
 > screen stage never drew.
 
