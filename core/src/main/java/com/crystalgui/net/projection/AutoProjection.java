@@ -4,9 +4,9 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.WidgetContracts;
+import com.crystalgui.ui.contract.WidgetFields;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -123,7 +123,7 @@ public final class AutoProjection {
         Map<String, String> skipped = new LinkedHashMap<>();
         List<String> unmatched = new ArrayList<>();
 
-        for (Field field : widgetFields(panel.getClass(), isPanelLevel)) {
+        for (Field field : WidgetFields.of(panel.getClass(), isPanelLevel)) {
             String name = field.getName();
 
             // THE ACCESSOR FIRST, and the order is the whole reason the report is readable: a field the
@@ -183,29 +183,6 @@ public final class AutoProjection {
             wired.put(name, accessor.getName() + "()");
         }
         return new Report(wired, skipped, unmatched);
-    }
-
-    /**
-     * A panel's own widget fields, up the levels the caller says are panel levels.
-     *
-     * <p><b>Never {@code UIElement} itself or above.</b> That class has widget-typed fields of its own —
-     * {@code parent} and {@code opener} — so a walk that does not stop reports an element's
-     * internal plumbing as unwired UI. Found by running this against a real panel and reading the
-     * report, which is the thing the report is for.</p>
-     */
-    private static List<Field> widgetFields(Class<?> type,
-                                            java.util.function.Predicate<Class<?>> isPanelLevel) {
-        List<Field> found = new ArrayList<>();
-        for (Class<?> level = type; level != null && level != Object.class
-                && level != UIElement.class && isPanelLevel.test(level);
-                level = level.getSuperclass()) {
-            for (Field field : level.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers())) continue;
-                if (!UIElement.class.isAssignableFrom(field.getType())) continue;
-                found.add(field);
-            }
-        }
-        return found;
     }
 
     /** {@code name()} first — the record-style accessor this codebase writes — then {@code getName()}. */

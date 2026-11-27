@@ -8,6 +8,9 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgui.application.state.StateKey;
+import com.crystalgui.application.state.Replica;
+import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -83,6 +86,7 @@ public final class ApplicationKind {
     private final Hud hud;
     private final List<Setting<?>> settings;
     private final List<KindCommand> commands;
+    private final List<StateKey<?>> states;
     private final float compactBelow;
     @Nullable
     private final Routes routes;
@@ -107,6 +111,7 @@ public final class ApplicationKind {
         this.hud = b.hud;
         this.settings = List.copyOf(b.settings);
         this.commands = List.copyOf(b.commands);
+        this.states = List.copyOf(b.states);
         this.compactBelow = b.compactBelow;
         this.routes = b.routes;
         this.start = b.start;
@@ -218,6 +223,11 @@ public final class ApplicationKind {
     }
 
     /** Its commands, as declared. */
+    /** The states it holds, each read by {@code app.state(key)} and by its name in a document. */
+    public List<StateKey<?>> states() {
+        return states;
+    }
+
     public List<KindCommand> commands() {
         return commands;
     }
@@ -375,6 +385,7 @@ public final class ApplicationKind {
         private final Hud hud = new Hud();
         private final List<Setting<?>> settings = new ArrayList<>();
         private final List<KindCommand> commands = new ArrayList<>();
+        private final List<StateKey<?>> states = new ArrayList<>();
         private float compactBelow;
         @Nullable
         private Routes routes;
@@ -425,6 +436,29 @@ public final class ApplicationKind {
          * .content(app -> new SettingsView(app.storage()))
          * }</pre>
          */
+        /**
+         * A state it holds, under {@code key}: read on the client as {@code app.state(key)}, a {@link Replica}, and by
+         * its key's name in a document. Two states of one type take a key each.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mymod:breeding").state(MOTHER).state(FATHER)...build();
+         * }</pre>
+         *
+         * @throws IllegalArgumentException where another state has the same name
+         */
+        public Builder state(StateKey<?> key) {
+            for (StateKey<?> held : states) {
+                if (held.name().equals(key.name())) throw new IllegalArgumentException(id + " holds a state named '" + key.name() + "' already");
+            }
+            states.add(key);
+            return this;
+        }
+
+        /** A state of {@code type}, its own key: {@code .state(PET)} is read as {@code pet}. */
+        public Builder state(CgNetType<?> type) {
+            return state(StateKey.of(type));
+        }
+
         public Builder content(Function<AppContext, ? extends UIElement> view) {
             this.factory = app -> new Shown(view.apply(app));
             return this;

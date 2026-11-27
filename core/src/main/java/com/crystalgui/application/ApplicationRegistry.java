@@ -344,6 +344,7 @@ public final class ApplicationRegistry {
             madeContext[0] = made;
             if (document != null) {
                 contexts.put(made, document);
+                made.sequence(document.document()::execute);
                 // ITS SCOPE, the whole of its own document: any element in it reaches it through AppContext.of.
                 document.document().addDataProvider(key -> key == AppContext.DATA_KEY ? made : null);
             }

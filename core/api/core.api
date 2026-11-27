@@ -3084,6 +3084,8 @@ com/crystalgui/application/AppContext
   method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
+  method public state (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/state/Replica;
+  method public state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/state/Replica;
   method public storage ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/application/AppContext;
 com/crystalgui/application/Application
@@ -3155,6 +3157,7 @@ com/crystalgui/application/ApplicationKind
   method public screen ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public settings ()Ljava/util/List;
   method public settingsPath ()Ljava/lang/String;
+  method public states ()Ljava/util/List;
   method public toString ()Ljava/lang/String;
   method public window ()Lcom/crystalgui/application/ApplicationKind$Window;
   method public windowFraction ()F
@@ -3185,6 +3188,8 @@ com/crystalgui/application/ApplicationKind$Builder
   method public settings ([Lcom/crystalgui/core/settings/Setting;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public start (Ljava/lang/Object;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public startingWindow ()Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public state (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public title (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public window (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
 com/crystalgui/application/ApplicationKind$Hud
@@ -3462,6 +3467,62 @@ com/crystalgui/application/nav/Routes$Factory
   access public,abstract,interface
   extends java/lang/Object
   method public,abstract build (Lcom/crystalgui/application/AppContext;Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/application/state/Draft
+  access public,final
+  extends java/lang/Object
+  method public commit ()Lcom/crystalgraphics/job/reply/CgReply;
+  method public current ()Ljava/lang/Object;
+  method public history ()Lcom/crystalgui/core/undo/UndoStack;
+  method public revert ()V
+  method public value (Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Lcom/crystalgui/core/property/Property;
+com/crystalgui/application/state/Replica
+  access public,final
+  extends java/lang/Object
+  method public bind (Lcom/crystalgraphics/net/object/CgNetObject;)V
+  method public bindByName (Ljava/lang/Object;)Lcom/crystalgui/application/state/Replica$Report;
+  method public call (Lcom/crystalgraphics/net/object/CgNetCall;Ljava/lang/Object;)Lcom/crystalgui/application/state/Replica$Asked;
+  method public draft ()Lcom/crystalgui/application/state/Draft;
+  method public editable ()Lcom/crystalgui/core/property/Property;
+  method public edited (Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Lcom/crystalgui/core/property/Property;
+  method public key ()Lcom/crystalgui/application/state/StateKey;
+  method public list (Ljava/util/function/Function;)Lcom/crystalgui/core/property/ObservableList;
+  method public on (Lcom/crystalgraphics/net/object/CgNetEvent;Ljava/util/function/Consumer;)V
+  method public present ()Lcom/crystalgui/core/property/Property;
+  method public send (Lcom/crystalgraphics/net/object/CgNetCommand;Ljava/lang/Object;)V
+  method public unbind ()V
+  method public value (Lcom/crystalgraphics/net/object/CgNetField;)Lcom/crystalgui/core/property/Property;
+  method public value (Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
+  method public,static of (Lcom/crystalgui/application/state/StateKey;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Lcom/crystalgui/application/state/Replica;
+com/crystalgui/application/state/Replica$Asked
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgraphics/job/reply/CgReply;Lcom/crystalgui/core/property/Property;)V
+  method public pending ()Lcom/crystalgui/core/property/Property;
+  method public reply ()Lcom/crystalgraphics/job/reply/CgReply;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/application/state/Replica$Report
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/util/Map;Ljava/util/Map;Ljava/util/List;)V
+  method public bound ()Ljava/util/Map;
+  method public lines ()Ljava/util/List;
+  method public skipped ()Ljava/util/Map;
+  method public unmatched ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/application/state/StateKey
+  access public,final
+  extends java/lang/Object
+  method public equals (Ljava/lang/Object;)Z
+  method public hashCode ()I
+  method public name ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public type ()Lcom/crystalgraphics/net/object/CgNetType;
+  method public,static of (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/state/StateKey;
+  method public,static of (Ljava/lang/String;Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/state/StateKey;
 com/crystalgui/container/ContainerType
   access public,final
   extends java/lang/Object
@@ -4746,6 +4807,7 @@ com/crystalgui/core/property/Property
   access public,final
   extends java/lang/Object
   field public,final changed Lcom/crystalgui/core/signal/Signal$Pair;
+  field public,final rejected Lcom/crystalgui/core/signal/Signal$Value;
   method public <init> (Ljava/lang/Object;)V
   method public announcedBy (Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
   method public bindBidirectional (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
@@ -4762,6 +4824,7 @@ com/crystalgui/core/property/Property
   method public offer (Ljava/lang/Object;)Ljava/lang/String;
   method public refresh ()Z
   method public refusedBy (Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
+  method public reject (Ljava/lang/String;)V
   method public set (Ljava/lang/Object;)V
   method public watchSource ()Lcom/crystalgui/core/signal/Connection;
   method public,static derived (Ljava/util/function/Supplier;)Lcom/crystalgui/core/property/Property;
@@ -13965,6 +14028,10 @@ com/crystalgui/ui/contract/WidgetContracts
   method public,static readState (Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public,static register (Lcom/crystalgui/ui/contract/WidgetContract;)Lcom/crystalgui/ui/contract/WidgetContract;
   method public,static writeState (Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgStateMap;)V
+com/crystalgui/ui/contract/WidgetFields
+  access public,final
+  extends java/lang/Object
+  method public,static of (Ljava/lang/Class;Ljava/util/function/Predicate;)Ljava/util/List;
 com/crystalgui/ui/data/UiDataKeys
   access public,final
   extends java/lang/Object

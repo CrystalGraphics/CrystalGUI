@@ -12,6 +12,13 @@ import com.crystalgui.core.data.DataContext;
 import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.fs.client.WorkspaceClient;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executor;
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.net.object.CgNetType;
+import com.crystalgui.application.state.Replica;
+import com.crystalgui.application.state.StateKey;
 
 /**
  * What an application is handed when it launches: its kind, the runtime it lives in, its own storage and cache, and its
@@ -54,6 +61,10 @@ public final class AppContext {
     @Nullable
     private final WorkspaceClient workspace;
 
+    /** Its document's sequence, where its states are read; the calling thread until its document is made. */
+    private volatile Executor sequence = Runnable::run;
+    private final Map<StateKey<?>, Replica<?>> states = new ConcurrentHashMap<>();
+
     AppContext(ApplicationKind kind, ApplicationRuntime runtime, CgConfigStorage storage, @Nullable Path cache,
                @Nullable WorkspaceClient workspace) {
         this.kind = kind;
@@ -81,6 +92,33 @@ public final class AppContext {
      *
      * @throws IllegalStateException when the kind declares no routes
      */
+    /** The registry, as its document is made: where its states are read from now. */
+    void sequence(Executor sequence) {
+        this.sequence = sequence;
+    }
+
+    /**
+     * Its state under {@code key}, which its kind declares: a {@link Replica}, read on this application's thread. It
+     * holds its fields' fallbacks until its object arrives ({@code present()}).
+     *
+     * <pre>{@code
+     * Replica<PetData> pet = app.state(PetApp.PET);
+     * Replica<PetData> mother = app.state(MOTHER);
+     * }</pre>
+     *
+     * @throws IllegalArgumentException where the kind holds no such state
+     */
+    @SuppressWarnings("unchecked")
+    public <T> Replica<T> state(StateKey<T> key) {
+        if (!kind.states().contains(key)) throw new IllegalArgumentException(kind.id() + " holds no state " + key);
+        return (Replica<T>) states.computeIfAbsent(key, k -> Replica.of(key, sequence, CgHostThread.CLIENT::run));
+    }
+
+    /** {@link #state(StateKey)} for a type that is its own key. */
+    public <T> Replica<T> state(CgNetType<T> type) {
+        return state(StateKey.of(type));
+    }
+
     public Navigator nav() {
         if (nav == null) throw new IllegalStateException("'" + kind.id() + "' declares no routes(...)");
         return nav;

@@ -75,11 +75,14 @@ final class SlotBinding<V> {
             watch.stop();
         };
         Connection reported = reports.apply(this::offer);
+        // refused later, by whoever decides it: a server
+        Connection rejected = property.rejected.connect(this::refuse);
         Connection pressed = widget.onMouseDown.subscribe((element, event) -> holdRun(), false, true);
         Connection released = widget.onMouseUp.subscribe((element, event) -> releaseRun(), false, true);
         return () -> {
             following.disconnect();
             reported.disconnect();
+            rejected.disconnect();
             pressed.disconnect();
             released.disconnect();
             releaseRun();

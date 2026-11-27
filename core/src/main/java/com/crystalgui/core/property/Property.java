@@ -82,6 +82,12 @@ public final class Property<T> {
 
     /** Emits {@code (oldValue, newValue)} when the value changes. */
     public final Signal.Pair<T, T> changed = new Signal.Pair<>();
+
+    /**
+     * Emits a reason key when a value this property took is refused later, by whoever decides it (a server): a control
+     * bound to it shows {@code :invalid} with that reason.
+     */
+    public final Signal.Value<String> rejected = new Signal.Value<>();
     @Nullable
     private Function<? super T, String> refusal;
 
@@ -254,6 +260,18 @@ public final class Property<T> {
         if (reason != null) return reason;
         set(value);
         return null;
+    }
+
+    /**
+     * Says a value this property took was refused after it was set, by {@code reason}: a server's answer to an edit.
+     * Its bound controls show {@code :invalid} until their next accepted value.
+     *
+     * <pre>{@code
+     * server.edit(field, value).onError(error -> name.reject(error.code()));
+     * }</pre>
+     */
+    public void reject(String reason) {
+        rejected.emit(reason);
     }
 
     /** Names the history this property's edits are recorded in. @see Property the class note */
