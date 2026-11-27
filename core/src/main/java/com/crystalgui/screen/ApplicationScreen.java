@@ -27,6 +27,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
+import com.crystalgui.desktop.window.LoadingMark;
 
 /**
  * An application shown as a game screen, or pinned over the game on the HUD: the {@link Presentation#SCREEN} and
@@ -275,6 +276,28 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         released = true;
         close();
     }
+
+    /** The loading view over the content while one shows; a HUD shows none and says so. */
+    @Override
+    public void showLoading(boolean loading) {
+        if (presentation == Presentation.HUD) {
+            if (loading) CrystalGuiCore.LOGGER.info("[cgui] '{}' is pinned over the game before its state has arrived", kind.id());
+            return;
+        }
+        CgUiScreen.execute(() -> {
+            if (loading == (loadingCover != null)) return;
+            if (loading) {
+                loadingCover = LoadingMark.cover(kind);
+                layer.append(loadingCover);
+            } else {
+                if (loadingCover.parent() != null) loadingCover.parent().remove(loadingCover);
+                loadingCover = null;
+            }
+        });
+    }
+
+    @Nullable
+    private UIElement loadingCover;
 
     /** The fault view, in place of the content: the player closes it and the application with it. */
     @Override

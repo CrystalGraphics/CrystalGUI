@@ -38,6 +38,12 @@ public interface ApplicationFrame {
     /** Puts it away, kept: a window minimised, a screen closed without destroying it, a HUD toggled off. */
     void hide();
 
+    /**
+     * Lays the loading view over its content, or takes it off: shown while a state its kind holds has not arrived. The
+     * kind's own view ({@code ApplicationKind.Builder.loadingView}), else the host's. A HUD shows none.
+     */
+    void showLoading(boolean loading);
+
     /** Replaces what it shows with the fault view for {@code report}, which the player closes. */
     void showFault(FaultReport report);
 

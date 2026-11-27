@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
 
@@ -77,7 +78,8 @@ public final class ApplicationKind {
     private final boolean multiInstance;
     private final boolean preventPinning;
     private final List<Class<?>> needs;
-    private final boolean startingWindow;
+    @Nullable
+    private final Supplier<? extends UIElement> loadingView;
     @Nullable
     private final Consumer<AppContext> autostart;
     private final Presentation presents;
@@ -103,7 +105,7 @@ public final class ApplicationKind {
         this.multiInstance = b.multiInstance;
         this.preventPinning = b.preventPinning;
         this.needs = List.copyOf(b.needs);
-        this.startingWindow = b.startingWindow;
+        this.loadingView = b.loadingView;
         this.autostart = b.autostart;
         this.presents = b.presents;
         this.window = b.window;
@@ -167,9 +169,10 @@ public final class ApplicationKind {
         return needs.contains(WorkspaceClient.class);
     }
 
-    /** @see Builder#startingWindow() */
-    public boolean hasStartingWindow() {
-        return startingWindow;
+    /** Its own loading view, made fresh each time one shows; null for the host's. @see Builder#loadingView */
+    @Nullable
+    public UIElement makeLoadingView() {
+        return loadingView == null ? null : loadingView.get();
     }
 
     /** Whether this application declares it opens {@code resource}. @see Builder#opens */
@@ -376,7 +379,8 @@ public final class ApplicationKind {
         private boolean multiInstance;
         private boolean preventPinning;
         private final List<Class<?>> needs = new ArrayList<>();
-        private boolean startingWindow;
+        @Nullable
+        private Supplier<? extends UIElement> loadingView;
         @Nullable
         private Consumer<AppContext> autostart;
         private Presentation presents = Presentation.WINDOW;
@@ -491,9 +495,16 @@ public final class ApplicationKind {
             return this;
         }
 
-        /** Opens its frame at once while it builds into it. Goes when the host's loading view replaces it. */
-        public Builder startingWindow() {
-            this.startingWindow = true;
+        /**
+         * What it shows while it builds and until its states have arrived, in place of the host's own (its icon,
+         * growing in). Made fresh each time; centred in its frame.
+         *
+         * <pre>{@code
+         * .loadingView(() -> new UIText("Reaching the shop..."))
+         * }</pre>
+         */
+        public Builder loadingView(Supplier<? extends UIElement> view) {
+            this.loadingView = view;
             return this;
         }
 

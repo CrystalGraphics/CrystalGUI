@@ -423,8 +423,8 @@ taskbar .__entry__.__busy__ .__progress__ {
     color: var(--window-icon-glyph, #FFFFFF);
 }
 
-.__starting__,
-.__starting-cover__ {
+.__loading__,
+.__loading-cover__ {
     justify-content: center;
     align-items: center;
 }
@@ -433,11 +433,12 @@ taskbar .__entry__.__busy__ .__progress__ {
     opacity: 0.003;
 }
 
-.__window__ > .__content__.__starting__ {
-    background: var(--starting-wash, #0E0F1199);
+.__window__ > .__content__.__loading__,
+.__loading-cover__.__loading-view__ {
+    background: var(--loading-wash, #0E0F1199);
 }
 
-.__starting-cover__ {
+.__loading-cover__ {
     z-index: 100;
     position: absolute;
     left: 0;
@@ -446,11 +447,11 @@ taskbar .__entry__.__busy__ .__progress__ {
     height: 100%;
 }
 
-.__starting-mark__ {
+.__loading-mark__ {
     will-change: transform;
 }
 
-.__starting-mark__ > .__window-icon__ {
+.__loading-mark__ > .__window-icon__ {
     width: 144px;
     height: 144px;
     padding: 24px;

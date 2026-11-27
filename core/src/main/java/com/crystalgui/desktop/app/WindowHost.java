@@ -10,12 +10,16 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.window.WindowState;
+import com.crystalgui.desktop.window.LoadingMark;
 
 /** An application shown in its main window: the {@link Presentation#WINDOW} host. */
 final class WindowHost implements ApplicationFrame {
 
     private final AppWindow window;
     private final Consumer<FaultReport> fault;
+    /** The loading view over its content, while one shows. */
+    @Nullable
+    private UIElement cover;
     /** Let go for another host: its destroy is not the application's quit. */
     private boolean released;
 
@@ -63,6 +67,18 @@ final class WindowHost implements ApplicationFrame {
     @Override
     public void hide() {
         if (!isClosed()) window.minimise();
+    }
+
+    @Override
+    public void showLoading(boolean loading) {
+        if (loading == (cover != null) || isClosed()) return;
+        if (loading) {
+            cover = LoadingMark.cover(window.frame().application());
+            window.frame().content().append(cover);
+        } else {
+            if (cover.parent() != null) cover.parent().remove(cover);
+            cover = null;
+        }
     }
 
     @Override

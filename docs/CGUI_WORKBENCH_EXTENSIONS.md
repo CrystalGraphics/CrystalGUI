@@ -744,31 +744,28 @@ claims that for Crystal Editor; the first claim wins and a second is logged.
 
 The manifest is **data**: "open with" and a launcher read `opens` without launching anything.
 
-### A starting window, for an application that takes time to build
+### The loading view
 
-A launch builds the application on the click, on the desktop's thread, and nothing else moves until it is
-done. That is right for anything that opens in a frame. One that takes **0.2 s or more** — a workbench
-restoring its docks, an editor indexing a project, a tool loading assets — should declare a starting window,
-so the click is answered at once:
+Every application opened from the desktop answers the click at once. Its window opens on that frame, where the
+application last had it and at its last size, showing the loading view: its icon, growing in. The application
+builds on its own thread behind it, then takes the window's place while the icon and its backdrop fade out over it.
+A build that lands within 200 ms shows the application with no icon seen.
+
+The same view covers an application whose state has not arrived (`.state(KEY)`, read as `app.state(KEY)`), in a
+window and on a screen. A HUD shows none. A kind may name its own view:
 
 ```java
-public static final ApplicationKind KIND = ApplicationKind.define("mymod:recipes")
-        .title("Recipe Editor")
-        .icon("mymod:logo")
-        .startingWindow()
-        .launch(context -> ...)
+public static final ApplicationKind KIND = ApplicationKind.define("mymod:shop")
+        .title("Shop")
+        .state(ShopApp.STOCK)
+        .loadingView(() -> new UIText("Reaching the shop..."))
+        .content(app -> new ShopView(app.state(ShopApp.STOCK)))
         .build();
 ```
 
-The window opens on the click, at the size and place the application last had, with the icon growing in
-(about 1.45 s); then the application builds into it, and the icon and backdrop fade out over it. An application
-that builds quickly may still opt in for the look; it costs it the icon's 1.45 s before it appears.
-
-- **Minimised meanwhile**, it builds at once and waits minimised; restoring it shows it ready.
-- **Closed meanwhile**, it never builds.
+- **Minimised meanwhile**, it builds and waits minimised; restoring it shows it ready.
+- **Closed meanwhile**, the launch is cancelled and the application, if it built, quits unseen.
 - **The desktop closed meanwhile**, it builds once the desktop is back.
-
-Crystal Editor declares one. VFX Lab and the Frame Profiler, which open in a frame, do not.
 
 ---
 

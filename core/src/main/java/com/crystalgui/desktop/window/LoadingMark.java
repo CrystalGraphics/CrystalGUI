@@ -6,7 +6,6 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.desktop.motion.BoxFlights;
-import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.ui.dom.UIElement;
@@ -14,37 +13,40 @@ import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.ui.service.CompositorAnimation;
 
 import javax.annotation.Nullable;
+import com.crystalgui.application.ApplicationKind;
 
 /**
- * An application's icon: what its starting window shows while it builds, in scale and fade alone. It grows in from
- * small as the window opens, past its size and back, and once the application's window has taken the starter's place
- * it fades out growing over it, the starter's backdrop fading last to show the application beneath.
+ * The desktop's loading view: an application's icon, shown in its window while it builds, in scale and fade alone. It
+ * grows in from small as the window opens, past its size and back, and once the application's window has taken the
+ * loading window's place it fades out growing over it, the backdrop fading last to show the application beneath.
+ * A kind naming its own loading view shows that instead.
  *
  * <pre>{@code
- * starter.content().append(new StartingMark(kind.icon(), kind.displayName()));   // grows in once attached
+ * starter.content().append(new LoadingMark(kind.icon(), kind.displayName()));   // grows in once attached
  * // the application's main window has taken the starter's place:
- * StartingMark.leaveOver(starter, successor);                                     // before the starter is destroyed
+ * LoadingMark.leaveOver(starter, successor);                                     // before the starter is destroyed
  * }</pre>
  *
  * <ul>
- *   <li>Its application builds once it has come in ({@link #settled}): about 1.45 s, which the build's own time then
- *       overlaps.</li>
+ *   <li>It is drawn only after a 200 ms delay: a build that lands sooner shows its application with no mark seen.</li>
  *   <li>Played on the document's frames, as anything inside a window is: the compositor moves a window's surface, not
  *       what is drawn in it.</li>
  *   <li>{@link #leaveOver} covers nothing when the mark was never seen: a build that beat the window's open shows the
  *       application at once.</li>
  * </ul>
  */
-public final class StartingMark extends UIElement {
+public final class LoadingMark extends UIElement {
 
-    public static final Name NAME = DesktopKinds.STARTING_MARK;
+    public static final Name NAME = DesktopKinds.LOADING_MARK;
 
     /** On the mark; its icon is the {@code __window-icon__} child. */
-    public static final String MARK_CLASS = "__starting-mark__";
+    public static final String MARK_CLASS = "__loading-mark__";
     /** How long the mark takes to grow and fade out: a window fading with it begins 100 ms in and ends with its growth. */
     public static final long LEAVE_NANOS = 700_000_000L;
     /** The starter's backdrop and mark laid over its successor's content while they leave. */
-    public static final String COVER_CLASS = "__starting-cover__";
+    public static final String COVER_CLASS = "__loading-cover__";
+    /** On a cover that is a loading view of its own, over content already built: it carries the wash. */
+    public static final String VIEW_CLASS = "__loading-view__";
 
     /** Of its 72 px at rest: it grows in from {@code ENTER_SCALE}, past its size to a peak of 4/3, and leaves at {@code LEAVE_SCALE}. */
     private static final float ENTER_SCALE = 0.4f / 1.5f * 2f / 3f, LEAVE_SCALE = 2f;
@@ -84,11 +86,11 @@ public final class StartingMark extends UIElement {
     private CompositorAnimation in;
 
     /** A mark that grows in once attached. */
-    public StartingMark(@Nullable String icon, @Nullable String title) {
+    public LoadingMark(@Nullable String icon, @Nullable String title) {
         this(icon, title, true);
     }
 
-    private StartingMark(@Nullable String icon, @Nullable String title, boolean settles) {
+    private LoadingMark(@Nullable String icon, @Nullable String title, boolean settles) {
         super(NAME);
         this.icon = icon;
         this.title = title;
@@ -101,6 +103,24 @@ public final class StartingMark extends UIElement {
                 return BoxFlights.play(this, in, IN_DELAY, null);
             });
         }
+    }
+
+    /**
+     * The loading view laid over a frame's content: {@code kind}'s own, else its mark, centred on the wash.
+     *
+     * <pre>{@code
+     * UIElement cover = LoadingMark.cover(kind);
+     * frame.content().append(cover);      // while its state has not arrived
+     * cover.parent().remove(cover);       // once it has
+     * }</pre>
+     */
+    public static UIElement cover(ApplicationKind kind) {
+        UIElement cover = new UIElement();
+        cover.addClass(COVER_CLASS);
+        cover.addClass(VIEW_CLASS);
+        UIElement own = kind.makeLoadingView();
+        cover.append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));
+        return cover;
     }
 
     /**
@@ -120,7 +140,7 @@ public final class StartingMark extends UIElement {
     }
 
     private static void leave(WindowFrame starter, WindowFrame host, boolean replaceMark) {
-        StartingMark mark = markOf(starter);
+        LoadingMark mark = markOf(starter);
         if (mark == null || mark.in == null || mark.in.startNanos() == 0L) return;
         long now = System.nanoTime();
         float opacity = mark.in.opacityAt(now);
@@ -129,7 +149,7 @@ public final class StartingMark extends UIElement {
 
         UIElement cover = new UIElement();
         cover.addClass(COVER_CLASS);
-        StartingMark leaving = new StartingMark(mark.icon, mark.title, false);
+        LoadingMark leaving = new LoadingMark(mark.icon, mark.title, false);
         cover.append(leaving);
         host.content().append(cover);
         // A NEW MARK, not the old one's second flight: its entry's is spent, and a second never played
@@ -141,17 +161,6 @@ public final class StartingMark extends UIElement {
                 1f, 0f, CENTRE, CENTRE, OUT_NANOS, stage(0.35, 1.0)), () -> leave(cover)));
     }
 
-    /**
-     * Whether {@code starter}'s mark has come in whole, its settle included, so its application may build: a build
-     * holds the document's thread, so begun sooner the mark would stand still part way in. True with no mark to wait
-     * for, or with window animations off.
-     */
-    public static boolean settled(WindowFrame starter) {
-        StartingMark mark = markOf(starter);
-        if (mark == null || !WindowAnimator.isEnabled()) return true;
-        return mark.in != null && mark.in.isFinished(System.nanoTime());
-    }
-
     /** Off whatever holds it now: an application may have put other content in its window since. */
     private static void leave(UIElement cover) {
         UINode parent = cover.parent();
@@ -159,9 +168,9 @@ public final class StartingMark extends UIElement {
     }
 
     @Nullable
-    private static StartingMark markOf(WindowFrame frame) {
+    private static LoadingMark markOf(WindowFrame frame) {
         for (UIElement child : frame.content().children()) {
-            if (child instanceof StartingMark mark) return mark;
+            if (child instanceof LoadingMark mark) return mark;
         }
         return null;
     }

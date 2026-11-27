@@ -435,6 +435,7 @@ editor scheme's.
 | `--list-hover-bg` | `var(--hover-bg)` | base.css |
 | `--list-selected-bg` | `var(--selection-bg)` | base.css |
 | `--list-selected-inactive-bg` | `var(--selection-inactive-bg)` | base.css |
+| `--loading-wash` | `#0E0F1199` | crystal-dark.css |
 | `--markup-bullet-fg` | `var(--fg-hint)` | base.css |
 | `--markup-code-bg` | `var(--hover-bg)` | base.css |
 | `--markup-code-fg` | `var(--fg)` | base.css |
@@ -643,7 +644,6 @@ editor scheme's.
 | `--squiggle-error` | `var(--error)` | base.css |
 | `--squiggle-info` | `var(--info)` | base.css |
 | `--squiggle-warning` | `var(--warning)` | base.css |
-| `--starting-wash` | `#0E0F1199` | crystal-dark.css |
 | `--statusbar-bg` | `var(--surface-base)` | base.css |
 | `--statusbar-crumb-fg` | `var(--fg-hint)` | base.css |
 | `--statusbar-error-fg` | `var(--error)` | base.css |

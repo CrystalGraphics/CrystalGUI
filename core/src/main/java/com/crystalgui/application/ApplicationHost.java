@@ -60,6 +60,15 @@ public interface ApplicationHost {
     /** Runs {@code work} on the host's thread: at once when there is none. */
     void execute(Runnable work);
 
+    /** Runs {@code work} on the host's thread on its next turn, never within this call. Any thread. */
+    default void post(Runnable work) {
+        execute(work);
+    }
+
+    /** On the host's thread: {@code application}'s frame shows its loading view, or stops. Nothing with no frame. */
+    default void loading(Application application, boolean loading) {
+    }
+
     /** No host: nothing shown, failures logged. */
     ApplicationHost NONE = new ApplicationHost() {
         @Override

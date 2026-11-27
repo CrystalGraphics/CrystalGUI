@@ -14,6 +14,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -22,6 +23,8 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgraphics.job.reply.CgPendingReply;
+import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.notify.Notification;
@@ -33,6 +36,8 @@ import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.application.state.StateKey;
+import com.crystalgui.core.property.Property;
 
 /**
  * What is <b>installed</b> in a runtime, and what is <b>running</b>: every question about products rather than about
@@ -284,7 +289,38 @@ public final class ApplicationRegistry {
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open) {
-        return start(kind, workspace, storage, cacheRoot, open, null);
+        return start(kind, workspace, storage, cacheRoot, open, null, null);
+    }
+
+    /**
+     * Launches {@code kind} as {@link #launch(ApplicationKind, WorkspaceClient)} does, its build on its own thread while
+     * this one goes on: answered on the host's thread once built, with null when it was refused or failed. What a
+     * launch gesture does behind the host's loading view.
+     *
+     * <pre>{@code
+     * applications.launchLater(kind, workspace).then(app -> { if (app != null) host.activate(app); });
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A refusal (no factory, no server it needs, nowhere to write) answers at once.</li>
+     *   <li>A single instance already running is the answer, at once.</li>
+     * </ul>
+     */
+    public CgReply<Application> launchLater(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+        requireListed(kind);
+        CgPendingReply<Application> answer = new CgPendingReply<>(null);
+        CgConfigStorage storage = runtime.config();
+        if (storage == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not launched: the runtime has nowhere to write. "
+                    + "Call useStorage(installation) first.", kind.id());
+            answer.resolve(null);
+            return answer;
+        }
+        int sent = buildsSent;
+        Application now = start(kind, workspace, storage, runtime.cacheRoot(), List.of(), null, answer);
+        // answered here unless its build went out
+        if (buildsSent == sent) answer.resolve(now);
+        return answer;
     }
 
     /**
@@ -304,12 +340,17 @@ public final class ApplicationRegistry {
                     + "Call useStorage(installation) first.", kind.id());
             return null;
         }
-        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as);
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null);
     }
 
+    /** Builds {@link #launchLater} has sent to their own thread, counted. */
+    private int buildsSent;
+
+    /** Every launch: refused or brought forward here, built on its document, finished here. {@code later} builds without waiting. */
     @Nullable
     private Application start(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
-                              @Nullable Path cacheRoot, List<Resource> open, @Nullable Presentation as) {
+                              @Nullable Path cacheRoot, List<Resource> open, @Nullable Presentation as,
+                              @Nullable CgPendingReply<Application> later) {
         requireListed(kind);
         if (kind.isSingleInstance()) {
             Application already = firstRunning(kind);
@@ -350,19 +391,78 @@ public final class ApplicationRegistry {
             }
             return kind.factory().apply(made);
         };
-        Application application;
         long launching = CgTrace.stamp(UiTrace.FLOW);
-        try {
-            application = document == null ? build.get() : document.ask(build);
-            CgTrace.zoneDone(UiTrace.FLOW, "app:launch", launching);
-        } catch (RuntimeException | LinkageError failed) {
-            // AN APPLICATION THAT THROWS COSTS ITS OWN LAUNCH AND NOTHING ELSE.
-            CrystalGuiCore.LOGGER.error("[cgui] the application '{}' failed to launch: {}",
-                    kind.id(), failed.getMessage(), failed);
-            couldntStart(kind, as, failed);
-            ended(madeContext[0], madeClient[0], document);
+        if (later != null) {
+            buildsSent++;
+            // ON ITS OWN THREAD; with no document of its own, on the host's next turn: never in the asking call
+            Executor buildOn = document != null ? document::execute : runtime.host()::post;
+            buildOn.execute(() -> {
+                Application built;
+                Throwable failure = null;
+                try {
+                    built = build.get();
+                } catch (RuntimeException | LinkageError failed) {
+                    built = null;
+                    failure = failed;
+                }
+                Application application = built;
+                Throwable cause = failure;
+                runtime.host().execute(() -> {
+                    later.resolve(cause != null ? failed(kind, as, cause, madeContext[0], madeClient[0], document)
+                            : finish(kind, application, document, madeContext[0], madeClient[0], open, as, launching));
+                });
+            });
             return null;
         }
+        Application application;
+        try {
+            application = document == null ? build.get() : document.ask(build);
+        } catch (RuntimeException | LinkageError failed) {
+            return failed(kind, as, failed, madeContext[0], madeClient[0], document);
+        }
+        return finish(kind, application, document, madeContext[0], madeClient[0], open, as, launching);
+    }
+
+    /** Its host shows its loading view while a state its kind holds has not arrived: read on its own thread. */
+    private void watchStates(Application application, AppContext context, @Nullable ApplicationDocument document) {
+        List<StateKey<?>> keys = context.kind().states();
+        if (keys.isEmpty()) return;
+        Runnable watch = () -> {
+            List<Property<Boolean>> present = new ArrayList<>(keys.size());
+            for (StateKey<?> key : keys) present.add(context.state(key).present());
+            boolean[] shown = {false};
+            Runnable check = () -> {
+                boolean missing = false;
+                for (Property<Boolean> p : present) missing |= !p.get();
+                if (missing == shown[0]) return;
+                boolean now = shown[0] = missing;
+                runtime.host().execute(() -> runtime.host().loading(application, now));
+            };
+            for (Property<Boolean> p : present) p.changed.connect((was, is) -> check.run());
+            check.run();
+        };
+        if (document == null) watch.run();
+        else document.execute(watch);
+    }
+
+    /** An application that threw costs its own launch and nothing else. */
+    @Nullable
+    private Application failed(ApplicationKind kind, @Nullable Presentation as, Throwable failed, @Nullable AppContext context,
+                               @Nullable WorkspaceClient client, @Nullable ApplicationDocument document) {
+        CrystalGuiCore.LOGGER.error("[cgui] the application '{}' failed to launch: {}", kind.id(), failed.getMessage(), failed);
+        couldntStart(kind, as, failed);
+        ended(context, client, document);
+        return null;
+    }
+
+    /** A built application, on the host's thread: recorded, restored from its snapshot, shown. */
+    @Nullable
+    private Application finish(ApplicationKind kind, @Nullable Application application, @Nullable ApplicationDocument document,
+                               AppContext made, @Nullable WorkspaceClient client, List<Resource> open,
+                               @Nullable Presentation as, long launching) {
+        CgTrace.zoneDone(UiTrace.FLOW, "app:launch", launching);
+        AppContext[] madeContext = {made};
+        WorkspaceClient[] madeClient = {client};
         if (application == null) {
             ended(madeContext[0], madeClient[0], document);
             return null;
@@ -389,6 +489,7 @@ public final class ApplicationRegistry {
             });
         }
         runtime.host().launched(application, document, as, () -> quit(application));
+        watchStates(application, made, document);
         if (!open.isEmpty()) {
             Runnable hand = () -> {
                 for (Resource resource : open) application.open(resource);

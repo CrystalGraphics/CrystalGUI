@@ -327,7 +327,7 @@ public final class DesktopCommands {
     public static void open(Desktop desktop, ApplicationKind kind) {
         // THE HOST'S WORKSPACE, or an application that needs a server is refused even with one connected
         // ITS WINDOW AT ONCE, and the application built into it, however long that takes
-        desktop.applicationHost().launchInStartingWindow(kind, desktop.runtime().workspace());
+        desktop.applicationHost().launchBehindLoading(kind, desktop.runtime().workspace());
     }
 
     /**

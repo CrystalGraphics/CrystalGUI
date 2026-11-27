@@ -341,7 +341,7 @@ public final class UIDocument extends UIElement {
     }
 
     /** Runs {@code work} on this document at the start of its next frame. From any thread. */
-    void post(Runnable work) {
+    public void post(Runnable work) {
         inbox.add(work);
     }
 

@@ -25,7 +25,6 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.dialog.FailureWindow;
-import com.crystalgui.desktop.window.StartingMark;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.document.DraggedResources;
 import com.crystalgui.fs.Resource;
@@ -36,7 +35,7 @@ import com.crystalgui.ui.service.TransferData;
 
 /**
  * How a desktop shows its runtime's applications: their documents, their windows, the Not responding and Stopped
- * working boxes, and the launch gestures that need a window (a starting window, the most recent instance).
+ * working boxes, and the launch gestures that need a window (a loading window, the most recent instance).
  *
  * <pre>{@code
  * DesktopApplicationHost host = desktop.applicationHost();
@@ -51,10 +50,6 @@ import com.crystalgui.ui.service.TransferData;
  */
 public final class DesktopApplicationHost implements ApplicationHost {
 
-    /** Frames a starting window shows before its application builds: one recorded and presented, then the build. */
-    private static final int STARTING_FRAMES = 2;
-    /** The longest a build waits for its starting window's mark to come in. */
-    private static final long STARTING_LONGEST_NANOS = 3_000_000_000L;
     private static final int DETAIL_LINES = 12;
 
     private final Desktop desktop;
@@ -203,6 +198,19 @@ public final class DesktopApplicationHost implements ApplicationHost {
         else own.execute(application::shown);
     }
 
+    @Override
+    public void post(Runnable work) {
+        UIDocument shell = desktop.home();
+        if (shell == null) work.run();
+        else shell.post(work);
+    }
+
+    @Override
+    public void loading(Application application, boolean loading) {
+        ApplicationFrame frame = frameOf(application);
+        if (frame != null) frame.showLoading(loading);
+    }
+
     /** Where {@code application} shows now, or null when it has no frame here. Any thread. */
     @Nullable
     public static ApplicationFrame frameOf(Application application) {
@@ -303,64 +311,46 @@ public final class DesktopApplicationHost implements ApplicationHost {
     // ── The launch gestures ─────────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * Launches {@code kind} as a click on Start, a pin or a key does: behind its starting window when it opts in to one
-     * ({@link ApplicationKind#startingWindow}), which opens on this frame while the application builds into it;
-     * otherwise built and activated now.
+     * Launches {@code kind} as a click on Start, a pin or a key does: its window opens on this frame showing the loading
+     * view, and the application builds on its own thread and takes the window's place once built. A build that lands
+     * before the view has come in shows the application with nothing seen of it.
      *
      * <ul>
      *   <li>A single-instance kind already running is brought forward, with no window.</li>
-     *   <li>A kind that cannot start here (no factory, no server it needs) is refused at once, with no window.</li>
-     *   <li>Closing the starting window before the build cancels the launch.</li>
+     *   <li>A kind that cannot start here (no factory, no server it needs), or that shows elsewhere than a window, is
+     *       launched as it is, with no loading window.</li>
+     *   <li>Closing the loading window before the build lands cancels the launch: the application quits unseen.</li>
      * </ul>
      */
-    public void launchInStartingWindow(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+    public void launchBehindLoading(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
         ApplicationRegistry applications = runtime.applications();
         applications.bootstrap();
         boolean runsAlready = kind.isSingleInstance() && !applications.running(kind).isEmpty();
         boolean refused = kind.factory() == null || (kind.requiresConnection() && workspace == null)
                 || runtime.config() == null;
-        UIDocument document = desktop.document();
-        if (!kind.hasStartingWindow() || runsAlready || refused || document == null) {
+        if (runsAlready || refused || desktop.document() == null || kind.presents() != Presentation.WINDOW) {
             Application launched = applications.launch(kind, workspace);
             if (launched != null) activate(launched);
             return;
         }
-        if (desktop.isStarting(kind)) {
-            desktop.windowManager().activate(desktop.openStartingWindow(kind));
+        if (desktop.isLoading(kind)) {
+            desktop.windowManager().activate(desktop.openLoadingWindow(kind));
             return;
         }
-        WindowFrame starter = desktop.openStartingWindow(kind);
-        boolean[] launched = {false};
+        WindowFrame loading = desktop.openLoadingWindow(kind);
+        boolean[] sent = {false};
         Connection[] waiting = {Connection.DISCONNECTED};
-        // ON THE DESKTOP, AGAIN ON EVERY CONNECT: a hook goes with its node, so one on the starter died with a minimise.
+        // ONCE THE LOADING WINDOW HAS A BOX: a build faster than a frame would take its place from one never laid out.
+        // On the desktop, again on every connect: a hook goes with its node.
         waiting[0] = desktop.whileConnected(() -> {
             UIDocument at = desktop.document();
-            if (launched[0] || at == null) return Connection.DISCONNECTED;
+            if (sent[0] || at == null) return Connection.DISCONNECTED;
             boolean[] stopped = {false};
-            int[] frames = {0};
-            long asked = System.nanoTime();
-            at.animation().every(desktop, delta -> {
-                if (stopped[0] || launched[0]) return false;
-                if (!desktop.isStarting(kind)) {
-                    launched[0] = true;
-                    waiting[0].disconnect();
-                    return false;
-                }
-                // FLYING TO THE TASKBAR: the build replaces this window, and replacing it mid-flight cuts the flight
-                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return true;
-                boolean away = starter.state() == WindowState.HIDDEN;
-                // ITS MARK ON SCREEN WHOLE BEFORE THE BUILD, which holds this document while it runs
-                boolean shown = away || ++frames[0] >= STARTING_FRAMES && StartingMark.settled(starter);
-                if (!shown && System.nanoTime() - asked < STARTING_LONGEST_NANOS) return true;
-                launched[0] = true;
+            at.animation().afterLayout(desktop, delta -> {
+                if (stopped[0] || sent[0]) return false;
+                sent[0] = true;
                 waiting[0].disconnect();
-                if (!desktop.isStarting(kind)) return false;
-                Application application = applications.launch(kind, workspace);
-                if (desktop.isStarting(kind)) {
-                    AppWindow main = application == null ? null : mainOf(application);
-                    desktop.endStartingWindow(kind, main == null ? null : main.frame());
-                }
-                if (application != null && !away) activate(application);
+                applications.launchLater(kind, workspace).then(application -> handOver(kind, loading, application));
                 return false;
             });
             return () -> stopped[0] = true;
@@ -368,7 +358,24 @@ public final class DesktopApplicationHost implements ApplicationHost {
     }
 
     /**
-     * Brings back the application if it runs, and launches it behind a starting window if not: what a key bound to it,
+     * The build has landed, its main window already in the loading window's place: the launch is ended here when that
+     * closed meanwhile (the application quits unseen) or when no main window came to take it.
+     */
+    private void handOver(ApplicationKind kind, WindowFrame loading, @Nullable Application application) {
+        AppWindow main = application == null ? null : mainOf(application);
+        if (desktop.takeCancelledLoading(kind)) {
+            // IN THIS TASK, BEFORE A FRAME: its window was added as it finished, and destroying it now shows nothing
+            if (main != null) main.frame().destroy();
+            else if (application != null) close(application);
+            return;
+        }
+        boolean away = loading.state() == WindowState.HIDDEN || loading.isMinimizing();
+        if (desktop.isLoading(kind)) desktop.endLoadingWindow(kind, main == null ? null : main.frame());
+        if (application != null && !away) activate(application);
+    }
+
+    /**
+     * Brings back the application if it runs, and launches it behind its loading window if not: what a key bound to it,
      * or a click on its button, means. Of several running, the one whose window was active most recently.
      *
      * @return the instance brought back, or null when one was launched, since it builds a frame later
@@ -387,7 +394,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
             }
         }
         if (recent == null) {
-            launchInStartingWindow(kind, workspace);
+            launchBehindLoading(kind, workspace);
             return null;
         }
         activate(recent);

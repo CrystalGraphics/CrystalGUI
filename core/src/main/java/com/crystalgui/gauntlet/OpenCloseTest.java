@@ -7,7 +7,7 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.StartingMark;
+import com.crystalgui.desktop.window.LoadingMark;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -65,7 +65,7 @@ public final class OpenCloseTest extends DesktopRun {
         Button pinned = desktop.taskbar().pinEntryFor(kind);
         info("open-close.from", pinned != null ? "the taskbar" : "the launcher");
         if (pinned != null) pinned.onPressed.emit();
-        else desktop.applicationHost().launchInStartingWindow(kind, desktop.runtime().workspace());
+        else desktop.applicationHost().launchBehindLoading(kind, desktop.runtime().workspace());
         watchHandover(desktop);
     }
 
@@ -123,10 +123,10 @@ public final class OpenCloseTest extends DesktopRun {
         boolean starter = false, cover = false, handover = false;
         for (WindowFrame frame : desktop.windowManager().windows()) {
             if (frame.hasClass(WindowFrame.HANDOVER_CLASS)) handover = true;
-            if (!frame.content().hasClass(Desktop.STARTING_CLASS)) continue;
+            if (!frame.content().hasClass(Desktop.LOADING_CLASS)) continue;
             starter = true;
             for (UIElement child : frame.content().children()) {
-                if (child.hasClass(StartingMark.COVER_CLASS)) cover = true;
+                if (child.hasClass(LoadingMark.COVER_CLASS)) cover = true;
             }
         }
         if (!starter) return '.';

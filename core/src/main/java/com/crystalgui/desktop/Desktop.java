@@ -3,7 +3,7 @@ package com.crystalgui.desktop;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgraphics.gauntlet.CgGauntlet;
 import com.crystalgui.application.ApplicationKind;
-import com.crystalgui.desktop.window.StartingMark;
+import com.crystalgui.desktop.window.LoadingMark;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -45,6 +45,8 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -432,7 +434,7 @@ public class Desktop extends UIElement implements DataProvider {
         // BEFORE the animation and the activation below: a window restored from a record should open AT
         // the size and place it is meant to be, not fly in at a default and jump. @see #persistTo
         // AN APPLICATION'S STARTING WINDOW GIVES WAY to its main window: the same place, already open, no second flight
-        WindowFrame starter = startingFor(frame);
+        WindowFrame starter = loadingFor(frame);
         if (starter != null) {
             // ITS STARTER'S, NOT THE RECORD'S: the starter opened at the record, and a resize or maximise made while it
             // loaded is the newer word. The record is spent, or it would apply to the next window under this key.
@@ -447,7 +449,7 @@ public class Desktop extends UIElement implements DataProvider {
         // A minimised starter's application waits minimised: activated, it would open over the minimise
         if (starter != null && (starter.state() == WindowState.HIDDEN || starter.isMinimizing())) activate = false;
         if (starter == null) frame.playOpenAnimation();
-        else replaceStarting(starter, frame);
+        else replaceLoading(starter, frame);
         if (!activate) {
             // NO RAISE EITHER. A background window that jumped to the front of the stack would be a
             // focus steal missing only the focus -- it would cover the window being typed in. Its stack
@@ -690,36 +692,40 @@ public class Desktop extends UIElement implements DataProvider {
 
     private final List<WindowFrame> hideAfterRestore = new ArrayList<>();
 
-    /** On a starting window's content: the placeholder an application's window shows until it has built. */
-    public static final String STARTING_CLASS = "__starting__";
+    /** On a loading window's content: what an application's window shows until it has built. */
+    public static final String LOADING_CLASS = "__loading__";
 
-    /** Each launching application's starting window, by its kind's id. @see #openStartingWindow */
-    private final Map<String, WindowFrame> starting = new HashMap<>();
+    /** Each launching application's loading window, by its kind's id. @see #openLoadingWindow */
+    private final Map<String, WindowFrame> loading = new HashMap<>();
+    /** Kinds whose loading window was closed before their main window arrived. @see #takeCancelledLoading */
+    private final Set<String> cancelledLoading = new HashSet<>();
 
     /**
      * Opens {@code kind}'s window at once, before the application has built it: its title and icon, where its main
-     * window was last closed or at its kind's size, and its icon ({@link StartingMark}). The application's main window takes
-     * its place when it is added. Android's starting window and Windows' splash: the click is answered on this frame,
+     * window was last closed or at its kind's size, and its loading view: the kind's own, else its icon
+     * ({@link LoadingMark}). The application's main window takes its place when it is added. Android's starting window
+     * and Windows' splash: the click is answered on this frame,
      * however long the application takes.
      *
      * <pre>{@code
-     * WindowFrame starter = desktop.openStartingWindow(kind);
+     * WindowFrame starter = desktop.openLoadingWindow(kind);
      * // a frame or more later: kind's factory adds its main window, which replaces the starter
      * }</pre>
      *
-     * <p>Closing it before the application has built cancels the launch: the launcher asks {@link #isStarting}.
+     * <p>Closing it before the application has built cancels the launch: the launcher asks {@link #isLoading}.
      * Closing it once the application has built, while its mark is still leaving, closes the application.
-     * {@link #endStartingWindow} takes it down when the launch fails.</p>
+     * {@link #endLoadingWindow} takes it down when the launch fails.</p>
      */
-    public WindowFrame openStartingWindow(ApplicationKind kind) {
-        WindowFrame open = starting.get(kind.id());
+    public WindowFrame openLoadingWindow(ApplicationKind kind) {
+        WindowFrame open = loading.get(kind.id());
         if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) return open;
         WindowFrame frame = new WindowFrame(kind.displayName());
         if (kind.icon() != null) frame.setIcon(kind.icon());
         // ITS APPLICATION'S: the pin's slot on the bar, and its kind's size when nothing was recorded
         frame.setApplication(kind).markApplicationMain();
-        frame.content().addClass(STARTING_CLASS);
-        frame.content().append(new StartingMark(kind.icon(), kind.displayName()));
+        frame.content().addClass(LOADING_CLASS);
+        UIElement own = kind.makeLoadingView();
+        frame.content().append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));
         SessionRecord.Placement remembered = placementOfApplication(kind.id());
         if (remembered != null && remembered.isUsable()) {
             frame.resizeTo(remembered.width(), remembered.height());
@@ -730,27 +736,38 @@ public class Desktop extends UIElement implements DataProvider {
             frame.maximize();
             frame.setRestoreRect(remembered.left(), remembered.top(), remembered.width(), remembered.height());
         }
-        starting.put(kind.id(), frame);
+        loading.put(kind.id(), frame);
         return frame;
     }
 
-    /** Whether {@code kind}'s starting window is still waiting for its application: not closed, not replaced. */
-    public boolean isStarting(ApplicationKind kind) {
-        WindowFrame frame = starting.get(kind.id());
+    /**
+     * Whether {@code kind}'s loading window was closed before its application took its place: the launch is cancelled,
+     * and the application built behind it quits unseen. Asked once: it forgets.
+     */
+    public boolean takeCancelledLoading(ApplicationKind kind) {
+        if (cancelledLoading.remove(kind.id())) return true;
+        if (!loading.containsKey(kind.id()) || isLoading(kind)) return false;
+        loading.remove(kind.id());
+        return true;
+    }
+
+    /** Whether {@code kind}'s loading window is still waiting for its application: not closed, not replaced. */
+    public boolean isLoading(ApplicationKind kind) {
+        WindowFrame frame = loading.get(kind.id());
         // CLOSING COUNTS AS CLOSED: its mark may settle during the close's flight, and the build would reopen it
         return frame != null && frame.state() != WindowState.DESTROYED && !frame.isClosing();
     }
 
     /**
-     * Takes down {@code kind}'s starting window once its launch is over without a main window taking its place: failed,
+     * Takes down {@code kind}'s loading window once its launch is over without a main window taking its place: failed,
      * or built a window that named its application only after it was added.
      *
      * @param successor the window it stood for, which takes its place on the taskbar; null for none
      */
-    public void endStartingWindow(ApplicationKind kind, @Nullable WindowFrame successor) {
-        WindowFrame frame = starting.remove(kind.id());
+    public void endLoadingWindow(ApplicationKind kind, @Nullable WindowFrame successor) {
+        WindowFrame frame = loading.remove(kind.id());
         if (frame == null) return;
-        if (successor != null && successor.desktop() == this) replaceStarting(frame, successor);
+        if (successor != null && successor.desktop() == this) replaceLoading(frame, successor);
         else frame.destroy();
     }
 
@@ -761,7 +778,18 @@ public class Desktop extends UIElement implements DataProvider {
     private static final int STEADY_FRAMES = 6, MAX_STEADY_WAIT_FRAMES = 300;
 
     /** {@code successor} where {@code starter} was on the taskbar, then the starter gone. */
-    private void replaceStarting(WindowFrame starter, WindowFrame successor) {
+    private void replaceLoading(WindowFrame starter, WindowFrame successor) {
+        UIDocument flying = starter.document();
+        if (flying != null && starter.isMinimizing() && starter.state() != WindowState.HIDDEN) {
+            // FLYING TO THE TASKBAR: replaced mid-flight the flight is cut, so the application waits hidden for it to land
+            successor.hide();
+            flying.animation().every(successor, delta -> {
+                if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return true;
+                replaceLoading(starter, successor);
+                return false;
+            });
+            return;
+        }
         boolean minimised = starter.state() == WindowState.HIDDEN || starter.isMinimizing();
         windowManager.registry().takePlace(successor, starter);
         Taskbar bar = taskbar();
@@ -770,7 +798,7 @@ public class Desktop extends UIElement implements DataProvider {
         // restore shows it ready) and its mark leaves over it on that restore. Shown, the starter stays on top and
         // fades out, its mark growing as it goes, over the application drawn whole beneath it.
         if (minimised) {
-            StartingMark.leaveOver(starter, successor);
+            LoadingMark.leaveOver(starter, successor);
             successor.hide();
             starter.destroy();
             return;
@@ -800,9 +828,9 @@ public class Desktop extends UIElement implements DataProvider {
             if (leaving[0] == 0L) {
                 // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
                 // landing after the mark began to leave stopped it mid-growth
-                state[0] = delta <= STEADY_FRAME_SECONDS && !loading() ? state[0] + 1 : 0;
+                state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
                 if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return true;
-                StartingMark.leaveInPlace(starter);
+                LoadingMark.leaveInPlace(starter);
                 leaving[0] = System.nanoTime();
             }
             // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
@@ -819,22 +847,24 @@ public class Desktop extends UIElement implements DataProvider {
      * Whether a file request is still out: an application's restore lands in its replies. Jobs are not counted, since
      * one may run for the session.
      */
-    private boolean loading() {
+    private boolean filesInFlight() {
         WorkspaceClient at = runtime.workspace();
         return at != null && at.health().inFlight() > 0;
     }
 
     @Nullable
-    private WindowFrame startingFor(WindowFrame frame) {
+    private WindowFrame loadingFor(WindowFrame frame) {
         ApplicationKind kind = frame.isApplicationMain() ? frame.application() : null;
         if (kind == null) return null;
-        WindowFrame starter = starting.get(kind.id());
+        WindowFrame starter = loading.get(kind.id());
         if (starter == null || starter == frame) return null;
-        starting.remove(kind.id());
-        return starter.state() == WindowState.DESTROYED || starter.isClosing() ? null : starter;
+        loading.remove(kind.id());
+        if (starter.state() != WindowState.DESTROYED && !starter.isClosing()) return starter;
+        cancelledLoading.add(kind.id());
+        return null;
     }
 
-    /** The starting window's geometry, for an application's main window nothing recorded. */
+    /** The loading window's geometry, for an application's main window nothing recorded. */
     private static void takeGeometry(WindowFrame frame, WindowFrame starter) {
         if (starter.isMaximized()) {
             frame.maximize();

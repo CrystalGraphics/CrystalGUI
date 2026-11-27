@@ -95,7 +95,7 @@ theme {
     --hidden-veil: #FFFFFF99;
     --hidden-veil-recessed: #FFFFFF99;
     /* The sheen inverts: on a pale bar depth reads as shade, so black at low alpha where dark uses white. */
-    --starting-wash: #0E0F1199;
+    --loading-wash: #0E0F1199;
     --failure-bg: #16171A66;
     --failure-title-bg: #FFFFFF1C;
     --failure-icon-bg: #E8483F;

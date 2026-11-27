@@ -6,7 +6,7 @@ import com.crystalgui.desktop.window.WindowIcon;
 import com.crystalgui.desktop.taskbar.WindowThumbnail;
 import com.crystalgui.desktop.taskbar.WindowPreview;
 import com.crystalgui.desktop.taskbar.WindowPreviewRow;
-import com.crystalgui.desktop.window.StartingMark;
+import com.crystalgui.desktop.window.LoadingMark;
 import com.crystalgui.desktop.switcher.WindowSwitcher;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.desktop.taskbar.Taskbar;
@@ -37,7 +37,7 @@ public final class DesktopKinds implements NodeKinds {
     public static final Name WINDOW_PREVIEW = Name.of("windowpreview");
     public static final Name WINDOW_THUMBNAIL = Name.of("windowthumbnail");
     public static final Name WINDOW_PREVIEW_ROW = Name.of("windowpreviewrow");
-    public static final Name STARTING_MARK = Name.of("startingmark");
+    public static final Name LOADING_MARK = Name.of("loadingmark");
 
     /** {@code ServiceLoader} needs a public no-argument constructor. */
     public DesktopKinds() {
@@ -70,7 +70,7 @@ public final class DesktopKinds implements NodeKinds {
         UIElementRegistry.register(WINDOW_PREVIEW, WindowPreview::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(WINDOW_THUMBNAIL, WindowThumbnail::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(WINDOW_PREVIEW_ROW, WindowPreviewRow::new, NodeContract.INERT, KindInfo.hidden());
-        UIElementRegistry.register(STARTING_MARK, () -> new StartingMark(null, null), NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(LOADING_MARK, () -> new LoadingMark(null, null), NodeContract.INERT, KindInfo.hidden());
         // A RESIZE HANDLE IS NOT A KIND. It is built by `Resizer.install` for a resizable node and never
         // decoded from a description, and no shipped rule names the tag -- the sheet keys on
         // `.__resizer-*__` classes. Registering one with a factory that throws is a registration whose
