@@ -1,0 +1,12 @@
+{
+  "cguibank.title": "Bank",
+  "cguibank.balance": "Guthaben: %s Gold",
+  "cguibank.carried": "Dabei: %s Gold",
+  "cguibank.deposit": "Einzahlen",
+  "cguibank.withdraw": "Abheben",
+  "cguibank.history": "Verlauf",
+  "cguibank.entries": "%s Einträge",
+  "cguibank.back": "Zurück",
+  "cguibank.not_carrying": "Du trägst keine %s Gold bei dir",
+  "cguibank.not_enough": "Dein Guthaben liegt unter %s Gold"
+}

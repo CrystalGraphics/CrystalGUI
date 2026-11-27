@@ -33,6 +33,12 @@ import com.crystalgui.application.Presentation;
 import com.crystalgui.application.state.StateKey;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.notify.Notification;
+import com.crystalgraphics.net.CgServerMounts;
+import com.crystalgui.application.page.ApplicationFiles;
+import com.crystalgui.core.dispose.Disposable;
+import com.crystalgui.template.UiTemplates;
+import java.nio.file.Path;
+import java.util.Iterator;
 
 /**
  * The applications a server opened on this client, over one connection: each opened in its runtime, its states bound as
@@ -160,6 +166,7 @@ public final class ClientSessions {
         }
         ApplicationRegistry applications = here.applications();
         ApplicationKind kind = applications.byId(open.kind());
+        if (kind == null && waitsForMount(open)) return;
         if (kind == null) {
             unsupported++;
             SessionWire.CLOSE.send(connection, new SessionWire.Close(open.session(), 0, CloseReason.UNSUPPORTED.name(),
@@ -229,7 +236,83 @@ public final class ClientSessions {
         });
     }
 
+    // ── A server's kinds, from its files ────────────────────────────────────────────────────────
+
+    /** How long an open of a kind this client lacks waits for the server's files to mount, in ticks. */
+    static final int MOUNT_WAIT_TICKS = 200;
+    /** Opens of a kind this client lacks, waiting for its files, with the tick each arrived. */
+    private final Map<SessionWire.Open, Integer> waiting = new LinkedHashMap<>();
+    /** The kinds each mounted namespace installed, to take away at unmount or reload. */
+    private final Map<String, Map<String, Disposable>> installedFrom = new HashMap<>();
+    private int ticks;
+
+    // an open of a kind whose namespace's files are still on their way
+    private boolean waitsForMount(SessionWire.Open open) {
+        int colon = open.kind().indexOf(':');
+        if (colon <= 0 || !CgServerMounts.mounting(connection, open.kind().substring(0, colon))) return false;
+        waiting.putIfAbsent(open, ticks);
+        return true;
+    }
+
+    /**
+     * Client: {@code namespace} mounted for this connection from {@code folder}: its application files built and
+     * installed, those of an earlier mount taken away; the opens waiting for them opened.
+     */
+    public void mounted(String namespace, Path folder) {
+        List<ApplicationKind> kinds = ApplicationFiles.fromMount(namespace, folder, connection);
+        ApplicationRuntime here = runtime();
+        here.host().execute(() -> {
+            // AGAIN, after the server's files changed: a kind still declared stays, its running instances with it, and
+            // its documents are read anew (a page under live reload redraws from them); one no longer declared goes
+            Map<String, Disposable> was = installedFrom.getOrDefault(namespace, Map.of());
+            Map<String, Disposable> now = new LinkedHashMap<>();
+            for (ApplicationKind kind : kinds) {
+                Disposable kept = was.get(kind.id());
+                if (kept != null) {
+                    now.put(kind.id(), kept);
+                    ApplicationKind live = here.applications().byId(kind.id());
+                    if (live != null && live.routes() != null) for (String document : live.routes().documents().values()) UiTemplates.reload(document);
+                    continue;
+                }
+                if (here.applications().byId(kind.id()) != null) continue;      // an installed mod's own wins
+                now.put(kind.id(), here.applications().install(kind));
+            }
+            for (Map.Entry<String, Disposable> e : was.entrySet()) if (!now.containsKey(e.getKey())) e.getValue().dispose();
+            installedFrom.put(namespace, now);
+            List<SessionWire.Open> retry = new ArrayList<>();
+            for (SessionWire.Open open : waiting.keySet()) if (open.kind().startsWith(namespace + ":")) retry.add(open);
+            for (SessionWire.Open open : retry) {
+                waiting.remove(open);
+                opened(open);
+            }
+        });
+    }
+
+    /** Client: {@code namespace} unmounted with its connection: its kinds taken away. */
+    public void unmounted(String namespace) {
+        Map<String, Disposable> was = installedFrom.remove(namespace);
+        if (was == null) return;
+        runtime().host().execute(() -> {
+            for (Disposable d : was.values()) d.dispose();
+        });
+    }
+
+    private void expireWaiting() {
+        for (Iterator<Map.Entry<SessionWire.Open, Integer>> it = waiting.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<SessionWire.Open, Integer> e = it.next();
+            if (ticks - e.getValue() < MOUNT_WAIT_TICKS) continue;
+            it.remove();
+            SessionWire.Open open = e.getKey();
+            unsupported++;
+            SessionWire.CLOSE.send(connection, new SessionWire.Close(open.session(), 0, CloseReason.UNSUPPORTED.name(),
+                    "this client has no " + open.kind()));
+            failAsk(open.asked(), CloseReason.UNSUPPORTED.name(), "this client has no " + open.kind());
+        }
+    }
+
     private void tick() {
+        ticks++;
+        if (!waiting.isEmpty()) expireWaiting();
         ApplicationRuntime here = runtime;
         if (here == null && sessions.isEmpty()) return;
         for (Session s : List.copyOf(sessions.values())) {
@@ -328,6 +411,11 @@ public final class ClientSessions {
         }
         ApplicationKind kind = here.applications().byId(open.kind());
         CgStateMap<Object> payload = new CgStateMap<>(CgPlainOps.INSTANCE, open.notice());
+        // AN OFFER: the kind listed in this player's launcher, toasting nothing
+        if (AppSession.Notice.OFFER.equals(payload.getString("k", ""))) {
+            here.host().execute(() -> here.applications().list(open.kind()));
+            return;
+        }
         here.host().execute(() -> toast(here, kind, payload));
     }
 

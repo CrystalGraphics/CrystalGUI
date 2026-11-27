@@ -1,0 +1,32 @@
+{
+  "cgui": 2,
+  "root": {
+    "kind": "element",
+    "id": "bank",
+    "children": [
+      { "kind": "text", "id": "balance", "bind": { "text": "t('cguibank.balance', num(gold))" } },
+      { "kind": "text", "id": "wallet", "bind": { "text": "t('cguibank.carried', num(carried))" } },
+      { "kind": "textfield", "id": "amount", "state": { "text": "10" } },
+      {
+        "kind": "button",
+        "id": "deposit",
+        "state": { "text": "@cguibank.deposit" },
+        "bind": { "disabled": "size(amount.value) == 0 || int(amount.value) <= 0 || int(amount.value) > carried" },
+        "on": { "activate": "send('deposit', int(amount.value))" }
+      },
+      {
+        "kind": "button",
+        "id": "withdraw",
+        "state": { "text": "@cguibank.withdraw" },
+        "bind": { "disabled": "size(amount.value) == 0 || int(amount.value) <= 0 || int(amount.value) > gold" },
+        "on": { "activate": "send('withdraw', int(amount.value))" }
+      },
+      {
+        "kind": "button",
+        "id": "history-button",
+        "state": { "text": "@cguibank.history" },
+        "on": { "activate": "push('history')" }
+      }
+    ]
+  }
+}

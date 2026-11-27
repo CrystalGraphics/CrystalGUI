@@ -151,6 +151,13 @@ public final class AppTestRig implements AutoCloseable {
             return document == null ? null : document.document();
         }
 
+        /** Runs {@code work} on {@code app}'s document's thread, as a player's input runs: to type, press, pick. */
+        public void run(Application app, Runnable work) {
+            ApplicationDocument document = runtime.applications().documentOf(app);
+            if (document == null) throw new IllegalStateException(app + " has no document");
+            document.run(work);
+        }
+
         /** Asks to open {@code kind} at {@code route}, as the client's {@code KIND.open().at(route).show()} does. */
         public CgReply<ApplicationView> open(ApplicationKind kind, String route) {
             try (UIDocument.Running ignored = shell.makeCurrent()) {
@@ -225,6 +232,8 @@ public final class AppTestRig implements AutoCloseable {
             public void launched(Application application, @Nullable ApplicationDocument document, @Nullable Presentation as,
                                  Runnable quit) {
                 quits.put(application, quit);
+                // ITS CONTENT IN ITS DOCUMENT, as a host mounts it, so a test reads the page it shows
+                if (document instanceof RigDocument rig) rig.run(() -> rig.document.root().append(application.content()));
             }
 
             @Override

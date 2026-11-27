@@ -27,16 +27,19 @@ import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.game.LabelView;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import javax.annotation.Nullable;
+import com.crystalgui.application.session.OpenCommand;
 
 /**
  * Container applications as a mod builds them, from CrystalGUI's public API alone: what GS9's gauntlets open and the Game
- * Gallery shows. Each player has their own, kept for the session; {@code /cgui-example grinder} opens one.
+ * Gallery shows. Each player has their own, kept for the session; {@code /cgui open me crystalgui:example_grinder} opens one.
  *
  * <ul>
  *   <li>{@link #GRINDER_APP}: one input that refuses stone, one output that takes nothing in, the player's inventory;
  *       the default shift-click.</li>
- *   <li>{@link #VAULT_APP}: 54 slots laid out as vanilla's six-row chest, bound by name. {@code shared} opens one vault
- *       for every player, its last slot refused by the server alone; {@code shared-seal} ends it for all.</li>
+ *   <li>{@link #VAULT_APP}: 54 slots laid out as vanilla's six-row chest, bound by name. Its page {@code window} opens it
+ *       in a desktop window; {@code shared} one vault for every player, its last slot refused by the server alone, which
+ *       {@code /cgui example shared-seal} ends for all.</li>
  *   <li>{@link #ARCHIVE_APP}: 81 slots paged 27 at a time, the page a field of its state and its buttons commands.</li>
  * </ul>
  *
@@ -45,7 +48,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
  */
 public final class ContainerExamples {
 
-    public static final String COMMAND = "cgui-example";
+    /** The helpers' command: {@code /cgui example <reset|fill|vault-sample|shared-burst|shared-seal>}. */
+    public static final String COMMAND = "cgui example";
     /** Registers them on a server that no gauntlet runs on: a dedicated server its clients test against. */
     public static final String PROPERTY = "crystalgui.container.examples";
 
@@ -86,6 +90,21 @@ public final class ContainerExamples {
     private ContainerExamples() {
     }
 
+    /**
+     * The command a gauntlet runs for {@code example}: an example's open ({@code grinder}, {@code vault},
+     * {@code vault-window}, {@code shared}, {@code archive}) or a helper.
+     */
+    public static String command(String example) {
+        return switch (example) {
+            case "grinder" -> "cgui open me crystalgui:example_grinder";
+            case "vault" -> "cgui open me crystalgui:example_vault";
+            case "vault-window" -> "cgui open me crystalgui:example_vault window";
+            case "shared" -> "cgui open me crystalgui:example_vault shared";
+            case "archive" -> "cgui open me crystalgui:example_archive";
+            default -> COMMAND + " " + example;
+        };
+    }
+
     /** Their types, applications and the command that opens them. Mod construction, both sides; once. */
     public static synchronized void register() {
         if (GRINDER != null) return;
@@ -107,16 +126,24 @@ public final class ContainerExamples {
         ARCHIVE_STATE.onCommand(NEXT, (archive, player, none) -> turn(archive, archive.page + 1));
         ARCHIVE_STATE.onCommand(FIRST, (archive, player, none) -> turn(archive, 1));
         GRINDER_APP = ApplicationKind.define("crystalgui:example_grinder").title("Grinder").container(GRINDER)
-                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(app -> page("crystalgui:screens/example_grinder", "Grinder")).build();
+                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(app -> page("crystalgui:screens/example_grinder", "Grinder"))
+                .openedBy((player, page) -> open(player, "grinder")).build();
         VAULT_APP = ApplicationKind.define("crystalgui:example_vault").title("Large Chest").container(VAULT)
-                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(app -> page("crystalgui:screens/example_vault", "Large Chest")).build();
+                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(app -> page("crystalgui:screens/example_vault", "Large Chest"))
+                .openedBy((player, page) -> open(player, switch (page) {
+                    case "window" -> "vault-window";
+                    case "shared" -> "shared";
+                    default -> "vault";
+                })).build();
         ARCHIVE_APP = ApplicationKind.define("crystalgui:example_archive").title("Archive").state(ARCHIVE_STATE).container(ARCHIVE)
-                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(ContainerExamples::archive).build();
+                .presents(Presentation.SCREEN).screen(s -> s.gameScale()).content(ContainerExamples::archive)
+                .openedBy((player, page) -> open(player, "archive")).build();
         CrystalGuiPlugins.add(GRINDER_APP);
         CrystalGuiPlugins.add(VAULT_APP);
         CrystalGuiPlugins.add(ARCHIVE_APP);
         // Brigadier is absent on 1.7.10 and Forge 1.8.9-1.12.2, where nothing opens these anyway
         if (CgBrigadier.present()) CgCommands.server(new Command());
+        OpenCommand.register();
     }
 
     private static UIElement page(String asset, String title) {
@@ -154,10 +181,11 @@ public final class ContainerExamples {
         if (archive.window != null) archive.window.start((archive.page - 1) * PAGE);
     }
 
-    /** Opens example {@code name} for the player with profile {@code player}; false for no such example or player. Server. */
-    public static boolean open(UUID player, String name) {
+    /** Opens example {@code name} for the player with profile {@code player}; null for no such example or player. Server. */
+    @Nullable
+    private static AppSession open(UUID player, String name) {
         Object who = CgPlayers.player(player);
-        if (who == null) return false;
+        if (who == null) return null;
         AppSession session;
         switch (name) {
             case "grinder" -> {
@@ -196,29 +224,18 @@ public final class ContainerExamples {
                         .show();
             }
             default -> {
-                return false;
+                return null;
             }
         }
-        return session.isOpen();
+        return session;
     }
 
-    /** {@code /cgui-example <grinder|vault|vault-window|archive|shared>}: opens it for the player who ran it; {@code fill} fills theirs, {@code reset} empties their examples, {@code shared-seal} ends the shared vault. */
+    /** {@code /cgui example}: {@code fill} fills the player's hotbar, {@code reset} empties their examples, {@code shared-seal} ends the shared vault. */
     private static final class Command implements CgCommands.Contribution {
 
         @Override
         public <S> void build(CommandDispatcher<S> dispatcher, Function<S, CgCommandSource> view) {
-            LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.<S>literal(COMMAND);
-            for (String name : new String[]{"grinder", "vault", "vault-window", "archive", "shared"}) {
-                root.then(LiteralArgumentBuilder.<S>literal(name).executes(ctx -> {
-                    CgCommandSource source = view.apply(ctx.getSource());
-                    UUID id = source.id();
-                    if (id == null || !open(id, name)) {
-                        source.fail("cannot open " + name + " here");
-                        return 0;
-                    }
-                    return 1;
-                }));
-            }
+            LiteralArgumentBuilder<S> root = LiteralArgumentBuilder.<S>literal("example");
             // The player's examples emptied, as a run that found them filled by another starts
             root.then(LiteralArgumentBuilder.<S>literal("reset").executes(ctx -> {
                 UUID id = view.apply(ctx.getSource()).id();
@@ -242,7 +259,10 @@ public final class ContainerExamples {
             root.then(LiteralArgumentBuilder.<S>literal("shared-burst").executes(ctx -> {
                 UUID id = view.apply(ctx.getSource()).id();
                 if (id == null) return 0;
-                for (int i = 0; i < BURST; i++) if (!open(id, "shared")) return 0;
+                for (int i = 0; i < BURST; i++) {
+                    AppSession opened = open(id, "shared");
+                    if (opened == null || !opened.isOpen()) return 0;
+                }
                 return 1;
             }));
             // The shared vault no longer valid: every viewer's session ends, as for a broken block
@@ -261,7 +281,7 @@ public final class ContainerExamples {
                 inventory.changed();
                 return 1;
             }));
-            dispatcher.register(root);
+            dispatcher.register(LiteralArgumentBuilder.<S>literal("cgui").then(root));
         }
     }
 }

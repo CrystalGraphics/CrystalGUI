@@ -1,0 +1,12 @@
+{
+  "cguibank.title": "Bank",
+  "cguibank.balance": "Balance: %s gold",
+  "cguibank.carried": "Carried: %s gold",
+  "cguibank.deposit": "Deposit",
+  "cguibank.withdraw": "Withdraw",
+  "cguibank.history": "History",
+  "cguibank.entries": "%s entries",
+  "cguibank.back": "Back",
+  "cguibank.not_carrying": "You do not carry %s gold",
+  "cguibank.not_enough": "Your balance is under %s gold"
+}

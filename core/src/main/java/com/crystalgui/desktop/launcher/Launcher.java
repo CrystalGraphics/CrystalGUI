@@ -150,7 +150,7 @@ public class Launcher extends Popover {
         List<ApplicationKind> matches = new ArrayList<>();
         if (desktop != null) {
             String query = search.getText().trim().toLowerCase(Locale.ROOT);
-            for (ApplicationKind kind : desktop.applications().installed()) {
+            for (ApplicationKind kind : desktop.applications().listed()) {
                 if (matches(kind, query)) matches.add(kind);
             }
         }

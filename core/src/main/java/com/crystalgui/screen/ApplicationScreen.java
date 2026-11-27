@@ -215,6 +215,13 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         UIElement bar = new UIElement();
         bar.addClass(BAR_CLASS);
         bar.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        // THE HOST'S MARK on a server's application, in the shell's strip where its documents cannot reach
+        if (kind.fromServer() != null) {
+            UIText mark = new UIText(kind.fromServer());
+            mark.addClass(WindowFrame.SERVER_MARK_CLASS);
+            Tooltip.attach(mark, "From the server: " + kind.fromServer()).addClass(Tooltip.WAIT_CLASS);
+            bar.append(mark);
+        }
         if (actionsClient != null) bar.append(document.portalTo(actionsClient));
         else if (actions != null) bar.append(actions);
         Button toWindow = new Button("");

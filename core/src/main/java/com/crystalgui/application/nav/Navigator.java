@@ -126,7 +126,7 @@ public final class Navigator extends UIElement implements DataProvider {
 
     /** Shows {@code route}'s page on top, discarding everything ahead; nothing when it is the current route. */
     public void push(Object route) {
-        Entry next = new Entry(route);
+        Entry next = new Entry(named(route));
         if (shown != null && shown.equals(next)) return;
         if (!history.visit(next)) return;
         prune();
@@ -135,7 +135,7 @@ public final class Navigator extends UIElement implements DataProvider {
 
     /** Shows {@code route}'s page in place of the current one, leaving no way back to what it replaced. */
     public void replace(Object route) {
-        Entry next = new Entry(route);
+        Entry next = new Entry(named(route));
         Entry was = history.current();
         history.replace(next);
         if (was != null && was != next) drop(was);
@@ -305,7 +305,7 @@ public final class Navigator extends UIElement implements DataProvider {
      */
     public CgReply<Object> dialog(Object route) {
         CgPendingReply<Object> reply = new CgPendingReply<>(null);
-        UIElement page = build(route);
+        UIElement page = build(named(route));
         UIElement holder = new UIElement();
         holder.addClass(DIALOG_CLASS);
         if (page != null) holder.append(page);
@@ -443,6 +443,11 @@ public final class Navigator extends UIElement implements DataProvider {
             return null;
         }
         return declared.factory.build(app, route);
+    }
+
+    /** A name the routes declare a page under, as that page's route ({@code "history"}, as a command sends it); else as is. */
+    private Object named(Object route) {
+        return route instanceof String name && routes.byKey("@" + name) != null ? Route.named(name) : route;
     }
 
     /** One place in the history: equal routes are one place, but each visit is its own entry. */

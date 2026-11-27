@@ -1,0 +1,22 @@
+{
+  "cgui": 2,
+  "root": {
+    "kind": "element",
+    "id": "ledger",
+    "children": [
+      { "kind": "text", "id": "count", "bind": { "text": "t('cguibank.entries', size(history))" } },
+      {
+        "kind": "element",
+        "id": "lines",
+        "each": "line in history",
+        "children": [ { "kind": "text", "bind": { "text": "line" } } ]
+      },
+      {
+        "kind": "button",
+        "id": "back",
+        "state": { "text": "@cguibank.back" },
+        "on": { "activate": "back()" }
+      }
+    ]
+  }
+}

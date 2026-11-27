@@ -595,6 +595,17 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     font-size: 16px;
 }
 
+/* The host's mark on an application from a server's files: in the shell's chrome, where its documents cannot reach */
+.__server-mark__ {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    margin-right: 6px;
+    border-radius: var(--radius-control, 3px);
+    font-size: 12px;
+    color: var(--fg-secondary, #C8CCD4);
+    border: 1px solid var(--accent, #4A8FE7);
+}
+
 .__window__ .__controls__ {
     flex-direction: row;
     align-self: stretch;

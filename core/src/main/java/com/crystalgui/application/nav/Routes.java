@@ -9,6 +9,10 @@ import javax.annotation.Nullable;
 
 import com.crystalgui.application.AppContext;
 import com.crystalgui.ui.dom.UIElement;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import com.google.gson.Gson;
+import com.crystalgui.application.page.DocumentPage;
 
 /**
  * An application's pages: each route, a value, and the element its page is built from. Declared on the kind.
@@ -54,14 +58,64 @@ public final class Routes {
         return this;
     }
 
-    /** A page for {@code Route.named(name)}. */
+    /** A page for {@code Route.named(name)}, whatever its values. */
     public Routes page(String name, Function<AppContext, ? extends UIElement> factory) {
-        Route.Named named = Route.named(name);
-        Registered page = new Registered("@" + name, named::equals, (app, route) -> factory.apply(app));
-        page.encode = route -> "";
-        page.decode = text -> named;
+        return named(name, (app, route) -> factory.apply(app), null);
+    }
+
+    /**
+     * A page for {@code Route.named(name)} laid out by the document {@code documentAsset}: its {@code bind}, {@code on},
+     * {@code each} and {@code when} live over the application's states, its route's values read by name.
+     *
+     * <pre>{@code
+     * .routes(r -> r.page("main", "mybank:ui/bank").page("history", "mybank:ui/history"))
+     * }</pre>
+     */
+    public Routes page(String name, String documentAsset) {
+        return named(name, (app, route) -> DocumentPage.build(app, documentAsset, ((Route.Named) route).values()),
+                documentAsset);
+    }
+
+    private Routes named(String name, Factory<Object> factory, @Nullable String document) {
+        Registered page = new Registered("@" + name, route -> route instanceof Route.Named n && n.name().equals(name),
+                factory);
+        page.document = document;
+        page.encode = route -> {
+            Map<String, Object> values = ((Route.Named) route).values();
+            return values.isEmpty() ? "" : GSON.toJson(values);
+        };
+        page.decode = text -> text.isEmpty() ? Route.named(name) : Route.named(name, plain(GSON.fromJson(text, Map.class)));
         pages.add(page);
         return this;
+    }
+
+    private static final Gson GSON = new Gson();
+
+    // Gson reads every number as a double: a whole one is an int again, as the document wrote it
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> plain(Map<String, Object> read) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Object> e : read.entrySet()) out.put(e.getKey(), plainValue(e.getValue()));
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Object plainValue(Object v) {
+        if (v instanceof Double d && d == Math.rint(d) && !Double.isInfinite(d) && Math.abs(d) < 0x1p53) return (long) (double) d;
+        if (v instanceof Map<?, ?> m) return plain((Map<String, Object>) m);
+        if (v instanceof List<?> l) {
+            List<Object> out = new ArrayList<>(l.size());
+            for (Object item : l) out.add(plainValue(item));
+            return out;
+        }
+        return v;
+    }
+
+    /** The document each page from one is laid out by, by page name. */
+    public Map<String, String> documents() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Registered page : pages) if (page.document != null) out.put(page.key.substring(1), page.document);
+        return out;
     }
 
     /**
@@ -111,6 +165,9 @@ public final class Routes {
         final Predicate<Object> matches;
         final Factory<Object> factory;
         boolean once;
+        /** The document it is laid out by, for a page from one. */
+        @Nullable
+        String document;
         @Nullable
         Function<Object, String> encode;
         @Nullable

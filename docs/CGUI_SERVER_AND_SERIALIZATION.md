@@ -314,6 +314,29 @@ constants on the client: `app.call(name, p -> ...)` is answered by `KIND.onCall(
   each application a real document on a sequence the rig drains each tick. It does not lay out: a test that checks
   layout runs in `core/src/test`, where fonts are.
 
+## 7f. Applications from a server's files — `ApplicationFiles`, `DocumentPage`
+
+What lets a client without a mod run its application ([`CGUI_BUILDING_UIS.md` §4b](CGUI_BUILDING_UIS.md#4b-a-ui-the-client-has-no-code-for)):
+
+| Step | Where |
+|---|---|
+| The server offers a namespace's files: a mod's own folder, or `ApplicationFiles.source(ns, folder)` for one no mod mounts. Generated entries ride with them: `Offer.generated(path, body)`, and `Offer.type(type)` writing a type's `net_types/<path>.yaml` from `CgNetTypeCompiler.describe` | CrystalGraphics' `CgServerMounts` |
+| A kind whose routes name documents is checked (`PageValidator`) and offers `application/<path>.json` (`ApplicationFiles.describe`) and its own namespace's state types | `ApplicationKind.Builder.build` → `ApplicationFiles.offer` |
+| The client asks for each namespace it lacks, by hash; a second open sends hashes only. Allowed kinds: `page` (`.cgui`), `sheet` (`.css`), `application`, `lang`, `net_type` | `ApplicationFiles.allowKinds`, at pre-init on both sides |
+| As a namespace mounts, its `net_type` files are declared for that connection alone, and its `application` files are built into kinds (`ApplicationFiles.fromMount`), checked again, marked `fromServer`, and installed in that client's runtime. An open of such a kind waits while the mount is on its way (`CgServerMounts.mounting`) | `ClientSessions.mounted` |
+| A page is `Routes.page(name, documentAsset)`: `DocumentPage.build` inflates it live (`UiTemplate.inflateLive`) and wires `bind`, `on`, `each` and `when` over the application's `Replica`s; after that it is an ordinary element (`DocumentPagesAreOrdinaryTest`) | `application.page` |
+| A remount after the source changed keeps a kind still declared and drops its documents; under `crystalgui.pages.liveReload` a shown page redraws through the navigator's snapshot, keeping slots the player changed | `ClientSessions.mounted`, `DocumentPage.redraw` |
+| The connection closes: every session ends, hidden ones too, and the server's kinds are taken away | `ClientSessions`, `CgServerMounts.onMounts` |
+
+- **On the wire a codec field is a `CgPlainOps` tree**, so a client decodes a value it has no class for; a page's
+  action turns its plain value into the command's codec (`CgNetCommand.codec()`, `CgNetCall.args()`).
+- **One process serving itself** (an integrated server, the harness) declares the type already: the mount skips its
+  `net_type` file and the process's own type is used.
+- **The language a page reads**: the host's translation first, then the namespace's own mounted table
+  (`LangTables`), the player's language over `en_us`.
+- **What a document cannot do**: name a class, reach the shell's chrome (the host's mark lives in the caption, outside
+  its document), run anything but the listed actions, or exceed the expression caps (`Expr.MAX_*`).
+
 ## 8. Known gaps
 
 - **No slots/inventory**: the Minecraft half of a container GUI does not exist.

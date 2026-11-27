@@ -23,9 +23,11 @@ import com.crystalgui.gauntlet.ConnectionTest;
 import com.crystalgui.gauntlet.RecipeViewersTest;
 import com.crystalgui.gauntlet.ServerTest;
 import com.crystalgui.net.window.WindowProtocol;
-import com.crystalgraphics.net.CgServerMounts;
 import com.crystalgui.application.session.AppSession;
-import com.crystalgui.template.UiTemplate;
+import com.crystalgui.application.page.ApplicationFiles;
+import com.crystalgui.application.session.OpenCommand;
+import com.crystalgui.app.bank.BankExample;
+import com.crystalgui.gauntlet.BankTest;
 
 /**
  * CrystalGUI's start on both sides, which no host names: the window protocol, the workspace a server serves, the
@@ -53,9 +55,7 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         // EVERY JAR'S LIST, ONCE, BEFORE THE GAME'S REGISTRIES CLOSE: a container type a plug-in lists is a menu type.
         CrystalGuiPlugins.load();
         // What a server may mount on a client without its mod: its pages and sheets, held to this build's page format
-        CgServerMounts.allowKind("page", path -> path.endsWith(".cgui"));
-        CgServerMounts.allowKind("sheet", path -> path.endsWith(".css"));
-        CgServerMounts.supports("cgui.format", UiTemplate.FORMAT);
+        ApplicationFiles.allowKinds();
         // Before any connection opens: the hello lists what a session sends
         AppSession.declare();
         CgGauntlet.register("crystalgui:server", ServerTest::new);
@@ -63,6 +63,9 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type
         if (CgGauntlet.plays(AuthorContainersTest.ID) || CgGauntlet.plays(ContainerWindowTest.ID) || CgGauntlet.plays(AuthorContainersMpTest.ID) || CgGauntlet.plays(RecipeViewersTest.ID)
                 || Boolean.getBoolean(ContainerExamples.PROPERTY)) ContainerExamples.register();
+        // A bank only the server has, served to clients without it: for the runs that open it
+        if (CgGauntlet.plays(BankTest.ID) || Boolean.getBoolean(BankExample.PROPERTY)) BankExample.register();
+        OpenCommand.register();
         // The entry to every GPU resource CrystalGUI owns: loading it means something asked a server to paint. Every
         // kind is listed here, the Frame Profiler's page among them, which paints through it: a page's class may load
         // on a server (its factory is linked), and none may run.

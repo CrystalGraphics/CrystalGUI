@@ -230,6 +230,34 @@ public final class UiTemplate {
         return tree;
     }
 
+    /**
+     * A fresh tree and what the document says about each node ({@code bind}, {@code on}, {@code each}, {@code when}),
+     * for a page that makes them live; and the mirror that describes and decodes a node with them, for a repeated row.
+     *
+     * <pre>{@code
+     * UiTemplate.Live live = UiTemplates.load("mybank:ui/bank").inflateLive(Map.of());
+     * JsonElement bind = live.extras().get(node, DocumentExtras.BIND);
+     * }</pre>
+     */
+    public Live inflateLive(Map<String, Object> parameters) {
+        JsonObject filled = TemplateParams.substitute(this, root, parameters);
+        DocumentExtras<JsonElement> extras = new DocumentExtras<>();
+        UIElement tree;
+        try {
+            tree = mirror().decode(filled, extras);
+        } catch (UiTemplateException already) {
+            throw already;
+        } catch (RuntimeException refused) {
+            throw new UiTemplateException(origin, null, refused.getMessage(), refused);
+        }
+        configureInstances(tree, extras);
+        return new Live(tree, extras, mirror());
+    }
+
+    /** A tree inflated with its document's live data. @see #inflateLive */
+    public record Live(UIElement root, DocumentExtras<JsonElement> extras, UIElementMirror<JsonElement> mirror) {
+    }
+
     /** Hands each placed instance the {@code params} and {@code overrides} the document wrote for it. */
     private void configureInstances(UIElement node, DocumentExtras<JsonElement> extras) {
         if (node instanceof TemplateInstance instance) {

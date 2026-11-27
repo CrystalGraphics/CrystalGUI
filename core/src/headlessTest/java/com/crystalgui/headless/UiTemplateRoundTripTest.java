@@ -168,7 +168,7 @@ public class UiTemplateRoundTripTest {
     public void theHeaderIsRead() {
         UiTemplate template = sample();
 
-        assertEquals(1, template.formatVersion());
+        assertEquals("read into this build's format", UiTemplate.FORMAT, template.formatVersion());
         assertEquals(List.of("cguitest:sample"), template.stylesheets());
         assertEquals("com.example.SampleModel", template.modelClass());
         assertEquals("com.example.ui", template.packageName());

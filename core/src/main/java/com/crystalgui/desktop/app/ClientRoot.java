@@ -173,7 +173,8 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
             UIElement root = content;
             Box page = root == null ? null : root.box();
             UIElement found = null;
-            if (view != null && page != null
+            // a window with no area yet (its opening flight's first frames) has nothing to fit
+            if (view != null && page != null && view.clientWidth() > SLACK && view.clientHeight() > SLACK
                     && page.width() <= view.clientWidth() + SLACK && page.height() <= view.clientHeight() + SLACK) {
                 // Only along an axis the window gives the content all it asks for
                 boolean down = view.maxScrollTop() > SLACK && view.clientHeight() >= minimumHeight - SLACK;

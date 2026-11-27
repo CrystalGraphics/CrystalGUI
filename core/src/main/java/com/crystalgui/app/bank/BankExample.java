@@ -1,0 +1,152 @@
+package com.crystalgui.app.bank;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.crystalgraphics.net.object.CgNetCommand;
+import com.crystalgraphics.net.object.CgNetType;
+import com.crystalgraphics.serialization.CgCodecs;
+import com.crystalgraphics.serialization.CgObjectCodec;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.core.notify.Notification;
+import com.crystalgui.application.page.ApplicationFiles;
+import com.crystalgui.application.state.StateKey;
+import javax.annotation.Nullable;
+import com.crystalgraphics.util.io.CgIO;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.fs.client.WorkspaceClient;
+
+/**
+ * A bank only the server has: a client without its mod opens it from the server's files. Its pages are two
+ * {@code .cgui} documents over one account; its Java is this class.
+ *
+ * <pre>{@code
+ * BankExample.register();                                   // the server, once
+ * BankExample.APP.open(player).on(BankExample.ACCOUNT.over(account)).show();
+ * }</pre>
+ */
+public final class BankExample {
+
+    /** The namespace its files are served under. */
+    public static final String NAMESPACE = "cguibank";
+    /** Serves it on a server no gauntlet runs on: a dedicated server its clients test against. */
+    public static final String PROPERTY = "crystalgui.bank.example";
+
+    /** Each player's account, kept for the server's run. */
+    private static final Map<UUID, Account> ACCOUNTS = new ConcurrentHashMap<>();
+
+    /** One player's account: what they hold at the bank, what they carry, what happened. */
+    public static final class Account {
+        public int gold;
+        public int carried = 100;
+        public List<String> history = new ArrayList<>();
+        public static final CgObjectCodec<Account> CODEC = CgCodecs.fieldsOf(Account.class).build();
+    }
+
+    public static final CgNetCommand<Integer> DEPOSIT = CgNetCommand.of("deposit", CgCodecs.INT);
+    public static final CgNetCommand<Integer> WITHDRAW = CgNetCommand.of("withdraw", CgCodecs.INT);
+    public static final CgNetType<Account> ACCOUNT = CgNetType.define(NAMESPACE + ":account", Account.CODEC)
+            .commands(DEPOSIT, WITHDRAW).build();
+    public static final StateKey<Account> ACCOUNT_KEY = StateKey.of(ACCOUNT);
+
+    private static final Path FOLDER;
+    private static final String[] FILES = {"ui/bank.cgui", "ui/history.cgui", "ui/styles/bank.css",
+            "lang/en_us.json", "lang/de_de.json"};
+
+    static {
+        FOLDER = unpack();
+        ApplicationFiles.source(NAMESPACE, FOLDER);
+        ACCOUNT.onCommand(DEPOSIT, (account, player, amount) -> {
+            if (amount <= 0 || amount > account.carried) {
+                APP().notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_carrying", String.valueOf(amount));
+                return;
+            }
+            account.carried -= amount;
+            account.gold += amount;
+            account.history.add("+" + amount);
+        });
+        ACCOUNT.onCommand(WITHDRAW, (account, player, amount) -> {
+            if (amount <= 0 || amount > account.gold) {
+                APP().notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_enough", String.valueOf(amount));
+                return;
+            }
+            account.gold -= amount;
+            account.carried += amount;
+            account.history.add("-" + amount);
+        });
+    }
+
+    public static final ApplicationKind APP = ApplicationKind.define(NAMESPACE + ":bank").title("@" + NAMESPACE + ".title")
+            .state(ACCOUNT_KEY).sheet(NAMESPACE + ":bank").window(w -> w.size(320, 300))
+            .routes(r -> r.page("main", NAMESPACE + ":ui/bank").page("history", NAMESPACE + ":ui/history"))
+            .start("main").offered()
+            .openedBy((player, page) -> APP().open(player).on(ACCOUNT_KEY, account(player)).at(page).show()).build();
+
+    private BankExample() {
+    }
+
+    // the handlers run after APP is built; a method keeps the static order readable
+    private static ApplicationKind APP() {
+        return APP;
+    }
+
+    /** {@code player}'s account, made on first use. */
+    public static Account account(UUID player) {
+        return ACCOUNTS.computeIfAbsent(player, id -> new Account());
+    }
+
+    /** The account a fixture shows: a balance, what is carried, two lines of history. */
+    public static final Map<String, Object> FIXTURE = Map.of("gold", 40, "carried", 60, "history", List.of("+50", "-10"));
+
+    /**
+     * Opens the bank in {@code registry} with no server: its files read here, its account {@link #FIXTURE}. What a
+     * harness scene shows; its buttons send nowhere.
+     */
+    @Nullable
+    public static Application openFixture(ApplicationRegistry registry, @Nullable WorkspaceClient workspace) {
+        CgIO.mount(NAMESPACE, FOLDER);
+        ApplicationKind kind = registry.byId(APP.id());
+        if (kind == null) {
+            registry.install(APP);
+            kind = APP;
+        }
+        Application app = registry.launch(kind, workspace);
+        AppContext context = app == null ? null : registry.contextOf(app);
+        if (context != null) context.state(ACCOUNT_KEY).fixture(FIXTURE);
+        return app;
+    }
+
+    /** Loads the example: its files offered, its kind built and checked. */
+    public static void register() {
+        // class initialisation does the work
+    }
+
+    /** Its files, copied out of the jar into a folder the server can serve. */
+    private static Path unpack() {
+        try {
+            Path folder = Files.createTempDirectory("cguibank");
+            for (String file : FILES) {
+                try (InputStream in = BankExample.class.getResourceAsStream("/examples/bank/" + file)) {
+                    if (in == null) throw new IllegalStateException("the bank's " + file + " is missing from the jar");
+                    Path to = folder.resolve(file);
+                    Files.createDirectories(to.getParent());
+                    Files.copy(in, to);
+                }
+            }
+            folder.toFile().deleteOnExit();
+            return folder;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

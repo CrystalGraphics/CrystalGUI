@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.app.bank.BankExample;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgui.screen.CgUiScreen;
@@ -371,6 +372,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (HOVER_SWEEP) hoverSweep = hoverSweepProbe();
         // The Frame Profiler open for the whole run, live: what its own refresh costs a frame being profiled.
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
+        // The bank, an application from a server's files, on its fixture: no server behind it
+        if (Boolean.getBoolean("crystalgui.harness.desktop.bank")) BankExample.openFixture(desktop.applications(), CgUiScreen.workspace());
         // A SIZE THIS SCENE CHOOSES, over whatever the arrangement record says: the whole exercise here
         // is watching the editor share a desktop, so it starts small enough to see the other windows.
         DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);

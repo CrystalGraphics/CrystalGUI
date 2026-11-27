@@ -35,11 +35,20 @@ public final class DocumentExtras<T> {
     /** Values the builder canvas applies and {@code UiTemplate.inflate} strips. */
     public static final String DESIGN = "design";
 
-    /** Per state key, a path into the document's declared model. Read by the exporter, not the runtime. */
+    /** Per slot, an expression its value comes from: a live page binds it ({@code application.page.DocumentPage}). */
     public static final String BIND = "bind";
 
-    /** Per event kind, the name of a hook the generated class declares. */
+    /** Per event kind, the actions it runs: {@code send('deposit', amount.value); push('history')}. */
     public static final String ON = "on";
+
+    /** {@code item in list}: the node's children repeated once a value of the list. */
+    public static final String EACH = "each";
+
+    /** On a repeating node: what keys a row, so a row moves with its value ({@code item.id}); the index without it. */
+    public static final String KEY = "key";
+
+    /** An expression: the node shows while it is true. */
+    public static final String WHEN = "when";
 
     /** On an instance node: values for the placed template's declared parameters. */
     public static final String PARAMS = "params";
@@ -53,7 +62,7 @@ public final class DocumentExtras<T> {
      * <p>The last two are not the builder's: {@link #PARAMS} and {@link #OVERRIDES} are read by the
      * loader, so {@code UiTemplate.inflate} collects them even though it strips the first three.</p>
      */
-    static final String[] KEYS = {PARAMS, OVERRIDES, BIND, ON, DESIGN};
+    static final String[] KEYS = {PARAMS, OVERRIDES, BIND, ON, EACH, KEY, WHEN, DESIGN};
 
     private final Map<UIElement, Map<String, T>> byNode = new IdentityHashMap<>();
 

@@ -265,7 +265,7 @@ public final class AuthorContainersTest extends CgGauntletController {
 
 
     private void command(String example) {
-        CgPlatform.get(CgWorldStimulus.SERVICE).command(ContainerExamples.COMMAND + " " + example);
+        CgPlatform.get(CgWorldStimulus.SERVICE).command(ContainerExamples.command(example));
     }
 
     // The player in survival with its inventory filled, a double chest two blocks beside it, the vault holding the same
@@ -283,8 +283,8 @@ public final class AuthorContainersTest extends CgGauntletController {
         if (!stimulus.survival() || !stimulus.peaceful() || !stimulus.inventory(FILL)
                 || !stimulus.container(bx - 3, by, bz, "chest[type=left,facing=north]")
                 || !stimulus.container(bx - 2, by, bz, "chest[type=right,facing=north]")
-                || !stimulus.command(ContainerExamples.COMMAND + " reset")
-                || !stimulus.command(ContainerExamples.COMMAND + " vault-sample")) {
+                || !stimulus.command(ContainerExamples.command("reset"))
+                || !stimulus.command(ContainerExamples.command("vault-sample"))) {
             skip("authored", "no single-player server to open the containers on");
             finish();
             return false;

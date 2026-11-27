@@ -36,7 +36,7 @@ import com.crystalgui.screen.CgUiScreen;
  *       again.</li>
  *   <li>Last, the second ends the vault ({@code shared-seal}, its validity rule failing as a broken block's does): both
  *       screens close. The second does it, being the later of the two to start.</li>
- *   <li>The items come from {@code /cgui-example fill}: a player on a dedicated server is no operator.</li>
+ *   <li>The items come from {@code /cgui example fill}: a player on a dedicated server is no operator.</li>
  *   <li>Each client in its own game directory: two sharing {@code runs/client} stall the second login.</li>
  * </ul>
  */
@@ -214,7 +214,7 @@ public final class AuthorContainersMpTest extends CgGauntletController {
     }
 
     private boolean command(String example) {
-        return CgPlatform.get(CgWorldStimulus.SERVICE).command(ContainerExamples.COMMAND + " " + example);
+        return CgPlatform.get(CgWorldStimulus.SERVICE).command(ContainerExamples.command(example));
     }
 
     private static void click(CgContainers.Menu menu, int slot) {

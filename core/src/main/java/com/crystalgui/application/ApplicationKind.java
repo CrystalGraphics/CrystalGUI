@@ -34,6 +34,11 @@ import com.crystalgui.core.notify.Notification;
 import java.util.Map;
 import java.util.LinkedHashMap;
 import com.crystalgui.container.ContainerType;
+import java.util.Objects;
+import com.crystalgui.application.page.ApplicationFiles;
+import com.crystalgui.application.nav.Route;
+import java.util.UUID;
+import com.crystalgui.application.session.OpenCommand;
 
 /**
  * An application's declaration: what it is called, what it shows, what it opens and how each host treats it, all
@@ -108,6 +113,12 @@ public final class ApplicationKind {
     private final Routes routes;
     @Nullable
     private final Object start;
+    private final List<String> sheets;
+    @Nullable
+    private final Opener opener;
+    private final boolean offered;
+    @Nullable
+    private final String fromServer;
 
     private ApplicationKind(Builder b) {
         this.id = b.id;
@@ -135,6 +146,10 @@ public final class ApplicationKind {
         this.compactBelow = b.compactBelow;
         this.routes = b.routes;
         this.start = b.start;
+        this.sheets = List.copyOf(b.sheets);
+        this.opener = b.opener;
+        this.offered = b.offered;
+        this.fromServer = b.fromServer;
     }
 
     /**
@@ -290,6 +305,67 @@ public final class ApplicationKind {
     @Nullable
     public String menuType() {
         return container != null ? container.id() : menu;
+    }
+
+    /** Its title as declared: a {@code "@key"} as written, untranslated. @see #displayName */
+    public String title() {
+        return title;
+    }
+
+    /** The route it starts at; null for one without routes. */
+    @Nullable
+    public Object start() {
+        return start;
+    }
+
+    /** The sheets its documents install, in cascade order. @see Builder#sheet */
+    public List<String> sheets() {
+        return sheets;
+    }
+
+    /**
+     * Server: how it opens for a player by command, at a page; null for a kind no command opens.
+     *
+     * <pre>{@code
+     * ApplicationKind.define("mybank:bank")...openedBy((player, page) -> APP.open(player).on(ACCOUNT, account(player)).at(page).show())
+     * }</pre>
+     */
+    @FunctionalInterface
+    public interface Opener {
+        /** Its session for {@code player} at {@code page} (empty for its start); null where it cannot open for them. */
+        @Nullable
+        AppSession open(UUID player, String page);
+    }
+
+    /** How a command opens it, or null. @see Builder#openedBy */
+    @Nullable
+    public Opener opener() {
+        return opener;
+    }
+
+    /** Whether every player's launcher lists it, a client without its mod included. @see Builder#offered */
+    public boolean offered() {
+        return offered;
+    }
+
+    /**
+     * The namespace of the server whose files declared it on this client, or null for a kind of an installed mod. Such an
+     * application wears the host's mark, which its documents cannot remove or cover.
+     */
+    @Nullable
+    public String fromServer() {
+        return fromServer;
+    }
+
+    /**
+     * Server: lists it in {@code player}'s launcher, a client without its mod included: one player's {@link Builder#offered}.
+     *
+     * <pre>{@code
+     * Bank.APP.offerTo(player);       // after the player paid for an account
+     * }</pre>
+     */
+    public void offerTo(Object player) {
+        AppSession.Notice.offer(this, player);
     }
 
     /** The versions a client must have, by namespace, for the server to open it there. @see Builder#floor */
@@ -527,6 +603,12 @@ public final class ApplicationKind {
         @Nullable
         private String menu;
         private final Map<String, Integer> floors = new LinkedHashMap<>();
+        private final List<String> sheets = new ArrayList<>();
+        @Nullable
+        private Opener opener;
+        private boolean offered;
+        @Nullable
+        private String fromServer;
         private float compactBelow;
         @Nullable
         private Routes routes;
@@ -643,6 +725,47 @@ public final class ApplicationKind {
          * Opens it only on a client with {@code namespace} at {@code version} or newer; an older one is refused, both
          * versions named. The only refusal a server makes by version.
          */
+        /**
+         * A sheet its documents install, an asset id ({@code "mybank:ui/bank.css"}); its pages' own sheets follow it.
+         */
+        public Builder sheet(String asset) {
+            sheets.add(Objects.requireNonNull(asset, "asset"));
+            return this;
+        }
+
+        /**
+         * Lists it in every player's launcher, a client without its mod included: such a client learns it from the
+         * server's files as it joins. A kind whose pages are documents is offered to such clients either way; this lists it.
+         *
+         * <pre>{@code
+         * ApplicationKind.define("mybank:bank").state(ACCOUNT).routes(r -> r.page("main", "mybank:ui/bank")).start("main")
+         *         .offered().build();
+         * }</pre>
+         */
+        public Builder offered() {
+            this.offered = true;
+            return this;
+        }
+
+        /**
+         * How {@code /cgui open <player> <app> [page]} opens it for a player: the states it is opened on are the mod's
+         * to find. Opening it for oneself needs nothing; for another player, the {@code crystalgui:app.open} permission.
+         *
+         * <pre>{@code
+         * .openedBy((player, page) -> APP.open(player).on(ACCOUNT_KEY, accounts.of(player)).at(page).show())
+         * }</pre>
+         */
+        public Builder openedBy(Opener opener) {
+            this.opener = Objects.requireNonNull(opener, "opener");
+            return this;
+        }
+
+        /** Marks a kind a client built from {@code namespace}'s files, not from an installed mod. The client's alone. */
+        public Builder fromServer(String namespace) {
+            this.fromServer = Objects.requireNonNull(namespace, "namespace");
+            return this;
+        }
+
         public Builder floor(String namespace, int version) {
             floors.put(namespace, version);
             return this;
@@ -786,7 +909,8 @@ public final class ApplicationKind {
 
         /** The page it opens on. Required with {@link #routes}. */
         public Builder start(Object route) {
-            this.start = route;
+            // a name is the page of that name, as a document names one
+            this.start = route instanceof String name ? Route.named(name) : route;
             return this;
         }
 
@@ -819,7 +943,11 @@ public final class ApplicationKind {
                     return given != null ? given.apply(app) : new Shown(app.nav());
                 };
             }
-            return new ApplicationKind(this);
+            ApplicationKind kind = new ApplicationKind(this);
+            // PAGES FROM DOCUMENTS: checked, and offered to clients without the mod (a client's own build offers nothing)
+            if (fromServer == null && kind.routes != null && !kind.routes.documents().isEmpty()) ApplicationFiles.offer(kind);
+            if (opener != null) OpenCommand.openable(kind);
+            return kind;
         }
     }
 

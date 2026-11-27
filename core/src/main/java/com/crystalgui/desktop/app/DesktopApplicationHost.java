@@ -195,6 +195,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
                     : own.ask(() -> openMain(kind, own, spec, content));
             frame = new WindowHost(main, quit, report -> faultBox(own, application, report),
                     visible(application, Presentation.WINDOW));
+            // THE HOST'S MARK on a server's application, in the caption, the shell's own
+            if (kind.fromServer() != null) main.frame().markFromServer(kind.fromServer());
         } else {
             frame = screens.show(application, kind, own, content, as, quit, visible(application, as),
                     () -> execute(() -> runtime.applications().evict(application)));

@@ -922,6 +922,26 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
 
 
+    /** The class of the host's mark on a server's application, in its caption. */
+    public static final String SERVER_MARK_CLASS = "__server-mark__";
+
+    /**
+     * Marks the window as showing an application from {@code namespace}'s server files: a chip in its caption, the
+     * shell's own, which the application's documents cannot remove or cover. Once.
+     *
+     * <pre>{@code
+     * frame.markFromServer("mybank");
+     * }</pre>
+     */
+    public WindowFrame markFromServer(String namespace) {
+        for (UIElement child : titleBar.children()) if (child.hasClass(SERVER_MARK_CLASS)) return this;
+        UIText mark = new UIText(namespace);
+        mark.addClass(SERVER_MARK_CLASS);
+        Tooltip.attach(mark, "From the server: " + namespace).addClass(Tooltip.WAIT_CLASS);
+        titleBar.insertAt(titleBar.children().indexOf(titleLabel), mark);
+        return this;
+    }
+
     public WindowFrame setTitle(String text) {
         record.title(text == null ? "" : text);
         titleLabel.setText(captionText());

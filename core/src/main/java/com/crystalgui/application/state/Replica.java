@@ -152,6 +152,45 @@ public final class Replica<T> {
         post(obj, all, all.length);
     }
 
+    /**
+     * Stands {@code values} in for its object, with no server: each named field's plain value (a JSON tree's), the rest
+     * their fallbacks. For a page in the harness or a test; what it sends goes nowhere.
+     *
+     * <pre>{@code
+     * app.state(ACCOUNT_KEY).fixture(Map.of("gold", 40, "history", List.of("+40")));
+     * }</pre>
+     *
+     * A name the type lacks is refused, naming it; again replaces the whole state.
+     */
+    @SuppressWarnings("unchecked")
+    public void fixture(Map<String, Object> values) {
+        for (String name : values.keySet()) {
+            if (indexOf(name) < 0) throw new IllegalArgumentException(type.name() + " has no field " + name);
+        }
+        unbind();
+        Frame frame = new Frame();
+        frame.fill(fields.size());
+        for (int i = 0; i < fields.size(); i++) {
+            CgNetField<?> field = fields.get(i);
+            frame.fields[i] = i;
+            Object plain = values.get(field.name());
+            CgCodec<Object> c = (CgCodec<Object>) field.codec();
+            frame.values[i] = plain == null ? fallbackOf(field) : c != null ? c.decode(CgPlainOps.INSTANCE, plain) : number(plain, field.fallback());
+        }
+        frame.editable = true;
+        sequence.execute(frame);
+    }
+
+    // a JSON number as the field's own primitive
+    private static Object number(Object plain, @Nullable Object like) {
+        if (!(plain instanceof Number n)) return plain;
+        if (like instanceof Integer) return n.intValue();
+        if (like instanceof Long) return n.longValue();
+        if (like instanceof Float) return n.floatValue();
+        if (like instanceof Double) return n.doubleValue();
+        return plain;
+    }
+
     /** Client thread: stops following its object; the application sees it gone ({@link #present()} false). */
     public void unbind() {
         if (listening != null) listening.run();
@@ -282,6 +321,34 @@ public final class Replica<T> {
      */
     public <V> Property<V> edited(Function<? super T, ? extends V> getter, BiConsumer<? super T, ? super V> setter) {
         return editedAt(fieldOf(getter, setter), getter, setter);
+    }
+
+    /**
+     * {@link #edited(Function, BiConsumer)} by field: what a document's two-way {@code bind} edits, for a type declared in
+     * Java or from a file alike.
+     *
+     * <pre>{@code
+     * Property<String> name = pet.edited((CgNetField<String>) PET.field("name"));
+     * }</pre>
+     */
+    @SuppressWarnings("unchecked")
+    public <V> Property<V> edited(CgNetField<V> field) {
+        int at = fields.indexOf(field);
+        if (at < 0) throw new IllegalArgumentException(type.name() + " has no field " + field.name());
+        Edited e = edited.computeIfAbsent(at, Edited::new);
+        Property<V> p = Property.derived(() -> (V) store[at], v -> {
+            store[at] = v;
+            e.send(v);
+        });
+        p.refresh();
+        byGetter.add(p);
+        e.property = (Property<Object>) (Property<?>) p;
+        return p;
+    }
+
+    /** Its type. */
+    public CgNetType<T> type() {
+        return type;
     }
 
     @SuppressWarnings("unchecked")

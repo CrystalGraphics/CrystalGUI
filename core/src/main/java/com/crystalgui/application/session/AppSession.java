@@ -490,6 +490,20 @@ public final class AppSession {
             if (connection != null && !connection.isClosed()) ServerSessions.of(connection).notices.add(this);
         }
 
+        /**
+         * Lists {@code kind} in {@code player}'s launcher, sent at the next tick: what {@code ApplicationKind.offerTo} sends,
+         * a notice that toasts nothing.
+         */
+        public static Notice offer(ApplicationKind kind, Object player) {
+            Notice n = new Notice(kind, player, Notification.Severity.INFO, OFFER);
+            n.offered = true;
+            return n;
+        }
+
+        /** A notice's key when it lists its kind rather than toasting. */
+        static final String OFFER = "@offer";
+        boolean offered;
+
         /** The page its action opens the kind at. */
         public Notice at(String route) {
             this.route = Objects.requireNonNull(route, "route");

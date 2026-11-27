@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.window;
 
+import java.util.List;
+
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgui.ui.dom.Name;
@@ -103,6 +105,12 @@ public final class LoadingMark extends UIElement {
                 return BoxFlights.play(this, in, IN_DELAY, null);
             });
         }
+    }
+
+    /** Its icon is its own part, made by its constructor: a description holds none. */
+    @Override
+    public List<UIElement> describedChildren() {
+        return List.of();
     }
 
     /**

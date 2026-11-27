@@ -10,6 +10,7 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 2. [A client-only UI](#2-a-client-only-ui)
 3. [Styling](#3-styling)
 4. [A networked UI](#4-a-networked-ui)
+4b. [A UI the client has no code for](#4b-a-ui-the-client-has-no-code-for)
 5. [Reacting to the user](#5-reacting-to-the-user)
 6. [Sending your own messages](#6-sending-your-own-messages)
 7. [Nesting panels](#7-nesting-panels)
@@ -34,6 +35,7 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 | A settings screen, a HUD, a tool panel: nothing another player needs to see | **client-only** | the client |
 | A machine, a shop, a shared control panel: a server owns the truth | **networked** | both, from one class |
 | The client has the data, but a button must reach the server | **client-only, plus your own messages** | the client: [§6](#6-sending-your-own-messages) |
+| A server-side mod's screen, for players who never install it | **pages from documents** | the client, from the server's files: [§4b](#4b-a-ui-the-client-has-no-code-for) |
 | A file format of your own, opening in the editor | **a document kind** | the client, over the workspace: [§10](#10-owning-a-file-type) |
 
 **Does the client already have the data?** A chest pauses before it opens, because the server must say what is
@@ -422,6 +424,96 @@ ClientWindows.requestOpen(FurnacePanel.TYPE, args, granted -> {
   client.
 - **Methods may be side-specific; fields may not**: a method body resolves when it runs, but a field's type resolves
   when the class loads, so a client-only field type breaks the class on a dedicated server.
+
+## 4b. A UI the client has no code for
+
+A mod that lives on the server alone can still show players an application: its pages are `.cgui` documents, its state
+a networked type, and a client with CrystalGUI but without the mod builds the application from the server's files as
+it joins. Nothing is written twice: the server's Java declarations are described into files for the client.
+
+```java
+public final class Bank {
+    public static final class Account {
+        public int gold;
+        public int carried = 100;
+        public List<String> history = new ArrayList<>();
+        public static final CgObjectCodec<Account> CODEC = CgCodecs.fieldsOf(Account.class).build();
+    }
+
+    public static final CgNetCommand<Integer> DEPOSIT = CgNetCommand.of("deposit", CgCodecs.INT);
+    public static final CgNetType<Account> ACCOUNT = CgNetType.define("mybank:account", Account.CODEC)
+            .commands(DEPOSIT).build();
+    public static final StateKey<Account> ACCOUNT_KEY = StateKey.of(ACCOUNT);
+
+    static {
+        ACCOUNT.onCommand(DEPOSIT, (account, player, amount) -> {
+            if (amount <= 0 || amount > account.carried) return;      // the server decides, always
+            account.carried -= amount;
+            account.gold += amount;
+            account.history.add("+" + amount);
+        });
+    }
+
+    public static final ApplicationKind APP = ApplicationKind.define("mybank:bank").title("@mybank.title")
+            .state(ACCOUNT_KEY).sheet("mybank:bank").window(w -> w.size(320, 300))
+            .routes(r -> r.page("main", "mybank:ui/bank").page("history", "mybank:ui/history"))
+            .start("main")
+            .offered()                                                  // every player's launcher lists it
+            .openedBy((player, page) -> APP.open(player).on(ACCOUNT_KEY, accounts.of(player)).at(page).show())
+            .build();
+}
+```
+
+```json
+{ "cgui": 2, "root": { "kind": "element", "id": "bank", "children": [
+  { "kind": "text", "id": "balance", "bind": { "text": "t('mybank.balance', num(gold))" } },
+  { "kind": "textfield", "id": "amount", "state": { "text": "10" } },
+  { "kind": "button", "state": { "text": "@mybank.deposit" },
+    "bind": { "disabled": "int(amount.value) > carried" },
+    "on":   { "activate": "send('deposit', int(amount.value))" } },
+  { "kind": "button", "state": { "text": "@mybank.history" }, "on": { "activate": "push('history')" } }
+] } }
+```
+
+```json
+{ "kind": "element", "id": "lines", "each": "line in history", "key": "line",
+  "children": [ { "kind": "text", "bind": { "text": "line" } } ] }
+```
+
+The documents, the sheet (`ui/styles/bank.css`) and the language files (`lang/en_us.json`, `lang/de_de.json`) sit in the
+mod's `assets/mybank/` as usual. A kind whose routes name documents offers itself as it is built: its documents are
+checked, and its `application` file and its state's `net_type` file are served beside them.
+
+| In a document | Does |
+|---|---|
+| `bind: { slot: expr }` | the widget's slot from an expression, re-run only when what it read changed. Also `disabled`, `visible` and `label` on any element |
+| `on: { event: actions }` | the widget's event runs actions in order: `send('cmd', v)`, `call('ask', v, 'into')` (its control disabled in flight), `notify`, `set('name', v)`, `push` / `replace` / `dialog('page', {values})`, `answer`, `back`, `forward`, `close`, `focus('id')` |
+| `each: "item in list"`, `key` | the node's children once a value, keyed so a row keeps its widgets as the list changes |
+| `when: expr` | the node shows while true |
+| `"@key"` in a text slot | the player's text for the key; `t('key', args…)` in an expression, `num(n)` in their locale |
+
+Names resolve nearest first: a row's value, a value the page `set`, a widget's id (`amount.value`), a state's key
+(`gold`), a value the page was opened with. A bare key in `bind` (`"bind": { "text": "nickname" }`) is two-way when the
+type lets a viewer set it. Expressions are a small subset of CEL: arithmetic on whole and decimal numbers that never
+mix silently, comparisons, `&&`, `||`, `? :`, lists, maps and `size`, `has`, `contains`, `startsWith`, `min`, `max`,
+`abs`; they are pure and bounded.
+
+**What is checked, and when.** As the kind is built, every document is checked against what the kind declares: a
+name nothing gives, a slot or event the widget lacks, a command or call no state's type has, a page no route names, a
+key `en_us` lacks, a widget whose id hides a state's key. A problem fails the server's start, naming the file and the
+node (`mybank:ui/bank: #deposit: bind.disabled reads 'carryed', which nothing names`). A client checks the same again
+and refuses a kind that fails.
+
+**Opening it.** As any kind: `APP.open(player).on(...).show()` on the server, the launcher for an `offered()` kind (or
+one the server lists for a player with `APP.offerTo(player)`), or `/cgui open <player> <app> [page]` for a kind with
+`openedBy` (`me` is the sender; opening for another player takes the `crystalgui:app.open` permission, operators by
+default). On the client it wears the host's mark, a chip naming the server's namespace in its caption, which its
+documents cannot reach.
+
+**Without a server.** `context.state(ACCOUNT_KEY).fixture(Map.of("gold", 40, "history", List.of("+40")))` stands a
+plain tree in for the state, for a harness scene or a test; what the page sends goes nowhere. **While editing**,
+`-Dcrystalgui.pages.liveReload=true` redraws an open page when its document is saved (on a dev server, as its source
+changes): what the player typed is kept, everything else is the new document's.
 
 ## 5. Reacting to the user
 

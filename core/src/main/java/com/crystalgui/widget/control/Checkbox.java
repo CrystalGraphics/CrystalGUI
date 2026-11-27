@@ -49,8 +49,9 @@ public class Checkbox extends UIElement {
                     .omittedWhen(false)
                     .describedAs("Whether the box is ticked.");
 
-    public static final State<Checkbox, String> LABEL =
-            State.<Checkbox, String>of("label", StateTypes.STRING,
+    /** Its text: {@code text}, as a button's, since every element reserves {@code label} for what a narrator says. */
+    public static final State<Checkbox, String> TEXT =
+            State.<Checkbox, String>of("text", StateTypes.STRING,
                             Checkbox::getLabel, Checkbox::setLabel, "")
                     .omittedWhen("")
                     .describedAs("The text beside the box.");
@@ -67,7 +68,7 @@ public class Checkbox extends UIElement {
             }, CgRatePolicy.IMMEDIATE);
 
     /**
-     * <b>LABEL before CHECKED</b>, and the order is why a contract is ordered at all: a
+     * <b>TEXT before CHECKED</b>, and the order is why a contract is ordered at all: a
      * {@link CheckboxGroup} can refuse a check on arrival, so the widget has to already look like
      * itself when it does. The hand-written {@code readState} this replaced set them in the same
      * order, where nothing could see the requirement and nothing could check it.
@@ -77,7 +78,7 @@ public class Checkbox extends UIElement {
      */
     public static final WidgetContract<Checkbox> CONTRACT = WidgetContracts.register(
             WidgetContract.of(Checkbox.class, "checkbox")
-                    .state(LABEL)
+                    .state(TEXT)
                     .state(CHECKED)
                     .event(TOGGLE)
                     .primary(CHECKED)

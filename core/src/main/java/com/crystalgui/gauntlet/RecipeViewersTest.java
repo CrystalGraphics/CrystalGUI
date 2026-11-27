@@ -198,7 +198,7 @@ public final class RecipeViewersTest extends CgGauntletController {
                     // A mod's own menu next: the chest closed as the player closes it, telling the server
                     CgContainers.Menu menu = CgContainers.menu();
                     if (menu != null) CgContainers.act(menu.id(), new Action.Close());
-                    stimulus.command(ContainerExamples.COMMAND + " grinder");
+                    stimulus.command(ContainerExamples.command("grinder"));
                     next(Phase.GRINDER);
                 } else {
                     next(Phase.WHEEL);

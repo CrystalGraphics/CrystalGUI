@@ -77,7 +77,7 @@ public final class ContainerWindowTest extends CgGauntletController {
             }
             case DESKTOP -> {
                 if (!CgUiScreen.isOpen() || in < 1f) return;
-                stimulus.command(ContainerExamples.COMMAND + " vault-window");
+                stimulus.command(ContainerExamples.command("vault-window"));
                 next(Phase.MENU);
             }
             case MENU -> {

@@ -229,6 +229,27 @@ public final class ApplicationRegistry {
         }
     }
 
+    /** Ids of a server's kinds offered to this player alone ({@code ApplicationKind.offerTo}). */
+    private final Set<String> offeredHere = ConcurrentHashMap.newKeySet();
+
+    /**
+     * What the launcher lists: everything installed but a server's kind that was not offered, to every player or to
+     * this one.
+     */
+    public List<ApplicationKind> listed() {
+        List<ApplicationKind> out = new ArrayList<>();
+        for (ApplicationKind kind : installed()) {
+            if (kind.fromServer() == null || kind.offered() || offeredHere.contains(kind.id())) out.add(kind);
+        }
+        return out;
+    }
+
+    /** Lists the server's kind {@code id} in the launcher for this player, installed now or later. */
+    public void list(String id) {
+        offeredHere.add(id);
+        onDidChange.emit();
+    }
+
     /** Everything installed, in installation order. */
     public List<ApplicationKind> installed() {
         bootstrap();
