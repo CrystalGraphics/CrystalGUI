@@ -7699,12 +7699,6 @@ com/crystalgui/fs/provider/NioFileEventSource
   method public drain ()Ljava/util/List;
   method public watchedDirectories ()I
   method public,static open (Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;)Lcom/crystalgui/fs/provider/CgFileEvent$Source;
-com/crystalgui/fs/server/OperatorsMayWrite
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/fs/server/WorkspacePermission
-  method public <init> (Lcom/crystalgui/fs/server/WorkspaceRoles;)V
-  method public allows (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/project/WorkspaceProject;Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/server/WorkspaceOperation;)Z
 com/crystalgui/fs/server/RecentOperations
   access public,final
   extends java/lang/Object
@@ -7734,6 +7728,7 @@ com/crystalgui/fs/server/ServerWorkspaceHost
   access public,final
   extends java/lang/Object
   field public,static,final INSTANCE Lcom/crystalgui/fs/server/ServerWorkspaceHost;
+  field public,static,final WRITE Lcom/crystalgraphics/net/CgPermission;
   implements com/crystalgui/fs/server/WorkspaceHost$Host
   method public actorFor (Ljava/lang/Object;)Lcom/crystalgui/fs/server/WorkspaceActor;
   method public permission ()Lcom/crystalgui/fs/server/WorkspacePermission;
@@ -7878,11 +7873,6 @@ com/crystalgui/fs/server/WorkspacePresence
   method public version ()I
   method public whoElseHasOpen (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
   method public whoElseIsEditing (Lcom/crystalgui/fs/server/WorkspaceActor;Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
-com/crystalgui/fs/server/WorkspaceRoles
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract isOperator (Ljava/lang/String;)Z
-  method public,abstract isOwner (Ljava/lang/String;)Z
 com/crystalgui/fs/server/WorkspaceService
   access public,final
   extends java/lang/Object

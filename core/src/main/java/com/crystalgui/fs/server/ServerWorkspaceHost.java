@@ -6,12 +6,12 @@ import java.nio.file.Path;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.net.CgPeer;
+import com.crystalgraphics.net.CgPermission;
 import com.crystalgraphics.platform.service.CgServers;
-import com.crystalgraphics.platform.world.CgPlayers;
 
 /**
  * {@link WorkspaceHost.Host} over the running server: where its workspace is, who is asking and what they may do,
- * all from CrystalGraphics' {@link CgServers} and {@link CgPlayers}, so no platform host answers for it.
+ * all from CrystalGraphics' {@link CgServers} and {@link CgPeer}, so no platform host answers for it.
  *
  * <pre>{@code
  * WorkspaceHost workspace = new WorkspaceHost(WorkspaceHost.DEFAULT_PROJECT_ID, "Workspace", ServerWorkspaceHost.INSTANCE);
@@ -33,17 +33,15 @@ public final class ServerWorkspaceHost implements WorkspaceHost.Host {
     /** The one project a server serves; the leaf keeps the directory's old name. */
     private static final String PROJECT_DIR = "workspace";
 
-    private static final WorkspacePermission PERMISSION = new OperatorsMayWrite(new WorkspaceRoles() {
-        @Override
-        public boolean isOwner(String actorId) {
-            return CgPlayers.isOwner(actorId);
-        }
+    /**
+     * Changing the server's workspace: operators and the single-player world's owner (whose world may have cheats off),
+     * unless a permission mod says otherwise. Everyone connected reads it, as a datapack.
+     */
+    public static final CgPermission WRITE = CgPermission.define("crystalgui:workspace.write")
+            .defaultsTo(CgPermission.OPERATORS).describedAs("Change files in the server's workspace").build();
 
-        @Override
-        public boolean isOperator(String actorId) {
-            return CgPlayers.isOperator(actorId);
-        }
-    });
+    private static final WorkspacePermission PERMISSION = (actor, project, path, operation) ->
+            operation == WorkspaceOperation.READ || actor instanceof PeerActor peer && WRITE.has(peer.peer());
 
     private ServerWorkspaceHost() {
     }
@@ -68,10 +66,19 @@ public final class ServerWorkspaceHost implements WorkspaceHost.Host {
                 : WorkspaceService.ScriptingPolicy.AUTHORIZED_ONLY;
     }
 
-    /** The name, which is what {@link OperatorsMayWrite} matches against the live player list and a log line reads. */
+    /** The connected player, named in the audit and the presence list by their name. */
     @Override
     public WorkspaceActor actorFor(Object peer) {
-        final String name = peer instanceof CgPeer ? ((CgPeer) peer).name() : String.valueOf(peer);
+        if (peer instanceof CgPeer player) return new PeerActor(player);
+        String name = String.valueOf(peer);
         return () -> name;
+    }
+
+    /** A connected player as the workspace's actor: what {@link #WRITE} is asked of. */
+    record PeerActor(CgPeer peer) implements WorkspaceActor {
+        @Override
+        public String id() {
+            return peer.name();
+        }
     }
 }

@@ -156,7 +156,7 @@ Costs to plan around: `checkAllTargets` a minute or two (stubbed); `serverSmoke`
 
 | Kind | Use when | How | Examples |
 |---|---|---|---|
-| **Interface handed to a core object** | core constructs the thing that needs the answer | loader implements it, passes it in | `fs.server.WorkspaceRoles` |
+| **Interface handed to a core object** | core constructs the thing that needs the answer | loader implements it, passes it in | `fs.server.WorkspaceHost.Host` |
 | **`CgService` slot** (open) | optional, or read from many places; has a sensible do-nothing value | declare `CgService.of("crystalgui:x", X.NONE)` beside the contract; loader `CgPlatform.provide(SLOT, impl)`; readers `CgPlatform.get(SLOT)` | `CgNetworkChannel.SERVICE`, `CgGameClasses.HOST` |
 | **A static owner over a slot** (CrystalGraphics' shape) | a capability every host answers | a final class with a nested `Host`, its `NONE` and a `HOST` slot, read only through the owner's statics; each era provides it from its install (`platform/CLAUDE.md` § *The wiring standard*) | `CgModLoader`, `CgHostResources`, `CgInput`, `CgClipboard` |
 | **A lifecycle moment** | "when X happens in the game, run Y" | a `CgLifecycleListener` method, or `CgEngineLifecycle.onServerTick`/`onClientTick`, on `core`'s declared listeners; a moment CrystalGraphics does not fire yet is added there, fired by every era's host | `CgUiCommonLifecycle.onServerStarting`, `CgUiClientLifecycle.onPreInit` |
