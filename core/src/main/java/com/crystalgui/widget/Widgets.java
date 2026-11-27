@@ -55,6 +55,7 @@ import com.crystalgui.widget.display.SpanTrack;
 import com.crystalgui.widget.display.TimelineAxis;
 import com.crystalgui.widget.display.TimelineRuler;
 import com.crystalgui.widget.display.ProgressBar;
+import com.crystalgui.application.page.ScriptCanvas;
 import com.crystalgui.widget.composite.RadarChart;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
@@ -510,6 +511,8 @@ public final class Widgets implements NodeKinds {
                 KindInfo.named("Color Selector").glyph(GlyphRole.COLLECTION).inCategory(PICKERS)
                         .synonyms("colour", "picker", "hue").describedAs("Picks a color from a field, hue and alpha.")
                         .preview(WidgetSamples.colorSelector()));
+        // A PAGE SCRIPT'S DRAWING: hidden from the palette, since only a script draws one
+        UIElementRegistry.register(ScriptCanvas.NAME, ScriptCanvas::new, NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(RadarChart.NAME, RadarChart::new, RadarChart.CONTRACT,
                 KindInfo.named("Radar Chart").glyph(GlyphRole.COLLECTION).inCategory(DISPLAY)
                         .synonyms("spider", "chart", "stats").describedAs("Values on axes around a centre.")

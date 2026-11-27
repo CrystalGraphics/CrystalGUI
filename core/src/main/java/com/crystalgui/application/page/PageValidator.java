@@ -112,6 +112,8 @@ public final class PageValidator {
             names.addAll(ids);
             new Walk(asset, live, names, types, pages.keySet(), keys, problems).node(live.root(), Set.of(), "");
             for (String sheet : parsed.get(asset).stylesheets()) checkSheet(sheet, read, asset, problems);
+            JsonElement script = live.extras().get(live.root(), DocumentExtras.SCRIPT);
+            if (script != null) checkScript(script.getAsString(), read, asset, problems);
         }
         for (String sheet : kind.sheets()) checkSheet(sheet, read, kind.id(), problems);
         return problems;
@@ -131,6 +133,18 @@ public final class PageValidator {
     private static boolean sameNamespace(String a, String b) {
         int i = a.indexOf(':'), j = b.indexOf(':');
         return i > 0 && j > 0 && a.substring(0, i).equals(b.substring(0, j));
+    }
+
+    private static void checkScript(String script, Function<String, String> read, String asset, List<String> problems) {
+        if (!script.endsWith(".js") && !script.endsWith(".java")) {
+            problems.add(asset + ": the script '" + script + "' is neither .js nor .java");
+            return;
+        }
+        if (!sameNamespace(asset, script)) {
+            problems.add(asset + ": the script '" + script + "' is not of its document's namespace");
+            return;
+        }
+        if (read.apply(script.substring(script.indexOf(':') + 1)) == null) problems.add(asset + ": the script '" + script + "' is not there");
     }
 
     /** {@code mybank:ui/bank} to {@code ui/bank.cgui}, under its namespace's folder. */

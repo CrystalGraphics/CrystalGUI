@@ -3,6 +3,7 @@ package com.crystalgui.language.run.exec;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -12,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -202,6 +204,87 @@ public final class RefusedTypes {
         Type element = type;
         while (element.getSort() == Type.ARRAY) element = element.getElementType();
         if (element.getSort() == Type.OBJECT) add(names, element.getInternalName());
+    }
+
+    /**
+     * The members this script reaches that the policy refuses, as {@code owner.member}, in encounter order: the
+     * run-time half of a member rule, read from every method and field instruction and every bootstrap handle.
+     *
+     * <pre>{@code
+     * List<String> refused = RefusedTypes.membersIn(classes, policy::allowsMember, policy::allowsClass, hostLoader);
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A member is refused when its owner, or any supertype the policy admits, refuses it: a rule on
+     *       {@code java.util.List#add} holds on a call through {@code ArrayList}, and one on
+     *       {@code java.lang.Object#getClass} on every object.</li>
+     *   <li>A script's own class answers through the supertypes it declares.</li>
+     * </ul>
+     */
+    public static List<String> membersIn(Map<String, byte[]> classes, BiPredicate<String, String> allowsMember,
+                                         Predicate<String> allowsClass, ClassLoader host) {
+        Set<String> refused = new LinkedHashSet<>();
+        for (byte[] bytes : classes.values()) {
+            new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String member, String desc, boolean itf) {
+                            ask(owner, member);
+                        }
+
+                        @Override
+                        public void visitFieldInsn(int opcode, String owner, String member, String desc) {
+                            ask(owner, member);
+                        }
+
+                        @Override
+                        public void visitInvokeDynamicInsn(String member, String desc, Handle bootstrap, Object... args) {
+                            for (Object arg : args) if (arg instanceof Handle h) ask(h.getOwner(), h.getName());
+                        }
+
+                        private void ask(String owner, String member) {
+                            if (owner.startsWith("[")) return;
+                            for (String type : hierarchy(owner.replace('/', '.'), classes, host)) {
+                                if (allowsClass.test(type) && !allowsMember.test(type, member)) {
+                                    refused.add(owner.replace('/', '.') + "." + member);
+                                    return;
+                                }
+                            }
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_FRAMES);
+        }
+        return new ArrayList<>(refused);
+    }
+
+    // a type and its supertypes by binary name, Object last; a script's own read from its bytes
+    private static List<String> hierarchy(String type, Map<String, byte[]> own, ClassLoader host) {
+        List<String> out = new ArrayList<>();
+        collect(type, own, host, out);
+        if (!out.contains("java.lang.Object")) out.add("java.lang.Object");
+        return out;
+    }
+
+    private static void collect(String type, Map<String, byte[]> own, ClassLoader host, List<String> into) {
+        if (type == null || into.contains(type)) return;
+        into.add(type);
+        byte[] bytes = own.get(type);
+        if (bytes != null) {
+            ClassReader reader = new ClassReader(bytes);
+            if (reader.getSuperName() != null) collect(reader.getSuperName().replace('/', '.'), own, host, into);
+            for (String face : reader.getInterfaces()) collect(face.replace('/', '.'), own, host, into);
+            return;
+        }
+        try {
+            Class<?> found = Class.forName(type, false, host);
+            if (found.getSuperclass() != null) collect(found.getSuperclass().getName(), own, host, into);
+            for (Class<?> face : found.getInterfaces()) collect(face.getName(), own, host, into);
+        } catch (ClassNotFoundException | LinkageError unknown) {
+            // a type the host cannot load answers for itself alone; the type scan already asked about it
+        }
     }
 
     /** Internal name in, BINARY name out — the policy speaks the language a deployment writes. */

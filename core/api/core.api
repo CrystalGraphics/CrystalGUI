@@ -3200,6 +3200,7 @@ com/crystalgui/application/ApplicationKind
   method public perPlayer ()Ljava/util/List;
   method public presents ()Lcom/crystalgui/application/Presentation;
   method public requiresConnection ()Z
+  method public requiresScripts ()Z
   method public routes ()Lcom/crystalgui/application/nav/Routes;
   method public screen ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public settings ()Ljava/util/List;
@@ -3241,6 +3242,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public perPlayer (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public presents (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public preventPinning ()Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public requiresScripts ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public routes (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public screen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public settings ([Lcom/crystalgui/core/settings/Setting;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3569,6 +3571,40 @@ com/crystalgui/application/page/PageValidator
   extends java/lang/Object
   method public,static check (Lcom/crystalgui/application/ApplicationKind;Ljava/util/function/Function;)Ljava/util/List;
   method public,static documentPath (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/application/page/ScriptCanvas
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> ()V
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintedCount ()J
+  method public paintsDynamically ()Z
+  method public shapeCount ()I
+com/crystalgui/application/page/ScriptedPage
+  access public,final
+  extends java/lang/Object
+  field public,static,final CONSENT_PREFIX Ljava/lang/String;
+  implements com/crystalgui/application/page/script/api/Page
+  method public after (ILcom/crystalgui/application/page/script/api/Callback;)V
+  method public back ()V
+  method public call (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/application/page/script/api/Callback;)V
+  method public draw (Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Painter;)V
+  method public every (ILcom/crystalgui/application/page/script/api/Callback;)V
+  method public forward ()V
+  method public local (Ljava/lang/String;)Ljava/lang/Object;
+  method public local (Ljava/lang/String;Ljava/lang/Object;)V
+  method public log (Ljava/lang/Object;)V
+  method public number (Ljava/lang/String;)D
+  method public on (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Callback;)V
+  method public push (Ljava/lang/String;Ljava/util/Map;)V
+  method public send (Ljava/lang/String;Ljava/lang/Object;)V
+  method public set (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
+  method public slot (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+  method public sound (Ljava/lang/String;)V
+  method public state (Ljava/lang/String;)Ljava/lang/Object;
+  method public t (Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;
+  method public watch (Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Callback;)V
+  method public,static invocations ()J
 com/crystalgui/application/page/expr/Expr
   access public,final
   extends java/lang/Object
@@ -3618,6 +3654,96 @@ com/crystalgui/application/page/expr/ExprException
   method public <init> (Ljava/lang/String;ILjava/lang/String;)V
   method public code ()Ljava/lang/String;
   method public position ()I
+com/crystalgui/application/page/script/PageScripts
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract load (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Page;)Lcom/crystalgui/application/page/script/PageScripts$Loaded;
+  method public,abstract runs (Ljava/lang/String;)Z
+  method public,static forExtension (Ljava/lang/String;)Lcom/crystalgui/application/page/script/PageScripts;
+  method public,static installed ()Ljava/util/List;
+com/crystalgui/application/page/script/PageScripts$Failed
+  access public,final
+  extends java/lang/RuntimeException
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/application/page/script/PageScripts$Installed
+  access public,final
+  extends java/lang/Object
+com/crystalgui/application/page/script/PageScripts$Loaded
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract invoke (Lcom/crystalgui/application/page/script/api/Callback;Ljava/lang/Object;)V
+  method public,abstract stopped ()Z
+com/crystalgui/application/page/script/PageScripts$Refused
+  access public,final
+  extends java/lang/RuntimeException
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/application/page/script/PageScripts$Stopped
+  access public,final
+  extends java/lang/RuntimeException
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/application/page/script/ScriptBudget
+  access public,final
+  extends java/lang/Object
+  field public,static,final DEFAULT_BYTES J
+  field public,static,final DEFAULT_STEPS J
+  field public,static,final MAX_ITEMS I
+  method public,static checkpoint ()V
+  method public,static enter (JJ)Lcom/crystalgui/application/page/script/ScriptBudget$Entry;
+  method public,static items (I)I
+  method public,static measured ()Z
+com/crystalgui/application/page/script/ScriptBudget$Entry
+  access public,final
+  extends java/lang/Object
+  implements java/lang/AutoCloseable
+  method public close ()V
+com/crystalgui/application/page/script/ScriptBudget$Exceeded
+  access public,final
+  extends java/lang/Error
+com/crystalgui/application/page/script/api/Callback
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract run (Ljava/lang/Object;)V
+com/crystalgui/application/page/script/api/Canvas
+  access public,abstract,interface
+  extends java/lang/Object
+  field public,static,final MAX_ITEMS I
+  method public,abstract circle (DDDI)V
+  method public,abstract height ()D
+  method public,abstract line (DDDDDI)V
+  method public,abstract rect (DDDDI)V
+  method public,abstract roundRect (DDDDDI)V
+  method public,abstract text (DDLjava/lang/String;I)V
+  method public,abstract width ()D
+com/crystalgui/application/page/script/api/Page
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract after (ILcom/crystalgui/application/page/script/api/Callback;)V
+  method public,abstract back ()V
+  method public,abstract call (Ljava/lang/String;Ljava/lang/Object;Lcom/crystalgui/application/page/script/api/Callback;)V
+  method public,abstract draw (Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Painter;)V
+  method public,abstract every (ILcom/crystalgui/application/page/script/api/Callback;)V
+  method public,abstract forward ()V
+  method public,abstract local (Ljava/lang/String;)Ljava/lang/Object;
+  method public,abstract local (Ljava/lang/String;Ljava/lang/Object;)V
+  method public,abstract log (Ljava/lang/Object;)V
+  method public,abstract number (Ljava/lang/String;)D
+  method public,abstract on (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Callback;)V
+  method public,abstract push (Ljava/lang/String;Ljava/util/Map;)V
+  method public,abstract send (Ljava/lang/String;Ljava/lang/Object;)V
+  method public,abstract set (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
+  method public,abstract slot (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
+  method public,abstract sound (Ljava/lang/String;)V
+  method public,abstract state (Ljava/lang/String;)Ljava/lang/Object;
+  method public,abstract t (Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;
+  method public,abstract watch (Ljava/lang/String;Lcom/crystalgui/application/page/script/api/Callback;)V
+com/crystalgui/application/page/script/api/PageScript
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract start (Lcom/crystalgui/application/page/script/api/Page;)V
+com/crystalgui/application/page/script/api/Painter
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract paint (Lcom/crystalgui/application/page/script/api/Canvas;)V
 com/crystalgui/application/session/AppSession
   access public,final
   extends java/lang/Object
@@ -8433,6 +8559,11 @@ com/crystalgui/gauntlet/OpenCloseTest
   extends com/crystalgui/gauntlet/DesktopRun
   field public,static,final ID Ljava/lang/String;
   method public <init> ()V
+com/crystalgui/gauntlet/PageScriptsTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/gauntlet/RecipeViewersTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
@@ -9140,6 +9271,7 @@ com/crystalgui/net/mirror/DocumentExtras
   field public,static,final ON Ljava/lang/String;
   field public,static,final OVERRIDES Ljava/lang/String;
   field public,static,final PARAMS Ljava/lang/String;
+  field public,static,final SCRIPT Ljava/lang/String;
   field public,static,final WHEN Ljava/lang/String;
   method public <init> ()V
   method public clear ()V

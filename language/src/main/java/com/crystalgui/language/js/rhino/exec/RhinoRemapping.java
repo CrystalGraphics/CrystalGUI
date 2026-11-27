@@ -15,6 +15,8 @@ import javax.annotation.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * Makes a script's readable member names reach the runtime names a class declares.
@@ -54,17 +56,41 @@ final class RhinoRemapping {
 
     /** A wrap factory that maps member names, or Rhino's own when nothing is mapped. */
     static WrapFactory factoryFor(@Nullable MemberNameMapper mapper, WrapFactory fallback) {
-        if (mapper == null || mapper == MemberNameMapper.IDENTITY) return fallback;
-        return new MappingWrapFactory(mapper, fallback);
+        return factoryFor(mapper, null, fallback);
+    }
+
+    /** A wrap factory that maps member names and refuses members by {@code rules}; Rhino's own with neither. */
+    static WrapFactory factoryFor(@Nullable MemberNameMapper mapper, @Nullable MemberRules rules, WrapFactory fallback) {
+        boolean maps = mapper != null && mapper != MemberNameMapper.IDENTITY;
+        if (!maps && rules == null) return fallback;
+        return new MappingWrapFactory(maps ? mapper : MemberNameMapper.IDENTITY, rules, fallback);
+    }
+
+    /**
+     * A policy's member rules, as the run time asks them: a member is refused when its class, or any supertype the
+     * policy admits, refuses it. {@code Object} counts, so a rule on {@code getClass} holds on every object.
+     */
+    record MemberRules(BiPredicate<String, String> allowsMember, Predicate<String> allowsClass) {
+
+        boolean refuses(@Nullable Class<?> owner, String member) {
+            if (owner == null) return false;
+            for (Class<?> at : hierarchyOf(owner)) {
+                if (allowsClass.test(at.getName()) && !allowsMember.test(at.getName(), member)) return true;
+            }
+            return allowsClass.test("java.lang.Object") && !allowsMember.test("java.lang.Object", member);
+        }
     }
 
     /** @see #factoryFor */
     private static final class MappingWrapFactory extends WrapFactory {
 
         private final MemberNameMapper mapper;
+        @Nullable
+        private final MemberRules rules;
 
-        MappingWrapFactory(MemberNameMapper mapper, WrapFactory fallback) {
+        MappingWrapFactory(MemberNameMapper mapper, @Nullable MemberRules rules, WrapFactory fallback) {
             this.mapper = mapper;
+            this.rules = rules;
             // JAVA STRINGS STAY JAVASCRIPT STRINGS -- the setting RhinoExecutor relies on, copied from the
             // factory being replaced rather than assumed, so a change there reaches here.
             setJavaPrimitiveWrap(fallback.isJavaPrimitiveWrap());
@@ -85,21 +111,29 @@ final class RhinoRemapping {
          */
         @Override
         public Object wrap(Context cx, Scriptable scope, Object obj, Class<?> staticType) {
-            return mapped(super.wrap(cx, scope, obj, staticType), mapper);
+            return mapped(super.wrap(cx, scope, obj, staticType), mapper, rules);
         }
 
         @Override
         public Scriptable wrapAsJavaObject(Context cx, Scriptable scope, Object javaObject,
                                            Class<?> staticType) {
             Scriptable wrapped = super.wrapAsJavaObject(cx, scope, javaObject, staticType);
-            Object membrane = mapped(wrapped, mapper);
+            Object membrane = mapped(wrapped, mapper, rules);
+            return membrane instanceof Scriptable ? (Scriptable) membrane : wrapped;
+        }
+
+        /** What {@code new SomeClass()} hands back: its own hook, which bypasses {@code wrap} in both bands. */
+        @Override
+        public Scriptable wrapNewObject(Context cx, Scriptable scope, Object obj) {
+            Scriptable wrapped = super.wrapNewObject(cx, scope, obj);
+            Object membrane = mapped(wrapped, mapper, rules);
             return membrane instanceof Scriptable ? (Scriptable) membrane : wrapped;
         }
 
         @Override
         public Scriptable wrapJavaClass(Context cx, Scriptable scope, Class<?> javaClass) {
             Scriptable wrapped = super.wrapJavaClass(cx, scope, javaClass);
-            Object membrane = mapped(wrapped, mapper);
+            Object membrane = mapped(wrapped, mapper, rules);
             return membrane instanceof Scriptable ? (Scriptable) membrane : wrapped;
         }
     }
@@ -110,7 +144,7 @@ final class RhinoRemapping {
      * <p><b>An array is left alone.</b> {@code NativeJavaArray} is a wrapper too, and putting a membrane in
      * front of one would intercept its indexing in order to rename members an array does not have.</p>
      */
-    private static Object mapped(Object wrapped, MemberNameMapper mapper) {
+    private static Object mapped(Object wrapped, MemberNameMapper mapper, @Nullable MemberRules rules) {
         if (wrapped instanceof MappedMembers) return wrapped;
         if (wrapped instanceof NativeJavaArray) return wrapped;
         if (!(wrapped instanceof Scriptable) || !(wrapped instanceof Wrapper)) return wrapped;
@@ -118,9 +152,9 @@ final class RhinoRemapping {
         // was only a Scriptable made every constructor in every script fail with "is not a function" -- so
         // the callable half is forwarded too, rather than statics being left unmapped to avoid the problem.
         if (wrapped instanceof Function) {
-            return new MappedFunction((Function) wrapped, (Wrapper) wrapped, mapper);
+            return new MappedFunction((Function) wrapped, (Wrapper) wrapped, mapper, rules);
         }
-        return new MappedMembers((Scriptable) wrapped, (Wrapper) wrapped, mapper);
+        return new MappedMembers((Scriptable) wrapped, (Wrapper) wrapped, mapper, rules);
     }
 
     /**
@@ -137,11 +171,23 @@ final class RhinoRemapping {
         private final Scriptable delegate;
         private final Wrapper wrapper;
         private final MemberNameMapper mapper;
+        @Nullable
+        private final MemberRules rules;
 
-        MappedMembers(Scriptable delegate, Wrapper wrapper, MemberNameMapper mapper) {
+        MappedMembers(Scriptable delegate, Wrapper wrapper, MemberNameMapper mapper, @Nullable MemberRules rules) {
             this.delegate = delegate;
             this.wrapper = wrapper;
             this.mapper = mapper;
+            this.rules = rules;
+        }
+
+        // THE RUN-TIME HALF OF A MEMBER RULE: asked of the name that resolved, as the script reaches it
+        private Object checked(Object found, String name) {
+            if (found != Scriptable.NOT_FOUND && rules != null && rules.refuses(owner(), name)) {
+                throw Context.reportRuntimeError("the member " + owner().getName() + "." + name
+                        + " is not reachable from a script under this deployment's ScriptPolicy");
+            }
+            return found;
         }
 
         // ── Symbol-keyed properties, forwarded ──────────────────────────────────────────────────
@@ -194,9 +240,9 @@ final class RhinoRemapping {
             // unobfuscated build, or a mapping out of date in the harmless direction -- must not be shadowed
             // by a translation, and it is also the fast path for every unmapped lookup.
             Object direct = delegate.get(name, delegate);
-            if (direct != Scriptable.NOT_FOUND) return direct;
+            if (direct != Scriptable.NOT_FOUND) return checked(direct, name);
             String runtime = translate(mapper, owner(), name);
-            return runtime == null ? Scriptable.NOT_FOUND : delegate.get(runtime, delegate);
+            return runtime == null ? Scriptable.NOT_FOUND : checked(delegate.get(runtime, delegate), runtime);
         }
 
         @Override
@@ -209,10 +255,12 @@ final class RhinoRemapping {
         @Override
         public void put(String name, Scriptable start, Object value) {
             if (delegate.has(name, delegate)) {
+                checked(Boolean.TRUE, name);
                 delegate.put(name, delegate, value);
                 return;
             }
             String runtime = translate(mapper, owner(), name);
+            checked(Boolean.TRUE, runtime == null ? name : runtime);
             delegate.put(runtime == null ? name : runtime, delegate, value);
         }
 
@@ -329,8 +377,8 @@ final class RhinoRemapping {
 
         private final Function delegate;
 
-        MappedFunction(Function delegate, Wrapper wrapper, MemberNameMapper mapper) {
-            super(delegate, wrapper, mapper);
+        MappedFunction(Function delegate, Wrapper wrapper, MemberNameMapper mapper, @Nullable MemberRules rules) {
+            super(delegate, wrapper, mapper, rules);
             this.delegate = delegate;
         }
 

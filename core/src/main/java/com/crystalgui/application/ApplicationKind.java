@@ -117,6 +117,7 @@ public final class ApplicationKind {
     @Nullable
     private final Opener opener;
     private final boolean offered;
+    private final boolean requiresScripts;
     @Nullable
     private final String fromServer;
 
@@ -149,6 +150,7 @@ public final class ApplicationKind {
         this.sheets = List.copyOf(b.sheets);
         this.opener = b.opener;
         this.offered = b.offered;
+        this.requiresScripts = b.requiresScripts;
         this.fromServer = b.fromServer;
     }
 
@@ -341,6 +343,11 @@ public final class ApplicationKind {
     @Nullable
     public Opener opener() {
         return opener;
+    }
+
+    /** Whether its pages cannot work without their scripts. @see Builder#requiresScripts */
+    public boolean requiresScripts() {
+        return requiresScripts;
     }
 
     /** Whether every player's launcher lists it, a client without its mod included. @see Builder#offered */
@@ -607,6 +614,7 @@ public final class ApplicationKind {
         @Nullable
         private Opener opener;
         private boolean offered;
+        private boolean requiresScripts;
         @Nullable
         private String fromServer;
         private float compactBelow;
@@ -757,6 +765,16 @@ public final class ApplicationKind {
          */
         public Builder openedBy(Opener opener) {
             this.opener = Objects.requireNonNull(opener, "opener");
+            return this;
+        }
+
+        /**
+         * Its pages cannot work without their scripts: a client that cannot run them (no language mod, or a player who
+         * declined the server's scripts) answers {@code UNSUPPORTED} rather than showing the pages without them. A kind
+         * without it shows them without, and says so.
+         */
+        public Builder requiresScripts() {
+            this.requiresScripts = true;
             return this;
         }
 

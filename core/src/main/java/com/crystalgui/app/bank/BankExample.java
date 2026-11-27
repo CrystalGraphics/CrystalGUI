@@ -61,7 +61,7 @@ public final class BankExample {
 
     private static final Path FOLDER;
     private static final String[] FILES = {"ui/bank.cgui", "ui/history.cgui", "ui/styles/bank.css",
-            "lang/en_us.json", "lang/de_de.json"};
+            "lang/en_us.json", "lang/de_de.json", "ui/scripts/interest.js", "ui/scripts/Chart.java.src"};
 
     static {
         FOLDER = unpack();
@@ -138,7 +138,8 @@ public final class BankExample {
             for (String file : FILES) {
                 try (InputStream in = BankExample.class.getResourceAsStream("/examples/bank/" + file)) {
                     if (in == null) throw new IllegalStateException("the bank's " + file + " is missing from the jar");
-                    Path to = folder.resolve(file);
+                    // A JAVA SCRIPT SHIPS AS .java.src: the build keeps .java files out of the jar's resources
+                    Path to = folder.resolve(file.endsWith(".java.src") ? file.substring(0, file.length() - 4) : file);
                     Files.createDirectories(to.getParent());
                     Files.copy(in, to);
                 }

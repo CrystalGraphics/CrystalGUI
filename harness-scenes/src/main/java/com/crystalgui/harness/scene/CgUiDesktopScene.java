@@ -97,6 +97,9 @@ import com.crystalgui.style.theme.UiThemeManager;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.data.Transform2D;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.page.ScriptedPage;
+import com.crystalgui.core.settings.Preferences;
 import org.joml.Vector2f;
 
 
@@ -373,7 +376,12 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         // The Frame Profiler open for the whole run, live: what its own refresh costs a frame being profiled.
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
         // The bank, an application from a server's files, on its fixture: no server behind it
-        if (Boolean.getBoolean("crystalgui.harness.desktop.bank")) BankExample.openFixture(desktop.applications(), CgUiScreen.workspace());
+        if (Boolean.getBoolean("crystalgui.harness.desktop.bank") || BANK_CANVAS) {
+            // THE PROBE'S RUN IS ITS OWN: the server's scripts allowed for it, as a player who said yes
+            if (BANK_CANVAS) Preferences.update(p -> p.with(ScriptedPage.CONSENT_PREFIX + BankExample.NAMESPACE, "allow"));
+            Application bank = BankExample.openFixture(desktop.applications(), CgUiScreen.workspace());
+            if (BANK_CANVAS && bank != null) bankCanvas = new BankCanvasProbe(desktop.applications(), bank);
+        }
         // A SIZE THIS SCENE CHOOSES, over whatever the arrangement record says: the whole exercise here
         // is watching the editor share a desktop, so it starts small enough to see the other windows.
         DesktopApplicationHost.mainOf(editor).moveTo(600, 110).resizeTo(1200, 800);
@@ -592,7 +600,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private boolean probing() {
         return traceCost != null || hoverSweep != null || closeWhenClean || graphCost != null || PROFILER_SHOT
-                || MINIMISE_SHOT;
+                || MINIMISE_SHOT || bankCanvas != null;
     }
 
     private void afterFrame(HarnessContext ctx, FrameInfo frame, long workStart) {
@@ -610,7 +618,13 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (graphCost != null && graphCost.frame()) graphCostDone = true;
         if (PROFILER_SHOT) driveProfilerShot(ctx, frame.getFrameNumber());
         if (MINIMISE_SHOT) driveMinimiseShot(ctx);
+        if (bankCanvas != null && bankCanvas.frame()) bankCanvas = null;
     }
+
+    /** {@code -Dcrystalgui.harness.desktop.bank.canvas=true}: the bank's scripted chart measured. @see BankCanvasProbe */
+    private static final boolean BANK_CANVAS = Boolean.getBoolean("crystalgui.harness.desktop.bank.canvas");
+    @Nullable
+    private BankCanvasProbe bankCanvas;
 
     /**
      * {@code -Dcrystalgui.harness.desktop.presentAgain=true}: from frame 61 every odd frame paints nothing and shows the

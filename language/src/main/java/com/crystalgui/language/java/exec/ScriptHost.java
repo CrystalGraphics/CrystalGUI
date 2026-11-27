@@ -498,6 +498,8 @@ public final class ScriptHost implements ScriptRuntime {
         ScriptPolicy current = JavaLanguage.policy();
         if (!current.allowsEverything()) {
             List<String> refused = RefusedTypes.in(instrumented, current::allowsClass);
+            // AND EVERY MEMBER IT CALLS: a rule on one member of an allowed class holds here, ahead of time
+            refused.addAll(RefusedTypes.membersIn(instrumented, current::allowsMember, current::allowsClass, hostLoader));
             if (!refused.isEmpty()) {
                 // RECORDED AS A RUN THAT FAILED, before the throw. `RunPanel` decides between its empty
                 // state and the console from `RunSessions.isEmpty()`, and an empty listing DETACHES the

@@ -219,6 +219,10 @@ dependencies {
     // way and for the same reason.
     testImplementation("com.crystalgraphics:platform:1.0.0")
     testImplementation("com.crystalgraphics:core:1.0.0")
+    // CORE'S WIDGETS IN A TEST that opens a page: their plug-in names JOML and Taffy, which core takes compileOnly
+    testImplementation("org.joml:joml:${rootProject.properties["jomlVersion"]}")
+    testImplementation(project(":taffy"))
+    testImplementation("org.yaml:snakeyaml:2.7")
 
     // @Nullable, the same way `core/` gets it and for the same reason -- javax.annotation is not on the
     // module path from JDK 11. **compileOnly is the mitigation, not an oversight**: the package only

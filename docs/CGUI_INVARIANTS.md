@@ -397,6 +397,22 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **The engine loader is the context loader only for calls into the engine**, up to `initStandardObjects`, never for the script's own run | every `ServiceLoader` in the application resolves against the engine |
 | **A completion fallback fires on no type**, never an empty member list | a string offers the last run's globals as members |
 
+## A server's page scripts
+
+The user, 2026-11-27: *"No matter how trusted a server is, it must NEVER play around with a client's machine beyond the
+current active game. No files, no OS or filesystem interactions and definitely no network. Only network allowed is the
+already established CG/CGUI wires."*
+
+| Invariant | Consequence if violated |
+|---|---|
+| **A server's script reaches only its page** (`Page`): no file, path, process, environment value, socket or URL; no clipboard, chat, command, movement or inventory; no other application, the desktop or a game screen; nothing stored on the client. Its only network is its application's own commands and calls | a server reaches past the game into the player's machine |
+| **A server's JavaScript holds no Java object**: the facade crosses as plain values and opaque function handles (`RhinoPageScripts`), the class shutter refuses every class | a host object is callable in every public member, whatever a member rule says |
+| **A server's Java is source compiled on the client**, refused unless every type and member it names is on `ServerJava.POLICY`, and safe in every member that leaves reachable; never bytes | a reach the allowlist does not list runs, or bytes no scan read are loaded |
+| **A script's stop is a per-call budget, never the thread's interrupt**, and a handler typed `Throwable` or `Error` is refused | the application's own thread is interrupted, or a script swallows its stop |
+| **No method of a script object runs but through `PageScripts.Loaded.invoke`** (a painter inside the call that asked for it) | a script's `hashCode` or `toString` runs outside its budget |
+| **Consent is asked by the engine's own notice**, never by a document, and kept in `Preferences` (`scripts.server.<namespace>`) | a server's page imitates the consent and records a yes |
+| **A built-in that walks or makes memory in one native step is checked before it runs** (`Checked`); a lazy string flattened in one step is caught only as the call returns, after its one allocation | one call fills the heap or holds the thread with no instruction counted |
+
 ## Building, packaging and the loaders
 
 | Invariant | Consequence if violated |

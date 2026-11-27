@@ -39,6 +39,9 @@ import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.template.UiTemplates;
 import java.nio.file.Path;
 import java.util.Iterator;
+import com.crystalgui.application.page.ScriptedPage;
+import com.crystalgui.application.page.script.PageScripts;
+import com.crystalgui.core.settings.Preferences;
 
 /**
  * The applications a server opened on this client, over one connection: each opened in its runtime, its states bound as
@@ -174,6 +177,13 @@ public final class ClientSessions {
             failAsk(open.asked(), CloseReason.UNSUPPORTED.name(), "this client has no " + open.kind());
             return;
         }
+        if (kind.requiresScripts() && !scriptsRun(kind)) {
+            unsupported++;
+            String why = "this client cannot run " + kind.id() + "'s scripts";
+            SessionWire.CLOSE.send(connection, new SessionWire.Close(open.session(), 0, CloseReason.UNSUPPORTED.name(), why));
+            failAsk(open.asked(), CloseReason.UNSUPPORTED.name(), why);
+            return;
+        }
         Session again = sessions.get(open.session());
         if (again != null && again.app != null) {
             // a state made again on the server (a model's object ends while hidden): bound anew by its new id
@@ -234,6 +244,14 @@ public final class ClientSessions {
         here.host().execute(() -> {
             if (here.applications().running().contains(app)) here.host().close(app);
         });
+    }
+
+    /** Whether this client runs {@code kind}'s scripts: an engine for them, and for a server's, no refusal of its player. */
+    private static boolean scriptsRun(ApplicationKind kind) {
+        if (PageScripts.installed().isEmpty()) return false;
+        String server = kind.fromServer();
+        return server == null || !"deny".equals(Preferences.current()
+                .raw(ScriptedPage.CONSENT_PREFIX + server));
     }
 
     // ── A server's kinds, from its files ────────────────────────────────────────────────────────

@@ -62,7 +62,10 @@ public final class DocumentExtras<T> {
      * <p>The last two are not the builder's: {@link #PARAMS} and {@link #OVERRIDES} are read by the
      * loader, so {@code UiTemplate.inflate} collects them even though it strips the first three.</p>
      */
-    static final String[] KEYS = {PARAMS, OVERRIDES, BIND, ON, EACH, KEY, WHEN, DESIGN};
+    /** On a document's root: its script, an asset id ({@code "mybank:ui/scripts/interest.js"}). */
+    public static final String SCRIPT = "script";
+
+    static final String[] KEYS = {PARAMS, OVERRIDES, BIND, ON, EACH, KEY, WHEN, SCRIPT, DESIGN};
 
     private final Map<UIElement, Map<String, T>> byNode = new IdentityHashMap<>();
 

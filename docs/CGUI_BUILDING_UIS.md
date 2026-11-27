@@ -515,6 +515,53 @@ plain tree in for the state, for a harness scene or a test; what the page sends 
 `-Dcrystalgui.pages.liveReload=true` redraws an open page when its document is saved (on a dev server, as its source
 changes): what the player typed is kept, everything else is the new document's.
 
+### Scripts, where an expression is not enough
+
+A document's root names a script (`"script": "mybank:ui/scripts/interest.js"`); it runs on the player's client with no
+round trip, over the page it belongs to and nothing else. JavaScript and Java see the same page:
+
+```js
+// interest.js
+function update() {
+    var rate = Number(page.slot('rate', 'value')) || 0;
+    page.set('interest', 'text', page.t('mybank.interest', Math.round(page.number('gold') * rate / 100)));
+}
+page.on('rate', 'text', update);
+page.watch('gold', update);
+update();
+```
+
+```java
+// Chart.java: one public class, the file's name, implementing PageScript
+public class Chart implements PageScript {
+    public void start(Page page) {
+        page.watch("history", lines -> page.draw("chart", c -> c.rect(0, 0, c.width(), c.height(), 0xFF15151A)));
+    }
+}
+```
+
+| `page.` | Does |
+|---|---|
+| `slot(id, slot)`, `set(id, slot, value)` | a widget's contract slot, or `disabled`, `visible`, `label` |
+| `state(key)`, `number(key)`, `local(name[, value])` | the application's state as the client has it; the page's own values |
+| `on(id, event, fn)`, `watch(name, fn)` | a widget's event; a state key or page value changing |
+| `send(command, value)`, `call(name, value, fn)` | the application's own commands and calls, the only network a script has |
+| `push(page, values)`, `back()`, `forward()` | navigation |
+| `after(ticks, fn)`, `every(ticks, fn)` | timers at the game's tick rate, ended with the page |
+| `draw(canvasId, painter)` | a `canvas` element drawn when the script asks, kept and replayed between draws |
+| `t(key, args…)`, `sound(id)`, `log(line)` | the player's text, an engine sound, a log line |
+
+**What a script can never do**, whoever the server is: read or write a file, start a process, open a socket or a link,
+read the clipboard, talk in chat, run a command, move the player, touch another application or store anything on the
+client. In JavaScript no Java class is reachable at all; in Java the source is compiled on the client and refused unless
+it names only the page's own types, the language's basics and the collections a page needs (`ServerJava`). Every call
+into a script runs under a budget of steps and memory; one over it stops the script for the session and the player is
+told.
+
+**Where it runs**: only with the language mod on the client, and for a server's script only once the player allowed that
+server's scripts (the engine asks once). Without either, the page shows without its script and says so; a kind that
+cannot work without (`.requiresScripts()`) is refused instead.
+
 ## 5. Reacting to the user
 
 ### What `io.on` takes

@@ -327,6 +327,7 @@ What lets a client without a mod run its application ([`CGUI_BUILDING_UIS.md` §
 | A page is `Routes.page(name, documentAsset)`: `DocumentPage.build` inflates it live (`UiTemplate.inflateLive`) and wires `bind`, `on`, `each` and `when` over the application's `Replica`s; after that it is an ordinary element (`DocumentPagesAreOrdinaryTest`) | `application.page` |
 | A remount after the source changed keeps a kind still declared and drops its documents; under `crystalgui.pages.liveReload` a shown page redraws through the navigator's snapshot, keeping slots the player changed | `ClientSessions.mounted`, `DocumentPage.redraw` |
 | The connection closes: every session ends, hidden ones too, and the server's kinds are taken away | `ClientSessions`, `CgServerMounts.onMounts` |
+| A document's root `script` (kind `script`, `.js` or `.java` source) runs through `PageScripts`, an SPI the language mod provides (`LanguagePageScripts`): over a `Page` facade (`ScriptedPage`), on the application's sequence, each call under a budget, only with the player's consent for the server | `application.page.script`, `language.page` |
 
 - **On the wire a codec field is a `CgPlainOps` tree**, so a client decodes a value it has no class for; a page's
   action turns its plain value into the command's codec (`CgNetCommand.codec()`, `CgNetCall.args()`).

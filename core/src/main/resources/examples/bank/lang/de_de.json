@@ -8,5 +8,6 @@
   "cguibank.entries": "%s Einträge",
   "cguibank.back": "Zurück",
   "cguibank.not_carrying": "Du trägst keine %s Gold bei dir",
-  "cguibank.not_enough": "Dein Guthaben liegt unter %s Gold"
+  "cguibank.not_enough": "Dein Guthaben liegt unter %s Gold",
+  "cguibank.interest": "Zinsen im Jahr: %s Gold"
 }

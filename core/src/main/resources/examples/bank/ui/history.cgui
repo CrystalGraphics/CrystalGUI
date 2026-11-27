@@ -4,19 +4,45 @@
     "kind": "element",
     "id": "ledger",
     "children": [
-      { "kind": "text", "id": "count", "bind": { "text": "t('cguibank.entries', size(history))" } },
+      {
+        "kind": "text",
+        "id": "count",
+        "bind": {
+          "text": "t('cguibank.entries', size(history))"
+        }
+      },
+      {
+        "kind": "canvas",
+        "id": "chart",
+        "style": {
+          "width": "240px",
+          "height": "80px"
+        }
+      },
       {
         "kind": "element",
         "id": "lines",
         "each": "line in history",
-        "children": [ { "kind": "text", "bind": { "text": "line" } } ]
+        "children": [
+          {
+            "kind": "text",
+            "bind": {
+              "text": "line"
+            }
+          }
+        ]
       },
       {
         "kind": "button",
         "id": "back",
-        "state": { "text": "@cguibank.back" },
-        "on": { "activate": "back()" }
+        "state": {
+          "text": "@cguibank.back"
+        },
+        "on": {
+          "activate": "back()"
+        }
       }
-    ]
+    ],
+    "script": "cguibank:ui/scripts/Chart.java"
   }
 }

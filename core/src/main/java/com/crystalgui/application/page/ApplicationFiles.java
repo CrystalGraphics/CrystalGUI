@@ -75,6 +75,8 @@ public final class ApplicationFiles {
         CgServerMounts.allowKind("page", path -> path.endsWith(".cgui"));
         CgServerMounts.allowKind("sheet", path -> path.endsWith(".css"));
         CgServerMounts.allowKind(KIND, path -> path.startsWith("application/") && path.endsWith(".json"));
+        // A PAGE'S SCRIPT: source only, never bytes; what runs it is the language mod's, behind its boundary
+        CgServerMounts.allowKind("script", path -> path.endsWith(".js") || path.endsWith(".java"));
         CgServerMounts.supports("cgui.format", UiTemplate.FORMAT);
         if (!LISTENING) {
             LISTENING = true;
@@ -145,6 +147,7 @@ public final class ApplicationFiles {
             out.add("window", window);
         }
         if (kind.offered()) out.addProperty("offered", true);
+        if (kind.requiresScripts()) out.addProperty("requiresScripts", true);
         JsonArray states = new JsonArray();
         for (StateKey<?> key : kind.states()) {
             JsonObject s = new JsonObject();
@@ -208,6 +211,7 @@ public final class ApplicationFiles {
             b.window(w -> w.size(window.get("width").getAsFloat(), window.get("height").getAsFloat()));
         }
         if (in.has("offered") && in.get("offered").getAsBoolean()) b.offered();
+        if (in.has("requiresScripts") && in.get("requiresScripts").getAsBoolean()) b.requiresScripts();
         for (JsonElement s : in.getAsJsonArray("states")) {
             JsonObject state = s.getAsJsonObject();
             String typeName = state.get("type").getAsString();

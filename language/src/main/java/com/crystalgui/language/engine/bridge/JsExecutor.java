@@ -1,5 +1,7 @@
 package com.crystalgui.language.engine.bridge;
 
+import javax.annotation.Nullable;
+import java.util.function.BiPredicate;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -89,6 +91,17 @@ public interface JsExecutor {
      * direction, so a per-run one could disagree with what the editor is showing.</p>
      */
     default void useMemberNames(MemberNameMapper mapper) {
+    }
+
+    /**
+     * Refuses, as a script reaches it, every member {@code allowsMember} refuses on a class {@code allowsClass}
+     * admits: the run-time half of a policy's member rules. Null for none.
+     *
+     * <pre>{@code
+     * executor.useMemberRules(policy::allowsMember, policy::allowsClass);
+     * }</pre>
+     */
+    default void useMemberRules(@Nullable BiPredicate<String, String> allowsMember, @Nullable Predicate<String> allowsClass) {
     }
 
     /**

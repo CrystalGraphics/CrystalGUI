@@ -60,7 +60,7 @@ import java.util.regex.PatternSyntaxException;
  * {@code java.utility.Thing}, and a nested class carries its outer name as a prefix so it matches the
  * enclosing entry for free.</p>
  *
- * <h3>Allow and deny compose; neither is a boundary</h3>
+ * <h3>Allow and deny compose; a denial is never a boundary</h3>
  *
  * <p>The original rule was "allowlist only", on the grounds that <b>a denylist is unsound the moment a new
  * class appears</b>. That is true and it is why a denylist may never be the thing a security claim rests
@@ -69,30 +69,38 @@ import java.util.regex.PatternSyntaxException;
  * usable slice of {@code java.*} — thousands of entries. <b>A control nobody will write is worse than a
  * leaky one that gets used.</b></p>
  *
- * <p><b>Not a security boundary.</b> A script runs in the game's own JVM, so a determined author has
- * reflection and the classloader; this stops accidents and casual reach, which is what the trust model — a
- * script is code the player installed — actually asks for.</p>
+ * <h3>Two postures</h3>
  *
- * <h3>What enforces which half, and where the gaps are</h3>
+ * <table>
+ *   <tr><th>posture</th><th>for</th><th>what it is</th></tr>
+ *   <tr><td><b>the guardrail</b></td><td>a player's own scripts: code the player installed</td>
+ *       <td>a policy a host writes, usually allowing much and denying {@link #UNSAFE}. It stops accidents and
+ *       casual reach; a determined author in the game's own JVM still has whatever the policy leaves
+ *       allowed</td></tr>
+ *   <tr><td><b>the boundary</b></td><td>a server's page scripts: code the player never chose</td>
+ *       <td>refused unless allowed, over a list where every allowed class is safe in every member it leaves
+ *       reachable (Java: {@code ServerJava.POLICY}; JavaScript: no class at all, the facade only). The security
+ *       claim rests on that list, never on a denial</td></tr>
+ * </table>
  *
- * <p>Stated because a control that is decided and not enforced looks exactly like one that is, and this
- * class answers questions that four different surfaces ask.</p>
+ * <h3>What enforces which half</h3>
  *
  * <table>
  *   <tr><th>surface</th><th>classes</th><th>members</th></tr>
- *   <tr><td>JS completion, hover, the type index</td><td>enforced</td><td><b>enforced</b></td></tr>
- *   <tr><td>JS at run time (Rhino's {@code ClassShutter})</td><td>enforced</td>
- *       <td><b>not yet</b> — needs the membrane, which today is installed only for name mapping</td></tr>
- *   <tr><td>Java ahead of time ({@code RefusedTypes}, the constant pool)</td><td>enforced</td>
- *       <td><b>not yet</b> — the pool carries {@code Methodref} owner and name, so it is reachable</td></tr>
+ *   <tr><td>JS completion, hover, the type index</td><td>enforced</td><td>enforced</td></tr>
+ *   <tr><td>JS at run time (Rhino's {@code ClassShutter}; the membrane)</td><td>enforced</td>
+ *       <td>enforced as the script reaches the member: refused when its class or any supertype the policy
+ *       admits refuses it</td></tr>
+ *   <tr><td>Java ahead of time ({@code RefusedTypes}: the constant pool, every method and field
+ *       instruction, every bootstrap handle)</td><td>enforced</td><td>enforced, the same rule over the
+ *       owner's hierarchy</td></tr>
  *   <tr><td>Java at run time ({@code ScriptClassLoader})</td><td>enforced</td>
- *       <td>not reachable — a loader is handed a class, never a call</td></tr>
+ *       <td>not reachable — a loader is handed a class, never a call; the scan above holds it</td></tr>
  * </table>
  *
- * <p>So a member rule today is a <b>guardrail in the editor</b>: it stops a member being offered, described
- * or completed, which is what stops it being reached by accident. It is not yet a run-time refusal, and
- * nothing here should be read as claiming it is. The class half is unchanged and is enforced everywhere it
- * was before.</p>
+ * <p>A member rule is therefore a run-time refusal in both languages. It is still never the thing the
+ * boundary's claim rests on: an object handed to Rhino is callable in every member the membrane passes, so a
+ * server's script is handed no Java object at all.</p>
  *
  * <h3>Writing one</h3>
  *

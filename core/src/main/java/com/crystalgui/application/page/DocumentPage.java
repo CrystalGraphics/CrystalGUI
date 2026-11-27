@@ -49,6 +49,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
+import java.util.Arrays;
 
 /**
  * A page laid out by a {@code .cgui} document, live: its {@code bind}, {@code on}, {@code each} and {@code when} over the
@@ -115,6 +116,8 @@ public final class DocumentPage {
     private final Map<UIElement, Signal.Action> widgetChanges = new IdentityHashMap<>();
     private final List<Binding> bindings = new ArrayList<>();
     private final List<Replica<?>> replicas = new ArrayList<>();
+    /** The page's own scope: names as its root's bindings read them. */
+    private Scope rootScope;
 
     private DocumentPage(AppContext app, String origin, UiTemplate.Live live, Map<String, Object> routeValues) {
         this.app = app;
@@ -134,9 +137,12 @@ public final class DocumentPage {
         DocumentPage page = new DocumentPage(app, documentAsset, template.inflateLive(Map.of()), routeValues);
         UIElement root = page.live.root();
         Scope scope = page.new Scope(null, List.of(root), Map.of());
+        page.rootScope = scope;
         page.wire(root, scope, page.bindings);
         page.captureAuthored(root);
         PAGES.put(root, page);
+        JsonElement script = page.live.extras().of(root).get(DocumentExtras.SCRIPT);
+        if (script != null) ScriptedPage.attach(page, root, script.getAsString());
         root.whileConnected(() -> {
             UIDocument doc = root.document();
             if (doc != null) {
@@ -232,6 +238,57 @@ public final class DocumentPage {
             WidgetContracts.readState(node, new CgStateMap<>(CgJsonOps.INSTANCE, apply));
         }
         for (Binding b : bindings) b.run();
+    }
+
+    // ── What a page's script reaches, through ScriptedPage ──────────────────────────────────────
+
+    AppContext app() {
+        return app;
+    }
+
+    @Nullable
+    String namespace() {
+        return namespace;
+    }
+
+    Scope rootScope() {
+        return rootScope;
+    }
+
+    List<Replica<?>> replicas() {
+        return replicas;
+    }
+
+    Property<Object> localValue(String name) {
+        return local(name);
+    }
+
+    void setSlotFor(UIElement node, State<?, ?> slot, @Nullable Object value) {
+        setSlot(node, slot, value);
+    }
+
+    static void labelOf(UIElement node, String label) {
+        LABELS.put(node, label);
+    }
+
+    /** A command by name, as {@code send(...)} in a document runs it; refused and counted where no state has it. */
+    void sendFor(String command, @Nullable Object value, UIElement control) {
+        runOne("send", Arrays.asList(command, value), rootScope, control);
+    }
+
+    /** A call by name; {@code answered} with its answer. */
+    void callFor(String name, @Nullable Object value, Consumer<Object> answered, UIElement control) {
+        for (Replica<?> r : replicas) {
+            CgNetCall<?, ?> found = r.type().call(name);
+            if (found == null) continue;
+            if (!r.present().get()) {
+                refuse(control, name + ": its state has not arrived");
+                return;
+            }
+            callTyped(r, found, value, answered, () -> { });
+            return;
+        }
+        refuse(control, "no call " + name);
     }
 
     /** Actions, commands and slots refused at run time since start: what the validator could not see. */

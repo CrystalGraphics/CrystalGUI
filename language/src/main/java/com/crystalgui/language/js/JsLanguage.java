@@ -28,6 +28,7 @@ import com.crystalgui.text.syntax.LanguageRegistry;
 import javax.annotation.Nullable;
 
 import java.util.Set;
+import java.util.function.BiPredicate;
 
 /**
  * Puts the JavaScript engine behind every {@code .js} document, and tells the Run panel it can run one —
@@ -138,6 +139,7 @@ public final class JsLanguage {
         // that registers twice -- must not end up with an analyser obeying allow-all.
         analyzer.restrictTo(policy::allowsClass);
         analyzer.restrictMembersTo(policy::allowsMember);
+        executor.useMemberRules(memberRulesOf(policy), policy::allowsClass);
         // AND THE COMPATIBILITY BAND REACHES A FRESHLY OPENED ANALYSER, for the reason the policy above
         // does: a host that set it before registering must not end up with an analyser warning about
         // nothing.
@@ -196,6 +198,13 @@ public final class JsLanguage {
             analyzer.restrictTo(policy::allowsClass);
             analyzer.restrictMembersTo(policy::allowsMember);
         }
+        if (executor != null) executor.useMemberRules(memberRulesOf(policy), policy::allowsClass);
+    }
+
+    // none for a policy that allows everything: the membrane stays off and costs nothing
+    @Nullable
+    private static BiPredicate<String, String> memberRulesOf(ScriptPolicy policy) {
+        return policy.allowsEverything() ? null : policy::allowsMember;
     }
 
     /** The policy every JavaScript surface obeys. */

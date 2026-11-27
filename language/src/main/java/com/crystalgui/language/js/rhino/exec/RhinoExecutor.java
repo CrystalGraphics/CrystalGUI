@@ -34,6 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.BiPredicate;
 
 /**
  * Rhino, running a script — the engine's side of the execution bridge.
@@ -110,7 +111,7 @@ public final class RhinoExecutor implements JsExecutor {
             // AND THE MEMBER NAMES A SCRIPT WRITES. Identity by default, in which case Rhino's own factory
             // is left in place -- an unmapped deployment runs the path it ran before remapping existed.
             // @see RhinoRemapping, and why this is not a patched JavaMembers
-            cx.setWrapFactory(RhinoRemapping.factoryFor(memberNames, cx.getWrapFactory()));
+            cx.setWrapFactory(RhinoRemapping.factoryFor(memberNames, memberRules, cx.getWrapFactory()));
             return cx;
         }
 
@@ -136,6 +137,15 @@ public final class RhinoExecutor implements JsExecutor {
     @Override
     public void useMemberNames(MemberNameMapper mapper) {
         memberNames = mapper == null ? MemberNameMapper.IDENTITY : mapper;
+    }
+
+    /** A policy's member rules, asked as a script reaches a member; null for none. Static, as the factory is. */
+    @Nullable
+    private static volatile RhinoRemapping.MemberRules memberRules;
+
+    @Override
+    public void useMemberRules(@Nullable BiPredicate<String, String> allowsMember, @Nullable Predicate<String> allowsClass) {
+        memberRules = allowsMember == null || allowsClass == null ? null : new RhinoRemapping.MemberRules(allowsMember, allowsClass);
     }
 
     // ── Compile ─────────────────────────────────────────────────────────────────────────────────
