@@ -105,7 +105,7 @@ public final class AppWindows {
         ClientRoot shown = client;
         // BUILT ON THE SHELL'S THREAD: what a frame connects belongs to the sequence that first used it.
         WindowFrame frame = document == null ? build(desktop, kind, null, null, spec)
-                : document.callShell(desktop.document(), () -> build(desktop, kind, document, shown, spec));
+                : document.callShell(desktop.home(), () -> build(desktop, kind, document, shown, spec));
         return AppWindow.of(frame, desktop, document, client);
     }
 
@@ -135,7 +135,7 @@ public final class AppWindows {
         if (spec.placed()) frame.moveTo(spec.left(), spec.top());
         desktop.addWindow(frame, spec.takesFocus());
         if (client != null) {
-            document.showPopupsIn(desktop.document());
+            document.showPopupsIn(desktop.home());
             document.windowOpened(frame);
             // ITS CLIENT GOES WITH IT: a window opened and closed over and over (a tool window, a torn-out tab) would
             // otherwise leave a root in the document per opening, laid out every frame for nothing.

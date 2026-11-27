@@ -1,5 +1,7 @@
 package com.crystalgui.application;
 
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.command.Command;
 import com.crystalgui.CrystalGuiPlugin;
 import com.crystalgui.CrystalGuiPlugins;
 
@@ -129,11 +131,33 @@ public final class ApplicationRegistry {
         }
         installed.add(kind);
         declareSettings(kind);
+        declareCommands(kind);
         if (autostarted) runAutostart(kind);
         onDidChange.emit();
         return () -> {
             if (installed.remove(kind)) onDidChange.emit();
         };
+    }
+
+    /**
+     * Its commands, in the process list: each runs on the application in scope, so a key, a menu row and a button all
+     * reach the instance they are pressed in.
+     */
+    private static void declareCommands(ApplicationKind kind) {
+        for (ApplicationKind.KindCommand declared : kind.commands()) {
+            Command command = Command.of(declared.id(), ApplicationKind.text(declared.label()))
+                    .enabledWhereData(data -> {
+                        AppContext app = data.get(AppContext.DATA_KEY);
+                        return app != null && app.kind() == kind
+                                && (declared.enabled() == null || declared.enabled().test(app));
+                    })
+                    .runWithData(data -> {
+                        AppContext app = data.get(AppContext.DATA_KEY);
+                        if (app != null && app.kind() == kind) declared.run().accept(app);
+                    });
+            if (declared.key() != null) command.binding(declared.key());
+            Commands.process().register(command);
+        }
     }
 
     /** Its settings on a page of their own under its title; a declaration is global, so a second runtime repeats it. */
@@ -318,7 +342,11 @@ public final class ApplicationRegistry {
             madeClient[0] = client;
             AppContext made = new AppContext(kind, runtime, scoped(kind, storage), cacheFor(kind, cacheRoot), client);
             madeContext[0] = made;
-            if (document != null) contexts.put(made, document);
+            if (document != null) {
+                contexts.put(made, document);
+                // ITS SCOPE, the whole of its own document: any element in it reaches it through AppContext.of.
+                document.document().addDataProvider(key -> key == AppContext.DATA_KEY ? made : null);
+            }
             return kind.factory().apply(made);
         };
         Application application;
@@ -530,6 +558,15 @@ public final class ApplicationRegistry {
     public boolean isInstalled(ApplicationKind kind) {
         bootstrap();
         return installed.contains(kind);
+    }
+
+    /** The context {@code application} was handed, or null when it is not running here. */
+    @Nullable
+    public AppContext contextOf(Application application) {
+        for (Map.Entry<AppContext, Application> each : instances.entrySet()) {
+            if (each.getValue() == application) return each.getKey();
+        }
+        return null;
     }
 
     /** The instance {@code context} was handed to, or null once it quit. */

@@ -1,5 +1,9 @@
 package com.crystalgui.app.frameprofiler;
 
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
+import com.crystalgui.application.nav.Route;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 
@@ -15,7 +19,6 @@ import com.crystalgui.desktop.app.AppWindow;
 import com.crystalgui.application.Application;
 import com.crystalgui.fs.client.WorkspaceClient;
 import java.util.Iterator;
-import com.crystalgui.fs.Resource;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.display.FrameStatsOverlay;
@@ -90,22 +93,8 @@ public final class FrameProfiler {
      * FrameProfiler.openAt(document, 412);
      * }</pre>
      */
-    @Nullable
-    public static AppWindow openAt(@Nullable UIDocument document, long frameIndex) {
-        AppWindow window = open(document);
-        if (window == null) return null;
-        // ITS PANEL IS IN ITS OWN DOCUMENT: touched there.
-        window.execute(() -> {
-            for (UIElement each : window.content().composedSubtree()) {
-                if (each instanceof FrameProfilerPanel panel) {
-                    panel.model().setFollowing(false);
-                    panel.model().refresh();
-                    panel.model().selectFrameIndex(frameIndex);
-                    break;
-                }
-            }
-        });
-        return window;
+    public static void openAt(@Nullable UIDocument document, long frameIndex) {
+        KIND.open().at(new FrameAt(frameIndex)).show();
     }
 
     /** Testing seam: {@code Commands.resetForTesting()} drops the command, not this flag. */
@@ -115,6 +104,9 @@ public final class FrameProfiler {
 
     private FrameProfiler() {
     }
+
+    /** The profiler following the newest frame. */
+    public static final Route.Named LIVE = Route.named("live");
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Frame Profiler")
             .icon("crystalgui:frame-profiler")
@@ -129,7 +121,11 @@ public final class FrameProfiler {
             // BEFORE THE FIRST FRAME, whether or not the window is ever opened: the ring's size and
             // "record from launch" are only worth anything if they apply before anything is recorded.
             .autostart(context -> ProfilerSettings.of(context.runtime()).atLaunch())
-            .launch(Instance::new).build();
+            .routes(r -> r
+                    .page("live", app -> panelOf(app).following())
+                    .page(FrameAt.class, (app, at) -> panelOf(app).pausedAt(at.frameIndex())))
+            .start(LIVE)
+            .build();
 
     /**
      * Opens the profiler on {@code document}'s desktop, or raises the one already there.
@@ -152,30 +148,22 @@ public final class FrameProfiler {
         return running == null ? null : DesktopApplicationHost.mainOf(running);
     }
 
-    /** One running profiler. */
-    private static final class Instance implements Application {
+    /** Each running profiler's one panel: its live route and every frame route show it. */
+    // Threads: each profiler's own document thread; weak, so a quit profiler is not kept.
+    private static final Map<AppContext, FrameProfilerPanel> PANELS = Collections.synchronizedMap(new WeakHashMap<>());
 
-        private final FrameProfilerPanel panel;
-
-        Instance(AppContext app) {
+    private static FrameProfilerPanel panelOf(AppContext app) {
+        return PANELS.computeIfAbsent(app, a -> {
             long opening = CgTrace.stamp(UiTrace.FLOW);
             // THE SAME FILE A LAUNCH READS, for a window opened by key rather than through the registry.
-            panel = new FrameProfilerPanel(ProfilerSettings.of(app.runtime()));
+            FrameProfilerPanel panel = new FrameProfilerPanel(ProfilerSettings.of(a.runtime()));
             CgTrace.zoneDone(UiTrace.FLOW, "profiler:open", opening);
-        }
-
-        @Override
-        public UIElement content() {
             return panel;
-        }
-
-        @Override
-        public boolean open(Resource resource) {
-            return false;       // not mine -- see KIND's note on declaring no handler
-        }
-
-        @Override
-        public void dispose() {
-        }
+        });
     }
+
+    /** The profiler paused on one frame, or the nearest one still held. */
+    public record FrameAt(long frameIndex) {
+    }
+
 }

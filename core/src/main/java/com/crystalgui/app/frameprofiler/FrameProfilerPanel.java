@@ -390,6 +390,20 @@ public class FrameProfilerPanel extends UIElement implements WindowChrome {
         onSettingsToggled.emit(open);
     }
 
+    /** Following the newest frame: its live route. */
+    FrameProfilerPanel following() {
+        model().setFollowing(true);
+        return this;
+    }
+
+    /** Paused on {@code frameIndex}, or the nearest one still held: a frame route. */
+    FrameProfilerPanel pausedAt(long frameIndex) {
+        model().setFollowing(false);
+        model().refresh();
+        model().selectFrameIndex(frameIndex);
+        return this;
+    }
+
     /** None: the profiler's title is the window's. */
     @Override
     @Nullable

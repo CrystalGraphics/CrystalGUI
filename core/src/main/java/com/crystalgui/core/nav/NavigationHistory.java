@@ -3,6 +3,7 @@ package com.crystalgui.core.nav;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -66,6 +67,42 @@ public final class NavigationHistory<T> {
         return true;
     }
 
+    /**
+     * Puts {@code place} where the current entry is, leaving no way back to what it replaced: the HTML Standard's
+     * {@code replace} history handling. Visits instead when nothing is current.
+     */
+    public void replace(T place) {
+        if (place == null) return;
+        if (cursor < 0) {
+            visit(place);
+            return;
+        }
+        entries.set(cursor, place);
+    }
+
+    /**
+     * Drops every entry {@code gone} answers, keeping the cursor on the entry it was on, or the nearest one before it
+     * when that entry itself went.
+     *
+     * <pre>{@code
+     * history.removeIf(route -> route instanceof Receipt);   // a page that is the result of an action, once left
+     * }</pre>
+     */
+    public void removeIf(Predicate<? super T> gone) {
+        List<T> kept = new ArrayList<>(entries.size());
+        int newCursor = -1;
+        for (int i = 0; i < entries.size(); i++) {
+            T entry = entries.get(i);
+            if (gone.test(entry)) continue;
+            kept.add(entry);
+            // The current entry if it stays, else the last kept one before it
+            if (i <= cursor) newCursor = kept.size() - 1;
+        }
+        entries.clear();
+        entries.addAll(kept);
+        cursor = entries.isEmpty() ? -1 : Math.max(0, newCursor);
+    }
+
     public boolean canGoBack() {
         return cursor > 0;
     }
@@ -104,6 +141,11 @@ public final class NavigationHistory<T> {
 
     public int size() {
         return entries.size();
+    }
+
+    /** How many entries it keeps; the oldest goes past it. */
+    public int limit() {
+        return limit;
     }
 
     public boolean isEmpty() {

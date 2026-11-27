@@ -138,7 +138,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             layer.addClass("__background-" + kind.screen().background().name().toLowerCase(Locale.ROOT) + "__");
         }
         // ASKED WHERE THE CONTENT LIVES: what it builds there belongs to its document's sequence.
-        UIElement actions = !(content instanceof WindowChrome chrome) ? null
+        WindowChrome chrome = document == null ? WindowChrome.of(content) : document.ask(() -> WindowChrome.of(content));
+        UIElement actions = chrome == null ? null
                 : document == null ? chrome.captionActions() : document.ask(chrome::captionActions);
         if (document == null) {
             layer.append(content);

@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.crystalgraphics.gauntlet.CgGauntletCapture;
+import com.crystalgui.application.ApplicationView;
+import com.crystalgui.application.Presentation;
 import com.crystalgui.app.gamegallery.GalleryChecks;
 import com.crystalgui.app.gamegallery.GalleryPage;
 import com.crystalgui.app.gamegallery.GalleryPanel;
@@ -34,7 +36,7 @@ public final class GameGalleryTest extends DesktopRun {
     private static final int OPEN_AFTER = 10, PAGE_SETTLE = 40;
 
     // Set on the shell's thread when the Gallery opens; read on the render thread
-    private volatile GameGallery.Instance gallery;
+    private volatile ApplicationView gallery;
     // The Gallery's document thread owns these: each frame's step runs there, one at a time
     private GalleryChecks.Runner run;
     private final List<GalleryPage> toShoot = new ArrayList<>();
@@ -85,38 +87,42 @@ public final class GameGalleryTest extends DesktopRun {
             endTest();
             return;
         }
-        GameGallery.Instance open = gallery;
+        ApplicationView open = gallery;
         if (open == null && frame < OPEN_AFTER) return;
         stepping = true;
         if (open == null) {
-            CgUiScreen.run(() -> {
-                try {
-                    open();
-                } finally {
-                    stepping = false;
-                }
-            });
+            open();
             return;
         }
-        open.withPanel(panel -> {
+        open.execute(() -> {
             try {
-                step(panel, frame);
+                step(GameGallery.panel(open), frame);
             } finally {
                 stepping = false;
             }
         });
     }
 
-    // On the shell's thread: the Gallery, maximised and alone
+    // The Gallery opened as a client opens it; then, on the shell's thread, maximised and alone
     private void open() {
+        GameGallery.KIND.open().as(Presentation.WINDOW).show()
+                .then(view -> CgUiScreen.run(() -> {
+                    try {
+                        arrange(view);
+                    } finally {
+                        stepping = false;
+                    }
+                }))
+                .onError(error -> {
+                    fail("gallery.open", "the Gallery did not open: " + error);
+                    stepping = false;
+                });
+    }
+
+    private void arrange(ApplicationView opened) {
         Desktop desktop = CgUiScreen.desktop();
-        GameGallery.Instance opened = desktop == null ? null : GameGallery.openOn(desktop);
-        if (opened == null) {
-            fail("gallery.open", desktop == null ? "no desktop" : "the Gallery did not launch");
-            return;
-        }
         // Maximised: a small game window shows a page whole, for its checks and its photograph
-        AppWindow main = DesktopApplicationHost.mainOf(opened);
+        AppWindow main = DesktopApplicationHost.mainOf(opened.application());
         main.maximise();
         // Alone: a window an earlier test left, pinned above every other, would take the checks' clicks
         WindowFrame own = main.frame();

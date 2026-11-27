@@ -104,6 +104,8 @@ com.crystalgui.application     The application runtime, apart from where it is s
                                ApplicationRegistry (kinds and running instances), ApplicationKind (the manifest), Application (a running instance; dispose is
                                quitting), AppContext (kind, runtime, storage, cache, services), ApplicationHost (what
                                shows them), ApplicationDocument, FaultReport
+  nav/                         Navigator (a route stack as a browser's history, dialogs over it, nested stacks),
+                               Routes, Route, Page, NavCommands (nav.back, nav.forward)
 
 com.crystalgraphics.platform   CrystalGraphics' platform SPI, consumed here
   (root)                       CgPlatform, CgPlatformService (the closed bundle a loader registers), CgService (an open

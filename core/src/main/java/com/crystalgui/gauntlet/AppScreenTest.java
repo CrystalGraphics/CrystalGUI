@@ -8,6 +8,8 @@ import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.app.frameprofiler.FrameProfiler;
+import com.crystalgui.app.gamegallery.GameGallery;
+import com.crystalgui.app.gamegallery.GalleryPage;
 import com.crystalgui.app.frameprofiler.FrameProfilerPanel;
 import com.crystalgui.application.Application;
 import com.crystalgui.widget.text.UIText;
@@ -20,6 +22,7 @@ import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.Presentation;
+import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
@@ -126,7 +129,8 @@ public final class AppScreenTest extends CgGauntletController {
                 THROWS.open().show();
             });
             case 10 * STEP -> CgUiScreen.run(this::faultShown);
-            case 11 * STEP -> endTest();
+            case 11 * STEP -> openAtRoutes();
+            case 13 * STEP -> endTest();
             default -> {
             }
         }
@@ -253,7 +257,8 @@ public final class AppScreenTest extends CgGauntletController {
     /** The profiler's gear, found where its host shows it, opens its settings. */
     private void gear(String where) {
         Application app = running(FrameProfiler.KIND);
-        FrameProfilerPanel panel = app == null ? null : (FrameProfilerPanel) app.content();
+        FrameProfilerPanel panel = app != null && app.content() instanceof Navigator nav
+                && nav.page() instanceof FrameProfilerPanel shown ? shown : null;
         Button gear = panel == null ? null : find(panel.captionActions(), WindowChrome.SETTINGS_ACTION_CLASS);
         if (gear == null || panel == null) {
             fail("app-screen.gear-" + where, "no gear in the profiler's " + where);
@@ -266,6 +271,22 @@ public final class AppScreenTest extends CgGauntletController {
             toggled[0] = panel.isSettingsOpen() != before;
         });
         check("app-screen.gear-" + where, toggled[0], "the gear toggles the settings in a " + where);
+    }
+
+    /** {@code KIND.open().at(route)}: the Gallery on a named page, the profiler on a frame. */
+    private void openAtRoutes() {
+        GameGallery.KIND.open().as(Presentation.WINDOW).at(GalleryPage.CHECKS).show().then(view -> {
+            GalleryPage shown = GameGallery.panel(view).shown();
+            check("app-screen.open-at-page", view.nav().current() == GalleryPage.CHECKS && shown == GalleryPage.CHECKS,
+                    "the Gallery opened on its Checks page: " + shown);
+            CgUiScreen.run(() -> close(GameGallery.KIND));
+        }).onError(error -> fail("app-screen.open-at-page", "the Gallery did not open: " + error));
+        FrameProfiler.KIND.open().as(Presentation.WINDOW).at(new FrameProfiler.FrameAt(1L)).show().then(view -> {
+            boolean paused = view.nav().page() instanceof FrameProfilerPanel panel && !panel.model().isFollowing();
+            check("app-screen.open-at-frame", view.nav().current() instanceof FrameProfiler.FrameAt && paused,
+                    "the profiler opened paused on a frame");
+            CgUiScreen.run(() -> close(FrameProfiler.KIND));
+        }).onError(error -> fail("app-screen.open-at-frame", "the profiler did not open: " + error));
     }
 
     private void faultShown() {

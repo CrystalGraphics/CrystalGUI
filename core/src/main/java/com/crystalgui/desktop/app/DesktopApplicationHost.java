@@ -140,6 +140,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
         if (content == null) return;
         AppDocument own = document instanceof AppDocument d ? d : null;
         show(application, own, content, as == null ? Presentation.WINDOW : as, quit);
+        // ASKED FOR AS A WINDOW from outside the desktop: seen there, so the desktop comes up. A desktop gesture names none.
+        if (as == Presentation.WINDOW && screens != null) screens.showDesktop();
     }
 
     /**
@@ -255,7 +257,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     /** One box an application: a second failure brings the open one forward. A desktop with no document reports nothing. */
     @Override
     public void reportFailure(@Nullable ApplicationKind kind, String title, String message, @Nullable Throwable cause) {
-        UIDocument document = desktop.document();
+        UIDocument document = desktop.home();
         if (document == null) return;
         document.execute(() -> {
             String id = kind == null ? null : kind.id();

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
+import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
@@ -55,7 +56,13 @@ public final class GalleryPanel extends UIElement {
         tabs.footer().append(foot());
         // Each page is built on its first showing, into a scroller of its own
         tabs.onTabSelected.connect(tab -> {
-            for (Map.Entry<GalleryPage, Tab> e : pages.entrySet()) if (e.getValue() == tab) build(e.getKey(), tab);
+            for (Map.Entry<GalleryPage, Tab> e : pages.entrySet()) {
+                if (e.getValue() != tab) continue;
+                build(e.getKey(), tab);
+                // A PAGE PICKED IN THE RAIL IS A STEP IN THE HISTORY; one shown by the navigator is the current already
+                Navigator nav = Navigator.of(this);
+                if (nav != null && nav.current() != e.getKey()) nav.push(e.getKey());
+            }
         });
         append(tabs);
         show(GalleryPage.ITEMS);
@@ -112,6 +119,12 @@ public final class GalleryPanel extends UIElement {
         scroll.addClass("gg-scroll");
         scroll.append(built);
         tab.content().append(scroll);
+    }
+
+    /** Shows {@code page}, and answers this: what the Gallery's route for {@code page} shows. */
+    GalleryPanel showing(GalleryPage page) {
+        show(page);
+        return this;
     }
 
     /** Shows {@code page} where it was last scrolled to; a page not built shows nothing. */

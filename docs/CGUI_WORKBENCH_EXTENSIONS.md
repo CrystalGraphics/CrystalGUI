@@ -657,6 +657,43 @@ TRADER.open().as(Presentation.WINDOW).show();          // on the desktop
 - `WindowChrome` on its content is honoured everywhere: in a window's caption, at a screen's top edge.
 - A launch that throws is said where it was asked for: a screen shows *couldn't start* in a screen.
 
+### Pages and navigation
+
+An application with more than one page declares them as routes; its view is then a navigator that moves through
+them as a browser's history does:
+
+```java
+record Offer(int index) { }
+
+public static final ApplicationKind TRADER = ApplicationKind.define("mymod:trader")
+        .title("Trader")
+        .routes(r -> r
+                .page("offers", app -> new OffersView(app))
+                .page(Offer.class, (app, offer) -> new OfferView(app, offer.index()))
+                .page(Receipt.class, (app, receipt) -> new ReceiptView(receipt)).once())
+        .start(Route.named("offers"))
+        .commands(c -> c.add("mymod.trader.refresh", "Refresh", app -> refresh(app)).key("F5")
+                .enabledWhen(app -> connected(app)))
+        .build();
+
+// in a page:
+app.nav().push(new Offer(3));
+app.nav().dialog(new Confirm("@sell.all")).then(yes -> { if (Boolean.TRUE.equals(yes)) sell(); });
+ActionButton.command("mymod.trader.refresh");          // greys while the command cannot run
+
+// from outside: open it on a page, and reach in on its own thread
+TRADER.open().at(new Offer(3)).show().then(view -> view.execute(() -> view.nav().page()));
+```
+
+- Back is Escape, Alt+Left and mouse 4; Forward is Alt+Right and mouse 5. They are the commands `nav.back` and
+  `nav.forward`, so a keymap rebinds them. At the root with no dialog open, Escape falls through: a screen closes.
+- A push discards what is ahead; `replace` leaves no entry; a dialog is never an entry, and Back closes it first.
+- A page Back left is kept, out of the tree, so Forward returns to its scroll and its typed text and focus to where it
+  was; a hidden page lays nothing out and runs no frame hook. A page implementing `Page` hears `shown()` and `hidden()`.
+- `.once()` marks a page that is the result of an action: left, it leaves the history.
+- `AppContext.of(element)` finds the application from any element in it, so a component in any page needs nothing
+  passed to it. `Navigator.of(element)` finds the innermost navigator; `nested(name, start)` is a tab's own stack.
+
 Offer it to every desktop by listing it in your jar's plug-in:
 
 ```java

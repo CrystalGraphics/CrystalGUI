@@ -7,6 +7,10 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.storage.config.CgConfigStorage;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataContext;
+import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.fs.client.WorkspaceClient;
 
@@ -38,7 +42,12 @@ import com.crystalgui.fs.client.WorkspaceClient;
  */
 public final class AppContext {
 
+    /** The application an element belongs to, published by its view's root. @see #of */
+    public static final DataKey<AppContext> DATA_KEY = DataKey.create("appContext", AppContext.class);
+
     private final ApplicationKind kind;
+    @Nullable
+    private Navigator nav;
     private final ApplicationRuntime runtime;
     private final CgConfigStorage storage;
     @Nullable
@@ -53,6 +62,33 @@ public final class AppContext {
         this.storage = storage;
         this.cache = cache;
         this.workspace = workspace;
+    }
+
+    /**
+     * The application {@code element} is in: the nearest view that publishes one, outward. Null outside an application.
+     * What a component placed in any page reaches its application through, with nothing passed to it.
+     *
+     * <pre>{@code
+     * AppContext app = AppContext.of(this);      // in a widget, once it is in the tree
+     * }</pre>
+     */
+    @Nullable
+    public static AppContext of(@Nullable UIElement element) {
+        return element == null ? null : DataContext.from(element).get(DATA_KEY);
+    }
+
+    /**
+     * Its root navigator: where it is, and how it moves. Built by the kind's {@code routes(...)} with its view.
+     *
+     * @throws IllegalStateException when the kind declares no routes
+     */
+    public Navigator nav() {
+        if (nav == null) throw new IllegalStateException("'" + kind.id() + "' declares no routes(...)");
+        return nav;
+    }
+
+    void useNav(Navigator root) {
+        this.nav = root;
     }
 
     /** The kind being launched: its id, name and icon. */

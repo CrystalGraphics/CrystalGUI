@@ -225,13 +225,22 @@ com/crystalgui/app/frameprofiler/FrameProfiler
   extends java/lang/Object
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+  field public,static,final LIVE Lcom/crystalgui/application/nav/Route$Named;
   field public,static,final OPEN_COMMAND Ljava/lang/String;
   field public,static,final WINDOW_KEY Ljava/lang/String;
   method public,static open (Lcom/crystalgui/ui/dom/UIDocument;)Lcom/crystalgui/desktop/app/AppWindow;
-  method public,static openAt (Lcom/crystalgui/ui/dom/UIDocument;J)Lcom/crystalgui/desktop/app/AppWindow;
+  method public,static openAt (Lcom/crystalgui/ui/dom/UIDocument;J)V
   method public,static openOn (Lcom/crystalgui/desktop/Desktop;)Lcom/crystalgui/desktop/app/AppWindow;
   method public,static register ()V
   method public,static resetForTesting ()V
+com/crystalgui/app/frameprofiler/FrameProfiler$FrameAt
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (J)V
+  method public frameIndex ()J
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/app/frameprofiler/FrameProfilerExtension
   access public,final
   extends java/lang/Object
@@ -599,12 +608,12 @@ com/crystalgui/app/gamegallery/GameGallery
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
   method public,static openOn (Lcom/crystalgui/desktop/Desktop;)Lcom/crystalgui/app/gamegallery/GameGallery$Instance;
+  method public,static panel (Lcom/crystalgui/application/ApplicationView;)Lcom/crystalgui/app/gamegallery/GalleryPanel;
 com/crystalgui/app/gamegallery/GameGallery$Instance
   access public,final
   extends java/lang/Object
   implements com/crystalgui/application/Application
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
-  method public withPanel (Ljava/util/function/Consumer;)V
 com/crystalgui/app/machine/EngineModel
   access public,final
   extends java/lang/Object
@@ -3065,9 +3074,11 @@ com/crystalgui/app/vfxlab/VfxLab
 com/crystalgui/application/AppContext
   access public,final
   extends java/lang/Object
+  field public,static,final DATA_KEY Lcom/crystalgui/core/data/DataKey;
   method public cache ()Ljava/nio/file/Path;
   method public close ()V
   method public kind ()Lcom/crystalgui/application/ApplicationKind;
+  method public nav ()Lcom/crystalgui/application/nav/Navigator;
   method public notifications ()Lcom/crystalgui/core/notify/NotificationService;
   method public restoreState (Ljava/util/function/Consumer;)Z
   method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
@@ -3075,6 +3086,7 @@ com/crystalgui/application/AppContext
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public storage ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/application/AppContext;
 com/crystalgui/application/Application
   access public,abstract,interface
   extends java/lang/Object
@@ -3134,6 +3146,7 @@ com/crystalgui/application/ApplicationKind
   method public open ()Lcom/crystalgui/application/ApplicationKind$Opening;
   method public presents ()Lcom/crystalgui/application/Presentation;
   method public requiresConnection ()Z
+  method public routes ()Lcom/crystalgui/application/nav/Routes;
   method public screen ()Lcom/crystalgui/application/ApplicationKind$Screen;
   method public settings ()Ljava/util/List;
   method public settingsPath ()Ljava/lang/String;
@@ -3152,6 +3165,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public commands (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public compactBelow (F)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public content (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public historyLimit (I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public hud (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public keywords ([Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3161,8 +3175,10 @@ com/crystalgui/application/ApplicationKind$Builder
   method public opens ([Lcom/crystalgui/document/DocumentKind$Matcher;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public presents (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public preventPinning ()Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public routes (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public screen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public settings ([Lcom/crystalgui/core/settings/Setting;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public start (Ljava/lang/Object;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public startingWindow ()Lcom/crystalgui/application/ApplicationKind$Builder;
   method public title (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public window (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3172,7 +3188,8 @@ com/crystalgui/application/ApplicationKind$Hud
 com/crystalgui/application/ApplicationKind$KindCommand
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/lang/String;Ljava/util/function/Predicate;)V
+  method public enabled ()Ljava/util/function/Predicate;
   method public id ()Ljava/lang/String;
   method public key ()Ljava/lang/String;
   method public label ()Ljava/lang/String;
@@ -3187,12 +3204,14 @@ com/crystalgui/application/ApplicationKind$KindCommands
 com/crystalgui/application/ApplicationKind$KindCommands$Added
   access public,final
   extends java/lang/Object
-  method public key (Ljava/lang/String;)V
+  method public enabledWhen (Ljava/util/function/Predicate;)Lcom/crystalgui/application/ApplicationKind$KindCommands$Added;
+  method public key (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$KindCommands$Added;
 com/crystalgui/application/ApplicationKind$Opening
   access public,final
   extends java/lang/Object
   method public as (Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/ApplicationKind$Opening;
-  method public show ()V
+  method public at (Ljava/lang/Object;)Lcom/crystalgui/application/ApplicationKind$Opening;
+  method public show ()Lcom/crystalgraphics/job/reply/CgReply;
 com/crystalgui/application/ApplicationKind$Screen
   access public,final
   extends java/lang/Object
@@ -3243,6 +3262,7 @@ com/crystalgui/application/ApplicationRegistry
   method public autostart ()V
   method public bootstrap ()V
   method public byId (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind;
+  method public contextOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/AppContext;
   method public dispose (Lcom/crystalgui/application/Application;)V
   method public documentOf (Lcom/crystalgui/application/AppContext;)Lcom/crystalgui/application/ApplicationDocument;
   method public documentOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationDocument;
@@ -3307,6 +3327,14 @@ com/crystalgui/application/ApplicationRuntime
   method public,static of (Lcom/crystalgui/ui/dom/UIDocument;)Lcom/crystalgui/application/ApplicationRuntime;
   method public,static server ()Lcom/crystalgui/application/ApplicationRuntime;
   method public,static useClient (Ljava/util/function/Supplier;)V
+com/crystalgui/application/ApplicationView
+  access public,final
+  extends java/lang/Object
+  method public app ()Lcom/crystalgui/application/AppContext;
+  method public application ()Lcom/crystalgui/application/Application;
+  method public execute (Ljava/lang/Runnable;)V
+  method public nav ()Lcom/crystalgui/application/nav/Navigator;
+  method public view ()Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/application/FaultReport
   access public,final,record
   extends java/lang/Record
@@ -3351,6 +3379,62 @@ com/crystalgui/application/SizeClasses
   field public,static,final IN_SCREEN Ljava/lang/String;
   field public,static,final IN_WINDOW Ljava/lang/String;
   method public,static follow (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/application/Presentation;F)V
+com/crystalgui/application/nav/NavCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final BACK Ljava/lang/String;
+  field public,static,final FORWARD Ljava/lang/String;
+  method public,static register ()V
+com/crystalgui/application/nav/Navigator
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final DATA_KEY Lcom/crystalgui/core/data/DataKey;
+  implements com/crystalgui/core/data/DataProvider
+  method public <init> (Lcom/crystalgui/application/AppContext;Lcom/crystalgui/application/nav/Routes;Ljava/lang/Object;I)V
+  method public answer (Ljava/lang/Object;)V
+  method public back ()Z
+  method public canGoBack ()Z
+  method public canGoForward ()Z
+  method public current ()Ljava/lang/Object;
+  method public dialog (Ljava/lang/Object;)Lcom/crystalgraphics/job/reply/CgReply;
+  method public forward ()Z
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
+  method public hasDialog ()Z
+  method public nested (Ljava/lang/String;Ljava/lang/Object;)Lcom/crystalgui/application/nav/Navigator;
+  method public page ()Lcom/crystalgui/ui/dom/UIElement;
+  method public parentNavigator ()Lcom/crystalgui/application/nav/Navigator;
+  method public push (Ljava/lang/Object;)V
+  method public replace (Ljava/lang/Object;)V
+  method public routes ()Ljava/util/List;
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/application/nav/Navigator;
+com/crystalgui/application/nav/Page
+  access public,abstract,interface
+  extends java/lang/Object
+  method public hidden ()V
+  method public shown ()V
+com/crystalgui/application/nav/Route
+  access public,final
+  extends java/lang/Object
+  method public,static named (Ljava/lang/String;)Lcom/crystalgui/application/nav/Route$Named;
+com/crystalgui/application/nav/Route$Named
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;)V
+  method public name ()Ljava/lang/String;
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+com/crystalgui/application/nav/Routes
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public once ()Lcom/crystalgui/application/nav/Routes;
+  method public page (Ljava/lang/Class;Lcom/crystalgui/application/nav/Routes$Factory;)Lcom/crystalgui/application/nav/Routes;
+  method public page (Ljava/lang/String;Ljava/util/function/Function;)Lcom/crystalgui/application/nav/Routes;
+com/crystalgui/application/nav/Routes$Factory
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract build (Lcom/crystalgui/application/AppContext;Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/container/ContainerType
   access public,final
   extends java/lang/Object
@@ -4384,6 +4468,9 @@ com/crystalgui/core/nav/NavigationHistory
   method public entries ()Ljava/util/List;
   method public forward ()Ljava/lang/Object;
   method public isEmpty ()Z
+  method public limit ()I
+  method public removeIf (Ljava/util/function/Predicate;)V
+  method public replace (Ljava/lang/Object;)V
   method public size ()I
   method public visit (Ljava/lang/Object;)Z
 com/crystalgui/core/notify/Notification
@@ -6067,6 +6154,7 @@ com/crystalgui/desktop/window/WindowChrome
   field public,static,final SETTINGS_ACTION_CLASS Ljava/lang/String;
   method public captionActions ()Lcom/crystalgui/ui/dom/UIElement;
   method public,abstract captionChrome ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/window/WindowChrome;
 com/crystalgui/desktop/window/WindowCommands
   access public,final
   extends java/lang/Object

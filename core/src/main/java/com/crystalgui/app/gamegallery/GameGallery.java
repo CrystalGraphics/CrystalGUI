@@ -1,16 +1,17 @@
 package com.crystalgui.app.gamegallery;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+import com.crystalgui.application.ApplicationView;
 import com.crystalgui.ui.dom.UIElement;
 
 import com.crystalgui.desktop.app.AppWindows;
 
-import java.util.function.Consumer;
 
 import javax.annotation.Nullable;
 
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.application.AppContext;
-import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.fs.client.WorkspaceClient;
@@ -21,12 +22,13 @@ import com.crystalgui.fs.client.WorkspaceClient;
  * green, red or grey. Runs the same in the harness (on a stand-in host) and in every client.
  *
  * <pre>{@code
- * GameGallery.openOn(desktop);                       // or the launcher's "Game Gallery"
- * GameGallery.openOn(desktop).withPanel(panel -> panel.show(GalleryPage.CUSTOM));
+ * GameGallery.KIND.open().show();                               // or the launcher's "Game Gallery"
+ * GameGallery.KIND.open().at(GalleryPage.CUSTOM).show();        // on a page
  * }</pre>
  *
- * <p>It runs in a document of its own, so its zoom (Ctrl + / - / 0) is its own: reach the panel through
- * {@link Instance#withPanel}, which runs on that document's thread.</p>
+ * <p>Each page is a route, a {@link GalleryPage}: selecting one in its rail is a step in its history, so Back and
+ * Forward move between them. It runs in a document of its own, so its zoom (Ctrl + / - / 0) is its own: reach the
+ * panel through the opened {@code ApplicationView}'s {@code execute}, on that document's thread.</p>
  *
  * <p>{@code crystalgui:game-gallery} opens it in a world, visits every built page, runs every check and photographs
  * each page.</p>
@@ -39,7 +41,17 @@ public final class GameGallery {
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Game Gallery")
             .keywords("minecraft", "items", "entities", "blocks", "tooltips", "pictures", "gallery", "checks")
             // It needs no server: it shows what this client draws
+            .routes(r -> r.page(GalleryPage.class, (app, page) -> panelOf(app).showing(page)))
+            .start(GalleryPage.ITEMS)
             .launch(Instance::new).build();
+
+    /** Each running Gallery's one panel: every page route shows it, on that page. */
+    // Threads: each Gallery's own document thread; weak, so a quit Gallery is not kept.
+    private static final Map<AppContext, GalleryPanel> PANELS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static GalleryPanel panelOf(AppContext app) {
+        return PANELS.computeIfAbsent(app, a -> new GalleryPanel());
+    }
 
     private GameGallery() {
     }
@@ -61,29 +73,24 @@ public final class GameGallery {
         return running instanceof Instance gallery ? gallery : null;
     }
 
+    /** The panel of {@code view}, an opened Gallery. On its thread. */
+    public static GalleryPanel panel(ApplicationView view) {
+        return panelOf(view.app());
+    }
+
     /** One running Gallery. */
     public static final class Instance implements Application {
 
-        private final GalleryPanel panel;
-        @Nullable
-        private final AppDocument document;
+        private final AppContext app;
 
         Instance(AppContext app) {
-            AppWindows windows = AppWindows.of(app);
-            document = windows.application();
-            desktop = windows.desktop();
-            panel = new GalleryPanel();
-        }
-
-        /** Runs {@code work} with the panel on the Gallery's document thread: at once when already there. */
-        public void withPanel(Consumer<GalleryPanel> work) {
-            if (document == null) work.accept(panel);
-            else document.execute(() -> work.accept(panel));
+            this.app = app;
+            desktop = AppWindows.of(app).desktop();
         }
 
         @Override
         public UIElement content() {
-            return panel;
+            return app.nav();
         }
     }
 }

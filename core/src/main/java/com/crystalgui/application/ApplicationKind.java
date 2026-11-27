@@ -8,9 +8,15 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.job.reply.CgReplyError;
+import com.crystalgraphics.job.reply.CgReply;
+import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.platform.service.CgI18n;
+import java.util.function.Predicate;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.data.DataKey;
+import com.crystalgui.application.nav.Routes;
+import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.document.DocumentKind;
 import com.crystalgui.fs.Resource;
@@ -78,6 +84,10 @@ public final class ApplicationKind {
     private final List<Setting<?>> settings;
     private final List<KindCommand> commands;
     private final float compactBelow;
+    @Nullable
+    private final Routes routes;
+    @Nullable
+    private final Object start;
 
     private ApplicationKind(Builder b) {
         this.id = b.id;
@@ -98,6 +108,8 @@ public final class ApplicationKind {
         this.settings = List.copyOf(b.settings);
         this.commands = List.copyOf(b.commands);
         this.compactBelow = b.compactBelow;
+        this.routes = b.routes;
+        this.start = b.start;
     }
 
     /**
@@ -210,6 +222,12 @@ public final class ApplicationKind {
         return commands;
     }
 
+    /** Its pages, or null when it declares none. */
+    @Nullable
+    public Routes routes() {
+        return routes;
+    }
+
     /** The client width below which its root carries {@code .compact}; 0 for never. */
     public float compactBelow() {
         return compactBelow;
@@ -232,6 +250,8 @@ public final class ApplicationKind {
     public static final class Opening {
         private final ApplicationKind kind;
         private Presentation as;
+        @Nullable
+        private Object at;
 
         Opening(ApplicationKind kind) {
             this.kind = kind;
@@ -244,21 +264,63 @@ public final class ApplicationKind {
             return this;
         }
 
-        /** Opens it: in the runtime of the document whose thread this is, else the client's. Any thread. */
-        public void show() {
+        /** On which page: {@code route} pushed once it is open, a running instance's too. */
+        public Opening at(Object route) {
+            this.at = route;
+            return this;
+        }
+
+        /**
+         * Opens it: in the runtime of the document whose thread this is, else the client's. Any thread. Answers the
+         * application once it is open, with its route pushed; fails when it could not open.
+         */
+        public CgReply<ApplicationView> show() {
             Presentation where = as;
+            CgPendingReply<ApplicationView> reply = new CgPendingReply<>(null);
             ApplicationRuntime here = ApplicationRuntime.current();
             if (here != null) {
-                here.host().execute(() -> here.applications().open(kind, here.workspace(), where));
-                return;
+                here.host().execute(() -> openOn(here, where, reply));
+                return reply;
             }
             CgHostThread.CLIENT.run(() -> {
                 ApplicationRuntime client = ApplicationRuntime.client();
                 if (client == null) {
-                    CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not opened: no client runtime here", kind.id());
+                    reply.fail(CgReplyError.failed(new IllegalStateException("no client runtime here to open '" + kind.id() + "'")));
                     return;
                 }
-                client.host().execute(() -> client.applications().open(kind, client.workspace(), where));
+                client.host().execute(() -> openOn(client, where, reply));
+            });
+            return reply;
+        }
+
+        /** The host's thread: opens it, and the reply hears of any failure, so a caller is never left waiting. */
+        private void openOn(ApplicationRuntime runtime, Presentation where, CgPendingReply<ApplicationView> reply) {
+            try {
+                opened(runtime, runtime.applications().open(kind, runtime.workspace(), where), reply);
+            } catch (RuntimeException | LinkageError failed) {
+                reply.fail(CgReplyError.failed(failed));
+                throw failed;
+            }
+        }
+
+        /** The host's thread: the route pushed on the application's own thread, then the answer. */
+        private void opened(ApplicationRuntime runtime, @Nullable Application application,
+                            CgPendingReply<ApplicationView> reply) {
+            AppContext context = application == null ? null : runtime.applications().contextOf(application);
+            if (context == null) {
+                reply.fail(CgReplyError.failed(new IllegalStateException("'" + kind.id() + "' did not open")));
+                return;
+            }
+            Object route = at;
+            if (route != null && kind.routes() == null) {
+                reply.fail(CgReplyError.failed(new IllegalStateException("'" + kind.id() + "' declares no routes for at("
+                        + route + ")")));
+                return;
+            }
+            ApplicationView view = new ApplicationView(context, application, runtime.applications().documentOf(application));
+            view.execute(() -> {
+                if (route != null) context.nav().push(route);
+                reply.resolve(view);
             });
         }
     }
@@ -314,6 +376,11 @@ public final class ApplicationKind {
         private final List<Setting<?>> settings = new ArrayList<>();
         private final List<KindCommand> commands = new ArrayList<>();
         private float compactBelow;
+        @Nullable
+        private Routes routes;
+        @Nullable
+        private Object start;
+        private int historyLimit = 64;
         private boolean built;
 
         private Builder(String id) {
@@ -467,6 +534,33 @@ public final class ApplicationKind {
             return this;
         }
 
+        /**
+         * Its pages: a route each, a value, and the element its page is built from. Its view is then its navigator,
+         * {@code app.nav()}, at {@link #start}.
+         *
+         * <pre>{@code
+         * .routes(r -> r.page("offers", OffersView::new).page(Offer.class, (app, o) -> new OfferView(app, o)))
+         * .start(Route.named("offers"))
+         * }</pre>
+         */
+        public Builder routes(Consumer<Routes> declare) {
+            if (routes == null) routes = new Routes();
+            declare.accept(routes);
+            return this;
+        }
+
+        /** The page it opens on. Required with {@link #routes}. */
+        public Builder start(Object route) {
+            this.start = route;
+            return this;
+        }
+
+        /** How many places its history keeps, 64 by default; the oldest page past it is dropped. */
+        public Builder historyLimit(int entries) {
+            this.historyLimit = entries;
+            return this;
+        }
+
         /** Freezes it. Once a builder. */
         public ApplicationKind build() {
             if (built) throw new IllegalStateException("'" + id + "' is built already");
@@ -477,6 +571,18 @@ public final class ApplicationKind {
                     throw new IllegalStateException("'" + id + "' declares setting '" + setting.getId()
                             + "', whose id must start with '" + path + "' to list on its page");
                 }
+            }
+            if (routes != null) {
+                if (start == null) throw new IllegalStateException("'" + id + "' declares routes and no start(...)");
+                Routes pages = routes;
+                Object first = start;
+                int limit = historyLimit;
+                Function<AppContext, Application> given = factory;
+                // THE NAVIGATOR FIRST, so a launch factory finds app.nav(); a kind with only routes shows it.
+                factory = app -> {
+                    app.useNav(new Navigator(app, pages, first, limit));
+                    return given != null ? given.apply(app) : new Shown(app.nav());
+                };
             }
             return new ApplicationKind(this);
         }
@@ -650,7 +756,8 @@ public final class ApplicationKind {
     }
 
     /** A command a kind declares: run by id from a key, a menu or a button. */
-    public record KindCommand(String id, String label, Consumer<AppContext> run, @Nullable String key) {
+    public record KindCommand(String id, String label, Consumer<AppContext> run, @Nullable String key,
+                              @Nullable Predicate<AppContext> enabled) {
     }
 
     /** Where a kind's commands are declared. */
@@ -663,7 +770,7 @@ public final class ApplicationKind {
 
         /** A command, its label text or {@code "@key"}. */
         public Added add(String id, String label, Consumer<AppContext> run) {
-            into.add(new KindCommand(id, label, run, null));
+            into.add(new KindCommand(id, label, run, null, null));
             return new Added(into, into.size() - 1);
         }
 
@@ -677,10 +784,18 @@ public final class ApplicationKind {
                 this.at = at;
             }
 
-            /** Its default key, as the keymap writes one ({@code "F5"}, {@code "ctrl+R"}). */
-            public void key(String stroke) {
+            /** Its default key, as the keymap writes one ({@code "F5"}, {@code "Ctrl+R"}). */
+            public Added key(String stroke) {
                 KindCommand c = into.get(at);
-                into.set(at, new KindCommand(c.id(), c.label(), c.run(), stroke));
+                into.set(at, new KindCommand(c.id(), c.label(), c.run(), stroke, c.enabled()));
+                return this;
+            }
+
+            /** When it can run, asked of the application in scope; a control bound to it is disabled otherwise. */
+            public Added enabledWhen(Predicate<AppContext> enabled) {
+                KindCommand c = into.get(at);
+                into.set(at, new KindCommand(c.id(), c.label(), c.run(), c.key(), enabled));
+                return this;
             }
         }
     }

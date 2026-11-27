@@ -129,7 +129,8 @@ public final class AppWindow {
     public AppWindow setContent(UIElement root) {
         if (client != null) {
             client.setContent(root);
-            if (root instanceof WindowChrome provider) adoptCaption(provider);
+            WindowChrome provider = WindowChrome.of(root);
+            if (provider != null) adoptCaption(provider);
         } else {
             frame.setContent(root);
         }

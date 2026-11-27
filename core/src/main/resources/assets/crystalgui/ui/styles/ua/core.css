@@ -50,3 +50,31 @@ treeview:focus-visible,
 tableview:focus-visible {
     outline-width: 0px;
 }
+
+/* An application's navigator: its pages fill it; a dialog sits centred over them, modal, on a scrim. */
+.__navigator__ {
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+}
+
+.__nav-pages__ {
+    flex-grow: 1;
+    height: 0px;
+    flex-direction: column;
+}
+
+.__nav-pages__ > * {
+    flex-grow: 1;
+}
+
+.__nav-dialogs__ {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--screen-scrim, #0000008C);
+}

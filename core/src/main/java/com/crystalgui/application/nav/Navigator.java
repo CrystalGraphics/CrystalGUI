@@ -1,0 +1,394 @@
+package com.crystalgui.application.nav;
+
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Nullable;
+
+import com.crystalgraphics.job.reply.CgPendingReply;
+import com.crystalgraphics.job.reply.CgReply;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.data.DataContext;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.nav.NavigationHistory;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+
+/**
+ * An application's place, and its pages: a stack of routes moved through as a browser's session history, with dialogs
+ * on a layer above. The application's view is its root navigator; {@link AppContext#nav()} answers it.
+ *
+ * <pre>{@code
+ * app.nav().push(new Offer(3));          // a page on the stack
+ * app.nav().back();                      // Escape and the back key do this; at the root, a screen closes
+ * app.nav().forward();                   // to what Back left; the next push discards it
+ * app.nav().replace(Route.named("offers"));   // no way back to what it replaced
+ * app.nav().dialog(new Confirm("@sell.all")).then(yes -> { if (Boolean.TRUE.equals(yes)) sell(); });
+ * Navigator recipes = app.nav().nested("recipes", Route.named("list"));   // a tab's own stack, placed in a page
+ * }</pre>
+ *
+ * <h3>The rules, a browser's</h3>
+ * <ul>
+ *   <li>A push discards everything ahead; pushing the current route does nothing; {@link #replace} leaves no entry.</li>
+ *   <li>A page left by Back is kept, out of the tree, until a push discards it or the history's bound drops it, so
+ *       Forward returns to its scroll and its typed text, and focus to where it was.</li>
+ *   <li>A dialog is never an entry: Back closes the top dialog before it moves a page.</li>
+ *   <li>A page registered {@code .once()} leaves the history when it is left; an entry no page is declared for is
+ *       skipped.</li>
+ *   <li>The innermost navigator that can move takes Back and Forward; Escape goes back and never forward.</li>
+ * </ul>
+ *
+ * <p>Built on the application's thread, and used there. Reference: the HTML Standard's session history (push,
+ * replace, traverse), Chromium's back/forward cache (a page kept alive while it can be returned to), Android
+ * Navigation's multiple back stacks (a nested navigator's own history).</p>
+ */
+public final class Navigator extends UIElement implements DataProvider {
+
+    /** The innermost navigator over an element: what Back and Forward move. */
+    public static final DataKey<Navigator> DATA_KEY = DataKey.create("navigator", Navigator.class);
+
+    static final String CLASS = "__navigator__";
+    static final String PAGES_CLASS = "__nav-pages__";
+    static final String DIALOGS_CLASS = "__nav-dialogs__";
+    static final String DIALOG_CLASS = "__nav-dialog__";
+
+    private final AppContext app;
+    private final Routes routes;
+    @Nullable
+    private final Navigator parent;
+    private final NavigationHistory<Entry> history;
+    /** The page of each entry still in the history. */
+    private final Map<Entry, UIElement> pages = new IdentityHashMap<>();
+    /** What had focus on each page when it was hidden. */
+    private final Map<Entry, UIElement> focus = new IdentityHashMap<>();
+    private final Map<String, Navigator> nested = new java.util.HashMap<>();
+    private final UIElement pageLayer = new UIElement();
+    private final UIElement dialogLayer = new UIElement();
+    private final List<Dialog> dialogs = new ArrayList<>();
+    @Nullable
+    private Entry shown;
+
+    /**
+     * The root navigator of {@code app}, at {@code start}. The kind makes it for an application that declares routes.
+     *
+     * @param limit how many entries the history keeps; the oldest page past it is dropped
+     */
+    public Navigator(AppContext app, Routes routes, Object start, int limit) {
+        this(app, routes, null, start, limit);
+    }
+
+    private Navigator(AppContext app, Routes routes, @Nullable Navigator parent, Object start, int limit) {
+        this.app = app;
+        this.routes = routes;
+        this.parent = parent;
+        this.history = new NavigationHistory<>(limit);
+        NavCommands.register();
+        addClass(CLASS);
+        pageLayer.addClass(PAGES_CLASS);
+        dialogLayer.addClass(DIALOGS_CLASS);
+        dialogLayer.setDisplayed(false);
+        append(pageLayer, dialogLayer);
+        // MOUSE 4 AND 5, back and forward, as a browser takes them
+        onMouseDown.attachListener((element, event) -> {
+            int button = event.getButtonId();
+            if (button == 3 && innermostBack()) event.stopPropagation();
+            else if (button == 4 && innermostForward()) event.stopPropagation();
+        }, false, true);
+        go(new Entry(start), false);
+    }
+
+    /** The navigator over {@code element}, the innermost; null outside an application's view. */
+    @Nullable
+    public static Navigator of(@Nullable UIElement element) {
+        return element == null ? null : DataContext.from(element).get(DATA_KEY);
+    }
+
+    @Override
+    @Nullable
+    public Object getData(DataKey<?> key) {
+        if (key == DATA_KEY) return this;
+        if (key == AppContext.DATA_KEY) return app;
+        return null;
+    }
+
+    // ── Moving ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /** Shows {@code route}'s page on top, discarding everything ahead; nothing when it is the current route. */
+    public void push(Object route) {
+        Entry next = new Entry(route);
+        if (shown != null && shown.equals(next)) return;
+        if (!history.visit(next)) return;
+        prune();
+        show(next);
+    }
+
+    /** Shows {@code route}'s page in place of the current one, leaving no way back to what it replaced. */
+    public void replace(Object route) {
+        Entry next = new Entry(route);
+        Entry was = history.current();
+        history.replace(next);
+        if (was != null && was != next) drop(was);
+        show(next);
+    }
+
+    /**
+     * Closes the top dialog, else shows the previous page: what Escape, Alt+Left and mouse 4 do.
+     *
+     * @return whether anything moved; false at the root with no dialog open
+     */
+    public boolean back() {
+        if (!dialogs.isEmpty()) {
+            dialogs.get(dialogs.size() - 1).answer(null);
+            return true;
+        }
+        Entry leaving = history.current();
+        Entry to = null;
+        while (history.canGoBack()) {
+            Entry candidate = history.back();
+            if (routes.find(candidate.route) != null) {
+                to = candidate;
+                break;
+            }
+        }
+        if (to == null) return false;
+        leave(leaving);
+        show(to);
+        return true;
+    }
+
+    /** Shows the page Back left; false with nothing ahead. Escape never goes forward. */
+    public boolean forward() {
+        Entry leaving = history.current();
+        Entry to = null;
+        while (history.canGoForward()) {
+            Entry candidate = history.forward();
+            if (routes.find(candidate.route) != null) {
+                to = candidate;
+                break;
+            }
+        }
+        if (to == null) return false;
+        leave(leaving);
+        show(to);
+        return true;
+    }
+
+    public boolean canGoBack() {
+        return !dialogs.isEmpty() || history.canGoBack();
+    }
+
+    public boolean canGoForward() {
+        return dialogs.isEmpty() && history.canGoForward();
+    }
+
+    /** The route on top. */
+    public Object current() {
+        Entry at = history.current();
+        return at == null ? null : at.route;
+    }
+
+    /** The routes of the history, oldest first. */
+    public List<Object> routes() {
+        List<Object> out = new ArrayList<>();
+        for (Entry entry : history.entries()) out.add(entry.route);
+        return out;
+    }
+
+    /** The page on top. */
+    @Nullable
+    public UIElement page() {
+        return shown == null ? null : pages.get(shown);
+    }
+
+    // ── Dialogs ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Shows {@code route}'s page as a dialog over the pages, modal to this navigator, and answers what it closes with:
+     * {@link #answer} from inside it, or null when Back closes it. Never a history entry.
+     *
+     * <pre>{@code
+     * app.nav().dialog(new Confirm("@sell.all")).then(yes -> { if (Boolean.TRUE.equals(yes)) sell(); });
+     * // in the dialog's page:
+     * yes.onPressed.connect(() -> Navigator.of(this).answer(true));
+     * }</pre>
+     */
+    public CgReply<Object> dialog(Object route) {
+        CgPendingReply<Object> reply = new CgPendingReply<>(null);
+        UIElement page = build(route);
+        UIElement holder = new UIElement();
+        holder.addClass(DIALOG_CLASS);
+        if (page != null) holder.append(page);
+        Dialog dialog = new Dialog(holder, reply);
+        dialogs.add(dialog);
+        dialogLayer.append(holder);
+        dialogLayer.setDisplayed(true);
+        return reply;
+    }
+
+    /** Closes the top dialog, answering {@code value} to whoever opened it. Nothing with no dialog open. */
+    public void answer(@Nullable Object value) {
+        if (!dialogs.isEmpty()) dialogs.get(dialogs.size() - 1).answer(value);
+    }
+
+    /** Whether a dialog is open over the pages. */
+    public boolean hasDialog() {
+        return !dialogs.isEmpty();
+    }
+
+    // ── Nesting ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * A stack of its own for a part of a page (a tab, a pane), on the same routes, at {@code start} the first time it
+     * is asked; place it in that page. Its Back moves before this one's.
+     */
+    public Navigator nested(String name, Object start) {
+        return nested.computeIfAbsent(name, n -> new Navigator(app, routes, this, start, history.limit()));
+    }
+
+    /** The navigator this one is nested in, or null for the root. */
+    @Nullable
+    public Navigator parentNavigator() {
+        return parent;
+    }
+
+    /** Back from the innermost navigator that can move, outward. */
+    boolean innermostBack() {
+        for (Navigator at = this; at != null; at = at.parent) if (at.back()) return true;
+        return false;
+    }
+
+    boolean innermostForward() {
+        for (Navigator at = this; at != null; at = at.parent) if (at.forward()) return true;
+        return false;
+    }
+
+    /** Whether this or a navigator it is nested in can move back. */
+    boolean anyCanGoBack() {
+        for (Navigator at = this; at != null; at = at.parent) if (at.canGoBack()) return true;
+        return false;
+    }
+
+    boolean anyCanGoForward() {
+        for (Navigator at = this; at != null; at = at.parent) if (at.canGoForward()) return true;
+        return false;
+    }
+
+    // ── Pages ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    private void go(Entry entry, boolean replacing) {
+        if (replacing) history.replace(entry);
+        else history.visit(entry);
+        show(entry);
+    }
+
+    /** Hides what is shown and puts {@code entry}'s page on top, building it the first time. */
+    private void show(Entry entry) {
+        if (shown != null && shown != entry) hide(shown);
+        UIElement page = pages.get(entry);
+        if (page == null) {
+            page = build(entry.route);
+            if (page == null) page = new UIElement();
+            pages.put(entry, page);
+        }
+        shown = entry;
+        if (page.parentElement() != pageLayer) pageLayer.append(page);
+        if (page instanceof Page hooks) hooks.shown();
+        UIElement was = focus.remove(entry);
+        UIDocument document = document();
+        if (was != null && document != null && was.isConnected()) document.focus().requestFocus(was);
+    }
+
+    /** Takes {@code entry}'s page out of the tree, kept, remembering its focus. */
+    private void hide(Entry entry) {
+        UIElement page = pages.get(entry);
+        if (page == null) return;
+        UIDocument document = document();
+        UIElement focused = document == null ? null : document.focus().focused();
+        if (focused != null && page.contains(focused)) focus.put(entry, focused);
+        if (page.parentElement() == pageLayer) pageLayer.remove(page);
+        if (page instanceof Page hooks) hooks.hidden();
+    }
+
+    /** {@code leaving} is no longer on top; a once page leaves the history with it. */
+    private void leave(@Nullable Entry leaving) {
+        if (leaving == null) return;
+        Routes.Registered declared = routes.find(leaving.route);
+        if (declared != null && declared.once) {
+            history.removeIf(entry -> entry == leaving);
+            drop(leaving);
+        }
+    }
+
+    /** Drops the page of every entry the history no longer holds: those a push discarded, or the bound did. */
+    private void prune() {
+        List<Entry> held = history.entries();
+        for (Entry entry : new ArrayList<>(pages.keySet())) {
+            boolean kept = false;
+            for (Entry in : held) {
+                if (in == entry) {
+                    kept = true;
+                    break;
+                }
+            }
+            if (!kept) drop(entry);
+        }
+    }
+
+    private void drop(Entry entry) {
+        UIElement page = pages.remove(entry);
+        focus.remove(entry);
+        // ONE ELEMENT MAY BE SEVERAL ROUTES' PAGE (a tabbed panel): it leaves only with the last of them
+        if (page != null && !pages.containsValue(page) && page.parentElement() == pageLayer) pageLayer.remove(page);
+    }
+
+    @Nullable
+    private UIElement build(Object route) {
+        Routes.Registered declared = routes.find(route);
+        if (declared == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] no page is declared for the route {} of '{}'", route, app.kind().id());
+            return null;
+        }
+        return declared.factory.build(app, route);
+    }
+
+    /** One place in the history: equal routes are one place, but each visit is its own entry. */
+    private static final class Entry {
+        final Object route;
+
+        Entry(Object route) {
+            this.route = route;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Entry entry && java.util.Objects.equals(route, entry.route);
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hashCode(route);
+        }
+    }
+
+    /** An open dialog and whom it answers. */
+    private final class Dialog {
+        final UIElement holder;
+        final CgPendingReply<Object> reply;
+
+        Dialog(UIElement holder, CgPendingReply<Object> reply) {
+            this.holder = holder;
+            this.reply = reply;
+        }
+
+        void answer(@Nullable Object value) {
+            dialogs.remove(this);
+            dialogLayer.remove(holder);
+            if (dialogs.isEmpty()) dialogLayer.setDisplayed(false);
+            reply.resolve(value);
+        }
+    }
+}

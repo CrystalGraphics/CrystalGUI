@@ -1,8 +1,9 @@
 package com.crystalgui.desktop.window;
 
-import com.crystalgui.ui.dom.UIElement;
-
 import javax.annotation.Nullable;
+
+import com.crystalgui.application.nav.Navigator;
+import com.crystalgui.ui.dom.UIElement;
 
 /**
  * Content that has chrome of its own for the caption of the window it is in —
@@ -43,6 +44,17 @@ import javax.annotation.Nullable;
  * anything.</p>
  */
 public interface WindowChrome {
+
+    /**
+     * The chrome {@code content} supplies: itself, or for an application's navigator the page it shows, so a routed
+     * application keeps the caption its page gives. Null when it supplies none.
+     */
+    @Nullable
+    static WindowChrome of(@Nullable UIElement content) {
+        UIElement at = content instanceof Navigator nav ? nav.page() : content;
+        return at instanceof WindowChrome chrome ? chrome : null;
+    }
+
 
     /**
      * On a caption action, the frame's or an application's own: the size, padding and glyph box of the frame's four
