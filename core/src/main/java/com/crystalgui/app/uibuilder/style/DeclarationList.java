@@ -17,7 +17,7 @@ import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.config.Configurator;
 import com.crystalgui.widget.config.ConfiguratorGroup;
 import com.crystalgui.widget.config.ConfiguratorPanel;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.text.UIText;
 
 /**

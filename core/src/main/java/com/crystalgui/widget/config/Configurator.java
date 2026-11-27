@@ -1,5 +1,6 @@
 package com.crystalgui.widget.config;
 
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.core.undo.UndoStack;

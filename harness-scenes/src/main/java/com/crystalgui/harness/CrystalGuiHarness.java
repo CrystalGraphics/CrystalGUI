@@ -83,7 +83,7 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
         reg.register(
             SceneDescriptor.builder("cgui-text")
-                .description("CrystalGUI UIText: auto-sizing, wrapping, font-family fallback, live bindTextTo (SPACE to cycle)")
+                .description("CrystalGUI UIText: auto-sizing, wrapping, font-family fallback, a live bound text (SPACE to cycle)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)

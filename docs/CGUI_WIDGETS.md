@@ -185,6 +185,28 @@ assigned before dispatch, so `preventDefault()` cannot do this. Hand focus back 
 - **State a server sends or a client reports is declared on a `WidgetContract`**
   (`CGUI_BUILDING_UIS.md` § 11, `CGUI_SERVER_AND_SERIALIZATION.md` § 2).
 
+### Binding a slot — one contract for every widget
+
+A widget's value is a **slot** it declares, a `State` constant (`Button.TEXT`, `Checkbox.CHECKED`, `Slider.VALUE`,
+`TextField.VALUE`, `UIText.TEXT`, `ItemView.ITEMS`), and any of them binds to a `Property` the same way:
+
+```java
+label.bind(UIText.TEXT, player.name);                                   // follows the property
+volume.bindBidirectional(Slider.VALUE, settings.volume.editedIn(history)); // and writes what the user does
+name.bindBidirectional(TextField.VALUE,
+        Property.of("").refusedBy(v -> v.isBlank() ? "A name is required" : null));
+```
+
+- One-way follows while the element is in a document: an announced change at once, a polled property after layout.
+- Two-way offers what the widget reports (`notifyStateChanged`, or the slot's own property for a `backedBy` slot).
+  A press to its release is one step of the property's history: a slider drag undoes in one.
+- A value the property refuses keeps the property as it was; the control is `:invalid` (`Attribute.INVALID` holds
+  the reason, shown as its tooltip) until an accepted edit.
+- A slot its contract does not declare throws. A config control binds its typed value with `ValueControl.bind`
+  (or `ConfigControls.bound`), which keeps a field holding an edit from being overwritten.
+- A new widget gets binding by declaring its state as a `State` in its contract and calling `notifyStateChanged()`
+  whenever it changes; a widget whose value already is a property names it with `.backedBy(w -> w.value)`.
+
 ## 1. `Button`
 
 ```java
@@ -372,7 +394,7 @@ t.setText("abc");  t.getText();
 
 // 2. published value — Property<String>, the thing you bind
 t.value;  t.getValue();
-t.bindValueTo(model);  t.bindValueBidirectional(model);
+t.bind(TextField.VALUE, model);  t.bindBidirectional(TextField.VALUE, model);
 t.setUpdateMode(UpdateMode.IMMEDIATE);   // default is ON_COMMIT (Enter or blur)
 t.onSubmit;                              // fired on Enter
 boolean ok = t.commit();                 // clamps + reverts if invalid
@@ -415,7 +437,7 @@ float[] caret = document.input().textInputArea();   // {x, y, w, h}, or null
 ```java
 UIText t = new UIText("hello");
 t.setText("world");
-t.bindTextTo(someProperty);             // or: t.text  (Property<String>)
+t.bind(UIText.TEXT, someProperty);      // or: t.text  (Property<String>)
 ```
 
 **It sizes itself at `IMPORTANT` origin**, so CSS cannot give a bare `UIText` a width: wrap it in a fixed-width slot

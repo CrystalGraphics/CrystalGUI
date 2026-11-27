@@ -14,7 +14,7 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 
 /**
  * Writing a value straight onto a live element — what a picked element's inspector edits do.

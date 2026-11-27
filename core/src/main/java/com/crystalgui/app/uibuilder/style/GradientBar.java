@@ -19,7 +19,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.event.MouseEvent;
 import com.crystalgui.ui.input.FocusPolicy;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.config.ValueControl;
 
 /**

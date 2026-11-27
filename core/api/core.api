@@ -4759,7 +4759,9 @@ com/crystalgui/core/property/Property
   method public isReadOnly ()Z
   method public map (Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
   method public map (Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
+  method public offer (Ljava/lang/Object;)Ljava/lang/String;
   method public refresh ()Z
+  method public refusedBy (Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
   method public set (Ljava/lang/Object;)V
   method public watchSource ()Lcom/crystalgui/core/signal/Connection;
   method public,static derived (Ljava/util/function/Supplier;)Lcom/crystalgui/core/property/Property;
@@ -13847,10 +13849,25 @@ com/crystalgui/ui/contract/Event$Payload
   extends java/lang/Object
   method public,abstract read (Lcom/crystalgraphics/serialization/CgStateMap;)Ljava/lang/Object;
   method public,abstract write (Lcom/crystalgraphics/serialization/CgStateMap;Ljava/lang/Object;)V
+com/crystalgui/ui/contract/PropertyWatch
+  access public,final
+  extends java/lang/Object
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/property/Property;Lcom/crystalgui/core/signal/Signal$Pair$Listener;)V
+  method public property ()Lcom/crystalgui/core/property/Property;
+  method public retarget (Lcom/crystalgui/core/property/Property;)V
+  method public start ()Lcom/crystalgui/core/signal/Connection;
+  method public stop ()V
+  method public,static follow (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/property/Property;Ljava/util/function/Consumer;)V
+com/crystalgui/ui/contract/SlotBindings
+  access public,final
+  extends java/lang/Object
+  method public,static bind (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;Z)Lcom/crystalgui/core/signal/Connection;
 com/crystalgui/ui/contract/State
   access public,final
   extends java/lang/Object
   method public apply (Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgStateMap;)V
+  method public backedBy (Ljava/util/function/Function;)Lcom/crystalgui/ui/contract/State;
+  method public backing (Ljava/lang/Object;)Lcom/crystalgui/core/property/Property;
   method public described (Lcom/crystalgui/ui/contract/State$Hint;)Lcom/crystalgui/ui/contract/State;
   method public describedAs (Ljava/lang/String;)Lcom/crystalgui/ui/contract/State;
   method public fallback ()Ljava/lang/Object;
@@ -13977,6 +13994,7 @@ com/crystalgui/ui/dom/Attribute
   field public,static,final HIT_TEST Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final HIT_TRANSPARENT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final INERT Lcom/crystalgui/ui/dom/Attribute;
+  field public,static,final INVALID Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final KEEPS_MODIFIER_PRESS Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final PART Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final REPORTS Lcom/crystalgui/ui/dom/Attribute;
@@ -14381,6 +14399,8 @@ com/crystalgui/ui/dom/UIElement
   method public toString ()Ljava/lang/String;
   method public toggleClass (Ljava/lang/String;Z)Lcom/crystalgui/ui/dom/UIElement;
   method public,final allowsUserScrolling ()Z
+  method public,final bind (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
+  method public,final bindBidirectional (Lcom/crystalgui/ui/contract/State;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public,final box ()Lcom/crystalgui/ui/box/Box;
   method public,final classes ()Ljava/util/Set;
   method public,final composedSubtree ()Ljava/lang/Iterable;
@@ -14407,6 +14427,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final isScrollContainer ()Z
   method public,final isScrollExempt ()Z
   method public,final matchesType (Ljava/lang/String;)Z
+  method public,final onStateReported (Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
   method public,final opener ()Lcom/crystalgui/ui/dom/UIElement;
   method public,final paintsItsOwnContent ()Z
   method public,final partName ()Ljava/lang/String;
@@ -16353,15 +16374,6 @@ com/crystalgui/widget/config/PanelForm
   method public prop (Lcom/crystalgui/core/config/ConfigDescriptor;Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/config/Configurator;
   method public row (Lcom/crystalgui/core/config/ConfigDescriptor;Ljava/lang/Object;)Lcom/crystalgui/widget/config/Configurator;
   method public separator ()V
-com/crystalgui/widget/config/PropertyWatch
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/property/Property;Lcom/crystalgui/core/signal/Signal$Pair$Listener;)V
-  method public property ()Lcom/crystalgui/core/property/Property;
-  method public retarget (Lcom/crystalgui/core/property/Property;)V
-  method public start ()Lcom/crystalgui/core/signal/Connection;
-  method public stop ()V
-  method public,static follow (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/property/Property;Ljava/util/function/Consumer;)V
 com/crystalgui/widget/config/Refillable
   access public,abstract,interface
   extends java/lang/Object
@@ -16816,8 +16828,6 @@ com/crystalgui/widget/control/TextField
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/control/TextField;
-  method public bindValueBidirectional (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
-  method public bindValueTo (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public caretX (I)F
   method public claimsKey (ICI)Z
   method public clearSelection ()Lcom/crystalgui/widget/control/TextField;
@@ -17503,8 +17513,6 @@ com/crystalgui/widget/game/ItemView
   method public <init> (Lcom/crystalgraphics/mc/item/CgIngredient;)V
   method public <init> (Lcom/crystalgraphics/mc/item/CgItemStack;)V
   method public amount ()Lcom/crystalgui/core/property/Property;
-  method public bind (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemView;
-  method public bindItems (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/widget/game/ItemView;
   method public chance ()Lcom/crystalgui/core/property/Property;
   method public countText ()Lcom/crystalgui/core/property/Property;
   method public isBlank ()Z
@@ -19500,7 +19508,6 @@ com/crystalgui/widget/text/UIText
   implements com/crystalgui/ui/box/Measurable
   method public <init> ()V
   method public <init> (Ljava/lang/String;)V
-  method public bindTextTo (Lcom/crystalgui/core/property/Property;)Lcom/crystalgui/core/signal/Connection;
   method public computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public displayedText ()Ljava/lang/String;
   method public getText ()Ljava/lang/String;

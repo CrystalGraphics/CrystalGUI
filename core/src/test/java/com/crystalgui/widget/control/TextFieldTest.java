@@ -628,7 +628,7 @@ public class TextFieldTest extends UiDocumentTestBase {
     @Test
     public void externalPropertyChangePushesIntoTheBox() {
         Property<String> model = new Property<>("hi");
-        field.bindValueBidirectional(model);
+        field.bindBidirectional(TextField.VALUE, model);
         assertEquals("binding should adopt the model's value", "hi", field.getText());
 
         model.set("yo");

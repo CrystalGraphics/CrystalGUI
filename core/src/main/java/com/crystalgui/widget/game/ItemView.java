@@ -25,7 +25,7 @@ import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -36,7 +36,7 @@ import com.crystalgui.widget.text.UIText;
  * ItemView sword = new ItemView(CgItemStack.parse("minecraft:diamond_sword[enchantments={levels:{sharpness:3}}]"));
  * ItemView planks = new ItemView(CgIngredient.tag("#minecraft:planks"));   // every plank, in turn
  * planks.overlay().set(false);                     // no count, bar or cooldown
- * sword.bind(reward.item);                         // Property<CgItemStack>: shows what it holds, nothing to refresh
+ * sword.bind(ItemView.ITEMS, reward.item.map(CgIngredient::of));   // follows it, nothing to refresh
  * }</pre>
  *
  * <ul>
@@ -118,7 +118,7 @@ public class ItemView extends UIElement {
     private final UIText chanceLabel = new UIText("");
     private final UIText amountLabel = new UIText("");
 
-    private Property<CgIngredient> items = Property.of(CgIngredient.EMPTY);
+    private final Property<CgIngredient> items = Property.of(CgIngredient.EMPTY);
     private final Property<Boolean> overlay = Property.of(true);
     private final Property<Float> chance = Property.of(Float.NaN);
     private final Property<Long> amount = Property.of(0L);
@@ -207,22 +207,9 @@ public class ItemView extends UIElement {
 
     // ── What it shows ───────────────────────────────────────────────────────────────────────────────
 
-    /** What it shows: a stack, several or a tag. Its own until {@link #bindItems}. */
+    /** What it shows: a stack, several or a tag. Bind {@link #ITEMS} to follow a model's. */
     public Property<CgIngredient> items() {
         return items;
-    }
-
-    /** Shows what {@code stack} holds, following it. */
-    public ItemView bind(Property<CgItemStack> stack) {
-        return bindItems(stack.map(CgIngredient::of));
-    }
-
-    /** Shows what {@code ingredient} holds, following it: a recipe's display. */
-    public ItemView bindItems(Property<CgIngredient> ingredient) {
-        items = Objects.requireNonNull(ingredient, "ingredient");
-        itemsWatch.retarget(ingredient);
-        relist();
-        return this;
     }
 
     /**

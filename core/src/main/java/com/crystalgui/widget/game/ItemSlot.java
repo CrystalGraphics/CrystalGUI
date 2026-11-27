@@ -21,7 +21,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 
 /**
  * A slot, as vanilla's: its background, a white wash under the pointer, the item with its count, and Minecraft's
@@ -29,7 +29,7 @@ import com.crystalgui.widget.config.PropertyWatch;
  *
  * <pre>{@code
  * ItemSlot fuel = new ItemSlot();
- * fuel.bind(furnace.fuel);                        // Property<CgItemStack>: shows it
+ * fuel.bind(ItemView.ITEMS, furnace.fuel.map(CgIngredient::of));   // shows it
  * fuel.onPressed.connect(button -> ...);          // what was clicked; the slot moves nothing itself
  *
  * ItemSlot input = new ItemSlot(CgIngredient.tag("#minecraft:planks"));

@@ -1,5 +1,9 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.core.signal.Connection;
+import com.crystalgui.core.property.Property;
+import com.crystalgui.ui.contract.SlotBindings;
+import com.crystalgui.ui.contract.State;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.visual.Resize;
@@ -525,9 +529,64 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return false;
     }
 
+    /** {@code :invalid}: while {@link Attribute#INVALID} holds a reason. A widget that validates itself adds its own. */
     @Override
     public boolean isInvalid() {
-        return false;
+        return !get(Attribute.INVALID).isEmpty();
+    }
+
+    // ── Binding a slot ──────────────────────────────────────────────────────
+
+    /**
+     * Shows {@code property} in {@code slot}, following it while this element is in a document.
+     *
+     * <pre>{@code
+     * label.bind(UIText.TEXT, player.name);
+     * bar.bind(Slider.VALUE, furnace.progress);
+     * }</pre>
+     *
+     * <ul>
+     *   <li>{@code slot} is one this element's contract declares, or a superclass's; another throws.</li>
+     *   <li>A polled property ({@code Property.derived}) is re-read after each layout while on screen.</li>
+     * </ul>
+     *
+     * @return what ends the binding
+     */
+    public final <W extends UIElement, V> Connection bind(State<W, V> slot, Property<V> property) {
+        return SlotBindings.bind(this, slot, property, false);
+    }
+
+    /**
+     * {@link #bind}, and what the user does to {@code slot} is offered back to {@code property}: a press to its release
+     * is one step of the property's history ({@code editedIn}), and a value it refuses marks this element
+     * {@code :invalid}, the reason its tooltip.
+     *
+     * <pre>{@code
+     * volume.bindBidirectional(Slider.VALUE, settings.volume.editedIn(history));   // a drag is one undo step
+     * name.bindBidirectional(TextField.VALUE, Property.of("").refusedBy(v -> v.isBlank() ? "Required" : null));
+     * }</pre>
+     */
+    public final <W extends UIElement, V> Connection bindBidirectional(State<W, V> slot, Property<V> property) {
+        return SlotBindings.bind(this, slot, property, true);
+    }
+
+    /** What two-way bindings hear when this element reports its state; null until one listens. */
+    @Nullable
+    private List<Runnable> stateReported;
+
+    /** Runs {@code listener} each time this element reports a change of its contracted state. On its thread. */
+    public final Connection onStateReported(Runnable listener) {
+        if (stateReported == null) stateReported = new ArrayList<>(1);
+        stateReported.add(listener);
+        return () -> {
+            if (stateReported != null) stateReported.remove(listener);
+        };
+    }
+
+    private void stateReported() {
+        List<Runnable> listening = stateReported;
+        if (listening == null || listening.isEmpty()) return;
+        for (Runnable each : listening.toArray(new Runnable[0])) each.run();
     }
 
     /** Pseudo-states this element has been forced into. Null while nothing is forced, which is almost
@@ -1473,9 +1532,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     protected final void notifyStateChanged() {
         UIElement target = this;
+        // A BINDING ON ANY HOST OF THE WALK HEARS IT: the widget itself, and the widget built out of it.
+        target.stateReported();
         for (ShadowRoot root = target.containingShadowRoot(); root != null;
                 root = target.containingShadowRoot()) {
             target = root.host();
+            target.stateReported();
         }
         TreeObserver.Dispatch.stateChanged(target.observer, target);
     }

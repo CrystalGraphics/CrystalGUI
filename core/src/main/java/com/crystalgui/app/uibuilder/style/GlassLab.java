@@ -15,7 +15,7 @@ import com.crystalgui.style.property.visual.backdrop.BackdropFilterValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.PanelForm;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.control.Button;
 
 /**

@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgui.application.Presentation;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import java.util.Locale;
@@ -34,12 +35,12 @@ public final class GameGalleryScene implements InteractiveSceneLifecycle {
         boolean maximised = Boolean.getBoolean("crystalgui.gallery.maximised");
         ctx.getUi().openAtStart(() -> {
             Desktop desktop = CgUiScreen.desktop();
-            GameGallery.Instance gallery = desktop == null ? null : GameGallery.openOn(desktop);
-            if (gallery == null) return;
-            if (maximised) DesktopApplicationHost.mainOf(gallery).maximise();
-            gallery.withPanel(panel -> {
-                if (run) panel.runChecks();
-                panel.show(page);
+            if (desktop == null) return;
+            if (desktop.applications().byId(GameGallery.KIND.id()) == null) desktop.applications().install(GameGallery.KIND);
+            // Answered on the Gallery's own thread, on its page
+            GameGallery.KIND.open().as(Presentation.WINDOW).at(page).show().then(view -> {
+                if (run) GameGallery.panel(view).runChecks();
+                if (maximised) CgUiScreen.execute(() -> DesktopApplicationHost.mainOf(view.application()).maximise());
             });
         });
     }

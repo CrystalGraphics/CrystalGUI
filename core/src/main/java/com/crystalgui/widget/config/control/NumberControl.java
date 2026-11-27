@@ -10,7 +10,7 @@ import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.property.Property;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.config.ValueControl;
 import com.crystalgui.ui.input.DragScrub;
 

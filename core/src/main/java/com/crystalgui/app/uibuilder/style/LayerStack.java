@@ -23,7 +23,7 @@ import com.crystalgui.ui.dom.ChildList;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.config.ValueControl;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.overlay.ContextMenu;

@@ -12,7 +12,7 @@ import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 
 /**
  * The element's edge in small, in the swatch of a Border row: its shape, its border in its own colors, and its outline at

@@ -10,7 +10,6 @@ import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
-import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.text.FontFamilyCache;
@@ -119,6 +118,7 @@ public class TextField extends UIElement implements Measurable {
     public static final State<TextField, String> VALUE =
             State.<TextField, String>of("value", StateTypes.STRING,
                             TextField::getValue, (field, ignored) -> { }, "")
+                    .backedBy(field -> field.value)
                     .omittedWhen("")
                     .describedAs("The text as the mode reads it. Set Text instead: this one is only reported.");
 
@@ -397,7 +397,7 @@ public class TextField extends UIElement implements Measurable {
     /** Drives {@code :invalid}. */
     @Override
     public boolean isInvalid() {
-        return invalid;
+        return invalid || super.isInvalid();
     }
 
     // ── Value ───────────────────────────────────────────────────────────────
@@ -469,16 +469,6 @@ public class TextField extends UIElement implements Measurable {
     public TextField attachListener(Signal.Value.Listener<String> action) {
         value.changed.connect((oldValue, newValue) -> action.accept(newValue));
         return this;
-    }
-
-    /** One-way: this field follows {@code source}. */
-    public Connection bindValueTo(Property<String> source) {
-        return value.bindTo(source);
-    }
-
-    /** Two-way. {@code other}'s value wins at bind time, as {@link Property#bindBidirectional} does. */
-    public Connection bindValueBidirectional(Property<String> other) {
-        return value.bindBidirectional(other);
     }
 
     public UpdateMode getUpdateMode() {

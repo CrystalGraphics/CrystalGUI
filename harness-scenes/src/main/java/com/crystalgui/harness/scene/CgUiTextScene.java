@@ -27,7 +27,7 @@ import com.crystalgui.style.StyleEngine;
  *       {@code CgShapedParagraph.layout} through both the measure pass and the paint pass).</li>
  *   <li>A {@code font-family} fallback case — Latin, Japanese, Korean and Arabic under IBMPlexSans:
  *       everything it cannot draw comes from the installed fonts through {@code CgSystemFonts}.</li>
- *   <li>A live {@code bindTextTo} case — press SPACE to cycle the bound {@code Property<String>}
+ *   <li>A live {@code bind(UIText.TEXT, ...)} case — press SPACE to cycle the bound {@code Property<String>}
  *       through several strings of different lengths, visually confirming re-measure/re-wrap
  *       happens automatically on every bound change.</li>
  * </ol>
@@ -138,13 +138,13 @@ public class CgUiTextScene extends UiDocumentScene {
         fallbackCard.append(fallbackText);
         root.append(fallbackCard);
 
-        // Case 4: live bindTextTo — press SPACE to cycle liveText through LIVE_STRINGS.
+        // Case 4: live bound text — press SPACE to cycle liveText through LIVE_STRINGS.
         UIElement liveCard = new UIElement();
         liveCard.addClass("card");
         liveCard.addClass("wrap-box");
         UIText liveTextElement = new UIText("");
         liveTextElement.addClass("label");
-        liveTextElement.bindTextTo(liveText);
+        liveTextElement.bind(UIText.TEXT, liveText);
         liveCard.append(liveTextElement);
         root.append(liveCard);
         UIText rawText = new UIText("Testinggg");

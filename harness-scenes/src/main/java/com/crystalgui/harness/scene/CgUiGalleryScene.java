@@ -1012,11 +1012,11 @@ public class CgUiGalleryScene extends UiDocumentScene {
         number.addClass("field");
 
         TextField bound = new TextField();
-        bound.bindValueBidirectional(boundText);
+        bound.bindBidirectional(TextField.VALUE, boundText);
         bound.addClass("field");
 
         TextField mirror = new TextField();
-        mirror.bindValueBidirectional(boundText);
+        mirror.bindBidirectional(TextField.VALUE, boundText);
         mirror.addClass("field");
 
         pane.append(row(slot("plain"), plainField));

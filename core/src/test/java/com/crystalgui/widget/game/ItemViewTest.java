@@ -50,7 +50,7 @@ public class ItemViewTest extends UiDocumentTestBase {
     public void aBoundViewFollowsItsPropertyAndIsBlankWhenEmpty() {
         Property<CgItemStack> held = Property.of(CgItemStack.EMPTY);
         ItemView view = new ItemView();
-        view.bind(held);
+        view.bind(ItemView.ITEMS, held.map(CgIngredient::of));
         document.append(view);
         frame();
         assertTrue(view.isBlank());

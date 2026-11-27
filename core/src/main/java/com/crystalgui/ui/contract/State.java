@@ -8,6 +8,7 @@ import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.serialization.CgStateMap;
+import com.crystalgui.core.property.Property;
 
 /**
  * One piece of a widget's <b>authored</b> state, declared once as a {@code static final} on the widget
@@ -54,9 +55,12 @@ public final class State<W, V> {
 
     @Nullable
     private final Hint hint;
+    @Nullable
+    private final Function<W, Property<V>> backing;
 
     private State(String key, StateType<V> type, Function<W, V> getter, BiConsumer<W, V> setter,
-                  V fallback, @Nullable V omitWhen, @Nullable UnaryOperator<V> sanitize, @Nullable Hint hint) {
+                  V fallback, @Nullable V omitWhen, @Nullable UnaryOperator<V> sanitize, @Nullable Hint hint,
+                  @Nullable Function<W, Property<V>> backing) {
         this.key = Objects.requireNonNull(key, "key");
         this.type = Objects.requireNonNull(type, "type");
         this.getter = Objects.requireNonNull(getter, "getter");
@@ -65,6 +69,7 @@ public final class State<W, V> {
         this.omitWhen = omitWhen;
         this.sanitize = sanitize;
         this.hint = hint;
+        this.backing = backing;
     }
 
     /**
@@ -77,7 +82,7 @@ public final class State<W, V> {
      */
     public static <W, V> State<W, V> of(
             String key, StateType<V> type, Function<W, V> getter, BiConsumer<W, V> setter, V fallback) {
-        return new State<>(key, type, getter, setter, fallback, null, null, null);
+        return new State<>(key, type, getter, setter, fallback, null, null, null, null);
     }
 
     /**
@@ -88,7 +93,7 @@ public final class State<W, V> {
      * not. The hand-written methods spelled this {@code putStringIfNot} / {@code putBoolIfNot}.</p>
      */
     public State<W, V> omittedWhen(V value) {
-        return new State<>(key, type, getter, setter, fallback, value, sanitize, hint);
+        return new State<>(key, type, getter, setter, fallback, value, sanitize, hint, backing);
     }
 
     /**
@@ -99,7 +104,7 @@ public final class State<W, V> {
      * the server-side validation path for reported events; here it already guards {@link #read}.</p>
      */
     public State<W, V> sanitizedBy(UnaryOperator<V> sanitize) {
-        return new State<>(key, type, getter, setter, fallback, omitWhen, sanitize, hint);
+        return new State<>(key, type, getter, setter, fallback, omitWhen, sanitize, hint, backing);
     }
 
     /**
@@ -121,7 +126,7 @@ public final class State<W, V> {
         if (hint.description() == null && this.hint != null && this.hint.description() != null) {
             hint = hint.describedAs(this.hint.description());
         }
-        return new State<>(key, type, getter, setter, fallback, omitWhen, sanitize, hint);
+        return new State<>(key, type, getter, setter, fallback, omitWhen, sanitize, hint, backing);
     }
 
     /**
@@ -134,7 +139,7 @@ public final class State<W, V> {
      */
     public State<W, V> describedAs(String text) {
         return new State<>(key, type, getter, setter, fallback, omitWhen, sanitize,
-                (hint == null ? Hint.NONE : hint).describedAs(text));
+                (hint == null ? Hint.NONE : hint).describedAs(text), backing);
     }
 
     /** What this slot's editor was told, or null. */
@@ -209,6 +214,24 @@ public final class State<W, V> {
         public boolean hasRange() {
             return !Float.isNaN(min) && !Float.isNaN(max);
         }
+    }
+
+    /**
+     * This slot with its value held in a property of the widget's own: a binding follows and offers to that property
+     * rather than the getter and setter, as a field whose text is published on commit needs.
+     *
+     * <pre>{@code
+     * public static final State<UIText, String> TEXT = State.of("text", ...).backedBy(text -> text.text);
+     * }</pre>
+     */
+    public State<W, V> backedBy(Function<W, Property<V>> backing) {
+        return new State<>(key, type, getter, setter, fallback, omitWhen, sanitize, hint, backing);
+    }
+
+    /** The widget's own property holding this slot's value, or null when the getter and setter are the slot. */
+    @Nullable
+    public Property<V> backing(W widget) {
+        return backing == null ? null : backing.apply(widget);
     }
 
     public String key() {

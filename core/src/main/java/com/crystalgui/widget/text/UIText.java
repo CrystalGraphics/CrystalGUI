@@ -12,7 +12,6 @@ import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
-import com.crystalgui.core.signal.Connection;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.FontFamilyCache;
@@ -99,6 +98,7 @@ public final class UIText extends UIElement implements Measurable {
 
     public static final State<UIText, String> TEXT =
             State.<UIText, String>of("text", StateTypes.STRING, UIText::getText, UIText::setText, "")
+                    .backedBy(text -> text.text)
                     .omittedWhen("")
                     .described(State.Hint.MULTILINE)
                     .describedAs("The text shown.");
@@ -229,11 +229,6 @@ public final class UIText extends UIElement implements Measurable {
     public UIText setText(@Nullable String value) {
         text.set(value == null ? "" : value);
         return this;
-    }
-
-    /** Follows {@code source}; the returned {@link Connection} unbinds. */
-    public Connection bindTextTo(Property<String> source) {
-        return text.bindTo(source);
     }
 
     /** Named ranges to style through {@code ::highlight(name)}. */

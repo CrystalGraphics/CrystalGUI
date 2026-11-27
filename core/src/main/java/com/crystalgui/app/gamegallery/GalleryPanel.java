@@ -23,13 +23,12 @@ import com.crystalgui.widget.text.UIText;
  * a scroller of its own that keeps its place while another shows. Styled by {@code ua/gamegallery.css}.
  *
  * <pre>{@code
- * GameGallery.openOn(desktop).withPanel(panel -> {
- *     panel.show(GalleryPage.ITEMS);
- *     panel.runChecks();           // every check, one after another, a frame at a time
- * });
+ * GameGallery.KIND.open().at(GalleryPage.ITEMS).show().then(view ->
+ *         GameGallery.panel(view).runChecks());   // every check, one after another, a frame at a time
  * }</pre>
  *
- * <p>The panel lives in the Gallery's own document: touch it on that document's thread, as {@code withPanel} does.</p>
+ * <p>The panel lives in the Gallery's own document: touch it on that document's thread, where the opened view's
+ * reply and its {@code execute} run.</p>
  */
 public final class GalleryPanel extends UIElement {
 

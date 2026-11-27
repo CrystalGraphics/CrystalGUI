@@ -368,7 +368,7 @@ public class TextControl extends ValueControl<String> {
 
     @Override
     public boolean isInvalid() {
-        return invalid;
+        return invalid || super.isInvalid();
     }
 
     @Override

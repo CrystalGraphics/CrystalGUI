@@ -33,6 +33,13 @@ public final class Attribute<T> {
     /** Whether the node responds to input at all; {@code :disabled} when false. */
     public static final Attribute<Boolean> ENABLED = of("enabled", Boolean.class, true)
             .describedAs("Whether it responds to input. A disabled element also matches :disabled.");
+    /**
+     * Why the element's content is refused; empty when it is not. Matches {@code :invalid} while set. A binding sets it
+     * when its property refuses an edit.
+     */
+    public static final Attribute<String> INVALID = of("invalid", String.class, "")
+            .describedAs("Why its content is refused. It matches :invalid while this is set.");
+
     /** The HTML {@code inert} attribute: the subtree keeps its box and stops being interactive. */
     public static final Attribute<Boolean> INERT = of("inert", Boolean.class, false)
             .describedAs("Takes no input and no focus, and neither does anything inside it.");

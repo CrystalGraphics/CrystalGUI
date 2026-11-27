@@ -82,6 +82,8 @@ public final class Property<T> {
 
     /** Emits {@code (oldValue, newValue)} when the value changes. */
     public final Signal.Pair<T, T> changed = new Signal.Pair<>();
+    @Nullable
+    private Function<? super T, String> refusal;
 
     /** Stored: the value. Derived: the value last seen, which {@link #refresh} compares against. */
     private T value;
@@ -217,6 +219,41 @@ public final class Property<T> {
         if (reader == null) throw new IllegalStateException("a stored property announces itself");
         this.announcer = Objects.requireNonNull(subscribe, "subscribe");
         return this;
+    }
+
+    /**
+     * Refuses a value {@code check} answers a reason for: {@link #offer} keeps the value and answers the reason, which
+     * a bound control shows as {@code :invalid}. Null takes it back.
+     *
+     * <pre>{@code
+     * Property<String> name = Property.of("").refusedBy(v -> v.isBlank() ? "A name is required" : null);
+     * field.bindBidirectional(TextField.VALUE, name);     // blank: the field is :invalid, the reason its tooltip
+     * }</pre>
+     *
+     * <ul>
+     *   <li>{@link #set} is not checked: a program writing its own model is not an edit to refuse.</li>
+     * </ul>
+     */
+    public Property<T> refusedBy(@Nullable Function<? super T, String> check) {
+        this.refusal = check;
+        return this;
+    }
+
+    /**
+     * An edit: sets {@code value} unless it is refused, answering why it was, or null when it was taken.
+     *
+     * <pre>{@code
+     * String why = name.offer(typed);
+     * if (why != null) showError(why);
+     * }</pre>
+     */
+    @Nullable
+    public String offer(T value) {
+        Function<? super T, String> check = refusal;
+        String reason = check == null ? null : check.apply(value);
+        if (reason != null) return reason;
+        set(value);
+        return null;
     }
 
     /** Names the history this property's edits are recorded in. @see Property the class note */

@@ -1,4 +1,4 @@
-package com.crystalgui.widget.config;
+package com.crystalgui.ui.contract;
 
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Connection;

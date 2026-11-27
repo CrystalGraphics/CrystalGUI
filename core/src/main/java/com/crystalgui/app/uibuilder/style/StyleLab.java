@@ -25,7 +25,7 @@ import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.widget.canvas.CanvasView;
 import com.crystalgui.widget.config.ConfiguratorPanel;
 import com.crystalgui.widget.config.PanelForm;
-import com.crystalgui.widget.config.PropertyWatch;
+import com.crystalgui.ui.contract.PropertyWatch;
 import com.crystalgui.widget.overlay.Dialog;
 import com.crystalgui.widget.text.UIText;
 
