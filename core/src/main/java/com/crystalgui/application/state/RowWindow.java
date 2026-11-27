@@ -55,14 +55,16 @@ public final class RowWindow<T> {
     /** A window over rows of {@code rows}, each keyed by {@code key}, which must not change for a row's life. */
     public static <T> RowWindow<T> of(String name, CgCodec<T> rows, Function<? super T, ?> key) {
         CgObjectCodec<Window<T>> codec = CgCodecs.<Window<T>>object(Window::new)
-                .field("from", CgCodecs.INT, w -> w.from, (w, v) -> w.from = v)
-                .field("size", CgCodecs.INT, w -> w.size, (w, v) -> w.size = v)
-                .field("total", CgCodecs.INT, Window::total, (w, v) -> w.total = v)
-                .field("at", CgCodecs.INT, Window::at, (w, v) -> w.at = v)
+                .field("from", CgCodecs.INT, CgObjectCodec.readsInt(w -> w.from), (w, v) -> w.from = v)
+                .field("size", CgCodecs.INT, CgObjectCodec.readsInt(w -> w.size), (w, v) -> w.size = v)
+                .field("total", CgCodecs.INT, CgObjectCodec.readsInt(Window::total), (w, v) -> w.total = v)
+                .field("at", CgCodecs.INT, CgObjectCodec.readsInt(Window::at), (w, v) -> w.at = v)
                 .field("rows", CgCodecs.keyedListOf(rows, key), Window::rows, (w, v) -> w.rows = v)
                 .range("from", 0, Integer.MAX_VALUE).range("size", 0, MAX_SIZE)
                 .readOnly("total").readOnly("at").readOnly("rows").build();
-        return new RowWindow<>(CgNetType.define(name, codec).build());
+        // COMPARED ON TOUCH: a window encoded each tick to find its rows unchanged would cost a quiet tick a list's
+        // encoding a viewer; a window touches itself when its rows move, and a client's edit of its bounds touches it
+        return new RowWindow<>(CgNetType.define(name, codec).comparesOnTouch().build());
     }
 
     /** The per-player type the kind lists with {@code .perPlayer}. */
@@ -75,6 +77,7 @@ public final class RowWindow<T> {
         Window<T> window = session.state(type);
         if (window == null) throw new IllegalStateException(session.kind().id() + " does not list " + type.name() + " with perPlayer");
         window.source = Objects.requireNonNull(source, "source");
+        window.type = type;
     }
 
     /** Client: {@code app}'s rows, as long as the whole list. */
@@ -90,6 +93,8 @@ public final class RowWindow<T> {
         // the server's alone: never encoded
         @Nullable
         RowSource<T> source;
+        @Nullable
+        CgNetType<Window<T>> type;
         private long seen = Long.MIN_VALUE;
 
         int total() {
@@ -120,6 +125,7 @@ public final class RowWindow<T> {
             total = count;
             at = start;
             rows = s.rows(start, end);
+            if (type != null) type.touch(this);
         }
     }
 

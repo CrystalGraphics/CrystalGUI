@@ -85,7 +85,7 @@ public final class AppTestRig implements AutoCloseable {
     public AppTestRig tick(int ticks) {
         for (int i = 0; i < ticks; i++) {
             net.tick(1);
-            for (Client client : clients) client.drain();
+            for (int c = 0; c < clients.size(); c++) clients.get(c).drain();
         }
         return this;
     }
@@ -218,7 +218,10 @@ public final class AppTestRig implements AutoCloseable {
                         posted.poll().run();
                         any = true;
                     }
-                    for (RigDocument document : List.copyOf(documents)) any |= document.drain();
+                    // backward, no copy: a drain may close its document, and the rig adds nothing to a quiet tick
+                    for (int d = documents.size() - 1; d >= 0; d--) {
+                        if (d < documents.size()) any |= documents.get(d).drain();
+                    }
                     if (!any) return;
                 }
             }

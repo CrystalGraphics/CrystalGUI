@@ -87,6 +87,8 @@ public final class AppSession {
     @Nullable
     final BooleanSupplier stillValid;
     final Map<StateKey<?>, CgNetObject> states = new LinkedHashMap<>();
+    /** {@link #states}' objects, in order, walked by index each tick. */
+    private final List<CgNetObject> stateObjects = new ArrayList<>();
     /** Each codec state's model: a model's object ends at its last unwatch, and is made again from it on a show. */
     final Map<StateKey<?>, Object> models = new LinkedHashMap<>();
     /** Objects made for this session (a plain model's, a per-player one), ended with it. */
@@ -180,7 +182,9 @@ public final class AppSession {
 
     private AppSession add(StateKey<?> key, CgNetObject obj, boolean own) {
         if (!kind.states().contains(key)) throw new IllegalArgumentException(kind.id() + " holds no state " + key);
-        states.put(key, obj);
+        CgNetObject was = states.put(key, obj);
+        if (was != null) stateObjects.set(stateObjects.indexOf(was), obj);
+        else stateObjects.add(obj);
         Object model = key.type().codec() == null ? null : key.type().instance(obj);
         if (model != null) models.put(key, model);
         if (own) owned.add(obj);
@@ -190,7 +194,9 @@ public final class AppSession {
 
     /** Sends its client to {@code route}; one the client does not know is skipped there. */
     public void navigate(String route) {
-        if (data != null) data.route = route;
+        if (data == null) return;
+        data.route = route;
+        SessionWire.SESSION.touch(data);
     }
 
     /** A by-name notice to its player: {@code app.onNotify(name, ...)} hears it. */
@@ -268,6 +274,7 @@ public final class AppSession {
                 CgNetObject again = ((CgNetType) e.getKey().type()).over(model);
                 if (owned.remove(obj)) owned.add(again);
                 e.setValue(again);
+                stateObjects.set(stateObjects.indexOf(obj), again);
                 obj = again;
                 remade = true;
             }
@@ -298,8 +305,8 @@ public final class AppSession {
         }
         // hidden, a model's object has ended at its unwatch, and is made again on the show
         if (!shown) return;
-        for (CgNetObject obj : states.values()) {
-            if (obj.isRemoved()) {
+        for (int i = 0; i < stateObjects.size(); i++) {
+            if (stateObjects.get(i).isRemoved()) {
                 end(CloseReason.SERVER, "its state ended", true);
                 return;
             }

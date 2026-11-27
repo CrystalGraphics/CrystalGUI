@@ -12,7 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.crystalgraphics.net.CgPermission;
-import com.crystalgraphics.net.object.CgNetCommand;
+import com.crystalgraphics.net.object.CgNetCall;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgraphics.serialization.CgObjectCodec;
@@ -54,10 +54,12 @@ public final class BankExample {
         public static final CgObjectCodec<Account> CODEC = CgCodecs.fieldsOf(Account.class).build();
     }
 
-    public static final CgNetCommand<Integer> DEPOSIT = CgNetCommand.of("deposit", CgCodecs.INT);
-    public static final CgNetCommand<Integer> WITHDRAW = CgNetCommand.of("withdraw", CgCodecs.INT);
+    /** Moves gold from what is carried to the bank, answering the new balance; a refusal's reason is its text's key. */
+    public static final CgNetCall<Integer, Integer> DEPOSIT = CgNetCall.of("deposit", CgCodecs.INT, CgCodecs.INT);
+    /** The other way. */
+    public static final CgNetCall<Integer, Integer> WITHDRAW = CgNetCall.of("withdraw", CgCodecs.INT, CgCodecs.INT);
     public static final CgNetType<Account> ACCOUNT = CgNetType.define(NAMESPACE + ":account", Account.CODEC)
-            .commands(DEPOSIT, WITHDRAW).build();
+            .calls(DEPOSIT, WITHDRAW).build();
     public static final StateKey<Account> ACCOUNT_KEY = StateKey.of(ACCOUNT);
     /** Who may pay the bank's interest: the server's operators. */
     public static final CgPermission PAY_INTEREST = CgPermission.define(NAMESPACE + ":interest")
@@ -72,23 +74,27 @@ public final class BankExample {
     static {
         FOLDER = unpack();
         ApplicationFiles.source(NAMESPACE, FOLDER);
-        ACCOUNT.onCommand(DEPOSIT, (account, player, amount) -> {
-            if (amount <= 0 || amount > account.carried) {
+        ACCOUNT.onCall(DEPOSIT, (account, player, amount, reply) -> {
+            if (amount == null || amount <= 0 || amount > account.carried) {
                 APP().notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_carrying", String.valueOf(amount));
+                reply.fail(NAMESPACE + ".not_carrying");
                 return;
             }
             account.carried -= amount;
             account.gold += amount;
             account.history.add("+" + amount);
+            reply.ok(account.gold);
         });
-        ACCOUNT.onCommand(WITHDRAW, (account, player, amount) -> {
-            if (amount <= 0 || amount > account.gold) {
+        ACCOUNT.onCall(WITHDRAW, (account, player, amount, reply) -> {
+            if (amount == null || amount <= 0 || amount > account.gold) {
                 APP().notifyUser(player, Notification.Severity.WARNING, NAMESPACE + ".not_enough", String.valueOf(amount));
+                reply.fail(NAMESPACE + ".not_enough");
                 return;
             }
             account.gold -= amount;
             account.carried += amount;
             account.history.add("-" + amount);
+            reply.ok(account.gold);
         });
     }
 

@@ -58,8 +58,10 @@ public final class MachineExample {
     /** The refusal a blank label gets. */
     public static final String BLANK = "a machine needs a name";
 
+    // COMPARED ON TOUCH: 200 slots encoded each tick to find nothing changed would cost a quiet tick its allocation;
+    // its numbers are primitives, compared as they are, and a handler that changes a slot or the label touches it
     public static final CgNetType<Machine> TYPE = CgNetType.define("crystalgui:machine", Machine.CODEC)
-            .commands(PURGE, RESTART, TAKE, SHOUT).calls(STATS, RENAME).events(ANNOUNCE).build();
+            .commands(PURGE, RESTART, TAKE, SHOUT).calls(STATS, RENAME).events(ANNOUNCE).comparesOnTouch().build();
     public static final StateKey<Machine> STATE = StateKey.of(TYPE);
     /** Each viewer's window of the log. */
     public static final RowWindow<Machine.Line> LOG = RowWindow.of("crystalgui:machine/log", Machine.Line.CODEC, l -> l.index);
@@ -98,7 +100,9 @@ public final class MachineExample {
         TYPE.onCommand(RESTART, (m, player, none) -> {
             if (m.engine.restart()) m.append("engine restarted");
         });
-        TYPE.onCommand(TAKE, (m, player, slot) -> m.take(slot == null ? -1 : slot));
+        TYPE.onCommand(TAKE, (m, player, slot) -> {
+            if (m.take(slot == null ? -1 : slot)) TYPE.touch(m);
+        });
         TYPE.onCommand(SHOUT, (m, player, text) -> {
             m.append("announced: " + text);
             // one object over the machine, whoever watches it: told once, every viewer hears
@@ -117,6 +121,7 @@ public final class MachineExample {
                 return;
             }
             m.label = label.strip();
+            TYPE.touch(m);
             m.append("renamed to " + m.label);
             reply.ok(m.label);
         });

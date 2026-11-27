@@ -35,7 +35,7 @@
           "disabled": "size(amount.value) == 0 || int(amount.value) <= 0 || int(amount.value) > carried"
         },
         "on": {
-          "activate": "send('deposit', int(amount.value))"
+          "activate": "call('deposit', int(amount.value))"
         }
       },
       {
@@ -48,7 +48,7 @@
           "disabled": "size(amount.value) == 0 || int(amount.value) <= 0 || int(amount.value) > gold"
         },
         "on": {
-          "activate": "send('withdraw', int(amount.value))"
+          "activate": "call('withdraw', int(amount.value))"
         }
       },
       {

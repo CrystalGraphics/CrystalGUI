@@ -36,8 +36,8 @@ public final class Machine {
     // ITS ENGINE CROSSES AS THREE KEYS, not as a part: a part is sent once the server watches it for a viewer
     public static final CgObjectCodec<Machine> CODEC = CgCodecs.fieldsOf(Machine.class).skip("engine")
             .into("slots", CgCodecs.keyedListOf(Slot.CODEC, s -> s.index), m -> m.slots)
-            .field("load", CgCodecs.FLOAT, m -> m.engine.load, (m, v) -> m.engine.load = v)
-            .field("temperature", CgCodecs.FLOAT, m -> m.engine.temperature, (m, v) -> m.engine.temperature = v)
+            .field("load", CgCodecs.FLOAT, CgObjectCodec.readsFloat(m -> m.engine.load), (m, v) -> m.engine.load = v)
+            .field("temperature", CgCodecs.FLOAT, CgObjectCodec.readsFloat(m -> m.engine.temperature), (m, v) -> m.engine.temperature = v)
             .field("stalled", CgCodecs.BOOL, m -> m.engine.stalled, (m, v) -> m.engine.stalled = v)
             .range("throughput", 0, 1).range("load", 0, 1)
             .readOnly("label").readOnly("progress").readOnly("cycles").readOnly("slots").readOnly("temperature").readOnly("stalled")

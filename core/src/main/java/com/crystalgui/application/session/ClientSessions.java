@@ -93,6 +93,11 @@ public final class ClientSessions {
         final ApplicationKind kind;
         final Map<String, Integer> states = new LinkedHashMap<>();
         final Map<String, Boolean> bound = new HashMap<>();
+        /** The object each bound state follows: one removed (a watched type unwatched on a hide) is bound again. */
+        final Map<String, CgNetObject> boundTo = new HashMap<>();
+        /** Every state bound, to {@link #boundObjects}: a quiet tick checks those and walks no map. */
+        boolean allBound;
+        final List<CgNetObject> boundObjects = new ArrayList<>();
         @Nullable
         Application app;
         @Nullable
@@ -234,7 +239,10 @@ public final class ClientSessions {
             // a state made again on the server (a model's object ends while hidden): bound anew by its new id
             for (Map.Entry<String, Integer> e : open.states().entrySet()) {
                 Integer was = again.states.put(e.getKey(), e.getValue());
-                if (!e.getValue().equals(was)) again.bound.remove(e.getKey());
+                if (!e.getValue().equals(was)) {
+                    again.bound.remove(e.getKey());
+                    again.allBound = false;
+                }
             }
             Application app = again.app;
             here.host().execute(() -> {
@@ -248,6 +256,7 @@ public final class ClientSessions {
         }
         Session s = new Session(open.session(), kind, open.states(), open.route());
         sessions.put(s.id, s);
+        ticking.add(s);
         Presentation as = Presentation.valueOf(open.as());
         here.host().execute(() -> {
             Application app = applications.open(kind, here.workspace(), as);
@@ -270,13 +279,17 @@ public final class ClientSessions {
         if (again != null) {
             for (Map.Entry<String, Integer> e : open.states().entrySet()) {
                 Integer was = again.states.put(e.getKey(), e.getValue());
-                if (!e.getValue().equals(was)) again.bound.remove(e.getKey());
+                if (!e.getValue().equals(was)) {
+                    again.bound.remove(e.getKey());
+                    again.allBound = false;
+                }
             }
             return;
         }
         Session s = new Session(open.session(), kind, open.states(), open.route());
         s.holder = held.holder;
         sessions.put(s.id, s);
+        ticking.add(s);
         // closed from the holder's thread; sessions are the client thread's
         s.holder.opened(() -> runtime().clientThread().execute(() -> {
             if (sessions.get(s.id) == s) end(s, CloseReason.CLIENT, true);
@@ -296,6 +309,7 @@ public final class ClientSessions {
     /** Closes {@code s} here: its application, and the server told when {@code tell}. */
     private void end(Session s, CloseReason reason, boolean tell) {
         sessions.remove(s.id);
+        ticking.remove(s);
         ended.put(s.id, reason);
         if (s.context != null) BY_CONTEXT.remove(s.context);
         if (tell && !connection.isClosed() && reason != CloseReason.CONNECTION_LOST) {
@@ -392,12 +406,18 @@ public final class ClientSessions {
         }
     }
 
+    /** The open sessions in the order they opened: {@link #sessions}' values, walked by index each tick. */
+    private final List<Session> ticking = new ArrayList<>();
+
     private void tick() {
         ticks++;
         if (!waiting.isEmpty()) expireWaiting();
         ApplicationRuntime here = runtime;
         if (here == null && sessions.isEmpty()) return;
-        for (Session s : List.copyOf(sessions.values())) {
+        // BACKWARD, OVER THE LIVE LIST: a session may end in its own tick, and a quiet tick allocates nothing
+        for (int i = ticking.size() - 1; i >= 0; i--) {
+            if (i >= ticking.size()) continue;
+            Session s = ticking.get(i);
             if (s.holder != null) {
                 s.object = s.object != null && !s.object.isRemoved() ? s.object : CgNetObjects.find(connection, s.id);
                 bind(s);
@@ -431,9 +451,16 @@ public final class ClientSessions {
     private void bind(Session s) {
         AppContext context = s.context;
         if (context == null && s.holder == null) return;
+        if (s.allBound && noneRemoved(s.boundObjects)) return;
+        s.allBound = false;
         boolean missing = false;
         for (Map.Entry<String, Integer> e : s.states.entrySet()) {
-            if (Boolean.TRUE.equals(s.bound.get(e.getKey()))) continue;
+            if (Boolean.TRUE.equals(s.bound.get(e.getKey()))) {
+                CgNetObject was = s.boundTo.get(e.getKey());
+                // SHOWN AGAIN, A WATCHED TYPE ARRIVES AS A NEW OBJECT under the same id, current: follow it
+                if (was == null || !was.isRemoved()) continue;
+                s.bound.remove(e.getKey());
+            }
             CgNetObject obj = CgNetObjects.find(connection, e.getValue());
             StateKey<?> key = keyNamed(s.kind, e.getKey());
             if (key == null) {
@@ -447,8 +474,14 @@ public final class ClientSessions {
             if (s.holder != null) s.holder.state(key).bind(obj);
             else context.state(key).bind(obj);
             s.bound.put(e.getKey(), true);
+            s.boundTo.put(e.getKey(), obj);
         }
-        if (!missing) return;
+        if (!missing) {
+            s.allBound = true;
+            s.boundObjects.clear();
+            s.boundObjects.addAll(s.boundTo.values());
+            return;
+        }
         if (++s.waited < notArrivedTicks) return;
         if (s.holder != null) {
             end(s, CloseReason.NOT_ARRIVED, true);
@@ -457,6 +490,11 @@ public final class ClientSessions {
         ApplicationRuntime here = runtime();
         here.host().reportFailure(s.kind, s.kind.displayName(), "Its state never arrived from the server.", null);
         end(s, CloseReason.NOT_ARRIVED, true);
+    }
+
+    private static boolean noneRemoved(List<CgNetObject> objects) {
+        for (int i = 0; i < objects.size(); i++) if (objects.get(i).isRemoved()) return false;
+        return true;
     }
 
     @Nullable

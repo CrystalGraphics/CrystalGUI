@@ -193,7 +193,8 @@ com.crystalgui.workbench       The shell; the root holds only the hub: Workbench
                                each owns the binding that serves it (ProblemsBinding and PresenceBinding are
                                .chrome.status; ExplorerBinding and ProjectSourcesIndex .explorer; WorkbenchOpener .dock)
   .editor                      EditorService (one lane for opening anything), TextEditorView, TextFileKind
-com.crystalgui.app             the manifests: .crystaleditor (CrystalEditor), .shadergraph, .machine, .screens
+com.crystalgui.app             the manifests: .crystaleditor (CrystalEditor), .shadergraph, .machine, .screens,
+                               .inspector (AppInspector: each running application's replicas, requests and bytes)
 
 com.crystalgui.text            Rope, TextBuffer, TextSummary, Change/ChangeSet, Selection, SelectionModel, TextPoint,
                                TextRange, WordClassifier, WordOperations, LineEnding: the headless document model.

@@ -1,6 +1,7 @@
 package com.crystalgui.application.state;
 
 import java.util.ArrayDeque;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.lang.reflect.Field;
@@ -31,6 +32,7 @@ import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgObjectCodec;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgui.core.property.ObservableList;
+import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -94,6 +96,13 @@ public final class Replica<T> {
     /** Client thread: the object, and the listener that hears its frames. */
     @Nullable
     private volatile CgNetObject obj;
+
+    // ── What an inspector reads: counted always, one write each on the application's thread ─────────
+    private volatile long sent, asked, refused, edits, editsRefused;
+    /** The latest requests, kept only while an inspector is open. Guarded by itself. */
+    private final ArrayDeque<Request> recent = new ArrayDeque<>();
+    private static final int RECENT = 32;
+    private static final AtomicInteger INSPECTORS = new AtomicInteger();
     @Nullable
     private Runnable listening;
     private final ConcurrentLinkedQueue<Frame> pool = new ConcurrentLinkedQueue<>();
@@ -406,6 +415,8 @@ public final class Replica<T> {
         }
 
         void send(Object value) {
+            edits++;
+            noted(fields.get(field).name(), "edit");
             sent.addLast(value);
             while (sent.size() > 16) sent.pollFirst();
             if (inFlight) {
@@ -428,6 +439,8 @@ public final class Replica<T> {
                 }
                 o.edit(f, value).always(() -> sequence.execute(this::answered))
                         .onError(error -> sequence.execute(() -> {
+                            editsRefused++;
+                            noted(f.name(), "edit refused: " + error.code());
                             if (property != null) property.reject(error.code());
                         }));
             });
@@ -565,6 +578,8 @@ public final class Replica<T> {
 
     /** Sends {@code command} to the server, fire and forget. */
     public <P> void send(CgNetCommand<P> command, @Nullable P value) {
+        sent++;
+        noted(command.name(), "sent");
         client.execute(() -> {
             CgNetObject o = obj;
             if (o != null) o.send(command, value);
@@ -588,6 +603,12 @@ public final class Replica<T> {
     public <A, R> Asked<R> call(CgNetCall<A, R> call, @Nullable A value) {
         CgPendingReply<R> answer = new CgPendingReply<>(null);
         Property<Boolean> pending = Property.of(true);
+        asked++;
+        String name = call.name();
+        answer.then(result -> noted(name, "answered")).onError(error -> {
+            refused++;
+            noted(name, "refused: " + error.code());
+        });
         client.execute(() -> {
             CgNetObject o = obj;
             if (o == null) {
@@ -615,6 +636,67 @@ public final class Replica<T> {
         type.onEvent(event, (o, payload) -> {
             if (o == obj) sequence.execute(() -> listener.accept(payload));
         });
+    }
+
+    // ── Inspection ──────────────────────────────────────────────────────────────────────────────
+
+    /** One request this replica made, and what became of it. */
+    public record Request(String name, String outcome, long atMillis) {
+    }
+
+    /**
+     * What an inspector shows of a replica: its key and type, whether it has arrived, each field's value, how many
+     * properties read it, what it asked and what was refused, and the bytes its object has cost.
+     */
+    public record Inspection(String key, String type, boolean present, boolean editable, Map<String, Object> fields,
+                             int bound, long sent, long asked, long refused, long edits, long editsRefused, long bytes,
+                             List<Request> recent) {
+    }
+
+    /**
+     * Its state now, for an inspector. Read from any thread: the counts and fields are the latest the application's
+     * thread wrote.
+     *
+     * <pre>{@code
+     * Disposable open = Replica.inspecting();           // recent requests kept from now
+     * Replica.Inspection now = bank.inspect();
+     * show(now.fields(), now.refused(), now.bytes());
+     * open.dispose();
+     * }</pre>
+     */
+    public Inspection inspect() {
+        Map<String, Object> values = new LinkedHashMap<>();
+        for (int i = 0; i < fields.size(); i++) values.put(fields.get(i).name(), store[i]);
+        List<Request> last;
+        synchronized (recent) {
+            last = List.copyOf(recent);
+        }
+        CgNetObject o = obj;
+        return new Inspection(key.name(), type.name(), present.get(), editable.get(), values,
+                byGetter.size() + byField.size() + edited.size(), sent, asked, refused, edits, editsRefused,
+                o == null ? 0 : o.bytesReceived(), last);
+    }
+
+    /**
+     * Opens an inspection: while any is open, every replica keeps its latest requests; closed, they keep nothing but
+     * their counts.
+     */
+    public static Disposable inspecting() {
+        INSPECTORS.incrementAndGet();
+        boolean[] closed = {false};
+        return () -> {
+            if (closed[0]) return;
+            closed[0] = true;
+            INSPECTORS.decrementAndGet();
+        };
+    }
+
+    private void noted(String name, String outcome) {
+        if (INSPECTORS.get() == 0) return;
+        synchronized (recent) {
+            recent.addLast(new Request(name, outcome, System.currentTimeMillis()));
+            while (recent.size() > RECENT) recent.pollFirst();
+        }
     }
 
     /** A draft of its instance: edited here, sent only by {@link Draft#commit}. Read whole, once it has arrived. */

@@ -541,6 +541,12 @@ session.onClosed(reason -> forget(furnace));             // either end did
 Minimised or hidden, an application keeps its session and stops being sent its state; shown again, it arrives
 current.
 
+### Seeing what it does
+
+The launcher's **Application Inspector** lists every running application and, under each, its replicas: every field's
+value, how many properties read it, what it sent and asked, what the server refused and why, and the bytes a second
+its state costs. A refused edit or call shows there with its reason, the code `reply.fail` gave.
+
 ## 9. Remembering things
 
 For a **client-only** UI, widget state survives a restart. Give the widget a stable id and opt in:
@@ -774,8 +780,6 @@ setter that always reports a change restyles the widget each time.
 WidgetContracts.localOnly(MyOverlay.class,
         "View state: a drag ghost positioned by the input layer, with nothing a document could say of it.");
 ```
-
-A widget neither contracted nor marked fails `WidgetContractCoverageTest`.
 
 ## 11b. Drawing under or over the UI
 

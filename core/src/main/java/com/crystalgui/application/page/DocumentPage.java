@@ -60,7 +60,7 @@ import java.util.Arrays;
  * { "kind": "text", "id": "balance", "bind": { "text": "t('bank.balance', num(gold))" } }
  * { "kind": "button", "state": { "text": "@bank.deposit" },
  *   "bind": { "disabled": "amount.value > carried" },
- *   "on":   { "activate": "send('deposit', int(amount.value))" } }
+ *   "on":   { "activate": "call('deposit', int(amount.value))" } }
  * { "kind": "element", "each": "line in history", "key": "line", "children": [ { "kind": "text", "bind": { "text": "line" } } ] }
  * }</pre>
  * <pre>{@code

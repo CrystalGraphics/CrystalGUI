@@ -118,6 +118,11 @@ public final class AppContext {
         return (Replica<T>) states.computeIfAbsent(key, k -> Replica.of(key, sequence, runtime.clientThread()));
     }
 
+    /** The replicas it has made, by key: what an inspector lists. */
+    public Map<StateKey<?>, Replica<?>> replicas() {
+        return Map.copyOf(states);
+    }
+
     /** {@link #state(StateKey)} for a type that is its own key. */
     public <T> Replica<T> state(CgNetType<T> type) {
         return state(StateKey.of(type));

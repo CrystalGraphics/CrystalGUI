@@ -46,13 +46,13 @@ com/crystalgui/app/bank/BankExample
   field public,static,final ACCOUNT Lcom/crystalgraphics/net/object/CgNetType;
   field public,static,final ACCOUNT_KEY Lcom/crystalgui/application/state/StateKey;
   field public,static,final APP Lcom/crystalgui/application/ApplicationKind;
-  field public,static,final DEPOSIT Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final DEPOSIT Lcom/crystalgraphics/net/object/CgNetCall;
   field public,static,final FIXTURE Ljava/util/Map;
   field public,static,final INTEREST Ljava/lang/String;
   field public,static,final NAMESPACE Ljava/lang/String;
   field public,static,final PAY_INTEREST Lcom/crystalgraphics/net/CgPermission;
   field public,static,final PROPERTY Ljava/lang/String;
-  field public,static,final WITHDRAW Lcom/crystalgraphics/net/object/CgNetCommand;
+  field public,static,final WITHDRAW Lcom/crystalgraphics/net/object/CgNetCall;
   method public,static account (Ljava/util/UUID;)Lcom/crystalgui/app/bank/BankExample$Account;
   method public,static openFixture (Lcom/crystalgui/application/ApplicationRegistry;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
   method public,static register ()V
@@ -639,6 +639,30 @@ com/crystalgui/app/gamegallery/GameGallery$Instance
   extends java/lang/Object
   implements com/crystalgui/application/Application
   method public content ()Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/app/inspector/AppInspector
+  access public,final
+  extends java/lang/Object
+  field public,static,final ID Ljava/lang/String;
+  field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+  method public,static snapshot (Lcom/crystalgui/application/ApplicationRuntime;Ljava/util/Map;F)Ljava/util/List;
+com/crystalgui/app/inspector/AppInspector$App
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/util/List;)V
+  method public kind ()Ljava/lang/String;
+  method public states ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/app/inspector/AppInspector$State
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/application/state/Replica$Inspection;J)V
+  method public bytesPerSecond ()J
+  method public now ()Lcom/crystalgui/application/state/Replica$Inspection;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/app/machine/Engine
   access public,final
   extends java/lang/Object
@@ -3046,6 +3070,7 @@ com/crystalgui/application/AppContext
   method public notifications ()Lcom/crystalgui/core/notify/NotificationService;
   method public notify (Ljava/lang/String;Ljava/util/function/Consumer;)V
   method public onNotify (Ljava/lang/String;Ljava/util/function/Consumer;)V
+  method public replicas ()Ljava/util/Map;
   method public reset ()V
   method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
@@ -3874,6 +3899,7 @@ com/crystalgui/application/state/Replica
   method public edited (Lcom/crystalgraphics/net/object/CgNetField;)Lcom/crystalgui/core/property/Property;
   method public edited (Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Lcom/crystalgui/core/property/Property;
   method public fixture (Ljava/util/Map;)V
+  method public inspect ()Lcom/crystalgui/application/state/Replica$Inspection;
   method public key ()Lcom/crystalgui/application/state/StateKey;
   method public list (Ljava/util/function/Function;)Lcom/crystalgui/core/property/ObservableList;
   method public on (Lcom/crystalgraphics/net/object/CgNetEvent;Ljava/util/function/Consumer;)V
@@ -3883,6 +3909,7 @@ com/crystalgui/application/state/Replica
   method public unbind ()V
   method public value (Lcom/crystalgraphics/net/object/CgNetField;)Lcom/crystalgui/core/property/Property;
   method public value (Ljava/util/function/Function;)Lcom/crystalgui/core/property/Property;
+  method public,static inspecting ()Lcom/crystalgui/core/dispose/Disposable;
   method public,static of (Lcom/crystalgui/application/state/StateKey;Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;)Lcom/crystalgui/application/state/Replica;
 com/crystalgui/application/state/Replica$Asked
   access public,final,record
@@ -3890,6 +3917,26 @@ com/crystalgui/application/state/Replica$Asked
   method public <init> (Lcom/crystalgraphics/job/reply/CgReply;Lcom/crystalgui/core/property/Property;)V
   method public pending ()Lcom/crystalgui/core/property/Property;
   method public reply ()Lcom/crystalgraphics/job/reply/CgReply;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/application/state/Replica$Inspection
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;ZZLjava/util/Map;IJJJJJJLjava/util/List;)V
+  method public asked ()J
+  method public bound ()I
+  method public bytes ()J
+  method public editable ()Z
+  method public edits ()J
+  method public editsRefused ()J
+  method public fields ()Ljava/util/Map;
+  method public key ()Ljava/lang/String;
+  method public present ()Z
+  method public recent ()Ljava/util/List;
+  method public refused ()J
+  method public sent ()J
+  method public type ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -3901,6 +3948,16 @@ com/crystalgui/application/state/Replica$Report
   method public lines ()Ljava/util/List;
   method public skipped ()Ljava/util/Map;
   method public unmatched ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/application/state/Replica$Request
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;J)V
+  method public atMillis ()J
+  method public name ()Ljava/lang/String;
+  method public outcome ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;

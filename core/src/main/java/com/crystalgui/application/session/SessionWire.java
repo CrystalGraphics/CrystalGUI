@@ -86,8 +86,9 @@ final class SessionWire {
     /** Server: a by-name notice to its one player. */
     static final CgNetEvent<Named> NOTICE = CgNetEvent.of("notice", Named.CODEC);
 
+    // compared on touch: navigate, its one writer, touches it
     static final CgNetType<SessionData> SESSION = CgNetType.define("crystalgui:app/session", SessionData.CODEC)
-            .commands(SHOWN, NOTIFY).calls(CALL).events(NOTICE).build();
+            .commands(SHOWN, NOTIFY).calls(CALL).events(NOTICE).comparesOnTouch().build();
 
     /** The reserved by-name notice a session's {@code notifyUser} sends: a toast on the client. */
     static final String TOAST = "crystalgui:toast";

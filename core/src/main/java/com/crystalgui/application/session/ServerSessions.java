@@ -80,7 +80,10 @@ final class ServerSessions {
             for (AppSession.Notice notice : notices) notice.send(connection);
             notices.clear();
         }
-        for (AppSession session : List.copyOf(open)) session.tick();
+        // BACKWARD, NO COPY: a session's tick may end it, removing it from the list; a quiet tick allocates nothing
+        for (int i = open.size() - 1; i >= 0; i--) {
+            if (i < open.size()) open.get(i).tick();
+        }
     }
 
     /** An open session of {@code kind} over the same states, to bring forward rather than open twice. */

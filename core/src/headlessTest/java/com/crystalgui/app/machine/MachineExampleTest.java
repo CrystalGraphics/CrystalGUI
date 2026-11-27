@@ -86,6 +86,7 @@ public class MachineExampleTest {
         assertEquals(200, main.slotRows.size());
         int slot = 7;
         MachineExample.MACHINE.take(slot);
+        MachineExample.TYPE.touch(MachineExample.MACHINE);
         rig.tick(6);
         assertEquals(0, main.slotRows.get(slot).count);
     }
