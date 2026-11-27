@@ -43,7 +43,6 @@ final class ApplicationDocuments implements AppDocuments {
         final Connection scale;
         final ApplicationDocuments owner;
         AppDocument document;
-        boolean first;
         /** Its instance is hidden: not framed, so it lays nothing out and its lane is empty. */
         volatile boolean suspended;
 
@@ -125,12 +124,7 @@ final class ApplicationDocuments implements AppDocuments {
 
     @Override
     public AppDocument open(ApplicationKind kind) {
-        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), false, kind.screen().followsGameScale());
-    }
-
-    @Override
-    public AppDocument openServer(String name) {
-        return open("server:" + name, null, CgUiViewport.Threading.fromFlags(), true, false);
+        return open("app:" + kind.id(), kind.id(), CgUiViewport.Threading.fromFlags(), kind.screen().followsGameScale());
     }
 
     /** Longest a game-scale page's first frame waits for its content and pictures. */
@@ -155,9 +149,8 @@ final class ApplicationDocuments implements AppDocuments {
         });
     }
 
-    /** {@code app}: whose zoom it draws at, null for the desktop's scale. {@code first}: framed before the applications'. */
-    private AppDocument open(String name, @Nullable String app, CgUiViewport.Threading threading, boolean first,
-                             boolean gameScale) {
+    /** {@code app}: whose zoom it draws at, null for the desktop's scale. */
+    private AppDocument open(String name, @Nullable String app, CgUiViewport.Threading threading, boolean gameScale) {
         UIDocument document = CgUiScreen.newDocument();
         document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + PopupLayer.SHEET));
         document.useTopLayer(new PopupLayer());
@@ -228,7 +221,6 @@ final class ApplicationDocuments implements AppDocuments {
         };
         Connection scale = gameScale ? followGameScale(document) : UiScale.bind(document, app);
         Entry entry = new Entry(this, viewport, content, scale);
-        entry.first = first;
         made[0] = new AppDocument(document, entry);
         entry.document = made[0];
         viewport.onFault(made[0]::fault);
@@ -258,13 +250,8 @@ final class ApplicationDocuments implements AppDocuments {
             gone.scale.disconnect();
             gone.viewport.close();
         }
-        frameAll(stage, true);
-        frameAll(stage, false);
-    }
-
-    private void frameAll(CgStageFrame stage, boolean first) {
         for (Entry entry : open) {
-            if (entry.first != first || entry.suspended) continue;
+            if (entry.suspended) continue;
             entry.viewport.frame(stage, entry.content);
             // What the application left, such as an Escape nothing in it took, goes where the desktop's own go.
             CgUiScreen.input().returnUnhandledKeys(entry.viewport);

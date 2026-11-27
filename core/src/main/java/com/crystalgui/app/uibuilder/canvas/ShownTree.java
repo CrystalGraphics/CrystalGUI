@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.app.uibuilder.document.DocumentDrawing;
 import com.crystalgui.app.uibuilder.document.UiBuilderDocument;
 import com.crystalgui.core.signal.Connection;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.serialization.style.InlineStyleCodec;
 import com.crystalgui.ui.dom.TreeObserver;

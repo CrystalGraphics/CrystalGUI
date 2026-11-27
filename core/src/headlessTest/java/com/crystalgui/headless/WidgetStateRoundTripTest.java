@@ -1,7 +1,7 @@
 package com.crystalgui.headless;
 
 import com.crystalgraphics.serialization.CgStateMap;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;

@@ -14,8 +14,8 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import com.crystalgraphics.serialization.CgContentHash;
-import com.crystalgui.net.mirror.DocumentExtras;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
@@ -25,9 +25,8 @@ import com.crystalgui.widget.text.UIText;
  * <b>One encoder, two dialects, one hash.</b> A {@code .cgui} file is a description with readable keys,
  * and re-spelling the keys must not move what a description hashes to.
  *
- * <p>The second half is the one worth a test: the hash is what {@code ServerWindows} sends instead of a
- * whole tree, so a key table that leaked into it would invalidate every cached description on the day
- * the document format was invented.</p>
+ * <p>The second half is the one worth a test: the hash is a document's identity, so a key table that leaked
+ * into it would change every document's identity with its spelling.</p>
  */
 public class ReadableKeysTest {
 

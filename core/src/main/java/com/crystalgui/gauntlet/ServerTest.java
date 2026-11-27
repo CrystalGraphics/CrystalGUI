@@ -7,7 +7,7 @@ import com.crystalgraphics.gauntlet.CgGauntletState;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.serialization.CgContentHash;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
 

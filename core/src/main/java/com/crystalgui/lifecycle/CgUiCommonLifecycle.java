@@ -22,7 +22,6 @@ import com.crystalgui.gauntlet.ContainerWindowTest;
 import com.crystalgui.gauntlet.ConnectionTest;
 import com.crystalgui.gauntlet.RecipeViewersTest;
 import com.crystalgui.gauntlet.ServerTest;
-import com.crystalgui.net.window.WindowProtocol;
 import com.crystalgui.application.session.AppSession;
 import com.crystalgui.application.page.ApplicationFiles;
 import com.crystalgui.application.session.OpenCommand;
@@ -77,7 +76,6 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
     /** After the network installs: contributors bind onto every connection opened from here. */
     @Override
     public void onInit() {
-        WindowProtocol.register();
         if (CgGauntlet.plays(ConnectionTest.ID)) ConnectionTest.declare();
         CgNetwork.onPeerClosed(this::forget);
         MachineExample.registerServer();

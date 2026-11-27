@@ -8,9 +8,7 @@ import com.crystalgui.widget.config.ValueControl;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
 
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -75,16 +73,7 @@ public class ArrayControl extends ValueControl<List<Object>> {
                     .describedAs("The list's entries, in order.");
 
     /** An entry was added, removed or edited. Immediate: each is a discrete action. */
-    public static final Event<ArrayControl, List<String>> CHANGED = Event.of("change",
-            (control, sink) -> control.changed.connect(raw -> sink.accept(control.entriesAsText())),
-            new Event.Payload<List<String>>() {
-                @Override public <T> void write(CgStateMap<T> out, List<String> raw) {
-                    StateTypes.stringListUnder("v").put(out, "value", raw);
-                }
-                @Override public <T> List<String> read(CgStateMap<T> in) {
-                    return StateTypes.stringListUnder("v").get(in, "value", List.of());
-                }
-            }, CgRatePolicy.IMMEDIATE);
+    public static final Event<ArrayControl, List<String>> CHANGED = Event.of("change", (control, sink) -> control.changed.connect(raw -> sink.accept(control.entriesAsText())));
 
     public static final WidgetContract<ArrayControl> CONTRACT = WidgetContracts.register(
             WidgetContract.of(ArrayControl.class, "arraycontrol")

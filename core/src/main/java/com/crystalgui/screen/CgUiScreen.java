@@ -29,7 +29,6 @@ import com.crystalgui.core.storage.CrystalGuiDownloads;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
-import com.crystalgui.desktop.DesktopWindowMount;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.AppDocument;
@@ -824,10 +823,7 @@ public final class CgUiScreen {
         made.runtime().useStorage(state.installationDirectory());
         CrystalGuiDownloads.LOCATIONS.useCacheRoot(made.runtime().cacheRoot());
         made.runtime().useLocalWorld(state::localWorldDirectory);
-        DesktopWindowMount mount = new DesktopWindowMount(built, () -> appDocuments.openServer("connection"));
-        mount.useScreens(new ServerScreens());
-        // a server's windows open on the desktop: a workbench's server panels ask for their state themselves
-        DesktopConnection wire = new DesktopConnection(built, mount, () -> null);
+        DesktopConnection wire = new DesktopConnection(built);
         made.runtime().useWorkspace(wire::workspace);
         made.runtime().useConnection(wire::bound);
         made.persistAs(DESKTOP_ID);

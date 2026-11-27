@@ -13,7 +13,6 @@ import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.composite.ColorSelector;
@@ -218,9 +217,6 @@ public class WidgetContractRoundTripTest {
         slider.setValue(7f);
 
         assertEquals(7f, heard.get(), 0.001f);
-
-        CgStateMap<Object> payload = event.encode(CgPlainOps.INSTANCE, heard.get());
-        assertEquals(7f, event.decode(new CgStateMap<>(CgPlainOps.INSTANCE, payload.encode())), 0.001f);
     }
 
     @Test
@@ -288,20 +284,5 @@ public class WidgetContractRoundTripTest {
 
         assertEquals("the list arrived whole", 3, to.size());
         assertEquals(List.of(1.5d, 0d, 3d), to.getValue());
-    }
-
-    // ── Rate policy ──────────────────────────────────────────────────────────
-
-    @Test
-    public void aWidgetDeclaresItsOwnTempo() {
-        // The right answer is a property of the interaction, not of the application: a handler author
-        // has no way to know a TextField fires per keystroke without reading the widget.
-        assertEquals(CgRatePolicy.TYPING, TextField.CONTRACT.event("text").rate());
-        assertEquals(CgRatePolicy.DRAGGING, Slider.CONTRACT.event("value").rate());
-        assertEquals(CgRatePolicy.IMMEDIATE, Button.CONTRACT.event("activate").rate());
-
-        assertTrue("a throttled event must always deliver its FINAL value -- dropping intermediates is "
-                        + "fine, dropping the last one is data loss",
-                Slider.CONTRACT.event("value").rate().commitOnRelease());
     }
 }

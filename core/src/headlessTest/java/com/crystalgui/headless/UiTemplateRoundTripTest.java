@@ -19,7 +19,7 @@ import com.google.gson.JsonPrimitive;
 
 import com.crystalgraphics.serialization.CgContentHash;
 import com.crystalgui.app.WidgetCensus;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.template.TemplateInstance;
 import com.crystalgui.template.UiTemplate;
@@ -35,7 +35,7 @@ import com.crystalgui.widget.text.UIText;
 /**
  * <b>A document parses and inflates with no display anywhere.</b> This source set has no CrystalGraphics
  * core on it, so a template that reached a font, a sheet or a texture would fail here rather than on a
- * dedicated server — which is exactly what a server inflating one into a {@code Networked} panel does.
+ * dedicated server, which validates every document it serves.
  *
  * <p>Reading a document <em>by id</em> goes through {@code CgIO} and is tested in {@code test};
  * {@link UiTemplates#parse} is the half a server uses, because whoever owns the file has the bytes

@@ -126,12 +126,10 @@ public final class WidgetCensus {
         WidgetContracts.localOnly(ConfiguratorGroup.class, "Derived, as Configurator -- a section of one.");
         WidgetContracts.localOnly(ConfiguratorPanel.class, "Derived, as Configurator -- the scroller around one.");
         WidgetContracts.localOnly(ListView.class,
-                "Derived. A served collection is a `ServerScope.stream` on a CONTAINER: the server "
-                        + "describes the rows a viewer can see, they arrive as ordinary described "
-                        + "children, and the client builds a ListView over a RowWindow's rows. So "
-                        + "the rows travel and the view of them does not -- which is also why "
-                        + "describedChildren() answers nothing here: the realised window is what is on "
-                        + "screen, not what the list HAS.");
+                "Derived. A long collection is a RowWindow's rows: the server fills the window a viewer "
+                        + "shows, and a ListView is built over them. So the rows travel and the view of them "
+                        + "does not -- which is also why describedChildren() answers nothing here: the "
+                        + "realised window is what is on screen, not what the list HAS.");
         WidgetContracts.localOnly(TableView.class,
                 "Derived, as ListView -- the rows are the stream and this is a view of them. Its "
                         + "COLUMNS are a separate question and genuinely do not travel yet.");
@@ -205,10 +203,10 @@ public final class WidgetCensus {
                         + "and its presence is a local decision.");
 
         WidgetContracts.localOnly(Desktop.class,
-                "The compositor. A window's identity and lifetime are ServerWindow's, one layer up -- "
+                "The compositor. A window's identity and lifetime are its application's, one layer up -- "
                         + "which is the layer a mod actually uses.");
         WidgetContracts.localOnly(WindowFrame.class,
-                "Compositor chrome. What a networked window IS lives in net.window; describing the frame "
+                "Compositor chrome. What a window IS is its application's; describing the frame "
                         + "would be a second answer to the same question.");
         WidgetContracts.localOnly(Taskbar.class, "Compositor chrome: the WindowRegistry, rendered.");
         WidgetContracts.localOnly(WindowSwitcher.class, "Compositor chrome: Mod+Tab, over the same registry.");

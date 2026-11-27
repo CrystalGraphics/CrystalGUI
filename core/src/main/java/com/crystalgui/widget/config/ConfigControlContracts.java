@@ -2,7 +2,6 @@ package com.crystalgui.widget.config;
 
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateType;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -38,32 +37,16 @@ public final class ConfigControlContracts {
     }
 
     /**
-     * The "this control's value changed" event, as a constant the control can expose.
+     * The "this control's value changed" event, as a constant the control exposes, so it can be named where it is
+     * listened to rather than only dispatched inside its contract.
      *
-     * <p>Declared by the control rather than built inside {@link #register} so that
-     * {@code io.on(control, NumberControl.CHANGED, (ctx, value) -> ...)} is spellable. An event that
-     * exists only inside a contract can be dispatched but not <b>named</b>, which leaves the typed
-     * subscription unusable for the one family of widgets a served settings panel is entirely made
-     * of.</p>
-     *
-     * @param rate {@link CgRatePolicy#DRAGGING} for anything with a drag behind it (a slider, a colour
-     *             wheel), {@link CgRatePolicy#TYPING} for something typed into,
-     *             {@link CgRatePolicy#IMMEDIATE} for a discrete choice. The control knows its own tempo;
-     *             a handler cannot.
+     * <pre>{@code
+     * public static final Event<NumberControl, Double> CHANGED = ConfigControlContracts.changed();
+     * }</pre>
      */
     @SuppressWarnings("unchecked")
-    public static <C extends ConfigControl, V> Event<C, V> changed(
-            StateType<V> valueType, V fallback, CgRatePolicy rate) {
-        return Event.of("change",
-                (control, sink) -> control.changed.connect(raw -> sink.accept((V) raw)),
-                new Event.Payload<V>() {
-                    @Override public <T> void write(CgStateMap<T> out, V raw) {
-                        valueType.put(out, "value", raw);
-                    }
-                    @Override public <T> V read(CgStateMap<T> in) {
-                        return valueType.get(in, "value", fallback);
-                    }
-                }, rate);
+    public static <C extends ConfigControl, V> Event<C, V> changed() {
+        return Event.of("change", (control, sink) -> control.changed.connect(raw -> sink.accept((V) raw)));
     }
 
     /**

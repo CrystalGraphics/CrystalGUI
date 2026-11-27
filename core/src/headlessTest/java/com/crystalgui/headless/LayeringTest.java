@@ -233,9 +233,8 @@ public class LayeringTest {
      *
      * <p>{@code fs} was five concerns in one directory (N35): a provider tier, a server workspace, a
      * wire binding, a client and a pile of client-local config. Nothing stopped the server naming the
-     * client or either naming the UI's networking, and both happened —
-     * {@code WorkspaceClient}'s constructor took a {@code ClientUiSession}, so the filesystem depended
-     * on UI networking.</p>
+     * client or either naming the UI, and both happened: {@code WorkspaceClient}'s constructor once took the
+     * UI's session, so the filesystem depended on a UI being open.</p>
      *
      * <p>Read bottom-up: the provider tier knows nothing above it; {@code fs.project} knows the
      * provider; {@code fs.protocol} is shared and knows both; the server knows all three; the client
@@ -275,22 +274,14 @@ public class LayeringTest {
     }
 
     /**
-     * <b>The filesystem may name the protocol layer of the wire and nothing above it.</b>
-     *
-     * <p>{@code net.mirror}, {@code net.window} and {@code net.projection} are the UI's; a file
-     * service that names one of them is a filesystem that cannot be served without a UI session, which
-     * is exactly what {@code WorkspaceClient} was. {@code net.protocol} and {@code net.wire} are the
-     * transport and are fair game — that is what they are for.</p>
+     * <b>The filesystem names no application.</b> A file service that names an application's sessions or state is one
+     * that cannot be served without a UI open; its protocol is requests over CrystalGraphics' connection, and that is
+     * all it may reach.
      */
     @Test
     public void theFilesystemNamesNoUiNetworking() throws IOException {
         Path src = repoRoot().resolve("core/src/main/java/com/crystalgui/fs");
-        List<String> forbidden = List.of(
-                "import com.crystalgui.net.mirror.",
-                "import com.crystalgui.net.window.",
-                "import com.crystalgui.net.projection.",
-                "import com.crystalgui.net.ClientUiSession",
-                "import com.crystalgui.net.ServerUiSession");
+        List<String> forbidden = List.of("import com.crystalgui.application.");
         List<String> offences = new ArrayList<>();
         if (Files.isDirectory(src)) {
             try (java.util.stream.Stream<Path> walk = Files.walk(src)) {

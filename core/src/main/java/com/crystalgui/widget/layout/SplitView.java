@@ -1,10 +1,8 @@
 package com.crystalgui.widget.layout;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -112,30 +110,10 @@ public class SplitView extends UIElement implements MinimumSize {
                     .describedAs("Each pane's share of the space, in order.");
 
     /**
-     * A divider was dragged. {@code plan/engine-rewrite.md} M1.
-     *
-     * <p>Reported on the SETTLED weights rather than the raw percentage the signal carries, because
-     * a percentage is meaningless without knowing which divider moved and how many there are.
-     * Throttled, and the released position always travels -- a drag that stopped between ticks
-     * otherwise reports a layout the user is not looking at.</p>
+     * A divider was dragged, reported as the settled weights: a raw percentage means nothing without knowing which
+     * divider moved and how many there are.
      */
-    public static final Event<SplitView, float[]> RESIZED = Event.of("value",
-            (split, sink) -> split.attachListener(percentage -> sink.accept(split.getWeights())),
-            new Event.Payload<float[]>() {
-                @Override public <T> void write(CgStateMap<T> out, float[] value) {
-                    List<Float> boxed = new ArrayList<>();
-                    if (value != null) for (float weight : value) boxed.add(weight);
-                    out.putList("weights", boxed,
-                            (entry, weight) -> entry.putFloat(KEY_WEIGHT, weight));
-                }
-                @Override public <T> float[] read(CgStateMap<T> in) {
-                    List<Float> boxed =
-                            in.getList("weights", entry -> entry.getFloat(KEY_WEIGHT, 0f));
-                    float[] out = new float[boxed.size()];
-                    for (int i = 0; i < out.length; i++) out[i] = boxed.get(i);
-                    return out;
-                }
-            }, CgRatePolicy.DRAGGING);
+    public static final Event<SplitView, float[]> RESIZED = Event.of("value", (split, sink) -> split.attachListener(percentage -> sink.accept(split.getWeights())));
 
     public static final WidgetContract<SplitView> CONTRACT = WidgetContracts.register(
             WidgetContract.of(SplitView.class, "splitview")
@@ -334,7 +312,7 @@ public class SplitView extends UIElement implements MinimumSize {
     public List<UIElement> describedChildren() {
         List<UIElement> described = new ArrayList<>();
         for (int i = 0; i < paneCount(); i++) described.addAll(pane(i).children());
-        return withoutLocals(described);
+        return described;
     }
 
     /**

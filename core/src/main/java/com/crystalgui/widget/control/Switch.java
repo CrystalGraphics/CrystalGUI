@@ -2,11 +2,9 @@ package com.crystalgui.widget.control;
 
 import com.crystalgraphics.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -56,16 +54,7 @@ public class Switch extends UIElement {
                     .omittedWhen(false)
                     .describedAs("Whether the switch is on.");
 
-    public static final Event<Switch, Boolean> TOGGLE = Event.of("toggle",
-            (toggle, sink) -> toggle.attachListener(sink::accept),
-            new Event.Payload<Boolean>() {
-                @Override public <T> void write(CgStateMap<T> out, Boolean value) {
-                    out.putBool("checked", value);
-                }
-                @Override public <T> Boolean read(CgStateMap<T> in) {
-                    return in.getBool("checked", false);
-                }
-            }, CgRatePolicy.IMMEDIATE);
+    public static final Event<Switch, Boolean> TOGGLE = Event.of("toggle", (toggle, sink) -> toggle.attachListener(sink::accept));
 
     /** Registered by {@link com.crystalgui.widget.Widgets} — never by a static block here. */
     public static final WidgetContract<Switch> CONTRACT = WidgetContracts.register(

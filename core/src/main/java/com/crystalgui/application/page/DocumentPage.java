@@ -29,7 +29,7 @@ import com.crystalgui.application.state.StateKey;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
-import com.crystalgui.net.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.DocumentExtras;
 import com.crystalgui.template.UiTemplate;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.contract.Event;

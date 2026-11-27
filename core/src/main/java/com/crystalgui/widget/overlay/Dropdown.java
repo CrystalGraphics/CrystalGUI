@@ -1,9 +1,7 @@
 package com.crystalgui.widget.overlay;
 
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -76,17 +74,7 @@ public class Dropdown extends Button {
      * before this, which is the sharpest of the E-series findings: the one widget whose entire purpose
      * is to answer a question had no way to give the answer.
      */
-    public static final Event<Dropdown, Integer> SELECTION = Event.<Dropdown, Integer>of("select",
-            (dropdown, sink) -> dropdown.onSelectionChanged.connect(sink::accept),
-            new Event.Payload<Integer>() {
-                @Override public <T> void write(CgStateMap<T> out, Integer value) {
-                    out.putInt("index", value);
-                }
-                @Override public <T> Integer read(CgStateMap<T> in) {
-                    return in.getInt("index", -1);
-                }
-            }, CgRatePolicy.IMMEDIATE)
-            .sanitizedBy((dropdown, index) -> dropdown.clampIndex(index));
+    public static final Event<Dropdown, Integer> SELECTION = Event.<Dropdown, Integer>of("select", (dropdown, sink) -> dropdown.onSelectionChanged.connect(sink::accept));
 
     /** Options before the index, or the index is one into a list that is not there yet. */
     /** An index no legal gesture could have produced is pulled back to one that could. */

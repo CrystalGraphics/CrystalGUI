@@ -73,8 +73,7 @@ com.crystalgui.widget.texteditor  TextEditor and EditorCommands at the root; the
   .lang                        EditorLanguageFeatures, EditorDiagnostics, DiagnosticActions
 
 com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(document), never built by a caller),
-                               DesktopCommands, DesktopKinds, DesktopWindowMount (where a server's windows land),
-                               SnapPreview
+                               DesktopCommands, DesktopKinds, SnapPreview
   .manager                     WindowManager (stacking, the active window, placement, snapping, the HUD),
                                WindowRecord, SessionRecord
   .window                      WindowFrame (a WindowCaption and the content slot), WindowChrome, WindowCommands,
@@ -106,6 +105,12 @@ com.crystalgui.application     The application runtime, apart from where it is s
                                shows them), ApplicationDocument, FaultReport
   nav/                         Navigator (a route stack as a browser's history, dialogs over it, nested stacks),
                                Routes, Route, Page, NavCommands (nav.back, nav.forward)
+  state/                       Replica (a networked object's copy on an application's thread), StateKey, Draft,
+                               RowWindow and RowSource (a long list a window at a time)
+  session/                     AppSession (the server's, one open application for a player), ClientSessions,
+                               ServerSessions, KindHandlers, CloseReason, AppTestRig (a server and clients in a test)
+  page/                        DocumentPage (a page from a .cgui document), ApplicationFiles (kinds from a server's
+                               files), PageValidator, ScriptedPage and ScriptCanvas (a server's scripts), script/
 
 com.crystalgraphics.platform   CrystalGraphics' platform SPI, consumed here
   (root)                       CgPlatform, CgPlatformService (the closed bundle a loader registers), CgService (an open
@@ -152,8 +157,8 @@ com.crystalgui.ui.contract     What a kind of widget is: WidgetContract (name, o
 
 com.crystalgui.screen          The client's one desktop: CgUiScreen (install, open, close, Mode, the tick, the paint at
                                HUD and SCREEN), CgUiScreenInput (the one input router), DesktopConnection, GameState,
-                               DesktopContent, HitRegions; game screens: ApplicationScreen (an application as a screen or on the HUD), ScreenUp,
-                               ServerScreens (a server window as a screen); the menu owner, ContainerView, ContainerInteraction; UiScale (the owner of the UI scale)
+                               DesktopContent, HitRegions; game screens: ApplicationScreen (an application as a screen or on the HUD), ScreenUp;
+                               the menu owner, ContainerView, ContainerInteraction; UiScale (the owner of the UI scale)
 
 com.crystalgui.viewport        One document on screen: CgUiViewport (the document's thread, input, frames) over a
                                DocumentThread per threading (inline, lockstep, sequenced), CommitQueue,
@@ -227,7 +232,7 @@ com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemExcept
   .protocol                    FsMethods, FsMessages (records with codecs), FsError, FsHello (the greeting)
   .server                      WorkspaceService (authorise, etag, cap, trash), WorkspacePermission, WorkspaceActor,
                                WorkspaceOperation, WorkspaceTrash, WorkspacePresence, WorkspaceConflictException,
-                               ServerWorkspace, WorkspaceBinding (one connection's end), WatchHub (one subscription
+                               WorkspaceBinding (one connection's end), WatchHub (one subscription
                                table; update() once a tick), WorkspaceAudit, RecentOperations
   .client                      Workspace (one per connection, on the services sequence), WorkspaceClient (one per
                                application: files(), presence(), capabilities(), health(), and the provider door
@@ -237,19 +242,12 @@ com.crystalgui.fs              Resource, CgPath, CgFileError, CgFileSystemExcept
 com.crystalgui.serialization   style codecs only; the codecs are CrystalGraphics' com.crystalgraphics.serialization
   .style                       StyleValueCodecs, InlineStyleCodec
 
-com.crystalgui.net             ServerUiSession, ClientUiSession, ClientUiSessions, UiWindowMux, SheetRef, over
-                               CrystalGraphics' com.crystalgraphics.net. Ids live in ui.dom.UIElementTreeSource
-  .mirror                      ServerTreeMirror<N,T>, ClientTreeMirror<N,T>, NodeMirror<N,T> (encode and apply on
-                               one interface), UIElementMirror, TreeOps
-  .protocol                    UiMethods
-  .window                      the layer a mod uses: Networked<M>, UiType, ServerScope/ClientScope, ServerWindow<P>,
-                               ServerWindows/ClientWindows, WindowMount, Presentation, RowSource
-                               (CGUI_BUILDING_UIS.md)
-  .projection                  Declare a read/write pair once; written only on change and only while watched. `each`
-                               for keyed lists; AutoProjection reports what it could not wire
+com.crystalgui.template        UiTemplate (the .cgui format: read, write, inflate), UiTemplates (by id), TemplateBinder
+                               and @Bound (fields filled from a document by id)
+  .mirror                      NodeMirror<N,T> (encode and apply on one interface), UIElementMirror, DocumentExtras
 
-                               "Window" has three senses: UIDocument (the engine for one surface), WindowFrame (the
-                               chrome on a desktop), ServerWindow (the networked unit, which the protocol means)
+                               "Window" has two senses: UIDocument (the engine for one surface) and WindowFrame (the
+                               chrome on a desktop)
 
 com.crystalgui.gauntlet        CrystalGUI's tests for CrystalGraphics' gauntlet (CrystalGraphics/docs/GAUNTLET.md):
                                DesktopTest (crystalgui:desktop; DesktopTest.onFrame is a mod's step),

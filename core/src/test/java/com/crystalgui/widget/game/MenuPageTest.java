@@ -15,7 +15,7 @@ import com.crystalgui.template.UiTemplate;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.google.gson.JsonElement;
 
 /**

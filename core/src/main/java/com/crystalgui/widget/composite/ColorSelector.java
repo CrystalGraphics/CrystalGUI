@@ -2,13 +2,11 @@ package com.crystalgui.widget.composite;
 
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -90,24 +88,12 @@ public class ColorSelector extends UIElement {
                     .describedAs("The picked color.");
 
     /**
-     * The colour moved. {@code plan/engine-rewrite.md} M1: a ColorSelector could not report at all, so a
-     * server-side colour picker was a control that showed a colour and could never be told one.
+     * The colour moved: what a document's {@code on} names as {@code change}.
      *
-     * <p>{@link EventKind#CHANGE} rather than {@link EventKind#VALUE}: there is a drag here, but what
-     * the user is choosing is discrete -- a colour, not a position along a range -- and a server acting
-     * on every intermediate hue is doing work nobody asked for. Throttled for the drag, and the
-     * released colour always travels.</p>
+     * <p>{@link EventKind#CHANGE} rather than {@link EventKind#VALUE}: there is a drag here, but what the user chooses
+     * is discrete, a colour rather than a position along a range.</p>
      */
-    public static final Event<ColorSelector, Integer> CHANGED = Event.of("change",
-            (selector, sink) -> selector.onColorChanged.connect(sink::accept),
-            new Event.Payload<Integer>() {
-                @Override public <T> void write(CgStateMap<T> out, Integer value) {
-                    out.putInt("color", value);
-                }
-                @Override public <T> Integer read(CgStateMap<T> in) {
-                    return in.getInt("color", 0xFFFFFFFF);
-                }
-            }, CgRatePolicy.DRAGGING);
+    public static final Event<ColorSelector, Integer> CHANGED = Event.of("change", (selector, sink) -> selector.onColorChanged.connect(sink::accept));
 
     /**
      * MODE, then ORIGINAL, then COLOR -- the order the hand-written readState used, in statement order

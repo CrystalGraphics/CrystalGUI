@@ -32,12 +32,10 @@ Bottom is bytes, top is widgets; each layer knows only the one below.
 
 ```
       ┌──────────────────────────────────────────────────────────────┐
-  8   │  ServerWindows / ClientWindows    ServerWindow, WindowMount    │  a window's LIFETIME
+  7   │  AppSession / ClientSessions   WorkspaceBinding / Workspace   │  what a message MEANS
+      │  (an application's sessions)       (the "tenants")           │
       ├──────────────────────────────────────────────────────────────┤
-  7   │  ServerUiSession / ClientUiSession   WorkspaceBinding / Workspace  │  what a message MEANS
-      │  RemoteCommands                       (the "tenants")        │
-      ├──────────────────────────────────────────────────────────────┤
-  6   │  UiWindowMux                    (only the UI needs this)     │  which WINDOW
+  6   │  CgNetObject, CgNetType, CgRequest   networked state, asks   │  STATE and requests
       ├──────────────────────────────────────────────────────────────┤
   5   │  CgProtocolConnection  ── one per peer ──  Protocols registry  │  who + wiring
       ├──────────────────────────────────────────────────────────────┤
@@ -56,8 +54,8 @@ Bottom is bytes, top is widgets; each layer knows only the one below.
              ↑ a loader implements ONLY this line (≈4 methods)
 ```
 
-Layers 0–5 and the codecs are CrystalGraphics' (`com.crystalgraphics.net`, `com.crystalgraphics.serialization`), so a
-consumer with no UI networks too; 6–8 are CrystalGUI's. A new Minecraft version implements layer 0 only.
+Layers 0–6 and the codecs are CrystalGraphics' (`com.crystalgraphics.net`, `com.crystalgraphics.serialization`), so a
+consumer with no UI networks too; 7 is CrystalGUI's. A new Minecraft version implements layer 0 only.
 
 # PART ONE — THE BOTTOM: MOVING BYTES
 
@@ -284,7 +282,6 @@ CrystalGUI's, after it:
 
 ```java
 CgUiWorkspaceHost.register();                          // contributors sign the sheet
-WindowProtocol.register();
 CgNetwork.onPeerClosed(CgUiWorkspaceHost::forget);     // per-peer state dropped when a peer goes
 ```
 
@@ -531,99 +528,43 @@ that re-reads gets fresh bytes.
 
 # PART FIVE — THE TENANTS
 
-Three peer subsystems ride a `CgProtocolConnection`.
+Two peer subsystems ride a `CgProtocolConnection`, and the UI rides CrystalGraphics' networked objects.
 
-## 15. The UI — `ui/*`
+## 15. The UI — an application's sessions
 
-| Method | Kind | Direction |
-|---|---|---|
-| `ui/openWindow` | notification | S→C |
-| `ui/description` | **request** | C→S, answered with the tree |
-| `ui/stateDelta` | notification | S→C |
-| `ui/treeOps` | notification | S→C, an ordered edit script: `insert` / `remove` / `move` |
-| `ui/closeWindow` | notification | S→C, "this window is finished" |
-| `ui/close` | notification | **C→S, "the user closed it"** (Minecraft's close-container packet) |
-| `ui/requestClose` | **request** | S→C, "may I?", answered by the content |
-| `ui/requestOpen` | **request** | C→S, "give me a window of this type"; the answer is only whether |
-| `ui/focusWindow` | notification | S→C, "bring it forward" |
-| `ui/visibility` | notification | C→S, "it is / is not on screen" |
-| `ui/view` | notification | S→C, about the window rather than the tree (title, icon, notify) |
-| `ui/sheet` | **request** | C→S, answered with a stylesheet, by hash |
-| `ui/event` | notification | C→S |
-| `ui/rows` | **request** | C→S, "I am looking at rows `[from, to)`"; the answer is the **count** |
+A UI over server state sends no tree and has no protocol of its own. Its state is a networked object's fields
+(CrystalGraphics' `docs/NETWORKING.md`): the server reads its model's getters once a tick while someone watches and
+sends what changed; the client's `Replica` reads them on the application's thread. What a player asks is a command or
+a call on that object, checked on the server.
 
-**Every `ui/*` payload carries `w`, the window id**, in the payload: a packet in flight when a window closes cannot land
-on the next one.
-
-### `ServerWindows` / `ClientWindows` — a window's lifetime
-
-**The layer you use**: it allocates ids, binds then opens, sweeps validity and flushes each tick, and ends a window
-all four ways.
-
-```java
-WindowProtocol.register();                                  // once, at init
-ServerWindows.of(connection).open(new MyWindow(model));   // whenever you have something to show
-```
-
-Ported from `ServerPlayer.openMenu`: next id, construct, tell the client the type and title, observe, tick with a
-`stillValid` check. Two deliberate differences:
-
-- **Many windows per connection**, unique per **key**: opening an open key brings that window forward with its state.
-- **Close is a request**: the frame asks, the client decides, then sends `ui/close`.
-
-On the client, `ClientWindows` adopts each session and hands the tree to a **`WindowMount`**, the one thing a platform
-implements. Local behaviour is looked up by window type (`MenuScreens.register`), and a type nothing registered still
-mounts and works.
-
-### `ServerUiSession` — owns the tree, never lays it out
-
-No `UIDocument`: no Taffy, no style engine, no layout, so no path into text measurement. It implements
-`TreeObserver` and coalesces changes into one `ui/stateDelta` per `tick()`.
-
-### `ClientUiSession` — rebuilds, and caches
-
-Keyed by content hash, so a stale entry cannot be served. A UI opened before costs one `ui/openWindow` packet.
-
-### `ClientUiSessions` vs a bare `ClientUiSession`
-
-One window: a `ClientUiSession`. More: `ClientUiSessions.forConnection`. They are exclusive, since both bind
-`ui/openWindow`, the one message that cannot be routed by window id; the router refuses a second binder.
-
-### `UiWindowMux` — dispatch by window *as well as* method
-
-`CgMessageRouter` keys by method alone and refuses duplicates; the mux sits above it and dispatches on `w` too. A UI
-message with no window id is refused (request) or dropped with one warning (notification), never delivered to "the
-only window".
-
-### The UI's supporting cast
+What CrystalGUI adds is the session around it (`application.session`):
 
 | | |
 |---|---|
-| `UIElementTreeSource` | element ids owned by the source, allocated on first sight and kept for its life |
-| `ServerTreeMirror` / `ClientTreeMirror` | the edit script, generic in the node type; the server half produces payloads, so one window fans out to viewers with different visibility |
-| `CgContentHash` | SHA-256 of a canonical encoding (sorted keys, type tags and counts) |
-| `UIElementMirror` | `{tag, id?, class[]?, style{}?, flags?, focus?, state{}?, children[]?}`; children are `describedChildren()`. **Throws on an unknown tag** |
-| `SheetRef` | `(hash, id?)`: theme present, version skew, datapack theme, generated sheet |
-| `WidgetContract` | what a kind of widget is: state slots in apply order, events, whether it takes children |
+| `crystalgui:app/open`, `crystalgui:app/close` | messages: the server opening an application for a player (its kind, its states' object ids, the page), a client asking for one, either end closing with a `CloseReason` |
+| `crystalgui:app/session` | a networked type per session: whether the client shows it, the page it is on, the by-name `call` and `notify` |
+| `crystalgui:app/run` | a request: a server command run by a client, refused without its permission |
+
+The guide to using it is `CGUI_BUILDING_UIS.md` §4.
 
 ## 16. The workspace — `fs/*`
 
 `FsMethods` · `FsMessages` (every payload a record with a codec) · `FsError` · `WorkspaceBinding` (server) ·
 `Workspace` (client).
 
-`WorkspaceBinding.installOn` takes a `CgProtocolConnection` (registering every method and attaching the binding, so
-`ServerScope.workspace()` finds it) or a bare `Registrar` (`CgMessageRouter::onRequest`, `ServerUiSession::onCall`),
-so a test installs onto a bare registry.
+`WorkspaceBinding.installOn` takes a `CgProtocolConnection` (registering every method) or a bare `Registrar`
+(`CgMessageRouter::onRequest`), so a test installs onto a bare registry.
 
 The vocabulary: `fs/hello`, `fs/projects`, `fs/capabilities`, `fs/list` (paged: `{entries, cursor}`), `fs/stat`,
 `fs/read`, `fs/readChunk`, `fs/write`, `fs/writeDelta`, `fs/create`, `fs/mkdir`, `fs/rename`, `fs/copy`, `fs/delete`,
 `fs/watch`, `fs/unwatch`, `fs/changed`, `fs/presence`, `fs/trashList`, `fs/restore`, `fs/purge`.
 
-## 17. Commands — `command/*`
+## 17. Commands — a server's, through `crystalgui:app/run`
 
-`command/contribute`, `command/withdraw`, `command/setEnabled` (S→C notifications) and `command/invoke` (C→S
-**request**). Everything about a command flows from the server, which alone knows; "the user did it" flows back as a
-request, since it can fail. Enablement is pushed, so no round trip sits inside a menu opening.
+A server's command is declared on its kind (`.commands(c -> c.server(id, label).permission(P))`), so it reaches a client
+with the kind, a kind from the server's files included. The client lists it, enabled by the permission the server last
+said this player has; running it asks `crystalgui:app/run`, which the server refuses for a player without the
+permission before the kind's handler runs. Enablement is read locally, so no round trip sits inside a menu opening.
 
 # PART SIX — THE 1.7.10 WIRING
 
@@ -678,19 +619,17 @@ CgProtocols.server("workspace", CgUiWorkspaceHost::bindWorkspace);
 
 ## 21. Follow one packet all the way down and back
 
-A user clicks a button in a server-built GUI.
+The editor opens a file on the server's disk.
 
 ```
 CLIENT                                                                    SERVER
 ──────                                                                    ──────
-Button.attachListener fires
+FileOperations.read(resource)
+  builds CgStateMap { path: "demo:README.md" }
   ↓
-ClientUiSession.report(element, "activate")
-  builds CgStateMap { w: 7001, nid: 3, kind: "activate" }
+router.call("fs/read", payload)             [7] which subsystem
   ↓
-router.notify("ui/event", payload)          [7] which subsystem
-  ↓
-CgEnvelopeCodec.encode → { k:"n", m:"ui/event", p:{…} }   [3] the grammar
+CgEnvelopeCodec.encode → { k:"q", i:12, m:"fs/read", p:{…} }   [3] the grammar
   ↓
 CgWireTransport.send → CgBinaryFormat.encode → byte[]        [2] encoding
   ↓
@@ -720,25 +659,19 @@ CgNetworkChannel.sendToServer(frame)                     [0] the road
                                       2. drain mailbox → router.accept      [4]
                                       3. expire timeouts
                                                                             ↓
-                                    CgMessageRouter: "ui/event" → handler    [4]
+                                    CgMessageRouter: "fs/read" → handler     [4]
                                                                             ↓
-                                    UiWindowMux: w=7001 → this session     [6]
+                                    WorkspaceBinding: the actor is the
+                                      connection's, never the payload's    [7]
+                                      → WorkspaceService.read(actor, path)
                                                                             ↓
-                                    ServerUiSession: nid=3 → the element
-                                      → runs YOUR lambda                   [7]
-                                                                            ↓
-                                    model.setRunning(true)
-                                    panel.progress.setFraction(…)
-                                      → notifyStateChanged()
-                                      → session's dirty set
-                                                                            ↓
-                                    …same tick: session.tick() → flush
-                                      ONE ui/stateDelta for every change
+                                    respond.ok({ bytes, etag })
+                                      → { k:"r", i:12, p:{…} }
                                                                             ↓
     ◄══════════════════════════════ all the way back down and up ═══════════
 ```
 
-No pixel, colour or layout crossed: the client drew a tree it did not build, from widget classes it already had.
+The answer comes back the same way, and the client's `CgReply` is answered on its own thread at its next tick.
 
 ## 22. Who ticks what, and on which thread
 
@@ -747,12 +680,10 @@ No pixel, colour or layout crossed: the client drew a tree it did not build, fro
 | `channel.setInboundHandler` | once, at init | — | frames arrive and go nowhere |
 | `CgFrameMultiplexer.onFrameReceived` | the channel adapter | **Netty** | — (it only enqueues) |
 | `CgProtocolConnection.tick()` | the loader, per tick | server / client thread | **silence**: nothing arrives, sends or times out |
-| `CgProtocolConnection.onTick` hooks | `tick()`, after the drain | server / client thread | what registered one stops; `ServerWindows` is one |
-| `ServerUiSession.tick()` | **`ServerWindows`**, per tick | server thread | the session answers calls and never sends another state update |
-| `ClientUiSession.tick()` | nobody | client thread | nothing: a no-op while riding a connection |
+| `CgProtocolConnection.onTick` hooks | `tick()`, after the drain | server / client thread | what registered one stops; `ClientSessions` is one |
 
-You call neither session's `tick()`: `ServerWindows` ticks every window from its connection's `onTick`. Everything
-above `onFrameReceived` runs on the thread that owns the tree.
+An application's sessions tick themselves from their connection; networked objects are sent at the server tick's end.
+Everything above `onFrameReceived` runs on the game's threads.
 
 ## 23. Words people mix up
 
@@ -763,12 +694,7 @@ above `onFrameReceived` runs on the thread that owns the tree.
 | **Connection** / **Session** | one line / one conversation on it |
 | **`CgProtocolConnection.tick()`** / **`Session.tick()`** | moves bytes and dispatches / flushes one subsystem's work |
 | **Request** / **Notification** | somebody waits / nobody does |
-| **Network id** / **CSS id** | an int the tree source owns and the protocol addresses / a string the cascade matches |
-| **`ClientUiSession`** / **`ClientUiSessions`** | one window / the owner that hands them out; exclusive on a connection |
-| **`ServerUiSession`** / **`ServerWindow`** | the protocol for one window / the thing you write |
-| **`ui/closeWindow`** / **`ui/close`** | server→client, "finished" / client→server, "the user closed it" |
-| **hidden** / **closed** | retained, `ui/visibility false`, comes back / gone, session ended, `onClosed` fired |
-| **`window.key()`** / **`window.type()`** | which window (dedup and geometry) / what kind (client behaviour) |
+| **hidden** / **closed** | retained, its state no longer sent, comes back current / gone, session ended, `onClosed` fired |
 | **Stream error** / **Connection error** | reset one stream / the peer is not speaking the protocol |
 
 ## 24. Cheat sheet
@@ -788,60 +714,25 @@ CgProtocolConnection<Object> c = CgNetwork.client();                  // client
 c.call("mything/doIt", args, onResult, onError);      // request — you get an answer
 c.notify("mything/tick", args);                       // notification — you don't
 
-// ── Serve a UI ────────────────────────────────────────────────────────────
-// once, at init, beside the contributor above:
-WindowProtocol.register();
+// ── A UI over server state ────────────────────────────────────────────────
+// common code, at init: the model's type, its commands, the kind that holds it
+CgNetType<MyModel> TYPE = CgNetType.define("mymod:thing", MyModel.CODEC).commands(SAVE).build();
+ApplicationKind KIND = ApplicationKind.define("mymod:thing").state(StateKey.of(TYPE)).content(MyView::new).build();
+TYPE.onCommand(SAVE, (model, player, none) -> model.save());           // server
 
-// wherever you have something to show. No id, no session, no tick, no teardown.
-ServerWindows.of(c).open(MyPanel.TYPE, model);
-
-// ONE class is the whole UI — widgets as fields, both halves as methods:
-public final class MyPanel extends UINode implements Networked<MyModel> {
-    public static final UiType<MyPanel, MyModel> TYPE = UiType.of("mymod:panel", MyPanel::new);
-
-    public Button save;                      // created and NAMED for you: the field name is the id
-    public UIText status = new UIText("");   // ctor arguments? just write the initializer
-    public EnginePanel engines;              // a nested Networked panel — composition is nesting
-
-    @Override public void layout(MyModel m) {                    // structure. SERVER, once
-        append(save); append(status);
-        engines = EnginePanel.TYPE.build(m.engines());           // the parent knows the slice
-        append(engines);
-    }
-    @Override public void serve(MyModel m, ServerScope io) {     // before open(), enforced
-        io.sheet(SheetRef.ofResource("mymod:theme", hash), css);
-        io.on(save, Button.ACTIVATE, ctx -> m.save());
-        io.onCall  ("save",  (args, respond) -> respond.ok(null)); // window-scoped
-        io.onNotify("ping",  payload -> noted());                  // window-scoped
-        io.attach(engines, m.engines());     // child's "save" becomes "engines/save", both sides
-    }
-    @Override public void tick(MyModel m) { status.setText(m.summary()); }  // mirror; host flushes
-    @Override public boolean stillValid(MyModel m, Object viewer) { return m.exists(); }
-    @Override public String title(MyModel m) { return "My panel"; }
-    @Override public String key(MyModel m)   { return "mymod:panel"; } // dedup + remembered geometry
-
-    @Override public void bindWidgets()          { /* widget listeners */ }  // CLIENT, every bind
-    @Override public void client(ClientScope io) { /* onCall/onNotify  */ }  // CLIENT, once
-    @Override public void closed(String why)     { }   // both sides: SERVER/CLIENT/NOT_VALID/CONNECTION_LOST
-}
-
-// ── Receive a UI ──────────────────────────────────────────────────────────
-// Nothing. The open names the panel class; the engine initialises it (it must be a Networked) and runs the client
-// half. A window whose binding fails still renders and reports its events; only the local extras go quiet, logged.
-
-// once per client, not per mod — the desktop's DesktopWindowMount does this on every host:
-ClientWindows.of(c).setMount(myWindowMount);
+KIND.open(player).on(STATE, model).stillValid(model::exists).show();   // server: open it for a player
+Replica<MyModel> m = app.state(STATE);                                 // client: read, edit, ask
+m.value(x -> x.status);   m.edited(get, set);   m.send(SAVE, null);
 ```
 
 ## 25. Where to look next
 
 | | |
 |---|---|
-| `com.crystalgui.app.machine` | all of this, runnable (`./gradlew :core:runExample` runs `MachineDemo` on the headless classpath); `CGUI_BUILDING_UIS.md` is its written half |
+| `com.crystalgui.app.machine` | an application over server state, worked: three pages, edits, calls, events, a windowed log; `MachineExampleTest` runs it on two clients |
 | `CGUI_SERVER_AND_SERIALIZATION.md` | the same ground as a reference |
 | `core/src/headlessTest/` | a server's classpath: if it runs here, it runs on a server |
-| `com.crystalgui.gauntlet.ConnectionTest` | the whole stack against a real connection: handshake, deltas, events, calls, fan-out, the workspace. Topology is a parameter; a check meaningless in it is reported SKIPPED |
-| `plan/net-window-host.md` | why the layer above the sessions exists |
+| `com.crystalgui.gauntlet.ConnectionTest` | the whole stack against a real connection: an application's state, edits, calls and events, the workspace. Topology is a parameter; a check meaningless in it is reported SKIPPED |
 | `./gradlew :runtime:mc:1710:serverSmoke` | boots a dedicated server, asserts the stack came up, stops |
 
 ## Appendix — the constants, in one place

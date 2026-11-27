@@ -1798,9 +1798,9 @@ com/crystalgui/app/uibuilder/document/BuilderEdit$SetExtra
   access public,final,record
   extends java/lang/Record
   implements com/crystalgui/app/uibuilder/document/BuilderEdit
-  method public <init> (Lcom/crystalgui/net/mirror/DocumentExtras;Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Lcom/google/gson/JsonElement;Lcom/google/gson/JsonElement;)V
+  method public <init> (Lcom/crystalgui/template/mirror/DocumentExtras;Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Lcom/google/gson/JsonElement;Lcom/google/gson/JsonElement;)V
   method public apply ()V
-  method public extras ()Lcom/crystalgui/net/mirror/DocumentExtras;
+  method public extras ()Lcom/crystalgui/template/mirror/DocumentExtras;
   method public from ()Lcom/google/gson/JsonElement;
   method public key ()Ljava/lang/String;
   method public label ()Ljava/lang/String;
@@ -1927,7 +1927,7 @@ com/crystalgui/app/uibuilder/document/UiBuilderDocument
   method public copyOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public diagnostics ()Lcom/crystalgui/text/diagnostic/DiagnosticSet;
   method public encode ()[B
-  method public extras ()Lcom/crystalgui/net/mirror/DocumentExtras;
+  method public extras ()Lcom/crystalgui/template/mirror/DocumentExtras;
   method public header ()Lcom/google/gson/JsonObject;
   method public mergeable ()Z
   method public origin ()Ljava/lang/String;
@@ -5919,32 +5919,6 @@ com/crystalgui/desktop/DesktopSettings
   method public setTaskbarCombine (Lcom/crystalgui/desktop/taskbar/TaskbarCombine;)V
   method public store ()Lcom/crystalgui/core/settings/Settings;
   method public taskbarCombine ()Lcom/crystalgui/desktop/taskbar/TaskbarCombine;
-com/crystalgui/desktop/DesktopWindowMount
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/net/window/WindowMount
-  method public <init> (Lcom/crystalgui/ui/dom/UIDocument;)V
-  method public <init> (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/function/Supplier;)V
-  method public bind (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;Lcom/crystalgui/desktop/DesktopWindowMount$Preferred;)V
-  method public mount (Lcom/crystalgui/net/window/ClientWindowContext;)Lcom/crystalgui/net/window/WindowMount$MountedWindow;
-  method public useScreens (Lcom/crystalgui/desktop/DesktopWindowMount$Screens;)V
-com/crystalgui/desktop/DesktopWindowMount$Preferred
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgui/net/window/WindowMount;Lcom/crystalgui/desktop/app/AppDocument;)V
-  method public document ()Lcom/crystalgui/desktop/app/AppDocument;
-  method public mount ()Lcom/crystalgui/net/window/WindowMount;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/desktop/DesktopWindowMount$Screens
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract show (Ljava/lang/String;Ljava/util/function/BiConsumer;Ljava/lang/Runnable;)Lcom/crystalgui/desktop/DesktopWindowMount$Screens$Shown;
-com/crystalgui/desktop/DesktopWindowMount$Screens$Shown
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract close ()V
 com/crystalgui/desktop/SnapPreview
   access public,final
   extends java/lang/Object
@@ -5998,7 +5972,6 @@ com/crystalgui/desktop/app/AppDocument$Backend
 com/crystalgui/desktop/app/AppDocuments
   access public,abstract,interface
   extends java/lang/Object
-  method public openServer (Ljava/lang/String;)Lcom/crystalgui/desktop/app/AppDocument;
   method public,abstract open (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/desktop/app/AppDocument;
 com/crystalgui/desktop/app/AppWindow
   access public,final
@@ -8188,21 +8161,6 @@ com/crystalgui/fs/server/RecentOperations
   method public isRepeat (Ljava/lang/String;)Z
   method public record (Ljava/lang/String;Ljava/lang/String;)V
   method public size ()I
-com/crystalgui/fs/server/ServerWorkspace
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/fs/server/WorkspaceService;Lcom/crystalgui/fs/server/WorkspaceActor;)V
-  method public actor ()Lcom/crystalgui/fs/server/WorkspaceActor;
-  method public create (Lcom/crystalgui/fs/CgPath;[B)Ljava/lang/String;
-  method public delete (Lcom/crystalgui/fs/CgPath;Z)V
-  method public list (Lcom/crystalgui/fs/CgPath;)Ljava/util/List;
-  method public mkdir (Lcom/crystalgui/fs/CgPath;)V
-  method public projects ()Ljava/util/List;
-  method public read (Lcom/crystalgui/fs/CgPath;)Lcom/crystalgui/fs/server/WorkspaceService$FileContent;
-  method public rename (Lcom/crystalgui/fs/CgPath;Lcom/crystalgui/fs/CgPath;Z)V
-  method public service ()Lcom/crystalgui/fs/server/WorkspaceService;
-  method public stat (Lcom/crystalgui/fs/CgPath;)Lcom/crystalgui/fs/provider/CgFileEntry;
-  method public write (Lcom/crystalgui/fs/CgPath;[BLjava/lang/String;)Ljava/lang/String;
 com/crystalgui/fs/server/ServerWorkspaceHost
   access public,final
   extends java/lang/Object
@@ -8292,7 +8250,6 @@ com/crystalgui/fs/server/WorkspaceBinding
   method public installOn (Lcom/crystalgui/fs/server/WorkspaceBinding$Registrar;)V
   method public presenceFor ()Lcom/crystalgui/fs/protocol/FsMessages$PresenceNotification;
   method public setEditing (Lcom/crystalgui/fs/CgPath;Z)V
-  method public workspace ()Lcom/crystalgui/fs/server/ServerWorkspace;
 com/crystalgui/fs/server/WorkspaceBinding$Registrar
   access public,abstract,interface
   extends java/lang/Object
@@ -9017,594 +8974,6 @@ com/crystalgui/lifecycle/CgUiStart
   method public,static ahead ()Ljava/util/concurrent/CompletableFuture;
   method public,static await ()V
   method public,static done ()Z
-com/crystalgui/net/ClientUiSession
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/net/mirror/NodeMirror;Lcom/crystalgraphics/net/CgTransport;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
-  method public <init> (Lcom/crystalgui/net/mirror/NodeMirror;Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
-  method public cacheSize ()I
-  method public call (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public closeFromClient (Ljava/lang/String;)V
-  method public detach ()V
-  method public hasCached (Ljava/lang/String;)Z
-  method public ids ()Lcom/crystalgui/ui/dom/TreeSource;
-  method public key ()Ljava/lang/String;
-  method public notify (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public onCall (Ljava/lang/String;Lcom/crystalgraphics/net/protocol/CgCall$Handler;)Lcom/crystalgui/net/ClientUiSession;
-  method public onFocusRequested (Ljava/lang/Runnable;)Lcom/crystalgui/net/ClientUiSession;
-  method public onNotify (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/net/ClientUiSession;
-  method public onViewCommand (Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/ClientUiSession;
-  method public onWindowClosed (Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/ClientUiSession;
-  method public onWindowOpened (Ljava/util/function/Consumer;)Lcom/crystalgui/net/ClientUiSession;
-  method public ops ()Lcom/crystalgraphics/serialization/CgDynamicOps;
-  method public presentation ()Ljava/lang/String;
-  method public reportVisibility (Z)V
-  method public requestSheet (Ljava/lang/String;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public root ()Lcom/crystalgui/style/Styleable;
-  method public setClock (Ljava/util/function/LongSupplier;)Lcom/crystalgui/net/ClientUiSession;
-  method public setOnSubtreeInserted (Ljava/util/function/Consumer;)V
-  method public sheets ()Ljava/util/List;
-  method public tick ()V
-  method public title ()Ljava/lang/String;
-  method public type ()Ljava/lang/String;
-  method public useUserAgentSheet ()Z
-  method public windowId ()I
-com/crystalgui/net/ClientUiSessions
-  access public,final
-  extends java/lang/Object
-  method public onSession (Ljava/util/function/Consumer;)Lcom/crystalgui/net/ClientUiSessions;
-  method public session (I)Lcom/crystalgui/net/ClientUiSession;
-  method public sessionCount ()I
-  method public sessions ()Ljava/util/Collection;
-  method public,static forConnection (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/ClientUiSessions;
-  method public,static setMirrorFactory (Ljava/util/function/Function;)V
-  method public,static setUiClassLoader (Ljava/util/function/Consumer;)V
-com/crystalgui/net/RowWindows
-  access public,final
-  extends java/lang/Object
-  field public,static,final OVERSCAN I
-  method public <init> ()V
-  method public asked (Ljava/lang/Object;III)V
-  method public forget (Ljava/lang/Object;)V
-  method public of (Ljava/lang/Object;)Lcom/crystalgui/net/RowWindows$Window;
-  method public required (I)Lcom/crystalgui/net/RowWindows$Window;
-  method public viewerCount ()I
-com/crystalgui/net/RowWindows$Window
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (IIZ)V
-  method public following ()Z
-  method public from ()I
-  method public to ()I
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/net/ServerUiSession
-  access public,final
-  extends java/lang/Object
-  method public <init> (ILcom/crystalgui/ui/dom/TreeSource;Lcom/crystalgui/net/mirror/NodeMirror;Lcom/crystalgraphics/net/CgTransport;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
-  method public <init> (ILcom/crystalgui/ui/dom/TreeSource;Lcom/crystalgui/net/mirror/NodeMirror;Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)V
-  method public abandon (Ljava/lang/String;)V
-  method public addSheet (Lcom/crystalgui/net/SheetRef;)Lcom/crystalgui/net/ServerUiSession;
-  method public addSheet (Lcom/crystalgui/net/SheetRef;Ljava/lang/String;)Lcom/crystalgui/net/ServerUiSession;
-  method public addViewer (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/ServerUiSession;
-  method public anyViewerVisible ()Z
-  method public call (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public callEveryViewer (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public callViewer (Ljava/lang/Object;Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public close (Ljava/lang/String;)V
-  method public close (Ljava/lang/String;Ljava/lang/String;)V
-  method public connection ()Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
-  method public descHash ()Ljava/lang/String;
-  method public idOf (Lcom/crystalgui/style/Styleable;)I
-  method public isOpen ()Z
-  method public isViewerVisible ()Z
-  method public key ()Ljava/lang/String;
-  method public notify (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public on (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/ui/contract/Event;Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/ServerUiSession;
-  method public on (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/ui/contract/Event;Ljava/util/function/Consumer;)Lcom/crystalgui/net/ServerUiSession;
-  method public on (Lcom/crystalgui/style/Styleable;Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/net/ServerUiSession;
-  method public onCall (Ljava/lang/String;Lcom/crystalgraphics/net/protocol/CgCall$Handler;)Lcom/crystalgui/net/ServerUiSession;
-  method public onClientClosed (Ljava/util/function/Consumer;)Lcom/crystalgui/net/ServerUiSession;
-  method public onNotify (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/net/ServerUiSession;
-  method public open ()V
-  method public ops ()Lcom/crystalgraphics/serialization/CgDynamicOps;
-  method public pendingStateChanges ()Ljava/util/Set;
-  method public refusalsFrom (Ljava/lang/Object;)I
-  method public removeViewer (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Z
-  method public root ()Lcom/crystalgui/style/Styleable;
-  method public setKey (Ljava/lang/String;)Lcom/crystalgui/net/ServerUiSession;
-  method public setPresentation (Ljava/lang/String;)Lcom/crystalgui/net/ServerUiSession;
-  method public setRefusalThreshold (I)Lcom/crystalgui/net/ServerUiSession;
-  method public setTitle (Ljava/lang/String;)Lcom/crystalgui/net/ServerUiSession;
-  method public setType (Ljava/lang/String;)Lcom/crystalgui/net/ServerUiSession;
-  method public setUiClass (Ljava/lang/String;)Lcom/crystalgui/net/ServerUiSession;
-  method public setUseUserAgentSheet (Z)Lcom/crystalgui/net/ServerUiSession;
-  method public setViewerVisible (Ljava/lang/Object;Z)Z
-  method public setViewerVisible (Z)Lcom/crystalgui/net/ServerUiSession;
-  method public streamRows (Lcom/crystalgui/style/Styleable;Ljava/util/function/IntSupplier;)Lcom/crystalgui/net/RowWindows;
-  method public tick ()V
-  method public title ()Ljava/lang/String;
-  method public type ()Ljava/lang/String;
-  method public view (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public viewOn (Ljava/lang/String;Lcom/crystalgui/style/Styleable;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public viewerCount ()I
-  method public windowId ()I
-com/crystalgui/net/ServerUiSession$UiEventContext
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgui/net/ServerUiSession;Ljava/lang/Object;Lcom/crystalgui/style/Styleable;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public call (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public element ()Lcom/crystalgui/style/Styleable;
-  method public payload ()Lcom/crystalgraphics/serialization/CgStateMap;
-  method public session ()Lcom/crystalgui/net/ServerUiSession;
-  method public setVisible (Z)V
-  method public viewer ()Ljava/lang/Object;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/net/SheetRef
-  access public,final,record
-  extends java/lang/Record
-  field public,static,final CODEC Lcom/crystalgraphics/serialization/CgCodec;
-  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
-  method public hasResourceId ()Z
-  method public hash ()Ljava/lang/String;
-  method public id ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-  method public,static anonymous (Ljava/lang/String;)Lcom/crystalgui/net/SheetRef;
-  method public,static ofResource (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/net/SheetRef;
-com/crystalgui/net/UiLimits
-  access public,final
-  extends java/lang/Object
-  field public,static,final MAX_CACHED_DESCRIPTIONS I
-  field public,static,final MAX_DESCRIPTION_BYTES I
-  field public,static,final MAX_ELEMENTS_PER_WINDOW I
-  field public,static,final MAX_INBOUND_PER_SECOND I
-  field public,static,final MAX_SHEETS_PER_WINDOW I
-  field public,static,final MAX_SHEET_BYTES I
-  field public,static,final MAX_WINDOWS_PER_CONNECTION I
-com/crystalgui/net/UiWindowMux
-  access public,final
-  extends java/lang/Object
-  method public onNotify (ILjava/lang/String;Lcom/crystalgraphics/net/protocol/CgMessageRouter$NotificationHandler;)Lcom/crystalgui/net/UiWindowMux;
-  method public onRequest (ILjava/lang/String;Lcom/crystalgraphics/net/protocol/CgMessageRouter$RequestHandler;)Lcom/crystalgui/net/UiWindowMux;
-  method public release (I)V
-  method public windowCount ()I
-  method public windows ()Ljava/util/Set;
-  method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/UiWindowMux;
-com/crystalgui/net/ViewCommand
-  access public,final
-  extends java/lang/Object
-  field public,static,final ALL Ljava/util/Set;
-  field public,static,final ANCHOR Ljava/lang/String;
-  field public,static,final CMD Ljava/lang/String;
-  field public,static,final FOCUS Ljava/lang/String;
-  field public,static,final GEOMETRY_HINT Ljava/lang/String;
-  field public,static,final HEIGHT Ljava/lang/String;
-  field public,static,final HIDE_DIALOG Ljava/lang/String;
-  field public,static,final LEVEL Ljava/lang/String;
-  field public,static,final LEVEL_ERROR Ljava/lang/String;
-  field public,static,final LEVEL_INFO Ljava/lang/String;
-  field public,static,final LEVEL_WARN Ljava/lang/String;
-  field public,static,final NID Ljava/lang/String;
-  field public,static,final NOTIFY Ljava/lang/String;
-  field public,static,final OPEN_MENU Ljava/lang/String;
-  field public,static,final SCROLL_INTO_VIEW Ljava/lang/String;
-  field public,static,final SET_ICON Ljava/lang/String;
-  field public,static,final SET_TITLE Ljava/lang/String;
-  field public,static,final SHOW_DIALOG Ljava/lang/String;
-  field public,static,final TEXT Ljava/lang/String;
-  field public,static,final TOOLTIP Ljava/lang/String;
-  field public,static,final WIDTH Ljava/lang/String;
-com/crystalgui/net/mirror/ClientTreeMirror
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/ui/dom/TreeSource;Lcom/crystalgui/net/mirror/NodeMirror;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
-  method public applyState (Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Predicate;)V
-  method public applyStructure (Lcom/crystalgraphics/serialization/CgStateMap;)Z
-  method public nodes ()Lcom/crystalgui/net/mirror/NodeMirror;
-  method public number (Ljava/lang/Object;I)I
-  method public numberFrom (Ljava/lang/Object;I)I
-  method public onIrrecoverable (Ljava/lang/Runnable;)V
-  method public onSubtreeInserted (Ljava/util/function/Consumer;)V
-  method public ops ()Lcom/crystalgraphics/serialization/CgDynamicOps;
-  method public source ()Lcom/crystalgui/ui/dom/TreeSource;
-com/crystalgui/net/mirror/DocumentExtras
-  access public,final
-  extends java/lang/Object
-  field public,static,final BIND Ljava/lang/String;
-  field public,static,final DESIGN Ljava/lang/String;
-  field public,static,final EACH Ljava/lang/String;
-  field public,static,final KEY Ljava/lang/String;
-  field public,static,final ON Ljava/lang/String;
-  field public,static,final OVERRIDES Ljava/lang/String;
-  field public,static,final PARAMS Ljava/lang/String;
-  field public,static,final SCRIPT Ljava/lang/String;
-  field public,static,final WHEN Ljava/lang/String;
-  method public <init> ()V
-  method public clear ()V
-  method public forget (Lcom/crystalgui/ui/dom/UIElement;)V
-  method public get (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Ljava/lang/Object;
-  method public has (Lcom/crystalgui/ui/dom/UIElement;)Z
-  method public isEmpty ()Z
-  method public of (Lcom/crystalgui/ui/dom/UIElement;)Ljava/util/Map;
-  method public put (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/Object;)V
-  method public size ()I
-com/crystalgui/net/mirror/NodeMirror
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract addReportedEvent (Ljava/lang/Object;Ljava/lang/String;)V
-  method public,abstract applyAttributes (Ljava/lang/Object;Ljava/lang/Object;)V
-  method public,abstract applyInlineStyle (Ljava/lang/Object;Ljava/lang/Object;)V
-  method public,abstract applyState (Ljava/lang/Object;Ljava/lang/Object;)V
-  method public,abstract decode (Ljava/lang/Object;)Ljava/lang/Object;
-  method public,abstract decodeLive (Ljava/lang/Object;Ljava/util/function/ObjIntConsumer;)Ljava/lang/Object;
-  method public,abstract describe (Ljava/lang/Object;)Ljava/lang/Object;
-  method public,abstract describeLive (Ljava/lang/Object;Ljava/util/function/ToIntFunction;)Ljava/lang/Object;
-  method public,abstract encodeAttributes (Ljava/lang/Object;)Ljava/lang/Object;
-  method public,abstract encodeInlineStyle (Ljava/lang/Object;)Ljava/lang/Object;
-  method public,abstract encodeState (Ljava/lang/Object;)Ljava/lang/Object;
-  method public,abstract insertChild (Ljava/lang/Object;Ljava/lang/Object;I)V
-  method public,abstract removeChild (Ljava/lang/Object;Ljava/lang/Object;)V
-  method public,abstract reportedEventsOf (Ljava/lang/Object;)Ljava/util/Set;
-  method public,abstract sourceOver (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/TreeSource;
-com/crystalgui/net/mirror/ServerTreeMirror
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/ui/dom/TreeObserver
-  method public <init> (Lcom/crystalgui/ui/dom/TreeSource;Lcom/crystalgui/net/mirror/NodeMirror;Lcom/crystalgraphics/serialization/CgDynamicOps;)V
-  method public attributeChanged (Ljava/lang/Object;)V
-  method public describeAndNumber ()I
-  method public drainState ()Ljava/util/Map;
-  method public drainStructure ()Lcom/crystalgraphics/serialization/CgStateMap;
-  method public inlineStyleChanged (Ljava/lang/Object;)V
-  method public inserted (Ljava/lang/Object;Ljava/lang/Object;I)V
-  method public moved (Ljava/lang/Object;Ljava/lang/Object;I)V
-  method public nodes ()Lcom/crystalgui/net/mirror/NodeMirror;
-  method public pack (Ljava/util/Collection;)Lcom/crystalgraphics/serialization/CgStateMap;
-  method public pendingStateChanges ()Ljava/util/Set;
-  method public removed (Ljava/lang/Object;Ljava/lang/Object;)V
-  method public reshaped ()Z
-  method public source ()Lcom/crystalgui/ui/dom/TreeSource;
-  method public stateChanged (Ljava/lang/Object;)V
-  method public stop ()V
-com/crystalgui/net/mirror/TreeOps
-  access public,final
-  extends java/lang/Object
-  field public,static,final BASE Ljava/lang/String;
-  field public,static,final COUNT Ljava/lang/String;
-  field public,static,final INDEX Ljava/lang/String;
-  field public,static,final INSERT Ljava/lang/String;
-  field public,static,final MOVE Ljava/lang/String;
-  field public,static,final NID Ljava/lang/String;
-  field public,static,final NODE Ljava/lang/String;
-  field public,static,final OP Ljava/lang/String;
-  field public,static,final OPS Ljava/lang/String;
-  field public,static,final PARENT Ljava/lang/String;
-  field public,static,final REMOVE Ljava/lang/String;
-com/crystalgui/net/mirror/UIElementMirror
-  access public,final
-  extends java/lang/Object
-  implements com/crystalgui/net/mirror/NodeMirror
-  method public <init> (Lcom/crystalgraphics/serialization/CgDynamicOps;)V
-  method public <init> (Lcom/crystalgraphics/serialization/CgDynamicOps;Lcom/crystalgui/net/mirror/UIElementMirror$Keys;)V
-  method public addReportedEvent (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)V
-  method public applyAttributes (Ljava/lang/Object;Lcom/crystalgui/ui/dom/UIElement;)V
-  method public applyInlineStyle (Ljava/lang/Object;Lcom/crystalgui/ui/dom/UIElement;)V
-  method public applyState (Ljava/lang/Object;Lcom/crystalgui/ui/dom/UIElement;)V
-  method public decode (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
-  method public decode (Ljava/lang/Object;Lcom/crystalgui/net/mirror/DocumentExtras;)Lcom/crystalgui/ui/dom/UIElement;
-  method public decodeLive (Ljava/lang/Object;Ljava/util/function/ObjIntConsumer;)Lcom/crystalgui/ui/dom/UIElement;
-  method public describe (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
-  method public describe (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/net/mirror/DocumentExtras;)Ljava/lang/Object;
-  method public describeLive (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/ToIntFunction;)Ljava/lang/Object;
-  method public encodeAttributes (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
-  method public encodeInlineStyle (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
-  method public encodeState (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
-  method public insertChild (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;I)V
-  method public keys ()Lcom/crystalgui/net/mirror/UIElementMirror$Keys;
-  method public removeChild (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)V
-  method public reportedEventsOf (Lcom/crystalgui/ui/dom/UIElement;)Ljava/util/Set;
-  method public sourceOver (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/TreeSource;
-com/crystalgui/net/mirror/UIElementMirror$Keys
-  access public,final,record
-  extends java/lang/Record
-  field public,static,final DOCUMENT Lcom/crystalgui/net/mirror/UIElementMirror$Keys;
-  field public,static,final WIRE Lcom/crystalgui/net/mirror/UIElementMirror$Keys;
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
-  method public attributes ()Ljava/lang/String;
-  method public bareNames ()Z
-  method public children ()Ljava/lang/String;
-  method public classes ()Ljava/lang/String;
-  method public id ()Ljava/lang/String;
-  method public name ()Ljava/lang/String;
-  method public nid ()Ljava/lang/String;
-  method public state ()Ljava/lang/String;
-  method public style ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/net/projection/AutoProjection
-  access public,final
-  extends java/lang/Object
-  method public,static wire (Ljava/lang/Object;Ljava/lang/Object;Lcom/crystalgui/net/projection/Projections;)Lcom/crystalgui/net/projection/AutoProjection$Report;
-  method public,static wire (Ljava/lang/Object;Ljava/lang/Object;Lcom/crystalgui/net/projection/Projections;Ljava/util/function/Predicate;)Lcom/crystalgui/net/projection/AutoProjection$Report;
-com/crystalgui/net/projection/AutoProjection$Report
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/util/Map;Ljava/util/Map;Ljava/util/List;)V
-  method public isEmpty ()Z
-  method public lines ()Ljava/util/List;
-  method public skipped ()Ljava/util/Map;
-  method public toString ()Ljava/lang/String;
-  method public unmatched ()Ljava/util/List;
-  method public wired ()Ljava/util/Map;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-com/crystalgui/net/projection/Projections
-  access public,final
-  extends java/lang/Object
-  method public <init> ()V
-  method public close ()V
-  method public each (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/projection/Projections;
-  method public gatedBy (Ljava/util/function/Supplier;)Lcom/crystalgui/net/projection/Projections;
-  method public isEmpty ()Z
-  method public of (Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Lcom/crystalgui/net/projection/Projections;
-  method public onto (Ljava/lang/Object;Ljava/util/function/Supplier;Ljava/util/function/Consumer;)Lcom/crystalgui/net/projection/Projections;
-  method public run ()I
-  method public size ()I
-  method public targets (Ljava/lang/Object;)Z
-  method public,static create ()Lcom/crystalgui/net/projection/Projections;
-com/crystalgui/net/protocol/UiMethods
-  access public,final
-  extends java/lang/Object
-  field public,static,final CLOSE Ljava/lang/String;
-  field public,static,final CLOSE_WINDOW Ljava/lang/String;
-  field public,static,final DESCRIPTION Ljava/lang/String;
-  field public,static,final EVENT Ljava/lang/String;
-  field public,static,final FOCUS_WINDOW Ljava/lang/String;
-  field public,static,final KEY Ljava/lang/String;
-  field public,static,final OPEN_WINDOW Ljava/lang/String;
-  field public,static,final PRESENTATION Ljava/lang/String;
-  field public,static,final REQUEST_CLOSE Ljava/lang/String;
-  field public,static,final REQUEST_OPEN Ljava/lang/String;
-  field public,static,final ROWS Ljava/lang/String;
-  field public,static,final SHEET Ljava/lang/String;
-  field public,static,final STATE_DELTA Ljava/lang/String;
-  field public,static,final TITLE Ljava/lang/String;
-  field public,static,final TREE_OPS Ljava/lang/String;
-  field public,static,final TYPE Ljava/lang/String;
-  field public,static,final UI_CLASS Ljava/lang/String;
-  field public,static,final VIEW Ljava/lang/String;
-  field public,static,final VISIBILITY Ljava/lang/String;
-  field public,static,final WINDOW Ljava/lang/String;
-com/crystalgui/net/window/ClientScope
-  access public,final
-  extends java/lang/Object
-  method public addLocal (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/net/window/ClientScope;
-  method public call (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public newMap ()Lcom/crystalgraphics/serialization/CgStateMap;
-  method public notify (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public onCall (Ljava/lang/String;Lcom/crystalgraphics/net/protocol/CgCall$Handler;)Lcom/crystalgui/net/window/ClientScope;
-  method public onNotify (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/net/window/ClientScope;
-  method public ops ()Lcom/crystalgraphics/serialization/CgDynamicOps;
-  method public qualify (Ljava/lang/String;)Ljava/lang/String;
-  method public session ()Lcom/crystalgui/net/ClientUiSession;
-  method public window ()Lcom/crystalgui/net/window/ClientWindowContext;
-  method public workspace ()Lcom/crystalgui/fs/client/WorkspaceClient;
-com/crystalgui/net/window/ClientWindowContext
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract connection ()Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
-  method public,abstract evicted ()V
-  method public,abstract key ()Ljava/lang/String;
-  method public,abstract mayClose ()Z
-  method public,abstract presentation ()Lcom/crystalgui/net/window/Presentation;
-  method public,abstract root ()Lcom/crystalgui/ui/dom/UIElement;
-  method public,abstract session ()Lcom/crystalgui/net/ClientUiSession;
-  method public,abstract sheets ()Ljava/util/List;
-  method public,abstract title ()Ljava/lang/String;
-  method public,abstract type ()Ljava/lang/String;
-  method public,abstract useUserAgentSheet ()Z
-  method public,abstract userClosed ()V
-  method public,abstract visibilityChanged (Z)V
-com/crystalgui/net/window/ClientWindows
-  access public,final
-  extends java/lang/Object
-  method public mount ()Lcom/crystalgui/net/window/WindowMount;
-  method public setMount (Lcom/crystalgui/net/window/WindowMount;)Lcom/crystalgui/net/window/ClientWindows;
-  method public setSheetSupply (Lcom/crystalgui/net/window/SheetSupply;)Lcom/crystalgui/net/window/ClientWindows;
-  method public waitingCount ()I
-  method public windowCount ()I
-  method public windows ()Ljava/util/List;
-  method public,static client ()Lcom/crystalgui/net/window/ClientWindows;
-  method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/window/ClientWindows;
-  method public,static requestOpen (Lcom/crystalgui/net/window/UiType;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;)V
-  method public,static requestOpen (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;)V
-com/crystalgui/net/window/Networked
-  access public,abstract,interface
-  extends java/lang/Object
-  method public client (Lcom/crystalgui/net/window/ClientScope;)V
-  method public closed (Lcom/crystalgui/application/session/CloseReason;)V
-  method public key (Ljava/lang/Object;)Ljava/lang/String;
-  method public mayClose ()Z
-  method public serve (Ljava/lang/Object;Lcom/crystalgui/net/window/ServerScope;)V
-  method public stillValid (Ljava/lang/Object;Ljava/lang/Object;)Z
-  method public tick (Ljava/lang/Object;)V
-  method public title (Ljava/lang/Object;)Ljava/lang/String;
-  method public,abstract build (Ljava/lang/Object;)V
-com/crystalgui/net/window/OpenResolver
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract resolve (Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgStateMap;)Ljava/lang/Object;
-com/crystalgui/net/window/Presentation
-  access public,final
-  extends java/lang/Object
-  field public,static,final EDITOR_TAB Lcom/crystalgui/net/window/Presentation;
-  field public,static,final SCREEN Lcom/crystalgui/net/window/Presentation;
-  field public,static,final WINDOW Lcom/crystalgui/net/window/Presentation;
-  method public encode ()Ljava/lang/String;
-  method public equals (Ljava/lang/Object;)Z
-  method public hashCode ()I
-  method public kind ()Lcom/crystalgui/net/window/Presentation$Kind;
-  method public region ()Ljava/lang/String;
-  method public toString ()Ljava/lang/String;
-  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation;
-  method public,static toolWindow (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation;
-com/crystalgui/net/window/Presentation$Kind
-  access public,final,enum
-  extends java/lang/Enum
-  field public,static,final EDITOR_TAB Lcom/crystalgui/net/window/Presentation$Kind;
-  field public,static,final SCREEN Lcom/crystalgui/net/window/Presentation$Kind;
-  field public,static,final TOOL_WINDOW Lcom/crystalgui/net/window/Presentation$Kind;
-  field public,static,final WINDOW Lcom/crystalgui/net/window/Presentation$Kind;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/net/window/Presentation$Kind;
-  method public,static values ()[Lcom/crystalgui/net/window/Presentation$Kind;
-com/crystalgui/net/window/RowSource
-  access public,abstract,interface
-  extends java/lang/Object
-  method public onDidChange ()Lcom/crystalgui/core/signal/Signal$Action;
-  method public,abstract count ()I
-  method public,abstract keyOf (Ljava/lang/Object;)Ljava/lang/Object;
-  method public,abstract rows (II)Ljava/util/List;
-com/crystalgui/net/window/ScopedSheets
-  access public,final
-  extends java/lang/Object
-  method public <init> (Lcom/crystalgui/net/window/ScopedSheets$Host;)V
-  method public acquire (Ljava/lang/String;Lcom/crystalgui/style/Styleable;)V
-  method public installed ()I
-  method public release (Ljava/lang/String;Lcom/crystalgui/style/Styleable;)V
-com/crystalgui/net/window/ScopedSheets$Host
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract add (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/Styleable;)V
-  method public,abstract remove (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/Styleable;)V
-com/crystalgui/net/window/ServerScope
-  access public,final
-  extends java/lang/Object
-  method public attach (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/Object;)Lcom/crystalgui/net/window/ServerScope;
-  method public autoProject (Ljava/lang/Object;)Lcom/crystalgui/net/window/ServerScope;
-  method public autoProjectReport ()Lcom/crystalgui/net/projection/AutoProjection$Report;
-  method public bind (Lcom/crystalgui/core/property/Property;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/contract/State;)Lcom/crystalgui/net/window/ServerScope;
-  method public call (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;Ljava/util/function/Consumer;Ljava/util/function/Consumer;)V
-  method public focus (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/net/window/ServerScope;
-  method public geometryHint (II)Lcom/crystalgui/net/window/ServerScope;
-  method public hideDialog (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/net/window/ServerScope;
-  method public newMap ()Lcom/crystalgraphics/serialization/CgStateMap;
-  method public notify (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public notifyUser (Ljava/lang/String;)Lcom/crystalgui/net/window/ServerScope;
-  method public notifyUser (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/net/window/ServerScope;
-  method public on (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/contract/Event;Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public on (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/contract/Event;Ljava/util/function/Consumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public on (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public onCall (Ljava/lang/String;Lcom/crystalgraphics/net/protocol/CgCall$Handler;)Lcom/crystalgui/net/window/ServerScope;
-  method public onNotify (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public openMenu (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/net/window/ServerScope;
-  method public ops ()Lcom/crystalgraphics/serialization/CgDynamicOps;
-  method public project (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/contract/State;Ljava/util/function/Supplier;)Lcom/crystalgui/net/window/ServerScope;
-  method public project (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/Supplier;Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public projectEach (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public projectWhen (Ljava/util/function/Supplier;)Lcom/crystalgui/net/window/ServerScope;
-  method public qualify (Ljava/lang/String;)Ljava/lang/String;
-  method public scrollIntoView (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/net/window/ServerScope;
-  method public session ()Lcom/crystalgui/net/ServerUiSession;
-  method public setIcon (Ljava/lang/String;)Lcom/crystalgui/net/window/ServerScope;
-  method public setTitle (Ljava/lang/String;)Lcom/crystalgui/net/window/ServerScope;
-  method public sheet (Lcom/crystalgui/net/SheetRef;)Lcom/crystalgui/net/window/ServerScope;
-  method public sheet (Lcom/crystalgui/net/SheetRef;Ljava/lang/String;)Lcom/crystalgui/net/window/ServerScope;
-  method public showDialog (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/net/window/ServerScope;
-  method public stream (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/net/window/RowSource;Ljava/util/function/Function;Ljava/util/function/BiConsumer;)Lcom/crystalgui/net/window/ServerScope;
-  method public tooltip (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/net/window/ServerScope;
-  method public useUserAgentSheet (Z)Lcom/crystalgui/net/window/ServerScope;
-  method public window ()Lcom/crystalgui/net/window/ServerWindow;
-  method public workspace ()Lcom/crystalgui/fs/server/ServerWorkspace;
-com/crystalgui/net/window/ServerWindow
-  access public,final
-  extends java/lang/Object
-  method public close (Ljava/lang/String;)V
-  method public isLive ()Z
-  method public isOpen ()Z
-  method public key ()Ljava/lang/String;
-  method public panel ()Lcom/crystalgui/ui/dom/UIElement;
-  method public requestClose (Ljava/lang/String;Ljava/util/function/Consumer;)V
-  method public session ()Lcom/crystalgui/net/ServerUiSession;
-  method public title ()Ljava/lang/String;
-  method public typeId ()Ljava/lang/String;
-  method public viewer ()Ljava/lang/Object;
-  method public windowId ()I
-com/crystalgui/net/window/ServerWindows
-  access public,final
-  extends java/lang/Object
-  method public byKey (Ljava/lang/String;)Lcom/crystalgui/net/window/ServerWindow;
-  method public close (Lcom/crystalgui/net/window/ServerWindow;Ljava/lang/String;)V
-  method public connection ()Lcom/crystalgraphics/net/protocol/CgProtocolConnection;
-  method public open (Lcom/crystalgui/net/window/UiType;Ljava/lang/Object;)Lcom/crystalgui/net/window/ServerWindow;
-  method public open (Lcom/crystalgui/net/window/UiType;Ljava/lang/Object;Lcom/crystalgui/net/window/Presentation;)Lcom/crystalgui/net/window/ServerWindow;
-  method public peer ()Ljava/lang/Object;
-  method public windowCount ()I
-  method public windows ()Ljava/util/List;
-  method public,static of (Lcom/crystalgraphics/net/protocol/CgProtocolConnection;)Lcom/crystalgui/net/window/ServerWindows;
-  method public,static openable (Lcom/crystalgui/net/window/UiType;Lcom/crystalgui/net/window/OpenResolver;)V
-  method public,static openable (Lcom/crystalgui/net/window/UiType;Lcom/crystalgui/net/window/OpenResolver;Lcom/crystalgui/net/window/Presentation;)V
-  method public,static resetOpenableForTesting ()V
-com/crystalgui/net/window/SheetSupply
-  access public,final
-  extends java/lang/Object
-  method public <init> (Ljava/util/function/BiConsumer;)V
-  method public <init> (Ljava/util/function/BiConsumer;Ljava/util/function/BiConsumer;)V
-  method public addResolver (Lcom/crystalgui/net/window/SheetSupply$Resolver;)Lcom/crystalgui/net/window/SheetSupply;
-  method public cacheSize ()I
-  method public has (Ljava/lang/String;)Z
-  method public put (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/net/window/SheetSupply;
-com/crystalgui/net/window/SheetSupply$Resolver
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract resolve (Lcom/crystalgui/net/SheetRef;)Ljava/lang/String;
-com/crystalgui/net/window/UiType
-  access public,final
-  extends java/lang/Object
-  method public application (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/net/window/UiType;
-  method public bind (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
-  method public build (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
-  method public equals (Ljava/lang/Object;)Z
-  method public hashCode ()I
-  method public id ()Ljava/lang/String;
-  method public tag ()Ljava/lang/String;
-  method public toString ()Ljava/lang/String;
-  method public uiClass ()Ljava/lang/Class;
-  method public,static applicationOf (Ljava/lang/String;)Lcom/crystalgui/net/window/UiType$Application;
-  method public,static bindFields (Lcom/crystalgui/ui/dom/UIElement;)V
-  method public,static of (Ljava/lang/String;Ljava/util/function/Supplier;)Lcom/crystalgui/net/window/UiType;
-com/crystalgui/net/window/UiType$Application
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
-  method public id ()Ljava/lang/String;
-  method public name ()Ljava/lang/String;
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-com/crystalgui/net/window/WindowMount
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract mount (Lcom/crystalgui/net/window/ClientWindowContext;)Lcom/crystalgui/net/window/WindowMount$MountedWindow;
-com/crystalgui/net/window/WindowMount$MountedWindow
-  access public,abstract,interface
-  extends java/lang/Object
-  method public viewCommand (Ljava/lang/String;Lcom/crystalgraphics/serialization/CgStateMap;)V
-  method public,abstract closedByServer (Ljava/lang/String;)V
-  method public,abstract contentReplaced (Lcom/crystalgui/ui/dom/UIElement;)V
-  method public,abstract focus ()V
-com/crystalgui/net/window/WindowProtocol
-  access public,final
-  extends java/lang/Object
-  method public,static clientHostStandsDown ()Z
-  method public,static isRegistered ()Z
-  method public,static register ()V
-  method public,static resetForTesting ()V
 com/crystalgui/render/CgUiPaintContext
   access public,final
   extends java/lang/Object
@@ -12234,7 +11603,7 @@ com/crystalgui/template/UiTemplate
   method public inflate ()Lcom/crystalgui/ui/dom/UIElement;
   method public inflate (Ljava/util/Map;)Lcom/crystalgui/ui/dom/UIElement;
   method public inflate (Ljava/util/Map;Ljava/util/Map;)Lcom/crystalgui/ui/dom/UIElement;
-  method public inflateForEditing (Lcom/crystalgui/net/mirror/DocumentExtras;)Lcom/crystalgui/ui/dom/UIElement;
+  method public inflateForEditing (Lcom/crystalgui/template/mirror/DocumentExtras;)Lcom/crystalgui/ui/dom/UIElement;
   method public inflateInto (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public inflateLive (Ljava/util/Map;)Lcom/crystalgui/template/UiTemplate$Live;
   method public installSheets (Lcom/crystalgui/ui/dom/UIDocument;)V
@@ -12250,18 +11619,13 @@ com/crystalgui/template/UiTemplate
 com/crystalgui/template/UiTemplate$Live
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/net/mirror/DocumentExtras;Lcom/crystalgui/net/mirror/UIElementMirror;)V
-  method public extras ()Lcom/crystalgui/net/mirror/DocumentExtras;
-  method public mirror ()Lcom/crystalgui/net/mirror/UIElementMirror;
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/template/mirror/DocumentExtras;Lcom/crystalgui/template/mirror/UIElementMirror;)V
+  method public extras ()Lcom/crystalgui/template/mirror/DocumentExtras;
+  method public mirror ()Lcom/crystalgui/template/mirror/UIElementMirror;
   method public root ()Lcom/crystalgui/ui/dom/UIElement;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
-com/crystalgui/template/UiTemplate$Source
-  access public,abstract,interface,annotation
-  extends java/lang/Object
-  implements java/lang/annotation/Annotation
-  method public,abstract value ()Ljava/lang/String;
 com/crystalgui/template/UiTemplateException
   access public,final
   extends java/lang/RuntimeException
@@ -12283,6 +11647,87 @@ com/crystalgui/template/UiTemplates
   method public,static register (Lcom/crystalgui/template/UiTemplate;)Z
   method public,static reload (Ljava/lang/String;)V
   method public,static reloadAll ()V
+com/crystalgui/template/mirror/DocumentExtras
+  access public,final
+  extends java/lang/Object
+  field public,static,final BIND Ljava/lang/String;
+  field public,static,final DESIGN Ljava/lang/String;
+  field public,static,final EACH Ljava/lang/String;
+  field public,static,final KEY Ljava/lang/String;
+  field public,static,final ON Ljava/lang/String;
+  field public,static,final OVERRIDES Ljava/lang/String;
+  field public,static,final PARAMS Ljava/lang/String;
+  field public,static,final SCRIPT Ljava/lang/String;
+  field public,static,final WHEN Ljava/lang/String;
+  method public <init> ()V
+  method public clear ()V
+  method public forget (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public get (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Ljava/lang/Object;
+  method public has (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public isEmpty ()Z
+  method public of (Lcom/crystalgui/ui/dom/UIElement;)Ljava/util/Map;
+  method public put (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/Object;)V
+  method public size ()I
+com/crystalgui/template/mirror/NodeMirror
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract addReportedEvent (Ljava/lang/Object;Ljava/lang/String;)V
+  method public,abstract applyAttributes (Ljava/lang/Object;Ljava/lang/Object;)V
+  method public,abstract applyInlineStyle (Ljava/lang/Object;Ljava/lang/Object;)V
+  method public,abstract applyState (Ljava/lang/Object;Ljava/lang/Object;)V
+  method public,abstract decode (Ljava/lang/Object;)Ljava/lang/Object;
+  method public,abstract decodeLive (Ljava/lang/Object;Ljava/util/function/ObjIntConsumer;)Ljava/lang/Object;
+  method public,abstract describe (Ljava/lang/Object;)Ljava/lang/Object;
+  method public,abstract describeLive (Ljava/lang/Object;Ljava/util/function/ToIntFunction;)Ljava/lang/Object;
+  method public,abstract encodeAttributes (Ljava/lang/Object;)Ljava/lang/Object;
+  method public,abstract encodeInlineStyle (Ljava/lang/Object;)Ljava/lang/Object;
+  method public,abstract encodeState (Ljava/lang/Object;)Ljava/lang/Object;
+  method public,abstract insertChild (Ljava/lang/Object;Ljava/lang/Object;I)V
+  method public,abstract removeChild (Ljava/lang/Object;Ljava/lang/Object;)V
+  method public,abstract reportedEventsOf (Ljava/lang/Object;)Ljava/util/Set;
+  method public,abstract sourceOver (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/TreeSource;
+com/crystalgui/template/mirror/UIElementMirror
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/template/mirror/NodeMirror
+  method public <init> (Lcom/crystalgraphics/serialization/CgDynamicOps;)V
+  method public <init> (Lcom/crystalgraphics/serialization/CgDynamicOps;Lcom/crystalgui/template/mirror/UIElementMirror$Keys;)V
+  method public addReportedEvent (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)V
+  method public applyAttributes (Ljava/lang/Object;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public applyInlineStyle (Ljava/lang/Object;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public applyState (Ljava/lang/Object;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public decode (Ljava/lang/Object;)Lcom/crystalgui/ui/dom/UIElement;
+  method public decode (Ljava/lang/Object;Lcom/crystalgui/template/mirror/DocumentExtras;)Lcom/crystalgui/ui/dom/UIElement;
+  method public decodeLive (Ljava/lang/Object;Ljava/util/function/ObjIntConsumer;)Lcom/crystalgui/ui/dom/UIElement;
+  method public describe (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
+  method public describe (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/template/mirror/DocumentExtras;)Ljava/lang/Object;
+  method public describeLive (Lcom/crystalgui/ui/dom/UIElement;Ljava/util/function/ToIntFunction;)Ljava/lang/Object;
+  method public encodeAttributes (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
+  method public encodeInlineStyle (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
+  method public encodeState (Lcom/crystalgui/ui/dom/UIElement;)Ljava/lang/Object;
+  method public insertChild (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;I)V
+  method public keys ()Lcom/crystalgui/template/mirror/UIElementMirror$Keys;
+  method public removeChild (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)V
+  method public reportedEventsOf (Lcom/crystalgui/ui/dom/UIElement;)Ljava/util/Set;
+  method public sourceOver (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/TreeSource;
+com/crystalgui/template/mirror/UIElementMirror$Keys
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final DOCUMENT Lcom/crystalgui/template/mirror/UIElementMirror$Keys;
+  field public,static,final WIRE Lcom/crystalgui/template/mirror/UIElementMirror$Keys;
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+  method public attributes ()Ljava/lang/String;
+  method public bareNames ()Z
+  method public children ()Ljava/lang/String;
+  method public classes ()Ljava/lang/String;
+  method public id ()Ljava/lang/String;
+  method public name ()Ljava/lang/String;
+  method public nid ()Ljava/lang/String;
+  method public state ()Ljava/lang/String;
+  method public style ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/text/Change
   access public,final,record
   extends java/lang/Record
@@ -14203,23 +13648,11 @@ com/crystalgui/ui/box/Measurable$Size
 com/crystalgui/ui/contract/Event
   access public,final
   extends java/lang/Object
-  method public attach (Ljava/lang/Object;Lcom/crystalgraphics/net/rate/CgRateGate;)V
   method public attach (Ljava/lang/Object;Ljava/util/function/Consumer;)V
-  method public carriesPayload ()Z
-  method public decode (Lcom/crystalgraphics/serialization/CgStateMap;)Ljava/lang/Object;
-  method public encode (Lcom/crystalgraphics/serialization/CgDynamicOps;Ljava/lang/Object;)Lcom/crystalgraphics/serialization/CgStateMap;
   method public kind ()Ljava/lang/String;
-  method public rate ()Lcom/crystalgraphics/net/rate/CgRatePolicy;
-  method public sanitize (Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-  method public sanitizedBy (Ljava/util/function/BiFunction;)Lcom/crystalgui/ui/contract/Event;
   method public toString ()Ljava/lang/String;
-  method public,static of (Ljava/lang/String;Ljava/util/function/BiConsumer;Lcom/crystalgui/ui/contract/Event$Payload;Lcom/crystalgraphics/net/rate/CgRatePolicy;)Lcom/crystalgui/ui/contract/Event;
+  method public,static of (Ljava/lang/String;Ljava/util/function/BiConsumer;)Lcom/crystalgui/ui/contract/Event;
   method public,static signal (Ljava/lang/String;Ljava/util/function/BiConsumer;)Lcom/crystalgui/ui/contract/Event;
-com/crystalgui/ui/contract/Event$Payload
-  access public,abstract,interface
-  extends java/lang/Object
-  method public,abstract read (Lcom/crystalgraphics/serialization/CgStateMap;)Ljava/lang/Object;
-  method public,abstract write (Lcom/crystalgraphics/serialization/CgStateMap;Ljava/lang/Object;)V
 com/crystalgui/ui/contract/PropertyWatch
   access public,final
   extends java/lang/Object
@@ -14886,7 +14319,6 @@ com/crystalgui/ui/dom/UINode
   method protected,final appendStructural (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UINode;
   method protected,final insertStructuralAt (ILcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UINode;
   method protected,final refusePublicChildren ()V
-  method protected,static withoutLocals (Ljava/util/List;)Ljava/util/List;
   method public acceptsPublicChildren ()Z
   method public adoptDescribedChild (Lcom/crystalgui/ui/dom/UIElement;)V
   method public append (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UINode;
@@ -14924,8 +14356,6 @@ com/crystalgui/ui/dom/UINode
   method public,final isConnected ()Z
   method public,final isFrozen ()Z
   method public,final isInShadowTree ()Z
-  method public,final isLocal ()Z
-  method public,final markLocal ()V
   method public,final markStructureChanged ()V
   method public,final name ()Lcom/crystalgui/ui/dom/Name;
   method public,final onConnected (Ljava/lang/Runnable;)V
@@ -16632,7 +16062,7 @@ com/crystalgui/widget/config/ConfigControl
 com/crystalgui/widget/config/ConfigControlContracts
   access public,final
   extends java/lang/Object
-  method public,static changed (Lcom/crystalgui/ui/contract/StateType;Ljava/lang/Object;Lcom/crystalgraphics/net/rate/CgRatePolicy;)Lcom/crystalgui/ui/contract/Event;
+  method public,static changed ()Lcom/crystalgui/ui/contract/Event;
   method public,static register (Ljava/lang/Class;Ljava/lang/String;Lcom/crystalgui/ui/contract/StateType;Ljava/lang/Object;Lcom/crystalgui/ui/contract/Event;)Lcom/crystalgui/ui/contract/WidgetContract;
 com/crystalgui/widget/config/ConfigControls
   access public,final

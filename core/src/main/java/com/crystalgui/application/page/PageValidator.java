@@ -18,7 +18,7 @@ import com.crystalgui.application.page.expr.Expr;
 import com.crystalgui.application.page.expr.ExprEnv;
 import com.crystalgui.application.page.expr.ExprException;
 import com.crystalgui.application.state.StateKey;
-import com.crystalgui.net.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.DocumentExtras;
 import com.crystalgui.template.UiTemplate;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.contract.State;

@@ -1,9 +1,5 @@
 package com.crystalgui.template;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +12,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import com.crystalgraphics.serialization.CgContentHash;
-import com.crystalgui.net.mirror.DocumentExtras;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -49,28 +45,6 @@ public final class UiTemplate {
      * migrated as it is read. Format 2 is UI16's: lengths written for a scale of 1, twice format 1's.
      */
     public static final int FORMAT = 2;
-
-    /**
-     * The document a {@code Networked} panel is laid out by.
-     *
-     * <pre>{@code
-     * @UiTemplate.Source("mymod:ui/status")
-     * public final class StatusPanel extends UIElement implements Networked<StatusModel> {
-     *     @Bound UIText title;
-     *     public void build(StatusModel model) { }    // the template is the layout
-     * }
-     * }</pre>
-     *
-     * <p>{@code UiType.build} inflates it into the panel and fills the {@link Bound} fields before
-     * {@code build} runs, so the tree exists by the time the panel is asked to arrange anything.</p>
-     */
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.TYPE)
-    public @interface Source {
-
-        /** The document id — {@code namespace:path}, without the extension. */
-        String value();
-    }
 
     private final String origin;
     private final int formatVersion;
@@ -166,10 +140,8 @@ public final class UiTemplate {
     }
 
     /**
-     * The hash of the tree this describes, over the wire dialect.
-     *
-     * <p>The same string {@code ServerWindows} sends for a window built from this template, so a client
-     * holding the document already has the description. Computed once, on first ask.</p>
+     * The hash of the tree this describes: the same for the same tree, byte for byte, so it is the document's
+     * identity. Computed once, on first ask.
      */
     public String contentHash() {
         if (contentHash == null) {

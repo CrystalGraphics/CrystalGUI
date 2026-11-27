@@ -11,7 +11,7 @@ import com.google.gson.JsonObject;
 
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.undo.Edit;
-import com.crystalgui.net.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.DocumentExtras;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.serialization.style.InlineStyleCodec;
 import com.crystalgui.ui.contract.State;

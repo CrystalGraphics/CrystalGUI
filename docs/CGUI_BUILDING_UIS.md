@@ -9,12 +9,12 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 1. [Which kind of UI do I want?](#1-which-kind-of-ui-do-i-want)
 2. [A client-only UI](#2-a-client-only-ui)
 3. [Styling](#3-styling)
-4. [A networked UI](#4-a-networked-ui)
+4. [A UI over server state](#4-a-ui-over-server-state)
 4b. [A UI the client has no code for](#4b-a-ui-the-client-has-no-code-for)
 5. [Reacting to the user](#5-reacting-to-the-user)
-6. [Sending your own messages](#6-sending-your-own-messages)
-7. [Nesting panels](#7-nesting-panels)
-7b. [Long lists — inventories, logs and files](#7b-long-lists--inventories-logs-and-files)
+6. [Asking the server](#6-asking-the-server)
+7. [Pages](#7-pages)
+7b. [Long lists: inventories, logs and files](#7b-long-lists-inventories-logs-and-files)
 7c. [Reading and changing the game](#7c-reading-and-changing-the-game)
 8. [Opening and closing](#8-opening-and-closing)
 9. [Remembering things](#9-remembering-things)
@@ -33,21 +33,21 @@ how to choose. Nothing here assumes you have read the rest of `docs/`.
 | You want… | Use | Runs on |
 |---|---|---|
 | A settings screen, a HUD, a tool panel: nothing another player needs to see | **client-only** | the client |
-| A machine, a shop, a shared control panel: a server owns the truth | **networked** | both, from one class |
-| The client has the data, but a button must reach the server | **client-only, plus your own messages** | the client: [§6](#6-sending-your-own-messages) |
+| A machine, a shop, a shared control panel: a server owns the truth | **an application over server state** | the server owns it, the client shows it: [§4](#4-a-ui-over-server-state) |
+| The client has the data, but a button must reach the server | **client-only, plus a request** | the client: [§6](#6-asking-the-server) |
 | A server-side mod's screen, for players who never install it | **pages from documents** | the client, from the server's files: [§4b](#4b-a-ui-the-client-has-no-code-for) |
 | A file format of your own, opening in the editor | **a document kind** | the client, over the workspace: [§10](#10-owning-a-file-type) |
 
 **Does the client already have the data?** A chest pauses before it opens, because the server must say what is
-inside; your inventory opens at once. If a server owns the data, build a networked UI and let the round trip deliver
-it; if the client has it, build a client-only one.
+inside; your inventory opens at once. If a server owns the data, build an application over its state and let the
+server send it; if the client has it, build a client-only one.
 
 **Who owns the effect?** Your inventory opens locally and every click still goes to the server: the client shows, the
-server does. That is the third row. In a networked UI the server holds the widgets and sanitizes their values for you;
+server does. That is the third row. Over server state, the server checks every edit against its field's rules for you;
 in a client-only one **you validate by hand** against your model, so choose it when an action is easy to check alone
 (a coordinate, an id, one of a fixed set).
 
-The kinds mix freely: a networked panel can sit inside a client-only screen.
+The kinds mix freely: one application can show server state on one page and nothing but the client's on another.
 
 ## 2. A client-only UI
 
@@ -176,254 +176,76 @@ float now = UiScale.of("mymod:inventory");
 - Files written before this (`.cgui` format 1, graphs `v` 1, desktop sessions 2, workbench sessions 6) are read at twice
   their lengths once, then saved in the new form.
 
-## 4. A networked UI
+## 4. A UI over server state
 
-One class describes the whole thing. It **is** a `UINode`, so it nests anywhere and `furnacepanel { }` styles it, and
-it is a `Networked<YourDataType>`: a view of your own object.
+The server owns an object; each player who opens the application sees it through a **replica** on their client, kept
+current by the engine. You write the object, a view of it, and what a player may ask. Nothing is sent by hand.
+
+### The model: a class and its codec
 
 ```java
-public final class FurnacePanel extends UINode implements Networked<FurnaceData> {
-
-    public static final UiType<FurnacePanel, FurnaceData> TYPE =
-            UiType.of("mymod:furnace", FurnacePanel::new);
-
-    // Every UINode field is a part of this panel. Declared = created and named for you.
-    public Switch power;
-    public Slider throughput;
-    public ProgressBar burn;
-    public UIText status = new UIText("");          // needs a constructor argument? just write it
-    public Button purge = new Button("Purge");
-
-    @Override
-    public void build(FurnaceData model) {        // SERVER, once — the structure
-        append(new UIText("Furnace"));
-        append(row("Power", power));
-        append(row("Rate", throughput));
-        append(row("Burn", burn));
-        append(status);
-        append(purge);
-    }
-
-    @Override
-    public void serve(FurnaceData model, ServerScope io) {   // SERVER, once — the behaviour
-        // the user → the model
-        io.on(power,      Switch.TOGGLE,        (ctx, on)    -> model.setRunning(on));
-        io.on(throughput, Slider.VALUE_CHANGED, (ctx, value) -> model.setRate(value));
-        io.on(purge, Button.ACTIVATE, ctx -> model.purge());
-
-        // the model → the screen: stated once, kept true by the engine
-        io.project(power, Switch.CHECKED,      model::isRunning);
-        io.project(burn,  ProgressBar.FRACTION, model::burnFraction);
-        io.project(status, () -> model.isRunning() ? "Running" : "Idle", UIText::setText);
-    }
+public final class Furnace {
+    public boolean running;
+    public float burn;                      // 0..1
+    public String label = "Furnace";
+    public static final CgObjectCodec<Furnace> CODEC = CgCodecs.fieldsOf(Furnace.class)
+            .readOnly("burn").readOnly("label").range("burn", 0, 1).build();
 }
 ```
 
-`io.on` is *the user changes the model*; `io.project` is *the model changes the screen*. There is no `tick` to write
-for keeping the screen current.
+Each field is a key. A key a viewer may change is edited from the client, under its `range`; `readOnly` keys are the
+server's alone, and `serverOnly` ones never leave it. A keyed list (`keyedListOf`) sends an element that changed, not
+the list.
 
-### The model — what the panel is a view of
-
-`FurnaceData` is **yours**, a plain class with no interface or annotations; CrystalGUI never looks inside it.
+### The kind and its state
 
 ```java
-public final class FurnaceData {              // no interface to implement, no annotations
-    private boolean running;
-    private float rate;
+public static final CgNetCommand<Void> PURGE = CgNetCommand.of("purge");
+public static final CgNetType<Furnace> TYPE = CgNetType.define("mymod:furnace", Furnace.CODEC).commands(PURGE).build();
+public static final StateKey<Furnace> STATE = StateKey.of(TYPE);
 
-    public boolean isRunning()   { return running; }
-    public void setRunning(boolean v) { running = v; }
-    …
+public static final ApplicationKind KIND = ApplicationKind.define("mymod:furnace").title("Furnace")
+        .state(STATE).content(FurnaceView::new).build();
+```
+
+### The view: read, edit, ask
+
+```java
+FurnaceView(AppContext app) {
+    Replica<Furnace> furnace = app.state(FurnaceApp.STATE);
+    power.bindBidirectional(Switch.CHECKED, furnace.edited(f -> f.running, (f, on) -> f.running = on));
+    burn.bind(ProgressBar.FRACTION, furnace.value(f -> f.burn));
+    purge.onPressed.connect(() -> furnace.send(FurnaceApp.PURGE, null));
 }
 ```
 
-One model, one window, handed over at open:
+- `value` reads, `edited` reads and changes (shown at once; a refusal marks the control `:invalid`), `list` is an
+  `ObservableList` a list widget takes, `present()` is false until the state has arrived (the host shows its loading
+  view meanwhile).
+- `send` asks the server to act and asks nothing back; `call` answers ([§6](#6-asking-the-server)).
+
+### Opening it
+
+The server opens it for a player, on the object that player is looking at:
 
 ```java
-ServerWindows.of(connection).open(FurnacePanel.TYPE, furnaceAt(x, y, z));
+FurnaceApp.KIND.open(player).on(FurnaceApp.STATE, furnace).stillValid(() -> !furnace.isRemoved()).show();
 ```
 
-A different model is a different window; the same model for two players is one furnace both see.
-
-### Keeping the screen up to date — projections
+A client asks instead, from its launcher or a key: `FurnaceApp.KIND.open().show()` reaches the kind's `onAsk` on the
+server, which opens it or refuses with a reason:
 
 ```java
-io.on(power, Switch.TOGGLE,  (ctx, on) -> model.setRunning(on));   // the user changes the model
-io.project(power, Switch.CHECKED, model::isRunning);               // the model changes the screen
+FurnaceApp.KIND.onAsk(ask -> ask.open().on(FurnaceApp.STATE, furnaceNear(ask.player())).show());
 ```
-
-`project` says "this widget shows that", and the engine keeps it true. A hand-written per-tick copy is a list you
-forget to add to; a projection has no list.
-
-- **Nothing is written unless it changed**: an unchanged model writes no widget and sends zero bytes.
-- **The first screen is already right**: projections run once before the window is described.
-- **A window nobody is looking at costs nothing**: hidden or minimised, projections are not evaluated.
-- **Your model is untouched**: `model::isRunning` is a getter it already has.
-
-#### The two forms
-
-**With a state constant**, checked at compile time (`Switch.CHECKED` takes a `Boolean`):
-
-```java
-io.project(power,      Switch.CHECKED,       model::isRunning);
-io.project(burn,       ProgressBar.FRACTION, model::burnFraction);
-io.project(throughput, Slider.VALUE,         model::rate);
-```
-
-**With a setter**, for a computed value or a widget with no constant:
-
-```java
-io.project(status,  () -> model.isRunning() ? "Running" : "Idle", UIText::setText);
-io.project(coolant, () -> model.engine().coolant(), ProgressBar::setFraction);
-```
-
-A `null` anywhere in the chain means "nothing to show yet". Both forms start with the widget, so nothing is written
-twice.
-
-#### Lists
-
-```java
-io.projectEach(model::slots, slotList,      // where the items come from, and the container
-        Slot::id,                           // each item's stable identity — NOT its index
-        slot -> new SlotRow(),              // build a row the first time an item is seen
-        (row, slot) -> ((SlotRow) row).show(slot));
-```
-
-A row whose key is unchanged keeps its element, so an added item is one insert and a moved one a move. The container
-is the projection's alone, and **keys must be unique**: a duplicate is refused.
-
-#### The shortcut: `autoProject`
-
-A panel field `throughput` and a model accessor `throughput()`, `getThroughput()` or `isThroughput()` wire themselves:
-
-```java
-io.autoProject(model);
-```
-
-```
-auto-projection: 1 wired, 0 skipped, 3 with no matching accessor
-  wired   throughput <- throughput()
-```
-
-Anything projected by hand is left alone, in any order. A widget you wrote joins by declaring its slot with
-`.primary(ANGLE)` on its contract ([§11](#11-writing-your-own-widget)); one without is reported, never guessed.
-
-#### If the model is enormous
-
-```java
-io.projectWhen(model::revision);
-```
-
-An unchanged tick then costs one comparison, provided the revision moves for **every** change that matters.
-
-#### One thing it will never do
-
-It will not decide which widget shows which field: that is your screen's design, one line per widget (React's
-`<Slider value={m.throughput}/>`). It decides which fields changed.
-
-**It lives on the server only**, which is why the model is a parameter of the server hooks:
-
-```java
-void build(FurnaceData model)              // server — has one
-void serve(FurnaceData model, ServerScope)  // server — has one
-void tick(FurnaceData model)                // server — has one (and is usually EMPTY: see
-                                            // projections, above)
-
-void client(ClientScope io)                 // client — no model, and there never was one
-```
-
-The client shows a picture of your furnace and has no `FurnaceData`, so no logic can read the model on the wrong side.
-
-- **`FurnaceData` may be a server-only type**: it appears only in erased signatures.
-- **Need it in a helper?** Assign it to a field in `serve`.
-
-### Those event constants
-
-`Switch.TOGGLE` and `Slider.VALUE_CHANGED` are `public static final` fields on the widgets, each saying what the
-widget can report and what it hands you:
-
-```java
-Switch.TOGGLE           // Event<Switch, Boolean>   — flipped, gives you the new state
-Slider.VALUE_CHANGED    // Event<Slider, Float>     — dragged, gives you the value
-Button.ACTIVATE         // Event<Button, Void>      — pressed, gives you nothing
-```
-
-The value arrives decoded; an event a widget does not have will not compile; and a widget's tempo is handled for you
-(a slider throttles, a text field debounces, both deliver the value you ended on). [§5](#5-reacting-to-the-user) has
-the full list.
-
-### Opening it — where the connection comes from
-
-A networked window needs a connection to one player: CrystalGraphics' `CgNetwork` holds one per player, found from
-the player object or their profile UUID.
-
-```java
-public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, ...) {
-    if (world.isRemote) return true;            // server decides; the client just gets the window
-    CgProtocolConnection<Object> connection = CgNetwork.forPlayer(player);
-    if (connection != null) {
-        ServerWindows.of(connection).open(FurnacePanel.TYPE, furnaceAt(x, y, z));
-    }
-    return true;
-}
-```
-
-**That is the entire wiring**: no window subclass, client registration or id strings. A connection exists while the
-player is on the server; `forPlayer` answers `null` otherwise, and `CgNetwork.client()` is `null` out of a world.
-Give the panel a `key(model)` and a second `open` brings the existing window forward.
-
-> **Single player**: a `GuiScreen` hosting the window must return `false` from `doesGuiPauseGame()`. Pausing stops the
-> integrated server, so the connection is never pumped and the panel never fills in, with nothing in the log.
-
-### Letting the client ask for a window
-
-**On the server, say what may be asked for**; nothing is client-openable until you do:
-
-```java
-ServerWindows.openable(FurnacePanel.TYPE, (viewer, args) -> {
-    BlockPos pos = readPos(args);                        // a CLAIM from the client
-    if (!world.isBlockLoaded(pos)) return null;          // null = "no"
-    if (player(viewer).getDistanceSq(pos) > 64) return null;
-    return furnaceAt(pos);                               // the model to open with
-});
-```
-
-**On the client, ask:**
-
-```java
-CgStateMap<Object> args = new CgStateMap<>(connection.ops());
-args.putInt("x", pos.getX());   // …y, z
-ClientWindows.requestOpen(FurnacePanel.TYPE, args, granted -> {
-    if (!granted) player.addChatMessage(new ChatComponentText("You are too far away."));
-});
-```
-
-- No connection argument: a client has one. Asked while unconnected it answers `false`.
-- **`granted` says only whether a window is coming**; the window arrives by the ordinary mount path.
-- **`args` is untrusted**: re-derive the model from it (look up the position, resolve the id).
-- Returning `null` is an ordinary refusal.
-- Asking twice does not open twice, given a `key(model)`.
-- The same single-player rule: a screen that asks must not pause the game.
 
 ### What runs where
 
-| Hook | Runs | For |
-|---|---|---|
-| `build(model)` | server, once | structure: `append`, rows, classes |
-| `serve(model, io)` | server, once | what the UI does |
-| `tick(model)` | server, per world tick | your own logic; usually omitted (projections keep the screen current) |
-| `stillValid(model, viewer)` | server, per tick | `false` closes the window |
-| `title(model)` / `key(model)` | server | its name; `key` brings an open window forward |
-| `bindWidgets()` | client, every bind | widget listeners |
-| `client(io)` | client, on mount **and after every re-describe** | client listeners, wire methods |
-| `closed(CloseReason)` | both | teardown, with the same reason on both sides |
-
-- **Do not copy the model in `tick`**: project it in `serve`.
-- **Set everything client-side up every time** `client(io)` runs: each run is a new panel over a new tree.
-- **Every non-static `UINode` field is a part**: created and `setId(fieldName)` on the server, found by that name on the
-  client.
-- **Methods may be side-specific; fields may not**: a method body resolves when it runs, but a field's type resolves
-  when the class loads, so a client-only field type breaks the class on a dedicated server.
+| Where | What |
+|---|---|
+| server | the model; `onCommand`, `onCall` and `onAsk`; `open(player)` |
+| client | the view; what it binds and what it asks |
+| both | the declarations: the codec, the type, the kind, the commands. Common code, at init |
 
 ## 4b. A UI the client has no code for
 
@@ -564,240 +386,85 @@ cannot work without (`.requiresScripts()`) is refused instead.
 
 ## 5. Reacting to the user
 
-### What `io.on` takes
+A widget's events are local: connect to them as you would anywhere (`button.onPressed.connect(...)`,
+`Slider.VALUE_CHANGED.attach(slider, v -> ...)`). What reaches the server is one of two things:
+
+- **An edit**, through `edited`: the server stores it if the key may be edited, clamped to its `range`, and every viewer
+  sees the result.
+- **A command**, through `send`: the type's `onCommand` runs on the server with who sent it.
 
 ```java
-io.on( widget , Widget.EVENT , (ctx, value) -> … );
-//      ^          ^              ^     ^
-//      |          |              |     the payload, already decoded
-//      |          |              context: the session, the element, the raw payload
-//      |          which interaction — a constant on the widget's own class
-//      the widget you are listening to
+FurnaceApp.TYPE.onCommand(FurnaceApp.PURGE, (furnace, player, none) -> furnace.purge());   // server, at init
 ```
-
-An event is typed in its widget:
-
-```java
-Event<Slider, Float>            // on a Slider, carries a Float
-Event<Dropdown, Integer>        // on a Dropdown, carries the chosen index
-Event<Button, Void>             // on a Button, carries nothing — the lambda takes just (ctx)
-```
-
-`io.on(slider, TextField.COMMITTED, …)` does not compile. A `Void` event drops the second parameter:
-
-```java
-io.on(purge, Button.ACTIVATE, ctx -> model.purge());
-```
-
-### What `ctx` gives you
-
-```java
-ctx.viewer()        // WHO did it — the player, on 1.7.10 the EntityPlayer
-ctx.element()       // which widget
-ctx.payload()       // the raw payload, if you took the untyped `on`
-ctx.session()       // the window's session
-
-ctx.call("mymod/ask", args, ok -> …, err -> …);   // ask THE VIEWER THAT DID THIS
-ctx.setVisible(false);                            // stop sending this viewer updates
-```
-
-`ctx.viewer()` lets a handler say who. In a handler use `ctx.call`, which asks the viewer who acted; `io.call` asks
-the window and refuses when it has several viewers.
 
 ### The server does not take your client's word for it
 
-- **A value a gesture could have produced is clamped and delivered**: a forged slider value of 9999 arrives as the
-  maximum, `NaN` as the minimum, an overlong string cut to `setMaxLength`.
-- **What no gesture could produce is refused**: an event on a disabled or inert element, or a kind you did not ask
-  for. Refusals are counted per viewer, and a viewer that keeps sending them stops being heard.
+The sender is always the connection's, never a field. An edit outside a key's rules is refused, a command from a
+player who is not watching the object is refused, and each is counted. A client that skips its own grey-out reaches
+the same refusal.
 
-Using the widget's own event constant is all it takes.
+## 6. Asking the server
 
-### Every event, by widget
-
-| Widget | Event | Hands you | Fires when |
-|---|---|---|---|
-| `Button` | `ACTIVATE` | — | pressed (left button; Space/Enter count) |
-| `MenuItem` | `ACTIVATE` | — | chosen |
-| `Checkbox` | `TOGGLE` | `Boolean` | ticked or unticked |
-| `Switch` | `TOGGLE` | `Boolean` | flipped |
-| `Slider` | `VALUE_CHANGED` | `Float` | dragged |
-| `TextField` | `TEXT_CHANGED` | `String` | every keystroke |
-| `TextField` | `COMMITTED` | `String` | Enter, or focus leaves |
-| `SearchField` | `QUERY` | `String` | the query changed |
-| `Dropdown` | `SELECTION` | `Integer` | an option was chosen (its index) |
-| `TabView` | `SELECTION` | `Integer` | a different tab is showing |
-| `Tab` | `CLOSE_REQUESTED` | — | its close button was pressed |
-| `Dialog` | `CLOSE_REQUESTED` | — | its close button was pressed |
-| `ColorSelector` | `CHANGED` | `Integer` | the colour moved (ARGB) |
-| `SplitView` | `RESIZED` | `float[]` | a divider was dragged (the new weights) |
-| every config control | `CHANGED` | its own value type | the value changed |
+| You want | Use |
+|---|---|
+| An answer | a call: `CgNetCall` on the type, `furnace.call(CALL, arg)` on the client, `TYPE.onCall` on the server |
+| The server telling every viewer something | an event: `CgNetEvent`, the server's `obj.emit(EVENT, value)`, the client's `furnace.on(EVENT, ...)` |
+| A message with no type of its own | by name: `app.call(name, payload)` and `app.notify(name, payload)`, the kind's `onCall(name, ...)` and `onNotify(name, ...)` on the server |
+| A command anyone's palette lists | a server command: `.commands(c -> c.server(id, label).permission(P))` and `KIND.onServerCommand(id, ...)` |
 
 ```java
-io.on(enabled,   BooleanControl.CHANGED, (ctx, on)     -> model.setEnabled(on));
-io.on(threshold, NumberControl.CHANGED,  (ctx, value)  -> model.setThreshold(value));
-io.on(tint,      ColorControl.CHANGED,   (ctx, colour) -> model.setTint(colour));
+public static final CgNetCall<String, String> RENAME = CgNetCall.of("rename", CgCodecs.STRING, CgCodecs.STRING);
+
+TYPE.onCall(RENAME, (furnace, player, name, reply) -> {                       // server
+    if (name.isBlank()) reply.fail("mymod.furnace.blank");
+    else reply.ok(furnace.label = name);
+});
+furnace.call(RENAME, typed).reply()                                           // client
+        .then(now -> status.setText("renamed " + now))
+        .onError(e -> status.setText("refused: " + e.code()));               // the reason is the code
 ```
 
-### Choosing between the pairs
-
-- `TEXT_CHANGED` per keystroke for a live preview; `COMMITTED` on Enter or blur for anything expensive or destructive.
-- `ACTIVATE` is "I pressed this"; `SELECTION` is "the selection is now that". A `Dropdown` has both, a `TabView` only
-  the second.
-
-### If you need a kind that has no constant
-
-```java
-io.on(widget, "myCustomKind", ctx -> … ctx.payload().getInt("x", 0) …);
-```
-
-The untyped form, for a kind you declared yourself ([§11](#11-writing-your-own-widget)).
-
-## 6. Sending your own messages
-
-**Server answers a question:**
-
-```java
-@Override public void serve(FurnaceData model, ServerScope io) {
-    io.onCall("history", (args, respond) -> {
-        CgStateMap<Object> out = io.newMap();
-        out.putInt("burns", model.burnCount());
-        respond.ok(out);
-    });
-}
-```
-
-**Client asks it:**
-
-```java
-@Override public void client(ClientScope io) {
-    io.onNotify("flash", payload -> status.addClass("flashing"));
-
-    history.attachListener(() ->
-            io.call("history", null, reply -> log.setText(reply.getInt("burns", 0) + " burns"), null));
-}
-```
-
-**Server pushes something with no answer:**
-
-```java
-io.notify("flash", null);
-```
-
-You never namespace these: both sides derive the same prefix from the tree (`furnace/history` for a panel field named
-`furnace`).
+A call's `pending()` is true until it answers: a button disabled by it does not send twice.
 
 ### If your UI is client-only
 
-A client-only UI has no session, but the connection is public:
+Its data is the client's, but an action may still be the server's: a `CgRequest` from CrystalGraphics is a question
+with one answer, asked with `REQUEST.ask(value)` and answered by `REQUEST.onServer(...)`.
+
+## 7. Pages
+
+An application with more than one screen has routes; a page is a function of the application's context, and the
+navigator keeps the stack:
 
 ```java
-CgProtocolConnection<Object> io = CgNetwork.client();                 // client side
-CgProtocolConnection<Object> io = CgNetwork.forPlayer(serverPlayer);   // server side: the player, or their UUID
+ApplicationKind.define("mymod:machine").state(STATE)
+        .routes(r -> r.page("main", MainPage::new).page("engine", EnginePage::new)).start("main").build();
 
-io.notify("mymod:setThroughput", args);          // fire and forget
-io.onNotify("mymod:setThroughput", args -> ...); // the other end
-io.call("mymod:history", null, reply -> ...);    // if you need an answer
+engine.onPressed.connect(() -> app.nav().push("engine"));
+back.onPressed.connect(() -> app.nav().back());
 ```
 
-**Rate-limit what a drag sends** with `CgRateGate` (CrystalGraphics' `net.rate`), the gate the session uses:
+The server may open at a page (`.at("engine")`). `com.crystalgui.app.machine` is a worked example of three pages over
+one machine.
+
+## 7b. Long lists: inventories, logs and files
+
+- **A list the size of a screen or two**: a keyed list in the model (`CgCodecs.keyedListOf`), read with
+  `replica.list(...)`. An element that changes is sent alone.
+- **A list too long to send** (thousands of rows): a `RowWindow`. Each viewer's window is a per-player object whose
+  bounds the client sets as it scrolls; the server fills it from a `RowSource`, and only those rows cross.
 
 ```java
-CgRateGate<UIElement, Float> gate = new CgRateGate<>((widget, kind, value) -> {
-    CgStateMap<Object> args = new CgStateMap<>(io.ops());
-    args.putFloat("value", value);
-    io.notify("mymod:setThroughput", args);
-});
+public static final RowWindow<Line> LOG = RowWindow.of("mymod:machine/log", Line.CODEC, l -> l.index);
+KIND = ApplicationKind.define("mymod:machine").perPlayer(LOG.type())...build();
+KIND.onOpen(session -> LOG.serve(session, machine.logSource()));         // server
 
-Slider.VALUE_CHANGED.attach(throughput, gate);   // takes the widget's own rate: 20/s while dragging
-io.onTick(gate::flush);                          // a held value needs something to let it go
+RowWindow.Rows<Line> rows = LOG.rows(app);                               // client
+ListView<Line> view = new ListView<>(rows.model());
+rows.follow(view);                                                       // asks for what the list shows
 ```
 
-The flush matters: a debounce holds the last value until flushed, so without it the last thing typed is never sent.
-The server has no widget to check against, so treat what arrives as a claim: look the subject up and clamp against
-your model.
-
-## 7. Nesting panels
-
-A panel is an element: hold it as a field, build it with the **slice** of the model it may see, and attach it.
-
-```java
-public EnginePanel engine;
-
-@Override public void build(FurnaceData model) {
-    engine = EnginePanel.TYPE.build(model.engine());
-    append(engine);
-}
-
-@Override public void serve(FurnaceData model, ServerScope io) {
-    io.attach(engine, model.engine());        // the child is ticked and closed with this window
-}
-```
-
-The child's hooks take `EngineModel`, so it cannot reach the furnace. A child talks back with a plain callback:
-
-```java
-engine.onRestarted(() -> status.setText("engine restarted"));
-```
-
-`title`, `key` and `stillValid` are asked of the root panel only.
-
-## 7b. Long lists — inventories, logs and files
-
-A panel's widgets are described in full, which is wrong for a collection: two hundred slots re-sent on every change,
-with a screenful visible. **Three shapes**:
-
-### The server holds it and only the server has it — stream it
-
-```java
-public void serve(Machine model, ServerScope io) {
-    io.stream(inventory, new RowSource<Slot>() {
-        public int count()                  { return model.slotCount(); }
-        public List<Slot> rows(int a, int b) { return model.slots(a, b); }
-        public Object keyOf(Slot slot)      { return slot.index(); }     // NOT its position
-    }, slot -> slotRow(io, model), StreamsPanel::writeSlot);
-}
-```
-
-`inventory` is a plain container and the rows become its children; only the window each viewer looks at exists, so ten
-thousand rows cost a screenful. On the client, wrap a `RemoteRows` around it and say what is visible:
-
-```java
-RemoteRows rows = new RemoteRows(requester, Placeholder::new);
-rows.showing(firstVisibleRow, lastVisibleRow + 1);
-```
-
-- **`keyOf` makes an insert an insert**: an unchanged key keeps its element.
-- **A row is an ordinary described subtree**, so a `Button` in it reports like any other. Read what a row shows off
-  the element, never a captured index: elements are reused.
-- **A window at the last row follows it**, as a log wants.
-
-### Someone else's protocol already serves it — read it there
-
-```java
-public void client(ClientScope io) {
-    io.workspace().files().list(root).then(listing -> {
-        for (FsMessages.Entry entry : listing.entries()) {
-            io.addLocal(files, new UIText(entry.name()));
-        }
-    });
-}
-```
-
-A file list is the workspace's (watches, etags, chunked reads, permissions), never UI state.
-
-### It is small and fixed — describe it
-
-Every other panel in this guide.
-
-### Controls of the viewer's own — `io.addLocal`
-
-```java
-io.addLocal(row, new Button("Copy"));
-```
-
-Shown like any child and never described, numbered or counted. Appended by hand instead, it shifts the server's next
-insert by one index, silently.
+- **Someone else's protocol already serves it** (the workspace's files): read it there, through its own client.
 
 ## 7c. Reading and changing the game
 
@@ -854,36 +521,25 @@ CgHostThread.SERVER.call(() -> level().getBlockState(pos))                      
   `call` is answered before it returns; otherwise at the next frame.
 - **An extract's use runs only when the answer changes** (by `equals`).
 - **`SERVER` is single player only**: connected to a server, `CgHostThread.SERVER.isAvailable()` is false, an extract
-  reads nothing, `run` drops the work with a warning and `call` fails with `CgHostThread.UNAVAILABLE`. Use a
-  networked UI for the server's truth.
+  reads nothing, `run` drops the work with a warning and `call` fails with `CgHostThread.UNAVAILABLE`. Use an
+  application over server state for the server's truth.
 
 ## 8. Opening and closing
 
-**Opening is the server's decision**, as Minecraft opens containers:
+**Opening is the server's decision**, as Minecraft opens containers: `KIND.open(player)...show()`, or the kind's
+`onAsk` answering a client that asked ([§4](#opening-it)).
+
+**Closing** comes from either end, with one reason both sides see (`CloseReason`: `SERVER`, `CLIENT`, `NOT_VALID`,
+`CONNECTION_LOST`, `UNSUPPORTED`, `REFUSED`, `NOT_ARRIVED`, `RETENTION`):
 
 ```java
-ServerWindows.of(connection).open(FurnacePanel.TYPE, furnace);
+AppSession session = KIND.open(player).on(STATE, furnace).stillValid(() -> !furnace.isRemoved()).show();
+session.close(CloseReason.SERVER);                       // the server ends it
+session.onClosed(reason -> forget(furnace));             // either end did
 ```
 
-A client that wants one asks ([§4](#letting-the-client-ask-for-a-window): `ServerWindows.openable` and
-`ClientWindows.requestOpen`). `com.crystalgui.app.machine.MachineExample` is the whole thing on F8; each loader adds a
-key binding and a tick (`MachineExample1710`, `MachineExampleModern`) and decides nothing else.
-
-**Closing** comes from either end:
-
-```java
-window.close("the block was broken");           // server
-```
-
-```java
-@Override public boolean stillValid(FurnaceData model, Object viewer) {
-    return model.isStillThere();                // false closes it
-}
-```
-
-The user pressing the X reaches `closed(CloseReason)` on both sides with the same value (`SERVER`, `CLIENT`,
-`NOT_VALID`, `CONNECTION_LOST`). With a `key`, re-opening brings the window forward with its scroll and half-typed
-text.
+Minimised or hidden, an application keeps its session and stops being sent its state; shown again, it arrives
+current.
 
 ## 9. Remembering things
 
@@ -1009,8 +665,8 @@ ContentProviders.contribute("mymod-generated", new MyProvider()); // the process
 ## 11. Writing your own widget
 
 For a widget of your own that **carries state** or **reports interactions**. One declaration is read by everything:
-the description codec, the client's listeners, session persistence, and `io.on`'s type check. Without it a widget
-works locally but cannot travel or be remembered.
+the `.cgui` codec, a document's `bind` and `on`, and session persistence. Without it a widget works in code but
+cannot be written in a document or remembered.
 
 ```java
 State<W, V>              // one piece of state: a wire name and a getter/setter pair
@@ -1037,17 +693,8 @@ public class Dial extends UINode {
 
     /** The dial was turned. */
     public static final Event<Dial, Float> TURNED = Event.of(
-            "value",                                             // the kind, on the wire
-            (dial, sink) -> dial.onTurned.connect(sink::accept), // HOW A CLIENT LISTENS
-            new Event.Payload<Float>() {                         // how the value crosses
-                @Override public <T> void write(CgStateMap<T> out, Float v) {
-                    out.putFloat("value", v);
-                }
-                @Override public <T> Float read(CgStateMap<T> in) {
-                    return in.getFloat("value", 0f);
-                }
-            },
-            CgRatePolicy.DRAGGING);                                // throttle the drag
+            "value",                                             // the kind: what a document's `on` names
+            (dial, sink) -> dial.onTurned.connect(sink::accept)); // how to listen to one
 
     public static final WidgetContract<Dial> CONTRACT = WidgetContracts.register(
             WidgetContract.of(Dial.class, "dial")
@@ -1076,58 +723,56 @@ public class Dial extends UINode {
 Now, with no further code:
 
 ```java
-io.on(dial, Dial.TURNED, (ctx, angle) -> model.setAngle(angle));   // typed, over the wire
+Dial.TURNED.attach(dial, angle -> preview(angle));                 // typed, by its constant
 dial.setSessionPersistent(true);                                   // remembered across restarts
 ```
 
 ### The parts, one at a time
 
-**`State.of(name, type, getter, setter, fallback)`**: `name` is the wire key (renaming it is a format change).
+**`State.of(name, type, getter, setter, fallback)`**: `name` is the key a document writes (renaming it is a format change).
 `StateTypes` has `STRING` `INT` `FLOAT` `DOUBLE` `BOOL`, `enumOf(Class)`, `stringListUnder(key)`,
 `doubleArrayUnder(key)`.
 
 ```java
 State.of(...).omittedWhen("")             // write nothing when it is the default
-State.of(...).sanitizedBy(v -> clamp(v))  // clean a value arriving from a PEER
+State.of(...).sanitizedBy(v -> clamp(v))  // clean a value read from a document
 ```
 
 `omittedWhen` keeps a default-valued widget's state absent, so identical trees hash the same.
 
-**`.primary(slot)`**: which slot someone means when they want this widget to show a value; what
-[`io.autoProject`](#the-shortcut-autoproject) writes, and nothing else. Leave it off when there is no honest answer
-(`SplitView` has none; `Slider` declares `VALUE`). A widget with none is reported by `autoProject` and projected by
-hand:
+**`.primary(slot)`**: which slot someone means when they want this widget to show a value: what a replica's
+`bindByName` binds a matching key to, and nothing else. Leave it off when there is no honest answer (`SplitView` has
+none; `Slider` declares `VALUE`). A widget with none is reported by `bindByName` and bound by hand:
 
 ```java
-io.project(divider, model::paneWeights, SplitView::setWeights);   // float[]
+divider.bind(SplitView.WEIGHTS, machine.value(m -> m.paneWeights));
 ```
 
-**`Event.of(kind, attach, payload, rate)`**: `attach` is how a client subscribes, `(widget, sink) -> …`, so networking
-never names your class. A valueless event is `Event.signal`:
+**`Event.of(kind, attach)`**: `attach` is how to subscribe, `(widget, sink) -> …`, so a document's `on` never names your
+class. A valueless event is `Event.signal`:
 
 ```java
 public static final Event<Dial, Void> RESET =
         Event.signal("reset", (dial, sink) -> dial.onReset.connect(sink));
 ```
 
-`kind` is yours, unique within the widget's own contract only. `rate` is `IMMEDIATE`, `TYPING` (debounce 150 ms) or
-`DRAGGING` (throttle 50 ms); both of the latter deliver the final value.
+`kind` is yours, unique within the widget's own contract only.
 
 ### Four rules worth following
 
 1. **Declaration order is apply order**: a range before the value it clamps, a list before an index into it.
 2. **A slot needs a real getter**: a stub like `d -> 0f` makes it write-only and never sent.
 3. **State is what was authored**, never hover, focus, caret or scroll: if reloading ought to give it back, it is state.
-4. **Declare a `primary` only if one slot is what the widget is**: a wrong guess writes the wrong slot every tick.
+4. **Declare a `primary` only if one slot is what the widget is**: a wrong guess binds the wrong slot.
 
-Make setters **idempotent**, returning early when unchanged: a setter that always reports a change sends a packet per
-tick forever.
+Make setters **idempotent**, returning early when unchanged: a binding sets a value every time its source changes, and a
+setter that always reports a change restyles the widget each time.
 
 ### If your widget carries nothing
 
 ```java
 WidgetContracts.localOnly(MyOverlay.class,
-        "View state: a drag ghost positioned by the input layer, with no moment a peer could use it.");
+        "View state: a drag ghost positioned by the input layer, with nothing a document could say of it.");
 ```
 
 A widget neither contracted nor marked fails `WidgetContractCoverageTest`.
@@ -1171,22 +816,15 @@ document.append(new UINode().layout(l -> l.paddingAll(12).gapAll(6))
 CgUiViewport viewport = CgUiViewport.open(document, CgUiViewport.Threading.INLINE, "mymod:thing");
 // per GUI frame: viewport.frame(stage, CgUiViewport.Content.whole(document));
 
-// ── networked ──────────────────────────────────────────────────────────────
-public static final UiType<MyPanel, MyModel> TYPE = UiType.of("mymod:thing", MyPanel::new);
-
-build(m)       → append(...)                       server, once
-serve(m, io)   → io.on(widget, Widget.EVENT, ...)    server, once
-io.project(w, State, m::get)                         server, stated once, kept true
-client(io)     → widget.attachListener(...)          client, on mount AND
-               → io.onCall / io.onNotify                     every re-describe
-
-ServerWindows.of(connection).open(TYPE, model);
+// ── over server state ──────────────────────────────────────────────────────
+CgNetType<Model> TYPE = CgNetType.define("mymod:thing", Model.CODEC).commands(CMD).build();
+ApplicationKind KIND = ApplicationKind.define("mymod:thing").state(StateKey.of(TYPE)).content(View::new).build();
+KIND.open(player).on(STATE, model).show();               // server
+Replica<Model> m = app.state(STATE);                     // client
+m.value(x -> x.v)   m.edited(get, set)   m.send(CMD, v)   m.call(CALL, v)
 
 // ── client-only, but the server does the work ──────────────────────────────
-CgProtocolConnection<Object> io = CgNetwork.client();
-CgRateGate<UIElement, Float> gate = new CgRateGate<>((w, kind, v) -> io.notify("mymod:set", args(v)));
-Slider.VALUE_CHANGED.attach(slider, gate);       // the widget's own rate
-io.onTick(gate::flush);                          // or a held value never leaves
+REQUEST.ask(value).then(answer -> show(answer));         // CgRequest.toServer(...)
 
 // ── layout ─────────────────────────────────────────────────────────────────
 l.widthPercent(100f).height(0).flexGrow(1f)      // fill the parent
@@ -1199,9 +837,7 @@ l.flexDirection(FlexDirection.ROW).gapAll(8)     // a row
 |---|---|
 | Nothing is styled | `StyleSheet.DEFAULT` was not added, or the document was never framed |
 | A panel is zero-high | missing `height(0).flexGrow(1)`: `flex-shrink` is `0` here |
-| One widget never updates while the rest do | no projection for it: `autoProject`'s log names what it could not wire |
-| Nothing on screen ever updates | no projections at all |
-| Listeners stop working after an update | they were attached outside `client(io)`, the only thing re-run when the tree is rebuilt |
-| A widget arrives blank over the wire | it has no contract ([§11](#11-writing-your-own-widget)) |
-| A client-only UI floods the server while you drag | no `CgRateGate` |
-| The last thing typed never arrives | nothing drives `CgRateGate.flush()` |
+| One widget never updates while the rest do | it reads the replica once instead of binding `value(...)` |
+| Nothing on screen ever updates | the state never arrived: the kind does not hold it, or the server opened it on another key |
+| An edit snaps back | the key is `readOnly` or outside its `range` on the server |
+| A command does nothing | the type does not list it, or the sender is not watching the object |

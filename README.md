@@ -48,10 +48,12 @@ optional language jar.
 
 ### Server-driven UI
 
-- **One class is the whole UI** — its widgets as fields, its structure, and what the server does with each input.
-- **Projections** — state the model-to-screen binding once and the engine sends only what changed.
-- **Cheap to open** — descriptions are content-addressed, so reopening a UI costs one small packet however large it is.
-- **Server-safe** — a dedicated server builds UI with no GL context and no fonts, and never takes the client's word for
+- **State, not packets** — an application shows the server's object through a replica; the engine compares the model
+  once a tick and sends only the fields that changed, to whoever has it open.
+- **Edits and requests** — a control bound to a field edits it within the server's rules; a command or a call asks the
+  server, which decides and may refuse.
+- **A UI from the server's files** — a client without your mod opens it from `.cgui` documents the server serves.
+- **Server-safe** — a dedicated server opens UI with no GL context and no fonts, and never takes the client's word for
   what it is allowed to do.
 
 ### Editor and workbench
@@ -97,69 +99,51 @@ jar for several loaders and building against a checkout are all in [Setup](docs/
 
 ## At a glance
 
-A furnace's control panel: a power switch, a burn bar and a purge button. The whole UI is one class, its server half
-and its client half; `FurnaceData` is your own furnace object, which the panel is a view of.
+A furnace's control panel: a power switch, a burn bar and a purge button. `Furnace` is your own furnace object; the
+server owns it, and the panel is a view of it on each player's client.
 
 ```java
-public final class FurnacePanel extends UIElement implements Networked<FurnaceData> {
+public final class Furnace {
+    public boolean running;
+    public float burn;                          // 0..1, the server's to change
+    public static final CgObjectCodec<Furnace> CODEC = CgCodecs.fieldsOf(Furnace.class).readOnly("burn").build();
 
-    // The panel's id on the wire, and how to make one. Opening a panel names this.
-    public static final UiType<FurnacePanel, FurnaceData> TYPE =
-            UiType.of("mymod:furnace", FurnacePanel::new);
+    void purge() { burn = 0f; }
+}
 
-    // Each widget field is a part of the panel: left null, it is created for you,
-    // and the client finds it again by the field's name.
-    public Switch power;
-    public ProgressBar burn;
-    public Button purge = new Button("Purge");      // a widget that takes arguments is written out
+public final class FurnaceApp {
+    public static final CgNetCommand<Void> PURGE = CgNetCommand.of("purge");
+    public static final CgNetType<Furnace> TYPE = CgNetType.define("mymod:furnace", Furnace.CODEC).commands(PURGE).build();
+    public static final StateKey<Furnace> STATE = StateKey.of(TYPE);
 
-    // Runs once on the server: what the panel holds, top to bottom.
-    @Override
-    public void build(FurnaceData furnace) {
-        append(new UIText("Furnace"), power, burn, purge);
+    public static final ApplicationKind KIND = ApplicationKind.define("mymod:furnace").title("Furnace")
+            .state(STATE).content(FurnaceApp::view).build();
+
+    static {
+        // The server: what a player may ask of the furnace. It decides.
+        TYPE.onCommand(PURGE, (furnace, player, none) -> furnace.purge());
     }
 
-    // Runs once on the server: what the panel does.
-    @Override
-    public void serve(FurnaceData furnace, ServerScope io) {
-        // When the player uses a widget: io.on(widget, event of what happened, what to do).
-        // Switch.TOGGLE is an event that carries the switch's new state, so `on` arrives as a Boolean;
-        // ctx says who did it (ctx.viewer() is the player).
-        io.on(power, Switch.TOGGLE, (ctx, on) -> furnace.setRunning(on));
-        io.on(purge, Button.ACTIVATE, ctx -> {                          // a press carries nothing
-            furnace.purge();
-            io.notify("purged", null);                                  // a message of your own to the client
-        });
+    // The client: a view over its replica of the server's furnace.
+    private static UIElement view(AppContext app) {
+        Replica<Furnace> furnace = app.state(STATE);
 
-        // What the player sees: io.project(widget, which of its values, where it comes from).
-        // The engine reads furnace.burnFraction() each tick and sends it only when it changed.
-        io.project(power, Switch.CHECKED, furnace::isRunning);
-        io.project(burn, ProgressBar.FRACTION, furnace::burnFraction);
+        Switch power = new Switch();
+        power.setId("power");
+        // Edited where it is shown: the switch sets the server's field, and follows it.
+        power.bindBidirectional(Switch.CHECKED, furnace.edited(f -> f.running, (f, on) -> f.running = on));
 
-        // A question the client may ask, answered here: io.onCall(name, (args, respond) -> ...).
-        io.onCall("history", (args, respond) -> respond.ok(io.newMap().putInt("burns", furnace.burnCount())));
-    }
+        ProgressBar burn = new ProgressBar();
+        burn.setId("burn");
+        burn.bind(ProgressBar.FRACTION, furnace.value(f -> f.burn));     // read only: the server's value
 
-    // Runs on the client, each time the panel is built: anything local to this player's screen.
-    // A server re-describe builds a fresh panel and runs this again, so set everything up every time.
-    @Override
-    public void client(ClientScope io) {
-        // A control of this player's own: io.addLocal shows it, and the server never sees it.
-        Button history = new Button("History");
-        io.addLocal(this, history);
+        Button purge = new Button("Purge");
+        purge.onPressed.connect(() -> furnace.send(PURGE, null));        // asks; the server acts
 
-        // Ask the server, and show its answer when it arrives: io.call(name, args, onResult, onError).
-        history.attachListener(() -> io.call("history", null,
-                reply -> history.setText(reply.getInt("burns", 0) + " burns"), null));
-
-        // A purely local reaction, at once, with no round trip.
-        purge.attachListener(() -> purge.setText("Purging…"));
-
-        // The server's own messages, here its word that the purge is done: style, sound, animation.
-        io.onNotify("purged", payload -> {
-            purge.setText("Purge");
-            burn.addClass("purged");
-        });
+        UIElement panel = new UIElement();
+        panel.addClass("furnace");
+        panel.append(new UIText("Furnace"), power, burn, purge);
+        return panel;
     }
 }
 ```
@@ -167,22 +151,21 @@ public final class FurnacePanel extends UIElement implements Networked<FurnaceDa
 Open it from the server, when a player right-clicks the furnace:
 
 ```java
-CgProtocolConnection<Object> connection = CgNetwork.forPlayer(player);   // the player object; null if they're not connected
-if (connection != null) ServerWindows.of(connection).open(FurnacePanel.TYPE, furnace);
+FurnaceApp.KIND.open(player).on(FurnaceApp.STATE, furnace).show();
 ```
 
 And style it with CSS:
 
 ```css
 /* Over the shipped Ore theme (crystalgui:ore), which draws the switch and buttons as Minecraft sprites. */
-furnacepanel {                                    /* a panel's tag is its class name, lowercased */
+.furnace {
     background: asset("crystalgui:ore", "panel"); /* a sprite from a theme's sheet */
     padding: 8px;
     gap: 6px;
 }
-furnacepanel text { color: #3F3F3F; }             /* Minecraft's GUI label grey */
+.furnace text { color: #3F3F3F; }                 /* Minecraft's GUI label grey */
 
-/* Each widget's id is its field name. The burn bar: Ore's sunken track, filled in Minecraft's flame colours. */
+/* The burn bar: Ore's sunken track, filled in Minecraft's flame colours. */
 #burn {
     height: 7px;
     border-radius: 0;
@@ -195,13 +178,13 @@ furnacepanel text { color: #3F3F3F; }             /* Minecraft's GUI label grey 
 ```
 
 **Every player looking at the furnace stays in sync, automatically.** Say three players have the panel open and one
-flips the power switch. `io.on` runs on the server and changes the furnace itself; on the next tick, `io.project` sees
-`isRunning()` has changed and sends the new state to all three clients, so the switch flips on every screen at once.
-Your code never tracks who has the panel open or sends anything to anyone: the furnace is the single source of truth,
-and every open panel is a live view of it.
+flips the power switch. The edit reaches the server, which sets the furnace's own field; at the tick's end the engine
+sees `running` changed and sends it to all three, so the switch flips on every screen at once. Your code never tracks
+who has the panel open or sends anything to anyone: the furnace is the single source of truth, and every open panel is
+a live view of it.
 
-`client()` is optional: without it, the open alone names the panel and the client builds it. Stylesheets, client-only
-UIs, nesting, long lists and widgets of your own are in [Building UIs](docs/CGUI_BUILDING_UIS.md).
+Pages, opening from the client, item slots, a UI from files, scripts and testing are in
+[Building UIs](docs/CGUI_BUILDING_UIS.md).
 
 <p align="center">
   <img src="docs/furnace/furnace-panel.png" alt="The furnace panel in Minecraft's style: a power switch, a burn bar, and Purge and History buttons" width="450">

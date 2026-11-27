@@ -28,9 +28,8 @@
  * <p>{@link com.crystalgui.ui.dom.TreeSource}, {@link com.crystalgui.ui.dom.TreeObserver} and
  * {@link com.crystalgui.ui.dom.NodeContract} are the tree contract the mirror is written against —
  * stable identity with a lifecycle, light-tree iteration, an edit script rather than a diff, and a
- * contract per node kind. They are generic in the node type and mean it:
- * {@code MirrorIsEngineAgnosticTest} implements them over a twelve-line class that has never heard of
- * a widget, which is what makes {@code net.mirror} an engine port rather than a rewrite.</p>
+ * contract per node kind. They are generic in the node type: the {@code .cgui} codec
+ * ({@code template.mirror}) is written against them, not against a widget.</p>
  *
  * <p>This package held the seam <em>and two implementations of it</em> through the strangler port, and
  * said so. There is one now — {@link com.crystalgui.ui.dom.UIElementTreeSource} — so the arrangement

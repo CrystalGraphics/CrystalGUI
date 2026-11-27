@@ -90,27 +90,9 @@ public final class WorkspaceBinding<T> {
         return audit;
     }
 
-    /**
-     * Registers every method <b>and</b> makes this binding findable from the connection.
-     *
-     * <p>The attachment is what {@code ServerScope.workspace()} reads: a panel serving a window on this
-     * wire gets the filesystem bound to the same peer, with the actor already decided, rather than
-     * re-shipping a listing through the UI mirror.</p>
-     */
+    /** Registers every method on {@code connection}. */
     public void installOn(CgProtocolConnection<T> connection) {
         installOn(connection::onRequest);
-        // A factory that ignores the connection, because this binding cannot be built from one: it needs
-        // the service, the hub and the actor, all of which are the host's to decide.
-        connection.attachment(WorkspaceBinding.class, wire -> this);
-    }
-
-    /**
-     * A view of the workspace as the peer this binding was bound for.
-     *
-     * <p>What a server-side panel is handed. @see ServerWorkspace</p>
-     */
-    public ServerWorkspace workspace() {
-        return new ServerWorkspace(service, actor);
     }
 
     /** Registers every method. */

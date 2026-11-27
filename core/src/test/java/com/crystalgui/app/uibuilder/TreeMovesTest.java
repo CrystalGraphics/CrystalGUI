@@ -14,7 +14,7 @@ import com.google.gson.JsonPrimitive;
 import com.crystalgui.app.uibuilder.document.BuilderEdit;
 import com.crystalgui.app.uibuilder.document.TreeMoves;
 import com.crystalgui.app.uibuilder.document.UiBuilderDocument;
-import com.crystalgui.net.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.DocumentExtras;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
 

@@ -25,8 +25,7 @@ import java.util.Set;
  * <h3>Headless, and that absence is the assertion</h3>
  * <p>Nothing here imports {@code ui/}, and its tests live in {@code headlessTest} where CrystalGraphics
  * core is deliberately off the classpath. A dedicated server authors and validates graphs, and the only
- * way to keep that true is to make it impossible to compile otherwise — the same reasoning that keeps
- * {@code ServerUiSession} free of a {@code UIWindow}.</p>
+ * way to keep that true is to make it impossible to compile otherwise.</p>
  *
  * <h3>A flat table with stored ids, not a tree</h3>
  * <p>A graph is not a tree, so nesting one is a lie that costs at the first node with two consumers.

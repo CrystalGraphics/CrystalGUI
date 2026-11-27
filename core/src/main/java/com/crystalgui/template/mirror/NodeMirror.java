@@ -1,4 +1,4 @@
-package com.crystalgui.net.mirror;
+package com.crystalgui.template.mirror;
 
 import com.crystalgraphics.serialization.CgDynamicOps;
 import com.crystalgui.ui.dom.TreeSource;
@@ -8,12 +8,11 @@ import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 
 /**
- * <b>How one tree's nodes go on the wire and come back.</b> The per-tree half of the mirror.
+ * <b>How one tree's nodes are written as data and read back</b>: what a {@code .cgui} file is.
  *
  * <p>{@link TreeSource} answers what a tree IS — identity, structure, contracts. It deliberately says
- * nothing about serialization, because a tree has no business knowing it is on a network. This is the
- * other half: given a node, produce bytes; given bytes, produce or update a node. Between the two,
- * {@link ServerTreeMirror} and {@link ClientTreeMirror} are written once and know neither.</p>
+ * nothing about serialization. This is the other half: given a node, produce data; given data, produce or
+ * update a node.</p>
  *
  * <h3>Why both halves are on ONE interface</h3>
  *

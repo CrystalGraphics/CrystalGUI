@@ -10,18 +10,19 @@ import java.lang.annotation.Target;
  * {@code BindWidget}.
  *
  * <pre>{@code
- * @UiTemplate.Source("mymod:ui/status")
- * public final class StatusPanel extends UIElement implements Networked<StatusModel> {
+ * public final class StatusView extends UIElement {
  *     @Bound UIText title;                       // the element with id="title"
  *     @Bound("stats") RadarChart chart;          // a different id from the field name
  *     @Bound(optional = true) Button debug;      // absent in some documents
  *
- *     public void build(StatusModel model) { }   // nothing: the template is the layout
+ *     StatusView() {
+ *         UiTemplates.load("mymod:ui/status").inflateInto(this);   // the template is the layout
+ *     }
  * }
  * }</pre>
  *
  * <p>A required id the document has not got, or an element of the wrong type, is an error <b>at
- * build</b> naming the field and the document — there is no compile step over a resource, so this is
+ * inflation</b> naming the field and the document — there is no compile step over a resource, so this is
  * the earliest moment it can be caught. A field that is also assigned by an initializer is refused for
  * the same reason: two owners of one part.</p>
  */

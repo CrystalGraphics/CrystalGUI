@@ -155,7 +155,7 @@ public class Tab extends Button {
      */
     @Override
     public List<UIElement> describedChildren() {
-        return withoutLocals(content().children());
+        return content().children();
     }
 
     @Override

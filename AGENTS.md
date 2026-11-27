@@ -16,7 +16,7 @@
 Read the files relevant to your task scope **before** doing any work.
 
 **Guides load themselves.** A folder with a `CLAUDE.md` puts its guide into your context the first time you Read a
-file anywhere under it: `ui/dom`, `ui/box`, `ui/service`, `style`, `render`, `widget`, `net`, `lifecycle`,
+file anywhere under it: `ui/dom`, `ui/box`, `ui/service`, `style`, `render`, `widget`, `template`, `serialization`, `lifecycle`,
 `text/cursor`, `core/cursor`, `core/cache`, `runtime/mc`, `harness-scenes`, `download`, and every CrystalGraphics package. Nothing under `resources/` has
 one, since all of it ships: before touching an asset, read the doc in the table below. **So Read a file before you change it, and never change one through the
 shell that you have not Read**: a shell edit loads nothing, and the guide holds the rules you would then break.
@@ -116,7 +116,7 @@ Guides below are relative to `core/src/main/java/com/crystalgui/` and load thems
 | Change how something paints | `render/CLAUDE.md` · `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5–§8 |
 | Work on layout / Taffy | `ui/box/CLAUDE.md`, and `style/CLAUDE.md` § *`BoxStyle`* — the defaults diverge from CSS |
 | Work on events, focus, hover, drag | `ui/service/CLAUDE.md` |
-| Serialize a tree / send UI over a wire | `net/CLAUDE.md` · `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
+| Read or write a `.cgui` tree | `template/CLAUDE.md` · `docs/CGUI_SERVER_AND_SERIALIZATION.md` |
 | Keep files, a cache or a download (CrystalGraphics owns the plumbing) | `core/storage/CLAUDE.md` · `CrystalGraphics/docs/STORAGE.md` |
 | Understand a frame | [Frame lifecycle](#frame-lifecycle) |
 | Debug "my selector doesn't match" or "my layout is wrong by default" | [Load-bearing invariants](#load-bearing-invariants) |

@@ -16,9 +16,8 @@ import org.junit.Test;
  *
  * <h3>The gap this was written for</h3>
  *
- * <p>{@link TreeObserver#stateChanged} has been on the seam since M0 and is honoured by
- * {@code ServerTreeMirror} — and for the whole of M5 and the first widget of M6, <b>nothing ever
- * called it</b>. A shadow subtree inherits a {@code null} observer, which is right for structure and
+ * <p>{@link TreeObserver#stateChanged} was on the seam long before anything called it. A shadow subtree
+ * inherits a {@code null} observer, which is right for structure and
  * attributes and wrong for state: {@code button.setText(...)} changes a node inside the shadow root,
  * the report was dropped at the boundary, and a viewer kept whatever the description said, forever.</p>
  *

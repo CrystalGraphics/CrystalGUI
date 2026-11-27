@@ -18,8 +18,7 @@ import com.crystalgui.ui.dom.UIElement;
  * TemplateBinder.bind(panel, tree);
  * }</pre>
  *
- * <p>Called for you by {@code UiType.build} when the panel class carries {@link UiTemplate.Source}, and
- * by {@link UiTemplate#inflateInto}. The field list is worked out once per class and cached — a bind is
+ * <p>Called for you by {@link UiTemplate#inflateInto}. The field list is worked out once per class and cached — a bind is
  * a lookup per field, not a reflection scan.</p>
  */
 public final class TemplateBinder {

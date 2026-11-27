@@ -1,10 +1,8 @@
 package com.crystalgui.widget.composite;
 
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -66,18 +64,10 @@ public class SearchField extends UIElement {
                     .omittedWhen(false)
                     .describedAs("Marks the query as matching nothing.");
 
-    /** Every keystroke, debounced -- a search box is the archetype the policy was written for. */
+    /** Every keystroke. */
     public static final Event<SearchField, String> QUERY = Event.of("text",
             // onQueryChanged is a bare Action, so the text is read at emit time rather than carried.
-            (field, sink) -> field.onQueryChanged.connect(() -> sink.accept(field.getText())),
-            new Event.Payload<String>() {
-                @Override public <T> void write(CgStateMap<T> out, String value) {
-                    out.putString("text", value == null ? "" : value);
-                }
-                @Override public <T> String read(CgStateMap<T> in) {
-                    return in.getString("text", "");
-                }
-            }, CgRatePolicy.TYPING);
+            (field, sink) -> field.onQueryChanged.connect(() -> sink.accept(field.getText())));
 
     public static final WidgetContract<SearchField> CONTRACT = WidgetContracts.register(
             WidgetContract.of(SearchField.class, "searchfield")

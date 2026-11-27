@@ -2,7 +2,7 @@ package com.crystalgui.headless;
 
 import com.crystalgraphics.serialization.CgContentHash;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.net.mirror.UIElementMirror;
+import com.crystalgui.template.mirror.UIElementMirror;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Checkbox;

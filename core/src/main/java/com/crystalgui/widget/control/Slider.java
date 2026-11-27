@@ -1,12 +1,10 @@
 package com.crystalgui.widget.control;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -85,19 +83,8 @@ public class Slider extends UIElement {
                     .described(State.Hint.spanOf("min", "max"))
                     .describedAs("Where the thumb is, between min and max.");
 
-    /** A drag. Throttled, and the released value always travels. @see CgRatePolicy */
-    public static final Event<Slider, Float> VALUE_CHANGED = Event.<Slider, Float>of("value",
-            (slider, sink) -> slider.attachListener(sink::accept),
-            new Event.Payload<Float>() {
-                @Override public <T> void write(CgStateMap<T> out, Float value) {
-                    out.putFloat("value", value);
-                }
-                @Override public <T> Float read(CgStateMap<T> in) {
-                    return in.getFloat("value", 0f);
-                }
-            }, CgRatePolicy.DRAGGING)
-            .sanitizedBy((slider, value) -> slider.clampAndSnap(
-                    value == null || Float.isNaN(value) ? slider.getMin() : value));
+    /** A drag: each value the thumb passes. */
+    public static final Event<Slider, Float> VALUE_CHANGED = Event.<Slider, Float>of("value", (slider, sink) -> slider.attachListener(sink::accept));
 
     /**
      * RANGE BEFORE VALUE, and that is why a contract applies slots in declaration order. Taking the

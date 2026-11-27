@@ -18,7 +18,7 @@ import com.crystalgui.app.uibuilder.canvas.Artboard;
 import com.crystalgui.app.uibuilder.canvas.UIBuilderView;
 import com.crystalgui.app.uibuilder.document.BuilderEdit;
 import com.crystalgui.app.uibuilder.document.UiBuilderDocument;
-import com.crystalgui.net.mirror.DocumentExtras;
+import com.crystalgui.template.mirror.DocumentExtras;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;

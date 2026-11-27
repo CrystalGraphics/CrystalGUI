@@ -7,7 +7,6 @@ import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.signal.Signal;
@@ -20,7 +19,6 @@ import com.crystalgui.text.Rope;
 import com.crystalgui.text.WordClassifier;
 import com.crystalgui.text.WordOperations;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -122,37 +120,15 @@ public class TextField extends UIElement implements Measurable {
                     .omittedWhen("")
                     .describedAs("The text as the mode reads it. Set Text instead: this one is only reported.");
 
-    /** Every keystroke, debounced. @see CgRatePolicy#TYPING */
-    public static final Event<TextField, String> TEXT_CHANGED = Event.<TextField, String>of("text",
-            (field, sink) -> field.attachListener(sink::accept),
-            new Event.Payload<String>() {
-                @Override public <T> void write(CgStateMap<T> out, String value) {
-                    out.putString("text", value == null ? "" : value);
-                }
-                @Override public <T> String read(CgStateMap<T> in) {
-                    return in.getString("text", "");
-                }
-            }, CgRatePolicy.TYPING)
-            .sanitizedBy((field, text) -> field.truncateToMaxLength(text));
+    /** Every keystroke. */
+    public static final Event<TextField, String> TEXT_CHANGED = Event.<TextField, String>of("text", (field, sink) -> field.attachListener(sink::accept));
 
     /**
      * The edit was MEANT -- Enter, or focus leaving the field.
      *
-     * <p>The pair with {@link #TEXT_CHANGED} is what lets a server take a cheap running view of an edit
-     * and an expensive one only when the user commits. {@code UpdateMode} has drawn this distinction
-     * locally since it existed and had no way to say it over a wire.</p>
+     * <p>The pair with {@link #TEXT_CHANGED}: a running view of an edit, and the edit the user means.</p>
      */
-    public static final Event<TextField, String> COMMITTED = Event.<TextField, String>of("commit",
-            (field, sink) -> field.onSubmit.connect(sink::accept),
-            new Event.Payload<String>() {
-                @Override public <T> void write(CgStateMap<T> out, String value) {
-                    out.putString("text", value == null ? "" : value);
-                }
-                @Override public <T> String read(CgStateMap<T> in) {
-                    return in.getString("text", "");
-                }
-            }, CgRatePolicy.IMMEDIATE)
-            .sanitizedBy((field, text) -> field.truncateToMaxLength(text));
+    public static final Event<TextField, String> COMMITTED = Event.<TextField, String>of("commit", (field, sink) -> field.onSubmit.connect(sink::accept));
 
     /** Mode first: it decides how the text is parsed, so text applied before it is parsed by the old one. */
     public static final WidgetContract<TextField> CONTRACT = WidgetContracts.register(

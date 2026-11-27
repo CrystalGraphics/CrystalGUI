@@ -1,4 +1,4 @@
-package com.crystalgui.net.mirror;
+package com.crystalgui.template.mirror;
 
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;

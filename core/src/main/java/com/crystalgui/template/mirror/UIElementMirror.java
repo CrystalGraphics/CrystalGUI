@@ -1,4 +1,4 @@
-package com.crystalgui.net.mirror;
+package com.crystalgui.template.mirror;
 
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.serialization.style.InlineStyleCodec;

@@ -30,8 +30,8 @@ import static org.junit.Assert.assertTrue;
  * <p>{@code com.crystalgui.text.*} was widened into the parent-first set deliberately and that widening
  * is documented on {@code PARENT_FIRST}: it is pure Java with no natives, no GL and no engine, so
  * nothing there can drag a backend across. <b>{@code com.crystalgui.fs} is not that.</b> It is
- * thirty-two files that reach {@code com.crystalgui.net}, {@code com.crystalgui.serialization} and
- * {@code com.crystalgui.core.undo} — a workspace and RPC layer. Widening for it would pull all of that
+ * a workspace and request layer reaching {@code com.crystalgui.serialization} and
+ * {@code com.crystalgui.core.undo}. Widening for it would pull all of that
  * into the shared surface to buy one record component, so the crossing goes the other way:
  * {@code DeclarationSite.inLibrary} takes a {@link String} and constructs the {@code Resource} inside a
  * host-loaded method.</p>

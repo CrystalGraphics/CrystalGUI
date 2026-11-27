@@ -23,7 +23,7 @@ public class DocumentPagesAreOrdinaryTest {
     private static final String PAGES = "application/page/";
     /** The route that builds a page, and the format that declares a document's keys and its live inflation. */
     private static final List<String> ALLOWED = List.of("application/nav/Routes.java", "template/UiTemplate.java",
-            "net/mirror/DocumentExtras.java");
+            "template/mirror/DocumentExtras.java");
 
     @Test
     public void nothingOutsideThePagesAsksWhetherAPageIsADocument() throws IOException {

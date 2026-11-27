@@ -150,8 +150,7 @@ ui/dom/        UINode, UIDocument, ShadowRoot, UISlot, Name, Attribute, UIElemen
 ui/box/        Box, BoxTree, BoxStyle, Measurable, BoxPainter, TextNode
 ui/service/    Input, InputMode, Drag, Focus, Animation, Lifecycle
 ui/contract/   WidgetContract, State, Event
-ui/projection/ Projections, AutoProjection
-net/mirror/    UIElementMirror, ServerTreeMirror, ClientTreeMirror, TreeOps
+template/      UiTemplate, the .cgui format; template/mirror/: UIElementMirror, NodeMirror, DocumentExtras
 style/         the cascade        widget/  widgets        desktop/  the compositor        workbench/  the shell
 ```
 

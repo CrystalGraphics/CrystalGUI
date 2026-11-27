@@ -91,8 +91,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | `::highlight()` accepts only non-layout properties | a highlight would reflow the text being searched |
 | `text-overflow` does not inherit: it sits on the `UIText` | a wrapper's never arrives |
 | **The Gradle sibling-directory search runs only where the directory looks like a cache entry** (forty hex characters) | a `mods/` folder repeats one listing hundreds of times |
-| **Openability is declared per deployment at registration, never on the `UiType`**; the default is refusal | a client could open any panel anywhere |
-| **Every state setter is idempotent** (an `applied` flag, not a bare equality): assert on traffic (`CgInMemoryTransport.sent()`) | a panel mirroring each tick sends a delta per tick forever, every one correct |
+| **Every state setter is idempotent** (an `applied` flag, not a bare equality) | a binding that sets a value every frame restyles the element every frame, every value correct |
 | **A shadow's `currentcolor` stays unresolved until paint** (`StyleColor`, resolved in `CssTextStyle`) | an inherited shadow keeps the parent's colour |
 | **A value with bare-number lengths reads its colour with `ColorValue.parseCssColor`**, never `parseColor` | `0 0 8px red` misparses and every glow vanishes |
 | **A child keeps its `ComputedStyle` while nothing it inherits moved** (`ComputedStyle.sameInherited`) | a hover restyles and relayouts the whole subtree |

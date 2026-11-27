@@ -16,12 +16,11 @@ import javax.annotation.Nullable;
 /**
  * {@link Name} → how to build a node of that kind, and its {@link NodeContract}.
  *
- * <p>The engine's {@code customElements.define}: a description saying {@code <mymod:machine>} decodes
- * into the class registered under that name, and a peer asking what a kind can report is answered
- * from the contract registered beside it. Unknown names <b>throw</b> on {@link #create}, as the old
- * {@code ElementRegistry} does — a typo must not become a styleless container. The three built-in
- * kinds are registered below; widgets register from their own class initialisers in M6, and a
- * {@code UiType} registers its panel.</p>
+ * <p>The engine's {@code customElements.define}: a {@code .cgui} file saying {@code <mymod:machine>} decodes
+ * into the class registered under that name, and what a kind can report is answered from the contract
+ * registered beside it. Unknown names <b>throw</b> on {@link #create}: a typo must not become a styleless
+ * container. The three built-in kinds are registered below; widgets register from their own class
+ * initialisers.</p>
  */
 public final class UIElementRegistry {
 

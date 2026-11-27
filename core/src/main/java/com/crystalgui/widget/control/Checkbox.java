@@ -2,11 +2,9 @@ package com.crystalgui.widget.control;
 
 import com.crystalgraphics.audio.CgSounds;
 import com.crystalgraphics.platform.input.CgMouseCodes;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -56,16 +54,7 @@ public class Checkbox extends UIElement {
                     .omittedWhen("")
                     .describedAs("The text beside the box.");
 
-    public static final Event<Checkbox, Boolean> TOGGLE = Event.of("toggle",
-            (checkbox, sink) -> checkbox.attachListener(sink::accept),
-            new Event.Payload<Boolean>() {
-                @Override public <T> void write(CgStateMap<T> out, Boolean value) {
-                    out.putBool("checked", value);
-                }
-                @Override public <T> Boolean read(CgStateMap<T> in) {
-                    return in.getBool("checked", false);
-                }
-            }, CgRatePolicy.IMMEDIATE);
+    public static final Event<Checkbox, Boolean> TOGGLE = Event.of("toggle", (checkbox, sink) -> checkbox.attachListener(sink::accept));
 
     /**
      * <b>TEXT before CHECKED</b>, and the order is why a contract is ordered at all: a

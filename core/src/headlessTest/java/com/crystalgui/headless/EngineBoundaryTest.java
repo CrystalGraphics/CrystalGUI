@@ -108,12 +108,8 @@ public class EngineBoundaryTest {
             // every reference it makes into `widget` reads as the old engine reaching into the new
             // one -- which is the opposite of what it is.
             "com/crystalgui/app/",
-            // THE WIRE (6.8). `net/window` holds the panels, so it is typed on the node tree
-            // concretely; `ui/projection` reaches the widgets a panel shows. `net` ITSELF is
-            // deliberately absent: the sessions and the mirror seam are generic over `Styleable` and
-            // name neither engine, which is what makes them one implementation rather than two.
-            "com/crystalgui/net/window/",
-            "com/crystalgui/net/projection/");
+            // THE APPLICATION RUNTIME: written on the new engine from its first line
+            "com/crystalgui/application/");
 
     /**
      * The classes in {@code ui/dom} that are the SEAM rather than the node tree — everything else in
@@ -133,15 +129,8 @@ public class EngineBoundaryTest {
             // The old engine's implementation of the seam, over UIElement. Deleted at M6.9.
             "com/crystalgui/ui/dom/ElementTreeSource");
 
-    /**
-     * New-engine classes OUTSIDE {@code ui/dom} that are not covered by a package prefix.
-     *
-     * <p>One entry: the mirror is written once against the seam and has one implementation per
-     * engine, so the node tree's sits in {@code net/mirror} beside the old engine's.</p>
-     */
+    /** New-engine classes OUTSIDE {@code ui/dom} that are not covered by a package prefix. */
     private static final List<String> NEW_CLASSES = List.of(
-            "com/crystalgui/net/mirror/UIElementMirror",
-            "com/crystalgui/net/mirror/UIElementMirror$Companion",
             // Reads the held modifiers from the new input service.
             "com/crystalgui/ui/input/DragScrub");
 

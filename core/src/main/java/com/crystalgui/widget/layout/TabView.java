@@ -1,13 +1,11 @@
 package com.crystalgui.widget.layout;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.contract.Event;
-import com.crystalgraphics.net.rate.CgRatePolicy;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.WidgetContract;
@@ -85,18 +83,8 @@ public class TabView extends UIElement {
             State.of("selected", StateTypes.INT, TabView::getSelectedIndex, TabView::selectIndex, -1)
                     .describedAs("The index of the open tab; -1 opens none.");
 
-    /** Which tab is showing. M1: a TabView could not say, so a server could not follow a user's page. */
-    public static final Event<TabView, Integer> SELECTION = Event.<TabView, Integer>of("select",
-            (view, sink) -> view.onTabSelected.connect(tab -> sink.accept(view.getSelectedIndex())),
-            new Event.Payload<Integer>() {
-                @Override public <T> void write(CgStateMap<T> out, Integer value) {
-                    out.putInt("index", value);
-                }
-                @Override public <T> Integer read(CgStateMap<T> in) {
-                    return in.getInt("index", -1);
-                }
-            }, CgRatePolicy.IMMEDIATE)
-            .sanitizedBy((tabs, index) -> tabs.clampTabIndex(index));
+    /** Which tab is showing. */
+    public static final Event<TabView, Integer> SELECTION = Event.<TabView, Integer>of("select", (view, sink) -> view.onTabSelected.connect(tab -> sink.accept(view.getSelectedIndex())));
 
     /** An index no legal gesture could have produced is pulled back to one that could. */
     int clampTabIndex(@Nullable Integer index) {
@@ -487,7 +475,7 @@ public class TabView extends UIElement {
      */
     @Override
     public List<UIElement> describedChildren() {
-        return withoutLocals(List.copyOf(tabs));
+        return List.copyOf(tabs);
     }
 
     /**

@@ -39,8 +39,7 @@ public interface NodeContract {
     /**
      * The registered name this kind is described by — the tag.
      *
-     * <p>D5 makes these namespaced ({@code crystalgui-button}) so two mods' {@code EnginePanel} cannot
-     * collide. Today it is whatever {@code ElementRegistry} answers, which for an unregistered class is
+     * <p>Namespaced ({@code crystalgui-button}) so two mods' {@code StatusPanel} cannot collide. Today it is whatever {@code ElementRegistry} answers, which for an unregistered class is
      * its lowercased simple name — the fallback that once left {@code ToolWindowFrame} matching no rule
      * in the sheet at all.</p>
      */

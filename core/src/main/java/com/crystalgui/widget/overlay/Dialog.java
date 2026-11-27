@@ -1101,7 +1101,7 @@ public class Dialog extends UIElement {
      */
     @Override
     public List<UIElement> describedChildren() {
-        return withoutLocals(content.children());
+        return content.children();
     }
 
     /** A described child is a dialog's CONTENT, so it goes where content goes. */

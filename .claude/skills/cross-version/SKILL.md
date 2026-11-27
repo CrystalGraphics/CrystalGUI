@@ -79,7 +79,8 @@ version add an enum constant, or make an attribute positional? One `javap` now s
 | every host answers it | a static owner over a slot, `CgModLoader`'s shape: nested `Host` + `NONE` + `HOST`, provided from each era's install (`PlatformService1710`, `PlatformServiceLegacy`, `PlatformServiceModern`'s `install`/`installClient`), the harness's `PlatformServiceHarness` and the tests' `TestPlatformService` where they need it. The GL bundle `CgPlatformService` takes nothing new |
 | "when the game does X" | a `CgLifecycleListener` moment on `core`'s declared listeners; a moment CrystalGraphics does not fire yet is added there, fired by every era's host. CrystalGUI's runtimes hold no code |
 
-Reuse before adding: `CgNetworkChannel` for traffic, `net.window` (`Networked`) for server-driven UI.
+Reuse before adding: `CgNetworkChannel` for traffic; for server-driven UI, an application over server state
+(`ApplicationKind` with `.state(...)`, opened by the server, read on the client through a `Replica`).
 
 ## 6. Implement every era, in one pass, from the table
 
