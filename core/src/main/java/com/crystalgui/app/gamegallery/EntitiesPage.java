@@ -50,6 +50,11 @@ final class EntitiesPage extends UIElement {
     private final CgEntityPicture turntable = CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse("minecraft:sheep{Color:2b}")))
             .scale(120);
     private float spin;
+    /** The skeleton's swing, played as a mob's attack: six ticks of swing, then a rest, again. */
+    private final CgEntityPicture swinger = CgEntityPicture.of(CgEntityRef.of(CgEntityData.parse("minecraft:skeleton")));
+    private static final CgEntityPose SWINGER = CgEntityPose.facing(-30, 0);
+    private static final float SWING_SECONDS = 6 / 20f, SWING_EVERY = 1.5f;
+    private float swingClock;
 
     EntitiesPage() {
         addClass("gg-page");
@@ -66,7 +71,7 @@ final class EntitiesPage extends UIElement {
         UIElement row = GalleryKit.element("gg-tiles");
         row.append(mob("minecraft:zombie", "Zombie, walking", CgEntityPose.facing(-30, 0).walking(0.4f)));
         row.append(mob("minecraft:villager", "Villager, looking aside", CgEntityPose.FRONT.body(-30).head(20, 10)));
-        row.append(mob("minecraft:skeleton", "Skeleton, swinging", CgEntityPose.facing(-30, 0).swinging(0.5f)));
+        row.append(GalleryKit.fullTile(view(swinger.pose(SWINGER.swinging(0f))), "Skeleton, swinging", "minecraft:skeleton"));
         mobs.append(row);
         append(GalleryKit.header(GalleryPage.ENTITIES), live, mobs);
         onConnected(() -> {
@@ -75,6 +80,8 @@ final class EntitiesPage extends UIElement {
                 follow(me);
                 spin = (spin + SPIN * dt) % 360;
                 turntable.pose(CgEntityPose.facing(spin - 180, 0));
+                swingClock = (swingClock + dt) % SWING_EVERY;
+                swinger.pose(SWINGER.swinging(Math.min(1f, swingClock / SWING_SECONDS) % 1f));
                 return true;
             });
         });
