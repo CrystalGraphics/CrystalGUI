@@ -81,6 +81,8 @@ public class Desktop extends UIElement implements DataProvider {
 
     /** The geometry class for the dialog band — {@code desktop .__overlays__}. */
     public static final String OVERLAY_LAYER_CLASS = "__overlays__";
+    /** While an application's screen is up over the game, with the desktop's own screen closed. */
+    public static final String SCREEN_OVER_GAME_CLASS = "__screen-over-game__";
 
     /**
      * The one compositor on {@code document}, attached on first use. The compositor names the document, never
@@ -233,8 +235,10 @@ public class Desktop extends UIElement implements DataProvider {
     private void syncPresence() {
         // A class, not a size: ua/desktop.css sizes `desktop.__live__` full and the base rule takes no space,
         // so forgetting it fails safe. Live when the desktop is the surface (its taskbar always shows) or
-        // holds a window; one laid over a game screen with none stays zero-sized.
-        setClass(this, LIVE_CLASS, coversSurface || isLive());
+        // holds a window or an application's screen; one laid over a game screen with none stays zero-sized.
+        setClass(this, LIVE_CLASS, coversSurface || isLive() || showsScreen());
+        // AN APPLICATION'S SCREEN OVER THE GAME IS THE WHOLE WINDOW: the taskbar, not drawn there, takes no space.
+        setClass(this, SCREEN_OVER_GAME_CLASS, !coversSurface && showsScreen());
     }
 
     private static void setClass(UIElement node, String className, boolean on) {
@@ -923,6 +927,13 @@ public class Desktop extends UIElement implements DataProvider {
     // document's -- the engine may not name a desktop, which is why `Desktop.of` names the document
     // and not the reverse.
 
+    /** The document it lives in, attached or suspended from it; null before it was ever added to one. */
+    @Nullable
+    public UIDocument home() {
+        UIDocument here = document();
+        return here != null ? here : suspendedIn;
+    }
+
     /** @see #suspend() */
     public boolean isSuspended() {
         return suspended;
@@ -1025,6 +1036,26 @@ public class Desktop extends UIElement implements DataProvider {
     }
 
     /**
+     * Shows {@code layer}, an application shown as a game screen, under every window of the window layer: what the
+     * game-screen mode paints first, the pinned windows over it. One at a time; a second replaces the first.
+     */
+    public void showScreen(UIElement layer) {
+        windows.hostScreen(layer);
+        syncPresence();
+    }
+
+    /** Whether an application's screen or HUD layer is shown. */
+    public boolean showsScreen() {
+        return windows.screen != null;
+    }
+
+    /** Takes a screen's layer off; nothing when it is not the one shown. */
+    public void hideScreen(UIElement layer) {
+        if (layer.parent() == windows) windows.remove(layer);
+        syncPresence();
+    }
+
+    /**
      * Where a free-floating overlay is hosted — the band inside the work area, above every window.
      *
      * <p>What {@link UIDocument#workArea()} answers on a desktop, so a {@code Dialog} lands here without
@@ -1093,6 +1124,17 @@ public class Desktop extends UIElement implements DataProvider {
         @Nullable
         private UIElement overlays;
 
+        /** The third: an application shown as a game screen, under every window. @see Desktop#showScreen */
+        @Nullable
+        private UIElement screen;
+
+        void hostScreen(UIElement layer) {
+            if (layer.parent() == this) return;
+            if (screen != null) remove(screen);
+            screen = layer;
+            insertAt(0, layer);
+        }
+
         void hostOverlays(UIElement layer) {
             if (layer.parent() == this) return;
             overlays = layer;
@@ -1101,7 +1143,7 @@ public class Desktop extends UIElement implements DataProvider {
 
         @Override
         public UIElement insertAt(int index, UIElement child) {
-            if (!(child instanceof WindowFrame) && child != hosted && child != overlays) {
+            if (!(child instanceof WindowFrame) && child != hosted && child != overlays && child != screen) {
                 throw new UnsupportedOperationException(
                         "The desktop's window layer holds WindowFrames — use Desktop.addWindow(frame)");
             }
@@ -1120,6 +1162,7 @@ public class Desktop extends UIElement implements DataProvider {
             boolean removed = super.remove(child);
             if (removed && child == hosted) hosted = null;
             if (removed && child == overlays) overlays = null;
+            if (removed && child == screen) screen = null;
             if (removed && !(child instanceof WindowFrame)) return true;
             if (removed) {
                 frames.remove(child);

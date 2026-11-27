@@ -1,11 +1,9 @@
 package com.crystalgui.app.screens;
 
-import com.crystalgui.fs.client.WorkspaceClient;
 
 import com.crystalgraphics.mc.render.label.CgLabelPicture;
 import com.crystalgraphics.platform.input.CgKeyBindings;
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.ContainerView;
 import com.crystalgui.screen.ScreenKind;
@@ -18,7 +16,8 @@ import com.crystalgui.widget.game.PictureView;
 
 /**
  * <b>The player's inventory as a game screen</b>, as vanilla draws it: its texture, its slots in their places, its
- * title in the game's font, at the game's GUI scale. The first screen built on {@link ContainerSlots}.
+ * title in the game's font, at the game's GUI scale. The first screen built on {@link ContainerSlots}: a container screen,
+ * so a {@code ScreenKind} until containers become applications; opened by its key, not the launcher.
  *
  * <pre>{@code
  * InventoryScreen.declareKey();                 // once, at client start: "Inventory" in the game's controls, unbound
@@ -74,11 +73,6 @@ public final class InventoryScreen {
             if (!update.closed() && update.menu() != null && !update.menu().isPlayerInventory()) screen.close();
         });
     }).closedBy(CgKeyCodes.KEY_E).gameScale();
-
-    /** The launcher's entry: shows the screen in place of the desktop. */
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Inventory").multiInstance().needs(WorkspaceClient.class)
-            .keywords("inventory", "player", "container", "screen")
-            .action(context -> CgUiScreen.show(SCREEN)).build();
 
     private InventoryScreen() {
     }

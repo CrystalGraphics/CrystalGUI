@@ -13,6 +13,9 @@ import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationDocument;
 import com.crystalgui.application.ApplicationHost;
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.SizeClasses;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.FaultReport;
@@ -66,9 +69,38 @@ public final class DesktopApplicationHost implements ApplicationHost {
     /** Each application's open failure window, by its kind's id. */
     private final Map<String, WindowFrame> failureWindows = new java.util.HashMap<>();
     private boolean watching;
-    /** Each running application's main window, opened by its host from its content. */
+    /** Where each running application shows, opened by its host from its content. */
     // Threads: guarded by its own monitor; weak, so a quit application is not kept by it.
-    private static final Map<Application, AppWindow> MAINS = new java.util.WeakHashMap<>();
+    private static final Map<Application, ApplicationFrame> FRAMES = new java.util.WeakHashMap<>();
+    @Nullable
+    private Screens screens;
+
+    /**
+     * What shows an application as a game screen or on the HUD: the client's screen, which installs itself. Without
+     * one, a kind asked for there opens in a window.
+     */
+    public interface Screens {
+        /**
+         * Shows {@code content} of {@code application} as {@code presentation}, {@link Presentation#SCREEN} or
+         * {@link Presentation#HUD}; {@code quit} once the player closes it. {@code application} is null for a
+         * launch that failed, shown only to say so.
+         */
+        ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
+                              UIElement content, Presentation presentation, Runnable quit);
+
+        /** Puts the desktop's own screen up: an application moved from a screen to a window is seen there. */
+        void showDesktop();
+    }
+
+    /** A host that can let an application go without ending it, for another host to show it. */
+    public interface Releasable {
+        void release();
+    }
+
+    /** Installs what shows an application as a screen or on the HUD. */
+    public void useScreens(@Nullable Screens screens) {
+        this.screens = screens;
+    }
 
     public DesktopApplicationHost(Desktop desktop, ApplicationRuntime runtime) {
         this.desktop = desktop;
@@ -97,7 +129,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
     }
 
     @Override
-    public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
+    public void launched(Application application, @Nullable ApplicationDocument document, @Nullable Presentation as,
+                         Runnable quit) {
         if (document instanceof AppDocument own) {
             own.hungPoke(() -> showNotResponding(own, application));
             watched.put(own, application);
@@ -105,23 +138,71 @@ public final class DesktopApplicationHost implements ApplicationHost {
         }
         UIElement content = document == null ? application.content() : document.ask(application::content);
         if (content == null) return;
-        ApplicationKind kind = runtime.applications().kindOf(application);
         AppDocument own = document instanceof AppDocument d ? d : null;
-        WindowSpec spec = WindowSpec.titled(kind.displayName()).key(kind.id()).titleShown(kind.window().titleShown()).asMain();
-        if (kind.icon() != null) spec.icon(kind.icon());
-        // No size here: the desktop sizes an application's main window from its record, else its kind, as it adds it.
-        if (kind.window().hidesOnClose()) spec.hideOnClose();
-        // OPENED WHERE ITS CONTENT LIVES, the client built on the application's own thread; setContent, which adopts a
-        // content's menu bar into the caption.
-        AppWindow main = own == null ? openMain(kind, null, spec, content)
-                : own.ask(() -> openMain(kind, own, spec, content));
-        synchronized (MAINS) {
-            MAINS.put(application, main);
+        show(application, own, content, as == null ? Presentation.WINDOW : as, quit);
+    }
+
+    /**
+     * Shows a running application in another host, keeping it: its view moves, and its tree, state and document stay
+     * where they are. Showing it where it is activates it.
+     *
+     * <pre>{@code
+     * host.present(app, Presentation.SCREEN);     // the window goes, the same view fills the game window
+     * }</pre>
+     */
+    @Override
+    public void present(Application application, Presentation as) {
+        ApplicationFrame was = frameOf(application);
+        if (was == null || was.presentation() == as) {
+            if (was != null) was.activate();
+            return;
         }
-        // ITS MAIN WINDOW DESTROYED IS THE APPLICATION QUIT: every application gets this here, so none hooks its own.
-        main.frame().onDestroyed.connect(quit);
+        ApplicationDocument document = runtime.applications().documentOf(application);
+        AppDocument own = document instanceof AppDocument d ? d : null;
+        UIElement content = own == null ? application.content() : own.ask(application::content);
+        if (content == null) return;
+        // RELEASED FIRST, which lets its client go; the next host's client takes the same view.
+        if (was instanceof WindowHost window) window.release();
+        else if (was instanceof Releasable other) other.release();
+        show(application, own, content, as, () -> runtime.applications().forget(application));
+        // TO A WINDOW, WHICH IS ON THE DESKTOP: with its own screen closed the window would be hidden with the rest.
+        if (as == Presentation.WINDOW && screens != null) screens.showDesktop();
+    }
+
+    private void show(Application application, @Nullable AppDocument own, UIElement content, Presentation as,
+                      Runnable quit) {
+        ApplicationKind kind = runtime.applications().kindOf(application);
+        ApplicationFrame frame;
+        if (as == Presentation.WINDOW || screens == null) {
+            WindowSpec spec = WindowSpec.titled(kind.displayName()).key(kind.id()).titleShown(kind.window().titleShown())
+                    .asMain();
+            if (kind.icon() != null) spec.icon(kind.icon());
+            // No size here: the desktop sizes an application's main window from its record, else its kind, as it adds it.
+            if (kind.window().hidesOnClose()) spec.hideOnClose();
+            // OPENED WHERE ITS CONTENT LIVES, the client built on the application's own thread; setContent, which adopts
+            // a content's menu bar into the caption.
+            AppWindow main = own == null ? openMain(kind, null, spec, content)
+                    : own.ask(() -> openMain(kind, own, spec, content));
+            frame = new WindowHost(main, quit, report -> faultBox(own, application, report));
+        } else {
+            frame = screens.show(application, kind, own, content, as, quit);
+        }
+        Presentation shownAs = frame.presentation();
+        if (own == null) SizeClasses.follow(content, shownAs, kind.compactBelow());
+        else own.execute(() -> SizeClasses.follow(content, shownAs, kind.compactBelow()));
+        synchronized (FRAMES) {
+            FRAMES.put(application, frame);
+        }
         if (own == null) application.shown();
         else own.execute(application::shown);
+    }
+
+    /** Where {@code application} shows now, or null when it has no frame here. Any thread. */
+    @Nullable
+    public static ApplicationFrame frameOf(Application application) {
+        synchronized (FRAMES) {
+            return FRAMES.get(application);
+        }
     }
 
     private AppWindow openMain(ApplicationKind kind, @Nullable AppDocument own, WindowSpec spec, UIElement content) {
@@ -132,17 +213,24 @@ public final class DesktopApplicationHost implements ApplicationHost {
 
     @Override
     public void activate(Application application) {
-        AppWindow main = mainOf(application);
-        if (main != null) main.activate();
+        ApplicationFrame frame = frameOf(application);
+        if (frame != null) frame.activate();
+    }
+
+    @Override
+    public void close(Application application) {
+        ApplicationFrame frame = frameOf(application);
+        if (frame != null) frame.close();
+        else runtime.applications().forget(application);
     }
 
     @Override
     public void forgotten(Application application, @Nullable ApplicationDocument document) {
-        AppWindow main;
-        synchronized (MAINS) {
-            main = MAINS.remove(application);
+        ApplicationFrame frame;
+        synchronized (FRAMES) {
+            frame = FRAMES.remove(application);
         }
-        if (main != null && main.state() != WindowState.DESTROYED) main.destroy();
+        if (frame != null && !frame.isClosed()) frame.close();
         if (!(document instanceof AppDocument own)) return;
         watched.remove(own);
         destroy(hangDialogs.remove(own));
@@ -150,7 +238,12 @@ public final class DesktopApplicationHost implements ApplicationHost {
     }
 
     @Override
-    public void couldntStart(ApplicationKind kind, FaultReport report) {
+    public void couldntStart(ApplicationKind kind, @Nullable Presentation as, FaultReport report) {
+        // ASKED FOR AS A SCREEN, said in a screen: the desktop's box would be behind no desktop at all.
+        if (as != null && as != Presentation.WINDOW && screens != null) {
+            execute(() -> screens.show(null, kind, null, new UIElement(), as, () -> { }).showFault(report));
+            return;
+        }
         execute(() -> {
             List<FailureWindow.Action> actions = new ArrayList<>();
             actions.add(details(kind, report));
@@ -181,7 +274,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
 
     @Override
     public void execute(Runnable work) {
-        UIDocument shell = desktop.document();
+        // ITS HOME, attached or not: a suspended desktop's applications still run on the shell's thread.
+        UIDocument shell = desktop.home();
         if (shell == null) work.run();
         else shell.execute(work);
     }
@@ -396,12 +490,23 @@ public final class DesktopApplicationHost implements ApplicationHost {
         }
         document.stoppedWorking();
         CrystalGuiCore.LOGGER.error("[cgui] {}", report.text());
+        ApplicationFrame frame = frameOf(application);
+        if (frame != null) frame.showFault(report);
+        else faultBox(document, application, report);
+    }
+
+    /** A window's fault view: the Stopped working box over it, its Close the hang ladder's. */
+    private void faultBox(@Nullable AppDocument document, Application application, FaultReport report) {
+        ApplicationKind kind = runtime.applications().kindOf(application);
         List<FailureWindow.Action> actions = new ArrayList<>();
         actions.add(details(kind, report));
-        actions.add(new FailureWindow.Action("Close", () -> document.health().close(System.nanoTime())));
+        actions.add(new FailureWindow.Action("Close", () -> {
+            if (document != null) document.health().close(System.nanoTime());
+            else runtime.applications().forget(application);
+        }));
         WindowFrame box = FailureWindow.open(desktop, kind, kind.displayName(), report.title(), report.reason(), actions);
         centreOver(box, application);
-        faultDialogs.put(document, box);
+        if (document != null) faultDialogs.put(document, box);
     }
 
     /** The ladder ended: the application's windows go and it is taken off the list. */
@@ -436,12 +541,10 @@ public final class DesktopApplicationHost implements ApplicationHost {
         if (main != null && main.frame() != null) box.setCentreOver(main.frame());
     }
 
-    /** {@code application}'s main window on a desktop, or null when it has none there. Any thread. */
+    /** {@code application}'s main window on a desktop, or null when it shows elsewhere or not at all. Any thread. */
     @Nullable
     public static AppWindow mainOf(Application application) {
-        synchronized (MAINS) {
-            return MAINS.get(application);
-        }
+        return frameOf(application) instanceof WindowHost window ? window.window() : null;
     }
 
     private static void destroy(@Nullable WindowFrame box) {

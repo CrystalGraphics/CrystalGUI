@@ -633,6 +633,30 @@ public static final ApplicationKind PICKER = ApplicationKind.define("mymod:picke
 - It needs no server unless it says `needs(WorkspaceClient.class)`.
 - `settings(...)` lists its settings on a page of their own; their ids start with its id (`mymod.recipes.*`).
 
+### Where it shows: a window, a screen or the HUD
+
+The same application shows in any of three frames, and only the frame differs:
+
+```java
+public static final ApplicationKind TRADER = ApplicationKind.define("mymod:trader")
+        .title("Trader")
+        .presents(Presentation.SCREEN)                 // its default; the launcher still opens it in a window
+        .screen(s -> s.background(ApplicationKind.Screen.Background.BLUR).closedBy(CgKeyCodes.KEY_E))
+        .compactBelow(480)                             // .compact on its root below 480 px of client width
+        .content(app -> new TraderView(app))
+        .build();
+
+TRADER.open().show();                                  // as it presents: from a key, a command, anywhere
+TRADER.open().as(Presentation.WINDOW).show();          // on the desktop
+```
+
+- A running single-instance application opened somewhere else **moves** there: its view, tree and state are kept.
+  The player does the same from a taskbar entry (*Show as screen*) or a screen's *Show in a window*.
+- One sheet lays it out for every frame: its root carries `.in-window`, `.in-screen` or `.in-hud`, and `.compact`.
+- `app.close()` ends it as its frame's own close does: a window's X, a screen's Escape.
+- `WindowChrome` on its content is honoured everywhere: in a window's caption, at a screen's top edge.
+- A launch that throws is said where it was asked for: a screen shows *couldn't start* in a screen.
+
 Offer it to every desktop by listing it in your jar's plug-in:
 
 ```java

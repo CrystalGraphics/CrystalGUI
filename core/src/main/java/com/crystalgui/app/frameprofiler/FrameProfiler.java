@@ -156,7 +156,6 @@ public final class FrameProfiler {
     private static final class Instance implements Application {
 
         private final FrameProfilerPanel panel;
-        private boolean geared;
 
         Instance(AppContext app) {
             long opening = CgTrace.stamp(UiTrace.FLOW);
@@ -168,16 +167,6 @@ public final class FrameProfiler {
         @Override
         public UIElement content() {
             return panel;
-        }
-
-        /** THE GEAR, left of the pin, once its window is up: the settings are the window's own. */
-        @Override
-        public void shown() {
-            AppWindow window = DesktopApplicationHost.mainOf(this);
-            if (geared || window == null) return;
-            geared = true;
-            AppWindow.CaptionAction gear = window.addSettingsAction(panel::toggleSettings);
-            panel.onSettingsToggled.connect(gear::lit);
         }
 
         @Override

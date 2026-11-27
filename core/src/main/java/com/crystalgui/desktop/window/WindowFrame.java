@@ -221,18 +221,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     public static final String ICON_CLASS = "__icon__";
 
-    /**
-     * On every button {@link #addCaptionAction} makes — what gives an application's own caption button the
-     * same size, padding and glyph box as the four the frame draws.
-     */
-    public static final String CAPTION_ACTION_CLASS = "__caption-action__";
-
-    /** The shared settings gear, drawn by the desktop sheet, for {@link #addCaptionAction}. */
-    public static final String SETTINGS_ACTION_CLASS = "__settings__";
-
-    /** On a caption action while what it opens is showing — a toggle drawn pressed. */
-    public static final String ACTION_ON_CLASS = "__on__";
-
     /** The maximise affordance. Its glyph swaps to "restore" while {@link #MAXIMIZED_CLASS} is on. */
     public static final String MAXIMIZE_CLASS = "__maximize__";
 
@@ -751,9 +739,22 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public void adoptChrome(WindowChrome provider) {
         if (provider == null) return;
         UIElement chrome = provider.captionChrome();
-        if (chrome == null || chrome == adoptedChrome) return;
+        UIElement actions = provider.captionActions();
+        if (chrome == null && actions == null || chrome != null && chrome == adoptedChrome) return;
         releaseChrome();
+        if (chrome != null) adoptBar(chrome);
 
+        // AND ITS CAPTION ACTIONS, at the FRONT of the control strip -- so they sit left of this window's
+        // own buttons rather than outside them, where they would read as one of them.
+        if (actions == null) return;
+        actionsOrigin = actions.parentElement();
+        actionsOriginIndex = actionsOrigin == null ? -1 : actionsOrigin.indexOf(actions);
+        adoptedActions = actions;
+        controls.insertAt(0, actions);
+        actions.addClass(ADOPTED_CHROME_CLASS);
+    }
+
+    private void adoptBar(UIElement chrome) {
         chromeOrigin = chrome.parentElement();
         chromeOriginIndex = chromeOrigin == null ? -1 : chromeOrigin.indexOf(chrome);
 
@@ -767,16 +768,6 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
         // AND THE CLASS, which is what a sheet must key its caption styling off. @see ADOPTED_CHROME_CLASS
         chrome.addClass(ADOPTED_CHROME_CLASS);
         captionChrome.setDisplayed(true);
-
-        // AND ITS CAPTION ACTIONS, at the FRONT of the control strip -- so they sit left of this window's
-        // own buttons rather than outside them, where they would read as one of them.
-        UIElement actions = provider.captionActions();
-        if (actions == null) return;
-        actionsOrigin = actions.parentElement();
-        actionsOriginIndex = actionsOrigin == null ? -1 : actionsOrigin.indexOf(actions);
-        adoptedActions = actions;
-        controls.insertAt(0, actions);
-        actions.addClass(ADOPTED_CHROME_CLASS);
     }
 
     /** Puts adopted chrome back where it came from. Safe to call when there is none. */
@@ -1464,13 +1455,13 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      * gear.addClass(WindowFrame.ACTION_ON_CLASS);   // while what it opens is showing
      * }</pre>
      *
-     * <p>The glyph is the sheet's, keyed on {@code partClass}; {@link #SETTINGS_ACTION_CLASS} is drawn by
+     * <p>The glyph is the sheet's, keyed on {@code partClass}; {@link #WindowChrome.SETTINGS_ACTION_CLASS} is drawn by
      * the desktop sheet already. Added in call order, each to the left of the one before it would be —
      * so the first added sits nearest the pin.</p>
      */
     public Button addCaptionAction(String partClass, String tooltip, Runnable action) {
         Button button = new Button("");
-        button.addClass(CAPTION_ACTION_CLASS);
+        button.addClass(WindowChrome.CAPTION_ACTION_CLASS);
         button.addClass(partClass);
         button.attachListener(action);
         Tooltip.attach(button, tooltip).addClass(Tooltip.WAIT_CLASS);

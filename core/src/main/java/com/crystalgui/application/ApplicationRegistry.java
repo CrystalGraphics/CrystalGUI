@@ -69,6 +69,8 @@ public final class ApplicationRegistry {
     private final Map<Application, ApplicationDocument> documentsOf = new IdentityHashMap<>();
     /** The document each launch's context builds in, so the host can find it before the application exists. */
     private final Map<AppContext, ApplicationDocument> contexts = new IdentityHashMap<>();
+    /** The instance each context was handed to. */
+    private final Map<AppContext, Application> instances = new IdentityHashMap<>();
     /** When each kind last faulted, newest last: three within {@link #LOOP_NANOS} is a crash loop. */
     private final Map<String, ArrayDeque<Long>> recentFaults = new HashMap<>();
     /** Kinds already told they need a server, so a host retrying every frame says so once. */
@@ -217,7 +219,7 @@ public final class ApplicationRegistry {
      * Launches onto the runtime's own storage: the usual call. Refuses by name when nobody said where the runtime
      * writes, rather than inventing somewhere.
      *
-     * @return the instance, or null when it could not be started or ran as an {@link ApplicationKind#action}
+     * @return the instance, or null when it could not be started
      */
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
@@ -258,11 +260,38 @@ public final class ApplicationRegistry {
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open) {
+        return start(kind, workspace, storage, cacheRoot, open, null);
+    }
+
+    /**
+     * Opens {@code kind} as {@code as}: a single instance already running moves there, keeping its state; otherwise one
+     * starts there. What {@code KIND.open().as(..).show()} does.
+     *
+     * <pre>{@code
+     * runtime.applications().open(Trader.KIND, runtime.workspace(), Presentation.SCREEN);
+     * }</pre>
+     */
+    @Nullable
+    public Application open(ApplicationKind kind, @Nullable WorkspaceClient workspace, Presentation as) {
+        requireListed(kind);
+        CgConfigStorage storage = runtime.config();
+        if (storage == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not opened: the runtime has nowhere to write. "
+                    + "Call useStorage(installation) first.", kind.id());
+            return null;
+        }
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as);
+    }
+
+    @Nullable
+    private Application start(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
+                              @Nullable Path cacheRoot, List<Resource> open, @Nullable Presentation as) {
         requireListed(kind);
         if (kind.isSingleInstance()) {
             Application already = firstRunning(kind);
             if (already != null) {
-                runtime.host().activate(already);
+                if (as != null) runtime.host().present(already, as);
+                else runtime.host().activate(already);
                 // AND THE ARGUMENT STILL LANDS, in the instance already running, as a second open does on macOS.
                 for (Resource resource : open) already.open(resource);
                 return already;
@@ -301,7 +330,7 @@ public final class ApplicationRegistry {
             // AN APPLICATION THAT THROWS COSTS ITS OWN LAUNCH AND NOTHING ELSE.
             CrystalGuiCore.LOGGER.error("[cgui] the application '{}' failed to launch: {}",
                     kind.id(), failed.getMessage(), failed);
-            couldntStart(kind, failed);
+            couldntStart(kind, as, failed);
             ended(madeContext[0], madeClient[0], document);
             return null;
         }
@@ -310,6 +339,7 @@ public final class ApplicationRegistry {
             return null;
         }
         if (madeClient[0] != null) clients.put(application, madeClient[0]);
+        instances.put(madeContext[0], application);
         if (document != null) {
             documentsOf.put(application, document);
             document.name(kind.displayName());
@@ -317,7 +347,7 @@ public final class ApplicationRegistry {
         refusedForNoServer.remove(kind.id());
         running.add(application);
         kinds.put(application, kind);
-        runtime.host().launched(application, document, () -> quit(application));
+        runtime.host().launched(application, document, as, () -> quit(application));
         if (!open.isEmpty()) {
             Runnable hand = () -> {
                 for (Resource resource : open) application.open(resource);
@@ -337,10 +367,10 @@ public final class ApplicationRegistry {
     }
 
     /** The launch of {@code kind} threw: the host says so, as "keeps stopping" on a third within a minute. */
-    void couldntStart(ApplicationKind kind, Throwable cause) {
+    void couldntStart(ApplicationKind kind, @Nullable Presentation as, Throwable cause) {
         FaultReport report = FaultReport.of(FaultReport.Kind.COULDNT_START, kind.displayName(), cause);
         boolean loop = recordFault(kind.id(), System.nanoTime()) >= LOOP_FAULTS;
-        runtime.host().couldntStart(kind, loop ? report.as(FaultReport.Kind.KEEPS_STOPPING) : report);
+        runtime.host().couldntStart(kind, as, loop ? report.as(FaultReport.Kind.KEEPS_STOPPING) : report);
     }
 
     /** Launches the kind that opens {@code resource}, handing it over; the instance running already gets it if one does. */
@@ -439,7 +469,7 @@ public final class ApplicationRegistry {
                 launch(kind, workspace);
             } catch (RuntimeException | LinkageError refused) {
                 CrystalGuiCore.LOGGER.error("[cgui] '{}' could not be restored", kind.id(), refused);
-                couldntStart(kind, refused);
+                couldntStart(kind, null, refused);
             }
         }
     }
@@ -502,6 +532,12 @@ public final class ApplicationRegistry {
         return installed.contains(kind);
     }
 
+    /** The instance {@code context} was handed to, or null once it quit. */
+    @Nullable
+    public Application applicationOf(AppContext context) {
+        return instances.get(context);
+    }
+
     /** The kind {@code application} was launched from. */
     public ApplicationKind kindOf(Application application) {
         ApplicationKind kind = kinds.get(application);
@@ -550,6 +586,7 @@ public final class ApplicationRegistry {
         runtime.host().forgotten(application, document);
         if (document != null) document.close();
         kinds.remove(application);
+        instances.values().remove(application);
         if (running.remove(application)) onDidChange.emit();
     }
 

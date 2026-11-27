@@ -1,5 +1,11 @@
 package com.crystalgui.screen;
 
+import com.crystalgui.application.Presentation;
+
+import com.crystalgui.application.ApplicationKind;
+
+import com.crystalgui.application.ApplicationFrame;
+
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgraphics.job.CgHostThread;
@@ -22,6 +28,7 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopWindowMount;
 import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.AppDocument;
 import com.crystalgui.desktop.app.ServerWindowHost;
 import com.crystalgui.net.window.WindowMount;
@@ -33,6 +40,7 @@ import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.style.theme.ThemeRegistry;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.viewport.CgUiViewport;
 
 import javax.annotation.Nullable;
@@ -176,7 +184,7 @@ public final class CgUiScreen {
 
     /** The game screen up, between the host's {@code shown} and {@code hidden}; null for none. */
     @Nullable
-    private static volatile GameScreen gameScreen;
+    private static volatile ScreenUp gameScreen;
 
     /** What this host frame shows. Decided at the end of the last, and when the desktop's own screen comes or goes. */
     private static volatile Mode mode = Mode.NONE;
@@ -243,6 +251,13 @@ public final class CgUiScreen {
     public static synchronized void install() {
         if (installed) return;
         installed = true;
+        // THE CLIENT'S RUNTIME FROM ANYWHERE, its shell built at the first ask: a screen opens in a world where the desktop
+        // was never shown.
+        ApplicationRuntime.useClient(() -> {
+            if (game == null) preload();
+            Desktop shell = desktop;
+            return shell == null ? null : shell.runtime();
+        });
         if (attached) return;
         attached = true;
         CgInputStage.SCREEN.register(ORDER, INPUT);
@@ -324,11 +339,11 @@ public final class CgUiScreen {
 
     private static void showHere(ScreenKind kind) {
         requireInstalled();
-        GameScreen up = gameScreen;
-        if (up != null && up.kind().equals(kind) || !mayOpen()) return;
+        ScreenUp up = gameScreen;
+        if (up instanceof GameScreen same && same.kind().equals(kind) || !mayOpen()) return;
         // The desktop's viewport frames the pinned windows over it and decides the mode, so it is built first.
         if (game == null) preload();
-        GameScreen next = new GameScreen(kind);
+        ScreenUp next = new GameScreen(kind);
         CgScreens.open(next.owner());
         if (gameScreen != next) {
             // No host took it (a server, a test): nothing will call hidden, so it ends here.
@@ -351,7 +366,7 @@ public final class CgUiScreen {
     /** Closes the game screen at the host's next tick, if one is up. Any thread. */
     public static void closeScreen() {
         CgHostThread.CLIENT.run(() -> {
-            GameScreen up = gameScreen;
+            ScreenUp up = gameScreen;
             if (up != null) CgScreens.close(up.owner());
         });
     }
@@ -359,20 +374,18 @@ public final class CgUiScreen {
     /** Closes the game screen at the host's next tick, if {@code kind} is the one up. Any thread. */
     public static void closeScreen(ScreenKind kind) {
         CgHostThread.CLIENT.run(() -> {
-            GameScreen up = gameScreen;
-            if (up != null && up.kind().equals(kind)) CgScreens.close(up.owner());
+            if (gameScreen instanceof GameScreen up && up.kind().equals(kind)) CgScreens.close(up.owner());
         });
     }
 
     /** The kind of the game screen that is up, or null. */
     @Nullable
     public static ScreenKind screen() {
-        GameScreen up = gameScreen;
-        return up == null ? null : up.kind();
+        return gameScreen instanceof GameScreen up ? up.kind() : null;
     }
 
     /** A game screen is up (the host's {@code shown}, again on every resize). */
-    static void gameScreenShown(GameScreen screen) {
+    static void gameScreenShown(ScreenUp screen) {
         if (covered != null && covered != screen) covered.dispose();
         covered = null;
         gameScreen = screen;
@@ -385,7 +398,7 @@ public final class CgUiScreen {
      * viewer's page returns to its parent), and vanilla's own survive that, so it is kept, covered, until it cannot
      * come back: nothing open, or another game screen shown.
      */
-    static void gameScreenHidden(GameScreen screen) {
+    static void gameScreenHidden(ScreenUp screen) {
         if (gameScreen == screen) gameScreen = null;
         if (covered != null && covered != screen) covered.dispose();
         covered = screen;
@@ -394,7 +407,7 @@ public final class CgUiScreen {
 
     /** The game screen last covered by another screen, kept in case that screen hands it back. */
     @Nullable
-    private static GameScreen covered;
+    private static ScreenUp covered;
 
     /** Never while the loading screen shows, which nothing opens over. */
     private static boolean mayOpen() {
@@ -437,6 +450,44 @@ public final class CgUiScreen {
         if (!onScreen) shown.arrive();
         onScreen = true;
     }
+
+    /**
+     * On the document: puts {@code layer}, an application's screen or HUD, on the desktop, with the desktop on the tree
+     * for it as for a pinned window: its other windows put away, as the HUD does, unless its own screen is up.
+     */
+    static void showApplicationLayer(UIElement layer) {
+        Desktop shown = desktop;
+        if (shown == null) return;
+        if (!onScreen && !shown.showsScreen()) {
+            // WHAT IT FOUND, so the layer's going puts back exactly that
+            layerResumed = shown.isSuspended();
+            layerEnteredHud = !shown.windowManager().isHudMode();
+            shown.windowManager().enterHudMode();
+            shown.resume();
+        }
+        shown.showScreen(layer);
+    }
+
+    /** On the document: takes {@code layer} off, and the desktop back to how the first layer found it. */
+    static void hideApplicationLayer(UIElement layer) {
+        Desktop shown = desktop;
+        if (shown == null) return;
+        shown.hideScreen(layer);
+        if (onScreen || shown.showsScreen()) return;
+        if (layerEnteredHud) shown.windowManager().exitHudMode();
+        if (layerResumed) shown.suspend();
+        layerEnteredHud = false;
+        layerResumed = false;
+    }
+
+    /** The shell's document, which a suspended desktop is off but which is always there once built. */
+    @Nullable
+    static UIDocument shellDocument() {
+        return document;
+    }
+
+    /** What the first application layer over the game found: the desktop suspended, the HUD not entered. */
+    private static boolean layerResumed, layerEnteredHud;
 
     /** On the document: pinned windows stay over the game; otherwise the desktop is suspended. */
     private static void putDesktopAway() {
@@ -518,7 +569,7 @@ public final class CgUiScreen {
             covered.dispose();
             covered = null;
         }
-        GameScreen up = gameScreen;
+        ScreenUp up = gameScreen;
         if (up != null) {
             up.hostFrame();
             if (up.takeCloseRequest()) CgScreens.close(up.owner());
@@ -619,6 +670,22 @@ public final class CgUiScreen {
         desktop = made;
         connection = wire;
         made.applicationHost().useDocuments(appDocuments);
+        // AN APPLICATION AS A SCREEN, OR ON THE HUD: a layer of this desktop's, under its pinned windows.
+        made.applicationHost().useScreens(new DesktopApplicationHost.Screens() {
+            @Override
+            public ApplicationFrame show(@Nullable Application application, ApplicationKind kind,
+                                         @Nullable AppDocument document, UIElement content, Presentation as,
+                                         Runnable quit) {
+                return ApplicationScreen.show(application, kind, document, content, as, quit);
+            }
+
+            @Override
+            public void showDesktop() {
+                CgHostThread.CLIENT.run(() -> {
+                    if (!isOpen()) open();
+                });
+            }
+        });
         viewport = CgUiViewport.open(built, CgUiViewport.Threading.fromFlags(), "desktop");
         Mode[] modes = Mode.values();
         DesktopContent[] byMode = new DesktopContent[modes.length];
@@ -711,7 +778,7 @@ public final class CgUiScreen {
             for (WindowFrame frame : new ArrayList<>(gone.windowManager().windows())) frame.destroy();
             gone.suspend();
         };
-        GameScreen screenUp = gameScreen;
+        ScreenUp screenUp = gameScreen;
         gameScreen = null;
         if (screenUp != null) screenUp.dispose();
         CgUiViewport shown = viewport;
@@ -722,6 +789,7 @@ public final class CgUiScreen {
         }
         appDocuments.dispose();
         installed = false;
+        ApplicationRuntime.useClient(() -> null);
         INPUT.reset();
         viewport = null;
         contents = null;
@@ -786,8 +854,9 @@ public final class CgUiScreen {
     /** The focus owner's caret area in surface pixels, {@code [x, y, width, height]}, of the frame on screen; or null. */
     @Nullable
     public static float[] textInputArea() {
-        GameScreen up = gameScreen;
-        CgUiViewport shown = up != null && mode == Mode.GAME_SCREEN ? up.viewport() : viewport;
+        ScreenUp up = gameScreen;
+        CgUiViewport own = up == null || mode != Mode.GAME_SCREEN ? null : up.viewport();
+        CgUiViewport shown = own != null ? own : viewport;
         return shown == null ? null : shown.readout(CgUiViewport.TEXT_INPUT_AREA);
     }
 
@@ -819,7 +888,7 @@ public final class CgUiScreen {
      * }</pre>
      */
     public static boolean runOnScreen(Consumer<UIDocument> work) {
-        GameScreen up = gameScreen;
+        ScreenUp up = gameScreen;
         if (up == null) return false;
         up.run(work);
         return true;
@@ -830,8 +899,10 @@ public final class CgUiScreen {
      * of a screen's first frame waits on, since a sequenced document shows nothing for its first frames. Render thread.
      */
     public static long presentedFrames() {
-        GameScreen up = gameScreen;
-        return up == null ? 0L : up.viewport().presentedFrames();
+        ScreenUp up = gameScreen;
+        if (up == null) return 0L;
+        CgUiViewport own = up.viewport() != null ? up.viewport() : viewport;
+        return own == null ? 0L : own.presentedFrames();
     }
 
     /** Runs {@code work} on the desktop's document without waiting: a feed that edits the desktop's tree. */
@@ -922,14 +993,15 @@ public final class CgUiScreen {
         try {
             // THE CLIENTS FIRST: their surfaces have executed when the desktop's frame draws them.
             appDocuments.frame(stage);
-            GameScreen up = now == Mode.GAME_SCREEN ? gameScreen : null;
-            if (up != null) {
+            ScreenUp up = now == Mode.GAME_SCREEN ? gameScreen : null;
+            if (up != null && up.viewport() != null) {
                 up.viewport().frame(stage, up.content());
                 INPUT.returnUnhandledKeys(up.viewport());
             }
             // Over a game screen the desktop draws only what is pinned. The readout is the last frame's: nothing on the
             // desktop can be pinned while this screen holds the input.
-            if ((up == null || !Boolean.FALSE.equals(shown.readout(DesktopContent.PINNED)))
+            // An application's screen is the shell's own layer, so the shell always frames under one.
+            if ((up == null || up.viewport() == null || !Boolean.FALSE.equals(shown.readout(DesktopContent.PINNED)))
                     && shown.frame(stage, byMode[now.ordinal()])) {
                 painted = true;
             }
@@ -944,7 +1016,7 @@ public final class CgUiScreen {
     // ── For the package ─────────────────────────────────────────────────────────────────────────
 
     @Nullable
-    static GameScreen gameScreen() {
+    static ScreenUp screenUp() {
         return gameScreen;
     }
 

@@ -38,7 +38,11 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
             + " overflow: clip; }"
             + " .__client-viewport__ { width: 100%; height: 100%; }"
             + " .__client-front__ { z-index: 1; }"
-            + " .__client-caption__ { flex-direction: row; align-items: center; }";
+            + " .__client-caption__ { flex-direction: row; align-items: center; }"
+            + " .__client-centred__ { width: 100%; height: 100%; align-items: center; justify-content: center; }";
+
+    /** On an element filling a client that centres its content at its own size: a screen's, unless it fills. */
+    public static final String CENTRED = "__client-centred__";
 
     /** What the sheets address it by. */
     public static final Name NAME = Name.of("clientroot");
@@ -213,7 +217,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
 
     /** @see AppWindow#overflowing */
     @Nullable
-    UIElement overflowing() {
+    public UIElement overflowing() {
         return overflowing;
     }
 

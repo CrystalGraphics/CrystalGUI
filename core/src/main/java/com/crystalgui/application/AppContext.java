@@ -97,6 +97,20 @@ public final class AppContext {
     }
 
     /**
+     * Ends this application as its host's close gesture does: a window's X, a screen's Escape. Any thread.
+     *
+     * <pre>{@code
+     * close.onPressed.connect(app::close);
+     * }</pre>
+     */
+    public void close() {
+        runtime.host().execute(() -> {
+            Application application = runtime.applications().applicationOf(this);
+            if (application != null) runtime.host().close(application);
+        });
+    }
+
+    /**
      * Gives the runtime the state this application wants back after a restart; call it when the state changes. Any
      * thread. The last string wins; a restart with none starts clean.
      *

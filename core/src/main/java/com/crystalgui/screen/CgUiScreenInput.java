@@ -91,8 +91,10 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     public boolean composition(String text, int caret) {
         CgUiScreen.Mode mode = CgUiScreen.mode();
         if (mode == CgUiScreen.Mode.GAME_SCREEN) {
-            GameScreen screen = CgUiScreen.gameScreen();
-            return screen != null && screen.viewport().consumeComposition(text, caret);
+            ScreenUp screen = CgUiScreen.screenUp();
+            CgUiViewport own = screen == null ? null : screen.viewport();
+            CgUiViewport shell = CgUiScreen.viewport();
+            return own != null ? own.consumeComposition(text, caret) : shell != null && shell.consumeComposition(text, caret);
         }
         CgUiViewport viewport = CgUiScreen.viewport();
         return mode == CgUiScreen.Mode.DESKTOP && viewport != null && viewport.consumeComposition(text, caret);
@@ -139,8 +141,13 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
     }
 
     private boolean gameScreenMouse(CgSystemInput.Mouse.Event e, int button, boolean pressed, float wheel) {
-        GameScreen screen = CgUiScreen.gameScreen();
+        ScreenUp screen = CgUiScreen.screenUp();
         if (screen == null) return false;
+        if (screen.viewport() == null) {
+            // AN APPLICATION'S SCREEN IS THE SHELL'S LAYER: the shell's own hit test picks it or a pinned window over it.
+            consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
+            return true;
+        }
         if (desktopIsPinned() && overlayMouse(CgInput.pointerGrabbed(), e.x(), e.y(), button, pressed, wheel)) return true;
         screen.viewport().consumeMouseEvent(HostPointer.of(e.x(), e.y(), e.dx(), e.dy(), button, pressed, wheel, e.millis()));
         return true;
@@ -152,14 +159,14 @@ final class CgUiScreenInput implements CgInputListener, CgSystemInput.Mouse, CgS
      * the host's screen, which closes it.
      */
     private boolean gameScreenKey(CgSystemInput.Keyboard.Event e) {
-        GameScreen screen = CgUiScreen.gameScreen();
+        ScreenUp screen = CgUiScreen.screenUp();
         if (screen == null) return false;
-        if (keyboardIsOurs) return viewportKey(e);
-        if (e.pressed() && e.character() == 0 && screen.kind().closesOn(e.key()) && CgUiScreen.textInputArea() == null) {
+        if (keyboardIsOurs && screen.viewport() != null) return viewportKey(e);
+        if (e.pressed() && e.character() == 0 && screen.closesOn(e.key()) && CgUiScreen.textInputArea() == null) {
             screen.requestClose();
             return true;
         }
-        return screen.viewport().consumeKeyboardEvent(e);
+        return screen.viewport() != null ? screen.viewport().consumeKeyboardEvent(e) : consumeKeyboardEvent(e);
     }
 
     /** Whether the desktop draws anything over a game screen: a window is pinned, or nothing has been framed yet. */

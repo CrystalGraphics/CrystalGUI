@@ -1,5 +1,11 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.desktop.app.AppDocument;
+
+import com.crystalgui.application.Presentation;
+
+import com.crystalgui.application.ApplicationFrame;
+
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import java.util.ArrayList;
@@ -31,7 +37,8 @@ final class AppsFit implements GalleryChecks.Run {
 
     static void checks() {
         GalleryChecks.addInGame("checks.apps-fit", GalleryPage.CHECKS.id(),
-                "No application's window scrolls because a region in it spills, at 150 % and 200 %", new AppsFit());
+                "No application scrolls because a region in it spills, in a window at 150 % and 200 % and as a screen",
+                new AppsFit());
     }
 
     private final List<ApplicationKind> kinds = new ArrayList<>();
@@ -44,13 +51,16 @@ final class AppsFit implements GalleryChecks.Run {
     /** The application's thread's answer to {@code overflowing()}: "" for nothing. */
     private final AtomicReference<String> answer = new AtomicReference<>();
     private boolean asked;
+    /** Asked in a window at every zoom; now as a screen, at the last. */
+    private boolean asScreen;
 
     @Override
     @Nullable
     public GalleryChecks.Result step(int frame) {
         Desktop desktop = GameGallery.desktop();
         if (desktop == null) return GalleryChecks.Result.skip("no desktop");
-        UIDocument shell = desktop.document();
+        // ITS HOME: a screen this check opens may have the desktop suspended for a frame or two.
+        UIDocument shell = desktop.home();
         if (frame == 0) {
             kinds.clear();
             kinds.addAll(desktop.applications().installed());
@@ -73,17 +83,37 @@ final class AppsFit implements GalleryChecks.Run {
         if (++waited < SETTLE_FRAMES) return null;
         if (!asked) {
             asked = true;
-            AppWindow window = DesktopApplicationHost.mainOf(running);
-            window.execute(() -> {
-                UIElement spill = window.overflowing();
+            ApplicationFrame shownIn = DesktopApplicationHost.frameOf(running);
+            Runnable ask = () -> {
+                UIElement spill = shownIn == null ? null : shownIn.overflowing();
                 answer.set(spill == null ? "" : spill + " in " + spill.parentElement());
-            });
+            };
+            if (desktop.applications().documentOf(running) instanceof AppDocument own) own.execute(ask);
+            else shell.execute(ask);
             return null;
         }
         String said = answer.get();
         if (said == null) return null;
-        if (!said.isEmpty()) spills.add(k.id() + " at " + Math.round(ZOOMS[zoom] * 100) + " %: " + said);
-        if (++zoom < ZOOMS.length) {
+        if (!said.isEmpty()) {
+            spills.add(k.id() + (asScreen ? " as a screen" : "") + " at " + Math.round(ZOOMS[zoom] * 100) + " %: " + said);
+        }
+        if (asScreen) {
+            // BACK TO A WINDOW before it closes: a screen over the desktop took the desktop's place.
+            shell.execute(() -> desktop.applicationHost().present(running, Presentation.WINDOW));
+            next(shell, desktop, running);
+            return null;
+        }
+        if (++zoom >= ZOOMS.length) {
+            // EVERY HOST: the same instance moved to a screen, at the last zoom
+            zoom = ZOOMS.length - 1;
+            asScreen = true;
+            waited = 0;
+            asked = false;
+            answer.set(null);
+            shell.execute(() -> desktop.applicationHost().present(running, Presentation.SCREEN));
+            return null;
+        }
+        if (zoom < ZOOMS.length) {
             setZoom(k, ZOOMS[zoom]);
             waited = 0;
             asked = false;
@@ -101,6 +131,7 @@ final class AppsFit implements GalleryChecks.Run {
         zoom = 0;
         waited = 0;
         asked = false;
+        asScreen = false;
         if (kind >= kinds.size()) return;
         ApplicationKind k = kinds.get(kind);
         before = UiScale.zoom(k.id());
@@ -124,7 +155,7 @@ final class AppsFit implements GalleryChecks.Run {
     private void next(UIDocument shell, Desktop desktop, @Nullable Application running) {
         ApplicationKind k = kinds.get(kind);
         setZoom(k, before);
-        if (running != null && opened) shell.execute(() -> DesktopApplicationHost.mainOf(running).close());
+        if (running != null && opened) shell.execute(() -> desktop.applicationHost().close(running));
         kind++;
         begin(shell, desktop);
     }

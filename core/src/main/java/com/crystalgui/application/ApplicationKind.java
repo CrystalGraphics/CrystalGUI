@@ -7,7 +7,9 @@ import java.util.function.Function;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.service.CgI18n;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.document.DocumentKind;
@@ -75,6 +77,7 @@ public final class ApplicationKind {
     private final Hud hud;
     private final List<Setting<?>> settings;
     private final List<KindCommand> commands;
+    private final float compactBelow;
 
     private ApplicationKind(Builder b) {
         this.id = b.id;
@@ -94,6 +97,7 @@ public final class ApplicationKind {
         this.hud = b.hud;
         this.settings = List.copyOf(b.settings);
         this.commands = List.copyOf(b.commands);
+        this.compactBelow = b.compactBelow;
     }
 
     /**
@@ -206,6 +210,59 @@ public final class ApplicationKind {
         return commands;
     }
 
+    /** The client width below which its root carries {@code .compact}; 0 for never. */
+    public float compactBelow() {
+        return compactBelow;
+    }
+
+    /**
+     * Opens it on the client: where it presents by default, or where {@link Opening#as} says. A single instance already
+     * running moves there with its state.
+     *
+     * <pre>{@code
+     * Trader.KIND.open().show();                              // as the kind presents
+     * Trader.KIND.open().as(Presentation.WINDOW).show();      // on the desktop
+     * }</pre>
+     */
+    public Opening open() {
+        return new Opening(this);
+    }
+
+    /** An open of a kind, until {@link #show()}. */
+    public static final class Opening {
+        private final ApplicationKind kind;
+        private Presentation as;
+
+        Opening(ApplicationKind kind) {
+            this.kind = kind;
+            this.as = kind.presents;
+        }
+
+        /** Where it shows. */
+        public Opening as(Presentation presentation) {
+            this.as = presentation;
+            return this;
+        }
+
+        /** Opens it: in the runtime of the document whose thread this is, else the client's. Any thread. */
+        public void show() {
+            Presentation where = as;
+            ApplicationRuntime here = ApplicationRuntime.current();
+            if (here != null) {
+                here.host().execute(() -> here.applications().open(kind, here.workspace(), where));
+                return;
+            }
+            CgHostThread.CLIENT.run(() -> {
+                ApplicationRuntime client = ApplicationRuntime.client();
+                if (client == null) {
+                    CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not opened: no client runtime here", kind.id());
+                    return;
+                }
+                client.host().execute(() -> client.applications().open(kind, client.workspace(), where));
+            });
+        }
+    }
+
     /** @see Window#width() */
     public float windowWidth() {
         return window.width;
@@ -256,6 +313,7 @@ public final class ApplicationKind {
         private final Hud hud = new Hud();
         private final List<Setting<?>> settings = new ArrayList<>();
         private final List<KindCommand> commands = new ArrayList<>();
+        private float compactBelow;
         private boolean built;
 
         private Builder(String id) {
@@ -308,19 +366,6 @@ public final class ApplicationKind {
         /** An application that owns more than its page: {@code factory} answers it, and its {@code content()}. */
         public Builder launch(Function<AppContext, Application> factory) {
             this.factory = factory;
-            return this;
-        }
-
-        /**
-         * A launcher entry that runs {@code hook} and starts no application. Never pinnable. Goes when the host that
-         * replaces each of its users does.
-         */
-        public Builder action(Consumer<AppContext> hook) {
-            this.factory = context -> {
-                hook.accept(context);
-                return null;
-            };
-            this.preventPinning = true;
             return this;
         }
 
@@ -410,6 +455,15 @@ public final class ApplicationKind {
          */
         public Builder commands(Consumer<KindCommands> declare) {
             declare.accept(new KindCommands(commands));
+            return this;
+        }
+
+        /**
+         * Its root carries {@code .compact} while its client box is narrower than {@code width}, in any host: one sheet
+         * lays it out as a row when wide and a column when narrow.
+         */
+        public Builder compactBelow(float width) {
+            this.compactBelow = width;
             return this;
         }
 
@@ -510,8 +564,52 @@ public final class ApplicationKind {
         private boolean pausesGame = true;
         private boolean destroyOnClose;
         private boolean neverTimesOut;
+        private Background background = Background.DIM;
+        private boolean fills;
+        private int[] closeKeys = new int[0];
+
+        /** What is drawn behind its content. */
+        public enum Background {
+            /** The game, as it is. */
+            NONE,
+            /** The game, darkened. */
+            DIM,
+            /** The game, blurred. */
+            BLUR
+        }
 
         Screen() {
+        }
+
+        /** What is drawn behind it; the game darkened by default. */
+        public Screen background(Background background) {
+            this.background = background;
+            return this;
+        }
+
+        /** Its content fills the game window, where by default it is centred at its own size. */
+        public Screen fills() {
+            this.fills = true;
+            return this;
+        }
+
+        /** Keys that close it while no text field has focus, beside Escape: {@code CgKeyCodes.KEY_E} for an inventory. */
+        public Screen closedBy(int... keys) {
+            this.closeKeys = keys.clone();
+            return this;
+        }
+
+        public Background background() {
+            return background;
+        }
+
+        public boolean filling() {
+            return fills;
+        }
+
+        public boolean closesOn(int key) {
+            for (int k : closeKeys) if (k == key) return true;
+            return false;
         }
 
         /** Whether the game pauses under it in single player; it does by default. */

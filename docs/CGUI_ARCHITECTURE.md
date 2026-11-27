@@ -97,6 +97,8 @@ com.crystalgui (root)          CrystalGuiPlugin (the one class a jar lists what 
                                run once at common pre-init; each registry reads its own slice)
 
 com.crystalgui.application     The application runtime, apart from where it is shown; names no desktop type
+  (root)                       ApplicationFrame (where one instance shows; WINDOW, SCREEN, HUD by Presentation),
+                               SizeClasses (.in-window/.in-screen/.in-hud, .compact),
   (root)                       ApplicationRuntime (one per shell, ApplicationRuntime.of(document): stores, services,
                                notifications, failures, the connection; server() on a dedicated server),
                                ApplicationRegistry (kinds and running instances), ApplicationKind (the manifest), Application (a running instance; dispose is
@@ -148,7 +150,7 @@ com.crystalgui.ui.contract     What a kind of widget is: WidgetContract (name, o
 
 com.crystalgui.screen          The client's one desktop: CgUiScreen (install, open, close, Mode, the tick, the paint at
                                HUD and SCREEN), CgUiScreenInput (the one input router), DesktopConnection, GameState,
-                               DesktopContent, HitRegions; game screens: ScreenKind, ScreenContext, GameScreen,
+                               DesktopContent, HitRegions; game screens: ApplicationScreen (an application as a screen or on the HUD), ScreenUp, and for container screens ScreenKind, ScreenContext, GameScreen,
                                ServerScreens; UiScale (the owner of the UI scale)
 
 com.crystalgui.viewport        One document on screen: CgUiViewport (the document's thread, input, frames) over a

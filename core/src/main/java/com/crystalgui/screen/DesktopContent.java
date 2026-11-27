@@ -70,7 +70,8 @@ final class DesktopContent implements CgUiViewport.Content {
     @Override
     public void readouts(Readouts out) {
         out.put(ATTACHED, desktop.parent() != null);
-        out.put(PINNED, desktop.windowManager().hasPinnedWindows());
+        // An application on the HUD or as a screen draws over the game as a pinned window does.
+        out.put(PINNED, desktop.windowManager().hasPinnedWindows() || desktop.showsScreen());
         // Only over the game is a press routed from the frame; the desktop's own screen dispatches it.
         if (!mode.coversSurface() && mode != CgUiScreen.Mode.NONE) out.put(HIT_REGIONS, HitRegions.capture(document));
     }

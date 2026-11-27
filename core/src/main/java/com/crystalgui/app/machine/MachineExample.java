@@ -1,5 +1,13 @@
 package com.crystalgui.app.machine;
 
+import com.crystalgui.widget.text.UIText;
+
+import com.crystalgui.widget.control.Button;
+
+import com.crystalgui.ui.dom.UIElement;
+
+import com.crystalgui.application.AppContext;
+
 import com.crystalgui.fs.client.WorkspaceClient;
 
 import javax.annotation.Nullable;
@@ -45,13 +53,23 @@ public final class MachineExample {
     private static final boolean AS_SCREEN = CgVar.bool("crystalgui.machine.screen", false, CgVar.DEV,
             "The machine example's panel opens as a screen of the game instead of a desktop window.").get();
 
-    /** The launcher's entry: asks the server for the panel, which opens as a window of its own. Needs a connection. */
-    /** The launcher entry's id, which the panel's type names as its application. */
+    /** The application's id, which the panel's type names as its application. */
     public static final String ID = "crystalgui:machine-example";
 
-    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Machine Example").multiInstance().needs(WorkspaceClient.class)
+    /** A page with one button that asks the server for the machine's panel, which opens as a window of its own. */
+    public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Machine Example").needs(WorkspaceClient.class)
             .keywords("machine", "example", "server", "panel")
-            .action(context -> requestPanel(context.runtime().connection())).build();
+            .window(w -> w.size(360, 120))
+            .content(MachineExample::page)
+            .build();
+
+    private static UIElement page(AppContext app) {
+        UIElement page = new UIElement();
+        Button ask = new Button("Ask the server for the machine");
+        ask.onPressed.connect(() -> requestPanel(app.runtime().connection()));
+        page.append(new UIText("One machine on the server; its panel is the server's to give."), ask);
+        return page;
+    }
 
     private MachineExample() {
     }

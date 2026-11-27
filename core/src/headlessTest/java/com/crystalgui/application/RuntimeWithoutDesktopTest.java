@@ -35,8 +35,17 @@ public class RuntimeWithoutDesktopTest {
         }
 
         @Override
-        public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
+        public void launched(Application application, @Nullable ApplicationDocument document, @Nullable Presentation as,
+                             Runnable quit) {
             launched.add(application);
+        }
+
+        @Override
+        public void present(Application application, Presentation as) {
+        }
+
+        @Override
+        public void close(Application application) {
         }
 
         @Override
@@ -48,7 +57,7 @@ public class RuntimeWithoutDesktopTest {
         }
 
         @Override
-        public void couldntStart(ApplicationKind kind, FaultReport report) {
+        public void couldntStart(ApplicationKind kind, @Nullable Presentation as, FaultReport report) {
             failures.add(report.title());
         }
 

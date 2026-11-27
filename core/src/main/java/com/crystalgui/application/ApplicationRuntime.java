@@ -83,6 +83,23 @@ public final class ApplicationRuntime {
         return of(UIDocument.current());
     }
 
+    /**
+     * The client's runtime, from any thread: the one its screen installs, with its shell built at the first ask whether
+     * or not the desktop was ever opened. Null with no client screen installed (a server, a test that installs none).
+     */
+    @Nullable
+    public static ApplicationRuntime client() {
+        return client.get();
+    }
+
+    /** Installs what {@link #client()} answers: the client's screen, at its install. */
+    public static void useClient(Supplier<ApplicationRuntime> made) {
+        client = made;
+    }
+
+    // Threads: written at a client screen's install and dispose, read from any thread.
+    private static volatile Supplier<ApplicationRuntime> client = () -> null;
+
     /** A dedicated server's: every kind listed, nothing shown or run. Made at the first call. */
     public static ApplicationRuntime server() {
         ApplicationRuntime made = server;

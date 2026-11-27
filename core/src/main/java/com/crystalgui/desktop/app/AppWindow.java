@@ -13,7 +13,6 @@ import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.control.Button;
 
 /**
  * An application's handle on one of its windows: what to show in it, requests to the window manager, and the events
@@ -143,25 +142,13 @@ public final class AppWindow {
      */
     private void adoptCaption(WindowChrome provider) {
         UIElement bar = provider.captionChrome();
-        if (bar == null || document == null) return;
-        ClientRoot captionClient = new ClientRoot();
-        captionClient.asCaption();
-        bar.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
-        captionClient.setContent(bar);
-        document.addClient(captionClient);
         // THE ACTIONS ARE A CLIENT OF THEIR OWN, for the control strip at the caption's end, beside the window's buttons.
         UIElement actions = provider.captionActions();
-        ClientRoot actionsClient = null;
-        if (actions != null) {
-            actionsClient = new ClientRoot();
-            actionsClient.asCaption();
-            actions.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
-            actionsClient.setContent(actions);
-            document.addClient(actionsClient);
-        }
-        ClientRoot actionsRoot = actionsClient;
+        if (bar == null && actions == null || document == null) return;
+        ClientRoot barRoot = bar == null ? null : captionClient(bar);
+        ClientRoot actionsRoot = actions == null ? null : captionClient(actions);
         onShell(() -> {
-            ClientPortal portal = new ClientPortal(document, captionClient, true);
+            ClientPortal portal = barRoot == null ? null : new ClientPortal(document, barRoot, true);
             ClientPortal actionsPortal = actionsRoot == null ? null : new ClientPortal(document, actionsRoot, true);
             frame.addClass(WindowFrame.ADOPTED_CLASS);
             frame.adoptChrome(new WindowChrome() {
@@ -176,6 +163,15 @@ public final class AppWindow {
                 }
             });
         });
+    }
+
+    private ClientRoot captionClient(UIElement content) {
+        ClientRoot client = new ClientRoot();
+        client.asCaption();
+        content.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        client.setContent(content);
+        document.addClient(client);
+        return client;
     }
 
     /**
@@ -336,48 +332,15 @@ public final class AppWindow {
     }
 
     /**
-     * Adds a settings gear to the title bar, left of the pin, for settings that belong to the window itself.
-     *
-     * <pre>{@code
-     * AppWindow.CaptionAction gear = window.addSettingsAction(panel::toggleSettings);
-     * panel.onSettingsToggled.connect(gear::lit);      // shown as on while the panel is open
-     * }</pre>
-     */
-    public CaptionAction addSettingsAction(Runnable onPress) {
-        return addCaptionAction(WindowFrame.SETTINGS_ACTION_CLASS, "Settings", onPress);
-    }
-
-    /**
-     * Adds a button of the application's own to the title bar, its glyph a sheet's rule on {@code partClass}.
+     * Adds a button to the title bar, its glyph a sheet's rule on {@code partClass}: for a window the caller owns. A
+     * main window's actions come from its content's {@code WindowChrome.captionActions()}.
      *
      * <pre>{@code
      * window.addCaptionAction("__dock__", "Dock", () -> dockBack());
      * }</pre>
      */
-    public CaptionAction addCaptionAction(String partClass, String tooltip, Runnable onPress) {
-        CaptionAction action = new CaptionAction(this);
-        onShell(() -> action.button = frame.addCaptionAction(partClass, tooltip, () -> onApplication(onPress)));
-        return action;
-    }
-
-    /** A button an application added to its window's title bar. */
-    public static final class CaptionAction {
-
-        private final AppWindow window;
-        /** Set by the request that adds it; read on the shell's thread, behind that request. */
-        private Button button;
-
-        private CaptionAction(AppWindow window) {
-            this.window = window;
-        }
-
-        /** Shows the action as on, as while the panel it opens is shown. */
-        public void lit(boolean on) {
-            window.onShell(() -> {
-                if (on) button.addClass(WindowFrame.ACTION_ON_CLASS);
-                else button.removeClass(WindowFrame.ACTION_ON_CLASS);
-            });
-        }
+    public void addCaptionAction(String partClass, String tooltip, Runnable onPress) {
+        onShell(() -> frame.addCaptionAction(partClass, tooltip, () -> onApplication(onPress)));
     }
 
     @Override

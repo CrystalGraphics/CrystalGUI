@@ -42,6 +42,7 @@ import com.crystalgui.app.frameprofiler.ProfilerSettings;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.SettingsLayer;
 import com.crystalgui.desktop.taskbar.TaskbarDesigner;
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgraphics.api.canvas.CgCanvasFrame;
 import com.crystalgraphics.api.canvas.CgCanvasPresenter;
@@ -1452,7 +1453,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             case 172 -> click(gear());
             case 176 -> {
                 log("gear: settings open " + panel.isSettingsOpen() + ", gear lit "
-                        + (gear() != null && gear().hasClass(WindowFrame.ACTION_ON_CLASS))
+                        + (gear() != null && gear().hasClass(WindowChrome.ACTION_ON_CLASS))
                         + ", summary: " + panel.settingsPage().summaryText());
                 shot("20-settings");
             }
@@ -1498,7 +1499,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     private Button gear() {
         if (profilerWindow == null) return null;
         for (UIElement each : profilerWindow.composedSubtree()) {
-            if (each instanceof Button button && button.hasClass(WindowFrame.SETTINGS_ACTION_CLASS)) return button;
+            if (each instanceof Button button && button.hasClass(WindowChrome.SETTINGS_ACTION_CLASS)) return button;
         }
         return null;
     }

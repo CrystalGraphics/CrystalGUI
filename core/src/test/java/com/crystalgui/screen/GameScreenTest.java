@@ -15,13 +15,10 @@ import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
-import com.crystalgui.app.screens.ScreenExample;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.MouseEvent;
-import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.text.UIText;
 import org.joml.Vector2f;
 import org.junit.After;
 import org.junit.Before;
@@ -40,7 +37,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
- * A game screen of ours over the game: its own document filling the window, one at a time, closed by Escape or its own
+ * A container screen of ours over the game: its own document filling the window, one at a time, closed by Escape or its own
  * keys, dropped with its hooks run, and an error panel instead of a screen that faults. The host's part (the engine's
  * screen, the Escape it hands back) is {@code CgScreens}', so these call the owner's callbacks as the host does.
  */
@@ -264,19 +261,5 @@ public class GameScreenTest {
         } finally {
             CgPlatform.provide(CgContainers.HOST, null);
         }
-    }
-
-    /** The worked example builds a panel and its Close button asks the screen to close. */
-    @Test
-    public void theExampleScreenBuildsAndItsCloseButtonCloses() {
-        GameScreen screen = up(ScreenExample.SCREEN);
-
-        assertNull(screen.fault());
-        UIElement root = screen.viewport().document().children().get(0);
-        UIElement panel = root.children().get(0);
-        Button close = (Button) panel.children().get(2);
-        close.onPressed.emit();
-        assertTrue(screen.takeCloseRequest());
-        screen.owner().hidden();
     }
 }

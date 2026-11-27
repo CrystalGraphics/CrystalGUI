@@ -45,6 +45,18 @@ import javax.annotation.Nullable;
 public interface WindowChrome {
 
     /**
+     * On a caption action, the frame's or an application's own: the size, padding and glyph box of the frame's four
+     * buttons, wherever its host draws the caption.
+     */
+    String CAPTION_ACTION_CLASS = "__caption-action__";
+
+    /** The shared settings gear, the sheet's glyph, beside {@link #CAPTION_ACTION_CLASS}. */
+    String SETTINGS_ACTION_CLASS = "__settings__";
+
+    /** On a caption action while what it opens is showing: a toggle drawn pressed. */
+    String ACTION_ON_CLASS = "__on__";
+
+    /**
      * The element to host in the window's caption, or {@code null} for none.
      *
      * <p>Must be a real element in this content's own tree — it is moved, so returning something built

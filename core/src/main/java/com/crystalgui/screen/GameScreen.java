@@ -28,14 +28,14 @@ import javax.annotation.Nullable;
  * <p>A fault in its build, its frame or a task sent to it replaces its content with an error panel the player closes;
  * the game carries on.</p>
  */
-final class GameScreen {
+final class GameScreen implements ScreenUp {
 
     /** The class on its root, which the user-agent sheet sizes and darkens. */
     static final String ROOT_CLASS = "__game-screen__";
     static final String FAULT_CLASS = "__screen-fault__";
-    private static final String FAULT_HOST_CLASS = "__screen-fault-host__";
-    private static final String FAULT_TITLE_CLASS = "__screen-fault-title__";
-    private static final String FAULT_DETAIL_CLASS = "__screen-fault-detail__";
+    static final String FAULT_HOST_CLASS = "__screen-fault-host__";
+    static final String FAULT_TITLE_CLASS = "__screen-fault-title__";
+    static final String FAULT_DETAIL_CLASS = "__screen-fault-detail__";
 
     private final ScreenKind kind;
     private final UIDocument document;
@@ -235,30 +235,38 @@ final class GameScreen {
         return kind;
     }
 
-    CgUiViewport viewport() {
+    @Override
+    public CgUiViewport viewport() {
         return viewport;
     }
 
-    CgUiViewport.Content content() {
+    @Override
+    public CgUiViewport.Content content() {
         return content;
     }
 
-    CgScreens.Owner owner() {
+    @Override
+    public CgScreens.Owner owner() {
         return owner;
     }
 
-    /** Runs {@code work} on its document and waits. */
-    void run(Consumer<UIDocument> work) {
+    @Override
+    public boolean closesOn(int key) {
+        return kind.closesOn(key);
+    }
+
+    @Override
+    public void run(Consumer<UIDocument> work) {
         viewport.run(() -> work.accept(document));
     }
 
-    /** Asked from any thread; the screen closes at the host's next tick. */
-    void requestClose() {
+    @Override
+    public void requestClose() {
         closeRequested = true;
     }
 
-    /** Whether a close was asked for, once. Render thread. */
-    boolean takeCloseRequest() {
+    @Override
+    public boolean takeCloseRequest() {
         boolean asked = closeRequested;
         closeRequested = false;
         return asked;
@@ -303,8 +311,8 @@ final class GameScreen {
         root.append(host);
     }
 
-    /** The kind's host-frame work, once a host frame. Render thread. */
-    void hostFrame() {
+    @Override
+    public void hostFrame() {
         if (fault != null) return;
         if (kind.uiScale() == ScreenKind.GAME_SCALE) followGameScale();
         try {
@@ -326,7 +334,8 @@ final class GameScreen {
     }
 
     /** Runs the kind's close hooks on the document and drops it. Render thread. */
-    void dispose() {
+    @Override
+    public void dispose() {
         context.dropHostFrame();
         if (scale != null) scale.disconnect();
         try {

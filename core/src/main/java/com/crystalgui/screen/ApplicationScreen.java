@@ -1,0 +1,310 @@
+package com.crystalgui.screen;
+
+import java.util.Locale;
+import java.util.function.Consumer;
+
+import javax.annotation.Nullable;
+
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationFrame;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.FaultReport;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.app.AppDocument;
+import com.crystalgui.desktop.app.ClientRoot;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.desktop.window.WindowChrome;
+import com.crystalgui.ui.dom.Attribute;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.viewport.CgUiViewport;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+/**
+ * An application shown as a game screen, or pinned over the game on the HUD: the {@link Presentation#SCREEN} and
+ * {@link Presentation#HUD} hosts. Its document stays where it runs; a full-window layer of the shell holds a portal to
+ * its client, under every pinned window, so switching it to a window and back moves a portal and nothing else.
+ */
+final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopApplicationHost.Releasable {
+
+    static final String APP_SCREEN_CLASS = "__app-screen__";
+    /** The strip at its top edge: the content's caption actions, and the switch back to a window. */
+    static final String BAR_CLASS = "__app-screen-bar__";
+    static final String TO_WINDOW_CLASS = "__to-window__";
+
+    @Nullable
+    private final Application application;
+    private final ApplicationKind kind;
+    private final Presentation presentation;
+    @Nullable
+    private final AppDocument document;
+    private final Desktop desktop;
+    private final Runnable quit;
+    private final UIElement layer = new UIElement();
+    @Nullable
+    private ClientRoot client;
+    @Nullable
+    private ClientRoot actionsClient;
+
+    private volatile boolean closeRequested;
+    private boolean released;
+    private boolean ended;
+
+    private final CgScreens.Owner owner = new CgScreens.Owner() {
+        @Override
+        public void shown() {
+            CgUiScreen.gameScreenShown(ApplicationScreen.this);
+            CgUiScreen.execute(() -> CgUiScreen.showApplicationLayer(layer));
+        }
+
+        @Override
+        public void hidden() {
+            CgUiScreen.execute(() -> CgUiScreen.hideApplicationLayer(layer));
+            CgUiScreen.gameScreenHidden(ApplicationScreen.this);
+        }
+
+        @Override
+        public boolean pausesGame() {
+            return kind.screen().pausesGame();
+        }
+
+        /** A screen with a background covers the window, so the HUD drawn over screens would land on it. */
+        @Override
+        public boolean hidesHud() {
+            return kind.screen().background() != ApplicationKind.Screen.Background.NONE;
+        }
+
+        @Override
+        public boolean textInputArea(float[] out) {
+            float[] area = CgUiScreen.textInputArea();
+            if (area == null) return false;
+            System.arraycopy(area, 0, out, 0, 4);
+            return true;
+        }
+
+        @Override
+        public boolean panel(float[] out) {
+            return false;
+        }
+
+        @Override
+        public int hoveredSlot() {
+            return -1;
+        }
+
+        @Override
+        public float[] slotPlaces() {
+            return null;
+        }
+    };
+
+    private ApplicationScreen(@Nullable Application application, ApplicationKind kind, Presentation presentation,
+                              @Nullable AppDocument document, Desktop desktop, Runnable quit) {
+        this.application = application;
+        this.kind = kind;
+        this.presentation = presentation;
+        this.document = document;
+        this.desktop = desktop;
+        this.quit = quit;
+    }
+
+    /** {@link DesktopApplicationHost.Screens}: shows {@code content} as a screen or on the HUD. The shell's thread. */
+    static ApplicationFrame show(@Nullable Application application, ApplicationKind kind, @Nullable AppDocument document,
+                                 UIElement content, Presentation presentation, Runnable quit) {
+        Desktop desktop = CgUiScreen.desktop();
+        ApplicationScreen screen = new ApplicationScreen(application, kind, presentation, document, desktop, quit);
+        screen.build(content);
+        if (presentation == Presentation.HUD) CgUiScreen.showApplicationLayer(screen.layer);
+        else CgHostThread.CLIENT.run(screen::open);
+        return screen;
+    }
+
+    /** The shell's thread. */
+    private void build(UIElement content) {
+        layer.addClass(GameScreen.ROOT_CLASS);
+        layer.addClass(APP_SCREEN_CLASS);
+        layer.addClass("__app-" + kind.id().replace(':', '-') + "__");
+        if (presentation == Presentation.HUD) {
+            // ON THE HUD IT TAKES NO INPUT: presses go through to the game.
+            layer.set(Attribute.HIT_TRANSPARENT, true);
+        } else {
+            layer.addClass("__background-" + kind.screen().background().name().toLowerCase(Locale.ROOT) + "__");
+        }
+        // ASKED WHERE THE CONTENT LIVES: what it builds there belongs to its document's sequence.
+        UIElement actions = !(content instanceof WindowChrome chrome) ? null
+                : document == null ? chrome.captionActions() : document.ask(chrome::captionActions);
+        if (document == null) {
+            layer.append(content);
+        } else {
+            // CENTRED IN ITS CLIENT, at its own size, unless it fills: a portal has no size but the one it is given.
+            client = document.ask(() -> document.openClient(kind.screen().filling() ? content : centred(content)));
+            layer.append(document.portalTo(client));
+            // ITS POPUPS IN THE SHELL'S TOP LAYER, as a window's are.
+            document.showPopupsIn(CgUiScreen.shellDocument());
+            // ITS CAPTION ACTIONS IN A CLIENT OF THEIR OWN, as a window adopts them, beside the switch.
+            if (actions != null) actionsClient = document.ask(() -> {
+                actions.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+                return document.openClient(actions);
+            });
+        }
+        if (presentation == Presentation.HUD || application == null) return;
+        UIElement bar = new UIElement();
+        bar.addClass(BAR_CLASS);
+        bar.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
+        if (actionsClient != null) bar.append(document.portalTo(actionsClient));
+        else if (actions != null) bar.append(actions);
+        Button toWindow = new Button("");
+        toWindow.addClass(WindowChrome.CAPTION_ACTION_CLASS);
+        toWindow.addClass(TO_WINDOW_CLASS);
+        toWindow.attachListener(() -> desktop.applicationHost().present(application, Presentation.WINDOW));
+        Tooltip.attach(toWindow, "Show in a window").addClass(Tooltip.WAIT_CLASS);
+        bar.append(toWindow);
+        layer.append(bar);
+    }
+
+    private static UIElement centred(UIElement content) {
+        UIElement centre = new UIElement();
+        centre.addClass(ClientRoot.CENTRED);
+        centre.append(content);
+        return centre;
+    }
+
+    /** The client's thread. */
+    private void open() {
+        CgScreens.open(owner);
+        if (CgUiScreen.screenUp() != this) {
+            // No host took it (a server, a test): nothing will call hidden, so it ends here.
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' did not open as a screen: no host screen", kind.id());
+            dispose();
+        }
+    }
+
+    // ── ApplicationFrame ────────────────────────────────────────────────────────────────────────────────────────
+
+    @Override
+    public Presentation presentation() {
+        return presentation;
+    }
+
+    @Override
+    public void activate() {
+        if (presentation == Presentation.SCREEN && CgUiScreen.screenUp() != this) CgHostThread.CLIENT.run(this::open);
+    }
+
+    @Override
+    public void close() {
+        if (presentation == Presentation.HUD) {
+            dispose();
+            return;
+        }
+        CgHostThread.CLIENT.run(() -> {
+            if (CgUiScreen.screenUp() == this) CgScreens.close(owner);
+            else dispose();
+        });
+    }
+
+    @Override
+    public void release() {
+        released = true;
+        close();
+    }
+
+    /** The fault view, in place of the content: the player closes it and the application with it. */
+    @Override
+    public void showFault(FaultReport report) {
+        CgUiScreen.execute(() -> {
+            layer.removeAll();
+            layer.set(Attribute.HIT_TRANSPARENT, false);
+            UIElement host = new UIElement();
+            host.addClass(GameScreen.FAULT_HOST_CLASS);
+            UIElement panel = new UIElement();
+            panel.addClass(GameScreen.FAULT_CLASS);
+            UIText title = new UIText(report.title());
+            title.addClass(GameScreen.FAULT_TITLE_CLASS);
+            UIText why = new UIText(report.reason());
+            why.addClass(GameScreen.FAULT_DETAIL_CLASS);
+            Button close = new Button("Close");
+            close.onPressed.connect(this::close);
+            panel.append(title, why, close);
+            host.append(panel);
+            layer.append(host);
+        });
+    }
+
+    @Override
+    public boolean isClosed() {
+        return ended;
+    }
+
+    @Override
+    @Nullable
+    public UIElement overflowing() {
+        ClientRoot shown = client;
+        return shown == null ? null : shown.overflowing();
+    }
+
+    // ── ScreenUp ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    @Override
+    public CgScreens.Owner owner() {
+        return owner;
+    }
+
+    @Override
+    @Nullable
+    public CgUiViewport viewport() {
+        return null;
+    }
+
+    @Override
+    @Nullable
+    public CgUiViewport.Content content() {
+        return null;
+    }
+
+    @Override
+    public boolean closesOn(int key) {
+        return kind.screen().closesOn(key);
+    }
+
+    @Override
+    public void requestClose() {
+        closeRequested = true;
+    }
+
+    @Override
+    public boolean takeCloseRequest() {
+        boolean asked = closeRequested;
+        closeRequested = false;
+        return asked;
+    }
+
+    @Override
+    public void hostFrame() {
+    }
+
+    @Override
+    public void run(Consumer<UIDocument> work) {
+        if (document != null) document.run(() -> work.accept(document.document()));
+        else CgUiScreen.run(() -> work.accept(desktop.document()));
+    }
+
+    /** Gone for good: its layer and client go, and the application quits unless another host took it. */
+    @Override
+    public void dispose() {
+        if (ended) return;
+        ended = true;
+        CgUiScreen.execute(() -> CgUiScreen.hideApplicationLayer(layer));
+        ClientRoot shown = client, actions = actionsClient;
+        if (document != null && shown != null) document.execute(() -> document.removeClient(shown));
+        if (document != null && actions != null) document.execute(() -> document.removeClient(actions));
+        if (!released) quit.run();
+    }
+}

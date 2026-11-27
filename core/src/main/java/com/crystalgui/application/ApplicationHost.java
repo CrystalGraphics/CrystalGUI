@@ -27,19 +27,29 @@ public interface ApplicationHost {
     ApplicationDocument openDocument(ApplicationKind kind);
 
     /**
-     * {@code application} was built and is running. The host shows it, watches {@code document}, and calls {@code quit}
-     * once its main window is gone.
+     * {@code application} was built and is running. The host shows it as {@code as} (a window when null), watches
+     * {@code document}, and calls {@code quit} once the player closes it.
      */
-    void launched(Application application, @Nullable ApplicationDocument document, Runnable quit);
+    void launched(Application application, @Nullable ApplicationDocument document, @Nullable Presentation as,
+                  Runnable quit);
+
+    /** Shows a running application in another host, its view moved and its state kept; activates it where it is. */
+    void present(Application application, Presentation as);
 
     /** Brings {@code application} forward: shown if hidden, raised if behind, focused either way. */
     void activate(Application application);
 
+    /** Ends {@code application} as its host's close gesture does. */
+    void close(Application application);
+
     /** {@code application} is off the list: what the host still shows for it goes. */
     void forgotten(Application application, @Nullable ApplicationDocument document);
 
-    /** The launch of {@code kind} threw; the box, the notice or the log line that says so. */
-    void couldntStart(ApplicationKind kind, FaultReport report);
+    /**
+     * The launch of {@code kind} threw; the box, the notice or the log line that says so, in the host it was asked
+     * for ({@code as}, a window when null).
+     */
+    void couldntStart(ApplicationKind kind, @Nullable Presentation as, FaultReport report);
 
     /** Something failed that someone should hear of: the box with {@code title} and {@code message}. Any thread. */
     void reportFailure(@Nullable ApplicationKind kind, String title, String message, @Nullable Throwable cause);
@@ -55,7 +65,12 @@ public interface ApplicationHost {
         }
 
         @Override
-        public void launched(Application application, @Nullable ApplicationDocument document, Runnable quit) {
+        public void launched(Application application, @Nullable ApplicationDocument document, @Nullable Presentation as,
+                             Runnable quit) {
+        }
+
+        @Override
+        public void present(Application application, Presentation as) {
         }
 
         @Override
@@ -63,11 +78,15 @@ public interface ApplicationHost {
         }
 
         @Override
+        public void close(Application application) {
+        }
+
+        @Override
         public void forgotten(Application application, @Nullable ApplicationDocument document) {
         }
 
         @Override
-        public void couldntStart(ApplicationKind kind, FaultReport report) {
+        public void couldntStart(ApplicationKind kind, @Nullable Presentation as, FaultReport report) {
             CrystalGuiCore.LOGGER.error("[cgui] {}", report.text());
         }
 

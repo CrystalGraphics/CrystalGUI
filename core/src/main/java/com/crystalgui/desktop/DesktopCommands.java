@@ -1,5 +1,7 @@
 package com.crystalgui.desktop;
 
+import com.crystalgui.application.Presentation;
+
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.CommandContext;
 import com.crystalgui.core.command.Commands;
@@ -12,7 +14,6 @@ import com.crystalgui.desktop.taskbar.TaskbarDesigner;
 import com.crystalgui.desktop.window.WindowCommands;
 import com.crystalgui.desktop.dialog.FailureWindow;
 import com.crystalgui.desktop.window.WindowFrame;
-import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.display.FrameStatsOverlay;
@@ -54,6 +55,8 @@ public final class DesktopCommands {
     /** The prefix of the row that opens an application from its menu, followed by the application's id. */
     public static final String OPEN_APPLICATION = "desktop.openApplication";
     public static final String PIN_TO_TASKBAR = "desktop.pinToTaskbar";
+    /** Shows a running application as a game screen, its view and state kept: the window goes, the game window fills. */
+    public static final String SHOW_AS_SCREEN = "desktop.showAsScreen";
     public static final String COMBINE_ALWAYS = "desktop.combineAlways";
     public static final String COMBINE_WHEN_FULL = "desktop.combineWhenFull";
     public static final String COMBINE_NEVER = "desktop.combineNever";
@@ -118,6 +121,17 @@ public final class DesktopCommands {
                     return desktop != null && kind != null && desktop.pins().isPinned(kind);
                 })
                 .whenToggled("crystalgui:general/action/pin", "Unpin from taskbar"));
+
+        // THE SAME APPLICATION, ANOTHER FRAME: its view moves to a game screen and nothing in it is rebuilt.
+        registry.register(Command.of(SHOW_AS_SCREEN, "Show as screen")
+                .menu(MenuId.TASKBAR_ENTRY, WindowCommands.GROUP_CLOSE, 4)
+                .run(context -> {
+                    Desktop desktop = desktopFor(context);
+                    Application running = runningFor(context);
+                    if (desktop != null && running != null) desktop.applicationHost().present(running, Presentation.SCREEN);
+                })
+                .shownWhen(context -> runningFor(context) != null)
+                .enabledWhen(context -> runningFor(context) != null));
 
         // NO CHORD -- W13c. The plan says this "earns its keybind exactly when floats and torn-out
         // editors multiply", and Win+D is unavailable for the reason Alt+Tab is: Super belongs to the
@@ -284,6 +298,16 @@ public final class DesktopCommands {
         if (desktop == null || kind == null || isFailureWindow(context)) return false;
         ApplicationKind installed = desktop.applications().byId(kind.id());
         return installed != null && installed.isPinnable();
+    }
+
+    /** The running instance of the application the command was invoked about, or null. */
+    @Nullable
+    private static Application runningFor(CommandContext context) {
+        Desktop desktop = desktopFor(context);
+        ApplicationKind kind = kindFor(context);
+        if (desktop == null || kind == null) return null;
+        List<Application> running = desktop.applications().running(kind);
+        return running.isEmpty() ? null : running.get(0);
     }
 
     /** The application the command was invoked about, or null. @see ApplicationKind#DATA_KEY */

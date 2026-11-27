@@ -20,6 +20,8 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.overlay.Tooltip;
+import com.crystalgui.desktop.window.WindowChrome;
 import com.crystalgui.widget.display.CounterTrack;
 import com.crystalgui.widget.display.FrameScrollbar;
 import com.crystalgui.widget.display.FrameSeriesTrack;
@@ -74,7 +76,7 @@ import java.util.Objects;
  * rebuild on every refresh reset the chart's zoom four times a second and destroyed spans under the
  * pointer mid-hover — a window that measures dropped frames cannot afford to drop gestures.</p>
  */
-public class FrameProfilerPanel extends UIElement {
+public class FrameProfilerPanel extends UIElement implements WindowChrome {
 
     public static final Name NAME = Name.of("frameprofiler");
 
@@ -115,6 +117,10 @@ public class FrameProfilerPanel extends UIElement {
 
     /** Whether the settings page is showing — what the caption's gear is drawn pressed from. */
     public final Signal.Value<Boolean> onSettingsToggled = new Signal.Value<>();
+
+    /** The caption's gear, in a row a host adopts into its caption; built at the first ask. */
+    @Nullable
+    private UIElement captionActions;
     private final TabView tabs = new TabView();
     private final ZonesTab zones = new ZonesTab();
     private final CallTreeTab callers = new CallTreeTab();
@@ -382,6 +388,32 @@ public class FrameProfilerPanel extends UIElement {
             model.refresh();
         }
         onSettingsToggled.emit(open);
+    }
+
+    /** None: the profiler's title is the window's. */
+    @Override
+    @Nullable
+    public UIElement captionChrome() {
+        return null;
+    }
+
+    /** The settings gear, left of the window's own buttons, drawn pressed while the settings page shows. */
+    @Override
+    public UIElement captionActions() {
+        if (captionActions == null) {
+            Button gear = new Button("");
+            gear.addClass(WindowChrome.CAPTION_ACTION_CLASS);
+            gear.addClass(WindowChrome.SETTINGS_ACTION_CLASS);
+            gear.attachListener(this::toggleSettings);
+            Tooltip.attach(gear, "Settings").addClass(Tooltip.WAIT_CLASS);
+            onSettingsToggled.connect(open -> {
+                if (open) gear.addClass(WindowChrome.ACTION_ON_CLASS);
+                else gear.removeClass(WindowChrome.ACTION_ON_CLASS);
+            });
+            captionActions = new UIElement();
+            captionActions.append(gear);
+        }
+        return captionActions;
     }
 
     @Nullable
