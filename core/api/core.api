@@ -3094,6 +3094,7 @@ com/crystalgui/application/Application
 com/crystalgui/application/ApplicationDocument
   access public,abstract,interface
   extends java/lang/Object
+  method public answers ()Z
   method public suspend (Z)V
   method public,abstract ask (Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public,abstract close ()V
@@ -6004,6 +6005,7 @@ com/crystalgui/desktop/app/AppDocument
   extends java/lang/Object
   implements com/crystalgui/application/ApplicationDocument
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/desktop/app/AppDocument$Backend;)V
+  method public answers ()Z
   method public ask (Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public callShell (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public close ()V

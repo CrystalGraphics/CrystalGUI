@@ -22,7 +22,7 @@ import java.util.concurrent.locks.LockSupport;
 
 /**
  * Tasks run in the order posted, never two at once, on whichever pool thread is free: Chromium's sequence, and what
- * a document runs on when it is off the render thread (plan engine-threaded-ui §2.1).
+ * a document runs on when it is off the render thread.
  *
  * <pre>{@code
  * UiSequence sequence = UiSequence.create("desktop");
@@ -219,7 +219,7 @@ public final class UiSequence implements Executor {
             // document is parked until the host comes by, and the host is here, parked for that turn.
             Runnable serving = HOST_WAIT;
             if (serving != null && Thread.currentThread() == HOST_THREAD) serving.run();
-            else LockSupport.parkNanos(20_000L);
+            LockSupport.parkNanos(20_000L);
         }
         UiSequence outer = CURRENT.get();
         CURRENT.set(this);
@@ -374,7 +374,6 @@ public final class UiSequence implements Executor {
         return true;
     }
 
-    /** An aborted task reached its checkpoint: the sequence is over. */
     private volatile Consumer<Throwable> faults;
 
     /**
@@ -399,6 +398,7 @@ public final class UiSequence implements Executor {
         }
     }
 
+    /** An aborted task reached its checkpoint: the sequence is over. */
     private void unwind() {
         closed = true;
         tasks.clear();

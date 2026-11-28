@@ -59,7 +59,8 @@ import com.crystalgui.core.property.Property;
  *       offers is a function of the jars present.</li>
  *   <li>{@link #launch} scopes the storage it is given by the kind's id, so two applications keep separate sessions and
  *       preferences.</li>
- *   <li>The host's thread: every method but {@link #forget}, which an application calls from its own.</li>
+ *   <li>The host's thread: every method but {@link #forget}, and what an {@link AppContext} asks about itself, which
+ *       an application calls from its own.</li>
  * </ul>
  */
 public final class ApplicationRegistry {
@@ -72,15 +73,16 @@ public final class ApplicationRegistry {
     private final List<ApplicationKind> installed = new ArrayList<>();
     private final List<Application> running = new ArrayList<>();
     /** The kind each running instance was launched from. */
-    private final Map<Application, ApplicationKind> kinds = new IdentityHashMap<>();
+    private final Map<Application, ApplicationKind> kinds = new ConcurrentHashMap<>();
     /** Each running application's own client on the workspace, released when it quits. */
     private final Map<Application, WorkspaceClient> clients = new IdentityHashMap<>();
     /** The documents applications run in, until they quit. */
     private final Map<Application, ApplicationDocument> documentsOf = new IdentityHashMap<>();
+    // Concurrent: a build writes `contexts` on the application's thread, and an AppContext reads these from there
     /** The document each launch's context builds in, so the host can find it before the application exists. */
-    private final Map<AppContext, ApplicationDocument> contexts = new IdentityHashMap<>();
+    private final Map<AppContext, ApplicationDocument> contexts = new ConcurrentHashMap<>();
     /** The instance each context was handed to. */
-    private final Map<AppContext, Application> instances = new IdentityHashMap<>();
+    private final Map<AppContext, Application> instances = new ConcurrentHashMap<>();
     /** When each kind last faulted, newest last: three within {@link #LOOP_NANOS} is a crash loop. */
     private final Map<String, ArrayDeque<Long>> recentFaults = new HashMap<>();
     /** Kinds already told they need a server, so a host retrying every frame says so once. */
@@ -660,11 +662,15 @@ public final class ApplicationRegistry {
         launch(kind, clients.get(source), storage, runtime.cacheRoot(), resources);
     }
 
-    /** Disposes {@code application} where it was built and waits: for a host going down. */
+    /**
+     * Disposes {@code application} where it was built and waits: for a host going down. One whose document does not
+     * answer is asked without waiting, so it cannot hold the host.
+     */
     public void dispose(Application application) {
         ApplicationDocument document = documentsOf.get(application);
         if (document == null) application.dispose();
-        else document.run(application::dispose);
+        else if (document.answers()) document.run(application::dispose);
+        else document.execute(application::dispose);
     }
 
     /** Quits {@code application} once its main window is gone: its own {@code dispose()}, then off the list. */

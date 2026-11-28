@@ -35,6 +35,14 @@ public interface ApplicationDocument {
     /** Posts {@code work} to the document's thread; any thread. */
     void execute(Runnable work);
 
+    /**
+     * Whether waiting on it ({@link #run}, {@link #ask}) will end: false once it is not responding or its thread has
+     * stopped. Whoever must not stall asks this first.
+     */
+    default boolean answers() {
+        return true;
+    }
+
     /** Names it, as traces and hang reports show it. */
     void name(String name);
 

@@ -41,7 +41,8 @@ import org.joml.Vector2f;
  * <ul>
  *   <li>Only its thread touches its tree: {@link #execute} posts, or runs at once when already there.</li>
  *   <li>{@link #ask} is the shell's wait for it: for a launch, never per frame. While it waits, the shell's thread
- *       serves what the application asks of the shell ({@link #callShell}), so building a window cannot deadlock it.</li>
+ *       serves what the application asks of the shell ({@link #callShell}), so building a window cannot deadlock it.
+ *       It throws once the document's thread has stopped, which drops what is posted to it.</li>
  *   <li>The host builds it ({@link AppDocuments}); the registry closes it when its application quits.</li>
  * </ul>
  */
@@ -94,7 +95,7 @@ public final class AppDocument implements ApplicationDocument {
     private final Backend backend;
     private final AppHealth health;
     /** Exceptions that escaped the document's thread, awaiting the shell. */
-    private final java.util.Queue<Throwable> faults = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private final Queue<Throwable> faults = new ConcurrentLinkedQueue<>();
 
     /** What the application is called in a fault's report; set by the registry at launch. */
     private volatile String name = "Application";
@@ -265,8 +266,14 @@ public final class AppDocument implements ApplicationDocument {
             });
             while (!done.isDone()) {
                 Runnable request = pump.poll();
-                if (request != null) request.run();
-                else LockSupport.parkNanos(100_000L);
+                if (request != null) {
+                    request.run();
+                } else if (backend.stopped() && !done.isDone()) {
+                    // A STOPPED THREAD DROPS WHAT IS POSTED, so this answer is never coming.
+                    throw new IllegalStateException("the document of '" + name + "' has stopped");
+                } else {
+                    LockSupport.parkNanos(100_000L);
+                }
             }
         } finally {
             waiting = false;
@@ -501,6 +508,11 @@ public final class AppDocument implements ApplicationDocument {
 
     AppHealth health() {
         return health;
+    }
+
+    @Override
+    public boolean answers() {
+        return health.state() == AppHealth.State.RESPONDING && !backend.stopped();
     }
 
     @Override

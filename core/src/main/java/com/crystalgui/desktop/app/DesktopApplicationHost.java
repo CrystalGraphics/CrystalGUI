@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import java.util.HashMap;
 import java.util.function.Consumer;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -66,7 +67,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     /** The Stopped working box each faulted document has open. */
     private final Map<AppDocument, WindowFrame> faultDialogs = new IdentityHashMap<>();
     /** Each application's open failure window, by its kind's id. */
-    private final Map<String, WindowFrame> failureWindows = new java.util.HashMap<>();
+    private final Map<String, WindowFrame> failureWindows = new HashMap<>();
     private boolean watching;
     /** Where each running application shows, opened by its host from its content. */
     // Threads: guarded by its own monitor; weak, so a quit application is not kept by it.
@@ -169,6 +170,8 @@ public final class DesktopApplicationHost implements ApplicationHost {
         }
         ApplicationDocument document = runtime.applications().documentOf(application);
         AppDocument own = document instanceof AppDocument d ? d : null;
+        // A HUNG APPLICATION STAYS WHERE IT IS: moving it waits on its thread.
+        if (own != null && !own.answers()) return;
         UIElement content = own == null ? application.content() : own.ask(application::content);
         if (content == null) return;
         // RELEASED FIRST, which lets its client go; the next host's client takes the same view.
