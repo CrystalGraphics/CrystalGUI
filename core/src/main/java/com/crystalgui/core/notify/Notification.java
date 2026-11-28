@@ -1,5 +1,6 @@
 package com.crystalgui.core.notify;
 
+import com.crystalgui.core.async.Broadcast;
 import lombok.Getter;
 
 import javax.annotation.Nullable;
@@ -7,6 +8,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 /**
  * Something that happened and is worth telling the user about — VS Code's {@code INotification},
@@ -210,16 +212,31 @@ public final class Notification {
                 && other.groupId.equals(groupId);
     }
 
-    /** Adds a thing the user can do about it. Order is the order they were added. */
+    /**
+     * Adds a thing the user can do about it. Order is the order they were added.
+     *
+     * <pre>{@code
+     * Notifications.show(Notification.error("Save failed").withAction("Retry", this::save));
+     * }</pre>
+     *
+     * Pressed on any card, the shell's toast included, {@code run} runs in the document or sequence that added it, a
+     * turn later; added outside both, where it is pressed.
+     */
     public Notification withAction(String label, Runnable run) {
-        if (label != null && run != null) actions.add(new Action(label, run));
+        if (label != null && run != null) actions.add(new Action(label, atHome(run)));
         return this;
     }
 
     /** A quieter action, offered beside the primary ones. @see #secondaryActions */
     public Notification withSecondaryAction(String label, Runnable run) {
-        if (label != null && run != null) secondaryActions.add(new Action(label, run));
+        if (label != null && run != null) secondaryActions.add(new Action(label, atHome(run)));
         return this;
+    }
+
+    // An application's action touches its own tree, and a toast is drawn on the shell's
+    private static Runnable atHome(Runnable run) {
+        Executor home = Broadcast.sequenceHere();
+        return home == null ? run : () -> home.execute(run);
     }
 
     /** Lets the user silence this kind of message for good. @see #neverShowAgainId */

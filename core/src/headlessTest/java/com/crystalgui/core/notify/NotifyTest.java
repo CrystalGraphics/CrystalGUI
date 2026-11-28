@@ -1,5 +1,6 @@
 package com.crystalgui.core.notify;
 
+import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgraphics.job.CgHostThread;
 
@@ -10,6 +11,9 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -60,6 +64,22 @@ public class NotifyTest {
      * "one slot for everyone" to "one slot per string"; the handle is what removes it, because two
      * registrations are two entries whatever they are called.</p>
      */
+    @Test(timeout = 10_000)
+    public void anActionRunsOnTheSequenceThatAddedItWhereverItIsPressed() throws InterruptedException {
+        UiSequence home = UiSequence.create("probe:notice");
+        Notification[] made = {null};
+        AtomicBoolean atHome = new AtomicBoolean();
+        CountDownLatch ran = new CountDownLatch(1);
+        home.runNow(() -> made[0] = Notification.info("Restored").withAction("Discard", () -> {
+            atHome.set(home.isCurrent());
+            ran.countDown();
+        }));
+        made[0].actions().get(0).run().run();
+        assertTrue(ran.await(5, TimeUnit.SECONDS));
+        assertTrue(atHome.get());
+        home.close();
+    }
+
     @Test
     public void twoWritersKeepSeparateEntries() {
         add("explorer", "created notes.txt");
