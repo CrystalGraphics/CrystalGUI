@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -61,8 +62,9 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     }
 
     /**
-     * The rectangle of each popup, {x0, y0, x1, y1} in the document's logical pixels: what the shell takes the pointer
-     * over, since the space between two popups is not theirs. Empty when none is shown.
+     * The rectangle of each popup that takes the pointer, {x0, y0, x1, y1} in the document's logical pixels: what the
+     * shell takes the pointer over, since the space between two popups is not theirs. A top-layer box with hit-testing
+     * off (a carried stack on the pointer) is drawn and has none. Empty when none is shown.
      */
     public float[][] rectangles() {
         return shapes;
@@ -77,8 +79,9 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     void committed() {
         Box box = box();
         boolean shown = box != null && !box.children().isEmpty();
-        float[][] rects = shown ? rectangles(box) : NONE;
-        float[] now = shown ? union(rects) : null;
+        float[][] drawn = shown ? rectangles(box, false) : NONE;
+        float[][] rects = shown ? rectangles(box, true) : NONE;
+        float[] now = shown ? union(drawn) : null;
         if (shown != hasClass(CLASS)) {
             if (shown) addClass(CLASS);
             else removeClass(CLASS);
@@ -94,17 +97,21 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
         if (then != null) then.run();
     }
 
-    private static float[][] rectangles(Box layer) {
+    /** Each popup's rectangle; with {@code pointer}, only those hit-testing can land on. */
+    private static float[][] rectangles(Box layer, boolean pointer) {
         // A box's world position is in device pixels and its size in its CSS pixels: the position is converted first.
         float scale = layer.zoom();
         List<Box> popups = layer.children();
-        float[][] out = new float[popups.size()][];
-        for (int i = 0; i < out.length; i++) {
+        List<float[]> out = new ArrayList<>(popups.size());
+        for (int i = 0; i < popups.size(); i++) {
             Box each = popups.get(i);
+            // A BOX THE POINTER PASSES OVER TAKES NO PRESS IN THE SHELL: a carried stack follows the pointer, and a slot
+            // over it rode under the pointer everywhere, taking every press from the windows beneath
+            if (pointer && !each.hitTestable()) continue;
             float x = each.worldX() / scale, y = each.worldY() / scale;
-            out[i] = new float[] {x, y, x + each.width(), y + each.height()};
+            out.add(new float[] {x, y, x + each.width(), y + each.height()});
         }
-        return out;
+        return out.toArray(new float[0][]);
     }
 
     private static float[] union(float[][] rects) {

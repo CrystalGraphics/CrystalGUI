@@ -68,7 +68,7 @@ final class PopupPortal extends UIElement {
         });
         onConnected(() -> document().animation().everyIfAbsent(this, place));
         whileConnected(() -> document().onMouseDown.subscribe((element, event) -> {
-            if (layer.occupied() != null && !within(event.getTarget() instanceof UIElement hit ? hit : null)) appDocument.dismissPopups();
+            if (layer.rectangles().length > 0 && !within(event.getTarget() instanceof UIElement hit ? hit : null)) appDocument.dismissPopups();
         }, true, false));
     }
 

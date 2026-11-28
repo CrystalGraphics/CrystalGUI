@@ -24,6 +24,7 @@ import com.crystalgui.application.state.StateKey;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
+import com.crystalgui.desktop.app.ClientPortal;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.desktop.window.LoadingMark;
@@ -71,6 +72,8 @@ public final class HostSwitchTest extends CgGauntletController {
             CgUiScreen.open();
             return;
         }
+        // A WALK HOLDS THE SCRIPT: the steps after a press read what the press did
+        if (walk()) return;
         frame++;
         switch (frame) {
             // THE LAUNCHER'S OWN GESTURE, behind its loading window
@@ -136,8 +139,19 @@ public final class HostSwitchTest extends CgGauntletController {
             case 9 * STEP -> CgUiScreen.run(() -> {
                 say("inventory in a window");
                 WindowFrame window = windowOf(InventoryScreen.KIND);
-                if (window == null) fail("host-switch.inventory", "the inventory has no window");
-                else pressSlot(window, InventoryScreen.slotId(36));
+                if (window == null) {
+                    fail("host-switch.inventory", "the inventory has no window");
+                    return;
+                }
+                chrome(window);
+                sweep(window);
+            });
+            case 19 * STEP / 2 -> CgUiScreen.run(() -> {
+                WindowFrame window = windowOf(InventoryScreen.KIND);
+                if (window != null) {
+                    chrome(window);
+                    pressSlot(window, InventoryScreen.slotId(36));
+                }
             });
             case 10 * STEP -> CgUiScreen.run(() -> {
                 say("after a slot's press");
@@ -167,6 +181,39 @@ public final class HostSwitchTest extends CgGauntletController {
         }
     }
 
+    /** Where {@code window} and its caption's buttons are, and what the shell's hit test finds at each. */
+    private void chrome(WindowFrame window) {
+        Box frame = window.box(), content = window.content().box();
+        StringBuilder out = new StringBuilder("window " + box(frame) + ", content " + box(content));
+        UIElement[] buttons = {window.minimizeButton(), window.closeButton()};
+        for (UIElement b : buttons) {
+            Box at = b == null ? null : b.box();
+            Box hit = at == null ? null : CgUiScreen.desktop().document().boxes().hitTest(at.worldX() + at.width() / 2f,
+                    at.worldY() + at.height() / 2f);
+            out.append(", ").append(describe(b)).append(' ').append(box(at)).append(" hits ")
+                    .append(hit == null ? "nothing" : describe(hit.node()));
+        }
+        info("host-switch.chrome", out.toString());
+    }
+
+    /** The pointer moved across {@code window}'s content in steps, as a hand does before a press. */
+    private void sweep(WindowFrame window) {
+        Box content = window.content().box();
+        if (content == null) return;
+        float scale = UiScale.desktop();
+        for (int i = 0; i <= 8; i++) {
+            int x = Math.round((content.worldX() + content.width() * i / 8f) * scale);
+            int y = Math.round((content.worldY() + content.height() * i / 8f) * scale);
+            CgInput.movePointer(x, y);
+            CgInputStage.SCREEN.mouseMoved(new CgSystemInput.Mouse.Event(x, y, 0, 0, -1, false, 0f, -1L));
+        }
+    }
+
+    private static String box(@Nullable Box b) {
+        return b == null ? "no box" : Math.round(b.worldX()) + "," + Math.round(b.worldY()) + " " + Math.round(b.width())
+                + "x" + Math.round(b.height());
+    }
+
     /** A press on the element {@code id} of {@code window}'s application, through its window's client box. */
     private void pressSlot(WindowFrame window, String id) {
         Application app = running(InventoryScreen.KIND);
@@ -188,6 +235,10 @@ public final class HostSwitchTest extends CgGauntletController {
                 System.currentTimeMillis()));
         info("host-switch.press-slot", "at " + pointerX + "," + pointerY + ", hit " + (hit == null ? "nothing" : describe(hit.node()))
                 + ", taken " + down + "/" + up + ", mode " + CgUiScreen.mode());
+        // NOTHING OF THE APPLICATION'S RIDES UNDER THE POINTER: a press-taking stand-in for its carried stack followed the
+        // pointer onto the window's caption, which no press then reached
+        check("host-switch.content-takes-the-press", hit != null && hit.node() instanceof ClientPortal,
+                "a press over its content reaches the window's content: " + (hit == null ? "nothing" : describe(hit.node())));
     }
 
     /** A line of what the desktop and the Gallery hold now. On the document. */
@@ -227,7 +278,10 @@ public final class HostSwitchTest extends CgGauntletController {
         return out.toString();
     }
 
-    /** A left press and release in the middle of {@code target}, into the host's screen input stage. */
+    /**
+     * A left press and release in the middle of {@code target}, into the host's screen input stage, after the pointer has
+     * walked there a step a frame, as a hand moves it: what is drawn under the pointer follows it frame by frame.
+     */
     private void press(@Nullable UIElement target) {
         Box box = target == null ? null : target.box();
         if (box == null) {
@@ -235,17 +289,43 @@ public final class HostSwitchTest extends CgGauntletController {
             return;
         }
         float scale = UiScale.desktop();
-        pointerX = Math.round((box.worldX() + box.width() / 2f) * scale);
-        pointerY = Math.round((box.worldY() + box.height() / 2f) * scale);
-        CgInput.movePointer(pointerX, pointerY);
-        Box hit = CgUiScreen.desktop().document().boxes().hitTest(box.worldX() + box.width() / 2f, box.worldY() + box.height() / 2f);
-        boolean down = CgInputStage.SCREEN.mouseButton(new CgSystemInput.Mouse.Event(pointerX, pointerY, 0, 0, 0, true, 0f,
-                System.currentTimeMillis()));
-        boolean up = CgInputStage.SCREEN.mouseButton(new CgSystemInput.Mouse.Event(pointerX, pointerY, 0, 0, 0, false, 0f,
-                System.currentTimeMillis()));
-        info("host-switch.press", "at " + pointerX + "," + pointerY + " on " + describe(target) + ", hit "
-                + (hit == null ? "nothing" : describe(hit.node())) + ", taken " + down + "/" + up + ", mode " + CgUiScreen.mode());
+        walkFromX = pointerX;
+        walkFromY = pointerY;
+        walkToX = Math.round((box.worldX() + box.width() / 2f) * scale);
+        walkToY = Math.round((box.worldY() + box.height() / 2f) * scale);
+        walkStep = 0;
+        walkTarget = target;
     }
+
+    /** One step of a walk a frame; the press once it has arrived. False when no walk is under way. */
+    private boolean walk() {
+        UIElement target = walkTarget;
+        if (target == null) return false;
+        walkStep++;
+        float f = Math.min(1f, walkStep / (float) WALK_STEPS);
+        pointerX = Math.round(walkFromX + (walkToX - walkFromX) * f);
+        pointerY = Math.round(walkFromY + (walkToY - walkFromY) * f);
+        CgInput.movePointer(pointerX, pointerY);
+        CgInputStage.SCREEN.mouseMoved(new CgSystemInput.Mouse.Event(pointerX, pointerY, 0, 0, -1, false, 0f, -1L));
+        if (f < 1f) return true;
+        walkTarget = null;
+        CgUiScreen.run(() -> {
+            float s = UiScale.desktop();
+            Box hit = CgUiScreen.desktop().document().boxes().hitTest(pointerX / s, pointerY / s);
+            boolean down = CgInputStage.SCREEN.mouseButton(new CgSystemInput.Mouse.Event(pointerX, pointerY, 0, 0, 0, true, 0f,
+                    System.currentTimeMillis()));
+            boolean up = CgInputStage.SCREEN.mouseButton(new CgSystemInput.Mouse.Event(pointerX, pointerY, 0, 0, 0, false, 0f,
+                    System.currentTimeMillis()));
+            info("host-switch.press", "at " + pointerX + "," + pointerY + " on " + describe(target) + ", hit "
+                    + (hit == null ? "nothing" : describe(hit.node())) + ", taken " + down + "/" + up + ", mode " + CgUiScreen.mode());
+        });
+        return true;
+    }
+
+    private static final int WALK_STEPS = 20;
+    private int walkFromX, walkFromY, walkToX, walkToY, walkStep;
+    @Nullable
+    private UIElement walkTarget;
 
     private static void key(int key) {
         CgUiScreen.hostKey(key, true);

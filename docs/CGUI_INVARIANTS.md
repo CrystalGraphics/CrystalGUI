@@ -298,6 +298,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A dirty set is encoded, and the far side applies it**: assert on the far side's element (`clientChild(1).isEnabled()`), never the traffic | identity changes vanish with no error |
 | **Suppressing a hidden window's traffic gates the whole flush**, never only the send (`aWindowReshapedWhileHiddenComesBackWithItsNumberingIntact`) | the two sides' numbering diverges silently |
 | **A desktop put away is detached** (`Desktop.suspend`), so every hook a node holds is dropped mid-motion: an end something depends on is a signal (`onDestroyed`), and timing is armed with `whileConnected` or settled at the next connect (`Taskbar.arrive`) | a window shown as a screen left its loading window raised over the desktop for good, and its taskbar entry half-collapsed and dead to presses |
+| **An application's top-layer box takes a press in the shell only if it is hit-testable** (`PopupLayer.rectangles`): its picture is drawn either way | a container's carried stack, which follows the pointer, carried a press-taking slot with it onto every window's caption, and the inventory's window could not be moved, resized or closed |
 | **An application shown off the desktop (a game screen, the HUD) keeps an application slot on the taskbar**, put away while its screen is closed; a click shows it where it lives | a screen closed with Escape could not be brought back from the desktop |
 
 ## Documents, the filesystem and the wire
