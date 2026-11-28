@@ -56,8 +56,9 @@ registerDescriptorTasks(cgDescriptor, "cgui", checkShipped = false)
 
 // ── And what the LANGUAGE mod says about itself (J8) ─────────────────────────────────────────────
 //
-// A second mod from the same source tree: the grammars, the analysis engines and the scripting
-// runtime, ~50 MB that a player who never writes a script does not download. It ships no per-loader
+// A second mod from the same source tree: the grammars, the analysis and the scripting runtime, which a
+// player who never writes a script does not download. Its engine bands (ECJ, JDT, Rhino, CFR) are not in
+// it: a client downloads its own band at load. It ships no per-loader
 // descriptor of its own -- the fat jars are retired and only the merged jar exists -- so this
 // registers the generator alone.
 //

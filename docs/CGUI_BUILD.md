@@ -13,7 +13,7 @@ every version: [`CGUI_CROSS_VERSION.md`](CGUI_CROSS_VERSION.md).
 | Artifact | Task | Notes |
 |---|---|---|
 | `build/libs/crystalgui-<v>.jar` (~13 MB) | `singleJar` · `checkSingleJar` | the engine, the workbench and every loader host. **Requires `crystalgraphics-<v>.jar` beside it** |
-| `build/libs/crystalgui-language-<v>.jar` (~50 MB) | `languageJar` · `checkLanguageJar` | optional second mod (`crystalgui_language`): tree-sitter grammars and natives, ECJ and Rhino per Java band, `language/`. The host jar never names it |
+| `build/libs/crystalgui-language-<v>.jar` (~4 MB) | `languageJar` · `checkLanguageJar` | optional second mod (`crystalgui_language`): tree-sitter grammars and natives, `language/`. **No engine band**: a client downloads its own (ECJ, JDT, Rhino, CFR) at load, from `download/locations.json`, and `checkLanguageJar` refuses `assets/crystalgui/engines/`. The host jar never names it |
 
 Both install unchanged on every supported loader and version (the list, and the refused versions with
 their reasons, are in § *Supported versions* below).
@@ -93,6 +93,7 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 |---|---|
 | `-PcgAcceptEula` | writes `eula=true` into a smoke run's directory (the build never accepts it silently) |
 | `-PcgNoLanguage` | leave the language mod out of a dev run or deploy — the degraded path |
+| `-PcgDownloadEngines` | a dev run without the staged engine bands: it downloads its band at load as a shipped jar does. Empty `<game>/crystalgui/cache/engines` first to see a first launch; the log then says `[cgui-lang] engine band <band> downloaded: Java open, JavaScript open` |
 | `-PcgRealNodes=`, `-PcgStubs=false` | real toolchains (CrystalGraphics' doc) |
 | `-PcgSmokePort=` | when 25599 is taken |
 | `-PcgJoin=host:port`, `-PcgProbe`, `-PcgProbeRole=watcher` | two-process runs and the connection probe; on a modern `runClient`, `-PcgJoin` joins that server |

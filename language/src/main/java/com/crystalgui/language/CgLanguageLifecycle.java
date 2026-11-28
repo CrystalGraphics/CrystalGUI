@@ -16,7 +16,7 @@ import com.crystalgui.text.syntax.LanguageRegistry;
 
 /**
  * Starts the language stack on every loader: points downloads at the game's cache, registers the languages, starts the
- * mapping fetch on a client and logs what came up. Declared {@code common} in {@code META-INF/crystalgraphics/listeners}.
+ * mapping fetch on a client, downloads the engine band when the cache lacks it, and logs what came up. Declared {@code common} in {@code META-INF/crystalgraphics/listeners}.
  *
  * <ul>
  *   <li>A client starts it behind the loading screen, a dedicated server as its first server starts.</li>
@@ -44,6 +44,7 @@ public final class CgLanguageLifecycle implements CgLifecycleListener {
         // classpath on a worker: on the render thread they held the screen ~400 ms
         plan.task("crystalgui_language:start").work(() -> prepare(true)).render(task -> {
             register();
+            LanguageStack.fetchEnginesIfMissing();
             return true;
         }).start();
     }
@@ -53,6 +54,7 @@ public final class CgLanguageLifecycle implements CgLifecycleListener {
         if (!claim()) return;
         prepare(false);
         register();
+        LanguageStack.fetchEnginesIfMissing();
     }
 
     private synchronized boolean claim() {

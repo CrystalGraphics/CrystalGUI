@@ -627,25 +627,17 @@ val stageEngines = tasks.register<Sync>("stageEngines") {
     into("17") { from(engineBand17) }
 }
 
-// ── Band 8, for a loader that BUNDLES it (§26.2) ────────────────────────────────────────────────
+// ── The bands, for the root build's pin check ───────────────────────────────────────────────────
 //
-// Consumable, so `mc1710` can put these jars inside its mod jar without re-declaring `jdt.core:3.26.0`
-// and `rhino:1.7.15.1` in a second file — the same reason `engineApi` exists. Extends the resolvable
-// bucket rather than repeating its dependencies, so the pins stay in one place and a bump reaches both.
-//
-// BAND 8 ONLY, and only for a platform that asks. A 1.7.10 jar carries ~16MB of ECJ and Rhino; shipping
-// 11 and 17 beside them would triple that for jars a Java 8 client can never load. Which band a jar
-// carries is a build decision, which is why this is a configuration rather than something the runtime
-// chooses.
+// No jar carries a band: a client downloads its own at load, from the pins in download/locations.json.
+// These are consumable so the root build can hold that file to exactly what Gradle resolves here
+// (`checkDownloadPins`) without re-declaring a single coordinate.
 val engineBand8Bundle: Configuration by configurations.creating {
     isCanBeConsumed = true
     isCanBeResolved = false
     extendsFrom(engineBand8)
 }
 
-// AND THE OTHER TWO, for a loader that bundles them -- `-PcgBundleBands` on 1.7.10, band 17 on 1.20.x. A
-// band a jar does not carry is fetched from where download/locations.json lists it: the GTNH case, 1.7.10
-// on Java 17 selecting band 17. The root build reads all three bundles too, to hold that file to them.
 val engineBand11Bundle: Configuration by configurations.creating {
     isCanBeConsumed = true
     isCanBeResolved = false

@@ -15,28 +15,6 @@ val engineApi: Configuration by configurations.creating {
     isCanBeResolved = true
 }
 
-/** Band 8's jars — bundled by default. @see bundleEngineBands */
-val engineBand8: Configuration by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
-/**
- * Bands 11 and 17, bundled when `-PcgBundleBands` asks for them.
- *
- * A 1.7.10 client on Java 17 -- which lwjgl3ify and GTNH make an ordinary configuration -- selects band
- * 17. A jar that does not carry it fetches it from where `download/locations.json` lists it.
- */
-val engineBand11: Configuration by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
-val engineBand17: Configuration by configurations.creating {
-    isCanBeConsumed = false
-    isCanBeResolved = true
-}
-
 /**
  * Mixin's LaunchWrapper tweaker, for the OBFUSCATED run only. @see stageObfMods
  *
@@ -118,78 +96,9 @@ dependencies {
     // :language's engine API, for the DOWNGRADE CLASSPATH ONLY -- see downgradeJar below.
     engineApi(project(path = ":language", configuration = "engineApi"))
 
-    // The bands, for bundling -- see bundleEngineBands.
-    engineBand8(project(path = ":language", configuration = "engineBand8Bundle"))
-    engineBand11(project(path = ":language", configuration = "engineBand11Bundle"))
-    engineBand17(project(path = ":language", configuration = "engineBand17Bundle"))
-
     // The version the GTNH convention already puts on the DEV run -- stated here because only the dev
     // variant is on that classpath and an obf mods folder needs the release one. @see obfMixinBootstrap
     obfMixinBootstrap("io.github.legacymoddingmc:unimixins:0.2.1")
-}
-
-// ── The engine band, bundled (§26.2) ────────────────────────────────────────────────────────────
-//
-// A shipped jar has no `-Dcrystalgui.engines.dir`, so without this it has no bands at all and the editor
-// colours without analysing -- a legitimate degradation, and not the one anybody installing a code editor
-// wants. Bundled rather than downloaded, which is the opposite call from the mappings and deliberately
-// so: EPL and MPL plainly permit redistribution, and offline-by-default is worth more than a slim jar for
-// a tool people install in order to write code.
-//
-// AS RESOURCES UNDER assets/, not as a flattened classpath. They must stay whole jars: EngineClassLoader
-// is a URLClassLoader and opens them by URL after extraction, and merging their classes into the mod jar
-// would put ECJ and Rhino beside the application -- exactly what the band split exists to prevent.
-//
-// The INDEX is what makes them findable. A ClassLoader cannot list a resource directory, and every route
-// that fakes it is a special case of where the resource physically lives; one text file reads the same
-// however it is stored. @see EngineBundle
-/**
- * Which bands this build CARRIES from the 1.7.10 side. `-PcgBundleBands=8`, `8,17`, or `none`.
- *
- * 8 and 11 by default, and since J8 the consumer is the LANGUAGE jar rather than this module's own:
- * 8 is what a stock 1.7.10 client runs and 11 what one on lwjgl3ify does, and mc1201 supplies 17.
- * A jar downloaded for what the bands provide should not then have to fetch one, which is a different
- * call from the host jar's and is why the default moved. `-PcgBundleBands=8` restores the slim build.
- *
- * The runtime path is identical either way: bundled is tried first, the download second, and
- * `firstOf` takes the first non-empty answer.
- */
-val bundledBands: List<Int> = providers.gradleProperty("cgBundleBands").orNull
-    ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() && it != "none" }?.map { it.toInt() }
-    ?: listOf(8, 11)
-
-fun configurationForBand(band: Int): Configuration = when (band) {
-    8 -> engineBand8
-    11 -> engineBand11
-    17 -> engineBand17
-    else -> throw GradleException("unknown engine band $band; known bands are 8, 11 and 17")
-}
-
-val bundleEngineBands = tasks.register<Sync>("bundleEngineBands") {
-    group = "build"
-    description = "Lays the selected bands' jars out as jar resources, with the index EngineBundle reads."
-    // The Sync's OWN destination is the bundle root and each band is a path INSIDE it. Syncing straight
-    // into a band directory instead makes that directory the task's output, so `from(...)` in shadowJar
-    // copies its CONTENTS -- jars and an index at the root of the mod jar, with the assets/ prefix
-    // silently gone and nothing to say so.
-    into(layout.buildDirectory.dir("engine-bundle"))
-    for (band in bundledBands) {
-        into("assets/crystalgui/engines/$band") { from(configurationForBand(band)) }
-    }
-    doLast {
-        for (band in bundledBands) {
-            val directory = layout.buildDirectory
-                .dir("engine-bundle/assets/crystalgui/engines/$band").get().asFile
-            val jars = directory.listFiles()?.filter { it.name.endsWith(".jar") }?.map { it.name }?.sorted()
-                ?: emptyList()
-            // SORTED, so the classpath order is identical on every machine that builds this. `Sync` copies
-            // in whatever order the filesystem reports, and two jars declaring the same package would
-            // otherwise resolve differently per build host -- the bug that reproduces for one person only.
-            directory.resolve("index.txt").writeText(
-                "# Band $band engine jars, in classpath order. Written by :runtime:mc:1710:bundleEngineBands.\n"
-                        + jars.joinToString("\n") + "\n")
-        }
-    }
 }
 
 // ECJ, Rhino and the two Eclipse platform jars the adapter names, on `downgradeJar`'s classpath.
@@ -281,23 +190,10 @@ tasks.named<JavaExec>(runTask) {
     //
     // Absent is a legitimate deployment: EngineHost prints one line to stderr and the editor colours
     // without analysing. That is the degradation the whole stack is built around, so this is wiring a
-    // capability on, not repairing a hole.
-    //
-    // -PcgBundledEngines instead points at NOTHING and makes the client fall back to the band bundled
-    // inside the jar, extracting it to <cacheRoot>/engines on first use. That is exit criterion 1 -- "a
-    // shipped jar opens the editor with analysis working, no system property set" -- and it is only
-    // testable by withholding the property, because the property WINS when it is set.
-    //
-    // The bundle directory joins the run classpath rather than the jar, because a dev run loads the mod
-    // from source sets and never opens the shadow jar at all: without this the resource is in an artifact
-    // nothing on this classpath reads, and extraction would report an empty band while the jar it was
-    // testing is perfectly correct.
-    if (providers.gradleProperty("cgBundledEngines").isPresent) {
-        dependsOn(tasks.named("bundleEngineBands"))
-        classpath(layout.buildDirectory.dir("engine-bundle"))
-        // With -PcgBundleBands=none the client falls through to the DOWNLOAD, from the locations :language
-        // bundles -- the only way to exercise that path on a host whose own band is the bundled one.
-    } else {
+    // capability on, not repairing a hole. A shipped jar carries no band: it downloads its own at load, and
+    // -PcgDownloadEngines withholds this directory so the dev run does the same (empty
+    // run/client/crystalgui/cache/engines first to see a first launch).
+    if (!providers.gradleProperty("cgDownloadEngines").isPresent) {
         dependsOn(":language:stageEngines")
         systemProperty("crystalgui.engines.dir",
             project(":language").layout.buildDirectory.dir("engines").get().asFile.absolutePath)
@@ -565,10 +461,6 @@ tasks.shadowJar {
     dependencies {
         exclude(dependency("org.jetbrains.kotlin:.*"))
     }
-    // The band, as resources. Shadow rewrites .class entries and copies everything else verbatim, so a
-    // nested jar crosses intact -- which is required: relocating inside ECJ would rename types its own
-    // reflection looks up by string.
-    from(bundleEngineBands)
     exclude("module-info.class")
     exclude("kotlin/**")
     exclude("org/jetbrains/kotlin/**")
@@ -589,30 +481,34 @@ tasks.shadowJar {
 //
 // ShadowJar's own mergeServiceFiles() does not help -- these entries are dropped by the copy before any
 // transformer sees them. mc1201 solved this the same way; @see its `mergeDevServices`.
+//
+// CrystalGraphics' META-INF/crystalgraphics/listeners is the same kind of file: one copy dropped :language's
+// CgLanguageLifecycle, so this jar never started the language stack at load (nor fetched its engine band).
 val cgServiceOwners = listOf(project(":core"), project(":language"))
 val cgMergedServicesDir: File = layout.buildDirectory.dir("merged-services").get().asFile
+val cgListenersEntry = "META-INF/crystalgraphics/listeners"
 
 val mergeShippedServices by tasks.registering {
     group = "build"
-    description = "Unions :core's and :language's META-INF/services so neither shadows the other."
-    val serviceDirs = cgServiceOwners.mapNotNull { owner ->
+    description = "Unions :core's and :language's META-INF/services and lifecycle listeners so neither shadows the other."
+    val resourceDirs = cgServiceOwners.mapNotNull { owner ->
         owner.extensions.getByType<SourceSetContainer>()["main"].output.resourcesDir
-            ?.let { File(it, "META-INF/services") }
     }
+    val serviceDirs = resourceDirs.map { File(it, "META-INF/services") }
+    val listenerFiles = resourceDirs.map { File(it, cgListenersEntry) }
     // THE FILES IT READS, or it stays UP-TO-DATE across an edit to one of them and leaves a merged copy
     // describing the previous build.
     inputs.files(serviceDirs).withPropertyName("serviceDirs").optional()
+    inputs.files(listenerFiles).withPropertyName("listenerFiles").optional()
     outputs.dir(cgMergedServicesDir)
     dependsOn(cgServiceOwners.map { "${it.path}:processResources" })
     doLast {
+        fun linesOf(file: File) = file.readLines().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }
         val byService = linkedMapOf<String, MutableList<String>>()
         for (directory in serviceDirs.filter { it.isDirectory }) {
             for (file in directory.listFiles().orEmpty()) {
                 val providers = byService.getOrPut(file.name) { mutableListOf() }
-                file.readLines()
-                    .map { it.substringBefore('#').trim() }
-                    .filter { it.isNotEmpty() && it !in providers }
-                    .forEach { providers.add(it) }
+                linesOf(file).filter { it !in providers }.forEach { providers.add(it) }
             }
         }
         val out = File(cgMergedServicesDir, "META-INF/services")
@@ -624,6 +520,11 @@ val mergeShippedServices by tasks.registering {
                 providers.forEach { appendLine(it) }
             })
         }
+        val listeners = listenerFiles.filter { it.isFile }.flatMap { linesOf(it) }.distinct()
+        File(cgMergedServicesDir, cgListenersEntry).apply { parentFile.mkdirs() }.writeText(buildString {
+            appendLine("# Merged for the shipped jar by mergeShippedServices; see its declaration.")
+            listeners.forEach { appendLine(it) }
+        })
     }
 }
 
@@ -631,7 +532,7 @@ afterEvaluate {
     tasks.shadowJar.configure {
         dependsOn(mergeShippedServices)
         val coreJar = project(":core").tasks.named<Jar>("jar").get()
-        from(zipTree(coreJar.archiveFile.get())) { exclude("META-INF/services/**") }
+        from(zipTree(coreJar.archiveFile.get())) { exclude("META-INF/services/**", cgListenersEntry) }
 
         // :runtime:mc:shared -- empty today, so this copies nothing; kept so whatever lands there ships.
         // UNPACKED rather than declared as `shadowImplementation` for the same reason :language is: this
@@ -650,7 +551,7 @@ afterEvaluate {
         //
         // (Taffy above is relocated and that is fine -- it is pure Java, zero natives, checked.)
         val languageJar = project(":language").tasks.named<Jar>("jar").get()
-        from(zipTree(languageJar.archiveFile.get())) { exclude("META-INF/services/**") }
+        from(zipTree(languageJar.archiveFile.get())) { exclude("META-INF/services/**", cgListenersEntry) }
         // The union of what the two exclusions above just dropped.
         from(mergeShippedServices)
         rootProject.file("lib/tree-sitter").listFiles()

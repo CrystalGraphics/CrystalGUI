@@ -273,15 +273,6 @@ registerSingleJarPipeline(SingleJarSpec(
             ?.sortedBy { it.name }
             ?.forEach { from(project.zipTree(it)) }
 
-        // ALL THREE BANDS. 8 is what a 1.7.10 client runs, 17 what 1.20.x does, and 11 what a 1.7.10
-        // client on lwjgl3ify may. Taken from the two eras that already resolve them rather than
-        // re-resolved here -- any 1.20.x node will do, since the bands name no Minecraft.
-        listOfNotNull(":runtime:mc:1710".takeIf { has1710(project) }, modernLoaderNodes(project).first().path)
-            .forEach { path ->
-            val producer = project.project(path).tasks.named("bundleEngineBands")
-            dependsOn(producer)
-            from(producer)
-        }
     },
 
     configureCheck = {
@@ -292,6 +283,9 @@ registerSingleJarPipeline(SingleJarSpec(
             "com/crystalgui/ui/", "com/crystalgui/widget/", "com/crystalgui/style/",
             "com/crystalgui/workbench/", "com/crystalgui/desktop/",
             "it/unimi/dsi/fastutil/", "dev/vfyjxf/taffy/", "org/joml/",
+            // NO ENGINE BAND: ECJ, JDT, Rhino and CFR are downloaded at load into the cache, from the pins in
+            // download/locations.json. One here is ~15 MB a band put back.
+            "assets/crystalgui/engines/",
             // Unrelocated ASM is a split package against ModLauncher's own, and three of the four
             // loaders die before a mod class loads -- two of them with nothing in any log.
             "org/objectweb/asm/",
@@ -311,9 +305,6 @@ registerSingleJarPipeline(SingleJarSpec(
             "META-INF/crystalgraphics/listeners",
             // G7: the notice for what THIS jar carries, in the jar.
             "META-INF/NOTICE.md", "META-INF/COPYING", "META-INF/COPYING.LESSER",
-            "assets/crystalgui/engines/8/index.txt",
-            "assets/crystalgui/engines/11/index.txt",
-            "assets/crystalgui/engines/17/index.txt",
         // EVERY ENTRY POINT THE TABLE NAMES, at its shipped name. A table naming a class that is not
         // here is a crash at mod construction, and nothing else in this build looks: a rename once
         // updated the classes, mangled the descriptor strings and passed every other check.

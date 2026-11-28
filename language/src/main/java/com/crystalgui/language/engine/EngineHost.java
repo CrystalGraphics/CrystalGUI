@@ -2,7 +2,6 @@ package com.crystalgui.language.engine;
 
 import com.crystalgui.core.storage.CrystalGuiDownloads;
 import com.crystalgraphics.job.progress.CgProgress;
-import com.crystalgraphics.storage.download.CgDownloadLocations;
 
 import com.crystalgui.language.platform.ScriptService;
 
@@ -218,44 +217,50 @@ public final class EngineHost implements Closeable {
     public static final String ENGINES_DIRECTORY_PROPERTY = "crystalgui.engines.dir";
 
     /**
-     * Where the bands live inside a jar that bundles them — one directory per band beneath it.
+     * Where every engine opens from: the staged directory a dev run points at, then the band in the cache. Never the
+     * network; {@link #fetch} is what fills the cache.
      *
-     * <p>Under {@code assets/} so it travels with the resources a mod jar already carries and cannot
-     * collide with a package name.</p>
-     */
-    public static final String BUNDLED_ENGINES_ROOT = "assets/crystalgui/engines";
-
-    /**
-     * The staged directory a dev run points at, then the bands bundled in the jar, then nothing.
+     * <pre>{@code
+     * EngineHost host = EngineHost.shared(EngineHost.defaultSource());   // null until the band is in the cache
+     * }</pre>
      *
-     * <h3>The property stays first, and it is not merely legacy</h3>
-     *
-     * <p>A dev run and {@code runHarness} both set it, and both want the jars Gradle just resolved rather
-     * than whatever a previous build extracted — otherwise changing a pin in {@code language/build.gradle
-     * .kts} would leave the old band in the cache and the new one unused, which reads as the pin not
-     * taking effect. An override that only applies when somebody sets it costs a property read.</p>
-     *
-     * <h3>All three answers are legitimate deployments</h3>
-     *
-     * <p>Extraction needs somewhere to write, which is {@link ScriptService#cacheRoot()} — with no game
-     * the harness's {@code build/crystalgui-cache}. And a
-     * jar that bundles no band yields an empty listing rather than an error: shipping the editor without
-     * the engines is a supported build, and it degrades to grammar-only colouring like every other
-     * absence in this stack.</p>
+     * <ul>
+     *   <li>The property stays first: a dev run and {@code runHarness} want the jars Gradle just resolved, not a
+     *       band an earlier pin left in the cache.</li>
+     *   <li>Empty is a legitimate answer (no cache yet, offline, a dedicated server that never compiles): the editor
+     *       colours without analysing.</li>
+     * </ul>
      */
     public static EngineSource defaultSource() {
-        return defaultSource(CgProgress.NONE);
+        return EngineSource.firstOf(configuredSource(), cachedSource());
     }
 
     /**
-     * The same, reporting a download into {@code progress}.
+     * Downloads this host's band into the cache, if it isn't there already: blocking and on the network, so on a
+     * worker, never a thread that draws or ticks. Whether the band is now there.
      *
-     * <p>{@code firstOf} takes the first NON-EMPTY answer, so the download is only ever reached by a host
-     * whose band is not the bundled one — no ordinary launch touches the network, and the third candidate
-     * costs a resource lookup that misses.</p>
+     * <pre>{@code
+     * CgJob.lane(CgJobLane.BACKGROUND).run(() -> EngineHost.fetch(CgProgress.NONE))
+     *      .then(arrived -> { if (arrived) registerTheEngines(); });   // back on the starting thread
+     * }</pre>
      */
-    public static EngineSource defaultSource(CgProgress progress) {
-        return EngineSource.firstOf(configuredSource(), bundledSource(), downloadedSource(progress));
+    public static boolean fetch(CgProgress progress) {
+        Path cacheRoot = ScriptService.cacheRoot();
+        if (cacheRoot == null) return false;
+        EngineBand band = EngineBand.detect();
+        try {
+            return !EngineSource.downloadedFrom(CrystalGuiDownloads.LOCATIONS, cacheRoot.resolve("engines"),
+                    progress == null ? CgProgress.NONE : progress).jarsFor(band).isEmpty();
+        } catch (IOException | RuntimeException failed) {
+            System.err.println("[crystalgui] band " + band + " was not downloaded; the editor will colour but not "
+                    + "analyse: " + failed);
+            return false;
+        }
+    }
+
+    /** Whether {@link #fetch} has work to do: no band open, and no dev run's staged directory. */
+    public static synchronized boolean needsFetch() {
+        return shared == null && configuredSource() == EngineSource.NONE;
     }
 
     private static EngineSource configuredSource() {
@@ -265,19 +270,10 @@ public final class EngineHost implements Closeable {
         return Files.isDirectory(root) ? EngineSource.directory(root) : EngineSource.NONE;
     }
 
-    /** The fallback: fetch the band this host needs, from where {@code download/locations.json} lists it. */
-    private static EngineSource downloadedSource(CgProgress progress) {
+    private static EngineSource cachedSource() {
         Path cacheRoot = ScriptService.cacheRoot();
         if (cacheRoot == null) return EngineSource.NONE;
-        return EngineSource.downloadedFrom(CrystalGuiDownloads.LOCATIONS, cacheRoot.resolve("engines"),
-                progress == null ? CgProgress.NONE : progress);
-    }
-
-    private static EngineSource bundledSource() {
-        Path cacheRoot = ScriptService.cacheRoot();
-        if (cacheRoot == null) return EngineSource.NONE;
-        return EngineSource.extractedFrom(EngineHost.class.getClassLoader(),
-                BUNDLED_ENGINES_ROOT, cacheRoot.resolve("engines"));
+        return EngineSource.cachedIn(CrystalGuiDownloads.LOCATIONS, cacheRoot.resolve("engines"));
     }
 
     private static EngineHost shared;

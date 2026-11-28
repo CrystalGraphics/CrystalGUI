@@ -12,7 +12,7 @@ wiring under `language/`.
 | Question | Owner | Notes |
 |---|---|---|
 | Which engine versions can this JVM run? | `EngineBand.detect()` | one read of `java.specification.version`: a JVM cannot load a newer class file |
-| Where are that band's jars? | `EngineSource` | `EngineHost.defaultSource()`: configured dir → bundled → downloaded |
+| Where are that band's jars? | `EngineSource` | `EngineHost.defaultSource()`: configured dir → the verified cache; `EngineHost.fetch` fills the cache |
 | What does a compile resolve against? | `ScriptNameEnvironment` | three tiers, §4 |
 | What does the running game know? | `ScriptService`, over CrystalGraphics' `CgGameClasses` and `CgGameDirectory` | live bytes, mappings, the namespace probe, `cacheRoot()`. No loader registers anything |
 
@@ -76,16 +76,23 @@ A variant names no entry class: the `@Mod` classes pick the running version's va
 ## 3. Where the engine jars come from
 
 ```java
-EngineSource.firstOf(configuredSource(), bundledSource(), downloadedSource(progress))
+EngineSource.firstOf(configuredSource(), cachedSource())   // EngineHost.defaultSource(): never the network
 ```
 
-The first non-empty answer wins, so an ordinary launch never touches the network.
+**No jar carries a band.** A client downloads its own once, behind the game, the way CrystalGraphics fetches its
+shader toolchain: `LanguageStack.fetchEnginesIfMissing()`, called by `CgLanguageLifecycle` after the languages
+register (behind the loading screen on a client, as a dedicated server starts), runs `EngineHost.fetch` on a
+`BACKGROUND` job. When the band lands, JavaScript registers, Java opens, and `LanguageRegistry.capabilityChanged()`
+gives open documents their services. Until then, and offline, the editor colours without analysing.
 
 - **configured**: `-Dcrystalgui.engines.dir`, set by dev runs from `:language:stageEngines`
-- **bundled**: `assets/crystalgui/engines/<band>/` in the mod jar, extracted on first use
-- **downloaded**: the band's jars as `download/locations.json` lists them, each checked against its pin
+- **cached**: `EngineSource.cachedIn`, the band's jars under `ScriptService.cacheRoot()/engines/<band>/` (the game's
+  `crystalgui/cache`, or `build/crystalgui-cache`), answered only when every one is there and matches its pin
+- **fetched**: `EngineSource.downloadedFrom`, the band's jars from where `download/locations.json` lists them, each
+  checked against its pin, all or nothing. Only the background job calls it
 
-The last two write under `ScriptService.cacheRoot()`: the game's `crystalgui/cache`, or `build/crystalgui-cache`.
+Never make the fetch a loading-screen task, or call it from a thread that draws, ticks or opens a document: offline
+it fails only after its retries and timeouts.
 
 ## 4. Resolution: three tiers, in this order
 

@@ -126,31 +126,16 @@ correctness one, not a licensing one.
 classloader boundary without linking against modified copies — which is a consequence of the
 isolation `EngineClassLoader` exists for, not a coincidence.
 
-> **This is now a LIVE obligation, and the note here used to say it was not.** It read "nothing in this
-> build distributes an engine today … `runtime/mc/1710/` and `runtime/mc/modern/` are commented out of
-> `settings.gradle.kts`". Both halves stopped being true at M12: `settings.gradle.kts` carries
-> `include("runtime:mc:1710")`, and that module's jar task bundles a band — **by default band 8's fifteen jars,
-> about 13 MB**, which a client with no engine staged falls back to. This is the sentence the old note
-> asked somebody to come back and change.
+> **No jar of ours carries an engine.** The `crystalgui-language` jar ships no band, and `checkLanguageJar`
+> refuses one. A client **fetches its own band** at load, from the addresses in `download/locations.json` (Maven
+> Central first, then this repository's `download-mirror` release), and verifies each jar against a digest taken
+> at build time from the artifact Gradle resolved. The jars are used whole and unmodified, which keeps the
+> file-level copyleft of EPL-2.0 and MPL-2.0 away from our own code.
 >
-> **Which bands ship is `-PcgBundleBands`** on a per-loader build (default `8,11`; also `8,17`, or
-> `none`); the single `crystalgui-language` jar carries all three. A band a jar does *not* carry is
-> **fetched by the user's client** from the addresses in `download/locations.json` — Maven Central first,
-> then this repository's `download-mirror` release — and verified against a digest taken at build time
-> from the artifact Gradle resolved. The mirror *is* redistribution, of the same unmodified jars; see
-> [The download-mirror release](#the-download-mirror-release).
->
-> **What discharges it today.** `bundleEngineBands` is a `Sync` of *whole, unmodified jars* rather than a
-> shadow or a class merge, so each artifact's own notices travel inside it — verified rather than
-> assumed: the Eclipse jars carry `about.html` and are signed, and Rhino carries `META-INF/LICENSE.txt`
-> and `META-INF/NOTICE.txt`. Nothing is repackaged, relocated or stripped, which is also what keeps the
-> file-level copyleft of EPL-2.0 and MPL-2.0 away from our own code. The "where to get the source" half
-> is discharged by the exact coordinates in the table above.
->
-> **What to check before a release**, since a row in this table is an index and not a discharge: that the
-> band is still bundled as whole jars (a future shadow/relocation step would break both the notices and
-> the unmodified-binary reasoning), and that `runtime/mc/modern/` gets the same treatment when it lands rather than
-> merging classes.
+> **The mirror is the one redistribution**, of the same unmodified jars; see
+> [The download-mirror release](#the-download-mirror-release). Each artifact's own notices travel inside it: the
+> Eclipse jars carry `about.html` and are signed, and Rhino carries `META-INF/LICENSE.txt` and
+> `META-INF/NOTICE.txt`. The "where to get the source" half is discharged by the exact coordinates above.
 
 ## Minecraft name mappings (fetched, never redistributed)
 

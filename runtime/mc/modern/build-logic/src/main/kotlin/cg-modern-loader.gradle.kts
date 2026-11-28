@@ -284,28 +284,19 @@ val langThinShadowJar = tasks.register<com.github.jengelman.gradle.plugins.shado
 registerCheckDescriptorsNameNoCommon(listOf(cgCommonRoot))
 
 
-// The engine band, for a DEV run only.
-//
-// EngineHost tries a configured directory, then a band bundled in the jar, then a download. A dev run
-// has no jar to bundle into, so without this it reaches the download arm and finds no manifest either:
-// "no engine jars for band JAVA_17 ... the editor will colour but not analyse". Pointing the first arm
-// at :language's own staged output is what mc1710 does, and it keeps the network out of a dev launch.
+// The engine band, for a DEV run only: the jars Gradle just resolved, so a re-pin takes effect at once and a dev
+// launch touches no network. A shipped jar carries no band and downloads its own at load; -PcgDownloadEngines
+// withholds the directory so a dev run does the same (empty <run>/crystalgui/cache/engines first to see a first
+// launch).
 tasks.withType<JavaExec>().matching { it.name.startsWith("run") }.configureEach {
-    dependsOn(":language:stageEngines")
-    systemProperty("crystalgui.engines.dir",
-        project(":language").layout.buildDirectory.dir("engines").get().asFile.absolutePath)
+    if (!providers.gradleProperty("cgDownloadEngines").isPresent) {
+        dependsOn(":language:stageEngines")
+        systemProperty("crystalgui.engines.dir",
+            project(":language").layout.buildDirectory.dir("engines").get().asFile.absolutePath)
+    }
 }
 
 
-// -- The engine bands, in the shipped jar (L6) --------------------------------------------------
-//
-// A dev run gets its band from -Dcrystalgui.engines.dir above. A SHIPPED jar has no such property, so
-// without this it carries no bands at all and the editor colours without analysing -- a legitimate
-// degradation, and not the one somebody installing a code editor wants.
-//
-// Ported from mc1710 with ONE difference: it defaults to band 17 where mc1710 defaults to 8, because
-// that is what this Minecraft runs. EngineBand reads java.specification.version, so a host selecting a
-// band this jar does not carry falls through to the manifest and fetches it.
 // -- What the shipped jar and the dev run BOTH need ----------------------------------------------
 //
 // These lived in `crystalgraphics-run.gradle.kts`, which is ModDevGradle's dev-run integration and is
@@ -474,55 +465,6 @@ extra["cgGraphicsNodes"] = mapOf(
  * configuration time reaches across the composite build and fails outright.
  */
 val shippedLibs: Configuration by configurations.creating { isCanBeConsumed = false; isCanBeResolved = true }
-
-val engineBand8: Configuration by configurations.creating { isCanBeConsumed = false; isCanBeResolved = true }
-val engineBand11: Configuration by configurations.creating { isCanBeConsumed = false; isCanBeResolved = true }
-val engineBand17: Configuration by configurations.creating { isCanBeConsumed = false; isCanBeResolved = true }
-
-dependencies {
-    // Nothing in shippedLibs: Minecraft 1.20.x provides joml itself, and fastutil is gone entirely.
-    add("engineBand8", project(path = ":language", configuration = "engineBand8Bundle"))
-    add("engineBand11", project(path = ":language", configuration = "engineBand11Bundle"))
-    add("engineBand17", project(path = ":language", configuration = "engineBand17Bundle"))
-}
-
-/** Which bands this jar CARRIES. `-PcgBundleBands=17`, `8,17`, or `none`. */
-val bundledBands: List<Int> = providers.gradleProperty("cgBundleBands").orNull
-    ?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() && it != "none" }?.map { it.toInt() }
-    ?: listOf(17)
-
-fun configurationForBand(band: Int): Configuration = when (band) {
-    8 -> engineBand8
-    11 -> engineBand11
-    17 -> engineBand17
-    else -> throw GradleException("unknown engine band $band; known bands are 8, 11 and 17")
-}
-
-val bundleEngineBands = tasks.register<Sync>("bundleEngineBands") {
-    group = "build"
-    description = "Lays the selected bands' jars out as jar resources, with the index EngineBundle reads."
-    // The Sync's OWN destination is the bundle root and each band is a path INSIDE it: syncing straight
-    // into a band directory makes THAT the task output, so from(...) copies its contents and the
-    // assets/ prefix is silently gone.
-    into(layout.buildDirectory.dir("engine-bundle"))
-    for (band in bundledBands) {
-        into("assets/crystalgui/engines/$band") { from(configurationForBand(band)) }
-    }
-    doLast {
-        for (band in bundledBands) {
-            val directory = layout.buildDirectory
-                .dir("engine-bundle/assets/crystalgui/engines/$band").get().asFile
-            // SORTED: Sync copies in whatever order the filesystem reports, and two jars declaring one
-            // package would otherwise resolve differently per build host.
-            val jars = directory.listFiles()?.filter { it.name.endsWith(".jar") }?.map { it.name }?.sorted()
-                ?: emptyList()
-            directory.resolve("index.txt").writeText(buildString {
-                appendLine("# Band $band engine jars, in classpath order. Written by bundleEngineBands.")
-                jars.forEach { appendLine(it) }
-            })
-        }
-    }
-}
 
 // The shipping jar, with every bundled class at Java 17.
 //
