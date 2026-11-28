@@ -74,6 +74,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
     private ClientRoot actionsClient;
 
     private volatile boolean closeRequested;
+    /** An open is on its way to the client's thread. */
+    private volatile boolean opening;
     private boolean released;
     private boolean ended;
 
@@ -242,6 +244,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
 
     /** The client's thread. */
     private void open() {
+        opening = false;
         CgScreens.open(owner);
         if (CgUiScreen.screenUp() != this) {
             // No host took it (a server, a test): nothing will call hidden, so it ends here.
@@ -267,7 +270,11 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
             visible.accept(true);
             return;
         }
-        if (CgUiScreen.screenUp() != this) CgHostThread.CLIENT.run(this::open);
+        // ONE OPEN AT A TIME: a launcher activates the instance it finds, then the one it was answered
+        if (CgUiScreen.screenUp() != this && !opening) {
+            opening = true;
+            CgHostThread.CLIENT.run(this::open);
+        }
     }
 
     @Override

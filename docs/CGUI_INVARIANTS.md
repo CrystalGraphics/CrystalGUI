@@ -297,6 +297,8 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A refusal counter is per viewer, and its threshold stops that viewer** | one bad peer closes the window for everyone |
 | **A dirty set is encoded, and the far side applies it**: assert on the far side's element (`clientChild(1).isEnabled()`), never the traffic | identity changes vanish with no error |
 | **Suppressing a hidden window's traffic gates the whole flush**, never only the send (`aWindowReshapedWhileHiddenComesBackWithItsNumberingIntact`) | the two sides' numbering diverges silently |
+| **A desktop put away is detached** (`Desktop.suspend`), so every hook a node holds is dropped mid-motion: an end something depends on is a signal (`onDestroyed`), and timing is armed with `whileConnected` or settled at the next connect (`Taskbar.arrive`) | a window shown as a screen left its loading window raised over the desktop for good, and its taskbar entry half-collapsed and dead to presses |
+| **An application shown off the desktop (a game screen, the HUD) keeps an application slot on the taskbar**, put away while its screen is closed; a click shows it where it lives | a screen closed with Escape could not be brought back from the desktop |
 
 ## Documents, the filesystem and the wire
 
@@ -404,6 +406,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A `comparesOnTouch()` type sends a server-side change only once `TYPE.touch(model)` is called**; a client's edit touches for you, and a getter that touches mid-read covers the keys after it | the change never reaches a viewer, and nothing fails: the development check logs it only at the last unwatch |
 | **A type without `comparesOnTouch()` encodes every list and codec key of every watched object every tick** to find nothing changed | a quiet tick allocates a list's encoding per viewer: 140 KB a tick for the machine example's row windows and slots |
 | **A primitive key declared by hand boxes unless it is read through `CgObjectCodec.readsFloat`** (and `readsInt`, `readsLong`, `readsDouble`); `fieldsOf`'s own primitive fields never box | a `Float` per key per watched object per tick, on the server |
+| **A kind holding state is opened by its server however it is launched**: `ApplicationRegistry.start` asks for every launch (a launcher, a pin, a key, a restored session), and only `openHere` builds one without asking (a session the server opened, a preview with no server) | a launcher's instance built on the client waits for a state no session sends, behind its loading view forever |
 | **A tick's allocation is measured above the rig's own, after a warm-up of thousands of ticks**: tests earlier in the JVM leave mounts ticking in it, and the JIT removes iterators only once the loop compiles | a figure that moves with test order, or a residual that is the JIT's |
 
 ## A server's page scripts

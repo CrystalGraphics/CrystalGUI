@@ -7,6 +7,11 @@ import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.DesktopCommands;
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.application.ApplicationFrame;
+import com.crystalgui.application.Application;
 import com.crystalgui.desktop.launcher.LauncherButton;
 import com.crystalgui.desktop.motion.WindowAnimator;
 import com.crystalgui.desktop.window.SystemMenu;
@@ -482,12 +487,14 @@ public class Taskbar extends UIElement {
                 applyProgress(entry, frame.progress());
                 entry.tooltip.setText("");
             } else if (entry.kind != null && entry.windows.isEmpty()) {
+                // A PIN, or an application shown off the desktop: running, put away while its screen is closed
+                Boolean hidden = offDesktop.get(entry.kind.id());
                 entry.setText(entry.kind.displayName());
                 setClass(entry, ICONIC_CLASS, false);
                 applyIcon(entry, entry.kind.icon(), entry.kind.displayName());
-                setClass(entry, LAUNCH_CLASS, true);
+                setClass(entry, LAUNCH_CLASS, hidden == null);
                 setClass(entry, ACTIVE_CLASS, false);
-                setClass(entry, HIDDEN_CLASS, false);
+                setClass(entry, HIDDEN_CLASS, Boolean.TRUE.equals(hidden));
                 setAttention(entry, false);
                 applyBadge(entry, null);
                 applyProgress(entry, -1f);
@@ -549,6 +556,20 @@ public class Taskbar extends UIElement {
             } else {
                 runIds.add(id);
                 runs.add(new ArrayList<>(List.of(frame)));
+            }
+        }
+        // AN APPLICATION LIVING OFF THE DESKTOP, as a game screen or on the HUD, keeps its button as a minimised window
+        // does: a click shows it where it lives
+        offDesktop.clear();
+        ApplicationRegistry applications = desktop.applications();
+        for (Application app : applications.running()) {
+            ApplicationFrame frame = DesktopApplicationHost.frameOf(app);
+            if (frame == null || frame.isClosed() || frame.presentation() == Presentation.WINDOW) continue;
+            String id = applications.kindOf(app).id();
+            offDesktop.put(id, applications.lifeOf(app) == ApplicationRegistry.Life.HIDDEN);
+            if (!runIds.contains(id)) {
+                runIds.add(id);
+                runs.add(new ArrayList<>());
             }
         }
 
@@ -756,6 +777,9 @@ public class Taskbar extends UIElement {
 
     /** An uncombined bar's order this session, by slot key. @see #uncombinedSlots */
     private final List<Object> sessionOrder = new ArrayList<>();
+
+    /** Each application running off the desktop this refresh, by id: whether it is put away. */
+    private final Map<String, Boolean> offDesktop = new HashMap<>();
 
     /** Each {@link AppKey} slot's windows this refresh, in open order. */
     private final Map<AppKey, List<WindowFrame>> groups = new HashMap<>();
@@ -1146,6 +1170,10 @@ public class Taskbar extends UIElement {
 
     /** Joined the tree: brought up to date, and comes on screen. */
     private void arrive() {
+        // MOTIONS A DETACH CUT: their hooks went with the tree (the desktop put away as a window closed), so their ends
+        // never ran, and a leaving entry would stay half-collapsed and dead to presses
+        for (TaskbarEntryMotion cut : new ArrayList<>(exiting.values())) cut.cancel();
+        for (TaskbarEntryMotion cut : new ArrayList<>(entering.values())) cut.cancel();
         arriving = barShown && WindowAnimator.isEnabled();
         try {
             refresh();

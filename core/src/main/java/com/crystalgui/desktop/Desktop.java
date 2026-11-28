@@ -8,6 +8,7 @@ import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.fs.client.WorkspaceClient;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.motion.WindowAnimator;
@@ -781,9 +782,14 @@ public class Desktop extends UIElement implements DataProvider {
     private void replaceLoading(WindowFrame starter, WindowFrame successor) {
         UIDocument flying = starter.document();
         if (flying != null && starter.isMinimizing() && starter.state() != WindowState.HIDDEN) {
-            // FLYING TO THE TASKBAR: replaced mid-flight the flight is cut, so the application waits hidden for it to land
+            // FLYING TO THE TASKBAR: replaced mid-flight the flight is cut, so the application waits hidden for it to land.
+            // The starter's hook: an application gone meanwhile (closed, shown as a screen) takes the starter with it
             successor.hide();
-            flying.animation().every(successor, delta -> {
+            flying.animation().every(starter, delta -> {
+                if (successor.state() == WindowState.DESTROYED) {
+                    starter.destroy();
+                    return false;
+                }
                 if (starter.isMinimizing() && starter.state() != WindowState.HIDDEN) return true;
                 replaceLoading(starter, successor);
                 return false;
@@ -814,32 +820,60 @@ public class Desktop extends UIElement implements DataProvider {
         // a raise-after hid the starter for those frames. Raises hand out values below the pinned band.
         starter.setStackOrder(WindowManager.PINNED_BAND - 1);
         // THE APPLICATION IS NOT SEEN UNTIL THE VIEW COMES UP: beneath the glass it showed through as a dark ghost from the
-        // swap, a crossfade begun long before the mark had moved. Owned by it, so a starter closed first cannot leave it hidden.
+        // swap, a crossfade begun long before the mark had moved.
         successor.addClass(WindowFrame.HANDOVER_CLASS);
         int[] state = { 0, 0 };   // smooth frames in a row, frames waited
         long[] leaving = { 0L };   // when the mark began to leave
-        document.animation().every(successor, delta -> {
-            if (starter.state() == WindowState.DESTROYED || starter.isClosing()) {
-                // CLOSING THE STARTER CLOSES THE APPLICATION it was launching, which has not been seen yet: it is
-                // destroyed unseen, where closing it would play a close over an invisible window
-                if (successor.state() != WindowState.DESTROYED) successor.destroy();
+        boolean[] over = { false }, fading = { false };
+        // EITHER WINDOW GOING ENDS IT, heard as a signal: a hook goes with its owner, and with a desktop put away
+        starter.onDestroyed.connect(() -> {
+            if (over[0]) return;
+            over[0] = true;
+            // CLOSING THE STARTER CLOSES THE APPLICATION it was launching, which has not been seen yet: destroyed unseen
+            if (successor.state() != WindowState.DESTROYED) successor.destroy();
+        });
+        successor.onDestroyed.connect(() -> {
+            if (over[0]) return;
+            over[0] = true;
+            // THE APPLICATION WENT FIRST (closed, or shown as a screen): the starter has nothing left to stand over
+            if (starter.state() != WindowState.DESTROYED) starter.destroy();
+        });
+        // ITS TIMING ON THE STARTER, armed again on every connect: a desktop put away part way (Escape at once, a screen
+        // shown) drops a hook, and the starter stayed raised over its application for good
+        starter.whileConnected(() -> {
+            UIDocument at = starter.document();
+            if (at == null || over[0]) return Connection.DISCONNECTED;
+            boolean[] stopped = { false };
+            at.animation().every(starter, delta -> {
+                if (stopped[0] || over[0]) return false;
+                if (fading[0] || starter.isClosing()) {
+                    // A FADE THE PUT-AWAY CUT ends here; a starter closed by hand takes its unseen application with it
+                    if (!fading[0] && successor.state() != WindowState.DESTROYED) successor.destroy();
+                    over[0] = true;
+                    starter.destroy();
+                    return false;
+                }
+                if (leaving[0] == 0L) {
+                    // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
+                    // landing after the mark began to leave stopped it mid-growth
+                    state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
+                    if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return true;
+                    LoadingMark.leaveInPlace(starter);
+                    leaving[0] = System.nanoTime();
+                }
+                // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
+                // before the mark had gone
+                if (System.nanoTime() - leaving[0] < CROSSFADE_DELAY_NANOS) return true;
+                successor.removeClass(WindowFrame.HANDOVER_CLASS);
+                successor.playFadeIn();
+                fading[0] = true;
+                starter.playTakeoverFade(() -> {
+                    over[0] = true;
+                    starter.destroy();
+                });
                 return false;
-            }
-            if (leaving[0] == 0L) {
-                // AND NOTHING STILL LOADING: the application's restore lands in replies over many frames, and one
-                // landing after the mark began to leave stopped it mid-growth
-                state[0] = delta <= STEADY_FRAME_SECONDS && !filesInFlight() ? state[0] + 1 : 0;
-                if (state[0] < STEADY_FRAMES && ++state[1] < MAX_STEADY_WAIT_FRAMES) return true;
-                LoadingMark.leaveInPlace(starter);
-                leaving[0] = System.nanoTime();
-            }
-            // THE VIEW COMES UP 100 ms INTO THE MARK'S GROWTH, not as it begins: begun with it, the view was settled
-            // before the mark had gone
-            if (System.nanoTime() - leaving[0] < CROSSFADE_DELAY_NANOS) return true;
-            successor.removeClass(WindowFrame.HANDOVER_CLASS);
-            successor.playFadeIn();
-            starter.playTakeoverFade(starter::destroy);
-            return false;
+            });
+            return () -> stopped[0] = true;
         });
     }
 
