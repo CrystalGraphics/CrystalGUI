@@ -14,7 +14,6 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import java.util.ArrayList;
 import com.crystalgui.ui.input.keymap.Keymap;
-import com.crystalgui.widget.canvas.WorldRect;
 import com.crystalgui.widget.surface.edit.Clipboard;
 import com.crystalgui.ui.service.UiClipboard;
 

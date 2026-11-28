@@ -3,6 +3,7 @@ package com.crystalgui.widget.layout;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.List;
 import org.junit.Test;
 
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -44,7 +45,7 @@ public class TabViewRailTest extends UiDocumentTestBase {
         tabs.addHeading("Group");
         Tab b = tabs.addTab("B");
         Tab between = tabs.addTabAt("Between", 1);
-        assertEquals(java.util.List.of(a, between, b), tabs.getTabs());
+        assertEquals(List.of(a, between, b), tabs.getTabs());
         int railA = tabs.rail().children().indexOf(a), railBetween = tabs.rail().children().indexOf(between);
         int railB = tabs.rail().children().indexOf(b);
         assertTrue("in the rail as in the list", railA < railBetween && railBetween < railB);

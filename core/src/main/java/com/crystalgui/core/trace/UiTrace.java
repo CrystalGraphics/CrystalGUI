@@ -4,7 +4,6 @@ import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.trace.CgTraceChannel;
 import com.crystalgraphics.trace.CgTraceLog;
 import com.crystalgraphics.trace.CgTraceRun;
-import com.crystalgui.core.CrystalGuiCore;
 import com.sun.management.ThreadMXBean;
 
 import java.lang.management.ManagementFactory;

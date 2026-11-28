@@ -23,7 +23,7 @@ package com.crystalgui.core.attribute;
  *
  * <p>Attributes copied from a graph node cannot be pasted onto a widget, and the check is a string rather
  * than a Java type so that two unrelated consumers can still agree to share a vocabulary if they want to.
- * {@link AttributeClipboard} refuses a mismatch; a carrier never has to.</p>
+ * {@link AttributeClip#accepts} refuses a mismatch; a carrier never has to.</p>
  *
  * <h3>Undo is the consumer's</h3>
  *

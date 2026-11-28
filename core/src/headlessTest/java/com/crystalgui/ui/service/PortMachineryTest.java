@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import com.crystalgui.core.command.Commands;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
@@ -502,7 +503,7 @@ public class PortMachineryTest {
         final boolean fieldWasSet = true;
 
         @Override
-        protected void registerCommands(com.crystalgui.core.command.Commands registry) {
+        protected void registerCommands(Commands registry) {
             registrations++;
         }
 

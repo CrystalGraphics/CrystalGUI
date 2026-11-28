@@ -11,6 +11,7 @@ import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.service.Input;
 
+import java.util.ArrayList;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -307,7 +308,7 @@ public class JointResizeTest extends UiDocumentTestBase {
         desktop.windowManager().jointResize(left, 1, 0, 250f, areaHeight());
         settle();
 
-        for (WindowFrame frame : new java.util.ArrayList<>(desktop.windowManager().registry().windows())) {
+        for (WindowFrame frame : new ArrayList<>(desktop.windowManager().registry().windows())) {
             frame.destroy();
         }
         settle();

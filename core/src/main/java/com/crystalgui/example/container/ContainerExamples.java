@@ -31,7 +31,7 @@ import javax.annotation.Nullable;
 import com.crystalgui.application.session.OpenCommand;
 
 /**
- * Container applications as a mod builds them, from CrystalGUI's public API alone: what GS9's gauntlets open and the Game
+ * Container applications as a mod builds them, from CrystalGUI's public API alone: what the container gauntlets open and the Game
  * Gallery shows. Each player has their own, kept for the session; {@code /cgui open me crystalgui:example_grinder} opens one.
  *
  * <ul>

@@ -1,7 +1,6 @@
 package com.crystalgui.widget.texteditor.suggest;
 
 import com.crystalgui.core.search.SearchMatch;
-import com.crystalgui.text.lang.CompletionItem;
 import com.crystalgui.text.lang.CompletionRecency;
 import com.crystalgui.text.lang.SymbolKind;
 

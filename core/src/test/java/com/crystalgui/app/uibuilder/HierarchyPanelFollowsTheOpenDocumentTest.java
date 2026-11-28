@@ -28,7 +28,6 @@ import com.crystalgui.app.uibuilder.canvas.UIBuilderView;
 import com.crystalgui.app.uibuilder.panel.HierarchyToolWindow;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
-import com.crystalgui.desktop.Desktop;
 import com.crystalgui.document.DocumentEditor;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;

@@ -18,7 +18,6 @@ import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgraphics.easing.CgEasings;
 import com.crystalgui.style.property.layout.LayoutProperties;
-import com.crystalgui.style.property.visual.Overflow;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.core.command.CommandContext;

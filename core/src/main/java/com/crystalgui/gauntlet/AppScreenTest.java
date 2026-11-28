@@ -1,5 +1,6 @@
 package com.crystalgui.gauntlet;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.gauntlet.CgGauntletController;
@@ -287,7 +288,7 @@ public final class AppScreenTest extends CgGauntletController {
     }
 
     /** The Gallery's frames, counted on its own document: none while it is hidden. */
-    private final java.util.concurrent.atomic.AtomicInteger galleryFrames = new java.util.concurrent.atomic.AtomicInteger();
+    private final AtomicInteger galleryFrames = new AtomicInteger();
     private int framesWhenHidden;
     @Nullable
     private Application kept;

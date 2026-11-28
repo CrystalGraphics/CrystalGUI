@@ -2,7 +2,6 @@ package com.crystalgui.fs.client;
 
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.serialization.CgDynamicOps;
-import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.async.UiBudget;

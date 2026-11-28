@@ -9,6 +9,7 @@ import com.crystalgui.app.machine.MachineExample;
 import com.crystalgui.app.machine.Machine;
 import com.crystalgui.screen.CgUiScreen;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -290,7 +291,7 @@ public final class ConnectionTest extends CgGauntletController {
     private static boolean writerEditing;
     private static int writerCreatedAt;
 
-    private static final Set<String> HEARD = java.util.Collections.synchronizedSet(new LinkedHashSet<>());
+    private static final Set<String> HEARD = Collections.synchronizedSet(new LinkedHashSet<>());
 
     private static int ticks;
 

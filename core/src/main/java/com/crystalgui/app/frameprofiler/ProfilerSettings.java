@@ -15,7 +15,6 @@ import com.crystalgui.core.settings.SettingsModel;
 import com.crystalgraphics.storage.config.CgConfigStorage;
 import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.trace.UiTrace;
-import com.crystalgui.desktop.Desktop;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;

@@ -12,6 +12,7 @@ import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.Input;
 import com.crystalgui.widget.control.Button;
+import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -326,7 +327,7 @@ public class DesktopLifecycleTest extends UiDocumentTestBase {
 
         desktop.windowManager().activate(first);
 
-        assertEquals("open order is stable", java.util.List.of(first, second, third),
+        assertEquals("open order is stable", List.of(first, second, third),
                 desktop.windowManager().registry().windows());
         assertSame("most recently activated first", first, desktop.windowManager().registry().mruOrder().get(0));
 
@@ -335,7 +336,7 @@ public class DesktopLifecycleTest extends UiDocumentTestBase {
         // order entirely and kept its place here, which is exactly why the switcher cannot read z.
         assertTrue("a hidden document keeps its place in the sequence",
                 desktop.windowManager().registry().mruOrder().contains(first));
-        assertEquals(java.util.List.of(first), desktop.windowManager().registry().hidden());
+        assertEquals(List.of(first), desktop.windowManager().registry().hidden());
         // AND IT KEEPS THE FRONT OF IT, because minimising hands activation to nobody. That is the
         // right answer twice over: the switcher's first offer is the document you just put away, which
         // is what a switcher is for, and nothing had to move the keyboard to get there.

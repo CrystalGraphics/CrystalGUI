@@ -6,7 +6,6 @@ import com.crystalgui.core.signal.Connection;
 import com.crystalgui.document.Document;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.fs.client.FileOperations;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.protocol.FsMessages;
 import com.crystalgui.workbench.Workbench;
@@ -14,7 +13,6 @@ import com.crystalgui.workbench.diff.ConflictDialog;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Map;
 
 /**

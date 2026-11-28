@@ -1,5 +1,6 @@
 package com.crystalgui.app.gamegallery;
 
+import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
 import com.crystalgui.application.ApplicationView;
@@ -47,7 +48,7 @@ public final class GameGallery {
 
     /** Each running Gallery's one panel: every page route shows it, on that page. */
     // Threads: each Gallery's own document thread; weak, so a quit Gallery is not kept.
-    private static final Map<AppContext, GalleryPanel> PANELS = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<AppContext, GalleryPanel> PANELS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static GalleryPanel panelOf(AppContext app) {
         return PANELS.computeIfAbsent(app, a -> new GalleryPanel());

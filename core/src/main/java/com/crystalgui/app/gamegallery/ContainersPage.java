@@ -36,7 +36,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 
 /**
- * GS3's page: an ingredient cycling its alternatives, slots by role, and the player's own inventory through
+ * The containers page: an ingredient cycling its alternatives, slots by role, and the player's own inventory through
  * {@link ContainerSlots}, live, every press going to the server as vanilla's would.
  */
 final class ContainersPage extends UIElement {
@@ -58,7 +58,7 @@ final class ContainersPage extends UIElement {
     @Nullable
     CgContainers.Menu truth;
     boolean asked;
-    /** GS4's views: two tanks, a mob from data, a player by profile, a chest and a lit furnace. */
+    /** The fluid, entity and block views: two tanks, a mob from data, a player by profile, a chest and a lit furnace. */
     final FluidView lava = new FluidView(CgFluidStack.of("minecraft:lava", 4000), 8000);
     final FluidView water = new FluidView(CgFluidStack.of("minecraft:water", 1000), 1000);
     final EntityView sheep = new EntityView(CgEntityRef.parse("sheep{Color:2b}"));
@@ -251,7 +251,7 @@ final class ContainersPage extends UIElement {
         return scaled;
     }
 
-    /** GS3's claims on this page. */
+    /** What the containers page claims. */
     static void checks() {
         String page = GalleryPage.CONTAINERS.id();
         GalleryChecks.add("containers.cycle", page, "An ingredient shows its alternatives in turn", frame -> {

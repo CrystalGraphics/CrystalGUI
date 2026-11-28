@@ -1,7 +1,6 @@
 package com.crystalgui.desktop.notification;
 
 import com.crystalgui.core.notify.Notification;
-import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.core.notify.NotificationService;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;

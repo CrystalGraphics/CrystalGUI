@@ -3,10 +3,10 @@ package com.crystalgui.app.uibuilder.style;
 import com.crystalgui.style.property.visual.color.StyleColorProperty;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 
 import com.crystalgui.app.uibuilder.inspect.LengthField;
@@ -73,10 +73,10 @@ public final class DeclarationEditors {
         Field build(Context context);
     }
 
-    private static final Map<StyleProperty<?>, Editor> OVERRIDES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<StyleProperty<?>, Editor> OVERRIDES = new ConcurrentHashMap<>();
 
     /** Editors for a name no property claims: a shorthand a sheet writes, such as {@code text-stroke}. */
-    private static final Map<String, Editor> NAMED = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Editor> NAMED = new ConcurrentHashMap<>();
 
     private DeclarationEditors() {
     }

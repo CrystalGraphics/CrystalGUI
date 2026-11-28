@@ -19,7 +19,6 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.fs.client.Backup;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgui.fs.client.WorkspaceDocuments;
-import com.crystalgui.fs.protocol.FsError;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.inspector.InspectorSubject;

@@ -384,23 +384,3 @@ tasks.named<JavaCompile>("compileJava") {
 tasks.jar {
     from(sourceSets.main.get().allJava) { into("assets/crystalgui/sources") }
 }
-
-// Runs the worked example in com.crystalgui.example.machine end to end, printing every envelope
-// the loopback wire. It is documentation you can execute:
-//
-//     ./gradlew :core:runExample
-//
-// ON THE HEADLESS CLASSPATH ON PURPOSE. That source set has CrystalGraphics deliberately absent, so
-// the demo running at all is evidence the whole session layer is server-safe -- rather than a claim
-// in a javadoc that nothing checks. Run it on main's runtime classpath instead and it would prove
-// only that it works where everything is present, which is the case nobody doubts.
-tasks.register<JavaExec>("runExample") {
-    group = "documentation"
-    description = "Runs com.crystalgui.example.machine.MachineDemo -- a server-built UI over a loopback wire."
-    mainClass.set("com.crystalgui.example.machine.MachineDemo")
-    classpath = headlessTest.runtimeClasspath
-    // log4j2 with no configuration file defaults its root level to ERROR, so MachineTrace's INFO
-    // lines -- the ones naming the thread each step ran on -- are dropped and the demo looks like it
-    // has no logging at all. In game Minecraft configures log4j and they appear; here nothing does.
-    systemProperty("org.apache.logging.log4j.level", "INFO")
-}

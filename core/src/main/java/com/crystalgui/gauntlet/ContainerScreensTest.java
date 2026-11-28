@@ -31,7 +31,7 @@ import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.widget.game.MenuApplication;
 
 /**
- * {@code crystalgui:container-screens}: GS8A's gate on a client. A chest and a furnace the server opens, shown by our
+ * {@code crystalgui:container-screens}: The container screens' gate on a client. A chest and a furnace the server opens, shown by our
  * screens in the host's container screen class: the chest photographed against vanilla's and compared pixel for pixel,
  * its frame cost against vanilla's (ABBA); the furnace built in the UI Builder, played as vanilla's.
  *

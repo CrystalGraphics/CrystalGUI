@@ -6,6 +6,7 @@ import com.crystalgui.desktop.taskbar.Taskbar;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.box.Box;
+import java.util.Collections;
 import org.joml.Vector2f;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.overlay.Menu;
@@ -289,7 +290,7 @@ public final class SystemMenu {
     }
 
     /** Owner → the strip whose previews it silenced. @see #discardFor */
-    private static final Map<Object, Taskbar> SUPPRESSED = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, Taskbar> SUPPRESSED = Collections.synchronizedMap(new WeakHashMap<>());
 
     /**
      * Owner (a window, or a pin's entry) → its live chain.
@@ -298,5 +299,5 @@ public final class SystemMenu {
      * whole content subtree and its documents reachable from a static map for the life of the process.
      * The same reason {@code StyleEngine} keeps its applied-slot record weakly.</p>
      */
-    private static final Map<Object, List<Menu>> LIVE = java.util.Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Object, List<Menu>> LIVE = Collections.synchronizedMap(new WeakHashMap<>());
 }

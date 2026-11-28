@@ -397,12 +397,6 @@ public final class WorkbenchSession {
     /**
      * One torn-out window: where it was, and the whole dock tree inside it.
      *
-     * <p>Geometry follows {@code DesktopSession}'s rules exactly, because they are properties of a
-     * {@code WindowFrame} rather than of that record: position is the <b>intent</b> pair
-     * ({@code getWantedLeft}, never the clamped {@code getX()}, or every launch pulls the window further
-     * in) and size is {@code recordedWidth}, which answers from the last measured box so a hidden window
-     * does not record a zero.</p>
-     *
      * <p>The title is stored rather than recomputed from the layout. It is whatever panel the window was
      * torn out with and does not track what is in it afterwards, so there is nothing to derive it from —
      * picking "the first panel" would rename the window on every restore.</p>
@@ -424,7 +418,6 @@ public final class WorkbenchSession {
     private record TornOutWindow(String title, float left, float top, float width, float height,
                                  DockLayout layout) {
 
-        /** @see com.crystalgui.ui.elements.desktop.SessionRecord.Placement#isUsable() */
         boolean isUsable() {
             return width > 0f && height > 0f;
         }

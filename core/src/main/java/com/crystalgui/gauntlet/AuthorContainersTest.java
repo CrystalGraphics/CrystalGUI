@@ -36,7 +36,7 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.LabelView;
 
 /**
- * {@code crystalgui:author-containers}: GS9A's single-player gate. Containers a mod builds with {@code ContainerType}
+ * {@code crystalgui:author-containers}: The single-player gate for author containers. Containers a mod builds with {@code ContainerType}
  * (the examples, {@link ContainerExamples}), opened by the server through the example command: the 54-slot vault from
  * the defaults against vanilla's double chest, pixel for pixel and frame for frame; the grinder played as a vanilla
  * menu, its refused input and its output that takes nothing.

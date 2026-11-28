@@ -19,7 +19,6 @@ import com.crystalgraphics.net.protocol.CgProtocolConnection;
 import com.crystalgraphics.net.protocol.CgProtocols;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.serialization.CgPlainOps;
-import com.crystalgui.desktop.Desktop;
 import com.crystalgui.document.DraggedResources;
 import com.crystalgui.document.EditorInput;
 import com.crystalgui.fs.CgPath;
@@ -46,7 +45,6 @@ import com.crystalgui.workbench.dock.drag.DockDropZone;
 import com.crystalgui.workbench.dock.layout.DockLayout;
 import com.crystalgui.workbench.dock.layout.DockLeaf;
 import com.crystalgui.workbench.dock.layout.DockPanelRef;
-import com.crystalgui.workbench.dock.panel.DockInput;
 import com.crystalgui.workbench.editor.EditorService;
 
 /** <b>A torn-out window is a split in another window</b>: what a group does, it does there too. */

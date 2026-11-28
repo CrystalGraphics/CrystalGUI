@@ -43,6 +43,7 @@ import com.crystalgui.ui.input.FocusPolicy;
 import dev.vfyjxf.taffy.style.FlexDirection;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 
 import java.util.ArrayList;
@@ -1255,7 +1256,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /** @see #badge() */
     public WindowFrame setBadge(@Nullable String nowBadge) {
         String cleaned = nowBadge == null || nowBadge.isEmpty() ? null : nowBadge;
-        if (java.util.Objects.equals(record.badge(), cleaned)) return this;
+        if (Objects.equals(record.badge(), cleaned)) return this;
         record.badge(cleaned);
         if (owner != null) owner.windowManager().registry().changed();
         return this;

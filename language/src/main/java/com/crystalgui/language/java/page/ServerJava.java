@@ -2,6 +2,7 @@ package com.crystalgui.language.java.page;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +60,7 @@ public final class ServerJava {
                     "java.lang.IndexOutOfBoundsException", "java.lang.NumberFormatException",
                     "java.lang.UnsupportedOperationException", "java.lang.ClassCastException")
             .allow("java.util.List", "java.util.ArrayList", "java.util.Map", "java.util.Map$Entry", "java.util.HashMap",
-                    "java.util.LinkedHashMap", "java.util.Set", "java.util.HashSet", "java.util.LinkedHashSet",
+                    "java.util.LinkedHashMap", "java.util.Set", "HashSet", "java.util.LinkedHashSet",
                     "java.util.Collection", "java.util.Iterator", "java.util.Collections", "java.util.Arrays",
                     "java.util.Objects", "java.util.Comparator", "java.util.function")
             .denyingEverythingElse()
@@ -193,7 +194,7 @@ public final class ServerJava {
                 MethodVisitor next = super.visitMethod(access, name, descriptor, signature, exceptions);
                 if (next == null || (access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) return next;
                 return new MethodVisitor(Opcodes.ASM9, next) {
-                    private final Set<Label> seen = new java.util.HashSet<>();
+                    private final Set<Label> seen = new HashSet<>();
 
                     @Override
                     public void visitCode() {

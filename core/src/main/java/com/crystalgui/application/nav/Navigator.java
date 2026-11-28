@@ -4,10 +4,12 @@ import com.google.gson.JsonElement;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 
 import com.crystalgraphics.job.reply.CgPendingReply;
@@ -70,7 +72,7 @@ public final class Navigator extends UIElement implements DataProvider {
     private final Map<Entry, CgStateMap<JsonElement>> pending = new IdentityHashMap<>();
     /** What had focus on each page when it was hidden. */
     private final Map<Entry, UIElement> focus = new IdentityHashMap<>();
-    private final Map<String, Navigator> nested = new java.util.HashMap<>();
+    private final Map<String, Navigator> nested = new HashMap<>();
     private final Object start;
     private final UIElement pageLayer = new UIElement();
     private final UIElement dialogLayer = new UIElement();
@@ -460,12 +462,12 @@ public final class Navigator extends UIElement implements DataProvider {
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Entry entry && java.util.Objects.equals(route, entry.route);
+            return other instanceof Entry entry && Objects.equals(route, entry.route);
         }
 
         @Override
         public int hashCode() {
-            return java.util.Objects.hashCode(route);
+            return Objects.hashCode(route);
         }
     }
 

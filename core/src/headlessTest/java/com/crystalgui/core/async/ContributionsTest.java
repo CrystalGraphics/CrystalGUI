@@ -7,6 +7,7 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import com.crystalgui.core.dispose.Disposable;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -91,7 +92,7 @@ public class ContributionsTest {
         int[] builds = {0};
         Contributions.Index<Map<String, Kind>> byId = kinds.index(entries -> {
             builds[0]++;
-            Map<String, Kind> map = new java.util.HashMap<>();
+            Map<String, Kind> map = new HashMap<>();
             for (Contributions.Entry<Kind> entry : entries) map.put(entry.item().id(), entry.item());
             return map;
         });

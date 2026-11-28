@@ -1,5 +1,6 @@
 package com.crystalgui.core.settings;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -46,7 +47,7 @@ public final class SettingsCategory {
     }
 
     /** Declared at start-up, read by every document: guarded by its own monitor. */
-    private static final Map<String, SettingsCategory> BY_PATH = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+    private static final Map<String, SettingsCategory> BY_PATH = Collections.synchronizedMap(new LinkedHashMap<>());
 
     private final String path;
     private final String title;

@@ -3,6 +3,7 @@ package com.crystalgui.core.notify;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgraphics.job.CgHostThread;
 
+import java.util.Map;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -33,13 +34,13 @@ public class NotifyTest {
         notifications = new NotificationService();
         NotificationService.install(notifications, () -> notifications, () -> null);
         notifications.resetForTesting();
-        Preferences.update(p -> p.withAll(java.util.Map.of()));
+        Preferences.update(p -> p.withAll(Map.of()));
     }
 
     @After
     public void tearDown() {
         notifications.resetForTesting();
-        Preferences.update(p -> p.withAll(java.util.Map.of()));
+        Preferences.update(p -> p.withAll(Map.of()));
     }
 
     private StatusBarEntryAccessor add(String name, String text) {

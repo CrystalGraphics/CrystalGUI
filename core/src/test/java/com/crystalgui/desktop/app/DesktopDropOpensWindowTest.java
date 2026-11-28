@@ -6,6 +6,7 @@ import com.crystalgui.application.AppContext;
 
 import static org.junit.Assert.assertEquals;
 
+import com.crystalgui.fs.client.WorkspaceClient;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -133,7 +134,7 @@ public class DesktopDropOpensWindowTest extends UiDocumentTestBase {
 
     @Test
     public void aDragReleasedOnTheBareDesktopOpensItsFileInAWindowOfTheSameApplication() {
-        desktop.applications().launch(kind, (com.crystalgui.fs.client.WorkspaceClient) null);
+        desktop.applications().launch(kind, (WorkspaceClient) null);
         settle();
         assertEquals("nothing opened before", 0, OPENED.size());
         Box box = documents.get(0).active().box();

@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import com.crystalgui.core.command.Commands;
 import java.nio.charset.StandardCharsets;
 
 import com.crystalgui.app.uibuilder.canvas.UIBuilderView;
@@ -323,7 +324,7 @@ public class BuilderNavigationTest extends UiDocumentTestBase {
     }
 
     private void run(String commandId) {
-        assertTrue(commandId + " did not run", com.crystalgui.core.command.Commands.process()
+        assertTrue(commandId + " did not run", Commands.process()
                 .run(commandId, com.crystalgui.core.command.CommandContext.of(editor.surface())));
         document.update(W, H);
     }

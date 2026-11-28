@@ -12,11 +12,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * The desktop's baseline: what a user feels on it, measured the same way every time, so a change to how the desktop
@@ -337,9 +340,9 @@ public final class DesktopBaselineProbe {
         long from = s.worstFrom, to = s.worstTo;
         long epochMillis = System.currentTimeMillis() - (System.nanoTime() - from) / 1_000_000L;
         out.add(String.format(Locale.ROOT, "  longest stretch without a new picture, %.1f ms, from %s; what ran in it:",
-                (to - from) / 1e6, java.time.Instant.ofEpochMilli(epochMillis)));
-        java.util.Map<String, Long> byZone = new java.util.TreeMap<>();
-        java.util.Map<String, Long> byThread = new java.util.TreeMap<>();
+                (to - from) / 1e6, Instant.ofEpochMilli(epochMillis)));
+        Map<String, Long> byZone = new TreeMap<>();
+        Map<String, Long> byThread = new TreeMap<>();
         for (CgTraceSnapshot.ZoneView zone : snapshot.zones()) {
             if (zone.depth() > 1) continue;
             long end = zone.isOpen() ? to : zone.endNanos();

@@ -4,6 +4,7 @@ import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.async.UiThread;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.ui.dom.UIDocument;
+import java.util.function.Supplier;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -44,7 +45,7 @@ public class InlineDocumentTest {
     }
 
     /** Runs {@code work} as a task of the shell's sequence, on a pool thread, and answers what it answered. */
-    private <T> T onShell(java.util.function.Supplier<T> work) {
+    private <T> T onShell(Supplier<T> work) {
         CompletableFuture<T> done = new CompletableFuture<>();
         shell.execute(() -> {
             try {

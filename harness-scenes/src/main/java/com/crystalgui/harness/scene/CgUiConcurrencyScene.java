@@ -5,6 +5,7 @@ import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.HarnessThemes;
 import com.crystalgraphics.render.stage.CgRenderStage;
+import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.theme.ThemeRegistry;
@@ -243,7 +244,7 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
         }
 
         @Override
-        public void paint(com.crystalgui.render.CgUiPaintContext ctx) {
+        public void paint(CgUiPaintContext ctx) {
             inner.paint(ctx);
         }
 

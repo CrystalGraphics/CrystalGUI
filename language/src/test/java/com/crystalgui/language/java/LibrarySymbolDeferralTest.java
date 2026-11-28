@@ -2,7 +2,6 @@ package com.crystalgui.language.java;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgui.core.async.JobScheduler;
-import com.crystalgui.core.signal.Connection;
 import com.crystalgui.fs.Resource;
 import com.crystalgui.core.dispose.Disposable;
 import com.crystalgui.fs.client.ContentProvider;

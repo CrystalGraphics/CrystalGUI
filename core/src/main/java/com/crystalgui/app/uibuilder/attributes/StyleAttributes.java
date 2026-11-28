@@ -30,7 +30,8 @@ import com.crystalgui.ui.dom.UIElement;
  * An element's inline style, as something Copy Attributes can pick up.
  *
  * <pre>{@code
- * AttributeClipboard.put(new StyleAttributes(node).copyAttributes());
+ * AttributeClip clip = AttributeClip.of(new StyleAttributes(node).copyAttributes());
+ * if (clip != null) UiClipboard.process().put(TransferData.of(clip));
  * new StyleAttributes(target).applyAsEdit(document, chosen);
  * }</pre>
  *

@@ -33,7 +33,7 @@ import com.crystalgui.app.screens.InventoryScreen;
 import com.crystalgui.screen.CgUiScreen;
 
 /**
- * {@code crystalgui:inventory}: GS3-GS5's gate on a client. The player's inventory is filled, vanilla's inventory
+ * {@code crystalgui:inventory}: The inventory's gate on a client. The player's inventory is filled, vanilla's inventory
  * screen and ours are photographed in turn and compared pixel for pixel over the panel, ours on its first frame too;
  * vanilla's gestures are played on ours and each checked against what the server answers; then each screen's frame
  * cost is compared, filled and with every slot glinting.
@@ -213,7 +213,7 @@ public final class InventoryTest extends CgGauntletController {
         since = clock;
     }
 
-    // ── Cost (GS5) ─────────────────────────────────────────────────────────────────────────────────
+    // ── Cost ───────────────────────────────────────────────────────────────────────────────────────
 
     // The next round's screen, closing the last's; after a cost's last round its verdict, then the glinting cost
     private void nextRound() {
@@ -327,7 +327,7 @@ public final class InventoryTest extends CgGauntletController {
 
     // ── Gestures ───────────────────────────────────────────────────────────────────────────────────
 
-    /** GS6D's gestures, as a player plays them on vanilla's screen, menu indices: 36 the hotbar's first, 9 the main rows'. */
+    /** The container gestures, as a player plays them on vanilla's screen, menu indices: 36 the hotbar's first, 9 the main rows'. */
     private void script() {
         gestures.add("pickup", m -> m.carried().count() == 64 && m.slot(36).stack().isEmpty(),
                 "64 cobblestone on the pointer", d -> click(d, 36, 0));

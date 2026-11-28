@@ -7,8 +7,8 @@ import com.crystalgui.widget.config.ConfigControl;
 import com.crystalgui.widget.config.ConfigControls;
 import com.crystalgui.widget.graph.GraphNode;
 
+import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
-import java.util.EnumMap;
 import java.util.Map;
 
 /**
@@ -55,7 +55,7 @@ public final class NodeFieldWidgets {
         ConfigControl create(NodeField field, Property<String> stored);
     }
 
-    private static final Map<NodeField.Kind, Factory> FACTORIES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<NodeField.Kind, Factory> FACTORIES = new ConcurrentHashMap<>();
 
     static {
         FACTORIES.put(NodeField.Kind.ENUM, (field, stored) -> ConfigControls.bound(

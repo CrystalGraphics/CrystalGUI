@@ -392,11 +392,6 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
     }
 
     /**
-     * Waits for the frame being recorded, stops the document's thread, gives the document back, then closes the view,
-     * freeing what its frames drew with: after it returns nothing of the document runs. The document is not touched;
-     * dispose it first, through {@link #run}. Render thread; idempotent.
-     */
-    /**
      * The thread running this document's work now, or null when it is idle or runs on the host's thread: what a hang
      * report takes the stack of. Any thread.
      */
@@ -419,7 +414,7 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
      * Hears each exception a task sent to the document lets escape, on its thread: a sequence's task, or work an
      * inline document's host runs in {@link #drain} or a frame. A failed frame reaches {@link Content#failed} instead.
      */
-    public void onFault(java.util.function.Consumer<Throwable> listener) {
+    public void onFault(Consumer<Throwable> listener) {
         thread.onFault(listener);
     }
 
@@ -457,6 +452,11 @@ public final class CgUiViewport implements CgSystemInput.Mouse, CgSystemInput.Ke
         if (sequence != null) sequence.abandon();
     }
 
+    /**
+     * Waits for the frame being recorded, stops the document's thread, gives the document back, then closes the view,
+     * freeing what its frames drew with: after it returns nothing of the document runs. The document is not touched;
+     * dispose it first, through {@link #run}. Render thread; idempotent.
+     */
     public void close() {
         if (closed) return;
         closed = true;

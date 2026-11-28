@@ -7,7 +7,6 @@ import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.notify.Notification;
 import com.crystalgui.core.notify.NotificationEvent;
-import com.crystalgui.core.notify.Notifications;
 import com.crystalgui.core.notify.NotificationService;
 
 /**

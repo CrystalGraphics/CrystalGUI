@@ -32,7 +32,7 @@ import com.crystalgui.widget.game.PictureView;
  *
  * <p>Each slot has the id {@link #slotId} of its index in vanilla's {@code InventoryMenu}: 0 result, 1-4 crafting,
  * 5-8 armour (head first), 9-35 main, 36-44 hotbar, 45 offhand. The player's model follows the pointer in an {@link EntityView}
- * (GS4) into {@link #PLAYER_VIEW}; the recipe book's button is not drawn.</p>
+ * into {@link #PLAYER_VIEW}; the recipe book's button is not drawn.</p>
  */
 public final class InventoryScreen {
 

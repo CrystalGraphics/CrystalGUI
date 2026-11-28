@@ -1,6 +1,8 @@
 package com.crystalgui.widget.game;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -11,6 +13,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 
+import java.util.WeakHashMap;
 import javax.annotation.Nullable;
 
 import org.joml.Vector4f;
@@ -93,7 +96,7 @@ public final class ContainerSlots {
     /** Names already reported as no slot of their container. */
     private final Set<String> reported = new HashSet<>();
     /** Each application's slots, by its document: what the host's container screen reads. */
-    private static final Map<UIDocument, ContainerSlots> BY_DOCUMENT = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final Map<UIDocument, ContainerSlots> BY_DOCUMENT = Collections.synchronizedMap(new WeakHashMap<>());
     /** The document whose pointer and keys it listens to, and how many of its slots are there. */
     @Nullable
     private UIDocument listening;
@@ -181,7 +184,7 @@ public final class ContainerSlots {
         CgContainers.Menu now = menu;
         int count = now == null ? 0 : now.slots().size();
         float[] out = new float[count * 2];
-        java.util.Arrays.fill(out, Float.NaN);
+        Arrays.fill(out, Float.NaN);
         for (Map.Entry<Integer, UIElement> e : slots.entrySet()) {
             Box at = e.getValue().box();
             if (at == null || e.getKey() >= count) continue;

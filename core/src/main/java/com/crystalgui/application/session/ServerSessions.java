@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 import org.apache.logging.log4j.Logger;
@@ -211,7 +212,7 @@ final class ServerSessions {
         }
         handler.call(session, new CgStateMap<>(CgPlainOps.INSTANCE, named.payload()), new AppSession.Reply() {
             @Override
-            public void ok(java.util.function.Consumer<CgStateMap<Object>> payload) {
+            public void ok(Consumer<CgStateMap<Object>> payload) {
                 CgStateMap<Object> out = new CgStateMap<>(CgPlainOps.INSTANCE);
                 payload.accept(out);
                 reply.ok(out.encode());

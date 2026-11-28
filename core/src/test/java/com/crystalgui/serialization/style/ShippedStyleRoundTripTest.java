@@ -10,7 +10,6 @@ import org.junit.Test;
 
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.style.property.StyleProperty;
-import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;

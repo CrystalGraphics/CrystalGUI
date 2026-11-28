@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import com.crystalgui.core.command.Commands;
 import java.util.List;
 
 import org.junit.After;
@@ -159,7 +160,7 @@ public class SelectToolTest {
         frame();
         surface.selection().selectOnly(a);
 
-        com.crystalgui.core.command.Commands.process().run(SurfaceCommands.DELETE,
+        Commands.process().run(SurfaceCommands.DELETE,
                 com.crystalgui.core.command.CommandContext.of(surface));
 
         assertTrue(surface.selection().isEmpty());

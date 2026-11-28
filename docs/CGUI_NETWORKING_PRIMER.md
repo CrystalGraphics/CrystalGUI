@@ -2,15 +2,15 @@
 
 > **For** anyone about to touch `net/`, `fs/` or a loader's networking who wants the words before the code:
 > intuitive first, precise second. The reference form is `CGUI_SERVER_AND_SERIALIZATION.md`; the worked example is
-> `com.crystalgui.app.machine` (`./gradlew :core:runExample`).
+> `com.crystalgui.app.machine` (`MachineExampleTest` runs it).
 
 ## 0. The one idea
 
 A dedicated server has no OpenGL, fonts or textures, but it is the only place that knows what is true. So:
 
-- The **server** builds a tree of ordinary widgets and **describes** it.
-- The **client** rebuilds the description into its own tree and **draws** it.
-- From then on the two talk about elements **by number**, and neither sends a picture.
+- The **server** keeps the state and builds no UI; it sends only what changed, and only to who is watching.
+- The **client** builds the UI itself, from its own code or the server's `.cgui` files, and reads that state.
+- What a player does goes back as a **request** on the state, which the server checks. Neither side sends a picture.
 
 ## 1. The five words, before anything else
 

@@ -3,6 +3,7 @@ package com.crystalgui.application;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.util.function.Consumer;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -95,7 +96,7 @@ public class InstanceLifeTest {
         }
     }
 
-    private ApplicationKind kind(String id, java.util.function.Consumer<ApplicationKind.Builder> more) {
+    private ApplicationKind kind(String id, Consumer<ApplicationKind.Builder> more) {
         ApplicationKind.Builder b = ApplicationKind.define(id).title(id)
                 .routes(r -> r.page("list", a -> new Form()).page("detail", a -> new Form()))
                 .start(LIST).launch(Told::new);

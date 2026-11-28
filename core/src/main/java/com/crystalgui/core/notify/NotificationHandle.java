@@ -1,6 +1,5 @@
 package com.crystalgui.core.notify;
 
-import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.signal.Signal;
 
 /**
