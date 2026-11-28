@@ -259,7 +259,8 @@ public final class ClientSessions {
         ticking.add(s);
         Presentation as = Presentation.valueOf(open.as());
         here.host().execute(() -> {
-            Application app = applications.open(kind, here.workspace(), as);
+            // THE SERVER OPENED IT: built here, never asked again
+            Application app = applications.openHere(kind, here.workspace(), as);
             if (app == null) {
                 end(s, CloseReason.CLIENT, true);
                 failAsk(open.asked(), CloseReason.CLIENT.name(), kind.id() + " did not open");

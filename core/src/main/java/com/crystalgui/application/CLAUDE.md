@@ -48,6 +48,10 @@ constants on the client: `app.call(name, p -> ...)` is answered by `KIND.onCall(
 `app.notify` heard by `KIND.onNotify`; an unhandled name is refused (`app/unhandled`) and logged once on each side.
 `KIND.notifyUser(player, severity, key, args).at(route)` is a toast with no session open, whose action asks to open it.
 
+- **Every launch of a kind holding state asks its server**: the launcher, a pin, a key and a restored session go
+  through `ApplicationRegistry.start`, which sends the ask (`launchLater` answers once the server has opened it); with
+  no server it is refused, by name. `openHere` alone builds one without asking: `ClientSessions` at the server's open,
+  and a preview with no server.
 - **The server half is the kind's**: `.server(kind -> ...)` registers its handlers (`onAsk`, `onCall`, its types'
   `onCommand`), and `ApplicationKind.serve()` runs it once a process. Common init serves every kind a plug-in lists and
   `AppTestRig` its own kinds, so a mod calls nothing; a kind no plug-in lists (the bank, which a client must build from

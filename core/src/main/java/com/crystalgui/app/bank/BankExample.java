@@ -25,6 +25,7 @@ import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationRegistry;
+import com.crystalgui.application.Presentation;
 import com.crystalgui.fs.client.WorkspaceClient;
 
 /**
@@ -112,7 +113,8 @@ public final class BankExample {
             registry.install(APP);
             kind = APP;
         }
-        Application app = registry.launch(kind, workspace);
+        // NO SERVER TO ASK: built here, its account given by hand
+        Application app = registry.openHere(kind, workspace, Presentation.WINDOW);
         AppContext context = app == null ? null : registry.contextOf(app);
         if (context != null) context.state(ACCOUNT_KEY).fixture(FIXTURE);
         return app;

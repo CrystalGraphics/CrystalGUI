@@ -337,7 +337,7 @@ public final class ApplicationRegistry {
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open) {
-        return start(kind, workspace, storage, cacheRoot, open, null, null);
+        return start(kind, workspace, storage, cacheRoot, open, null, null, false);
     }
 
     /**
@@ -365,7 +365,7 @@ public final class ApplicationRegistry {
             return answer;
         }
         int sent = buildsSent;
-        Application now = start(kind, workspace, storage, runtime.cacheRoot(), List.of(), null, answer);
+        Application now = start(kind, workspace, storage, runtime.cacheRoot(), List.of(), null, answer, false);
         // answered here unless its build went out
         if (buildsSent == sent) answer.resolve(now);
         return answer;
@@ -388,17 +388,42 @@ public final class ApplicationRegistry {
                     + "Call useStorage(installation) first.", kind.id());
             return null;
         }
-        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null);
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null, false);
+    }
+
+    /**
+     * Builds {@code kind} on this client without asking its server: the client's half of a session the server opened,
+     * or a preview with no server (its states then given by hand, {@code Replica.fixture}). Every other launch of a kind
+     * holding state asks the server, which opens it through the kind's {@code onAsk}.
+     *
+     * <pre>{@code
+     * Application app = applications.openHere(Bank.KIND, null, Presentation.WINDOW);
+     * applications.contextOf(app).state(Bank.ACCOUNT).fixture(Map.of("gold", 40));
+     * }</pre>
+     */
+    @Nullable
+    public Application openHere(ApplicationKind kind, @Nullable WorkspaceClient workspace, Presentation as) {
+        requireListed(kind);
+        CgConfigStorage storage = runtime.config();
+        if (storage == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not opened: the runtime has nowhere to write. "
+                    + "Call useStorage(installation) first.", kind.id());
+            return null;
+        }
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null, true);
     }
 
     /** Builds {@link #launchLater} has sent to their own thread, counted. */
     private int buildsSent;
 
-    /** Every launch: refused or brought forward here, built on its document, finished here. {@code later} builds without waiting. */
+    /**
+     * Every launch: refused or brought forward here, asked of the server, or built on its document and finished here.
+     * {@code later} builds without waiting; {@code here} builds a kind holding state without asking.
+     */
     @Nullable
     private Application start(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open, @Nullable Presentation as,
-                              @Nullable CgPendingReply<Application> later) {
+                              @Nullable CgPendingReply<Application> later, boolean here) {
         requireListed(kind);
         if (kind.isSingleInstance()) {
             Application already = firstRunning(kind);
@@ -410,6 +435,9 @@ public final class ApplicationRegistry {
                 return already;
             }
         }
+        // ITS STATE IS THE SERVER'S, however it was launched (a launcher, a pin, a key, a restored session): built here
+        // only once the server opens it, or it waits on a state that never comes
+        if (!here && !kind.states().isEmpty()) return ask(kind, as, later);
         if (kind.requiresConnection() && workspace == null) {
             if (refusedForNoServer.add(kind.id())) {
                 CrystalGuiCore.LOGGER.warn("[cgui] '{}' needs a server and there is none; it was not launched.",
@@ -469,6 +497,33 @@ public final class ApplicationRegistry {
             return failed(kind, as, failed, madeContext[0], madeClient[0], document);
         }
         return finish(kind, application, document, madeContext[0], madeClient[0], open, as, launching);
+    }
+
+    /**
+     * Asks the server to open {@code kind}, a kind holding state: {@code later} answered with the application once the
+     * server has opened it, or null when it refused or there is no server to ask. Answers null now either way.
+     */
+    @Nullable
+    private Application ask(ApplicationKind kind, @Nullable Presentation as, @Nullable CgPendingReply<Application> later) {
+        CgProtocolConnection<Object> connection = ClientSessions.connectionOf(runtime);
+        if (connection == null) {
+            if (refusedForNoServer.add(kind.id())) {
+                CrystalGuiCore.LOGGER.warn("[cgui] '{}' shows the server's state and there is no server to ask; it was not "
+                        + "opened.", kind.id());
+            }
+            return null;
+        }
+        Presentation where = as != null ? as : kind.presents();
+        if (later != null) buildsSent++;
+        runtime.clientThread().execute(() -> ClientSessions.of(connection).ask(kind, "", where)
+                .then(app -> {
+                    if (later != null) later.resolve(app);
+                })
+                .onError(error -> {
+                    CrystalGuiCore.LOGGER.info("[cgui] the server did not open '{}': {}", kind.id(), error);
+                    if (later != null) later.resolve(null);
+                }));
+        return null;
     }
 
     /** Its host shows its loading view while a state its kind holds has not arrived: read on its own thread. */
@@ -664,6 +719,8 @@ public final class ApplicationRegistry {
         onApplication(application, application::hidden);
         if (document != null) document.suspend(true);
         writeDown(application, null);
+        // what lists it (a taskbar's button for a screen put away) follows
+        onDidChange.emit();
     }
 
     /**
@@ -684,6 +741,7 @@ public final class ApplicationRegistry {
             if (stale) resetNow(application, context);
             application.shown();
         });
+        onDidChange.emit();
     }
 
     /** Puts {@code application} back where a fresh instance starts. The host's thread. */

@@ -56,6 +56,22 @@ public class MachineExampleTest {
     }
 
     @Test
+    public void itsLoadingViewGoesOnceItsStatesArrive() {
+        Application app = open(0, "");
+        rig.tick(10);
+        assertFalse("the machine and its log window arrived", rig.client(0).loading(app));
+    }
+
+    @Test
+    public void aLauncherLaunchAsksTheServer() {
+        Application[] launched = {null};
+        rig.client(0).runtime().applications().launchLater(MachineExample.KIND, null).then(app -> launched[0] = app);
+        rig.tick(10);
+        assertNotNull("the server opened it, and the launch heard", launched[0]);
+        assertFalse("its states arrived", rig.client(0).loading(launched[0]));
+    }
+
+    @Test
     public void itsSettingsAreEditedWhereTheyAreShown() {
         Application app = open(0, "");
         MainPage main = page(0, app, "machine-main");

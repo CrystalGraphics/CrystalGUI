@@ -3350,6 +3350,7 @@ com/crystalgui/application/ApplicationRegistry
   method public open (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/application/Application;
   method public open (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;)Lcom/crystalgui/application/Application;
   method public openDropped (Lcom/crystalgui/application/Application;Ljava/util/List;)V
+  method public openHere (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/Application;
   method public primary ()Lcom/crystalgui/application/ApplicationKind;
   method public recordFault (Ljava/lang/String;J)I
   method public reset (Lcom/crystalgui/application/Application;)V
@@ -8607,6 +8608,11 @@ com/crystalgui/gauntlet/DesktopTest
 com/crystalgui/gauntlet/GameGalleryTest
   access public,final
   extends com/crystalgui/gauntlet/DesktopRun
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
+com/crystalgui/gauntlet/HostSwitchTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
   field public,static,final ID Ljava/lang/String;
   method public <init> ()V
 com/crystalgui/gauntlet/InventoryTest

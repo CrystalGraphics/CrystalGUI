@@ -7,6 +7,7 @@ import com.crystalgraphics.storage.config.CgInMemoryConfigStorage;
 import com.crystalgui.application.Application;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.Presentation;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.LoadingMark;
 import com.crystalgui.desktop.window.WindowFrame;
@@ -219,7 +220,8 @@ public class LoadingWindowTest extends UiDocumentTestBase {
         ApplicationKind waiting = ApplicationKind.define("test:waiting").title("Waiting").multiInstance().state(PET)
                 .content(app -> new UIElement()).build();
         desktop.applications().install(waiting);
-        Application app = desktop.applications().launch(waiting, null);
+        // AS A SESSION THE SERVER OPENED BUILDS IT, before its state has arrived
+        Application app = desktop.applications().openHere(waiting, null, Presentation.WINDOW);
         frames(2);
         WindowFrame window = desktop.windowManager().registry().windows().get(0);
         assertTrue("no loading view while its state has not arrived", hasChild(window, LoadingMark.VIEW_CLASS));
