@@ -14,6 +14,7 @@ import org.junit.Test;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UIElementRegistry;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -143,5 +144,16 @@ public class TemplateInstanceTest {
         } catch (UiTemplateException expected) {
             assertTrue(expected.getMessage(), expected.getMessage().contains("nobody"));
         }
+    }
+
+    @Test
+    public void anOverrideLeavesTheKeysItDoesNotNameAlone() {
+        UIElementRegistry.bootstrap();
+        String document = "{\"cgui\": 1, \"root\": { \"kind\": \"slider\", \"id\": \"knob\","
+                + " \"state\": { \"min\": 10, \"max\": 20, \"value\": 12 } } }";
+        Slider knob = (Slider) UiTemplates.parse(document, "test:override-patch").inflate(Map.of("", Map.of("value", 15.0)));
+        assertEquals(10f, knob.getMin(), 0f);
+        assertEquals(20f, knob.getMax(), 0f);
+        assertEquals(15f, knob.getValue(), 0f);
     }
 }

@@ -34,6 +34,7 @@ final class TemplateOverrides {
             throw new UiTemplateException(template.origin(), null,
                     "<" + target.tagName() + "> carries no state, so there is nothing to override on it");
         }
-        contract.read(target, new CgStateMap<>(CgJsonOps.INSTANCE, state));
+        // An override names some keys; the template's own state holds the rest.
+        contract.patch(target, new CgStateMap<>(CgJsonOps.INSTANCE, state));
     }
 }

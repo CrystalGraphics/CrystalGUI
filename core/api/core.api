@@ -13862,6 +13862,7 @@ com/crystalgui/ui/contract/WidgetContract
   method public eventKinds ()Ljava/util/Set;
   method public events ()Ljava/util/List;
   method public name ()Ljava/lang/String;
+  method public patch (Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public primary ()Lcom/crystalgui/ui/contract/State;
   method public read (Ljava/lang/Object;Lcom/crystalgraphics/serialization/CgStateMap;)V
   method public reportsAnything ()Z

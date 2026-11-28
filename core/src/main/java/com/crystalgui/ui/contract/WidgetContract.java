@@ -181,9 +181,24 @@ public final class WidgetContract<W> implements NodeContract {
         for (State<W, ?> slot : states) slot.write(widget, out);
     }
 
-    /** Applies every slot, <b>in declaration order</b>, which for several widgets is load-bearing. */
+    /**
+     * Applies every slot, <b>in declaration order</b>, which for several widgets is load-bearing. A key {@code in}
+     * lacks takes its slot's fallback: {@code in} is the widget's whole state, as {@link #write} wrote it.
+     */
     public <T> void read(W widget, CgStateMap<T> in) {
         for (State<W, ?> slot : states) slot.apply(widget, in);
+    }
+
+    /**
+     * Applies only the slots {@code in} names, in declaration order, leaving the rest as they are: a partial state, such
+     * as a template instance's override.
+     *
+     * <pre>{@code
+     * Slider.CONTRACT.patch(slider, new CgStateMap<>(CgJsonOps.INSTANCE, json("{\"value\": 15}")));   // min, max kept
+     * }</pre>
+     */
+    public <T> void patch(W widget, CgStateMap<T> in) {
+        for (State<W, ?> slot : states) if (in.getRaw(slot.key()) != null) slot.apply(widget, in);
     }
 
     // ── Events ───────────────────────────────────────────────────────────────
