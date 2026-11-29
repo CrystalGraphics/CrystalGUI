@@ -1,0 +1,316 @@
+/* The bank. Colours are #RRGGBBAA. The window's own frosted glass shows behind the page. */
+
+.page {
+    width: 100%;
+    height: 100%;
+    gap: 18px;
+    padding: 20px;
+    background: #161a23d9;
+    color: #f3f5fa;
+    font-family: "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";
+}
+.page text {
+    font-size: 15px;
+}
+.page .caption {
+    font-size: 14px;
+    color: #b4bccb;
+}
+
+/* An ingot and a number */
+.gold-amount {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+.ingot {
+    width: 32px;
+    height: 32px;
+}
+.page .number {
+    font-family: "crystalgui:ui/fonts/MinecraftRegular.otf";
+    height: 32px;
+    font-size: 32px;
+    color: #ffffff;
+}
+
+/* Where the gold is: two equal places */
+.places {
+    flex-direction: row;
+    gap: 12px;
+}
+.place {
+    flex-grow: 1;
+    width: 0;
+    gap: 12px;
+    padding: 14px 16px 16px;
+    border-radius: 14px;
+    border: 1px solid #ffffff1f;
+    background: #ffffff0d;
+}
+.place.bank {
+    border: 1px solid #ffd25759;
+    background: linear-gradient(160deg, #ffd2573d, #ffd2570f);
+}
+.place.bank .caption {
+    color: #ffe29a;
+}
+.place.bank .number {
+    color: #ffd257;
+}
+
+/* How much to move, and which way */
+.move-gold {
+    gap: 18px;
+}
+.asking {
+    gap: 8px;
+}
+.amount {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-family: "crystalgui:ui/fonts/MinecraftRegular.otf";
+    font-size: 24px;
+    color: #ffffff;
+    background: #00000052;
+    border: 1px solid #ffffff33;
+    outline: none;
+    transition: border-color 0.16s;
+}
+.amount:focus {
+    border-color: #ffd257;
+}
+.page .message {
+    min-height: 20px;
+    font-size: 14px;
+    color: #98a1b3;
+}
+.page .message.yes {
+    color: #8fe3a8;
+}
+.page .message.no {
+    color: #ff9f94;
+}
+.buttons {
+    flex-direction: row;
+    gap: 12px;
+}
+.action {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    width: 0;
+    height: 48px;
+    padding: 0;
+    border-radius: 12px;
+    border: 1px solid #ffffff40;
+    color: #f3f5fa;
+    background: #ffffff1a;
+    transition: background-color 0.16s, color 0.16s, border-color 0.16s, transform 0.1s;
+}
+.action::part(label) {
+    font-size: 16px;
+}
+.action:hover {
+    background: #ffffff2e;
+}
+.action:active {
+    transform: scale(0.98);
+}
+#deposit {
+    color: #2b1d02;
+    background: #ffd257;
+    border: 1px solid #ffe59b;
+}
+#deposit:hover {
+    background: #ffdf82;
+}
+#withdraw:disabled, #deposit:disabled {
+    color: #f3f5fa66;
+    background: #ffffff0d;
+    border: 1px solid #ffffff1a;
+    transform: scale(1);
+}
+#withdraw::part(pre-icon) {
+    width: 18px;
+    height: 18px;
+    margin-right: 9px;
+    overlay: icon("bank:arrow-left");
+}
+#deposit::part(post-icon) {
+    width: 18px;
+    height: 18px;
+    margin-left: 9px;
+    overlay: icon("bank:arrow-right");
+}
+
+/* The gold pile */
+.vault {
+    height: 176px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid #ffffff1f;
+    background: radial-gradient(circle, #ffd25730, #ffd25700 70%);
+}
+.pile {
+    width: 100%;
+    height: 100%;
+}
+.block {
+    width: 96px;
+    height: 96px;
+}
+
+/* The two tabs */
+.tabs {
+    gap: 18px;
+}
+.tabs .__strip__ {
+    padding: 4px;
+    border-radius: 12px;
+    background: #00000047;
+}
+.tabs .__strip-bar__ {
+    display: none;      /* two tabs always fit */
+}
+.tabs .__panes__ {
+    background: none;
+    background-color: transparent;
+}
+.tabs tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 7px;
+    border-width: 0px;
+    border-radius: 9px;
+    color: #b4bccb;
+    background: #ffffff00;
+    transition: background-color 0.16s;
+}
+.tabs tab::part(label) {
+    font-size: 15px;
+}
+.tabs tab:hover {
+    background: #ffffff14;
+}
+.tabs tab:checked {
+    color: #ffffff;
+    background: #ffffff26;
+}
+
+/* History */
+.history {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+.rows {
+    width: 100%;
+    height: 0;
+    flex-grow: 1;
+}
+.entry {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding: 12px 10px;
+    border-width: 0px;
+    border-bottom: 1px solid #ffffff1a;
+    border-radius: 0px;
+    color: #f3f5fa;
+    background: #ffffff00;
+    transition: background-color 0.16s;
+}
+.entry:hover {
+    background: #ffffff14;
+}
+.entry::part(label) {
+    display: none;
+}
+.entry .inside {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+.entry .arrow {
+    width: 18px;
+    height: 18px;
+    color: #98a1b3;
+    overlay: icon("bank:arrow-left");
+}
+.entry.to-bank .arrow {
+    color: #ffd257;
+    overlay: icon("bank:arrow-right");
+}
+.entry .words {
+    flex-grow: 1;
+    gap: 2px;
+}
+.entry .where {
+    font-size: 13px;
+    color: #98a1b3;
+}
+.entry .gold-amount {
+    gap: 8px;
+}
+.entry .ingot {
+    width: 16px;
+    height: 16px;
+}
+.entry .gold-amount .number {
+    height: 16px;
+    font-size: 16px;
+}
+.page .nothing {
+    padding: 60px 30px;
+    text-align: center;
+    color: #98a1b3;
+}
+
+/* One transaction */
+.back {
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    padding: 7px 14px 7px 9px;
+    border-radius: 10px;
+    border: 1px solid #ffffff26;
+    color: #f3f5fa;
+    background: #ffffff0d;
+    transition: background-color 0.16s;
+}
+.back:hover {
+    background: #ffffff26;
+}
+.back::part(label) {
+    font-size: 15px;
+}
+.back::part(pre-icon) {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+    overlay: icon("bank:chevron-left");
+}
+.moved {
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0 12px;
+}
+.moved .ingot {
+    width: 48px;
+    height: 48px;
+}
+.moved .gold-amount .number {
+    height: 48px;
+    font-size: 48px;
+}
+
+.action:focus-visible, .tabs tab:focus-visible, .entry:focus-visible, .back:focus-visible, .pile:focus-visible {
+    outline: 2px solid #ffd257;
+    outline-offset: -2px;
+}

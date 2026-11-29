@@ -125,6 +125,15 @@ legacyForge?.apply {
                 sourceSet(project(":runtime:mc:forge-stubs").extensions.getByType<SourceSetContainer>()["lang"])
             }
         }
+        // -PcgExample=bank: the example mod examples/bank, a mod of its own
+        providers.gradleProperty("cgExample").orNull?.let { example ->
+            evaluationDependsOn(":examples")
+            val examples = project(":examples").extensions.getByType<SourceSetContainer>()
+            create(example) {
+                sourceSet(examples[example])
+                sourceSet(examples["${example}Forge"])
+            }
+        }
     }
 }
 

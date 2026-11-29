@@ -16,6 +16,7 @@ local source (`gradle/module_integration/composite.settings.gradle.kts`).
 | `taffy/` | The layout engine, vendored: a fork of `dev.vfyjxf:taffy:1.1.4` (MIT), our changes in `taffy/MODIFICATIONS.md`. The package stays `dev.vfyjxf.taffy`, relocated in the jar. Depends on nothing: its collections are `dev.vfyjxf.taffy.collection`. |
 | `gl-debug-harness/` | Submodule, Java 25. Takes CrystalGraphics and CrystalGUI's `core` as libraries; builds on its own from `local.properties`. |
 | `harness-scenes/` | CrystalGUI's harness scenes (`com.crystalgui.harness`), a `HarnessExtension` its build puts on `:gl-debug-harness:runHarness`. |
+| `examples/` | Example mods, one a folder (`examples/bank`), each a source set compiled at Java 8 against `core`'s Java 8 copy, with their tests in `examples/src/test`. In none of CrystalGUI's jars; `-PcgExample=<name>` runs one in Minecraft (`CGUI_BUILD.md`). |
 | `CrystalGraphics/` | The rendering backend (composite build). Consumed, never reimplemented. |
 | `runtime/mc/1710/` | The 1.7.10 node on RetroFuturaGradle, with no source: its dev run, `serverSmoke` and the thin jar. The `@Mod` is `forge-stubs`' `CrystalGUIForge`; everything starts from `core`'s lifecycle listeners. |
 | `runtime/mc/modern/` | Forge 1.13.2+, NeoForge 1.20.2+, Fabric 1.14.4+: a Stonecutter tree, a node per version (`:runtime:mc:modern:<branch>:<version>`). Holds no CrystalGUI code; each loader node compiles against its version's `common` and CrystalGraphics' node and builds a thin jar. Read `runtime/mc/modern/README.md` first. |

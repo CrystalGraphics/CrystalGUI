@@ -150,6 +150,14 @@ val stageDevResources = tasks.register<Sync>("stageDevResources") {
 val treeSitterJars: List<File> = rootProject.file("lib/tree-sitter").listFiles()
     ?.filter { it.name.endsWith(".jar") }?.sorted() ?: emptyList()
 
+// -PcgExample=<name>: the example mod examples/<name>, a mod of its own, as forge's mods{} block names it
+val example: String? = providers.gradleProperty("cgExample").orNull
+val exampleRoots: FileCollection = if (example == null) files() else {
+    evaluationDependsOn(":examples")
+    val examples = project(":examples").extensions.getByType<SourceSetContainer>()
+    files(examples.getByName(example).output, examples.getByName("${example}Forge").output)
+}
+
 val modClassesValue = (
     modClasses("crystalgui", listOf(devResourcesDir))
         + modClasses("crystalgui", mainSourceSet(project))
@@ -159,6 +167,7 @@ val modClassesValue = (
         // The language mod's own entry classes and descriptors, which in `crystalgui` would have no
         // mods.toml naming them and be constructed by nobody.
         + modClasses("crystalgui_language", langDevRunRoots.files)
+        + (if (example == null) emptyList() else modClasses(example, exampleRoots.files))
         + modClasses("crystalgraphics", graphicsCommonDir)
         + modClasses("crystalgraphics", graphicsLoaderDir)
         // Its @Mod: one class for every Forge, in a module of its own.
@@ -180,6 +189,7 @@ tasks.matching {
     inputs.property("cgModClasses", modClassesValue)
     dependsOn(stageDevResources)
     dependsOn(langDevRunRoots)
+    dependsOn(exampleRoots)
     dependsOn(crystalGraphics.task("$graphicsCommonPath:classes"))
     dependsOn(crystalGraphics.task("$graphicsLoaderPath:classes"))
     dependsOn(crystalGraphics.task(":runtime:mc:forge-bootstrap:classes"))

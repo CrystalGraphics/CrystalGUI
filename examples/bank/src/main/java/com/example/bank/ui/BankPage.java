@@ -1,0 +1,23 @@
+package com.example.bank.ui;
+
+import com.crystalgraphics.net.object.CgNetObject;
+import com.crystalgui.application.AppContext;
+import com.crystalgui.application.state.Replica;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.layout.TabView;
+import com.example.bank.Bank;
+
+/** The bank's first page: its two tabs, over the player's account. */
+public final class BankPage extends UIElement {
+
+    public BankPage(AppContext app) {
+        addClass("page");
+        Replica<CgNetObject> account = app.state(Bank.ACCOUNT);
+
+        TabView tabs = new TabView();
+        tabs.addClass("tabs");
+        tabs.addTab(Text.of("bank.tab_bank")).content().append(new MoveGold(account));
+        tabs.addTab(Text.of("bank.tab_history")).content().append(new History(app, account));
+        append(tabs);
+    }
+}
