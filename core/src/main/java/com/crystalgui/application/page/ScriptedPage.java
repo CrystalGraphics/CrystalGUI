@@ -219,7 +219,7 @@ public final class ScriptedPage implements Page {
         UIElement node = element(id);
         if (node == null) throw new IllegalArgumentException("no element #" + id);
         switch (slot) {
-            case DocumentPage.DISABLED -> node.setEnabled(!Boolean.TRUE.equals(value));
+            case DocumentPage.DISABLED -> page.setDisabled(node, Boolean.TRUE.equals(value));
             case DocumentPage.VISIBLE -> node.setDisplayed(!Boolean.FALSE.equals(value));
             case DocumentPage.LABEL -> DocumentPage.labelOf(node, value == null ? "" : String.valueOf(value));
             default -> {
@@ -236,7 +236,7 @@ public final class ScriptedPage implements Page {
     public Object state(String key) {
         for (Replica<?> r : page.replicas()) {
             CgNetField<?> field = DocumentPage.fieldOf(r.type(), key);
-            if (field != null) return plain(r.value(field).get());
+            if (field != null) return plain(DocumentPage.structured(field.codec(), r.value(field).get()));
         }
         return null;
     }
@@ -273,7 +273,7 @@ public final class ScriptedPage implements Page {
             CgNetField<?> field = DocumentPage.fieldOf(r.type(), name);
             if (field == null) continue;
             Property<?> value = r.value(field);
-            held.add(value.changed.connect((was, now) -> invoke(handler, plain(now))));
+            held.add(value.changed.connect((was, now) -> invoke(handler, plain(DocumentPage.structured(field.codec(), now)))));
             return;
         }
         Property<Object> local = page.localValue(name);

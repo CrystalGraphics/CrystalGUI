@@ -20,6 +20,7 @@ import com.crystalgui.core.data.DataContext;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.nav.NavigationHistory;
+import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -107,6 +108,13 @@ public final class Navigator extends UIElement implements DataProvider {
             if (button == 3 && innermostBack()) event.stopPropagation();
             else if (button == 4 && innermostForward()) event.stopPropagation();
         }, false, true);
+        if (parent == null) {
+            whileConnected(() -> {
+                UIDocument document = document();
+                if (document != null) UiTemplates.installSheets(document, app.kind().sheets());
+                return () -> { };
+            });
+        }
         go(new Entry(start), false);
     }
 

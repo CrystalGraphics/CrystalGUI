@@ -1229,7 +1229,8 @@ scenemarker:occluded { opacity: 0.35; }
 - **A press is picked on the render thread** and reaches the tool a frame later; its drags and release follow it in order.
   `pick(x, y, answer)` asks the same of any point.
 - **Its level is made on first ask**; where pocket levels cannot exist (1.7.10, 1.13.2, a dedicated server) `level()`
-  throws with the reason and the view shows its scene alone. The harness runs it on a stand-in host.
+  throws with the reason and the view shows its scene alone. `SceneView.showsBlocks()` asks first, `pile.showsBlocks`
+  in a document; a structure named by id is left out there. The harness runs it on a stand-in host.
 - **Several views of one scene**: `new SceneView(editor.scene())`, each with its own camera. The view that made a scene
   ticks its clock.
 - The Game Gallery's Scenes page (`app.gamegallery.ScenesPage`) is the worked example and its checks: a guidebook tower

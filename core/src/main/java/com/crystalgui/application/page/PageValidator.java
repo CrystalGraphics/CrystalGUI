@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
  *
  * <ul>
  *   <li>Each problem names the document, the node ({@code #id}, else its kind and path) and what is wrong.</li>
- *   <li>A name is a state's key, a widget's id, a value a {@code set} in the kind's documents names, a value a
+ *   <li>A name is a state's key, a widget's id, a value a {@code set} or {@code call} in the kind's documents names, a value a
  *       {@code push}, {@code replace} or {@code dialog} gives the page, a row's value, {@code event} or {@code index}.</li>
  *   <li>Headless: it inflates documents and reads contracts, as a dedicated server can.</li>
  * </ul>
@@ -163,8 +163,8 @@ public final class PageValidator {
         for (UIElement child : node.children()) ids(child, into);
     }
 
-    /** {@code set('name', …)}'s names and each page's values from {@code push/replace/dialog('page', {…})}. */
-    private static void collect(UiTemplate.Live live, UIElement node, Set<String> locals, Map<String, Set<String>> routeValues) {
+    /** The names {@code set('name', …)} and {@code call(…, 'answer', 'refused')} set, and each page's values from {@code push/replace/dialog('page', {…})}. */
+    static void collect(UiTemplate.Live live, UIElement node, Set<String> locals, Map<String, Set<String>> routeValues) {
         JsonElement on = live.extras().get(node, DocumentExtras.ON);
         if (on != null && on.isJsonObject()) {
             for (Map.Entry<String, JsonElement> h : on.getAsJsonObject().entrySet()) {
@@ -176,13 +176,16 @@ public final class PageValidator {
                 }
                 for (Expr.Action a : actions) {
                     Object first = a.args().isEmpty() ? null : literal(a.args().get(0));
-                    if ((a.name().equals("set") || a.name().equals("call") && a.args().size() > 2) && first instanceof String) {
-                        if (a.name().equals("set")) locals.add((String) first);
-                        else if (literal(a.args().get(2)) instanceof String into) locals.add(into);
+                    if (a.name().equals("set") && first instanceof String name) locals.add(name);
+                    if (a.name().equals("call")) {
+                        int args = a.args().size();
+                        for (Expr into : a.args().subList(Math.min(2, args), Math.min(4, args))) {
+                            if (literal(into) instanceof String name) locals.add(name);
+                        }
                     }
                     if ((a.name().equals("push") || a.name().equals("replace") || a.name().equals("dialog"))
-                            && first instanceof String page && a.args().size() > 1 && literal(a.args().get(1)) instanceof Map<?, ?> m) {
-                        for (Object k : m.keySet()) routeValues.computeIfAbsent(page, p -> new HashSet<>()).add(String.valueOf(k));
+                            && first instanceof String page && a.args().size() > 1) {
+                        routeValues.computeIfAbsent(page, p -> new HashSet<>()).addAll(a.args().get(1).mapKeys());
                     }
                 }
             }

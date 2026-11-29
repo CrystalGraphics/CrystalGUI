@@ -563,7 +563,8 @@ public final class ClientSessions {
     private void showToast(ApplicationRuntime here, @Nullable ApplicationKind kind, CgStateMap<Object> payload) {
         Notification.Severity severity = payload.getEnum("s", Notification.Severity.class, Notification.Severity.INFO);
         List<String> args = payload.getList("a", in -> in.getString("v", ""));
-        String text = String.format(CgI18n.translate(payload.getString("k", ""), payload.getString("k", "")), args.toArray());
+        String key = payload.getString("k", ""), text = CgI18n.translate(key, key);
+        if (!args.isEmpty()) text = String.format(text, args.toArray());     // one taking no values is formatted already
         Notification shown = switch (severity) {
             case WARNING -> Notification.warning(text);
             case ERROR -> Notification.error(text);

@@ -52,7 +52,8 @@ CgUiImage.Icon fileIcon = FileIconTheme.getDefault().imageFor("Main.java", false
   the colour comes from the `.filetype-*` class it returns.
 - `overlay-tint` multiplies an icon's own colours.
 - `CgSvg.usesCurrentColor()` tells a chrome mark (drawn in `color`) from artwork (its own palette): `WindowIcon` puts a
-  tile under a mark and none under artwork.
+  tile under a mark and none under artwork. An application's icon may be an item instead, which Minecraft draws
+  (`ApplicationKind.Builder.icon(CgItemStack)`); menus draw SVGs alone.
 
 ### The file-type set: IntelliJ Platform
 

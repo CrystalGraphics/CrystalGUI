@@ -3,12 +3,17 @@ package com.crystalgui.desktop.window;
 import com.crystalgui.desktop.DesktopKinds;
 
 import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.mc.item.CgItemStack;
+import com.crystalgraphics.mc.render.item.CgItemIcons;
+import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.text.UIText;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,6 +52,11 @@ import java.util.Objects;
  * editor window changes with every tab. The palette lives in the sheet as {@code __tile-N__} classes;
  * Java picks an index and names no colour, per the no-colours-in-widgets rule.</p>
  *
+ * <h3>An item is drawn by Minecraft</h3>
+ *
+ * <p>A kind's item ({@link ApplicationKind#itemIcon}) fills the slot with no tile, in a {@link PictureView}: it repaints
+ * once Minecraft has drawn it, where an overlay would not.</p>
+ *
  * <h3>No icon → a monogram</h3>
  *
  * <p>A window that declares nothing gets its title's first letter on a palette tile keyed on the title, so
@@ -78,6 +88,8 @@ public class WindowIcon extends UIElement {
     public static final String MONO_TILE_CLASS = "__tile-mono__";
     /** {@code __tile-1__} … {@code __tile-N__}: the palette, one class per hue. */
     public static final String TILE_CLASS_PREFIX = "__tile-";
+    /** The item, where the icon is one. {@code .__window-icon__::part(item)} in a sheet. */
+    public static final String ITEM_PART = "item";
     /** On the icon while it shows a letter rather than a glyph, so a sheet can dress a letter's tile alone. */
     public static final String MONOGRAM_CLASS = "__monogram__";
     /** Worn INSTEAD of a tile class by artwork that carries its own palette and is therefore its own tile. */
@@ -87,6 +99,7 @@ public class WindowIcon extends UIElement {
 
     private final ShadowRoot shadow;
     private final UIText monogram = new UIText("");
+    private final PictureView item = new PictureView();
     private boolean showingMonogram;
     @Nullable
     private String tileClass;
@@ -102,6 +115,10 @@ public class WindowIcon extends UIElement {
         monogram.setHitTest(false);
         monogram.setDisplayed(false);
         shadow.append(monogram);
+        item.set(Attribute.PART, ITEM_PART);
+        item.setHitTest(false);
+        item.setDisplayed(false);
+        shadow.append(item);
         setTile(MONO_TILE_CLASS);
     }
 
@@ -113,7 +130,19 @@ public class WindowIcon extends UIElement {
      * stylesheet drew the light file forever.</p>
      */
     public WindowIcon show(@Nullable String iconName, @Nullable String title) {
-        CgUiImage.Icon glyph = CgUiImage.findIcon(iconName);
+        CgItemStack stack = drawnItem(iconName);
+        item.picture(stack == null ? null : CgItemIcons.of(stack));
+        item.setDisplayed(stack != null);
+        if (stack != null) {
+            StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.overlay(CgUiImage.NONE));
+            if (showingMonogram) monogram.setDisplayed(false);
+            showingMonogram = false;
+            removeClass(MONOGRAM_CLASS);
+            removeClass(BRANDED_CLASS);
+            setTile(null);
+            return this;
+        }
+        CgUiImage.Icon glyph = findGlyph(iconName);
         if (glyph != null) {
             StyleGroup.defaultPipeline(getStyle().getGeneralGroup(), g -> g.overlay(glyph));
             if (showingMonogram) monogram.setDisplayed(false);
@@ -143,6 +172,23 @@ public class WindowIcon extends UIElement {
                     : TILE_CLASS_PREFIX + paletteIndexOf(title) + "__");
         }
         return this;
+    }
+
+    /** Whether {@code iconName} is an icon this can draw: an SVG that loads, or an item where Minecraft draws them. */
+    public static boolean draws(@Nullable String iconName) {
+        return drawnItem(iconName) != null || findGlyph(iconName) != null;
+    }
+
+    @Nullable
+    private static CgItemStack drawnItem(@Nullable String iconName) {
+        CgItemStack stack = ApplicationKind.itemIcon(iconName);
+        return stack == null || stack.isEmpty() || CgPlatform.get(CgItemIcons.HOST).absent() != null ? null : stack;
+    }
+
+    // An item's name is no file's
+    @Nullable
+    private static CgUiImage.Icon findGlyph(@Nullable String iconName) {
+        return ApplicationKind.itemIcon(iconName) != null ? null : CgUiImage.findIcon(iconName);
     }
 
     /** {@code 1..PALETTE_SIZE}, stable across runs — {@code String.hashCode} is specified, not incidental. */

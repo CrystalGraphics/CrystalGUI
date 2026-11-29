@@ -462,6 +462,14 @@ taskbar .__entry__.__busy__ .__progress__ {
     overlay-origin: border-box;
 }
 
+.__window-icon__::part(item) {
+    position: absolute;
+    left: 0px;
+    top: 0px;
+    width: 100%;
+    height: 100%;
+}
+
 .__window-icon__::part(monogram) {
     color: var(--window-icon-mono-fg, #FFFFFF);
 }
@@ -688,6 +696,11 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     flex-grow: 1;
     flex-shrink: 1;
     overflow: auto;
+}
+
+.__window__.__glass__ > .__content__ {
+    background: none;
+    background-color: transparent;
 }
 
 /* Not the fill idiom: a networked window arrives unsized, and a zero basis would leave it a strip. */

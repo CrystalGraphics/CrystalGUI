@@ -143,6 +143,15 @@ public final class Expr {
         return out;
     }
 
+    /** A map literal's own text keys, whatever its values read: {@code {'amount': entry.amount}} answers {@code amount}. */
+    public Set<String> mapKeys() {
+        Set<String> out = new LinkedHashSet<>();
+        if (root instanceof MapLit map) {
+            for (Node key : map.keys) if (key instanceof Lit lit && lit.value instanceof String text) out.add(text);
+        }
+        return out;
+    }
+
     /** Whether it is a bare name or member chain ({@code gold}, {@code account.gold}): one a two-way binding can set. */
     public boolean isPath() {
         return root instanceof Name || root instanceof Member m && m.isPath();

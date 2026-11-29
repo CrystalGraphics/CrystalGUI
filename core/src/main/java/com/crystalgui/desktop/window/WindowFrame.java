@@ -148,16 +148,19 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
 
     /**
      * The class every window of an application wears, from its kind's id: {@code crystalgui:editor} is
-     * {@code __app-crystalgui-editor__}. An application's own sheet styles its frame and caption with it, the
-     * starting window included.
+     * {@code __app-crystalgui-editor__}, the starting window included. A rule using it belongs to the shell's sheets:
+     * {@code ApplicationKind.sheet} installs in the application's own document, which its frame is not in.
      *
      * <pre>{@code
-     * .__window__.__app-mymod-editor__ { background: #191A1C; backdrop-filter: none; }
+     * .__window__.__app-crystalgui-editor__ { background: #191A1C; backdrop-filter: none; }
      * }</pre>
      */
     public static String applicationClass(String kindId) {
         return "__app-" + kindId.toLowerCase().replaceAll("[^a-z0-9_-]", "-") + "__";
     }
+
+    /** On a window whose glass shows behind its content. @see ApplicationKind.Window#glass() */
+    public static final String GLASS_CLASS = "__glass__";
 
     /** On a window once its application has put its chrome in the caption: the starting window has not, the loaded one has. */
     public static final String ADOPTED_CLASS = "__adopted__";
@@ -877,7 +880,7 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
      */
     private void refreshIcon() {
         String name = iconName();
-        boolean declared = CgUiImage.findIcon(name) != null;
+        boolean declared = WindowIcon.draws(name);
         if (!declared && record.toolWindow()) {
             icon.setDisplayed(false);
             return;
@@ -1658,7 +1661,10 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     public WindowFrame setApplication(@Nullable ApplicationKind nowApplication) {
         record.application(nowApplication);
         // Its application's own styling hook, so a starting window and the window it becomes look alike
-        if (nowApplication != null) addClass(applicationClass(nowApplication.id()));
+        if (nowApplication != null) {
+            addClass(applicationClass(nowApplication.id()));
+            if (nowApplication.window().isGlass()) addClass(GLASS_CLASS);
+        }
         // A window with no icon of its own is drawn with the kind's. @see #iconName
         refreshIcon();
         if (owner != null) owner.windowManager().registry().changed();

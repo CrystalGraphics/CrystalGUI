@@ -140,12 +140,13 @@ public final class ApplicationFiles {
         out.addProperty("title", kind.title());
         if (kind.icon() != null) out.addProperty("icon", kind.icon());
         out.addProperty("presents", kind.presents().name());
+        JsonObject window = new JsonObject();
         if (kind.window().width() > 0) {
-            JsonObject window = new JsonObject();
             window.addProperty("width", kind.window().width());
             window.addProperty("height", kind.window().height());
-            out.add("window", window);
         }
+        if (kind.window().isGlass()) window.addProperty("glass", true);
+        if (!window.entrySet().isEmpty()) out.add("window", window);
         if (kind.offered()) out.addProperty("offered", true);
         if (kind.requiresScripts()) out.addProperty("requiresScripts", true);
         if (!kind.serverCommands().isEmpty()) {
@@ -220,7 +221,10 @@ public final class ApplicationFiles {
         if (in.has("presents")) b.presents(Presentation.valueOf(in.get("presents").getAsString()));
         if (in.has("window")) {
             JsonObject window = in.getAsJsonObject("window");
-            b.window(w -> w.size(window.get("width").getAsFloat(), window.get("height").getAsFloat()));
+            b.window(w -> {
+                if (window.has("width")) w.size(window.get("width").getAsFloat(), window.get("height").getAsFloat());
+                if (window.has("glass") && window.get("glass").getAsBoolean()) w.glass();
+            });
         }
         if (in.has("offered") && in.get("offered").getAsBoolean()) b.offered();
         if (in.has("requiresScripts") && in.get("requiresScripts").getAsBoolean()) b.requiresScripts();

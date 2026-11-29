@@ -11,11 +11,13 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgui.application.state.StateKey;
 import com.crystalgui.application.state.Replica;
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgraphics.job.reply.CgReply;
 import com.crystalgraphics.job.reply.CgPendingReply;
 import com.crystalgraphics.platform.service.CgI18n;
+import com.crystalgraphics.serialization.CgCodecException;
 import java.util.function.Predicate;
 import com.crystalgui.core.data.DataKey;
 import com.crystalgui.application.nav.Routes;
@@ -192,9 +194,23 @@ public final class ApplicationKind {
         return keywords;
     }
 
+    /** Its icon's name: an SVG's, or an item's ({@link #itemIcon}); null when it names none. */
     @Nullable
     public String icon() {
         return icon;
+    }
+
+    private static final String ITEM_ICON = "item:";
+
+    /** The item {@code icon} names, given with {@link Builder#icon(CgItemStack)}; null for an SVG's name. */
+    @Nullable
+    public static CgItemStack itemIcon(@Nullable String icon) {
+        if (icon == null || !icon.startsWith(ITEM_ICON)) return null;
+        try {
+            return CgItemStack.parse(icon.substring(ITEM_ICON.length()));
+        } catch (CgCodecException unreadable) {
+            return null;        // a server's file may hold anything
+        }
     }
 
     /** One instance a key: opening it again brings the open one back. False for {@link Builder#multiInstance()}. */
@@ -680,8 +696,24 @@ public final class ApplicationKind {
             return this;
         }
 
+        /**
+         * Its icon, an SVG: {@code "mymod:logo"} is {@code assets/mymod/ui/icons/logo.svg}. One that will not load shows
+         * its title's first letter instead.
+         */
         public Builder icon(String iconName) {
             this.icon = iconName;
+            return this;
+        }
+
+        /**
+         * Its icon, an item as Minecraft draws it. Where nothing draws items, its title's first letter shows instead.
+         *
+         * <pre>{@code
+         * .icon(CgItemStack.of("minecraft:gold_block", 1))
+         * }</pre>
+         */
+        public Builder icon(CgItemStack item) {
+            this.icon = ITEM_ICON + item;
             return this;
         }
 
@@ -778,7 +810,8 @@ public final class ApplicationKind {
          * versions named. The only refusal a server makes by version.
          */
         /**
-         * A sheet its documents install, an asset id ({@code "mybank:ui/bank.css"}); its pages' own sheets follow it.
+         * A sheet for its {@link #routes} pages, Java and document alike: {@code "mybank:bank"} is
+         * {@code assets/mybank/ui/styles/bank.css}. A document's own sheets follow it.
          */
         public Builder sheet(String asset) {
             sheets.add(Objects.requireNonNull(asset, "asset"));
@@ -1048,6 +1081,7 @@ public final class ApplicationKind {
         private float minHeight;
         private boolean hideOnClose;
         private boolean untitled;
+        private boolean glass;
 
         Window() {
         }
@@ -1084,8 +1118,26 @@ public final class ApplicationKind {
             return this;
         }
 
+        /**
+         * Its window's frosted glass shows behind its page, which paints its own tint over it. By default the page is
+         * over a solid background.
+         *
+         * <pre>{@code
+         * .window(w -> w.size(440, 624).glass())      // and in its sheet:  .page { background: #161a23d9; }
+         * }</pre>
+         */
+        public Window glass() {
+            this.glass = true;
+            return this;
+        }
+
         public boolean titleShown() {
             return !untitled;
+        }
+
+        /** @see #glass() */
+        public boolean isGlass() {
+            return glass;
         }
 
         /** 0 when it names none. */

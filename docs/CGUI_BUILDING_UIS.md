@@ -241,6 +241,9 @@ public final class FurnacePlugin implements CrystalGuiPlugin {
   correct, and the cost of a quiet tick.
 - **Pages are routes**: a page is a function of the application's context, `app.nav()` keeps the stack, and moving
   between pages is the client's alone, so it sends nothing. The server may open at one (`.at("stats")`).
+- **Its look** is the kind's too: `.sheet("mymod:panel")` styles its routes' pages, `.icon("mymod:logo")` is an SVG
+  (`assets/mymod/ui/icons/logo.svg`), and `.icon(CgItemStack.of("minecraft:gold_block", 1))` an item as Minecraft draws
+  it. With `.window(w -> w.glass())` the window's frosted glass shows behind its page, which paints its own tint.
 
 ### 4.3 A page: read, edit, ask
 
@@ -523,13 +526,14 @@ checked, and its `application` file and its state's `net_type` file are served b
 | In a document | Does |
 |---|---|
 | `bind: { slot: expr }` | the widget's slot from an expression, re-run only when what it read changed. Also `disabled`, `visible` and `label` on any element |
-| `on: { event: actions }` | the widget's event runs actions in order: `send('cmd', v)`, `call('ask', v, 'into')` (its control disabled in flight), `notify`, `set('name', v)`, `push` / `replace` / `dialog('page', {values})`, `answer`, `back`, `forward`, `close`, `focus('id')` |
+| `on: { event: actions }` | the widget's event runs actions in order: `send('cmd', v)`, `call('ask', v, 'answer', 'refused')` (the answer into one page value, a refusal's code into the other, null until then; its control disabled until it is answered), `notify`, `set('name', v)`, `push` / `replace` / `dialog('page', {values})`, `answer`, `back`, `forward`, `close`, `focus('id')` |
 | `each: "item in list"`, `key` | the node's children once a value, keyed so a row keeps its widgets as the list changes |
 | `when: expr` | the node shows while true |
 | `"@key"` in a text slot | the player's text for the key; `t('key', args…)` in an expression, `num(n)` in their locale |
 
 Names resolve nearest first: a row's value, a value the page `set`, a widget's id (`amount.value`), a state's key
-(`gold`), a value the page was opened with. A bare key in `bind` (`"bind": { "text": "nickname" }`) is two-way when the
+(`gold`), a value the page was opened with. A value the page sets is null until it does. An object in a state or an
+answer is read by its codec's keys (`entry.amount`). A bare key in `bind` (`"bind": { "text": "nickname" }`) is two-way when the
 type lets a viewer set it. Expressions are a small subset of CEL: arithmetic on whole and decimal numbers that never
 mix silently, comparisons, `&&`, `||`, `? :`, lists, maps and `size`, `has`, `contains`, `startsWith`, `min`, `max`,
 `abs`; they are pure and bounded.

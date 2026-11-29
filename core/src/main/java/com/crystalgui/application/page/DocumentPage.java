@@ -11,11 +11,13 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.job.reply.CgReplyError;
 import com.crystalgraphics.net.object.CgNetCall;
 import com.crystalgraphics.net.object.CgNetCommand;
 import com.crystalgraphics.net.object.CgNetField;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.platform.service.CgI18n;
+import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgPlainOps;
 import com.crystalgraphics.serialization.CgStateMap;
 import com.crystalgui.core.CrystalGuiCore;
@@ -74,7 +76,13 @@ import java.util.Arrays;
  *       only when a value it read changed.</li>
  *   <li>{@code on}: an event of the widget's contract, running actions in order: {@code send}, {@code call},
  *       {@code notify}, {@code set}, {@code push}, {@code replace}, {@code dialog}, {@code answer}, {@code back},
- *       {@code forward}, {@code close}, {@code focus}. A {@code call} disables its control while in flight.</li>
+ *       {@code forward}, {@code close}, {@code focus}. A {@code call} holds its control disabled until it is answered;
+ *       its own {@code disabled} then decides.</li>
+ *   <li>{@code call('deposit', 10, 'moved', 'refused')}: the answer goes to the page's {@code moved}, a refusal's code
+ *       to its {@code refused}, which is null from when it is asked. Either name may be left out, or null.</li>
+ *   <li>An object in a state or an answer is read by its codec's keys, as the wire has them: a {@code Transaction} in
+ *       {@code history} by {@code entry.amount}.</li>
+ *   <li>A value the page sets is null until then: {@code refused == null ? '' : t(refused)}.</li>
  *   <li>{@code each}: {@code item in list}, the node's children repeated once a value, keyed by {@code key} (Flutter's
  *       Remote Flutter Widgets' {@code ...for}, BSD-3). {@code when}: the node shows while true.</li>
  *   <li>A text slot written {@code @key} is the player's text for the key.</li>
@@ -116,6 +124,9 @@ public final class DocumentPage {
     private final Map<UIElement, Signal.Action> widgetChanges = new IdentityHashMap<>();
     private final List<Binding> bindings = new ArrayList<>();
     private final List<Replica<?>> replicas = new ArrayList<>();
+    /** What each control's own {@code disabled} last said, and how many unanswered calls hold it. */
+    private final Map<UIElement, Boolean> disabled = new WeakHashMap<>();
+    private final Map<UIElement, Integer> held = new IdentityHashMap<>();
     /** The page's own scope: names as its root's bindings read them. */
     private Scope rootScope;
 
@@ -138,6 +149,7 @@ public final class DocumentPage {
         UIElement root = page.live.root();
         Scope scope = page.new Scope(null, List.of(root), Map.of());
         page.rootScope = scope;
+        page.declareLocals(root);
         page.wire(root, scope, page.bindings);
         page.captureAuthored(root);
         PAGES.put(root, page);
@@ -285,7 +297,8 @@ public final class DocumentPage {
                 refuse(control, name + ": its state has not arrived");
                 return;
             }
-            callTyped(r, found, value, answered, () -> { });
+            callTyped(r, found, argsOf(found, value), answer -> answered.accept(structured(found.result(), answer)),
+                    error -> { }, () -> { });
             return;
         }
         refuse(control, "no call " + name);
@@ -302,6 +315,35 @@ public final class DocumentPage {
     }
 
     // ── Wiring ──────────────────────────────────────────────────────────────────────────────────
+
+    // Before any binding runs: one reading a value nothing has set yet would fail, and watch nothing
+    private void declareLocals(UIElement root) {
+        Set<String> names = new HashSet<>();
+        PageValidator.collect(live, root, names, new HashMap<>());
+        for (String name : names) {
+            if (routeValues.containsKey(name) || rootScope.element(name) != null) continue;
+            boolean state = false;
+            for (Replica<?> r : replicas) state |= fieldOf(r.type(), name) != null;
+            if (!state) local(name);
+        }
+    }
+
+    /** {@code node}'s own {@code disabled}, kept while an unanswered call holds it. */
+    void setDisabled(UIElement node, boolean value) {
+        disabled.put(node, value);
+        if (!held.containsKey(node)) node.setEnabled(!value);
+    }
+
+    private void hold(UIElement control) {
+        held.merge(control, 1, Integer::sum);
+        control.setEnabled(false);
+    }
+
+    private void release(UIElement control) {
+        if (held.merge(control, -1, Integer::sum) > 0) return;
+        held.remove(control);
+        control.setEnabled(!disabled.getOrDefault(control, false));
+    }
 
     /** Wires {@code node} and what is under it in {@code scope}, its bindings into {@code into}. */
     private void wire(UIElement node, Scope scope, List<Binding> into) {
@@ -350,7 +392,7 @@ public final class DocumentPage {
 
     private void bindSlot(UIElement node, String key, Expr expr, Scope scope, List<Binding> into) {
         if (key.equals(DISABLED)) {
-            into.add(new Binding(scope, expr, v -> node.setEnabled(!Boolean.TRUE.equals(v)), null));
+            into.add(new Binding(scope, expr, v -> setDisabled(node, Boolean.TRUE.equals(v)), null));
             return;
         }
         if (key.equals(VISIBLE)) {
@@ -472,11 +514,15 @@ public final class DocumentPage {
                     CgNetCall<?, ?> found = call == null ? null : r.type().call(call);
                     if (found == null) continue;
                     if (!r.present().get()) return refuse(control, call + ": its state has not arrived");
-                    String into = v.size() > 2 ? arg(v, 2) : null;
-                    control.setEnabled(false);
-                    callTyped(r, found, v.size() > 1 ? v.get(1) : null, answer -> {
-                        if (into != null) local(into).set(answer);
-                    }, () -> control.setEnabled(true));
+                    String into = arg(v, 2), refusedInto = arg(v, 3);
+                    Object args = argsOf(found, v.size() > 1 ? v.get(1) : null);    // first: one it cannot read holds nothing
+                    if (refusedInto != null) local(refusedInto).set(null);
+                    hold(control);
+                    callTyped(r, found, args, answer -> {
+                        if (into != null) local(into).set(structured(found.result(), answer));
+                    }, error -> {
+                        if (refusedInto != null) local(refusedInto).set(error.code());
+                    }, () -> release(control));
                     return true;
                 }
                 return refuse(control, "no call " + call);
@@ -557,11 +603,41 @@ public final class DocumentPage {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void callTyped(Replica<?> r, CgNetCall<?, ?> call, @Nullable Object plain,
-                                  Consumer<Object> answered, Runnable settled) {
-        Object args = call.args().decode(CgPlainOps.INSTANCE, plainOf(plain));
+    private static void callTyped(Replica<?> r, CgNetCall<?, ?> call, @Nullable Object args, Consumer<Object> answered,
+                                  Consumer<CgReplyError> refused, Runnable settled) {
         Replica.Asked<Object> asked = ((Replica) r).call(call, args);
-        asked.reply().then(answered::accept).always(settled);
+        asked.reply().then(answered::accept).onError(refused::accept).always(settled);
+    }
+
+    @Nullable
+    private static Object argsOf(CgNetCall<?, ?> call, @Nullable Object plain) {
+        return call.args().decode(CgPlainOps.INSTANCE, plainOf(plain));
+    }
+
+    /**
+     * {@code v} as {@code codec} writes it where that holds a map: an object, or a list of them, read by their keys and
+     * never by reflection. Anything else as it is, so a slot of its own type still takes it.
+     */
+    @Nullable
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    static Object structured(@Nullable CgCodec<?> codec, @Nullable Object v) {
+        if (codec == null || isPlain(v)) return v;
+        Object written = ((CgCodec) codec).encode(CgPlainOps.INSTANCE, v);
+        if (written instanceof Map) return written;
+        if (written instanceof List<?> list) for (Object item : list) if (item instanceof Map) return written;
+        return v;
+    }
+
+    private static boolean isPlain(@Nullable Object v) {
+        if (v instanceof List<?> list) {
+            for (Object item : list) if (!isPlain(item)) return false;
+            return true;
+        }
+        if (v instanceof Map<?, ?> map) {
+            for (Object item : map.values()) if (!isPlain(item)) return false;
+            return true;
+        }
+        return v == null || v instanceof String || v instanceof Number || v instanceof Boolean;
     }
 
     /** An expression's value as a plain tree for a codec: ints as the plain {@code Integer} where they fit. */
@@ -701,7 +777,7 @@ public final class DocumentPage {
                 if (field == null) continue;
                 Property<?> value = r.value(field);
                 read(value);
-                return value.get();
+                return structured(field.codec(), value.get());
             }
             if (routeValues.containsKey(name)) return routeValues.get(name);
             return UNDEFINED;

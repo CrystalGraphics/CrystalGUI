@@ -265,7 +265,7 @@ public final class DesktopCommands {
         if (isFailureWindow(context)) return List.of();
         return List.of(MenuEntry.Item.of(
                 Command.of(OPEN_APPLICATION + "." + kind.id(), kind.displayName())
-                        .icon(kind.icon())
+                        .icon(ApplicationKind.itemIcon(kind.icon()) == null ? kind.icon() : null)     // a menu draws SVGs
                         .run(() -> open(desktop, kind)),
                 WindowCommands.GROUP_CLOSE, 1));
     }

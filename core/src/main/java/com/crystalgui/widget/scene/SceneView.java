@@ -36,6 +36,7 @@ import com.crystalgraphics.mc.level.CgStructure;
 import com.crystalgraphics.mc.render.world.CgBlockStateComponent;
 import com.crystalgraphics.mc.render.world.CgLevelPicture;
 import com.crystalgraphics.mc.render.world.CgPocketLevel;
+import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.render.host.CgHostLevel;
@@ -139,9 +140,14 @@ public class SceneView extends UIElement {
             "navigation", StateTypes.keyword(SceneNavigation.Preset.class), v -> v.preset, SceneView::navigation,
             SceneNavigation.Preset.ORBIT).describedAs("How the pointer moves the camera: orbit, blender, blockbench or fly.");
 
+    /** {@code .cgui}'s {@code showsBlocks}: {@link #showsBlocks()}, for a page to show something else by. Only reported. */
+    public static final State<SceneView, Boolean> SHOWS_BLOCKS = State.<SceneView, Boolean>of("showsBlocks", StateTypes.BOOL,
+            v -> showsBlocks(), (v, ignored) -> { }, true).omittedWhen(true)
+            .describedAs("Whether this game can show blocks. Only reported: a page can show something else where it cannot.");
+
     public static final WidgetContract<SceneView> CONTRACT = WidgetContracts.register(
             WidgetContract.of(SceneView.class, "sceneview")
-                    .state(STRUCTURE).state(LAYERS).state(VIEW).state(TURN).state(NAVIGATION)
+                    .state(STRUCTURE).state(LAYERS).state(VIEW).state(TURN).state(NAVIGATION).state(SHOWS_BLOCKS)
                     .withDescribedChildren()
                     .build());
 
@@ -484,13 +490,20 @@ public class SceneView extends UIElement {
         structureId = id;
         notifyStateChanged();
         if (id.isEmpty()) return this;
-        // As an <img> with a missing src: the id is kept and the document still loads
+        // As an <img> with a missing src: the id is kept and the document still loads. So it does where there are no
+        // pocket levels, as on a dedicated server checking it
         try {
-            structure(CgStructure.load(id));
+            CgStructure found = CgStructure.load(id);
+            if (showsBlocks()) structure(found);
         } catch (IllegalArgumentException missing) {
             CrystalGuiCore.LOGGER.warn("sceneview: {}", missing.getMessage());
         }
         return this;
+    }
+
+    /** Whether blocks can be shown here: false on 1.7.10, 1.13.2 and a dedicated server. */
+    public static boolean showsBlocks() {
+        return CgPlatform.get(CgPocketLevel.HOST).absent() == null;
     }
 
     /** The id {@link #structure(String)} was last given; empty for none. */

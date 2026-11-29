@@ -120,8 +120,8 @@ public class TextField extends UIElement implements Measurable {
                     .omittedWhen("")
                     .describedAs("The text as the mode reads it. Set Text instead: this one is only reported.");
 
-    /** Every keystroke. */
-    public static final Event<TextField, String> TEXT_CHANGED = Event.<TextField, String>of("text", (field, sink) -> field.attachListener(sink::accept));
+    /** Every change to the text, valid or not: each keystroke, a paste, {@link #setText}. */
+    public static final Event<TextField, String> TEXT_CHANGED = Event.<TextField, String>of("text", (field, sink) -> field.onTextChanged.connect(sink::accept));
 
     /**
      * The edit was MEANT -- Enter, or focus leaving the field.

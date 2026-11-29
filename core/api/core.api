@@ -3182,6 +3182,7 @@ com/crystalgui/application/ApplicationKind
   method public windowHeight ()F
   method public windowWidth ()F
   method public,static define (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public,static itemIcon (Ljava/lang/String;)Lcom/crystalgraphics/mc/item/CgItemStack;
   method public,static text (Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/application/ApplicationKind$Builder
   access public,final
@@ -3196,6 +3197,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public fromServer (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public historyLimit (I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public hud (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public icon (Lcom/crystalgraphics/mc/item/CgItemStack;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public keywords ([Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public launch (Ljava/util/function/Function;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3302,9 +3304,11 @@ com/crystalgui/application/ApplicationKind$Window
   extends java/lang/Object
   method public fraction ()F
   method public fraction (F)Lcom/crystalgui/application/ApplicationKind$Window;
+  method public glass ()Lcom/crystalgui/application/ApplicationKind$Window;
   method public height ()F
   method public hideOnClose ()Lcom/crystalgui/application/ApplicationKind$Window;
   method public hidesOnClose ()Z
+  method public isGlass ()Z
   method public minHeight ()F
   method public minSize (FF)Lcom/crystalgui/application/ApplicationKind$Window;
   method public minWidth ()F
@@ -3607,6 +3611,7 @@ com/crystalgui/application/page/expr/Expr
   method public eval (Lcom/crystalgui/application/page/expr/ExprEnv;)Ljava/lang/Object;
   method public functions ()Ljava/util/Set;
   method public isPath ()Z
+  method public mapKeys ()Ljava/util/Set;
   method public names ()Ljava/util/Set;
   method public nodes ()I
   method public source ()Ljava/lang/String;
@@ -6745,6 +6750,7 @@ com/crystalgui/desktop/window/WindowFrame
   field public,static,final CONTROLS_CLASS Ljava/lang/String;
   field public,static,final FULLSCREEN_CLASS Ljava/lang/String;
   field public,static,final GHOSTED_CLASS Ljava/lang/String;
+  field public,static,final GLASS_CLASS Ljava/lang/String;
   field public,static,final HANDOVER_CLASS Ljava/lang/String;
   field public,static,final HUD_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
@@ -6906,6 +6912,7 @@ com/crystalgui/desktop/window/WindowIcon
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final BRANDED_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
+  field public,static,final ITEM_PART Ljava/lang/String;
   field public,static,final MONOGRAM_CLASS Ljava/lang/String;
   field public,static,final MONOGRAM_PART Ljava/lang/String;
   field public,static,final MONO_TILE_CLASS Ljava/lang/String;
@@ -6916,6 +6923,7 @@ com/crystalgui/desktop/window/WindowIcon
   method public monogram ()Ljava/lang/String;
   method public show (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/desktop/window/WindowIcon;
   method public tileClass ()Ljava/lang/String;
+  method public,static draws (Ljava/lang/String;)Z
   method public,static paletteIndexOf (Ljava/lang/String;)I
 com/crystalgui/desktop/window/WindowKeyboardMove
   access public,final
@@ -18423,6 +18431,7 @@ com/crystalgui/widget/scene/SceneView
   field public,static,final LAYERS Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NAVIGATION Lcom/crystalgui/ui/contract/State;
+  field public,static,final SHOWS_BLOCKS Lcom/crystalgui/ui/contract/State;
   field public,static,final STRUCTURE Lcom/crystalgui/ui/contract/State;
   field public,static,final TURN Lcom/crystalgui/ui/contract/State;
   field public,static,final VIEW Lcom/crystalgui/ui/contract/State;
@@ -18454,6 +18463,7 @@ com/crystalgui/widget/scene/SceneView
   method public view ()Lcom/crystalgraphics/render/view/CgView;
   method public view (Lcom/crystalgui/widget/scene/SceneCamera$View;)Lcom/crystalgui/widget/scene/SceneView;
   method public view (Ljava/lang/String;)Lcom/crystalgui/widget/scene/SceneView;
+  method public,static showsBlocks ()Z
 com/crystalgui/widget/scene/SceneView$Layers
   access public,final,record
   extends java/lang/Record
