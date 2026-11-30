@@ -78,7 +78,7 @@ Now it's your turn to be the decorator. Take that instruction to the undecorated
 | *Bring 5 bones to the pack.* | yes | make it gold |
 | *10 emeralds* | yes | make it gold |
 | the **Accept** button | no, it's a button | leave it alone |
-| the panel itself | no, it's a panel | leave it alone |
+| the panel itself | no, it's a container that holds the text and the button | leave it alone |
 
 That's how CSS works. **You describe the elements you want to change, and every element that matches is changed.** Here,
 one instruction changed three elements. If you use Java to add another piece of text tomorrow, it'll be gold too, and
