@@ -1045,7 +1045,7 @@ public final class BoxTree {
         // A subtree is keepable only while nothing in it paints out of state the tree cannot see, and
         // `backdrop-filter` never is -- what it composites is behind the element and outside this tree
         // altogether. @see UIElement#paintsDynamically
-        box.selfBackdrop = CgBackdropFilter.NONE != (style.get(StylePropertyRegistry.BACKDROP_FILTER));
+        box.selfBackdrop = BoxPainter.backdrop(box.node, style) != CgBackdropFilter.NONE;
         box.selfRetainable = !box.node.paintsDynamically() && !box.selfBackdrop;
         return true;
     }

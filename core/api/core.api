@@ -6760,6 +6760,7 @@ com/crystalgui/desktop/window/WindowFrame
   field public,static,final MINIMIZE_CLASS Ljava/lang/String;
   field public,static,final MINIMIZE_TOOLTIP Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final PAGE_GLASS_CLASS Ljava/lang/String;
   field public,static,final PINNED_CLASS Ljava/lang/String;
   field public,static,final PIN_CLASS Ljava/lang/String;
   field public,static,final PIN_TOOLTIP Ljava/lang/String;
@@ -14351,6 +14352,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final hasClass (Ljava/lang/String;)Z
   method public,final id ()Ljava/lang/String;
   method public,final invalidateStyleMatch ()V
+  method public,final isBackdropBehind ()Z
   method public,final isDisplayed ()Z
   method public,final isFocusVisible ()Z
   method public,final isFocusWithin ()Z
@@ -14372,6 +14374,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final scrollTo (FF)V
   method public,final scrollTop ()F
   method public,final setAttributes ()Ljava/util/Set;
+  method public,final setBackdropBehind (Z)V
   method public,final setBox (Lcom/crystalgui/ui/box/Box;)V
   method public,final setFocusPolicy (Lcom/crystalgui/ui/input/FocusPolicy;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final setFocusVisible (Z)V

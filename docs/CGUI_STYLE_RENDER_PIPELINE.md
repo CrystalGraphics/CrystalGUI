@@ -250,6 +250,11 @@ painted **under** the element's background (`NONE` when unset; `blur()` and `sat
 functions ours, `BackdropFilterValue`). **An opaque `background` hides it completely**: clear the background or make it
 translucent.
 
+**In an application, only the page that fills its window sees the game.** An application is drawn into a picture its
+window shows, so a filter in it has only that picture behind it. The filter of the page on top (a `Navigator`'s, else the
+window's content) goes on the window instead, in place of the window's own glass (`ClientRoot.glass`,
+`WindowFrame.PAGE_GLASS_CLASS`); the title bar keeps its look. Any other element's filter there is its flat `fallback`.
+
 Rounding and the border apply to whatever `background:` resolves to (§7); there is no rounded-rectangle background
 function.
 

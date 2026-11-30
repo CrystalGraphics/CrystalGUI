@@ -2,12 +2,16 @@ package com.crystalgui.desktop.app;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
+import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.BoxTree;
 import com.crystalgui.ui.dom.Name;
@@ -72,8 +76,12 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         if (appDocument.active() == null) appDocument.activate(this);
         client.onChanged(() -> {
             UIDocument shell = document();
-            if (shell != null) shell.execute(this::repaint);
+            if (shell != null) shell.execute(() -> {
+                showGlass();
+                repaint();
+            });
         });
+        if (!caption) onConnected(this::showGlass);
         onMouseMove.attachListener((element, event) -> pointer(event.getPosition(), -1, false, 0f), false, true);
         // A PRESS CAPTURES THE POINTER, so a drag that leaves the window keeps its moves and its release, as in any window.
         onMouseDown.attachListener((element, event) -> {
@@ -121,6 +129,27 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         Box origin = window != null && window.box() != null ? window.box() : box();
         if (origin == null) return null;
         return new float[] {origin.worldX() + area[0], origin.worldY() + area[1], area[2], area[3]};
+    }
+
+    private CgBackdropFilter shownGlass = CgBackdropFilter.NONE;
+
+    /**
+     * Puts the page's {@code backdrop-filter} on its window, in place of the window's own, or on this where no window is
+     * around it (a screen). On the whole frame rather than this: a pane beside the title bar would blur its colours in.
+     */
+    private void showGlass() {
+        CgBackdropFilter now = client.glass();
+        if (caption || now.equals(shownGlass)) return;
+        shownGlass = now;
+        WindowFrame frame = null;
+        for (UIElement node = composedParent(); node != null && frame == null; node = node.composedParent()) {
+            if (node instanceof WindowFrame found) frame = found;
+        }
+        UIElement pane = frame != null ? frame : this;
+        boolean any = now != CgBackdropFilter.NONE;
+        if (any) StyleGroup.inlinePipeline(pane.getStyle().getGeneralGroup(), g -> g.backdropFilter(now));
+        else pane.getStyle().removeCandidates(StylePropertyRegistry.BACKDROP_FILTER, slot -> slot.origin() == StyleOrigin.INLINE);
+        if (frame != null) frame.toggleClass(WindowFrame.PAGE_GLASS_CLASS, any);
     }
 
     /** Whether this shows a window's caption rather than its content. */
@@ -193,9 +222,25 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         }
         // At the size it was drawn: zoom changed, the last picture holds unscaled until the new one lands, as a browser's
         Surface picture = client.picture();
-        if (picture != null) picture.drawPicture(ctx, 0f, 0f, picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
+        if (picture != null) {
+            float shownWidth = picture.pictureDeviceWidth() / s, shownHeight = picture.pictureDeviceHeight() / s;
+            picture.drawPicture(ctx, 0f, 0f, shownWidth, shownHeight);
+            paintGutter(ctx, box.width(), box.height(), shownWidth, shownHeight, 1f / s);
+        }
         // DWM'S GHOST: the last picture stays, opaque, washed out; the frame around it is untouched.
         if (!caption) paintVeil(ctx, box.width(), box.height());
+    }
+
+    /**
+     * The page's background where a window being made larger is ahead of the picture, whose window has no background of
+     * its own under the page's glass. Nothing within a {@code pixel}: that is rounding, not a picture behind.
+     */
+    private void paintGutter(CgUiPaintContext ctx, float width, float height, float shownWidth, float shownHeight, float pixel) {
+        int argb = client.gutter();
+        if (argb >>> 24 == 0) return;
+        float right = width - shownWidth, bottom = height - shownHeight;
+        if (right > pixel) ctx.canvas().fill(shownWidth, 0f, right, height, argb);
+        if (bottom > pixel) ctx.canvas().fill(0f, shownHeight, right > pixel ? shownWidth : width, bottom, argb);
     }
 
     /** What a ghosted window's client is veiled with: pale and translucent, so its frozen picture reads as washed out. */

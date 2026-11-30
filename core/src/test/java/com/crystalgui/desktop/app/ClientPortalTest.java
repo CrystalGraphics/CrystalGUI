@@ -3,6 +3,7 @@ package com.crystalgui.desktop.app;
 import com.crystalgui.application.ApplicationKind;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -17,6 +18,10 @@ import org.junit.Test;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.motion.WindowAnimator;
+import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -87,6 +92,34 @@ public class ClientPortalTest {
         window.setContent(later);
         assertSame(applicationDocument, later.document());
         assertTrue(window.frame().content().children().get(0) instanceof ClientPortal);
+    }
+
+    @Test
+    public void itsWindowTakesThePagesOwnBackdropFilterAndGivesItBack() {
+        applicationDocument.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET
+                + ".page { width: 100%; height: 100%; } .glass { backdrop-filter: blur(4px); }"));
+        UIElement page = new UIElement();
+        page.addClass("page");
+        page.addClass("glass");
+        WindowFrame frame = AppWindows.open(desktop, KIND, document, WindowSpec.titled("Own").content(page)).frame();
+        ((ClientPortal) frame.content().children().get(0)).client().setClientSize(400f, 300f);
+        assertFalse("nothing until it has been laid out", frame.hasClass(WindowFrame.PAGE_GLASS_CLASS));
+
+        commit();
+        assertTrue(frame.hasClass(WindowFrame.PAGE_GLASS_CLASS));
+        assertEquals(4f, frame.getStyle().getComputed(StylePropertyRegistry.BACKDROP_FILTER).blur(), 0.001f);
+
+        page.removeClass("glass");
+        commit();
+        assertFalse(frame.hasClass(WindowFrame.PAGE_GLASS_CLASS));
+        assertFalse("the sheet's decides again", frame.getStyle().containsCandidate(StylePropertyRegistry.BACKDROP_FILTER,
+                slot -> slot.origin() == StyleOrigin.INLINE));
+    }
+
+    private void commit() {
+        for (int i = 0; i < 2; i++) applicationDocument.frame(0.016f, 400, 300);
+        document.committed();
+        desktop.document().update(800, 600);
     }
 
     @Test

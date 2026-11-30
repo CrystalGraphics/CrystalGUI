@@ -1,13 +1,21 @@
 package com.crystalgui.desktop.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.TestAppContexts;
+import com.crystalgui.application.nav.Navigator;
+import com.crystalgui.application.nav.Route;
+import com.crystalgui.application.nav.Routes;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
@@ -84,6 +92,84 @@ public class ClientRootTest extends UiDocumentTestBase {
         frame();
         frame();
         assertNull("a page longer than the window is what the scroll is for", client.overflowing());
+    }
+
+    /** The window draws it behind the picture, so the picture leaves it out and stays one kept surface. */
+    @Test
+    public void theGlassIsThePagesOnTopWhileItFillsTheWindow() {
+        document.styles().addStylesheet(StyleSheetRegistry.of("crystalgui:ua/core"));      // a navigator fills its window
+        document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET
+                + ".page { width: 100%; height: 100%; } .glass { backdrop-filter: blur(4px); } .small { width: 50px; }"));
+        ApplicationKind kind = ApplicationKind.define("test:glass").content(a -> new UIElement()).build();
+        UIElement frosted = page("page", "glass"), plain = page("page");
+        Navigator nav = new Navigator(TestAppContexts.of(kind),
+                new Routes().page("frosted", a -> frosted).page("plain", a -> plain), Route.named("frosted"), 8);
+        ClientRoot client = new ClientRoot();
+        client.setContent(nav);
+        document.append(client);
+        client.setClientSize(400f, 300f);
+        frame();
+        frame();
+        assertEquals(4f, client.glass().blur(), 0.001f);
+        assertTrue(frosted.isBackdropBehind());
+        assertFalse("no glass left to paint in the picture", client.box().hasBackdrop());
+
+        nav.push(Route.named("plain"));
+        frame();
+        frame();
+        assertSame("the page on top has none", CgBackdropFilter.NONE, client.glass());
+        nav.back();
+        frame();
+        frame();
+        assertEquals("and back", 4f, client.glass().blur(), 0.001f);
+
+        frosted.addClass("small");
+        frame();
+        frame();
+        assertSame("a page that does not fill the window keeps its own", CgBackdropFilter.NONE, client.glass());
+        assertFalse(frosted.isBackdropBehind());
+    }
+
+    /** An edited sheet may change nothing but the glass, which the picture no longer paints. */
+    @Test
+    public void aChangeToTheGlassAloneTellsTheWindow() {
+        document.styles().addStylesheet(StyleSheet.parse(ClientRoot.SHEET + ".page { width: 100%; height: 100%; }"
+                + ".glass { background-color: #161a23c7; backdrop-filter: blur(16px) saturate(1.25); }"
+                + ".glass.sharp { backdrop-filter: blur(0px) saturate(1.25); } .glass.none { backdrop-filter: none; }"));
+        UIElement page = page("page", "glass");
+        ClientRoot client = new ClientRoot();
+        client.setContent(page);
+        document.append(client);
+        client.setClientSize(400f, 300f);
+        int[] told = new int[1];
+        client.onChanged(() -> told[0]++);
+        frame();
+        frame();
+        client.committed();
+        assertEquals(16f, client.glass().blur(), 0.001f);
+        assertEquals("the page's colour fills what the picture does not reach", 0xC7161A23, client.gutter());
+
+        int before = told[0];
+        page.addClass("sharp");
+        frame();
+        client.committed();
+        assertEquals(0f, client.glass().blur(), 0.001f);
+        assertTrue("told of the new blur", told[0] > before);
+
+        before = told[0];
+        page.addClass("none");
+        page.removeClass("sharp");
+        frame();
+        client.committed();
+        assertSame(CgBackdropFilter.NONE, client.glass());
+        assertTrue("told that it is gone", told[0] > before);
+        assertEquals("the window's own background is back", 0, client.gutter());
+    }
+
+    private static UIElement page(String... classes) {
+        UIElement page = new UIElement();
+        for (String name : classes) page.addClass(name);
+        return page;
     }
 
     @Test

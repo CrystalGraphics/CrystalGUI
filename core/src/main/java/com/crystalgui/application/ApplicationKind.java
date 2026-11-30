@@ -1120,7 +1120,7 @@ public final class ApplicationKind {
 
         /**
          * Its window's frosted glass shows behind its page, which paints its own tint over it. By default the page is
-         * over a solid background.
+         * over a solid background. A page with a {@code backdrop-filter} of its own needs no call: its window shows that.
          *
          * <pre>{@code
          * .window(w -> w.size(440, 624).glass())      // and in its sheet:  .page { background: #161a23d9; }

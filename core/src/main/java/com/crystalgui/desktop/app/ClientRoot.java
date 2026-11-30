@@ -5,8 +5,11 @@ import java.util.Set;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgui.application.nav.Navigator;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.Surface;
+import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.widget.scroll.ScrollerView;
@@ -151,6 +154,7 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
                         repaint();
                     }
                     findSpill();
+                    findGlass();
                     return true;
                 });
             });
@@ -160,6 +164,25 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         @Nullable
         public UIElement backgroundFrom() {
             return content;
+        }
+
+        // After layout, so the page's size is this frame's; before paint, so its picture leaves the filter out at once
+        private void findGlass() {
+            UIElement page = content instanceof Navigator nav ? nav.page() : content;
+            Box view = box(), filled = page == null ? null : page.box();
+            CgBackdropFilter found = CgBackdropFilter.NONE;
+            if (view != null && filled != null && filled.width() >= view.clientWidth() - SLACK
+                    && filled.height() >= view.clientHeight() - SLACK) {
+                found = page.computedStyle().get(StylePropertyRegistry.BACKDROP_FILTER);
+            }
+            UIElement from = found == CgBackdropFilter.NONE ? null : page;
+            if (from != glassFrom) {
+                if (glassFrom != null) glassFrom.setBackdropBehind(false);
+                glassFrom = from;
+                if (from != null) from.setBackdropBehind(true);
+            }
+            glass = found;
+            gutter = from == null ? 0 : from.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR);
         }
 
         /**
@@ -257,6 +280,30 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
      */
     void front(boolean on) {
         toggleClass(FRONT, on);
+    }
+
+    /** The page whose {@link #glass} this is; null for none. The application's thread. */
+    @Nullable
+    private UIElement glassFrom;
+    private volatile CgBackdropFilter glass = CgBackdropFilter.NONE;
+
+    /**
+     * The {@code backdrop-filter} of the page that fills it (a {@link Navigator}'s page on top, else its content), which
+     * what shows this draws behind the picture: nothing in the picture is behind the page. None for a page that has
+     * none, or does not fill it. Any thread.
+     */
+    CgBackdropFilter glass() {
+        return glass;
+    }
+
+    private volatile int gutter;
+
+    /**
+     * The {@code background-color} of the page {@link #glass} is from, ARGB: what fills the window where the picture does
+     * not reach yet, as Chromium's gutter. 0 with no glass, where the window's own background is there. Any thread.
+     */
+    int gutter() {
+        return gutter;
     }
 
     /** Its picture as it last painted, or null before the first paint. Any thread: a frame draws it. */

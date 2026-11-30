@@ -514,7 +514,7 @@ public final class BoxPainter {
     private static boolean foldsOpacity(Box box, ComputedStyle style, UIElement node) {
         if (!box.children().isEmpty()) return false;
         if (node.paintsItsOwnContent()) return false;
-        if (style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE) return false;
+        if (backdrop(node, style) != CgBackdropFilter.NONE) return false;
 
         int primitives = 0;
         CgUiImage background = style.get(StylePropertyRegistry.BACKGROUND_IMAGE);
@@ -780,7 +780,7 @@ public final class BoxPainter {
 
         // THE BACKDROP FIRST, and it is not the background: `backdrop-filter` acts on what is BEHIND the element, so the
         // element's own background is drawn over the result. It clips itself to the radii.
-        CgBackdropFilter backdrop = style.get(StylePropertyRegistry.BACKDROP_FILTER);
+        CgBackdropFilter backdrop = backdrop(box.node(), style);
         CgCornerRadii corners = corners(box, radii);
         if (backdrop != CgBackdropFilter.NONE) {
             CgCanvasBox pane = ctx.canvas().box(0f, 0f, width, height).backdropFilter(backdrop);
@@ -803,6 +803,11 @@ public final class BoxPainter {
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
         border(images.image(ctx, background, 0f, 0f, width, height)
                 .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners), box, style).draw();
+    }
+
+    /** The filter {@code node} draws over what is behind it: none where its window does. @see UIElement#isBackdropBehind */
+    static CgBackdropFilter backdrop(UIElement node, ComputedStyle style) {
+        return node.isBackdropBehind() ? CgBackdropFilter.NONE : style.get(StylePropertyRegistry.BACKDROP_FILTER);
     }
 
     /** Whose background {@code node} paints: its own, a child's it was handed, or none when its parent paints it. */

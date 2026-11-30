@@ -76,6 +76,7 @@ taskbar > .__window-preview__,
 .__window-switcher__ > .__switcher-panel__,
 launcher,
 .__window__,
+.__window__.__page-glass__ > .__title-bar__,
 window.__failure__ {
     backdrop-filter: blur(16px) saturate(1.25) luminosity(0.3) tint(var(--taskbar-glass-tint, #20202013))
                      noise(0.02) fallback(var(--glass-fallback, var(--taskbar-bg, #2B2D30)));
@@ -701,6 +702,18 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 .__window__.__glass__ > .__content__ {
     background: none;
     background-color: transparent;
+}
+
+/* The frame shows its page's own backdrop-filter: nothing of the window's under the page, and the title bar as it was */
+.__window__.__page-glass__,
+.__window__.__page-glass__ > .__content__ {
+    background: none;
+    background-color: transparent;
+}
+
+.__window__.__page-glass__ > .__title-bar__ {
+    background: linear-gradient(180deg, var(--failure-title-bg, #FFFFFF1C), var(--failure-title-bg, #FFFFFF1C));
+    background-color: var(--failure-bg, #16171A66);
 }
 
 /* Not the fill idiom: a networked window arrives unsized, and a zero basis would leave it a strip. */

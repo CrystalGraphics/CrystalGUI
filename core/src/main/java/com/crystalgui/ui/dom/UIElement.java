@@ -1187,6 +1187,23 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return null;
     }
 
+    private boolean backdropBehind;
+
+    /**
+     * Whether what shows this element's document draws its {@code backdrop-filter} behind it, so its own paint leaves
+     * that out: a window does, for the page that fills it. Its background is still its own.
+     */
+    public final boolean isBackdropBehind() {
+        return backdropBehind;
+    }
+
+    /** @see #isBackdropBehind */
+    public final void setBackdropBehind(boolean behind) {
+        if (backdropBehind == behind) return;
+        backdropBehind = behind;
+        repaint();
+    }
+
     public final boolean isHitTest() {
         return get(Attribute.HIT_TEST);
     }

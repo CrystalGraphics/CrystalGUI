@@ -162,6 +162,9 @@ public class WindowFrame extends UIElement implements Disposable, DataProvider, 
     /** On a window whose glass shows behind its content. @see ApplicationKind.Window#glass() */
     public static final String GLASS_CLASS = "__glass__";
 
+    /** On a window showing its page's own {@code backdrop-filter} in place of the window's. The title bar keeps its look. */
+    public static final String PAGE_GLASS_CLASS = "__page-glass__";
+
     /** On a window once its application has put its chrome in the caption: the starting window has not, the loaded one has. */
     public static final String ADOPTED_CLASS = "__adopted__";
 
