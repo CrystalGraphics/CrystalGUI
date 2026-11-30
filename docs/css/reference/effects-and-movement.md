@@ -62,9 +62,10 @@ whole window, or the whole game screen.
 
 Using `backdrop-filter` also makes the element a stacking context.
 
-**Presets.** These seven filters are ready to copy. In Java, they're constants in `CgBackdropFilter`, such as
-`CgBackdropFilter.FROSTED`. **CSS doesn't know their names**, so copy a preset's full value instead. The descriptions
-use these words:
+**Presets.** These seven filters are ready to copy. In Java, `CgBackdropFilter` is the class for this property's values.
+It has a constant for each preset, with the preset's name in capital letters. For example, *Frosted* is
+`CgBackdropFilter.FROSTED`. **CSS doesn't know the presets' names**, so copy a preset's full value instead. The
+descriptions use these words:
 
 - **Tint:** a colour drawn over the backdrop.
 - **Grain:** a fine, speckled texture.
@@ -375,7 +376,7 @@ they make one **transition item**. To use more than one transition item, put a c
 
 | Part | What it does | Try |
 |---|---|---|
-| **Property** | chooses which property changes gradually. Write one property, `all`, or a shorthand, which includes every property it sets. The property has to be one that can animate. To find out, look for *Animates* where the property is explained | `opacity 0.2s` |
+| **Property** | chooses which property changes gradually. Write one property, `all`, or a shorthand, which includes every property it sets. The property has to be one that can animate. To find out, open the property from the [CSS home page](../README.md), then look for *Animates* | `opacity 0.2s` |
 | **Time** | sets how long the change takes, in seconds (`s`) or milliseconds (`ms`). Always include the unit. For a time below 1, write a `0` before the decimal point, such as `0.2s`. With `0s` or less, the property changes all at once | `opacity 200ms` |
 | **Delay** (optional) | sets how long to wait before the change starts. With a negative delay, the change starts right away, but partway through, as if it had already been happening for that long. If you leave out the delay, there's no wait | `opacity 0.2s 0.1s` |
 | **Easing** (optional) | chooses when the change speeds up or slows down. If you leave it out, it's `ease` | `opacity 0.2s 0.1s ease-out` |

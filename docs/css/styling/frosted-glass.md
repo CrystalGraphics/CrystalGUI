@@ -214,7 +214,8 @@ replace `none` with a see-through dark colour, such as `#161a2366`.
 
 You can copy any of the [seven presets](../reference/effects-and-movement.md#backdrop-filter) from the `backdrop-filter`
 entry. **Copy a preset's whole filter, not its name**, because CSS doesn't know names like *Frosted*. If you set an
-element's style in Java, you can use constants instead, such as `CgBackdropFilter.FROSTED`.
+element's style in Java, use a constant from `CgBackdropFilter`, the class for `backdrop-filter` values. Each preset's
+constant is its name in capital letters, so *Frosted* is `CgBackdropFilter.FROSTED`.
 
 ### Make it bend and shine like real glass
 

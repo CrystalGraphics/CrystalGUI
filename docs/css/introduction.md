@@ -117,14 +117,15 @@ is running**. The other CSS guides build on what you learn here.
 - add space around elements, and line them up
 - find out which instruction wins when two disagree, and make a button react to the mouse
 
-There are six sections. Each one ends with a working quest panel, so you can take a break after any section:
+There are seven sections. Each one ends with a working quest panel, so you can take a break after any section:
 
 1. [Put the quest panel on the screen](#put-the-quest-panel-on-the-screen)
-2. [Write your first rules](#write-your-first-rules)
-3. [Choose colours and sizes](#choose-colours-and-sizes)
-4. [Make room around elements](#make-room-around-elements)
-5. [Arrange elements in rows and columns](#arrange-elements-in-rows-and-columns)
-6. [Make your rules work together](#make-your-rules-work-together)
+2. [What is a UIElement?](#what-is-a-uielement)
+3. [Write your first rules](#write-your-first-rules)
+4. [Choose colours and sizes](#choose-colours-and-sizes)
+5. [Make room around elements](#make-room-around-elements)
+6. [Arrange elements in rows and columns](#arrange-elements-in-rows-and-columns)
+7. [Make your rules work together](#make-your-rules-work-together)
 
 If you already know how CSS rules, padding, margins and `:hover` work, you can skip this lesson and start with
 [Style a card](styling/first-steps.md).
@@ -299,7 +300,51 @@ the text and the button is there too, but it has no background or border yet, so
 - **The log says `StyleSheetRegistry: no stylesheet found for 'wolfquest:quest'`:** check the folders and name of
   `quest.css`. Once both are right, close the *Wolf quest* window and open it again.
 
-The house is built, but it isn't decorated yet. Leave the *Wolf quest* window open, and let's start decorating.
+The house is built, but it isn't decorated yet. Leave the *Wolf quest* window open, because you'll soon see it change.
+
+## What is a UIElement?
+
+Before we decorate, CSS needs to know which elements you mean. So let's take a closer look at the ones Java made.
+
+Think about the furniture in our house. Beds and chairs look different and do different jobs, but they're all furniture.
+It's the same in your window: text and buttons look different and do different jobs, but they're all elements. In Java,
+every element is a **`UIElement`**. Classes such as `UIText` and `Button` extend `UIElement`, and each one adds its own
+job. A plain `UIElement`, like your panel, only holds other elements.
+
+On the decorator's list, the word *beds* meant every bed. CSS has a word like that for each kind of element, called its
+**type**. Here are some examples, including two that aren't in your panel, `Switch` and `Slider`:
+
+| Java class | What it's for | Its type in CSS |
+|---|---|---|
+| `UIText` | showing a piece of text | `text` |
+| `Button` | a button players can press | `button` |
+| `Switch` | a switch players can turn on or off | `switch` |
+| `Slider` | a handle players can drag to choose a number | `slider` |
+| `UIElement` | holding other elements | `element` |
+
+So in CSS, `text` means every piece of text you make with `UIText`, and `slider` means every slider you make with
+`Slider`.
+
+### Find the type of any element
+
+Most types are the class's name in lowercase, such as `checkbox` for `Checkbox`. Some are different, such as `text` for
+`UIText`. To find out for certain, look inside the class:
+
+1. Open the class in your editor. In IntelliJ, hold **Ctrl** (**⌘** on a Mac) and click the class's name in your code,
+   such as `UIText` in `QuestPage.java`.
+2. Look for `NAME`. The word in quotes on that line is the type.
+
+In `UIText`, the line looks like this, so its type is `text`:
+
+```java
+public static final Name NAME = Name.of("text");
+```
+
+If a class has no `NAME` of its own, it normally uses the one from the class it extends. Your `QuestPage` extends
+`UIElement`, so its type is `element`. You can also find types in
+[The styles that come built in](reference/built-in-styles.md), which lists the elements you can use.
+
+Now that you know what `text` means in CSS, you're ready to use it.
 
 ## Write your first rules
 
@@ -327,11 +372,10 @@ and make its colour gold."* Each part of that longer sentence is in the rule:
 
 Together, the property and its value say **how** to change those elements. Put a colon between the property and the
 value, and a semicolon after the value. The curly brackets, `{` and `}`, go around all of the rule's properties and
-values. Check your spelling too: in CSS, it's always `color`, without a *u*.
+values. Check your spelling too: in CSS, it's always `color`, without a *u*. `color` is only one property, and
+[the CSS home page](README.md) lists all the others.
 
-`text` is a **type**, which means a kind of element. As a selector, it chooses every element of that type, so this rule
-changes every piece of text you made with `UIText`. A button's type is `button`. Your panel, `bottom` and the page all
-have the type `element`.
+Here, the selector is the type `text`, so this rule changes every piece of text you made with `UIText`.
 
 **You should see:** *Feed the wolves*, *Bring 5 bones to the pack.* and *10 emeralds* turn gold, without restarting the
 game. The word *Accept* doesn't turn gold, because it's inside the button.
@@ -439,7 +483,7 @@ green. You don't have to work out hex colours yourself. Choose a colour in any c
 You can add a fourth pair at the end to make a colour see-through. It goes from `00`, which makes the colour invisible,
 to `ff`, which makes it solid, so you can't see through it at all. Every colour in this quest panel is solid, so that's
 all we need to know about see-through colours for now. [Units, colours and shorthands](reference/units-and-colours.md)
-covers every way to write a colour.
+covers every way to write a colour, and lists all the colour names.
 
 **You should see:** light brown text on a dark brown panel, with a deeper green button.
 
@@ -1073,8 +1117,8 @@ If your mod already had this file, keep its other lines too.
 ## You can now
 
 - **explain what CSS is**, and read a rule like a sentence: first *what* to change, then *how* to change it
-- **choose elements by type, class or id**, then set their colours and sizes, add space inside, around and between them,
-  and arrange them in rows and columns
+- **choose elements by type, class or id**, and find any element's type. You can also set their colours and sizes, add
+  space inside, around and between them, and arrange them in rows and columns
 - **work out which rule wins when rules disagree**, and when an element inherits its parent's text colour
 - **make an element react to the mouse**, and find out why a CSS change hasn't shown up
 
