@@ -244,7 +244,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     public static final String FOLD_PLACEHOLDER_CLASS = "__fold-placeholder__";
 
     // The fold arrows used to be "-"/"+" here — the bundled fonts have no triangle glyph at all
-    // (MinecraftRegular.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
+    // (Minecraft.otf covers none of U+25BE, U+25B8, U+22EF or even U+2026, and a missing
     // glyph draws a blank advance rather than falling back, so a triangle rendered as an invisible
     // but still-clickable control). Real IntelliJ-style triangles now come from
     // `overlay: shape("chevron-down"/"chevron-right")` in default.css's texteditor .__fold__ rules,

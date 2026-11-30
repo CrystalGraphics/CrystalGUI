@@ -100,7 +100,7 @@ public class Breadcrumbs extends UIElement {
             if (i > 0) {
                 // A SHAPE, not the character "›". That was U+203A hard-coded here, which is wrong twice
                 // over: a glyph in Java is a look the cascade cannot reach, and it depends on the font
-                // having the codepoint -- the bundled MinecraftRegular.otf has no U+2026 and UIText
+                // having the codepoint -- the bundled Minecraft.otf has no U+2026 and UIText
                 // carries a whole fallback path because of it. `shape("chevron-right")` is what the
                 // configurator's own arrows already use, and it scales and colours from the sheet.
                 UIElement separator = new UIElement();

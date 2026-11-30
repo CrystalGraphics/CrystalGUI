@@ -463,7 +463,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         family.onSelectionChanged.connect(i -> {
             textLabFamily = switch (i) {
                 case 1 -> "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf";
-                case 2 -> "crystalgui:ui/fonts/Minecraft.otf";
+                case 2 -> "crystalgraphics:fonts/Minecraft.otf";
                 case 3 -> "monospace";
                 case 4 -> "system-ui";
                 default -> "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";

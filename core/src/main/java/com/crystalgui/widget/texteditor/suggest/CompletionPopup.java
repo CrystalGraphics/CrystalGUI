@@ -209,7 +209,7 @@ public final class CompletionPopup extends Popover {
      * when pressed is worse than an absent one, so it stays absent until there is something behind it.</p>
      *
      * <p><b>An icon rather than a glyph.</b> The obvious spelling is a {@code U+22EE} vertical ellipsis in
-     * the label, and the bundled {@code MinecraftRegular.otf} does not have one \u2014 it draws tofu, exactly as
+     * the label, and the bundled {@code Minecraft.otf} does not have one \u2014 it draws tofu, exactly as
      * a {@code U+2026} horizontal ellipsis does, which {@code UIText} already carries a whole fallback for.
      * Three dots are not creative work, so the icon is ours and needs no attribution; it is drawn in
      * {@code currentColor}, so it inherits this button's hover state like every other chrome mark.</p>

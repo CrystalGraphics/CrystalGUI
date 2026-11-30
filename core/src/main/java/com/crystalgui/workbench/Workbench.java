@@ -1944,8 +1944,8 @@ public class Workbench extends UIElement implements WorkbenchContext, DataProvid
     /**
      * The marker a modified tab carries, appended to its name.
      *
-     * <p>An asterisk rather than a bullet or a dot, deliberately. The bundled Minecraft fonts are missing
-     * codepoints that read as obvious choices here — {@code MinecraftRegular.otf} has no U+2026, which is
+     * <p>An asterisk rather than a bullet or a dot, deliberately. The bundled Minecraft font is missing
+     * codepoints that read as obvious choices here — {@code Minecraft.otf} has no U+2026, which is
      * why {@code text-overflow} falls back to three periods — and a marker that renders as a blank advance
      * is worse than none, because the tab then looks clean while the file is not. An asterisk is ASCII and
      * cannot go missing. It is also what a good half of editors use.</p>

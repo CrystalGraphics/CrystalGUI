@@ -312,7 +312,7 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A Rhino statement is a node whose parent is a `Block`, a `Scope` or the `AstRoot`**, `Block` named explicitly; the root is not a statement | "insert above this statement" goes to the top of the file |
 | **The interop probe cache belongs to the analyser** (`InteropResolver`, LRU 12, closed on eviction); a `ParsedScript.close()` does not empty it | every keystroke re-analyses each Java class it mentions |
 | **A runtime's verdict rides `AnalysedLanguageServices.reportRuntimeProblems`**, found through `attachedTo(Resource)` and hopped through the scheduler, in a tracked lane at the current version | a second owner, or a stale mark |
-| **`MinecraftRegular.otf` has no U+2026 and no U+22EE**: draw a kebab as an icon | tofu |
+| **`Minecraft.otf` has no U+2026 and no U+22EE**: draw a kebab as an icon | tofu |
 | **Guard against NaN with `!(x > 0)`**: `x <= 0` and `Math.max(1f, x)` both pass it. A row's top is `topOfViewLine`, written once | every row drawn at one y, with nothing thrown |
 | **A completion session re-anchors when the caret leaves its word** (`WordClassifier`) | a `.` filters members against a prefix containing it |
 | **Asking for the project list before the greeting is dropped, and the pending call holds the asker**: check `Workspace.hasGreeted()` | an empty tree, and a disposed application kept alive |

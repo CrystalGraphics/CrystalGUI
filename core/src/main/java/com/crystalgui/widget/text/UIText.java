@@ -952,7 +952,7 @@ public final class UIText extends UIElement implements Measurable {
     /**
      * {@code …} when the primary font can draw it, {@code ...} when it cannot — Blink's rule
      * ({@code LineTruncator::ComputeEllipsisText} asks {@code PrimaryFont()} alone). The bundled
-     * {@code MinecraftRegular.otf} has no U+2026, so its labels end in three of its own periods
+     * {@code Minecraft.otf} has no U+2026, so its labels end in three of its own periods
      * rather than a glyph borrowed from another face.
      */
     private static String ellipsisFor(CgFontFamily family) {

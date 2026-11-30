@@ -49,11 +49,11 @@ public class FontFamilyCacheTest {
                 family.getPrimaryFont().getLogicalName().endsWith("JetBrainsMono-Regular.ttf"));
     }
 
-    /** MinecraftRegular has no U+2026; with installed fonts to ask, the family still draws one. */
+    /** Minecraft.otf has no U+2026; with installed fonts to ask, the family still draws one. */
     @Test
     public void whatTheStackLacksComesFromTheInstalledFonts() {
         FontFamilyCache.useSystemFonts(CgSystemFonts.of(List.of(BUNDLED)));
-        CgFontFamily family = FontFamilyCache.resolve(List.of("crystalgui:ui/fonts/MinecraftRegular.otf"), 16);
+        CgFontFamily family = FontFamilyCache.resolve(List.of("crystalgraphics:fonts/Minecraft.otf"), 16);
         assertFalse(family.getPrimarySource().canDisplayCodePoint(ELLIPSIS));
         assertTrue(family.resolveSourceForCodePoint(ELLIPSIS).canDisplayCodePoint(ELLIPSIS));
     }

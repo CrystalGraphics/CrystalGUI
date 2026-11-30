@@ -1384,7 +1384,7 @@ public class TextField extends UIElement implements Measurable {
         // line box, but only so consecutive lines leave no gap between them. TextField is single-line,
         // so that reason does not apply and the extra lineGap was simply 2px of overhang.
         //
-        // Measured on MinecraftRegular at size 10: ascender 8 + descender 2 + lineGap 2 = a 12px line
+        // Measured on Minecraft.otf at size 10: ascender 8 + descender 2 + lineGap 2 = a 12px line
         // box. So `line-height: normal` alone changes nothing for this font — dropping the lineGap is
         // what takes the caret and selection from 12px to 10px.
         float inkHeight = metrics.getAscender() + metrics.getDescender();

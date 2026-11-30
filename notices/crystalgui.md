@@ -18,8 +18,6 @@ The repository-level index, with the full reasoning behind each entry, is
 | **Feather icons** | `assets/crystalgui/ui/icons/` | MIT — © 2013–2023 Cole Bemis | Verbatim |
 | **JetBrains Mono** | `assets/crystalgui/ui/fonts/JetBrainsMono-Regular.ttf` | SIL OFL 1.1 | Verbatim |
 | **IBM Plex Sans** | `assets/crystalgui/ui/fonts/IBMPlexSans-Regular.ttf` | SIL OFL 1.1 — © 2017 IBM Corp., Reserved Font Name "Plex" | Verbatim. Licence: `IBMPlexSans-OFL.txt`, beside it |
-| **Minecraft-Font** | `assets/crystalgui/ui/fonts/Minecraft.otf` | SIL OFL 1.1 — © 2022 Idrees Hassan | Verbatim. Licence: `Minecraft-OFL.txt`, beside it |
-| Minecraft-style font | `assets/crystalgui/ui/fonts/MinecraftRegular.otf` | Public domain, as listed on FontSpace; the file says "Free for Commercial Use" — © 2017 Jacob Debono | Verbatim |
 | **GrapesJS** sorter | `com/crystalgui/widget/dnd/SortPlacement`, `com/crystalgui/widget/surface/EdgePan`, `com/crystalgui/app/uibuilder/canvas/DropResolver`, `com/crystalgui/app/uibuilder/document/{TreeDropRules,TreeMoves}` | BSD-3-Clause — © 2017–current Artur Arseniev | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** shadow parsing and interpolation | `com/crystalgui/style/property/visual/shadow/{ShadowParser,ShadowList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Skia** linear-sampled blur kernel | `com/crystalgui/render/LinearBlurKernel`, `assets/crystalgui/shaders/gui_blur.shader` | BSD-3-Clause — © Google LLC | **Ported source, modified.** Licence below |

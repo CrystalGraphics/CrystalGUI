@@ -315,7 +315,7 @@ public class ConfigKitTest extends UiDocumentTestBase {
     /**
      * A full-width title must CLIP, never wrap. The default sheet's pixel font is narrow enough that
      * "Node Settings"/"Advanced"/"Entries" always fit their band regardless of whether this was set —
-     * a screenshot under ore.css (a wider font, {@code MinecraftRegular.otf}) caught each one wrapping
+     * a screenshot under ore.css (a wider font, {@code Minecraft.otf}) caught each one wrapping
      * onto a second line in turn, ONE AT A TIME, because each is a separate rule with no shared
      * ancestor to have fixed them all at once. The label column already solves this for an ordinary
      * row ({@code .__configurator__ > .__label__}); a header, a group head and an array's head are all

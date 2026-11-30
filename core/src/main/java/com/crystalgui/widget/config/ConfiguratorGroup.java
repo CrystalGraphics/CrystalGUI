@@ -68,7 +68,7 @@ public class ConfiguratorGroup extends UIElement {
         head.addClass(HEAD_CLASS);
         arrow.addClass(ARROW_CLASS);
         // A real vector chevron (overlay: shape("chevron-down") in default.css), not a glyph — the
-        // bundled Minecraft fonts have no triangle character at all, "v" was always a stand-in.
+        // bundled Minecraft font has no triangle character at all, "v" was always a stand-in.
         // Which WAY it points is still CSS's business: `.__collapsed__` rotates the same shape, so
         // the open and closed states are one drawable and no Java decides what closed looks like.
         title = new UIText(titleText);

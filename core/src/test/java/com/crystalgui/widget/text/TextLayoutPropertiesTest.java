@@ -142,7 +142,7 @@ public class TextLayoutPropertiesTest extends UiDocumentTestBase {
 
     /**
      * {@code "..."} when the font cannot draw U+2026, {@code "…"} when it can — WebKit/Blink's own
-     * rule, and not hypothetical here: the bundled {@code MinecraftRegular.otf} has no U+2026, so without
+     * rule, and not hypothetical here: the bundled {@code Minecraft.otf} has no U+2026, so without
      * the fallback a truncated label drew a blank advance and looked exactly like {@code clip}.
      */
     @Test
@@ -150,9 +150,9 @@ public class TextLayoutPropertiesTest extends UiDocumentTestBase {
         UIText text = build(t -> t.generalStyle(g -> g
                 .whiteSpace(WhiteSpace.NOWRAP)
                 .textOverflow(TextOverflow.ELLIPSIS)
-                .fontFamily(java.util.List.of("crystalgui:ui/fonts/MinecraftRegular.otf"))));
+                .fontFamily(java.util.List.of("crystalgraphics:fonts/Minecraft.otf"))));
 
-        assertTrue("MinecraftRegular has no U+2026, so the three-period fallback must be used, was '"
+        assertTrue("Minecraft.otf has no U+2026, so the three-period fallback must be used, was '"
                         + text.displayedText() + "'",
                 text.displayedText().endsWith("..."));
     }

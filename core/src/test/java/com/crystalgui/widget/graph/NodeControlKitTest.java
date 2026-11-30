@@ -132,7 +132,7 @@ public class NodeControlKitTest extends UiDocumentTestBase {
     /**
      * <b>One root cause, three symptoms.</b> A node's title bar, a control row's label, and every
      * {@code Button}/{@code Dropdown}'s own selected-value text all wrapped onto a second line under
-     * ore.css's wider {@code MinecraftRegular.otf} — "Position" as "Positio/n", "Space" as "Sp/ac/e",
+     * ore.css's wider {@code Minecraft.otf} — "Position" as "Positio/n", "Space" as "Sp/ac/e",
      * a dropdown's "World" or "View" cut mid-word. All three trace to the same gap: none of them ever
      * had {@code flex-shrink}/{@code white-space}/{@code text-overflow} set, because the bundled pixel
      * font is narrow enough that a too-narrow box never actually happened before. Fixed as one pattern

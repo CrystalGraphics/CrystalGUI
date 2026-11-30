@@ -51,7 +51,7 @@ public final class TypographyLab {
     static final List<String> FACES = List.of(
             "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf",
             "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf",
-            "crystalgui:ui/fonts/Minecraft.otf");
+            "crystalgraphics:fonts/Minecraft.otf");
 
     /** The size slider's reach, in px — the Style tab's font-size row slides over the same. */
     static final float MIN_SIZE = 12f;

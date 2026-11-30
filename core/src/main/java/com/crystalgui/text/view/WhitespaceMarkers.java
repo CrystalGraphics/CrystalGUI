@@ -29,7 +29,7 @@ public final class WhitespaceMarkers {
     /**
      * ASCII stand-ins for a font that cannot draw the real markers.
      *
-     * <p>Not hypothetical: the bundled {@code MinecraftRegular.otf} has no U+2026, which is why
+     * <p>Not hypothetical: the bundled {@code Minecraft.otf} has no U+2026, which is why
      * {@code UIText} carries the same fallback for its ellipsis. A marker the font cannot draw renders as
      * a blank advance and is indistinguishable from the feature being off.</p>
      */

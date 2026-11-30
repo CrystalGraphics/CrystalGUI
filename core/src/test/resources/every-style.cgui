@@ -128,7 +128,7 @@
           "background-color": "#2B2B2B66",
           "overlay": "icon(\"crystalgui:x\", #FF8C00FF, monochrome)",
           "mask": "shape(\"chevron-down\")",
-          "font-family": "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf, crystalgui:Minecraft.otf",
+          "font-family": "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf, crystalgraphics:fonts/Minecraft.otf",
           "text-decoration-line": "underline line-through",
           "transition": "opacity 240ms ease, transform 120ms ease-out, background-color 80ms linear",
           "gap": "6px",

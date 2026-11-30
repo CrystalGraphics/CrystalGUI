@@ -26,7 +26,7 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
  *
  * <h3>The arrows are drawn shapes, not glyphs</h3>
  *
- * <p>{@code overlay: shape("triangle-up")} in {@code default.css}. The bundled {@code MinecraftRegular.otf}
+ * <p>{@code overlay: shape("triangle-up")} in {@code default.css}. The bundled {@code Minecraft.otf}
  * has no {@code U+25B2}, and a missing glyph draws a <b>blank advance</b> rather than failing — so a
  * text arrow would render as an empty button and read as a layout bug. {@code NodeMenuTree} records
  * hitting exactly this with {@code U+25B8}, and {@code UIText}'s ellipsis fallback with {@code U+2026}.

@@ -679,14 +679,9 @@ public final class JavaSignatures {
         // The pad is the keyword's own length plus its space -- 11 for `implements`, 8 for an
         // interface's `extends` -- so it is derived rather than a magic number.
         //
-        // IT IS EXACT ONLY IN A MONOSPACE FONT, and this comment used to say we ship none -- naming
-        // Minecraft.otf and MinecraftRegular.otf as the only two assets. **That is no longer true.**
-        // JetBrainsMono-Regular.ttf ships and `.__syntax__` already declares it, which is exactly the
-        // class the popup's signature carries, so a space count aligns here for the same reason it
-        // aligns for IntelliJ. The option this note called out as the honest fix was taken.
-        //
-        // It still under-indents anywhere the family fails to resolve and the proportional fallback
-        // draws instead, which is the case worth remembering rather than the one that was fixed.
+        // Exact only in a monospace font. `.__syntax__`, which the popup's signature carries, declares
+        // JetBrainsMono-Regular.ttf; it under-indents where that fails to resolve and a proportional
+        // fallback draws instead.
         boolean perLine = broken && interfaces.length > 1;
         String pad = spaces(keyword.length() + 1);
         for (int i = 0; i < interfaces.length; i++) {

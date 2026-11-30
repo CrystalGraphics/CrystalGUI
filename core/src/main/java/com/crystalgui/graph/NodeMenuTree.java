@@ -224,7 +224,7 @@ public final class NodeMenuTree {
      * <p><b>Segments, not one joined string</b>, and the separator is a drawn shape rather than a
      * character. Two reasons, and both bit:</p>
      * <ul>
-     *   <li>The bundled {@code MinecraftRegular.otf} has no {@code U+25B8}, and a missing glyph draws a
+     *   <li>The bundled {@code Minecraft.otf} has no {@code U+25B8}, and a missing glyph draws a
      *       <b>blank advance</b> rather than failing — so a joined {@code Math ▸ Vector} rendered as
      *       "Math&nbsp;&nbsp;&nbsp;Vector", which reads as a spacing bug. {@code UIText}'s own ellipsis
      *       fallback documents the same trap for {@code U+2026}. {@code CgUiMark}'s

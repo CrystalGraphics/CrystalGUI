@@ -159,7 +159,7 @@ public class ViewContainer extends UIElement implements WindowChrome, DataProvid
         options.addClass(OPTIONS_CLASS);
         trailing.append(options);
 
-        // NO GLYPH. The bundled Minecraft fonts have no U+2715 and it renders as tofu -- the same trap
+        // NO GLYPH. The bundled Minecraft font has no U+2715 and it renders as tofu -- the same trap
         // UIText records for U+2026 and ConfiguratorGroup for its chevron. The mark is a real vector icon
         // set in default.css, so a theme can restyle it and no Java names a character.
         hide = new Button("");

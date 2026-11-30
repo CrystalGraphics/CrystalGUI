@@ -29,7 +29,7 @@
     height: 32px;
 }
 .page .number {
-    font-family: "crystalgui:ui/fonts/MinecraftRegular.otf";
+    font-family: "crystalgraphics:fonts/Minecraft.otf";
     height: 32px;
     font-size: 32px;
     color: #ffffff;
@@ -72,7 +72,7 @@
     height: 48px;
     padding: 0 16px;
     border-radius: 12px;
-    font-family: "crystalgui:ui/fonts/MinecraftRegular.otf";
+    font-family: "crystalgraphics:fonts/Minecraft.otf";
     font-size: 24px;
     color: #ffffff;
     background: #00000052;

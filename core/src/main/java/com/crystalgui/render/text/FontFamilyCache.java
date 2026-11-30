@@ -131,7 +131,7 @@ public final class FontFamilyCache {
      * <p><b>Warming from a cache miss here, rather than from a list of stylesheets, because this is the
      * one place that knows a face is about to be drawn.</b> {@code UiPaintWarmup.warmGlyphs} reads
      * faces out of {@code StyleSheet.DEFAULT} alone, so anything a THEME introduces — {@code ore.css}'s
-     * {@code MinecraftRegular.otf}, say — was never warmed at all, and neither was any face that only a
+     * {@code Minecraft.otf}, say — was never warmed at all, and neither was any face that only a
      * theme or an application sheet names. Switching themes therefore dropped to bitmap fallbacks for
      * every glyph and stayed there for seconds while msdfgen caught up, in both directions.</p>
      *

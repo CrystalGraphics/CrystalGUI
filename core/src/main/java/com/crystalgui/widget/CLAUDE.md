@@ -109,7 +109,7 @@ family changed" check answers no.
 `…` when the **primary** font can draw U+2026 and `...` when it cannot — Blink's rule
 (`LineTruncator::ComputeEllipsisText` asks `PrimaryFont()` alone). It asked the whole stack until system
 fallback made every stack able to draw one, in a face other than the label's: the bundled
-`MinecraftRegular.otf` has no U+2026, and its labels end in three of its own periods. `displayedText()`
+`Minecraft.otf` has no U+2026, and its labels end in three of its own periods. `displayedText()`
 returns what will actually be painted — the only observable evidence that truncation fired.
 
 It retains a `CgShapedParagraph`, rebuilt only when the text or the resolved `CgFontFamily` instance

@@ -107,7 +107,7 @@ public final class DiffChevronPart extends EditorViewPart {
             chevron.setScrollExempt(true);
             // NO TEXT CHILD: the mark is icons/general/action/doubleArrowRight.svg, applied as a
             // background by the sheet. Spelling it as a glyph would depend on the bundled font having
-            // U+00BB, and MinecraftRegular.otf is already known to be missing characters that look
+            // U+00BB, and Minecraft.otf is already known to be missing characters that look
             // safe -- a missing one draws tofu rather than failing.
             // READ AT PRESS TIME, never captured. These are pooled and a listener may only be attached
             // once, so a chevron that closed over its band index would keep reverting whatever difference

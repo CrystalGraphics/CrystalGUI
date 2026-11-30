@@ -169,7 +169,7 @@ public class StyleChip extends ValueControl<String> {
      * How the value is spelled beside the swatch, when the CSS is not what a person calls it.
      *
      * <pre>{@code
-     * chip.display(TypographyLab::shortName);   // crystalgui:ui/fonts/Minecraft.otf reads as Minecraft
+     * chip.display(TypographyLab::shortName);   // crystalgraphics:fonts/Minecraft.otf reads as Minecraft
      * }</pre>
      */
     public StyleChip display(UnaryOperator<String> display) {
