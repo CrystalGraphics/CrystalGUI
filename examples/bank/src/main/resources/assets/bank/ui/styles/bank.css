@@ -81,7 +81,7 @@
     transition: border-color 0.16s;
 }
 .amount:focus {
-    border-color: #ffd257;
+    border: 1px solid #ffd257;
 }
 .page .message {
     min-height: 20px;
@@ -172,7 +172,7 @@
     gap: 18px;
 }
 .tabs .tab-strip {
-    padding: 4px;
+    padding: 4px 0;
     border-radius: 12px;
     background: #00000047;
 }
@@ -181,26 +181,34 @@
 }
 .tabs .tab-panes {
     background: none;
-    background-color: transparent;
 }
 .tabs tab {
     flex-grow: 1;
-    flex-basis: 0;
-    padding: 7px;
-    border-width: 0px;
-    border-radius: 9px;
+    width: 0;
+    padding: 0 4px;
+    border: none;
+    border-radius: 0px;
     color: #b4bccb;
     background: #ffffff00;
-    transition: background-color 0.16s;
+}
+.tabs .history-tab {
+    border-left: 1px solid #ffffff1a;       /* the line between the tabs */
 }
 .tabs tab::part(label) {
+    flex-grow: 1;
+    padding: 7px;
+    border-radius: 9px;
     font-size: 15px;
+    text-align: center;
+    transition: background-color 0.16s;
 }
-.tabs tab:hover {
-    background: #ffffff14;
+.tabs tab:hover::part(label) {
+    background: #ffffff14;                  /* rounded, beside the line */
 }
 .tabs tab:checked {
     color: #ffffff;
+}
+.tabs tab:checked::part(label) {
     background: #ffffff26;
 }
 
@@ -220,7 +228,7 @@
     align-items: stretch;
     width: 100%;
     padding: 4px 0px;
-    border-width: 0px;
+    border: none;
     border-bottom: 1px solid #ffffff1a;
     border-radius: 0px;
     color: #f3f5fa;
@@ -313,7 +321,10 @@
     font-size: 48px;
 }
 
-.action:focus-visible, .tabs tab:focus-visible, .entry:focus-visible, .back:focus-visible, .pile:focus-visible {
+.tabs tab:focus-visible {
+    outline: none;          /* its label has the outline instead */
+}
+.action:focus-visible, .tabs tab:focus-visible::part(label), .entry:focus-visible, .back:focus-visible, .pile:focus-visible {
     outline: 2px solid #ffd257;
     outline-offset: -2px;
 }
