@@ -182,33 +182,25 @@ public final class QuestPage extends UIElement {
 }
 ```
 
-This file makes the elements from the drawing. `UIText` makes a piece of text, and `Button` makes a button. Here,
-`title`, `details` and `reward` are the three pieces of text, and `accept` is the button.
+This file makes the elements from the drawing. `UIText` makes a piece of text, and `Button` makes a button. A plain
+`UIElement` makes a **container**, which is any element that holds other elements, like a room in our house. You can't
+see a container until CSS gives it a background or a border.
 
-A plain `UIElement` makes a **container**, which is any element that holds other elements, like a room in our house. You
-can't see a container until CSS gives it a background or a border. There are two containers inside your page:
-
-- `panel` is the quest panel. It's the one you'll decorate.
-- `bottom` is inside the panel, and keeps the reward and the button together. You won't give `bottom` a background or a
-  border, so it stays invisible.
-
-The **page** is the element that fills the window and holds the panel. It's a container too, so the `QuestPage` class
-says `extends UIElement`.
-
-`append(...)` puts elements inside a container. `panel.append(title, details, bottom)` puts those three elements inside
-the panel, in that order. `append(panel)`, on its own, puts the panel inside the page.
+The **page** fills the window. It's a container too, so `QuestPage` says `extends UIElement`. `append(...)` puts
+elements inside a container. With no name in front of it, as in the last `append`, it puts them inside the page.
 
 `addClass(...)` and `setId(...)` give elements names that CSS can use. A **class** is a name that several elements can
 share, and it isn't the same as a Java class. An **id** is a name for only one element. This map shows which elements
 are inside which, with their classes and ids:
 
 ```text
-panel            class: panel      the quest panel
-├─ title         class: title      Feed the wolves
-├─ details       class: details    Bring 5 bones to the pack.
-└─ bottom        class: bottom     holds the reward and the button
-   ├─ reward                       10 emeralds
-   └─ accept     id: accept        the Accept button
+the page                           fills the window
+└─ panel         class: panel      the quest panel
+   ├─ title      class: title      Feed the wolves
+   ├─ details    class: details    Bring 5 bones to the pack.
+   └─ bottom     class: bottom     a container that stays invisible
+      ├─ reward                    10 emeralds
+      └─ accept  id: accept        the Accept button
 ```
 
 Come back to this map whenever you need a class or an id.
@@ -472,9 +464,8 @@ Try reading this rule yourself before you go on. If your sentence was close to *
 title, and make its text size 28 pixels,"* you've read it exactly right.
 
 `font-size` is the size of the text. The `px` in `28px` is a **unit**, which tells CrystalGUI how the number is
-measured. `px` is short for *pixels*. A pixel here isn't always one dot on your monitor. Click your window, then hold
-**Ctrl** and press **+** or **−**. Your app's pixels get bigger or smaller, so the whole page does too. Press **Ctrl**
-and **0** to go back to the normal size. Before this step, the title was `20px`, like the rest of the text.
+measured. `px` is short for *pixels*. A pixel here isn't always one dot on your monitor, because players can zoom in and
+out of your app. Before this step, the title was `20px`, like the rest of the text.
 
 Keep the number and its unit together, with no space between them. Every size needs a unit except `0`. That's all we
 need to know about text size. [Style text](styling/style-text.md) covers the other ways to change how text looks.
@@ -530,7 +521,7 @@ next line as a single value. It can't use that value, so it skips both changes.
 Look at the left edge of the panel. The text and the button touch it, so the panel looks cramped. Let's add some space
 **inside** the panel, between its edges and the elements it holds.
 
-Put `padding` on a new line below the `width` in the `.panel` rule:
+Put `padding` under the `width` in the `.panel` rule:
 
 ```css
 .panel {
@@ -557,7 +548,7 @@ it's still the same width.
 On a dark window, it's hard to see where the dark brown panel ends. A thin gold line around the panel will show players
 its shape.
 
-In the `.panel` rule, add `border` on a new line below the `padding`:
+Give `.panel` a `border`, right under its `padding`:
 
 ```css
 .panel {
@@ -589,7 +580,7 @@ CrystalGUI can't use the value, so it doesn't draw the border.
 The panel is still pushed into the top-left corner of the window, right below the title bar. More padding won't help,
 because padding only adds space inside the panel. We need space **outside** the panel.
 
-That's what `margin` is for. Add it on a new line below the `border` in the `.panel` rule:
+That's what `margin` is for. Add one to `.panel`, after the `border`:
 
 ```css
 .panel {
@@ -627,10 +618,10 @@ panel and the left edge of the window. You can see the window's background in th
 ### 11. Add space between elements
 
 There's plenty of space around the panel now, but the elements inside it are still close together. You could give each
-element a margin, but then you'd have to keep all those margins the same. Instead, let's use one setting on the panel to
-add the same space between the elements it holds.
+element a margin, but then you'd have to keep all those margins the same. Instead, let's use one property on the panel
+to add the same space between all of them.
 
-In the `.panel` rule, add `gap` on a new line below the `margin`:
+That property is `gap`. In `.panel`, it goes between `margin` and `background`:
 
 ```css
 .panel {
@@ -688,7 +679,7 @@ rule's curly brackets.
 Side by side is better, but the row still looks untidy. *10 emeralds* lines up with the top of the button instead of its
 middle, and all the empty space is to the right of the button. Two more properties will fix both problems.
 
-In the `.bottom` rule, add `align-items` and `justify-content` below `flex-direction`:
+`bottom` already has a rule, so add them there, after `flex-direction`:
 
 ```css
 .bottom {
@@ -750,10 +741,10 @@ light brown, because only the `text` rule chooses them.
 **If you don't:** check that the selector is `.title`, with a dot and a lowercase `t`. The class has to match
 `title.addClass("title")` in the Java.
 
-So why did the `.title` rule win, even though the `text` rule comes last? Think back to the wolves in step 4. `text` is
-a type, so it's like every wolf in the world. `.title` is a class, so it's only like the wolves in your pack. An order
-for your pack beats an order for every wolf. An order for one wolf, by name, beats both. In CSS, the more exact selector
-is called **more specific**.
+So why did the `.title` rule win, even though the `text` rule comes last? Think back to the wolves in step 4. A rule for
+`text` is like an order for every wolf in the world. A rule for `.title` is like an order for only your pack. The order
+for your pack beats the one for every wolf. An order for one wolf, by name, would beat both. In CSS, the more exact
+selector is called **more specific**.
 
 It's the same at the front door. *The front door* is more exact than *every door*, so the decorator should use the red
 paint, even though the line about white paint comes last. Is that the colour you picked?
@@ -865,7 +856,7 @@ a button that's being pressed, or one that players can't press.
 The last change is to round the panel's sharp corners. This step also shows you what to check when a CSS change doesn't
 show up, so you'll know what to do when you make your own panel.
 
-In the `.panel` rule, add `border-radius` on a new line below the `border`:
+`border-radius` rounds an element's corners. Add it to `.panel`, between `border` and `margin`:
 
 ```css
 .panel {
@@ -880,7 +871,7 @@ In the `.panel` rule, add `border-radius` on a new line below the `border`:
 }
 ```
 
-`border-radius` rounds an element's corners. A bigger number makes them rounder, and `0` makes them square.
+A bigger number makes the corners rounder, and `0` makes them square.
 
 **You should see:** round corners on both the gold border and the brown background. There's also a new
 `CrystalGUI hot reload: wolfquest:ui/styles/quest.css` message in the game's log. It means CrystalGUI has read

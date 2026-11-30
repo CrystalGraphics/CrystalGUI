@@ -70,7 +70,8 @@ use these words:
 - **Grain:** a fine, speckled texture.
 - **Bezel:** a strip along the inside of the glass's edges. It can bend the backdrop, like the edges of real glass, and
   have a soft glow.
-- **Coloured fringes:** red, green and blue edges that appear where the bezel bends the backdrop.
+- **Coloured fringes:** thin strips of red, green and blue. They appear where the bezel bends the backdrop and pulls its
+  colours apart.
 - **Edge line:** a bright line along the outer edge of the glass.
 
 *Default* has a small blur, stronger colours, a dark tint and grain. Its bezel bends the backdrop, with faint coloured

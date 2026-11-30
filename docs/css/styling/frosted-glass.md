@@ -216,7 +216,7 @@ You can copy any of the [seven presets](../reference/effects-and-movement.md#bac
 entry. **Copy a preset's whole filter, not its name**, because CSS doesn't know names like *Frosted*. If you set an
 element's style in Java, you can use constants instead, such as `CgBackdropFilter.FROSTED`.
 
-### Add a bezel and an edge line
+### Make it bend and shine like real glass
 
 The edges of real glass bend the view behind them, and shine where light hits them. To copy that, you can add a
 **bezel**, which is a strip along the inside of the glass's edges, and an **edge line**, which is a bright line along
