@@ -464,8 +464,7 @@ Try reading this rule yourself before you go on. If your sentence was close to *
 title, and make its text size 28 pixels,"* you've read it exactly right.
 
 `font-size` is the size of the text. The `px` in `28px` is a **unit**, which tells CrystalGUI how the number is
-measured. `px` is short for *pixels*. A pixel here isn't always one dot on your monitor, because players can zoom in and
-out of your app. Before this step, the title was `20px`, like the rest of the text.
+measured. `px` is short for *pixels*. Before this step, the title was `20px`, like the rest of the text.
 
 Keep the number and its unit together, with no space between them. Every size needs a unit except `0`. That's all we
 need to know about text size. [Style text](styling/style-text.md) covers the other ways to change how text looks.
@@ -755,11 +754,13 @@ on the same element. It asks the questions in this order, and stops as soon as o
 1. **Is only one of the rules yours?** CrystalGUI comes with its own rules, called **built-in styles**. They decide how
    elements look before you write any CSS. They make text `20px`, for example, and give buttons their colours. If a
    built-in style disagrees with one of your rules, yours wins, even when the built-in selector is more specific. That's
-   how your title became `28px`, and how your button turned green.
+   how your title became `28px`, and how your button turned green. Otherwise, a more specific built-in style could stop
+   your change from working.
 2. **Which selector is more specific?** An id beats a class, and a class beats a type. Both rules for the title's colour
    were yours, so this question chose the winner: `.title` beat `text`.
-3. **Which rule comes last?** If both selectors are equally specific, the rule lower down in the file wins. If both of
-   these rules had used `text` as their selector, the title would have stayed light brown.
+3. **Which rule comes last?** If both selectors are equally specific, the rule lower down in the file wins. It's like a
+   decorator painting the same door twice: you only see the second colour. If both of these rules had used `text` as
+   their selector, the title would have stayed light brown.
 
 A *cascade* is a waterfall that drops from one ledge to the next. You can picture a disagreement falling the same way,
 from one question to the next, until one question chooses the winner. **That's the *Cascading* in Cascading Style
