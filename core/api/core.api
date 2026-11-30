@@ -9077,6 +9077,7 @@ com/crystalgui/lifecycle/CgUiClientLifecycle
   implements com/crystalgraphics/lifecycle/CgLifecycleListener
   implements com/crystalgraphics/mc/CgReloadListener
   method public onContextDestroy ()V
+  method public onChanged (Ljava/lang/String;)V
   method public onFrame (J)V
   method public onLoad (Lcom/crystalgraphics/loading/task/CgLoadPlan;)V
   method public onPreInit ()V
@@ -11525,6 +11526,7 @@ com/crystalgui/style/sheet/StyleSheetRegistry
   method public,static loaded ()Ljava/util/Collection;
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
   method public,static reloadAll ()I
+  method public,static reload (Ljava/lang/String;)Z
 com/crystalgui/style/sheet/source/CssEdits
   access public,final
   extends java/lang/Object

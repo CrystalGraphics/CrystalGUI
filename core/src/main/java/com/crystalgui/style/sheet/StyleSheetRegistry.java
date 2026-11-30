@@ -150,33 +150,68 @@ public final class StyleSheetRegistry {
      */
     public static int reloadAll() {
         int reloaded = 0;
-        for (var entry : CACHE.entrySet()) {
-            String css = fetchSource(entry.getKey());
-            if (css == null) {
-                CrystalGuiCore.LOGGER.warn(
-                        "StyleSheetRegistry.reloadAll: '{}' is unreadable; keeping the rules already loaded",
-                        entry.getKey());
-                continue;
-            }
-            try {
-                // refill rather than replaceRules: the retained source must follow the file, or the
-                // next theme swap would rebind against the PRE-reload text.
-                entry.getValue().refill(css, StyleContext.current().variables());
-                reloaded++;
-            } catch (Exception e) {
-                CrystalGuiCore.LOGGER.warn(
-                        "StyleSheetRegistry.reloadAll: '{}' failed to parse ({}); keeping the previous rules",
-                        entry.getKey(), e.getMessage());
-            }
-        }
-        // The user-agent sheet is parsed unthemed and apart from the cache: re-read it from the same parts.
-        String ua = fetchSource(DEFAULT_SHEET);
-        if (ua != null) StyleSheet.DEFAULT.refill(ua, Map.of());
+        for (var entry : CACHE.entrySet()) if (reread(entry.getKey(), entry.getValue())) reloaded++;
+        rereadUserAgent();
         // Every document adopts the sheets' new text at its next frame.
         StyleContext.PUBLISHED.update(StyleContext::renewed);
         CrystalGuiCore.LOGGER.info("StyleSheetRegistry.reloadAll: re-read {} of {} stylesheet(s)",
                 reloaded, CACHE.size());
         return reloaded;
+    }
+
+    /**
+     * Re-reads the loaded sheets made from one file, any mod's, as {@link #reloadAll} does them all.
+     *
+     * <pre>{@code
+     * StyleSheetRegistry.reload("mymod:ui/styles/panel.css");      // what hot reload does as it is saved
+     * }</pre>
+     *
+     * @return whether a sheet was; false for a file no loaded sheet is made from, or one that does not parse
+     */
+    public static boolean reload(String assetId) {
+        boolean userAgent = false;
+        for (String part : DEFAULT_SHEET_PARTS) userAgent |= toResourcePath(part).equals(assetId);
+        boolean reloaded = userAgent && rereadUserAgent();
+        for (var entry : CACHE.entrySet()) {
+            String key = entry.getKey();
+            if (DEFAULT_SHEET.equals(key) ? userAgent : toResourcePath(key).equals(assetId)) {
+                reloaded |= reread(key, entry.getValue());
+            }
+        }
+        if (reloaded) StyleContext.PUBLISHED.update(StyleContext::renewed);
+        return reloaded;
+    }
+
+    private static boolean reread(String key, StyleSheet sheet) {
+        String css = fetchSource(key);
+        if (css == null) {
+            CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: '{}' is unreadable; keeping the rules already loaded", key);
+            return false;
+        }
+        try {
+            // refill rather than replaceRules: the retained source must follow the file, or the
+            // next theme swap would rebind against the PRE-reload text.
+            sheet.refill(css, StyleContext.current().variables());
+            return true;
+        } catch (Exception e) {
+            CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: '{}' failed to parse ({}); keeping the previous rules",
+                    key, e.getMessage());
+            return false;
+        }
+    }
+
+    // Parsed unthemed and apart from the cache
+    private static boolean rereadUserAgent() {
+        String ua = fetchSource(DEFAULT_SHEET);
+        if (ua == null) return false;
+        try {
+            StyleSheet.DEFAULT.refill(ua, Map.of());
+            return true;
+        } catch (Exception e) {
+            CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: the user-agent sheet failed to parse ({}); keeping the "
+                    + "previous rules", e.getMessage());
+            return false;
+        }
     }
 
     /** {@code "namespace:path"} -> {@code "namespace:ui/styles/path.css"}. */

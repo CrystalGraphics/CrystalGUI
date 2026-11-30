@@ -114,7 +114,8 @@ side = "BOTH"
   (the per-loader hosts; `com.crystalgraphics.mc.shared` is allowed) and on a bundled class of either mod.
 - Every `run*` task checks first that both jars have a variant for your target, and names the versions
   they do run on when not.
-- A run reads assets from your `src/main/resources` ahead of the jars, so a stylesheet edit shows on F3+T.
+- A run reads assets from your `src/main/resources` ahead of the jars and watches them: a stylesheet edit shows as you
+  save it.
 
 ### Against a CrystalGUI checkout
 

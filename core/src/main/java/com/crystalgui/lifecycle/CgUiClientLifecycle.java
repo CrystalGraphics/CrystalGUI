@@ -29,6 +29,7 @@ import com.crystalgui.render.CgUiRenderer;
 import com.crystalgui.render.UiPaintWarmup;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 
 /**
  * CrystalGUI's client lifecycle: the desktop, the loading screen's tasks, resource reloads and teardown, in one
@@ -113,6 +114,14 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         FileIconTheme.invalidateCache();
         int sheets = StyleEngine.reloadStylesheets();
         CrystalGuiCore.LOGGER.info("CrystalGUI resource reload: {} stylesheet(s) re-read", sheets);
+    }
+
+    /** A file saved in a dev run, any mod's: a stylesheet shows at each document's next frame, with no F3+T. */
+    @Override
+    public void onChanged(String id) {
+        if (id.endsWith(".css") && StyleSheetRegistry.reload(id)) {
+            CrystalGuiCore.LOGGER.info("CrystalGUI hot reload: {}", id);
+        }
     }
     
     /**
