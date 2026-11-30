@@ -413,7 +413,7 @@ t.setTextValidator(s -> …);
 - Caret blink (`setCaretBlinkSeconds`, `isCaretVisible`), selection (`selectAll`, `clearSelection`,
   `getSelectedText`, `getSelectionStart/End`), paste from the client thread's clipboard, wheel steps
   (`stepBy(notches)`), Escape reverts.
-- Styled by `color`, `font-size`, `font-family`, `line-height` (vertical centring only), `caret-width`,
+- Styled by `color`, `font-size`, `font-family`, `line-height` (its height without one of its own; its capitals and digits are centred whatever the font), `caret-width`,
   `selection-color`. The caret and selection band are `ascender + descender` tall; the selection paints only while
   focused (`CGUI_STYLE_RENDER_PIPELINE.md` §8c).
 

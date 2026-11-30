@@ -4,6 +4,7 @@ import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.api.font.CgFontFamily;
+import com.crystalgraphics.api.font.CgFontMetrics;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -1360,7 +1361,6 @@ public class TextField extends UIElement implements Measurable {
         ensureCaretVisible();
 
         var styleGen = getStyle().getGeneralGroup();
-        float fontSize = styleGen.fontSize();
         var layout = box();
 
         // `text-offset-*` applies to the text, the caret and the selection band together — they are
@@ -1371,17 +1371,9 @@ public class TextField extends UIElement implements Measurable {
 
         float originX = textOriginX() - displayOffset + offsetX;
 
-        // Font metrics drive the line box when `line-height` is `normal`, and the caret/selection
-        // always. This is the ONLY place either becomes pixels — deliberately not GeneralGroup or the
-        // cascade, which a dedicated server runs with no CrystalGraphics on the classpath at all.
-        // paintOverlay already resolves the family for the draw call, so nothing new is reached here.
-        var metrics = resolveFamily().getLayoutMetrics();
-
-        // CSS's `line-height: normal` — the font's own ascender + descender + lineGap. Used ONLY for
-        // vertical centring, i.e. where the line box sits inside the field.
-        float lineHeight = LineHeightValue.isNormal(styleGen.lineHeight())
-                ? metrics.getLineHeight()
-                : fontSize * styleGen.lineHeight();
+        // The primary font's, which the line is placed by; the family's are the tallest of every font it lists.
+        // Only painting reads them: a dedicated server runs the cascade with no fonts.
+        CgFontMetrics metrics = resolveFamily().getPrimaryFont().getMetrics();
 
         // The caret and the selection band are sized to the INK box, not the line box. A line box also
         // carries lineGap — leading *between* lines — which neither a text cursor nor a selection has
@@ -1396,10 +1388,10 @@ public class TextField extends UIElement implements Measurable {
         // box. So `line-height: normal` alone changes nothing for this font — dropping the lineGap is
         // what takes the caret and selection from 12px to 10px.
         float inkHeight = metrics.getAscender() + metrics.getDescender();
-        // Vertically centred in the whole field rather than pinned to the content box's top: a
-        // single-line field is almost always shorter than its font's line box once padding is taken
-        // out, so top-aligning would push the text against the border.
-        float originY = 0f + (box.height() - lineHeight) / 2f + offsetY;
+        // Capitals and digits are centred in the whole field (CSS's `text-box: trim-both cap alphabetic`). Centring
+        // the line box leaves them high by half the font's line gap, and by however its ascender and descender differ.
+        // Not the content box: padding often leaves it shorter than the text.
+        float originY = (box.height() + metrics.getCapHeight()) / 2f - metrics.getAscender() + offsetY;
 
         // Clip HORIZONTALLY ONLY. The point of the clip is to stop a long string spilling past the
         // field's sides; clipping vertically to the content box would slice the glyphs, because that
