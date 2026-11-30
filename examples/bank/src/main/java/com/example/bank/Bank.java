@@ -50,7 +50,7 @@ public final class Bank {
     public static final ApplicationKind APP = ApplicationKind.define("bank:bank")
             .title("@bank.title")
             .icon(CgItemStack.of("minecraft:gold_block", 1))
-            .window(w -> w.size(440, 620).minSize(400, 620).glass())
+            .window(w -> w.size(440, 620).minSize(400, 620))
             .sheet("bank:bank")
             .state(ACCOUNT)
             .routes(r -> r.page("main", BankPage::new).page(Transaction.class, TransactionPage::new))

@@ -88,8 +88,11 @@ val harnessRequested = System.getProperty("crystalgui.harness") == "true"
 // The harness takes CrystalGUI as a library; harness-scenes holds CrystalGUI's own scenes, and puts itself on its run.
 if (!embedded || harnessRequested) include("gl-debug-harness", "harness-scenes")
 
-// The example mods (examples/<name>), compiled and tested here and in none of CrystalGUI's jars.
-if (!embedded || harnessRequested) include("examples")
+// The example mods, a project each (examples/<name>), compiled and tested here and in none of CrystalGUI's jars.
+if (!embedded || harnessRequested) {
+    file("examples").listFiles().orEmpty().filter { it.resolve("src/main").isDirectory }.sorted()
+        .forEach { include("examples:${it.name}") }
+}
 
 // The tree-sitter syntax backend. Its jars are checked in under lib/tree-sitter/, so this is an ordinary
 // module rather than one conditional on a local checkout -- see that directory's README for why.

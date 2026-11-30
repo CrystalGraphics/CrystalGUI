@@ -1,16 +1,17 @@
-/* The bank. Colours are #RRGGBBAA. The window's own frosted glass shows behind the page. */
+/* The bank. Colours are #RRGGBBAA. */
 
 .page {
     width: 100%;
     height: 100%;
     gap: 18px;
     padding: 20px;
-    background: #161a2373;
+    background: #161a23c7;                          /* a dark tint over the glass */
+    backdrop-filter: blur(8px) saturate(1.25);     /* frosted glass: the game behind the window */
     color: #f3f5fa;
-    font-family: "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";
+    font-family: "bank:ui/fonts/IBMPlexSans-Regular.ttf";
 }
 .page text {
-    font-size: 15px;
+    font-size: 20px;
 }
 .page .caption {
     font-size: 14px;
@@ -170,15 +171,15 @@
 .tabs {
     gap: 18px;
 }
-.tabs .__strip__ {
+.tabs .tab-strip {
     padding: 4px;
     border-radius: 12px;
     background: #00000047;
 }
-.tabs .__strip-bar__ {
+.tabs .tab-scrollbar {
     display: none;      /* two tabs always fit */
 }
-.tabs .__panes__ {
+.tabs .tab-panes {
     background: none;
     background-color: transparent;
 }
@@ -218,16 +219,12 @@
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    padding: 12px 10px;
+    padding: 4px 0px;
     border-width: 0px;
     border-bottom: 1px solid #ffffff1a;
     border-radius: 0px;
     color: #f3f5fa;
     background: #ffffff00;
-    transition: background-color 0.16s;
-}
-.entry:hover {
-    background: #ffffff14;
 }
 .entry::part(label) {
     display: none;
@@ -236,6 +233,12 @@
     flex-direction: row;
     align-items: center;
     gap: 14px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    transition: background-color 0.16s;
+}
+.entry:hover .inside {
+    background: #ffffff14;              /* rounded, between the row's lines */
 }
 .entry .arrow {
     width: 18px;

@@ -16,6 +16,9 @@ public final class BankPage extends UIElement {
 
         TabView tabs = new TabView();
         tabs.addClass("tabs");
+        tabs.strip().addClass("tab-strip");     // names of our own, for bank.css
+        tabs.bar().addClass("tab-scrollbar");
+        tabs.panes().addClass("tab-panes");
         tabs.addTab(Text.of("bank.tab_bank")).content().append(new MoveGold(account));
         tabs.addTab(Text.of("bank.tab_history")).content().append(new History(app, account));
         append(tabs);

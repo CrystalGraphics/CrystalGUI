@@ -153,9 +153,9 @@ val treeSitterJars: List<File> = rootProject.file("lib/tree-sitter").listFiles()
 // The example mod forge's build script chose, a mod of its own as its mods{} block names it. NeoForge sets none.
 val example: String? = if (extra.has("cgExample")) extra["cgExample"] as String? else null
 val exampleRoots: FileCollection = if (example == null) files() else {
-    evaluationDependsOn(":examples")
-    val examples = project(":examples").extensions.getByType<SourceSetContainer>()
-    files(examples.getByName(example).output, examples.getByName("${example}Forge").output)
+    evaluationDependsOn(":examples:$example")
+    val sets = project(":examples:$example").extensions.getByType<SourceSetContainer>()
+    files(sets.getByName("main").output, sets.getByName("forge").output)
 }
 
 val modClassesValue = (

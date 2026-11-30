@@ -132,11 +132,11 @@ legacyForge?.apply {
             }
         }
         example?.let { example ->
-            evaluationDependsOn(":examples")
-            val examples = project(":examples").extensions.getByType<SourceSetContainer>()
+            evaluationDependsOn(":examples:$example")
+            val sets = project(":examples:$example").extensions.getByType<SourceSetContainer>()
             create(example) {
-                sourceSet(examples[example])
-                sourceSet(examples["${example}Forge"])
+                sourceSet(sets["main"])
+                sourceSet(sets["forge"])
             }
         }
     }
