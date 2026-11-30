@@ -102,7 +102,6 @@ public final class ApplicationKind {
     private final Presentation presents;
     private final Window window;
     private final Screen screen;
-    private final Hud hud;
     private final List<Setting<?>> settings;
     private final List<KindCommand> commands;
     private final List<ServerCommand> serverCommands;
@@ -144,7 +143,6 @@ public final class ApplicationKind {
         this.presents = b.presents;
         this.window = b.window;
         this.screen = b.screen;
-        this.hud = b.hud;
         this.settings = List.copyOf(b.settings);
         this.commands = List.copyOf(b.commands);
         this.serverCommands = List.copyOf(b.serverCommands);
@@ -267,11 +265,6 @@ public final class ApplicationKind {
     /** How a game screen treats it. */
     public Screen screen() {
         return screen;
-    }
-
-    /** How the HUD treats it. */
-    public Hud hud() {
-        return hud;
     }
 
     /** Its settings, listed on its own page of the settings. */
@@ -657,7 +650,6 @@ public final class ApplicationKind {
         private Presentation presents = Presentation.WINDOW;
         private final Window window = new Window();
         private final Screen screen = new Screen();
-        private final Hud hud = new Hud();
         private final List<Setting<?>> settings = new ArrayList<>();
         private final List<KindCommand> commands = new ArrayList<>();
         private final List<ServerCommand> serverCommands = new ArrayList<>();
@@ -971,12 +963,6 @@ public final class ApplicationKind {
             return this;
         }
 
-        /** How the HUD treats it. */
-        public Builder hud(Consumer<Hud> edit) {
-            edit.accept(hud);
-            return this;
-        }
-
         /**
          * Its settings, listed on a page of their own under its title. Each id starts with the kind's id, its {@code :}
          * a dot.
@@ -1170,7 +1156,7 @@ public final class ApplicationKind {
 
     /** How a game screen treats an application. */
     public static final class Screen {
-        private boolean pausesGame = true;
+        private boolean pausesGame;
         private boolean destroyOnClose;
         private boolean neverTimesOut;
         private Background background = Background.DIM;
@@ -1197,7 +1183,6 @@ public final class ApplicationKind {
             return this;
         }
 
-        /** Its content fills the game window, where by default it is centred at its own size. */
         /**
          * Laid out in the game's GUI units, at the game's GUI scale: a page drawn as vanilla draws a container, its sheet
          * in vanilla's units. In every host.
@@ -1212,6 +1197,7 @@ public final class ApplicationKind {
             return gameScale;
         }
 
+        /** Its content fills the game window, where by default it is centred at its own size. */
         public Screen fills() {
             this.fills = true;
             return this;
@@ -1236,7 +1222,15 @@ public final class ApplicationKind {
             return false;
         }
 
-        /** Whether the game pauses under it in single player; it does by default. */
+        /**
+         * Whether a single-player game pauses under it; by default it keeps running.
+         *
+         * <pre>{@code
+         * .screen(s -> s.pausesGame(true))        // a settings page that never asks the server anything
+         * }</pre>
+         *
+         * <p>Leave it off for an application whose state is the server's: a paused single-player server stops answering.</p>
+         */
         public Screen pausesGame(boolean pauses) {
             this.pausesGame = pauses;
             return this;
@@ -1264,12 +1258,6 @@ public final class ApplicationKind {
 
         public boolean neverTimesOutWhenHidden() {
             return neverTimesOut;
-        }
-    }
-
-    /** How the HUD treats an application. */
-    public static final class Hud {
-        Hud() {
         }
     }
 

@@ -3143,7 +3143,6 @@ com/crystalgui/application/ApplicationKind
   method public floors ()Ljava/util/Map;
   method public fromServer ()Ljava/lang/String;
   method public handles (Lcom/crystalgui/fs/Resource;)Z
-  method public hud ()Lcom/crystalgui/application/ApplicationKind$Hud;
   method public icon ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public isPinnable ()Z
@@ -3196,7 +3195,6 @@ com/crystalgui/application/ApplicationKind$Builder
   method public floor (Ljava/lang/String;I)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public fromServer (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public historyLimit (I)Lcom/crystalgui/application/ApplicationKind$Builder;
-  method public hud (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public icon (Lcom/crystalgraphics/mc/item/CgItemStack;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public icon (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public keywords ([Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
@@ -3222,9 +3220,6 @@ com/crystalgui/application/ApplicationKind$Builder
   method public state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public title (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public window (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
-com/crystalgui/application/ApplicationKind$Hud
-  access public,final
-  extends java/lang/Object
 com/crystalgui/application/ApplicationKind$KindCommand
   access public,final,record
   extends java/lang/Record
