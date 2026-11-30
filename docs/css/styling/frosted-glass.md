@@ -24,8 +24,8 @@ This makes a small *Tip of the day* window. **Do you already have an app with a 
 it instead. Give that page the class `tip-page`, add the CSS below to its stylesheet, and skip the other files.
 
 > [!WARNING]
-> Your app needs to use `.routes(...)`, as it does below. CrystalGUI doesn't load the stylesheet from `.sheet(...)` for
-> an app that uses `.content(...)` instead.
+> Show your page with `.routes(...)`, as the app below does. If you show a Java page with `.content(...)` instead,
+> CrystalGUI doesn't load the stylesheet from `.sheet(...)`.
 
 Put the styles in `src/main/resources/assets/tips/ui/styles/tips.css`:
 
