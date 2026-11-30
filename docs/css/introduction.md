@@ -12,12 +12,15 @@ kind: lesson
 **CSS stands for Cascading Style Sheets.** That name won't mean much yet, so let's leave it for a moment and picture a
 house instead.
 
-**Java builds the rooms and puts in the doors.** It decides what's there, and what happens when someone uses it. **CSS
-paints the walls, chooses the sizes and decides how things are arranged.** Change the CSS, and the same house can look
-completely different.
+**Java builds the rooms, puts in the doors and brings in the furniture.** It also decides what happens when someone
+opens a door. **CSS paints the walls, chooses how big the furniture is, and decides where each piece goes.** Change the
+CSS, and the same house can look completely different.
 
-A window in your mod works the same way. This one offers players a quest, inside a **panel**: a rectangle that keeps
-everything about the quest together. Here it is before and after it's decorated:
+A window in your mod works the same way, but instead of doors and furniture, it has **elements**. A piece of text is an
+element, and so is a button. A **panel** is an element too. It's a rectangle that holds other elements.
+
+**Java makes the elements**, and decides what happens when a player presses a button. **CSS chooses each element's
+colours, size and position.** Here's a panel that offers players a quest, before and after CSS decorates it:
 
 ```text
 Before your CSS                  After your CSS
@@ -31,9 +34,9 @@ Bring 5 bones to the pack.       │                             │  dark brown
                                  ╰─────────────────────────────╯
 ```
 
-**It's the same house.** Java built the same things both times: the words, the button, and the panel that holds them.
-The panel is there on the left too, but nobody has painted it yet, so you can't see it. CSS didn't build anything new.
-It painted, resized and rearranged what was already there.
+**It's the same house.** Java made exactly the same elements both times, including three pieces of text, a button and
+the panel that holds them. The panel is there on the left too, but nobody has painted it yet, so you can't see it. CSS
+didn't add any elements. It only changed their colours, borders, sizes and positions.
 
 ### Your list for the decorator
 
@@ -43,15 +46,15 @@ How does CSS know what you want? Imagine you've hired a decorator for the house,
 > - Make the beds bigger.
 > - Put the chairs in a row.
 
-The decorator reads a line, finds what it's about, and changes how it looks. Then they go on to the next line. They
-never need to know how the house was built. And if you want blue walls tomorrow, you only change the list. Nobody has to
-rebuild the kitchen.
+The decorator reads the first line, finds the kitchen walls and paints them yellow. Next, they find the beds and make
+them bigger. Then they move the chairs. They never need to know how the house was built. And if you want blue walls
+tomorrow, you only change the list. Nobody has to rebuild the kitchen.
 
-**That list is a *style sheet*.** Yours will be a text file, and CrystalGUI will be the decorator who reads it. From
-here on, we'll write it as one word: **stylesheet**.
+**That list is a *style sheet*.** Yours will be a text file that says how to decorate your text, buttons and panels.
+CrystalGUI will be the decorator who reads it. From here on, we'll write it as one word: **stylesheet**.
 
-Every line on that list tells the decorator two things: **what** to change, and **how** it should look. CSS does too, in
-the same order. Here's one instruction from a real stylesheet:
+Every line on the decorator's list says **what** to change, then **how** to change it. An instruction in a stylesheet
+does the same, in the same order. Here's a real one:
 
 ```css
 text {
@@ -59,27 +62,27 @@ text {
 }
 ```
 
-| | What to change | How it should look |
+| | What to change | How to change it |
 |---|---|---|
-| On the decorator's list | the kitchen walls | yellow |
+| On the decorator's list | the kitchen walls | paint them yellow |
 | In CSS | `text` | `color: gold` |
 
 **What** comes first, and **how** goes inside the curly brackets, `{` and `}`. So you can read it like a sentence:
 ***"Find all the text, and make it gold."***
 
-Now it's your turn to be the decorator. Take that instruction to the undecorated panel, and check everything there:
+Now it's your turn to be the decorator. Take that instruction to the undecorated panel, and check these five elements:
 
-| You find | Is it text? | So you |
+| Element | Is it text? | So you |
 |---|---|---|
 | *Feed the wolves* | yes | make it gold |
 | *Bring 5 bones to the pack.* | yes | make it gold |
 | *10 emeralds* | yes | make it gold |
 | the **Accept** button | no, it's a button | leave it alone |
-| the panel itself | no, it's what holds the text | leave it alone |
+| the panel itself | no, it's a panel | leave it alone |
 
-That's how CSS works. **You describe what you're looking for, and everything that fits gets the new look.** Here, one
-instruction changed three pieces of text. If you use Java to add another one tomorrow, it'll be gold too, and you won't
-have to change the stylesheet.
+That's how CSS works. **You describe the elements you want to change, and every element that matches is changed.** Here,
+one instruction changed three elements. If you use Java to add another piece of text tomorrow, it'll be gold too, and
+you won't have to change the stylesheet.
 
 ### When the list disagrees with itself
 
@@ -95,14 +98,14 @@ They need a way to choose, and so does CSS, because its instructions can disagre
 CSS chooses.** Remember which colour you'd pick for the door. In step 14, two of your own instructions will disagree,
 and you'll see which one wins.
 
-So here's the whole name. A **style sheet** is your list of how things should look. **Cascading** is how CSS chooses
-when two things on that list disagree.
+So here's the whole name. A **style sheet** is your list of instructions for how each element should look. **Cascading**
+is how CSS chooses when two of those instructions disagree about the same element.
 
 ## What we'll make
 
 You've already seen it: we're going to turn the plain quest panel on the left into the decorated one on the right. It's
-small enough to understand every part, and you could use it in a real mod. Its button will also do something the drawing
-can't show. It gets lighter when you point at it.
+small enough to understand every part, and you could use it in a real mod. There's also one change the drawing can't
+show: the button gets lighter when you point at it.
 
 You'll copy the Java once, at the start. After that you'll only write CSS, and **you'll see each change while the game
 is running**. The other CSS guides build on what you learn here.
@@ -111,7 +114,7 @@ is running**. The other CSS guides build on what you learn here.
 
 - read and write CSS, and choose exactly what it changes
 - pick your own colours and sizes
-- add space around things, and line them up
+- add space around elements, and line them up
 - find out who wins when two instructions disagree, and make a button react to the mouse
 
 There are six sections. Each one ends with a working quest panel, so any of them is a good place to take a break:
@@ -119,8 +122,8 @@ There are six sections. Each one ends with a working quest panel, so any of them
 1. [Put the quest panel on the screen](#put-the-quest-panel-on-the-screen)
 2. [Write your first rules](#write-your-first-rules)
 3. [Choose colours and sizes](#choose-colours-and-sizes)
-4. [Make room around things](#make-room-around-things)
-5. [Arrange things in rows and columns](#arrange-things-in-rows-and-columns)
+4. [Make room around elements](#make-room-around-elements)
+5. [Arrange elements in rows and columns](#arrange-elements-in-rows-and-columns)
 6. [Make your rules work together](#make-your-rules-work-together)
 
 If you already know how CSS rules, padding, margins and `:hover` work, you can skip this lesson and start with
@@ -137,8 +140,7 @@ If you already know how CSS rules, padding, margins and `:hover` work, you can s
 This section is setup, not CSS. Before anyone can paint the walls, Java has to build the house. You'll copy five files
 and open the quest panel, and then you won't touch the Java again.
 
-While you copy, look out for two things: **what's inside what**, and **the names that things are given**. CSS will use
-both.
+While you copy, look at **which elements are inside which**, and at **the names Java gives them**. CSS will use both.
 
 ### 1. Copy the files and open the window
 
@@ -180,21 +182,22 @@ public final class QuestPage extends UIElement {
 }
 ```
 
-Everything inside the window is an **element**: each piece of text, the button, and the panel. `UIText` is a piece of
-text, and `Button` is a button. A plain `UIElement` is a **container**. It holds other elements, like a room in our
-house, and you can't see it until it's painted. Your page has two: `panel` holds everything you'll see, and `bottom`
-holds the reward and the button.
+Here are the elements from the drawing. `UIText` makes a piece of text, and `Button` makes a button. A plain `UIElement`
+makes a **container**, which is any element that holds other elements, like a room in our house. You can't see a
+container until you decorate it.
 
-The **page** fills the window and holds the panel, so it's a container too. That's why `QuestPage` says
-`extends UIElement`. `append(...)` puts elements inside another one, and the last `append(panel)` puts the panel on the
-page.
+There are two containers inside your page. `panel` is the quest panel, and it's the one you'll decorate. `bottom` keeps
+the reward and the button together. You won't paint it, so you'll never see it. The **page** fills the window and holds
+the panel. It's a container too, so `QuestPage` says `extends UIElement`.
 
-The other lines give elements names. `addClass(...)` gives one a name that others can share, called a **class**. In CSS,
-that's what *class* means, and it's nothing to do with Java classes. `setId(...)` gives an element a name of its own,
-called an **id**. Here's what's inside what, with the names CSS can use:
+`append(...)` puts elements inside another element, and the last `append(panel)` puts the panel on the page.
+
+The other lines name the elements. `addClass(...)` gives an element a name that others can share, called a **class**.
+That's what *class* means in CSS, and it isn't the same as a Java class. `setId(...)` gives an element a name of its
+own, called an **id**. Here's which elements are inside which, with the names CSS can use:
 
 ```text
-panel            class: panel      holds everything below
+panel            class: panel      the quest panel
 ├─ title         class: title      Feed the wolves
 ├─ details       class: details    Bring 5 bones to the pack.
 └─ bottom        class: bottom     holds the reward and the button
@@ -277,13 +280,13 @@ Now you can open it:
    controls.
 3. Press **Start** on the taskbar, then choose **Wolf quest**.
 
-Find the game's **log** too, because it can help when something doesn't work. It's the list of messages the game writes
+Find the game's **log** too, because it can help when a change doesn't work. It's the list of messages the game writes
 as it runs. If you start the game from an editor such as IntelliJ, look in its *Run* window.
 
 **You should see:** a window called *Wolf quest*. It has three lines of white text: *Feed the wolves*, *Bring 5 bones to
 the pack.* and *10 emeralds*. The **Accept** button stretches across the window below them. The panel that holds them is
-there too, but it has no colour yet, so you can't see it. You can press the button, but the Java doesn't give it
-anything to do.
+there too, but it has no colour yet, so you can't see it. You can press the button, but the Java doesn't say what that
+should do, so it has no effect.
 
 **If you don't:**
 
@@ -321,12 +324,12 @@ and make its colour gold."* Each part of that longer sentence is in the rule:
 | *make its colour* | `color` | The **property** is the part of its look to change |
 | *gold* | `gold` | The **value** is what to change it to |
 
-The property and its value say **how** it should look. Put a colon between them, and a semicolon after the value. The
-curly brackets, `{` and `}`, go around everything the rule changes. Watch the spelling too: CSS always writes `color`,
-without a *u*.
+The property and its value say **how** to change it. Put a colon between them, and a semicolon after the value. The
+curly brackets, `{` and `}`, go around all of the rule's properties and values. Watch the spelling too: CSS always
+writes `color`, without a *u*.
 
 `text` chooses every piece of text you made with `UIText`. It's the element's **type**, which means what kind of element
-it is. Buttons have the type `button`, and your two containers have the type `element`.
+it is. Buttons have the type `button`, and plain containers have the type `element`.
 
 **You should see:** *Feed the wolves*, *Bring 5 bones to the pack.* and *10 emeralds* turn gold, without restarting the
 game. *Accept* doesn't, because it's inside the button, which has
@@ -354,8 +357,8 @@ every change from now on:
 }
 ```
 
-A dot in front of a name means a class, so you can read this rule as ***"Find everything with the class panel, and make
-its background dark blue-green."*** `background` is the colour behind an element, and `darkslategray` is that dark
+A dot in front of a name means a class, so you can read this rule as ***"Find every element with the class panel, and
+make its background dark blue-green."*** `background` is the colour behind an element, and `darkslategray` is that dark
 blue-green. If more elements had the class `panel`, this rule would change them all.
 
 **You should see:** the panel, at last. It's a dark blue-green rectangle behind the text and the button. It's as wide as
@@ -442,8 +445,8 @@ use `0` to `9` and `a` to `f`, so any other character stops it from working.
 What would a player read first? All the text is the same size, so nothing guides their eyes. A bigger title will show
 them where to start.
 
-Add this rule **above** the `text` rule in `quest.css`, right below the comment. Its place doesn't change anything yet,
-but it will matter in step 14:
+Add this rule **above** the `text` rule in `quest.css`, right below the comment. Its place doesn't make a difference
+yet, but it will matter in step 14:
 
 ```css
 .title {
@@ -451,22 +454,22 @@ but it will matter in step 14:
 }
 ```
 
-Try reading this rule yourself before you go on. If you said something like *"Find everything with the class title, and
-make its text size 28 pixels,"* you've read it exactly right.
+Try reading this rule yourself before you go on. If your sentence was close to *"Find every element with the class
+title, and make its text size 28 pixels,"* you've read it exactly right.
 
 `font-size` is the size of the text. The `px` in `28px` is a **unit**, which says what the number measures. It's short
 for *pixels*, though a pixel here grows and shrinks with the desktop's size setting, so it isn't always one dot on your
 monitor. The title used to be `20px`, like the rest of the text.
 
 Keep the number and its unit together, with no space between them. Every size needs a unit except `0`. That's all the
-text sizing we need, and [Style text](styling/style-text.md) covers everything else you can change about text.
+text sizing we need, and [Style text](styling/style-text.md) covers every other way to change it.
 
 **You should see:** *Feed the wolves* is bigger than the rest of the text.
 
 **If you don't:** look for `px` right after the number. Without it, CrystalGUI skips the change, and the log says
 `Stylesheet declaration 'font-size: 28' failed to parse — skipping`.
 
-### 7. Stop everything stretching
+### 7. Give the panel and button their own sizes
 
 Drag one side of the window to make it wider. The panel and the button both stretch with it, and end up much wider than
 they need to be. We can give both of them sizes of their own.
@@ -487,16 +490,16 @@ top of `#accept`:
 }
 ```
 
-A rule can make several changes, one after another. The `.panel` rule now says ***"Find everything with the class panel.
-Make it 360 pixels wide, and make its background dark brown."*** It's still **what**, then **how**, but this time there
-are two parts to the **how**.
+A rule can make several changes, one after another. The `.panel` rule now says ***"Find every element with the class
+panel. Make it 360 pixels wide, and make its background dark brown."*** It's still **what**, then **how**, but this time
+there are two parts to the **how**.
 
 Every element takes up a rectangle of space, whether it's text, a button or a container. `width` sets how wide that
 rectangle is, and `height` sets how tall. The panel doesn't have a `height`, so it's as tall as whatever's inside. If
 you add more text, it gets taller by itself.
 
 You can also use a percentage. `width: 50%` makes an element half as wide as the space inside the element that holds it.
-We'll keep `360px` for now, and [Set how big something is](layout/set-a-size.md) explains when to use each one.
+We'll keep `360px` for now, and [Set an element's size](layout/set-a-size.md) explains when to use each one.
 
 **You should see:** the panel is narrower than before, and the button is smaller, at the left of the panel, with
 *Accept* in the middle of it. If you make the window wider again, neither one stretches.
@@ -504,7 +507,7 @@ We'll keep `360px` for now, and [Set how big something is](layout/set-a-size.md)
 **If you don't:** check that each new line ends with a semicolon. If one is missing, CrystalGUI reads that line and the
 next one as a single value. It can't use that, so it skips both changes.
 
-## Make room around things
+## Make room around elements
 
 ### 8. Give the words room to breathe
 
@@ -525,10 +528,10 @@ between the outside and what you've packed. One value puts the same amount on al
 fills it.
 
 Padding fits inside the `width` you chose, so the panel is still `360px` wide. With `20px` of padding on the left and
-another `20px` on the right, there's `320px` left for everything inside.
+another `20px` on the right, there's `320px` left for the elements inside.
 
-**You should see:** brown space on every side, between the edges of the panel and what's inside. The panel is taller,
-but it's still the same width.
+**You should see:** brown space on every side, between the edges of the panel and the elements inside. The panel is
+taller, but it's still the same width.
 
 **If you don't:** make sure `padding` is in the `.panel` rule, between its two curly brackets.
 
@@ -553,9 +556,9 @@ A **border** is a line around the outside of the padding. This one value has thr
 - `solid` makes it one unbroken line.
 - `#c9a15a` is its gold colour, written as a hex code.
 
-The border also fits inside the panel's `width`. It takes another `2px` from each side, so `316px` is left for what's
-inside. [Add borders, round corners and outlines](styling/add-borders-and-corners.md) has more kinds of line, and shows
-how to give each side its own.
+The border also fits inside the panel's `width`. It takes another `2px` from each side, so `316px` is left for the
+elements inside. [Add borders, round corners and outlines](styling/add-borders-and-corners.md) has more kinds of line,
+and shows how to give each side its own.
 
 **You should see:** a thin gold line all the way around the panel.
 
@@ -579,7 +582,7 @@ That's what `margin` is for. It goes below the `border` in `.panel`:
 }
 ```
 
-A **margin** is empty space outside an element's border. It keeps other things away, and the element's own background
+A **margin** is empty space outside an element's border. It keeps other elements away, and the element's own background
 doesn't fill it.
 
 Now we can put all four parts together. Every element can have them, and here they are from the inside out:
@@ -592,7 +595,7 @@ margin       empty space outside the border
 ```
 
 If you ever mix up the two kinds of space, look for the line between them. **Padding is inside the line, and margin is
-outside it.** [Add space around and between things](layout/add-space.md) shows how to use a different amount on each
+outside it.** [Add space around and between elements](layout/add-space.md) shows how to use a different amount on each
 side.
 
 **You should see:** the window's background shows between the panel and the top and left edges of the window, with
@@ -600,12 +603,13 @@ side.
 
 **If you don't:** if the extra space is inside the gold line, check that the new line says `margin`, not `padding`.
 
-## Arrange things in rows and columns
+## Arrange elements in rows and columns
 
-### 11. Space out what's inside
+### 11. Space out the elements
 
-There's plenty of room around the panel now, but everything inside it is still packed together. You could give each one
-a margin, but then you'd have to keep all those margins the same. It's tidier to let the panel space them out for us.
+There's plenty of room around the panel now, but the elements inside it are still packed together. You could give each
+one a margin, but then you'd have to keep all those margins the same. It's tidier to let the panel space them out for
+us.
 
 Give `.panel` a `gap`, below its `margin`:
 
@@ -624,8 +628,8 @@ To see what this does, go back to your map. The panel holds three elements, so i
 **children**. A container puts its children in a **column**, one below another, unless you say otherwise. `gap` adds
 space **between** the children, but not around the outside.
 
-CrystalGUI works out every element's size and place, and does it again whenever something changes. That's called
-**layout**. In this section, you'll use it to arrange everything in the panel.
+CrystalGUI works out every element's size and position, and does it again whenever a change affects them. That's called
+**layout**. In this section, you'll use it to arrange the elements in the panel.
 
 **You should see:** the title and the details move apart, and so do the details and *10 emeralds*. There's still no gap
 between the reward and the button, because they're children of `bottom`, not of the panel.
@@ -679,7 +683,7 @@ They both place the children in the row, but in different directions:
 - `align-items` works **across** the row, from top to bottom. `center` puts each child halfway down.
 
 In a column, along means top to bottom, and across means left to right. That's all we need here.
-[Arrange things in rows and columns](layout/rows-and-columns.md) covers all the choices.
+[Arrange elements in rows and columns](layout/rows-and-columns.md) covers all the choices.
 
 **You should see:** *10 emeralds* stays on the left, level with the middle of the button. The button moves to the right,
 up to the padding.
@@ -711,11 +715,11 @@ text {
 }
 ```
 
-Now read both rules. The first says *"Find everything with the class title, and make its colour bright gold"*, as well
-as setting its size. The second says *"Find all the text, and make its colour light brown."*
+Now read both rules. The first says *"Find every element with the class title, and make its colour bright gold"*, as
+well as setting its size. The second says *"Find all the text, and make its colour light brown."*
 
 *Feed the wolves* is text, and it has the class `title`. Both rules choose it, but it can't be both colours. **Which
-colour do you think it will be?** Does the first rule win, or the last one? Or does something else decide? Make your
+colour do you think it will be?** Does the first rule win, or the last one? Or is there another way to decide? Make your
 guess, then save the file.
 
 **You should see:** *Feed the wolves* turns bright gold, so `.title` wins. The details and the reward stay light brown,
@@ -734,10 +738,10 @@ paint, even though the line about white paint comes last. Is that the colour you
 *Which one is more specific?* is one of three questions CrystalGUI asks when rules disagree about the same property on
 the same element. It asks them in this order, and stops as soon as there's a winner:
 
-1. **Is one of them yours?** CrystalGUI comes with its own **built-in styles**, which give everything a look before you
-   write any CSS. They make text `20px`, for example, and give buttons their colours. If a built-in style disagrees with
-   one of your rules, yours wins, even when the built-in selector is more specific. That's how your title became `28px`,
-   and how your button turned green.
+1. **Is one of them yours?** CrystalGUI comes with its own **built-in styles**, which give every element a look before
+   you write any CSS. They make text `20px`, for example, and give buttons their colours. If a built-in style disagrees
+   with one of your rules, yours wins, even when the built-in selector is more specific. That's how your title became
+   `28px`, and how your button turned green.
 2. **Which selector is more specific?** An id beats a class, and a class beats a type. Both title colours were yours, so
    it came down to this question, and `.title` beat `text`.
 3. **Which rule comes last?** If there's still a tie, the rule lower down in the file wins. If both of these rules had
@@ -747,17 +751,17 @@ A *cascade* is a waterfall that drops from one ledge to the next. You can pictur
 from one question to the next, until one of them settles it. **That's the *Cascading* in Cascading Style Sheets.** Now
 you know what all three words mean.
 
-A rule only loses the property they disagree about. Anything else it sets still counts, and you'll see that happen in
-step 16.
+A rule only loses the property they disagree about. The other properties it sets still count, and you'll see that happen
+in step 16.
 
-These three questions settle everything in this quest panel. Bigger stylesheets sometimes need a few more, and
+These three questions settle every disagreement in this quest panel. Bigger stylesheets sometimes need a few more, and
 [Know which rule wins](styling/know-which-rule-wins.md) goes through them all.
 
 ### 15. Let the panel pass its colour down
 
 The `text` rule reaches **all** the text in your app. If you add text outside the quest panel later, it'll turn light
 brown too. The quest panel needs a text colour that stays inside it. Here's the idea: **a container can pass its text
-colour down to what's inside it.**
+colour down to the elements inside it.**
 
 Let's hand the job over from the `text` rule to the panel. In `quest.css`, delete the whole `text` rule, then add
 `color` to the end of `.panel`:
@@ -783,9 +787,10 @@ them now. The title stays gold because `.title` still gives it a colour. *Accept
 **If you don't:** if those two pieces of text are still light brown, make sure you deleted the whole `text` rule. It
 gives them a colour of their own, so they don't use the one from the panel.
 
-Now you've seen what inheriting does, here's when it happens. **An element only inherits something when no rule gives it
-its own.** The gold title has its own colour, so it didn't need the panel's. *Accept* kept its colour because the
-built-in styles give buttons a text colour of their own, and the label inside gets its colour from the button.
+Now you've seen what inheriting does, here's when it happens. **An element only inherits a colour when no rule gives it
+a colour of its own.** The gold title has its own colour, so it didn't need the panel's. *Accept* kept its colour
+because the built-in styles give buttons a text colour of their own, and the label inside gets its colour from the
+button.
 
 Inheriting also only works for some properties. `color` is one, but `padding` and `border` aren't. If borders were
 inherited, every element in your panel would have a gold line around it.
@@ -809,11 +814,11 @@ So we need a hover colour of our own. Put this rule at the very end of `quest.cs
 }
 ```
 
-There's something new after the id, so let's read this one together: ***"Find the element with the id accept, but only
+There's a new part after the id, so let's read this one together: ***"Find the element with the id accept, but only
 while the mouse is over it, and make its background a lighter green."***
 
-`:hover` is the part that means *while the mouse is over it*. It's a **state**: something that can be true about an
-element one moment, and not the next. It belongs to `#accept`, so don't put a space before the colon.
+`:hover` is the part that means *while the mouse is over it*. It's a **state**: a condition an element can be in one
+moment, and not the next. It belongs to `#accept`, so don't put a space before the colon.
 
 While the mouse is over the button, both `#accept` and `#accept:hover` choose it. You can work out the winner: the one
 with the id **and** the state is more specific, so the lighter green wins. The background is all they disagree about, so
@@ -822,17 +827,17 @@ the button keeps its `width` and `height` from `#accept`.
 **You should see:** the button turns a lighter green while you point at it. When you move away, the first green comes
 back.
 
-**If you don't:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the rule looks for
-something *inside* the button instead.
+**If you don't:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the rule looks for an
+element *inside* the button instead.
 
 That's the only state this quest panel needs.
-[Style hovered, checked and disabled things](styling/style-hover-and-other-states.md) has the others, including one for
-a button that's being pressed and one for when it's turned off.
+[Style hovered, checked and disabled elements](styling/style-hover-and-other-states.md) has the others, including one
+for a button that's being pressed and one for when it's turned off.
 
 ### 17. Round the corners, and learn what to check
 
 Only the sharp corners are left to fix. It's also a good time to learn what to check if a change doesn't show up, so
-you'll know what to do when you're making something of your own.
+you'll know what to do when you're making a panel of your own.
 
 For the corners, go back to `.panel` and add `border-radius` below its `border`:
 
@@ -863,14 +868,13 @@ doesn't show up, so you can come back to them whenever you need to:
 | **1. Did CrystalGUI read the file?** | Save it, then look for a new `CrystalGUI hot reload: wolfquest:ui/styles/quest.css` line in the log. If there isn't one, check that you saved the right file. If it's the right one, restart the game. |
 | **2. Is the property's name right?** | If you type `boarder-radius` by mistake, the log says `Unknown style property 'boarder-radius' — skipping declaration`. Property names use small letters, with hyphens between words. |
 | **3. Can it use the value?** | If it can't, look for a line that starts with `Stylesheet declaration` and ends with `failed to parse — skipping`. It names the property and shows the value. If you set all the sides at once, it can name one of them, such as `padding-top`. Check for a missing unit, such as `px`. Some values have other messages, such as one that starts with `Unparseable 'border' value`. |
-| **4. Does the rule choose the right element?** | Check for the dot before a class, or the hash before an id. The name has to match the Java, including capital letters. The log won't mention a name that doesn't match anything, because that isn't an error. |
+| **4. Does the rule choose the right element?** | Check for the dot before a class, or the hash before an id. The name has to match the Java, including capital letters. The log won't mention a name that doesn't match any elements, because that isn't an error. |
 | **5. Does another rule win?** | Look for another rule that changes the same property on the same element. Then use the three questions from step 14. |
 | **6. Are the brackets and semicolons right?** | Each rule needs one `{` and one `}`. Put a semicolon after each value. |
 
-For anything else, try [When styles go wrong](styling/when-it-goes-wrong.md).
+For other problems, try [When styles go wrong](styling/when-it-goes-wrong.md).
 
-Your quest panel is finished! The Java is the same as it was in step 1. Everything that's changed since then came from
-your CSS.
+Your quest panel is finished! The Java is the same as it was in step 1. Every change since then came from your CSS.
 
 ## Try it yourself
 
@@ -1049,14 +1053,14 @@ If your mod already had this file, keep its other lines too.
 
 ## You can now
 
-- **explain what CSS is**, and read a rule like a sentence: first *what* to change, then *how* it should look
+- **explain what CSS is**, and read a rule like a sentence: first *what* to change, then *how* to change it
 - **choose elements by type, class or id**, then set their colours, sizes and space, and arrange them in rows and
   columns
 - **work out who wins when rules disagree**, and which colours come from a parent
-- **make something react to the mouse**, and find out why a change hasn't shown up
+- **make an element react to the mouse**, and find out why a change hasn't shown up
 
 ## Next
 
-Next, make something of your own in [Style a card](styling/first-steps.md), where you'll add a gradient. Then use rows
-and columns to build something bigger in [Lay out a settings panel](layout/first-steps.md). They both start from what
-you already know, so you won't have to go over the basics again.
+Next, try a new design in [Style a card](styling/first-steps.md), where you'll add a gradient. Then use rows and columns
+to build a bigger panel in [Lay out a settings panel](layout/first-steps.md). They both start from what you already
+know, so you won't have to go over the basics again.

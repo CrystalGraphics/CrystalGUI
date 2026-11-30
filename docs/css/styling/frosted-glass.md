@@ -132,8 +132,8 @@ changes to match what's behind it. If another CrystalGUI window is behind this o
 
 ### The page fills the window
 
-An app draws its page into a picture, and its window shows that picture. Normally, glass on the page couldn't see
-anything outside the picture. **So when the showing page fills its window, CrystalGUI moves its `backdrop-filter` to the
+An app draws its page into a picture, and its window shows that picture. Normally, glass on the page couldn't show
+what's outside the picture. **So when the showing page fills its window, CrystalGUI moves its `backdrop-filter` to the
 window.** Out there, the game and any windows behind it are in view.
 
 The page fills the window because its `width` and `height` are both `100%`. Its `padding` is included in that size, so
@@ -141,7 +141,7 @@ adding more doesn't make the page bigger.
 
 > [!WARNING]
 > **If the page doesn't fill the window, its glass becomes a flat colour.** It's dark grey unless you choose another.
-> Don't make this page's `width` or `height` smaller. For space around the edges, use `padding`. The same thing happens
+> Don't make this page's `width` or `height` smaller. For space around the edges, use `padding`. The same happens
 > if you put `backdrop-filter` on a smaller element, such as a card inside the page.
 
 ### The filter changes what's behind the page
@@ -150,7 +150,7 @@ The filter has two parts, and each one changes what you see through the glass:
 
 - **`blur(8px)`** softens the view. Try `4px` to see more detail, or `16px` for a smoother look.
 - **`saturate(1.25)`** makes the colours 25% stronger, so the blur doesn't look washed out. `1` leaves them as they are,
-  and `0` makes everything grey.
+  and `0` makes every colour grey.
 
 The [`backdrop-filter`](../reference/effects-and-movement.md#backdrop-filter) entry explains all of its functions, and
 what happens when you put them in a different order.
@@ -174,8 +174,9 @@ see-through, and `ff` is solid. Use a smaller pair, such as `66`, to see more of
 elements you add to the page stay sharp too.
 
 `color: #ffffff` makes all of this text white, because the text inherits its colour from the page. `gap` adds space
-between the title and the tip. `.tip-page .title` means *anything with the class `title` inside `.tip-page`*, so it only
-makes this page's title bigger. [Choose what a rule styles](choose-what-to-style.md) has more ways to combine selectors.
+between the title and the tip. `.tip-page .title` means *every element with the class `title` inside `.tip-page`*, so it
+only makes this page's title bigger. [Choose what a rule styles](choose-what-to-style.md) has more ways to combine
+selectors.
 
 ## Variations
 
@@ -212,8 +213,8 @@ Real glass bends what's behind its edges, and catches the light there. In
 }
 ```
 
-Look along the window's left, right and bottom edges. The title bar covers the top edge with its own glass. Each part
-adds something different:
+Look along the window's left, right and bottom edges. The title bar covers the top edge with its own glass. Here's what
+each part adds:
 
 - **`bezel(12px)`** makes the edge effect 12 pixels wide. The blur fades away there, and what's behind is sharp at the
   very edge.

@@ -12,8 +12,8 @@ These properties put glass behind a page, fade, move or turn elements, and make 
 | Property | What it does |
 |---|---|
 | [`backdrop-filter`](#backdrop-filter) | changes what you see through a page, such as blurring it like frosted glass |
-| [`opacity`](#opacity) | makes an element and everything inside it see-through |
-| [`transform`](#transform) | moves, resizes, turns or slants an element without moving anything around it |
+| [`opacity`](#opacity) | makes an element and the elements inside it see-through |
+| [`transform`](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
 | [`transform-origin`](#transform-origin) | sets the point that an element turns and resizes around |
 | [`transition`](#transition) | makes a change happen gradually |
 | [`will-change`](#will-change) | makes an element that moves a lot cheaper to draw |
@@ -24,7 +24,7 @@ and colours, see [Units, colours and shorthands](units-and-colours.md).
 
 ## backdrop-filter
 
-Changes how everything behind an element looks, without changing the element itself.
+Changes how the view behind an element looks, without changing the element itself.
 
 ```css
 .page {
@@ -36,7 +36,7 @@ Changes how everything behind an element looks, without changing the element its
 ```
 
 Here, the filter blurs what's behind the window and makes its colours stronger. The page's see-through background is
-drawn on top, followed by everything on the page. **A solid background hides the glass completely.**
+drawn on top, followed by the elements on the page. **A solid background hides the glass completely.**
 
 **Where it works in an app:** the element has to be the page that's showing, and it has to fill its whole window or game
 screen.
@@ -114,14 +114,14 @@ leave out has no effect. An amount can also be a percentage, so `140%` is the sa
 | `saturate(amount)` | changes how strong the colours are. `0` is grey, `1` is unchanged, and more than `1` makes them stronger | `saturate(1.4)` |
 | `grayscale(amount)` | takes colour away, from `0` (none) to `1` (all of it) | `grayscale(1)` |
 | `sepia(amount)` | adds an old-photo brown, from `0` (none) to `1` (full) | `sepia(0.6)` |
-| `invert(amount)` | swaps each colour for its opposite, from `0` (none) to `1` (fully swapped). `0.5` makes everything the same grey | `invert(1)` |
+| `invert(amount)` | swaps each colour for its opposite, from `0` (none) to `1` (fully swapped). `0.5` makes every colour the same grey | `invert(1)` |
 | `hue-rotate(angle)` | moves every colour around the colour wheel. A number with no unit counts as degrees | `hue-rotate(90deg)` |
 | `tint(colour)` | puts a colour over what's behind the element. A solid colour hides it completely, so use a see-through one | `tint(#1f1f2366)` |
-| `luminosity(amount)` | changes its brightness to match the tint's, but keeps its hue. It goes from `0` (none) to `1` (full). Without a `tint()`, it makes everything darker | `luminosity(0.5) tint(#1f1f2366)` |
+| `luminosity(amount)` | changes its brightness to match the tint's, but keeps its hue. It goes from `0` (none) to `1` (full). Without a `tint()`, it makes every colour darker | `luminosity(0.5) tint(#1f1f2366)` |
 | `opacity(amount)` | is allowed, but **doesn't change how glass looks**. Use a more or less see-through `background` or `tint()` instead | |
 
-For `brightness`, `contrast` and `saturate`, anything below `0` counts as `0`. For functions that go from `0` to `1`,
-anything outside that range counts as the nearest end.
+For `brightness`, `contrast` and `saturate`, any amount below `0` counts as `0`. For functions that go from `0` to `1`,
+any amount outside that range counts as the nearest end.
 
 ### Glass edge and grain functions
 
@@ -155,7 +155,7 @@ isn't a page filling its window or screen. Without it, the colour is `#2b2d30`. 
 it, but it can't go after `luminosity`. The light from `glow` and `edge` is added after the colour functions, then the
 `noise`.
 
-- **The order of colour functions matters.** `grayscale(1) tint(#ffd25780)` makes everything grey, then puts gold over
+- **The order of colour functions matters.** `grayscale(1) tint(#ffd25780)` makes every colour grey, then puts gold over
   it. `tint(#ffd25780) grayscale(1)` adds the gold first, then turns that grey too.
 - **The order of the glass edge and grain functions doesn't matter**, and neither does where `fallback` goes. If you use
   one of these twice, the last one counts.
@@ -176,7 +176,7 @@ it, but it can't go after `luminosity`. The light from `glow` and `edge` is adde
 
 ## opacity
 
-Makes an element and everything inside it see-through.
+Makes an element and all the elements inside it see-through.
 
 ```css
 .card {
@@ -188,7 +188,7 @@ Makes an element and everything inside it see-through.
 
 | Value | What it does | Try |
 |---|---|---|
-| A number | `0` is invisible, `1` is solid, and the numbers in between are see-through. Anything below `0` counts as `0`, and anything above `1` counts as `1`. You can't use a percentage | `opacity: 0.6` |
+| A number | `0` is invisible, `1` is solid, and the numbers in between are see-through. Any number below `0` counts as `0`, and any number above `1` counts as `1`. You can't use a percentage | `opacity: 0.6` |
 
 At `0`, an element isn't drawn, but **it still takes up space, and players can still click it**. To remove it completely,
 use [`display: none`](position-and-stacking.md#display).
@@ -200,13 +200,13 @@ see-through as `0.25`.
 - **To fade only the background,** use a see-through colour such as `#2b211899`. The text stays solid.
 - Any opacity below `1` makes the element a [stacking context](position-and-stacking.md).
 
-**Default:** `1` · **Inherited:** no, but it fades everything inside the element too · **Animates:** yes
+**Default:** `1` · **Inherited:** no, but it fades the elements inside too · **Animates:** yes
 
-**Used in:** [Fade, move, turn and scale things](../styling/fade-move-and-turn.md)
+**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
 
 ## transform
 
-Moves, resizes, turns or slants an element and everything inside it, without moving anything around it.
+Moves, resizes, turns or slants an element and all the elements inside it, without moving the elements around it.
 
 ```css
 .card {
@@ -214,8 +214,8 @@ Moves, resizes, turns or slants an element and everything inside it, without mov
 }
 ```
 
-This moves the card up `4px` and turns it slightly clockwise. The space it left stays empty, and nothing else moves into
-it. Clicks follow the card to where you see it.
+This moves the card up `4px` and turns it slightly clockwise. The space it left stays empty, and no other element moves
+into it. Clicks follow the card to where you see it.
 
 **Values**
 
@@ -253,14 +253,14 @@ it. Clicks follow the card to where you see it.
 - Any value except `none` makes the element a [stacking context](position-and-stacking.md), even one that looks the
   same, like `scale(1)`.
 
-**Default:** `none` · **Inherited:** no, but it moves everything inside the element too · **Animates:** yes
+**Default:** `none` · **Inherited:** no, but it moves the elements inside too · **Animates:** yes
 
 To change smoothly, both transforms need the same functions in the same order. `scale(1)` to `scale(1.1)` works, but
 `none` to `scale(1.1)` doesn't, because `none` has no functions. It switches halfway through the change instead.
 `translateX` and `translateY` count as `translate`, and `scale` and `skew` work the same way. Each distance also has to
 use the same unit at both ends. That includes one you leave out, which counts as `0px`, and so does a plain `0`.
 
-**Used in:** [Fade, move, turn and scale things](../styling/fade-move-and-turn.md)
+**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
 
 ## transform-origin
 
@@ -301,7 +301,7 @@ them separately, because CrystalGUI's names for them (`transform-origin-x` and `
 **Default:** `50% 50%`, the middle of the element · **Inherited:** no · **Animates:** yes. Both directions change smoothly
 if each one uses the same unit before and after
 
-**Used in:** [Fade, move, turn and scale things](../styling/fade-move-and-turn.md)
+**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
 
 ## transition
 
@@ -352,8 +352,8 @@ than one property, put a comma between each set of parts.
 - **A rule replaces the whole value.** If `.card:hover` has a `transition`, it replaces the whole one from `.card`.
 - **The new look's `transition` is used for the change.** So if `.card:hover` has its own, that's used when you point
   at the card, and the one on `.card` is used when you move away.
-- **If something changes partway through,** the new transition starts from how the element looks at that moment, and
-  takes its full time.
+- **If the property changes again partway through,** the new transition starts from how the element looks at that moment,
+  and takes its full time.
 - **Give the property a starting value too.** If nothing has ever set that property on the element, its first change
   happens at once. In the example, that's why `.card` has its own `opacity`.
 - **CrystalGUI doesn't check the property's name.** If it's misspelled, or it can't animate, the change happens at once,
@@ -392,13 +392,13 @@ Any other name is ignored, and the log doesn't mention it.
 
 **How it combines:** you can use these in any order, so `transform, opacity` and `opacity, transform` are the same.
 
-- If something inside the element changes, its picture has to be drawn again. This helps most when something moves a
+- If an element inside it changes, its picture has to be drawn again. This helps most when an element moves a
   lot but its contents stay the same.
-- It keeps a picture for each element, and each one uses graphics memory. Only use it where something moves a lot.
+- It keeps a picture for each element, and each one uses graphics memory. Only use it for elements that move a lot.
 - **It doesn't keep a picture of an element that has `backdrop-filter`, or that has an element with it inside.** That
   kind of glass has to be drawn with whatever's behind it. This doesn't apply to the glass on a page that fills its
   window, because the window draws it instead.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
-**Used in:** [Fade, move, turn and scale things](../styling/fade-move-and-turn.md)
+**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
