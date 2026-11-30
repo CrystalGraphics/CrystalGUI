@@ -30,6 +30,7 @@ projectDir.listFiles().orEmpty().filter { it.resolve("src/main/java").isDirector
         add(example.compileOnlyConfigurationName, project(":core"))
         add(example.compileOnlyConfigurationName, "com.crystalgraphics:core:$crystalgraphics")
         add(example.compileOnlyConfigurationName, "com.crystalgraphics:platform:$crystalgraphics")
+        add(example.compileOnlyConfigurationName, "org.joml:joml:${rootProject.properties["jomlVersion"]}")
     }
     configurations.named(example.compileClasspathConfigurationName) { requestJvm(this, 8) }
     tasks.named<JavaCompile>(example.compileJavaTaskName) {

@@ -1,12 +1,13 @@
 package com.example.bank.ui;
 
-import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.block.CgBlockState;
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.level.CgStructure;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.scene.SceneView;
+import org.joml.Vector3f;
 
 /**
  * A pile of gold blocks on a stone base, turning slowly. Each 10 gold in the bank adds a layer, up to 10. Where the
@@ -31,6 +32,9 @@ final class GoldPile extends UIElement {
             SceneView scene = new SceneView();
             scene.addClass("pile");
             scene.structure(build());
+            // Closer than the scene's own framing: as near as the whole pile can be and still fit as it turns
+            scene.camera().target().set(new Vector3f(3.5f, 4.5f, 3.5f));
+            scene.camera().distance().set(16.2f);
             scene.turn().set((float) Math.toRadians(20));       // each second
             scene.bind(SceneView.LAYERS, layers);               // the highest layer shown; 0 is the stone base
             append(scene);

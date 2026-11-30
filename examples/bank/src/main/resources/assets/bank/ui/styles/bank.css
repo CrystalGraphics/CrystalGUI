@@ -5,7 +5,7 @@
     height: 100%;
     gap: 18px;
     padding: 20px;
-    background: #161a23d9;
+    background: #161a2373;
     color: #f3f5fa;
     font-family: "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";
 }
@@ -85,13 +85,13 @@
 .page .message {
     min-height: 20px;
     font-size: 14px;
-    color: #98a1b3;
+    color: #b4bccb;
 }
 .page .message.yes {
     color: #8fe3a8;
 }
 .page .message.no {
-    color: #ff9f94;
+    color: #ffaea5;
 }
 .buttons {
     flex-direction: row;
@@ -240,7 +240,7 @@
 .entry .arrow {
     width: 18px;
     height: 18px;
-    color: #98a1b3;
+    color: #b4bccb;
     overlay: icon("bank:arrow-left");
 }
 .entry.to-bank .arrow {
@@ -253,23 +253,23 @@
 }
 .entry .where {
     font-size: 13px;
-    color: #98a1b3;
+    color: #b4bccb;
 }
 .entry .gold-amount {
     gap: 8px;
 }
 .entry .ingot {
-    width: 16px;
-    height: 16px;
+    width: 24px;
+    height: 24px;
 }
 .entry .gold-amount .number {
-    height: 16px;
-    font-size: 16px;
+    height: 24px;
+    font-size: 24px;
 }
 .page .nothing {
     padding: 60px 30px;
     text-align: center;
-    color: #98a1b3;
+    color: #b4bccb;
 }
 
 /* One transaction */
