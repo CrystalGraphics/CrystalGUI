@@ -7,11 +7,20 @@ kind: task
 
 # Make frosted glass
 
-Use frosted glass when you want players to see a blurred view of the game behind your app, while your text stays sharp.
-You can use it on **a page that fills its whole window or game screen**, but not on smaller elements inside the page.
+**Frosted glass** is glass you can't see through clearly, like the glass in many bathroom windows. You can still make
+out colours and large shapes behind it, but they're blurry, and the small details disappear.
 
-Whatever is behind the page, such as the game and other windows, is called the page's **backdrop**. In this guide, a CSS
-filter changes the backdrop, and the changed backdrop is called **glass**.
+Your app's window can look like that too. Players see a blurred view of the game through the window, while your text
+stays sharp. Use frosted glass when you want players to see some of the game behind your app, without its small details
+making your text hard to read.
+
+In CSS, you make glass with a property called **`backdrop-filter`**. You put it on one element, and it changes whatever
+is **behind** that element, which is called the element's **backdrop**. A **filter** is the change you make to the
+backdrop, such as blurring it. Once the filter has changed the backdrop, we call it **glass**.
+
+In this guide, you'll put `backdrop-filter` on your app's **page**, which is what the app shows inside its window. The
+page fills the whole window, so its backdrop is the game, and any other windows behind yours. An app can also open like
+Minecraft's inventory instead of in a window, and [glass works there too](#put-the-glass-on-a-game-screen).
 
 ## What you need
 
@@ -27,8 +36,8 @@ This makes a small *Tip of the day* window. **Do you already have an app with a 
 app instead. Give its page the class `tip-page`, add the CSS below to the app's stylesheet, and skip the other files.
 
 > [!WARNING]
-> Show your page with `.routes(...)`, as the app below does. If you show a Java page with `.content(...)` instead,
-> CrystalGUI doesn't load the stylesheet from `.sheet(...)`.
+> Show your page with `.routes(...)`, as the app below does. At the moment, if you show a Java page with
+> `.content(...)` instead, CrystalGUI doesn't load the stylesheet from `.sheet(...)`.
 
 Put the styles in `src/main/resources/assets/tips/ui/styles/tips.css`:
 
@@ -137,9 +146,9 @@ window is blurred too.
 ### The page fills the window
 
 CrystalGUI draws your page into a picture, and the window shows that picture. The picture doesn't include the game or
-any other windows, so a filter inside that picture would have no backdrop to blur. **That's why, when the open page
-fills its window, the window draws the page's `backdrop-filter` instead.** The window is in front of the game and the
-windows behind it, so a filter on the window has a backdrop to blur.
+any other windows, so a filter inside that picture couldn't blur them. **That's why, when the open page fills its
+window, the window draws the page's `backdrop-filter` instead.** The window is in front of the game and the windows
+behind it, so a filter on the window can blur them.
 
 The page fills the window because its `width` and `height` are both `100%`. The page's `padding` is part of that size,
 so adding more padding doesn't make the page bigger.
@@ -147,8 +156,15 @@ so adding more padding doesn't make the page bigger.
 > [!WARNING]
 > **If the page doesn't fill the window, you get a flat colour instead of glass.** That colour is dark grey, unless
 > you [choose your own](#choose-the-flat-colour-used-instead-of-glass). Don't make this page's `width` or `height`
-> smaller than `100%`. To add space around the page's contents, use `padding`. You also get a flat colour if you put
-> `backdrop-filter` on a smaller element, such as a panel inside the page.
+> smaller than `100%`. To add space around the page's contents, use `padding`.
+
+Suppose you put a panel in front of an image on your page, then give the panel its own `backdrop-filter`.
+`backdrop-filter` is meant to change whatever is behind the panel, including that image.
+
+> [!WARNING]
+> **At the moment, CrystalGUI can't draw glass for elements inside an app's page.** The panel gets a flat colour
+> instead, so only put `backdrop-filter` on the page itself. To let the page's glass show through a panel, give the panel a
+> see-through `background` instead.
 
 ### The filter changes the backdrop
 

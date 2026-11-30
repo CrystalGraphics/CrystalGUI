@@ -7,8 +7,8 @@ kind: reference
 
 # Effects and movement
 
-These properties put glass behind a page, make elements see-through, move, resize or turn them, and make style changes
-happen gradually.
+These properties can blur the game behind a page, like frosted glass does. They can also make elements see-through,
+move, resize or turn them, and make style changes happen gradually.
 
 | Property | What it does |
 |---|---|
@@ -33,8 +33,8 @@ For lengths and colours, see [Units, colours and shorthands](units-and-colours.m
 
 ## backdrop-filter
 
-Changes how an element's backdrop looks, without changing the element itself. The **backdrop** is what's behind the
-element, such as the game and other windows.
+Changes how an element's backdrop looks, without changing the element itself. The **backdrop** is whatever is behind the
+element, such as the game, other windows or other elements.
 
 ```css
 .page {
@@ -49,16 +49,17 @@ Here, the filter blurs the backdrop and makes its colours stronger. The changed 
 see-through background is drawn on top of the glass, then the elements on the page are drawn on top of the background.
 **A solid background hides the glass completely.**
 
-**Where it works in an app:** put `backdrop-filter` on the page that's open in the app. That page also has to fill its
-whole window, or the whole game screen.
+**Where it works in an app:** at the moment, you can only make glass by putting `backdrop-filter` on the page that's
+open in the app. That page also has to fill its whole window, or the whole game screen.
 
 - **In a window,** the glass covers the whole window. The title bar draws its own glass on top, so the title bar looks
   the same as usual.
 - **On a game screen,** where the app opens like Minecraft's inventory instead of in a window, the app also needs
   `.screen(s -> s.fills())`. Without `.fills()`, CrystalGUI puts the page in the middle of the screen, and you get a
   flat colour instead of glass.
-- **On any other element in the app,** you get a flat colour instead of glass. You can choose that colour with
-  [`fallback()`](#the-fallback-colour). If you don't, it's `#2b2d30`.
+- **On any other element in the app,** such as a panel, `backdrop-filter` is meant to change whatever is behind that
+  element, including other elements. **CrystalGUI can't do that at the moment**, so you get a flat colour instead of
+  glass. You can choose that colour with [`fallback()`](#the-fallback-colour). If you don't, it's `#2b2d30`.
 
 Using `backdrop-filter` also makes the element a stacking context.
 
@@ -132,6 +133,8 @@ out any function you don't need. An amount can also be a percentage, so `140%` i
 
 ### Blur and colour functions
 
+These functions blur the backdrop, or change its brightness and colours.
+
 | Function | What it does | Try |
 |---|---|---|
 | `blur(length)` | softens the backdrop. A bigger length makes the backdrop blurrier, and `0` or less doesn't blur it. Use `px` for the length, because `em` doesn't work here | `blur(8px)` |
@@ -144,15 +147,16 @@ out any function you don't need. An amount can also be a percentage, so `140%` i
 | `hue-rotate(angle)` | moves each of the backdrop's colours around the colour wheel, so red can become green or blue. An angle with no unit is in degrees | `hue-rotate(90deg)` |
 | `tint(colour)` | draws a tint over the backdrop. A solid colour hides the backdrop completely, so use a see-through colour | `tint(#1f1f2366)` |
 | `luminosity(amount)` | moves the backdrop's brightness towards the tint's brightness, but keeps the backdrop's hue, such as red or blue. It goes from `0` (unchanged) to `1` (the tint's brightness). Without a `tint()`, it makes the backdrop darker | `luminosity(0.5) tint(#1f1f2366)` |
-| `opacity(amount)` | is allowed, but **has no effect on the glass**. To show more or less of the backdrop, make the `background` or `tint()` more or less see-through | |
+| `opacity(amount)` | is allowed, but **has no effect on the glass at the moment**. To show more or less of the backdrop, make the `background` or `tint()` more or less see-through | |
 
 For `brightness`, `contrast` and `saturate`, any amount below `0` counts as `0`. For functions that go from `0` to `1`,
 any amount below `0` counts as `0`, and any amount above `1` counts as `1`.
 
 ### Bezel, light and grain functions
 
-Most of these functions only have an effect together with others. The *Needs* column shows which functions each one
-needs. If that column is empty, the function works by itself.
+These functions add a bezel, a glow, an edge line or grain to the glass, or change how those look. Most of them only
+have an effect together with others. The *Needs* column shows which functions each one needs. If that column is empty,
+the function works by itself.
 
 | Function | What it does | Needs | Try |
 |---|---|---|---|
@@ -175,9 +179,10 @@ This filter uses most of these functions together:
 
 ### The fallback colour
 
-`fallback(colour)` sets the flat colour that CrystalGUI draws when it can't draw the glass. In an app, that's on any
-element except an open page that fills its window or game screen. Small pictures of the window, such as its taskbar
-preview, use this colour too. Without `fallback()`, the colour is `#2b2d30`. Try `blur(8px) fallback(#2b2118)`.
+`fallback(colour)` sets the flat colour that CrystalGUI draws when it can't draw the glass. At the moment, in an app,
+that's on any element except an open page that fills its window or game screen. Small pictures of the window, such as
+its taskbar preview, use this colour too. Without `fallback()`, the colour is `#2b2d30`. Try
+`blur(8px) fallback(#2b2118)`.
 
 **How it combines:** CrystalGUI applies the colour functions from left to right. A `blur` gives the same result wherever
 you write it, but you can't write it after `luminosity`. After the colour functions, CrystalGUI adds the light from
@@ -193,9 +198,9 @@ you write it, but you can't write it after `luminosity`. After the colour functi
 - **You can use `luminosity` once, after every `blur`.** If you use `luminosity` twice, or write a `blur` after it,
   CrystalGUI skips the whole filter. If you use more than one `tint`, CrystalGUI draws all of them. `luminosity` uses
   the brightness of the last `tint`, even if you write that `tint` after `luminosity`.
-- **In `tint` and `fallback`, don't put spaces inside a colour.** `tint(rgba(255,0,0,0.5))` works, but with a space
-  after each comma, CrystalGUI ignores the whole `tint` or `fallback`. The log only mentions the problem if CrystalGUI
-  has to skip the whole filter. Hex colours and colour names always work, because they don't have spaces.
+- **At the moment, you can't put spaces inside a colour in `tint` or `fallback`.** `tint(rgba(255,0,0,0.5))` works, but
+  with a space after each comma, CrystalGUI ignores the whole `tint` or `fallback`. The log only mentions the problem if
+  CrystalGUI has to skip the whole filter. Hex colours and colour names always work, because they don't have spaces.
 - **If CrystalGUI doesn't know a function's name, it ignores that function** and uses the rest of the filter. The game's
   log shows a message like `Unknown backdrop-filter function sparkle() — ignored`. If CrystalGUI can't use any of the
   filter's functions, it skips the whole filter.
