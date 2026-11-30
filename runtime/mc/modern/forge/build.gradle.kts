@@ -82,6 +82,12 @@ if (!stubMode && legacyForge == null && !usesUniminedMinecraft) {
     }
 }
 
+// The example mod on a dev run, the bank on 1.20.1's: -PcgExample=<name> is another, -PcgExample=none is none. Both
+// mods {} and crystalgraphics-run.gradle.kts read it. A build embedding CrystalGUI has no examples.
+val example: String? = (providers.gradleProperty("cgExample").orNull ?: "bank".takeIf { property("mc.version") == "1.20.1" })
+    ?.takeIf { it != "none" && findProject(":examples") != null }
+extra["cgExample"] = example
+
 legacyForge?.apply {
     // Parchment publishes nothing for 26.x: a node pinning none gets Mojang's names alone.
     if (findProperty("parchment.version") != null) parchment {
@@ -125,8 +131,7 @@ legacyForge?.apply {
                 sourceSet(project(":runtime:mc:forge-stubs").extensions.getByType<SourceSetContainer>()["lang"])
             }
         }
-        // -PcgExample=bank: the example mod examples/bank, a mod of its own
-        providers.gradleProperty("cgExample").orNull?.let { example ->
+        example?.let { example ->
             evaluationDependsOn(":examples")
             val examples = project(":examples").extensions.getByType<SourceSetContainer>()
             create(example) {

@@ -150,8 +150,8 @@ val stageDevResources = tasks.register<Sync>("stageDevResources") {
 val treeSitterJars: List<File> = rootProject.file("lib/tree-sitter").listFiles()
     ?.filter { it.name.endsWith(".jar") }?.sorted() ?: emptyList()
 
-// -PcgExample=<name>: the example mod examples/<name>, a mod of its own, as forge's mods{} block names it
-val example: String? = providers.gradleProperty("cgExample").orNull
+// The example mod forge's build script chose, a mod of its own as its mods{} block names it. NeoForge sets none.
+val example: String? = if (extra.has("cgExample")) extra["cgExample"] as String? else null
 val exampleRoots: FileCollection = if (example == null) files() else {
     evaluationDependsOn(":examples")
     val examples = project(":examples").extensions.getByType<SourceSetContainer>()

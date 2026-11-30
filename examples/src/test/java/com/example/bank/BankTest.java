@@ -30,6 +30,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgI18n;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.session.AppTestRig;
 import com.crystalgui.application.state.Replica;
 import com.crystalgui.application.state.StateKey;
@@ -321,6 +322,12 @@ public class BankTest {
         UIElement vault = doc.getElementsByClassName("vault").get(0);
         assertEquals(1, vault.children().size());
         assertTrue(vault.children().get(0) instanceof ItemView);
+    }
+
+    /** As a desktop starts: nothing here installs the bank, so its plug-in has to. */
+    @Test
+    public void theLauncherListsIt() {
+        assertTrue(new ApplicationRuntime().applications().listed().contains(Bank.APP));
     }
 
     @Test
