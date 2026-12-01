@@ -337,9 +337,10 @@ it with a letter.
 > rule. The log has a message that starts with `Dropping the rule for 'mymod:offer'`. You can still choose that element
 > by its class.
 
-**A new type doesn't get the built-in styles of the old one.** For example, if your Java class extends `Button` and has
-its own type, the built-in rules for `button` don't choose it, so it loses its colours and padding. To keep them, don't
-give it a type. Use `addClass(...)` instead.
+**A new type doesn't get the old type's default CSS rules,** which are called
+[built-in styles](../reference/element-types-and-built-in-styles.md#what-built-in-styles-are). For example, if your Java
+class extends `Button` and has its own type, the built-in rules for `button` don't choose it, so it loses its colours
+and padding. To keep them, don't give it a type. Use `addClass(...)` instead.
 
 ### Change a class while the app is open
 
