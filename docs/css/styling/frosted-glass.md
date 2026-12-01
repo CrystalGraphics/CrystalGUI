@@ -155,9 +155,9 @@ any other windows, so a filter inside that picture couldn't blur them. **That's 
 window, the window draws the page's `backdrop-filter` instead.** The window is in front of the game and the windows
 behind it, so a filter on the window can blur them.
 
-With a `width` of `100%`, the page is as wide as the window. CrystalGUI's built-in styles also make the page as tall as
-the window, so choosing a smaller `height` has no effect. The page's `padding` is part of its size, so adding more
-padding doesn't make the page bigger.
+With a `width` of `100%`, the page is as wide as the window. CrystalGUI's default CSS rules, called **built-in styles**,
+also make the page as tall as the window, so choosing a smaller `height` has no effect. The page's `padding` is part of
+its size, so adding more padding doesn't make the page bigger.
 
 > [!WARNING]
 > **If the page doesn't fill the window, you can't see the game through the page.** The window doesn't draw the page's
