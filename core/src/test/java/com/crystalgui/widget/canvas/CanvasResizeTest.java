@@ -2,7 +2,6 @@ package com.crystalgui.widget.canvas;
 
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.widget.graph.GraphNode;
 import com.crystalgui.widget.graph.GraphView;
@@ -43,7 +42,6 @@ public class CanvasResizeTest extends UiDocumentTestBase {
 
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
 
         near = new GraphNode("near");
         graph.addNode(near, 20f, 30f);

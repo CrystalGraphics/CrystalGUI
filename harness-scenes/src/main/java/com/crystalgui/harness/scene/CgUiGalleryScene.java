@@ -124,10 +124,6 @@ public class CgUiGalleryScene extends UiDocumentScene {
     protected void style(StyleEngine engine) {
         oreSheet = StyleSheetRegistry.of("crystalgui:ore");
         sceneSheet = StyleSheetRegistry.of("harness:gallery");
-        // The graph theme. Added once and never toggled: the Ore toggle is about Minecraft chrome, and
-        // a node graph has no Ore look to switch to — without it the nodes are unstyled boxes and the
-        // port palette, which is the whole readability of the page, is missing.
-        engine.addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
         engine.addStylesheet(oreSheet);
         engine.addStylesheet(sceneSheet);
     }

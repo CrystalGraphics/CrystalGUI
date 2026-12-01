@@ -99,8 +99,8 @@ public class CssVariablesTest {
     }
 
     /**
-     * <b>Locals beat the external table.</b> A sheet's own domain variables ({@code graph.css}'s
-     * {@code --graph-*}) are sovereign — a theme reusing a name must not capture them.
+     * <b>Locals beat the external table.</b> A sheet's own domain variables ({@code ua/graph.css}'s
+     * {@code --node-*}) are sovereign — a theme reusing a name must not capture them.
      */
     @Test
     public void aSheetsOwnVariablesBeatTheExternalTable() {

@@ -1,5 +1,6 @@
-/* graph.css — the node graph's theme: Unity Shader Graph's look, its colours sampled as they appear.
- * Loaded over StyleSheet.DEFAULT, whose geometry it assumes; its --node-* tokens open the sheet.
+/* ua/graph.css — one part of StyleSheet.DEFAULT, the user-agent sheet.
+ * A node graph's look, Unity Shader Graph's, over the geometry in ua/config-kit.css, and the shader graph's panels.
+ * After ua/inspector, whose panel rules tie with these.
  */
 
 * {
@@ -106,7 +107,10 @@ nodeport.type-cubemap .__dot__ { border-color: var(--graph-port-cubemap, #FF8B8B
 nodeport.type-gradient .__dot__,
 nodeport.type-sampler .__dot__ { border-color: var(--graph-port-sampler, #C1C1C1); }
 
-nodeport .__dot__ { background-color: var(--graph-dot-bg, #212121); }
+nodeport .__dot__ {
+    background-color: var(--graph-dot-bg, #212121);
+    border-color: var(--graph-port-dynamic, #B4B4B4);
+}
 
 nodeport .__dot-core__ {
     width: 6px;
@@ -199,8 +203,11 @@ graphview .__editor-dot-core__ {
     flex-grow: 0;
     flex-shrink: 0;
 }
+/* Twice each: ua/inspector.css styles a form control's field and its states more specifically. */
 graphview .__editor__ textfield,
-graphview .__editor__ dropdown {
+graphview .__editor__ dropdown,
+graphview .__editor__ .__config-control__ textfield,
+graphview .__editor__ .__config-control__ dropdown {
     min-width: 48px;
     height: 22px;
     min-height: 22px;
@@ -215,7 +222,10 @@ graphview .__editor__ .__vector__ .__number__ { min-width: 48px; }
 graphview .__editor__ .__vector__ { align-items: center; }
 graphview .__editor__ checkbox,
 graphview .__editor__ checkbox .__mark__,
-graphview .__editor__ checkbox::part(mark) {
+graphview .__editor__ checkbox::part(mark),
+graphview .__editor__ .__config-control__.__boolean__ checkbox,
+graphview .__editor__ .__config-control__.__boolean__ checkbox .__mark__,
+graphview .__editor__ .__config-control__.__boolean__ checkbox::part(mark) {
     width: 22px;
     height: 22px;
     min-height: 22px;
@@ -229,28 +239,29 @@ graphview .__editor__ .__color__ .__swatch__ {
 }
 graphview .__editor__ .__color__ { width: 80px; }
 
-colorselector .__channel-row__ text { color: var(--colorpicker-channel-fg, #9A9A9A); }
-colorselector .__hex-row__ text     { color: var(--colorpicker-channel-fg, #9A9A9A); }
+/* Only a graph's own pickers: a picker's popup stays its field's descendant. */
+graphview colorselector .__channel-row__ text { color: var(--colorpicker-channel-fg, #9A9A9A); }
+graphview colorselector .__hex-row__ text     { color: var(--colorpicker-channel-fg, #9A9A9A); }
 
-colorselector .__ring-handle__,
-colorselector .__square-handle__{
+graphview colorselector .__ring-handle__,
+graphview colorselector .__square-handle__{
     outline: 2px var(--colorpicker-handle-shadow, #00000080);
     outline-offset: 0px;
 }
 
-colorselector .__channel-row__ textfield,
-colorselector .__hex-row__ textfield {
+graphview colorselector .__channel-row__ textfield,
+graphview colorselector .__hex-row__ textfield {
     background: var(--node-field);
     color: var(--node-text-bright);
     border-radius: 4px;
     font-size: 12px;
 }
 
-colorselector .__channel-row__ slider {
+graphview colorselector .__channel-row__ slider {
     outline: 2px var(--node-hairline);
     outline-offset: 0px;
 }
-colorselector .__swatches__{
+graphview colorselector .__swatches__{
     outline: 2px var(--node-hairline);
     outline-offset: 0px;
     border-radius: 6px;
@@ -261,8 +272,8 @@ graphnode .__config-control__.__color__ .__swatch__ {
     outline-offset: 0px;
     min-width: 266px;
 }
-colorselector .__channel-row__ slider .__thumb__,
-colorselector .__channel-row__ slider::part(thumb) {
+graphview colorselector .__channel-row__ slider .__thumb__,
+graphview colorselector .__channel-row__ slider::part(thumb) {
     outline: none;
 }
 

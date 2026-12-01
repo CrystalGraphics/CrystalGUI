@@ -35,13 +35,7 @@ public class BlackboardStyleTest extends UiDocumentTestBase {
         root.append(preview);
 
         document.append(root);
-        // BOTH sheets, because the panel really has both: default.css gives it geometry and graph.css
-        // gives it palette AND the outline widths for hover/selected. Installing only the user-agent
-        // sheet made the ring test read 0 and blame the widget for a rule it was never given -- a test
-        // must stand the widget up the way its host does, or it measures a thing that does not exist.
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.styleEngine().addStylesheet(
-                com.crystalgui.style.sheet.StyleSheetRegistry.of("crystalgui:graph"));
         for (int pass = 0; pass < 8; pass++) frame();
     }
 

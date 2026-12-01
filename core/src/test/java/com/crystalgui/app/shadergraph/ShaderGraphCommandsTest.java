@@ -4,7 +4,6 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.core.undo.UndoCommands;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.widget.texteditor.EditorCommands;
 import com.crystalgui.widget.texteditor.TextEditor;
@@ -43,7 +42,6 @@ public class ShaderGraphCommandsTest extends UiDocumentTestBase {
         root.append(content);
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
         for (int i = 0; i < 4; i++) frame();
         return document;
     }

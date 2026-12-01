@@ -521,3 +521,42 @@ colorselector .__side__ dropdown:focus-visible {
     outline: 2px #C1C2C2;
     outline-offset: 0px;
 }
+
+/* A graph keeps its own sizes and fields, which Ore's element rules would replace. */
+graphnode {
+    font-size: 16px;
+}
+graphnode .__title__ {
+    font-size: 18px;
+}
+graphview .__editor__ .__editor-label__ {
+    font-size: 14px;
+}
+graphview .__editor__ textfield,
+graphview .__editor__ dropdown {
+    min-width: 48px;
+    height: 22px;
+    min-height: 22px;
+    padding: 4px;
+    background: var(--graph-field, #1E1E1E);
+    border-radius: 4px;
+    color: var(--graph-text-bright, #D4D4D4);
+    font-size: 14px;
+}
+graphview .__editor__ checkbox,
+graphview .__editor__ checkbox .__mark__,
+graphview .__editor__ checkbox::part(mark) {
+    width: 22px;
+    height: 22px;
+    min-height: 22px;
+}
+graphview colorselector .__channel-row__ textfield,
+graphview colorselector .__hex-row__ textfield {
+    background: var(--graph-field, #1E1E1E);
+    border-radius: 4px;
+    color: var(--graph-text-bright, #D4D4D4);
+}
+graphview colorselector .__channel-row__ slider {
+    outline: 2px var(--graph-hairline, #282828);
+    outline-offset: 0px;
+}

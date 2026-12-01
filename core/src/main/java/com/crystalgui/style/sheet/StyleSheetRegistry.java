@@ -38,6 +38,7 @@ public final class StyleSheetRegistry {
             "crystalgui:ua/overlays",
             "crystalgui:ua/config-kit",
             "crystalgui:ua/inspector",
+            "crystalgui:ua/graph",
             "crystalgui:ua/workbench",
             "crystalgui:ua/panels",
             "crystalgui:ua/search",

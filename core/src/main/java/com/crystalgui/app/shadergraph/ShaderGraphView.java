@@ -39,8 +39,6 @@ import com.crystalgui.fs.Resource;
 import com.crystalgui.graph.NodeType;
 import com.crystalgui.graph.NodeTypeRegistry;
 import com.crystalgui.style.StyleGroup;
-import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.diagnostic.Diagnostic;
 import com.crystalgui.text.diagnostic.DiagnosticSet;
 import com.crystalgui.text.diagnostic.DiagnosticSeverity;
@@ -453,7 +451,6 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
     }
 
     private boolean attachPreviewsTraced(float deltaSeconds) {
-        ensureGraphTheme();
         ShaderGraphPreviews built = document.shader().previews(graph);
         MainPreviewPanel panel = mainPreview();
         if (built == null || panel == null) return true;
@@ -490,19 +487,6 @@ public class ShaderGraphView extends UIElement implements DocumentEditor, Dispos
         }
         // NEVER DROPPED: there is no signal that says a compile is about to fail.
         return true;
-    }
-
-    /**
-     * Installs {@code crystalgui:graph} on the window, once. A wire reads its colour out of the cascade, so without the
-     * sheet every node is a grey box and every wire colourless. From the ticker rather than {@link #connected()},
-     * because adding a sheet inside the layout pass is how this widget hung the window once already.
-     */
-    private void ensureGraphTheme() {
-        UIDocument window = document();
-        if (window == null) return;
-        StyleSheet theme = StyleSheetRegistry.of("crystalgui:graph");
-        if (window.styles().getSheets().contains(theme)) return;
-        window.styles().addStylesheet(theme);
     }
 
     /**
