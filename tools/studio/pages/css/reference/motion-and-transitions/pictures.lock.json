@@ -1,0 +1,50 @@
+{
+ "rotate": {
+  "inputs": "1365ae70c1319874",
+  "file": "9a1582c764ffadde"
+ },
+ "scale": {
+  "inputs": "eec874d36408cbad",
+  "file": "0486079d9846c23b"
+ },
+ "skew": {
+  "inputs": "629c972241ab1b50",
+  "file": "acc0e046d839a8b7"
+ },
+ "transform": {
+  "inputs": "a1b59dabbb590748",
+  "file": "501550311263d6a8"
+ },
+ "transform-order": {
+  "inputs": "77dc1cd6aba79168",
+  "file": "698b641bc7c797ea"
+ },
+ "transform-origin": {
+  "inputs": "b52f252e5cc52239",
+  "file": "937233449b469f69"
+ },
+ "transition": {
+  "inputs": "1c5ffc1bbd6316a3",
+  "file": "f0e6062339379339"
+ },
+ "transition-delay": {
+  "inputs": "9bd9a66c375a86e6",
+  "file": "f7dff02db9644480"
+ },
+ "transition-easing": {
+  "inputs": "a08fcc1518e41155",
+  "file": "8a2cfd2b08fe1481"
+ },
+ "transition-property": {
+  "inputs": "665ba57f512259ba",
+  "file": "933721a78f4fb36d"
+ },
+ "transition-time": {
+  "inputs": "c467bd8f1407f16a",
+  "file": "b176913f0a151c6e"
+ },
+ "translate": {
+  "inputs": "5dcb0d70b21f0801",
+  "file": "7327eb267f576c78"
+ }
+}

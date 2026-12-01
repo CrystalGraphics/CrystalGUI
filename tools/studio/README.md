@@ -28,7 +28,8 @@ pages/css/styling/frosted-glass/
 | Bring the quest panel to life | [`pages/css/introduction/8-bring-the-quest-panel-to-life/`](pages/css/introduction/8-bring-the-quest-panel-to-life/) |
 | Finish the quest panel, then make it yours | [`pages/css/introduction/9-finish-the-quest-panel/`](pages/css/introduction/9-finish-the-quest-panel/) |
 | Make frosted glass | [`pages/css/styling/frosted-glass/`](pages/css/styling/frosted-glass/) |
-| Effects and movement | [`pages/css/reference/effects-and-movement/`](pages/css/reference/effects-and-movement/) |
+| Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
+| Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
 
 Add each new page to this table. `studio.py list` shows every page that has a folder.
 

@@ -120,11 +120,11 @@ An **outline** is a line around an element, normally outside its border. Unlike 
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [`transform-origin`](effects-and-movement.md#transform-origin) | how far across, then how far down, the point is that an element turns, resizes and slants around. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if `transform` turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
+| [`transform-origin`](motion-and-transitions.md#transform-origin) | how far across, then how far down, the point is that an element turns, resizes and slants around. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if `transform` turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
 | [`text-stroke`](text-effects.md#text-stroke) | `text-stroke-width` and `text-stroke-color`, **in any order** | `text-stroke: 2px black` | draws a black line around the outside of each letter, `2px` thick | the width is `0`, so there's no line. The colour is `currentcolor` |
 | [`text-offset`](text-effects.md#text-offset) | how far the text moves across, then down | `text-offset: 2px 4px` | moves the text `2px` to the right and `4px` down. Negative values move it left or up | the text doesn't move up or down |
 
-You can also use a shorthand's name in [`transition`](effects-and-movement.md#transition). It includes all the
+You can also use a shorthand's name in [`transition`](motion-and-transitions.md#transition). It includes all the
 properties that the shorthand sets.
 
 ## One to four values

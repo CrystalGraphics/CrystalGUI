@@ -110,10 +110,11 @@ styles do that.
 - `top`, `right`, `bottom` and `left`
 - `row-gap` and `column-gap`
 - `text-shadow`, and the width of a `text-stroke`
+- `blur()` and `drop-shadow()` in [`filter`](filters-and-effects.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in `font-size`,
-`border-radius`, `outline`, `transform` or grid columns and rows. You can't use it in `gap` either, even though you can
-in `row-gap` and `column-gap`.
+`border-radius`, `outline`, `transform`, `backdrop-filter` or grid columns and rows. You can't use it in `gap` either,
+even though you can in `row-gap` and `column-gap`.
 
 ## Numbers, angles, times and shares
 
@@ -133,7 +134,7 @@ units. A plain **number** doesn't have a unit.
 
 | Value | What it means | Try |
 |---|---|---|
-| A number | depends on the property. For example, in [`opacity`](effects-and-movement.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
+| A number | depends on the property. For example, in [`opacity`](filters-and-effects.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
 | `deg` | an angle in degrees. There are 360 in a full turn | `45deg` |
 | `turn` | an angle in full turns | `0.25turn` |
 | `rad` | an angle in radians. There are about 6.28 in a full turn | `1rad` |
@@ -142,12 +143,12 @@ units. A plain **number** doesn't have a unit.
 | `s` | a time in seconds | `0.3s` |
 | `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `1fr` |
 
-- **Angles** are used in [`transform`](effects-and-movement.md#transform),
-  [gradients](backgrounds-and-images.md#background-image) and `hue-rotate()` in
-  [`backdrop-filter`](effects-and-movement.md#backdrop-filter). In `rotate()`, a positive angle turns the element
+- **Angles** are used in [`transform`](motion-and-transitions.md#transform),
+  [gradients](backgrounds-and-images.md#background-image), and `hue-rotate()` in [`filter`](filters-and-effects.md#filter)
+  and [`backdrop-filter`](filters-and-effects.md#backdrop-filter). In `rotate()`, a positive angle turns the element
   clockwise, and a negative angle turns it anticlockwise. **Every angle except `0` needs a unit.** The only exception is
-  `hue-rotate()`, where an angle without a unit is in degrees.
-- **Times** are used in [`transition`](effects-and-movement.md#transition). **There, they always need a unit, even for
+  `hue-rotate()` in `backdrop-filter`, where an angle without a unit is in degrees.
+- **Times** are used in [`transition`](motion-and-transitions.md#transition). **There, they always need a unit, even for
   `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
 - **Three properties set a time without using these units.** In
   [`scroll-duration`](scrolling-and-resizing.md#scroll-duration),
@@ -186,7 +187,7 @@ A colour can be a name, a hex colour, or amounts of red, green and blue.
   amount of red, `300` counts as `255`, and `-5` counts as `0`.
 - **Some properties, such as `color` and `background-color`, also accept a whole number.** Java stores each colour as
   one number, so `color: -1` is white. It's hard to tell which colour a number is, so use one of the ways above instead.
-- **`tint()` and `fallback()`, in [`backdrop-filter`](effects-and-movement.md#backdrop-filter), can't use a colour with
+- **`tint()` and `fallback()`, in [`backdrop-filter`](filters-and-effects.md#backdrop-filter), can't use a colour with
   spaces in it at the moment.** Write `rgb(217,169,63)` or use a hex colour instead.
 
 ### Where currentcolor works
@@ -201,6 +202,7 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - `outline` and `outline-color`
 - `text-shadow`, `text-stroke` and `text-stroke-color`
 - `text-decoration-color`, `text-fill-color`, `caret-color` and `stroke`
+- `drop-shadow()` in [`filter`](filters-and-effects.md#filter)
 
 Other properties don't. For example, you can't use it in `color` or `background`.
 
