@@ -10171,12 +10171,13 @@ com/crystalgui/style/ScopeGroup
 com/crystalgui/style/StyleEngine
   access public,final
   extends java/lang/Object
-  field public,static,final EVERYTHING Ljava/util/Set;
   method public <init> (Ljava/util/function/Supplier;)V
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)V
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
+  method public belowClass (Ljava/lang/String;)Lcom/crystalgui/style/invalidation/InvalidationSet;
+  method public belowCustomState (Ljava/lang/String;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationSet;
+  method public belowState (Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationSet;
   method public calculateStyle (F)V
-  method public classDescendantKeysFrom (Ljava/lang/String;)Ljava/util/Set;
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
   method public deviceScale ()F
   method public getSheets ()Ljava/util/List;
@@ -10202,9 +10203,7 @@ com/crystalgui/style/StyleEngine
   method public resetRematchCountForTesting ()V
   method public setZoom (FF)V
   method public sheetsRevision ()I
-  method public stateDescendantKeysFrom (Lcom/crystalgui/style/Styleable;)Ljava/util/Set;
   method public takeComputedDropped ()Ljava/util/Set;
-  method public,static carriesAny (Lcom/crystalgui/style/Styleable;Ljava/util/Set;)Z
   method public,static declarationIndexOf (J)I
   method public,static reloadStylesheets ()I
   method public,static ruleOrderOf (J)I
@@ -10279,6 +10278,7 @@ com/crystalgui/style/Styleable
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/style/StyleScope
+  method public customStates ()Ljava/util/Set;
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
@@ -10390,6 +10390,22 @@ com/crystalgui/style/ZoomedLengths
   method public,static of (Ldev/vfyjxf/taffy/style/TaffyDimension;F)Ldev/vfyjxf/taffy/style/TaffyDimension;
   method public,static of (Ldev/vfyjxf/taffy/style/TrackSizingFunction;F)Ldev/vfyjxf/taffy/style/TrackSizingFunction;
   method public,static offset (FF)F
+com/crystalgui/style/invalidation/InvalidationSet
+  access public,final
+  extends java/lang/Object
+  field public,static,final EVERYTHING Lcom/crystalgui/style/invalidation/InvalidationSet;
+  method public reaches (Lcom/crystalgui/style/Styleable;)Z
+  method public toString ()Ljava/lang/String;
+  method public,static join (Lcom/crystalgui/style/invalidation/InvalidationSet;Lcom/crystalgui/style/invalidation/InvalidationSet;)Lcom/crystalgui/style/invalidation/InvalidationSet;
+com/crystalgui/style/invalidation/InvalidationSets
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public add (Lcom/crystalgui/style/selector/Selector;)V
+  method public belowClass (Ljava/lang/String;)Lcom/crystalgui/style/invalidation/InvalidationSet;
+  method public belowCustomState (Ljava/lang/String;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationSet;
+  method public belowState (Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationSet;
+  method public clear ()V
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record
@@ -11535,27 +11551,11 @@ com/crystalgui/style/property/visual/transform/TransformValue
 com/crystalgui/style/selector/CompoundSelector
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/util/List;)V
-  method public <init> (Ljava/util/List;Lcom/crystalgui/style/selector/CompoundSelector$Part;)V
-  method public matches (Lcom/crystalgui/style/Styleable;)Z
-  method public matchesAfterPseudoElement (Lcom/crystalgui/style/Styleable;)Z
-  method public matchesOriginating (Lcom/crystalgui/style/Styleable;)Z
-  method public parts ()Ljava/util/List;
-  method public pseudoElement ()Lcom/crystalgui/style/selector/CompoundSelector$Part;
-  method public selectsShadowPart ()Z
+  method public <init> (Ljava/util/List;Lcom/crystalgui/style/selector/SimpleSelector;Ljava/util/List;)V
+  method public after ()Ljava/util/List;
+  method public pseudoElement ()Lcom/crystalgui/style/selector/SimpleSelector;
+  method public simple ()Ljava/util/List;
   method public specificity ()I
-  method public,final equals (Ljava/lang/Object;)Z
-  method public,final hashCode ()I
-  method public,final toString ()Ljava/lang/String;
-  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/selector/CompoundSelector;
-com/crystalgui/style/selector/CompoundSelector$Part
-  access public,final,record
-  extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/selector/SelectorType;Ljava/lang/String;)V
-  method public <init> (Lcom/crystalgui/style/selector/SelectorType;Ljava/lang/String;Ljava/lang/String;)V
-  method public argument ()Ljava/lang/String;
-  method public identity ()Ljava/lang/String;
-  method public type ()Lcom/crystalgui/style/selector/SelectorType;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -11563,14 +11563,14 @@ com/crystalgui/style/selector/Selector
   access public,final,record
   extends java/lang/Record
   method public <init> (Ljava/util/List;Ljava/util/List;)V
+  method public <init> (Ljava/util/List;Ljava/util/List;I)V
   method public combinators ()Ljava/util/List;
   method public compounds ()Ljava/util/List;
   method public matches (Lcom/crystalgui/style/Styleable;)Z
-  method public matchesAfterPseudoElement (Lcom/crystalgui/style/Styleable;)Z
-  method public matchesOriginating (Lcom/crystalgui/style/Styleable;)Z
-  method public pseudoElement ()Lcom/crystalgui/style/selector/CompoundSelector$Part;
+  method public pseudoElement ()Lcom/crystalgui/style/selector/SimpleSelector;
   method public selectsShadowPart ()Z
   method public specificity ()I
+  method public subject ()Lcom/crystalgui/style/selector/CompoundSelector;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -11582,18 +11582,59 @@ com/crystalgui/style/selector/Selector$Combinator
   field public,static,final DESCENDANT Lcom/crystalgui/style/selector/Selector$Combinator;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/selector/Selector$Combinator;
   method public,static values ()[Lcom/crystalgui/style/selector/Selector$Combinator;
-com/crystalgui/style/selector/SelectorType
+com/crystalgui/style/selector/SelectorList
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/util/List;)V
+  method public <init> (Ljava/util/List;I)V
+  method public selectors ()Ljava/util/List;
+  method public specificity ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/selector/SelectorMatcher
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public matches (Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;)Z
+  method public matchesAfterPart (Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;)Z
+  method public matchesOriginating (Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;)Z
+com/crystalgui/style/selector/SimpleSelector
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/selector/SimpleSelector$Kind;Ljava/lang/String;Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/selector/SelectorList;)V
+  method public kind ()Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  method public list ()Lcom/crystalgui/style/selector/SelectorList;
+  method public name ()Ljava/lang/String;
+  method public pseudoClass ()Lcom/crystalgui/style/PseudoClasses;
+  method public specificity ()I
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/selector/SimpleSelector$Kind
   access public,final,enum
   extends java/lang/Enum
-  field public,final weight I
-  field public,static,final CLASS Lcom/crystalgui/style/selector/SelectorType;
-  field public,static,final ID Lcom/crystalgui/style/selector/SelectorType;
-  field public,static,final PSEUDO_CLASS Lcom/crystalgui/style/selector/SelectorType;
-  field public,static,final PSEUDO_ELEMENT Lcom/crystalgui/style/selector/SelectorType;
-  field public,static,final TYPE Lcom/crystalgui/style/selector/SelectorType;
-  field public,static,final UNIVERSAL Lcom/crystalgui/style/selector/SelectorType;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/selector/SelectorType;
-  method public,static values ()[Lcom/crystalgui/style/selector/SelectorType;
+  field public,static,final CLASS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final HIGHLIGHT Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final ID Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final IS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final NOT Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final PART Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final PSEUDO_CLASS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final STATE Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final TYPE Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final UNIVERSAL Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final WHERE Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  method public,static values ()[Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+com/crystalgui/style/selector/Specificity
+  access public,final
+  extends java/lang/Object
+  method public,static add (II)I
+  method public,static classes (I)I
+  method public,static ids (I)I
+  method public,static of (III)I
+  method public,static types (I)I
 com/crystalgui/style/sheet/DeclarationParser
   access public,final
   extends java/lang/Object
@@ -11647,16 +11688,13 @@ com/crystalgui/style/sheet/StyleSheet
   extends java/lang/Object
   field public,static,final DEFAULT Lcom/crystalgui/style/sheet/StyleSheet;
   method public candidatesFor (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
-  method public classDescendantsFrom (Ljava/lang/String;)Ljava/util/Set;
   method public getOrigin ()Lcom/crystalgui/style/StyleOrigin;
   method public getRules ()Ljava/util/List;
+  method public invalidation ()Lcom/crystalgui/style/invalidation/InvalidationSets;
   method public isEmpty ()Z
   method public revision ()I
   method public rootVariables ()Ljava/util/Map;
   method public source ()Ljava/lang/String;
-  method public stateDescendantKeys ()Ljava/util/Set;
-  method public stateDescendantsFrom (Ljava/lang/String;)Ljava/util/Set;
-  method public stateDescendantsFromAnyAncestor ()Ljava/util/Set;
   method public warmValues ()V
   method public warmValues (Lcom/crystalgui/style/variable/StyleEnvironment;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/sheet/StyleSheet;
@@ -11737,6 +11775,7 @@ com/crystalgui/style/sheet/syntax/CssSyntax
   extends java/lang/Object
   method public,static declarations (Ljava/lang/String;)Ljava/util/List;
   method public,static isCustomProperty (Ljava/lang/String;)Z
+  method public,static isName (Ljava/lang/String;)Z
   method public,static rules (Ljava/lang/String;)Ljava/util/List;
 com/crystalgui/style/sheet/syntax/CssSyntax$Declaration
   access public,final,record
@@ -14581,6 +14620,7 @@ com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/ui/event/EventTarget
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
   method protected,final notifyStateChanged ()V
+  method protected,final setState (Ljava/lang/String;Z)V
   method public <init> ()V
   method public <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public addClass (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
@@ -14652,6 +14692,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final composedSubtree ()Ljava/lang/Iterable;
   method public,final computedStyle ()Lcom/crystalgui/style/ComputedStyle;
   method public,final containsSurfacePoint (FF)Z
+  method public,final customStates ()Ljava/util/Set;
   method public,final focusPolicy ()Lcom/crystalgui/ui/input/FocusPolicy;
   method public,final forEachInheritor (Ljava/util/function/Consumer;)V
   method public,final get (Lcom/crystalgui/ui/dom/Attribute;)Ljava/lang/Object;
@@ -14661,6 +14702,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final getStyle ()Lcom/crystalgui/style/ElementStyle;
   method public,final has (Lcom/crystalgui/ui/dom/Attribute;)Z
   method public,final hasClass (Ljava/lang/String;)Z
+  method public,final hasState (Ljava/lang/String;)Z
   method public,final id ()Ljava/lang/String;
   method public,final invalidateStyleMatch ()V
   method public,final isBackdropBehind ()Z

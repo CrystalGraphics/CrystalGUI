@@ -135,7 +135,8 @@ com.crystalgui.style           ElementStyle, StyleGroup, GeneralGroup, LayoutGro
                                cascade matches), StyleScope (what a sheet can be scoped to), TaffyBridge,
                                PseudoClasses, StyleEngine, CssParsingUtil, CssAngle
   .sheet                       StyleSheet (+DEFAULT), StyleRule, DeclarationParser, StyleSheetRegistry
-  .selector                    Selector, CompoundSelector, SelectorType
+  .selector                    Selector, SelectorMatcher, Specificity
+  .invalidation                What each class and state in a selector can reach
   .transition                  TransitionEngine, TransitionSpec, ActiveTransition, TransitionValue
   .property                    StyleProperty<T>, StylePropertyRegistry, StyleSlot, StyleValue, IValueInterpolator,
                                Shorthand, Shorthands, EdgeShorthand, PairShorthand

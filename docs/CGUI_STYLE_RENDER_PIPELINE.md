@@ -82,9 +82,17 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
 
 `style/selector/`, `style/sheet/`
 
-**Supported**: type, class, id, universal and pseudo-class selectors, `>` and descendant combinators, selector lists,
-`!important`. Specificity: id 100, class/pseudo-class 10, type 1, universal 0. **Not supported** (§9):
-`:nth-child`, attribute selectors, `~`/`+`, `@media`, `@import`.
+**Supported**: type, class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:state()`, `>`
+and descendant combinators, selector lists, `!important`. **Not supported** (§9): `:has()`, `:nth-child`, attribute
+selectors, `~`/`+`, `@media`, `@import`.
+
+- **Specificity is three counts, compared in order** (`Specificity`): ids, then classes and states, then types and
+  pseudo-elements. No number of classes beats an id. `:where()` adds nothing; `:is()` and `:not()` add their most
+  specific selector, whichever one matches.
+- **A selector that can't be read is dropped from `:is()` and `:where()`**, and makes all of a `:not()` invalid.
+- **`:state(name)` is a state the element's own class sets**, with the protected `UIElement.setState(name, on)`. It is
+  never saved or sent.
+- **What a change re-matches below an element** comes from `InvalidationSets`, which looks inside brackets too.
 
 ### `::part()` — reaching into a widget
 
@@ -560,7 +568,7 @@ it rose out of.
 ## 9. Known Gaps vs. the Web
 
 - **No `@import` or media queries.** External sheets (`StyleSheetRegistry.of("ns:path")`) and custom properties exist.
-- **No `:nth-child`, attribute selectors, `~`/`+`**, and no pseudo-class arguments (`:not`, `:is`, `:has`).
+- **No `:has()`, `:nth-child`, attribute selectors or `~`/`+`.**
 - **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
   interpolate component-wise. Axis variants collapse into the two-argument form.
 - **`filter` takes no `url()`**, since there are no SVG filters to name, and no `calc()`. `backdrop-filter` has its own
@@ -592,7 +600,7 @@ it rose out of.
 | Themes | `style/theme/` (`ThemeSet`, `ResolvedTheme`, `ThemeRegistry`, `UiThemeManager`); `CGUI_THEMING.md` |
 | Reading CSS | `style/sheet/syntax/` (`CssTokenizer`, `CssSyntax`) |
 | What an inspector reads | `style/StyleInspection.java` |
-| Selectors | `style/selector/` (`Selector`, `CompoundSelector`, `SelectorType`) |
+| Selectors | `style/selector/` (`Selector`, `SelectorMatcher`, `SimpleSelector`, `Specificity`), `style/invalidation/` |
 | Pseudo-classes | `style/PseudoClasses.java`, `ui/input/FocusSource.java` |
 | Stylesheets | `style/sheet/` (`StyleSheet`, `StyleRule`, `DeclarationParser`, `StyleSheetRegistry`), `style/StyleEngine.java` |
 | Shipped stylesheets | `assets/crystalgui/ui/styles/ua/*.css` (the user-agent sheet), `ore.css` (theme, anti-bleed block at its top) |

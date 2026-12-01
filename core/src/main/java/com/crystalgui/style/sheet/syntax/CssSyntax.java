@@ -105,6 +105,12 @@ public final class CssSyntax {
         return name.length() > 2 && name.startsWith("--");
     }
 
+    /** Whether {@code text} is one CSS name, with no escape in it: {@code locked}, {@code --locked}, {@code not-yet}. */
+    public static boolean isName(String text) {
+        CssTokenizer tokens = new CssTokenizer(text, false);
+        return tokens.next() == CssToken.IDENT && tokens.end() == text.length() && text.indexOf('\\') < 0;
+    }
+
     // Each method starts on its first token and leaves the one after it current.
 
     @Nullable

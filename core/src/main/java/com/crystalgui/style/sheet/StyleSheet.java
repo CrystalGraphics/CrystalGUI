@@ -7,9 +7,10 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleOrigin;
-import com.crystalgui.style.selector.CompoundSelector;
+import com.crystalgui.style.invalidation.InvalidationSets;
 import com.crystalgui.style.selector.Selector;
-import com.crystalgui.style.selector.SelectorType;
+import com.crystalgui.style.selector.SelectorMatcher;
+import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -20,14 +21,11 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
-import java.util.Set;
 import java.util.StringJoiner;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -38,8 +36,8 @@ import java.util.function.Consumer;
  * rightmost compound selector's id/class/type for fast per-element candidate lookup.
  *
  * <p>Supported syntax: {@code selector, selector { name: value; --name: value !important; }}, with id, class, type
- * and pseudo-class selectors, {@code ::part()} and {@code ::highlight()}, and descendant and child combinators. Not
- * {@code :not()}, attribute selectors, sibling combinators or at-rules.
+ * and pseudo-class selectors, {@code :is()}, {@code :where()}, {@code :not()}, {@code :state()}, {@code ::part()},
+ * {@code ::highlight()}, and descendant and child combinators. Not attribute selectors, sibling combinators or at-rules.
  *
  * <p>A sheet is read once and shared by every document: what a {@code var()} in it comes to is each element's own
  * business ({@link DeferredValue}).
@@ -88,66 +86,12 @@ public final class StyleSheet {
     private final Map<String, List<StyleRule>> byType = new HashMap<>();
     private final List<StyleRule> universal = new ArrayList<>();
 
-    /**
-     * Every class, id or tag that some rule reaches <b>through an ancestor's state</b>.
-     *
-     * <p>What a descendant must carry for an ancestor's {@code :hover}, {@code :checked} or
-     * {@code :focus} change to be able to alter its match. @see #indexStateDescendants</p>
-     */
-    private final Set<String> stateDescendantKeys = new HashSet<>();
+    /** What a change reaches through this sheet's selectors. */
+    private final InvalidationSets invalidation = new InvalidationSets();
 
-    /** Ancestor keys some rule reaches through to a subject nothing can be keyed on ({@code foo:hover *}). */
-    private final Set<String> stateDescendantsUnbounded = new HashSet<>();
-
-    /** Whether some such rule's stateful ancestor has no key either ({@code :hover *}). */
-    private boolean stateDescendantsUnboundedFromAny;
-
-    /**
-     * Descendant keys reachable through an ancestor carrying {@code ancestorKey}. @see #indexStateDescendants
-     */
-    private final Map<String, Set<String>> stateDescendantsByAncestor = new HashMap<>();
-
-    /**
-     * Descendant keys reachable through a stateful ancestor that could be <b>anything</b> — the
-     * {@code :hover .__icon__} shape, where the ancestor compound carries no tag, class or id.
-     */
-    private final Set<String> stateDescendantsFromAnyAncestor = new HashSet<>();
-
-    /** @see #indexStateDescendants */
-    public Set<String> stateDescendantKeys() {
-        return stateDescendantKeys;
-    }
-
-    /**
-     * What a state change on an element carrying {@code ancestorKey} can change below it: the keys a descendant
-     * must carry, an empty set for nothing, or null when any descendant could be affected.
-     */
-    @Nullable
-    public Set<String> stateDescendantsFrom(String ancestorKey) {
-        if (stateDescendantsUnbounded.contains(ancestorKey)) return null;
-        return stateDescendantsByAncestor.getOrDefault(ancestorKey, Collections.emptySet());
-    }
-
-    /** As {@link #stateDescendantsFrom}, for a state change on any element. */
-    @Nullable
-    public Set<String> stateDescendantsFromAnyAncestor() {
-        return stateDescendantsUnboundedFromAny ? null : stateDescendantsFromAnyAncestor;
-    }
-
-    /** Descendant keys a rule reaches through an ancestor carrying the class. @see #indexClassDescendants */
-    private final Map<String, Set<String>> classDescendantsByClass = new HashMap<>();
-
-    /** Classes some rule reaches THROUGH to a subject nothing can be keyed on, so every descendant is assumed. */
-    private final Set<String> classDescendantsUnbounded = new HashSet<>();
-
-    /**
-     * What an element gaining or losing {@code cls} can change below it: the keys a descendant must carry, an
-     * empty set for nothing, or null when any descendant could be affected.
-     */
-    @Nullable
-    public Set<String> classDescendantsFrom(String cls) {
-        if (classDescendantsUnbounded.contains(cls)) return null;
-        return classDescendantsByClass.getOrDefault(cls, Collections.emptySet());
+    /** What each class and state in this sheet's selectors can reach below the element it changes on. */
+    public InvalidationSets invalidation() {
+        return invalidation;
     }
 
     /** The text {@link #rules} were read from: what an editor's ranges are offsets into. */
@@ -280,36 +224,18 @@ public final class StyleSheet {
     }
 
     private void index(StyleRule rule) {
-        var compounds = rule.selector().compounds();
-        var rightmost = compounds.get(compounds.size() - 1);
         String id = null;
         String cls = null;
         String type = null;
-        for (var part : rightmost.parts()) {
-            // STOP AT THE PSEUDO-ELEMENT: what follows describes the PART, and the lookup is done with
-            // the HOST.
-            //
-            // `StyleEngine` fetches a `::part()` rule's candidates with `candidatesFor(shadowHost)`,
-            // because a part rule is indexed under the host's own type and classes. So a class written
-            // after the pseudo-element -- which CSS says describes the part, and which
-            // `matchesAfterPseudoElement` correctly tests against the part -- must not choose the
-            // bucket: it files the rule under a class the host does not have, and the host lookup can
-            // never return it. The rule then matches nothing at all, silently.
-            //
-            // Only a HOSTLESS part rule could reach this. `taskbar .__entry__::part(pre-icon).__tile-1__`
-            // is unaffected because its compound also carries `__entry__`, which the host does have, so
-            // the rule lands in a bucket the lookup asks for anyway -- which is why every shipped part
-            // rule worked and hid the gap. `::part(pre-icon).__completion-icon__` has nothing before the
-            // pseudo-element, so with the class filed as its key it was indexed under a bucket nobody
-            // asks the host for; the M6.1 note that `::part(x)` alone is legal was verified on a rule
-            // with no trailing compound. On screen: a `SymbolIcon` in a dock tab drew no icon at all,
-            // while a tab whose symbol had not resolved kept its file-type glyph and looked correct.
-            if (part.type() == SelectorType.PSEUDO_ELEMENT) break;
-            switch (part.type()) {
-                case ID -> id = part.identity();
-                case CLASS -> { if (cls == null) cls = part.identity(); }
-                case TYPE -> type = part.identity();
-                default -> { /* UNIVERSAL / PSEUDO_CLASS alone can't narrow the bucket */ }
+        // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
+        // `::part(pre-icon).__completion-icon__` the class is the part's, and a rule filed under it was never found, so
+        // an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a key of the host.
+        for (SimpleSelector each : rule.selector().subject().simple()) {
+            switch (each.kind()) {
+                case ID -> id = each.name();
+                case CLASS -> { if (cls == null) cls = each.name(); }
+                case TYPE -> type = each.name();
+                default -> { }
             }
         }
         // ONE BUCKET PER RULE, Blink's: an element the rule matches carries every key of its compound, so any one of
@@ -318,131 +244,12 @@ public final class StyleSheet {
         else if (cls != null) byClass.computeIfAbsent(cls, k -> new ArrayList<>()).add(rule);
         else if (type != null) byType.computeIfAbsent(type, k -> new ArrayList<>()).add(rule);
         else universal.add(rule);
-        indexStateDescendants(rule);
-        indexClassDescendants(rule);
-    }
-
-    /**
-     * Records what a descendant needs re-matching for when an ANCESTOR gains or loses a class.
-     *
-     * <p>{@link #indexStateDescendants}'s twin for classes: Blink's class invalidation set. A class on a
-     * window, a panel or a foldout decides which rules apply below it only through rules that name that class
-     * in an ancestor or parent compound, so {@code .__collapsed__ > .__content__} makes {@code __content__}
-     * the one key a collapse re-matches.</p>
-     *
-     * <p>A subject is keyed by what precedes a pseudo-element: the walk marks light descendants, and a marked
-     * host re-matches its exposed parts. A subject with nothing to key on -- {@code .x *}, or a part rule
-     * with no host -- makes that class reach everything.</p>
-     */
-    private void indexClassDescendants(StyleRule rule) {
-        var compounds = rule.selector().compounds();
-        if (compounds.size() < 2) return;
-        Set<String> ancestorClasses = new HashSet<>();
-        for (int i = 0; i < compounds.size() - 1; i++) {
-            for (var part : compounds.get(i).parts()) {
-                if (part.type() == SelectorType.CLASS) ancestorClasses.add(part.identity());
-            }
-        }
-        if (ancestorClasses.isEmpty()) return;
-
-        Set<String> subjectKeys = keysOf(compounds.get(compounds.size() - 1));
-        for (String cls : ancestorClasses) {
-            if (subjectKeys.isEmpty()) {
-                classDescendantsUnbounded.add(cls);
-            } else {
-                classDescendantsByClass.computeIfAbsent(cls, k -> new HashSet<>()).addAll(subjectKeys);
-            }
-        }
-    }
-
-    /** The types, classes and ids an element {@code compound} chooses carries: nothing after a pseudo-element is its own. */
-    private static Set<String> keysOf(CompoundSelector compound) {
-        Set<String> keys = new HashSet<>();
-        for (var part : compound.parts()) {
-            if (part.type() == SelectorType.PSEUDO_ELEMENT) break;
-            switch (part.type()) {
-                case ID, CLASS, TYPE -> keys.add(part.identity());
-                default -> { /* not a key we can narrow on */ }
-            }
-        }
-        return keys;
-    }
-
-    /**
-     * Records what a descendant needs re-matching for when an ANCESTOR's state changes.
-     *
-     * <h3>The cost this exists to remove</h3>
-     *
-     * <p>{@code UIElement.invalidateStyleMatch()} recurses into every descendant, and it has to: a
-     * descendant selector can key off this element's state, so {@code checkbox:checked .__mark__} means
-     * the mark's match depends on the checkbox's. Doing it for the <em>whole subtree</em> is what made
-     * hovering expensive — measured in a running client, one hover change re-matched <b>291</b> elements
-     * and a focus change <b>402 to 713</b>, at 20-25µs each, which is most of a frame per mouse move.</p>
-     *
-     * <p>But almost nothing is actually keyed that way. Across every sheet this project ships, the
-     * complete set of subjects reachable from an ancestor's state is thirteen — {@code __mark__},
-     * {@code __thumb__}, {@code __knob__}, {@code __fill__}, {@code __spacer__} and a few more. So the
-     * question "which of my descendants could this change?" has a small answer, and asking it turns a
-     * subtree re-match into a subtree WALK with a set lookup per node.</p>
-     *
-     * <p>This is Blink's {@code RuleFeatureSet} descendant invalidation set, in the one shape this engine
-     * needs: keys taken from the <b>subject</b> compound of any rule whose ancestor part carries a
-     * pseudo-class. @see #stateDescendantKeys</p>
-     */
-    private void indexStateDescendants(StyleRule rule) {
-        var compounds = rule.selector().compounds();
-        if (compounds.size() < 2) return;
-        boolean ancestorHasState = false;
-        for (int i = 0; i < compounds.size() - 1 && !ancestorHasState; i++) {
-            for (var part : compounds.get(i).parts()) {
-                if (part.type() == SelectorType.PSEUDO_CLASS) {
-                    ancestorHasState = true;
-                    break;
-                }
-            }
-        }
-        if (!ancestorHasState) return;
-
-        // WHICH ANCESTORS CAN REACH IT, not merely that some ancestor can.
-        //
-        // The descendant keys alone are a set the whole sheet shares, so ANY state change anywhere marked
-        // every element carrying any of them. `text` is one such key -- several rules read
-        // `something:hover text` -- so every label in the window re-matched on every hover, and hover
-        // changes as fast as the mouse moves. Measured in a client: `rematched=578 ~text=123
-        // ~__qp-key__=60 ~__qp-key-sep__=45` on a frame with `style 13526us`, sustained across a third of
-        // frames, with the Go to File popup CLOSED and focus in the editor. 300-600 elements at ~20-25us
-        // each is the whole 120-to-40.
-        //
-        // Keying by the stateful ancestor is Blink's RuleFeatureSet: a descendant invalidation set hangs
-        // off the thing whose state changed, so `.__quick-pick__:focus-within .__qp-key__` contributes
-        // nothing at all unless the element that changed IS a quick-pick.
-        Set<String> subjectKeys = keysOf(compounds.get(compounds.size() - 1));
-        stateDescendantKeys.addAll(subjectKeys);
-        for (int i = 0; i < compounds.size() - 1; i++) {
-            boolean stateful = false;
-            for (var part : compounds.get(i).parts()) {
-                if (part.type() == SelectorType.PSEUDO_CLASS) stateful = true;
-            }
-            if (!stateful) continue;
-            // A SUBJECT WITH NO KEY (`foo:hover *`) could be any descendant, but only below that ancestor. For the
-            // whole sheet, one such shipped rule made every hover, press and focus re-match its whole subtree.
-            //
-            // Each stateful compound separately: in `:hover .a:focus .b` the bare `:hover` could be any element.
-            Set<String> ancestorKeys = keysOf(compounds.get(i));
-            if (ancestorKeys.isEmpty()) {
-                if (subjectKeys.isEmpty()) stateDescendantsUnboundedFromAny = true;
-                else stateDescendantsFromAnyAncestor.addAll(subjectKeys);
-            }
-            for (String key : ancestorKeys) {
-                if (subjectKeys.isEmpty()) stateDescendantsUnbounded.add(key);
-                else stateDescendantsByAncestor.computeIfAbsent(key, k -> new HashSet<>()).addAll(subjectKeys);
-            }
-        }
+        invalidation.add(rule.selector());
     }
 
     /**
      * All rules whose bucket key could plausibly match {@code element} — a bucket hit only narrows
-     * the candidate set, callers must still verify with {@link Selector#matches}.
+     * the candidate set, callers must still match each with a {@link SelectorMatcher}.
      */
     public List<StyleRule> candidatesFor(Styleable element) {
         // NO DE-DUPLICATION: a rule is in exactly one bucket, and an element asks each of its buckets once.
@@ -550,18 +357,8 @@ public final class StyleSheet {
         byClass.clear();
         byType.clear();
         universal.clear();
-        // REBUILT WITH THE REST. A hot-reload that dropped a `:hover .__mark__` rule and left its key
-        // behind would merely cost a little; one that ADDED such a rule and did not gain the key would
-        // leave that mark permanently stale, which is the failure this whole mechanism must not create.
-        stateDescendantKeys.clear();
-        // CLEARED WITH THEIR SIBLING, or a hot reload leaves the old sheet's ancestor keys behind and the
-        // narrowing quietly widens to whatever any previously-loaded sheet said. @see #indexStateDescendants
-        stateDescendantsByAncestor.clear();
-        stateDescendantsFromAnyAncestor.clear();
-        stateDescendantsUnbounded.clear();
-        stateDescendantsUnboundedFromAny = false;
-        classDescendantsByClass.clear();
-        classDescendantsUnbounded.clear();
+        // REBUILT WITH THE REST: a reload that added `:hover .__mark__` and not what it reaches would leave the mark stale.
+        invalidation.clear();
         for (var rule : rules) index(rule);
         warming.set(false);
         revision++;

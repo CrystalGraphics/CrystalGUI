@@ -193,14 +193,18 @@ assigned explicitly so it stays self-documented rather than at the mercy of a fu
 
 ### Selectors
 
-`style/selector/` — `Selector`, `CompoundSelector`, `SelectorType` with real CSS specificity weights:
-`UNIVERSAL(0)`, `TYPE(1)`, `PSEUDO_ELEMENT(1)`, `CLASS(10)`, `PSEUDO_CLASS(10)`, `ID(100)`. Descendant
-and child combinators are supported, and a descendant combinator tries every ancestor that matches: the nearest may
-not satisfy a `>` to its left.
+`style/selector/` — `SelectorParser` reads a `Selector`: `CompoundSelector`s of `SimpleSelector`s, with a `SelectorList`
+in the brackets of `:is()`, `:where()` and `:not()`. `SelectorMatcher` matches it, is never shared between threads, and
+writes nothing. `Specificity` is three counts, compared in order. A descendant combinator tries every ancestor that
+matches: the nearest may not satisfy a `>` to its left.
 
-**What a change re-matches below an element comes from an index. A key it misses leaves a stale style.** Adding or
+**Read a Chromium file's own header before porting from it.** The selector parser and `css/invalidation/` are BSD, but
+`css_selector`, `selector_checker`, `rule_set` and `style_engine` are LGPL: their ideas only, never their code.
+
+**What a change re-matches below an element comes from `InvalidationSets`. Anything it misses leaves a stale style.** Adding or
 removing a class, or changing hover, press or focus, re-matches that element and only the descendants a rule could
-reach through the change (`StyleSheet.indexClassDescendants` and `indexStateDescendants`). Look types up with
+reach through the change (`InvalidationSets`, which each `StyleSheet` has one of). **A state is marked by itself, so
+mark every one a change moves**: focus is also `:focus-within`. Look types up with
 `typeKeys()`, never `tagName()`: a sheet's `text` is `crystalgui:text`. A subject with no key, as in `foo:hover *`,
 reaches everything, but only below a `foo`. `InvalidationReachTest` compares this with re-matching everything. Test
 it with `setHovered`, since `forceState` re-matches the whole subtree.
@@ -208,7 +212,7 @@ it with `setHovered`, since `forceState` re-matches the whole subtree.
 **Two pseudo-elements exist, and they are not the same kind of thing.** `::part(name)` selects a
 **real element** inside a shadow tree and contributes to that element's own cascade;
 `::highlight(name)` selects a paint-time overlay on the originating element and is collected into a
-side table that never touches any element's cascade. `CompoundSelector.selectsShadowPart()` is the
+side table that never touches any element's cascade. `Selector.selectsShadowPart()` is the
 discriminator, and conflating the two is the one way to get this badly wrong — a `::part` rule routed
 down the highlight path silently styles nothing, and a `::highlight` rule routed down the part path
 paints the whole paragraph. `::part` arrived with spike S2 (`plan/engine-rewrite.md` M0); see
@@ -219,11 +223,12 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
 
-**Not supported:** `:nth-child`, attribute selectors, `~`/`+` sibling combinators, `@media`, `@import`. Adding any of the first three means extending `StyleEngine.ChainKey`, which style sharing reads to decide that two elements match alike.
+**Not supported:** `:has()`, `:nth-child`, attribute selectors, `~`/`+` sibling combinators, `@media`, `@import`. Adding any of the first four means extending `StyleEngine.ChainKey`, which style sharing reads to decide that two elements match alike.
 
 `PseudoClasses` — `ENABLED`, `DISABLED`, `CHECKED`, `BLANK`, `INVALID`, `HOVER`, `ACTIVE`, `FOCUS` —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the
-getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`.
+getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One with a state CSS doesn't have uses
+`setState(name, on)`**, which `:state(name)` reads.
 
 ### Stylesheets
 

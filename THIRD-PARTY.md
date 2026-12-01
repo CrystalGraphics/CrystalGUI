@@ -296,6 +296,23 @@ of the variables they name.
 `StyleEngine` re-resolves an element whose variables changed without matching it again, as Blink does. **Only the idea is
 used**: `computed_style.cc`, where Blink decides this, is LGPL, and none of its code is here.
 
+## Chromium — CSS selector parser (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/style/selector/SelectorParser.java` ports Blink's `CSSSelectorParser`
+(`third_party/blink/renderer/core/css/parser/css_selector_parser.cc`) — Copyright The Chromium Authors, licensed
+BSD-3-Clause.
+
+**Modified**: a class or an id can follow `::part()`, for the part, and nothing after it can have a combinator; a
+`::highlight()` name can have dots; escapes, namespaces, attributes and nesting are refused, with a message that says
+so.
+
+`InvalidationSets` takes its design from `core/css/invalidation/` (BSD-3-Clause), and none of its code. **Many of
+Blink's other selector files are LGPL, such as `css_selector.cc`, `selector_checker.cc`, `rule_set.cc` and
+`style_engine.cc`.** No code here comes from them.
+
+`SelectorParserTest` and `SelectorMatchingTest` port cases from the Web Platform Tests — Copyright © web-platform-tests
+contributors, licensed BSD-3-Clause.
+
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/TableColumns.java` is a port of Blink's table column

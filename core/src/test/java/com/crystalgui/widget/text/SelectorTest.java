@@ -1,6 +1,7 @@
 package com.crystalgui.widget.text;
 
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.Specificity;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Test;
@@ -111,11 +112,11 @@ public class SelectorTest extends UiDocumentTestBase {
 
     @Test
     public void specificityFollowsCssWeights() {
-        assertEquals(0, Selector.parse("*").specificity());
-        assertEquals(1, Selector.parse("uielement").specificity());
-        assertEquals(10, Selector.parse(".foo").specificity());
-        assertEquals(10, Selector.parse(":hover").specificity());
-        assertEquals(100, Selector.parse("#id").specificity());
-        assertEquals(111, Selector.parse("uielement#id.foo").specificity());
+        assertEquals(Specificity.of(0, 0, 0), Selector.parse("*").specificity());
+        assertEquals(Specificity.of(0, 0, 1), Selector.parse("uielement").specificity());
+        assertEquals(Specificity.of(0, 1, 0), Selector.parse(".foo").specificity());
+        assertEquals(Specificity.of(0, 1, 0), Selector.parse(":hover").specificity());
+        assertEquals(Specificity.of(1, 0, 0), Selector.parse("#id").specificity());
+        assertEquals(Specificity.of(1, 1, 1), Selector.parse("uielement#id.foo").specificity());
     }
 }

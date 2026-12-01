@@ -2,6 +2,8 @@ package com.crystalgui.style;
 
 import com.crystalgui.style.property.StyleProperty;
 import java.util.Collection;
+import java.util.Set;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -126,6 +128,11 @@ public interface Styleable extends StyleScope {
     @Nullable
     default Boolean forcedState(PseudoClasses pseudo) {
         return null;
+    }
+
+    /** The element's own states, which {@code :state()} reads. Replaced when one changes, never written into. */
+    default Set<String> customStates() {
+        return Collections.emptySet();
     }
 
     boolean isEnabled();
