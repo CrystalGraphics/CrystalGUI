@@ -197,6 +197,13 @@ assigned explicitly so it stays self-documented rather than at the mercy of a fu
 and child combinators are supported, and a descendant combinator tries every ancestor that matches: the nearest may
 not satisfy a `>` to its left.
 
+**What a change re-matches below an element comes from an index. A key it misses leaves a stale style.** Adding or
+removing a class, or changing hover, press or focus, re-matches that element and only the descendants a rule could
+reach through the change (`StyleSheet.indexClassDescendants` and `indexStateDescendants`). Look types up with
+`typeKeys()`, never `tagName()`: a sheet's `text` is `crystalgui:text`. A subject with no key, as in `foo:hover *`,
+reaches everything, but only below a `foo`. `InvalidationReachTest` compares this with re-matching everything. Test
+it with `setHovered`, since `forceState` re-matches the whole subtree.
+
 **Two pseudo-elements exist, and they are not the same kind of thing.** `::part(name)` selects a
 **real element** inside a shadow tree and contributes to that element's own cascade;
 `::highlight(name)` selects a paint-time overlay on the originating element and is collected into a

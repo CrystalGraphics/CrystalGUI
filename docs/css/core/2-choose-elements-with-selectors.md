@@ -1044,8 +1044,8 @@ Then add this rule at the end of `quests.css`:
 
 This says ***"Find every element that has both the class panel and the class accepted, and make its background dark
 olive green."*** It has two classes, so it's more specific than the `.panel` rule that makes the panels brown. When Java
-adds or removes a class, CrystalGUI checks which rules now choose that element, so you don't need to do anything else.
-Restart the game, open **Quest board**, then press **Accept** on either quest.
+adds or removes a class, CrystalGUI checks which rules now choose that element and the elements inside it, so you don't
+need to do anything else. Restart the game, open **Quest board**, then press **Accept** on either quest.
 
 **You should see:** both panels are brown when the board opens. When you press **Accept**, that quest's panel turns dark
 olive green. The other panel doesn't change. If you accept *Find the lost wolf*, it keeps its gold border, because its
@@ -1064,13 +1064,6 @@ CSS decorates it. These are the methods you can use to change or check a class:
 | `panel.toggleClass("accepted", true)` | adds the class. With `false`, it removes it |
 | `panel.hasClass("accepted")` | says whether the element has the class |
 | `panel.toggleClass("accepted", !panel.hasClass("accepted"))` | adds the class if it isn't there, and removes it if it is |
-
-> [!WARNING]
-> **At the moment, changing a container's class doesn't always update the elements inside it.** The problem happens when
-> the right-hand end of the selector is only a type, such as `.panel.accepted text` or `.panel.accepted button`. Use a
-> class, an id or `*` there instead. For example, `.panel.accepted .title` and `.panel.accepted *` both work.
->
-> This doesn't affect `.panel.accepted`, because it changes the panel itself.
 
 Your quest board is finished, and it shows players which quests they've accepted!
 
@@ -1988,15 +1981,6 @@ mymod-quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
-
-   Selectors that don't always update at the moment:
-
-   When Java adds or removes a container's class, CrystalGUI doesn't update the elements
-   inside it if the right-hand end of the selector is only a type:
-
-   .panel.accepted text
-   .panel.accepted button
-                     Use a class, an id or * there instead: .panel.accepted .title
 
    What CSS can't choose:
 

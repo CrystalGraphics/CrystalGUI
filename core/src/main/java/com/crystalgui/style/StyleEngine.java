@@ -264,15 +264,23 @@ public final class StyleEngine {
         Set<String> reachable = null;
         for (int i = 0; i < sheets.size(); i++) {
             StyleSheet sheet = sheets.get(i).effective();
-            // An unkeyable subject (`foo:hover *`) means anything could match, so nothing can be narrowed.
-            if (sheet.hasUnboundedStateDescendants()) return EVERYTHING;
-            reachable = addAll(reachable, sheet.stateDescendantsFromAnyAncestor());
-            reachable = addAll(reachable, sheet.stateDescendantsFrom(ancestor.tagName()));
+            Set<String> keys = sheet.stateDescendantsFromAnyAncestor();
+            if (keys == null) return EVERYTHING;
+            reachable = addAll(reachable, keys);
+            for (String type : ancestor.typeKeys()) {
+                keys = sheet.stateDescendantsFrom(type);
+                if (keys == null) return EVERYTHING;
+                reachable = addAll(reachable, keys);
+            }
             for (String cls : ancestor.getClasses()) {
-                reachable = addAll(reachable, sheet.stateDescendantsFrom(cls));
+                keys = sheet.stateDescendantsFrom(cls);
+                if (keys == null) return EVERYTHING;
+                reachable = addAll(reachable, keys);
             }
             if (!ancestor.getId().isEmpty()) {
-                reachable = addAll(reachable, sheet.stateDescendantsFrom(ancestor.getId()));
+                keys = sheet.stateDescendantsFrom(ancestor.getId());
+                if (keys == null) return EVERYTHING;
+                reachable = addAll(reachable, keys);
             }
         }
         return reachable;
@@ -302,13 +310,16 @@ public final class StyleEngine {
         return into;
     }
 
-    /** The sentinel for "narrowing is off" — an unkeyable subject somewhere in a sheet. */
+    /** The sentinel for "narrowing is off": a subject nothing can be keyed on, reached through what changed. */
     public static final Set<String> EVERYTHING = Collections.unmodifiableSet(new HashSet<>());
 
     /** Whether {@code descendant} carries any of {@code reachable}. @see #stateDescendantKeysFrom */
     public static boolean carriesAny(Styleable descendant, Set<String> reachable) {
         if (reachable == EVERYTHING) return true;
-        if (reachable.contains(descendant.tagName())) return true;
+        // typeKeys(), not tagName(): a sheet's `text` is written for `crystalgui:text`.
+        for (String type : descendant.typeKeys()) {
+            if (reachable.contains(type)) return true;
+        }
         for (String cls : descendant.getClasses()) {
             if (reachable.contains(cls)) return true;
         }

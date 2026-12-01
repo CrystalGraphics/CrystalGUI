@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -34,11 +35,13 @@ public final class Name implements Comparable<Name> {
     private final String namespace;
     private final String local;
     private final String qualified;
+    private final List<String> typeKeys;
 
     private Name(String namespace, String local) {
         this.namespace = namespace;
         this.local = local;
         this.qualified = namespace + ':' + local;
+        this.typeKeys = namespace.equals(DEFAULT_NAMESPACE) ? List.of(qualified, local) : List.of(qualified);
     }
 
     public static Name of(String namespace, String local) {
@@ -92,6 +95,11 @@ public final class Name implements Comparable<Name> {
 
     public String local() {
         return local;
+    }
+
+    /** Every way a selector may write this as a type. Held, as a hover asks it of each element below. */
+    List<String> typeKeys() {
+        return typeKeys;
     }
 
     /** {@code namespace:local} — what the wire, the codec and a selector's type component carry. */

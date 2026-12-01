@@ -513,15 +513,6 @@ mymod-quest-panel { outline: 2px solid red; }
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
 
-   Selectors that don't always update at the moment:
-
-   When Java adds or removes a container's class, CrystalGUI doesn't update the elements
-   inside it if the right-hand end of the selector is only a type:
-
-   .panel.accepted text
-   .panel.accepted button
-                     Use a class, an id or * there instead: .panel.accepted .title
-
    What CSS can't choose:
 
    The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
