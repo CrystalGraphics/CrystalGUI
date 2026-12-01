@@ -1,7 +1,7 @@
 """Makes finished pictures from what the game took: comparisons, labelled diagrams, clips and contact sheets.
 
-Everything is in the game's own pixels, so nothing is ever scaled and no detail is lost. SCALE is how many of them one
-CSS pixel takes up: the studio's game always runs at 2.
+Everything is in the game's own pixels, so no detail is lost. Only `zoom` makes anything bigger, and it repeats whole
+pixels. SCALE is how many of the game's pixels one CSS pixel takes up: the studio's game always runs at 2.
 """
 from pathlib import Path
 
@@ -24,8 +24,12 @@ def font(size, code=False):
     return ImageFont.truetype(str(FONTS / ("JetBrainsMono-Regular.ttf" if code else "IBMPlexSans-Regular.ttf")), size * SCALE)
 
 
+# JetBrains Mono joins some characters, such as -> into an arrow, and a label has to be exactly the code
+EXACT = ["-calt", "-liga"]
+
+
 def width_of(text, face):
-    left, _, right, _ = face.getbbox(text)
+    left, _, right, _ = face.getbbox(text, features=EXACT)
     return right - left
 
 
@@ -52,6 +56,11 @@ def save_clip(frames, fps, path):
     frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
                    lossless=True, quality=100, method=4)
     part.replace(path)
+
+
+def zoomed(picture, by):
+    """Each pixel as a square of `by` pixels, for a detail that's too small to see."""
+    return picture if by == 1 else picture.resize((picture.width * by, picture.height * by), Image.NEAREST)
 
 
 def same(a, b):
@@ -113,7 +122,7 @@ def comparison(panels, labels, columns=None):
         # A short last row is centred under the others
         shift = (columns - last) * (cell + GAP) // 2 if i >= (rows - 1) * columns else 0
         x, y = i % columns * (cell + GAP) + shift, i // columns * (height + strip + GAP)
-        draw.multiline_text((x + pad, y + pad), label, font=face, fill=TEXT, spacing=0)
+        draw.multiline_text((x + pad, y + pad), label, font=face, fill=TEXT, spacing=0, features=EXACT)
         out.paste(panel, (x + (cell - width) // 2, y + strip))
     return out
 

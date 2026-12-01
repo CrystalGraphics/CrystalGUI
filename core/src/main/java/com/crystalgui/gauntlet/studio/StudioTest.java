@@ -22,12 +22,14 @@ import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.application.ApplicationRuntime;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.AppDocument;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.gauntlet.studio.StudioElements.Place;
 import com.crystalgui.screen.CgUiScreen;
@@ -163,6 +165,8 @@ public final class StudioTest extends CgGauntletController {
     private final List<Integer> keysDown = new ArrayList<>();
     /** A shot pressed something, so its application may hold focus, text or a selection the next one shouldn't have. */
     private boolean used;
+    /** The shot's application is a game screen, with no window and no desktop. */
+    private boolean gameScreen;
 
     /** The read asked for last; a step reads it back once it has arrived. */
     @Nullable
@@ -466,7 +470,10 @@ public final class StudioTest extends CgGauntletController {
         String wants = stage ? StudioStage.ID : next.has("app") ? text(next, "app") : "";
         String document = stage ? CgJsonOps.toText(next.get("stage")) : "";
         pointed = null;
-        boolean reopen = used;
+        // A game screen can't become a window, or the other way round, without opening again
+        boolean wasScreen = gameScreen;
+        gameScreen = next.has("presents") && text(next, "presents").equals("screen");
+        boolean reopen = used || gameScreen || wasScreen;
         used = false;
         clock.run();
         // Restyles what it was over, with the last shot's sheets
@@ -521,12 +528,31 @@ public final class StudioTest extends CgGauntletController {
                 load(sheet.getKey(), sheet.getValue().getAsString());
             }
         }
-        if (!wants.isEmpty()) open(wants, next);
+        if (gameScreen) openScreen(wants);
+        else if (!wants.isEmpty()) open(wants, next);
         if (next.has("do")) {
             for (JsonElement action : next.getAsJsonArray("do")) act(action.getAsJsonArray());
         }
         if (next.has("clip")) clip(next);
         else still(next);
+    }
+
+    private void openScreen(String wants) {
+        then("open " + wants + " as a game screen", () -> {
+            ApplicationKind kind = StudioElements.applications().byId(wants);
+            if (kind == null) throw new StudioFault("no application is called " + wants);
+            kind.open().as(Presentation.SCREEN).show();
+            return true;
+        });
+        then(wants + " is drawn", () -> screenShows() && StudioElements.document(wants) instanceof AppDocument own
+                && own.hasClient() && own.presentedFrames() > FRAMES);
+    }
+
+    /** Whether the shot's application is the game screen in front. */
+    private boolean screenShows() {
+        Application running = StudioElements.running(app);
+        ApplicationFrame frame = running == null ? null : DesktopApplicationHost.frameOf(running);
+        return frame != null && frame.presentation() == Presentation.SCREEN && !CgUiScreen.isOpen() && CgScreens.anyOpen();
     }
 
     private void open(String wants, JsonObject next) {
@@ -799,11 +825,12 @@ public final class StudioTest extends CgGauntletController {
     private void check(JsonObject next) {
         String wrong = wrong(scene);
         if (wrong != null) throw new StudioFault(wrong);
-        if (!CgUiScreen.isOpen()) throw new StudioFault("the desktop isn't open");
+        if (gameScreen && !screenShows()) throw new StudioFault("the app's game screen isn't in front");
+        if (!gameScreen && !CgUiScreen.isOpen()) throw new StudioFault("the desktop isn't open");
         if (next.has("stage") && !StudioStage.current()) throw new StudioFault("the stage shows an older document");
         if (pointed != null) {
             if (!elements.find(pointed).hovered()) throw new StudioFault("the pointer isn't over '" + pointed + "'");
-        } else if (elements.anythingHovered()) {
+        } else if (!gameScreen && elements.anythingHovered()) {
             throw new StudioFault("the pointer is over the window, but the shot doesn't point at anything");
         }
         if (next.has("window")) {
@@ -823,7 +850,7 @@ public final class StudioTest extends CgGauntletController {
                 places.add(each.getAsString(), elements.find(each.getAsString()).json(taken.x(), taken.y()));
             }
         }
-        if (!app.isEmpty()) {
+        if (!app.isEmpty() && !gameScreen) {
             places.add(StudioElements.WINDOW, elements.find(StudioElements.WINDOW).json(taken.x(), taken.y()));
         }
         result.add("places", places);
