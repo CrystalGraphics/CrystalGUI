@@ -14,6 +14,10 @@ gradients in front of each other, with a colour behind them all.
 Use a colour to make a panel stand out from what's behind it, or to make its text easier to read. Use gradients when one
 flat colour looks too plain. Together, they can make a whole scene without any picture files.
 
+In CSS, a property called **`background`** sets the colour and the gradients. You'll use two kinds of gradient.
+**`linear-gradient(...)`** goes in a straight line, such as from the top to the bottom. **`radial-gradient(...)`**
+spreads out from a point, like the light around a torch.
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.

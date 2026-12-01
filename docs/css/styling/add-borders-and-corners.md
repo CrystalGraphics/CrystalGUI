@@ -16,6 +16,9 @@ Use borders and round corners to show players where a panel or picture begins an
 element for a moment, such as the button that a player has reached with the keyboard. **A border takes up space, so
 adding one can move other elements. An outline never moves anything.**
 
+In CSS, the property called **`border`** draws a border, **`border-radius`** makes round corners, and **`outline`**
+draws an outline.
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.

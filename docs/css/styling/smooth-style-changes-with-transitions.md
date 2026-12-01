@@ -14,10 +14,10 @@ Use a transition when you want players to see where a change came from, or to ma
 players will see it often, so they aren't waiting for it. For changes that players need to see straight away, such as an
 error message, you may not want one at all.
 
-You've already made a button's colour change smoothly in [Bring the quest panel to
-life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth). This guide starts from there. You'll
-make several properties change at their own speeds, start some changes later than others, and make a menu close faster
-than it opens.
+In CSS, you add one with a property called **`transition`**. [Bring the quest panel to
+life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) uses it to make a button's colour
+change smoothly, and this guide starts from there. You'll make several properties change at their own speeds, start some
+changes later than others, and make a menu close faster than it opens.
 
 ## What you need
 
@@ -30,10 +30,10 @@ than it opens.
 
 ## The whole example
 
-This makes a *Home* window, with a menu on its left. At first, the menu only shows icons. When players point at the
-menu, it gets wider, then its names fade in. When they stop, it quickly closes. The menu's items don't open anything.
-**Do you already have an app with a page that fills its window?** Use that app instead. Use the CSS below as a guide,
-and change its classes to match your own elements.
+This makes a *Home* window. On its left, there's a menu with three choices. At first, it only shows their icons. When
+players point at the menu, it gets wider, then the choices' names fade in. When they stop, it quickly closes. The
+choices don't open anything. **Do you already have an app with a page that fills its window?** Use that app instead. Use
+the CSS below as a guide, and change its classes to match your own elements.
 
 Put the styles in `src/main/resources/assets/mymod/ui/styles/home.css`:
 
@@ -62,7 +62,7 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/home.css`:
     transition: width 0.5s ease-out;                       /* for opening */
 }
 
-.item {
+.choice {
     flex-direction: row;
     align-items: center;
     gap: 12px;
@@ -73,7 +73,7 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/home.css`:
     transition: background 0.2s, color 0.2s;               /* two changes at once */
 }
 
-.item:hover {
+.choice:hover {
     color: #ffd257;
     background: #35503f;
 }
@@ -122,23 +122,23 @@ public final class HomePage extends UIElement {
 
         UIElement menu = new UIElement();
         menu.addClass("menu");
-        menu.append(makeItem("Map", "map"), makeItem("Bag", "bag"), makeItem("Quests", "quests"));
+        menu.append(makeChoice("Map", "map"), makeChoice("Bag", "bag"), makeChoice("Quests", "quests"));
 
         append(menu, new UIText("Welcome back!"));
     }
 
-    private static UIElement makeItem(String text, String itemClass) {
+    private static UIElement makeChoice(String text, String choiceClass) {
         UIElement icon = new UIElement();        // CSS gives it an icon
         icon.addClass("icon");
 
         UIText name = new UIText(text);
         name.addClass("name");
 
-        UIElement item = new UIElement();
-        item.addClass("item");
-        item.addClass(itemClass);                // map, bag or quests
-        item.append(icon, name);
-        return item;
+        UIElement choice = new UIElement();
+        choice.addClass("choice");
+        choice.addClass(choiceClass);            // map, bag or quests
+        choice.append(icon, name);
+        return choice;
     }
 }
 ```
@@ -194,7 +194,7 @@ open. Then choose **Home**.
 
 **You should see:** a narrow, dark menu with three icons, and *Welcome back!* beside it. Point at the menu. It gets
 wider over half a second, quickly at first, then more slowly. *Welcome back!* moves to the right as it opens. The names
-*Map*, *Bag* and *Quests* start to appear a moment after the menu starts opening. The item you're pointing at smoothly
+*Map*, *Bag* and *Quests* start to appear a moment after the menu starts opening. The choice you're pointing at smoothly
 gets a green background, and its icon and name turn gold. Move the mouse off the menu. The names quickly fade away, and
 the menu closes in less than half the time.
 
@@ -232,9 +232,9 @@ second.
 
 ### Put a comma between transition items
 
-`.item` has two, `background 0.2s` and `color 0.2s`. Each one has its own time, so you could make the background change
-more slowly than the text. The icon and the name get their colour from the item, so they change smoothly with it. You
-don't need to give them transitions of their own.
+The `.choice` rule has two: `background 0.2s` and `color 0.2s`. Each one has its own time, so you could make the
+background change more slowly than the text. The icon and the name get their colour from the choice, so they change
+smoothly with it. You don't need to give them transitions of their own.
 
 You can also write `all` instead of a property, as in `all 0.2s`. That includes every property that can change smoothly.
 It's often clearer to name each property, because then you won't accidentally add a transition to a property you change
@@ -272,9 +272,9 @@ home page](../README.md), then look for *Animates*. Its entry also says which va
 > **Give the property a starting value, in a rule for the element that changes.** If nothing has set the property on
 > that element before, its first change happens all at once. That's why `.name` sets `opacity: 0`.
 >
-> **A value that's inherited doesn't count.** `.item` would inherit the same colour from the page, but it still needs its
-> own `color`. At the moment, without one, the text would change towards white when the mouse moves away, then jump to
-> the inherited colour. With dark text, that looks like a flash.
+> **A value that's inherited doesn't count.** Each choice would inherit the same colour from the page, but `.choice`
+> still sets its own `color`. At the moment, without it, the text would change towards white when the mouse moves away,
+> then jump to the inherited colour. With dark text, that looks like a flash.
 
 ### Changing a size moves the elements beside it
 
@@ -396,12 +396,12 @@ element, so `display: flex` gives the property a starting value without changing
 To make a change happen all at once, use `transition: none`:
 
 ```css
-.item {
+.choice {
     transition: none;
 }
 ```
 
-The menu still opens smoothly, but the items change colour straight away. This is useful when another rule has already
+The menu still opens smoothly, but the choices change colour straight away. This is useful when another rule has already
 given an element a transition, such as one of CrystalGUI's own.
 
 ## Related guides

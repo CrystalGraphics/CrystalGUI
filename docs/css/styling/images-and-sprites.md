@@ -16,6 +16,12 @@ Use pictures when colours and gradients can't give you the look you want, or whe
 belongs in Minecraft. Buttons and frames can be lots of different sizes, so there's also a way to stretch a picture
 without stretching its corners.
 
+In CSS, you can use three functions in a property called **`background`**:
+
+- **`image(...)`** draws a whole picture, or only part of one.
+- **`sprite(...)`** stretches a picture without stretching its corners.
+- **`asset(...)`** draws a picture that already has a name. It can keep the corners the same too.
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -295,8 +301,8 @@ spaces there. Then use its path:
 }
 ```
 
-The picture stretches to fill the element. To keep its shape, use `overlay` on an element of its own.
-[Use overlays and masks to draw over elements or cut them into
+The picture stretches to fill the element, and at the moment, you can't change that for a background. To keep its shape,
+use `overlay` on an element of its own. [Use overlays and masks to draw over elements or cut them into
 shapes](draw-and-cut-shapes-with-overlays-and-masks.md) shows how.
 
 ### Make a stretchy button or frame

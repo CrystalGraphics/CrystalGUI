@@ -18,6 +18,9 @@ players click the element where they see it.
 Use opacity to show that players can't use something yet, or to make it fade in or out. Use a transform when an element
 needs to move, turn or grow without moving anything else, such as a card that lifts up when players point at it.
 
+Each one has a CSS property with the same name: **`opacity`** and **`transform`**. A transform uses functions, such as
+`rotate(...)` to turn an element and `scale(...)` to change its size.
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -49,7 +52,7 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/spell-cards.css`:
     gap: 6px;
 }
 
-.place {
+.holder {
     width: 96px;
     height: 140px;
 }
@@ -85,7 +88,7 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/spell-cards.css`:
     transform: translateY(8px) rotate(8deg) scale(1);           /* lower, and turned to the right */
 }
 
-.place:hover .card {
+.holder:hover .card {
     z-index: 1;                                                 /* in front of the other cards */
     transform: translateY(-30px) rotate(0deg) scale(1.1);       /* higher, straight and bigger */
 }
@@ -126,15 +129,15 @@ public final class SpellCardsPage extends UIElement {
         ItemView picture = new ItemView(CgItemStack.of(item, 1));
         picture.addClass("picture");
 
-        UIElement card = new UIElement();        // this part moves
+        UIElement card = new UIElement();        // this element moves
         card.addClass("card");
         card.append(picture, new UIText(name));
 
-        UIElement place = new UIElement();       // this part never moves
-        place.addClass("place");
-        place.addClass(side);                    // left, middle or right
-        place.append(card);
-        return place;
+        UIElement holder = new UIElement();      // this element never moves
+        holder.addClass("holder");
+        holder.addClass(side);                   // left, middle or right
+        holder.append(card);
+        return holder;
     }
 }
 ```
@@ -200,37 +203,40 @@ smoothly goes back.
   folders and name, then close the window and open it again.
 - **A card changes all at once:** check that every `transform` has `translateY`, `rotate` and `scale`, in that order,
   and that `transition` is in the `.card` rule.
-- **A card keeps jumping up and down:** check that the rule is `.place:hover .card`, not `.card:hover`. *How it works*,
+- **A card keeps jumping up and down:** check that the rule is `.holder:hover .card`, not `.card:hover`. *How it works*,
   below, explains why.
-- **The lifted card is behind another one:** check for `z-index: 1` in `.place:hover .card`.
+- **The lifted card is behind another one:** check for `z-index: 1` in `.holder:hover .card`.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
 ## How it works
 
-### Each card is inside a place that doesn't move
+### Each card is inside a holder that doesn't move
 
-The Java's `makeCard` method makes each card in two parts. This is the *Fire* card:
+The `makeCard` method puts each card inside a **holder**, which is a container that never moves. This is the *Fire*
+card:
 
 ```text
-place                  classes: place, left     never moves
+holder                 classes: holder, left    never moves
 └─ card                class: card              moves, turns and grows
    ├─ picture          class: picture           the blaze powder
    └─ Fire
 ```
 
-The places make the row, so they keep their space. The card moves inside its own place. `.left .card` means *every
-element with the class `card`, inside an element with the class `left`*, so only the *Fire* card leans left.
+The holders make up the row, and they always stay where they are. Only the card inside each one moves. `.left .card`
+means *every element with the class `card`, inside an element with the class `left`*, so only the *Fire* card leans
+left.
 
-**The mouse has to point at something that doesn't move.** Imagine that the rule used `.card:hover`, and you pointed
+**Put `:hover` on an element that doesn't move.** Imagine that the rule used `.card:hover`, and you pointed
 near the bottom of a card:
 
 1. The card lifts up, so it moves away from your mouse.
 2. Your mouse isn't over the card any more, so its `:hover` stops, and it starts to come back down.
 3. Now your mouse is over the card again, so it lifts up.
 
-The card would keep jumping up and down. With `.place:hover`, the place stays under your mouse, so the card stays up.
-**The same happens with anything that moves when players point at it.** Put `:hover` on a container that stays still.
+The card would keep jumping up and down. With `.holder:hover`, the holder stays under your mouse, so the card stays up.
+**The same happens with any element that moves when players point at it.** To stop that, put it in a container that
+stays still, and use that container's `:hover`.
 
 ### A transform is a list of changes
 
@@ -296,7 +302,7 @@ Make the item spin when players point at a card:
     transition: transform 0.8s ease-in-out;
 }
 
-.place:hover .picture {
+.holder:hover .picture {
     transform: rotate(360deg);
 }
 ```
@@ -335,18 +341,18 @@ In `spell-cards.css`, change the `.card` rule's `transition`, and add these line
     transition: transform 0.4s ease-out, opacity 0.4s ease-out;
 }
 
-.waiting .place .card {
+.waiting .holder .card {
     opacity: 0;
     transform: translateY(60px) rotate(0deg) scale(0.8);
 }
 ```
 
-Put the `.waiting .place .card` rule at the end of the file. While the page has the class `waiting`, the cards are
+Put the `.waiting .holder .card` rule at the end of the file. While the page has the class `waiting`, the cards are
 invisible, smaller and `60px` lower. Press **Deal**, and they fade in and fan out. Press it again, and they fade out as
 they move back down.
 
-`.waiting .place .card` has three classes, so it's more specific than rules such as `.left .card`. It comes after
-`.place:hover .card` too, so the cards stay hidden even if you point at them.
+`.waiting .holder .card` has three classes, so it's more specific than rules such as `.left .card`. It comes after
+`.holder:hover .card` too, so the cards stay hidden even if you point at them.
 
 ### Slant the items
 
@@ -374,7 +380,7 @@ A negative `scale` flips an element, like a mirror. Try it on the items:
 The first number is for left to right, and the second is for top to bottom. So `scale(-1, 1)` flips the items left to
 right, but they're the same size and still the right way up.
 
-### Make an element that moves a lot less work
+### Make moving the cards less work for the game
 
 If an element moves a lot but always looks the same, you can ask CrystalGUI to save a picture of it:
 

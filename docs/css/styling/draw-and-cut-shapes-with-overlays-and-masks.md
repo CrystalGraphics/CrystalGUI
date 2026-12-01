@@ -17,7 +17,8 @@ that:
   smoothly, it looks like the element is being uncovered.
 
 Use an overlay to show something extra without adding another element, such as that an element is locked. Use a mask or
-`clip-path` when you want a different shape, or to uncover an element bit by bit.
+`clip-path` when you want a different shape, or to uncover an element bit by bit. In CSS, the three properties are
+called **`overlay`**, **`mask`** and **`clip-path`**.
 
 ## What you need
 
@@ -149,7 +150,7 @@ public final class SecretMapApp {
 
     public static final ApplicationKind APP = ApplicationKind.define("mymod:secret_map")
             .title("Secret map")
-            .window(w -> w.size(360, 400))
+            .window(w -> w.size(360, 420))
             .sheet("mymod:secret-map")        // assets/mymod/ui/styles/secret-map.css
             .routes(r -> r.page("main", app -> new SecretMapPage()))
             .start("main")
@@ -227,7 +228,7 @@ rule that starts with `.locked` only works while the page has that class.** For 
 element with the class `map`, inside an element with the class `locked`*. That's how one class changes the padlock, the
 darkness and the clue.
 
-### A mask only changes the elements inside
+### The mask tears the map's edges
 
 The mask on `.map` uses Minecraft's paper for maps. That picture is solid in the middle, but its torn edges have
 see-through gaps. **Where a mask's picture is see-through, it hides the elements inside.** So the gaps cut pieces out of
@@ -281,11 +282,22 @@ doesn't move either.
 [`clip-path`](../reference/overlays-and-masks.md#clip-path) explains every part of `inset()`, and which changes are
 smooth.
 
+### Choose which one to use
+
+| To do this | Use |
+|---|---|
+| draw an image in front of an element's contents | `overlay` |
+| round the corners of an element's background and border | [`border-radius`](../reference/borders-and-corners.md#border-radius) |
+| cut off contents that go past an element's sides or its round corners | [`overflow: hidden`](../reference/scrolling-and-resizing.md#overflow) |
+| cut off part of an element and its contents, or uncover it smoothly | `clip-path` |
+| give an element's contents a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
+
 ## Variations
 
 Each variation starts from the example above, so undo each one before you try the next. If you already have a rule with
 the same selector, add the new lines to it, and replace any that set the same property. Otherwise, put the new rule at
-the end of `secret-map.css`. Saving that file changes the open window straight away.
+the end of `secret-map.css`. Saving that file changes the open window straight away. If you change any Java, restart the
+game.
 
 ### Put a tick in the corner
 
@@ -319,8 +331,12 @@ To make a circle, start with an element that's as wide as it is tall, then round
 }
 ```
 
-The map is now a circle, like a ship's window. Unlike `mask`, `clip-path` cuts off everything the element draws,
-including its own background and overlay. Players can't click the parts that are cut off.
+The map is now a circle, like a ship's window. `clip-path` cuts off everything the element draws, including its own
+background and overlay. At the moment, a mask can't do that. Players can't click the parts that are cut off.
+
+> [!WARNING]
+> **At the moment, `clip-path` doesn't cut off some elements inside,** such as ones with `position: absolute` or an
+> `opacity` below `1`. To cut them off too, add `isolation: isolate` to the element with `clip-path`.
 
 ### Open it from the middle
 
@@ -358,6 +374,40 @@ see-through. Its colours don't matter. If you save it as
 You can only see the island inside the heart. The picture stretches to fit the map, so it's best if it's as wide as it
 is tall. For an element with a different shape, add `mask-size: contain` to keep the heart's shape. **Give each mask its
 own file,** because at the moment, a mask always uses the whole picture.
+
+### Show a picture without stretching it
+
+At the moment, a picture from `image(...)` always stretches when it's a background. **As an overlay, it can keep its
+shape.** An overlay would cover the element's contents, so put it on an empty element of its own. In
+`SecretMapPage.java`, replace `append(map, clue, unlock);` with these lines:
+
+```java
+        UIElement paper = new UIElement();        // an empty element for the picture
+        paper.addClass("paper");
+
+        append(paper, map, clue, unlock);
+```
+
+Then add this rule to `secret-map.css`:
+
+```css
+.paper {
+    width: 100%;
+    height: 40px;
+    overlay: image("minecraft:textures/map/map_background.png");
+    overlay-size: contain;
+}
+```
+
+Above the map, there's a small, square piece of Minecraft's paper for maps. Its element is much wider than it's tall,
+but the paper is still square. `overlay-size` chooses how the picture fits:
+
+| Value | What happens to the paper |
+|---|---|
+| `fill` | it stretches to fill the whole element. This is what happens if you don't set `overlay-size` |
+| `contain` | it's as big as it can be inside the element, and keeps its shape |
+| `cover` | it keeps its shape, and is big enough to cover the whole element. At the moment, the parts that go outside the element aren't cut off, so add `clip-path: inset(0)` |
+| `none` | it's drawn at its own size. Each of the picture's pixels is `1px` |
 
 ### Fade out the bottom of a list
 
