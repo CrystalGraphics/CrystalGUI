@@ -28,6 +28,9 @@ pages/css/styling/frosted-glass/
 | Bring the quest panel to life | [`pages/css/introduction/8-bring-the-quest-panel-to-life/`](pages/css/introduction/8-bring-the-quest-panel-to-life/) |
 | Finish the quest panel, then make it yours | [`pages/css/introduction/9-finish-the-quest-panel/`](pages/css/introduction/9-finish-the-quest-panel/) |
 | Make frosted glass | [`pages/css/styling/frosted-glass/`](pages/css/styling/frosted-glass/) |
+| Borders and corners | [`pages/css/reference/borders-and-corners/`](pages/css/reference/borders-and-corners/) |
+| Backgrounds and images | [`pages/css/reference/backgrounds-and-images/`](pages/css/reference/backgrounds-and-images/) |
+| Overlays and masks | [`pages/css/reference/overlays-and-masks/`](pages/css/reference/overlays-and-masks/) |
 | Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
 | Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
 
@@ -100,7 +103,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
 | `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
-| `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene |
+| `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene. `assets/mymod/` has the pictures, icons and sheet that the reference pages' examples name |
 | `setup = "card"` | adds that rule from the list's `[setups]`. It's the same in every panel, and readers need it, so **the page has to show it exactly** |
 | `section = "Put glass on a panel"` | in a task page, its whole example's stylesheet with that section's CSS put in. `""` is only the whole example |
 | `presents = "screen"` | opens the app as a game screen, like Minecraft's inventory. There's no window, so use `crop = "screen"` or a part of the screen. Elements inside it can't be pointed at or measured |
