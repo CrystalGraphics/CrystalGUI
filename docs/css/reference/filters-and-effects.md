@@ -95,7 +95,8 @@ child looks the same as an element with an `opacity` of `0.25`.
 
 **Default:** `1` · **Inherited:** no, but it makes the elements inside see-through too · **Animates:** yes
 
-**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 ## filter
 

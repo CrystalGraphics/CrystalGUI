@@ -113,7 +113,7 @@ This makes your buttons at least `40px` tall. They keep their built-in colours, 
   `background`, set its `color` too. Otherwise, its text could be hard to read in another theme. The built-in colours
   for item slots are the same in every theme.
 
-[Use the cascade to fix CSS rules that disagree](../styling/fix-conflicting-rules-with-the-cascade.md) explains this in
+[Use the cascade to fix CSS rules that disagree](../core/3-fix-conflicting-rules-with-the-cascade.md) explains this in
 more detail.
 
 ## Every element
@@ -146,10 +146,10 @@ means they don't set any. Your own rules can change all of them.
   `ItemTooltip` uses `tooltip`.
 - **CrystalGUI makes some elements from smaller ones, called parts,** such as a slider's handle. To change those, see
   [Use ::part() to style the parts of an element, such as a slider's
-  handle](../styling/style-element-parts-with-part.md).
+  handle](../core/6-style-element-parts-with-part.md).
 - **These tables leave out elements that CrystalGUI only uses for its desktop, its own apps, or inside other elements.**
   To find their types, see [Use selectors to choose which elements your CSS
-  changes](../styling/choose-elements-with-selectors.md).
+  changes](../core/2-choose-elements-with-selectors.md).
 
 ### Containers, tabs and scrolling
 
@@ -374,4 +374,4 @@ To see exactly what a built-in rule does, open its stylesheet and search for the
 | [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
 
 [What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Use CSS
-variables to reuse colours and sizes](../styling/reuse-colours-and-sizes-with-variables.md) has more about `var()`.
+variables to reuse colours and sizes](../core/5-reuse-colours-and-sizes-with-variables.md) has more about `var()`.

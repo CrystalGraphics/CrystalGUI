@@ -190,7 +190,7 @@ com.example.wolfquest.WolfQuestPlugin
 
 That's a **comment**: a note between `/*` and `*/` that CrystalGUI ignores. There are no instructions in the file yet,
 so your panel will look like the one at the top of this page. CrystalGUI always looks for stylesheets in `ui/styles`,
-and [Add a stylesheet and see changes live](../styling/add-a-stylesheet.md) shows other ways to connect a stylesheet.
+and [Add a stylesheet and see changes live](../core/1-add-a-stylesheet.md) shows other ways to connect a stylesheet.
 **From now on, we'll call this file `quest.css`.**
 
 Now you can open your window:
