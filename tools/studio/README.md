@@ -8,15 +8,16 @@ changing a stylesheet doesn't need a restart.
 python tools/studio/studio.py take css/introduction              # every picture on a page
 python tools/studio/studio.py take css/introduction --only gap   # only some of them
 python tools/studio/studio.py check                              # what's missing or out of date; opens no game
-python tools/studio/studio.py stop
+python tools/studio/studio.py stop                               # closes one that was left open
 ```
 
 It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. It runs Forge 1.20.1.
 
-- **The game stays open** after `take`, so the next one starts straight away. Add `--stop` to close it. It closes by
-  itself after 20 minutes without work.
-- **After changing any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a shot list doesn't need
-  that.
+- **The game closes as soon as it has taken the last shot**, before the finished pictures are made. Add `--keep-open` to
+  leave it open, so the next `take` starts straight away. `start` leaves it open too. Either way, it closes by itself
+  after 5 minutes without work.
+- **If you left it open and then changed any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a
+  shot list doesn't need that.
 - **Close other Minecraft dev games first, and let other Gradle builds finish**, including an IDE's. The studio won't
   start while either is running. Building would change files a game is using, and two builds at once break each other.
 - **You can use other windows while it works.** Its game ignores your mouse and the movement keys. While the desktop's
@@ -66,7 +67,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
-| `of = "margin"` | takes the same shot as another picture, to label it |
+| `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
 
 `[defaults]` holds keys that every picture shares.
@@ -104,6 +105,21 @@ padding and contents:
 outline = [{ element = ".card", text = ".card", note = "the panel", at = "top" }]
 four_parts = { element = ".card", notes = { padding = "20px" } }
 ```
+
+With more than about five labels, the lines start to cross. Add `numbered = true` to use numbered badges and a numbered
+list instead, with no lines. `badge` is where an element's number goes, across then down, from 0 to 1. It's `[1, 0]`, the
+top-right corner, unless you change it. If a child has the same edges as its container, the child's outline hides the
+container's, so use `outset` to draw the container's outline a few CSS pixels further out:
+
+```toml
+numbered = true
+outline = [
+    { element = ".card", text = ".card", note = "the panel", badge = [0, 0] },
+    { element = ".words", text = ".words", note = "a container", badge = [1, 0.5], outset = 3 },
+]
+```
+
+A picture that uses `of` can have its own `crop` and `around`, to zoom in on what it labels.
 
 **A clip** moves the game's clock exactly one frame at a time, so it's the same every time, and every panel of a
 comparison shows the same moment. `start` is what starts the movement. Don't use `wait` there, because it lets time run:

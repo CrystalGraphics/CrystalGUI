@@ -81,7 +81,7 @@ class Page:
         """The shots a picture is made from: one, or one for each panel of a comparison."""
         base = {**self.defaults, **{k: v for k, v in picture.items() if k not in NOT_SHOT}}
         if "of" in picture:
-            return self.shots({**self.picture(picture["of"]), **{k: picture[k] for k in ("name",) if k in picture},
+            return self.shots({**self.picture(picture["of"]), **{k: picture[k] for k in ("name", "crop", "around") if k in picture},
                                "measure": measured(picture)})
         panels = picture.get("panel") or [{}]
         out = []
@@ -137,7 +137,7 @@ class Page:
         return digest.hexdigest()[:16]
 
 
-NOT_SHOT = {"name", "panel", "css", "step", "answer", "on", "columns", "outline", "four_parts", "same_as", "of", "measure"}
+NOT_SHOT = {"name", "panel", "css", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure"}
 
 
 def measured(picture):
@@ -231,7 +231,7 @@ def start(examples):
     (WORK / "started.json").write_text(json.dumps({"examples": examples}), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
-             "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
+             "crystalgui.studio.idleMinutes": "5", "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
              # Nobody else's saved file changes a picture: the studio reloads its own sheets
              "crystalgraphics.hotReload": "false",
              # Each game frame is a frame of every document
@@ -279,6 +279,11 @@ def stop():
         print("the studio isn't up")
         return
     send("quit", {"quit": True})
+    closed()
+
+
+def closed():
+    """Waits for a game that has been told to close."""
     for _ in range(60):
         if not any(ours for _, ours in games()):
             (WORK / "ready").unlink(missing_ok=True)
@@ -303,16 +308,21 @@ def tail(path, lines=25):
     return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]) if path.is_file() else ""
 
 
-def play(scene_, shots):
-    """Sends one job and waits for it: its folder and each shot's result, with what the log says about that shot."""
+def play(scene_, shots, last=False):
+    """Sends one job and waits for it: its folder and each shot's result, with what the log says about that shot. After
+    the last job, the game closes by itself, without waiting for anything here."""
     name = time.strftime("%Y%m%d-%H%M%S")
     log = RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
     send(name, {"scene": scene_, "shots": shots})
+    if last:
+        # The game takes jobs in the order of their names, and this one comes after any date
+        send("quit", {"quit": True})
     out, began = WORK / "out" / name, time.monotonic()
     limit = 180 + SHOT_SECONDS * len(shots)
     while not (out / "result.json").is_file():
-        if not any(ours for _, ours in games()):
+        # It can finish and close while games() looks, so its results are looked for again
+        if not any(ours for _, ours in games()) and not (out / "result.json").is_file():
             raise Trouble(f"the game closed before it finished:\n{tail(log)}")
         if time.monotonic() - began > limit:
             raise Trouble(f"{len(shots)} shots weren't finished after {limit} seconds:\n{tail(log)}")
@@ -351,7 +361,7 @@ def warnings(log):
 
 # ── Taking pictures ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-def take(names, only):
+def take(names, only, keep_open=False):
     pages = [Page(name) for name in names]
     troubles = [f"{page.name}: {problem}" for page in pages for problem in page.problems()]
     if troubles:
@@ -365,11 +375,12 @@ def take(names, only):
     by_scene = {}
     for page in pages:
         by_scene.setdefault(scene(page.list)["name"], []).append(page)
-    for group in by_scene.values():
+    groups = list(by_scene.values())
+    for group in groups:
         wanted = [(page, picture) for page in group for picture in page.pictures
                   if "same_as" not in picture and (not only or picture["name"] in only)]
         shots = [shot for page, picture in wanted for shot in page.shots(picture)]
-        out, results = play(scene(group[0].list), shots)
+        out, results = play(scene(group[0].list), shots, last=not keep_open and group is groups[-1])
         scenery(out, shots, results)
         for page, picture in wanted:
             mine = page.shots(picture)
@@ -420,7 +431,8 @@ def make(page, picture, shots, out, results):
                 raise ValueError(f"panels {i + 1} and {i + 2} are exactly the same")
         done = compose.comparison(panels, labels(picture), picture.get("columns"))
     elif "outline" in picture:
-        done = compose.outlines(panels[0], results[shots[0]["id"]]["places"], picture["outline"])
+        draw = compose.numbered if picture.get("numbered") else compose.outlines
+        done = draw(panels[0], results[shots[0]["id"]]["places"], picture["outline"])
     elif "four_parts" in picture:
         parts = picture["four_parts"]
         done = compose.four_parts(panels[0], results[shots[0]["id"]]["places"][parts["element"]], parts.get("notes", {}))
@@ -542,13 +554,14 @@ def attribute(tag, name):
 # ── The command line ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("take")
     one.add_argument("pages", nargs="+")
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
-    one.add_argument("--stop", action="store_true", help="close the game afterwards")
+    one.add_argument("--keep-open", action="store_true", help="leave the game open for more pictures")
     commands.add_parser("check").add_argument("pages", nargs="*")
     commands.add_parser("start").add_argument("pages", nargs="+")
     commands.add_parser("stop")
@@ -557,10 +570,13 @@ def main():
     try:
         if args.command == "take":
             try:
-                take(args.pages, args.only)
+                take(args.pages, args.only, args.keep_open)
             finally:
-                if args.stop:
-                    stop()
+                # It has usually closed by now. This also closes one that a problem left open
+                if not args.keep_open and (WORK / "ready").is_file():
+                    if any(ours for _, ours in games()):
+                        send("quit", {"quit": True})
+                    closed()
         elif args.command == "check":
             return check(args.pages or page_names())
         elif args.command == "start":
