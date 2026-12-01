@@ -118,6 +118,7 @@ public final class ConfigDescriptor {
     private final Kind kind;
     private String tooltip;
     private List<String> options = Collections.emptyList();
+    private List<String> optionLabels = Collections.emptyList();
     private Range range;
     private Supplier<Range> rangeSource;
     private Range softRange;
@@ -243,6 +244,11 @@ public final class ConfigDescriptor {
         return options;
     }
 
+    /** What each of {@link #options()} is shown as, in the same order. @see #optionLabels(List) */
+    public List<String> optionLabels() {
+        return optionLabels.isEmpty() ? options : optionLabels;
+    }
+
     /** The range now — asked of its supplier when it has one. @see #range(Supplier) */
     @Nullable
     public Range range() {
@@ -343,6 +349,25 @@ public final class ConfigDescriptor {
 
     public ConfigDescriptor options(List<String> value) {
         this.options = List.copyOf(value);
+        return this;
+    }
+
+    /**
+     * What a select shows for each of its options, which are what it holds. Without it, an option is its own label.
+     *
+     * <pre>{@code
+     * ConfigDescriptor.select("theme", "Theme", List.of("crystalgui:crystal-dark", "crystalgui:crystal-light"))
+     *         .optionLabels(List.of("Crystal Dark", "Crystal Light"));
+     * }</pre>
+     *
+     * <p>One for each option, in the same order, and no two alike. Only a select reads it.</p>
+     */
+    public ConfigDescriptor optionLabels(List<String> value) {
+        if (value.size() != options.size()) {
+            throw new IllegalArgumentException("'" + id + "' has " + options.size() + " options and "
+                    + value.size() + " labels");
+        }
+        this.optionLabels = List.copyOf(value);
         return this;
     }
 
@@ -670,6 +695,7 @@ public final class ConfigDescriptor {
         if (other == this) return true;
         if (other == null || kind != other.kind || !id.equals(other.id) || !label.equals(other.label)) return false;
         return Objects.equals(tooltip, other.tooltip) && options.equals(other.options)
+                && optionLabels.equals(other.optionLabels)
                 && Objects.equals(range, other.range) && Objects.equals(softRange, other.softRange)
                 && arity == other.arity && integral == other.integral && Float.compare(step, other.step) == 0
                 && hdr == other.hdr && Objects.equals(unit, other.unit) && Objects.equals(shortLabel, other.shortLabel)

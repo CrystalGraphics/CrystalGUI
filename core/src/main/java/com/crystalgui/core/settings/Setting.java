@@ -3,11 +3,13 @@ package com.crystalgui.core.settings;
 import lombok.Getter;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * One declared, named value — what a preferences panel renders, a codec stores and a consumer reads.
@@ -41,6 +43,10 @@ import java.util.function.Function;
  */
 public final class Setting<T> {
 
+    /** One thing an enumerated setting offers: the text it stores, and what a menu shows for it. */
+    public record Choice(String value, String label) {
+    }
+
     /**
      * Dotted and stable — {@code "editor.fontSize"}, {@code "shader.queue"}.
      *
@@ -58,14 +64,14 @@ public final class Setting<T> {
     private final Function<String, T> parse;
     private final Function<T, String> format;
 
-    /** For an enumerated setting: the permitted values, in menu order. Empty otherwise. */
-    @Getter private final List<String> options;
+    /** What an enumerated setting offers now; null for any other. */
+    @Nullable private final Supplier<List<Choice>> choices;
 
     private final Set<SettingsLayer> writableLayers;
 
     private Setting(String id, String label, @Nullable String description, T defaultValue,
                     Function<String, T> parse, Function<T, String> format,
-                    List<String> options, Set<SettingsLayer> writableLayers) {
+                    @Nullable Supplier<List<Choice>> choices, Set<SettingsLayer> writableLayers) {
         if (id == null || id.isEmpty()) throw new IllegalArgumentException("A setting needs an id");
         this.id = id;
         this.label = label == null || label.isEmpty() ? id : label;
@@ -73,7 +79,7 @@ public final class Setting<T> {
         this.defaultValue = defaultValue;
         this.parse = parse;
         this.format = format;
-        this.options = List.copyOf(options);
+        this.choices = choices;
         this.writableLayers = Collections.unmodifiableSet(EnumSet.copyOf(writableLayers));
     }
 
@@ -88,22 +94,22 @@ public final class Setting<T> {
 
     public static Setting<String> string(String id, String label, String defaultValue) {
         return new Setting<>(id, label, null, defaultValue, s -> s, s -> s,
-                List.of(), everyWritableLayer());
+                null, everyWritableLayer());
     }
 
     public static Setting<Boolean> bool(String id, String label, boolean defaultValue) {
         return new Setting<>(id, label, null, defaultValue,
-                Boolean::parseBoolean, String::valueOf, List.of(), everyWritableLayer());
+                Boolean::parseBoolean, String::valueOf, null, everyWritableLayer());
     }
 
     public static Setting<Integer> integer(String id, String label, int defaultValue) {
         return new Setting<>(id, label, null, defaultValue,
-                Integer::parseInt, String::valueOf, List.of(), everyWritableLayer());
+                Integer::parseInt, String::valueOf, null, everyWritableLayer());
     }
 
     public static Setting<Double> number(String id, String label, double defaultValue) {
         return new Setting<>(id, label, null, defaultValue,
-                Double::parseDouble, String::valueOf, List.of(), everyWritableLayer());
+                Double::parseDouble, String::valueOf, null, everyWritableLayer());
     }
 
     /**
@@ -120,12 +126,42 @@ public final class Setting<T> {
             throw new IllegalArgumentException("Setting '" + id + "' declares no options");
         }
         String fallback = options.contains(defaultValue) ? defaultValue : options.get(0);
-        return new Setting<>(id, label, null, fallback,
-                s -> options.contains(s) ? s : fallback, s -> s, options, everyWritableLayer());
+        List<Choice> fixed = new ArrayList<>(options.size());
+        for (String option : options) fixed.add(new Choice(option, option));
+        List<Choice> choices = Collections.unmodifiableList(fixed);
+        return select(id, label, () -> choices, fallback);
+    }
+
+    /**
+     * One of a list that is asked for each time it is read, for choices that come and go. Each is stored as its value
+     * and shown as its label.
+     *
+     * <pre>{@code
+     * Setting<String> profile = Setting.select("mymod.profile", "Profile", () -> {
+     *     List<Setting.Choice> choices = new ArrayList<>();
+     *     for (Profile each : profiles()) choices.add(new Setting.Choice(each.id(), each.name()));
+     *     return choices;
+     * }, "mymod:standard");
+     * }</pre>
+     *
+     * <ul>
+     *   <li>A stored value that is not a choice now reads as the default. It stays stored, and reads as itself once it
+     *       is a choice again.</li>
+     *   <li>Called on any thread that reads the setting.</li>
+     *   <li>Give every choice a different label: a menu selects by it.</li>
+     * </ul>
+     */
+    public static Setting<String> select(String id, String label, Supplier<List<Choice>> choices, String defaultValue) {
+        return new Setting<>(id, label, null, defaultValue, s -> {
+            for (Choice choice : choices.get()) {
+                if (choice.value().equals(s)) return s;
+            }
+            return defaultValue;
+        }, s -> s, choices, everyWritableLayer());
     }
 
     public Setting<T> description(String value) {
-        return new Setting<>(id, label, value, defaultValue, parse, format, options, writableLayers);
+        return new Setting<>(id, label, value, defaultValue, parse, format, choices, writableLayers);
     }
 
     /**
@@ -145,7 +181,7 @@ public final class Setting<T> {
             throw new IllegalArgumentException("Setting '" + id + "' would be writable nowhere, so it"
                     + " could only ever report its default. Name at least one layer other than DEFAULT.");
         }
-        return new Setting<>(id, label, description, defaultValue, parse, format, options, permitted);
+        return new Setting<>(id, label, description, defaultValue, parse, format, choices, permitted);
     }
 
     // ── Reading ─────────────────────────────────────────────────────────────
@@ -158,9 +194,14 @@ public final class Setting<T> {
         return writableLayers;
     }
 
-    /** Whether this setting offers a fixed set of choices. */
+    /** Whether this setting offers a list of choices. */
     public boolean isEnumerated() {
-        return !options.isEmpty();
+        return choices != null;
+    }
+
+    /** What an enumerated setting offers now, in menu order. Empty for any other. */
+    public List<Choice> choices() {
+        return choices == null ? List.of() : choices.get();
     }
 
     /**

@@ -23,7 +23,7 @@ import javax.annotation.Nullable;
  * float desktop = Preferences.current().desktopScale();      // a document's scale is UiScale's, not this
  *
  * // An application's settings page: writing a desktop-wide setting is writing the preference
- * settings.set(SettingsLayer.USER, WorkbenchSettings.UI_THEME, "Crystal Light");
+ * settings.set(SettingsLayer.USER, WorkbenchSettings.UI_THEME, "crystalgui:crystal-light");
  *
  * // Directly
  * Preferences.update(p -> p.withDesktopScale(1.5f).withZoom("crystalgui:editor", 1.25f));
@@ -110,12 +110,13 @@ public final class Preferences {
         return values;
     }
 
-    /** The theme setting's text (a display name), or null for the default. */
+    /** The chosen theme's id, registered or not; null for the default. */
     @Nullable
     public String theme() {
         return values.get(THEME);
     }
 
+    /** As {@link #theme()}, for the editor scheme. */
     @Nullable
     public String scheme() {
         return values.get(SCHEME);

@@ -11,6 +11,7 @@ import com.crystalgui.core.undo.UndoStack;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -95,7 +96,13 @@ public final class SettingsConfigurator {
     public static ConfigDescriptor describe(Setting<?> setting) {
         ConfigDescriptor descriptor;
         if (setting.isEnumerated()) {
-            descriptor = ConfigDescriptor.select(setting.getId(), setting.getLabel(), setting.getOptions());
+            List<String> values = new ArrayList<>();
+            List<String> labels = new ArrayList<>();
+            for (Setting.Choice choice : setting.choices()) {
+                values.add(choice.value());
+                labels.add(choice.label());
+            }
+            descriptor = ConfigDescriptor.select(setting.getId(), setting.getLabel(), values).optionLabels(labels);
         } else {
             Object fallback = setting.getDefaultValue();
             if (fallback instanceof Boolean) {

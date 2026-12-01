@@ -16,7 +16,7 @@ Two independently-selectable axes, IntelliJ's split exactly:
 
 Three tiers of tokens (Material 3's ref/sys/comp, by their names):
 
-- **System tokens** (~29, pinned in `StyleGovernanceTest.SYSTEM_VOCABULARY`) — the theme author's
+- **System tokens** (pinned in `StyleGovernanceTest.SYSTEM_VOCABULARY`) — the theme author's
   entire surface: `--surface-panel`, `--fg-secondary`, `--accent`, `--hover-bg`, …
 - **Component tokens** (~430) — what engine sheets actually reference: `--button-bg`,
   `--tab-active-fg`, `--editor-caret`. Defined once, in `themes/base.css` as derivations into the
@@ -73,9 +73,28 @@ theme {
 - `@extends` gives single-parent inheritance: parent tables merge first, parent override rules
   parse first (so yours win ties by source order). A sparse theme over `crystal-dark` is the
   intended shape.
+- Put each header tag on its own line: a tag's value is the rest of its line.
 - Register with `ThemeRegistry.registerTheme("mymod:my-theme")` (reads
-  `assets/mymod/ui/themes/my-theme.css`), or ship it in a resource pack and register from your
-  entry point. Activate via the Preferences dropdown or `UiThemeManager.setTheme(id)`.
+  `assets/mymod/ui/themes/my-theme.css`) in your client start, or ship it in a resource pack and register it from
+  there. Every registered theme is in the Preferences dropdown, whenever it was registered.
+
+### Which theme is in force
+
+**The player's, from `Preferences`**, where a theme and a scheme are kept as their ids. Every document a host builds
+has it from its first frame (`UiThemeManager.followPreferences`), with no workbench open.
+
+| | What shows |
+|---|---|
+| The player chose nothing | Crystal Dark and Islands Dark, or what `setTheme` put in force |
+| They chose a theme that is not registered yet | as if they chose nothing, until it is registered |
+| They choose a theme | that one: `Preferences.update(p -> p.with(Preferences.THEME, id))`, kept |
+| A mod calls `UiThemeManager.setTheme(id)` | that one, in every application, until the player chooses another. Not kept |
+
+### Editing one while the game runs
+
+In a dev run, saving a theme, a scheme or `themes/base.css` shows it at once wherever it is in use, by itself or
+through `@extends`. F3+T reads them all again. A file with a mistake is refused, with the reason in the log, and the
+version before it stays. Correct it and save: that registers it even if it had never been accepted.
 
 ## 4. Authoring an editor colour scheme
 
@@ -96,7 +115,7 @@ theme may define none of them. Both directions are build-enforced; the split is 
   for a full release cycle before the old name dies.
 - **No `!important`, no `asset()`, no bare hex** in the engine's `ua/` parts — a hex may appear
   only as a `var()` fallback. `StyleGovernanceTest` enforces all of it.
-- **The user-agent sheet is fifteen files, one sheet** (`StyleSheetRegistry.DEFAULT_SHEET_PARTS`).
+- **The user-agent sheet is several files, one sheet** (`StyleSheetRegistry.DEFAULT_SHEET_PARTS`).
   Order across the parts matters as much as order within one.
 
 ## 6. Token reference — GENERATED

@@ -2,6 +2,7 @@ package com.crystalgui.style.theme;
 
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.async.Broadcast;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -11,40 +12,46 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every theme and editor colour scheme the process knows about, keyed by declared {@code @id}.
+ * Every theme and editor colour scheme the process knows, by its declared {@code @id}.
  *
- * <p>Registration is <b>validation or refusal, never degradation</b> ({@code plan/style-overhaul.md}
- * §4.4): a file whose header is malformed or whose CSS would not survive parsing (the
- * {@code :focus-within} poison) is refused with a log and simply not offered — a broken downloaded
- * theme must never become a blank window. {@link UiTheme#parse} does the judging; this class only
- * turns its throw into a {@code false}.</p>
+ * <pre>{@code
+ * // A mod's client start: assets/mymod/ui/themes/midnight.css, then assets/mymod/ui/schemes/midnight.css
+ * ThemeRegistry.registerTheme("mymod:midnight");
+ * ThemeRegistry.registerScheme("mymod:midnight");
  *
- * <p>Discovery is by explicit path: built-ins are pre-registered at startup (step 3 of the plan),
- * mods call {@link #registerTheme}, and a zero-Java resource pack lists its files in an index the
- * host walks. There is deliberately no classpath scanning — it is not portable across loaders.</p>
+ * // A list of them, kept up to date
+ * for (UiTheme theme : ThemeRegistry.themes()) rows.add(theme.id(), theme.displayName());
+ * element.whileConnected(() -> ThemeRegistry.CHANGES.subscribe(this::rebuild));
+ * }</pre>
  *
- * <p>Re-registering an id replaces the entry (the theme-author dev loop: edit, re-register, look).
- * Listing order is registration order, which is what the Preferences dropdowns show.</p>
+ * <ul>
+ *   <li>Any thread, at any time. A theme the player chose shows as soon as it is registered.</li>
+ *   <li>A file that does not parse is refused and the reason logged; the version before it stays. It is read again
+ *       when it is saved in a dev run or on F3+T, so correcting it registers it, even the first time.</li>
+ *   <li>Registering an id again replaces it. Where it is in use, by itself or through {@code @extends}, it shows.</li>
+ *   <li>Nothing is found by scanning: a file is registered by name, as a scan is not the same on every loader.</li>
+ *   <li>Listed in the order they were registered.</li>
+ * </ul>
  */
 public final class ThemeRegistry {
 
+    /** Told the id of each theme or scheme registered or replaced, and of one whose file now declares another. */
+    public static final Broadcast<String> CHANGES = Broadcast.create("themes");
+
+    // Threads: synchronized, and iterated under its own lock.
     private static final Map<String, UiTheme> REGISTRY =
             Collections.synchronizedMap(new LinkedHashMap<>());
 
+    /** What a file was registered as, and what it last held: null until it has parsed. */
+    private record Origin(UiTheme.Role role, @Nullable UiTheme theme) {
+    }
+
     /**
-     * Every {@code registerTheme}/{@code registerScheme} call that named a FILE, so {@link #reloadAll}
-     * can replay it — keyed by the namespaced path, valued by the role it was registered as.
-     *
-     * <p>Keyed by the PATH rather than by the theme's id, which is what lets a reload be a replay: an
-     * id is declared inside the file and may disagree with the path it was loaded from, so keying by
-     * id would leave the reload unable to say which file to re-read. Replaying the original call also
-     * means a re-register goes through the ordinary refusal path, so a file that stops parsing
-     * mid-save keeps the entry it already had.</p>
-     *
-     * <p>{@link #registerSource} is deliberately absent from this: it has no file, so there is nothing
-     * to re-read and pretending otherwise would drop the entry on the first reload.</p>
+     * Every file registered by name, refused ones too, by its asset id ({@code mymod:ui/themes/midnight.css}): what a
+     * reload reads again. Source text has no file, so it is never here.
      */
-    private static final Map<String, UiTheme.Role> ORIGINS =
+    // Threads: synchronized, and every read-then-write under its own lock.
+    private static final Map<String, Origin> ORIGINS =
             Collections.synchronizedMap(new LinkedHashMap<>());
 
     private ThemeRegistry() {
@@ -52,17 +59,21 @@ public final class ThemeRegistry {
 
     /** Loads and registers a theme from {@code assets/{ns}/ui/themes/{path}.css}. False = refused, with the reason logged. */
     public static boolean registerTheme(String namespacedPath) {
-        return registerFromPath(namespacedPath, "ui/themes/", UiTheme.Role.THEME);
+        return registerFile(toAssetId(namespacedPath, "ui/themes/"), UiTheme.Role.THEME);
     }
 
     /** Loads and registers a scheme from {@code assets/{ns}/ui/schemes/{path}.css}. False = refused, with the reason logged. */
     public static boolean registerScheme(String namespacedPath) {
-        return registerFromPath(namespacedPath, "ui/schemes/", UiTheme.Role.SCHEME);
+        return registerFile(toAssetId(namespacedPath, "ui/schemes/"), UiTheme.Role.SCHEME);
     }
 
     /** Registers from CSS text directly — the dev/test entry point. Role comes from the header. */
     public static boolean registerSource(String css) {
-        return register(css, null, "<inline>");
+        UiTheme theme = parse(css, null, "<inline>");
+        if (theme == null) return false;
+        REGISTRY.put(theme.id(), theme);
+        CHANGES.post(theme.id());
+        return true;
     }
 
     private static boolean builtinsRegistered;
@@ -112,38 +123,37 @@ public final class ThemeRegistry {
     }
 
     /**
-     * Re-reads every theme and scheme that was registered from a file — <b>theme hot reload</b>.
+     * Re-reads every file registered by name. A theme in use is not shown again until
+     * {@link UiThemeManager#reloadFromDisk()}, which calls this, or its turn to hear {@link #CHANGES}.
      *
-     * <p>The counterpart to {@code StyleSheetRegistry.reloadAll()}, and it is a separate call because
-     * a theme is not in that cache: a {@code UiTheme} captures its source text and its variable table
-     * at registration, so re-reading every stylesheet re-substitutes them all against the table the
-     * theme had <em>when it was registered</em>. Editing a token and reloading the sheets therefore
-     * reports "re-read N stylesheets" and changes no colour — the failure this project keeps writing
-     * down, where the mechanism is live and the input is stale.</p>
-     *
-     * <p><b>This only re-registers. It does not re-apply</b> — the active theme is a field on
-     * {@link UiThemeManager} pointing at the object this replaces, so nothing on screen moves until
-     * that field is re-resolved and the table rebound. {@link UiThemeManager#reloadFromDisk()} is the
-     * pair, and is what a host should call.</p>
-     *
-     * @return how many files were re-read and accepted
+     * @return how many files were read and accepted
      */
     public static int reloadAll() {
-        Map<String, UiTheme.Role> origins;
+        Map<String, Origin> origins;
         synchronized (ORIGINS) {
             origins = new LinkedHashMap<>(ORIGINS);
         }
         int reloaded = 0;
         for (var entry : origins.entrySet()) {
-            if (registerFromPath(entry.getKey(), dirFor(entry.getValue()), entry.getValue())) reloaded++;
+            if (registerFile(entry.getKey(), entry.getValue().role())) reloaded++;
         }
         CrystalGuiCore.LOGGER.info("ThemeRegistry.reloadAll: re-read {} of {} theme file(s)",
                 reloaded, origins.size());
         return reloaded;
     }
 
-    private static String dirFor(UiTheme.Role role) {
-        return role == UiTheme.Role.SCHEME ? "ui/schemes/" : "ui/themes/";
+    /**
+     * Re-reads one file, as {@link #reloadAll} does them all.
+     *
+     * <pre>{@code
+     * ThemeRegistry.reload("mymod:ui/themes/midnight.css");
+     * }</pre>
+     *
+     * @return whether it was read and accepted; false for a file nothing registered
+     */
+    static boolean reload(String assetId) {
+        Origin origin = ORIGINS.get(assetId);
+        return origin != null && registerFile(assetId, origin.role());
     }
 
     private static List<UiTheme> byRole(UiTheme.Role role) {
@@ -156,39 +166,48 @@ public final class ThemeRegistry {
         return matching;
     }
 
-    private static boolean registerFromPath(String namespacedPath, String dir, UiTheme.Role expected) {
-        String resourcePath = toResourcePath(namespacedPath, dir);
-        String css = CgIO.loadSource(resourcePath);
+    private static boolean registerFile(String assetId, UiTheme.Role role) {
+        ORIGINS.putIfAbsent(assetId, new Origin(role, null));
+        String css = CgIO.loadSource(assetId);
         if (css == null) {
-            CrystalGuiCore.LOGGER.warn("ThemeRegistry: no file at '{}' (from '{}')", resourcePath, namespacedPath);
+            CrystalGuiCore.LOGGER.warn("ThemeRegistry: no file at '{}'", assetId);
             return false;
         }
-        if (!register(css, expected, resourcePath)) return false;
-        // Recorded only on SUCCESS, so a path that has never once produced a usable theme is not
-        // re-read on every reload for the rest of the process.
-        ORIGINS.put(namespacedPath, expected);
+        UiTheme theme = parse(css, role, assetId);
+        if (theme == null) return false;
+        String renamed = null;
+        synchronized (ORIGINS) {
+            Origin before = ORIGINS.put(assetId, new Origin(role, theme));
+            UiTheme was = before == null ? null : before.theme();
+            // Only while it is still this file's: another registration may have taken the id since.
+            if (was != null && !was.id().equals(theme.id()) && REGISTRY.remove(was.id(), was)) renamed = was.id();
+            REGISTRY.put(theme.id(), theme);
+        }
+        if (renamed != null) CHANGES.post(renamed);
+        CHANGES.post(theme.id());
         return true;
     }
 
-    private static boolean register(String css, @Nullable UiTheme.Role expected, String origin) {
+    /** {@code css} as a theme, or null when it is refused, with the reason logged. */
+    @Nullable
+    private static UiTheme parse(String css, @Nullable UiTheme.Role expected, String origin) {
         UiTheme theme;
         try {
             theme = UiTheme.parse(css);
         } catch (Exception e) {
             CrystalGuiCore.LOGGER.warn("ThemeRegistry: refusing '{}' — {}", origin, e.getMessage());
-            return false;
+            return null;
         }
         if (expected != null && theme.role() != expected) {
             CrystalGuiCore.LOGGER.warn("ThemeRegistry: refusing '{}' — declared a {} where a {} was expected",
                     origin, theme.role(), expected);
-            return false;
+            return null;
         }
-        REGISTRY.put(theme.id(), theme);
-        return true;
+        return theme;
     }
 
     /** {@code "namespace:path"} → {@code "namespace:ui/themes/path.css"} (or {@code ui/schemes/}). */
-    private static String toResourcePath(String namespacedPath, String dir) {
+    private static String toAssetId(String namespacedPath, String dir) {
         int colon = namespacedPath.indexOf(':');
         String namespace = colon < 0 ? "crystalgui" : namespacedPath.substring(0, colon);
         String path = colon < 0 ? namespacedPath : namespacedPath.substring(colon + 1);

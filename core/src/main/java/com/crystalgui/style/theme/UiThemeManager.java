@@ -3,6 +3,8 @@ package com.crystalgui.style.theme;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.UiSequence;
+import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.DeclarationParser;
@@ -14,17 +16,25 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * The active theme, the editor scheme and the user's token overrides, and the one place that turns them into a
- * {@link StyleContext}.
+ * The theme, the editor scheme and the token overrides in force for every document, and the one place that turns them
+ * into a {@link StyleContext}.
  *
  * <pre>{@code
+ * // A host, for each document it builds: the sheets, and what the player chose
  * UiThemeManager themes = UiThemeManager.getInstance();
- * themes.installInto(document.styles());   // once per document: user-agent, theme, scheme
- * themes.setTheme("crystal-light");        // publishes the next generation; each document adopts it at its next frame
+ * themes.installInto(document.styles());
+ * themes.followPreferences();
+ *
+ * // What the player chooses, kept and put in force by the line above
+ * Preferences.update(p -> p.with(Preferences.THEME, "mymod:midnight"));
+ *
+ * // A theme for now, kept nowhere: until the player chooses another
+ * themes.setTheme("mymod:midnight");
  * }</pre>
  *
  * <p>The stack is {@link StyleSheet#DEFAULT} → {@link StyleContext#THEME} → {@link StyleContext#SCHEME} → the
@@ -32,10 +42,21 @@ import java.util.Set;
  * resolves them to a fixed point once, parses the chain's override rules against that table, and publishes the
  * result; nothing is rewritten in place and no document is told to restyle.</p>
  *
+ * <p>Following the player's choice, showing it once its theme is registered, and reloading the theme in use are ported
+ * from VS Code's {@code workbenchThemeService.ts} ({@code restoreColorTheme}, {@code installRegistryListeners},
+ * {@code reloadCurrentColorTheme}), MIT.</p>
+ *
  * <p>Easy to get wrong: the sheets' own text is unthemed. A sheet read outside a document's engine shows the
  * fallbacks of its {@code var()}s; resolve it through {@link StyleContext#resolve}.</p>
  */
 public final class UiThemeManager {
+
+    /** The theme in force until the player chooses one, or while the one they chose is not registered. */
+    public static final String DEFAULT_THEME = "crystalgui:crystal-dark";
+    /** As {@link #DEFAULT_THEME}, for the editor scheme: the one drawn to match it. */
+    public static final String DEFAULT_SCHEME = "crystalgui:islands-dark";
+
+    private static final String BASE_TABLE = "crystalgui:ui/themes/base.css";
 
     private static final UiThemeManager INSTANCE = new UiThemeManager();
 
@@ -43,24 +64,95 @@ public final class UiThemeManager {
         return INSTANCE;
     }
 
+    /** The theme or the scheme: what is in force for it, and the choice that put it there. */
+    private static final class Axis {
+        final UiTheme.Role role;
+        final String byDefault;
+        @Nullable
+        UiTheme active;
+        /** Whether something put {@link #active} there, null included, so the default no longer does. */
+        boolean decided;
+        /** The player's choice in force, or last in force: only another choice replaces a {@link #setTheme} since. */
+        @Nullable
+        String restored;
+        /** A choice nothing registered, already logged. */
+        @Nullable
+        private String awaited;
+
+        Axis(UiTheme.Role role, String byDefault) {
+            this.role = role;
+            this.byDefault = byDefault;
+        }
+
+        @Nullable
+        UiTheme find(@Nullable String id) {
+            UiTheme found = id == null ? null : ThemeRegistry.get(id);
+            return found != null && found.role() == role ? found : null;
+        }
+
+        /** What is in force, as it is registered now. One no longer registered stays: never unthemed mid-edit. */
+        void reread() {
+            UiTheme now = active == null ? null : find(active.id());
+            if (now != null) active = now;
+        }
+
+        /** Puts {@code chosen} in force, unless it already was; the default where there is no such theme. */
+        void restore(@Nullable String chosen) {
+            UiTheme wanted = find(chosen);
+            if (wanted != null) {
+                if (!wanted.id().equals(restored)) active = wanted;
+                decided = true;
+                restored = wanted.id();
+                awaited = null;
+                return;
+            }
+            if (!decided || restored != null && !restored.equals(chosen)) active = find(byDefault);
+            decided = true;
+            restored = null;
+            if (chosen != null && !chosen.equals(awaited)) {
+                CrystalGuiCore.LOGGER.warn("UiThemeManager: the chosen {} '{}' is not registered, and shows once it is",
+                        role.name().toLowerCase(Locale.ROOT), chosen);
+            }
+            awaited = chosen;
+        }
+
+        void clear() {
+            active = null;
+            decided = false;
+            restored = null;
+            awaited = null;
+        }
+    }
+
+    private final Axis theme = new Axis(UiTheme.Role.THEME, DEFAULT_THEME);
+    private final Axis scheme = new Axis(UiTheme.Role.SCHEME, DEFAULT_SCHEME);
+
+    /** What a generation is built from: the same again builds nothing. A theme is compared by identity. */
+    private record Inputs(Map<String, String> base, Chain chain, @Nullable UiTheme scheme,
+                          Map<String, String> overrides) {
+    }
+
+    /** A theme and what it extends, root first, and what cut that short: told once, when a generation is built. */
+    private record Chain(List<UiTheme> links, @Nullable String problem) {
+    }
+
+    /** What the last generation was built from; null to build the next whatever it is. */
     @Nullable
-    private UiTheme activeTheme;
+    private Inputs applied = new Inputs(Map.of(), new Chain(List.of(), null), null, Map.of());
+
+    /** The player's choices, followed; null until a host asks. */
     @Nullable
-    private UiTheme activeScheme;
+    private Connection following;
 
     /**
-     * Per-token overrides applied <b>over</b> whatever theme is active — VS Code's
-     * {@code workbench.colorCustomizations}, and the reason its users never have to fork a theme to
-     * change one colour.
-     *
-     * <p>Last in the merge (plan/style-overhaul.md §3.3), so it survives a theme swap and re-applies on top
-     * of the new one: "I always want my accent pink" is a statement about the user, not about the
-     * theme they happen to be running. Keys are token names with or without the {@code --} prefix —
-     * a settings file written by hand should not fail on a detail that carries no information.</p>
+     * The player's own values for theme variables, over whatever theme is active, so they stay through a theme switch:
+     * VS Code's {@code workbench.colorCustomizations}. One that names a variable no theme has yet is kept for one
+     * that will.
      */
-    private final Map<String, String> overrides = new LinkedHashMap<>();
+    private Map<String, String> overrides = Map.of();
 
     private UiThemeManager() {
+        ThemeRegistry.CHANGES.subscribe(UiSequence.services(), () -> reread(false));
     }
 
     /** The theme of the generation published last: what a document reads, which a switch still in flight has not reached. */
@@ -93,49 +185,56 @@ public final class UiThemeManager {
     }
 
     /**
-     * Activates a registered theme; {@code null} deactivates (back to the unthemed base). False, with the reason
-     * logged and the previous theme left standing, for an unknown id or an id that names a scheme.
+     * Puts in force what the player chose in {@link Preferences}, now and whenever they choose again: the theme, the
+     * scheme and their token overrides. A host calls it for each document, before the document's first frame; only the
+     * first call starts following.
+     *
+     * <ul>
+     *   <li>No choice leaves what {@link #setTheme} put in force, else {@link #DEFAULT_THEME} and
+     *       {@link #DEFAULT_SCHEME}. A choice that is not registered counts as none until it is.</li>
+     *   <li>A {@link #setTheme} made later stands until the player makes another choice.</li>
+     *   <li>Registers the built-in themes. Threads as {@link #setTheme}: from a document it is built after this
+     *       returns.</li>
+     * </ul>
+     */
+    public void followPreferences() {
+        ThemeRegistry.registerBuiltins();
+        synchronized (this) {
+            if (following == null) {
+                following = Preferences.PUBLISHED.changes().subscribe(UiSequence.services(), () -> reread(false));
+            }
+        }
+        reread(false);
+    }
+
+    /**
+     * Activates a registered theme until the player chooses another; {@code null} deactivates (back to the unthemed
+     * base). Not kept: what a player picks is written to {@link Preferences}. False, with the reason logged and the
+     * previous theme left standing, for an unknown id or an id that names a scheme.
      *
      * <p>Called from a document, the next generation is built on the services sequence and the answer is only
      * that the switch was accepted; every document, the caller's included, shows it at its next frame. Called from
      * any other thread it is built before this returns.</p>
      */
     public boolean setTheme(@Nullable String id) {
-        UiTheme theme = null;
-        if (id != null) {
-            theme = ThemeRegistry.get(id);
-            if (theme == null || theme.role() != UiTheme.Role.THEME) {
-                CrystalGuiCore.LOGGER.warn("UiThemeManager: no registered theme '{}' — keeping '{}'",
-                        id, activeThemeId());
-                return false;
-            }
-        }
-        UiTheme wanted = theme;
-        build(() -> {
-            // Same id, same registered object: a no-op, deliberately. Settings re-apply wholesale on every
-            // change, so without this every unrelated toggle would rebuild a generation.
-            if (wanted == activeTheme) return;
-            activeTheme = wanted;
-            apply();
-        });
-        return true;
+        return activate(theme, id);
     }
 
     /** As {@link #setTheme}, for the editor colour scheme — the independent second axis. */
     public boolean setScheme(@Nullable String id) {
-        UiTheme scheme = null;
-        if (id != null) {
-            scheme = ThemeRegistry.get(id);
-            if (scheme == null || scheme.role() != UiTheme.Role.SCHEME) {
-                CrystalGuiCore.LOGGER.warn("UiThemeManager: no registered scheme '{}' — keeping '{}'",
-                        id, activeSchemeId());
-                return false;
-            }
+        return activate(scheme, id);
+    }
+
+    private boolean activate(Axis axis, @Nullable String id) {
+        UiTheme wanted = axis.find(id);
+        if (id != null && wanted == null) {
+            CrystalGuiCore.LOGGER.warn("UiThemeManager: no registered {} '{}' — keeping the one in force",
+                    axis.role.name().toLowerCase(Locale.ROOT), id);
+            return false;
         }
-        UiTheme wanted = scheme;
         build(() -> {
-            if (wanted == activeScheme) return;
-            activeScheme = wanted;
+            axis.active = wanted;
+            axis.decided = true;
             apply();
         });
         return true;
@@ -161,96 +260,82 @@ public final class UiThemeManager {
     }
 
     /**
-     * Replaces the user's token overrides and re-applies. Values are raw CSS text, so
-     * {@code var(--accent)} is as legal as {@code #FF00AA} — an override may point one token at
-     * another, which is how "make the focus ring my accent" is said in one line.
-     *
-     * <p>An override naming a token nothing else defines is kept rather than refused: a theme
-     * arriving later may introduce it, and dropping it here would silently lose the user's setting
-     * in between. It resolves to nothing until then, which is the same degrade any undefined
-     * reference gets.</p>
-     */
-    public void setOverrides(Map<String, String> tokenOverrides) {
-        Map<String, String> normalised = new LinkedHashMap<>();
-        tokenOverrides.forEach((key, value) -> {
-            String name = key.startsWith("--") ? key : "--" + key;
-            normalised.put(name, value);
-        });
-        build(() -> {
-            if (normalised.equals(overrides)) return;      // same guard as setTheme, same reason
-            overrides.clear();
-            overrides.putAll(normalised);
-            apply();
-        });
-    }
-
-    /** The overrides in force, token names normalised to their {@code --} form. */
-    public synchronized Map<String, String> overrides() {
-        return Map.copyOf(overrides);
-    }
-
-    /**
-     * Deactivates both axes, drops the overrides and publishes the pristine generation. Nothing calls this by
-     * itself: a theme is process-wide, so a test that applies one changes what every later test in the JVM
-     * resolves {@code var(--x, fallback)} to, and a fixture that asserts on style resets it.
+     * Deactivates both axes, drops the overrides, stops following the preferences and publishes the pristine
+     * generation. Nothing calls this by itself: a theme is process-wide, so a test that applies one changes what every
+     * later test in the JVM resolves {@code var(--x, fallback)} to, and a fixture that asserts on style resets it.
      */
     public void resetForTesting() {
         build(() -> {
-            activeTheme = null;
-            activeScheme = null;
-            overrides.clear();
+            if (following != null) following.disconnect();
+            following = null;
+            theme.clear();
+            scheme.clear();
+            overrides = Map.of();
+            applied = null;
             apply();
         });
     }
 
     /**
-     * Re-reads every theme file from disk and re-applies the active pair — <b>theme hot reload</b>,
-     * and the call a host pairs with {@code StyleEngine.reloadStylesheets()}.
+     * Re-reads every registered theme file and shows what changed: what F3+T does, beside
+     * {@code StyleEngine.reloadStylesheets()}, which reads the stylesheets and no theme.
      *
-     * <p>Both halves are needed and neither covers the other. A stylesheet reload re-reads the sheets
-     * and re-substitutes them against the variables of the generation published <em>when the theme was last
-     * applied</em> — so an edited token is invisible. This re-reads the
-     * theme, rebinds the table and restyles; the sheets keep the rules they already had.</p>
+     * <p>A file that is missing or does not parse keeps the version before it.</p>
      *
-     * <p>Three things go stale here and only one is obvious. The registry entries are replaced by
-     * {@link ThemeRegistry#reloadAll()}, so this class's own {@code activeTheme} reference points at
-     * the object that was just superseded and has to be re-resolved by id. {@code baseTable} is
-     * {@code themes/base.css} read once and cached forever, so a component-token edit would never
-     * appear. And a file that stopped parsing keeps its previous entry, which means a re-resolve can
-     * legitimately answer with the old object — that is the intended degrade, not a failure, and is
-     * why a null answer here restores rather than deactivates.</p>
-     *
-     * @return how many theme files were re-read and accepted
+     * @return how many theme files were read and accepted
      */
     public int reloadFromDisk() {
         int reloaded = ThemeRegistry.reloadAll();
-        build(() -> {
-            // NEVER deactivate on a null. A theme whose file was deleted or is momentarily unreadable keeps
-            // its registry entry, so null here means the id itself is gone -- and dropping to the unthemed
-            // base mid-edit blanks the look and reads as the reload being broken.
-            if (activeTheme != null) {
-                UiTheme reread = ThemeRegistry.get(activeTheme.id());
-                if (reread != null) activeTheme = reread;
-            }
-            if (activeScheme != null) {
-                UiTheme reread = ThemeRegistry.get(activeScheme.id());
-                if (reread != null) activeScheme = reread;
-            }
-            baseTable = null;
-            apply();
-        });
+        reread(true);
         return reloaded;
     }
 
-    private void apply() {
-        List<UiTheme> chain = inheritanceChain(activeTheme);
+    /**
+     * Re-reads one theme or scheme file and shows it where it is in use: what saving the file does in a dev run.
+     *
+     * <pre>{@code
+     * UiThemeManager.getInstance().reload("mymod:ui/themes/midnight.css");
+     * }</pre>
+     *
+     * @return whether it was read and accepted; false for a file that is no registered theme's
+     */
+    public boolean reload(String assetId) {
+        boolean base = BASE_TABLE.equals(assetId);
+        if (!base && !ThemeRegistry.reload(assetId)) return false;
+        reread(base);
+        return true;
+    }
 
-        // Merge order (later wins): base ← root ancestor ← … ← theme ← scheme ← the user's own
-        // overrides (plan/style-overhaul.md §3.3). With NOTHING active the table stays empty — pristine
-        // sheets on their fallbacks, not a half-bound base.
-        LinkedHashMap<String, String> merged = new LinkedHashMap<>();
-        boolean anything = !chain.isEmpty() || activeScheme != null || !overrides.isEmpty();
-        if (anything) merged.putAll(baseTable());
+    /** Takes the registry, the player's choices and, for {@code base}, the base table as they are now. */
+    private void reread(boolean base) {
+        build(() -> {
+            if (base && baseTable != null) baseTable = readBaseTable(baseTable);
+            theme.reread();
+            scheme.reread();
+            if (following != null) {
+                Preferences chosen = Preferences.PUBLISHED.latest().value();
+                theme.restore(chosen.theme());
+                scheme.restore(chosen.scheme());
+                overrides = Map.copyOf(chosen.tokenOverrides());
+            }
+            apply();
+        });
+    }
+
+    /** Publishes the next generation, unless it would be the last one again. */
+    private void apply() {
+        // With nothing active the table stays empty: the sheets on their fallbacks, not a half-bound base.
+        boolean anything = theme.active != null || scheme.active != null || !overrides.isEmpty();
+        UiTheme activeTheme = theme.active;
+        UiTheme activeScheme = scheme.active;
+        Inputs inputs = new Inputs(anything ? baseTable() : Map.of(), inheritanceChain(activeTheme), activeScheme,
+                overrides);
+        if (inputs.equals(applied)) return;
+        List<UiTheme> chain = inputs.chain().links();
+        if (inputs.chain().problem() != null) CrystalGuiCore.LOGGER.warn("UiThemeManager: {}", inputs.chain().problem());
+
+        // Merge order (later wins): base ← root ancestor ← … ← theme ← scheme ← the user's own overrides
+        LinkedHashMap<String, String> merged = new LinkedHashMap<>(inputs.base());
         for (UiTheme link : chain) merged.putAll(link.variables());
         if (activeScheme != null) merged.putAll(activeScheme.variables());
         merged.putAll(overrides);
@@ -261,16 +346,17 @@ public final class UiThemeManager {
         // the single parse instead of needing rules renumbered by hand.
         StringBuilder themeCss = new StringBuilder();
         for (UiTheme link : chain) themeCss.append(link.source()).append('\n');
-        StyleSheet theme = StyleSheet.parse(themeCss.toString(), table);
-        StyleSheet scheme = StyleSheet.parse(activeScheme == null ? "" : activeScheme.source(), table);
+        StyleSheet themeRules = StyleSheet.parse(themeCss.toString(), table);
+        StyleSheet schemeRules = StyleSheet.parse(activeScheme == null ? "" : activeScheme.source(), table);
         // The file-type icons are DRAWINGS, not tinted glyphs: a filled multi-colour shape cannot be recoloured
         // for the opposite ground, so the set follows the theme's declared kind. Unthemed keeps the dark set.
         boolean light = activeTheme != null && activeTheme.kind() == UiTheme.Kind.LIGHT;
 
         String themeId = activeTheme == null ? null : activeTheme.id();
         String schemeId = activeScheme == null ? null : activeScheme.id();
-        StyleContext next = new StyleContext(table, theme, scheme, themeId, schemeId, light).prepared();
+        StyleContext next = new StyleContext(table, themeRules, schemeRules, themeId, schemeId, light).prepared();
         StyleContext.PUBLISHED.update(old -> next);
+        applied = inputs;
 
         // ONE LINE PER SWAP: a swap has several parts that can each be fine while the screen does not change
         // (the theme resolved to nothing, the table came out empty, a sheet parsed to no rules), and from
@@ -278,25 +364,27 @@ public final class UiThemeManager {
         // resource manager and a swap that works in the harness can do nothing.
         CrystalGuiCore.LOGGER.info("theme swap: theme={} scheme={} vars={} themeRules={} schemeRules={}",
                 themeId, schemeId, merged.size(),
-                theme.getRules().size(), scheme.getRules().size());
-
+                themeRules.getRules().size(), schemeRules.getRules().size());
     }
 
     /** The component-token derivation table, {@code themes/base.css} — loaded once, lazily. Sits
      * UNDER every theme in the merge, which is what makes a theme a delta rather than a
      * restatement. Missing (a stripped-down consumer) degrades to empty: every engine sheet
      * carries fallbacks, so nothing breaks — themes just lose the derived defaults. */
-    private static volatile Map<String, String> baseTable;
+    @Nullable
+    private Map<String, String> baseTable;
 
-    private static Map<String, String> baseTable() {
-        if (baseTable == null) {
-            String css = CgIO.loadSource("crystalgui:ui/themes/base.css");
-            baseTable = css == null ? Map.of() : Map.copyOf(StyleSheet.variablesOf(css));
-            if (css == null) {
-                CrystalGuiCore.LOGGER.warn("UiThemeManager: themes/base.css not found — component-token derivations unavailable");
-            }
-        }
+    private Map<String, String> baseTable() {
+        if (baseTable == null) baseTable = readBaseTable(Map.of());
         return baseTable;
+    }
+
+    private static Map<String, String> readBaseTable(Map<String, String> otherwise) {
+        String css = CgIO.loadSource(BASE_TABLE);
+        if (css != null) return Map.copyOf(StyleSheet.variablesOf(css));
+        CrystalGuiCore.LOGGER.warn("UiThemeManager: themes/base.css not found — {}", otherwise.isEmpty()
+                ? "component-token derivations unavailable" : "keeping the derivations already loaded");
+        return otherwise;
     }
 
     /**
@@ -304,33 +392,31 @@ public final class UiThemeManager {
      * still applies); a cycle warns and stops at the repeat. Cross-role extension is refused the
      * same way — a theme extending a scheme is a wiring mistake, not a feature.
      */
-    private static List<UiTheme> inheritanceChain(@Nullable UiTheme leaf) {
-        if (leaf == null) return List.of();
-        ArrayDeque<UiTheme> chain = new ArrayDeque<>();
+    private static Chain inheritanceChain(@Nullable UiTheme leaf) {
+        ArrayDeque<UiTheme> links = new ArrayDeque<>();
         Set<String> seen = new HashSet<>();
         UiTheme current = leaf;
+        String problem = null;
         while (current != null) {
             if (!seen.add(current.id())) {
-                CrystalGuiCore.LOGGER.warn("UiThemeManager: '@extends' cycle at '{}' — stopping the chain there",
-                        current.id());
+                problem = "'@extends' cycle at '" + current.id() + "' — stopping the chain there";
                 break;
             }
-            chain.addFirst(current);
+            links.addFirst(current);
             String parentId = current.parentId();
             if (parentId == null) break;
             UiTheme parent = ThemeRegistry.get(parentId);
             if (parent == null) {
-                CrystalGuiCore.LOGGER.warn("UiThemeManager: '{}' extends unregistered '{}' — treating it as a root",
-                        current.id(), parentId);
+                problem = "'" + current.id() + "' extends unregistered '" + parentId + "' — treating it as a root";
                 break;
             }
             if (parent.role() != leaf.role()) {
-                CrystalGuiCore.LOGGER.warn("UiThemeManager: '{}' extends '{}' across roles ({} vs {}) — refusing the parent",
-                        current.id(), parentId, leaf.role(), parent.role());
+                problem = "'" + current.id() + "' extends '" + parentId + "' across roles (" + parent.role() + " vs "
+                        + leaf.role() + ") — refusing the parent";
                 break;
             }
             current = parent;
         }
-        return new ArrayList<>(chain);
+        return new Chain(new ArrayList<>(links), problem);
     }
 }
