@@ -1,12 +1,13 @@
-# The pictures in docs/css/reference/effects-and-movement.md, in order.
-#   python tools/studio/studio.py take css/reference/effects-and-movement
-#   python tools/studio/studio.py prove css/reference/effects-and-movement     tests the page's words, with proof.py
+# The pictures in docs/css/reference/filters-and-effects.md. The page starts with opacity and filter,
+# whose pictures are after backdrop-filter's.
+#   python tools/studio/studio.py take css/reference/filters-and-effects
+#   python tools/studio/studio.py prove css/reference/filters-and-effects     tests the page's words, with proof.py
 #
 # Each panel's label is its exact CSS, and the presets are quoted from the page. The page shows each `[setups]` rule too,
 # because a reader needs it for the same result. The rest only arranges the picture.
 
-page = "docs/css/reference/effects-and-movement.md"
-images = "docs/css/img/effects-and-movement"
+page = "docs/css/reference/filters-and-effects.md"
+images = "docs/css/img/filters-and-effects"
 examples = []
 
 # Glass: a card in front of a picture of the rotunda scene
@@ -42,42 +43,27 @@ see-through = """
     background: #2b2118;
 }
 """
-moved = """
+filtered = """
 .card {
-    width: 76px;
-    height: 48px;
+    width: 130px;
+    height: 92px;
+    padding: 6px;
+    gap: 2px;
+    align-items: center;
+    border-radius: 10px;
+    color: #ffffff;
+    background: #2b2118;
+}
+"""
+half = """
+.card {
+    width: 120px;
+    height: 70px;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    color: #2b1d0c;
-    background: #d9a93f;
-}
-"""
-moving = """
-.card {
-    width: 36px;
-    height: 24px;
-    border-radius: 6px;
-    background: #d9a93f;
-    transform: translateX(0);
-}
-
-.track:hover .card {
-    transform: translateX(220px);
-}
-"""
-recoloured = """
-.card {
-    width: 36px;
-    height: 24px;
-    border-radius: 6px;
-    background: #d9a93f;
-    transform: translateX(0);
-}
-
-.track:hover .card {
-    background: #3f8fd9;
-    transform: translateX(220px);
+    border-radius: 10px;
+    color: #ffffff;
+    background: #2b211899;
 }
 """
 
@@ -308,132 +294,157 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 setup = "see-through"
 panel = [{ css = "opacity: 0.6;" }, { css = "background: #2b211899;" }]
 
-# ── transform: an outline stays in the card's original place ──────────────────────────────────────────────────────────
+# ── filter: the whole card is changed, its picture and word too ─────────────────────────────────────────────────────────
 
 [[picture]]
-name = "transform"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "place", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }, { class = "original" }] }] }] }
+name = "filter"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.original { position: absolute; left: 0; top: 0; width: 76px; height: 48px; border-radius: 8px; outline: 1px #ffffff; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
 """
-setup = "moved"
+setup = "filtered"
+panel = [{ css = "filter: none;" }, { css = "filter:\n  grayscale(1)\n  brightness(0.6);" }]
+
+[[picture]]
+name = "filter-or-backdrop-filter"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+setup = "half"
+panel = [{ css = "filter: blur(1.5px);" }, { css = "backdrop-filter:\n  blur(1.5px);" }]
+
+[[picture]]
+name = "filter-blur"
+like = "filter"
 panel = [
-    { css = "transform: none;" },
-    { css = "transform:\n  translate(0, -4px);" },
-    { css = "transform:\n  translate(0, -4px)\n  rotate(3deg);" },
+    { css = "filter:\n  blur(0);" },
+    { css = "filter:\n  blur(1px);" },
+    { css = "filter:\n  blur(2px);" },
+    { css = "filter:\n  blur(4px);" },
 ]
 
 [[picture]]
-name = "translate"
-like = "transform"
+name = "filter-brightness"
+like = "filter"
 panel = [
-    { css = "transform:\n  translate(30px, -20px);" },
-    { css = "transform:\n  translateX(100%);" },
-    { css = "transform:\n  translateY(-30px);" },
+    { css = "filter:\n  brightness(0);" },
+    { css = "filter:\n  brightness(0.6);" },
+    { css = "filter:\n  brightness(1);" },
+    { css = "filter:\n  brightness(1.5);" },
 ]
 
 [[picture]]
-name = "scale"
-like = "transform"
+name = "filter-contrast"
+like = "filter"
 panel = [
-    { css = "transform: scale(0.6);" },
-    { css = "transform: scale(1.5);" },
-    { css = "transform: scaleX(1.5);" },
-    { css = "transform: scaleY(1.5);" },
-    { css = "transform: scale(-1, 1);" },
-    { css = "transform: scale(1, -1);" },
-]
-columns = 3
-
-[[picture]]
-name = "rotate"
-like = "transform"
-panel = [
-    { css = "transform: rotate(45deg);" },
-    { css = "transform: rotate(-15deg);" },
-    { css = "transform: rotate(0.5turn);" },
+    { css = "filter:\n  contrast(0);" },
+    { css = "filter:\n  contrast(0.5);" },
+    { css = "filter:\n  contrast(1);" },
+    { css = "filter:\n  contrast(1.5);" },
 ]
 
 [[picture]]
-name = "skew"
-like = "transform"
+name = "filter-saturate"
+like = "filter"
 panel = [
-    { css = "transform: skewX(20deg);" },
-    { css = "transform: skewY(20deg);" },
-    { css = "transform:\n  skew(20deg, 10deg);" },
+    { css = "filter:\n  saturate(0);" },
+    { css = "filter:\n  saturate(1);" },
+    { css = "filter:\n  saturate(1.5);" },
+    { css = "filter:\n  saturate(3);" },
 ]
 
 [[picture]]
-name = "transform-order"
-like = "transform"
+name = "filter-grayscale"
+like = "filter"
 panel = [
-    { css = "transform:\n  translate(20px)\n  scale(2);" },
-    { css = "transform:\n  scale(2)\n  translate(20px);" },
-    { css = "transform:\n  rotate(90deg)\n  translate(20px);" },
+    { css = "filter:\n  grayscale(0);" },
+    { css = "filter:\n  grayscale(0.5);" },
+    { css = "filter:\n  grayscale(1);" },
 ]
 
 [[picture]]
-name = "transform-origin"
-like = "transform"
+name = "filter-sepia"
+like = "filter"
 panel = [
-    { css = "transform: rotate(30deg);\ntransform-origin: center;" },
-    { css = "transform: rotate(30deg);\ntransform-origin: top left;" },
-    { css = "transform: rotate(30deg);\ntransform-origin: 20px 100%;" },
+    { css = "filter:\n  sepia(0);" },
+    { css = "filter:\n  sepia(0.6);" },
+    { css = "filter:\n  sepia(1);" },
 ]
 
-# ── transition: every panel starts at the same moment ─────────────────────────────────────────────────────────────────
-
 [[picture]]
-name = "transition"
-stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
-"""
-setup = "moving"
-crop = ".track"
-columns = 1
-panel = [{ css = "transition: none;" }, { css = "transition: transform 1s;" }]
-clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
-
-[[picture]]
-name = "transition-property"
-like = "transition"
-setup = "recoloured"
+name = "filter-invert"
+like = "filter"
 panel = [
-    { css = "transition: transform 1s;" },
-    { css = "transition: background 1s;" },
-    { css = "transition: all 1s;" },
+    { css = "filter:\n  invert(0);" },
+    { css = "filter:\n  invert(0.5);" },
+    { css = "filter:\n  invert(1);" },
 ]
-clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
 
 [[picture]]
-name = "transition-time"
-like = "transition"
-panel = [{ css = "transition: transform 0.3s;" }, { css = "transition: transform 1s;" }, { css = "transition: transform 2s;" }]
-clip = { seconds = 3.0, fps = 30, start = [["point", ".track"]] }
-
-[[picture]]
-name = "transition-delay"
-like = "transition"
+name = "filter-hue-rotate"
+like = "filter"
 panel = [
-    { css = "transition: transform 1s;" },
-    { css = "transition: transform 1s 0.5s;" },
-    { css = "transition: transform 1s -0.5s;" },
+    { css = "filter:\n  hue-rotate(0);" },
+    { css = "filter:\n  hue-rotate(90deg);" },
+    { css = "filter:\n  hue-rotate(180deg);" },
+    { css = "filter:\n  hue-rotate(270deg);" },
 ]
-clip = { seconds = 2.5, fps = 30, start = [["point", ".track"]] }
 
 [[picture]]
-name = "transition-easing"
-like = "transition"
+name = "filter-opacity"
+like = "filter"
 panel = [
-    { css = "transition:\n  transform 1s linear;" },
-    { css = "transition:\n  transform 1s ease;" },
-    { css = "transition:\n  transform 1s ease-in;" },
-    { css = "transition:\n  transform 1s ease-out;" },
-    { css = "transition:\n  transform 1s ease-in-out;" },
-    { css = "transition: transform 1s\n  cubic-bezier(0.34, 1.56, 0.64, 1);" },
+    { css = "filter:\n  opacity(1);" },
+    { css = "filter:\n  opacity(0.6);" },
+    { css = "filter:\n  opacity(0.3);" },
 ]
-clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "drop-shadow"
+like = "filter"
+panel = [
+    { css = "filter: drop-shadow(\n  8px 0 #c9482b);" },
+    { css = "filter: drop-shadow(\n  0 8px #c9482b);" },
+    { css = "filter: drop-shadow(\n  -8px -8px #c9482b);" },
+]
+
+[[picture]]
+name = "drop-shadow-blur"
+like = "filter"
+panel = [
+    { css = "filter: drop-shadow(\n  0 8px #000000);" },
+    { css = "filter: drop-shadow(\n  0 8px 3px #000000);" },
+    { css = "filter: drop-shadow(\n  0 8px 8px #000000);" },
+]
+
+[[picture]]
+name = "drop-shadow-shape"
+like = "filter"
+panel = [
+    { css = "background: #2b2118;\nfilter: drop-shadow(\n  3px 3px 0 #8c2f1a);" },
+    { css = "background: none;\nfilter: drop-shadow(\n  3px 3px 0 #8c2f1a);" },
+]
+
+[[picture]]
+name = "drop-shadow-or-text-shadow"
+like = "filter"
+panel = [
+    { css = "text-shadow:\n  2px 2px 0 #c9482b;" },
+    { css = "filter: drop-shadow(\n  2px 2px 0 #c9482b);" },
+]
+
+[[picture]]
+name = "drop-shadow-twice"
+like = "filter"
+panel = [
+    { css = "filter:\n  drop-shadow(\n    8px 0 #c9482b);" },
+    { css = "filter:\n  drop-shadow(\n    8px 0 #c9482b)\n  drop-shadow(\n    0 8px #3f8fd9);" },
+]
+
+[[picture]]
+name = "filter-order"
+like = "filter"
+panel = [
+    { css = "filter:\n  grayscale(1)\n  sepia(1);" },
+    { css = "filter:\n  sepia(1)\n  grayscale(1);" },
+]

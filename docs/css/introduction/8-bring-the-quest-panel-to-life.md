@@ -130,7 +130,7 @@ gold would change back all at once.
 
 A button feels better when it reacts quickly, so change `1s` back to `0.2s`, and save. Point at the button again. The
 change is quicker now, but it's still smooth. That's all we need to know about transitions for now. The
-[`transition` entry](../reference/effects-and-movement.md#transition) lists every kind of easing, and
+[`transition` entry](../reference/motion-and-transitions.md#transition) lists every kind of easing, and
 [Use transitions to make style changes smooth](../styling/smooth-style-changes-with-transitions.md) has more about
 using transitions.
 
