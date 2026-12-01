@@ -182,8 +182,7 @@ between the line and the button, and nothing else moves.
   `.card` rule use the same name.
 - **The circle is an oval:** check that `.item` has the same `width` and `height`.
 - **The line around Claim is inside the button:** that's CrystalGUI's own outline. Check the spelling of
-  `#claim:focus-visible`. If the state is wrong, the log has a message that starts with
-  `Dropping the rule for '#claim`.
+  `#claim:focus-visible`. If the state is wrong, the log has a message that includes `Dropping the rule for '#claim`.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 

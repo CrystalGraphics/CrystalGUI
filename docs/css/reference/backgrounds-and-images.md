@@ -332,8 +332,8 @@ first:
 - **At the moment, icons don't use the element's [`color`](text-and-fonts.md#color) in a background.** Parts that use
   `currentColor` are white, unless you choose a colour in `icon()` or with [`background-tint`](#background-tint). In
   [`overlay`](overlays-and-masks.md#overlay), an icon with no colour of its own does use the element's `color`.
-- **If CrystalGUI can't find the file, or can't draw it,** it skips the whole line. The log has a message like
-  `Stylesheet declaration 'background-image: icon("mymod:sord")' failed to parse — skipping`. <!-- wrong -->
+- **If CrystalGUI can't find the file, or can't draw it,** it skips the whole line. The log has the same message as for
+  any other value it can't use, which is explained at the end of [`background-image`](#background-image).
 
 ### shape()
 
@@ -434,9 +434,9 @@ border and the contents.
   and `paint()`. Those can be drawn past the round corners.
 - **The border is drawn in front of the images, so a thick border hides their edges.** At the moment, a see-through
   border can hide them too. The [`border`](borders-and-corners.md#border) entry says what you see instead.
-- **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that starts with
-  `Stylesheet declaration`, and ends with `failed to parse — skipping`. `url()` doesn't work here, so use
-  [`image()`](#image).
+- **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
+  `which the property does not take — skipping declaration`. It starts with the stylesheet's name and the number of the
+  line where the rule starts, such as `mymod:quests:12`. `url()` doesn't work here, so use [`image()`](#image).
 - **[`background`](#background) sets the images too**, so put `background-image` below it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
