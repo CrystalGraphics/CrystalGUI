@@ -1,0 +1,18 @@
+{
+ "answer-red-strip": {
+  "inputs": "a7ebd0b78c07d5b5",
+  "file": "f6279018a1370b2f"
+ },
+ "gold-text": {
+  "inputs": "1d9e5c9a951adc13",
+  "file": "d7654a4d6117b77d"
+ },
+ "golden-button": {
+  "inputs": "3250d75145096c4f",
+  "file": "c6138ccd9eaac400"
+ },
+ "panel-background": {
+  "inputs": "dd43c262026b5fb1",
+  "file": "9d273ee66c42cda3"
+ }
+}

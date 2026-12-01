@@ -1,7 +1,7 @@
 # Wolf quest, after *Put the quest panel on the screen*
 
 This is the whole mod as it should be at the end of [Put the quest panel on the
-screen](../../../docs/css/introduction/put-the-quest-panel-on-the-screen.md).
+screen](../../../docs/css/introduction/2-put-the-quest-panel-on-the-screen.md).
 
 All the Java is here, and the stylesheet only has a comment in it, so the panel is plain.
 

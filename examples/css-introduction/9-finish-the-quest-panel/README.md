@@ -1,7 +1,7 @@
 # Wolf quest, after *Finish the quest panel, then make it yours*
 
 This is the whole mod as it should be at the end of [Finish the quest panel, then make it
-yours](../../../docs/css/introduction/finish-the-quest-panel.md).
+yours](../../../docs/css/introduction/9-finish-the-quest-panel.md).
 
 This is the finished quest panel, with round corners. It starts from
 [`8-bring-the-quest-panel-to-life`](../8-bring-the-quest-panel-to-life/), and only `quest.css` is different.

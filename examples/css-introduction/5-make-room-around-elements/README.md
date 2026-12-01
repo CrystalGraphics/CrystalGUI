@@ -1,7 +1,7 @@
 # Wolf quest, after *Make room around elements*
 
 This is the whole mod as it should be at the end of [Make room around
-elements](../../../docs/css/introduction/make-room-around-elements.md).
+elements](../../../docs/css/introduction/5-make-room-around-elements.md).
 
 The panel has padding and a gold border, and it's in the middle of its window. It starts from
 [`4-choose-colours-and-sizes`](../4-choose-colours-and-sizes/), and only `quest.css` is different.

@@ -1,7 +1,7 @@
 # Wolf quest, after *Bring the quest panel to life*
 
 This is the whole mod as it should be at the end of [Bring the quest panel to
-life](../../../docs/css/introduction/bring-the-quest-panel-to-life.md).
+life](../../../docs/css/introduction/8-bring-the-quest-panel-to-life.md).
 
 The panel reacts to the mouse and the keyboard, and the button's colour changes smoothly. It starts from
 [`7-make-your-rules-work-together`](../7-make-your-rules-work-together/), and only `quest.css` is different.

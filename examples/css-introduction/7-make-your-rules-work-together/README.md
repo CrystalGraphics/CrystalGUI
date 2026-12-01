@@ -1,7 +1,7 @@
 # Wolf quest, after *Make your rules work together*
 
 This is the whole mod as it should be at the end of [Make your rules work
-together](../../../docs/css/introduction/make-your-rules-work-together.md).
+together](../../../docs/css/introduction/7-make-your-rules-work-together.md).
 
 The title is gold, *Reward* is light brown and *Emeralds* is green. The details get their cream colour from the panel.
 It starts from [`6-arrange-elements-in-rows-and-columns`](../6-arrange-elements-in-rows-and-columns/), and only

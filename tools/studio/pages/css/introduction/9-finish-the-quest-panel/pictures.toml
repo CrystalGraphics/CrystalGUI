@@ -1,0 +1,101 @@
+# The pictures in docs/css/introduction/9-finish-the-quest-panel.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/9-finish-the-quest-panel
+#   python tools/studio/studio.py prove css/introduction/9-finish-the-quest-panel     tests the page's words, with proof.py
+#
+# Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
+
+page = "docs/css/introduction/9-finish-the-quest-panel.md"
+images = "docs/css/img/introduction/9-finish-the-quest-panel"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[lesson]
+mod = "examples/css-introduction/9-finish-the-quest-panel"
+after = "examples/css-introduction/8-bring-the-quest-panel-to-life"
+answers = "examples/css-introduction/try-it-yourself/9-finish-the-quest-panel"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# The panel is finished, so the example's stylesheet has to match too
+last = true
+answers_at_end = true
+
+[[picture]]
+name = "design-frozen"
+answer = "Frozen"
+
+[[picture]]
+name = "design-frozen-hovered"
+answer = "Frozen"
+do = [["point", "#accept", 88, 25]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-frozen-pressed"
+answer = "Frozen"
+do = [["press", "#accept", 88, 25]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-frozen-focused"
+answer = "Frozen"
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-royal"
+answer = "Royal"
+
+[[picture]]
+name = "design-royal-hovered"
+answer = "Royal"
+do = [["point", "#accept", 79, 21]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-royal-pressed"
+answer = "Royal"
+do = [["press", "#accept", 79, 21]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-royal-focused"
+answer = "Royal"
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-nether"
+answer = "Nether"
+
+[[picture]]
+name = "design-nether-hovered"
+answer = "Nether"
+do = [["point", "#accept", 230, 22]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-nether-pressed"
+answer = "Nether"
+do = [["press", "#accept", 230, 22]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-nether-focused"
+answer = "Nether"
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 6

@@ -1,0 +1,31 @@
+{
+ "button": {
+  "inputs": "e02067c298334b98",
+  "file": "83527815144a73e9"
+ },
+ "itemview": {
+  "inputs": "075104aa35c1566e",
+  "file": "c343ce0b1f366e27"
+ },
+ "panel-map": {
+  "inputs": "f192b735a2cfb613",
+  "file": "39a8cd247e4401d0"
+ },
+ "slider": {
+  "inputs": "b9bd413bded46334",
+  "file": "2282ade31f68a421"
+ },
+ "start-menu": {
+  "inputs": "2d352b55066316b1",
+  "file": "c5b87c901c6cda60",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "switch": {
+  "inputs": "5698c9c80f53bbe7",
+  "file": "3c03d752159d5ba9"
+ },
+ "uitext": {
+  "inputs": "362dbdc035c1fa4d",
+  "file": "4ded8f13476843c4"
+ }
+}

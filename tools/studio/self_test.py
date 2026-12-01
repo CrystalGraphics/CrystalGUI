@@ -11,7 +11,7 @@ from PIL import Image
 import compose
 
 # Whose app and scene these use
-PAGE = "css/introduction/finish-the-quest-panel"
+PAGE = "css/introduction/9-finish-the-quest-panel"
 
 WALL = "10 -60 -14 -10 -40 -14"
 OVER, AWAY, TAB = ["point", "#accept"], ["away"], ["key", "tab"]

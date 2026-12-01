@@ -18,15 +18,15 @@ pages/css/styling/frosted-glass/
 
 | Page | Its folder |
 |---|---|
-| Introduction to CSS, the first of nine pages | [`pages/css/introduction/README/`](pages/css/introduction/README/) |
-| Put the quest panel on the screen | [`pages/css/introduction/put-the-quest-panel-on-the-screen/`](pages/css/introduction/put-the-quest-panel-on-the-screen/) |
-| Write your first rules | [`pages/css/introduction/write-your-first-rules/`](pages/css/introduction/write-your-first-rules/) |
-| Choose colours and sizes | [`pages/css/introduction/choose-colours-and-sizes/`](pages/css/introduction/choose-colours-and-sizes/) |
-| Make room around elements | [`pages/css/introduction/make-room-around-elements/`](pages/css/introduction/make-room-around-elements/) |
-| Arrange elements in rows and columns | [`pages/css/introduction/arrange-elements-in-rows-and-columns/`](pages/css/introduction/arrange-elements-in-rows-and-columns/) |
-| Make your rules work together | [`pages/css/introduction/make-your-rules-work-together/`](pages/css/introduction/make-your-rules-work-together/) |
-| Bring the quest panel to life | [`pages/css/introduction/bring-the-quest-panel-to-life/`](pages/css/introduction/bring-the-quest-panel-to-life/) |
-| Finish the quest panel, then make it yours | [`pages/css/introduction/finish-the-quest-panel/`](pages/css/introduction/finish-the-quest-panel/) |
+| Introduction to CSS, the first of nine pages | [`pages/css/introduction/1-introduction-to-css/`](pages/css/introduction/1-introduction-to-css/) |
+| Put the quest panel on the screen | [`pages/css/introduction/2-put-the-quest-panel-on-the-screen/`](pages/css/introduction/2-put-the-quest-panel-on-the-screen/) |
+| Write your first rules | [`pages/css/introduction/3-write-your-first-rules/`](pages/css/introduction/3-write-your-first-rules/) |
+| Choose colours and sizes | [`pages/css/introduction/4-choose-colours-and-sizes/`](pages/css/introduction/4-choose-colours-and-sizes/) |
+| Make room around elements | [`pages/css/introduction/5-make-room-around-elements/`](pages/css/introduction/5-make-room-around-elements/) |
+| Arrange elements in rows and columns | [`pages/css/introduction/6-arrange-elements-in-rows-and-columns/`](pages/css/introduction/6-arrange-elements-in-rows-and-columns/) |
+| Make your rules work together | [`pages/css/introduction/7-make-your-rules-work-together/`](pages/css/introduction/7-make-your-rules-work-together/) |
+| Bring the quest panel to life | [`pages/css/introduction/8-bring-the-quest-panel-to-life/`](pages/css/introduction/8-bring-the-quest-panel-to-life/) |
+| Finish the quest panel, then make it yours | [`pages/css/introduction/9-finish-the-quest-panel/`](pages/css/introduction/9-finish-the-quest-panel/) |
 | Make frosted glass | [`pages/css/styling/frosted-glass/`](pages/css/styling/frosted-glass/) |
 | Effects and movement | [`pages/css/reference/effects-and-movement/`](pages/css/reference/effects-and-movement/) |
 
@@ -310,7 +310,7 @@ def claims(p):
 - **Test each mistake the page warns about**, by making it. That's how wrong hints are found.
 - **Make sure a new claim can fail**, by making it wrong once.
 
-[*Bring the quest panel to life*](pages/css/introduction/bring-the-quest-panel-to-life/proof.py) has a whole example. **`prove studio` tests the studio itself**, with
+[*Bring the quest panel to life*](pages/css/introduction/8-bring-the-quest-panel-to-life/proof.py) has a whole example. **`prove studio` tests the studio itself**, with
 [`self_test.py`](self_test.py): it
 breaks each check on purpose, and each one has to catch it. Run it after changing the studio. Some of its checks wait for
 a time limit, so it's slower.
