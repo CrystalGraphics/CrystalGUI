@@ -1,22 +1,20 @@
 ---
-title: Units, colours and shorthands
-description: Every way to write a size, number, angle, time or colour in CSS, and how one property can set several others.
-sidebar_position: 13
+title: Units and colours
+description: Every way to write a size, number, angle, time or colour in CSS, and all 148 colour names.
+sidebar_position: 14
 kind: reference
 ---
 
-# Units, colours and shorthands
+# Units and colours
 
 Many CSS values are numbers or colours. A number can have a **unit** straight after it, such as the `px` in `20px`. The
-unit says how the number is measured. Colours can be names, such as `gold`, or codes, such as `#d9a93f`. A **shorthand**
-is one property that sets several other properties. For example, `padding` sets the padding on all four sides.
+unit says how the number is measured. Colours can be names, such as `gold`, or codes, such as `#d9a93f`.
 
 | What you want to write | Examples |
 |---|---|
 | [A length](#lengths) | `20px`, `50%`, `1.5em` |
 | [A number, an angle, a time or a share of space](#numbers-angles-times-and-shares) | `0.5`, `45deg`, `200ms`, `1fr` |
 | [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)` |
-| [Several properties at once](#shorthands) | `padding: 8px 16px` |
 
 Each property's entry says which of these it accepts, and lists any words you can use, such as `center`. In the
 examples, `.panel` is an element that holds other elements, and `.title` is some text.
@@ -26,11 +24,12 @@ examples, `.panel` is an element that holds other elements, and `.title` is some
   is `fr`, which has to be lowercase.
 - **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`.
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
-  four sides or corners at once, it can [skip only some of them](#one-to-four-values). For most properties, the log has
-  a message like `Stylesheet declaration 'width: 400' failed to parse — skipping`. <!-- wrong -->
+  four sides or corners at once, it can [skip only some of them](shorthands.md#one-to-four-values). For most properties,
+  the log has a message like `Stylesheet declaration 'width: 400' failed to parse — skipping`. <!-- wrong -->
 
-To give a value a name and use it in several places, see
-[Reuse colours and sizes](../styling/reuse-colours-and-sizes.md).
+To set several properties in one line, such as the padding on all four sides, see
+[Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
+[Use CSS variables to reuse colours and sizes](../styling/reuse-colours-and-sizes-with-variables.md).
 
 ## Lengths
 
@@ -205,163 +204,158 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 
 Other properties don't. For example, you can't use it in `color` or `background`.
 
-## Shorthands
-
-A **shorthand** sets several properties at once. For example, this sets the width, style and colour of the border on all
-four sides:
-
-```css
-.panel {
-    border: 2px solid gold;
-}
-```
-
-**A shorthand sets all of its properties, even if you leave some of their values out.** Its entry says what it uses for
-the ones you leave out. To make one side or part different, **put its property below the shorthand**:
-
-```css
-.panel {
-    border: 2px solid gold;
-    border-left-width: 6px;
-}
-```
-
-The left border is `6px` wide, and the others are `2px`. If `border-left-width` came first, `border` would replace it,
-and all four would be `2px`.
-
-You can also use a shorthand's name in [`transition`](effects-and-movement.md#transition). It includes all the
-properties that the shorthand sets.
-
-### One to four values
-
-With `margin`, `padding`, `border-width`, `border-style`, `border-color` and `outline-offset`, you can set all four
-sides with one to four values. **They start at the top and go clockwise:**
-
-| What you write | Top | Right | Bottom | Left |
-|---|---|---|---|---|
-| `padding: 4px` | `4px` | `4px` | `4px` | `4px` |
-| `padding: 4px 8px` | `4px` | `8px` | `4px` | `8px` |
-| `padding: 4px 8px 12px` | `4px` | `8px` | `12px` | `8px` |
-| `padding: 4px 8px 12px 16px` | `4px` | `8px` | `12px` | `16px` |
-
-**Any side you leave out uses the value of the opposite side.** If there's only one value, all four sides use it.
-
-- **If CrystalGUI can't use one of the values, it only skips the sides that use that value.** The log names each side
-  separately, such as `padding-left`.
-- **If there are more than four values, CrystalGUI skips the whole shorthand.** For `padding`, the log has a message
-  that starts with `Unparseable 'padding' value`.
-
-**`border-radius` works in the same way, but with corners.** It starts at the top left and goes clockwise. Any corner
-you leave out uses the value of the opposite corner:
-
-| What you write | Top left | Top right | Bottom right | Bottom left |
-|---|---|---|---|---|
-| `border-radius: 4px` | `4px` | `4px` | `4px` | `4px` |
-| `border-radius: 4px 8px` | `4px` | `8px` | `4px` | `8px` |
-| `border-radius: 4px 8px 12px` | `4px` | `8px` | `12px` | `8px` |
-| `border-radius: 4px 8px 12px 16px` | `4px` | `8px` | `12px` | `16px` |
-
-To make the corners' curves wider than they are tall, or taller than they are wide, see the
-[`border-radius`](borders-and-corners.md#border-radius) entry.
-
-### One or two values
-
-These shorthands use one value, or two with a space between them:
-
-| Shorthand | The first value | The second value | With only one value |
-|---|---|---|---|
-| `margin-inline`, `padding-inline` | left | right | both use it |
-| `margin-block`, `padding-block` | top | bottom | both use it |
-| `overflow` | `overflow-x` (across) | `overflow-y` (down) | both use it |
-| A single corner, such as `border-top-left-radius` | how far its curve goes across | how far its curve goes down | both use it |
-| `text-offset` | how far across the text moves | how far down the text moves | the second one is `0` |
-
-[`gap`](flexbox.md#gap) also uses one or two values, but **it isn't a shorthand**, so it doesn't set `row-gap` or
-`column-gap`. If an element has `row-gap` as well as `gap`, its `row-gap` sets the space between rows, whichever one
-you write first. `column-gap` does the same for the space between columns.
-
-### Every shorthand
-
-Follow a shorthand's link for its values, and what it uses for any you leave out:
-
-| Shorthand | What it sets |
-|---|---|
-| [`margin`](spacing.md#margin) | `margin-top`, `margin-right`, `margin-bottom` and `margin-left` |
-| [`margin-inline`](spacing.md#margin-inline) | `margin-left` and `margin-right` |
-| [`margin-block`](spacing.md#margin-block) | `margin-top` and `margin-bottom` |
-| [`padding`](spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` |
-| [`padding-inline`](spacing.md#padding-inline) | `padding-left` and `padding-right` |
-| [`padding-block`](spacing.md#padding-block) | `padding-top` and `padding-bottom` |
-| [`border`](borders-and-corners.md#border) | the border's width, style and colour on all four sides |
-| [`border-top`](borders-and-corners.md#border-top), [`border-right`](borders-and-corners.md#border-right), [`border-bottom`](borders-and-corners.md#border-bottom), [`border-left`](borders-and-corners.md#border-left) | the border's width, style and colour on that side |
-| [`border-width`](borders-and-corners.md#border-width) | the border's width on each side, such as `border-top-width` |
-| [`border-style`](borders-and-corners.md#border-style) | the border's style on each side, such as `border-top-style` |
-| [`border-color`](borders-and-corners.md#border-color) | the border's colour on each side, such as `border-top-color` |
-| [`border-radius`](borders-and-corners.md#border-radius) | how round all four corners are |
-| [`border-top-left-radius`](borders-and-corners.md#border-top-left-radius), [`border-top-right-radius`](borders-and-corners.md#border-top-right-radius), [`border-bottom-right-radius`](borders-and-corners.md#border-bottom-right-radius), [`border-bottom-left-radius`](borders-and-corners.md#border-bottom-left-radius) | how far that corner's curve goes across and down |
-| [`outline`](borders-and-corners.md#outline) | `outline-width`, `outline-style` and `outline-color`, or the picture to use as the outline |
-| [`outline-offset`](borders-and-corners.md#outline-offset) | the space between the element and its outline on all four sides |
-| [`background`](backgrounds-and-images.md#background) | `background-image`, `background-color` and `background-tint` |
-| [`overflow`](scrolling-and-resizing.md#overflow) | `overflow-x` and `overflow-y` |
-| [`flex`](flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` |
-| [`transform-origin`](effects-and-movement.md#transform-origin) | the position, across and down, of the point that an element turns, resizes and slants around |
-| [`text-stroke`](text-effects.md#text-stroke) | `text-stroke-width` and `text-stroke-color` |
-| [`text-offset`](text-effects.md#text-offset) | how far across and down the text moves |
-
 ## Every colour name
 
-Here are all 148 names, in alphabetical order down each pair of columns. Each name makes the same colour as the hex
-colour beside it. If a name has *gray* in it, there's also one spelled with *grey*, and both make the same colour.
+Here are all 148 names, in alphabetical order. Each name makes the same colour as the hex colour beside it. If a name
+has *gray* in it, there's also one spelled with *grey*, and both make the same colour.
 
-| Name | Hex colour | Name | Hex colour | Name | Hex colour |
-|---|---|---|---|---|---|
-| `aliceblue` | `#f0f8ff` | `ghostwhite` | `#f8f8ff` | `navajowhite` | `#ffdead` |
-| `antiquewhite` | `#faebd7` | `gold` | `#ffd700` | `navy` | `#000080` |
-| `aqua` | `#00ffff` | `goldenrod` | `#daa520` | `oldlace` | `#fdf5e6` |
-| `aquamarine` | `#7fffd4` | `gray` | `#808080` | `olive` | `#808000` |
-| `azure` | `#f0ffff` | `green` | `#008000` | `olivedrab` | `#6b8e23` |
-| `beige` | `#f5f5dc` | `greenyellow` | `#adff2f` | `orange` | `#ffa500` |
-| `bisque` | `#ffe4c4` | `grey` | `#808080` | `orangered` | `#ff4500` |
-| `black` | `#000000` | `honeydew` | `#f0fff0` | `orchid` | `#da70d6` |
-| `blanchedalmond` | `#ffebcd` | `hotpink` | `#ff69b4` | `palegoldenrod` | `#eee8aa` |
-| `blue` | `#0000ff` | `indianred` | `#cd5c5c` | `palegreen` | `#98fb98` |
-| `blueviolet` | `#8a2be2` | `indigo` | `#4b0082` | `paleturquoise` | `#afeeee` |
-| `brown` | `#a52a2a` | `ivory` | `#fffff0` | `palevioletred` | `#db7093` |
-| `burlywood` | `#deb887` | `khaki` | `#f0e68c` | `papayawhip` | `#ffefd5` |
-| `cadetblue` | `#5f9ea0` | `lavender` | `#e6e6fa` | `peachpuff` | `#ffdab9` |
-| `chartreuse` | `#7fff00` | `lavenderblush` | `#fff0f5` | `peru` | `#cd853f` |
-| `chocolate` | `#d2691e` | `lawngreen` | `#7cfc00` | `pink` | `#ffc0cb` |
-| `coral` | `#ff7f50` | `lemonchiffon` | `#fffacd` | `plum` | `#dda0dd` |
-| `cornflowerblue` | `#6495ed` | `lightblue` | `#add8e6` | `powderblue` | `#b0e0e6` |
-| `cornsilk` | `#fff8dc` | `lightcoral` | `#f08080` | `purple` | `#800080` |
-| `crimson` | `#dc143c` | `lightcyan` | `#e0ffff` | `rebeccapurple` | `#663399` |
-| `cyan` | `#00ffff` | `lightgoldenrodyellow` | `#fafad2` | `red` | `#ff0000` |
-| `darkblue` | `#00008b` | `lightgray` | `#d3d3d3` | `rosybrown` | `#bc8f8f` |
-| `darkcyan` | `#008b8b` | `lightgreen` | `#90ee90` | `royalblue` | `#4169e1` |
-| `darkgoldenrod` | `#b8860b` | `lightgrey` | `#d3d3d3` | `saddlebrown` | `#8b4513` |
-| `darkgray` | `#a9a9a9` | `lightpink` | `#ffb6c1` | `salmon` | `#fa8072` |
-| `darkgreen` | `#006400` | `lightsalmon` | `#ffa07a` | `sandybrown` | `#f4a460` |
-| `darkgrey` | `#a9a9a9` | `lightseagreen` | `#20b2aa` | `seagreen` | `#2e8b57` |
-| `darkkhaki` | `#bdb76b` | `lightskyblue` | `#87cefa` | `seashell` | `#fff5ee` |
-| `darkmagenta` | `#8b008b` | `lightslategray` | `#778899` | `sienna` | `#a0522d` |
-| `darkolivegreen` | `#556b2f` | `lightslategrey` | `#778899` | `silver` | `#c0c0c0` |
-| `darkorange` | `#ff8c00` | `lightsteelblue` | `#b0c4de` | `skyblue` | `#87ceeb` |
-| `darkorchid` | `#9932cc` | `lightyellow` | `#ffffe0` | `slateblue` | `#6a5acd` |
-| `darkred` | `#8b0000` | `lime` | `#00ff00` | `slategray` | `#708090` |
-| `darksalmon` | `#e9967a` | `limegreen` | `#32cd32` | `slategrey` | `#708090` |
-| `darkseagreen` | `#8fbc8f` | `linen` | `#faf0e6` | `snow` | `#fffafa` |
-| `darkslateblue` | `#483d8b` | `magenta` | `#ff00ff` | `springgreen` | `#00ff7f` |
-| `darkslategray` | `#2f4f4f` | `maroon` | `#800000` | `steelblue` | `#4682b4` |
-| `darkslategrey` | `#2f4f4f` | `mediumaquamarine` | `#66cdaa` | `tan` | `#d2b48c` |
-| `darkturquoise` | `#00ced1` | `mediumblue` | `#0000cd` | `teal` | `#008080` |
-| `darkviolet` | `#9400d3` | `mediumorchid` | `#ba55d3` | `thistle` | `#d8bfd8` |
-| `deeppink` | `#ff1493` | `mediumpurple` | `#9370db` | `tomato` | `#ff6347` |
-| `deepskyblue` | `#00bfff` | `mediumseagreen` | `#3cb371` | `turquoise` | `#40e0d0` |
-| `dimgray` | `#696969` | `mediumslateblue` | `#7b68ee` | `violet` | `#ee82ee` |
-| `dimgrey` | `#696969` | `mediumspringgreen` | `#00fa9a` | `wheat` | `#f5deb3` |
-| `dodgerblue` | `#1e90ff` | `mediumturquoise` | `#48d1cc` | `white` | `#ffffff` |
-| `firebrick` | `#b22222` | `mediumvioletred` | `#c71585` | `whitesmoke` | `#f5f5f5` |
-| `floralwhite` | `#fffaf0` | `midnightblue` | `#191970` | `yellow` | `#ffff00` |
-| `forestgreen` | `#228b22` | `mintcream` | `#f5fffa` | `yellowgreen` | `#9acd32` |
-| `fuchsia` | `#ff00ff` | `mistyrose` | `#ffe4e1` |  |  |
-| `gainsboro` | `#dcdcdc` | `moccasin` | `#ffe4b5` |  |  |
+| Name | Hex colour |
+|---|---|
+| `aliceblue` | `#f0f8ff` |
+| `antiquewhite` | `#faebd7` |
+| `aqua` | `#00ffff` |
+| `aquamarine` | `#7fffd4` |
+| `azure` | `#f0ffff` |
+| `beige` | `#f5f5dc` |
+| `bisque` | `#ffe4c4` |
+| `black` | `#000000` |
+| `blanchedalmond` | `#ffebcd` |
+| `blue` | `#0000ff` |
+| `blueviolet` | `#8a2be2` |
+| `brown` | `#a52a2a` |
+| `burlywood` | `#deb887` |
+| `cadetblue` | `#5f9ea0` |
+| `chartreuse` | `#7fff00` |
+| `chocolate` | `#d2691e` |
+| `coral` | `#ff7f50` |
+| `cornflowerblue` | `#6495ed` |
+| `cornsilk` | `#fff8dc` |
+| `crimson` | `#dc143c` |
+| `cyan` | `#00ffff` |
+| `darkblue` | `#00008b` |
+| `darkcyan` | `#008b8b` |
+| `darkgoldenrod` | `#b8860b` |
+| `darkgray` | `#a9a9a9` |
+| `darkgreen` | `#006400` |
+| `darkgrey` | `#a9a9a9` |
+| `darkkhaki` | `#bdb76b` |
+| `darkmagenta` | `#8b008b` |
+| `darkolivegreen` | `#556b2f` |
+| `darkorange` | `#ff8c00` |
+| `darkorchid` | `#9932cc` |
+| `darkred` | `#8b0000` |
+| `darksalmon` | `#e9967a` |
+| `darkseagreen` | `#8fbc8f` |
+| `darkslateblue` | `#483d8b` |
+| `darkslategray` | `#2f4f4f` |
+| `darkslategrey` | `#2f4f4f` |
+| `darkturquoise` | `#00ced1` |
+| `darkviolet` | `#9400d3` |
+| `deeppink` | `#ff1493` |
+| `deepskyblue` | `#00bfff` |
+| `dimgray` | `#696969` |
+| `dimgrey` | `#696969` |
+| `dodgerblue` | `#1e90ff` |
+| `firebrick` | `#b22222` |
+| `floralwhite` | `#fffaf0` |
+| `forestgreen` | `#228b22` |
+| `fuchsia` | `#ff00ff` |
+| `gainsboro` | `#dcdcdc` |
+| `ghostwhite` | `#f8f8ff` |
+| `gold` | `#ffd700` |
+| `goldenrod` | `#daa520` |
+| `gray` | `#808080` |
+| `green` | `#008000` |
+| `greenyellow` | `#adff2f` |
+| `grey` | `#808080` |
+| `honeydew` | `#f0fff0` |
+| `hotpink` | `#ff69b4` |
+| `indianred` | `#cd5c5c` |
+| `indigo` | `#4b0082` |
+| `ivory` | `#fffff0` |
+| `khaki` | `#f0e68c` |
+| `lavender` | `#e6e6fa` |
+| `lavenderblush` | `#fff0f5` |
+| `lawngreen` | `#7cfc00` |
+| `lemonchiffon` | `#fffacd` |
+| `lightblue` | `#add8e6` |
+| `lightcoral` | `#f08080` |
+| `lightcyan` | `#e0ffff` |
+| `lightgoldenrodyellow` | `#fafad2` |
+| `lightgray` | `#d3d3d3` |
+| `lightgreen` | `#90ee90` |
+| `lightgrey` | `#d3d3d3` |
+| `lightpink` | `#ffb6c1` |
+| `lightsalmon` | `#ffa07a` |
+| `lightseagreen` | `#20b2aa` |
+| `lightskyblue` | `#87cefa` |
+| `lightslategray` | `#778899` |
+| `lightslategrey` | `#778899` |
+| `lightsteelblue` | `#b0c4de` |
+| `lightyellow` | `#ffffe0` |
+| `lime` | `#00ff00` |
+| `limegreen` | `#32cd32` |
+| `linen` | `#faf0e6` |
+| `magenta` | `#ff00ff` |
+| `maroon` | `#800000` |
+| `mediumaquamarine` | `#66cdaa` |
+| `mediumblue` | `#0000cd` |
+| `mediumorchid` | `#ba55d3` |
+| `mediumpurple` | `#9370db` |
+| `mediumseagreen` | `#3cb371` |
+| `mediumslateblue` | `#7b68ee` |
+| `mediumspringgreen` | `#00fa9a` |
+| `mediumturquoise` | `#48d1cc` |
+| `mediumvioletred` | `#c71585` |
+| `midnightblue` | `#191970` |
+| `mintcream` | `#f5fffa` |
+| `mistyrose` | `#ffe4e1` |
+| `moccasin` | `#ffe4b5` |
+| `navajowhite` | `#ffdead` |
+| `navy` | `#000080` |
+| `oldlace` | `#fdf5e6` |
+| `olive` | `#808000` |
+| `olivedrab` | `#6b8e23` |
+| `orange` | `#ffa500` |
+| `orangered` | `#ff4500` |
+| `orchid` | `#da70d6` |
+| `palegoldenrod` | `#eee8aa` |
+| `palegreen` | `#98fb98` |
+| `paleturquoise` | `#afeeee` |
+| `palevioletred` | `#db7093` |
+| `papayawhip` | `#ffefd5` |
+| `peachpuff` | `#ffdab9` |
+| `peru` | `#cd853f` |
+| `pink` | `#ffc0cb` |
+| `plum` | `#dda0dd` |
+| `powderblue` | `#b0e0e6` |
+| `purple` | `#800080` |
+| `rebeccapurple` | `#663399` |
+| `red` | `#ff0000` |
+| `rosybrown` | `#bc8f8f` |
+| `royalblue` | `#4169e1` |
+| `saddlebrown` | `#8b4513` |
+| `salmon` | `#fa8072` |
+| `sandybrown` | `#f4a460` |
+| `seagreen` | `#2e8b57` |
+| `seashell` | `#fff5ee` |
+| `sienna` | `#a0522d` |
+| `silver` | `#c0c0c0` |
+| `skyblue` | `#87ceeb` |
+| `slateblue` | `#6a5acd` |
+| `slategray` | `#708090` |
+| `slategrey` | `#708090` |
+| `snow` | `#fffafa` |
+| `springgreen` | `#00ff7f` |
+| `steelblue` | `#4682b4` |
+| `tan` | `#d2b48c` |
+| `teal` | `#008080` |
+| `thistle` | `#d8bfd8` |
+| `tomato` | `#ff6347` |
+| `turquoise` | `#40e0d0` |
+| `violet` | `#ee82ee` |
+| `wheat` | `#f5deb3` |
+| `white` | `#ffffff` |
+| `whitesmoke` | `#f5f5f5` |
+| `yellow` | `#ffff00` |
+| `yellowgreen` | `#9acd32` |

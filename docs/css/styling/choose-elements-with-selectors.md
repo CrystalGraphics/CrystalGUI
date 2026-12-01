@@ -1,16 +1,16 @@
 ---
-title: Choose what a rule styles
+title: Use selectors to choose which elements your CSS changes
 description: Use types, classes and ids to choose exactly the elements you want, and combine them when one name isn't enough.
 sidebar_position: 4
 kind: task
 ---
 
-# Choose what a rule styles
+# Use selectors to choose which elements your CSS changes
 
 A **selector** is the part of a CSS rule that says which elements the rule styles. It comes before the `{`. In
 `.price { color: gold; }`, the selector is `.price`, so the rule styles every element with the class `price`.
 
-Sometimes one class is enough. Use more than one part in your selector when you need to be more exact. For example, you
+Sometimes one class is enough. When you need to be more exact, you can combine classes, types and ids. For example, you
 could choose only the text inside a shop, or only the offer that's the best value.
 
 ## What you need
@@ -225,8 +225,8 @@ use it on as many elements as you like.
   one class with a space in its name, and CSS can't choose it.
 - **Don't use the same id twice.** CSS styles every element with that id, but Java's `getElementById(...)` only finds
   one of them.
-- **Some class names already have styles,** such as `row`, `column`, `label` and `spacer`.
-  [The styles that come built in](../reference/built-in-styles.md#classes-that-already-have-styles) lists them all.
+- **Some class names already have styles,** such as `row`, `column`, `label` and `spacer`. [Element types and built-in
+  styles](../reference/element-types-and-built-in-styles.md#classes-that-already-have-styles) lists them all.
 
 ### Combine selectors
 
@@ -246,24 +246,25 @@ the shop too, but they're directly inside an `.offer`, so this rule doesn't choo
 
 - **You can combine types, classes and ids.** `button.big` chooses a button with the class `big`. When you put a type
   with a class or id, **write the type first**. `.bigbutton` is one class called `bigbutton`.
-- **You can use more than two parts.** `.offers > .offer .price` chooses every price inside an offer that's directly
+- **You can combine more than two.** `.offers > .offer .price` chooses every price inside an offer that's directly
   inside `.offers`.
-- **The space or `>` is always about the part before it and the part after it.** In `.shop > .offers .price`, `.offers`
+- **Each space or `>` is only about what's straight before and after it.** In `.shop > .offers .price`, `.offers`
   has to be directly inside `.shop`, but `.price` can be anywhere inside `.offers`.
 - **In a list with commas, each selector works separately.** If CrystalGUI can't use one of them, it skips only that
   one, and the log has a message that starts with `Dropping the rule for`.
 
-You can also add a **state**, such as `:hover`, so that a rule only counts some of the time.
-[Style hovered, checked and disabled elements](style-hover-and-other-states.md) explains them.
+You can also add a **state**, such as `:hover`, so that a rule only counts some of the time. [Use states to style
+elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md) explains them.
 
-If two rules choose the same element and disagree, [Know which rule wins](know-which-rule-wins.md) explains which one
-CrystalGUI uses.
+If two rules set the same property on the same element, only one of them wins.
+[Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains which one.
 
 ### What a selector can't choose
 
-- **The parts inside a widget.** A **widget** is an element that's made of other elements, such as a button or a slider.
-  For example, the word *Buy* is text inside the button, but `.offer text` doesn't choose it.
-  [Style the parts inside a widget](style-the-inside-of-a-widget.md) shows how to change it.
+- **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
+  **parts**. For example, the word *Buy* is a part of its button, so `.offer text` doesn't choose it.
+  [Use ::part() to style the parts of an element, such as a slider's handle](style-element-parts-with-part.md) shows how
+  to change it.
 - **An element by its position,** such as the first or last offer. CrystalGUI can't do this at the moment. Instead, add
   a class to that element in Java, as `ShopPage` does with `best`.
 - **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
@@ -275,8 +276,8 @@ Each variation starts from the example above.
 
 ### Find any element's type
 
-[The styles that come built in](../reference/built-in-styles.md#elements-you-can-use) lists the types of the elements
-you can use. To find any other type, look in the element's Java class:
+[Element types and built-in styles](../reference/element-types-and-built-in-styles.md#elements-you-can-use) lists the
+types of the elements you can use. To find any other type, look in the element's Java class:
 
 1. Open the Java class in your editor. In IntelliJ, hold **Ctrl** (**⌘** on a Mac) and click its name in your code.
 2. Look for a line like `NAME = Name.of("slider")`. The word in quotes is the type.
@@ -374,15 +375,17 @@ disappears.
 - **`hasClass("best")`** says whether the element already has the class.
 
 For changes while players point at an element, press it or use the keyboard, you don't need any Java.
-[Style hovered, checked and disabled elements](style-hover-and-other-states.md) shows how to use states instead.
+[Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
+shows how to make them in CSS.
 
 ## Related guides
 
-- [Style hovered, checked and disabled elements](style-hover-and-other-states.md) shows how to make a rule count only
-  some of the time.
-- [Style the parts inside a widget](style-the-inside-of-a-widget.md) shows how to change a button's text or a slider's
-  handle.
-- [Know which rule wins](know-which-rule-wins.md) explains what happens when two rules choose the same element.
-- [Keep styles to one part of a UI](keep-styles-to-one-place.md) shows how to stop a stylesheet from changing other
-  elements.
+- [Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
+  shows how to make a rule count only some of the time.
+- [Use ::part() to style the parts of an element, such as a slider's handle](style-element-parts-with-part.md) also
+  shows how to change a button's text.
+- [Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains which rule wins
+  when two of them set the same property.
+- [Use scoped styles to change only one part of your app](style-one-part-of-your-app-with-scoped-styles.md) shows how to
+  stop a stylesheet from changing other elements.
 - [When styles go wrong](when-it-goes-wrong.md) helps when a rule doesn't choose the element you expected.

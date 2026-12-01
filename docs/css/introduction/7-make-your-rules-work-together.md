@@ -99,7 +99,8 @@ other properties still work, and you'll see an example in
 [the next lesson](8-bring-the-quest-panel-to-life.md#1-make-the-button-react-to-the-mouse).
 
 These three questions settle every disagreement in this quest panel. Some stylesheets need more questions than these.
-[Know which rule wins](../styling/know-which-rule-wins.md) explains all of them.
+[Use the cascade to fix CSS rules that disagree](../styling/fix-conflicting-rules-with-the-cascade.md) explains all of
+them.
 
 ## 2. Let the panel pass its colour down
 
@@ -147,8 +148,8 @@ inherited, every element in your panel would have a gold line around it.
 
 `font-size` might surprise you. Elements can inherit it, but the built-in styles already give every element its own
 `font-size`. That means no element inherits the panel's. To change the size of some text, set `font-size` on the text
-itself, as you did in the `.title` rule. That's enough about inheriting for now.
-[Know which rule wins](../styling/know-which-rule-wins.md) explains inheriting in more detail.
+itself, as you did in the `.title` rule. That's enough about inheriting for now. [Use the cascade to fix CSS rules that
+disagree](../styling/fix-conflicting-rules-with-the-cascade.md) explains inheriting in more detail.
 
 ## 3. Make the prize stand out
 

@@ -131,7 +131,8 @@ gold would change back all at once.
 A button feels better when it reacts quickly, so change `1s` back to `0.2s`, and save. Point at the button again. The
 change is quicker now, but it's still smooth. That's all we need to know about transitions for now. The
 [`transition` entry](../reference/effects-and-movement.md#transition) lists every kind of easing, and
-[Animate a style change](../styling/animate-a-style-change.md) has more about using transitions.
+[Use transitions to make style changes smooth](../styling/smooth-style-changes-with-transitions.md) has more about
+using transitions.
 
 ## 3. Show when the button is pressed
 
@@ -227,8 +228,8 @@ element with the class bottom, find every element inside it with the class item.
 a lighter brown background."***
 
 Check the spaces carefully. There's no space before `:hover`, because the strip is the element with the state. There's a
-space before `.item`, because the emerald is inside the strip.
-[Choose what a rule styles](../styling/choose-what-to-style.md) shows more ways to combine selectors.
+space before `.item`, because the emerald is inside the strip. [Use selectors to choose which elements your CSS
+changes](../styling/choose-elements-with-selectors.md) shows more ways to combine selectors.
 
 When the mouse is over an element, it's also over every container that the element is inside. So the frame lights up
 even when you point at *Reward*, *Emeralds* or the **Accept** button, because they're all inside the strip.
@@ -263,8 +264,8 @@ that, in the same way that `#accept:hover` changed the button:
 | `button:disabled` | ![A dark grey button that says Accept](../img/introduction/2-put-the-quest-panel-on-the-screen/button.webp) | ![The same button while players can't use it](../img/introduction/8-bring-the-quest-panel-to-life/button-disabled.webp) |
 
 It's the same as the house. **Java decides when a button is disabled**, with a line such as `accept.setEnabled(false)`.
-**CSS decides how a disabled button looks.**
-[Style hovered, checked and disabled elements](../styling/style-hover-and-other-states.md) covers all the states.
+**CSS decides how a disabled button looks.** [Use states to style elements when they're hovered, pressed or
+disabled](../styling/style-hovered-pressed-and-disabled-states.md) covers all the states.
 
 Point at your panel, press its button, and try it with the keyboard. It reacts every time, and you didn't change any
 Java.
