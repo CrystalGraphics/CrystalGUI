@@ -202,24 +202,30 @@ around = 12
 [[picture]]
 name = "button-hovered"
 step = 19
-do = [["point", "#accept"]]
+# Not over the word Accept, so the cursor doesn't cover it
+do = [["point", "#accept", 94, 24]]
 crop = ".bottom"
 around = 12
 
-# With the 2s the step asks readers to try. ease-out starts fast, so halfway between the golds comes before one second
+# Step 19 has no transition. The other panel adds step 20's, with the 1s it asks readers to try. The mouse stays long
+# enough to see each change end, then goes back, so the clip ends where it starts
 [[picture]]
-name = "button-halfway"
-step = 20
-change = [["0.2s", "2s"]]
-moment = 0.6
-start = [["point", "#accept"]]
+name = "button-transition"
+step = 19
+on = "#accept"
+panel = [{ label = "Without a transition" }, { css = "transition: background 1s ease-out;" }]
+columns = 1
 crop = ".bottom"
 around = 12
+clip = { seconds = 4.8, fps = 30, start = [["point", ".bottom", 190, 44]], later = [
+    [0.5, ["glide", "#accept", 94, 24, 0.5]],
+    [2.6, ["glide", ".bottom", 190, 44, 0.5]],
+] }
 
 [[picture]]
 name = "button-pressed"
 step = 21
-do = [["press", "#accept"]]
+do = [["press", "#accept", 94, 24]]
 crop = ".bottom"
 around = 12
 
@@ -249,7 +255,7 @@ may_match = true
 [[picture]]
 name = "strip-hovered"
 step = 23
-do = [["point", ".words"]]
+do = [["point", ".bottom", 190, 44]]
 crop = ".bottom"
 around = 12
 
@@ -280,14 +286,14 @@ answer = "The Frozen answer"
 [[picture]]
 name = "design-frozen-hovered"
 answer = "The Frozen answer"
-do = [["point", "#accept"]]
+do = [["point", "#accept", 88, 25]]
 crop = ".bottom"
 around = 6
 
 [[picture]]
 name = "design-frozen-pressed"
 answer = "The Frozen answer"
-do = [["press", "#accept"]]
+do = [["press", "#accept", 88, 25]]
 crop = ".bottom"
 around = 6
 
@@ -305,14 +311,14 @@ answer = "The Royal answer"
 [[picture]]
 name = "design-royal-hovered"
 answer = "The Royal answer"
-do = [["point", "#accept"]]
+do = [["point", "#accept", 79, 21]]
 crop = ".bottom"
 around = 6
 
 [[picture]]
 name = "design-royal-pressed"
 answer = "The Royal answer"
-do = [["press", "#accept"]]
+do = [["press", "#accept", 79, 21]]
 crop = ".bottom"
 around = 6
 
@@ -330,14 +336,14 @@ answer = "The Nether answer"
 [[picture]]
 name = "design-nether-hovered"
 answer = "The Nether answer"
-do = [["point", "#accept"]]
+do = [["point", "#accept", 230, 22]]
 crop = ".bottom"
 around = 6
 
 [[picture]]
 name = "design-nether-pressed"
 answer = "The Nether answer"
-do = [["press", "#accept"]]
+do = [["press", "#accept", 230, 22]]
 crop = ".bottom"
 around = 6
 
