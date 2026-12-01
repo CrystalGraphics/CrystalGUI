@@ -1,0 +1,52 @@
+# The pictures in docs/css/introduction/make-room-around-elements.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/make-room-around-elements
+#   python tools/studio/studio.py prove css/introduction/make-room-around-elements     tests the page's words, with proof.py
+#
+# Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
+
+page = "docs/css/introduction/make-room-around-elements.md"
+images = "docs/css/img/introduction/make-room-around-elements"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[lesson]
+mod = "examples/css-introduction/5-make-room-around-elements"
+after = "examples/css-introduction/4-choose-colours-and-sizes"
+answers = "examples/css-introduction/try-it-yourself/5-make-room-around-elements"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+[[picture]]
+name = "padding"
+step = 1
+
+[[picture]]
+name = "gold-border"
+step = 2
+
+[[picture]]
+name = "margin"
+step = 3
+
+[[picture]]
+name = "four-parts"
+of = "margin"
+
+[picture.four_parts]
+element = ".panel"
+notes = { margin = "24px outside the border", border = "a 2px line", padding = "20px inside the border", contents = "the text, the emerald and the button" }
+
+[[picture]]
+name = "centred-panel"
+step = 4
+
+# Try it yourself's answer
+[[picture]]
+name = "answer-details-border"
+answer = true

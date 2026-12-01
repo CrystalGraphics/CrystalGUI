@@ -1,6 +1,6 @@
 """A page as a reader sees it: at about GitHub's width, with its pictures and everything collapsed opened.
 
-`studio.py preview css/introduction` saves it as `build/studio/preview/<page>/sheet-1.png` and so on. Each sheet shows two
+`studio.py preview <page>` saves it as `build/studio/preview/<page>/sheet-1.png` and so on. Each sheet shows two
 pieces of the page side by side, so a whole page takes few of them. A browser that's already installed draws a local
 file, with no network. It's close to GitHub, but it isn't GitHub: check widths and wrapping there too.
 """

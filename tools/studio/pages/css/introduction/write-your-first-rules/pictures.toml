@@ -1,0 +1,40 @@
+# The pictures in docs/css/introduction/write-your-first-rules.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/write-your-first-rules
+#   python tools/studio/studio.py prove css/introduction/write-your-first-rules     tests the page's words, with proof.py
+#
+# Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
+
+page = "docs/css/introduction/write-your-first-rules.md"
+images = "docs/css/img/introduction/write-your-first-rules"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[lesson]
+mod = "examples/css-introduction/3-write-your-first-rules"
+after = "examples/css-introduction/2-put-the-quest-panel-on-the-screen"
+answers = "examples/css-introduction/try-it-yourself/3-write-your-first-rules"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+[[picture]]
+name = "gold-text"
+step = 1
+
+[[picture]]
+name = "panel-background"
+step = 2
+
+[[picture]]
+name = "golden-button"
+step = 3
+
+# Try it yourself's answer
+[[picture]]
+name = "answer-red-strip"
+answer = true

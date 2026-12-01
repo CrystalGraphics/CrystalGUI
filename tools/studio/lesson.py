@@ -1,8 +1,11 @@
 """A page's own CSS, so no shot list has a copy: a lesson's after each step, a task page's variations, and quoted CSS.
 
     lesson = Lesson(page_text, shots["lesson"])
-    lesson.css(7)                  # the whole stylesheet, as it is after step 7
+    lesson.css(7)                  # the whole stylesheet, as it is after step 7. 0 is before step 1
+    lesson.answer()                # the finished stylesheet, with the Try it yourself answer put into it
     lesson.problems(example)       # what the steps or the example's files don't match
+
+    SeriesLesson(page_text, shots["lesson"], root)   # the same, for a lesson that starts where the last one ended
 
 A step's CSS block shows each rule it adds or changes, whole. A rule that's already there is replaced where it is, and a
 new one goes at the end, unless the shot list says where the page puts it. A rule the page deletes is listed too. So the
@@ -25,19 +28,50 @@ def rules(css):
     return [(m[1].strip(), m[0]) for m in RULE.finditer(css)]
 
 
+def joined(comment, sheet):
+    """A stylesheet, from its first comment and its (selector, rule) pairs."""
+    return "\n\n".join([comment] + [text for _, text in sheet]) + "\n"
+
+
+def read(file):
+    if not file.is_file():
+        raise PageError(f"{file} doesn't exist")
+    return file.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def rule(css, selector):
+    """The first rule with this selector."""
+    return next(text for name, text in rules(css) if name == selector)
+
+
+def values(css):
+    """Each rule's properties. A later rule with the same selector adds to the earlier one, as it does in the game."""
+    out = {}
+    for selector, text in rules(css):
+        body = text[text.index("{") + 1:text.rindex("}")]
+        out.setdefault(selector, {}).update(
+            (name.strip(), value.strip()) for name, value in (line.split(":", 1) for line in body.split(";") if line.strip()))
+    return out
+
+
 class Lesson:
+    """A lesson on its own. Its finished files are on its page."""
+
     def __init__(self, page, settings):
         self.page = page.replace("\r\n", "\n")
         self.settings = settings
-        self.start = settings["start"]
         self.place = settings.get("place", {})
         self.remove = {int(step): names for step, names in settings.get("remove", {}).items()}
         self.steps = self._steps()
         self._css = self._build()
 
+    def beginning(self):
+        """The stylesheet before step 1: its first comment, then its rules."""
+        return self.settings["start"], []
+
     def _steps(self):
         steps = {}
-        for m in re.finditer(r"^### (\d+)\. .*?\n(.*?)(?=^#{2,3} |\Z)", self.page, re.S | re.M):
+        for m in re.finditer(r"^#{2,3} (\d+)\. .*?\n(.*?)(?=^#{2,3} |\Z)", self.page, re.S | re.M):
             number = int(m[1])
             if number in steps:
                 raise PageError(f"there are two steps {number}")
@@ -50,7 +84,8 @@ class Lesson:
         return steps
 
     def _build(self):
-        sheet, after, placed = [], {}, set()
+        comment, sheet = self.beginning()
+        after, placed = {0: joined(comment, sheet)}, set()
         for number, blocks in self.steps.items():
             for block in blocks:
                 for selector, text in rules(block):
@@ -70,7 +105,7 @@ class Lesson:
                 if selector not in [name for name, _ in sheet]:
                     raise PageError(f"step {number} removes {selector}, which isn't there")
                 sheet = [rule for rule in sheet if rule[0] != selector]
-            after[number] = "\n\n".join([self.start] + [text for _, text in sheet]) + "\n"
+            after[number] = joined(comment, sheet)
         unused = set(self.place) - placed
         if unused:
             raise PageError(f"no step adds {', '.join(sorted(unused))}, which the shot list places")
@@ -81,19 +116,37 @@ class Lesson:
             raise PageError(f"the page has no step {step}")
         return self._css[step]
 
-    def answer(self, step, name=""):
-        """The stylesheet after a step, then the rules in a Try it yourself answer, at its end. With more than one answer,
-        `name` is in the summary of the one to use."""
+    def practice(self):
+        """Try it yourself, up to its first answer or hint, then each answer as (its summary, its CSS). A hint has no CSS."""
         found = re.search(r"^## Try it yourself\n(.*?)(?=^## |\Z)", self.page, re.S | re.M)
+        text = found[1] if found else ""
         answers = []
-        for summary, inside in re.findall(r"<summary>(.*?)</summary>(.*?)</details>", found[1] if found else "", re.S):
+        for summary, inside in re.findall(r"<summary>(.*?)</summary>(.*?)</details>", text, re.S):
             blocks = [body for kind, body in FENCE.findall(inside) if kind == "css"]
-            # A hint has no CSS
-            if blocks and name in summary:
-                answers.append("\n".join(blocks))
-        if len(answers) != 1:
-            raise PageError(f"Try it yourself has {len(answers)} answers with CSS{f' called {name}' if name else ''}, not one")
-        return self.css(step) + "\n" + answers[0]
+            if blocks:
+                answers.append((summary, "\n".join(blocks)))
+        return text.split("<details>")[0], answers
+
+    def answer(self, name=""):
+        """The finished stylesheet with an answer's rules. With more than one answer, `name` is in the summary of the one
+        to use. A rule that's already there is replaced, and a new one goes at the end. With `answers_at_end`, they all go at
+        the end, below a comment with the answer's name."""
+        _, answers = self.practice()
+        found = [css for summary, css in answers if name in summary]
+        if len(found) != 1:
+            raise PageError(f"Try it yourself has {len(found)} answers with CSS{f' called {name}' if name else ''}, not one")
+        sheet = self.css(max(self.steps))
+        if self.settings.get("answers_at_end"):
+            return f"{sheet}\n/* {name} */\n\n{found[0]}"
+        tried = [(selector, text) for selector, text in self.asked() if selector in self.settings.get("tried", [])]
+        for selector, text in rules(found[0]) + tried:
+            old = dict(rules(sheet)).get(selector)
+            sheet = sheet.replace(old, text) if old else f"{sheet}\n{text}\n"
+        return sheet
+
+    def asked(self):
+        """The rules Try it yourself shows before its first answer or hint, as (selector, the whole rule)."""
+        return [found for kind, body in FENCE.findall(self.practice()[0]) if kind == "css" for found in rules(body)]
 
     def finished(self):
         """Every finished file on the page: its path, then its text."""
@@ -108,7 +161,7 @@ class Lesson:
     def problems(self, example):
         """What doesn't match between the steps, the finished files and the example's own files."""
         out, files = [], self.finished()
-        sheet = self.settings["finished"]
+        sheet = self.settings["sheet"]
         if sheet not in files:
             out.append(f"{sheet} isn't one of the page's finished files")
         elif files[sheet] != self.css(max(self.steps)):
@@ -127,6 +180,81 @@ class Lesson:
         return out
 
 
+class SeriesLesson(Lesson):
+    """A lesson in a series. Its whole mod is in the repository, and its steps start from the last lesson's mod.
+
+        mod = "examples/css-introduction/4-choose-colours-and-sizes"
+        after = "examples/css-introduction/3-write-your-first-rules"     # the first lesson has none
+        answers = "examples/css-introduction/try-it-yourself/4-choose-colours-and-sizes"     # if its answer has CSS
+        sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+    Its steps have to add up to its mod's stylesheet, exactly. Its answers' stylesheets have to be exactly what the page's
+    answers make: one in `answers`, or one in a folder for each name. The example is what the game runs, so its other files
+    have to be the mod's. With `last = true`, its stylesheet does too. The first lesson's page has to show all of them.
+    """
+
+    def __init__(self, page, settings, root):
+        self.mod, self.root = root / settings["mod"], root
+        super().__init__(page, settings)
+
+    def beginning(self):
+        # The first lesson makes its stylesheet, which its page has to show exactly as it is in its mod
+        sheet = read(self.root / self.settings.get("after", self.settings["mod"]) / self.settings["sheet"])
+        first, found = re.match(r"/\*.*?\*/", sheet, re.S), rules(sheet)
+        comment = first[0] if first else ""
+        if not first or joined(comment, found) != sheet:
+            raise PageError("a series' stylesheets have to be a comment, then rules, with an empty line between them. "
+                            "This lesson starts from one that isn't:\n" + difference(joined(comment, found), sheet))
+        return comment, found
+
+    def problems(self, example):
+        sheet, out = self.settings["sheet"], []
+
+        def compare(file, text, what):
+            if not file.is_file():
+                out.append(f"{file} doesn't exist")
+            elif read(file) != text:
+                out.append(f"{file} isn't the same as {what}:\n" + difference(text, read(file)))
+
+        compare(self.mod / sheet, self.css(max(self.steps)), "what the steps add up to")
+        real = {p.relative_to(example).as_posix(): read(p) for p in (Path(example) / "src").rglob("*") if p.is_file()}
+        for path, text in real.items():
+            if path != sheet or self.settings.get("last"):
+                compare(self.mod / path, text, f"in {example}")
+        for file in sorted(p for p in (self.mod / "src").rglob("*.java")):
+            if file.relative_to(self.mod).as_posix() not in real:
+                out.append(f"{file} isn't in {example}")
+        if "after" not in self.settings:
+            shown = whole_files(self.page)
+            for path in sorted(set(real) | set(shown)):
+                if path not in shown:
+                    out.append(f"the page doesn't show {path}")
+                else:
+                    compare(self.mod / path, shown[path], "on the page")
+        return out + self.answer_problems(compare)
+
+    def answer_problems(self, compare):
+        out, (_, answers) = [], self.practice()
+        if "answers" not in self.settings:
+            return ["its answer has CSS, so it needs a folder in the shot list's `answers`"] if answers else []
+        home = self.root / self.settings["answers"]
+        files = {p for p in home.rglob("*") if p.is_file()}
+        names = sorted(p.name.capitalize() for p in home.iterdir()) if self.settings.get("answers_at_end") else [""]
+        if len(names) != len(answers):
+            out.append(f"the page has {len(answers)} answers with CSS, and {home} has {len(names)}")
+        for name in names:
+            file = home / name.lower() / self.settings["sheet"]
+            compare(file, self.answer(name), "what the page's answer makes")
+            files.discard(file)
+        return out + [f"{file} isn't part of an answer" for file in sorted(files)]
+
+
+def whole_files(text):
+    """Each file that's shown whole: its path, then its text. The path comes before its code."""
+    return {m[1]: m[2] for m in re.finditer(
+        r"`(src/main/[^`]+)`[^\n]*(?:\n(?!```)[^\n]*)*\n```\w*\n(.*?)^```", text, re.S | re.M)}
+
+
 class Guide:
     """A task page's CSS and code. Its whole example is copied from the page, and each variation changes it as a reader would.
 
@@ -142,9 +270,7 @@ class Guide:
     def __init__(self, page, settings):
         self.page = page.replace("\r\n", "\n")
         self.settings = settings
-        whole = self.section(settings["whole"])
-        self.files = {m[1]: m[2] for m in re.finditer(
-            r"`(src/main/[^`]+)`[^\n]*(?:\n(?!```)[^\n]*)*\n```\w*\n(.*?)^```", whole, re.S | re.M)}
+        self.files = whole_files(self.section(settings["whole"]))
         if settings["sheet"] not in self.files:
             raise PageError(f"{settings['whole']} doesn't show {settings['sheet']}")
 
