@@ -854,7 +854,9 @@ public final class BoxPainter {
 
         // CSS's order: the colour, then the image over it, then the border. The tint multiplies the image alone.
         // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom
-        ComputedStyle painted = backgroundStyle(box.node(), style);
+        UIElement from = backgroundNode(box.node());
+        ComputedStyle painted = from == null ? null : from == box.node() ? style : from.computedStyle();
+        if (from != null) images.in(from.getStyle().environment().theme());
         CgUiImage background = painted == null ? CgUiImage.NONE : painted.get(StylePropertyRegistry.BACKGROUND_IMAGE);
         int backgroundColor = painted == null ? 0 : painted.get(StylePropertyRegistry.BACKGROUND_COLOR);
         boolean filled = (backgroundColor >>> 24) != 0;
@@ -876,11 +878,11 @@ public final class BoxPainter {
 
     /** Whose background {@code node} paints: its own, a child's it was handed, or none when its parent paints it. */
     @Nullable
-    private static ComputedStyle backgroundStyle(UIElement node, ComputedStyle own) {
+    private static UIElement backgroundNode(UIElement node) {
         UIElement parent = node.parentElement();
         if (parent != null && parent.backgroundFrom() == node) return null;
         UIElement from = node.backgroundFrom();
-        return from != null && from.parentElement() == node ? from.computedStyle() : own;
+        return from != null && from.parentElement() == node ? from : node;
     }
 
     /** {@code draw} with the box's border, each side at its own width and colour; as it was with none. */
@@ -924,6 +926,7 @@ public final class BoxPainter {
     private void paintOverlay(Box box, ComputedStyle style, CgUiPaintContext ctx) {
         CgUiImage overlay = style.get(StylePropertyRegistry.OVERLAY);
         if (overlay == CgUiImage.NONE) return;
+        images.in(box.node().getStyle().environment().theme());
         originBox(box, style.get(StylePropertyRegistry.OVERLAY_ORIGIN), originBox);
         images.fit(overlay, originBox[0], originBox[1], originBox[2], originBox[3],
                 style.get(StylePropertyRegistry.OVERLAY_SIZE), style.get(StylePropertyRegistry.OVERLAY_POSITION), laid);
@@ -944,6 +947,7 @@ public final class BoxPainter {
         float left = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width);
         float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width);
         if (hasDrawable) {
+            images.in(box.node().getStyle().environment().theme());
             images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
                     Math.max(0f, height + top + bottom)).draw();
             return;

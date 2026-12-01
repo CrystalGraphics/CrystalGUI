@@ -1,7 +1,7 @@
 package com.crystalgui.render.texture.asset;
 
 import com.crystalgui.render.image.CgUiImage;
-import com.crystalgui.style.StyleContext;
+import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgraphics.serialization.CgCodec;
 import com.crystalgraphics.serialization.CgCodecs;
 import com.crystalgraphics.serialization.format.CgFiles;
@@ -121,6 +121,11 @@ public final class FileIconTheme {
             this.suffix = suffix;
         }
 
+        /** The drawing for {@code theme}: the light one in a light theme, else the dark one. */
+        public static Variant in(ResolvedTheme theme) {
+            return theme.isLight() ? LIGHT : DARK;
+        }
+
         /** Appended to an icon name to reach this variant's file. Empty for {@link #LIGHT}. */
         public String suffix() {
             return suffix;
@@ -131,15 +136,11 @@ public final class FileIconTheme {
     private static final ConcurrentHashMap<String, Boolean> DARK_VARIANTS = new ConcurrentHashMap<>();
 
     /**
-     * Which drawing of each icon is in use: the light set under a light theme, the dark one otherwise. Read from the
-     * current style generation at draw time, so a drawable resolved under one theme is correct under the next.
-     */
-    public static Variant getVariant() {
-        return StyleContext.current().light() ? Variant.LIGHT : Variant.DARK;
-    }
-
-    /**
-     * An icon name with the active variant applied — {@code "…/java"} to {@code "…/java_dark"}.
+     * An icon name with a variant applied — {@code "…/java"} to {@code "…/java_dark"}.
+     *
+     * <pre>{@code
+     * FileIconTheme.withVariant(name, Variant.in(ThemeSet.current().player()));
+     * }</pre>
      *
      * <h3>Why a suffix convention rather than VS Code's {@code light} override block</h3>
      *
@@ -156,19 +157,6 @@ public final class FileIconTheme {
      * per name because it answers a question about the jar, which does not change while it is running.</p>
      */
     @Nullable
-    public static String withVariant(@Nullable String iconName) {
-        return withVariant(iconName, getVariant());
-    }
-
-    /**
-     * The same, against an explicitly supplied variant rather than the global one.
-     *
-     * <p>Exists for {@code CgUiImage.Icon.variant}, and its absence was a real bug: the drawable
-     * worked out which variant it wanted and then called the no-argument form, which reads the static.
-     * In a light theme that returns the base name unconditionally, so an override asking for the dark
-     * drawing got the light one and the focused rail button stayed muddy — the override resolved, was
-     * stored, and decided nothing.</p>
-     */
     public static String withVariant(@Nullable String iconName, Variant variant) {
         if (iconName == null || variant == Variant.LIGHT) return iconName;
         String candidate = iconName + variant.suffix();

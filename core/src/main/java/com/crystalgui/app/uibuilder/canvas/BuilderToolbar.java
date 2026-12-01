@@ -13,8 +13,8 @@ import com.google.gson.JsonElement;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.style.theme.ThemeRegistry;
+import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.theme.UiTheme;
-import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
@@ -35,7 +35,7 @@ import com.crystalgui.widget.control.Button;
  * preview are the viewer's and are never written to the document.</p>
  *
  * <p>Each is a field bound to where its answer lives, so the strip shows the state however it was changed
- * — a key, a command, another window switching the theme.</p>
+ * — a key, a command, the player choosing another theme.</p>
  */
 public final class BuilderToolbar extends UIElement {
 
@@ -90,10 +90,9 @@ public final class BuilderToolbar extends UIElement {
         whileConnected(() -> host.artboard().model().onChanged().connect(this::followPresets));
         form.prop(ConfigDescriptor.select("scale", "Scale", scaleLabels()),
                 Property.derived(() -> scaleLabel(host.artboard().uiScale()), this::chooseScale));
-        UiThemeManager themes = UiThemeManager.getInstance();
         form.prop(ConfigDescriptor.select("theme", "Theme", themeIds()),
-                Property.derived(themes::activeThemeId, themes::setTheme)
-                        .announcedBy(refresh -> StyleContext.PUBLISHED.changes().subscribe(() -> refresh.run())));
+                Property.derived(this::themeShown, host.artboard()::setTheme)
+                        .announcedBy(refresh -> ThemeSet.PUBLISHED.changes().subscribe(() -> refresh.run())));
         preview = form.prop(ConfigDescriptor.bool("preview", "Preview").toggle(true),
                 Property.derived(() -> !host.isDesignMode(), this::setPreview));
         preview.addClass(PREVIEW_CLASS);
@@ -112,6 +111,13 @@ public final class BuilderToolbar extends UIElement {
     /** Switches between using the document and designing it. */
     public void setPreview(boolean previewing) {
         host.setDesignMode(!previewing);
+    }
+
+    /** The page's own theme, which the editor around it is not in; the player's until one is chosen. */
+    @Nullable
+    private String themeShown() {
+        String own = host.artboard().themeId();
+        return own != null ? own : UiThemeManager.getInstance().activeThemeId();
     }
 
     /** The preset the page is at, or null for a size no preset names. */

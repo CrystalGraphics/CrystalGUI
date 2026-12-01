@@ -1,6 +1,7 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgui.app.bank.BankExample;
+import com.crystalgui.core.settings.PreferencesStore;
 import com.crystalgui.desktop.app.DesktopApplicationHost;
 
 import com.crystalgui.screen.CgUiScreen;
@@ -944,7 +945,10 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
                 if (all.size() < 2) return;
                 int at = 0;
                 for (int i = 0; i < all.size(); i++) if (all.get(i).id().equals(themes.activeThemeId())) at = i;
-                themes.setTheme(all.get((at + 1) % all.size()).id());
+                String next = all.get((at + 1) % all.size()).id();
+                // As the player chooses it, and written to no file: a measurement changes nobody's desktop.
+                PreferencesStore.detachForTesting();
+                Preferences.update(p -> p.with(Preferences.THEME, next));
             }
 
             @Override

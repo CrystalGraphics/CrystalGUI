@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgui.core.CrystalGuiCore;
@@ -11,11 +12,12 @@ import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.theme.ResolvedTheme;
+import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
 import com.crystalgui.style.variable.VarText;
-import com.crystalgui.style.variable.VariableTable;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import lombok.Getter;
@@ -41,14 +43,16 @@ import java.util.function.Supplier;
  * <ol>
  *   <li><b>match</b>: which rules choose it. It reads selectors and nothing else, so it is shared by elements no
  *       selector can tell apart, and made on workers;</li>
- *   <li><b>inherit</b>: its {@link StyleEnvironment}, from its parent's and the variables those rules define;</li>
+ *   <li><b>inherit</b>: its {@link StyleEnvironment}, from its parent's, its own theme and the variables those rules
+ *       define;</li>
  *   <li><b>resolve</b>: what each declaration comes to with those variables and its font size, and then into its
  *       {@link ElementStyle}.</li>
  * </ol>
  *
  * <p>Only a class, a state, an id or a sheet can change a match. A variable, a theme or a font size starts at the
  * second or third step, with the rules already matched: an element that uses no variable takes its parent's
- * environment and is done. Blink splits it the same way.</p>
+ * environment and is done. Blink splits it the same way. A theme with rules of its own is a sheet, for the elements
+ * in it: going in or out of one matches them again.</p>
  */
 public final class StyleEngine {
 
@@ -115,19 +119,24 @@ public final class StyleEngine {
     private final Supplier<? extends Collection<? extends Styleable>> elements;
 
     /**
-     * A sheet and the subtree it is installed for; a null root is the whole tree. {@code sheet} is the one the
-     * document installed, {@code effective} what the cascade reads for it: the same, unless it is a slot of
-     * {@link StyleContext}. {@code revision} is the effective sheet's, as last matched.
+     * A sheet, its {@code revision} as last matched, and the subtree it is installed for; a null root is the whole
+     * tree. A slot of {@link ThemeSet} stands for the rules of each element's own theme.
      */
-    private record Installed(StyleSheet sheet, StyleSheet effective, int revision, @Nullable StyleScope root) {
-        Installed(StyleSheet sheet, StyleSheet effective, @Nullable StyleScope root) {
-            this(sheet, effective, effective.revision(), root);
-        }
+    private record Installed(StyleSheet sheet, int revision, @Nullable StyleScope root) {
     }
 
-    /** The {@link StyleContext} generation last adopted, and its variables. */
+    /** The {@link ThemeSet} generation last adopted; null before the first. */
+    @Nullable
+    private ThemeSet themes;
     private long adopted = -1;
-    private StyleEnvironment themed = StyleEnvironment.EMPTY;
+    /** What an element that inherits from nothing starts from: the player's theme. */
+    private StyleEnvironment top = StyleEnvironment.EMPTY;
+
+    /** The elements with a theme set on them. */
+    private final Set<Styleable> themeStarts = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    /** The rules of the themes elements here were matched in: what a state or a class change also has to ask. */
+    private final List<StyleSheet> themeRules = new ArrayList<>();
 
     @Getter
     private final TransitionEngine transitionEngine = new TransitionEngine();
@@ -144,7 +153,7 @@ public final class StyleEngine {
 
     /**
      * Re-reads every stylesheet from disk — <b>CSS hot reload</b>. The sheets are refilled where they stand and a
-     * new {@link StyleContext} generation is published, which every document adopts at its next frame.
+     * new {@link ThemeSet} generation is published, which every document adopts at its next frame.
      *
      * @return how many stylesheets were re-read successfully
      */
@@ -166,7 +175,7 @@ public final class StyleEngine {
     public void addStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
         sheet.warmValues();
         adoptIfNew();
-        sheets.add(new Installed(sheet, StyleContext.current().resolve(sheet), root));
+        sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetsRevision++;
         markAllDirty();
     }
@@ -214,7 +223,7 @@ public final class StyleEngine {
      * winning candidate nothing overwrites.</p>
      */
     public void invalidateAllMatches() {
-        readSheets(StyleContext.current());
+        readSheets();
         markAllDirty();
     }
 
@@ -250,8 +259,8 @@ public final class StyleEngine {
     @Nullable
     public Set<String> stateDescendantKeysFrom(Styleable ancestor) {
         Set<String> reachable = null;
-        for (int i = 0; i < sheets.size(); i++) {
-            StyleSheet sheet = sheets.get(i).effective();
+        for (int i = 0; i < reachingSheets(); i++) {
+            StyleSheet sheet = reachingSheet(i);
             Set<String> keys = sheet.stateDescendantsFromAnyAncestor();
             if (keys == null) return EVERYTHING;
             reachable = addAll(reachable, keys);
@@ -281,12 +290,21 @@ public final class StyleEngine {
     @Nullable
     public Set<String> classDescendantKeysFrom(String cls) {
         Set<String> reachable = null;
-        for (int i = 0; i < sheets.size(); i++) {
-            Set<String> keys = sheets.get(i).effective().classDescendantsFrom(cls);
+        for (int i = 0; i < reachingSheets(); i++) {
+            Set<String> keys = reachingSheet(i).classDescendantsFrom(cls);
             if (keys == null) return EVERYTHING;
             reachable = addAll(reachable, keys);
         }
         return reachable;
+    }
+
+    /** How many sheets a change can reach an element through: the installed ones, then {@link #themeRules}. */
+    private int reachingSheets() {
+        return sheets.size() + themeRules.size();
+    }
+
+    private StyleSheet reachingSheet(int index) {
+        return index < sheets.size() ? sheets.get(index).sheet() : themeRules.get(index - sheets.size());
     }
 
     /** Allocates only when there is something to add — the common answer is "nothing". */
@@ -326,6 +344,22 @@ public final class StyleEngine {
         }
     }
 
+    /** Called when an element joins the tree: it is matched, and its theme, if it has one, starts there. */
+    public void onElementAttached(Styleable element) {
+        if (element.themeId() != null) themeStarts.add(element);
+        markDirty(element);
+    }
+
+    /**
+     * Called when the theme set on an element changes. It and what inherits from it are resolved again; none of them
+     * is matched, unless the theme it left or the one it entered has rules.
+     */
+    public void onThemeSet(Styleable element) {
+        if (element.themeId() == null) themeStarts.remove(element);
+        else themeStarts.add(element);
+        markUnresolved(element);
+    }
+
     /**
      * Marks an element whose parent for inheritance changed, or whose font size did: what it inherits is worked out
      * again, and the rules it matched are resolved against that. Nothing is matched.
@@ -359,6 +393,7 @@ public final class StyleEngine {
     public void onElementDetached(Styleable element) {
         dirtyMatch.remove(element);
         dirtyResolve.remove(element);
+        themeStarts.remove(element);
         transitionEngine.onElementDetached(element);
     }
 
@@ -378,42 +413,59 @@ public final class StyleEngine {
     }
 
     /**
-     * Adopts the newest {@link StyleContext} generation if one was published since this engine last did. A theme
-     * switch reaches a document only through this, at its own frame, so no document's cascade is ever half one theme.
+     * Adopts the newest {@link ThemeSet} generation if one was published since this engine last did. A theme switch
+     * reaches a document only through this, at its own frame, so no document's cascade is ever half one theme.
      *
-     * <p>Rules that changed are matched again. Variables alone start at the elements nothing is inherited by, and go
-     * down from there.</p>
+     * <p>Sheets that changed are matched again. A theme that changed starts where it is used: at the elements that
+     * inherit from nothing for the player's, else at those it is set on. A generation that changes no theme used here
+     * marks nothing.</p>
      */
     private void adoptIfNew() {
-        long latest = StyleContext.number();
-        if (latest == adopted) return;
-        adopted = latest;
-        StyleContext context = StyleContext.current();
-        StyleEnvironment before = themed;
-        themed = context.environment();
-        if (readSheets(context)) {
+        Published.Generation<ThemeSet> latest = ThemeSet.PUBLISHED.generation();
+        if (latest.number() == adopted) return;
+        adopted = latest.number();
+        ThemeSet before = themes;
+        themes = latest.value();
+        ResolvedTheme player = themes.player();
+        boolean playerMoved = top.theme() != player;
+        if (playerMoved) top = StyleEnvironment.of(player);
+        if (readSheets()) {
             markAllDirty();
-        } else if (themed != before) {
-            for (Styleable element : elements.get()) {
-                if (element.inheritsFrom() == null) markUnresolved(element);
+        } else {
+            if (playerMoved) {
+                for (Styleable element : elements.get()) {
+                    if (element.inheritsFrom() == null) markUnresolved(element);
+                }
             }
+            for (Styleable element : themeStarts) {
+                String id = element.themeId();
+                if (before == null || before.find(id) != themes.find(id)) markUnresolved(element);
+            }
+        }
+        if (!themeRules.isEmpty()) {
+            themeRules.clear();
+            keepRules(player);
+            for (Styleable element : themeStarts) keepRules(themes.find(element.themeId()));
         }
     }
 
-    /** Takes each installed sheet as it is now, and answers whether any rule could be different. */
-    private boolean readSheets(StyleContext context) {
+    private void keepRules(@Nullable ResolvedTheme theme) {
+        if (theme == null) return;
+        if (theme.rules() != null && !themeRules.contains(theme.rules())) themeRules.add(theme.rules());
+        if (theme.schemeRules() != null && !themeRules.contains(theme.schemeRules())) themeRules.add(theme.schemeRules());
+    }
+
+    /** Takes each installed sheet as it is now, and answers whether any was read again. */
+    private boolean readSheets() {
         boolean changed = false;
-        boolean rules = false;
         for (int i = 0; i < sheets.size(); i++) {
             Installed had = sheets.get(i);
-            StyleSheet now = context.resolve(had.sheet());
-            if (now == had.effective() && now.revision() == had.revision()) continue;
-            sheets.set(i, new Installed(had.sheet(), now, had.root()));
-            changed |= now != had.effective();
-            rules |= now == had.effective() || !now.isEmpty() || !had.effective().isEmpty();
+            int revision = had.sheet().revision();
+            if (revision == had.revision()) continue;
+            sheets.set(i, new Installed(had.sheet(), revision, had.root()));
+            changed = true;
         }
-        if (changed) sheetsRevision++;
-        return rules;
+        return changed;
     }
 
     /**
@@ -473,7 +525,8 @@ public final class StyleEngine {
         // those land in the next one's.
         long timed = CgTrace.stamp(UiTrace.FLOW);
         int total = 0;
-        int resolvedAgain = 0;
+        resolvedAgain = 0;
+        matchedAgain = 0;
         sharing = SHARE_STYLES ? new HashMap<>() : null;
         chains = SHARE_STYLES ? new IdentityHashMap<>() : null;
         chainIds = SHARE_STYLES ? new HashMap<>() : null;
@@ -507,7 +560,6 @@ public final class StyleEngine {
                     if (element.styleEngine() != this) continue;
                     boolean match = matching.remove(element);
                     boolean resolve = resolving.remove(element);
-                    if (!match) resolvedAgain++;
                     if (restyle(element, match, resolve)) {
                         List<Styleable> below = level(levels, depth + 1);
                         element.forEachInheritor(child -> {
@@ -523,9 +575,12 @@ public final class StyleEngine {
                 chainIds.clear();
             }
         }
+        total += matchedAgain;
         sharing = null;
         chains = null;
         chainIds = null;
+        entered.clear();
+        startings.clear();
         environments.clear();
         resolutions.clear();
         // A prematched element's lookup counts as a shared hit; its match was made once, on a worker.
@@ -643,12 +698,19 @@ public final class StyleEngine {
      * so elements no selector can tell apart hold the same instance. Never mutated.
      *
      * @param ready     every declaration's slot, when they are all ready; else null
-     * @param variables each variable its rules define, as the winner writes it
-     * @param userAgent the ones the user-agent sheet's definition won: a theme's beats it where the theme starts
+     * @param variables   each variable its rules define, as the winner writes it
+     * @param userAgent   the ones the user-agent sheet's definition won: any theme beats it at the top
+     * @param themeRules  the theme's rules it was matched with, and {@code schemeRules} the scheme's; null for none
      */
     record Match(List<Matched> declarations, @Nullable List<StyleSlot<?>> ready,
                  @Nullable Map<String, Map<StyleProperty<?>, Matched>> highlights, boolean deferredHighlights,
-                 Map<String, VarText> variables, Set<String> userAgent) {
+                 Map<String, VarText> variables, Set<String> userAgent,
+                 @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
+
+        /** Whether {@code theme}'s rules are the ones it was matched with. */
+        boolean isFor(ResolvedTheme theme) {
+            return themeRules == theme.rules() && schemeRules == theme.schemeRules();
+        }
 
         /** Whether it comes to the same everywhere. */
         boolean isReady() {
@@ -662,6 +724,8 @@ public final class StyleEngine {
     }
 
     /** One drain's environments and resolutions, shared by the elements that would work out the same. */
+    private final Map<ResolvedTheme, Map<StyleEnvironment, StyleEnvironment>> entered = new IdentityHashMap<>();
+    private final Map<Match, Map<StyleEnvironment, StyleEnvironment>> startings = new IdentityHashMap<>();
     private final Map<Match, Map<StyleEnvironment, StyleEnvironment>> environments = new IdentityHashMap<>();
     private final Map<Match, List<Resolved>> resolutions = new IdentityHashMap<>();
 
@@ -678,14 +742,29 @@ public final class StyleEngine {
         if (!match && before == null) return false;
         boolean timed = CgTrace.isEnabled(UiTrace.FRAME);
         long began = timed ? System.nanoTime() : 0L;
-        Match matched = match ? matchOf(element) : before.match();
+        Styleable parent = element.inheritsFrom();
+        StyleEnvironment above = parent == null ? top : parent.getStyle().environment();
+        ResolvedTheme own = ownTheme(element);
+        ResolvedTheme theme = own == null ? above.theme() : own;
+        if (!match && !before.match().isFor(theme)) {
+            match = true;
+            matchedAgain++;
+            if (recordRematches) rematchedForTesting.add(element);
+        }
+        if (!match) resolvedAgain++;
+        else keepRules(theme);
+        Match matched = match ? matchOf(element, theme) : before.match();
         long done = timed ? System.nanoTime() : 0L;
 
         StyleEnvironment had = style.resolvedEnvironment();
-        StyleEnvironment environment = environmentOf(element, matched);
+        StyleEnvironment environment = environmentOf(above, own, parent == null, matched);
         boolean moved = !environment.equals(had);
-        if (moved) style.setEnvironment(environment);
-        else environment = had;       // the same instance, so the same inputs are found by identity below
+        if (moved) {
+            style.setEnvironment(environment);
+            if (had != null && had.theme().isLight() != theme.isLight()) element.onThemeLightChanged();
+        } else {
+            environment = had;       // the same instance, so the same inputs are found by identity below
+        }
 
         if (match || resolve || moved && !matched.isReady()) apply(element, matched, environment);
         if (timed) {
@@ -695,33 +774,41 @@ public final class StyleEngine {
         return moved;
     }
 
-    private Match matchOf(Styleable element) {
-        if (sharing == null) return match(element);
-        SharingKey key = sharingKey(element);
+    /** The theme set on {@code element} itself, or null where none is in force. */
+    @Nullable
+    private ResolvedTheme ownTheme(Styleable element) {
+        return themeStarts.isEmpty() || themes == null ? null : themes.find(element.themeId());
+    }
+
+    private Match matchOf(Styleable element, ResolvedTheme theme) {
+        if (sharing == null) return match(element, theme);
+        SharingKey key = sharingKey(element, theme);
         Match found = sharing.get(key);
         if (found != null) {
             sharedHits++;
             return found;
         }
-        found = match(element);
+        found = match(element, theme);
         sharing.put(key, found);
         return found;
     }
 
-    /** The variables {@code element} has: its parent's, under those its rules define. */
-    private StyleEnvironment environmentOf(Styleable element, Match match) {
-        Styleable parent = element.inheritsFrom();
-        StyleEnvironment above = parent == null ? themed : parent.getStyle().environment();
-        if (match.variables().isEmpty()) return above;
-        Map<StyleEnvironment, StyleEnvironment> made =
-                environments.computeIfAbsent(match, k -> new IdentityHashMap<>(2));
-        StyleEnvironment found = made.get(above);
-        if (found == null) {
-            found = parent == null ? above.atThemeRoot(match.variables(), match.userAgent())
-                    : above.with(match.variables());
-            made.put(above, found);
-        }
-        return found;
+    /**
+     * What an element has: what is {@code above} it, as its {@code own} theme leaves that, under what its rules define.
+     *
+     * @param atTop whether it inherits from nothing, so its theme starts at it even when none is set there
+     */
+    private StyleEnvironment environmentOf(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
+                                           Match match) {
+        StyleEnvironment from = own == null ? above : entered.computeIfAbsent(own, k -> new IdentityHashMap<>(2))
+                .computeIfAbsent(above, each -> each.enter(own));
+        if (match.variables().isEmpty()) return from;
+        boolean starts = own != null || atTop;
+        return (starts ? startings : environments).computeIfAbsent(match, k -> new IdentityHashMap<>(2))
+                .computeIfAbsent(from, each -> !starts ? each.with(match.variables())
+                        // Below the top, a rule that chooses the element itself is nearer than its theme, whatever
+                        // its sheet. At the top are the user-agent sheet's defaults, which any theme beats.
+                        : each.atThemeRoot(match.variables(), atTop ? match.userAgent() : Collections.emptySet()));
     }
 
     /**
@@ -808,7 +895,7 @@ public final class StyleEngine {
         if (!(value instanceof DeferredValue<?> deferred)) return value;
         StyleValue<?> resolved = deferred.resolve(environment);
         // Without a theme a document has no variables to miss: its sheets are on their fallbacks.
-        if (resolved == null && environment.theme() != VariableTable.EMPTY) deferred.reportInvalid(environment);
+        if (resolved == null && environment.theme() != ResolvedTheme.NONE) deferred.reportInvalid(environment);
         return resolved;
     }
 
@@ -850,9 +937,13 @@ public final class StyleEngine {
      */
     private void prematch(List<List<Styleable>> levels, Set<Styleable> matching) {
         LinkedHashMap<SharingKey, Styleable> distinct = new LinkedHashMap<>();
+        List<ResolvedTheme> in = new ArrayList<>();
+        boolean themed = anyThemeHasRules();
         for (List<Styleable> level : levels) {
             for (Styleable element : level) {
-                if (matching.contains(element)) distinct.putIfAbsent(sharingKey(element), element);
+                if (!matching.contains(element)) continue;
+                ResolvedTheme theme = themed ? themeAbove(element) : top.theme();
+                if (distinct.putIfAbsent(sharingKey(element, theme), element) == null) in.add(theme);
             }
         }
         int count = distinct.size();
@@ -861,11 +952,11 @@ public final class StyleEngine {
         SharingKey[] keys = distinct.keySet().toArray(new SharingKey[0]);
         Styleable[] elements = distinct.values().toArray(new Styleable[0]);
         Match[] matches = new Match[count];
-        StyleEnvironment top = topEnvironment(levels);
+        StyleEnvironment usual = topEnvironment(levels);
         CgJob.forEach(count, i -> {
-            Match made = match(elements[i]);
+            Match made = match(elements[i], in.get(i));
             for (Matched each : made.declarations()) {
-                if (each.value() instanceof DeferredValue<?> deferred) deferred.resolve(top);
+                if (each.value() instanceof DeferredValue<?> deferred) deferred.resolve(usual);
             }
             matches[i] = made;
         });
@@ -874,16 +965,41 @@ public final class StyleEngine {
         CgTrace.zoneDone(UiTrace.FRAME, "style:prematch", timed);
     }
 
-    /** The variables of the element everything in {@code levels} inherits from, worked out now when it is one of them. */
+    /** The environment of the element that {@code levels} inherits from, worked out now when it is one of them. */
     private StyleEnvironment topEnvironment(List<List<Styleable>> levels) {
         for (List<Styleable> level : levels) {
             if (level.isEmpty()) continue;
-            Styleable top = level.get(0);
-            while (top.inheritsFrom() != null) top = top.inheritsFrom();
-            StyleEnvironment known = top.getStyle().resolvedEnvironment();
-            return known != null ? known : environmentOf(top, matchOf(top));
+            Styleable first = level.get(0);
+            while (first.inheritsFrom() != null) first = first.inheritsFrom();
+            StyleEnvironment known = first.getStyle().resolvedEnvironment();
+            if (known != null) return known;
+            ResolvedTheme own = ownTheme(first);
+            return environmentOf(top, own, true, matchOf(first, own == null ? top.theme() : own));
         }
-        return themed;
+        return top;
+    }
+
+    /** Whether an element's theme can change what it matches. The shipped themes have no rules. */
+    private boolean anyThemeHasRules() {
+        if (hasRules(top.theme())) return true;
+        for (Styleable element : themeStarts) {
+            ResolvedTheme own = ownTheme(element);
+            if (own != null && hasRules(own)) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasRules(ResolvedTheme theme) {
+        return theme.rules() != null || theme.schemeRules() != null;
+    }
+
+    /** The theme {@code element} will be in, before what is above it is restyled. */
+    private ResolvedTheme themeAbove(Styleable element) {
+        for (Styleable at = element; at != null; at = at.inheritsFrom()) {
+            ResolvedTheme own = ownTheme(at);
+            if (own != null) return own;
+        }
+        return top.theme();
     }
 
     /** Distinct matches made on workers this drain; their uses are counted as shared, so this is subtracted back. */
@@ -892,6 +1008,9 @@ public final class StyleEngine {
     /** What a drain spent matching and applying, for the split T5 is decided on. Per drain. */
     private long matchNanos;
     private long applyNanos;
+
+    /** Elements this drain restyled without matching, and those only its themes' rules made it match. */
+    private int resolvedAgain, matchedAgain;
 
     /**
      * Whether a drain shares one element's matched rules with another that would match identically, Servo's style
@@ -910,9 +1029,11 @@ public final class StyleEngine {
      * type, id, classes and state, so two elements whose ancestor chains agree on those, level by level, match the same
      * rules whoever their parents are: no selector here can tell siblings or cousins apart (no {@code :nth-child}, no
      * sibling combinators, no attribute selectors). A {@code ::part} rule reads the host's chain, and a scoped sheet
-     * the distance to its root. A variable and an {@code em} are read later, when the match is resolved.
+     * the distance to its root. A theme is in it only for its rules, so elements in two themes that have none share. A
+     * variable and an {@code em} are read later, when the match is resolved.
      */
-    private record SharingKey(int chain, int hostChain, @Nullable List<Integer> proximities) {
+    private record SharingKey(int chain, int hostChain, @Nullable List<Integer> proximities,
+                              @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
     }
 
     /** One level of an ancestor chain: the element's own matched fields over its parent's chain. */
@@ -927,7 +1048,7 @@ public final class StyleEngine {
 
     private static final PseudoClasses[] PSEUDO = PseudoClasses.values();
 
-    private SharingKey sharingKey(Styleable element) {
+    private SharingKey sharingKey(Styleable element, ResolvedTheme theme) {
         Styleable host = element.shadowHost();
         List<Integer> proximities = null;
         for (Installed installed : sheets) {
@@ -936,7 +1057,7 @@ public final class StyleEngine {
             proximities.add(proximityOf(element, installed.root()));
             if (host != null) proximities.add(proximityOf(host, installed.root()));
         }
-        return new SharingKey(chainOf(element), chainOf(host), proximities);
+        return new SharingKey(chainOf(element), chainOf(host), proximities, theme.rules(), theme.schemeRules());
     }
 
     /** {@code element}'s interned ancestor chain, 0 for none. */
@@ -959,8 +1080,8 @@ public final class StyleEngine {
         return id;
     }
 
-    /** {@code element}'s rules against every sheet. Any thread, while nothing changes the tree. */
-    private Match match(Styleable element) {
+    /** {@code element}'s rules against every sheet, in {@code theme}. Any thread, while nothing changes the tree. */
+    private Match match(Styleable element, ResolvedTheme theme) {
         MatchBuilder matched = new MatchBuilder();
 
         // SPIKE S2. Null for an ordinary element, which is every element in the engine today, so the
@@ -969,7 +1090,10 @@ public final class StyleEngine {
 
         for (int sheetIndex = 0; sheetIndex < sheets.size(); sheetIndex++) {
             var installed = sheets.get(sheetIndex);
-            var sheet = installed.effective();
+            StyleSheet sheet = installed.sheet();
+            if (sheet == ThemeSet.THEME) sheet = theme.rules();
+            else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
+            if (sheet == null) continue;
             // WHICH RULES CAN REACH THIS ELEMENT. An unscoped sheet reaches everything outside a shadow
             // tree, and a shadow tree's parts only through ::part(). A scoped sheet reaches what is at
             // or under its root -- the shadow root itself, for a composite's own sheet -- and its
@@ -1028,7 +1152,7 @@ public final class StyleEngine {
                 matched.add(rule, sheet, sheetIndex, proximity);
             }
         }
-        return matched.build();
+        return matched.build(theme);
     }
 
     /**
@@ -1155,7 +1279,7 @@ public final class StyleEngine {
             return slot == null ? null : new Matched(slot, null);
         }
 
-        Match build() {
+        Match build(ResolvedTheme theme) {
             List<StyleSlot<?>> ready = null;
             if (allReady) {
                 ready = new ArrayList<>(declarations.size());
@@ -1169,13 +1293,14 @@ public final class StyleEngine {
             }
             if (variables == null) {
                 return new Match(declarations, ready, highlights, deferredHighlights, Collections.emptyMap(),
-                        Collections.emptySet());
+                        Collections.emptySet(), theme.rules(), theme.schemeRules());
             }
             Set<String> userAgent = new HashSet<>();
             for (Map.Entry<String, StyleSlot<Object>> each : variablePlaces.entrySet()) {
                 if (each.getValue().origin() == StyleOrigin.USER_AGENT) userAgent.add(each.getKey());
             }
-            return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent);
+            return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent, theme.rules(),
+                    theme.schemeRules());
         }
     }
 

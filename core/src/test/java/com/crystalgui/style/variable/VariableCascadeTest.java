@@ -1,11 +1,13 @@
 package com.crystalgui.style.variable;
 
 import com.crystalgui.style.HighlightStyle;
-import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.theme.TestThemes;
+import com.crystalgui.style.theme.ThemeSet;
+import com.crystalgui.style.theme.UiTheme;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.Attribute;
@@ -49,7 +51,7 @@ public class VariableCascadeTest extends UiDocumentTestBase {
         inner.append(leaf);
         outer.append(inner);
         document.append(outer);
-        document.styles().addStylesheet(StyleContext.THEME);
+        document.styles().addStylesheet(ThemeSet.THEME);
         document.styles().addStylesheet(StyleSheet.parse(css));
         document.calculateStyle(0f);
     }
@@ -59,8 +61,13 @@ public class VariableCascadeTest extends UiDocumentTestBase {
     }
 
     private static void theme(Map<String, String> variables) {
-        StyleContext.PUBLISHED.update(old -> new StyleContext(VariableTable.of(variables),
-                old.resolve(StyleContext.THEME), old.resolve(StyleContext.SCHEME), null, null, false));
+        TestThemes.publish(TestThemes.theme("t:player", "dark", written(variables)));
+    }
+
+    private static String written(Map<String, String> variables) {
+        StringBuilder css = new StringBuilder("theme {");
+        variables.forEach((name, value) -> css.append(' ').append(name).append(": ").append(value).append(';'));
+        return css.append(" }\n").toString();
     }
 
     // ── Where a variable is set, and who has it ─────────────────────────────────────────────────
@@ -294,7 +301,8 @@ public class VariableCascadeTest extends UiDocumentTestBase {
             UIDocument made = new UIDocument();
             List<UIElement> elements = new ArrayList<>();
             grow(random, made, 4, elements);
-            made.styles().addStylesheet(StyleContext.THEME);
+            elements.add(made);
+            made.styles().addStylesheet(ThemeSet.THEME);
             made.styles().addStylesheet(StyleSheet.parse(sheet(random)));
             made.calculateStyle(0f);
             for (int step = 0; step < 14; step++) {
@@ -356,14 +364,35 @@ public class VariableCascadeTest extends UiDocumentTestBase {
         return String.format("#%06X", random.nextInt(0x1000000));
     }
 
+    /** The last is never registered. */
+    private static final String[] THEMES = {"t:a", "t:b", "t:c", "t:missing"};
+
+    /** Some of the variables, and for some themes rules. */
+    private static UiTheme theme(Random random, String id) {
+        Map<String, String> variables = new HashMap<>();
+        for (String name : NAMES) if (random.nextBoolean()) variables.put(name, hex(random));
+        if (random.nextBoolean()) variables.put(NAMES[0], "var(" + NAMES[1] + ", " + hex(random) + ")");
+        String css = written(variables);
+        for (int i = random.nextInt(3); i > 0; i--) {
+            css += "." + CLASSES[random.nextInt(CLASSES.length)] + " ." + CLASSES[random.nextInt(CLASSES.length)]
+                    + (random.nextBoolean() ? " { opacity: 0." + (1 + random.nextInt(8)) : " { --b: " + hex(random)) + "; }\n";
+        }
+        return TestThemes.theme(id, "dark", css);
+    }
+
     private static String change(Random random, List<UIElement> elements) {
         UIElement at = elements.get(random.nextInt(elements.size()));
-        switch (random.nextInt(6)) {
+        switch (random.nextInt(8)) {
             case 0:
-                Map<String, String> next = new HashMap<>();
-                for (String name : NAMES) if (random.nextBoolean()) next.put(name, hex(random));
-                theme(next);
-                return "theme " + next;
+                UiTheme[] themes = new UiTheme[THEMES.length - 1];
+                for (int i = 0; i < themes.length; i++) themes[i] = theme(random, THEMES[i]);
+                TestThemes.publish(random.nextInt(4) == 0 ? null : themes[random.nextInt(themes.length)], themes);
+                return "the themes";
+            case 3:
+            case 4:
+                String id = random.nextBoolean() ? null : THEMES[random.nextInt(THEMES.length)];
+                at.setTheme(id);
+                return "theme " + id;
             case 1:
                 float size = 10 + random.nextInt(9);
                 at.generalStyle(s -> s.fontSize(size));
@@ -393,6 +422,8 @@ public class VariableCascadeTest extends UiDocumentTestBase {
             out.add(element.computedStyle().get(LayoutProperties.BORDER_TOP));
             out.add(element.computedStyle().get(StylePropertyRegistry.BORDER_TOP_COLOR));
             out.add(write(element, LayoutProperties.WIDTH));
+            out.add(element.computedStyle().get(StylePropertyRegistry.OPACITY));
+            out.add(element.getStyle().environment().theme());
             for (String name : NAMES) out.add(element.getStyle().environment().get(name));
         }
         return out;

@@ -9329,7 +9329,7 @@ com/crystalgui/render/image/CgUiImage$Icon
   method public monochrome (Z)Lcom/crystalgui/render/image/CgUiImage$Icon;
   method public named ()Z
   method public onePrimitive ()Z
-  method public path ()Ljava/lang/String;
+  method public path (Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;)Ljava/lang/String;
   method public source ()Ljava/lang/String;
   method public strokeHalfWidth ()F
   method public strokeHalfWidth (F)Lcom/crystalgui/render/image/CgUiImage$Icon;
@@ -9463,6 +9463,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public fill (Lcom/crystalgui/render/CgUiPaintContext;IFFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public fit (Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableAlign;[F)V
   method public image (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;FFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
+  method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
@@ -9545,11 +9546,9 @@ com/crystalgui/render/texture/asset/FileIconTheme
   method public iconNames ()Ljava/util/Set;
   method public imageFor (Ljava/lang/String;ZZ)Lcom/crystalgui/render/image/CgUiImage$Icon;
   method public,static getDefault ()Lcom/crystalgui/render/texture/asset/FileIconTheme;
-  method public,static getVariant ()Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   method public,static invalidateCache ()V
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/render/texture/asset/FileIconTheme;
   method public,static toResourcePath (Ljava/lang/String;)Ljava/lang/String;
-  method public,static withVariant (Ljava/lang/String;)Ljava/lang/String;
   method public,static withVariant (Ljava/lang/String;Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;)Ljava/lang/String;
 com/crystalgui/render/texture/asset/FileIconTheme$Variant
   access public,final,enum
@@ -9557,6 +9556,7 @@ com/crystalgui/render/texture/asset/FileIconTheme$Variant
   field public,static,final DARK Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   field public,static,final LIGHT Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   method public suffix ()Ljava/lang/String;
+  method public,static in (Lcom/crystalgui/style/theme/ResolvedTheme;)Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
   method public,static values ()[Lcom/crystalgui/render/texture/asset/FileIconTheme$Variant;
 com/crystalgui/screen/CgUiScreen
@@ -10147,23 +10147,6 @@ com/crystalgui/style/ScopeGroup
   method public remove (Lcom/crystalgui/style/StyleScope;)V
   method public scopes (Lcom/crystalgui/style/StyleScope;)Z
   method public styleScopeParent ()Lcom/crystalgui/style/StyleScope;
-com/crystalgui/style/StyleContext
-  access public,final
-  extends java/lang/Object
-  field public,static,final PUBLISHED Lcom/crystalgui/core/async/Published;
-  field public,static,final SCHEME Lcom/crystalgui/style/sheet/StyleSheet;
-  field public,static,final THEME Lcom/crystalgui/style/sheet/StyleSheet;
-  method public <init> (Lcom/crystalgui/style/variable/VariableTable;Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;Ljava/lang/String;Ljava/lang/String;Z)V
-  method public environment ()Lcom/crystalgui/style/variable/StyleEnvironment;
-  method public light ()Z
-  method public prepared ()Lcom/crystalgui/style/StyleContext;
-  method public renewed ()Lcom/crystalgui/style/StyleContext;
-  method public resolve (Lcom/crystalgui/style/sheet/StyleSheet;)Lcom/crystalgui/style/sheet/StyleSheet;
-  method public schemeId ()Ljava/lang/String;
-  method public themeId ()Ljava/lang/String;
-  method public variables ()Ljava/util/Map;
-  method public,static current ()Lcom/crystalgui/style/StyleContext;
-  method public,static number ()J
 com/crystalgui/style/StyleEngine
   access public,final
   extends java/lang/Object
@@ -10187,7 +10170,9 @@ com/crystalgui/style/StyleEngine
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
   method public markFontRelative (Lcom/crystalgui/style/Styleable;)V
   method public markUnresolved (Lcom/crystalgui/style/Styleable;)V
+  method public onElementAttached (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
+  method public onThemeSet (Lcom/crystalgui/style/Styleable;)V
   method public pageZoom ()F
   method public rematchCountForTesting ()I
   method public rematchedForTesting ()Ljava/util/List;
@@ -10255,6 +10240,8 @@ com/crystalgui/style/Styleable
   method public isOpen ()Z
   method public isRoot ()Z
   method public matchesType (Ljava/lang/String;)Z
+  method public onThemeLightChanged ()V
+  method public themeId ()Ljava/lang/String;
   method public typeKeys ()Ljava/util/Collection;
   method public,abstract computedChanged (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)V
   method public,abstract consumesTextInput ()Z
@@ -11787,6 +11774,18 @@ com/crystalgui/style/sheet/syntax/CssTokenizer
   method public text ()Ljava/lang/String;
   method public type ()Lcom/crystalgui/style/sheet/syntax/CssToken;
   method public,static isNameChar (C)Z
+com/crystalgui/style/theme/ResolvedTheme
+  access public,final
+  extends java/lang/Object
+  field public,static,final NONE Lcom/crystalgui/style/theme/ResolvedTheme;
+  method public id ()Ljava/lang/String;
+  method public isHighContrast ()Z
+  method public isLight ()Z
+  method public rules ()Lcom/crystalgui/style/sheet/StyleSheet;
+  method public schemeId ()Ljava/lang/String;
+  method public schemeRules ()Lcom/crystalgui/style/sheet/StyleSheet;
+  method public toString ()Ljava/lang/String;
+  method public variables ()Lcom/crystalgui/style/variable/VariableTable;
 com/crystalgui/style/theme/ThemeRegistry
   access public,final
   extends java/lang/Object
@@ -11800,6 +11799,16 @@ com/crystalgui/style/theme/ThemeRegistry
   method public,static resetForTesting ()V
   method public,static schemes ()Ljava/util/List;
   method public,static themes ()Ljava/util/List;
+com/crystalgui/style/theme/ThemeSet
+  access public,final
+  extends java/lang/Object
+  field public,static,final PUBLISHED Lcom/crystalgui/core/async/Published;
+  field public,static,final SCHEME Lcom/crystalgui/style/sheet/StyleSheet;
+  field public,static,final THEME Lcom/crystalgui/style/sheet/StyleSheet;
+  method public find (Ljava/lang/String;)Lcom/crystalgui/style/theme/ResolvedTheme;
+  method public player ()Lcom/crystalgui/style/theme/ResolvedTheme;
+  method public renewed ()Lcom/crystalgui/style/theme/ThemeSet;
+  method public,static current ()Lcom/crystalgui/style/theme/ThemeSet;
 com/crystalgui/style/theme/UiTheme
   access public,final
   extends java/lang/Object
@@ -11840,8 +11849,6 @@ com/crystalgui/style/theme/UiThemeManager
   method public reload (Ljava/lang/String;)Z
   method public reloadFromDisk ()I
   method public resetForTesting ()V
-  method public setScheme (Ljava/lang/String;)Z
-  method public setTheme (Ljava/lang/String;)Z
   method public,static getInstance ()Lcom/crystalgui/style/theme/UiThemeManager;
 com/crystalgui/style/transition/ActiveTransition
   access public,final,record
@@ -11902,13 +11909,14 @@ com/crystalgui/style/variable/StyleEnvironment
   extends java/lang/Object
   field public,static,final EMPTY Lcom/crystalgui/style/variable/StyleEnvironment;
   method public atThemeRoot (Ljava/util/Map;Ljava/util/Set;)Lcom/crystalgui/style/variable/StyleEnvironment;
+  method public enter (Lcom/crystalgui/style/theme/ResolvedTheme;)Lcom/crystalgui/style/variable/StyleEnvironment;
   method public equals (Ljava/lang/Object;)Z
   method public get (Ljava/lang/String;)Ljava/lang/String;
   method public hashCode ()I
-  method public theme ()Lcom/crystalgui/style/variable/VariableTable;
+  method public theme ()Lcom/crystalgui/style/theme/ResolvedTheme;
   method public toString ()Ljava/lang/String;
   method public with (Ljava/util/Map;)Lcom/crystalgui/style/variable/StyleEnvironment;
-  method public,static of (Lcom/crystalgui/style/variable/VariableTable;)Lcom/crystalgui/style/variable/StyleEnvironment;
+  method public,static of (Lcom/crystalgui/style/theme/ResolvedTheme;)Lcom/crystalgui/style/variable/StyleEnvironment;
 com/crystalgui/style/variable/VarText
   access public,final
   extends java/lang/Object
@@ -14186,6 +14194,7 @@ com/crystalgui/ui/dom/Attribute
   field public,static,final SCROLL_EXEMPT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final SESSION_PERSISTENT Lcom/crystalgui/ui/dom/Attribute;
   field public,static,final SLOT Lcom/crystalgui/ui/dom/Attribute;
+  field public,static,final THEME Lcom/crystalgui/ui/dom/Attribute;
   method public describedAs (Ljava/lang/String;)Lcom/crystalgui/ui/dom/Attribute;
   method public description ()Ljava/lang/String;
   method public initial ()Ljava/lang/Object;
@@ -14580,6 +14589,7 @@ com/crystalgui/ui/dom/UIElement
   method public setOnlyChild (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public setRetainsFocus (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public setScrollExempt (Z)Lcom/crystalgui/ui/dom/UIElement;
+  method public setTheme (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public style (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
   method public textInputArea ()[F
   method public toString ()Ljava/lang/String;
@@ -14616,6 +14626,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final isScrollExempt ()Z
   method public,final matchesType (Ljava/lang/String;)Z
   method public,final onStateReported (Ljava/lang/Runnable;)Lcom/crystalgui/core/signal/Connection;
+  method public,final onThemeLightChanged ()V
   method public,final opener ()Lcom/crystalgui/ui/dom/UIElement;
   method public,final paintsItsOwnContent ()Z
   method public,final partName ()Ljava/lang/String;
@@ -14641,6 +14652,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final styleEngine ()Lcom/crystalgui/style/StyleEngine;
   method public,final swapPrefixedClass (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final tagName ()Ljava/lang/String;
+  method public,final themeId ()Ljava/lang/String;
   method public,final toLocal (FF)Lorg/joml/Vector2f;
   method public,final typeKeys ()Ljava/util/Collection;
   method public,static sourceOf (Lcom/crystalgui/core/command/CommandContext;)Lcom/crystalgui/ui/dom/UIElement;

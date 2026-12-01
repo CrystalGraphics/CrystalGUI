@@ -17,6 +17,7 @@ import com.crystalgui.harness.scene.CgUiTextGammaScene;
 import com.crystalgui.harness.scene.CgUiTextScene;
 import com.crystalgui.harness.scene.CgUiConcurrencyScene;
 import com.crystalgui.harness.scene.CgUiTextStressScene;
+import com.crystalgui.harness.scene.CgUiThemesScene;
 import com.crystalgui.harness.scene.CgUiTimelineScene;
 import com.crystalgui.harness.scene.CgUiVisualLayersScene;
 import com.crystalgui.harness.scene.RpgConsoleScene;
@@ -139,6 +140,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiTextGammaScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("cgui-themes")
+                .description("Themes side by side in one document: a panel in the player's theme, one in Crystal Light, and one in Crystal Light with Crystal Dark inside it (T swaps the themed ones)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiThemesScene()
         );
 
         reg.register(

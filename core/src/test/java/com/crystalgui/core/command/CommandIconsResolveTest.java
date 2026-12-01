@@ -2,6 +2,7 @@ package com.crystalgui.core.command;
 
 import com.crystalgraphics.api.vector.svg.CgSvg;
 import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.core.undo.UndoCommands;
 import com.crystalgui.widget.collection.tree.TreeEditCommands;
 import com.crystalgui.widget.texteditor.EditorCommands;
@@ -87,7 +88,7 @@ public class CommandIconsResolveTest {
                 if (ActionIcons.carriesItsOwnPalette(mark)) continue;
                 CgUiImage.Icon glyph = CgUiImage.findIcon(mark);
                 if (glyph == null) continue;           // reported by the test above
-                CgSvg document = CgSvg.of(glyph.path());
+                CgSvg document = CgSvg.of(glyph.path(FileIconTheme.Variant.DARK));
                 if (document != null && !document.usesCurrentColor()) {
                     baked.add(command.getId() + " -> " + mark);
                 }
@@ -107,7 +108,7 @@ public class CommandIconsResolveTest {
         List<String> tintable = new ArrayList<>();
         for (String icon : ActionIcons.COLOURED) {
             CgUiImage.Icon glyph = CgUiImage.findIcon(icon);
-            CgSvg document = glyph == null ? null : CgSvg.of(glyph.path());
+            CgSvg document = glyph == null ? null : CgSvg.of(glyph.path(FileIconTheme.Variant.DARK));
             if (document != null && document.usesCurrentColor()) tintable.add(icon);
         }
         assertEquals("listed as coloured but follows the cascade -- drop it from COLOURED",

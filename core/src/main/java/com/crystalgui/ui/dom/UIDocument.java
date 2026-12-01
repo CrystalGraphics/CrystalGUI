@@ -869,8 +869,13 @@ public final class UIDocument extends UIElement {
      * is walked through, never collected; frozen subtrees are skipped.
      */
     public List<UIElement> allNodes() {
+        return nodesIn(this);
+    }
+
+    /** {@code top} and everything under it that is live, in the light tree and in shadow trees. */
+    static List<UIElement> nodesIn(UINode top) {
         List<UIElement> out = new ArrayList<>();
-        collect(this, out);
+        collect(top, out);
         return out;
     }
 

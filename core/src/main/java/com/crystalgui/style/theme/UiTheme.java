@@ -14,8 +14,7 @@ import java.util.regex.Pattern;
  * A parsed theme or editor-colour-scheme file: header metadata, the raw variable table, and the CSS
  * source its override rules will be re-parsed from at apply time.
  *
- * <p>A theme file is ordinary CSS (see {@code plan/style-overhaul.md} §3.2): a {@code theme { }} block of
- * variable definitions by convention, plus optional real override rules for what variables cannot
+ * <p>A theme file is ordinary CSS: a {@code theme { }} block of variable definitions by convention, plus optional real override rules for what variables cannot
  * express — an {@code asset()} sprite skin being the historical extreme. The metadata rides in a
  * fixed-shape header comment:</p>
  *
@@ -56,15 +55,17 @@ public final class UiTheme {
     /** Parent theme id ({@code @extends}), or {@code null} for a root theme. */
     @Nullable
     private final String parentId;
-    /** The scheme this theme suggests ({@code @editor-scheme}) — offered, never forced. */
+    /**
+     * The scheme this theme suggests ({@code @editor-scheme}): what an element given this theme uses. The player's own
+     * theme never chooses their scheme.
+     */
     @Nullable
     private final String editorScheme;
     @Nullable
     private final String author;
     /** The full CSS text, which its override rules are read from when it is applied. */
     private final String source;
-    /** This file's raw {@code --name: value} definitions, unresolved — resolution happens once, on
-     * the merged chain, in {@code UiThemeManager.apply()}. */
+    /** This file's raw {@code --name: value} definitions: {@link ThemeSet} works them out with the rest of the chain's. */
     private final Map<String, String> variables;
 
     private UiTheme(String id, String displayName, Role role, Kind kind, @Nullable String parentId,

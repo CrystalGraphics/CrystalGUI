@@ -5,7 +5,7 @@ import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
-import com.crystalgui.style.variable.VariableTable;
+import com.crystalgui.style.variable.VarText;
 import com.crystalgui.ui.dom.UIElementRegistry;
 import org.junit.Test;
 
@@ -31,7 +31,7 @@ public class ShippedSheetsParseTest {
     public void everyShippedDeclarationParses() {
         UIElementRegistry.bootstrap();
         Map<String, List<CssSyntax.Rule>> sheets = new LinkedHashMap<>();
-        Map<String, String> definitions = new HashMap<>();
+        Map<String, VarText> definitions = new HashMap<>();
         for (String path : sheets()) {
             String css = CgIO.loadSource(path);
             if (css == null) continue;
@@ -39,12 +39,12 @@ public class ShippedSheetsParseTest {
             sheets.put(path, rules);
             for (CssSyntax.Rule rule : rules) {
                 for (CssSyntax.Declaration each : rule.declarations()) {
-                    if (each.isCustom()) definitions.put(each.name(), each.value());
+                    if (each.isCustom()) definitions.put(each.name(), VarText.parse(each.value()));
                 }
             }
         }
         assertTrue("the shipped sheets are not being read: " + sheets.keySet(), sheets.size() >= 15);
-        StyleEnvironment environment = StyleEnvironment.of(VariableTable.of(definitions));
+        StyleEnvironment environment = StyleEnvironment.EMPTY.with(definitions);
 
         List<String> failures = new ArrayList<>();
         int checked = 0;

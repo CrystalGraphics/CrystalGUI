@@ -2,7 +2,7 @@ package com.crystalgui.style.sheet;
 
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
-import com.crystalgui.style.StyleContext;
+import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.StyleOrigin;
 import org.jetbrains.annotations.Nullable;
 
@@ -159,7 +159,7 @@ public final class StyleSheetRegistry {
         for (var entry : CACHE.entrySet()) if (reread(entry.getKey(), entry.getValue())) reloaded++;
         rereadUserAgent();
         // Every document adopts the sheets' new text at its next frame.
-        StyleContext.PUBLISHED.update(StyleContext::renewed);
+        ThemeSet.PUBLISHED.update(ThemeSet::renewed);
         CrystalGuiCore.LOGGER.info("StyleSheetRegistry.reloadAll: re-read {} of {} stylesheet(s)",
                 reloaded, CACHE.size());
         return reloaded;
@@ -184,7 +184,7 @@ public final class StyleSheetRegistry {
                 reloaded |= reread(key, entry.getValue());
             }
         }
-        if (reloaded) StyleContext.PUBLISHED.update(StyleContext::renewed);
+        if (reloaded) ThemeSet.PUBLISHED.update(ThemeSet::renewed);
         return reloaded;
     }
 

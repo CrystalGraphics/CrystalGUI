@@ -16,6 +16,7 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.theme.ThemeSet;
 import javax.annotation.Nullable;
 
 import java.io.ByteArrayOutputStream;
@@ -140,9 +141,10 @@ public final class UiPaintWarmup implements CgLoadStep {
     static void preloadIcons() {
         CgJob.executor(CgJobLane.LATENCY).execute(() -> {
             try {
+                FileIconTheme.Variant variant = FileIconTheme.Variant.in(ThemeSet.current().player());
                 Set<String> paths = new LinkedHashSet<>();
                 for (String name : FileIconTheme.getDefault().iconNames()) {
-                    paths.add(FileIconTheme.toResourcePath(FileIconTheme.withVariant(name)));
+                    paths.add(FileIconTheme.toResourcePath(FileIconTheme.withVariant(name, variant)));
                 }
                 CgSvg.preload(paths);
             } catch (RuntimeException | LinkageError broken) {

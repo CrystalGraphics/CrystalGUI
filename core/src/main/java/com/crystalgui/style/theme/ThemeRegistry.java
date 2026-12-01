@@ -25,7 +25,7 @@ import java.util.Map;
  * }</pre>
  *
  * <ul>
- *   <li>Any thread, at any time. A theme the player chose shows as soon as it is registered.</li>
+ *   <li>Any thread, at any time. A theme the player chose, or an element was given, shows once it is registered.</li>
  *   <li>A file that does not parse is refused and the reason logged; the version before it stays. It is read again
  *       when it is saved in a dev run or on F3+T, so correcting it registers it, even the first time.</li>
  *   <li>Registering an id again replaces it. Where it is in use, by itself or through {@code @extends}, it shows.</li>
@@ -59,12 +59,18 @@ public final class ThemeRegistry {
 
     /** Loads and registers a theme from {@code assets/{ns}/ui/themes/{path}.css}. False = refused, with the reason logged. */
     public static boolean registerTheme(String namespacedPath) {
-        return registerFile(toAssetId(namespacedPath, "ui/themes/"), UiTheme.Role.THEME);
+        return registerAndShow(toAssetId(namespacedPath, "ui/themes/"), UiTheme.Role.THEME);
     }
 
     /** Loads and registers a scheme from {@code assets/{ns}/ui/schemes/{path}.css}. False = refused, with the reason logged. */
     public static boolean registerScheme(String namespacedPath) {
-        return registerFile(toAssetId(namespacedPath, "ui/schemes/"), UiTheme.Role.SCHEME);
+        return registerAndShow(toAssetId(namespacedPath, "ui/schemes/"), UiTheme.Role.SCHEME);
+    }
+
+    private static boolean registerAndShow(String assetId, UiTheme.Role role) {
+        boolean registered = registerFile(assetId, role);
+        if (registered) UiThemeManager.getInstance().registryChanged();
+        return registered;
     }
 
     /** Registers from CSS text directly — the dev/test entry point. Role comes from the header. */
@@ -73,6 +79,7 @@ public final class ThemeRegistry {
         if (theme == null) return false;
         REGISTRY.put(theme.id(), theme);
         CHANGES.post(theme.id());
+        UiThemeManager.getInstance().registryChanged();
         return true;
     }
 
@@ -86,19 +93,21 @@ public final class ThemeRegistry {
     public static synchronized void registerBuiltins() {
         if (builtinsRegistered) return;
         builtinsRegistered = true;
-        registerTheme("crystalgui:crystal-dark");
-        registerTheme("crystalgui:crystal-light");
+        registerFile(toAssetId("crystalgui:crystal-dark", "ui/themes/"), UiTheme.Role.THEME);
+        registerFile(toAssetId("crystalgui:crystal-light", "ui/themes/"), UiTheme.Role.THEME);
         // Islands first, because registration order is what a picker lists in and these are the pair the
         // shipped themes suggest. Dark+/Light+ stay registered rather than being replaced: they are what a
         // VS Code user recognises, and the whole point of the second axis is that the choice is theirs.
-        registerScheme("crystalgui:islands-dark");
-        registerScheme("crystalgui:islands-light");
-        registerScheme("crystalgui:dark-plus");
-        registerScheme("crystalgui:light-plus");
+        registerFile(toAssetId("crystalgui:islands-dark", "ui/schemes/"), UiTheme.Role.SCHEME);
+        registerFile(toAssetId("crystalgui:islands-light", "ui/schemes/"), UiTheme.Role.SCHEME);
+        registerFile(toAssetId("crystalgui:dark-plus", "ui/schemes/"), UiTheme.Role.SCHEME);
+        registerFile(toAssetId("crystalgui:light-plus", "ui/schemes/"), UiTheme.Role.SCHEME);
         // Last because it is the outlier: Islands and Dark+ both keep a page calm and colour by
         // category, Eclipse Dark colours nearly every identifier by KIND. Registered rather than
         // omitted for the same reason Dark+ is — the choice is the user's.
-        registerScheme("crystalgui:eclipse-dark");
+        registerFile(toAssetId("crystalgui:eclipse-dark", "ui/schemes/"), UiTheme.Role.SCHEME);
+        // ONCE, for all seven.
+        UiThemeManager.getInstance().registryChanged();
     }
 
     @Nullable
@@ -116,15 +125,23 @@ public final class ThemeRegistry {
         return byRole(UiTheme.Role.SCHEME);
     }
 
+    /** Every theme and scheme by id, as they are now. */
+    static Map<String, UiTheme> snapshot() {
+        synchronized (REGISTRY) {
+            return Map.copyOf(REGISTRY);
+        }
+    }
+
     public static synchronized void resetForTesting() {
         builtinsRegistered = false;
         REGISTRY.clear();
         ORIGINS.clear();
+        UiThemeManager.getInstance().registryChanged();
     }
 
     /**
      * Re-reads every file registered by name. A theme in use is not shown again until
-     * {@link UiThemeManager#reloadFromDisk()}, which calls this, or its turn to hear {@link #CHANGES}.
+     * {@link UiThemeManager#reloadFromDisk()}, which calls this, or the next registration.
      *
      * @return how many files were read and accepted
      */
