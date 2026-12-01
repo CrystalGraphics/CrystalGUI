@@ -241,7 +241,8 @@ public final class FurnacePlugin implements CrystalGuiPlugin {
   correct, and the cost of a quiet tick.
 - **Pages are routes**: a page is a function of the application's context, `app.nav()` keeps the stack, and moving
   between pages is the client's alone, so it sends nothing. The server may open at one (`.at("stats")`).
-- **Its look** is the kind's too: `.sheet("mymod:panel")` styles its routes' pages, `.icon("mymod:logo")` is an SVG
+- **Its look** is the kind's too: `.sheet("mymod:panel")` styles its routes' pages, and takes several sheets, the
+  last winning a tie: `.sheet("mymod:shared", "mymod:panel")`. `.icon("mymod:logo")` is an SVG
   (`assets/mymod/ui/icons/logo.svg`), and `.icon(CgItemStack.of("minecraft:gold_block", 1))` an item as Minecraft draws
   it. A page that fills its window may have glass of its own, `backdrop-filter: blur(16px) saturate(1.25)` under a
   translucent `background`, which then replaces the window's. Any other element's filter changes what the page has

@@ -3214,7 +3214,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public screen (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public server (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public settings ([Lcom/crystalgui/core/settings/Setting;)Lcom/crystalgui/application/ApplicationKind$Builder;
-  method public sheet (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public sheet ([Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public start (Ljava/lang/Object;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public state (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/ApplicationKind$Builder;

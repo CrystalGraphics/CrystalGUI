@@ -314,15 +314,14 @@ These stylesheets come with CrystalGUI too, but **your app only uses them if you
 | `crystalgui:graph` | adds colours for a `GraphView` and the nodes in it. Without this stylesheet, the wires have no colour |
 | `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
 
-To add one, use `.sheet(...)` in the Java that sets up your app. **Put it above your own stylesheet:**
+To add one, use `.sheet(...)` in the Java that sets up your app. **Put it before your own stylesheet:**
 
 ```java
-            .sheet("crystalgui:ore")
-            .sheet("wolfquest:quest")        // your own stylesheet
+            .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
 ```
 
 **These aren't built-in styles, so your rules don't always win.** CrystalGUI treats their rules like your own: the more
-specific selector wins. If both selectors are equally specific, the stylesheet you add last wins.
+specific selector wins. If both selectors are equally specific, the last stylesheet in the list wins.
 
 `.sheet(...)` works for pages that you show with `.routes(...)`. At the moment, it doesn't work for Java pages that you
 show with `.content(...)`.
@@ -344,7 +343,7 @@ scrollbars and the dividers in a `SplitView`. It also makes these changes:
 
 **Ore has its own rules for states,** such as `button:hover`. They're more specific than a rule for `button` or for one
 class, such as `.accept`. If you change an element's `background`, add rules for its states as well, such as
-`.accept:hover`. Put your stylesheet below Ore, as in the example above.
+`.accept:hover`. Put your stylesheet after Ore, as in the example above.
 
 ### Decorations
 
