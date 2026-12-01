@@ -292,8 +292,9 @@ before it.
   `backdrop-filter`, that glass only shows what's behind it inside the filtered element.
 - **A rule replaces the whole value.** If `.card` uses a `drop-shadow()` and `.card:hover` uses `brightness(1.2)`, the
   card loses its shadow while you point at it. To keep the shadow, use both functions in the `.card:hover` rule.
-- **If CrystalGUI can't use one of the functions, it skips the whole filter.** The game's log has a message like
-  `Stylesheet declaration 'filter: blur(4)' failed to parse — skipping`. Here, the `4` needs a unit. <!-- wrong -->
+- **If CrystalGUI can't use one of the functions, it skips the whole filter.** For example, `blur(4)` doesn't work,
+  because the `4` needs a unit. The game's log has a message that ends with
+  `is 'blur(4)', which the property does not take — skipping declaration`.
 - **At the moment, you can't use an SVG filter,** so `url()` doesn't work here.
 - **Filters are extra work for the game,** because CrystalGUI has to make a picture of the element first. Use them only
   where you need them, especially blurs on big elements.

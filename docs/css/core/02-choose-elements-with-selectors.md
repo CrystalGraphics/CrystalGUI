@@ -854,8 +854,8 @@ For example, suppose you want to choose only the new quest's title and amount:
 | `.panel.new .title, .amount` | *Find the lost wolf*, but **both** amounts. The second selector is only `.amount` |
 | `.panel.new .title, .panel.new .amount` | *Find the lost wolf* and *5*, as you wanted |
 
-If CrystalGUI can't use one selector in the list, it skips only that one. The log has a message that starts with
-`Dropping the rule for`.
+If CrystalGUI can't use one selector in the list, it skips only that one. The log has a message with
+`Dropping the rule for` in it, followed by that selector.
 
 ### 10. Tell similar selectors apart
 
@@ -1002,7 +1002,7 @@ more. Use only lowercase letters, numbers, `-` and `_` in the type, and start it
 > [!WARNING]
 > **Give `Name.of(...)` one name, not two.** `Name.of("mymod", "quest")` is valid Java, but CSS can't choose its type at
 > the moment. Its full name is `mymod:quest`. In a selector, CrystalGUI thinks `:quest` is a state, so it skips the rule.
-> The log has a message that starts with `Dropping the rule for 'mymod:quest'`. You can still choose that element by its
+> The log has a message with `Dropping the rule for 'mymod:quest'` in it. You can still choose that element by its
 > class.
 
 **A new type doesn't get the old type's default CSS rules,** which are called

@@ -135,8 +135,8 @@ yourself, a `2px` outline is just inside the element's edges.
   - In `flex: 1 0`, the `0` sets `flex-shrink`, so **the element can't shrink**. The size is also `0`, but only because
     you left it out. There's no message in the game's log.
   - To set all three values, write `flex: 1 1 0px`. At the moment, if you write `flex: 1 1 0`, <!-- wrong -->
-    CrystalGUI skips the whole line. The game's log says
-    `Unparseable 'flex' value '1 1 0' — skipping declaration`.
+    CrystalGUI skips the whole line. The game's log has a message that ends with
+    `is '1 1 0', which the shorthand does not take — skipping declaration`.
 - **On any element, `overflow: hidden` cuts off contents that don't fit.** To let players scroll to the rest, put the
   contents in a `ScrollerView`. That's a Java class for an element that players can scroll. In Java,
   `new ScrollerView()` makes one. Then append your contents to it. In CSS, choose it with its type, `scrollerview`, or
@@ -172,8 +172,8 @@ sides with one to four values. **They start at the top and go clockwise:**
 
 - **If CrystalGUI can't use one of the values, it only skips the sides that use that value.** The game's log names each
   side separately, such as `padding-left`.
-- **If there are more than four values, CrystalGUI skips the whole shorthand.** For `padding`, the game's log has a
-  message that starts with `Unparseable 'padding' value`.
+- **If there are more than four values, CrystalGUI skips the whole shorthand.** The game's log has a message with
+  `which the shorthand does not take` in it.
 
 **`border-radius` works in the same way, but with corners.** It starts at the top left and goes clockwise. Any corner
 you leave out uses the value of the opposite corner:

@@ -70,7 +70,7 @@ stops counting, and your `#accept` rule is still there.
 
 **If you don't:**
 
-- **The log has a message that starts with `Dropping the rule for '#accept`:** check the spelling of `hover`.
+- **The log has a message with `Dropping the rule for '#accept` in it:** check the spelling of `hover`.
   CrystalGUI doesn't know the state you typed, so it ignores that rule. Your other rules still work.
 - **There's no message like that:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the
   selector looks for elements *inside* the button that the mouse is over.
@@ -206,7 +206,7 @@ holding either key starts the button's `:active` state too. Let go, and the gold
 - **Pressing Tab doesn't show any line:** click an empty part of the *Wolf quest* window again, then keep pressing
   **Tab**.
 - **You still see the built-in line:** check the spelling of `:focus-visible`, including its hyphen. If it's wrong, the
-  log has a message that starts with `Dropping the rule for '#accept`.
+  log has a message with `Dropping the rule for '#accept` in it.
 
 ## 5. Point at one element, change another
 
