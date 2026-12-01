@@ -1,0 +1,927 @@
+package com.crystalgui.gauntlet.studio;
+
+import com.crystalgraphics.gauntlet.CgGauntletCapture;
+import com.crystalgraphics.gauntlet.CgGauntletController;
+import com.crystalgraphics.gauntlet.CgGauntletState;
+import com.crystalgraphics.mc.CgAssetReloader;
+import com.crystalgraphics.platform.CgPlatform;
+import com.crystalgraphics.platform.input.CgInputListener;
+import com.crystalgraphics.platform.input.CgInputStage;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.platform.io.CgAtomicFile;
+import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgraphics.platform.world.CgEntityMovement;
+import com.crystalgraphics.platform.world.CgPlayers;
+import com.crystalgraphics.platform.world.CgWorldStimulus;
+import com.crystalgraphics.render.host.CgHostEnvironment;
+import com.crystalgraphics.render.host.CgStageHost;
+import com.crystalgraphics.render.stage.CgRenderStage;
+import com.crystalgraphics.render.view.CgView;
+import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgraphics.variable.CgVar;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.application.Application;
+import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.application.ApplicationRuntime;
+import com.crystalgui.application.Presentation;
+import com.crystalgui.core.settings.Preferences;
+import com.crystalgui.desktop.Desktop;
+import com.crystalgui.desktop.app.AppDocument;
+import com.crystalgui.desktop.window.WindowFrame;
+import com.crystalgui.gauntlet.studio.StudioElements.Place;
+import com.crystalgui.screen.CgUiScreen;
+import com.crystalgui.screen.UiScale;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+
+/**
+ * {@code crystalgui:studio}: the docs' picture studio. One game that stays up and takes every picture it is sent:
+ * {@code tools/studio/studio.py} writes jobs, starts it and makes the finished pictures, so run that, not this.
+ *
+ * <pre>{@code
+ * python tools/studio/studio.py take css/introduction
+ * }</pre>
+ *
+ * <p>A job is {@code <folder>/inbox/<name>.json}, put there whole by a rename; its pictures and, last, its
+ * {@code result.json} are in {@code <folder>/out/<name>/}. One shot:</p>
+ *
+ * <pre>{@code
+ * {"id": "step-16-hover",
+ *  "app": "wolfquest:quest",                          // or "stage": a UI document; neither, for the desktop
+ *  "sheets": {"wolfquest:quest": "#accept:hover {"},  // each whole, reloaded as a save reloads it
+ *  "scale": 1,                                        // the desktop's; crystalgui.ui.screenScale unless it says
+ *  "window": [80, 60, 480, 360],                      // left, top, width, height, unscaled
+ *  "do": [["point", "#accept"]],                      // point away click press release type key scroll wait until command
+ *  "measure": ["#accept"],
+ *  "crop": "window", "around": 32}                    // an element's name, "window" or "screen", and what's around it
+ * }</pre>
+ *
+ * <ul>
+ *   <li>Time is the studio's ({@link StudioClock}): moved on until transitions end, then held while a picture is read.</li>
+ *   <li>A picture is kept once two in a row match, the second {@link #SOAK} seconds on: nothing loads or moves.</li>
+ *   <li>Anything a shot asks that isn't so fails that shot alone, with its reason in {@code result.json}.</li>
+ *   <li>The scene's screen size, view, time and weather are read back from the game before every picture, not only asked for.</li>
+ *   <li>The player's pointer and movement keys are kept out. The shot's pointer is off every window unless it points
+ *       somewhere.</li>
+ *   <li>Run it with the documents in lockstep ({@code crystalgui.ui.async=false}, {@code crystalgui.ui.sequence=true}):
+ *       a host frame is then a frame of each document. {@code studio.py} does.</li>
+ * </ul>
+ */
+public final class StudioTest extends CgGauntletController {
+
+    public static final String ID = "crystalgui:studio";
+
+    private static final CgVar.Text FOLDER = CgVar.text("crystalgui.studio.folder", "", CgVar.DEV | CgVar.RESTART,
+            "The picture studio's folder: its inbox, what it took, and the stylesheets it loads.");
+    private static final CgVar.Int IDLE_MINUTES = CgVar.integer("crystalgui.studio.idleMinutes", 20, 1, 1440,
+            CgVar.DEV | CgVar.RESTART, "Minutes the picture studio waits for a job before it quits its game.");
+
+    /** Seconds moved on before a picture: longer than any transition in the docs. A shot's {@code settle} replaces it. */
+    private static final double SETTLE = 3;
+    /** Seconds moved on between the two pictures that have to match. */
+    private static final double SOAK = 0.5;
+    /** Frames after a change before anything reads it: the commit, its present, then one more. */
+    private static final int FRAMES = 3;
+    /** Seconds of the wall a step has before its shot fails. */
+    private static final double STEP_SECONDS = 20;
+    /** Seconds the world has to come to rest: chunks built, and the light on them. */
+    private static final double SCENE_SECONDS = 90;
+    /** Where the pointer waits: the screen's own corner, which no window covers. */
+    private static final int AWAY = 1;
+
+    private static final Map<String, Integer> KEYS = Map.ofEntries(Map.entry("enter", CgKeyCodes.KEY_RETURN),
+            Map.entry("escape", CgKeyCodes.KEY_ESCAPE), Map.entry("tab", CgKeyCodes.KEY_TAB),
+            Map.entry("space", CgKeyCodes.KEY_SPACE), Map.entry("backspace", CgKeyCodes.KEY_BACK),
+            Map.entry("delete", CgKeyCodes.KEY_DELETE), Map.entry("up", CgKeyCodes.KEY_UP),
+            Map.entry("down", CgKeyCodes.KEY_DOWN), Map.entry("left", CgKeyCodes.KEY_LEFT),
+            Map.entry("right", CgKeyCodes.KEY_RIGHT), Map.entry("home", CgKeyCodes.KEY_HOME),
+            Map.entry("end", CgKeyCodes.KEY_END));
+
+    /** One thing to do, asked each frame until it is done. */
+    private record Step(String name, double seconds, BooleanSupplier done) {
+    }
+
+    /** A picture read back: rows top first, {@code 0xRRGGBB}. */
+    private record Picture(int x, int y, int width, int height, int[] pixels) {
+    }
+
+    private Path folder;
+    private StudioClock clock;
+    /** What is left of the shot playing, front first; a step may put more at the front. */
+    private final Deque<Step> steps = new ArrayDeque<>();
+    private double stepSeconds;
+    private int wait;
+
+    private final Deque<JsonObject> shots = new ArrayDeque<>();
+    private String job = "";
+    private JsonObject results;
+    private String sceneUp = "";
+    @Nullable
+    private JsonObject scene;
+    /** The world's time of day and weather, copied while a stage has them: they can't be read outside one. */
+    private long dayTime = -1;
+    private float rain = Float.NaN, thunder = Float.NaN;
+    private double commandsRun;
+    /** The studio is typing: anything else typed is the user's. */
+    private boolean typing;
+    @Nullable
+    private CgInputStage.Registration keyboard;
+    /** What a step is waiting for, where it can say: the reason it gives when it runs out of time. */
+    private String waitingFor = "";
+
+    @Nullable
+    private JsonObject shot;
+    private JsonObject result;
+    /** The application on screen, and the document of the stage when it is the studio's own. */
+    private String app = "", stageUp = "";
+    private StudioElements elements;
+    /** What the shot's pointer is over, or null for nothing. */
+    @Nullable
+    private String pointed;
+    private float pointerX, pointerY;
+
+    /** The read asked for last; a step reads it back once it has arrived. */
+    @Nullable
+    private volatile Picture read;
+    private volatile String readFailed = "";
+    private boolean reading;
+
+    private double idle;
+    private int poll;
+    private boolean quit;
+
+    @Override
+    protected int timeoutSeconds() {
+        return 86_400;
+    }
+
+    @Override
+    protected void onInit() {
+        if (FOLDER.get().isEmpty()) {
+            fail("studio.folder", "set crystalgui.studio.folder: studio.py does");
+            return;
+        }
+        folder = Paths.get(FOLDER.get()).toAbsolutePath();
+        Desktop.setAnimationsEnabled(false);
+    }
+
+    @Override
+    protected void onStateChange(CgGauntletState from, CgGauntletState to) {
+        if (to.equals(CgGauntletState.TITLE)) enterWorld();
+    }
+
+    @Override
+    protected void onEnd() {
+        if (keyboard != null) keyboard.close();
+        CgEntityMovement.holdInput(false);
+        CgUiScreen.holdHostPointer(false);
+        if (CgUiScreen.isInstalled() && CgUiScreen.isOpen()) CgUiScreen.close();
+    }
+
+    @Override
+    protected void onTick(float seconds) {
+        if (folder == null || !state().equals(CgGauntletState.IN_WORLD)) return;
+        if (clock == null) {
+            CgPlatform.get(CgWorldStimulus.SERVICE).keepRunning();
+            clock = new StudioClock();
+            CgRenderStage.OVERLAY.register(0, frame -> {
+                if (frame.view() != CgView.main()) return;
+                CgHostEnvironment world = CgStageHost.frame(CgStageHost.WORLD_OPAQUE).environment();
+                dayTime = world.dayTime();
+                rain = world.rain();
+                thunder = world.thunder();
+            });
+            // Alt-Tab's Alt is the key that opens the desktop. hostKey comes after this stage, so the studio's own keys pass
+            keyboard = CgInputStage.SCREEN.register(Integer.MIN_VALUE, new CgInputListener() {
+                @Override
+                public boolean key(CgSystemInput.Keyboard.Event event) {
+                    return true;
+                }
+
+                @Override
+                public boolean character(CgSystemInput.Keyboard.Event event) {
+                    return !typing;
+                }
+            });
+            ApplicationRuntime runtime = ApplicationRuntime.client();
+            runtime.host().execute(() -> runtime.applications().install(StudioStage.KIND));
+            ready();
+        }
+        clock.frame(seconds);
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+        try {
+            play(seconds);
+        } catch (StudioFault fault) {
+            failed(fault.getMessage());
+        } catch (RuntimeException | LinkageError broken) {
+            CrystalGuiCore.LOGGER.error("[studio] {} threw", shot == null ? job : name(shot), broken);
+            failed(broken.toString());
+        }
+    }
+
+    private void play(float seconds) {
+        Step step = steps.peek();
+        if (step != null) {
+            stepSeconds += seconds;
+            if (step.done().getAsBoolean()) {
+                steps.remove(step);
+                stepSeconds = 0;
+                waitingFor = "";
+            } else if (stepSeconds > step.seconds()) {
+                throw new StudioFault("'" + step.name() + "' took longer than " + (int) step.seconds() + " seconds"
+                        + (waitingFor.isEmpty() ? "" : ": " + waitingFor));
+            }
+            return;
+        }
+        if (shot != null) finishShot();
+        shot = shots.poll();
+        if (shot != null) {
+            startShot(shot);
+        } else if (results != null) {
+            finishJob();
+        } else if (quit) {
+            endTest();
+        } else {
+            lookForJob(seconds);
+        }
+    }
+
+    // ── Jobs ─────────────────────────────────────────────────────────────────────────────────────
+
+    /** Says the studio can be sent jobs: what {@code studio.py} waits for. */
+    private void ready() {
+        write(folder.resolve("ready"), "ready\n");
+        CrystalGuiCore.LOGGER.info("[studio] ready: {}", folder);
+        info("studio.scale", String.valueOf(UiScale.desktop()));
+    }
+
+    private void lookForJob(float seconds) {
+        idle += seconds;
+        if (idle > IDLE_MINUTES.get() * 60.0) {
+            info("studio.idle", "no job for " + IDLE_MINUTES.get() + " minutes");
+            quit = true;
+            return;
+        }
+        if (++poll % 15 != 0) return;
+        Path next = nextJob();
+        if (next == null) return;
+        idle = 0;
+        JsonObject read;
+        try {
+            read = CgJsonOps.fromText(new String(Files.readAllBytes(next), StandardCharsets.UTF_8)).getAsJsonObject();
+            Files.delete(next);
+        } catch (IOException | RuntimeException bad) {
+            fail("studio.job", next + ": " + bad);
+            return;
+        }
+        String file = next.getFileName().toString();
+        job = file.substring(0, file.length() - ".json".length());
+        if (read.has("quit")) {
+            quit = true;
+            return;
+        }
+        results = new JsonObject();
+        for (JsonElement each : read.getAsJsonArray("shots")) shots.add(each.getAsJsonObject());
+        markHeartbeatActive(job + ": " + shots.size() + " shots");
+        scene = read.getAsJsonObject("scene");
+        if (!text(scene, "name").equals(sceneUp)) setScene(scene);
+    }
+
+    @Nullable
+    private Path nextJob() {
+        List<Path> waiting = new ArrayList<>();
+        try (DirectoryStream<Path> inbox = Files.newDirectoryStream(folder.resolve("inbox"), "*.json")) {
+            for (Path each : inbox) waiting.add(each);
+        } catch (IOException none) {
+            return null;
+        }
+        waiting.sort(null);
+        return waiting.isEmpty() ? null : waiting.get(0);
+    }
+
+    private void finishJob() {
+        write(out("result.json"), CgJsonOps.toText(results));
+        CrystalGuiCore.LOGGER.info("[studio] job {} done", job);
+        markHeartbeatActive("waiting");
+        results = null;
+        clock.run();
+    }
+
+    // ── The world ────────────────────────────────────────────────────────────────────────────────
+
+    /** The scene's commands run with the desktop down, then the world photographed once it is as asked and at rest. */
+    private void setScene(JsonObject wanted) {
+        sceneUp = "";
+        then("close the desktop", () -> {
+            CgUiScreen.holdHostPointer(false);
+            if (CgUiScreen.isOpen()) CgUiScreen.close();
+            CgEntityMovement.holdInput(true);
+            command(wanted);
+            CgPlatform.get(CgWorldStimulus.SERVICE).clearToasts();
+            clock.run();
+            return true;
+        });
+        Picture[] last = new Picture[1];
+        double[] same = {0, System.nanoTime() * 1e-9};
+        boolean[] covered = new boolean[1];
+        steps.add(new Step("the world comes to rest", SCENE_SECONDS, () -> {
+            if (CgScreens.anyOpen()) {
+                // With no screen in front, a key still reaches the game: Alt opens the desktop, Escape the menu
+                waitingFor = "a screen keeps opening";
+                CgScreens.closeFront();
+                covered[0] = true;
+            }
+            if (!reading && !asAsked(wanted)) {
+                last[0] = null;
+                return false;
+            }
+            Picture now = screen();
+            if (now == null) return false;
+            if (covered[0]) {
+                // It may have been read with that screen still up
+                covered[0] = false;
+                last[0] = null;
+                return false;
+            }
+            double at = System.nanoTime() * 1e-9;
+            same[0] = last[0] != null && Arrays.equals(last[0].pixels(), now.pixels()) ? same[0] + at - same[1] : 0;
+            same[1] = at;
+            last[0] = now;
+            if (same[0] < number(wanted, "rest", 5)) return false;
+            sceneUp = text(wanted, "name");
+            png(out("scene-" + sceneUp + ".png"), now);
+            return true;
+        }));
+        then("open the desktop", () -> {
+            CgUiScreen.open();
+            CgUiScreen.holdHostPointer(true);
+            return true;
+        });
+        then("the desktop is up", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted());
+        // The mouse turns the player until the desktop takes it, so the view is looked at again now it can't
+        then("the world is as asked", () -> asAsked(wanted));
+    }
+
+    private void command(JsonObject wanted) {
+        commandsRun = System.nanoTime() * 1e-9;
+        for (JsonElement command : wanted.getAsJsonArray("commands")) {
+            if (!CgPlatform.get(CgWorldStimulus.SERVICE).command(command.getAsString())) {
+                throw new StudioFault("the game took no command");
+            }
+        }
+    }
+
+    /** Whether the world is as the scene asks; its commands run again, once a second, until it is. */
+    private boolean asAsked(JsonObject wanted) {
+        String wrong = wrong(wanted);
+        if (wrong == null) return true;
+        waitingFor = wrong;
+        if (System.nanoTime() * 1e-9 - commandsRun > 1) {
+            CrystalGuiCore.LOGGER.info("[studio] {}: running the scene's commands again", wrong);
+            command(wanted);
+        }
+        return false;
+    }
+
+    /** What about the world isn't as the scene asks, read from the game; null when it all is. */
+    @Nullable
+    private String wrong(JsonObject wanted) {
+        JsonArray size = wanted.getAsJsonArray("screen");
+        int width = CgGauntletCapture.width(), height = CgGauntletCapture.height();
+        if (width != size.get(0).getAsInt() || height != size.get(1).getAsInt()) {
+            return "the game is " + width + "x" + height + ", not " + size + ": was its window resized?";
+        }
+        Object player = CgPlayers.local();
+        float yaw = CgEntityMovement.yaw(player), pitch = CgEntityMovement.pitch(player);
+        JsonArray view = wanted.getAsJsonArray("view");
+        if (!(turn(yaw, view.get(0).getAsFloat()) < 0.01f) || !(turn(pitch, view.get(1).getAsFloat()) < 0.01f)) {
+            return "the player looks at yaw " + yaw + ", pitch " + pitch + ", not " + view;
+        }
+        long time = wanted.get("time").getAsLong();
+        if (dayTime < 0 || dayTime % 24_000 != time) return "the time is " + dayTime + ", not " + time;
+        if (!(rain == 0f) || !(thunder == 0f)) return "the weather isn't clear: rain " + rain + ", thunder " + thunder;
+        return null;
+    }
+
+    /** Degrees between two angles, so 180 and -180 are the same; NaN stays NaN. */
+    private static float turn(float from, float to) {
+        return Math.abs((((from - to) % 360f) + 540f) % 360f - 180f);
+    }
+
+    // ── A shot ───────────────────────────────────────────────────────────────────────────────────
+
+    private void startShot(JsonObject next) {
+        result = new JsonObject();
+        if (sceneUp.isEmpty()) throw new StudioFault("the scene never came to rest");
+        boolean stage = next.has("stage");
+        // Neither: a picture of the desktop
+        String wants = stage ? StudioStage.ID : next.has("app") ? text(next, "app") : "";
+        String document = stage ? CgJsonOps.toText(next.get("stage")) : "";
+        pointed = null;
+        clock.run();
+        // Restyles what it was over, with the last shot's sheets
+        then("open the desktop", () -> {
+            if (!CgUiScreen.isOpen()) CgUiScreen.open();
+            return true;
+        });
+        then("the desktop is open", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted());
+        then("leave the last shot", () -> point(AWAY, AWAY));
+        // A shot's own commands may have changed it
+        then("the world is as asked", () -> asAsked(scene));
+
+        if (!wants.equals(app) || !document.equals(stageUp) || flag(next, "fresh")) {
+            then("close what is open", () -> {
+                CgUiScreen.run(() -> {
+                    for (Application each : StudioElements.applications().running()) {
+                        CgUiScreen.desktop().applicationHost().close(each);
+                    }
+                });
+                return true;
+            });
+            // Its window too: one left behind shows through the next one's glass
+            then("what was open has closed", () -> {
+                boolean[] closed = {false};
+                CgUiScreen.run(() -> closed[0] = StudioElements.applications().running().isEmpty()
+                        && CgUiScreen.desktop().windowManager().visibleWindows().isEmpty());
+                return closed[0];
+            });
+            then("get ready for " + wants, () -> {
+                app = wants;
+                stageUp = document;
+                elements = new StudioElements(wants);
+                if (stage) StudioStage.document(document);
+                return true;
+            });
+        }
+        float scale = (float) number(next, "scale", UiScale.screen());
+        then("set the scale", () -> {
+            if (Math.abs(UiScale.desktop() - scale) >= 0.01f) {
+                Preferences.update(p -> p.withDesktopScale(scale / UiScale.screen()));
+            }
+            return true;
+        });
+        then("the scale is " + scale, () -> Math.abs(UiScale.desktop() - scale) < 0.01f);
+        // Only now: until its own sheets load, a warning is about the last shot's
+        then("begin", () -> {
+            CrystalGuiCore.LOGGER.info("[studio] begin {}", name(next));
+            return true;
+        });
+        if (next.has("sheets")) {
+            for (Map.Entry<String, JsonElement> sheet : next.getAsJsonObject("sheets").entrySet()) {
+                load(sheet.getKey(), sheet.getValue().getAsString());
+            }
+        }
+        if (!wants.isEmpty()) open(wants, next);
+        if (next.has("do")) {
+            for (JsonElement action : next.getAsJsonArray("do")) act(action.getAsJsonArray());
+        }
+        if (next.has("clip")) clip(next);
+        else still(next);
+    }
+
+    private void open(String wants, JsonObject next) {
+        then("open " + wants, () -> {
+            if (StudioElements.running(wants) != null) return true;
+            ApplicationKind kind = StudioElements.applications().byId(wants);
+            if (kind == null) throw new StudioFault("no application is called " + wants);
+            kind.open().as(Presentation.WINDOW).show();
+            return true;
+        });
+        then(wants + " is drawn", () -> {
+            boolean[] shown = {false};
+            CgUiScreen.run(() -> shown[0] = StudioElements.portal(wants) != null);
+            return shown[0] && StudioElements.document(wants) instanceof AppDocument document2
+                    && document2.hasClient() && document2.presentedFrames() > FRAMES
+                    && (!next.has("stage") || StudioStage.current());
+        });
+        if (next.has("window")) place(next.getAsJsonArray("window"));
+        // A document starts with its pointer at its own corner, hovering what is there, until one passes over it
+        then("pass over the window", () -> {
+            Place window = elements.find(StudioElements.WINDOW);
+            return point(window.centreX(), window.centreY());
+        });
+        then("leave the window", () -> point(AWAY, AWAY));
+    }
+
+    /** {@code css} as {@code id}'s sheet: written to the override folder, then changed as a watched save changes it. */
+    private void load(String id, String css) {
+        int colon = id.indexOf(':');
+        String path = "assets/" + id.substring(0, colon) + "/ui/styles/" + id.substring(colon + 1) + ".css";
+        then("save " + id, () -> {
+            write(folder.resolve(path), css);
+            StyleSheetRegistry.of(id);   // read before it opens, so the first frame has it
+            CgAssetReloader.changed(path);
+            return true;
+        });
+        then("reload " + id, () -> css.equals(StyleSheetRegistry.of(id).source()));
+    }
+
+    /** The window exactly at a place and size, given in the desktop's own units. */
+    private void place(JsonArray at) {
+        float left = at.get(0).getAsFloat(), top = at.get(1).getAsFloat();
+        float width = at.get(2).getAsFloat(), height = at.get(3).getAsFloat();
+        then("place the window", () -> {
+            CgUiScreen.run(() -> {
+                WindowFrame frame = StudioElements.window(app);
+                if (frame == null) throw new StudioFault(app + " has no window");
+                frame.resizeTo(width, height);
+                frame.moveTo(left, top);
+                CgUiScreen.desktop().windowManager().activate(frame);
+            });
+            return true;
+        });
+        then("the window is in place", () -> {
+            Place now = elements.find(StudioElements.WINDOW);
+            float scale = UiScale.desktop();
+            return near(now.x(), left * scale) && near(now.y(), top * scale) && near(now.width(), width * scale)
+                    && near(now.height(), height * scale);
+        });
+    }
+
+    private static boolean near(float a, float b) {
+        return Math.abs(a - b) < 0.5f;
+    }
+
+    private void act(JsonArray action) {
+        String verb = action.get(0).getAsString();
+        String on = action.size() > 1 ? action.get(1).getAsString() : "";
+        switch (verb) {
+            case "point" -> then("point at " + on, () -> pointAt(on));
+            case "away" -> then("point away", () -> {
+                pointed = null;
+                return point(AWAY, AWAY);
+            });
+            case "press" -> {
+                then("point at " + on, () -> pointAt(on));
+                then("press " + on, () -> button(true));
+            }
+            case "release" -> then("release", () -> button(false));
+            case "click" -> {
+                then("point at " + on, () -> pointAt(on));
+                then("press " + on, () -> button(true));
+                then("release " + on, () -> button(false));
+            }
+            case "scroll" -> {
+                float turns = action.get(2).getAsFloat();
+                then("point at " + on, () -> pointAt(on));
+                // Past the SCREEN stage, where a held pointer's wheel stops too
+                then("scroll " + on, () -> {
+                    CgUiScreen.viewport().consumeMouseEvent(new CgSystemInput.Mouse.Event(Math.round(pointerX),
+                            Math.round(pointerY), 0, 0, -1, false, turns, System.currentTimeMillis()));
+                    return true;
+                });
+            }
+            case "type" -> then("type " + on, () -> {
+                typing = true;
+                try {
+                    for (char c : on.toCharArray()) {
+                        CgInputStage.SCREEN.character(new CgSystemInput.Keyboard.Event(c, 0, true, false,
+                                System.currentTimeMillis()));
+                    }
+                } finally {
+                    typing = false;
+                }
+                return true;
+            });
+            case "key" -> {
+                Integer key = KEYS.get(on);
+                if (key == null) throw new StudioFault("no key is called " + on);
+                then("press " + on, () -> key(key, true));
+                then("release " + on, () -> key(key, false));
+            }
+            case "wait" -> {
+                then("wait " + on, () -> {
+                    clock.forward(Double.parseDouble(on));
+                    return true;
+                });
+                then("waited " + on, clock::still);
+                then("run on", () -> {
+                    clock.run();
+                    return true;
+                });
+            }
+            case "command" -> then("run " + on, () -> {
+                if (!CgPlatform.get(CgWorldStimulus.SERVICE).command(on)) {
+                    throw new StudioFault("the game took no command");
+                }
+                return true;
+            });
+            case "until" -> then("until " + on, () -> elements.look(on) != null);
+            default -> throw new StudioFault("no action is called " + verb);
+        }
+    }
+
+    private boolean pointAt(String name) {
+        Place at = elements.find(name);
+        pointed = name;
+        return point(at.centreX(), at.centreY());
+    }
+
+    private boolean point(float x, float y) {
+        pointerX = x;
+        pointerY = y;
+        if (CgUiScreen.isInstalled() && CgUiScreen.isOpen()) CgUiScreen.hostPointer(CgUiScreen.document(), x, y, -1, false);
+        return true;
+    }
+
+    private boolean button(boolean down) {
+        CgUiScreen.hostPointer(CgUiScreen.document(), pointerX, pointerY, 0, down);
+        return true;
+    }
+
+    private static boolean key(int key, boolean down) {
+        CgUiScreen.hostKey(key, down);
+        return true;
+    }
+
+    /** The shot's one picture, once nothing is loading or moving. */
+    private void still(JsonObject next) {
+        settle(next);
+        boolean moving = flag(next, "moving");
+        Picture[] first = new Picture[1];
+        int[] crop = new int[4];
+        steps.add(new Step("two pictures match", STEP_SECONDS, () -> {
+            Picture now = picture(next, crop);
+            if (now == null) return false;
+            // Every time, not only for a match: rain, for one, is why there isn't a match
+            check(next);
+            if (first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
+                png(out(name(next) + ".png"), now);
+                measure(next, now);
+                return true;
+            }
+            first[0] = now;
+            if (!moving) clock.forward(SOAK);
+            wait = FRAMES + 2;
+            return false;
+        }));
+    }
+
+    /** A picture a frame, each {@code 1 / fps} seconds after the last: {@code start} begins what moves. */
+    private void clip(JsonObject next) {
+        JsonObject clip = next.getAsJsonObject("clip");
+        double fps = number(clip, "fps", 30);
+        int frames = (int) Math.round(number(clip, "seconds", 1) * fps);
+        settle(next);
+        if (clip.has("start")) {
+            for (JsonElement action : clip.getAsJsonArray("start")) act(action.getAsJsonArray());
+        }
+        for (int i = 0; i < frames; i++) {
+            int frame = i;
+            // The first frame is what started, before it has moved
+            if (frame > 0) then("step the clock", () -> {
+                clock.step(1.0 / fps);
+                return true;
+            });
+            Picture[] first = new Picture[1];
+            int[] crop = new int[4];
+            steps.add(new Step("frame " + frame + " holds still", STEP_SECONDS, () -> {
+                if (!clock.still()) return false;
+                Picture now = picture(next, crop);
+                if (now == null) return false;
+                if (first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
+                    png(out(String.format("%s-%04d.png", name(next), frame)), now);
+                    if (frame == 0) {
+                        check(next);
+                        measure(next, now);
+                    }
+                    return true;
+                }
+                first[0] = now;
+                wait = 1;
+                return false;
+            }));
+        }
+        result.add("frames", new JsonPrimitive(frames));
+        result.add("fps", new JsonPrimitive(fps));
+    }
+
+    private void settle(JsonObject next) {
+        then("move time on", () -> {
+            clock.forward(number(next, "settle", SETTLE));
+            return true;
+        });
+        then("time has moved on", clock::still);
+    }
+
+    /** The world is as the scene asks, the pointer is where the shot put it, and the window hasn't moved. */
+    private void check(JsonObject next) {
+        String wrong = wrong(scene);
+        if (wrong != null) throw new StudioFault(wrong);
+        if (!CgUiScreen.isOpen()) throw new StudioFault("the desktop isn't open");
+        if (next.has("stage") && !StudioStage.current()) throw new StudioFault("the stage shows an older document");
+        if (pointed != null) {
+            if (!elements.find(pointed).hovered()) throw new StudioFault("the pointer isn't over '" + pointed + "'");
+        } else if (elements.anythingHovered()) {
+            throw new StudioFault("the pointer is over the window, but the shot doesn't point at anything");
+        }
+        if (next.has("window")) {
+            Place now = elements.find(StudioElements.WINDOW);
+            float scale = UiScale.desktop();
+            JsonArray at = next.getAsJsonArray("window");
+            if (!near(now.x(), at.get(0).getAsFloat() * scale) || !near(now.y(), at.get(1).getAsFloat() * scale)) {
+                throw new StudioFault("the window moved to " + now.x() + ", " + now.y());
+            }
+        }
+    }
+
+    private void measure(JsonObject next, Picture taken) {
+        JsonObject places = new JsonObject();
+        if (next.has("measure")) {
+            for (JsonElement each : next.getAsJsonArray("measure")) {
+                places.add(each.getAsString(), elements.find(each.getAsString()).json(taken.x(), taken.y()));
+            }
+        }
+        if (!app.isEmpty()) {
+            places.add(StudioElements.WINDOW, elements.find(StudioElements.WINDOW).json(taken.x(), taken.y()));
+        }
+        result.add("places", places);
+        result.add("x", new JsonPrimitive(taken.x()));
+        result.add("y", new JsonPrimitive(taken.y()));
+        result.add("width", new JsonPrimitive(taken.width()));
+        result.add("height", new JsonPrimitive(taken.height()));
+        result.add("scale", new JsonPrimitive(UiScale.desktop()));
+    }
+
+    private void finishShot() {
+        result.add("ok", new JsonPrimitive(true));
+        results.add(name(shot), result);
+        CrystalGuiCore.LOGGER.info("[studio] end {}", name(shot));
+        shot = null;
+    }
+
+    private void failed(String why) {
+        steps.clear();
+        stepSeconds = 0;
+        waitingFor = "";
+        reading = false;
+        if (shot == null) {
+            // The scene: none of the job's shots can be taken
+            CrystalGuiCore.LOGGER.error("[studio] {} failed: {}", job, why);
+            if (results == null) {
+                fail("studio", why);
+                return;
+            }
+            for (JsonObject each : shots) results.add(name(each), failure(why));
+            shots.clear();
+            return;
+        }
+        results.add(name(shot), failure(why));
+        CrystalGuiCore.LOGGER.error("[studio] {} failed: {}", name(shot), why);
+        CgGauntletCapture.request(out("failed-" + name(shot) + ".png"));
+        CrystalGuiCore.LOGGER.info("[studio] end {}", name(shot));
+        // Whatever it left open or pressed is not the next shot's
+        point(AWAY, AWAY);
+        app = "";
+        shot = null;
+    }
+
+    private static JsonObject failure(String why) {
+        JsonObject out = new JsonObject();
+        out.add("ok", new JsonPrimitive(false));
+        out.add("error", new JsonPrimitive(why));
+        return out;
+    }
+
+    /** {@code work} at the end of the shot, then {@link #FRAMES} frames for what it changed to show. */
+    private void then(String name, BooleanSupplier work) {
+        steps.add(new Step(name, STEP_SECONDS, () -> {
+            if (!work.getAsBoolean()) return false;
+            wait = FRAMES;
+            return true;
+        }));
+    }
+
+    // ── Pixels ───────────────────────────────────────────────────────────────────────────────────
+
+    /** The shot's part of the screen, a few frames after it is first asked for; null until then. */
+    @Nullable
+    private Picture picture(JsonObject next, int[] crop) {
+        if (!reading) {
+            if (!clock.still()) return null;
+            System.arraycopy(crop(next), 0, crop, 0, 4);
+        }
+        return read(crop[0], crop[1], crop[2], crop[3]);
+    }
+
+    @Nullable
+    private Picture screen() {
+        return read(0, 0, CgGauntletCapture.width(), CgGauntletCapture.height());
+    }
+
+    @Nullable
+    private Picture read(int x, int y, int width, int height) {
+        if (!reading) {
+            if (width <= 0 || height <= 0) return null;   // nothing has drawn yet
+            reading = true;
+            read = null;
+            readFailed = "";
+            CgGauntletCapture.pixels(x, y, width, height, new CgGauntletCapture.PixelSink() {
+                @Override
+                public void accept(int[] pixels) {
+                    read = new Picture(x, y, width, height, pixels);
+                }
+
+                @Override
+                public void failed(String reason) {
+                    readFailed = reason;
+                }
+            });
+            return null;
+        }
+        if (!readFailed.isEmpty()) throw new StudioFault("the screen couldn't be read: " + readFailed);
+        Picture arrived = read;
+        if (arrived != null) reading = false;
+        return arrived;
+    }
+
+    /** What the shot shows: x, y, width and height on the screen. */
+    private int[] crop(JsonObject next) {
+        if (next.has("crop") && next.get("crop").isJsonArray()) {
+            JsonArray at = next.getAsJsonArray("crop");
+            float scale = UiScale.desktop();
+            int left = Math.round(at.get(0).getAsFloat() * scale), top = Math.round(at.get(1).getAsFloat() * scale);
+            int across = Math.round(at.get(2).getAsFloat() * scale), down = Math.round(at.get(3).getAsFloat() * scale);
+            if (left < 0 || top < 0 || left + across > CgGauntletCapture.width()
+                    || top + down > CgGauntletCapture.height()) {
+                throw new StudioFault("the crop " + at + " doesn't fit on the screen");
+            }
+            return new int[] {left, top, across, down};
+        }
+        String of = next.has("crop") ? text(next, "crop") : StudioElements.WINDOW;
+        int width = CgGauntletCapture.width(), height = CgGauntletCapture.height();
+        if (of.equals("screen")) return new int[] {0, 0, width, height};
+        Place place = elements.find(of);
+        float around = (float) number(next, "around", 0) * UiScale.desktop();
+        int left = Math.round(place.x() - around), top = Math.round(place.y() - around);
+        int right = Math.round(place.x() + place.width() + around);
+        int bottom = Math.round(place.y() + place.height() + around);
+        if (left < 0 || top < 0 || right > width || bottom > height) {
+            throw new StudioFault("'" + of + "' with " + around + " pixels around it doesn't fit on the " + width + "x"
+                    + height + " screen");
+        }
+        return new int[] {left, top, right - left, bottom - top};
+    }
+
+    private void png(Path file, Picture picture) {
+        try {
+            CgAtomicFile.write(file, CgGauntletCapture.png(picture.pixels(), picture.width(), picture.height()));
+        } catch (IOException failed) {
+            throw new StudioFault("couldn't write " + file + ": " + failed);
+        }
+    }
+
+    // ── Files and JSON ───────────────────────────────────────────────────────────────────────────
+
+    private Path out(String name) {
+        return folder.resolve("out").resolve(job).resolve(name);
+    }
+
+    private static void write(Path file, String text) {
+        try {
+            Files.createDirectories(file.getParent());
+            CgAtomicFile.write(file, text.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException failed) {
+            throw new StudioFault("couldn't write " + file + ": " + failed);
+        }
+    }
+
+    private static String name(JsonObject shot) {
+        return text(shot, "id");
+    }
+
+    private static String text(JsonObject in, String key) {
+        if (!in.has(key)) throw new StudioFault("'" + key + "' is missing from " + CgJsonOps.toText(in));
+        return in.get(key).getAsString();
+    }
+
+    private static double number(JsonObject in, String key, double otherwise) {
+        return in.has(key) ? in.get(key).getAsDouble() : otherwise;
+    }
+
+    private static boolean flag(JsonObject in, String key) {
+        return in.has(key) && in.get(key).getAsBoolean();
+    }
+}

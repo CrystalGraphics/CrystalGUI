@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.function.LongSupplier;
 
 /**
  * Drives CSS-{@code transition}-style state animations: shadows a property's cascade winner with an
@@ -16,6 +17,21 @@ import java.util.Map;
  * transition completes, then lets the real winner take back over.
  */
 public final class TransitionEngine {
+
+    /** What transitions are timed by. */
+    private static volatile LongSupplier time = System::nanoTime;
+
+    /**
+     * Times every transition by {@code nanos} instead of the wall, for the rest of the process: a capture that moves
+     * time itself. Give it before a transition starts, or one under way jumps.
+     *
+     * <pre>{@code
+     * TransitionEngine.timeSource(() -> (long) (CgFrameClock.seconds() * 1e9));   // the frame's own time
+     * }</pre>
+     */
+    public static void timeSource(LongSupplier nanos) {
+        time = nanos;
+    }
     private final Map<Styleable, Map<StyleProperty<?>, ActiveTransition<?>>> active = new HashMap<>();
 
     /**
@@ -41,7 +57,7 @@ public final class TransitionEngine {
             return false;
         }
 
-        long now = System.nanoTime();
+        long now = time.getAsLong();
         T animateFrom = fromValue;
 
         var byProperty = active.get(element);
@@ -122,7 +138,7 @@ public final class TransitionEngine {
     /** Advances every active transition. Called once per frame. */
     public void tick(float deltaSeconds) {
         if (active.isEmpty()) return;
-        long now = System.nanoTime();
+        long now = time.getAsLong();
 
         var elementIterator = active.entrySet().iterator();
         while (elementIterator.hasNext()) {

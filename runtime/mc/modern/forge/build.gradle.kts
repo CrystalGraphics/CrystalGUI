@@ -82,11 +82,12 @@ if (!stubMode && legacyForge == null && !usesUniminedMinecraft) {
     }
 }
 
-// The example mod on a dev run, the bank on 1.20.1's: -PcgExample=<name> is another, -PcgExample=none is none. Both
-// mods {} and crystalgraphics-run.gradle.kts read it. A build embedding CrystalGUI has no examples.
-val example: String? = (providers.gradleProperty("cgExample").orNull ?: "bank".takeIf { property("mc.version") == "1.20.1" })
-    ?.takeIf { it != "none" && findProject(":examples") != null }
-extra["cgExample"] = example
+// The example mods on a dev run, the bank on 1.20.1's: -PcgExample=<name>,<name> is others, -PcgExample=none is none.
+// Both mods {} and crystalgraphics-run.gradle.kts read it. A build embedding CrystalGUI has no examples.
+val examples: List<String> = (providers.gradleProperty("cgExample").orNull
+    ?: "bank".takeIf { property("mc.version") == "1.20.1" }).orEmpty().split(",").map { it.trim() }
+    .filter { it.isNotEmpty() && it != "none" && findProject(":examples") != null }
+extra["cgExamples"] = examples
 
 legacyForge?.apply {
     // Parchment publishes nothing for 26.x: a node pinning none gets Mojang's names alone.
@@ -99,7 +100,8 @@ legacyForge?.apply {
     runs {
         create("client") {
             client()
-            gameDirectory = project.file("runs/client")
+            // -PcgGameDir=<name>: runs/<name>, with a world, settings and saved windows apart from the usual ones
+            gameDirectory = project.file("runs/" + (providers.gradleProperty("cgGameDir").orNull ?: "client"))
             renderDocRun(this)
             shaderToolchainRun(this)
         }
@@ -131,7 +133,7 @@ legacyForge?.apply {
                 sourceSet(project(":runtime:mc:forge-stubs").extensions.getByType<SourceSetContainer>()["lang"])
             }
         }
-        example?.let { example ->
+        for (example in examples) {
             evaluationDependsOn(":examples:$example")
             val sets = project(":examples:$example").extensions.getByType<SourceSetContainer>()
             create(example) {

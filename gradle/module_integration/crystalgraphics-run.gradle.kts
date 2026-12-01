@@ -150,9 +150,10 @@ val stageDevResources = tasks.register<Sync>("stageDevResources") {
 val treeSitterJars: List<File> = rootProject.file("lib/tree-sitter").listFiles()
     ?.filter { it.name.endsWith(".jar") }?.sorted() ?: emptyList()
 
-// The example mod forge's build script chose, a mod of its own as its mods{} block names it. NeoForge sets none.
-val example: String? = if (extra.has("cgExample")) extra["cgExample"] as String? else null
-val exampleRoots: FileCollection = if (example == null) files() else {
+// The example mods forge's build script chose, each a mod of its own as its mods{} block names them. NeoForge sets none.
+@Suppress("UNCHECKED_CAST")
+val examples: List<String> = if (extra.has("cgExamples")) extra["cgExamples"] as List<String> else emptyList()
+val exampleRoots: Map<String, FileCollection> = examples.associateWith { example ->
     evaluationDependsOn(":examples:$example")
     val sets = project(":examples:$example").extensions.getByType<SourceSetContainer>()
     files(sets.getByName("main").output, sets.getByName("forge").output)
@@ -167,7 +168,7 @@ val modClassesValue = (
         // The language mod's own entry classes and descriptors, which in `crystalgui` would have no
         // mods.toml naming them and be constructed by nobody.
         + modClasses("crystalgui_language", langDevRunRoots.files)
-        + (if (example == null) emptyList() else modClasses(example, exampleRoots.files))
+        + exampleRoots.flatMap { (example, roots) -> modClasses(example, roots.files) }
         + modClasses("crystalgraphics", graphicsCommonDir)
         + modClasses("crystalgraphics", graphicsLoaderDir)
         // Its @Mod: one class for every Forge, in a module of its own.
@@ -189,7 +190,7 @@ tasks.matching {
     inputs.property("cgModClasses", modClassesValue)
     dependsOn(stageDevResources)
     dependsOn(langDevRunRoots)
-    dependsOn(exampleRoots)
+    dependsOn(exampleRoots.values)
     dependsOn(crystalGraphics.task("$graphicsCommonPath:classes"))
     dependsOn(crystalGraphics.task("$graphicsLoaderPath:classes"))
     dependsOn(crystalGraphics.task(":runtime:mc:forge-bootstrap:classes"))

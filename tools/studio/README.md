@@ -1,0 +1,164 @@
+# The picture studio
+
+The studio takes the pictures in the docs. It opens one real game, shows whatever a **shot list** asks for, checks each
+shot and saves the finished pictures beside their page. One game takes every picture on a page, or on several, because
+changing a stylesheet doesn't need a restart.
+
+```bash
+python tools/studio/studio.py take css/introduction              # every picture on a page
+python tools/studio/studio.py take css/introduction --only gap   # only some of them
+python tools/studio/studio.py check                              # what's missing or out of date; opens no game
+python tools/studio/studio.py stop
+```
+
+It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. It runs Forge 1.20.1.
+
+- **The game stays open** after `take`, so the next one starts straight away. Add `--stop` to close it. It closes by
+  itself after 20 minutes without work.
+- **After changing any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a shot list doesn't need
+  that.
+- **Close other Minecraft dev games first, and let other Gradle builds finish**, including an IDE's. The studio won't
+  start while either is running. Building would change files a game is using, and two builds at once break each other.
+- **You can use other windows while it works.** Its game ignores your mouse and the movement keys. While the desktop's
+  open, it ignores every other key too, including the Alt in Alt-Tab, which would close or open the desktop. If the
+  desktop closes anyway, that shot fails, and the next one opens it again.
+- **Look at every picture before it goes on a page.** `take` puts them all in `build/studio/contact-sheet.png`. The
+  checks can't tell whether a picture explains its page well.
+
+## Add a page's pictures
+
+Make `tools/studio/shots/<page>.toml`. Each `[[picture]]` becomes `<name>.webp` in the `images` folder:
+
+```toml
+page = "docs/css/styling/frosted-glass.md"
+images = "docs/css/img"
+examples = []                   # the mods in examples/ that it shows
+
+[[picture]]
+name = "rounded-panel"
+stage = { class = "card", children = [{ kind = "text", text = "Hello" }] }
+css = ".card { padding: 20px; border-radius: 12px; background: #2b2118; }"
+crop = ".card"
+around = 12
+```
+
+On the page, give each picture alt text, and say once how to remake them all:
+
+```markdown
+<!-- remake: python tools/studio/studio.py take css/styling/frosted-glass -->
+
+![A dark brown panel with rounded corners and the word Hello](../img/rounded-panel.webp)
+```
+
+## What a picture can show
+
+| Key | What it does |
+|---|---|
+| `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
+| `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
+| `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state` and `children`. It can also be the path of a UI document |
+| `css = "…"` | the whole stylesheet, for an app or a stage |
+| `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page |
+| `answer = true` | in a lesson, the finished stylesheet plus the rules in *Try it yourself* |
+| `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
+| `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
+| `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
+| `do = [["point", "#accept"]]` | what happens before the picture is taken |
+| `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer |
+| `moving = true` | the shot never stops moving, so it's taken without checking that it has |
+| `of = "margin"` | takes the same shot as another picture, to label it |
+| `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
+
+`[defaults]` holds keys that every picture shares.
+
+**Names:** `#accept` or `.card` is in the app's window, and includes the parts inside widgets. `desktop .__taskbar__` is
+on the desktop. `desktop .__app-row__ @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
+
+**Actions:** `point`, `click`, `press` and `release` (so a button can be held down), `away`, `scroll` (with how far),
+`type`, `key`, `wait` (in seconds), `until` (an element appears) and `command` (a Minecraft command, without the slash).
+After a command, the scene's view, time and weather still have to be right. Undo anything else it changes, because the
+next shots use the same world until the game restarts.
+
+## Comparisons, diagrams and clips
+
+**A comparison** shows the same element with different CSS. Each panel's label is its exact CSS, and the panels arrange
+themselves to fit the page:
+
+```toml
+[[picture]]
+name = "border-radius"
+stage = { class = "card" }
+css = ".card { width: 120px; height: 80px; background: #c9a15a; }"
+on = ".card"                    # the element each panel's CSS is for
+panel = [{ css = "border-radius: 0;" }, { css = "border-radius: 12px;" }, { css = "border-radius: 40px;" }]
+crop = ".card"
+around = 12
+```
+
+A panel can change any key instead of the CSS, such as `do`. Then it needs a `label`.
+
+**A labelled diagram** outlines elements where they really are. `four_parts` colours an element's margin, border,
+padding and contents:
+
+```toml
+outline = [{ element = ".card", text = ".card", note = "the panel", at = "top" }]
+four_parts = { element = ".card", notes = { padding = "20px" } }
+```
+
+**A clip** moves the game's clock exactly one frame at a time, so it's the same every time, and every panel of a
+comparison shows the same moment. `start` is what starts the movement. Don't use `wait` there, because it lets time run:
+
+```toml
+clip = { seconds = 1.0, fps = 30, start = [["point", ".card"]] }
+```
+
+## How a lesson's CSS works
+
+With a `[lesson]` section, the studio builds the stylesheet after each step from the page's own CSS blocks. The shot list
+never has a copy of it. Each block has to show the whole of every rule it changes. New rules go at the end, unless
+`place` says which rule they go before. `remove` lists the rules that each step deletes. **If the steps don't add up to
+the finished stylesheet exactly, or the example's files don't match the page's finished files, no pictures are taken.**
+
+## What it checks
+
+A shot that fails any of these doesn't replace its old picture, and `take` says why:
+
+- **The CSS loaded**, and while the shot was taken, the game's log had no warnings or errors from CrystalGUI, and no
+  errors from CrystalGraphics. CrystalGraphics' warnings don't fail a shot, because they're mostly about speed.
+- **Every element it names exists.** The window is exactly where it should be, and the pointer is over the right
+  element, or nothing.
+- **CrystalGUI's desktop is open.**
+- **Nothing is still loading or moving.** Two pictures in a row, half a second of animation apart, are exactly the same.
+- **The game's window is the right size** (2048×1280). If you resize it, the shots fail until you change it back.
+- **The player faces the right way, and the time and weather are right.** These are read from the game, not assumed.
+  For the default scene, that's yaw 180, pitch 0, `/time set day` and `/weather clear`.
+- **The scenery around the window** is exactly the same as in the page's other pictures of that size.
+- **No two pictures on the page are exactly the same**, and neither are two panels next to each other in a comparison.
+- **A stage shows its own elements**, not the ones from an earlier shot.
+- **The saved file** has exactly the game's pixels. (A clip's frames are saved without losing detail too, but this check
+  doesn't read them back.)
+
+`check` uses the `.lock.json` beside each shot list, which says what each picture was made from. It finds pictures that
+are missing, out of date, changed by hand or not on their page. It also finds pictures without alt text, and pages that
+don't say how to remake their pictures.
+
+## How it works
+
+`studio.py` builds and starts the game with `-Dcrystalgraphics.gauntlet=crystalgui:studio` (see CrystalGraphics'
+`docs/GAUNTLET.md`). It puts a job in `build/studio/inbox/`, and the gauntlet
+(`com.crystalgui.gauntlet.studio.StudioTest`) plays it. The game only knows simple actions, so most new kinds of picture
+only need Python.
+
+Every picture is the same each time because:
+
+- **The game has its own folder** (`runs/studio`), and its own settings and world (`game-options.txt` and `world/`).
+  `scenes.toml` says where the camera is, and what's behind the windows. The world is a new copy every time the game
+  starts.
+- **Window animations and file watching are off.** The desktop runs at scale 2, unless a shot asks for another.
+- **The studio controls the clock.** It skips to the end of animations, then holds time still.
+- **Documents run in step with the game** (`crystalgui.ui.sequence`), so each game frame is one frame of every document.
+
+**Two games can still differ in a few pixels, by the smallest step a colour can change.** Nobody can see that. If a new
+picture differs from the saved one by 64 pixels or fewer, each by one step, `take` keeps the saved file.
+
+`compose.py` makes the finished pictures. `lesson.py` reads a lesson's CSS and files.

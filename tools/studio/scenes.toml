@@ -1,0 +1,18 @@
+# What's behind the windows. Each scene's commands run as the player, before any picture that uses it. Then the studio
+# reads the view, time and weather back from the game. It runs the commands again until they're right, and checks them
+# again before every picture.
+#
+# The world (world/level.dat) is flat grass from a fixed seed, with no villages, mobs, weather or passing time, so it's
+# the same on every computer.
+
+[default]
+commands = [
+    "gamemode spectator @s",
+    "time set day",
+    "weather clear",
+    "kill @e[type=!minecraft:player]",
+    "tp @s 0.5 -57.0 0.5 180 0",
+]
+view = [180, 0]     # yaw, then pitch
+time = 1000         # what `time set day` sets
+rest = 5            # seconds that nothing on the screen may change before the first picture

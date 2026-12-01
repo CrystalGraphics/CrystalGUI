@@ -8647,6 +8647,11 @@ com/crystalgui/gauntlet/ServerTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
   method public <init> ()V
+com/crystalgui/gauntlet/studio/StudioTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
 com/crystalgui/graph/EdgeData
   access public,final,record
   extends java/lang/Record
@@ -11666,6 +11671,7 @@ com/crystalgui/style/transition/TransitionEngine
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public tick (F)V
   method public tryStart (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;)Z
+  method public,static timeSource (Ljava/util/function/LongSupplier;)V
 com/crystalgui/style/transition/TransitionSpec
   access public,final,record
   extends java/lang/Record

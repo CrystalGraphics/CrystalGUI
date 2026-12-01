@@ -93,7 +93,8 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 |---|---|
 | `-PcgAcceptEula` | writes `eula=true` into a smoke run's directory (the build never accepts it silently) |
 | `-PcgNoLanguage` | leave the language mod out of a dev run or deploy — the degraded path |
-| `-PcgExample=<name>` | which example mod (`examples/<name>`) Forge 1.20.1's dev run loads beside CrystalGUI: the bank by default, `none` for none. The bank is in the launcher, and B opens it in a world |
+| `-PcgExample=<name>[,<name>]` | which example mods (`examples/<name>`) Forge 1.20.1's dev run loads beside CrystalGUI: the bank by default, `none` for none. The bank is in the launcher, and B opens it in a world |
+| `-PcgGameDir=<name>` | the folder Forge's dev client runs in, `runs/<name>` instead of `runs/client`: its own worlds, settings and saved windows. The docs' pictures use `studio` ([`tools/studio/README.md`](../tools/studio/README.md)) |
 | `-PcgDownloadEngines` | a dev run without the staged engine bands: it downloads its band at load as a shipped jar does. Empty `<game>/crystalgui/cache/engines` first to see a first launch; the log then says `[cgui-lang] engine band <band> downloaded: Java open, JavaScript open` |
 | `-PcgRealNodes=`, `-PcgStubs=false` | real toolchains (CrystalGraphics' doc) |
 | `-PcgSmokePort=` | when 25599 is taken |

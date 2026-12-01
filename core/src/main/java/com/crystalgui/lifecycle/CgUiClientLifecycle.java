@@ -24,6 +24,7 @@ import com.crystalgui.gauntlet.AppScreenTest;
 import com.crystalgui.gauntlet.HostSwitchTest;
 import com.crystalgui.gauntlet.InventoryTest;
 import com.crystalgui.gauntlet.RecipeViewersTest;
+import com.crystalgui.gauntlet.studio.StudioTest;
 import com.crystalgui.gauntlet.OpenCloseTest;
 import com.crystalgui.render.CgUiRenderer;
 import com.crystalgui.render.UiPaintWarmup;
@@ -75,6 +76,7 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgGauntlet.register(ContainerWindowTest.ID, ContainerWindowTest::new);
         CgGauntlet.register(BankTest.ID, BankTest::new);
         CgGauntlet.register(PageScriptsTest.ID, PageScriptsTest::new);
+        CgGauntlet.register(StudioTest.ID, StudioTest::new);
         CgGauntlet.register(AuthorContainersMpTest.ID, AuthorContainersMpTest::new);
     }
     
