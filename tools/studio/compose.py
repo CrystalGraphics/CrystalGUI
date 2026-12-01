@@ -17,7 +17,7 @@ GAP = 8 * SCALE
 WIDEST = 760 * SCALE
 # The browsers' own colours for an element's four parts, so a reader meets the same ones there
 PARTS = {"margin": (246, 178, 107), "border": (255, 229, 153), "padding": (147, 196, 125), "contents": (111, 168, 220)}
-OUTLINES = ["#ff8a65", "#ffd54f", "#81c784", "#4fc3f7", "#ba68c8", "#f06292", "#a1887f"]
+OUTLINES = ["#ff8a65", "#ffd54f", "#81c784", "#4fc3f7", "#ba68c8", "#f06292", "#e0e0e0", "#b2ff59", "#8c9eff"]
 
 
 def font(size, code=False):
@@ -168,6 +168,47 @@ def outlines(picture, places, labels):
             else bottom - 10 * SCALE
         pointed.append((label["text"], label.get("note", ""), right, y, colour))
     return labelled(out, pointed)
+
+
+def numbered(picture, places, labels):
+    """Each element outlined, with a numbered badge on it and a numbered list beside the picture: for a crowded one, where
+    lines would cross. `badge` is where on the element it goes, across then down from 0 to 1, its top-right unless said.
+    `outset` draws an outline that many CSS pixels further out, where a child has the same edges and would hide it."""
+    size, name, small = 18 * SCALE, font(14, code=True), font(12)
+    number = font(12, code=True)
+    rows = [(label["text"], label.get("note", "")) for label in labels]
+    gap = 10 * SCALE
+    side = 3 * gap + size + max(max(width_of(text, name), width_of(note, small)) for text, note in rows)
+    step = 40 * SCALE
+    height = max(picture.height, step * len(rows) + gap)
+    out = Image.new("RGB", (picture.width + side, height), BACK)
+    out.paste(picture, (0, (height - picture.height) // 2))
+    draw, shift = ImageDraw.Draw(out), (height - picture.height) // 2
+
+    def badge(x, y, i, colour):
+        draw.rounded_rectangle([x - size // 2, y - size // 2, x + size // 2, y + size // 2], 5 * SCALE, fill=colour,
+                               outline="#1b140e", width=SCALE)
+        draw.text((x, y), str(i + 1), fill="#111111", font=number, anchor="mm")
+
+    marks = []
+    for i, label in enumerate(labels):
+        at, colour, more = places[label["element"]], OUTLINES[i % len(OUTLINES)], label.get("outset", 0) * SCALE
+        left, top = round(at["x"] - more), round(at["y"] - more) + shift
+        right, bottom = round(at["x"] + at["width"] + more) - 1, round(at["y"] + at["height"] + more) - 1 + shift
+        draw.rectangle([left, top, right, bottom], outline=colour, width=SCALE)
+        across, down = label.get("badge", [1, 0])
+        marks.append((round(left + (right - left) * across), round(top + (bottom - top) * down), i, colour))
+    # After every outline, so none is drawn over a number
+    for mark in marks:
+        badge(*mark)
+    top = (height - step * len(rows)) // 2
+    for i, (text, note) in enumerate(rows):
+        x, y = picture.width + gap + size // 2, top + i * step + step // 2
+        colour = OUTLINES[i % len(OUTLINES)]
+        badge(x, y, i, colour)
+        draw.text((x + size // 2 + gap, y - 8 * SCALE), text, fill=colour, font=name, anchor="lm")
+        draw.text((x + size // 2 + gap, y + 8 * SCALE), note, fill=FAINT, font=small, anchor="lm")
+    return out
 
 
 def four_parts(picture, place, notes):
