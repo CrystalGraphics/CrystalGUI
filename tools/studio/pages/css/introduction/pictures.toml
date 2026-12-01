@@ -1,5 +1,6 @@
 # The pictures in docs/css/introduction.md, in the order the page teaches them.
 #   python tools/studio/studio.py take css/introduction
+#   python tools/studio/studio.py prove css/introduction     tests the page's words, with proof.py
 #
 # Each step's CSS comes from the page itself: `step = 8` is the whole stylesheet, as it is after step 8.
 

@@ -1,6 +1,6 @@
 """Checks what a page says against the real game: its colours, its sizes, its pixels and its log.
 
-`studio.py prove css/introduction` plays `proofs/css/introduction.py`. A proof lists its shots, and they're all taken in
+`studio.py prove css/introduction` plays `pages/css/introduction/proof.py`. A proof lists its shots, and they're all taken in
 one game. Then it says what has to be true of them. It never changes a picture.
 
     def shots(p):
@@ -42,6 +42,10 @@ class Proof:
         """A lesson's finished stylesheet, then the rules in one of its answers."""
         return self.page.lesson.answer(max(self.page.lesson.steps), name)
 
+    def section(self, heading=""):
+        """A task page's whole example, with a variation's CSS put into it."""
+        return self.page.guide.css(heading)
+
     def swap(self, css, old, new):
         """`css` with `old`, which has to be there exactly once, changed to `new`."""
         if css.count(old) != 1:
@@ -55,6 +59,8 @@ class Proof:
         if "stage" in shot:
             shot["stage"] = self.studio.stage(shot["stage"])
             shot.pop("app", None)
+        if shot.get("presents") == "screen":
+            shot.pop("window", None)
         if css is not None:
             shot["sheets"] = {"studio:stage" if "stage" in shot else self.sheet: css}
         if clip:
@@ -97,13 +103,24 @@ class Proof:
         pixel = pixels[round(place["y"] + place["height"] * down), round(place["x"] + place["width"] * across)]
         return "#%02x%02x%02x" % tuple(int(value) for value in pixel)
 
-    def changed(self, a, b, frame=None):
-        """How many pixels differ between two shots, or None if either is missing or they aren't the same size."""
+    def changed(self, a, b, frame=None, inside=None):
+        """How many pixels differ between two shots, or None if either is missing or they aren't the same size. `inside` is
+        an element in both shots' `measure`, to look only there. Its outermost pixels don't count, because they're mixed
+        with whatever is around it. Differences too small to see count as none, as they do when a picture is taken again."""
         try:
             one, other = self.picture(a, frame), self.picture(b, frame)
-        except FileNotFoundError:
+            if inside:
+                place = self.place(a, inside)
+                left, top = round(place["x"]) + 2, round(place["y"]) + 2
+                right, bottom = round(place["x"] + place["width"]) - 2, round(place["y"] + place["height"]) - 2
+                one, other = one[top:bottom, left:right], other[top:bottom, left:right]
+        except (FileNotFoundError, KeyError):
             return None
-        return None if one.shape != other.shape else int(np.any(one != other, axis=2).sum())
+        if one.shape != other.shape:
+            return None
+        steps = np.abs(one - other).max(axis=2)
+        count = int(np.count_nonzero(steps))
+        return 0 if count <= 64 and steps.max() <= 1 else count
 
     # ── Claims ──
 
@@ -119,39 +136,33 @@ class Proof:
             return self.ok(False, f"{shot}: {what} (nothing to look at: {missing})")
         return self.ok(got == colour, f"{shot}: {what} ({got}" + (")" if got == colour else f", not {colour})"))
 
-    def same(self, a, b, what):
-        changed = self.changed(a, b)
+    def same(self, a, b, what, inside=None):
+        changed = self.changed(a, b, inside=inside)
         return self.ok(changed == 0, f"{a} and {b}: {what}" + ("" if changed == 0 else f" ({changed} pixels differ)"))
 
-    def differs(self, a, b, what):
-        changed = self.changed(a, b)
+    def differs(self, a, b, what, inside=None):
+        changed = self.changed(a, b, inside=inside)
         return self.ok(bool(changed), f"{a} and {b}: {what} ({changed} pixels differ)")
 
 
-def prove(studio, names, keep_open=False):
-    """How many claims are wrong. All the pages share one game."""
-    proofs = []
-    for name in names:
-        file = studio.HERE / "proofs" / f"{name}.py"
-        if not file.is_file():
-            raise studio.Trouble(f"there's no proof at {file}")
-        spec = importlib.util.spec_from_file_location("proof_" + name.replace("/", "_").replace("-", "_"), file)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        # A proof of the studio itself borrows a page's app and scene
-        page = studio.Page(getattr(module, "PAGE", name))
-        problems = page.problems()
-        if problems:
-            raise studio.Trouble("\n".join(f"{name}: {problem}" for problem in problems))
-        proofs.append((name, module, Proof(page, studio)))
-    # The studio's own proof closes the game when it ends
-    proofs.sort(key=lambda proof: hasattr(proof[1], "PAGE"))
-    studio.start(sorted({example for _, _, proof in proofs for example in proof.page.examples}))
-    for name, module, proof in proofs:
-        print(f"\n== {name}")
-        module.shots(proof)
-        proof.play(last=not keep_open and name == proofs[-1][0] and not hasattr(module, "PAGE"))
-        module.claims(proof)
-    wrong = sum(proof.wrong for _, _, proof in proofs)
-    print(f"\n{wrong} wrong" if wrong else "\neverything is as it should be")
-    return wrong
+def prove(studio, name, keep_open=False):
+    """How many of a page's claims are wrong. `studio` proves the studio itself."""
+    itself = name == "studio"
+    file = studio.HERE / "self_test.py" if itself else studio.PAGES / name / "proof.py"
+    if not file.is_file():
+        raise studio.Trouble(f"there's no proof at {file}")
+    spec = importlib.util.spec_from_file_location("proof", file)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    # The studio's own test borrows a page's app and scene, and closes the game when it ends
+    page = studio.Page(module.PAGE if itself else name)
+    problems = page.problems()
+    if problems:
+        raise studio.Trouble("\n".join(problems))
+    proof = Proof(page, studio)
+    studio.start(page)
+    module.shots(proof)
+    proof.play(last=not keep_open and not itself)
+    module.claims(proof)
+    print(f"\n{proof.wrong} wrong" if proof.wrong else "\neverything is as it should be")
+    return proof.wrong

@@ -1,15 +1,42 @@
 # The picture studio
 
 The studio takes the pictures in the docs. It opens one real game, shows whatever a **shot list** asks for, checks each
-shot and saves the finished pictures beside their page. One game takes every picture on a page, or on several, because
-changing a stylesheet doesn't need a restart.
+shot and saves the finished pictures beside their page. One game takes every picture on a page, because changing a
+stylesheet doesn't need a restart.
+
+## Every page has its own folder
+
+**Everything that makes and tests a page's pictures is in its own folder, `pages/<page>/`.** It's saved in Git, so you can
+always take the same pictures again, or go back to an older version:
+
+```text
+pages/css/introduction/
+    pictures.toml         what each picture shows, and how it's taken
+    pictures.lock.json    what each saved picture was made from
+    proof.py              what the page says, tested in the game
+```
+
+| Page | Its folder |
+|---|---|
+| Introduction to CSS | [`pages/css/introduction/`](pages/css/introduction/) |
+| Make frosted glass | [`pages/css/styling/frosted-glass/`](pages/css/styling/frosted-glass/) |
+| Effects and movement | [`pages/css/reference/effects-and-movement/`](pages/css/reference/effects-and-movement/) |
+
+Add each new page to this table. `studio.py list` shows every page that has a folder.
+
+**Each run is for one page, in a game with only that page's examples.** Another page's examples would change its pictures.
+For example, their apps would be in its launcher. If the studio is already open for another page, the run stops, and
+leaves that game alone. Each page has its own contact sheet too, `build/studio/sheets/<page>.png`.
+
+## Run it
 
 ```bash
-python tools/studio/studio.py take css/introduction              # every picture on a page
+python tools/studio/studio.py take css/introduction              # every picture on that page
 python tools/studio/studio.py take css/introduction --only gap   # only some of them
 python tools/studio/studio.py check                              # what's missing, out of date or damaged; opens no game
 python tools/studio/studio.py prove css/introduction             # checks what a page says, in the game
 python tools/studio/studio.py preview css/introduction           # the page as a reader sees it; opens no game
+python tools/studio/studio.py scene rotunda                      # takes a scene's own pictures again
 python tools/studio/studio.py stop                               # closes one that was left open
 ```
 
@@ -18,7 +45,7 @@ Chrome or Chromium. It runs Forge 1.20.1.
 
 - **The game closes as soon as it has taken the last shot**, before the finished pictures are made. Add `--keep-open` to
   leave it open, so the next `take` starts straight away. `start` leaves it open too. Either way, it closes by itself
-  after 5 minutes without work.
+  after a minute without work. While it waits, it looks frozen, because the studio holds the scene still.
 - **If you left it open and then changed any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a
   shot list doesn't need that.
 - **Other games and Gradle builds can keep running.** Dev games share compiled files, so if a build changes them,
@@ -26,12 +53,12 @@ Chrome or Chromium. It runs Forge 1.20.1.
 - **You can use other windows while it works.** Its game ignores your mouse and the movement keys. While the desktop's
   open, it ignores every other key too, including the Alt in Alt-Tab, which would close or open the desktop. If the
   desktop closes anyway, that shot fails, and the next one opens it again.
-- **Look at every picture before it goes on a page.** `take` puts them all in `build/studio/contact-sheet.png`. The
-  checks can't tell whether a picture explains its page well.
+- **Look at every picture before it goes on a page.** `take` puts them all on the page's contact sheet. The checks
+  can't tell whether a picture explains its page well.
 
 ## Add a page's pictures
 
-Make `tools/studio/shots/<page>.toml`. Each `[[picture]]` becomes `<name>.webp` in the `images` folder:
+Make `pages/<page>/pictures.toml`. Each `[[picture]]` becomes `<name>.webp` in the `images` folder:
 
 ```toml
 page = "docs/css/styling/frosted-glass.md"
@@ -61,9 +88,12 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
 | `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
-| `css = "…"` | the whole stylesheet, for an app or a stage |
+| `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene |
+| `setup = "card"` | adds that rule from the list's `[setups]`. It's the same in every panel, and readers need it, so **the page has to show it exactly** |
+| `section = "Put glass on a panel"` | in a task page, its whole example's stylesheet with that section's CSS put in. `""` is only the whole example |
+| `presents = "screen"` | opens the app as a game screen, like Minecraft's inventory. There's no window, so use `crop = "screen"` or a part of the screen. Elements inside it can't be pointed at or measured |
 | `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page |
-| `change = [["0.2s", "2s"]]` | with `step`, changes that text in the step's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once |
+| `change = [["0.2s", "2s"]]` | changes that text in the picture's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once |
 | `answer = true` | in a lesson, the finished stylesheet plus the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
 | `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
@@ -71,11 +101,21 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
+| `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
+| `like = "transform"` | copies an earlier picture's settings, except its name and panels |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
 
 `[defaults]` holds keys that every picture shares.
+
+**What's behind the windows** is a scene from `scenes.toml`. Name it once, at the top of the list, such as
+`scene = "rotunda"`. The default is flat grass. **The others are detailed gardens, for pictures that need something
+behind the window, such as glass:** [`scenes/README.md`](scenes/README.md) has a picture of each. Their names are
+`cottage`, `fountain`, `bridge`, `moon-gate` and `rotunda`.
+
+A stage covers the whole window, so it can't have a scene behind it. Use the scene's small copy as a background instead,
+such as `image("studio:textures/bridge.png")`. It's 360×252, for a stage element that's 180×126 CSS pixels.
 
 **Names:** `#accept` or `.card` is in the app's window, and includes the parts inside widgets. `desktop .__taskbar__` is
 on the desktop. `desktop .__app-row__ @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
@@ -105,7 +145,8 @@ crop = ".card"
 around = 12
 ```
 
-A panel can change any key instead of the CSS, such as `do`. Then it needs a `label`.
+A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`. For CSS that's too long
+for a label, use `quoted = "*Frosted* has"`: that's the first CSS block on the page after a line that starts with that text.
 
 **A labelled diagram** outlines elements where they really are. `four_parts` colours an element's margin, border,
 padding and contents:
@@ -144,10 +185,50 @@ never has a copy of it. Each block has to show the whole of every rule it change
 `place` says which rule they go before. `remove` lists the rules that each step deletes. **If the steps don't add up to
 the finished stylesheet exactly, or the example's files don't match the page's finished files, no pictures are taken.**
 
+## How a task page's CSS works
+
+With a `[guide]` section, the CSS comes from the page's whole example and its variations:
+
+```toml
+[guide]
+whole = "The whole example"         # the heading its files are under
+sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
+example = "tips"                    # examples/tips has exactly those files
+variations = ["tipvariations"]      # the mods with the page's other Java
+```
+
+A variation's property replaces that property in the rule with the same selector, or goes at the end of that rule. New
+rules go at the end of the stylesheet. **If the example's files don't match the page, or a Java block isn't in any of
+the mods, no pictures are taken.** So all the Java on the page really compiles.
+
+## How a reference page's setup works
+
+A comparison's labels show only the CSS that changes. If readers need more for the same result, put it in `[setups]`, and
+put the same rule on the page, exactly, in a `css` block:
+
+```toml
+[setups]
+glass = """
+.card {
+    width: 140px;
+    height: 90px;
+}
+"""
+
+[[picture]]
+name = "blur"
+setup = "glass"
+on = ".card"
+panel = [{ css = "backdrop-filter: blur(0);" }, { css = "backdrop-filter: blur(8px);" }]
+```
+
+**If the page doesn't show a setup exactly, no pictures are taken.** CSS that only arranges the picture, such as its
+background, goes in `css` instead, and isn't on the page.
+
 ## Prove what a page says
 
 A picture shows one moment. **A proof checks the page's words**, such as *"if you let go, the lighter gold comes back"*.
-Make `tools/studio/proofs/<page>.py`. Its shots are all taken in one game, and it never changes a picture:
+Make `pages/<page>/proof.py`. Its shots are all taken in one game, and it never changes a picture:
 
 ```python
 def shots(p):
@@ -167,18 +248,21 @@ def claims(p):
 - **A shot has to pass, with no warnings.** With `warns`, it has to fail, and say that text.
 - **`measure` lists the elements whose colours and sizes you need.** `p.size` gives a size in CSS pixels, and `p.colour` one
   pixel of an element, or of one frame of a `clip`.
+- **`same` and `differs` compare whole pictures.** To compare one element, measure it in both shots, and add
+  `inside=".card"`. Differences too small to see count as none, as they do in `take`.
 - **Test each mistake the page warns about**, by making it. That's how wrong hints are found.
 - **Make sure a new claim can fail**, by making it wrong once.
 
-[`proofs/css/introduction.py`](proofs/css/introduction.py) is a whole example. **`prove studio` tests the studio itself:** it
+[The Introduction's](pages/css/introduction/proof.py) is a whole example. **`prove studio` tests the studio itself**, with
+[`self_test.py`](self_test.py): it
 breaks each check on purpose, and each one has to catch it. Run it after changing the studio. Some of its checks wait for
 a time limit, so it's slower.
 
 ## Try out a look first
 
-Make `tools/studio/shots/draft.toml`, with `images = "build/studio/draft"`. Give it a different picture for each look, and
-run `take draft`. Git ignores the pictures, and they're side by side in `build/studio/contact-sheet.png`. Delete
-`draft.toml` and `draft.lock.json` when you've chosen.
+Make `pages/draft/pictures.toml`, with `images = "build/studio/draft"`. Give it a different picture for each look, and
+run `take draft`. Git ignores the pictures, and they're side by side in `build/studio/sheets/draft.png`. Delete
+`pages/draft/` when you've chosen.
 
 ## What it checks
 
@@ -200,7 +284,7 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 - **The saved file** has exactly the game's pixels. (A clip's frames are saved without losing detail too, but this check
   doesn't read them back.)
 
-`check` uses the `.lock.json` beside each shot list, which says what each picture was made from. It finds pictures that
+`check` uses each page's `pictures.lock.json`, which says what each picture was made from. It finds pictures that
 are missing, out of date, changed by hand or not on their page. It also finds pictures without alt text, and pages that
 don't say how to remake their pictures. **It finds any picture that Git would damage, too:** Git changes the line endings
 of files it takes for text, so `.gitattributes` has to say that each kind of picture is binary.
@@ -216,7 +300,8 @@ Every picture is the same each time because:
 
 - **The game has its own folder** (`runs/studio`), and its own settings and world (`game-options.txt` and `world/`).
   `scenes.toml` says where the camera is, and what's behind the windows. The world is a new copy every time the game
-  starts.
+  starts. Python works out a garden's blocks from fixed seeds. The game builds them with a data pack, and
+  `still-pack/` stops its water moving.
 - **Window animations and file watching are off.** The desktop runs at scale 2, unless a shot asks for another.
 - **The studio controls the clock.** It skips to the end of animations, then holds time still.
 - **Documents run in step with the game** (`crystalgui.ui.sequence`), so each game frame is one frame of every document.
@@ -224,5 +309,5 @@ Every picture is the same each time because:
 **Two games can still differ in a few pixels, by the smallest step a colour can change.** Nobody can see that. If a new
 picture differs from the saved one by 64 pixels or fewer, each by one step, `take` keeps the saved file.
 
-`compose.py` makes the finished pictures, and `lesson.py` reads a lesson's CSS and files. `prove.py` runs the proofs, and
+`scenes/` builds the gardens, `compose.py` makes the finished pictures, and `lesson.py` reads a lesson's CSS and files. `prove.py` runs the proofs, and
 `preview.py` draws a whole page.

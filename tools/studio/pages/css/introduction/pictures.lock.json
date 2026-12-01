@@ -1,198 +1,198 @@
 {
  "after-css": {
-  "inputs": "c4a3bfa442c48eb2",
+  "inputs": "19b6946d17354865",
   "file": "06c9378e613bd8c9"
  },
  "before-css": {
-  "inputs": "0bc58dcb50704781",
+  "inputs": "b7bf4bf060d7449e",
   "file": "4842ed4654920003"
  },
  "bold-title": {
-  "inputs": "d3ab3060373fa310",
+  "inputs": "288b326087677ded",
   "file": "17e08e16526b582d"
  },
  "button": {
-  "inputs": "dbdb6a3d25f96d1d",
+  "inputs": "f2df8f6c601c0dd8",
   "file": "83527815144a73e9"
  },
  "button-built-in-outline": {
-  "inputs": "580ed569521d1d6a",
+  "inputs": "790fe82a31ff9c98",
   "file": "876f510b034a35fb"
  },
  "button-disabled": {
-  "inputs": "4468edcaa1294d80",
+  "inputs": "6d6749eeb6246d5e",
   "file": "2dc0b831bd63c001"
  },
  "button-halfway": {
-  "inputs": "4ac8ee074e8131a0",
+  "inputs": "ae50b760df9b6240",
   "file": "f9782e40088d5331"
  },
  "button-hovered": {
-  "inputs": "3625dc41ab8b7498",
+  "inputs": "3a615f13c91da0db",
   "file": "72868673933dd29f"
  },
  "button-not-hovered": {
-  "inputs": "7b9d5022ba4e8482",
+  "inputs": "418b434298f65efa",
   "file": "dad0b613e9b6e1fd"
  },
  "button-outline": {
-  "inputs": "10344b916f366203",
+  "inputs": "8208a35ac18122ed",
   "file": "96541b5e200eb8fe"
  },
  "button-pressed": {
-  "inputs": "c77b3ba597d07389",
+  "inputs": "35314be7c2f606d2",
   "file": "a11067440d810e9f"
  },
  "centred-panel": {
-  "inputs": "27dfda7b640f0d09",
+  "inputs": "cd3d9c3f45c5e35b",
   "file": "55e4351cdd2e8484"
  },
  "cream-text": {
-  "inputs": "83bdbac5aeb13c18",
+  "inputs": "1656daa6eb2d19aa",
   "file": "957194ace8421158"
  },
  "design-frozen": {
-  "inputs": "c06aae149eb753d9",
+  "inputs": "3d636a85cd13dc84",
   "file": "a820a8a5f1169d99"
  },
  "design-frozen-focused": {
-  "inputs": "d506abca0d48eb97",
+  "inputs": "403cc9cb0f01abfc",
   "file": "0cb325121ebdc3b5"
  },
  "design-frozen-hovered": {
-  "inputs": "6f0401a4d4ac3a75",
+  "inputs": "14988a587c20635c",
   "file": "2ef241757ab313e2"
  },
  "design-frozen-pressed": {
-  "inputs": "07e8b2247736b2c2",
+  "inputs": "bb5f9f6e84ad4c0e",
   "file": "80ae08dc982a3bc3"
  },
  "design-nether": {
-  "inputs": "38ca5e27cb5312cf",
+  "inputs": "bfab3d3b7b59af5b",
   "file": "69412d4402d5bd05"
  },
  "design-nether-focused": {
-  "inputs": "ed3413d793ee4256",
+  "inputs": "7e7c3d24017dc7dd",
   "file": "b68418313dd479c1"
  },
  "design-nether-hovered": {
-  "inputs": "cb92661b385323c0",
+  "inputs": "d75407eefb1fa525",
   "file": "0dde7d717b071144"
  },
  "design-nether-pressed": {
-  "inputs": "d1968c716cccbc9a",
+  "inputs": "6c9ff563508719cf",
   "file": "9037f224f36cca7b"
  },
  "design-royal": {
-  "inputs": "99ab050ccc14297b",
+  "inputs": "72106c67952a3e93",
   "file": "33ed04ced24c1702"
  },
  "design-royal-focused": {
-  "inputs": "a5ebf716cd6ce553",
+  "inputs": "dcd06918ccf46e82",
   "file": "1aafc82720f52692"
  },
  "design-royal-hovered": {
-  "inputs": "92bd7b93b208b864",
+  "inputs": "cb7142d48590344a",
   "file": "d74f34d51055b6cd"
  },
  "design-royal-pressed": {
-  "inputs": "471f4a21749121f3",
+  "inputs": "a0713e9e933f019e",
   "file": "d2dcaeabcd6dd565"
  },
  "four-parts": {
-  "inputs": "24dd6eb6ca95ce60",
+  "inputs": "c15271c0f5741b2e",
   "file": "de7ac4ae1a98e93e"
  },
  "framed-reward": {
-  "inputs": "636ba1625ad91a37",
+  "inputs": "bdf8165806246a07",
   "file": "6a786523aca114f1"
  },
  "gap": {
-  "inputs": "90e6daa22b3e5929",
+  "inputs": "5c86eb4061d08aaa",
   "file": "88de4dc44d6608f9"
  },
  "gold-border": {
-  "inputs": "ddf710432581a6fb",
+  "inputs": "17bd5608e6460524",
   "file": "48916478494c3f35"
  },
  "gold-text": {
-  "inputs": "b852d89d8209cf82",
+  "inputs": "0aa01a87a5760bb6",
   "file": "d7654a4d6117b77d"
  },
  "gold-title": {
-  "inputs": "f83873c512e97e01",
+  "inputs": "c74756adf54d94bb",
   "file": "8fab04980473dd27"
  },
  "golden-button": {
-  "inputs": "fbbdd16615d52bae",
+  "inputs": "d0702e7104134e7e",
   "file": "c6138ccd9eaac400"
  },
  "itemview": {
-  "inputs": "34c923c686d70594",
+  "inputs": "1b9fe0724bdb33d0",
   "file": "c343ce0b1f366e27"
  },
  "margin": {
-  "inputs": "0ecce15a53ca1af4",
+  "inputs": "6de0b1bfc16202f6",
   "file": "090abba19975d1a8"
  },
  "own-sizes": {
-  "inputs": "74bf1e517de5d7b1",
+  "inputs": "ba4c173efab8fb0c",
   "file": "2e8c1f5873677c01"
  },
  "padding": {
-  "inputs": "ebe8a1fb0ef2dfd4",
+  "inputs": "34ddc93b5ed8a78e",
   "file": "7e37581e72fce60d"
  },
  "panel-background": {
-  "inputs": "3811cb3845febb5a",
+  "inputs": "c5d672eee050231f",
   "file": "9d273ee66c42cda3"
  },
  "panel-map": {
-  "inputs": "71d861f49963d42e",
+  "inputs": "c039c76ea5a9f35c",
   "file": "39a8cd247e4401d0"
  },
  "reward-words": {
-  "inputs": "3eb4461a2a7bcf59",
+  "inputs": "4df6d8ddea6a4aaa",
   "file": "b389e49fa86b0f78"
  },
  "row": {
-  "inputs": "2bfbec4002b7b3c7",
+  "inputs": "47a8dabb7d0ddc4d",
   "file": "6fdf26aa132c03e6"
  },
  "slider": {
-  "inputs": "4779c463b6764403",
+  "inputs": "28d714ca55731d8c",
   "file": "2282ade31f68a421"
  },
  "start-menu": {
-  "inputs": "b8ea7ba46433106c",
+  "inputs": "16a4f524cbf5256f",
   "file": "7c5113c4ec0f4cc2"
  },
  "strip-hovered": {
-  "inputs": "e665baf1389b3e9c",
+  "inputs": "70d201b08be361b5",
   "file": "54ec23eaab60b825"
  },
  "strip-not-hovered": {
-  "inputs": "153f5c7644b7fd00",
+  "inputs": "ae11435b7c0bba1a",
   "file": "dad0b613e9b6e1fd"
  },
  "switch": {
-  "inputs": "b1483dae1525101c",
+  "inputs": "825d75c265d464ee",
   "file": "3c03d752159d5ba9"
  },
  "switch-on": {
-  "inputs": "b870031cb66bf544",
+  "inputs": "fa7179e6f56ce974",
   "file": "29e7caa0f56b2b9f"
  },
  "tidy-row": {
-  "inputs": "dd840d896b2f0837",
+  "inputs": "78e04b4429c2cbb6",
   "file": "3d8dd22acac1dd09"
  },
  "uitext": {
-  "inputs": "61962320e597f07e",
+  "inputs": "c81988703c3791de",
   "file": "4ded8f13476843c4"
  },
  "wooden-colours": {
-  "inputs": "3205a34748317ff5",
+  "inputs": "a6b97cfc21b6b219",
   "file": "c5c3208666f0ba69"
  }
 }
