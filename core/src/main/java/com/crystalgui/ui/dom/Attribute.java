@@ -154,6 +154,14 @@ public final class Attribute<T> {
             .describedAs("Not shown, and takes no space.");
 
     /**
+     * The theme for this node and everything in it, by id; empty for whatever is above it.
+     *
+     * @see UIElement#setTheme
+     */
+    public static final Attribute<String> THEME = of("theme", String.class, "")
+            .describedAs("The theme for this and everything inside it, such as crystalgui:crystal-light.");
+
+    /**
      * This box does not move with what it is hosted in — a scrollbar, a gutter, a find bar.
      *
      * <p>The old engine's {@code setScrollExempt}, and the one 5.4 gap the census found: without it a

@@ -204,7 +204,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             UINode old = parent;
             TreeObserver<UIElement> before = observer;
             UIDocument oldDocument = document;
-            Styleable hostBefore = shadowHost();
             old.children.remove(this);
             old.childRevision++;
             int at = clampIndex(index, newParent.children.size());
@@ -217,11 +216,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 attachedTo(newParent);
             } else {
                 relinked(newParent);
-                // Which sheets reach a node depends on its tree scope: a popover leaving its widget's shadow tree
-                // for the top layer kept the match it made inside, where no ordinary rule could reach it.
-                if (shadowHost() != hostBefore) invalidateStyleMatch();
-                // What it inherits comes from its new parent.
-                else if (document != null) document.styles().markUnresolved(this);
+                // What matches, which sheets reach it and what it inherits all come from its parents. In its shadow
+                // trees too, as a scope can end between the old parent and the new.
+                if (old != newParent && document != null) {
+                    for (UIElement node : UIDocument.nodesIn(this)) document.styles().markDirty(node);
+                }
             }
             slotsChanged(old);
             slotsChanged(newParent);
@@ -373,6 +372,32 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return this;
     }
 
+    /**
+     * Puts this and everything inside it in a theme, whatever is around it: its shadow tree, and popups it opens, too.
+     * On a document, it is the theme of all of it.
+     *
+     * <pre>{@code
+     * board.setTheme("crystalgui:crystal-light");     // the quest board is light, in any theme
+     * rare.setTheme("mymod:midnight");                // a panel on the board, in another
+     * board.setTheme(null);                           // the board is in the theme around it again; rare still is not
+     * }</pre>
+     *
+     * <ul>
+     *   <li>An id that no theme has yet counts as none until one is registered ({@code ThemeRegistry}).</li>
+     *   <li>A player who chose a high-contrast theme sees that one everywhere.</li>
+     *   <li>The player's own values for theme variables apply in every theme.</li>
+     *   <li>A CSS variable set above this element keeps its value inside it, unless the theme has that variable.</li>
+     *   <li>Its code editors use the theme's {@code @editor-scheme}, if it or a theme it extends has one, else the
+     *       player's.</li>
+     *   <li>It is an attribute, so it is saved and sent with the element, as {@code theme}.</li>
+     * </ul>
+     *
+     * @param id a theme's id, or null for the theme of whatever this is in
+     */
+    public UIElement setTheme(@Nullable String id) {
+        return set(Attribute.THEME, id == null ? "" : id);
+    }
+
     public UIElement toggleClass(String className, boolean on) {
         return on ? addClass(className) : removeClass(className);
     }
@@ -411,7 +436,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             // SCROLL_EXEMPT is read while world matrices are composed, and changes none of the
             // geometry -- so it is a transform invalidation and not a relayout.
             if (key == Attribute.SCROLL_EXEMPT && box != null) box.tree().transformsChanged(box);
-            invalidateStyleMatch();
+            if (key != Attribute.THEME) invalidateStyleMatch();
+            else if (document != null) document.styles().onThemeSet(this);
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
@@ -496,6 +522,18 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Nullable
     public Styleable inheritsFrom() {
         return composedParent();
+    }
+
+    @Override
+    @Nullable
+    public final String themeId() {
+        String id = get(Attribute.THEME);
+        return id.isEmpty() ? null : id;
+    }
+
+    @Override
+    public final void onThemeLightChanged() {
+        repaint();
     }
 
     @Override

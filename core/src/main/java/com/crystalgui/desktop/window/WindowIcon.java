@@ -8,6 +8,7 @@ import com.crystalgraphics.mc.render.item.CgItemIcons;
 import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
@@ -148,7 +149,7 @@ public class WindowIcon extends UIElement {
             if (showingMonogram) monogram.setDisplayed(false);
             showingMonogram = false;
             removeClass(MONOGRAM_CLASS);
-            CgSvg document = CgSvg.of(glyph.path());
+            CgSvg document = CgSvg.of(glyph.path(FileIconTheme.Variant.in(getStyle().environment().theme())));
             if (document != null && !document.usesCurrentColor()) {
                 // ARTWORK IS ITS OWN TILE -- see the class comment. No palette class, so nothing paints
                 // behind it, and the branded class lets the sheet drop the inset a knocked-out glyph needs.

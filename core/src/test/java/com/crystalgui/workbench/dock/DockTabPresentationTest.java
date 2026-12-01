@@ -110,9 +110,9 @@ public class DockTabPresentationTest extends UiDocumentTestBase {
 
         // The resolved file, which is exact: "not empty" would pass on the wrong icon entirely
         String resolved = FileIconTheme.withVariant(
-                FileIconTheme.getDefault().iconFor("Main.java", false, false));
+                FileIconTheme.getDefault().iconFor("Main.java", false, false), FileIconTheme.Variant.DARK);
         assertEquals("the tab is not showing the java icon",
-                FileIconTheme.toResourcePath(resolved), ((CgUiImage.Icon) overlay).path());
+                FileIconTheme.toResourcePath(resolved), ((CgUiImage.Icon) overlay).path(FileIconTheme.Variant.DARK));
     }
 
     /**

@@ -6,7 +6,6 @@ import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.core.settings.Setting;
 import com.crystalgui.core.settings.Settings;
-import com.crystalgui.style.StyleContext;
 import com.crystalgui.widget.config.SettingsConfigurator;
 import com.crystalgui.workbench.WorkbenchSettings;
 import org.junit.After;
@@ -28,6 +27,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /** The theme in force: what the player chose, whenever it is registered, as its file is now. No workbench is open. */
@@ -84,27 +84,6 @@ public class ThemeChoiceTest {
         themes.followPreferences();
         assertEquals("the default meanwhile", DARK, themes.activeThemeId());
         assertTrue(ThemeRegistry.registerSource(theme("Mine", MINE, DARK, "#111111")));
-        awaitTheme(MINE);
-    }
-
-    @Test
-    public void aThemeSetFromCodeStandsUntilThePlayerChoosesAnother() {
-        choose(DARK);
-        themes.followPreferences();
-        assertTrue(themes.setTheme(LIGHT));
-        Preferences.update(p -> p.withZoom("test:app", 1.5f));
-        themes.followPreferences();       // as each document a host builds does
-        settle();
-        assertEquals("a zoom chose no theme", LIGHT, themes.activeThemeId());
-
-        themes.setTheme(null);
-        Preferences.update(p -> p.withZoom("test:app", 1f));
-        themes.followPreferences();
-        settle();
-        assertNull("nor does one after it was turned off", themes.activeThemeId());
-
-        assertTrue(ThemeRegistry.registerSource(theme("Mine", MINE, DARK, "#111111")));
-        choose(MINE);
         awaitTheme(MINE);
     }
 
@@ -181,12 +160,13 @@ public class ThemeChoiceTest {
         write("ui/schemes/mine.css", String.format(scheme, "#444444"));
         assertTrue(ThemeRegistry.registerTheme("themetest:mine"));
         assertTrue(ThemeRegistry.registerScheme("themetest:mine"));
-        assertTrue(themes.setTheme(MINE));
-        assertTrue(themes.setScheme("themetest:ink"));
+        choose(MINE);
+        Preferences.update(p -> p.with(Preferences.SCHEME, "themetest:ink"));
+        themes.followPreferences();
 
         write("ui/themes/mine.css", theme("Mine", MINE, DARK, "#222222"));
         write("ui/schemes/mine.css", String.format(scheme, "#555555"));
-        assertEquals(2, themes.reloadFromDisk());
+        themes.reloadFromDisk();
         assertEquals("#222222", value("--fg"));
         assertEquals("#555555", value("--editor-caret"));
     }
@@ -203,16 +183,16 @@ public class ThemeChoiceTest {
     }
 
     @Test
-    public void aReloadThatReachesNothingInForceBuildsNothing() throws IOException {
+    public void aReloadThatReachesNothingInForceChangesNothingThere() throws IOException {
         write("ui/themes/mine.css", theme("Mine", MINE, DARK, "#111111"));
         assertTrue(ThemeRegistry.registerTheme("themetest:mine"));
         themes.followPreferences();
         settle();
-        long before = StyleContext.number();
+        ResolvedTheme before = ThemeSet.current().player();
         assertTrue(themes.reload("themetest:ui/themes/mine.css"));
         Preferences.update(p -> p.withZoom("test:app", 1.5f));
         settle();
-        assertEquals(before, StyleContext.number());
+        assertSame(before, ThemeSet.current().player());
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────────
@@ -233,7 +213,7 @@ public class ThemeChoiceTest {
     }
 
     private static String value(String token) {
-        return StyleContext.current().variables().get(token);
+        return ThemeSet.current().player().variables().get(token);
     }
 
     private void awaitTheme(String id) {

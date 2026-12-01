@@ -73,6 +73,12 @@ public interface Styleable extends StyleScope {
     default void forEachInheritor(Consumer<? super Styleable> each) {
     }
 
+    /** The id of the theme set on this element itself, for it and everything that inherits from it; null for none. */
+    @Nullable
+    default String themeId() {
+        return null;
+    }
+
     /** The host of the shadow tree this is inside, or null when it is not inside one. */
     @Nullable
     Styleable shadowHost();
@@ -176,6 +182,10 @@ public interface Styleable extends StyleScope {
 
     /** Computed values changed. */
     void onStyleChanged();
+
+    /** Its theme went from a dark one to a light one, or back, so an icon with two drawings shows the other. */
+    default void onThemeLightChanged() {
+    }
 
     /** A layout-affecting value changed; whatever lays this out has to run again. */
     void markTreeDirty();

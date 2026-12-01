@@ -1,5 +1,6 @@
 package com.crystalgui.style.variable;
 
+import com.crystalgui.style.theme.ResolvedTheme;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -9,13 +10,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The variables an element has: its theme's, under those that rules defined on it or above it. Immutable, and the
- * parent's own instance for an element that defines none, which is nearly all of them.
+ * The theme an element is in, and the variables it has: the theme's, under those that rules defined on it or above
+ * it. Immutable, and the parent's own instance for an element that changes neither, which is nearly all of them.
  *
  * <pre>{@code
  * StyleEnvironment root = StyleEnvironment.of(theme).atThemeRoot(Map.of("--gold", VarText.parse("#C9A15A")), Set.of());
  * StyleEnvironment rare = root.with(Map.of("--gold", VarText.parse("#9B6CFF")));
  * rare.get("--gold");     // "#9B6CFF"
+ *
+ * // An element inside it with a theme of its own
+ * rare.enter(light).theme();     // light
  * }</pre>
  *
  * <p>Values are stored worked out: {@code --a: var(--b)} is {@code --b}'s value where it is defined, and an element
@@ -24,22 +28,24 @@ import java.util.Set;
  */
 public final class StyleEnvironment {
 
-    public static final StyleEnvironment EMPTY = new StyleEnvironment(VariableTable.EMPTY, Collections.emptyMap());
+    public static final StyleEnvironment EMPTY = new StyleEnvironment(ResolvedTheme.NONE, Collections.emptyMap());
 
-    private final VariableTable theme;
+    private final ResolvedTheme theme;
+    private final VariableTable table;
     /** What rules defined, over the theme. A null value is a variable with none, which hides the theme's. */
     private final Map<String, String> own;
     private final int hash;
 
-    private StyleEnvironment(VariableTable theme, Map<String, String> own) {
+    private StyleEnvironment(ResolvedTheme theme, Map<String, String> own) {
         this.theme = theme;
+        this.table = theme.variables();
         this.own = own;
         this.hash = 31 * System.identityHashCode(theme) + own.hashCode();
     }
 
-    /** {@code theme}'s variables and no others. */
-    public static StyleEnvironment of(VariableTable theme) {
-        return theme == VariableTable.EMPTY ? EMPTY : new StyleEnvironment(theme, Collections.emptyMap());
+    /** {@code theme}, with its variables and no others. */
+    public static StyleEnvironment of(ResolvedTheme theme) {
+        return theme == ResolvedTheme.NONE ? EMPTY : new StyleEnvironment(theme, Collections.emptyMap());
     }
 
     /** The variable's value, or null when it has none here. */
@@ -49,12 +55,25 @@ public final class StyleEnvironment {
             String value = own.get(name);
             if (value != null || own.containsKey(name)) return value;
         }
-        return theme.get(name);
+        return table.get(name);
     }
 
-    /** The theme's variables, whatever a rule made of them since. */
-    public VariableTable theme() {
+    /** The theme the element is in. Its own variables are the theme's, whatever a rule made of them since. */
+    public ResolvedTheme theme() {
         return theme;
+    }
+
+    /**
+     * This inside an element that starts {@code theme}. The theme is nearer than anything above, so what was defined
+     * there for one of its names is gone; a name it does not have keeps its value.
+     */
+    public StyleEnvironment enter(ResolvedTheme theme) {
+        VariableTable entered = theme.variables();
+        Map<String, String> kept = new HashMap<>();
+        for (Map.Entry<String, String> each : own.entrySet()) {
+            if (!entered.defines(each.getKey())) kept.put(each.getKey(), each.getValue());
+        }
+        return kept.isEmpty() ? of(theme) : new StyleEnvironment(theme, kept);
     }
 
     /** This, for an element whose rules define {@code defined}; this instance when that changes no value. */
@@ -72,10 +91,10 @@ public final class StyleEnvironment {
         if (defined.isEmpty()) return this;
         Map<String, VarText> all = new HashMap<>(defined);
         for (String name : userAgent) {
-            if (theme.defines(name)) all.remove(name);
+            if (table.defines(name)) all.remove(name);
         }
         Set<String> changed = new HashSet<>(all.keySet());
-        for (String name : theme.dependents(changed)) all.put(name, theme.definition(name));
+        for (String name : table.dependents(changed)) all.put(name, table.definition(name));
         return with(all);
     }
 
@@ -106,6 +125,6 @@ public final class StyleEnvironment {
 
     @Override
     public String toString() {
-        return "StyleEnvironment" + own + " over " + theme.values().size();
+        return "StyleEnvironment" + own + " over " + theme;
     }
 }

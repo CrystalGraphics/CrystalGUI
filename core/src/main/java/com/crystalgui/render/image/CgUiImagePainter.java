@@ -29,6 +29,7 @@ import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.theme.ResolvedTheme;
 
 /**
  * Draws a {@link CgUiImage} on a paint context's canvas: the one place a style's image becomes draws. One per painter
@@ -66,11 +67,23 @@ public final class CgUiImagePainter {
     private static final Map<CgUiImage.Sheet, CgBrush> SHEETS = new ConcurrentHashMap<>();
     /** {@link CgSpriteSheet#generation} when {@link #SHEETS} was filled. */
     private static volatile int sheetGeneration = CgSpriteSheet.generation();
-    private static final Map<CgUiImage.Icon, Icon> ICONS = new ConcurrentHashMap<>();
+    /** Each icon as the dark themes draw it, and as the light ones do: both can be in one frame. */
+    private static final Map<CgUiImage.Icon, Icon> DARK_ICONS = new ConcurrentHashMap<>();
+    private static final Map<CgUiImage.Icon, Icon> LIGHT_ICONS = new ConcurrentHashMap<>();
     /** This painter's grids as paints; the cascade holds few. */
     private final Map<CgUiImage.Grid, CgGrid> grids = new HashMap<>();
 
     private final Draw draw = new Draw();
+
+    private FileIconTheme.Variant variant = FileIconTheme.Variant.DARK;
+
+    /**
+     * Draws and measures every image from here on as {@code theme} does, which chooses the drawing of an icon that has
+     * a light one and a dark one.
+     */
+    public void in(ResolvedTheme theme) {
+        variant = FileIconTheme.Variant.in(theme);
+    }
 
     /**
      * Forgets every resolved picture, sheet entry and icon: their textures die with the graphics context, and the next
@@ -79,7 +92,8 @@ public final class CgUiImagePainter {
     public static void forgetResources() {
         PICTURES.clear();
         SHEETS.clear();
-        ICONS.clear();
+        DARK_ICONS.clear();
+        LIGHT_ICONS.clear();
     }
 
     // ── Drawing ───────────────────────────────────────────────────────────────
@@ -395,10 +409,8 @@ public final class CgUiImagePainter {
 
     // ── Icons ─────────────────────────────────────────────────────────────────
 
-    /** An icon's document for the variant and generation it was read at, and its brushes by colour. */
+    /** An icon's document for the generation it was read at, and its brushes by colour. */
     private static final class Icon {
-        @Nullable
-        FileIconTheme.Variant variant;
         int generation = -1;
         @Nullable
         CgSvg svg;
@@ -437,29 +449,28 @@ public final class CgUiImagePainter {
     /** Brushes kept per icon. */
     private static final int BRUSHES_PER_ICON = 8;
 
-    /** The icon's document now: re-read when the theme's variant or the resources changed. */
+    /** The icon's document now: read again when the resources changed. */
     @Nullable
-    private static CgSvg document(CgUiImage.Icon i, Icon state) {
-        FileIconTheme.Variant variant = i.named() ? (i.variant() != null ? i.variant() : FileIconTheme.getVariant()) : null;
-        if (state.generation != CgSvg.generation() || state.variant != variant) {
+    private CgSvg document(CgUiImage.Icon i, Icon state) {
+        if (state.generation != CgSvg.generation()) {
             state.generation = CgSvg.generation();
-            state.variant = variant;
             state.clearBrushes();
+            String path = i.path(variant);
             try {
-                state.svg = CgSvg.of(i.path());
+                state.svg = CgSvg.of(path);
             } catch (IllegalArgumentException refused) {
                 state.svg = null;
-                CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", i.path(), refused.getMessage());
+                CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", path, refused.getMessage());
             }
         }
         return state.svg;
     }
 
-    private static Icon state(CgUiImage.Icon i) {
-        return ICONS.computeIfAbsent(i, k -> new Icon());
+    private Icon state(CgUiImage.Icon i) {
+        return (variant == FileIconTheme.Variant.LIGHT ? LIGHT_ICONS : DARK_ICONS).computeIfAbsent(i, k -> new Icon());
     }
 
-    private static void icon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
+    private void icon(CgUiPaintContext ctx, CgUiImage.Icon i, float x, float y, float w, float h, int color,
                              int pictureTint) {
         CgCanvas canvas = ctx.canvas();
         Icon state = state(i);
@@ -532,7 +543,7 @@ public final class CgUiImagePainter {
     }
 
     @Nullable
-    private static CgSvg iconDocument(CgUiImage.Icon i) {
+    private CgSvg iconDocument(CgUiImage.Icon i) {
         Icon state = state(i);
         synchronized (state) {
             return document(i, state);

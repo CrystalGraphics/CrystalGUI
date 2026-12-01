@@ -983,7 +983,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
         UIElement self = asElement();
         if (doc != null && self != null && !self.id().isEmpty()) doc.index(self);
         if (joining) {
-            if (self != null) doc.styles().markDirty(self);
+            if (self != null) doc.styles().onElementAttached(self);
             // BEFORE connected(), and queued rather than run here: a command's `enabledWhen` may be
             // asked the moment the node is on screen, and a chord bound after the first key press is
             // a chord that did nothing once. Both run in the same drain, so a widget's own

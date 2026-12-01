@@ -15,7 +15,6 @@ import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
-import com.crystalgui.style.variable.VarText;
 import javax.annotation.Nullable;
 
 import lombok.Getter;
@@ -568,12 +567,12 @@ public final class StyleSheet {
         revision++;
     }
 
-    /** The variables its {@code :root} rules define, and nothing else chooses: what an app's top element has of them. */
-    public Map<String, VarText> rootVariables() {
-        Map<String, VarText> out = new HashMap<>();
+    /** The variables its {@code :root} rules define, as written: for the user-agent sheet, what is under every theme. */
+    public Map<String, String> rootVariables() {
+        Map<String, String> out = new HashMap<>();
         for (StyleRule rule : rules) {
             if (rule.variables().isEmpty() || !rule.place().selectors().equals(":root")) continue;
-            for (StyleRule.Variable each : rule.variables()) out.put(each.name(), each.value());
+            for (StyleRule.Variable each : rule.variables()) out.put(each.name(), each.value().text());
         }
         return out;
     }

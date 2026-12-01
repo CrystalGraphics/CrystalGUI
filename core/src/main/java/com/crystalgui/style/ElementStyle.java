@@ -3,6 +3,7 @@ package com.crystalgui.style;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.variable.StyleEnvironment;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -504,11 +505,11 @@ public final class ElementStyle {
     @Nullable
     private StyleEnvironment environment;
 
-    /** The variables this element has: its own rules', then those it inherits, then its theme's. */
+    /** The theme this element is in, and its variables: its own rules', then those it inherits, then the theme's. */
     public StyleEnvironment environment() {
         if (environment != null) return environment;
         Styleable parent = host.inheritsFrom();
-        return parent == null ? StyleContext.current().environment() : parent.getStyle().environment();
+        return parent == null ? StyleEnvironment.of(ThemeSet.current().player()) : parent.getStyle().environment();
     }
 
     /** The environment the engine last worked out, or null before it has. */

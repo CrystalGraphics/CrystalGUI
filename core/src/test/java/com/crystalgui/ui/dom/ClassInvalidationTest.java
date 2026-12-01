@@ -125,6 +125,24 @@ public class ClassInvalidationTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aMoveToAnotherParentMatchesItsRulesAndAReorderMatchesNothing() {
+        build();
+        document.styleEngine().addStylesheet(StyleSheet.parse(".__body__ .__row__ { width: 10px; } .__win__ > .__row__ { width: 20px; }"));
+        label.addClass("__row__");
+        frame();
+        assertEquals(10f, label.box().width(), 0f);
+
+        window.append(label);
+        frame();
+        assertEquals(20f, label.box().width(), 0f);
+
+        document.styleEngine().resetRematchCountForTesting();
+        window.insertAt(0, label);
+        frame();
+        assertEquals(0, document.styleEngine().rematchCountForTesting());
+    }
+
+    @Test
     public void aClassReachingAnUnkeyedSubjectReMatchesEverything() {
         build();
         document.styleEngine().resetRematchCountForTesting();

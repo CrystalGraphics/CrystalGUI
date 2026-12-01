@@ -74,9 +74,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         if (name == null || name.isEmpty()) return null;
         Icon icon = icon(name);
         try {
-            return CgSvg.of(icon.path()) != null ? icon : null;
+            return CgSvg.of(icon.path(FileIconTheme.Variant.DARK)) != null ? icon : null;
         } catch (IllegalArgumentException refused) {
-            CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", icon.path(), refused.getMessage());
+            CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", name, refused.getMessage());
             return null;
         }
     }
@@ -510,11 +510,10 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             return new Icon(source, named, tint, monochrome, strokeHalfWidth, variant);
         }
 
-        /** The file to draw now: a named icon's path in the current (or forced) variant. */
-        public String path() {
+        /** The file to draw where {@code themed} is the theme's drawing: a forced variant's own beats it. */
+        public String path(FileIconTheme.Variant themed) {
             if (!named) return source;
-            return FileIconTheme.toResourcePath(FileIconTheme.withVariant(source,
-                    variant != null ? variant : FileIconTheme.getVariant()));
+            return FileIconTheme.toResourcePath(FileIconTheme.withVariant(source, variant != null ? variant : themed));
         }
 
         @Override

@@ -5,6 +5,7 @@ import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.HarnessThemes;
 import com.crystalgraphics.render.stage.CgRenderStage;
+import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -89,6 +90,7 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
         context = ctx;
         List<UiTheme> themes = ThemeRegistry.themes();
         firstTheme = themes.isEmpty() ? null : themes.get(0).id();
+        UiThemeManager.getInstance().followPreferences();
         for (int i = 0; i < DOCUMENTS; i++) {
             Cell cell = new Cell(i);
             cell.viewport = CgUiViewport.open(cell.document, CgUiViewport.Threading.fromFlags(), "concurrency-" + i);
@@ -174,7 +176,7 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
                     cell.bar.addClass("w3");
                 });
             }
-            if (firstTheme != null) cells.get(0).viewport.execute(() -> UiThemeManager.getInstance().setTheme(firstTheme));
+            if (firstTheme != null) cells.get(0).viewport.execute(() -> choose(firstTheme));
         } else if (n == finalAt + SETTLE_FRAMES) {
             ctx.getArtifactService().requestCapture("final");
         } else if (n == finalAt + SETTLE_FRAMES + 30) {
@@ -189,7 +191,11 @@ public final class CgUiConcurrencyScene implements InteractiveSceneLifecycle {
         if (all.size() < 2) return;
         int at = 0;
         for (int i = 0; i < all.size(); i++) if (all.get(i).id().equals(themes.activeThemeId())) at = i;
-        themes.setTheme(all.get((at + 1) % all.size()).id());
+        choose(all.get((at + 1) % all.size()).id());
+    }
+
+    private static void choose(String theme) {
+        Preferences.update(p -> p.with(Preferences.THEME, theme));
     }
 
     private void report() {
