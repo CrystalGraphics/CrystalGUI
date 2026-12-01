@@ -87,7 +87,7 @@ between each part:
 
 The border is part of the panel's `width` too. It takes up another `2px` on the left and `2px` on the right, so there's
 `356px` left for the panel's contents. [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
-has more kinds of line, and shows how to give each side of an element a different border.
+shows how to give each side of an element a different border.
 
 **You should see:** a thin gold line all the way around the panel.
 
