@@ -15,7 +15,6 @@ import com.crystalgui.core.property.Property;
 import com.crystalgui.style.theme.ThemeRegistry;
 import com.crystalgui.style.theme.ThemeSet;
 import com.crystalgui.style.theme.UiTheme;
-import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.Configurator;
@@ -113,11 +112,11 @@ public final class BuilderToolbar extends UIElement {
         host.setDesignMode(!previewing);
     }
 
-    /** The page's own theme, which the editor around it is not in; the player's until one is chosen. */
+    /** The theme chosen for the page, or the one it is in until one is. */
     @Nullable
     private String themeShown() {
         String own = host.artboard().themeId();
-        return own != null ? own : UiThemeManager.getInstance().activeThemeId();
+        return own != null ? own : host.artboard().theme().id();
     }
 
     /** The preset the page is at, or null for a size no preset names. */

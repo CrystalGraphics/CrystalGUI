@@ -15,8 +15,50 @@ came from.
 - **`USER_AGENT` sits below author sheets**: `StyleSheet.DEFAULT` loads there, so an author rule beats it at any
   specificity.
 
-**`StyleSlot<T>`**: `record(property, origin, specificity, sourceOrder, value)`, compared by origin, then
-specificity, then source order.
+**`StyleSlot<T>`**: `record(property, origin, specificity, proximity, sourceOrder, value, unset)`, compared by origin,
+then specificity, then scope proximity (closer wins), then source order. **An `unset` slot competes like any other, and
+when it wins the property takes its inherited or initial value**: what a `var()` that comes to nothing makes.
+
+### Match, inherit, resolve
+
+`StyleEngine` restyles an element in three steps, parents before children (as inheritance has them, through shadow
+roots and slots):
+
+| Step | Makes | Depends on | Asked for by |
+|---|---|---|---|
+| **Match** | `Match`: the rules it matched, kept as written | selectors, and the rules of its theme and scheme | `markDirty`: a class, an id, a state, a sheet, joining the tree |
+| **Inherit** | `StyleEnvironment`: its theme and its variables | its parent's environment, its own theme, its match and its inline variables | a parent whose environment moved |
+| **Resolve** | `Resolved`: its slots, every `var()` and `em` filled in | its match, its environment and its font size | `markUnresolved`: a theme, an inline variable, a new parent to inherit from. `markFontRelative`: the font size, for an element using `em` |
+
+- **A step only runs when what it depends on moved.** An element whose environment comes out equal keeps its old
+  instance, and what inherits from it isn't visited.
+- **A theme or a variable never matches again by itself.** An element matches again when it moves to a theme whose rules
+  differ (`Match.isFor`).
+- Elements no selector can tell apart share one `Match` in a round (`SharingKey`), and share what it resolves to.
+
+### Variables
+
+- **A definition belongs to the elements its rule matches, and is inherited.** Put a sheet's defaults on `:root`, never
+  on `*`: `*` defines them again on every element, so nothing above can change them (`StyleGovernanceTest`).
+- **A value is worked out where it's defined.** `--a: var(--b)` inherits as `--b`'s value there, and redefining `--b`
+  lower down doesn't move it (`VariableResolver`).
+- **Every name in a cycle has no value**, whatever its fallback. A name that only refers to one uses its own fallback.
+- **A `var()` with no value and no fallback leaves its property unset.** Its declaration still wins, so no weaker rule
+  takes over. A value the property can't read does the same.
+- **Nearest first:** an inline variable, then a rule that matches the element, then its own theme, then what's above it.
+  A rule's `!important` definition beats the inline one. At the top of the document, a theme beats the user-agent
+  sheet's `:root` definitions, and any other rule there beats the theme.
+- **A shorthand holding a `var()` expands after substitution**, each longhand sharing the expansion (`DeferredValue`).
+- **An inline `var()` is kept as text and saved as written** (`InlineStyleCodec`). On a styled element it's resolved at
+  once. On one that never was, such as on a server, it's unset.
+
+```java
+card.setVariable("--accent", "#9B6CFF");   // inherited by what's inside; no rule is matched
+card.variable("--accent");                 // what it is here, after the next style pass
+card.theme().isLight();                    // the theme it's in, not the player's
+```
+
+`StyleInspection` answers how a value was written, and where each variable it uses was set.
 
 **Resolution** (`ElementStyle.resolveTouched`/`resolveOne`) has two phases:
 
@@ -102,9 +144,10 @@ with an unknown one is dropped with a warning; the rest of its list and of the s
 - `StyleSheet.parse(String)` for inline text; `StyleSheetRegistry.of("crystalgui:ore")` for
   `assets/{ns}/ui/styles/{path}.css`, cached so the same instance comes back (what makes `removeStylesheet` work). A
   missing file logs, yields an empty sheet, and is not cached, so it is retried after its resource pack loads.
-- `StyleSheet.parse` buckets rules by id/class/type/universal; `sheet/DeclarationParser` parses declarations and
-  custom properties (`collectVariables`, `substituteVariables`). `StyleEngine.rematch(element)` re-evaluates only
-  relevant buckets.
+- `StyleSheet.parse(text, name)` reads CSS through `CssSyntax` and `CssTokenizer` (CSS Syntax 3), and says where each
+  problem is (`SourcePlace`). Rules are bucketed by id, class, type or universal, and an element asks only its own buckets.
+- `DeclarationParser` reads one declaration. **One naming a `var()` stays a `DeferredValue`** until an element's
+  environment is known (§1, *Variables*).
 - **Sheet order is registration order** (`SHEET_ORDER_STRIDE`): a re-added sheet goes to the top.
 - **Shorthands expand at parse time** (`Shorthands`): `margin`, `padding`, `border-width`, `border-style`,
   `border-color`, `margin-inline`/`-block`, `padding-inline`/`-block`, `border`, `border-<side>`, `border-radius`,
@@ -545,6 +588,10 @@ it rose out of.
 |---|---|
 | Cascade / `ElementStyle` | `style/ElementStyle.java` |
 | Origins and slots | `style/StyleOrigin.java`, `style/property/StyleSlot.java` |
+| Variables | `style/variable/` (`StyleEnvironment`, `VariableTable`, `VariableResolver`, `VarText`, `DeferredValue`) |
+| Themes | `style/theme/` (`ThemeSet`, `ResolvedTheme`, `ThemeRegistry`, `UiThemeManager`); `CGUI_THEMING.md` |
+| Reading CSS | `style/sheet/syntax/` (`CssTokenizer`, `CssSyntax`) |
+| What an inspector reads | `style/StyleInspection.java` |
 | Selectors | `style/selector/` (`Selector`, `CompoundSelector`, `SelectorType`) |
 | Pseudo-classes | `style/PseudoClasses.java`, `ui/input/FocusSource.java` |
 | Stylesheets | `style/sheet/` (`StyleSheet`, `StyleRule`, `DeclarationParser`, `StyleSheetRegistry`), `style/StyleEngine.java` |

@@ -6,8 +6,8 @@ import org.jetbrains.annotations.Nullable;
  * What one {@link VarText} comes to, by the values of the variables it names. Two environments that agree on those
  * share one result, whatever else they differ in; a lookup that finds one allocates nothing.
  *
- * <p>The same inputs always answer the same instance: a drawable compares by identity, so a second one would read as a
- * changed style. Safe from any thread, as a worker resolves values ahead of the style pass.</p>
+ * <p>The last few combinations are kept. The same inputs answer the same instance while theirs is, and an equal one
+ * after, which is no changed style. Safe from any thread, as a worker resolves values ahead of the style pass.</p>
  */
 final class InputCache<R> {
 
