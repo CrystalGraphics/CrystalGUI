@@ -237,7 +237,7 @@ sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 - **The answer's stylesheet**, in `answers`, and what the page's answer makes. The answer's rules replace rules that are
   already there, and new ones go at the end. `tried` lists any rules that readers also have to add first. With
   `answers_at_end = true`, every answer's rules go at the end, below a comment with its name, and each answer has its own
-  folder.
+  folder, such as `cherry-grove` for *Cherry Grove*.
 - **The rest of the example's files**, which is what the game runs, and `mod`'s. With `last = true`, the stylesheets have
   to match too. The first lesson's page also has to show all the example's files whole.
 
