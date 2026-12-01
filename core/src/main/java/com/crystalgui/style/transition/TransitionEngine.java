@@ -135,6 +135,11 @@ public final class TransitionEngine {
         return byProperty != null && !byProperty.isEmpty();
     }
 
+    /** Whether any element has a transition running, or waiting out its delay. */
+    public boolean isAnimating() {
+        return !active.isEmpty();
+    }
+
     /** Advances every active transition. Called once per frame. */
     public void tick(float deltaSeconds) {
         if (active.isEmpty()) return;

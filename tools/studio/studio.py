@@ -92,6 +92,9 @@ class Page:
                 # The desktop, with nothing open
                 for key in ("app", "sheet", "window"):
                     shot.pop(key, None)
+            if "moment" in picture:
+                # A clip's second frame, which is always exactly this long after what starts it
+                shot["clip"] = {"seconds": 2 * picture["moment"], "fps": 1 / picture["moment"], "start": picture["start"]}
             css = self.css(picture, panel)
             sheet = "studio:stage" if "stage" in shot else shot.pop("sheet", None)
             shot.pop("sheet", None)
@@ -111,8 +114,12 @@ class Page:
         css = None
         if "step" in picture:
             css = self.lesson.css(picture["step"])
+            for old, new in picture.get("change", []):
+                if css.count(old) != 1:
+                    raise Trouble(f"{picture['name']} changes {old!r}, which is in step {picture['step']} {css.count(old)} times")
+                css = css.replace(old, new)
         if picture.get("answer"):
-            css = self.lesson.answer(max(self.lesson.steps))
+            css = self.lesson.answer(max(self.lesson.steps), "" if picture["answer"] is True else picture["answer"])
         if "css" in picture:
             css = picture["css"]
         if "css" in panel:
@@ -125,7 +132,8 @@ class Page:
 
     def inputs(self, picture):
         """A hash of everything that decides how a picture looks: what makes it out of date."""
-        files = [HERE / "compose.py", HERE / "lesson.py", HERE / "scenes.toml", HERE / "game-options.txt"]
+        # Not lesson.py: the CSS it makes is in the shots
+        files = [HERE / "compose.py", HERE / "scenes.toml", HERE / "game-options.txt"]
         for example in self.examples:
             # A lesson's sheet is the shot's own, so the finished one doesn't decide how a step looks
             files += [p for p in (ROOT / "examples" / example / "src/main").rglob("*")
@@ -137,7 +145,8 @@ class Page:
         return digest.hexdigest()[:16]
 
 
-NOT_SHOT = {"name", "panel", "css", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure"}
+NOT_SHOT = {"name", "panel", "css", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
+            "moment", "start", "change"}
 
 
 def measured(picture):
@@ -157,6 +166,9 @@ def stage(root):
     def node(of):
         out = {"kind": of.get("kind", "element")}
         out.update({key: of[key] for key in ("id", "class") if key in of})
+        if "attrs" in of:
+            # Saved as text, whatever their type
+            out["attrs"] = {key: str(value).lower() if isinstance(value, bool) else str(value) for key, value in of["attrs"].items()}
         state = dict(of.get("state", {}))
         if "text" in of:
             state["text"] = of["text"]
@@ -194,12 +206,6 @@ def games():
     return [(int(pid), ours == "True") for pid, ours in (line.split() for line in said.splitlines() if line.strip())]
 
 
-def builds():
-    """Every Gradle build running, as process ids: two at once delete each other's class files."""
-    said = subprocess.run([gradle(), "--status"], cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    return re.findall(r"^\s*(\d+)\s+BUSY\b", said.stdout, re.M)
-
-
 def gradle():
     return str(ROOT / ("gradlew.bat" if os.name == "nt" else "gradlew"))
 
@@ -216,12 +222,8 @@ def start(examples):
         raise Trouble(f"the studio is up without {', '.join(sorted(set(examples) - set(up)))}. Run `studio.py stop`, then try again")
     others = [pid for pid, ours in games() if not ours]
     if others:
-        raise Trouble(f"another game is open (process {', '.join(map(str, others))}). Building would change files it's "
-                      "using, so close it first")
-    busy = builds()
-    if busy:
-        raise Trouble(f"a Gradle build is running (process {', '.join(busy)}), maybe from an IDE. Two at once break each "
-                      "other, so try again when it has finished")
+        print(f"another game is open (process {', '.join(map(str, others))}). If this build changes files it's using, it "
+              "may need restarting")
     for leftover in ("ready", "inbox", "out", "assets"):
         path = WORK / leftover
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
@@ -250,7 +252,7 @@ def start(examples):
             raise Trouble(f"the game stopped before it was ready:\n{tail(log)}\n{tail(RUN / 'logs/latest.log')}")
         if time.monotonic() - began > START_SECONDS:
             raise Trouble(f"the game wasn't ready after {START_SECONDS} seconds; see {log}")
-        time.sleep(1)
+        time.sleep(0.1)
     print(f"the game is ready ({time.monotonic() - began:.0f} s)")
 
 
@@ -287,11 +289,6 @@ def closed():
     for _ in range(60):
         if not any(ours for _, ours in games()):
             (WORK / "ready").unlink(missing_ok=True)
-            # The Gradle build that ran it ends a little later, and until then nothing else can start
-            for _ in range(30):
-                if not builds():
-                    break
-                time.sleep(1)
             print("the studio has closed")
             return
         time.sleep(1)
@@ -319,14 +316,17 @@ def play(scene_, shots, last=False):
         # The game takes jobs in the order of their names, and this one comes after any date
         send("quit", {"quit": True})
     out, began = WORK / "out" / name, time.monotonic()
-    limit = 180 + SHOT_SECONDS * len(shots)
+    limit, looked = 180 + SHOT_SECONDS * len(shots), began
     while not (out / "result.json").is_file():
-        # It can finish and close while games() looks, so its results are looked for again
-        if not any(ours for _, ours in games()) and not (out / "result.json").is_file():
-            raise Trouble(f"the game closed before it finished:\n{tail(log)}")
+        # games() starts PowerShell, so it's asked far less often than the folder is
+        if time.monotonic() - looked > 5:
+            # It can finish and close while games() looks, so its results are looked for again
+            if not any(ours for _, ours in games()) and not (out / "result.json").is_file():
+                raise Trouble(f"the game closed before it finished:\n{tail(log)}")
+            looked = time.monotonic()
         if time.monotonic() - began > limit:
             raise Trouble(f"{len(shots)} shots weren't finished after {limit} seconds:\n{tail(log)}")
-        time.sleep(0.5)
+        time.sleep(0.1)
     took = time.monotonic() - began
     print(f"{len(shots)} shots in {took:.1f} s ({took / len(shots):.2f} s each)")
     results = json.loads((out / "result.json").read_text(encoding="utf-8"))
@@ -417,6 +417,9 @@ def take(names, only, keep_open=False):
 def make(page, picture, shots, out, results):
     """The finished picture, beside the shots until every check has passed."""
     file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
+    if "moment" in picture:
+        compose.save(compose.load(out / f"{shots[0]['id']}-0001.png"), file)
+        return file
     if "frames" in results[shots[0]["id"]]:
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
         panels = [[compose.load(out / f"{shot['id']}-{i:04}.png") for i in range(count)] for shot in shots]

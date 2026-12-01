@@ -70,7 +70,7 @@ import java.util.function.BooleanSupplier;
  *  "sheets": {"wolfquest:quest": "#accept:hover {"},  // each whole, reloaded as a save reloads it
  *  "scale": 1,                                        // the desktop's; crystalgui.ui.screenScale unless it says
  *  "window": [80, 60, 480, 360],                      // left, top, width, height, unscaled
- *  "do": [["point", "#accept"]],                      // point away click press release type key scroll wait until command
+ *  "do": [["point", "#accept"]],                      // point away click press release type key keydown keyup scroll wait until command
  *  "measure": ["#accept"],
  *  "crop": "window", "around": 32}                    // an element's name, "window" or "screen", and what's around it
  * }</pre>
@@ -108,6 +108,7 @@ public final class StudioTest extends CgGauntletController {
     /** Where the pointer waits: the screen's own corner, which no window covers. */
     private static final int AWAY = 1;
 
+    private static final List<String> PRESSES = Arrays.asList("press", "release", "click", "type", "key", "keydown", "keyup");
     private static final Map<String, Integer> KEYS = Map.ofEntries(Map.entry("enter", CgKeyCodes.KEY_RETURN),
             Map.entry("escape", CgKeyCodes.KEY_ESCAPE), Map.entry("tab", CgKeyCodes.KEY_TAB),
             Map.entry("space", CgKeyCodes.KEY_SPACE), Map.entry("backspace", CgKeyCodes.KEY_BACK),
@@ -153,11 +154,15 @@ public final class StudioTest extends CgGauntletController {
     private JsonObject result;
     /** The application on screen, and the document of the stage when it is the studio's own. */
     private String app = "", stageUp = "";
-    private StudioElements elements;
+    private StudioElements elements = new StudioElements("");
     /** What the shot's pointer is over, or null for nothing. */
     @Nullable
     private String pointed;
     private float pointerX, pointerY;
+    private boolean buttonDown;
+    private final List<Integer> keysDown = new ArrayList<>();
+    /** A shot pressed something, so its application may hold focus, text or a selection the next one shouldn't have. */
+    private boolean used;
 
     /** The read asked for last; a step reads it back once it has arrived. */
     @Nullable
@@ -366,10 +371,12 @@ public final class StudioTest extends CgGauntletController {
                 return false;
             }
             double at = System.nanoTime() * 1e-9;
-            same[0] = last[0] != null && Arrays.equals(last[0].pixels(), now.pixels()) ? same[0] + at - same[1] : 0;
+            boolean still = last[0] != null && Arrays.equals(last[0].pixels(), now.pixels());
+            if (!still && last[0] != null) waitingFor = changes(last[0], now);
+            same[0] = still ? same[0] + at - same[1] : 0;
             same[1] = at;
             last[0] = now;
-            if (same[0] < number(wanted, "rest", 5)) return false;
+            if (same[0] < number(wanted, "rest", 1)) return false;
             sceneUp = text(wanted, "name");
             png(out("scene-" + sceneUp + ".png"), now);
             return true;
@@ -382,6 +389,25 @@ public final class StudioTest extends CgGauntletController {
         then("the desktop is up", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted());
         // The mouse turns the player until the desktop takes it, so the view is looked at again now it can't
         then("the world is as asked", () -> asAsked(wanted));
+    }
+
+    /** How two pictures of the screen differ: how many pixels, where, and by how much at most. */
+    private static String changes(Picture from, Picture to) {
+        int count = 0, most = 0, left = Integer.MAX_VALUE, top = Integer.MAX_VALUE, right = -1, bottom = -1;
+        for (int i = 0; i < to.pixels().length; i++) {
+            int a = from.pixels()[i], b = to.pixels()[i];
+            if (a == b) continue;
+            count++;
+            for (int shift = 0; shift <= 16; shift += 8) {
+                most = Math.max(most, Math.abs((a >> shift & 0xFF) - (b >> shift & 0xFF)));
+            }
+            int x = i % to.width(), y = i / to.width();
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y);
+        }
+        return count + " pixels changed, by up to " + most + " of 255, from " + left + "," + top + " to " + right + "," + bottom;
     }
 
     private void command(JsonObject wanted) {
@@ -440,6 +466,8 @@ public final class StudioTest extends CgGauntletController {
         String wants = stage ? StudioStage.ID : next.has("app") ? text(next, "app") : "";
         String document = stage ? CgJsonOps.toText(next.get("stage")) : "";
         pointed = null;
+        boolean reopen = used;
+        used = false;
         clock.run();
         // Restyles what it was over, with the last shot's sheets
         then("open the desktop", () -> {
@@ -447,11 +475,11 @@ public final class StudioTest extends CgGauntletController {
             return true;
         });
         then("the desktop is open", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted());
-        then("leave the last shot", () -> point(AWAY, AWAY));
+        then("leave the last shot", this::letGo);
         // A shot's own commands may have changed it
         then("the world is as asked", () -> asAsked(scene));
 
-        if (!wants.equals(app) || !document.equals(stageUp) || flag(next, "fresh")) {
+        if (reopen || !wants.equals(app) || !document.equals(stageUp) || flag(next, "fresh")) {
             then("close what is open", () -> {
                 CgUiScreen.run(() -> {
                     for (Application each : StudioElements.applications().running()) {
@@ -567,19 +595,20 @@ public final class StudioTest extends CgGauntletController {
     private void act(JsonArray action) {
         String verb = action.get(0).getAsString();
         String on = action.size() > 1 ? action.get(1).getAsString() : "";
+        if (PRESSES.contains(verb)) used = true;
         switch (verb) {
-            case "point" -> then("point at " + on, () -> pointAt(on));
+            case "point" -> then("point at " + on, () -> pointAt(on, action));
             case "away" -> then("point away", () -> {
                 pointed = null;
                 return point(AWAY, AWAY);
             });
             case "press" -> {
-                then("point at " + on, () -> pointAt(on));
+                then("point at " + on, () -> pointAt(on, action));
                 then("press " + on, () -> button(true));
             }
             case "release" -> then("release", () -> button(false));
             case "click" -> {
-                then("point at " + on, () -> pointAt(on));
+                then("point at " + on, () -> pointAt(on, action));
                 then("press " + on, () -> button(true));
                 then("release " + on, () -> button(false));
             }
@@ -606,10 +635,17 @@ public final class StudioTest extends CgGauntletController {
                 return true;
             });
             case "key" -> {
-                Integer key = KEYS.get(on);
-                if (key == null) throw new StudioFault("no key is called " + on);
+                int key = keyCalled(on);
                 then("press " + on, () -> key(key, true));
                 then("release " + on, () -> key(key, false));
+            }
+            case "keydown" -> {
+                int key = keyCalled(on);
+                then("hold " + on, () -> key(key, true));
+            }
+            case "keyup" -> {
+                int key = keyCalled(on);
+                then("let go of " + on, () -> key(key, false));
             }
             case "wait" -> {
                 then("wait " + on, () -> {
@@ -633,10 +669,37 @@ public final class StudioTest extends CgGauntletController {
         }
     }
 
+    private static int keyCalled(String name) {
+        Integer key = KEYS.get(name);
+        if (key == null) throw new StudioFault("no key is called " + name);
+        return key;
+    }
+
     private boolean pointAt(String name) {
         Place at = elements.find(name);
         pointed = name;
         return point(at.centreX(), at.centreY());
+    }
+
+    /** At {@code name}'s centre, or {@code ["point", name, 20, 300]}: that far from its top-left, unscaled. */
+    private boolean pointAt(String name, JsonArray action) {
+        if (action.size() < 4) return pointAt(name);
+        Place at = elements.find(name);
+        float scale = UiScale.desktop();
+        float x = action.get(2).getAsFloat() * scale, y = action.get(3).getAsFloat() * scale;
+        if (x < 0f || y < 0f || x >= at.width() || y >= at.height()) {
+            throw new StudioFault(action + " isn't inside '" + name + "'");
+        }
+        pointed = name;
+        return point(at.x() + x, at.y() + y);
+    }
+
+    /** Away first, so letting go presses nothing. */
+    private boolean letGo() {
+        point(AWAY, AWAY);
+        if (buttonDown) button(false);
+        for (int key : new ArrayList<>(keysDown)) key(key, false);
+        return true;
     }
 
     private boolean point(float x, float y) {
@@ -647,11 +710,14 @@ public final class StudioTest extends CgGauntletController {
     }
 
     private boolean button(boolean down) {
+        buttonDown = down;
         CgUiScreen.hostPointer(CgUiScreen.document(), pointerX, pointerY, 0, down);
         return true;
     }
 
-    private static boolean key(int key, boolean down) {
+    private boolean key(int key, boolean down) {
+        keysDown.remove((Integer) key);
+        if (down) keysDown.add(key);
         CgUiScreen.hostKey(key, down);
         return true;
     }
@@ -667,7 +733,10 @@ public final class StudioTest extends CgGauntletController {
             if (now == null) return false;
             // Every time, not only for a match: rain, for one, is why there isn't a match
             check(next);
-            if (first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
+            // Two pictures match while a transition waits out its delay, too
+            boolean waiting = !moving && elements.transitioning();
+            waitingFor = waiting ? "a transition is still running, or waiting to start" : "";
+            if (!waiting && first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
                 png(out(name(next) + ".png"), now);
                 measure(next, now);
                 return true;
@@ -793,7 +862,8 @@ public final class StudioTest extends CgGauntletController {
         CgGauntletCapture.request(out("failed-" + name(shot) + ".png"));
         CrystalGuiCore.LOGGER.info("[studio] end {}", name(shot));
         // Whatever it left open or pressed is not the next shot's
-        point(AWAY, AWAY);
+        letGo();
+        used = true;
         app = "";
         shot = null;
     }

@@ -10166,6 +10166,7 @@ com/crystalgui/style/StyleEngine
   method public hasStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)Z
   method public highlightStyle (Lcom/crystalgui/style/Styleable;Ljava/lang/String;)Lcom/crystalgui/style/HighlightStyle;
   method public invalidateAllMatches ()V
+  method public isTransitioning ()Z
   method public layoutZoom ()F
   method public markDirty (Lcom/crystalgui/style/Styleable;)V
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
@@ -11667,6 +11668,7 @@ com/crystalgui/style/transition/TransitionEngine
   access public,final
   extends java/lang/Object
   method public <init> ()V
+  method public isAnimating ()Z
   method public isAnimating (Lcom/crystalgui/style/Styleable;)Z
   method public onElementDetached (Lcom/crystalgui/style/Styleable;)V
   method public tick (F)V

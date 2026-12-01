@@ -81,13 +81,19 @@ class Lesson:
             raise PageError(f"the page has no step {step}")
         return self._css[step]
 
-    def answer(self, step):
-        """The stylesheet after a step, then the rules in the Try it yourself answer, at its end."""
+    def answer(self, step, name=""):
+        """The stylesheet after a step, then the rules in a Try it yourself answer, at its end. With more than one answer,
+        `name` is in the summary of the one to use."""
         found = re.search(r"^## Try it yourself\n(.*?)(?=^## |\Z)", self.page, re.S | re.M)
-        blocks = [body for kind, body in FENCE.findall(found[1]) if kind == "css"] if found else []
-        if not blocks:
-            raise PageError("there's no CSS in Try it yourself")
-        return self.css(step) + "\n" + "\n".join(blocks)
+        answers = []
+        for summary, inside in re.findall(r"<summary>(.*?)</summary>(.*?)</details>", found[1] if found else "", re.S):
+            blocks = [body for kind, body in FENCE.findall(inside) if kind == "css"]
+            # A hint has no CSS
+            if blocks and name in summary:
+                answers.append("\n".join(blocks))
+        if len(answers) != 1:
+            raise PageError(f"Try it yourself has {len(answers)} answers with CSS{f' called {name}' if name else ''}, not one")
+        return self.css(step) + "\n" + answers[0]
 
     def finished(self):
         """Every finished file on the page: its path, then its text."""

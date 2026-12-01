@@ -15,4 +15,5 @@ commands = [
 ]
 view = [180, 0]     # yaw, then pitch
 time = 1000         # what `time set day` sets
-rest = 5            # seconds that nothing on the screen may change before the first picture
+rest = 1            # seconds that nothing on the screen may change before the first picture. game-options.txt uses Fast
+                    # graphics, because Fancy's vignette keeps the whole screen changing for about 30 seconds

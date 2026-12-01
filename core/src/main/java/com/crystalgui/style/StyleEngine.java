@@ -328,6 +328,17 @@ public final class StyleEngine {
     }
 
     /**
+     * Whether any element has a transition running, or waiting out its delay: what a capture waits for. The document's
+     * own thread.
+     * <pre>{@code
+     * if (!document.styles().isTransitioning()) photograph();
+     * }</pre>
+     */
+    public boolean isTransitioning() {
+        return transitionEngine.isAnimating();
+    }
+
+    /**
      * Called when an element leaves the tree — stops tracking it for matching and animation.
      *
      * <p>What it does <b>not</b> do is forget which slots it applied — see {@link #appliedByElement}.</p>

@@ -50,10 +50,10 @@ final class StudioClock {
         owed += seconds;
     }
 
-    /** Stands still after moving exactly {@code seconds} on, in the next frame. */
+    /** Stands still after moving exactly {@code seconds} on: in the next frame, or {@link #QUICK} a frame if it's longer. */
     void step(double seconds) {
         hold();
-        owed = Math.min(seconds, QUICK);
+        owed = seconds;
     }
 
     /** Whether it stands still with nothing left to move. */
