@@ -13,6 +13,7 @@ import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.contract.PropertyWatch;
 
@@ -61,6 +62,17 @@ public final class LiveEdits {
             if (!CssComments.has(rawValue)) return false;
             style.removeCandidates(property, slot -> slot.origin() == StyleOrigin.INLINE);
             style.setInlineText(property, rawValue.trim());
+            return true;
+        }
+        DeferredValue<T> named;
+        try {
+            named = DeferredValue.inline(property, live);
+        } catch (IllegalArgumentException malformed) {
+            CrystalGuiCore.LOGGER.info("[cgui] {}", malformed.getMessage());
+            return false;
+        }
+        if (named != null) {
+            style.putInlineDeferred(property, named, rawValue.trim());
             return true;
         }
         StyleValue<T> parsed = property.valueParser.parse(live);
@@ -122,6 +134,8 @@ public final class LiveEdits {
         ElementStyle style = element.getStyle();
         // A VALUE HOLDING A SWITCHED-OFF LAYER is not a copy of what the sheets say, whatever its live layers are.
         if (style.inlineText(property) != null) return false;
+        // NOR IS ONE THAT NAMES A VARIABLE: it changes with it, whatever it comes to now.
+        if (style.inlineDeferredText(property) != null) return false;
         StyleSlot<T> inline = style.candidateAt(property, StyleOrigin.INLINE);
         // SETTLED, not displayed: on the frame of the write a transition has not started, so the displayed value is the
         // old one either way and every edit to a transitioning property read as redundant and was thrown away.

@@ -194,6 +194,8 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         } else {
             layer.addClass("__background-" + kind.screen().background().name().toLowerCase(Locale.ROOT) + "__");
         }
+        if (document != null) document.keepThemed(layer);
+        else layer.setTheme(kind.theme());
         // ASKED WHERE THE CONTENT LIVES: what it builds there belongs to its document's sequence.
         WindowChrome chrome = document == null ? WindowChrome.of(content) : document.ask(() -> WindowChrome.of(content));
         UIElement actions = chrome == null ? null
@@ -335,6 +337,11 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
 
     /** The fault view, in place of the content: the player closes it and the application with it. */
     @Override
+    public void setTheme(@Nullable String id) {
+        layer.setTheme(id);
+    }
+
+    @Override
     public void showFault(FaultReport report) {
         CgUiScreen.execute(() -> {
             layer.removeAll();
@@ -423,6 +430,7 @@ final class ApplicationScreen implements ScreenUp, ApplicationFrame, DesktopAppl
         CgUiScreen.execute(() -> {
             desktop.windowManager().registry().release(retained);
             CgUiScreen.hideApplicationLayer(layer);
+            if (document != null) document.stopTheming(layer);
         });
         ClientRoot shown = client, actions = actionsClient;
         if (document != null && shown != null) document.execute(() -> document.removeClient(shown));

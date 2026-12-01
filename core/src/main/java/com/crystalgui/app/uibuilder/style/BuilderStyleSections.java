@@ -11,6 +11,9 @@ import com.crystalgui.app.uibuilder.document.UiBuilderDocument;
 import com.crystalgui.app.uibuilder.inspect.MatchedRules;
 import com.crystalgui.core.config.ConfigDescriptor;
 import com.crystalgui.core.data.DataContext;
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.StyleInspection;
+import com.crystalgui.style.Styleable;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.config.ConfigForm;
 import com.crystalgui.widget.config.PanelForm;
@@ -289,9 +292,43 @@ public final class BuilderStyleSections {
                             ? declaration.property().name
                             : declaration.property().name + "  (overridden)";
                     cascade.row(ConfigDescriptor.info("matched." + rule.origin() + "." + rule.ruleOrder()
-                            + "." + declaration.property().name, label), String.valueOf(declaration.value()));
+                            + "." + declaration.property().name, label),
+                            shown(declaration));
                 }
             }
+            List<StyleInspection.Variable> variables = StyleInspection.variables(node);
+            if (variables.isEmpty()) return;
+            ConfigForm used = form.group("Variables", true);
+            for (StyleInspection.Variable each : variables) {
+                used.row(ConfigDescriptor.info("variable." + each.name(), each.name()),
+                        (each.value() == null ? "no value" : each.value()) + "  (" + from(each) + ")");
+            }
+        }
+
+        /** What it came to, after how it is written where that names a variable: {@code var(--gold) → #C9A15A}. */
+        private static String shown(MatchedRules.Declaration declaration) {
+            String value = declaration.value() == null ? "unset" : String.valueOf(declaration.value());
+            return declaration.written() == null ? value : declaration.written() + " → " + value;
+        }
+
+        private static String from(StyleInspection.Variable variable) {
+            switch (variable.source()) {
+                case INLINE:
+                    return "set on " + named(variable.element());
+                case RULE:
+                    return "rule " + StyleEngine.ruleOrderOf(variable.place().sourceOrder()) + " for "
+                            + named(variable.element());
+                case THEME:
+                    String id = variable.element().getStyle().environment().theme().id();
+                    return id == null ? "the player's own values" : id;
+                default:
+                    return "set nowhere";
+            }
+        }
+
+        private static String named(Styleable element) {
+            if (!element.getId().isEmpty()) return "#" + element.getId();
+            return element.getClasses().isEmpty() ? element.tagName() : "." + element.getClasses().iterator().next();
         }
     }
 }

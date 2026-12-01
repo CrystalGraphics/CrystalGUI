@@ -22,8 +22,11 @@ import com.crystalgui.serialization.style.InlineStyleCodec;
 import com.crystalgui.serialization.style.StylePartRegistry;
 import com.crystalgui.serialization.style.StyleParts;
 import com.crystalgui.serialization.style.StyleValueCodecs;
+import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.variable.VarText;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -111,7 +114,8 @@ public final class StyleAttributes implements AttributeCarrier {
                                         StyleProperty<V> declared) {
         StyleParts<V> parts = StylePartRegistry.forProperty(declared);
         CgCodec<V> codec = StyleValueCodecs.forProperty(declared);
-        if (parts == null || codec == null) return false;
+        // A value that names a variable has no parts until it is worked out, so it is offered whole.
+        if (parts == null || codec == null || namesVariable(value)) return false;
 
         V decoded = codec.decode(CgJsonOps.INSTANCE, value);
         // ALL OF IT OR NONE OF IT. A value only half of which divides would offer the half that does and
@@ -162,11 +166,30 @@ public final class StyleAttributes implements AttributeCarrier {
             }
             String property = id.substring(0, cut);
             JsonElement base = merged.containsKey(property) ? merged.get(property) : held.get(property);
+            if (namesVariable(base)) base = workedOut(property);
             JsonElement result = mergePart(property, base, id.substring(cut + 1), value);
             if (result != null) merged.put(property, result);
         }
         merged.forEach(subset::add);
         InlineStyleCodec.CODEC.decode(CgJsonOps.INSTANCE, subset, node);
+    }
+
+    private static boolean namesVariable(@Nullable JsonElement value) {
+        return value != null && value.isJsonPrimitive() && VarText.mayReference(value.getAsString());
+    }
+
+    /** What the target's own value comes to now, for a part to go into; null when that is nothing. */
+    @Nullable
+    private JsonElement workedOut(String property) {
+        StyleProperty<?> declared = StylePropertyRegistry.byName(property);
+        return declared == null ? null : workedOut(declared);
+    }
+
+    @Nullable
+    private <V> JsonElement workedOut(StyleProperty<V> declared) {
+        StyleSlot<V> inline = node.getStyle().candidateAt(declared, StyleOrigin.INLINE);
+        CgCodec<V> codec = StyleValueCodecs.forProperty(declared);
+        return inline == null || inline.unset() || codec == null ? null : codec.encode(CgJsonOps.INSTANCE, inline.value());
     }
 
     @Nullable

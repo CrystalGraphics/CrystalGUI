@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.StyleInspection;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StyleProperty;
@@ -43,10 +44,12 @@ public final class MatchedRules {
     /**
      * One declaration a rule contributed.
      *
+     * @param value null where it is unset: it won or lost with no value, as a {@code var()} that came to nothing does
+     * @param written how it is written, where that names a variable; else null
      * @param won whether this slot is the one the element actually uses. False is what a pane draws
      *            struck through: the declaration matched, and something above it won.
      */
-    public record Declaration(StyleProperty<?> property, @Nullable Object value,
+    public record Declaration(StyleProperty<?> property, @Nullable Object value, @Nullable String written,
                               StyleOrigin origin, boolean won) {
     }
 
@@ -98,7 +101,8 @@ public final class MatchedRules {
         for (StyleSlot<?> slot : slots) {
             String key = keyOf(slot);
             byRule.computeIfAbsent(key, ignored -> new ArrayList<>())
-                    .add(new Declaration(slot.property(), slot.value(), slot.origin(), wins(style, slot)));
+                    .add(new Declaration(slot.property(), slot.value(), StyleInspection.written(element, slot),
+                            slot.origin(), wins(style, slot)));
             firstSlotOf.putIfAbsent(key, slot);
         }
 

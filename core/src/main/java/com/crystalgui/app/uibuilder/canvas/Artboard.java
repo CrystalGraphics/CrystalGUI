@@ -2,6 +2,7 @@ package com.crystalgui.app.uibuilder.canvas;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import org.jetbrains.annotations.Nullable;
 
 import com.crystalgui.app.uibuilder.document.UiBuilderDocument;
 import com.crystalgui.style.StyleGroup;
@@ -22,6 +23,8 @@ import com.crystalgui.ui.dom.UIElement;
  * Artboard board = new Artboard(document, shown.root());
  * surface.surface().place(board, 0f, 0f);
  * }</pre>
+ *
+ * <p>It opens in the document's {@code preview.theme}, which themes the page and not the editor around it.</p>
  *
  * <p>Its size comes from the document's {@code preview.sizes}, first entry, and falls back to 800×480 so
  * a document that declares none still opens.</p>
@@ -49,6 +52,7 @@ public final class Artboard extends UIElement {
         this.width = size[0];
         this.height = size[1];
         applySize();
+        setTheme(declaredTheme(document));
         setDesignMode(true);
         append(shown);
     }
@@ -133,6 +137,13 @@ public final class Artboard extends UIElement {
         // INLINE, never IMPORTANT: a page size is this element's own, the way a caller writing
         // style="width: 800px" is -- and the engine writes nothing at an author's !important.
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width).height(height));
+    }
+
+    @Nullable
+    private static String declaredTheme(UiBuilderDocument document) {
+        JsonElement preview = document.header().get("preview");
+        JsonElement theme = preview != null && preview.isJsonObject() ? preview.getAsJsonObject().get("theme") : null;
+        return theme != null && theme.isJsonPrimitive() ? theme.getAsString() : null;
     }
 
     private static float[] declaredSize(UiBuilderDocument document) {

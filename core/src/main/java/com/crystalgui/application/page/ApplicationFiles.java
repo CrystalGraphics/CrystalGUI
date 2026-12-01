@@ -133,12 +133,13 @@ public final class ApplicationFiles {
         };
     }
 
-    /** {@code kind}'s file: its title, icon, presentation, window size, states by type, pages by document, start and sheets. */
+    /** {@code kind}'s file: its title, icon, theme, presentation, window size, states, pages, start and sheets. */
     public static String describe(ApplicationKind kind) {
         JsonObject out = new JsonObject();
         out.addProperty("id", kind.id());
         out.addProperty("title", kind.title());
         if (kind.icon() != null) out.addProperty("icon", kind.icon());
+        if (kind.theme() != null) out.addProperty("theme", kind.theme());
         out.addProperty("presents", kind.presents().name());
         JsonObject window = new JsonObject();
         if (kind.window().width() > 0) {
@@ -218,6 +219,7 @@ public final class ApplicationFiles {
         if (!id.startsWith(namespace + ":")) throw new IllegalArgumentException(id + " is not of " + namespace);
         ApplicationKind.Builder b = ApplicationKind.define(id).fromServer(namespace).title(in.get("title").getAsString());
         if (in.has("icon")) b.icon(in.get("icon").getAsString());
+        if (in.has("theme")) b.theme(in.get("theme").getAsString());
         if (in.has("presents")) b.presents(Presentation.valueOf(in.get("presents").getAsString()));
         if (in.has("window")) {
             JsonObject window = in.getAsJsonObject("window");

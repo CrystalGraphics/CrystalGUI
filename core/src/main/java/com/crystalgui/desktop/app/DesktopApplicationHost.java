@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationDocument;
 import com.crystalgui.application.ApplicationHost;
@@ -133,6 +134,7 @@ public final class DesktopApplicationHost implements ApplicationHost {
     public ApplicationDocument openDocument(ApplicationKind kind) {
         if (documents == null) return null;
         AppDocument made = documents.open(kind);
+        made.setTheme(kind.theme());
         runtime.attach(made.document());
         return made;
     }
@@ -204,6 +206,11 @@ public final class DesktopApplicationHost implements ApplicationHost {
             frame = screens.show(application, kind, own, content, as, quit, visible(application, as),
                     () -> execute(() -> runtime.applications().evict(application)));
         }
+        if (own == null) {
+            // ITS CONTENT IS IN THE FRAME, and it may have changed its theme while it was built.
+            AppContext app = runtime.applications().contextOf(application);
+            if (app != null) frame.setTheme(app.theme());
+        }
         Presentation shownAs = frame.presentation();
         if (own == null) SizeClasses.follow(content, shownAs, kind.compactBelow());
         else own.execute(() -> SizeClasses.follow(content, shownAs, kind.compactBelow()));
@@ -242,6 +249,40 @@ public final class DesktopApplicationHost implements ApplicationHost {
         ApplicationDocument own = runtime.applications().documentOf(application);
         screens.menu(frame, frame instanceof WindowHost window ? window.window().frame() : null,
                 own == null ? null : own.document());
+    }
+
+    @Override
+    public void themed(AppContext app) {
+        // BY ITS CONTEXT, which its document has while the application is still being built.
+        if (runtime.applications().documentOf(app) instanceof AppDocument own) {
+            own.setTheme(app.theme());
+            return;
+        }
+        Application application = runtime.applications().applicationOf(app);
+        ApplicationFrame frame = application == null ? null : frameOf(application);
+        if (frame != null) frame.setTheme(app.theme());
+    }
+
+    /**
+     * The theme of the application {@code frame} belongs to, one with no document of its own: the one whose main window
+     * owns it, else its kind's. Null for the player's.
+     */
+    @Nullable
+    String themeFor(WindowFrame frame) {
+        WindowFrame main = mainOf(frame);
+        for (Application each : runtime.applications().running()) {
+            if (!(frameOf(each) instanceof WindowHost host) || host.window().frame() != main) continue;
+            AppContext app = runtime.applications().contextOf(each);
+            if (app != null) return app.theme();
+        }
+        return main.application() == null ? null : main.application().theme();
+    }
+
+    /** The window that owns {@code frame}, and is owned by none. */
+    static WindowFrame mainOf(WindowFrame frame) {
+        WindowFrame at = frame;
+        while (at.ownerWindow() != null) at = at.ownerWindow();
+        return at;
     }
 
     @Override

@@ -3,8 +3,13 @@ package com.crystalgui.style;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.theme.ResolvedTheme;
 import com.crystalgui.style.theme.ThemeSet;
+import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
+import com.crystalgui.style.variable.VarText;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -85,6 +90,11 @@ public final class ElementStyle {
     }
 
     public <T> void replaceOrPutCandidate(StyleProperty<T> p, StyleSlot<T> slot) {
+        if (slot.origin() == StyleOrigin.INLINE && deferred != null) deferred.remove(p);
+        replaceOrPut(p, slot);
+    }
+
+    private <T> void replaceOrPut(StyleProperty<T> p, StyleSlot<T> slot) {
         var slots = candidates.get(p);
         if (slots != null) {
             var iterator = slots.iterator();
@@ -205,11 +215,153 @@ public final class ElementStyle {
         }
         if (reclassified.isEmpty()) return;
         replaceCandidates(slot -> slot.origin() == StyleOrigin.INLINE, reclassified);
+        dropDeferred();
     }
 
     @SuppressWarnings("unchecked")
     private static <T> StyleSlot<T> reorigin(StyleSlot<?> slot) {
         return StyleSlot.of((StyleProperty<T>) slot.property(), StyleOrigin.DEFAULT, slot.specificity(), slot.sourceOrder(), (T) slot.value());
+    }
+
+    // ── Inline variables, and inline values that use one ─────────────────────
+
+    /** An inline value that names a variable, and how it is written, switched-off parts included. */
+    private record Deferred(DeferredValue<?> value, String written) {
+    }
+
+    @Nullable
+    private Map<String, VarText> inlineVariables;
+    @Nullable
+    private Map<StyleProperty<?>, Deferred> deferred;
+
+    /**
+     * Defines a variable on this element, over its rules' but an {@code !important} one's; null takes it away.
+     *
+     * @throws IllegalArgumentException for a name that does not start with {@code --}, or a malformed {@code var()}
+     */
+    public void setInlineVariable(String name, @Nullable String value) {
+        if (!CssSyntax.isCustomProperty(name)) {
+            throw new IllegalArgumentException("a variable's name starts with --, then at least one character: " + name);
+        }
+        VarText text = value == null ? null : VarText.parse(value.trim());
+        if (value != null && text == null) {
+            throw new IllegalArgumentException("a malformed var() in " + name + ": " + value);
+        }
+        VarText had = inlineVariables == null ? null : inlineVariables.get(name);
+        if (Objects.equals(text, had)) return;
+        // A COPY: a pass may be reading the one it has.
+        Map<String, VarText> next = inlineVariables == null ? new TreeMap<>() : new TreeMap<>(inlineVariables);
+        if (text == null) next.remove(name);
+        else next.put(name, text);
+        inlineVariables = next.isEmpty() ? null : next;
+        inlineChanged();
+    }
+
+    /** The variables defined on this element itself, as written, by name. */
+    public Map<String, String> inlineVariables() {
+        if (inlineVariables == null) return Collections.emptyMap();
+        Map<String, String> out = new LinkedHashMap<>();
+        inlineVariables.forEach((name, text) -> out.put(name, text.text()));
+        return out;
+    }
+
+    @Nullable
+    Map<String, VarText> inlineDefinitions() {
+        return inlineVariables;
+    }
+
+    /**
+     * Sets {@code property} inline to a value that names a variable. It is worked out with this element's variables
+     * now if the element is styled, else when it is, and again whenever one it names changes. On an element that never
+     * is, as on a server, it unsets the property.
+     *
+     * @param written how it is written, with any part that is switched off
+     */
+    public <T> void putInlineDeferred(StyleProperty<T> property, DeferredValue<T> value, String written) {
+        setInlineText(property, null);
+        if (deferred == null) deferred = new LinkedHashMap<>();
+        Deferred held = new Deferred(value, written);
+        deferred.put(property, held);
+        if (environment == null) {
+            // Never styled, as on a server, which has no theme to read.
+            replaceOrPut(property, StyleSlot.unset(property, StyleOrigin.INLINE, 0, StyleSlot.UNSCOPED, 0L));
+        } else {
+            // NOW, OR A TRANSITION WOULD START FROM UNSET: the next pass is too late to go straight to the new value.
+            // With the inline variables it may not have been styled with yet, so nothing is reported until that pass.
+            resolveInline(property, held, inlineVariables == null ? environment : environment.with(inlineVariables), false);
+        }
+        inlineChanged();
+    }
+
+    /** How an inline value that names a variable is written, or null where the inline value names none. */
+    @Nullable
+    public String inlineDeferredText(StyleProperty<?> property) {
+        Deferred held = deferred == null ? null : deferred.get(property);
+        return held == null ? null : held.written();
+    }
+
+    /** Every property whose inline value names a variable. */
+    public Set<StyleProperty<?>> inlineDeferredProperties() {
+        return deferred == null ? Collections.emptySet() : new LinkedHashSet<>(deferred.keySet());
+    }
+
+    List<DeferredValue<?>> inlineDeferredValues() {
+        if (deferred == null) return Collections.emptyList();
+        List<DeferredValue<?>> out = new ArrayList<>();
+        for (Deferred each : deferred.values()) out.add(each.value());
+        return out;
+    }
+
+    /** Takes away every inline value, variable and written text. */
+    public void clearInline() {
+        boolean changed = inlineVariables != null;
+        inlineVariables = null;
+        deferred = null;
+        inlineTexts = null;
+        removeCandidates(slot -> slot.origin() == StyleOrigin.INLINE);
+        if (changed) inlineChanged();
+    }
+
+    private void inlineChanged() {
+        StyleEngine engine = host.styleEngine();
+        if (engine != null) engine.markUnresolved(host);
+    }
+
+    /** Works out the inline values that name a variable. The engine's, once this element has {@code environment}. */
+    void resolveInline(StyleEnvironment environment) {
+        if (deferred == null) return;
+        for (Map.Entry<StyleProperty<?>, Deferred> each : new ArrayList<>(deferred.entrySet())) {
+            resolveInline(each.getKey(), each.getValue(), environment, environment.theme() != ResolvedTheme.NONE);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> void resolveInline(StyleProperty<T> property, Deferred held, StyleEnvironment environment,
+                                   boolean report) {
+        // A listener of one before it may have replaced this one.
+        if (deferred == null || deferred.get(property) != held) return;
+        StyleValue<T> value = ((DeferredValue<T>) held.value()).resolve(environment);
+        T computed = value == null ? null : value.compute();
+        if (computed == null && report) held.value().reportInvalid(environment);
+        replaceOrPut(property, computed == null
+                ? StyleSlot.unset(property, StyleOrigin.INLINE, 0, StyleSlot.UNSCOPED, 0L)
+                : StyleSlot.of(property, StyleOrigin.INLINE, 0, 0L, computed));
+    }
+
+    /** Forgets each deferred value whose inline slot went. */
+    private void dropDeferred() {
+        if (deferred == null) return;
+        deferred.keySet().removeIf(property -> !hasInline(property));
+        if (deferred.isEmpty()) deferred = null;
+    }
+
+    private boolean hasInline(StyleProperty<?> property) {
+        List<StyleSlot<?>> slots = candidates.get(property);
+        if (slots == null) return false;
+        for (StyleSlot<?> slot : slots) {
+            if (slot.origin() == StyleOrigin.INLINE) return true;
+        }
+        return false;
     }
 
     /**
@@ -282,6 +434,7 @@ public final class ElementStyle {
         }
         if (!touched.isEmpty()) {
             candidates.values().removeIf(List::isEmpty);
+            dropDeferred();
             resolveTouched(touched);
         }
     }
@@ -291,6 +444,7 @@ public final class ElementStyle {
         if (slots == null || slots.isEmpty()) return;
         if (slots.removeIf(predicate)) {
             candidates.values().removeIf(List::isEmpty);
+            dropDeferred();
             resolveTouched(Set.of(property));
         }
     }
@@ -299,6 +453,7 @@ public final class ElementStyle {
         if (candidates.isEmpty()) return;
         var touched = new LinkedHashSet<StyleProperty<?>>(candidates.keySet());
         candidates.clear();
+        deferred = null;
         resolveTouched(touched);
     }
 

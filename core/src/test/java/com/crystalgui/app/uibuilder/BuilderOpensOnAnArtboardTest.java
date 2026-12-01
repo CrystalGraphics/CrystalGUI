@@ -1,5 +1,6 @@
 package com.crystalgui.app.uibuilder;
 
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -55,6 +56,17 @@ public class BuilderOpensOnAnArtboardTest extends UiDocumentTestBase {
                 editor.document(), builder.getDocument());
         assertSame("and with the artboard the tree is laid out on",
                 editor.artboard(), builder.artboard());
+    }
+
+    @Test
+    public void thePageOpensInItsOwnThemeAndTheEditorIsNotInIt() {
+        UIElementRegistry.bootstrap();
+        String source = SOURCE.replace("\"root\":", "\"preview\": { \"theme\": \"t:light\" },\n  \"root\":");
+        UIBuilderView editor = new UIBuilderView(
+                new UiBuilderDocument(source.getBytes(StandardCharsets.UTF_8), "test:page"));
+        assertEquals("t:light", editor.artboard().themeId());
+        assertNull(editor.view().themeId());
+        assertNull("none in the file is the editor's", open().artboard().themeId());
     }
 
     @Test

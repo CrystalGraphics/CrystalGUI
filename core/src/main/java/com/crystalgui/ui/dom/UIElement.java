@@ -52,6 +52,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import com.crystalgui.render.InkOverflow;
+import com.crystalgui.style.theme.ResolvedTheme;
 import org.joml.Vector2f;
 
 /**
@@ -396,6 +397,49 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     public UIElement setTheme(@Nullable String id) {
         return set(Attribute.THEME, id == null ? "" : id);
+    }
+
+    /** The theme this is in: one set on it or above it, else the player's. Up to date once its document has styled it. */
+    public final ResolvedTheme theme() {
+        return getStyle().environment().theme();
+    }
+
+    /**
+     * Defines a CSS variable on this element, for it and everything inside it: CSS's {@code style.setProperty}.
+     *
+     * <pre>{@code
+     * card.setVariable("--accent", "#9B6CFF");                 // what a rule for .price { color: var(--accent); } uses
+     * card.setVariable("--edge", "var(--accent, #444444)");    // worked out here, as in a stylesheet
+     * card.setVariable("--accent", null);                      // whatever its rules or what is above it define again
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It beats a rule's, unless the rule's is {@code !important}, and it beats this element's theme.</li>
+     *   <li>No rule is matched: only what uses the variable is worked out again, at the document's next frame.</li>
+     *   <li>It is part of the inline style, so it is saved and sent with the element.</li>
+     * </ul>
+     *
+     * @param name  starting with {@code --}
+     * @param value any CSS text, or null to take it away
+     * @throws IllegalArgumentException for a name that does not start with {@code --}, or a malformed {@code var()}
+     */
+    public UIElement setVariable(String name, @Nullable String value) {
+        getStyle().setInlineVariable(name, value);
+        return this;
+    }
+
+    /**
+     * What a CSS variable is on this element, wherever it was set, or null when it has no value here.
+     *
+     * <pre>{@code
+     * String accent = card.variable("--accent");       // "#9B6CFF", never "var(--other)"
+     * }</pre>
+     *
+     * <p>Up to date once its document has styled it: after {@link #setVariable}, that is its next frame.</p>
+     */
+    @Nullable
+    public final String variable(String name) {
+        return getStyle().environment().get(name);
     }
 
     public UIElement toggleClass(String className, boolean on) {

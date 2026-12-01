@@ -92,6 +92,9 @@ theme {
     --taskbar-tooltip-border: #0000001A;
     --taskbar-tooltip-fg: #1A1A1A;
     --taskbar-glass-tint: #F3F3F300;
+    /* Heavier than dark's, so dark titles can be read over a dark backdrop too. */
+    --window-glass-tint: #F3F3F3A6;
+    --window-title-glass-tint: #FFFFFF1C;
     --hidden-veil: #FFFFFF99;
     --hidden-veil-recessed: #FFFFFF99;
     /* The sheen inverts: on a pale bar depth reads as shade, so black at low alpha where dark uses white. */

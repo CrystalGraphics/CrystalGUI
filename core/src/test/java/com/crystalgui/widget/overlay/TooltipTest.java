@@ -137,6 +137,28 @@ public class TooltipTest extends UiDocumentTestBase {
 
     /** Hovering the tooltip itself must not count as leaving the anchor, or it flickers forever. */
     @Test
+    public void itTakesTheThemeAroundItsAnchorAndKeepsItsOwn() {
+        UIElement anchor = new UIElement().layout(l -> l.width(40).height(20));
+        UIElement panel = new UIElement().setTheme("t:panel");
+        panel.append(anchor);
+        document.append(panel);
+        Tooltip tip = Tooltip.attach(anchor, "A tip");
+        frame();
+        tip.showFor(anchor);
+        assertEquals("t:panel", tip.themeId());
+
+        panel.setTheme(null);
+        document.setTheme("t:document");
+        tip.showFor(anchor);
+        assertNull("the document's reaches it already", tip.themeId());
+
+        tip.setTheme("t:own");
+        panel.setTheme("t:panel");
+        tip.showFor(anchor);
+        assertEquals("t:own", tip.themeId());
+    }
+
+    @Test
     public void aTooltipNeverEatsThePointer() {
         UIElement anchor = new UIElement().layout(l -> l.width(100).height(20));
         newRoot().append(anchor);

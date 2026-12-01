@@ -9,6 +9,7 @@ import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.variable.DeferredValue;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -43,6 +44,14 @@ import javax.annotation.Nullable;
  * {@code "text-shadow": "#000 0 1px 2px /* , #F00 0 0 4px *}{@code /"} one holding a switched-off layer: the element's
  * {@link com.crystalgui.style.ElementStyle#inlineText written text} is sent in place of its value, and decoding
  * applies what is left once the comments are stripped.</p>
+ *
+ * <h3>Variables</h3>
+ * <p>A name that starts with {@code --} is a variable, and any value may use one:</p>
+ * <pre>{@code
+ * "style": { "--gold": "#C9A15A", "color": "var(--gold)", "border-top-color": "var(--line, #444444)" }
+ * }</pre>
+ * <p>Both are written back as they were, not as what they came to. A server sends them without working them out, as it
+ * has no theme.</p>
  */
 public final class InlineStyleCodec {
 
@@ -92,9 +101,16 @@ public final class InlineStyleCodec {
         Map<String, T> byName = new TreeMap<>();
         for (var entry : element.getStyle().candidates.entrySet()) {
             for (StyleSlot<?> slot : entry.getValue()) {
-                if (slot.origin() == StyleOrigin.INLINE) byName.put(slot.property().name, encodeSlot(ops, slot));
+                // One that is unset is written below, as the text it comes from
+                if (slot.origin() == StyleOrigin.INLINE && !slot.unset()) {
+                    byName.put(slot.property().name, encodeSlot(ops, slot));
+                }
             }
         }
+        for (StyleProperty<?> property : element.getStyle().inlineDeferredProperties()) {
+            byName.put(property.name, ops.createString(element.getStyle().inlineDeferredText(property)));
+        }
+        element.getStyle().inlineVariables().forEach((name, value) -> byName.put(name, ops.createString(value)));
         for (StyleProperty<?> property : element.getStyle().inlineTextProperties()) {
             byName.put(property.name, ops.createString(element.getStyle().inlineText(property)));
         }
@@ -127,14 +143,24 @@ public final class InlineStyleCodec {
      * }</pre>
      */
     public static <T> void replace(CgDynamicOps<T> ops, T encoded, Styleable element) {
-        element.getStyle().removeCandidates(slot -> slot.origin() == StyleOrigin.INLINE);
-        element.getStyle().clearInlineTexts();
+        element.getStyle().clearInline();
         merge(ops, encoded, element);
     }
 
     private static <T> void merge(CgDynamicOps<T> ops, T encoded, Styleable element) {
+        // THE VARIABLES FIRST, in whatever order they are written: the values after them may use them.
         for (var entry : ops.getMapValue(encoded).entrySet()) {
             String name = ops.getStringValue(entry.getKey());
+            if (!name.startsWith("--")) continue;
+            try {
+                element.getStyle().setInlineVariable(name, ops.getStringValue(entry.getValue()));
+            } catch (IllegalArgumentException refused) {
+                throw new CgCodecException("In an element description: " + refused.getMessage());
+            }
+        }
+        for (var entry : ops.getMapValue(encoded).entrySet()) {
+            String name = ops.getStringValue(entry.getKey());
+            if (name.startsWith("--")) continue;
             StyleProperty<Object> property = StylePropertyRegistry.byName(name);
             if (property == null) {
                 throw new CgCodecException("Unknown style property '" + name + "' in an element description");
@@ -145,9 +171,20 @@ public final class InlineStyleCodec {
                         + "the sender should not have been able to encode it");
             }
             String written = writtenText(ops, entry.getValue());
-            if (written != null && CssComments.has(written)) {
+            boolean off = written != null && CssComments.has(written);
+            String live = off ? CssComments.strip(written).trim() : written;
+            DeferredValue<Object> named;
+            try {
+                named = live == null ? null : DeferredValue.inline(property, live);
+            } catch (IllegalArgumentException refused) {
+                throw new CgCodecException("In an element description: " + refused.getMessage());
+            }
+            if (named != null) {
+                element.getStyle().putInlineDeferred(property, named, written);
+                continue;
+            }
+            if (off) {
                 // SWITCHED OFF WHERE IT STANDS: what is left of it is applied, and the text is kept for the save.
-                String live = CssComments.strip(written).trim();
                 element.getStyle().removeCandidates(property, slot -> slot.origin() == StyleOrigin.INLINE);
                 if (!live.isEmpty()) {
                     element.getStyle().replaceOrPutCandidate(property,

@@ -108,9 +108,25 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         this.measure = measure;
     }
 
+    /** The window's client this one's content is in the caption of; null for a client that is no caption. */
+    @Nullable
+    private ClientRoot window;
+
     /** Lays its content out as a caption's bar: a row at its natural width. The application's thread. */
     void asCaption() {
         addClass(CAPTION);
+    }
+
+    /** As {@link #asCaption()}, in {@code window}'s caption: in that window's theme, as it is and as it changes. */
+    void asCaption(ClientRoot window) {
+        asCaption();
+        this.window = window;
+        setTheme(window.themeId());
+    }
+
+    /** Whether this is {@code window}'s client, or in its caption. */
+    boolean isOf(ClientRoot window) {
+        return this == window || this.window == window;
     }
 
     /** Shows {@code root} here, in place of what was. The application's thread. */

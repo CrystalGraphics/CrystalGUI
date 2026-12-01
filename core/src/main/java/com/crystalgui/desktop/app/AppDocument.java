@@ -3,6 +3,7 @@ package com.crystalgui.desktop.app;
 import com.crystalgui.application.Application;
 
 import com.crystalgui.application.ApplicationDocument;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -101,6 +102,12 @@ public final class AppDocument implements ApplicationDocument {
     private volatile String name = "Application";
     /** The caption's note while the windows are dimmed: "(Not responding)", "(Stopped working)", or empty. */
     private volatile String ghost = "";
+
+    /** The application's theme, or null for the player's. Written on the shell's thread. */
+    @Nullable
+    private volatile String theme;
+    /** What shows the application in the shell and follows its theme: its windows' frames, its screen. The shell's thread. */
+    private final List<UIElement> themed = new ArrayList<>();
 
     /** The shell's frames for this document's windows, which the shell dims while it does not answer. */
     private final List<WindowFrame> frames = new CopyOnWriteArrayList<>();
@@ -529,8 +536,57 @@ public final class AppDocument implements ApplicationDocument {
     /** The shell's thread: {@code frame} shows one of this document's windows. */
     void windowOpened(WindowFrame frame) {
         frames.add(frame);
-        frame.onDestroyed.connect(() -> frames.remove(frame));
+        frame.onDestroyed.connect(() -> {
+            frames.remove(frame);
+            themed.remove(frame);
+        });
         frame.setGhosted(ghost);
+    }
+
+    /** The application's theme, or null for the player's. */
+    @Nullable
+    public String theme() {
+        return theme;
+    }
+
+    /**
+     * Puts the application in the theme {@code id}, null for the player's: its document, so its popups too, and what
+     * shows it in the shell. The shell's thread.
+     */
+    public void setTheme(@Nullable String id) {
+        theme = id;
+        document.execute(() -> document.setTheme(id));
+        for (UIElement each : themed) each.setTheme(id);
+    }
+
+    /**
+     * Keeps {@code shown}, an element of the shell's that shows this application, in the application's theme, until
+     * {@link #stopTheming}; a window's frame stops as it is destroyed. The shell's thread.
+     */
+    public void keepThemed(UIElement shown) {
+        themed.add(shown);
+        shown.setTheme(theme);
+    }
+
+    /**
+     * Puts one window in a theme of its own, frame, content and caption: {@code frame}, which shows {@code client}. Null
+     * for the application's again. The shell's thread.
+     */
+    void themeWindow(WindowFrame frame, ClientRoot client, @Nullable String id) {
+        if (!frames.contains(frame)) return;
+        stopTheming(frame);
+        if (id == null) keepThemed(frame);
+        else frame.setTheme(id);
+        document.execute(() -> {
+            for (ClientRoot each : clients) {
+                if (each.isOf(client)) each.setTheme(id);
+            }
+        });
+    }
+
+    /** @see #keepThemed */
+    public void stopTheming(UIElement shown) {
+        themed.remove(shown);
     }
 
     /** The shell's frames for this document's windows. */

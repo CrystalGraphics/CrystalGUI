@@ -1,6 +1,8 @@
 package com.crystalgui.style.theme;
 
+import com.crystalgui.style.StyleInspection;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.Attribute;
@@ -301,6 +303,38 @@ public class ThemeScopeTest extends UiDocumentTestBase {
         outer.removeClass("lit");
         restyle();
         assertEquals(1f, bare.computedStyle().get(StylePropertyRegistry.OPACITY), 0f);
+    }
+
+    // ── What an inspector says ──────────────────────────────────────────────────────────────────
+
+    private static String inspected(UIElement element, String name) {
+        for (StyleInspection.Variable each : StyleInspection.variables(element)) {
+            if (each.name().equals(name)) return each.source() + " " + each.value() + " " + each.element();
+        }
+        return "not used";
+    }
+
+    @Test
+    public void anInspectorSaysWhereEachVariableWasSet() {
+        document.styles().addStylesheet(StyleSheet.parse(
+                ".leaf { background-color: var(--r); border-top-color: var(--n, #000000); } .outer { --r: #010101; }"));
+        restyle();
+        assertEquals("THEME #111111 " + document, inspected(leaf, "--made"));
+        assertEquals("RULE #010101 " + outer, inspected(leaf, "--r"));
+        assertEquals("NOWHERE null null", inspected(leaf, "--n"));
+        assertEquals("not used", inspected(leaf, "--c"));
+
+        inner.setTheme("t:light");
+        outer.setVariable("--r", "#020202");
+        restyle();
+        assertEquals("THEME #EEEEEE " + inner, inspected(leaf, "--made"));
+        assertEquals("INLINE #020202 " + outer, inspected(leaf, "--r"));
+
+        boolean found = false;
+        for (StyleSlot<?> slot : leaf.getStyle().candidates.get(StylePropertyRegistry.BACKGROUND_COLOR)) {
+            found |= "var(--r)".equals(StyleInspection.written(leaf, slot));
+        }
+        assertTrue("how the value is written", found);
     }
 
     // ── What it costs ───────────────────────────────────────────────────────────────────────────
