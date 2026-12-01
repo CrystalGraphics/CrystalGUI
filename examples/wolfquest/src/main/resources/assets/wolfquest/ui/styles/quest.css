@@ -1,0 +1,33 @@
+/* The quest panel's styles */
+
+.title {
+    color: #ffd257;
+    font-size: 28px;
+}
+
+.panel {
+    width: 360px;
+    padding: 20px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    margin: 24px;
+    gap: 12px;
+    background: #2b2118;
+    color: #f4e9d8;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#accept {
+    width: 120px;
+    height: 44px;
+    background: #3f7d3a;
+}
+
+#accept:hover {
+    background: #55a04e;
+}

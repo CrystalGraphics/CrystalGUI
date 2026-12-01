@@ -1,0 +1,187 @@
+# The pictures in docs/css/introduction.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction
+#
+# Each step's CSS comes from the page itself: `step = 8` is the whole stylesheet, as it is after step 8.
+
+page = "docs/css/introduction.md"
+images = "docs/css/img/introduction"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+# Where the page puts new rules that don't go at the end, and which rules its steps delete
+[lesson]
+start = "/* The quest panel's styles */"
+finished = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+place = { ".title" = "text", ".bottom" = "#accept" }
+remove = { "15" = ["text"] }
+
+# ── What is CSS? ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "before-css"
+step = 1
+
+[[picture]]
+name = "after-css"
+step = 17
+
+# ── Put the quest panel on the screen ─────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "panel-map"
+of = "after-css"
+outline = [
+    { element = ".panel", text = ".panel", note = "the quest panel", at = "top" },
+    { element = ".title", text = ".title", note = "text" },
+    { element = ".details", text = ".details", note = "text" },
+    { element = ".bottom", text = ".bottom", note = "an invisible container", at = "top" },
+    { element = "#accept", text = "#accept", note = "the button", at = "bottom" },
+]
+
+[[picture]]
+name = "start-menu"
+app = ""
+# At 2, the launcher covers the taskbar, and with it the button that opens it
+scale = 1.5
+do = [
+    ["click", "desktop .__start__"],
+    ["until", "desktop .__app-row__ @ Wolf quest"],
+    ["point", "desktop .__app-row__ @ Wolf quest"],
+]
+crop = [270, 70, 820, 783]
+around = 0
+
+# ── What is a UIElement? ──────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "uitext"
+scale = 1
+stage = { class = "stage", children = [{ kind = "text", class = "example", text = "Feed the wolves" }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "button"
+scale = 1
+stage = { class = "stage", children = [{ kind = "button", class = "example", text = "Accept" }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "switch"
+scale = 1
+stage = { class = "stage", children = [{ kind = "switch", class = "example" }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "slider"
+scale = 1
+stage = { class = "stage", children = [{ kind = "slider", class = "example", state = { value = 0.5 } }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.example { width: 160px; }
+"""
+crop = ".example"
+around = 10
+
+# ── The steps ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "gold-text"
+step = 2
+
+[[picture]]
+name = "panel-background"
+step = 3
+
+[[picture]]
+name = "green-button"
+step = 4
+
+[[picture]]
+name = "wooden-colours"
+step = 5
+
+[[picture]]
+name = "bigger-title"
+step = 6
+
+[[picture]]
+name = "own-sizes"
+step = 7
+
+[[picture]]
+name = "padding"
+step = 8
+
+[[picture]]
+name = "gold-border"
+step = 9
+
+[[picture]]
+name = "margin"
+step = 10
+
+[[picture]]
+name = "four-parts"
+of = "margin"
+
+[picture.four_parts]
+element = ".panel"
+notes = { margin = "24px outside the border", border = "a 2px line", padding = "20px inside the border", contents = "the text and the button" }
+
+[[picture]]
+name = "gap"
+step = 11
+
+[[picture]]
+name = "row"
+step = 12
+
+[[picture]]
+name = "tidy-row"
+step = 13
+
+[[picture]]
+name = "gold-title"
+step = 14
+
+[[picture]]
+name = "cream-text"
+step = 15
+
+[[picture]]
+name = "button-not-hovered"
+step = 16
+crop = ".bottom"
+around = 12
+# The same CSS as the next one, which only adds the pointer
+
+[[picture]]
+name = "button-hovered"
+step = 16
+do = [["point", "#accept"]]
+crop = ".bottom"
+around = 12
+
+# ── Try it yourself ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "try-it-not-hovered"
+answer = true
+
+[[picture]]
+name = "try-it-hovered"
+answer = true
+do = [["point", ".details"]]
