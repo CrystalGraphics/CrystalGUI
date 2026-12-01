@@ -194,17 +194,16 @@ Each variation starts from the example above.
 
 A big app is easier to change when its CSS is in several files. For example, you could put the rules that every page
 uses in `src/main/resources/assets/mymod/ui/styles/shared.css`. Once you've made that file, connect it too. In
-`src/main/java/com/example/mymod/MyApp.java`, add its line above the one for `welcome.css`:
+`src/main/java/com/example/mymod/MyApp.java`, add its name before `"mymod:welcome"`, with a comma between them:
 
 ```java
-            .sheet("mymod:shared")
-            .sheet("mymod:welcome")
+            .sheet("mymod:shared", "mymod:welcome")
 ```
 
-If rules in two of your files disagree and their selectors are equally specific, **the stylesheet you add last wins**.
-Here, that's `welcome.css`. So put the styles that every page uses first, and the styles for one page after them.
-[Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains what *specific*
-means.
+If rules in two of your files disagree and their selectors are equally specific, **the last stylesheet in the list
+wins**. Here, that's `welcome.css`. So put the styles that every page uses first, and the styles for one page after
+them. [Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains what
+*specific* means.
 
 To use the same rules in several apps, add the same stylesheet to each app.
 

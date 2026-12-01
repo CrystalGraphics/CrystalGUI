@@ -798,15 +798,22 @@ public final class ApplicationKind {
         }
 
         /**
-         * Opens it only on a client with {@code namespace} at {@code version} or newer; an older one is refused, both
-         * versions named. The only refusal a server makes by version.
+         * The sheets for its {@link #routes} pages, Java and document alike: {@code "mybank:bank"} is
+         * {@code assets/mybank/ui/styles/bank.css}. A document's own sheets follow them.
+         *
+         * <pre>{@code
+         * .sheet("mybank:bank")
+         * .sheet("crystalgui:ore", "mybank:shared", "mybank:bank")      // several: the last wins a tie
+         * }</pre>
+         *
+         * <ul>
+         *   <li>Between equally specific rules, the sheet named last wins, so put your own after an optional one.</li>
+         *   <li>Calling it again adds to the end of the list; it replaces nothing.</li>
+         *   <li>A null name throws.</li>
+         * </ul>
          */
-        /**
-         * A sheet for its {@link #routes} pages, Java and document alike: {@code "mybank:bank"} is
-         * {@code assets/mybank/ui/styles/bank.css}. A document's own sheets follow it.
-         */
-        public Builder sheet(String asset) {
-            sheets.add(Objects.requireNonNull(asset, "asset"));
+        public Builder sheet(String... assets) {
+            for (String asset : assets) sheets.add(Objects.requireNonNull(asset, "asset"));
             return this;
         }
 
@@ -878,6 +885,10 @@ public final class ApplicationKind {
             return this;
         }
 
+        /**
+         * Opens it only on a client with {@code namespace} at {@code version} or newer; an older one is refused, both
+         * versions named. The only refusal a server makes by version.
+         */
         public Builder floor(String namespace, int version) {
             floors.put(namespace, version);
             return this;
