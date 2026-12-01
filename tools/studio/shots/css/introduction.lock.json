@@ -1,0 +1,110 @@
+{
+ "after-css": {
+  "inputs": "09a024d48a4af31d",
+  "file": "dfe3c7d9112e034f"
+ },
+ "before-css": {
+  "inputs": "dfaab53e474cc7ed",
+  "file": "cd1dc5d201968e53"
+ },
+ "bigger-title": {
+  "inputs": "877d5bc87a992d07",
+  "file": "bb240328b40eeffb"
+ },
+ "button": {
+  "inputs": "8f1fb8a18bda1941",
+  "file": "83527815144a73e9"
+ },
+ "button-hovered": {
+  "inputs": "82b97cfc54eae456",
+  "file": "6531a99f1cb315df"
+ },
+ "button-not-hovered": {
+  "inputs": "64c9762348bfc3cd",
+  "file": "488d3fbc08c3e2da"
+ },
+ "cream-text": {
+  "inputs": "e3bb97b6ec70d7e7",
+  "file": "9b1097c572e2d2fe"
+ },
+ "four-parts": {
+  "inputs": "9dab9c057ee29fbf",
+  "file": "4f9bd3efbea81897"
+ },
+ "gap": {
+  "inputs": "cb55eeed22cf93b5",
+  "file": "d80cbaa9e18338c1"
+ },
+ "gold-border": {
+  "inputs": "cc5089c7cef07b7a",
+  "file": "48b09e3da85ecead"
+ },
+ "gold-text": {
+  "inputs": "3765cc5ebfbeeb14",
+  "file": "dac9843bd226e8a6"
+ },
+ "gold-title": {
+  "inputs": "1c5ffa39a7ed8b94",
+  "file": "1d0c41f1b6326810"
+ },
+ "green-button": {
+  "inputs": "1de7e8c67f6f11f3",
+  "file": "1a7e0748d8205b63"
+ },
+ "margin": {
+  "inputs": "de2905ac44f9dc2b",
+  "file": "cb5e7471d5fe7ea4"
+ },
+ "own-sizes": {
+  "inputs": "340fd8f87d2bea3c",
+  "file": "4fa8336af8f189f0"
+ },
+ "padding": {
+  "inputs": "f036f5ca15b7a464",
+  "file": "b73ae0e5b907a1da"
+ },
+ "panel-background": {
+  "inputs": "a35e22b0b5693cbd",
+  "file": "18c000b2e6eb6c72"
+ },
+ "panel-map": {
+  "inputs": "163d7b97e5848051",
+  "file": "283ed1025edd51fa"
+ },
+ "row": {
+  "inputs": "101395572bb43ffc",
+  "file": "9498c37eea45095d"
+ },
+ "slider": {
+  "inputs": "fdedcffaa567a970",
+  "file": "2282ade31f68a421"
+ },
+ "start-menu": {
+  "inputs": "bf4d1a37c1c77f9d",
+  "file": "7c5113c4ec0f4cc2"
+ },
+ "switch": {
+  "inputs": "2b992ee35b92493e",
+  "file": "3c03d752159d5ba9"
+ },
+ "tidy-row": {
+  "inputs": "606ca6daa4bca170",
+  "file": "6377ae097ad1fe6c"
+ },
+ "try-it-hovered": {
+  "inputs": "2831185622731f6d",
+  "file": "ba15e259769608ec"
+ },
+ "try-it-not-hovered": {
+  "inputs": "abf1600981fec3a6",
+  "file": "606f1223be579285"
+ },
+ "uitext": {
+  "inputs": "ae8687d58de96cf6",
+  "file": "4ded8f13476843c4"
+ },
+ "wooden-colours": {
+  "inputs": "152919b31258c84d",
+  "file": "b47905c88b3320bd"
+ }
+}

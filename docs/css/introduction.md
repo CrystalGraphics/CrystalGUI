@@ -22,17 +22,11 @@ element, and so is a button. A **panel** is an element too. It's a rectangle tha
 **Java makes the elements**, and decides what happens when a player presses a button. **CSS chooses each element's
 colours, size and position.** Here's a panel that offers players a quest, before and after CSS decorates it:
 
-```text
-Before your CSS                  After your CSS
+<!-- remake: python tools/studio/studio.py take css/introduction -->
 
-Feed the wolves                  ╭─────────────────────────────╮  gold border
-Bring 5 bones to the pack.       │                             │  dark brown background
-10 emeralds                      │  Feed the wolves            │  big, gold title
-[          Accept          ]     │  Bring 5 bones to the pack. │  cream text
-                                 │                             │
-                                 │  10 emeralds     [ Accept ] │  green button
-                                 ╰─────────────────────────────╯
-```
+| Before your CSS | After your CSS |
+|:---:|:---:|
+| <img src="img/introduction/before-css.webp" alt="The Wolf quest window with three lines of plain white text and a grey Accept button that stretches across the window" width="380"> | <img src="img/introduction/after-css.webp" alt="The finished quest panel, with a gold title and cream text on dark brown, a rounded gold border, and a green Accept button beside 10 emeralds" width="380"> |
 
 **It's the same house.** Java made exactly the same elements both times, including three pieces of text, a button and
 the panel that holds them. The panel is there on the left too, but nobody has painted it yet, so you can't see it. CSS
@@ -104,8 +98,8 @@ is how CSS chooses when two of those instructions disagree about the same elemen
 ## What we'll make
 
 You've already seen it: we're going to turn the plain quest panel on the left into the decorated one on the right. It's
-small enough to understand every part, and you could use it in a real mod. There's also one change the drawing can't
-show: the button gets lighter when you point at it.
+small enough to understand every part, and you could use it in a real mod. There's also one change these pictures
+can't show: the button gets lighter when you point at it.
 
 You'll copy the Java once, at the start. After that you'll only write CSS, and **you'll see each change while the game
 is running**. The other CSS guides build on what you learn here.
@@ -183,7 +177,7 @@ public final class QuestPage extends UIElement {
 }
 ```
 
-This file makes the elements from the drawing. `UIText` makes a piece of text, and `Button` makes a button. A plain
+This file makes the elements in the pictures. `UIText` makes a piece of text, and `Button` makes a button. A plain
 `UIElement` makes a **container**, which is any element that holds other elements, like a room in our house. You can't
 see a container until CSS gives it a background or a border.
 
@@ -205,6 +199,11 @@ the page                           fills the window
 ```
 
 Come back to this map whenever you need a class or an id.
+
+Here's the finished panel, with a coloured outline around each element that has a class or an id. You'll never see
+those outlines in the game. They're only here so that you can find each element, even `bottom`, which stays invisible:
+
+![The finished quest panel with coloured outlines labelled .panel, .title, .details, .bottom and #accept. .bottom goes around 10 emeralds and the Accept button, and is labelled as an invisible container](img/introduction/panel-map.webp)
 
 **Next, make an app to show the page.** Put this in `src/main/java/com/example/wolfquest/WolfQuest.java`:
 
@@ -271,7 +270,7 @@ com.example.wolfquest.WolfQuestPlugin
 ```
 
 That's a **comment**: a note between `/*` and `*/` that CrystalGUI ignores. There are no instructions in the file yet,
-so your panel will look like the one on the left of the drawing. CrystalGUI always looks for stylesheets in `ui/styles`,
+so your panel will look like the one under *Before your CSS*. CrystalGUI always looks for stylesheets in `ui/styles`,
 and [Add a stylesheet and see changes live](styling/add-a-stylesheet.md) shows other ways to connect a stylesheet.
 **From now on, we'll call this file `quest.css`.**
 
@@ -280,7 +279,10 @@ Now you can open your window:
 1. Start the game from your project, and open a world.
 2. Press **left Alt** to show CrystalGUI's desktop, where its windows open. If you've changed that key, look for **Show
    Desktop** in Minecraft's controls to see which one you chose.
-3. Press **Start** on CrystalGUI's taskbar to open the launcher, then choose **Wolf quest**.
+3. On CrystalGUI's taskbar, press **Start**, the button with a *C* and a gem on it. That opens the launcher, where you
+   can choose **Wolf quest**. The other apps in your launcher may be different.
+
+![CrystalGUI's desktop. The Start button is in the middle of the taskbar at the bottom of the screen. Above it, the launcher is open with Wolf quest highlighted](img/introduction/start-menu.webp)
 
 Find the game's **log** too. It's the list of messages the game writes as it runs, and it can show why a change didn't
 work. If you start the game from an editor such as IntelliJ, you'll find the log under *Run* in that editor.
@@ -289,6 +291,8 @@ work. If you start the game from an editor such as IntelliJ, you'll find the log
 the pack.* and *10 emeralds*. Below the text, the **Accept** button stretches across the window. The panel that holds
 the text and the button is there too, but it has no background or border yet, so you can't see it. You can press
 **Accept**, but it won't start a quest, because the Java doesn't connect the button to one.
+
+![The Wolf quest window with three lines of plain white text and a grey Accept button that stretches across the window](img/introduction/before-css.webp)
 
 **If you don't:**
 
@@ -314,13 +318,13 @@ job. A plain `UIElement`, like your panel, only holds other elements.
 On the decorator's list, the word *beds* meant every bed. CSS has a word like that for each kind of element, called its
 **type**. Here are some examples, including two that aren't in your panel, `Switch` and `Slider`:
 
-| Java class | What it's for | Its type in CSS |
-|---|---|---|
-| `UIText` | showing a piece of text | `text` |
-| `Button` | a button players can press | `button` |
-| `Switch` | a switch players can turn on or off | `switch` |
-| `Slider` | a handle players can drag to choose a number | `slider` |
-| `UIElement` | holding other elements | `element` |
+| Java class | What it's for | What it looks like | Its type in CSS |
+|---|---|---|---|
+| `UIText` | showing a piece of text | ![White text that says Feed the wolves](img/introduction/uitext.webp) | `text` |
+| `Button` | a button players can press | ![A dark grey button that says Accept](img/introduction/button.webp) | `button` |
+| `Switch` | a switch players can turn on or off | ![A switch with its round handle on the left, turned off](img/introduction/switch.webp) | `switch` |
+| `Slider` | a handle players can drag to choose a number | ![A slider with its round handle halfway along, and green to the left of the handle](img/introduction/slider.webp) | `slider` |
+| `UIElement` | holding other elements | invisible, until CSS gives it a background or a border | `element` |
 
 So in CSS, `text` means every piece of text you make with `UIText`, and `slider` means every slider you make with
 `Slider`.
@@ -381,6 +385,10 @@ Here, the selector is the type `text`, so this rule changes every piece of text 
 game. The word *Accept* doesn't turn gold, because it's inside the button.
 [Style the parts inside a widget](styling/style-the-inside-of-a-widget.md) shows how to change text like that.
 
+| Without your rule | `color: gold` |
+|:---:|:---:|
+| <img src="img/introduction/before-css.webp" alt="The Wolf quest window with three lines of plain white text and a grey Accept button that stretches across the window" width="380"> | <img src="img/introduction/gold-text.webp" alt="The same window with all three lines of text in gold. The word Accept is still light grey" width="380"> |
+
 **If you don't:** look for `CrystalGUI hot reload: wolfquest:ui/styles/quest.css` in the game's log.
 
 - **If that message is there,** CrystalGUI has read your change. Compare your rule with the one above, especially the
@@ -412,6 +420,10 @@ and the elements inside it. `darkslategray` is the name of that dark blue-green.
 **You should see:** the panel, at last. It's a dark blue-green rectangle behind the text and the button. The panel is as
 wide as the window, because we haven't chosen a width for it yet.
 
+| Without a background | `background: darkslategray` |
+|:---:|:---:|
+| <img src="img/introduction/gold-text.webp" alt="The same window with all three lines of text in gold. The word Accept is still light grey" width="380"> | <img src="img/introduction/panel-background.webp" alt="A dark blue-green panel behind the text and the button, as wide as the window" width="380"> |
+
 **If you don't:** check for a dot before `panel`, with no space after it. Without the dot, CSS looks for a *type* called
 `panel`, and no element has that type.
 
@@ -442,6 +454,10 @@ we need for now. [Choose what a rule styles](styling/choose-what-to-style.md) ha
 them.
 
 **You should see:** a green **Accept** button. For now, it stays the same green when you point at it.
+
+| Without the `#accept` rule | `background: seagreen` |
+|:---:|:---:|
+| <img src="img/introduction/panel-background.webp" alt="A dark blue-green panel behind the text and the button, as wide as the window" width="380"> | <img src="img/introduction/green-button.webp" alt="The same panel with a green Accept button" width="380"> |
 
 **If you don't:** check that the rule says `#accept`, with a hash and a lowercase `a`. The ids and classes in your CSS
 have to match the ones in the Java exactly, including capital letters.
@@ -487,6 +503,10 @@ covers every way to write a colour, and lists all the colour names.
 
 **You should see:** light brown text on a dark brown panel, with a deeper green button.
 
+| Colour names | Hex colours |
+|:---:|:---:|
+| <img src="img/introduction/green-button.webp" alt="The same panel with a green Accept button" width="380"> | <img src="img/introduction/wooden-colours.webp" alt="The panel is now dark brown, with light brown text and a deeper green button" width="380"> |
+
 **If you don't:** find the colour that's wrong, then check its `#` and the six characters after the `#`. Those
 characters can only be `0` to `9` or `a` to `f`. CrystalGUI can't use a hex colour with any other character in it.
 
@@ -514,6 +534,10 @@ Keep the number and its unit together, with no space between them. Every size ne
 need to know about text size. [Style text](styling/style-text.md) covers the other ways to change how text looks.
 
 **You should see:** *Feed the wolves* is bigger than the rest of the text.
+
+| A `20px` title | A `28px` title |
+|:---:|:---:|
+| <img src="img/introduction/wooden-colours.webp" alt="The panel is now dark brown, with light brown text and a deeper green button" width="380"> | <img src="img/introduction/bigger-title.webp" alt="Feed the wolves is now bigger than the other two lines" width="380"> |
 
 **If you don't:** check for `px` right after the number. Without `px`, CrystalGUI skips that change, and the log says
 `Stylesheet declaration 'font-size: 28' failed to parse — skipping`.
@@ -554,6 +578,10 @@ You can also use a percentage. `width: 50%` makes an element half as wide as the
 with the word *Accept* in the middle of the button. If you make the window wider again, the panel and the button stay
 the same size.
 
+| Stretched across the window | Sizes of their own |
+|:---:|:---:|
+| <img src="img/introduction/bigger-title.webp" alt="Feed the wolves is now bigger than the other two lines" width="380"> | <img src="img/introduction/own-sizes.webp" alt="The panel no longer reaches the right side of the window, and the Accept button is small, on the panel's left" width="380"> |
+
 **If you don't:** check that each new line ends with a semicolon. If one is missing, CrystalGUI reads that line and the
 next line as a single value. It can't use that value, so it skips both changes.
 
@@ -583,6 +611,10 @@ another `20px` on the right, there's `320px` left for the panel's contents.
 
 **You should see:** brown space on all four sides, between the panel's edges and its contents. The panel is taller, but
 it's still the same width.
+
+| Without padding | `padding: 20px` |
+|:---:|:---:|
+| <img src="img/introduction/own-sizes.webp" alt="The panel no longer reaches the right side of the window, and the Accept button is small, on the panel's left" width="380"> | <img src="img/introduction/padding.webp" alt="Brown space between the panel's edges and its text and button" width="380"> |
 
 **If you don't:** make sure `padding` is in the `.panel` rule, between its two curly brackets.
 
@@ -614,6 +646,10 @@ The border is part of the panel's `width` too. It takes up another `2px` on the 
 more kinds of line, and shows how to give each side of an element a different border.
 
 **You should see:** a thin gold line all the way around the panel.
+
+| Without a border | `border: 2px solid #c9a15a` |
+|:---:|:---:|
+| <img src="img/introduction/padding.webp" alt="Brown space between the panel's edges and its text and button" width="380"> | <img src="img/introduction/gold-border.webp" alt="A thin gold line around the panel" width="380"> |
 
 **If you don't:** check the spaces between the three parts. If there's no space between two parts, like `2pxsolid`,
 CrystalGUI can't use the value, so it doesn't draw the border.
@@ -647,12 +683,20 @@ border       a line around the padding
 margin       empty space outside the border
 ```
 
+Here are the same four parts on your panel, each in its own colour:
+
+![The quest panel with its four parts coloured and labelled. The contents, the text and the button, are in the middle. Padding goes around them, then the thin border, then the margin outside the border](img/introduction/four-parts.webp)
+
 Padding and margin both add space. If you mix them up, look for the border line between them. **Padding is inside the
 line, and margin is outside it.** [Add space around and between elements](layout/add-space.md) shows how to use a
 different amount of padding or margin on each side.
 
 **You should see:** there's now `24px` of space between the panel and the title bar above it, and `24px` between the
 panel and the left edge of the window. You can see the window's background in that space.
+
+| Without a margin | `margin: 24px` |
+|:---:|:---:|
+| <img src="img/introduction/gold-border.webp" alt="A thin gold line around the panel" width="380"> | <img src="img/introduction/margin.webp" alt="The panel has moved away from the title bar and the window's left edge" width="380"> |
 
 **If you don't:** if the new space is inside the gold border, check that you added `margin`, not more `padding`.
 
@@ -688,6 +732,10 @@ affects those sizes or positions. The rest of this section changes the layout of
 **You should see:** there's now space between the title and the details, and between the details and *10 emeralds*.
 There's still no space between *10 emeralds* and the button, because they're children of `bottom`, not of the panel.
 
+| Without a gap | `gap: 12px` |
+|:---:|:---:|
+| <img src="img/introduction/margin.webp" alt="The panel has moved away from the title bar and the window's left edge" width="380"> | <img src="img/introduction/gap.webp" alt="Space between the title, the details and 10 emeralds. The button still touches 10 emeralds" width="380"> |
+
 **If you don't:** check that `gap` is in the `.panel` rule, and that its value is `12px`, including the unit.
 
 ### 12. Put the reward beside the button
@@ -713,6 +761,10 @@ container.
 
 **You should see:** *10 emeralds* on the left, with the **Accept** button directly to its right. The button is taller
 than the text, and the text lines up with the top of the button.
+
+| In a column | In a row |
+|:---:|:---:|
+| <img src="img/introduction/gap.webp" alt="Space between the title, the details and 10 emeralds. The button still touches 10 emeralds" width="380"> | <img src="img/introduction/row.webp" alt="The Accept button directly to the right of 10 emeralds, with the text level with the top of the button" width="380"> |
 
 **If you don't:** check that the selector is `.bottom`, with a dot. Make sure the `.bottom` rule isn't inside another
 rule's curly brackets.
@@ -743,6 +795,10 @@ In a column, *along* means top to bottom, and *across* means left to right. That
 
 **You should see:** *10 emeralds* stays on the left, level with the middle of the button. The button moves to the right,
 and stops where the panel's padding starts.
+
+| Still untidy | Tidied up |
+|:---:|:---:|
+| <img src="img/introduction/row.webp" alt="The Accept button directly to the right of 10 emeralds, with the text level with the top of the button" width="380"> | <img src="img/introduction/tidy-row.webp" alt="10 emeralds on the left, level with the middle of the Accept button, which is on the right" width="380"> |
 
 **If you don't:** if the button hasn't moved to the right, check the spelling of `justify-content` and `space-between`.
 If the reward is still too high, check `align-items` and `center`.
@@ -783,6 +839,10 @@ light brown, because only the `text` rule chooses them.
 
 **If you don't:** check that the selector is `.title`, with a dot and a lowercase `t`. The class has to match
 `title.addClass("title")` in the Java.
+
+| Before you save | After you save |
+|:---:|:---:|
+| <img src="img/introduction/tidy-row.webp" alt="10 emeralds on the left, level with the middle of the Accept button, which is on the right" width="380"> | <img src="img/introduction/gold-title.webp" alt="Feed the wolves is bright gold, and the other text is still light brown" width="380"> |
 
 So why did the `.title` rule win, even though the `text` rule comes last? Think back to the wolves in step 4. A rule for
 `text` is like an order for every wolf in the world. A rule for `.title` is like an order for only your pack. The order
@@ -845,6 +905,10 @@ This is called **inheriting**.
 those two elements now. The title stays gold, because the `.title` rule still gives it a colour. The word *Accept* stays
 the same too.
 
+| Coloured by the `text` rule | Inherited from the panel |
+|:---:|:---:|
+| <img src="img/introduction/gold-title.webp" alt="Feed the wolves is bright gold, and the other text is still light brown" width="380"> | <img src="img/introduction/cream-text.webp" alt="Bring 5 bones to the pack and 10 emeralds are cream. The title is still gold" width="380"> |
+
 **If you don't:** if those two pieces of text are still light brown, make sure you deleted the whole `text` rule. That
 rule gives them their own colour, so they don't inherit the panel's colour.
 
@@ -889,6 +953,10 @@ rules only disagree about `background`, so the button still gets its `width` and
 **You should see:** the button turns a lighter green while you point at it. When you stop pointing at it, the darker
 green comes back.
 
+| Mouse away from the button | Mouse over the button |
+|:---:|:---:|
+| <img src="img/introduction/button-not-hovered.webp" alt="10 emeralds and the Accept button, which is dark green" width="380"> | <img src="img/introduction/button-hovered.webp" alt="10 emeralds and the Accept button, which is now lighter green" width="380"> |
+
 **If you don't:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the selector looks
 for elements *inside* the button that the mouse is over.
 
@@ -921,6 +989,10 @@ A bigger number makes the corners rounder, and `0` makes them square.
 **You should see:** round corners on both the gold border and the brown background. There's also a new
 `CrystalGUI hot reload: wolfquest:ui/styles/quest.css` message in the game's log. It means CrystalGUI has read
 `quest.css` again.
+
+| Square corners | `border-radius: 14px` |
+|:---:|:---:|
+| <img src="img/introduction/cream-text.webp" alt="Bring 5 bones to the pack and 10 emeralds are cream. The title is still gold" width="380"> | <img src="img/introduction/after-css.webp" alt="The finished quest panel, with a gold title and cream text on dark brown, a rounded gold border, and a green Accept button beside 10 emeralds" width="380"> |
 
 **If you don't:** work through these checks, from top to bottom, until you find the problem. They work for any CSS
 change that doesn't show up, so come back to this table whenever you need it:
@@ -969,6 +1041,10 @@ Put both rules at the end of `quest.css`:
 
 **You should see:** *Bring 5 bones to the pack.* gets smaller. The border turns brighter while you point anywhere in the
 panel, and goes back to the darker gold when you point outside the panel.
+
+| Mouse outside the panel | Mouse over the panel |
+|:---:|:---:|
+| <img src="img/introduction/try-it-not-hovered.webp" alt="The finished panel with smaller text for Bring 5 bones to the pack, and its usual gold border" width="380"> | <img src="img/introduction/try-it-hovered.webp" alt="The same panel with a brighter gold border" width="380"> |
 
 **If you don't:** if the text is the same size, check that the selector is `.details`, with a dot at the start and an
 `s` at the end. If the border doesn't change, make sure there isn't a space in `.panel:hover`.
