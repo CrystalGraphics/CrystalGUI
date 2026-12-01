@@ -17,3 +17,31 @@ view = [180, 0]     # yaw, then pitch
 time = 1000         # what `time set day` sets
 rest = 1            # seconds that nothing on the screen may change before the first picture. game-options.txt uses Fast
                     # graphics, because Fancy's vignette keeps the whole screen changing for about 30 seconds
+
+# ── Built scenes ──────────────────────────────────────────────────────────────────────────────────────────────────────
+# scenes/<name>.py builds each one, and scenes/README.md has their pictures. They use the default scene's commands, view,
+# time and weather, with see-through leaves and water that doesn't move. They're for pictures that need something behind
+# the window, such as glass.
+#   camera   where the player stands
+#   stage    the part of the game's screen that a stage can have behind it: left, top, width and height, in game pixels.
+#            `studio.py scene <name>` saves a small copy, for image("studio:textures/<name>.png")
+
+[cottage]
+camera = [-1.5, -51.62, 57.5]
+stage = [424, 235, 1200, 840]
+
+[fountain]
+camera = [0.5, -51.62, 60.5]
+stage = [424, 235, 1200, 840]
+
+[bridge]
+camera = [0.5, -51.62, 60.5]
+stage = [424, 235, 1200, 840]
+
+[moon-gate]
+camera = [0.5, -51.62, 60.5]
+stage = [424, 235, 1200, 840]
+
+[rotunda]
+camera = [0.5, -51.62, 60.5]
+stage = [424, 235, 1200, 840]
