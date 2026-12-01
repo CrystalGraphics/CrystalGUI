@@ -31,6 +31,7 @@ import com.crystalgui.render.UiPaintWarmup;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.style.theme.UiThemeManager;
 
 /**
  * CrystalGUI's client lifecycle: the desktop, the loading screen's tasks, resource reloads and teardown, in one
@@ -110,18 +111,19 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgUiScreen.tick();
     }
 
-    /** F3+T and a resource pack change: re-reads the stylesheets. Icons, sprite sheets and fonts are CrystalGraphics'. */
+    /** F3+T and a resource pack change: re-reads the stylesheets and the themes. Icons, sprite sheets and fonts are CrystalGraphics'. */
     @Override
     public void onReload() {
         FileIconTheme.invalidateCache();
         int sheets = StyleEngine.reloadStylesheets();
-        CrystalGuiCore.LOGGER.info("CrystalGUI resource reload: {} stylesheet(s) re-read", sheets);
+        int themes = UiThemeManager.getInstance().reloadFromDisk();
+        CrystalGuiCore.LOGGER.info("CrystalGUI resource reload: {} stylesheet(s) and {} theme(s) re-read", sheets, themes);
     }
 
-    /** A file saved in a dev run, any mod's: a stylesheet shows at each document's next frame, with no F3+T. */
+    /** A file saved in a dev run, any mod's: a stylesheet or a theme shows at each document's next frame, with no F3+T. */
     @Override
     public void onChanged(String id) {
-        if (id.endsWith(".css") && StyleSheetRegistry.reload(id)) {
+        if (id.endsWith(".css") && (StyleSheetRegistry.reload(id) || UiThemeManager.getInstance().reload(id))) {
             CrystalGuiCore.LOGGER.info("CrystalGUI hot reload: {}", id);
         }
     }

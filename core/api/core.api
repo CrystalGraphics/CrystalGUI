@@ -4760,6 +4760,8 @@ com/crystalgui/core/config/ConfigDescriptor
   method public kind ()Lcom/crystalgui/core/config/ConfigDescriptor$Kind;
   method public label ()Ljava/lang/String;
   method public live ()Z
+  method public optionLabels ()Ljava/util/List;
+  method public optionLabels (Ljava/util/List;)Lcom/crystalgui/core/config/ConfigDescriptor;
   method public options ()Ljava/util/List;
   method public options (Ljava/util/List;)Lcom/crystalgui/core/config/ConfigDescriptor;
   method public part (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/core/config/ConfigDescriptor;
@@ -5454,12 +5456,12 @@ com/crystalgui/core/settings/SetSettingEdit
 com/crystalgui/core/settings/Setting
   access public,final
   extends java/lang/Object
+  method public choices ()Ljava/util/List;
   method public description (Ljava/lang/String;)Lcom/crystalgui/core/settings/Setting;
   method public getDefaultValue ()Ljava/lang/Object;
   method public getDescription ()Ljava/lang/String;
   method public getId ()Ljava/lang/String;
   method public getLabel ()Ljava/lang/String;
-  method public getOptions ()Ljava/util/List;
   method public isEnumerated ()Z
   method public isWritableAt (Lcom/crystalgui/core/settings/SettingsLayer;)Z
   method public read (Ljava/lang/String;)Ljava/lang/Object;
@@ -5471,7 +5473,17 @@ com/crystalgui/core/settings/Setting
   method public,static integer (Ljava/lang/String;Ljava/lang/String;I)Lcom/crystalgui/core/settings/Setting;
   method public,static number (Ljava/lang/String;Ljava/lang/String;D)Lcom/crystalgui/core/settings/Setting;
   method public,static select (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lcom/crystalgui/core/settings/Setting;
+  method public,static select (Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Supplier;Ljava/lang/String;)Lcom/crystalgui/core/settings/Setting;
   method public,static string (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/core/settings/Setting;
+com/crystalgui/core/settings/Setting$Choice
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public label ()Ljava/lang/String;
+  method public value ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/core/settings/Settings
   access public,final
   extends java/lang/Object
@@ -9550,7 +9562,6 @@ com/crystalgui/render/texture/asset/FileIconTheme$Variant
 com/crystalgui/screen/CgUiScreen
   access public,final
   extends java/lang/Object
-  field public,static,final DEFAULT_THEME Ljava/lang/String;
   field public,static,final ORDER I
   field public,static,final ROOT_CLASS Ljava/lang/String;
   method public,static application ()Lcom/crystalgui/application/Application;
@@ -11658,6 +11669,7 @@ com/crystalgui/style/sheet/source/CssSourceModel$Selector
 com/crystalgui/style/theme/ThemeRegistry
   access public,final
   extends java/lang/Object
+  field public,static,final CHANGES Lcom/crystalgui/core/async/Broadcast;
   method public,static get (Ljava/lang/String;)Lcom/crystalgui/style/theme/UiTheme;
   method public,static registerBuiltins ()V
   method public,static registerScheme (Ljava/lang/String;)Z
@@ -11698,13 +11710,15 @@ com/crystalgui/style/theme/UiTheme$Role
 com/crystalgui/style/theme/UiThemeManager
   access public,final
   extends java/lang/Object
+  field public,static,final DEFAULT_SCHEME Ljava/lang/String;
+  field public,static,final DEFAULT_THEME Ljava/lang/String;
   method public activeSchemeId ()Ljava/lang/String;
   method public activeThemeId ()Ljava/lang/String;
+  method public followPreferences ()V
   method public installInto (Lcom/crystalgui/style/StyleEngine;)V
-  method public overrides ()Ljava/util/Map;
+  method public reload (Ljava/lang/String;)Z
   method public reloadFromDisk ()I
   method public resetForTesting ()V
-  method public setOverrides (Ljava/util/Map;)V
   method public setScheme (Ljava/lang/String;)Z
   method public setTheme (Ljava/lang/String;)Z
   method public,static getInstance ()Lcom/crystalgui/style/theme/UiThemeManager;

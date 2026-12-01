@@ -47,15 +47,17 @@ public class SelectControl extends ValueControl<String> {
 
     private final Dropdown dropdown = new Dropdown("");
     private final List<String> options;
+    private final List<String> labels;
 
     public SelectControl(ConfigDescriptor descriptor, String defaultValue) {
         super(NAME, descriptor, resolve(descriptor.options(), defaultValue));
         this.options = descriptor.options();
+        this.labels = descriptor.optionLabels();
         addClass("__select__");
         append(dropdown);
 
-        for (String option : options) dropdown.addOption(option);
-        dropdown.select(resolve(options, defaultValue));
+        for (String label : labels) dropdown.addOption(label);
+        dropdown.select(labelOf(defaultValue));
         dropdown.attachSelectionListener(index -> {
             if (index >= 0 && index < options.size()) commit(options.get(index));
         });
@@ -66,12 +68,18 @@ public class SelectControl extends ValueControl<String> {
         return options.isEmpty() ? "" : options.get(0);
     }
 
+    /** What the dropdown shows for {@code value}, or for the option standing in for one it no longer has. */
+    private String labelOf(@Nullable String value) {
+        int at = options.indexOf(resolve(options, value));
+        return at < 0 ? "" : labels.get(at);
+    }
+
     public Dropdown dropdown() {
         return dropdown;
     }
 
     @Override
     protected void writeToWidgets(@Nullable String value) {
-        dropdown.select(resolve(options, value));
+        dropdown.select(labelOf(value));
     }
 }

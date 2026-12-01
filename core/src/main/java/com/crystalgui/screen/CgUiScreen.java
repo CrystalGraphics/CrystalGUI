@@ -22,10 +22,13 @@ import com.crystalgraphics.lifecycle.rehearsal.CgRehearsal;
 import com.crystalgraphics.render.host.CgStageHost;
 import com.crystalgraphics.render.stage.CgRenderStage;
 import com.crystalgraphics.render.stage.CgStageFrame;
+import com.crystalgraphics.storage.config.CgLocalConfigStorage;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.core.settings.PreferencesStore;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.core.storage.CrystalGuiDownloads;
+import com.crystalgui.core.storage.CrystalGuiStorage;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.Desktop;
@@ -37,7 +40,6 @@ import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.fs.client.WorkspaceClient;
 import com.crystalgraphics.api.canvas.CgCanvasPresenter;
 import com.crystalgui.render.text.FontFamilyCache;
-import com.crystalgui.style.theme.ThemeRegistry;
 import com.crystalgui.style.theme.UiThemeManager;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -95,10 +97,6 @@ public final class CgUiScreen {
 
     /** The class the desktop's document carries: a theming hook. */
     public static final String ROOT_CLASS = "__host-root__";
-
-    /** The theme a first run starts with: the editor's own default. */
-    public static final String DEFAULT_THEME = "crystalgui:crystal-dark";
-
 
     /** What the desktop is showing this host frame. */
     public enum Mode {
@@ -815,6 +813,8 @@ public final class CgUiScreen {
         GameState state = new GameState();
         // THE LANGUAGE BEFORE ANY TEXT, so no font family is built in the JVM's and rebuilt a frame later.
         FontFamilyCache.useLocale(state.locale());
+        // THE PREFERENCES BEFORE ANY DOCUMENT, so the first frame has the player's theme.
+        PreferencesStore.attach(new CgLocalConfigStorage(CrystalGuiStorage.configIn(state.installationDirectory())));
         UIDocument built = newDocument();
         UiScale.bind(built, null);
         // THE HOST SAYS WHERE crystalgui/ IS AND NOTHING ELSE: the desktop derives its config, its cache and its
@@ -869,7 +869,7 @@ public final class CgUiScreen {
     }
 
     /**
-     * A document as the desktop and every application have it: with the themes' sheets and the theme in force. The
+     * A document as the desktop and every application have it: with the themes' sheets and the player's theme. The
      * caller gives it its scale ({@link UiScale#bind}) and a viewport.
      */
     static UIDocument newDocument() {
@@ -877,8 +877,7 @@ public final class CgUiScreen {
         // NOT INSTALLED FOR YOU: without the sheets nothing matches, and without a theme every token falls back.
         UiThemeManager themes = UiThemeManager.getInstance();
         themes.installInto(built.styles());
-        ThemeRegistry.registerBuiltins();
-        if (themes.activeThemeId() == null) themes.setTheme(DEFAULT_THEME);
+        themes.followPreferences();
         built.addClass(ROOT_CLASS);
         return built;
     }

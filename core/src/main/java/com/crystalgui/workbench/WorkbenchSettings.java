@@ -18,7 +18,9 @@ import com.crystalgui.workbench.explorer.WorkspaceTreeSource;
 import com.crystalgui.core.signal.Connection;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The workbench's own declarations, and the one place they are applied.
@@ -120,7 +122,7 @@ public final class WorkbenchSettings {
 
     /**
      * IntelliJ's "Show tabs in", and its words: one row that scrolls, one row whose tabs squeeze, or as many rows as it
-     * takes. Stored as the shown option, as the theme is; {@link #tabOverflow} is the bridge to the constant.
+     * takes. Stored as the shown option; {@link #tabOverflow} is the bridge to the constant.
      */
     public static final Setting<String> TAB_OVERFLOW =
             Setting.select(EDITOR_TABS_PAGE + ".overflow", "When tabs don't fit",
@@ -138,26 +140,24 @@ public final class WorkbenchSettings {
 
     // ── Appearance ──────────────────────────────────────────────────────────────────────────────
 
-    /**
-     * The two axes of {@code plan/style-overhaul.md} §3.7, side by side on one page exactly as IntelliJ
-     * shows them: the UI theme restyles the chrome, the editor colour scheme the document — and
-     * Crystal Dark plus any scheme is a legal pair.
-     *
-     * <p><b>Options are display names, values are display names.</b> The dropdown control shows the
-     * setting's value verbatim, so the human-readable name is what is stored; {@link #themeId} maps
-     * it back to the registry id at apply time (the same bridge {@link #sortOrder()} builds for its
-     * enum). A stored name whose theme has gone is clamped by {@code Setting.select}'s own parse to
-     * the default — the §4.4 fallback, for free.</p>
-     *
-     * <p>The option list snapshots the registry at declaration, and the field initializer registers
-     * the built-ins first so the snapshot is never empty. A mod registering themes later than class
-     * load will not appear until the declaration is re-run — a real limitation, lifted when the
-     * select control learns dynamic options, and preferred to a dropdown whose contents change
-     * while it is open.</p>
-     */
-    public static final Setting<String> UI_THEME = themeSetting();
+    static {
+        ThemeRegistry.registerBuiltins();
+    }
 
-    public static final Setting<String> EDITOR_SCHEME = schemeSetting();
+    /**
+     * The UI theme, which restyles everything but an editor's text. Beside {@link #EDITOR_SCHEME}, as IntelliJ has the
+     * two: any theme goes with any scheme. Each is kept as its id and shown by its name, and every registered one is
+     * offered. The whole desktop's, so {@link UiThemeManager#followPreferences} puts it in force, not a workbench.
+     */
+    public static final Setting<String> UI_THEME = Setting.select(Preferences.THEME, "Theme",
+                    () -> choices(ThemeRegistry.themes()), UiThemeManager.DEFAULT_THEME)
+            .description("The UI theme — panels, buttons, trees, every surface but the editor's text.");
+
+    /** The editor colour scheme. @see #UI_THEME */
+    public static final Setting<String> EDITOR_SCHEME = Setting.select(Preferences.SCHEME, "Editor color scheme",
+                    () -> choices(ThemeRegistry.schemes()), UiThemeManager.DEFAULT_SCHEME)
+            .description("Colors inside the editor: syntax, selection, gutter, guides. "
+                    + "Independent of the UI theme.");
 
     /** The desktop's scale, as the operating system's display setting is written. */
     public static final Setting<String> DESKTOP_SCALE = Setting.select(Preferences.DESKTOP_SCALE, "Scale",
@@ -165,38 +165,16 @@ public final class WorkbenchSettings {
             .description("The size of everything on the desktop, on top of the display's own scaling. "
                     + "An application's zoom (Ctrl + and Ctrl −, Ctrl 0 to reset) multiplies it.");
 
-    private static Setting<String> themeSetting() {
-        ThemeRegistry.registerBuiltins();
-        return Setting.select("appearance.theme", "Theme",
-                        displayNames(ThemeRegistry.themes()), "Crystal Dark")
-                .description("The UI theme — panels, buttons, trees, every surface but the editor's text.");
-    }
-
-    private static Setting<String> schemeSetting() {
-        ThemeRegistry.registerBuiltins();
-        // ISLANDS DARK, matching the frame. The chrome draws IntelliJ's window and the document was
-        // painted in VS Code's palette -- both good, and recognisably from different products, with the
-        // seam most visible exactly where the eye spends its time. Dark+ stays in the list because a VS
-        // Code user should be able to have it back in one click; that IS the second axis working.
-        return Setting.select("appearance.editorScheme", "Editor color scheme",
-                        displayNames(ThemeRegistry.schemes()), "Islands Dark")
-                .description("Colors inside the editor: syntax, selection, gutter, guides. "
-                        + "Independent of the UI theme.");
-    }
-
-    private static List<String> displayNames(List<UiTheme> registered) {
-        List<String> names = new ArrayList<>();
-        for (UiTheme theme : registered) names.add(theme.displayName());
-        return names;
-    }
-
-    /** The registry id for a stored display name, or {@code null} when the theme has gone —
-     * which {@code setTheme(null)} degrades to "unthemed" rather than to anything surprising. */
-    private static String themeId(List<UiTheme> pool, String displayName) {
-        for (UiTheme theme : pool) {
-            if (theme.displayName().equals(displayName)) return theme.id();
+    /** Each by its name, and by its id too where another has the same name. */
+    private static List<Setting.Choice> choices(List<UiTheme> registered) {
+        Map<String, Integer> named = new HashMap<>();
+        for (UiTheme theme : registered) named.merge(theme.displayName(), 1, Integer::sum);
+        List<Setting.Choice> choices = new ArrayList<>(registered.size());
+        for (UiTheme theme : registered) {
+            String name = theme.displayName();
+            choices.add(new Setting.Choice(theme.id(), named.get(name) == 1 ? name : name + " (" + theme.id() + ")"));
         }
-        return null;
+        return choices;
     }
 
     // ── Workbench ───────────────────────────────────────────────────────────────────────────────
@@ -330,15 +308,11 @@ public final class WorkbenchSettings {
 
     /** Pushes the values in force into the widgets that read them. Safe to call as often as you like. */
     public static void apply(Workbench workbench) {
-        // The two appearance axes. installInto is idempotent, and the manager's own same-id guard
-        // makes the setTheme/setScheme pair a no-op on every apply() that didn't change them — so
-        // an unrelated toggle does not re-substitute every stylesheet.
+        // The whole desktop's. Here for a host with no desktop to follow them; a no-op where one does.
         UiThemeManager themes = UiThemeManager.getInstance();
         UIDocument window = workbench.document();
         if (window != null) themes.installInto(window.styles());
-        themes.setTheme(themeId(ThemeRegistry.themes(), workbench.resolve(UI_THEME)));
-        themes.setScheme(themeId(ThemeRegistry.schemes(), workbench.resolve(EDITOR_SCHEME)));
-        themes.setOverrides(Preferences.current().tokenOverrides());
+        themes.followPreferences();
 
         // AUTO-REVEAL IS NOT PUSHED ANY MORE. It was written onto the engine through a setter, so the
         // engine held a field for a panel it may not have; the explorer resolves the preference at the
