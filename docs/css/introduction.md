@@ -314,10 +314,10 @@ Find the game's **log** too. It's the list of messages the game writes as it run
 work. If you start the game from an editor such as IntelliJ, you'll find the log under *Run* in that editor.
 
 **You should see:** a window called *Wolf quest*. From top to bottom, it has *Feed the wolves*, *Bring 5 bones to the
-pack.*, a tiny emerald, *Reward* and *Emeralds*. All the text is white. Below *Emeralds*, the **Accept** button
-stretches across the window. The panel that holds all of these is there too, but it has no background or border yet, so
-you can't see it. Point at the emerald, and Minecraft's own tooltip appears. You can press **Accept**, but it won't
-start a quest, because the Java doesn't connect the button to one.
+pack.*, a tiny emerald, *Reward* and *Emeralds*. All four pieces of text are white. Below *Emeralds*, the **Accept**
+button stretches across the window. The panel that holds all of these is there too, but it has no background or border
+yet, so you can't see it. Point at the emerald, and Minecraft's own tooltip appears. You can press **Accept**, but it
+won't start a quest, because the Java doesn't connect the button to one.
 
 ![The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window](img/introduction/before-css.webp)
 
