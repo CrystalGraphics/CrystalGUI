@@ -71,7 +71,7 @@ property straight through to `TaffyBridge`.
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
 entry is visible rather than merely absent: `backdrop-filter`, `background-color`, `background-image`, `background-tint`,
 `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `caret-color`, `caret-width`, `clip-path`, `color`,
-`cursor`, `cycle-period`, `font-family`, `font-size`, `font-style`, `font-weight`, `isolation`, `line-height`, `mask`, `mask-size`,
+`cursor`, `cycle-period`, `filter`, `font-family`, `font-size`, `font-style`, `font-weight`, `isolation`, `line-height`, `mask`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `object-fit`, `opacity`, `outline`, `outline-color`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `resize`, `scroll-behavior`, `scroll-duration`,
@@ -138,7 +138,7 @@ Prefer an existing **specialized subclass** — it presets those flags correctly
 | `DimensionProperty`, `LPAProperty`, `LPSizeProperty`, `LPARectProperty` | Taffy-shaped length/percent/auto types. `DimensionValue`/`LPAValue` also accept **`em`** — see `FontRelative` |
 | `LengthPercentProperty` | `LengthPercent` (used by offsets, radii, transform origin) |
 | `GridProperty`, `GridTemplateProperty`, `GridAutoProperty`, `GridTemplateAreasProperty` | grid types |
-| `ImageProperty`, `TransformProperty` | `CgUiImage` / `Transform` |
+| `ImageProperty`, `TransformProperty`, `FilterProperty` | `CgUiImage` / `Transform` / `FilterList` |
 
 **3. Register it** as a `public static final` in `StylePropertyRegistry`, via `create(...)`:
 

@@ -101,8 +101,8 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 
 > **A rounded `overflow: hidden` is a canvas clip, not a layer** (`clip(rrect)`, the box's radii cached on the
 > `Box`): geometric, as in CSS, so the background never masks the children. Past the canvas's clip depth it falls
-> back to a path mask. **Opacity over overlapping children and a `mask` image are a group layer**
-> (`layer(ink).opacity(a)`, `maskWith`); a lone draw's opacity is a flat multiply. The tint-vs-layer-opacity
+> back to a path mask. **Opacity over overlapping children, a `filter` and a `mask` image are a group layer**
+> (`layer(ink).opacity(a)`, `paintFiltered`, `maskWith`); a lone draw's opacity is a flat multiply. The tint-vs-layer-opacity
 > distinction is the thing most likely to be got wrong here: `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5 and §8.
 
 > **Glass captures once a turn.** `backdrop-filter` is a `CgBackdropFilter` on a canvas box, whose capture serves every

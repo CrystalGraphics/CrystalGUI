@@ -9,6 +9,8 @@ import org.junit.Test;
 
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.property.visual.filter.FilterFunction;
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -179,6 +181,22 @@ public class PaintDamageTest extends UiDocumentTestBase {
 
         assertTrue(parent.box().hasBackdrop());
         assertTrue(parent.box().retainable());
+    }
+
+    /** A filter is a backdrop root: glass inside one sees nothing past it, and the element's own glass still does. */
+    @Test
+    public void glassInsideAFilterIsNotTheFrames() {
+        document.styles().addStylesheet(StyleSheet.parse(".glass { backdrop-filter: blur(4px); }"));
+        UIElement parent = new UIElement().layout(l -> l.width(40).height(20));
+        parent.append(new UIElement().addClass("glass").layout(l -> l.width(10).height(10)));
+        document.append(parent);
+        parent.generalStyle(g -> g.filter(FilterList.of(FilterFunction.grayscale(1f))));
+        document.update(W, H);
+        assertFalse(parent.box().hasBackdrop());
+
+        parent.addClass("glass");
+        document.update(W, H);
+        assertTrue("its own is under the filter, not in it", parent.box().hasBackdrop());
     }
 
     /** A label is the exception that makes retention worth having — it is in nearly every subtree. */

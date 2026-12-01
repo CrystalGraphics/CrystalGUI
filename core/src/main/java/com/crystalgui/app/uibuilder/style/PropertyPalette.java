@@ -263,7 +263,7 @@ public final class PropertyPalette extends CreateMenu<PropertyPalette.Row, Strin
             case "font-family": return "font";
             case "transition": return "transition";
             case "text-shadow": return "shadow";
-            case "backdrop-filter": return "filter";
+            case "filter", "backdrop-filter": return "filter";
             case "text-decoration-line": return "keywords";
             // PIXELS, which the type cannot say: the value is a float either way.
             case "font-size", "caret-width": return "length";

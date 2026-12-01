@@ -1,0 +1,142 @@
+package com.crystalgui.style.property.visual.filter;
+
+import com.crystalgraphics.api.paint.effect.CgFilter;
+import com.crystalgui.style.property.visual.shadow.Shadow;
+
+import javax.annotation.Nullable;
+import java.util.Locale;
+import java.util.Objects;
+
+/**
+ * One computed CSS filter function: its amount, or a drop shadow's {@link Shadow}.
+ *
+ * <pre>{@code
+ * FilterFunction.blur(4f);                                                 // blur(4px)
+ * FilterFunction.grayscale(1f);                                            // grayscale(1)
+ * FilterFunction.hueRotate(90f);                                           // hue-rotate(90deg)
+ * FilterFunction.dropShadow(Shadow.of(0f, 4f, 6f, 0f, 0x80000000, false)); // drop-shadow(0 4px 6px #00000080)
+ * }</pre>
+ *
+ * <ul>
+ *   <li>{@code amount} is a blur's sigma in pixels, a hue's degrees, or a fraction where 1 is 100%. It is held to the
+ *       function's range: none but a hue is negative, and {@code grayscale}, {@code invert}, {@code opacity} and
+ *       {@code sepia} stop at 1.</li>
+ *   <li>A drop shadow's {@link Shadow#blur()} is its sigma, not the radius it is in {@code text-shadow}: use it as it
+ *       is, never {@link Shadow#sigma()}. Its spread and {@code inset} are ignored, as CSS has neither here.</li>
+ * </ul>
+ */
+public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
+
+    /** The function, and the amount that changes nothing: what CSS interpolates from or to where a list has none. */
+    public enum Kind {
+        BLUR(0f, false), BRIGHTNESS(1f, false), CONTRAST(1f, false), DROP_SHADOW(0f, false), GRAYSCALE(0f, true),
+        HUE_ROTATE(0f, false), INVERT(0f, true), OPACITY(1f, true), SATURATE(1f, false), SEPIA(0f, true);
+
+        final float neutral;
+        /** Whether an amount past 1 means 1. */
+        final boolean stopsAtOne;
+
+        Kind(float neutral, boolean stopsAtOne) {
+            this.neutral = neutral;
+            this.stopsAtOne = stopsAtOne;
+        }
+
+        /** As CSS writes it: {@code hue-rotate}. */
+        public String css() {
+            return name().replace('_', '-').toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public FilterFunction {
+        Objects.requireNonNull(kind, "kind");
+        if ((kind == Kind.DROP_SHADOW) != (shadow != null)) {
+            throw new IllegalArgumentException(kind + (shadow == null ? " takes a shadow" : " takes no shadow"));
+        }
+        if (!Float.isFinite(amount)) throw new IllegalArgumentException(kind + " of " + amount);
+        if (kind != Kind.HUE_ROTATE) amount = Math.max(0f, amount);
+        if (kind.stopsAtOne) amount = Math.min(1f, amount);
+    }
+
+    /** A Gaussian blur of {@code sigma} pixels. */
+    public static FilterFunction blur(float sigma) {
+        return of(Kind.BLUR, sigma);
+    }
+
+    /** 0 is black, 1 unchanged, more is brighter. */
+    public static FilterFunction brightness(float amount) {
+        return of(Kind.BRIGHTNESS, amount);
+    }
+
+    /** 0 is grey, 1 unchanged, more has more contrast. */
+    public static FilterFunction contrast(float amount) {
+        return of(Kind.CONTRAST, amount);
+    }
+
+    /** A shadow of everything the element draws, {@code shadow}'s blur its sigma. */
+    public static FilterFunction dropShadow(Shadow shadow) {
+        return new FilterFunction(Kind.DROP_SHADOW, 0f, Objects.requireNonNull(shadow, "shadow"));
+    }
+
+    /** 0 is unchanged, 1 grey. */
+    public static FilterFunction grayscale(float amount) {
+        return of(Kind.GRAYSCALE, amount);
+    }
+
+    /** Every colour turned round the colour wheel: any number of degrees, either way. */
+    public static FilterFunction hueRotate(float degrees) {
+        return of(Kind.HUE_ROTATE, degrees);
+    }
+
+    /** 0 is unchanged, 1 inverted. */
+    public static FilterFunction invert(float amount) {
+        return of(Kind.INVERT, amount);
+    }
+
+    /** 0 is clear, 1 unchanged. */
+    public static FilterFunction opacity(float amount) {
+        return of(Kind.OPACITY, amount);
+    }
+
+    /** 0 is grey, 1 unchanged, more is more vivid. */
+    public static FilterFunction saturate(float amount) {
+        return of(Kind.SATURATE, amount);
+    }
+
+    /** 0 is unchanged, 1 sepia. */
+    public static FilterFunction sepia(float amount) {
+        return of(Kind.SEPIA, amount);
+    }
+
+    /** Any function but a drop shadow, by its amount. */
+    static FilterFunction of(Kind kind, float amount) {
+        return new FilterFunction(kind, amount, null);
+    }
+
+    /** What stands in for {@code other} in a list that has no function there, to interpolate with it. */
+    static FilterFunction neutralLike(FilterFunction other) {
+        return other.shadow == null ? of(other.kind, other.kind.neutral) : dropShadow(Shadow.neutralLike(other.shadow));
+    }
+
+    /** Between two functions of one kind, held to its range. */
+    static FilterFunction lerp(FilterFunction from, FilterFunction to, float t) {
+        return from.shadow == null ? of(from.kind, from.amount + (to.amount - from.amount) * t)
+                : dropShadow(Shadow.lerp(from.shadow, to.shadow, t));
+    }
+
+    /** As CrystalGraphics draws it, {@code currentcolor} being {@code currentArgb}. */
+    CgFilter toCg(int currentArgb) {
+        return switch (kind) {
+            case BLUR -> CgFilter.blur(amount);
+            case BRIGHTNESS -> CgFilter.brightness(amount);
+            case CONTRAST -> CgFilter.contrast(amount);
+            case DROP_SHADOW -> CgFilter.dropShadow(shadow.x(), shadow.y(), shadow.blur(), shadow.blur(),
+                    shadow.color().resolve(currentArgb));
+            case GRAYSCALE -> CgFilter.grayscale(amount);
+            case HUE_ROTATE -> CgFilter.hueRotate(amount);
+            case INVERT -> CgFilter.invert(amount);
+            case OPACITY -> CgFilter.opacity(amount);
+            case SATURATE -> CgFilter.saturate(amount);
+            case SEPIA -> CgFilter.sepia(amount);
+        };
+    }
+}

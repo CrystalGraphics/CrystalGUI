@@ -314,9 +314,9 @@ values as it is submitted (`CGUI_INVARIANTS.md`).
 `background` interpolates through `CgUiImage.interpolate`: two colours mix, two gradients of one shape slide, anything
 else cross-fades.
 
-## 8. Visual Layers (Opacity Isolation + Masking)
+## 8. Visual Layers (Opacity, Filters and Masking)
 
-`opacity < 1` over children that can overlap, and a `mask`, paint into a **group layer**: the canvas's
+`opacity < 1` over children that can overlap, a `filter`, and a `mask` paint into a **group layer**: the canvas's
 `layer(x, y, w, h)` (CrystalGraphics `api.canvas`, `CrystalGraphics/docs/UI.md`), opened by `BoxPainter`. An ordinary
 element skips it, as does a rounded `overflow: hidden`, which is a clip.
 
@@ -332,9 +332,19 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
 - **Ink bounds** are Blink's visual overflow: `Box.inkX0..inkY1`, composed in `BoxTree` from each border box grown by
   its outline, by `UIElement.inkOverflow()`, and by its children, truncated where `overflow` clips. **A widget that
   paints outside its box without declaring it is clipped inside a layer.**
+- **`filter` draws the box and all it holds as one picture** (`BoxPainter.paintFiltered`), then filters that. Its
+  `clip-path` and `opacity` apply to the result, and its own `overflow` before it. Its value is a `FilterList` in CSS
+  pixels, and `Box.filter` is the `CgFilter` it draws as. The layer takes it under the box's own transform, so shadows
+  turn with the box.
+  - **A box's own glass is under its filter, not in it**: with `opacity` as well, an outer layer fades both. Blink's
+    Effect node holds the glass and the opacity, and its Filter node is inside.
+  - **Glass inside a filtered box sees only what that box holds** (Filter Effects 2's backdrop root), so it does not
+    count towards `Box.hasBackdrop`, and the window around it can keep its surface.
+  - **Ink has two sizes**: `Box.inkX0..` reaches as far as the filter draws, for culling, surfaces and damage. The
+    layer is given `sourceX0..`, the ink before the filter, and adds the filter's reach itself.
 - **Two layers are never opened**: a mask over a childless box (`masks-elided`), and an `opacity` over a box painting
   at most one primitive, folded into the draw (`layers-elided`, Skia's rule; refused for a node that overrides a
-  paint hook).
+  paint hook, and for a filtered box).
 - **A layer lives one frame; what is kept is a surface**: a box the compositor moves (a window, a pointer follower, a
   compositor animation) keeps a `CgKeptLayer`, repainted only where something changed (`render/CLAUDE.md`). A layer
   inside a surface places its composite every walk (`Box.layerPlacement`). `UIElement.repaint()` is the door for a
@@ -486,7 +496,7 @@ Paint and hit order are CSS's (2.1 Appendix E), from Blink: a **stacking context
 
 | A box is… | when |
 |---|---|
-| a **stacking context** | the root; hosted by override (a popup, a mirror, the top layer); `z-index` not `auto`; `opacity` < 1; a `transform`; `backdrop-filter`; `mask`; `isolation: isolate` |
+| a **stacking context** | the root; hosted by override (a popup, a mirror, the top layer); `z-index` not `auto`; `opacity` < 1; a `transform`; `filter`; `backdrop-filter`; `mask`; `isolation: isolate`; `will-change` naming `transform`, `opacity` or `filter` |
 | **positioned** | `position: absolute`: painted with its context's `auto` boxes, after its normal flow |
 | **normal flow** | everything else, in tree order |
 
@@ -510,6 +520,11 @@ it rose out of.
 - **No `:nth-child`, attribute selectors, `~`/`+`**, and no pseudo-class arguments (`:not`, `:is`, `:has`).
 - **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
   interpolate component-wise. Axis variants collapse into the two-argument form.
+- **`filter` takes no `url()`**, since there are no SVG filters to name, and no `calc()`. `backdrop-filter` has its own
+  looser reader: an unknown function is skipped rather than dropping the value, an angle needs no unit, lengths take
+  no `em`, and colours are not limited between its steps.
+- **Only `filter`, a kept window and its other surfaces are backdrop roots**: glass inside a faded, masked or clipped
+  box still sees what is behind that box.
 - **Text inside a scaled subtree rasterises at its untransformed size**, so it softens when zoomed well past 1×.
   A `transform: scale` is paint-time; `zoom` (§8b′) lays out at the zoomed size and stays sharp.
 - **No `@media`**: an application cannot collapse its layout at a narrow window or a high zoom.

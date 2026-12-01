@@ -1,6 +1,7 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.ComputedStyle;
@@ -10,6 +11,7 @@ import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.Overflow;
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.stacking.WillChange;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
@@ -115,6 +117,9 @@ public final class Box {
      * {@link #worldToLocal} instead.</p>
      */
     float inkX0, inkY0, inkX1, inkY1;
+
+    /** {@link #inkX0 Its ink} before its {@code filter} reached past it: what is drawn for the filter to work on. */
+    float sourceX0, sourceY0, sourceX1, sourceY1;
 
     /**
      * When this box's own content last changed -- its style, its size or a {@link UIElement#repaint} -- ignoring where
@@ -292,7 +297,7 @@ public final class Box {
      *
      * <p>The root, a box hosted by override (a popup, a mirror, the top layer) and one whose {@code z-index} is not
      * {@code auto}, whose {@code opacity} is below 1, whose {@code transform} is not the identity, or that has a
-     * {@code backdrop-filter}, a {@code mask} or {@code isolation: isolate}. The compositor's overrides count as the
+     * {@code filter}, a {@code backdrop-filter}, a {@code mask} or {@code isolation: isolate}. The compositor's overrides count as the
      * cascade's values do. Rounded {@code overflow: hidden} is <b>not</b> one, as in CSS: a descendant lifted past it
      * is still clipped to it.</p>
      */
@@ -329,10 +334,12 @@ public final class Box {
                 || !z.auto()
                 || opacity() < 1f
                 || !transform().isIdentity()
+                || !style.get(StylePropertyRegistry.FILTER).isNone()
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
                 || style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE
                 || style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
+                || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();
         boolean absolute = style.get(LayoutProperties.POSITION) == TaffyPosition.ABSOLUTE;
         if (context == stackingContext && absolute == positioned && z.equals(classifiedZ)) return;
@@ -391,7 +398,28 @@ public final class Box {
         scrolledFrame = frame;
     }
 
-    /** Where its opacity or mask layer was composited into a surface. @see BoxPainter */
+    /**
+     * {@code style}'s {@code filter} as it is drawn, {@link CgFilter#NONE} for none: kept while its functions and the
+     * colour {@code currentcolor} means hold.
+     */
+    CgFilter filter(ComputedStyle style) {
+        FilterList list = style.get(StylePropertyRegistry.FILTER);
+        if (list.isNone()) return CgFilter.NONE;
+        int color = style.get(StylePropertyRegistry.COLOR);
+        if (list != filterList || color != filterColor) {
+            filter = list.toCg(color);
+            filterList = list;
+            filterColor = color;
+        }
+        return filter;
+    }
+
+    private CgFilter filter = CgFilter.NONE;
+    @Nullable
+    private FilterList filterList;
+    private int filterColor;
+
+    /** Where its opacity, filter or mask layer was composited into a surface. @see BoxPainter */
     CgKeptLayer.Placement layerPlacement() {
         if (layerPlacement == null) layerPlacement = new CgKeptLayer.Placement();
         return layerPlacement;
@@ -610,9 +638,10 @@ public final class Box {
     }
 
     /**
-     * Whether this box or anything under it has a {@code backdrop-filter}. Such a box is drawn into the frame, not a
-     * surface of its own, where the filter would have only the box behind it, unless its surface is all that is shown
-     * of it ({@code Surface.Owner.shownAsPicture}).
+     * Whether this box or anything under it filters what is behind this box: a {@code backdrop-filter} not inside a
+     * {@code filter}, which sees only what that filter holds. Such a box is drawn into the frame, not a surface of its
+     * own, where it would have only the box behind it, unless its surface is all that is shown of it
+     * ({@code Surface.Owner.shownAsPicture}).
      */
     public boolean hasBackdrop() {
         return hasBackdrop;

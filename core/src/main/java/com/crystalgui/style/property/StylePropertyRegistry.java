@@ -36,6 +36,8 @@ import com.crystalgui.style.property.visual.border.BorderStyle;
 import com.crystalgui.style.property.visual.text.FontSizeValue;
 import com.crystalgui.style.property.visual.text.FontFamilyValue;
 import com.crystalgui.style.property.visual.text.FontRelativeLengthValue;
+import com.crystalgui.style.property.visual.filter.FilterList;
+import com.crystalgui.style.property.visual.filter.FilterProperty;
 import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.shadow.ShadowListProperty;
@@ -96,6 +98,20 @@ public class StylePropertyRegistry {
     public static final StyleProperty<CgBackdropFilter> BACKDROP_FILTER = create(
             new StyleProperty<>("backdrop-filter", CgBackdropFilter.class, CgBackdropFilter.NONE, BackdropFilterValue::new)
                     .setWriter(BackdropFilterValue::write));
+
+    /**
+     * CSS {@code filter}: what is done to the element itself, everything in it drawn as one picture first. Its own
+     * {@code backdrop-filter} is under it and not filtered, as in Chromium. Anything but {@code none} makes the box a
+     * stacking context, and glass inside it sees nothing behind it.
+     *
+     * <pre>
+     *   .locked { filter: grayscale(1) brightness(0.6); }
+     *   .card   { filter: drop-shadow(0 4px 6px #00000080); }
+     * </pre>
+     *
+     * @see FilterList
+     */
+    public static final StyleProperty<FilterList> FILTER = create(new FilterProperty("filter"));
 
     public static final StyleProperty<CgUiImage> OVERLAY = image("overlay");
     // Geometry longhands for the `overlay` layer, mirroring CSS background-origin / object-fit /
@@ -269,7 +285,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Isolation> ISOLATION = create("isolation", Isolation.class, Isolation.AUTO);
     /**
      * What a compositor may change on the box between frames its document draws: {@code transform} records it under a
-     * spatial node of its own, and {@code transform} or {@code opacity} makes it a stacking context. @see WillChange
+     * spatial node of its own, and that, {@code opacity} or {@code filter} makes it a stacking context. @see WillChange
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final StyleProperty<Set<WillChange>> WILL_CHANGE =

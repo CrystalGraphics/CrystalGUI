@@ -1,13 +1,12 @@
 package com.crystalgui.style.property.visual.shadow;
 
 import com.crystalgraphics.api.paint.CgColor;
+import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
-import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.visual.color.ColorValue;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Reads and writes CSS shadow values for every {@link ShadowGrammar}.
@@ -17,8 +16,8 @@ import java.util.Locale;
  * lengths; the lengths are contiguous; a second colour or a second {@code inset} fails; and whatever a
  * shadow leaves unconsumed fails the whole list.</p>
  *
- * <p>Two deliberate differences, both this engine's conventions rather than CSS's: a bare number is a
- * pixel length, as it is for every length property here, and there is no {@code calc()}.</p>
+ * <p>Two deliberate differences from CSS: a number with no unit is a pixel length except in
+ * {@code drop-shadow()} ({@link ShadowGrammar#bareNumbers}), and there is no {@code calc()}.</p>
  */
 final class ShadowParser {
 
@@ -83,7 +82,7 @@ final class ShadowParser {
 
         Parsed parsed = new Parsed(items.size());
         for (int i = 0; i < items.size(); i++) {
-            List<String> tokens = CssParsingUtil.splitFunctionList(items.get(i).trim());
+            List<String> tokens = CssParsingUtil.splitComponents(items.get(i));
             if (tokens.isEmpty() || !parseSingle(tokens, grammar, parsed, i)) return null;
         }
         return parsed;
@@ -102,12 +101,12 @@ final class ShadowParser {
             if (color == null) color = consumeColor(cursor);
         }
 
-        if (!consumeLength(cursor, false, out, index, X)) return false;
-        if (!consumeLength(cursor, false, out, index, Y)) return false;
+        if (!consumeLength(cursor, grammar, false, out, index, X)) return false;
+        if (!consumeLength(cursor, grammar, false, out, index, Y)) return false;
 
-        boolean blur = consumeLength(cursor, true, out, index, BLUR);
+        boolean blur = consumeLength(cursor, grammar, true, out, index, BLUR);
         if (blur && grammar.insetAndSpread) {
-            consumeLength(cursor, grammar.spreadNonNegative, out, index, SPREAD);
+            consumeLength(cursor, grammar, grammar.spreadNonNegative, out, index, SPREAD);
         }
 
         if (!cursor.atEnd()) {
@@ -153,42 +152,17 @@ final class ShadowParser {
      * {@code ConsumeLength} with a value range: a length is consumed only when it is one and it is in
      * range, so {@code 10px 20px -30px} leaves the negative blur behind and fails as leftover input.
      */
-    private static boolean consumeLength(Cursor cursor, boolean nonNegative, Parsed out, int index, int field) {
+    private static boolean consumeLength(Cursor cursor, ShadowGrammar grammar, boolean nonNegative, Parsed out,
+                                         int index, int field) {
         if (cursor.atEnd()) return false;
-        String token = cursor.peek().toLowerCase(Locale.ROOT);
-        float value;
-        boolean em = false;
-        try {
-            if (token.endsWith("em")) {
-                float multiple = FontRelative.multipleIn(token);
-                if (Float.isNaN(multiple)) return false;
-                value = multiple;
-                em = true;
-            } else if (token.endsWith("px")) {
-                value = Float.parseFloat(token.substring(0, token.length() - 2));
-            } else if (isPlainNumber(token)) {
-                value = Float.parseFloat(token);
-            } else {
-                return false;
-            }
-        } catch (NumberFormatException notALength) {
-            return false;
-        }
-        if (!Float.isFinite(value) || (nonNegative && value < 0f)) return false;
-        out.lengths[index][field] = value;
-        out.em[index][field] = em;
+        CssLength length = CssLength.parse(cursor.peek());
+        if (length == null && grammar.bareNumbers) length = CssLength.parse(cursor.peek() + "px");
+        if (length == null || length.unit() == CssLength.Unit.PERCENT) return false;
+        if (!Float.isFinite(length.value()) || (nonNegative && length.value() < 0f)) return false;
+        out.lengths[index][field] = length.value();
+        out.em[index][field] = length.unit() == CssLength.Unit.EM;
         cursor.advance();
         return true;
-    }
-
-    /** Digits, a sign, a point and an exponent: what {@code Float.parseFloat} reads, minus its hex and NaN forms. */
-    private static boolean isPlainNumber(String token) {
-        if (token.isEmpty()) return false;
-        for (int i = 0; i < token.length(); i++) {
-            char c = token.charAt(i);
-            if (!(Character.isDigit(c) || c == '.' || c == '-' || c == '+' || c == 'e')) return false;
-        }
-        return Character.isDigit(token.charAt(token.length() - 1)) || token.endsWith(".");
     }
 
     private static final class Cursor {

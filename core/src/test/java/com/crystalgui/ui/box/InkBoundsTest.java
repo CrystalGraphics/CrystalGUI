@@ -9,6 +9,8 @@ import org.junit.Test;
 
 import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.filter.FilterList;
+import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import dev.vfyjxf.taffy.style.TaffyPosition;
 import com.crystalgui.ui.dom.UIElement;
@@ -114,6 +116,48 @@ public class InkBoundsTest extends UiDocumentTestBase {
         document.update(W, H);
 
         inkIs(parent, -4f, -4f, 44f, 24f);
+    }
+
+    /**
+     * A {@code filter} reaches past what it filters, which stays the size it was: the layer's bounds are the source's,
+     * and the canvas adds the reach.
+     */
+    @Test
+    public void aFilterReachesPastItsSource() {
+        UIElement parent = new UIElement().layout(l -> l.width(200).height(200).paddingAll(50));
+        UIElement card = new UIElement().layout(l -> l.width(40).height(20));
+        parent.append(card);
+        document.append(parent);
+        card.generalStyle(g -> g.filter(FilterList.parse("drop-shadow(10px 0 2px red)")));
+        document.update(W, H);
+
+        inkIs(card, 50f, 44f, 106f, 76f);
+        assertEquals("its source ends at its border box", 90f, card.box().sourceX1, 0.01f);
+
+        card.generalStyle(g -> g.transform(Transform.rotate((float) (Math.PI / 2))));
+        document.update(W, H);
+        assertEquals("turned, its shadow falls below it: 80 + 6 + 10", 96f, card.box().inkY1(), 0.01f);
+
+        card.generalStyle(g -> g.transform(Transform.IDENTITY).filter(FilterList.NONE));
+        document.update(W, H);
+        inkIs(card, 50f, 50f, 90f, 70f);
+    }
+
+    /** A box clips what it holds before its filter reaches past it; the box around it clips the result. */
+    @Test
+    public void aFilterIsOutsideItsOwnClipAndInsideItsParents() {
+        UIElement parent = new UIElement().layout(l -> l.width(45).height(30));
+        UIElement card = new UIElement().layout(l -> l.width(40).height(20));
+        card.append(new UIElement().layout(l -> l.width(300).height(300)));
+        parent.append(card);
+        document.append(parent);
+        card.generalStyle(g -> g.overflow(Overflow.HIDDEN).filter(FilterList.parse("blur(3px)")));
+        document.update(W, H);
+        inkIs(card, -9f, -9f, 49f, 29f);
+
+        parent.generalStyle(g -> g.overflow(Overflow.HIDDEN));
+        document.update(W, H);
+        inkIs(parent, 0f, 0f, 45f, 30f);
     }
 
     /** A box laid out to nothing paints nothing, which is what lets the painter skip it outright. */

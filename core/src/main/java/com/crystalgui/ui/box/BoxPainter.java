@@ -2,6 +2,7 @@ package com.crystalgui.ui.box;
 
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.api.canvas.CgCanvas;
@@ -253,11 +254,13 @@ public final class BoxPainter {
             // A compositor fading the box needs its effect node even at full opacity.
             boolean fades = !surface && box.animatesOnCompositor();
             boolean group = opacity < 1f || fades;
+            CgFilter filter = box.filter(style);
+            boolean filtered = !filter.isNone();
 
             // AN OPACITY THAT CANNOT SELF-OVERLAP folds into the draw instead of grouping a subtree: Skia's rule, and
             // Flutter's advice to colour a container rather than wrap it in an `Opacity`. Group opacity differs from
             // per-primitive opacity only where two primitives cover the same pixel.
-            if (group && !shaped && !fades && foldsOpacity(box, style, node)) {
+            if (group && !shaped && !fades && !filtered && foldsOpacity(box, style, node)) {
                 CgTrace.add(UiTrace.FRAME, "layers-elided", 1);
                 canvas.opacity(opacity);
                 ctx.beginSegment();
@@ -269,44 +272,80 @@ public final class BoxPainter {
                 return;
             }
 
-            if (!group) {
-                paintOwnBefore(box, style, node, ctx, radii);
-                if (shaped) clipChildren(box, style, ctx, base, asContext);
-                else paintChildren(box, ctx, base, square, asContext);
-                paintOwnAfter(box, style, node, ctx);
+            if (!group && !filtered) {
+                paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
                 return;
             }
 
-            // A GROUP: the subtree composited as one picture at its opacity, over its ink.
-            CgTrace.add(UiTrace.FRAME, "layers-opacity", 1);
+            // A GROUP: the subtree composited as one picture at its opacity and through its filter, over its ink.
+            if (group) CgTrace.add(UiTrace.FRAME, "layers-opacity", 1);
+            if (filtered) CgTrace.add(UiTrace.FRAME, "layers-filter", 1);
             inkThrough(box, base);
             // Who pays the layer, on the blame channel: its kilopixels, by element.
             if (CgTrace.isEnabled(UiTrace.BLAME)) {
-                CgTrace.add(UiTrace.FRAME, "~layer-kpx opacity " + layerLabel(node),
+                CgTrace.add(UiTrace.FRAME, (filtered ? "~layer-kpx filter " : "~layer-kpx opacity ") + layerLabel(node),
                         (long) ((ink[2] - ink[0]) * (ink[3] - ink[1]) / 1000f));
             }
             if (walking != null) {
-                // ITS COMPOSITE lands in the surface at its ink, every walk: its opacity is not in its segments' keys
+                // ITS COMPOSITE lands in the surface at its ink, every walk: neither its opacity nor its filter is in
+                // its segments' keys
                 canvas.save().setTransform(1f, 0f, 0f, 1f, 0f, 0f);
                 box.layerPlacement().place(walking, ink[0], ink[1], ink[2] - ink[0], ink[3] - ink[1]);
                 canvas.restore();
             }
+            // ITS OWN GLASS IS UNDER ITS FILTER, and its opacity fades both: Blink's Filter node is a child of the
+            // Effect node that holds the other two.
+            boolean glass = filtered && backdrop(node, style) != CgBackdropFilter.NONE;
+            if (!group) {
+                if (glass && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, true);
+                paintFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, !glass);
+                return;
+            }
             int fade = fades ? canvas.fader(opacity) : 0;
             pose(canvas, base);
-            try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), box.inkX1() - box.inkX0(),
-                    box.inkY1() - box.inkY0())) {
+            // Drawn at once where nothing comes between the filter and the opacity: the layer adds the filter's reach
+            float x0 = glass ? box.inkX0 : box.sourceX0, y0 = glass ? box.inkY0 : box.sourceY0;
+            float x1 = glass ? box.inkX1 : box.sourceX1, y1 = glass ? box.inkY1 : box.sourceY1;
+            try (CgCanvasLayer layer = canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
                 if (!fades) layer.opacity(opacity);
                 pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
-                paintOwnBefore(box, style, node, ctx, radii);
-                if (shaped) clipChildren(box, style, ctx, base, asContext);
-                else paintChildren(box, ctx, base, square, asContext);
-                // Inside the layer, so the outline fades with the box: CSS puts it in the opacity group.
-                paintOwnAfter(box, style, node, ctx);
+                if (glass) {
+                    if (paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, true);
+                    paintFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, false);
+                } else {
+                    if (filtered) layer.filter(filter);
+                    paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
+                }
             }
             box.noteFadedNode(fade, ctx.frameId());
         } finally {
             canvas.restore();
         }
+    }
+
+    /** {@link #paintContents} as one picture through {@code filter}, its lengths in the box's own space. */
+    private void paintFiltered(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
+                               Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
+        CgCanvas canvas = ctx.canvas();
+        pose(canvas, base);
+        try (CgCanvasLayer layer = canvas.layer(box.sourceX0, box.sourceY0, box.sourceX1 - box.sourceX0,
+                box.sourceY1 - box.sourceY0)) {
+            pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+            layer.filter(filter);
+            paintContents(box, style, ctx, base, radii, shaped, square, asContext, glass);
+        }
+    }
+
+    /**
+     * What the box paints and what it hosts, at its pose, the outline last: CSS puts it in the box's group, so it fades
+     * and filters with the box. {@code glass}: its own glass under them too.
+     */
+    private void paintContents(Box box, ComputedStyle style, CgUiPaintContext ctx, Matrix4f base, Radii radii,
+                               boolean shaped, boolean square, boolean asContext, boolean glass) {
+        paintOwnBefore(box, style, box.node(), ctx, radii, glass);
+        if (shaped) clipChildren(box, style, ctx, base, asContext);
+        else paintChildren(box, ctx, base, square, asContext);
+        paintOwnAfter(box, style, box.node(), ctx);
     }
 
     /** {@link #paintBoxIn}'s transform scratch: set on the canvas at once, never read after a child paints. */
@@ -427,11 +466,15 @@ public final class BoxPainter {
         }
     }
 
-    /** A box's glass, then its own paint under its children as one segment. @see CgUiPaintContext#beginSegment */
-    private void paintOwnBefore(Box box, ComputedStyle style, UIElement node, CgUiPaintContext ctx, Radii radii) {
+    /**
+     * A box's glass where {@code glass}, then its own paint under its children as one segment.
+     * @see CgUiPaintContext#beginSegment
+     */
+    private void paintOwnBefore(Box box, ComputedStyle style, UIElement node, CgUiPaintContext ctx, Radii radii,
+                                boolean glass) {
         int key = keyOf(box, node, ctx, BoxReplay.BEFORE);
         // Outside the segment, which a pass of its own would keep from being replayed
-        if (paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
+        if (glass && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
         if (key == SAME && !checked(box, BoxReplay.BEFORE) && box.replay.replay(BoxReplay.BEFORE, ctx)) {
             place(box, ctx, BoxReplay.BEFORE, false);
             return;
