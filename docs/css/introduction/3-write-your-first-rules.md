@@ -82,8 +82,8 @@ The text is gold now, but the panel that holds it is still invisible. We can't u
 because `bottom`, `words` and the page have the same type, `element`. Instead, we'll use a class from [your
 map](2-put-the-quest-panel-on-the-screen.md#1-copy-the-files-and-open-the-window).
 
-The Java gave the panel the class `panel`. Add this rule at the end of `quest.css`. Save the file now, and after each
-change from here on, unless a step tells you to wait:
+In `QuestPage.java`, `panel.addClass("panel")` gave the panel the class `panel`. Add this rule at the end of
+`quest.css`. Save the file now, and after each change from here on, unless a step tells you to wait:
 
 ```css
 .panel {
@@ -109,7 +109,8 @@ The panel is as wide as the window, because we haven't chosen a width for it yet
 ## 3. Pick out the Accept button
 
 Accepting the quest is the most important choice in this panel, but **Accept** looks like any other button. It's the
-only **Accept** button, so the Java gave it its own id, `accept`. Never use the same id for two elements.
+only **Accept** button, so `accept.setId("accept")` in the Java gave it its own id, `accept`. Never use the same id for
+two elements.
 
 Add a rule for that id at the end of `quest.css`:
 

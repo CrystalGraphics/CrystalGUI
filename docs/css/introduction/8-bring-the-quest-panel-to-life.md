@@ -228,8 +228,9 @@ element with the class bottom, find every element inside it with the class item.
 a lighter brown background."***
 
 Check the spaces carefully. There's no space before `:hover`, because the strip is the element with the state. There's a
-space before `.item`, because the emerald is inside the strip. [Use selectors to choose which elements your CSS
-changes](../core/2-choose-elements-with-selectors.md) shows more ways to combine selectors.
+space before `.item`, because the emerald is inside the strip. In `QuestPage.java`, `bottom.append(item, words, accept)`
+put it there. [Use selectors to choose which elements your CSS changes](../core/2-choose-elements-with-selectors.md)
+shows more ways to combine selectors.
 
 When the mouse is over an element, it's also over every container that the element is inside. So the frame lights up
 even when you point at *Reward*, *Emeralds* or the **Accept** button, because they're all inside the strip.

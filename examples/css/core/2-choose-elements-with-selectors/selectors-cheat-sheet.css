@@ -1,0 +1,506 @@
+/*
+ * CSS SELECTORS CHEAT SHEET
+ *
+ * A selector goes before the {, and chooses which elements a rule changes.
+ *
+ * Each comment says what a selector means, then what it chooses on the quest board from
+ * "Use selectors to choose which elements your CSS changes". It leaves out any elements that
+ * CrystalGUI puts around the page.
+ *
+ * Every rule here draws a red line around what it chooses. To try one, copy it to the end of
+ * quests.css and save. Delete it before you try another.
+ *
+ * Don't add this whole file to your app, or you'll see every rule's red lines at once.
+ *
+ * The quest board:
+ *
+ *   element .board
+ *   ├─ text #heading                 Wolf quests
+ *   ├─ element #quests
+ *   │  ├─ element .panel
+ *   │  │  ├─ text .title             Feed the wolves
+ *   │  │  ├─ element .reward
+ *   │  │  │  ├─ text .amount .new    10
+ *   │  │  │  └─ text                 emeralds
+ *   │  │  └─ button                  Accept
+ *   │  └─ element .panel .new
+ *   │     ├─ text .title             Find the lost wolf
+ *   │     ├─ element .reward
+ *   │     │  ├─ text .amount         5
+ *   │     │  └─ text                 emeralds
+ *   │     └─ button                  Accept
+ *   └─ text                          Come back tomorrow.
+ *
+ * The Java that puts these elements inside each other. The element that you call append(...)
+ * on is the one that directly holds the others. In the first line, it's the board itself:
+ *
+ *   append(heading, quests, new UIText("Come back tomorrow."));
+ *   quests.append(feedPanel, findPanel);
+ *   panel.append(title, reward, new Button("Accept"));       (for each panel)
+ *   reward.append(amount, new UIText("emeralds"));           (for each reward)
+ *
+ * Contents:
+ *   1. The four basic selectors
+ *   2. Nothing in between: the same element
+ *   3. A space: anywhere inside
+ *   4. >: directly inside
+ *   5. Spaces and > with three selectors
+ *   6. A comma: and also
+ *   7. Similar selectors that mean different things
+ *   8. States: only at certain moments
+ *   9. Longer selectors
+ *  10. Your own kinds of elements
+ *  11. Common mistakes, and what CSS can't choose
+ */
+
+
+/* ==== 1. THE FOUR BASIC SELECTORS ======================================================= */
+
+/* Type: every element of one kind. You don't need to add anything else to your Java.
+   Java:  new UIText("Feed the wolves")
+   Board: all eight pieces of text */
+text { outline: 2px solid red; }
+
+/* Type: every button.
+   Java:  new Button("Accept")
+   Board: both Accept buttons */
+button { outline: 2px solid red; }
+
+/* Type: every container that you make with UIElement.
+   Java:  new UIElement(), or a Java class that extends it and has no type of its own
+   Board: the board, #quests, both panels and both rewards */
+element { outline: 2px solid red; }
+
+/* Class: every element with this class. In CSS, put a dot before its name.
+   Java:  title.addClass("title")
+   Board: Feed the wolves and Find the lost wolf */
+.title { outline: 2px solid red; }
+
+/* Java:  panel.addClass("panel")
+   Board: both panels */
+.panel { outline: 2px solid red; }
+
+/* Elements of different types can share a class.
+   Java:  feedAmount.addClass("new") and findPanel.addClass("new")
+   Board: 10, which is text, and the Find the lost wolf panel, which is a container */
+.new { outline: 2px solid red; }
+
+/* Id: the one element with this id. In CSS, put a hash before it.
+   Java:  heading.setId("heading")
+   Board: Wolf quests */
+#heading { outline: 2px solid red; }
+
+/* Java:  quests.setId("quests")
+   Board: the container that holds both panels */
+#quests { outline: 2px solid red; }
+
+/* Every element. You don't need to add anything to your Java.
+   Board: everything */
+* { outline: 2px solid red; }
+
+
+/* ==== 2. NOTHING IN BETWEEN: THE SAME ELEMENT ===========================================
+   With nothing between them, not even a space, they all describe one element.
+   Put the type first. Classes and ids can go in any order.
+
+   Java:  UIText amount = new UIText("10");      its type is text
+          amount.addClass("amount");             so text.amount chooses it */
+
+/* A type and a class: text with the class amount.
+   Board: 10 and 5 */
+text.amount { outline: 2px solid red; }
+
+/* Another type and class: text with the class new.
+   Board: 10 */
+text.new { outline: 2px solid red; }
+
+/* A type and an id: the text with the id heading.
+   Board: Wolf quests */
+text#heading { outline: 2px solid red; }
+
+/* Two classes: elements with both classes.
+   Board: 10 */
+.amount.new { outline: 2px solid red; }
+
+/* The same two classes in the other order. This means the same as .amount.new.
+   Board: 10 */
+.new.amount { outline: 2px solid red; }
+
+/* A class and an id: the element with the id heading, when it also has the class new.
+   Board: nothing, unless Java adds the class new to Wolf quests */
+#heading.new { outline: 2px solid red; }
+
+/* The same class and id in the other order. This means the same as #heading.new.
+   Board: nothing, unless Java adds the class new to Wolf quests */
+.new#heading { outline: 2px solid red; }
+
+/* A type and two classes: text with both classes.
+   Board: 10 */
+text.amount.new { outline: 2px solid red; }
+
+/* A type, an id and a class: the text with the id heading, when it also has the class new.
+   Board: nothing, unless Java adds the class new to Wolf quests */
+text#heading.new { outline: 2px solid red; }
+
+/* As many classes as you like: elements with all three.
+   Board: nothing, because no element has the class popular */
+.panel.new.popular { outline: 2px solid red; }
+
+/* You don't need * here. This means the same as .amount.
+   Board: 10 and 5 */
+*.amount { outline: 2px solid red; }
+
+
+/* ==== 3. A SPACE: ANYWHERE INSIDE =======================================================
+   The rule changes the element on the right. It has to be directly inside the one on the
+   left, or inside another element that's inside it. It doesn't matter how many elements are
+   in between.
+
+   Java:  panel.append(title, reward);
+          reward.append(amount);
+
+   .panel text chooses title AND amount. The amount is inside the reward, and the reward is
+   inside the panel, so the amount is inside the panel too. */
+
+/* ---- The container is chosen by its type ---- */
+
+/* Text anywhere inside an element with the type element.
+   Board: all eight pieces of text */
+element text { outline: 2px solid red; }
+
+/* Elements with the class amount, anywhere inside an element with the type element.
+   Board: 10 and 5 */
+element .amount { outline: 2px solid red; }
+
+/* The element with the id heading, anywhere inside an element with the type element.
+   Board: Wolf quests */
+element #heading { outline: 2px solid red; }
+
+/* Everything inside an element with the type element.
+   Board: every element inside the board */
+element * { outline: 2px solid red; }
+
+/* ---- The container is chosen by its class ---- */
+
+/* Text anywhere inside a panel.
+   Board: the six pieces of text in the panels */
+.panel text { outline: 2px solid red; }
+
+/* Elements with the class amount, anywhere inside a panel.
+   Board: 10 and 5 */
+.panel .amount { outline: 2px solid red; }
+
+/* The element with the id heading, anywhere inside the board.
+   Board: Wolf quests */
+.board #heading { outline: 2px solid red; }
+
+/* Everything inside a panel, but not the panel itself.
+   Board: everything inside both panels */
+.panel * { outline: 2px solid red; }
+
+/* Everything inside a reward, but not the reward itself.
+   Board: 10, 5 and both pieces of text that say emeralds */
+.reward * { outline: 2px solid red; }
+
+/* ---- The container is chosen by its id ---- */
+
+/* Text anywhere inside the element with the id quests.
+   Board: the six pieces of text in the panels */
+#quests text { outline: 2px solid red; }
+
+/* Elements with the class amount, anywhere inside #quests.
+   Board: 10 and 5 */
+#quests .amount { outline: 2px solid red; }
+
+/* The element with the id heading, anywhere inside #quests.
+   Board: nothing, because the heading isn't inside #quests */
+#quests #heading { outline: 2px solid red; }
+
+/* Everything inside #quests, but not #quests itself.
+   Board: both panels, and everything inside them */
+#quests * { outline: 2px solid red; }
+
+/* ---- The container can be any element ---- */
+
+/* Text inside any other element.
+   Board: all eight pieces of text */
+* text { outline: 2px solid red; }
+
+/* Elements with the class amount, inside any other element.
+   Board: 10 and 5 */
+* .amount { outline: 2px solid red; }
+
+/* The element with the id heading, inside any other element.
+   Board: Wolf quests */
+* #heading { outline: 2px solid red; }
+
+/* Every element that's inside another one.
+   Board: every element inside the board */
+* * { outline: 2px solid red; }
+
+
+/* ==== 4. >: DIRECTLY INSIDE =============================================================
+   The rule changes the element on the right. In Java, the one on the left has to append it
+   itself, so there's no other element in between. Spaces around > don't matter: .panel>text
+   means the same as .panel > text.
+
+   Java:  panel.append(title, reward);
+          reward.append(amount);
+
+   .panel > text ONLY chooses title, because the panel appended it. It doesn't choose amount,
+   because the reward appended that. */
+
+/* ---- The container is chosen by its type ---- */
+
+/* Text directly inside an element with the type element.
+   Board: all eight pieces of text */
+element > text { outline: 2px solid red; }
+
+/* Elements with the class amount, directly inside an element with the type element.
+   Board: 10 and 5 */
+element > .amount { outline: 2px solid red; }
+
+/* The element with the id heading, directly inside an element with the type element.
+   Board: Wolf quests */
+element > #heading { outline: 2px solid red; }
+
+/* Everything directly inside an element with the type element.
+   Board: every element inside the board */
+element > * { outline: 2px solid red; }
+
+/* ---- The container is chosen by its class ---- */
+
+/* Text directly inside a panel.
+   Board: both titles */
+.panel > text { outline: 2px solid red; }
+
+/* Text directly inside the board.
+   Board: Wolf quests and Come back tomorrow. */
+.board > text { outline: 2px solid red; }
+
+/* Elements with the class amount, directly inside a panel.
+   Board: nothing, because the amounts are directly inside .reward */
+.panel > .amount { outline: 2px solid red; }
+
+/* The element with the id heading, directly inside the board.
+   Board: Wolf quests */
+.board > #heading { outline: 2px solid red; }
+
+/* Everything directly inside a panel.
+   Board: both titles, both .reward containers and both buttons */
+.panel > * { outline: 2px solid red; }
+
+/* ---- The container is chosen by its id ---- */
+
+/* Text directly inside #quests.
+   Board: nothing, because no text is directly inside #quests */
+#quests > text { outline: 2px solid red; }
+
+/* Elements with the class amount, directly inside #quests.
+   Board: nothing, because the amounts are directly inside .reward */
+#quests > .amount { outline: 2px solid red; }
+
+/* The element with the id heading, directly inside #quests.
+   Board: nothing, because the heading isn't inside #quests */
+#quests > #heading { outline: 2px solid red; }
+
+/* Everything directly inside #quests.
+   Board: both panels */
+#quests > * { outline: 2px solid red; }
+
+/* ---- The container can be any element ---- */
+
+/* Text directly inside any other element.
+   Board: all eight pieces of text */
+* > text { outline: 2px solid red; }
+
+/* Elements with the class amount, directly inside any other element.
+   Board: 10 and 5 */
+* > .amount { outline: 2px solid red; }
+
+/* The element with the id heading, directly inside any other element.
+   Board: Wolf quests */
+* > #heading { outline: 2px solid red; }
+
+/* Every element that's directly inside another one.
+   Board: every element inside the board */
+* > * { outline: 2px solid red; }
+
+
+/* ==== 5. SPACES AND > WITH THREE SELECTORS ==============================================
+   Start at the right-hand end, then move left, one space or > at a time. Each one only
+   describes the two selectors beside it. */
+
+/* Text anywhere inside a panel that's anywhere inside the board.
+   Board: the six pieces of text in the panels */
+.board .panel text { outline: 2px solid red; }
+
+/* Text directly inside a panel that's anywhere inside the board.
+   Board: both titles */
+.board .panel > text { outline: 2px solid red; }
+
+/* Text anywhere inside a panel that's directly inside the board.
+   Board: nothing, because the panels are directly inside #quests, not the board */
+.board > .panel text { outline: 2px solid red; }
+
+/* Text directly inside a panel that's directly inside the board.
+   Board: nothing, because the panels are directly inside #quests, not the board */
+.board > .panel > text { outline: 2px solid red; }
+
+/* Text anywhere inside #quests, which is directly inside the board.
+   Board: the six pieces of text in the panels */
+.board > #quests text { outline: 2px solid red; }
+
+
+/* ==== 6. A COMMA: AND ALSO ==============================================================
+   One rule for several selectors. Each selector is completely separate, so a container
+   before the first one doesn't count for the others. The elements don't have to be inside
+   each other in Java. */
+
+/* The element with the id heading, and also every element with the class title.
+   Board: Wolf quests, Feed the wolves and Find the lost wolf */
+#heading,
+.title { outline: 2px solid red; }
+
+/* Titles inside a new panel, and also EVERY amount.
+   Board: Find the lost wolf, 10 and 5 */
+.panel.new .title, .amount { outline: 2px solid red; }
+
+/* Titles and amounts inside a new panel. The container is in both selectors.
+   Board: Find the lost wolf and 5 */
+.panel.new .title, .panel.new .amount { outline: 2px solid red; }
+
+/* Every button, and also every dropdown. In Java, Dropdown extends Button, but its type is
+   only dropdown, so button doesn't choose it.
+   Board: both Accept buttons */
+button, dropdown { outline: 2px solid red; }
+
+
+/* ==== 7. SIMILAR SELECTORS THAT MEAN DIFFERENT THINGS =================================== */
+
+/* Nothing in between: one element with both classes.
+   Java:  panel.addClass("panel") and findPanel.addClass("new"), for the same panel
+   Board: the Find the lost wolf panel */
+.panel.new { outline: 2px solid red; }
+
+/* A space: an element with the class new, anywhere inside a panel.
+   Java:  panel.append(title, reward, ...) and reward.append(amount, ...)
+   Board: 10, because it's inside the reward, and the reward is inside the panel */
+.panel .new { outline: 2px solid red; }
+
+/* >: an element with the class new, directly inside a panel.
+   Java:  it would need panel.append(amount), but reward.append(amount, ...) puts 10 in the
+          reward instead
+   Board: nothing, because 10 is directly inside .reward */
+.panel > .new { outline: 2px solid red; }
+
+/* A comma: every panel, and also every element with the class new.
+   Board: both panels, and 10 */
+.panel, .new { outline: 2px solid red; }
+
+/* One element with both classes.
+   Board: nothing, because no element has both */
+.reward.new { outline: 2px solid red; }
+
+/* An element with the class new, anywhere inside a reward.
+   Board: 10 */
+.reward .new { outline: 2px solid red; }
+
+
+/* ==== 8. STATES: ONLY AT CERTAIN MOMENTS ================================================
+   You can add a state to any type, class, id or *. These all use :hover, which means "while a
+   player points at it". Don't put a space before the colon. */
+
+/* Board: the Accept button that a player points at */
+button:hover { outline: 2px solid red; }
+
+/* Board: the panel that a player points at, even when they point at something inside it */
+.panel:hover { outline: 2px solid red; }
+
+/* Board: Wolf quests, while a player points at it */
+#heading:hover { outline: 2px solid red; }
+
+/* Board: the element that a player points at, and every container around it */
+*:hover { outline: 2px solid red; }
+
+/* Two classes and a state, all on the same element.
+   Board: the Find the lost wolf panel, while a player points at it */
+.panel.new:hover { outline: 2px solid red; }
+
+/* A state on the container: the panel has the state, but the rule changes its text.
+   Board: the text in a panel, while a player points at that panel */
+.panel:hover text { outline: 2px solid red; }
+
+
+/* ==== 9. LONGER SELECTORS ===============================================================
+   These mix everything above. Short selectors are easier to read, so only make one longer
+   when you need to. */
+
+/* Buttons anywhere inside a new panel.
+   Board: the Accept button in Find the lost wolf */
+.panel.new button { outline: 2px solid red; }
+
+/* Text anywhere inside a reward that's directly inside a new panel.
+   Board: 5, and the emeralds beside it */
+.panel.new > .reward text { outline: 2px solid red; }
+
+/* New panels directly inside the element with the id quests.
+   Board: the Find the lost wolf panel */
+#quests > .panel.new { outline: 2px solid red; }
+
+/* Text with the class amount, directly inside a reward. The reward is directly inside a new
+   panel, and the panel is anywhere inside #quests.
+   Board: 5 */
+#quests .panel.new > .reward > text.amount { outline: 2px solid red; }
+
+/* Text with the class amount, anywhere inside a new panel, and also the element with the id
+   heading.
+   Board: 5 and Wolf quests */
+.panel.new text.amount, #heading { outline: 2px solid red; }
+
+
+/* ==== 10. YOUR OWN KINDS OF ELEMENTS ====================================================
+   The quest board doesn't have either of these, so they don't choose anything on it. */
+
+/* A class that your own Java class adds to every element it makes.
+   Java:  addClass("quest-panel") in the constructor */
+.quest-panel { outline: 2px solid red; }
+
+/* A type of its own for your Java class. Start the type with your mod's id.
+   Java:  public static final Name NAME = Name.of("mymod-quest-panel");
+          then super(NAME) in the constructor */
+mymod-quest-panel { outline: 2px solid red; }
+
+
+/* ==== 11. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
+   There aren't any rules to try here.
+
+   Common mistakes:
+
+   .Title            isn't the same as .title. Capital letters have to match your Java exactly.
+   textbutton        is one type called textbutton, not two types. An element only has one type.
+   .paneltext        is one class called paneltext. For text inside a panel, put a space
+                     between them: .panel text
+   .newtext          is one class called newtext. Put the type first: text.new
+   .reward*          means the same as .reward. For everything inside it, put a space
+                     before the *: .reward *
+   #heading .title   looks for titles inside the heading. For the heading and also the titles,
+                     use a comma: #heading, .title
+   addClass(".title")
+                     shouldn't have the dot. In Java, write addClass("title").
+   addClass("title new")
+                     makes one class with a space in its name, and CSS can't choose it. Add each
+                     class separately.
+
+   What CSS can't choose:
+
+   The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
+   but ::part() can. The guide to ::part() explains how.
+
+   A type with a colon in its name. At the moment, CSS can't choose the type from
+   Name.of("mymod", "quest"). Use a class, or a type with only one name, such as
+   Name.of("mymod-quest").
+
+   An element by its position, such as the first or last panel, by what's beside it, or by
+   leaving others out. CrystalGUI can't do these at the moment. Add a class to the element in
+   Java instead. */
