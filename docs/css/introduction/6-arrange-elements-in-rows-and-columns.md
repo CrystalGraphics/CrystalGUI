@@ -130,8 +130,9 @@ different directions:
 - `flex-grow` works **along** the row, from left to right. It goes on the child that should get wider. With `1`, `words`
   grows until it fills the empty space, and that pushes the button to the right. The other children don't grow.
 
-In a column, *along* means top to bottom, and *across* means left to right. That's all we need for this row.
-[Arrange elements in rows and columns](../layout/rows-and-columns.md) shows more ways to arrange rows and columns.
+In a column, *along* means top to bottom, and *across* means left to right. That's all we need for this row. [Use
+flexbox to arrange elements in rows and columns](../layout/arrange-rows-and-columns-with-flexbox.md) shows more ways to
+arrange rows and columns.
 
 **You should see:** the emerald stays on the left, with *Reward* and *Emeralds* beside it. The button moves to the
 right, and stops where the panel's padding starts. There's space between all three, and their middles are level.

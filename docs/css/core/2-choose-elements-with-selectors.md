@@ -1,7 +1,7 @@
 ---
 title: Use selectors to choose which elements your CSS changes
 description: Learn every kind of selector and every way to combine them, with the Java beside the CSS, by styling a quest board.
-sidebar_position: 4
+sidebar_position: 2
 kind: lesson
 ---
 
@@ -346,7 +346,7 @@ text {
 There are two rules for `.title`. That's fine, because they set different properties, so every title gets both.
 
 **Do you already have an app?** Show this page in it, and connect `quests.css`.
-[Add a stylesheet and see changes live](add-a-stylesheet.md) explains how. If you don't have one yet, these files make
+[Add a stylesheet and see changes live](1-add-a-stylesheet.md) explains how. If you don't have one yet, these files make
 one:
 
 <details>
@@ -856,11 +856,11 @@ a list. You can make them as long as you like, but a short one is clearer:
 | `.panel.new text.amount, #heading` | text with the class `amount` anywhere inside a new panel, and also the element with the id `heading` | *5* and *Wolf quests* |
 
 You can add a **state**, such as `:hover`, to any type, class, id or `*`.
-[Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
+[Use states to style elements when they're hovered, pressed or disabled](4-style-hovered-pressed-and-disabled-states.md)
 explains them all.
 
 If two rules set the same property on the same element,
-[Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
+[Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
 decides which one is more specific, and what happens if neither is.
 
 ### What CSS calls them
@@ -977,9 +977,9 @@ to change them back. You don't need any new CSS, because the panel now has the c
 ## What a selector can't choose
 
 - **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
-  **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it.
-  [Use ::part() to style the parts of an element, such as a slider's handle](style-element-parts-with-part.md) shows how
-  to change it.
+  **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. [Use ::part()
+  to style the parts of an element, such as a slider's handle](6-style-element-parts-with-part.md) shows how to change
+  it.
 - **An element by its position,** such as the first or last panel. CrystalGUI can't do this at the moment. Instead, add
   a class to that element in Java, as `QuestBoard` does with `new`.
 - **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
@@ -1241,6 +1241,7 @@ com.example.mymod.MyPlugin
 
 ## Next
 
-You can choose any element you make, but your rules change it all the time. Next,
-[Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
-shows how to make a rule work only at certain moments, like the porch light that's only on while it's dark.
+You can choose any element you make. But two rules can choose the same element and disagree about how it looks, like the
+decorator with red paint **and** white paint for the front door. Next,
+[Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) shows how CSS chooses
+between them, and what to do when the wrong rule wins.

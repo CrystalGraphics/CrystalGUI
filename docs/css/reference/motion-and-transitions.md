@@ -128,7 +128,8 @@ its new value all at once, halfway through the change. Some functions with diffe
 Each distance in `translate` also has to use the same unit before and after the change. A distance that you leave out,
 or write as `0` with no unit, counts as `0px`.
 
-**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 ## transform-origin
 
@@ -176,7 +177,8 @@ and how far down. You can't set only one direction, because CrystalGUI's names f
 if it uses the same unit before and after the change. If it doesn't, only that direction switches all at once, halfway
 through the change
 
-**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 ## transition
 
@@ -342,4 +344,5 @@ same.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no
 
-**Used in:** [Fade, move, turn and scale elements](../styling/fade-move-and-turn.md)
+**Used in:** [Use opacity and transforms to fade, move, turn and scale
+elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)

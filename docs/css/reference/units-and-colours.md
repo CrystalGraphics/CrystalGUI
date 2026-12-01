@@ -29,7 +29,7 @@ examples, `.panel` is an element that holds other elements, and `.title` is some
 
 To set several properties in one line, such as the padding on all four sides, see
 [Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
-[Use CSS variables to reuse colours and sizes](../styling/reuse-colours-and-sizes-with-variables.md).
+[Use CSS variables to reuse colours and sizes](../core/5-reuse-colours-and-sizes-with-variables.md).
 
 ## Lengths
 
@@ -144,10 +144,11 @@ units. A plain **number** doesn't have a unit.
 | `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `1fr` |
 
 - **Angles** are used in [`transform`](motion-and-transitions.md#transform),
-  [gradients](backgrounds-and-images.md#background-image), and `hue-rotate()` in [`filter`](filters-and-effects.md#filter)
-  and [`backdrop-filter`](filters-and-effects.md#backdrop-filter). In `rotate()`, a positive angle turns the element
-  clockwise, and a negative angle turns it anticlockwise. **Every angle except `0` needs a unit.** The only exception is
-  `hue-rotate()` in `backdrop-filter`, where an angle without a unit is in degrees.
+  [gradients](backgrounds-and-images.md#background-image), and `hue-rotate()` in
+  [`filter`](filters-and-effects.md#filter) and [`backdrop-filter`](filters-and-effects.md#backdrop-filter). In
+  `rotate()`, a positive angle turns the element clockwise, and a negative angle turns it anticlockwise. **Every angle
+  except `0` needs a unit.** The only exception is `hue-rotate()` in `backdrop-filter`, where an angle without a unit is
+  in degrees.
 - **Times** are used in [`transition`](motion-and-transitions.md#transition). **There, they always need a unit, even for
   `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
 - **Three properties set a time without using these units.** In

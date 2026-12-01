@@ -132,8 +132,9 @@ Here are the same four parts on your panel, each in its own colour:
 ![The quest panel with its four parts coloured and labelled. The contents, which are the text, the emerald and the button, are in the middle. Padding goes around them, then the thin border, then the margin outside the border](../img/introduction/5-make-room-around-elements/four-parts.webp)
 
 Padding and margin both add space. If you mix them up, look for the border line between them. **Padding is inside the
-line, and margin is outside it.** [Add space around and between elements](../layout/add-space.md) shows how to use a
-different amount of padding or margin on each side.
+line, and margin is outside it.** [Use padding, margins and gaps to add
+space](../layout/add-space-with-padding-margins-and-gaps.md) shows how to use a different amount of padding or margin on
+each side.
 
 **You should see:** there's now `24px` of space between the panel and the title bar above it, and `24px` between the
 panel and the left edge of the window. You can see the window's background in that space.
