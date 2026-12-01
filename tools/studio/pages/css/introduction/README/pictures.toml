@@ -1,0 +1,24 @@
+# The pictures in docs/css/introduction/README.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/README
+#
+# They're the panel before the first lesson's CSS, and after the last lesson's.
+
+page = "docs/css/introduction/README.md"
+images = "docs/css/img/introduction/README"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[[picture]]
+name = "before-css"
+css_file = "examples/css-introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+[[picture]]
+name = "after-css"
+css_file = "examples/css-introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"

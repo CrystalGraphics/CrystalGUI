@@ -1,12 +1,12 @@
 """Checks what a page says against the real game: its colours, its sizes, its pixels and its log.
 
-`studio.py prove css/introduction` plays `pages/css/introduction/proof.py`. A proof lists its shots, and they're all taken in
+`studio.py prove <page>` plays `pages/<page>/proof.py`. A proof lists its shots, and they're all taken in
 one game. Then it says what has to be true of them. It never changes a picture.
 
     def shots(p):
-        p.shot("rest", p.css(19))
-        p.shot("hover", p.css(19), do=[["point", "#accept"]])
-        p.shot("misspelled", p.css(19).replace(":hover", ":hovr"), warns="Dropping the rule for '#accept")
+        p.shot("rest", p.css(1))
+        p.shot("hover", p.css(1), do=[["point", "#accept"]])
+        p.shot("misspelled", p.css(1).replace(":hover", ":hovr"), warns="Dropping the rule for '#accept")
 
     def claims(p):
         p.is_colour("hover", "#accept", "#f0c865", "pointing at the button makes it lighter")
@@ -22,6 +22,7 @@ import importlib.util
 import numpy as np
 
 import compose
+from lesson import PageError
 
 
 class Proof:
@@ -38,9 +39,20 @@ class Proof:
         """A lesson's whole stylesheet, as it is after a step."""
         return self.page.lesson.css(step)
 
+    def finished(self):
+        """A lesson's whole stylesheet, as it is after its last step."""
+        return self.css(max(self.page.lesson.steps))
+
     def answer(self, name=""):
-        """A lesson's finished stylesheet, then the rules in one of its answers."""
-        return self.page.lesson.answer(max(self.page.lesson.steps), name)
+        """A lesson's finished stylesheet, with the rules in one of its answers."""
+        return self.page.lesson.answer(name)
+
+    def asked(self, selector):
+        """A rule that a lesson's Try it yourself shows before its answers, such as one readers have to explain."""
+        found = [text for name, text in self.page.lesson.asked() if name == selector]
+        if len(found) != 1:
+            raise PageError(f"Try it yourself shows {len(found)} rules for {selector}, not one")
+        return found[0] + "\n"
 
     def section(self, heading=""):
         """A task page's whole example, with a variation's CSS put into it."""
@@ -104,6 +116,13 @@ class Proof:
         place, pixels = self.place(shot, element), self.picture(shot, frame)
         pixel = pixels[round(place["y"] + place["height"] * down), round(place["x"] + place["width"] * across)]
         return "#%02x%02x%02x" % tuple(int(value) for value in pixel)
+
+    def has_colour(self, shot, element, colour, frame=None):
+        """Whether any pixel of an element is exactly this colour, such as the middle of a thick letter."""
+        place, pixels = self.place(shot, element), self.picture(shot, frame)
+        left, top = round(place["x"]), round(place["y"])
+        part = pixels[top:round(top + place["height"]), left:round(left + place["width"])]
+        return bool(np.all(part == [int(colour[i:i + 2], 16) for i in (1, 3, 5)], axis=2).any())
 
     def changed(self, a, b, frame=None, inside=None):
         """How many pixels differ between two shots, or None if either is missing or they aren't the same size. `inside` is

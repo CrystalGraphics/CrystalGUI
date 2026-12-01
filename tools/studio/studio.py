@@ -1,10 +1,10 @@
 """The docs' picture studio. One game takes every picture on a page, and this makes them and checks them.
 
-    python tools/studio/studio.py take css/introduction            # every picture on a page
-    python tools/studio/studio.py take css/introduction --only gap # only some, by name
+    python tools/studio/studio.py take css/styling/frosted-glass   # every picture on a page
+    python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some, by name
     python tools/studio/studio.py check                            # what's missing, out of date or damaged; no game
-    python tools/studio/studio.py prove css/introduction           # what a page says, checked in the game
-    python tools/studio/studio.py preview css/introduction         # the page as a reader sees it; no game
+    python tools/studio/studio.py prove css/styling/frosted-glass  # what a page says, checked in the game
+    python tools/studio/studio.py preview css/styling/frosted-glass   # the page as a reader sees it; no game
     python tools/studio/studio.py scene rotunda                    # a scene's own pictures, after changing it
     python tools/studio/studio.py start | stop | list
 
@@ -33,7 +33,7 @@ import cursor
 import preview
 import prove
 import scenes
-from lesson import FENCE, Guide, Lesson, PageError, quoted
+from lesson import FENCE, Guide, Lesson, PageError, SeriesLesson, quoted, read
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -79,7 +79,9 @@ class Page:
         self.text = self.page.read_text(encoding="utf-8").replace("\r\n", "\n")
         self.examples = self.list.get("examples", [])
         self.defaults = self.list.get("defaults", {})
-        self.lesson = Lesson(self.text, self.list["lesson"]) if "lesson" in self.list else None
+        settings = self.list.get("lesson")
+        self.lesson = (None if not settings else SeriesLesson(self.text, settings, ROOT) if "mod" in settings
+                       else Lesson(self.text, settings))
         self.guide = Guide(self.text, self.list["guide"]) if "guide" in self.list else None
         # What stays the same in a comparison's panels, which readers need too
         self.setups = self.list.get("setups", {})
@@ -141,7 +143,7 @@ class Page:
             if "stage" in shot:
                 shot["stage"] = stage(shot["stage"])
                 shot.pop("app", None)
-            if "measure" in picture:
+            if measured(picture):
                 shot["measure"] = measured(picture)
             out.append(shot)
         return out
@@ -151,11 +153,13 @@ class Page:
         css = None
         if "step" in picture:
             css = self.lesson.css(picture["step"])
+        if "css_file" in picture:
+            css = read(ROOT / picture["css_file"])
         section = {**picture, **panel}.get("section")
         if section is not None:
             css = self.guide.css(section)
         if picture.get("answer"):
-            css = self.lesson.answer(max(self.lesson.steps), "" if picture["answer"] is True else picture["answer"])
+            css = self.lesson.answer("" if picture["answer"] is True else picture["answer"])
         if "css" in picture:
             css = picture["css"]
         if picture.get("setup"):
@@ -180,7 +184,7 @@ class Page:
         files += [p for p in ASSETS.rglob("*") if p.is_file() and f":textures/{p.name}" in shots]
         if "blocks" in scene(self.list):
             files += [p for p in STILL.rglob("*") if p.is_file()]
-        own = self.list["lesson"]["finished"] if self.lesson else self.list["guide"]["sheet"] if self.guide else ""
+        own = (self.lesson or self.guide).settings["sheet"] if self.lesson or self.guide else ""
         for example in self.examples:
             # The page's own sheet is in the shot, so the example's copy doesn't decide how it looks
             files += [p for p in (ROOT / "examples" / example / "src/main").rglob("*")
@@ -192,7 +196,7 @@ class Page:
         return digest.hexdigest()[:16]
 
 
-NOT_SHOT = {"name", "panel", "css", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
+NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor"}
 
 

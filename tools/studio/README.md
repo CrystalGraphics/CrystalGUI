@@ -10,7 +10,7 @@ stylesheet doesn't need a restart.
 always take the same pictures again, or go back to an older version:
 
 ```text
-pages/css/introduction/
+pages/css/styling/frosted-glass/
     pictures.toml         what each picture shows, and how it's taken
     pictures.lock.json    what each saved picture was made from
     proof.py              what the page says, tested in the game
@@ -18,11 +18,22 @@ pages/css/introduction/
 
 | Page | Its folder |
 |---|---|
-| Introduction to CSS | [`pages/css/introduction/`](pages/css/introduction/) |
+| Introduction to CSS, the first of nine pages | [`pages/css/introduction/README/`](pages/css/introduction/README/) |
+| Put the quest panel on the screen | [`pages/css/introduction/put-the-quest-panel-on-the-screen/`](pages/css/introduction/put-the-quest-panel-on-the-screen/) |
+| Write your first rules | [`pages/css/introduction/write-your-first-rules/`](pages/css/introduction/write-your-first-rules/) |
+| Choose colours and sizes | [`pages/css/introduction/choose-colours-and-sizes/`](pages/css/introduction/choose-colours-and-sizes/) |
+| Make room around elements | [`pages/css/introduction/make-room-around-elements/`](pages/css/introduction/make-room-around-elements/) |
+| Arrange elements in rows and columns | [`pages/css/introduction/arrange-elements-in-rows-and-columns/`](pages/css/introduction/arrange-elements-in-rows-and-columns/) |
+| Make your rules work together | [`pages/css/introduction/make-your-rules-work-together/`](pages/css/introduction/make-your-rules-work-together/) |
+| Bring the quest panel to life | [`pages/css/introduction/bring-the-quest-panel-to-life/`](pages/css/introduction/bring-the-quest-panel-to-life/) |
+| Finish the quest panel, then make it yours | [`pages/css/introduction/finish-the-quest-panel/`](pages/css/introduction/finish-the-quest-panel/) |
 | Make frosted glass | [`pages/css/styling/frosted-glass/`](pages/css/styling/frosted-glass/) |
 | Effects and movement | [`pages/css/reference/effects-and-movement/`](pages/css/reference/effects-and-movement/) |
 
 Add each new page to this table. `studio.py list` shows every page that has a folder.
+
+**Each picture belongs to one page, but other pages can show it.** For example, a lesson's first *before* picture is the
+last lesson's result. The Introduction has a folder of pictures for each page.
 
 **Each run is for one page, in a game with only that page's examples.** Another page's examples would change its pictures.
 For example, their apps would be in its launcher. If the studio is already open for another page, the run stops, and
@@ -31,11 +42,11 @@ leaves that game alone. Each page has its own contact sheet too, `build/studio/s
 ## Run it
 
 ```bash
-python tools/studio/studio.py take css/introduction              # every picture on that page
-python tools/studio/studio.py take css/introduction --only gap   # only some of them
+python tools/studio/studio.py take css/styling/frosted-glass     # every picture on that page
+python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some of them
 python tools/studio/studio.py check                              # what's missing, out of date or damaged; opens no game
-python tools/studio/studio.py prove css/introduction             # checks what a page says, in the game
-python tools/studio/studio.py preview css/introduction           # the page as a reader sees it; opens no game
+python tools/studio/studio.py prove css/styling/frosted-glass    # checks what a page says, in the game
+python tools/studio/studio.py preview css/styling/frosted-glass  # the page as a reader sees it; opens no game
 python tools/studio/studio.py scene rotunda                      # takes a scene's own pictures again
 python tools/studio/studio.py stop                               # closes one that was left open
 ```
@@ -92,9 +103,10 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `setup = "card"` | adds that rule from the list's `[setups]`. It's the same in every panel, and readers need it, so **the page has to show it exactly** |
 | `section = "Put glass on a panel"` | in a task page, its whole example's stylesheet with that section's CSS put in. `""` is only the whole example |
 | `presents = "screen"` | opens the app as a game screen, like Minecraft's inventory. There's no window, so use `crop = "screen"` or a part of the screen. Elements inside it can't be pointed at or measured |
-| `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page |
+| `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page. `0` is before step 1 |
+| `css_file = "examples/…/quest.css"` | a whole stylesheet from the repository, such as another lesson's |
 | `change = [["0.2s", "2s"]]` | changes that text in the picture's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once |
-| `answer = true` | in a lesson, the finished stylesheet plus the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
+| `answer = true` | in a lesson, the finished stylesheet with the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
 | `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
@@ -198,8 +210,36 @@ Both can have an exact spot too, such as `["glide", ".card", 90, 30, 0.5]`. Use 
 
 With a `[lesson]` section, the studio builds the stylesheet after each step from the page's own CSS blocks. The shot list
 never has a copy of it. Each block has to show the whole of every rule it changes. New rules go at the end, unless
-`place` says which rule they go before. `remove` lists the rules that each step deletes. **If the steps don't add up to
-the finished stylesheet exactly, or the example's files don't match the page's finished files, no pictures are taken.**
+`place` says which rule they go before. `remove` lists the rules that each step deletes. Steps can be `## 1. …` or
+`### 1. …`. **If the steps don't add up to the finished stylesheet exactly, or the example's files don't match the page's
+finished files, no pictures are taken.**
+
+```toml
+[lesson]
+start = "/* My styles */"       # the stylesheet before step 1
+sheet = "src/main/resources/assets/mymod/ui/styles/mymod.css"
+```
+
+**In a series, each lesson starts from the last one's whole mod, and has a whole mod of its own.** There are no finished
+files on the page. Instead, `mod` and `after` say where those two mods are:
+
+```toml
+[lesson]
+mod = "examples/css-introduction/4-choose-colours-and-sizes"
+after = "examples/css-introduction/3-write-your-first-rules"    # the first lesson doesn't have this
+answers = "examples/css-introduction/try-it-yourself/4-choose-colours-and-sizes"    # if its answer has CSS
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+```
+
+**No pictures are taken unless all of these match exactly:**
+
+- **The stylesheet** that `after`'s stylesheet and this lesson's steps make, and the one in `mod`.
+- **The answer's stylesheet**, in `answers`, and what the page's answer makes. The answer's rules replace rules that are
+  already there, and new ones go at the end. `tried` lists any rules that readers also have to add first. With
+  `answers_at_end = true`, every answer's rules go at the end, below a comment with its name, and each answer has its own
+  folder.
+- **The rest of the example's files**, which is what the game runs, and `mod`'s. With `last = true`, the stylesheets have
+  to match too. The first lesson's page also has to show all the example's files whole.
 
 ## How a task page's CSS works
 
@@ -248,9 +288,9 @@ Make `pages/<page>/proof.py`. Its shots are all taken in one game, and it never 
 
 ```python
 def shots(p):
-    p.shot("rest", p.css(19), measure=["#accept"])
-    p.shot("hover", p.css(19), [["point", "#accept"]], measure=["#accept"])
-    p.shot("misspelled", p.swap(p.css(19), "#accept:hover", "#accept:hovr"), [["point", "#accept"]],
+    p.shot("rest", p.css(1), measure=["#accept"])
+    p.shot("hover", p.css(1), [["point", "#accept"]], measure=["#accept"])
+    p.shot("misspelled", p.swap(p.css(1), "#accept:hover", "#accept:hovr"), [["point", "#accept"]],
            warns="Dropping the rule for '#accept")
 
 
@@ -260,7 +300,8 @@ def claims(p):
     p.same("misspelled", "rest", "a misspelled state drops only its own rule")
 ```
 
-- **Read the CSS from the page**, with `p.css`, `p.answer` and `p.swap`, so the proof tests what readers copy.
+- **Read the CSS from the page**, with `p.css`, `p.finished`, `p.answer`, `p.asked` and `p.swap`, so the proof tests
+  what readers copy. `p.asked` is a rule from *Try it yourself*, before its answers.
 - **A shot has to pass, with no warnings.** With `warns`, it has to fail, and say that text.
 - **`measure` lists the elements whose colours and sizes you need.** `p.size` gives a size in CSS pixels, and `p.colour` one
   pixel of an element, or of one frame of a `clip`.
@@ -269,7 +310,7 @@ def claims(p):
 - **Test each mistake the page warns about**, by making it. That's how wrong hints are found.
 - **Make sure a new claim can fail**, by making it wrong once.
 
-[The Introduction's](pages/css/introduction/proof.py) is a whole example. **`prove studio` tests the studio itself**, with
+[*Bring the quest panel to life*](pages/css/introduction/bring-the-quest-panel-to-life/proof.py) has a whole example. **`prove studio` tests the studio itself**, with
 [`self_test.py`](self_test.py): it
 breaks each check on purpose, and each one has to catch it. Run it after changing the studio. Some of its checks wait for
 a time limit, so it's slower.

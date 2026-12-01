@@ -32,7 +32,7 @@ Minecraft's inventory instead of in a window, and [glass works there too](#put-t
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **The basics of CSS.** You'll use rules, classes, hex colours and padding. If any of those are new,
-  [Introduction to CSS](../introduction.md) covers them.
+  [Introduction to CSS](../introduction/README.md) covers them.
 
 ## The whole example
 

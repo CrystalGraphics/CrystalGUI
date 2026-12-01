@@ -11,7 +11,7 @@ from PIL import Image
 import compose
 
 # Whose app and scene these use
-PAGE = "css/introduction"
+PAGE = "css/introduction/finish-the-quest-panel"
 
 WALL = "10 -60 -14 -10 -40 -14"
 OVER, AWAY, TAB = ["point", "#accept"], ["away"], ["key", "tab"]
@@ -22,7 +22,7 @@ FAILS = {}
 
 
 def shots(p):
-    css = p.css(max(p.page.lesson.steps))
+    css = p.finished()
 
     def add(name, extra="", fails="", **more):
         if fails:

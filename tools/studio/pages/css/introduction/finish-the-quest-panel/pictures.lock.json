@@ -1,0 +1,56 @@
+{
+ "design-frozen": {
+  "inputs": "bcbc33e424790979",
+  "file": "a820a8a5f1169d99"
+ },
+ "design-frozen-focused": {
+  "inputs": "3524ee9f7cd4edee",
+  "file": "0cb325121ebdc3b5"
+ },
+ "design-frozen-hovered": {
+  "inputs": "6d5a1bfda3cac66a",
+  "file": "46880462811f8da9",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-frozen-pressed": {
+  "inputs": "1eb2eced0cf6d931",
+  "file": "fa9cb6fee96ef512",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-nether": {
+  "inputs": "f74cfa9b20f31783",
+  "file": "69412d4402d5bd05"
+ },
+ "design-nether-focused": {
+  "inputs": "aa0faea416e52bd3",
+  "file": "b68418313dd479c1"
+ },
+ "design-nether-hovered": {
+  "inputs": "9cc27b14f5a1d11d",
+  "file": "2222e09605ac5ebe",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-nether-pressed": {
+  "inputs": "585deeb25ce04076",
+  "file": "40fd1d8b7ca3617a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-royal": {
+  "inputs": "958a8eca831dd331",
+  "file": "33ed04ced24c1702"
+ },
+ "design-royal-focused": {
+  "inputs": "99a331ba43bb3add",
+  "file": "1aafc82720f52692"
+ },
+ "design-royal-hovered": {
+  "inputs": "c927de4422082e69",
+  "file": "1fdd9cb88a8f4d29",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-royal-pressed": {
+  "inputs": "659a75251816233b",
+  "file": "7382304f34da9d7d",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}
