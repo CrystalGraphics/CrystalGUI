@@ -23,13 +23,10 @@
   "inputs": "6d6749eeb6246d5e",
   "file": "2dc0b831bd63c001"
  },
- "button-halfway": {
-  "inputs": "ae50b760df9b6240",
-  "file": "f9782e40088d5331"
- },
  "button-hovered": {
-  "inputs": "3a615f13c91da0db",
-  "file": "72868673933dd29f"
+  "inputs": "1c9661dcaf0d989c",
+  "file": "7dc1a49686606a3b",
+  "cursor": "40b74ba2c589d5ac"
  },
  "button-not-hovered": {
   "inputs": "418b434298f65efa",
@@ -40,8 +37,14 @@
   "file": "96541b5e200eb8fe"
  },
  "button-pressed": {
-  "inputs": "35314be7c2f606d2",
-  "file": "a11067440d810e9f"
+  "inputs": "b64c68c0721003a8",
+  "file": "b5611fd54c1e4612",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "button-transition": {
+  "inputs": "28ddeb1c9f774f0f",
+  "file": "562ab7a1522be377",
+  "cursor": "40b74ba2c589d5ac"
  },
  "centred-panel": {
   "inputs": "cd3d9c3f45c5e35b",
@@ -60,12 +63,14 @@
   "file": "0cb325121ebdc3b5"
  },
  "design-frozen-hovered": {
-  "inputs": "14988a587c20635c",
-  "file": "2ef241757ab313e2"
+  "inputs": "76da1c243174680b",
+  "file": "46880462811f8da9",
+  "cursor": "40b74ba2c589d5ac"
  },
  "design-frozen-pressed": {
-  "inputs": "bb5f9f6e84ad4c0e",
-  "file": "80ae08dc982a3bc3"
+  "inputs": "a55f12a913d0b4db",
+  "file": "fa9cb6fee96ef512",
+  "cursor": "40b74ba2c589d5ac"
  },
  "design-nether": {
   "inputs": "bfab3d3b7b59af5b",
@@ -76,12 +81,14 @@
   "file": "b68418313dd479c1"
  },
  "design-nether-hovered": {
-  "inputs": "d75407eefb1fa525",
-  "file": "0dde7d717b071144"
+  "inputs": "17b75e6badfc5863",
+  "file": "2222e09605ac5ebe",
+  "cursor": "40b74ba2c589d5ac"
  },
  "design-nether-pressed": {
-  "inputs": "6c9ff563508719cf",
-  "file": "9037f224f36cca7b"
+  "inputs": "b2925f7c59f77993",
+  "file": "40fd1d8b7ca3617a",
+  "cursor": "40b74ba2c589d5ac"
  },
  "design-royal": {
   "inputs": "72106c67952a3e93",
@@ -92,12 +99,14 @@
   "file": "1aafc82720f52692"
  },
  "design-royal-hovered": {
-  "inputs": "cb7142d48590344a",
-  "file": "d74f34d51055b6cd"
+  "inputs": "6057b98c18e3380f",
+  "file": "1fdd9cb88a8f4d29",
+  "cursor": "40b74ba2c589d5ac"
  },
  "design-royal-pressed": {
-  "inputs": "a0713e9e933f019e",
-  "file": "d2dcaeabcd6dd565"
+  "inputs": "e5973391e4cf05dd",
+  "file": "7382304f34da9d7d",
+  "cursor": "40b74ba2c589d5ac"
  },
  "four-parts": {
   "inputs": "c15271c0f5741b2e",
@@ -165,11 +174,13 @@
  },
  "start-menu": {
   "inputs": "16a4f524cbf5256f",
-  "file": "7c5113c4ec0f4cc2"
+  "file": "c5b87c901c6cda60",
+  "cursor": "40b74ba2c589d5ac"
  },
  "strip-hovered": {
-  "inputs": "70d201b08be361b5",
-  "file": "54ec23eaab60b825"
+  "inputs": "91c9fa73154cc396",
+  "file": "b7e0b670a3f98e3d",
+  "cursor": "40b74ba2c589d5ac"
  },
  "strip-not-hovered": {
   "inputs": "ae11435b7c0bba1a",

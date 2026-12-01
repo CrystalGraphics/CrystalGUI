@@ -2,6 +2,8 @@
 from lesson import rules
 
 OVER, AWAY, TAB = ["point", "#accept"], ["away"], ["key", "tab"]
+# In the strip, but not over the button
+BESIDE = ["point", ".bottom", 190, 44]
 # An empty part of the window, so the window gets the key presses
 EMPTY = ["click", "window", 20, 340]
 REACH = [EMPTY, AWAY, TAB]
@@ -41,10 +43,13 @@ def shots(p):
     strip(p, "misspelled-hover", p.swap(p.css(19), "#accept:hover", "#accept:hovr"), [OVER], warns="Dropping the rule for '#accept")
 
     # 20: transition
-    slow, line = p.swap(p.css(20), "0.2s", "2s"), "    transition: background 2s ease-out;\n"
+    slow, line = p.swap(p.css(20), "0.2s", "1s"), "    transition: background 1s ease-out;\n"
     only_hover = p.swap(p.swap(slow, line, ""), "#accept:hover {\n", "#accept:hover {\n" + line)
-    strip(p, "in", slow, clip=(2.3, 10, [OVER]))
-    strip(p, "out", slow, [OVER], clip=(2.3, 10, [AWAY]))
+    strip(p, "in", slow, clip=(1.15, 20, [OVER]))
+    strip(p, "out", slow, [OVER], clip=(1.15, 20, [AWAY]))
+    strip(p, "in-and-out", slow, clip=(3.6, 20, [], [(0.5, OVER), (2.0, AWAY)]))
+    strip(p, "in-and-out-at-once", p.css(19), clip=(3.6, 20, [], [(0.5, OVER), (2.0, AWAY)]))
+    strip(p, "glide", p.css(19), clip=(1.0, 20, [BESIDE], [(0.2, ["glide", "#accept", 94, 24, 0.5])]))
     strip(p, "out-hover-only", only_hover, [OVER], clip=(0.5, 10, [AWAY]))
     strip(p, "wrong-property", p.swap(p.css(20), "transition: background", "transition: backgroud"), clip=(0.3, 20, [OVER]))
     for name, time in (("no-zero", ".2s"), ("space", "0.2 s")):
@@ -121,6 +126,21 @@ def claims(p):
             got = channels(p.colour(shot, "#accept", frame=frame))
             furthest = max([furthest] + [abs(g - (a + (b - a) * part)) for g, a, b in zip(got, channels(start), channels(end))])
         p.ok(p.results[shot].get("frames") and furthest <= 1, f"{shot}: every frame follows ease-out (furthest {furthest:.1f} of 255)")
+    # Twenty frames a second: the mouse arrives at frame 10, and leaves at frame 40
+    part = lambda shot, frame: p.colour(shot, "#accept", frame=frame)
+    for frame, want in ((9, REST), (31, HOVER), (39, HOVER), (61, REST)):
+        p.is_colour("in-and-out", "#accept", want, f"{frame / 20} seconds into the clip", frame=frame)
+    p.ok(all(part("in-and-out", frame) not in (REST, HOVER) for frame in (15, 45)), "it's gradual both ways "
+         f"({part('in-and-out', 15)}, then {part('in-and-out', 45)})")
+    for frame, want in ((9, REST), (11, HOVER), (39, HOVER), (41, REST)):
+        p.is_colour("in-and-out-at-once", "#accept", want, f"without a transition, {frame / 20} seconds in", frame=frame)
+    # The cursor is drawn where the pointer was, so both have to reach the button in the same frame
+    place, pointers = p.place("glide", "#accept"), p.results["glide"]["pointers"]
+    over = [place["x"] <= at["x"] < place["x"] + place["width"] and place["y"] <= at["y"] < place["y"] + place["height"]
+            for at in pointers]
+    p.ok(not over[0] and over[-1] and all((part("glide", i) == HOVER) == each for i, each in enumerate(over)),
+         f"the button changes in the frame where the cursor reaches it (frame {over.index(True) if True in over else 'none'})")
+    print("       cursors:", *sorted({at["cursor"] for at in pointers}))
     p.is_colour("out-hover-only", "#accept", REST, "a transition only in :hover changes back all at once", frame=1)
     p.is_colour("wrong-property", "#accept", HOVER, "a misspelled property changes all at once, and logs nothing", frame=1)
 

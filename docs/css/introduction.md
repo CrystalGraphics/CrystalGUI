@@ -1261,12 +1261,12 @@ The value has three parts, with a space between each part:
 - `ease-out` is how the speed changes along the way. It starts fast, then slows down, like a ball rolling to a stop.
   This part is called the **easing**.
 
-That's too quick to watch closely, so change `0.2s` to `2s` for now, and save. Point at **Accept**, and keep the
+To make the change easier to see, change `0.2s` to `1s` for now, and save. Point at **Accept**, and keep the
 mouse there until the gold stops changing. **When you move the mouse away, will the gold change back gradually, or all
 at once?** Make your guess, then move the mouse away.
 
-**You should see:** the gold takes two seconds to get lighter, quickly at first, then more slowly. When you move the
-mouse away, the gold takes two seconds to change back in the same way.
+**You should see:** the gold takes one second to get lighter, quickly at first, then more slowly. When you move the
+mouse away, the gold takes one second to change back in the same way.
 
 **If you don't:**
 
@@ -1275,17 +1275,18 @@ mouse away, the gold takes two seconds to change back in the same way.
 - **The log says `Expected a duration like '200ms' or '0.3s'`:** check that the time comes straight after `background`,
   and that there's no space between its number and `s`.
 
-| Before you point at it | Partway through | After two seconds |
-|:---:|:---:|:---:|
-| <img src="img/introduction/button-not-hovered.webp" alt="The bottom row, with a gold Accept button" width="250"> | <img src="img/introduction/button-halfway.webp" alt="The same row. The Accept button's gold is between its usual gold and the lighter gold" width="250"> | <img src="img/introduction/button-hovered.webp" alt="The same row, with a lighter gold Accept button" width="250"> |
+In this clip, the mouse moves onto both **Accept** buttons at the same moment, stays there, then moves away. The top
+button has no transition. The bottom one has yours, with `1s`:
+
+<img src="img/introduction/button-transition.webp" alt="A clip of the bottom row, twice. Without a transition, the Accept button turns lighter gold as soon as the mouse reaches it, and changes back as soon as the mouse leaves. With transition: background 1s ease-out, it changes gradually both ways" width="380">
 
 So why is it gradual in both directions? When a style changes, CrystalGUI uses the `transition` that the element has
 **after** the change. The `#accept` rule chooses the button whether the mouse is over it or not, so the button always
 has the transition. If you'd put it in `#accept:hover` instead, the button would lose it when the mouse left, and the
 gold would change back all at once.
 
-Two seconds would make a real button feel slow, so change `2s` back to `0.2s`, and save. Point at the button again. The
-change is quick now, but it's still smooth. That's all we need to know about transitions for now. The
+A button feels better when it reacts quickly, so change `1s` back to `0.2s`, and save. Point at the button again. The
+change is quicker now, but it's still smooth. That's all we need to know about transitions for now. The
 [`transition` entry](reference/effects-and-movement.md#transition) lists every kind of easing, and
 [Animate a style change](styling/animate-a-style-change.md) has more about using transitions.
 
