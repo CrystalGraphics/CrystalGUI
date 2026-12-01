@@ -37,6 +37,7 @@ import com.crystalgui.screen.UiScale;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
@@ -709,15 +710,34 @@ public final class StudioTest extends CgGauntletController {
 
     /** At {@code name}'s centre, or {@code ["point", name, 20, 300]}: that far from its top-left, unscaled. */
     private boolean pointAt(String name, JsonArray action) {
-        if (action.size() < 4) return pointAt(name);
+        float[] at = spot(name, action);
+        pointed = name;
+        return point(at[0], at[1]);
+    }
+
+    /** An element's centre, or the spot inside it that an action names. */
+    private float[] spot(String name, JsonArray action) {
         Place at = elements.find(name);
+        if (action.size() < 4) return new float[]{at.centreX(), at.centreY()};
         float scale = UiScale.desktop();
         float x = action.get(2).getAsFloat() * scale, y = action.get(3).getAsFloat() * scale;
         if (x < 0f || y < 0f || x >= at.width() || y >= at.height()) {
             throw new StudioFault(action + " isn't inside '" + name + "'");
         }
-        pointed = name;
-        return point(at.x() + x, at.y() + y);
+        return new float[]{at.x() + x, at.y() + y};
+    }
+
+    /**
+     * Where the pointer is in a picture, and the cursor CrystalGUI shows there, or null if it's away. The computer draws
+     * the cursor, so it's never in the picture itself.
+     */
+    private JsonElement pointer(Picture taken) {
+        if (gameScreen || pointerX == AWAY && pointerY == AWAY) return JsonNull.INSTANCE;
+        JsonObject at = new JsonObject();
+        at.add("x", new JsonPrimitive(pointerX - taken.x()));
+        at.add("y", new JsonPrimitive(pointerY - taken.y()));
+        at.add("cursor", new JsonPrimitive(CgUiScreen.document().input().currentCursor().cssName));
+        return at;
     }
 
     /** Away first, so letting go presses nothing. */
@@ -779,6 +799,11 @@ public final class StudioTest extends CgGauntletController {
         JsonObject clip = next.getAsJsonObject("clip");
         double fps = number(clip, "fps", 30);
         int frames = (int) Math.round(number(clip, "seconds", 1) * fps);
+        List<Later> later = new ArrayList<>();
+        if (clip.has("later")) {
+            for (JsonElement each : clip.getAsJsonArray("later")) later.add(Later.of(each.getAsJsonArray(), fps, frames));
+        }
+        JsonArray pointers = new JsonArray();
         settle(next);
         if (clip.has("start")) {
             for (JsonElement action : clip.getAsJsonArray("start")) act(action.getAsJsonArray());
@@ -790,6 +815,11 @@ public final class StudioTest extends CgGauntletController {
                 clock.step(1.0 / fps);
                 return true;
             });
+            // As with the first frame, an action's frame is what it started, before it has moved
+            for (Later each : later) {
+                if (each.glides()) glide(each, frame);
+                else if (each.frame == frame) act(each.action);
+            }
             Picture[] first = new Picture[1];
             int[] crop = new int[4];
             steps.add(new Step("frame " + frame + " holds still", STEP_SECONDS, () -> {
@@ -798,6 +828,7 @@ public final class StudioTest extends CgGauntletController {
                 if (now == null) return false;
                 if (first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
                     png(out(String.format("%s-%04d.png", name(next), frame)), now);
+                    pointers.add(pointer(now));
                     if (frame == 0) {
                         check(next);
                         measure(next, now);
@@ -811,6 +842,57 @@ public final class StudioTest extends CgGauntletController {
         }
         result.add("frames", new JsonPrimitive(frames));
         result.add("fps", new JsonPrimitive(fps));
+        result.add("pointers", pointers);
+    }
+
+    /** Something a clip does partway through. A glide lasts for some frames; anything else happens in one. */
+    private static final class Later {
+        final int frame, lasts;
+        final JsonArray action;
+        /** Where a glide set off from. */
+        float fromX, fromY;
+
+        private Later(int frame, int lasts, JsonArray action) {
+            this.frame = frame;
+            this.lasts = lasts;
+            this.action = action;
+        }
+
+        /** {@code [seconds, action]}. A glide is {@code ["glide", element, seconds]}, with a spot before its seconds or not. */
+        static Later of(JsonArray timed, double fps, int frames) {
+            double at = timed.get(0).getAsDouble();
+            JsonArray action = timed.get(1).getAsJsonArray();
+            boolean glides = action.get(0).getAsString().equals("glide");
+            if (glides && action.size() != 3 && action.size() != 5) {
+                throw new StudioFault(action + " needs an element, an exact spot if you want one, and how many seconds it takes");
+            }
+            int frame = (int) Math.round(at * fps);
+            int lasts = glides ? (int) Math.max(1, Math.round(action.get(action.size() - 1).getAsDouble() * fps)) : 0;
+            if (frame <= 0 || frame + lasts >= frames) {
+                throw new StudioFault(action + " is " + at + " seconds into a clip, which isn't between its start and end");
+            }
+            return new Later(frame, lasts, action);
+        }
+
+        boolean glides() {
+            return lasts > 0;
+        }
+    }
+
+    /** One frame of a glide. The pointer really moves, so an element reacts when the pointer reaches it. */
+    private void glide(Later glide, int frame) {
+        if (frame < glide.frame || frame > glide.frame + glide.lasts) return;
+        String on = glide.action.get(1).getAsString();
+        then("glide to " + on, () -> {
+            if (frame == glide.frame) {
+                glide.fromX = pointerX;
+                glide.fromY = pointerY;
+            }
+            float[] to = spot(on, glide.action);
+            float part = (frame - glide.frame) / (float) glide.lasts;
+            part = part * part * (3f - 2f * part);
+            return point(glide.fromX + (to[0] - glide.fromX) * part, glide.fromY + (to[1] - glide.fromY) * part);
+        });
     }
 
     private void settle(JsonObject next) {
@@ -859,6 +941,7 @@ public final class StudioTest extends CgGauntletController {
         result.add("width", new JsonPrimitive(taken.width()));
         result.add("height", new JsonPrimitive(taken.height()));
         result.add("scale", new JsonPrimitive(UiScale.desktop()));
+        result.add("pointer", pointer(taken));
     }
 
     private void finishShot() {

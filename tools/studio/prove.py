@@ -53,7 +53,8 @@ class Proof:
         return css.replace(old, new)
 
     def shot(self, name, css=None, do=(), crop="window", around=28, clip=None, warns="", measure=(), **more):
-        """Queues a shot. `clip` is (seconds, frames a second, what starts it); `more` is anything a shot can have."""
+        """Queues a shot. `clip` is (seconds, frames a second, what starts it), and can end with what happens later.
+        `more` is anything a shot can have."""
         shot = {"id": name, **self.defaults, "crop": crop, "around": around, "do": [list(action) for action in do],
                 "measure": list(measure), **more}
         if "stage" in shot:
@@ -64,7 +65,8 @@ class Proof:
         if css is not None:
             shot["sheets"] = {"studio:stage" if "stage" in shot else self.sheet: css}
         if clip:
-            shot["clip"] = {"seconds": clip[0], "fps": clip[1], "start": [list(action) for action in clip[2]]}
+            shot["clip"] = {"seconds": clip[0], "fps": clip[1], "start": [list(action) for action in clip[2]],
+                            "later": [[at, list(action)] for at, action in (clip[3] if len(clip) > 3 else ())]}
         if warns:
             self.warnings[name] = warns
         self.queued.append(shot)

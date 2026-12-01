@@ -29,6 +29,7 @@ from types import SimpleNamespace
 from PIL import Image
 
 import compose
+import cursor
 import preview
 import prove
 import scenes
@@ -192,7 +193,7 @@ class Page:
 
 
 NOT_SHOT = {"name", "panel", "css", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor"}
 
 
 def measured(picture):
@@ -465,7 +466,7 @@ def take(name, only, keep_open=False):
     out, results = play(scene(page.list), shots, last=not keep_open)
     scenery(out, shots, results)
 
-    failed, ready, made, sheets = [], [], [], []
+    failed, ready, made, sheets, cursors = [], [], [], [], {}
     for picture, mine in wanted:
         errors = [f"{shot['id']}: {results[shot['id']]['error']}" for shot in mine if not results[shot["id"]]["ok"]]
         failed += errors
@@ -476,7 +477,8 @@ def take(name, only, keep_open=False):
         saving = [(picture, pool.submit(make, page, picture, mine, out, results)) for picture, mine in ready]
     for picture, file in saving:
         try:
-            made.append((picture, file.result()))
+            done, cursors[picture["name"]] = file.result()
+            made.append((picture, done))
         except (ValueError, KeyError) as wrong:
             failed.append(f"{picture['name']}: {wrong}")
     matching = unchanged(page, made)
@@ -490,7 +492,7 @@ def take(name, only, keep_open=False):
         if not final.is_file() or not compose.looks_the_same(file, final):
             shutil.copyfile(file, final)
             changed.append(picture["name"])
-        record(page, picture, final)
+        record(page, picture, final, cursors[picture["name"]])
         sheets.append((f"{picture['name']}  ({final.stat().st_size // 1024} KB)", final))
     if sheets:
         sheet = WORK / "sheets" / f"{page.name}.png"
@@ -524,19 +526,32 @@ def look(name):
 
 
 def make(page, picture, shots, out, results):
-    """The finished picture, beside the shots until every check has passed."""
+    """The finished picture, beside the shots until every check has passed, and whether it shows the cursor."""
     file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
+    allowed, drawn = {**page.defaults, **picture}.get("cursor", True), []
+
+    def taken(shot, frame=None):
+        """What a shot looked like, with the cursor where its pointer was."""
+        result = results[shot["id"]]
+        plain = compose.load(out / (f"{shot['id']}.png" if frame is None else f"{shot['id']}-{frame:04}.png"))
+        # The game leaves a still's pointer out of its result when it's away
+        pointer = result.get("pointer") if frame is None else result["pointers"][frame]
+        shown = cursor.with_cursor(plain, pointer) if allowed else plain
+        if shown is not plain:
+            drawn.append(shot["id"])
+        return shown
+
     if "moment" in picture:
-        compose.save(compose.load(out / f"{shots[0]['id']}-0001.png"), file)
-        return file
+        compose.save(taken(shots[0], 1), file)
+        return file, bool(drawn)
     if "frames" in results[shots[0]["id"]]:
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
-        panels = [[compose.load(out / f"{shot['id']}-{i:04}.png") for i in range(count)] for shot in shots]
+        panels = [[taken(shot, i) for i in range(count)] for shot in shots]
         frames = panels[0] if len(shots) == 1 else [
             compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns")) for i in range(count)]
         compose.save_clip(frames, fps, file)
-        return file
-    panels = [compose.zoomed(compose.load(out / f"{shot['id']}.png"), picture.get("zoom", 1)) for shot in shots]
+        return file, bool(drawn)
+    panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
     if len(panels) > 1:
         for i in range(len(panels) - 1):
             if compose.same(panels[i], panels[i + 1]):
@@ -551,7 +566,7 @@ def make(page, picture, shots, out, results):
     else:
         done = panels[0]
     compose.save(done, file)
-    return file
+    return file, bool(drawn)
 
 
 def labels(picture):
@@ -605,9 +620,16 @@ def read_lock(page):
     return json.loads(page.lock.read_text(encoding="utf-8")) if page.lock.is_file() else {}
 
 
-def record(page, picture, file):
+def cursor_inputs():
+    """Not part of every picture's inputs, so changing the cursor doesn't mean retaking pictures that don't show it."""
+    return hashlib.sha256((HERE / "cursor.py").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
+def record(page, picture, file, shows_cursor):
     lock = read_lock(page)
     lock[picture["name"]] = {"inputs": page.inputs(picture), "file": hashlib.sha256(file.read_bytes()).hexdigest()[:16]}
+    if shows_cursor:
+        lock[picture["name"]]["cursor"] = cursor_inputs()
     known = {each["name"] for each in page.pictures}
     lock = {name: lock[name] for name in sorted(lock) if name in known}
     page.lock.write_text(json.dumps(lock, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -637,7 +659,8 @@ def check(names):
             final, was = page.images / file, lock.get(picture["name"])
             if not final.is_file():
                 say(f"{file} hasn't been taken")
-            elif not was or was["inputs"] != page.inputs(picture):
+            elif (not was or was["inputs"] != page.inputs(picture)
+                  or "cursor" in was and was["cursor"] != cursor_inputs()):
                 say(f"{file} is out of date")
             elif was["file"] != hashlib.sha256(final.read_bytes()).hexdigest()[:16]:
                 say(f"{file} was changed after it was made")
@@ -677,7 +700,8 @@ def attribute(tag, name):
 
 def main():
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+        # Line by line, so a log has what went wrong after what came before it
+        stream.reconfigure(encoding="utf-8", line_buffering=True)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     # One page at a time, so each page's pictures and tests stay its own
