@@ -313,6 +313,9 @@ This sheet has two pictures, `panel` and `gem`, from the same file. You can use 
 - **If CrystalGUI can't find the sheet or the picture's name,** it doesn't draw anything. The game's log has a message
   that starts with `[sprite] asset(` and says what's wrong. If one picture's entry in the sheet has a mistake, none of
   the sheet's pictures work.
+- **The numbers in `sprite` and `border` are always for the picture's real size.** At the moment, a sheet can't have a
+  picture size like the one in [`image()`](#image). If a resource pack replaces the picture with a bigger version, the
+  sheet uses the wrong part of it.
 
 ### icon()
 
