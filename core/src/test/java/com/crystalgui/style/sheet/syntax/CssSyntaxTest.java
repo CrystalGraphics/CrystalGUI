@@ -48,6 +48,27 @@ public class CssSyntaxTest {
         assertEquals("a {x:1;} b {y:2;}", rules("/* http://x */ a { x: 1 } // b { z: 3 }\n b { y: 2 }"));
     }
 
+    /** The cascade and the Builder both find a rule by its number, so it must not depend on what its scope says. */
+    @Test
+    public void rulesInAScopeAreNumberedWithTheRest() {
+        String css = "a { x: 1 } @scope (.t) to (.u) { b { x: 1 } ; stray: 1; @scope (nonsense { c { x: 1 } }"
+                + " @media y { d { x: 1 } } e {} f { x: 1 } last: 1 } g { x: 1 }";
+        StringBuilder out = new StringBuilder();
+        for (CssSyntax.Rule rule : CssSyntax.rules(css)) {
+            if (rule.isStray()) out.append("stray ");
+            else if (rule.atRule() != null) out.append(rule.atRule()).append(' ');
+            else out.append(rule.selectors().get(0).text()).append(rule.order()).append(rule.scope() == null ? "" : "s").append(' ');
+        }
+        assertEquals("a0 b1s stray c2s @media e-1s f3s stray g4", out.toString().trim());
+        for (CssSourceModel.Rule rule : CssSourceModel.parse(css).rules()) {
+            assertEquals(!List.of("a", "g").contains(rule.selectors().get(0).text()), rule.scoped());
+        }
+        CssSyntax.Scope scope = CssSyntax.rules("@scope ( .a:is(.b, .c) /* ) */ ) to (.d) { x { y: 1 } }").get(0).scope();
+        assertEquals(".a:is(.b, .c)", scope.start().trim());
+        assertEquals(".d", scope.limits());
+        assertTrue(scope.valid());
+    }
+
     @Test
     public void aMistakeCostsOnlyWhatItIsIn() {
         assertEquals("a {y:2;}", rules("a { nonsense; y: 2; x: ; : 3 }"));
@@ -61,9 +82,9 @@ public class CssSyntaxTest {
 
     @Test
     public void anAtRuleIsSkippedWithEverythingInIt() {
-        assertEquals("@scope{} a {x:1;} @import{}",
-                rules("@scope (.tip) { text { color: red } b { x: 2 } } a { x: 1 } @import 'x';"));
-        assertEquals(1, StyleSheet.parse("@scope (.tip) { text { z-index: 1; } } a { z-index: 2; }").getRules().size());
+        assertEquals("@media{} a {x:1;} @import{}",
+                rules("@media (.tip) { text { color: red } b { x: 2 } } a { x: 1 } @import 'x';"));
+        assertEquals(1, StyleSheet.parse("@media (.tip) { text { z-index: 1; } } a { z-index: 2; }").getRules().size());
     }
 
     @Test

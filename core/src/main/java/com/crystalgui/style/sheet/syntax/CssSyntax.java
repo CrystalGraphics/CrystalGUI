@@ -25,7 +25,10 @@ import java.util.Locale;
  *
  * <ul>
  *   <li>a declaration with no {@code :} or no value is skipped to its {@code ;}. A custom property may be empty;</li>
- *   <li>an at-rule is skipped with its block, and is a {@link Rule} with {@link Rule#atRule} and nothing else;</li>
+ *   <li>{@code @scope}'s rules are read, and numbered with the rest, whatever its brackets say. Each has its
+ *       {@link Rule#scope}. A declaration in it that is in no rule is a {@link Rule} that {@link Rule#isStray};</li>
+ *   <li>any other at-rule is skipped with its block, and is a {@link Rule} with {@link Rule#atRule} and nothing
+ *       else;</li>
  *   <li>a rule nested in another is skipped with its block;</li>
  *   <li>what the end of the text left open, it closes.</li>
  * </ul>
@@ -55,6 +58,34 @@ public final class CssSyntax {
     }
 
     /**
+     * One {@code @scope}, with what is in its brackets as written. Two of them are never equal, whatever they say.
+     *
+     * @param outer  the one it is in, or null
+     * @param start  what is in {@code (...)}, or null
+     * @param limits what is in {@code to (...)}, or null
+     * @param valid  whether that is all it says
+     */
+    public record Scope(@Nullable Scope outer, @Nullable String start, @Nullable String limits, boolean valid) {
+
+        private int depth() {
+            return outer == null ? 1 : outer.depth() + 1;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return this == other;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
+        }
+    }
+
+    /** {@code @scope}s nested deeper than this are skipped, rather than overflow the stack. */
+    private static final int MAX_NESTED_SCOPES = 128;
+
+    /**
      * One rule.
      *
      * @param order     its place among the rules that can do something, or -1 for one with no selector or no
@@ -62,13 +93,24 @@ public final class CssSyntax {
      * @param start     its first selector, or where its text starts when it has none
      * @param bodyStart after its opening brace; {@code bodyEnd} is its closing one
      * @param end       after its closing brace
-     * @param atRule    {@code @media}, {@code @scope}: the name of an at-rule, else null
+     * @param atRule    {@code @media}, {@code @import}: the name of an at-rule, else null
+     * @param scope     the innermost {@code @scope} it is in, or null
      */
     public record Rule(int order, List<Selector> selectors, List<Declaration> declarations,
-                       int start, int bodyStart, int bodyEnd, int end, @Nullable String atRule) {
+                       int start, int bodyStart, int bodyEnd, int end, @Nullable String atRule,
+                       @Nullable Scope scope) {
 
         static Rule at(String name, int start, int end) {
-            return new Rule(-1, List.of(), List.of(), start, end, end, end, name);
+            return new Rule(-1, List.of(), List.of(), start, end, end, end, name, null);
+        }
+
+        private static Rule stray(int start, int end, Scope scope) {
+            return new Rule(-1, List.of(), List.of(), start, -1, -1, end, null, scope);
+        }
+
+        /** Whether it is only text that is in an {@code @scope} and in no rule: a declaration with no selector. */
+        public boolean isStray() {
+            return bodyStart < 0;
         }
     }
 
@@ -86,10 +128,7 @@ public final class CssSyntax {
         CssSyntax parser = new CssSyntax(source);
         List<Rule> out = new ArrayList<>();
         parser.tokens.next();
-        while (parser.tokens.type() != CssToken.EOF) {
-            Rule rule = parser.rule();
-            if (rule != null) out.add(rule);
-        }
+        parser.rules(out, null);
         return out;
     }
 
@@ -113,11 +152,28 @@ public final class CssSyntax {
 
     // Each method starts on its first token and leaves the one after it current.
 
+    /** Every rule up to the end of the text, or of {@code scope}'s block. */
+    private void rules(List<Rule> out, @Nullable Scope scope) {
+        while (tokens.type() != CssToken.EOF) {
+            if (scope != null && tokens.type().blank()) {
+                tokens.next();
+            } else if (scope != null && tokens.type() == CssToken.RIGHT_BRACE) {
+                tokens.next();
+                return;
+            } else {
+                Rule rule = rule(out, scope);
+                if (rule != null) out.add(rule);
+            }
+        }
+    }
+
+    /** One rule, or null when it is nothing, or an {@code @scope}, whose rules it adds to {@code out}. */
     @Nullable
-    private Rule rule() {
+    private Rule rule(List<Rule> out, @Nullable Scope scope) {
         int start = tokens.start();
         List<Selector> selectors = new ArrayList<>();
         String atRule = null;
+        int atRuleEnd = start;
         boolean anything = false;
         int from = start;
         int depth = 0;
@@ -127,10 +183,20 @@ public final class CssSyntax {
             if (type == CssToken.AT_KEYWORD && !anything) {
                 atRule = tokens.text();
                 start = tokens.start();
+                atRuleEnd = tokens.end();
             }
             if (atRule != null && type == CssToken.SEMICOLON && depth == 0) {
                 tokens.next();
                 return Rule.at(atRule, start, tokens.start());
+            }
+            // A declaration in an @scope ends here, or it would be read as part of the next rule's selector
+            if (scope != null && type == CssToken.SEMICOLON && depth == 0) {
+                tokens.next();
+                return anything ? Rule.stray(start, tokens.start(), scope) : null;
+            }
+            if (scope != null && type == CssToken.RIGHT_BRACE) {
+                // It closes the scope
+                return anything && atRule == null ? Rule.stray(start, tokens.start(), scope) : null;
             }
             if (type == CssToken.LEFT_BRACE) break;
             if (type == CssToken.RIGHT_BRACE) {
@@ -147,6 +213,12 @@ public final class CssSyntax {
             if (!type.blank()) anything = true;
             tokens.next();
         }
+        if (atRule != null && atRule.equalsIgnoreCase("@scope") && (scope == null || scope.depth() < MAX_NESTED_SCOPES)) {
+            Scope inner = scope(scope, atRuleEnd, tokens.start());
+            tokens.next();
+            rules(out, inner);
+            return null;
+        }
         if (atRule != null) {
             skipBlock();
             return Rule.at(atRule, start, tokens.start());
@@ -160,7 +232,40 @@ public final class CssSyntax {
         if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
         boolean kept = !selectors.isEmpty() && !declarations.isEmpty();
         return new Rule(kept ? order++ : -1, selectors, declarations,
-                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null);
+                selectors.isEmpty() ? start : selectors.get(0).start(), bodyStart, bodyEnd, end, null, scope);
+    }
+
+    /** Reads {@code (start) to (limits)}, either of which can be left out, from {@code from..to}. */
+    private Scope scope(@Nullable Scope outer, int from, int to) {
+        CssTokenizer inside = new CssTokenizer(source.substring(from, to), true);
+        nextWord(inside);
+        String start = inside.type() == CssToken.LEFT_PARENTHESIS ? bracketed(inside) : null;
+        String limits = null;
+        if (inside.type() == CssToken.IDENT && inside.text().equalsIgnoreCase("to")) {
+            nextWord(inside);
+            limits = inside.type() == CssToken.LEFT_PARENTHESIS ? bracketed(inside) : "";
+        }
+        return new Scope(outer, start, limits, inside.type() == CssToken.EOF);
+    }
+
+    private static void nextWord(CssTokenizer tokens) {
+        do tokens.next(); while (tokens.type().blank());
+    }
+
+    /** What is between the bracket {@code tokens} are on and the one that closes it, which they are left after. */
+    private static String bracketed(CssTokenizer tokens) {
+        StringBuilder text = new StringBuilder();
+        int depth = 1;
+        while (tokens.next() != CssToken.EOF) {
+            if (tokens.type().opens()) depth++;
+            else if (tokens.type().closes() && --depth == 0) {
+                nextWord(tokens);
+                return text.toString();
+            }
+            text.append(tokens.type() == CssToken.COMMENT ? " " : tokens.text());
+        }
+        // Nothing closes it. An empty list can't be read, so neither can the scope
+        return "";
     }
 
     /** Adds what {@code from..to} says, unless it says nothing. */

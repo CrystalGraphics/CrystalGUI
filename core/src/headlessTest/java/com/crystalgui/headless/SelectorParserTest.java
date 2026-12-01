@@ -3,6 +3,7 @@ package com.crystalgui.headless;
 import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.selector.Nth;
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.SelectorList;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.selector.SimpleSelector.Kind;
 import com.crystalgui.style.selector.Specificity;
@@ -165,6 +166,51 @@ public class SelectorParserTest {
         out.append(".a");
         for (int i = 0; i < depth; i++) out.append(')');
         return out.toString();
+    }
+
+    // ── Scopes and shadow trees ─────────────────────────────────────────────────────────────────
+
+    /** host-parsing.html and slotted-parsing.html, in web-platform-tests' css/css-shadow/. */
+    @Test
+    public void hostAndSlottedTakeOneCompound() {
+        for (String valid : new String[]{":host", ":host(.a)", ":host(text.a)", ":HOST(:not(.a))", ":host > .a", ":scope",
+                "::slotted(*)", "::slotted(text)", "::slotted(:not(.a))", "slot.a::slotted(.b:hover)"}) {
+            Selector.parse(valid);
+        }
+        for (String invalid : new String[]{":host()", ":host(.a, .b)", ":host(.a + .b)", ":host(.a + .b, #c > #d)",
+                ":host(.a .b)", ":host(::part(x))", "::slotted", "::slotted()", "::slotted(.a, .b)", "::slotted(.a .b)",
+                "::slotted(*).class", "::slotted(*)#id", "::slotted(*):host", "::slotted(*):hover",
+                "::slotted(*)::slotted(*)", "::slotted(*) text", "::slotted(*)::part(x)", "::part(x)::slotted(*)",
+                "::part(x):host", "::part(x):scope", "::part(x):not(:host(.a))", "::part(x):is(.a):scope",
+                ":host-context(.a)", ":is(::slotted(*)):not(::slotted(*))", ":scope(.a)"}) {
+            refused(invalid, "");
+        }
+        specificity(":host", 0, 1, 0);
+        specificity(":host(text.a)", 0, 2, 1);
+        specificity(":scope", 0, 1, 0);
+        specificity("::slotted(*)", 0, 0, 1);
+        specificity("slot::slotted(text.a)", 0, 1, 3);
+    }
+
+    /** One with no {@code :scope} is read from the root, which adds nothing. */
+    @Test
+    public void aSelectorInAScopeIsReadFromItsRoot() {
+        assertEquals(Selector.parse(":where(:scope) .a .b"), Selector.parseScoped(".a .b"));
+        assertEquals(Selector.parse(":where(:scope) > .a"), Selector.parseScoped("> .a"));
+        assertEquals(Selector.parse(":where(:scope) + .a"), Selector.parseScoped(" +.a"));
+        assertEquals(Selector.parse(":where(:scope) > :scope"), Selector.parseScoped("> :scope"));
+        assertEquals(Selector.parse(":is(:scope, .a) .b"), Selector.parseScoped(":is(:scope, .a) .b"));
+        assertEquals(Selector.parse(".a:nth-child(2 of :scope > .b)"), Selector.parseScoped(".a:nth-child(2 of :scope > .b)"));
+        assertEquals(Specificity.of(0, 1, 0), Selector.parseScoped("> .a").specificity());
+        assertEquals(2, SelectorList.parse("> .a, .b", true).selectors().size());
+        for (String invalid : new String[]{">", "> > .a", "> .a,"}) {
+            try {
+                Selector.parseScoped(invalid);
+            } catch (IllegalArgumentException expected) {
+                continue;
+            }
+            fail(invalid);
+        }
     }
 
     // ── Positions ───────────────────────────────────────────────────────────────────────────────

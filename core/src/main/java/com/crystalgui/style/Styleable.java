@@ -94,6 +94,17 @@ public interface Styleable extends StyleScope {
     @Nullable
     Styleable shadowHost();
 
+    /** This element's own shadow tree, as what a sheet is installed for, or null when it hosts none. */
+    @Nullable
+    StyleScope ownShadow();
+
+    /**
+     * The slot this is in, in its parent's shadow tree, or null. As last assigned, and never assigned here: a worker
+     * asks.
+     */
+    @Nullable
+    Styleable slottedInto();
+
     /** This element's {@code ::part()} name when it is a part of its host's shadow tree, else null. */
     @Nullable
     String partName();

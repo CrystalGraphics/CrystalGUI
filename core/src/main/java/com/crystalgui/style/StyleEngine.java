@@ -9,8 +9,10 @@ import com.crystalgui.style.invalidation.InvalidationSet;
 import com.crystalgui.style.invalidation.InvalidationSets;
 import com.crystalgui.style.invalidation.SiblingChanges;
 import com.crystalgui.style.invalidation.SiblingGroup;
+import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.SelectorMatcher;
 import com.crystalgui.style.selector.SharingTests;
+import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
@@ -160,7 +162,8 @@ public final class StyleEngine {
     private Map<SiblingGroup, SiblingChanges> siblingChanges = new IdentityHashMap<>();
 
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
-    private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing) {
+    private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
+                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts) {
     }
 
     /** Null until it is needed after a sheet changes. */
@@ -332,6 +335,17 @@ public final class StyleEngine {
     /** Whether any rule here has {@code :empty}. If not, an element that gains its first child matches as it did. */
     public boolean readsEmpty() {
         return !asked().empty().isEmpty();
+    }
+
+    /** Whether any rule here has {@code ::slotted()}. If not, what a slot's place changes is only what it inherits. */
+    public boolean readsSlotted() {
+        return asked().slotted();
+    }
+
+    /** What a change to a host can reach in its own shadow tree, through {@code :host(...)}; null for nothing. */
+    @Nullable
+    public InvalidationSet reachBelowHost() {
+        return asked().belowHosts();
     }
 
     /**
@@ -530,13 +544,19 @@ public final class StyleEngine {
         List<InvalidationSets> siblings = new ArrayList<>();
         List<InvalidationSets> empty = new ArrayList<>();
         SharingTests tests = new SharingTests();
+        boolean host = false;
+        boolean slotted = false;
+        InvalidationSet belowHosts = null;
         for (int i = 0; i < reachingSheets(); i++) {
             StyleSheet sheet = reachingSheet(i);
             if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
             if (sheet.invalidation().readsEmpty()) empty.add(sheet.invalidation());
             tests.addAll(sheet.sharingTests());
+            host |= !sheet.hostRules().isEmpty() || sheet.invalidation().readsHost();
+            slotted |= sheet.invalidation().readsSlotted();
+            belowHosts = InvalidationSet.join(belowHosts, sheet.invalidation().belowHosts());
         }
-        asked = new Asked(siblings, empty, tests);
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts);
         return asked;
     }
 
@@ -1164,10 +1184,12 @@ public final class StyleEngine {
      * type, id, classes and state, and whatever else the sheets ask of it: its position, or a sibling before it
      * ({@link SharingTests}). So two elements whose ancestor chains agree on those, level by level, match the same rules
      * whoever their parents are. A {@code ::part} rule reads the host's chain, and a scoped sheet the distance to its
-     * root. A theme is in it only for its rules, so elements in two themes that have none share. A
+     * root. With {@code :host} or {@code ::slotted()} in any sheet, {@code through} has what those read too
+     * ({@link #throughOf}). A theme is in it only for its rules, so elements in two themes that have none share. A
      * variable and an {@code em} are read later, when the match is resolved.
      */
     private record SharingKey(int chain, int hostChain, @Nullable List<Integer> proximities,
+                              @Nullable List<Integer> through,
                               @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
     }
 
@@ -1193,7 +1215,32 @@ public final class StyleEngine {
             proximities.add(proximityOf(element, installed.root()));
             if (host != null) proximities.add(proximityOf(host, installed.root()));
         }
-        return new SharingKey(chainOf(element), chainOf(host), proximities, theme.rules(), theme.schemeRules());
+        return new SharingKey(chainOf(element), chainOf(host), proximities, throughOf(element), theme.rules(),
+                theme.schemeRules());
+    }
+
+    /**
+     * What {@code :host} and {@code ::slotted()} rules read of {@code element}: the host of its host, which a rule for
+     * a part of its host can be below; which sheets are on its own shadow tree; and each slot it is in, with how far
+     * that is from each scope. A slot's host is the parent of what it holds, so a chain already has it.
+     */
+    @Nullable
+    private List<Integer> throughOf(Styleable element) {
+        if (!asked().host() && !asked().slotted()) return null;
+        List<Integer> through = new ArrayList<>();
+        Styleable host = element.shadowHost();
+        through.add(chainOf(host == null ? null : host.shadowHost()));
+        StyleScope own = asked().host() ? element.ownShadow() : null;
+        for (Installed installed : sheets) {
+            if (installed.root() != null) through.add(own != null && installed.root().scopes(own) ? 1 : 0);
+        }
+        for (Styleable slot = element.slottedInto(); asked().slotted() && slot != null; slot = slot.slottedInto()) {
+            through.add(chainOf(slot));
+            for (Installed installed : sheets) {
+                if (installed.root() != null) through.add(proximityOf(slot, installed.root()));
+            }
+        }
+        return through;
     }
 
     /** {@code element}'s interned ancestor chain, 0 for none. */
@@ -1217,79 +1264,128 @@ public final class StyleEngine {
         return id;
     }
 
-    /** {@code element}'s rules against every sheet, in {@code theme}. Any thread, while nothing changes the tree. */
+    /** How a rule gets to the element it is for. */
+    private enum Via {
+        /** It chooses it, or its text. */
+        ITSELF,
+        /** {@code ::part()}, from its host. */
+        PART,
+        /** {@code ::slotted()}, from the slot it is in. */
+        SLOT
+    }
+
+    /**
+     * {@code element}'s rules against every sheet, in {@code theme}. Any thread, while nothing changes the tree.
+     *
+     * <p>A sheet's rules are only about the tree it is on: the one its root is in, and the document for one with none.
+     * They get into another through {@code ::part()}, {@code :host} and {@code ::slotted()} alone. Each way has its
+     * {@link StyleSlot#context}: the trees that can reach one element are always in this order, outermost first.</p>
+     */
     private Match match(Styleable element, ResolvedTheme theme, SelectorMatcher matcher) {
         MatchBuilder matched = new MatchBuilder();
+        Styleable host = element.shadowHost();
+        StyleScope own = element.ownShadow();
+        List<Styleable> slots = Collections.emptyList();
+        if (asked().slotted() && element.slottedInto() != null) {
+            slots = new ArrayList<>();
+            for (Styleable slot = element.slottedInto(); slot != null; slot = slot.slottedInto()) slots.add(slot);
+        }
 
-        // SPIKE S2. Null for an ordinary element, which is every element in the engine today, so the
-        // whole shadow path below costs one map lookup per rematch until something attaches a root.
-        Styleable shadowHost = element.shadowHost();
-
-        for (int sheetIndex = 0; sheetIndex < sheets.size(); sheetIndex++) {
-            var installed = sheets.get(sheetIndex);
-            StyleSheet sheet = installed.sheet();
+        for (int index = 0; index < sheets.size(); index++) {
+            StyleScope root = sheets.get(index).root();
+            StyleSheet sheet = sheets.get(index).sheet();
             if (sheet == ThemeSet.THEME) sheet = theme.rules();
             else if (sheet == ThemeSet.SCHEME) sheet = theme.schemeRules();
             if (sheet == null) continue;
-            // WHICH RULES CAN REACH THIS ELEMENT. An unscoped sheet reaches everything outside a shadow
-            // tree, and a shadow tree's parts only through ::part(). A scoped sheet reaches what is at
-            // or under its root -- the shadow root itself, for a composite's own sheet -- and its
-            // candidates rank by how close that root is.
-            int proximity;
-            int hostProximity;
-            boolean ordinaryRulesReach;
-            if (installed.root() == null) {
-                proximity = StyleSlot.UNSCOPED;
-                hostProximity = StyleSlot.UNSCOPED;
-                ordinaryRulesReach = shadowHost == null;
-            } else {
-                proximity = proximityOf(element, installed.root());
-                hostProximity = shadowHost == null ? -1 : proximityOf(shadowHost, installed.root());
-                ordinaryRulesReach = proximity >= 0;
-            }
-            boolean partRulesReach = shadowHost != null && hostProximity >= 0;
-            if (!ordinaryRulesReach && !partRulesReach) continue;
-            List<StyleRule> candidates = ordinaryRulesReach ? sheet.candidatesFor(element) : List.of();
-            if (partRulesReach) {
-                // A ::part rule is indexed under the HOST's type, id and classes -- `button::part(label)`
-                // lives in the `button` bucket -- so it is unreachable from the element it applies to.
-                // This is the cost S2 set out to measure: styling a shadow descendant means asking the
-                // index twice, once for the element and once for its host.
-                candidates = new ArrayList<>(candidates);
-                candidates.addAll(sheet.candidatesFor(shadowHost));
-            }
-            for (var rule : candidates) {
-                var pseudo = rule.selector().pseudoElement();
-                if (pseudo != null) {
-                    if (rule.selector().selectsShadowPart()) {
-                        // ::part selects a REAL element, unlike ::highlight, so it contributes to this
-                        // element's own cascade rather than to a side table. It applies when this element
-                        // is exposed under that part name AND the compound describes its host.
-                        if (partRulesReach
-                                && pseudo.name().equals(element.partName())
-                                && matcher.matchesOriginating(rule.selector(), shadowHost)
-                                // ...and whatever follows `::part()` is about the PART, not the host.
-                                && matcher.matchesAfterPart(rule.selector(), element)) {
-                            matched.add(rule, sheet, sheetIndex, hostProximity);
-                        }
-                        continue;
-                    }
-                    if (ordinaryRulesReach && matcher.matchesOriginating(rule.selector(), element)) {
-                        matched.addHighlight(pseudo.name(), rule, sheet, sheetIndex, proximity);
-                    }
-                    continue;
+            if (host != null) {
+                // Its candidates come from the HOST's keys: `button::part(label)` is in the `button` bucket. A sheet
+                // with no root gets to the parts of every host, in any tree: that is how the user-agent sheet does.
+                int fromHost = root == null ? StyleSlot.UNSCOPED : proximityOf(host, root);
+                if (fromHost >= 0) {
+                    collect(matched, matcher, sheet.candidatesFor(host), Via.PART, host, false, element, sheet, index,
+                            fromHost, 1);
                 }
-                // ENCAPSULATION. An ordinary rule may not reach into a shadow tree -- that is the whole
-                // proposition, and the reason ::part has to exist at all. Note it is checked HERE and not
-                // by pruning the index: a rule that matches this element by class is a legitimate match
-                // for an element in the LIGHT tree with the same class, so the scope is a property of the
-                // pairing rather than of the rule.
-                if (!ordinaryRulesReach) continue;
-                if (!matcher.matches(rule.selector(), element)) continue;
-                matched.add(rule, sheet, sheetIndex, proximity);
+                if (root != null && !sheet.hostRules().isEmpty() && root.scopes(host.ownShadow())) {
+                    collect(matched, matcher, sheet.hostRules(), Via.PART, host, true, element, sheet, index, 0, 0);
+                }
+            }
+            // ENCAPSULATION: a rule of a sheet with no root does not choose what is in a shadow tree.
+            int proximity = root != null ? proximityOf(element, root) : host == null ? StyleSlot.UNSCOPED : -1;
+            if (proximity >= 0) {
+                collect(matched, matcher, sheet.candidatesFor(element), Via.ITSELF, element, false, element, sheet,
+                        index, proximity, 0);
+            }
+            if (root == null) continue;
+            for (int i = 0; i < slots.size() && sheet.invalidation().readsSlotted(); i++) {
+                int fromSlot = proximityOf(slots.get(i), root);
+                if (fromSlot >= 0) {
+                    collect(matched, matcher, sheet.slottedCandidatesFor(element), Via.SLOT, slots.get(i), false,
+                            element, sheet, index, fromSlot, -1 - i);
+                }
+            }
+            if (own != null && !sheet.hostRules().isEmpty() && root.scopes(own)) {
+                collect(matched, matcher, sheet.hostRules(), Via.ITSELF, element, true, element, sheet, index, 0,
+                        -1 - slots.size());
             }
         }
         return matched.build(theme);
+    }
+
+    /**
+     * Adds those of {@code rules} that get to {@code element} from {@code from}: itself, its host or a slot.
+     *
+     * @param asHost whether {@code from} is a host, as its own shadow tree sees it
+     */
+    private void collect(MatchBuilder into, SelectorMatcher matcher, List<StyleRule> rules, Via via, Styleable from,
+                         boolean asHost, Styleable element, StyleSheet sheet, int index, int proximity, int context) {
+        for (int i = 0; i < rules.size(); i++) {
+            StyleRule rule = rules.get(i);
+            Selector selector = rule.selector();
+            SimpleSelector pseudo = selector.pseudoElement();
+            boolean gets = switch (via) {
+                case ITSELF -> pseudo == null || pseudo.kind() == SimpleSelector.Kind.HIGHLIGHT;
+                // What follows `::part()` is about the part, and not its host
+                case PART -> pseudo != null && pseudo.kind() == SimpleSelector.Kind.PART
+                        && pseudo.name().equals(element.partName()) && matcher.matchesAfterPart(selector, element);
+                case SLOT -> matcher.matchesSlotted(selector, element);
+            };
+            if (!gets) continue;
+            int near = proximity;
+            if (rule.scope() != null) {
+                SelectorMatcher.Root implicit = implicitRoot(from, asHost, sheets.get(index).root());
+                near = matcher.distance(rule.scope(), selector, from, asHost, outsideOf(implicit), implicit);
+                if (near < 0) continue;
+            } else if (selector.namesScope()) {
+                SelectorMatcher.Root had = matcher.setScope(
+                        outsideOf(implicitRoot(from, asHost, sheets.get(index).root())));
+                boolean chosen = asHost ? matcher.matchesHost(selector, from) : matcher.matchesOriginating(selector, from);
+                matcher.setScope(had);
+                if (!chosen) continue;
+            } else if (!(asHost ? matcher.matchesHost(selector, from) : matcher.matchesOriginating(selector, from))) {
+                continue;
+            }
+            // ::highlight() is paint over the element's text, and no part of its own cascade
+            if (via == Via.ITSELF && pseudo != null) into.addHighlight(pseudo.name(), rule, sheet, index, near, context);
+            else into.add(rule, sheet, index, near, context);
+        }
+    }
+
+    /** The root of an {@code @scope} with no start, for {@code from}: what its sheet is installed for, {@code root}. */
+    private static SelectorMatcher.Root implicitRoot(Styleable from, boolean asHost, @Nullable StyleScope root) {
+        if (root == null) return SelectorMatcher.Root.TOP;
+        if (asHost) return new SelectorMatcher.Root(from, true);
+        for (StyleScope at = from; at != null; at = at.styleScopeParent()) {
+            if (!root.scopes(at)) continue;
+            // A shadow root is no element: its host stands for it
+            return at instanceof Styleable element ? new SelectorMatcher.Root(element, false)
+                    : new SelectorMatcher.Root(from.shadowHost(), true);
+        }
+        return SelectorMatcher.Root.NONE;
+    }
+
+    /** What {@code :scope} is outside {@code @scope}: the same, but nothing for a sheet on a shadow tree. */
+    private static SelectorMatcher.Root outsideOf(SelectorMatcher.Root implicit) {
+        return implicit.host() ? SelectorMatcher.Root.NONE : implicit;
     }
 
     /**
@@ -1310,6 +1406,11 @@ public final class StyleEngine {
         return important ? StyleOrigin.IMPORTANT : sheet.getOrigin();
     }
 
+    /** Where its tree puts a declaration. {@code !important} turns the order of the trees around. */
+    private static int contextOf(int context, boolean important) {
+        return important ? -context : context;
+    }
+
     /** Collects the rules one element matches. */
     private static final class MatchBuilder {
         private final List<Matched> declarations = new ArrayList<>();
@@ -1323,11 +1424,11 @@ public final class StyleEngine {
         @Nullable
         private Map<String, StyleSlot<Object>> variablePlaces;
 
-        void add(StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity) {
+        void add(StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context) {
             int specificity = rule.selector().specificity();
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
-                Matched matched = matched(rule, declared.get(i), sheet, specificity, proximity,
+                Matched matched = matched(rule, declared.get(i), sheet, context, specificity, proximity,
                         orderOf(rule, sheetIndex, i));
                 if (matched == null) continue;
                 declarations.add(matched);
@@ -1340,7 +1441,8 @@ public final class StyleEngine {
                     variables = new HashMap<>();
                     variablePlaces = new HashMap<>();
                 }
-                StyleSlot<Object> place = StyleSlot.unset(null, originOf(sheet, variable.important()), specificity,
+                StyleSlot<Object> place = StyleSlot.unset(null, originOf(sheet, variable.important()),
+                        contextOf(context, variable.important()), specificity,
                         proximity, orderOf(rule, sheetIndex, i));
                 StyleSlot<Object> had = variablePlaces.get(variable.name());
                 if (had != null && StyleSlot.compare(had, place) >= 0) continue;
@@ -1362,7 +1464,7 @@ public final class StyleEngine {
          * {@code font-size} here would reflow the text as you typed in a search box. Silently ignoring it
          * would leave an author with a rule that looks right and does nothing.</p>
          */
-        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity) {
+        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity, int context) {
             int specificity = rule.selector().specificity();
             List<StyleRule.Declaration> declared = rule.declarations();
             for (int i = 0; i < declared.size(); i++) {
@@ -1371,7 +1473,7 @@ public final class StyleEngine {
                     if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
                     continue;
                 }
-                Matched matched = matched(rule, declaration, sheet, specificity, proximity,
+                Matched matched = matched(rule, declaration, sheet, context, specificity, proximity,
                         orderOf(rule, sheetIndex, i));
                 if (matched == null) continue;
                 if (highlights == null) highlights = new HashMap<>();
@@ -1406,13 +1508,15 @@ public final class StyleEngine {
 
         @Nullable
         private static Matched matched(StyleRule rule, StyleRule.Declaration declaration, StyleSheet sheet,
-                                       int specificity, int proximity, long order) {
+                                       int context, int specificity, int proximity, long order) {
             StyleOrigin origin = originOf(sheet, declaration.important());
+            int place = contextOf(context, declaration.important());
             StyleValue<?> value = declaration.value();
             if (value instanceof DeferredValue || isFontRelative(value)) {
-                return new Matched(StyleSlot.unset(declaration.property(), origin, specificity, proximity, order), value);
+                return new Matched(StyleSlot.unset(declaration.property(), origin, place, specificity,
+                        proximity, order), value);
             }
-            StyleSlot<?> slot = toSlot(declaration, origin, specificity, proximity, order, rule.place());
+            StyleSlot<?> slot = toSlot(declaration, origin, place, specificity, proximity, order, rule.place());
             return slot == null ? null : new Matched(slot, null);
         }
 
@@ -1451,11 +1555,11 @@ public final class StyleEngine {
      */
     @Nullable
     @SuppressWarnings("unchecked")
-    static <T> StyleSlot<T> toSlot(StyleRule.Declaration declaration, StyleOrigin origin, int specificity,
-                                   int proximity, long order, SourcePlace place) {
+    static <T> StyleSlot<T> toSlot(StyleRule.Declaration declaration, StyleOrigin origin, int context,
+                                   int specificity, int proximity, long order, SourcePlace place) {
         StyleProperty<T> property = (StyleProperty<T>) declaration.property();
         T value = (T) declaration.value().compute();
-        if (value != null) return StyleSlot.of(property, origin, specificity, proximity, order, value);
+        if (value != null) return StyleSlot.of(property, origin, context, specificity, proximity, order, value);
         if (declaration.value().reportOnce()) {
             CrystalGuiCore.LOGGER.warn("{} is '{}', which the property does not take — skipping declaration",
                     place.of(property.name), declaration.value().rawValue);

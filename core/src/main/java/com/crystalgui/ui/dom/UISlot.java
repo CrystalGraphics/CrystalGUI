@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.style.StyleEngine;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -70,7 +71,9 @@ public class UISlot extends UIElement {
     /** The light children of the host assigned here, in the host's order; empty when showing fallback. */
     public final List<UIElement> assignedNodes() {
         ShadowRoot root = containingShadowRoot();
-        if (root != null) root.ensureAssigned();
+        // One that left its shadow tree still has what it held, which it can now be inside
+        if (root == null) return List.of();
+        root.ensureAssigned();
         return assignedView;
     }
 
@@ -91,6 +94,17 @@ public class UISlot extends UIElement {
 
     void assign(UIElement node) {
         assigned.add(node);
+    }
+
+    /** Marks what is in this slot, and what is in any slot that is, when a rule can get to them through it. */
+    final void markSlotted(StyleEngine engine) {
+        if (!engine.readsSlotted()) return;
+        // As last assigned: a new assignment marks what it moves
+        for (UIElement each : assigned) {
+            if (each.isFrozen() || each.styleEngine() != engine || each.slottedInto() != this) continue;
+            engine.markDirty(each);
+            if (each instanceof UISlot slot) slot.markSlotted(engine);
+        }
     }
 
     List<UIElement> assignedSnapshot() {

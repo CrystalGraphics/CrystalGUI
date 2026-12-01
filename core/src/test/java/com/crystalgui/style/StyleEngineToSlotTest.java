@@ -44,6 +44,6 @@ public class StyleEngineToSlotTest {
     }
 
     private static StyleSlot<?> toSlot(StyleRule.Declaration declaration, StyleOrigin origin) {
-        return StyleEngine.toSlot(declaration, origin, 10, StyleSlot.UNSCOPED, 0L, SourcePlace.INLINE);
+        return StyleEngine.toSlot(declaration, origin, 0, 10, StyleSlot.UNSCOPED, 0L, SourcePlace.INLINE);
     }
 }

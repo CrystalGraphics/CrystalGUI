@@ -14,7 +14,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param name        what it names, without its punctuation: the class, the part, the state in {@code :state()}
  * @param pseudoClass the built-in state, for {@link Kind#PSEUDO_CLASS} only
- * @param list        what is in the brackets, for {@link Kind#IS}, {@link Kind#WHERE} and {@link Kind#NOT} only
+ * @param list        what is in the brackets, for {@link Kind#IS}, {@link Kind#WHERE}, {@link Kind#NOT} and
+ *                    {@link Kind#SLOTTED}, and for a {@link Kind#HOST} that has them
  * @param nth         the positions, for {@link Kind#NTH} only
  */
 public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pseudoClass, @Nullable SelectorList list,
@@ -39,8 +40,14 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         NTH,
         /** {@code :empty}. */
         EMPTY,
+        /** {@code :scope}. */
+        SCOPE,
+        /** {@code :host} or {@code :host()}: the host of the shadow tree its sheet is on. */
+        HOST,
         /** {@code ::part()}, which is a real element in a shadow tree. */
         PART,
+        /** {@code ::slotted()}, which is a real element in a slot. */
+        SLOTTED,
         /** {@code ::highlight()}, which is paint over the element's text. */
         HIGHLIGHT
     }
@@ -49,12 +56,25 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         return new SimpleSelector(kind, name, null, null, null);
     }
 
+    /** Whether it is after {@code ::}. */
+    public boolean isPseudoElement() {
+        return kind == Kind.PART || kind == Kind.SLOTTED || kind == Kind.HIGHLIGHT;
+    }
+
+    /** Whether it is {@code :scope}, or has one in its brackets. */
+    public boolean namesScope() {
+        return kind == Kind.SCOPE || list != null && list.namesScope()
+                || nth != null && nth.of() != null && nth.of().namesScope();
+    }
+
     /** What this adds to a selector's {@link Specificity}. */
     public int specificity() {
         return switch (kind) {
             case UNIVERSAL, WHERE -> 0;
             case TYPE, PART, HIGHLIGHT -> Specificity.of(0, 0, 1);
-            case CLASS, PSEUDO_CLASS, STATE, EMPTY -> Specificity.of(0, 1, 0);
+            case CLASS, PSEUDO_CLASS, STATE, EMPTY, SCOPE -> Specificity.of(0, 1, 0);
+            case HOST -> Specificity.add(Specificity.of(0, 1, 0), list == null ? 0 : list.specificity());
+            case SLOTTED -> Specificity.add(Specificity.of(0, 0, 1), list.specificity());
             case ID -> Specificity.of(1, 0, 0);
             case IS, NOT -> list.specificity();
             case NTH -> Specificity.add(Specificity.of(0, 1, 0), nth.of() == null ? 0 : nth.of().specificity());

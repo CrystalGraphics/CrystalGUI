@@ -140,7 +140,7 @@ public final class StyleTargets {
             if (!sheet.isEditable() || sheet.buffer() == null) continue;
             CssSourceModel model = parse(sheet.buffer().toString());
             for (CssSourceModel.Rule rule : model.rules()) {
-                if (rule.sourceOrder() >= 0 && !rule.declarations().isEmpty()) continue;
+                if (rule.scoped() || rule.sourceOrder() >= 0 && !rule.declarations().isEmpty()) continue;
                 String selector = model.textOf(rule.selectorsRange()).trim();
                 if (!matches(selector, node) || find(out, sheet.label(), selector) != null) continue;
                 out.add(StyleTarget.rule(sheet, -1, selector));

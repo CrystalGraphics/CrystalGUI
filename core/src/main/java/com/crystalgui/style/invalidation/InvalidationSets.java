@@ -4,14 +4,17 @@ import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.selector.Nth;
+import com.crystalgui.style.selector.ScopeRule;
 import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.Selector.Combinator;
+import com.crystalgui.style.selector.SelectorList;
 import com.crystalgui.style.selector.SimpleSelector;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,7 +26,7 @@ import java.util.Set;
  *
  * <pre>{@code
  * InvalidationSets sets = new InvalidationSets();
- * sets.add(Selector.parse(".quick-pick:hover .key"));
+ * sets.add(Selector.parse(".quick-pick:hover .key"), null);
  * sets.ofState(PseudoClasses.HOVER, quickPick);   // below it, what has the class key
  * sets.ofState(PseudoClasses.HOVER, panel);       // null: it is no quick-pick, so nothing below it is even walked
  * }</pre>
@@ -36,6 +39,11 @@ import java.util.Set;
  *   <li><b>Below and beside are told apart</b>, and combine: {@code .a + .b .c} reaches below the next sibling, and
  *       {@code .a .b + .c} only below, as the sibling is below too. In {@code :nth-child(2 of .a)}, {@code .a} moves
  *       every sibling's position.</li>
+ *   <li><b>Parts, what is slotted and what is in a host's own tree</b> are marked whenever the element a rule gets to
+ *       them through is: the host, the slot, and, for a rule that names {@code :host(...)}, the host again
+ *       ({@link #belowHosts}). So a rule's reach ends at that element.</li>
+ *   <li><b>What an {@code @scope}'s brackets read</b> is about an element or one above it, so it reaches that element's
+ *       place and everything below.</li>
  *   <li><b>A position, and a sibling combinator, also change when children come, go or move</b>:
  *       {@link #reachesMoved} and {@link #belowMoved}.</li>
  * </ul>
@@ -49,11 +57,12 @@ public final class InvalidationSets {
     private record Path(int span, boolean below) {
 
         private static final Path SAME = new Path(0, false);
+        private static final Path BELOW = new Path(0, true);
         private static final Path ALL_SIBLINGS = new Path(InvalidationReach.ALL, false);
 
         static Path across(Combinator combinator) {
             return switch (combinator) {
-                case CHILD, DESCENDANT -> new Path(0, true);
+                case CHILD, DESCENDANT -> BELOW;
                 case NEXT_SIBLING -> new Path(1, false);
                 case SUBSEQUENT_SIBLING -> new Path(InvalidationReach.ALL_AFTER, false);
             };
@@ -140,12 +149,64 @@ public final class InvalidationSets {
     private final Moved next = new Moved();
     private int nextSpan;
     private boolean readsSiblings;
+    private boolean readsHost;
+    private boolean readsSlotted;
+    /** What a rule with {@code :host(...)} above it chooses. */
+    @Nullable
+    private InvalidationSet belowHosts;
 
-    /** Adds what {@code selector}'s tests can reach. */
-    public void add(Selector selector) {
+    /** Adds what the tests in {@code selector}, and in the {@code @scope}s it is in, can reach. */
+    public void add(Selector selector, @Nullable ScopeRule scope) {
         // What follows ::part() is about the part alone, which is matched again whenever it changes.
-        collect(selector, Collections.emptySet(), Path.SAME,
-                InvalidationSet.of(CompoundSelector.keysOf(selector.subject().simple())));
+        InvalidationSet chosen = InvalidationSet.of(keysOf(selector, scope));
+        collect(selector, Collections.emptySet(), Path.SAME, chosen);
+        if (selector.pseudoElement() != null && selector.pseudoElement().kind() == SimpleSelector.Kind.SLOTTED) {
+            readsSlotted = true;
+            collectOwn(selector.pseudoElement().list());
+        }
+        for (ScopeRule at = scope; at != null; at = at.outer()) {
+            collectBoundary(at.start(), chosen);
+            collectBoundary(at.limits(), chosen);
+        }
+    }
+
+    /** Keys of the element {@code selector} ends at: the one it chooses, or a part's host, or a slot. */
+    private static Set<String> keysOf(Selector selector, @Nullable ScopeRule scope) {
+        List<SimpleSelector> tests = selector.subject().simple();
+        Set<String> keys = CompoundSelector.keysOf(tests);
+        if (!keys.isEmpty()) return keys;
+        SimpleSelector pseudo = selector.pseudoElement();
+        if (pseudo != null && pseudo.kind() == SimpleSelector.Kind.SLOTTED) return Collections.singleton("slot");
+        // A rule for :scope itself is for whatever can start the scope
+        if (scope == null || scope.start() == null) return keys;
+        for (SimpleSelector test : tests) {
+            if (test.kind() != SimpleSelector.Kind.SCOPE) continue;
+            Set<String> starts = new HashSet<>();
+            for (Selector each : scope.start().selectors()) {
+                Set<String> any = CompoundSelector.keysOf(each.subject().simple());
+                if (any.isEmpty()) return keys;
+                starts.addAll(any);
+            }
+            return starts;
+        }
+        return keys;
+    }
+
+    /** Records lists that are about an element the rule gets to its own through: each one's reach ends there. */
+    private void collectOwn(SelectorList list) {
+        for (Selector each : list.selectors()) {
+            collect(each, Collections.emptySet(), Path.SAME,
+                    InvalidationSet.of(CompoundSelector.keysOf(each.subject().simple())));
+        }
+    }
+
+    /** Records where a scope starts or ends: at the chosen element, or anywhere above it. */
+    private void collectBoundary(@Nullable SelectorList list, InvalidationSet chosen) {
+        if (list == null) return;
+        for (Selector each : list.selectors()) {
+            collect(each, Collections.emptySet(), Path.SAME, chosen);
+            collect(each, Collections.emptySet(), Path.BELOW, chosen);
+        }
     }
 
     public void clear() {
@@ -161,6 +222,9 @@ public final class InvalidationSets {
         next.clear();
         nextSpan = 0;
         readsSiblings = false;
+        readsHost = false;
+        readsSlotted = false;
+        belowHosts = null;
     }
 
     /** What an element gaining or losing {@code cls} reaches, or null for nothing. */
@@ -204,6 +268,22 @@ public final class InvalidationSets {
     /** Whether any selector has {@code :empty}. */
     public boolean readsEmpty() {
         return readsEmpty;
+    }
+
+    /** Whether any selector has {@code :host}. */
+    public boolean readsHost() {
+        return readsHost;
+    }
+
+    /** Whether any selector has {@code ::slotted()}. */
+    public boolean readsSlotted() {
+        return readsSlotted;
+    }
+
+    /** What a change to a host can reach in its own shadow tree, through {@code :host(...)}; null for nothing. */
+    @Nullable
+    public InvalidationSet belowHosts() {
+        return belowHosts;
     }
 
     /** Whether any selector has a position or a sibling combinator, so that children's order matters. */
@@ -287,6 +367,13 @@ public final class InvalidationSets {
             }
             case IS, WHERE, NOT -> {
                 for (Selector each : test.list().selectors()) collect(each, keys, path, chosen);
+            }
+            case HOST -> {
+                readsHost = true;
+                if (test.list() != null) {
+                    if (path.below()) belowHosts = InvalidationSet.join(belowHosts, chosen);
+                    collectOwn(test.list());
+                }
             }
             case NTH -> {
                 moved(test.nth().side(), keys, path, chosen);

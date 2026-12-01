@@ -117,9 +117,16 @@ public final class ShadowRoot extends UINode {
                     break;
                 }
             }
-            // A slotted child inherits from its slot.
-            if (child.assignedSlot != target && document != null) document.styles().markUnresolved(child);
+            boolean moved = child.assignedSlot != target;
             child.assignedSlot = target;
+            if (moved && document != null && !child.frozen) {
+                // It inherits from its slot, and ::slotted() rules get to it through that
+                document.styles().markUnresolved(child);
+                if (document.styles().readsSlotted()) {
+                    document.styles().markDirty(child);
+                    if (child instanceof UISlot slot) slot.markSlotted(document.styles());
+                }
+            }
             if (target != null) target.assign(child);
         }
         slots = found;

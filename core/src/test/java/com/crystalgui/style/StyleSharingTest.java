@@ -14,8 +14,10 @@ import org.junit.Test;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.dom.UISlot;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -57,9 +59,16 @@ public class StyleSharingTest extends UiDocumentTestBase {
         int reds = 0;
         for (int round = 0; round < 400; round++) {
             StringBuilder css = new StringBuilder();
+            for (int i = 0; i < 4; i++) css.append(rule(random, selector(random, 2)));
+            css.append("|");
             for (int i = 0; i < 4; i++) {
-                css.append(selector(random, 2)).append(" { background-color: #")
-                        .append(String.format("%06x", 1 + random.nextInt(0xFFFFFE))).append("; }\n");
+                String selector = selector(random, 1);
+                css.append(rule(random, switch (random.nextInt(4)) {
+                    case 0 -> ":host(" + (random.nextBoolean() ? ".a" : ":first-child") + ")";
+                    case 1 -> ":host(" + (random.nextBoolean() ? ".b" : ":nth-child(odd)") + ") " + selector;
+                    case 2 -> (random.nextBoolean() ? ":host(.a) " : ".b ") + "::slotted(:nth-child(odd))";
+                    default -> selector;
+                }));
             }
             long seed = random.nextLong();
             StyleEngine.setSharing(false);
@@ -75,11 +84,29 @@ public class StyleSharingTest extends UiDocumentTestBase {
         assertTrue("too few rounds styled anything to prove much: " + reds, reds > 100);
     }
 
+    private static String rule(Random random, String selector) {
+        String declared = " { background-color: #" + String.format("%06x", 1 + random.nextInt(0xFFFFFE)) + "; }";
+        return switch (random.nextInt(6)) {
+            case 0 -> "@scope (" + selector(random, 1) + ") { " + selector + declared + " }\n";
+            case 1 -> "@scope (.a) to (" + selector(random, 1) + ") { :scope > " + selector + declared + " }\n";
+            case 2 -> "@scope (.b) { :scope > .a + " + selector + ", :nth-child(odd of :scope > *)" + declared + " }\n";
+            default -> selector + declared + "\n";
+        };
+    }
+
     private static List<Integer> styled(String css, long seed, int most) {
         List<UIElement> all = new ArrayList<>();
         UIDocument document = new UIDocument();
-        document.styles().addStylesheet(StyleSheet.parse(css));
+        String[] sheets = css.split("\\|");
+        document.styles().addStylesheet(StyleSheet.parse(sheets[0]));
         document.append(family(new Random(seed), most, 3, all));
+        StyleSheet shadowSheet = StyleSheet.parse(sheets[1]);
+        for (int i = 0; i < all.size(); i++) {
+            // Not all of them: two hosts can be alike but for this
+            if (all.get(i).shadowRoot() != null && i % 3 > 0) {
+                document.styles().addStylesheet(shadowSheet, all.get(i).shadowRoot());
+            }
+        }
         document.calculateStyle(0f);
         List<Integer> out = new ArrayList<>();
         for (UIElement each : all) out.add(each.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
@@ -99,6 +126,15 @@ public class StyleSharingTest extends UiDocumentTestBase {
         if (random.nextInt(3) == 0) element.addClass("a");
         if (random.nextInt(3) == 0) element.addClass("b");
         all.add(element);
+        if (depth == 1 && random.nextInt(3) == 0) {
+            UISlot slot = new UISlot();
+            UISlot named = new UISlot("x");
+            if (random.nextBoolean()) named.addClass("b");
+            element.attachShadow().append(slot, named);
+            all.add(slot);
+            all.add(named);
+        }
+        if (random.nextInt(4) == 0) element.set(Attribute.SLOT, "x");
         int children = depth == 0 ? 0 : depth == 2 ? most : 1 + random.nextInt(3);
         for (int i = 0; i < children; i++) element.append(family(random, most, depth - 1, all));
         return element;
