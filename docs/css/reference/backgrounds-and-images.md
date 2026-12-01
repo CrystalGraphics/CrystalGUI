@@ -25,9 +25,9 @@ backgrounds. They change how Minecraft's own items and entities are shown.
 | [`object-fit`](#object-fit) | chooses how big an entity is, and where it goes, in an `EntityView` |
 | [`cycle-period`](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
 
-**Every way to make an image** is in the [`background-image`](#background-image) entry. These images also work in
-[`overlay`](overlays-and-masks.md#overlay), [`mask`](overlays-and-masks.md#mask) and
-[`outline`](borders-and-corners.md#outline):
+**Every way to make an image** is in the [`background-image`](#background-image) entry. They all work in
+[`overlay`](overlays-and-masks.md#overlay) and [`outline`](borders-and-corners.md#outline) too. At the moment, only some
+of them work in [`mask`](overlays-and-masks.md#mask), and its entry says which.
 
 | Image | What it draws |
 |---|---|

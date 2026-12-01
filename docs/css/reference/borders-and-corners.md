@@ -628,8 +628,9 @@ You can't use `none`. To hide the lines, use `stroke: transparent`.
 - **A marker for a single point doesn't have any lines,** so `stroke` doesn't change it.
 - **Only a `SceneMarker` uses `stroke`.** It has no effect on other elements, but they can still pass it down to a
   marker inside them.
-- **The built-in styles set it on every marker,** so to change it, choose the markers themselves. They use one colour
-  for normal markers, and another while players point at one. Both come from the player's theme.
+- **The built-in styles set it on every marker,** so to change it, choose the markers themselves. They make a marker's
+  lines white, or orange while players point at it. A theme can change these colours by setting the variables
+  `--scene-marker` and `--scene-marker-hover`. None of CrystalGUI's own themes set them.
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 
