@@ -1,0 +1,42 @@
+{
+ "background": {
+  "inputs": "e30fc34ab8218f73",
+  "file": "28f380557bfc4249"
+ },
+ "bezel": {
+  "inputs": "db9f08fd4627fd3b",
+  "file": "efd128559697a850"
+ },
+ "blur": {
+  "inputs": "f046157f19bd7cef",
+  "file": "f286a848fc132f26"
+ },
+ "built-in-glass": {
+  "inputs": "fc31c5afcb8aacd5",
+  "file": "a6c47a92e91a5c44"
+ },
+ "fallback": {
+  "inputs": "e51a0a549610a905",
+  "file": "1b23654ee62b2570"
+ },
+ "frosted-glass": {
+  "inputs": "fc9be8a5f32be04e",
+  "file": "28f5f7d2f2b8e872"
+ },
+ "frosted-preset": {
+  "inputs": "9b65c3beeb44423a",
+  "file": "5270adc30932eaf5"
+ },
+ "game-screen": {
+  "inputs": "928901a9c899dc29",
+  "file": "cb9924ef2572f921"
+ },
+ "page-size": {
+  "inputs": "d68d62d6f351c36d",
+  "file": "e0a62f6e1f87882c"
+ },
+ "panel": {
+  "inputs": "bd9a8175dbea0efe",
+  "file": "b0661d6291176a97"
+ }
+}

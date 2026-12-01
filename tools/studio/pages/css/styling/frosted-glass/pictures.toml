@@ -1,0 +1,110 @@
+# The pictures in docs/css/styling/frosted-glass.md, in order.
+#   python tools/studio/studio.py take css/styling/frosted-glass
+#   python tools/studio/studio.py prove css/styling/frosted-glass     tests the page's words, with proof.py
+#
+# The CSS comes from the page: `section = ""` is its whole example, and any other section is that with its CSS put in.
+
+page = "docs/css/styling/frosted-glass.md"
+images = "docs/css/img/frosted-glass"
+examples = ["tips", "tipvariations"]
+scene = "rotunda"
+
+[defaults]
+app = "tips:tip"
+sheet = "tips:tips"
+section = ""
+window = [302, 190, 420, 240]
+crop = "window"
+around = 40
+
+# The whole example is examples/tips, and the page's other Java is in examples/tipvariations
+[guide]
+whole = "The whole example"
+sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
+example = "tips"
+variations = ["tipvariations"]
+
+[[picture]]
+name = "frosted-glass"
+
+# ── How it works: a smaller window, so the panels fit side by side ────────────────────────────────────────────────────
+
+[[picture]]
+name = "page-size"
+on = ".tip-page"
+panel = [{ css = "width: 100%;" }, { css = "width: 80%;" }]
+window = [337, 190, 350, 220]
+around = 12
+
+[[picture]]
+name = "blur"
+on = ".tip-page"
+panel = [
+    { css = "backdrop-filter: blur(4px) saturate(1.25);" },
+    { css = "backdrop-filter: blur(8px) saturate(1.25);" },
+    { css = "backdrop-filter: blur(16px) saturate(1.25);" },
+]
+window = [337, 190, 350, 220]
+around = 12
+
+[[picture]]
+name = "background"
+on = ".tip-page"
+panel = [
+    { css = "background: #161a2366;" },
+    { css = "background: #161a2399;" },
+    { css = "background: #161a23cc;" },
+    { css = "background: #161a23;" },
+]
+window = [337, 190, 350, 220]
+around = 12
+
+# ── Variations ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "frosted-preset"
+section = "Use one of the seven presets"
+
+# The bottom-left corner, where the pond meets the rotunda's steps. The bezel is 12px wide, so it's zoomed in
+[[picture]]
+name = "bezel"
+panel = [
+    { label = "The whole example", section = "" },
+    { label = "With a bezel and edge line", section = "Make it bend and shine like real glass" },
+]
+crop = [295, 380, 80, 65]
+zoom = 4
+
+# The window's preview above CrystalGUI's taskbar
+[[picture]]
+name = "fallback"
+panel = [
+    { label = "Without fallback()", section = "" },
+    { label = "With fallback(#161a23)", section = "Choose the flat colour used instead of glass" },
+]
+# Twice, as a person would if nothing opened: sometimes, pointing once doesn't open it
+do = [["until", "desktop .__entry__"], ["point", "desktop .__entry__"], ["wait", "2"], ["away"], ["wait", "1"],
+      ["point", "desktop .__entry__"], ["wait", "2"], ["until", "desktop .__window-preview__"]]
+crop = "desktop .__window-preview__"
+around = 8
+
+[[picture]]
+name = "panel"
+app = "tipvariations:panel"
+section = "Put glass on a panel"
+
+[[picture]]
+name = "game-screen"
+presents = "screen"
+panel = [
+    { label = ".screen(s -> s.fills())", app = "tipvariations:screen" },
+    { label = ".screen(s -> s.fills().background(ApplicationKind.Screen.Background.NONE))", app = "tipvariations:bright-screen" },
+]
+crop = [0, 0, 750, 450]
+columns = 1
+
+[[picture]]
+name = "built-in-glass"
+app = "tipvariations:built-in-glass"
+# As the tip says to
+change = [["    backdrop-filter: blur(8px) saturate(1.25);      /* the frosted glass */\n", ""]]
