@@ -1085,13 +1085,6 @@ Your quest board is finished, and it shows players which quests they've accepted
 - **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
   class here too.
 
-> [!WARNING]
-> **At the moment, a selector with a `>` before a space can miss elements.** If several containers could match the
-> selector straight before the space, CrystalGUI only tries the nearest one. For example, `.board > element text` should
-> choose all the text in the panels, but it doesn't choose any. The nearest `element` around *10* is its `.reward`. That
-> isn't directly inside `.board`, and CrystalGUI doesn't go on to try `#quests`, which is. For now, use a selector that
-> only matches the container you want, such as `.board > #quests text`.
-
 ## Try it yourself
 
 1. Give only the **Accept** button in *Find the lost wolf* a gold background and dark text. Put your rule at the end of

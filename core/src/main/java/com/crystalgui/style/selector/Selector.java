@@ -9,7 +9,8 @@ import java.util.List;
 /**
  * A full selector chain, e.g. {@code .panel > .row .button:hover}. {@link CompoundSelector}s are
  * matched right-to-left: the rightmost compound must match the target element, then ancestors are
- * walked to satisfy each remaining combinator in turn — the standard CSS selector-matching order.
+ * walked to satisfy each remaining combinator in turn — the standard CSS selector-matching order. A
+ * descendant combinator tries every ancestor that matches, not only the nearest.
  */
 public record Selector(List<CompoundSelector> compounds, List<Combinator> combinators) {
 
@@ -58,12 +59,6 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
     }
 
     /**
-     * Whether {@code element} is the <b>originating element</b> — the one a pseudo-element hangs off.
-     *
-     * <p>Identical to {@link #matches} except that a trailing pseudo-element is ignored rather than
-     * disqualifying. This is what {@code .code text::highlight(keyword)} is matched with.</p>
-     */
-    /**
      * Whether the parts after the pseudo-element describe {@code part} — @see
      * CompoundSelector#matchesAfterPseudoElement.
      */
@@ -71,27 +66,41 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
         return compounds.get(compounds.size() - 1).matchesAfterPseudoElement(part);
     }
 
+    /**
+     * Whether {@code element} is the <b>originating element</b> — the one a pseudo-element hangs off.
+     *
+     * <p>Identical to {@link #matches} except that a trailing pseudo-element is ignored rather than
+     * disqualifying. This is what {@code .code text::highlight(keyword)} is matched with.</p>
+     */
     public boolean matchesOriginating(Styleable element) {
         int lastIndex = compounds.size() - 1;
-        if (!compounds.get(lastIndex).matchesOriginating(element)) return false;
+        return compounds.get(lastIndex).matchesOriginating(element)
+                && matchAbove(lastIndex, element) == Result.MATCHED;
+    }
 
-        Styleable current = element;
-        for (int i = lastIndex - 1; i >= 0; i--) {
-            var compound = compounds.get(i);
-            var combinator = combinators.get(i); // combinators[i] connects compounds[i] -> compounds[i+1]
+    private enum Result {
+        MATCHED,
+        /** Not from this element, but a descendant combinator may still match from one further out. */
+        TRY_FURTHER_OUT,
+        /** The ancestors ran out, and one further out has only fewer of them. Without it, retries multiply. */
+        NEVER
+    }
 
-            if (combinator == Combinator.CHILD) {
-                current = current.getParent();
-                if (current == null || !compound.matches(current)) return false;
-            } else { // DESCENDANT
-                current = current.getParent();
-                while (current != null && !compound.matches(current)) {
-                    current = current.getParent();
-                }
-                if (current == null) return false;
-            }
+    /** Matches {@code compounds[0..index)} against the ancestors of {@code element}, which matched {@code compounds[index]}. */
+    private Result matchAbove(int index, Styleable element) {
+        if (index == 0) return Result.MATCHED;
+        var compound = compounds.get(index - 1);
+        Styleable ancestor = element.getParent();
+        if (combinators.get(index - 1) == Combinator.CHILD) {
+            if (ancestor == null) return Result.NEVER;
+            return compound.matches(ancestor) ? matchAbove(index - 1, ancestor) : Result.TRY_FURTHER_OUT;
         }
-        return true;
+        for (; ancestor != null; ancestor = ancestor.getParent()) {
+            if (!compound.matches(ancestor)) continue;
+            Result result = matchAbove(index - 1, ancestor);
+            if (result != Result.TRY_FURTHER_OUT) return result;
+        }
+        return Result.NEVER;
     }
 
     public int specificity() {

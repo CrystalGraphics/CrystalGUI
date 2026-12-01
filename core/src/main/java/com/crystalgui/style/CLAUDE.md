@@ -194,7 +194,8 @@ assigned explicitly so it stays self-documented rather than at the mercy of a fu
 
 `style/selector/` — `Selector`, `CompoundSelector`, `SelectorType` with real CSS specificity weights:
 `UNIVERSAL(0)`, `TYPE(1)`, `PSEUDO_ELEMENT(1)`, `CLASS(10)`, `PSEUDO_CLASS(10)`, `ID(100)`. Descendant
-and child combinators are supported.
+and child combinators are supported, and a descendant combinator tries every ancestor that matches: the nearest may
+not satisfy a `>` to its left.
 
 **Two pseudo-elements exist, and they are not the same kind of thing.** `::part(name)` selects a
 **real element** inside a shadow tree and contributes to that element's own cascade;
