@@ -225,9 +225,9 @@ files on the page. Instead, `mod` and `after` say where those two mods are:
 
 ```toml
 [lesson]
-mod = "examples/css-introduction/4-choose-colours-and-sizes"
-after = "examples/css-introduction/3-write-your-first-rules"    # the first lesson doesn't have this
-answers = "examples/css-introduction/try-it-yourself/4-choose-colours-and-sizes"    # if its answer has CSS
+mod = "examples/css/introduction/4-choose-colours-and-sizes"
+after = "examples/css/introduction/3-write-your-first-rules"    # the first lesson doesn't have this
+answers = "examples/css/introduction/try-it-yourself/4-choose-colours-and-sizes"    # if its answer has CSS
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 ```
 

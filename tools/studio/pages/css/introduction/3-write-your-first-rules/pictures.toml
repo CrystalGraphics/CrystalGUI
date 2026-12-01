@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/3-write-your-first-rules"
-after = "examples/css-introduction/2-put-the-quest-panel-on-the-screen"
-answers = "examples/css-introduction/try-it-yourself/3-write-your-first-rules"
+mod = "examples/css/introduction/3-write-your-first-rules"
+after = "examples/css/introduction/2-put-the-quest-panel-on-the-screen"
+answers = "examples/css/introduction/try-it-yourself/3-write-your-first-rules"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]

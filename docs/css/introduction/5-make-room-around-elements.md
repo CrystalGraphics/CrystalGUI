@@ -28,7 +28,7 @@ By the end of this lesson, it'll look like this:
   in the game. You'll keep saving after each change.
 - **The same panel as at the end of [Choose colours and sizes](4-choose-colours-and-sizes.md).** If yours is different,
   copy [its finished
-  `quest.css`](../../../examples/css-introduction/4-choose-colours-and-sizes/src/main/resources/assets/wolfquest/ui/styles/quest.css)
+  `quest.css`](../../../examples/css/introduction/4-choose-colours-and-sizes/src/main/resources/assets/wolfquest/ui/styles/quest.css)
   over your own.
 
 ## 1. Add space inside the panel
@@ -217,33 +217,33 @@ When you've finished with your new border, delete the `.details` rule. Then your
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
-[`5-make-room-around-elements`](../../../examples/css-introduction/5-make-room-around-elements/).
+[`5-make-room-around-elements`](../../../examples/css/introduction/5-make-room-around-elements/).
 If your quest panel looks different, compare your files with these. The mod's
-[README](../../../examples/css-introduction/5-make-room-around-elements/README.md)
+[README](../../../examples/css/introduction/5-make-room-around-elements/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | Since the last lesson |
 |---|---|---|
-| [`quest.css`](../../../examples/css-introduction/5-make-room-around-elements/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
-| [`QuestPage.java`](../../../examples/css-introduction/5-make-room-around-elements/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
-| [`WolfQuest.java`](../../../examples/css-introduction/5-make-room-around-elements/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
-| [`WolfQuestPlugin.java`](../../../examples/css-introduction/5-make-room-around-elements/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css-introduction/5-make-room-around-elements/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
-| [`mods.toml`](../../../examples/css-introduction/5-make-room-around-elements/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
-| [`pack.mcmeta`](../../../examples/css-introduction/5-make-room-around-elements/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
+| [`quest.css`](../../../examples/css/introduction/5-make-room-around-elements/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
+| [`QuestPage.java`](../../../examples/css/introduction/5-make-room-around-elements/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
+| [`WolfQuest.java`](../../../examples/css/introduction/5-make-room-around-elements/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
+| [`WolfQuestPlugin.java`](../../../examples/css/introduction/5-make-room-around-elements/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
+| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/5-make-room-around-elements/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
+| [`mods.toml`](../../../examples/css/introduction/5-make-room-around-elements/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
+| [`pack.mcmeta`](../../../examples/css/introduction/5-make-room-around-elements/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
 
 The files that set up the project are the same as in the last lesson:
-[`build.gradle.kts`](../../../examples/css-introduction/5-make-room-around-elements/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css-introduction/5-make-room-around-elements/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css-introduction/5-make-room-around-elements/gradle.properties),
-[`gradlew`](../../../examples/css-introduction/5-make-room-around-elements/gradlew),
-[`gradlew.bat`](../../../examples/css-introduction/5-make-room-around-elements/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css-introduction/5-make-room-around-elements/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css-introduction/5-make-room-around-elements/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css-introduction/5-make-room-around-elements/.gitignore).
+[`build.gradle.kts`](../../../examples/css/introduction/5-make-room-around-elements/build.gradle.kts),
+[`settings.gradle.kts`](../../../examples/css/introduction/5-make-room-around-elements/settings.gradle.kts),
+[`gradle.properties`](../../../examples/css/introduction/5-make-room-around-elements/gradle.properties),
+[`gradlew`](../../../examples/css/introduction/5-make-room-around-elements/gradlew),
+[`gradlew.bat`](../../../examples/css/introduction/5-make-room-around-elements/gradlew.bat),
+[`gradle-wrapper.jar`](../../../examples/css/introduction/5-make-room-around-elements/gradle/wrapper/gradle-wrapper.jar),
+[`gradle-wrapper.properties`](../../../examples/css/introduction/5-make-room-around-elements/gradle/wrapper/gradle-wrapper.properties),
+[`.gitignore`](../../../examples/css/introduction/5-make-room-around-elements/.gitignore).
 
 The *Try it yourself* answer is in its own
-[`quest.css`](../../../examples/css-introduction/try-it-yourself/5-make-room-around-elements/src/main/resources/assets/wolfquest/ui/styles/quest.css),
+[`quest.css`](../../../examples/css/introduction/try-it-yourself/5-make-room-around-elements/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
 ## You can now

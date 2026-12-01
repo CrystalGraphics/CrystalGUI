@@ -16,12 +16,12 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/2-put-the-quest-panel-on-the-screen"
+mod = "examples/css/introduction/2-put-the-quest-panel-on-the-screen"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]
 name = "panel-map"
-css_file = "examples/css-introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "examples/css/introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 crop = ".panel"
 around = 18
 numbered = true

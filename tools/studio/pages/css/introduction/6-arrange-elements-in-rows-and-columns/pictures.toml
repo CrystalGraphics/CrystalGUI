@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/6-arrange-elements-in-rows-and-columns"
-after = "examples/css-introduction/5-make-room-around-elements"
-answers = "examples/css-introduction/try-it-yourself/6-arrange-elements-in-rows-and-columns"
+mod = "examples/css/introduction/6-arrange-elements-in-rows-and-columns"
+after = "examples/css/introduction/5-make-room-around-elements"
+answers = "examples/css/introduction/try-it-yourself/6-arrange-elements-in-rows-and-columns"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Where the page puts new rules that don't go at the end
 place = { ".bottom" = ".item", ".words" = "#accept" }

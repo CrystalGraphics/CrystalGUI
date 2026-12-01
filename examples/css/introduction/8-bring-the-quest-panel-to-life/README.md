@@ -1,10 +1,10 @@
-# Wolf quest, after *Choose colours and sizes*
+# Wolf quest, after *Bring the quest panel to life*
 
-This is the whole mod as it should be at the end of [Choose colours and
-sizes](../../../docs/css/introduction/4-choose-colours-and-sizes.md).
+This is the whole mod as it should be at the end of [Bring the quest panel to
+life](../../../../docs/css/introduction/8-bring-the-quest-panel-to-life.md).
 
-The panel is dark brown, with a bold title, a bigger emerald and a smaller gold button. It starts from
-[`3-write-your-first-rules`](../3-write-your-first-rules/), and only `quest.css` is different.
+The panel reacts to the mouse and the keyboard, and the button's colour changes smoothly. It starts from
+[`7-make-your-rules-work-together`](../7-make-your-rules-work-together/), and only `quest.css` is different.
 
 ## Before you run it
 
@@ -15,13 +15,13 @@ in `src/main/resources/META-INF/mods.toml`.
 The project is for Forge on Minecraft 1.20.1, and needs Java 17 or newer to run Gradle. To start the game, open a
 terminal in this folder. On Windows, run `gradlew.bat runClient`. On a Mac or Linux, run `./gradlew runClient`. For
 another version or loader, start from its usual mod template, set it up with
-[CrystalGUI's setup guide](../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
+[CrystalGUI's setup guide](../../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
 `src/main/resources/assets` and `src/main/resources/META-INF/services`.
 
 ## What's been tested
 
-- **The Java** is exactly the same as in [`examples/wolfquest`](../../wolfquest/), which has been compiled and run with
-  CrystalGUI's current code, in Forge 1.20.1.
+- **The Java** is exactly the same as in [`examples/wolfquest`](../../../wolfquest/), which has been compiled and run
+  with CrystalGUI's current code, in Forge 1.20.1.
 - **The stylesheet** is made from the lesson's steps. The lesson's pictures were taken in the game after those steps.
 - **This folder hasn't been built or run as a project of its own**, so its Gradle and Forge files haven't been tested.
   Other versions and loaders haven't been tested either.

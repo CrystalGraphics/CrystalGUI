@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/4-choose-colours-and-sizes"
-after = "examples/css-introduction/3-write-your-first-rules"
-answers = "examples/css-introduction/try-it-yourself/4-choose-colours-and-sizes"
+mod = "examples/css/introduction/4-choose-colours-and-sizes"
+after = "examples/css/introduction/3-write-your-first-rules"
+answers = "examples/css/introduction/try-it-yourself/4-choose-colours-and-sizes"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Where the page puts new rules that don't go at the end
 place = { ".title" = "text", ".item" = "#accept" }

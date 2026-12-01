@@ -1,10 +1,10 @@
-# Wolf quest, after *Bring the quest panel to life*
+# Wolf quest, after *Arrange elements in rows and columns*
 
-This is the whole mod as it should be at the end of [Bring the quest panel to
-life](../../../docs/css/introduction/8-bring-the-quest-panel-to-life.md).
+This is the whole mod as it should be at the end of [Arrange elements in rows and
+columns](../../../../docs/css/introduction/6-arrange-elements-in-rows-and-columns.md).
 
-The panel reacts to the mouse and the keyboard, and the button's colour changes smoothly. It starts from
-[`7-make-your-rules-work-together`](../7-make-your-rules-work-together/), and only `quest.css` is different.
+The reward and the button share a dark strip, and the emerald has a gold frame. It starts from
+[`5-make-room-around-elements`](../5-make-room-around-elements/), and only `quest.css` is different.
 
 ## Before you run it
 
@@ -15,13 +15,13 @@ in `src/main/resources/META-INF/mods.toml`.
 The project is for Forge on Minecraft 1.20.1, and needs Java 17 or newer to run Gradle. To start the game, open a
 terminal in this folder. On Windows, run `gradlew.bat runClient`. On a Mac or Linux, run `./gradlew runClient`. For
 another version or loader, start from its usual mod template, set it up with
-[CrystalGUI's setup guide](../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
+[CrystalGUI's setup guide](../../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
 `src/main/resources/assets` and `src/main/resources/META-INF/services`.
 
 ## What's been tested
 
-- **The Java** is exactly the same as in [`examples/wolfquest`](../../wolfquest/), which has been compiled and run with
-  CrystalGUI's current code, in Forge 1.20.1.
+- **The Java** is exactly the same as in [`examples/wolfquest`](../../../wolfquest/), which has been compiled and run
+  with CrystalGUI's current code, in Forge 1.20.1.
 - **The stylesheet** is made from the lesson's steps. The lesson's pictures were taken in the game after those steps.
 - **This folder hasn't been built or run as a project of its own**, so its Gradle and Forge files haven't been tested.
   Other versions and loaders haven't been tested either.

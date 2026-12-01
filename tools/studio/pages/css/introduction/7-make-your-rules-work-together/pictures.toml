@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/7-make-your-rules-work-together"
-after = "examples/css-introduction/6-arrange-elements-in-rows-and-columns"
-answers = "examples/css-introduction/try-it-yourself/7-make-your-rules-work-together"
+mod = "examples/css/introduction/7-make-your-rules-work-together"
+after = "examples/css/introduction/6-arrange-elements-in-rows-and-columns"
+answers = "examples/css/introduction/try-it-yourself/7-make-your-rules-work-together"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # Where the page puts new rules that don't go at the end
 place = { ".reward-label" = "#accept", ".item-name" = "#accept" }
