@@ -1,0 +1,54 @@
+/* The quest panel's styles */
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+text {
+    color: #b8a88f;
+}
+
+.panel {
+    width: 440px;
+    padding: 20px;
+    border: 2px solid #c9a15a;
+    margin: auto;
+    gap: 12px;
+    background: #2b2118;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
+}
+
+.words {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+#accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+}

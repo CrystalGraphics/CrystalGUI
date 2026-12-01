@@ -1,0 +1,17 @@
+/* The quest panel's styles */
+
+text {
+    color: gold;
+}
+
+.panel {
+    background: darkslategray;
+}
+
+#accept {
+    background: goldenrod;
+}
+
+.item-name {
+    background: darkred;
+}

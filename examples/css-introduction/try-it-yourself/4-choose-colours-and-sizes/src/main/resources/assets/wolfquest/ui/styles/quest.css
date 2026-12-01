@@ -1,0 +1,32 @@
+/* The quest panel's styles */
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+text {
+    color: #b8a88f;
+}
+
+.panel {
+    width: 50%;
+    background: #2b2118;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+}
+
+#accept {
+    width: 112px;
+    height: 40px;
+    background: #d9a93f;
+    color: #2b1d0c;
+}
+
+.details {
+    font-size: 16px;
+    font-weight: bold;
+}
