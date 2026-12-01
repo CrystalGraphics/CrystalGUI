@@ -181,7 +181,7 @@ class Page:
         """A hash of everything that decides how a picture looks: what makes it out of date."""
         # Not lesson.py, scenes.toml or scenes/: the CSS is in the shots, and the page's own scene is hashed with them
         files, shots = [HERE / "compose.py", HERE / "game-options.txt"], json.dumps(self.shots(picture))
-        files += [p for p in ASSETS.rglob("*") if p.is_file() and f":textures/{p.name}" in shots]
+        files += assets_in(shots)
         if "blocks" in scene(self.list):
             files += [p for p in STILL.rglob("*") if p.is_file()]
         own = (self.lesson or self.guide).settings["sheet"] if self.lesson or self.guide else ""
@@ -194,6 +194,23 @@ class Page:
             digest.update(file.relative_to(ROOT).as_posix().encode())
             digest.update(file.read_bytes().replace(b"\r\n", b"\n"))
         return digest.hexdigest()[:16]
+
+
+def assets_in(text):
+    """The files in assets/ that `text` names: a picture by its path, or a sprite sheet or an icon by its name. A sheet's
+    own picture too, and an icon's dark version."""
+    named = {}
+    for file in ASSETS.rglob("*"):
+        space, *path = file.relative_to(ASSETS).parts
+        if file.is_file() and path:
+            name = "/".join(path) if path[0] == "textures" else "/".join(path[2:]).rsplit(".", 1)[0].removesuffix("_dark")
+            named[file] = f"{space}:{name}"
+    found, more = [], True
+    while more:
+        more = [file for file, name in named.items() if file not in found and re.search(re.escape(name) + r"(?![\w/.-])", text)]
+        found += more
+        text = " ".join(file.read_text(encoding="utf-8") for file in more if file.suffix == ".json")
+    return found
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
