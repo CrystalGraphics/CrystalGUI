@@ -1,74 +1,244 @@
 ---
 title: Use selectors to choose which elements your CSS changes
-description: Use types, classes and ids to choose exactly the elements you want, and combine them when one name isn't enough.
+description: Learn every kind of selector and every way to combine them, with the Java beside the CSS, by styling a quest board.
 sidebar_position: 4
-kind: task
+kind: lesson
 ---
 
 # Use selectors to choose which elements your CSS changes
 
-A **selector** is the part of a CSS rule that says which elements the rule styles. It comes before the `{`. In
-`.price { color: gold; }`, the selector is `.price`, so the rule styles every element with the class `price`.
+[Introduction to CSS](../introduction/1-introduction-to-css.md) starts with a small panel that offers players a quest.
+Here's how you'd make one in Java:
 
-Sometimes one class is enough. When you need to be more exact, you can combine classes, types and ids. For example, you
-could choose only the text inside a shop, or only the offer that's the best value.
+```java
+UIText title = new UIText("Feed the wolves");        // a piece of text
+Button accept = new Button("Accept");                // a button
+
+UIElement panel = new UIElement();                   // an empty panel
+panel.append(title, accept);                         // put the text and the button inside it
+```
+
+The text, the button and the panel are all **elements**. Java makes them, but it doesn't say what they look like. That's
+the job of your **stylesheet**, the file where you write your CSS. It's like a list you leave for a decorator. Each line
+says **what** to change, then **how** to change it:
+
+> - Paint the kitchen walls yellow.
+
+Each instruction in a stylesheet is called a **rule**, and it works in the same way. Here's a rule that makes text gold:
+
+```css
+text {
+    color: gold;
+}
+```
+
+| | What to change | How to change it |
+|---|---|---|
+| On the decorator's list | the kitchen walls | paint them yellow |
+| In CSS | `text` | `color: gold` |
+
+You can read it as a sentence: ***"Find all the text, and make it gold."***
+
+- **The *what* half is called the selector.** It goes before the `{`, and chooses which elements to change. Here, it's
+  `text`.
+- **The *how* half goes between `{` and `}`.** `color` is a **property**, which is the setting to change. `gold` is its
+  **value**, which is what to change it to. A rule can have as many of these lines as you like.
+
+The decorator's job depends on knowing *which* walls you mean. CSS is the same. **If you can choose an element, you can
+change how it looks.** There are only four basic selectors, and every other selector is made from them. We'll start with
+those four, then put them together.
+
+## The four basic selectors
+
+**Three of the four match something in your Java.** For each of those, you'll see the Java first, then the CSS that goes
+with it. You don't need to copy any of this code, because you'll make your own quest board after these examples.
+
+### Type: choose every element of the same kind
+
+Suppose the decorator's list says:
+
+> - Paint **every door** white.
+
+It doesn't say which door. It says what **kind** of object to paint, so the decorator paints all the doors. In CSS, a
+**type** is the name for one kind of element. Here are two pieces of text in Java:
+
+```java
+UIText title = new UIText("Feed the wolves");
+UIText details = new UIText("Bring 5 bones to the pack.");
+```
+
+CrystalGUI gives an element its type when you make it, based on the Java class you use. These both use `UIText`, so they
+both have the type `text`. **You don't need to add anything else to your Java.** In CSS, write the type on its own:
+
+```css
+text {
+    color: gold;
+}
+```
+
+This is the rule you saw at the top of the page: ***"Find all the text, and make it gold."*** *Feed the wolves* and
+*Bring 5 bones to the pack.* both turn gold. So does all the other text that you make with `UIText`.
+
+Other kinds of elements have their own types:
+
+| In Java | What it makes | Its type in CSS |
+|---|---|---|
+| `new UIText("Feed the wolves")` | a piece of text | `text` |
+| `new Button("Accept")` | a button | `button` |
+| `new UIElement()` | a **container**, which can hold other elements. A panel is one | `element` |
+
+[Find an element's type](#find-an-elements-type) shows how to find the type of any other element.
+
+### Class: choose elements that share a name
+
+Suppose you want to paint one chair, one lamp and one door yellow. They're three different kinds of objects, and you
+don't want to paint every chair, lamp and door in the house. So you put a **blue sticker** on the three you want. Now
+your list can say:
+
+> - Paint **everything with a blue sticker** yellow.
+
+A **class** is like that sticker. It's a name you choose, and you can add the same one to as many elements as you like.
+In Java, `addClass(...)` puts it on. Here are the titles of two quests:
+
+```java
+UIText feedTitle = new UIText("Feed the wolves");
+feedTitle.addClass("title");
+
+UIText findTitle = new UIText("Find the lost wolf");
+findTitle.addClass("title");
+```
+
+Both elements now have the class `title`. In CSS, write **a dot, then the name of the class**:
+
+```css
+.title {
+    font-weight: bold;
+}
+```
+
+This says ***"Find every element with the class title, and make its text bold."*** Both titles turn bold. Other text
+doesn't, even if you made it with `UIText`, because it doesn't have that class. **Java puts the stickers on, and CSS
+says what to do with every element that has one.**
+
+- **The dot is only for CSS.** It tells CSS that `title` is a class. In Java, use only the name: `addClass("title")`,
+  not `addClass(".title")`.
+- **It isn't a Java class.** `UIText` is a Java class, which you use to make elements. `title` is a name you give them.
+  In these pages, *class* always means this kind of name. We say *Java class* for the other kind.
+- **Any elements can share a class.** They can have different types, such as a piece of text and a button, in the same
+  way that a chair and a lamp can have the same sticker.
+- **One element can have several classes.** Add each one separately, such as `addClass("title")`, then
+  `addClass("new")`. `addClass("title new")` makes one class with a space in its name, and CSS can't choose it.
+- **Choose a name that says what the element is for,** such as `title`, not how it looks, such as `bold`. You might want
+  to change how it looks later. Use letters, numbers, `-` and `_`, but not spaces or dots.
+- **Some class names already have styles,** such as `row`, `column`, `label` and `spacer`.
+  [Classes that already have styles](../reference/element-types-and-built-in-styles.md#classes-that-already-have-styles)
+  lists them all.
+
+### Id: choose one element by its own name
+
+A house only has one front door, so the decorator knows exactly which door this means:
+
+> - Paint **the front door** red.
+
+An **id**, short for *identifier*, is a name for **only one** element. In Java, `setId(...)` gives an element its id.
+Suppose your window has only one main heading:
+
+```java
+UIText heading = new UIText("Wolf quests");
+heading.setId("heading");
+```
+
+In CSS, write **a hash, `#`, then the id**:
+
+```css
+#heading {
+    font-size: 32px;
+}
+```
+
+This says ***"Find the element with the id heading, and make its text 32px."*** Only *Wolf quests* gets bigger. The hash
+tells CSS that `heading` is an id. Like the dot, it's only for CSS: in Java, write `setId("heading")`, not
+`setId("#heading")`.
+
+- **Never give two elements the same id.** CSS would change both, but Java's `getElementById(...)` would only find one
+  of them.
+- **An element can only have one id,** but it can have classes too. An id can use the same letters, numbers and symbols
+  as a class.
+- **If you might add another element like this one, use a class.** Several elements can share a class, but not an id.
+
+### `*`: choose every element
+
+Sometimes, you don't want to leave anything out:
+
+> - Clean **everything**.
+
+The last basic selector is an asterisk, `*`. It chooses **every** element, whatever its type, classes or id. It doesn't
+look for anything in particular, so **you don't need to add anything to your Java:**
+
+```css
+* {
+    outline: 2px solid red;
+}
+```
+
+This says ***"Find every element, and draw a red line along its edges."*** You won't often want to change every element.
+But this rule will be very useful in step 1.
+
+### All four side by side
+
+Here are all four basic selectors, with the Java and the line on the decorator's list that go with each one:
+
+| | On the decorator's list | In Java | In CSS | It chooses |
+|---|---|---|---|---|
+| **Type** | every door | `new UIText("Feed the wolves")` | `text` | every element of that type |
+| **Class** | everything with a blue sticker | `feedTitle.addClass("title")` | `.title` | every element with that class |
+| **Id** | the front door | `heading.setId("heading")` | `#heading` | the one element with that id |
+| **Every element** | everything | nothing to add | `*` | every element |
+
+**Classes and ids have to match exactly in Java and CSS, including capital letters.** If Java says `"title"`, then
+`.Title` won't find it. For a type, use its CSS name, such as `text`, not the name of the Java class, `UIText`.
+
+## What we'll make
+
+The Introduction's quest panel had one quest. Now let's make a **quest board**: a window with two quests, each in its
+own panel. *Feed the wolves* is still there, and *Find the lost wolf* is a new quest.
+
+Both panels have a title, a reward and an **Accept** button. That's why one basic selector won't always be enough.
+`button` chooses both **Accept** buttons, for example. How would you change only the one in the **new** panel? You can
+do that by combining the four basic selectors. We'll combine them one step at a time, and you'll see the board change as
+you go.
+
+**Get ready to:**
+
+- test any selector, to see exactly which elements it chooses
+- combine selectors to choose an element more exactly, or by the elements it's inside
+- use one rule for several selectors
+- read long selectors, and write your own
+
+This lesson has four sections. Each one ends with something that works, so you can stop there and come back later:
+
+1. [Test the basic selectors](#test-the-basic-selectors)
+2. [Choose an element more exactly](#choose-an-element-more-exactly)
+3. [Choose elements inside other elements](#choose-elements-inside-other-elements)
+4. [Use several selectors, and tell them apart](#use-several-selectors-and-tell-them-apart)
+
+After the steps, [Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in one
+place, for when you need to look one up.
 
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
-- **The basics of CSS.** You'll use rules, colours, sizes and rows. If any of those are new, start with
+- **The basics of CSS.** You'll use colours, sizes, borders and rows. If any of those are new, start with
   [Introduction to CSS](../introduction/1-introduction-to-css.md).
 
-## The whole example
+## Set up the quest board
 
-This makes a small shop with two offers. Each rule in its stylesheet chooses elements in a different way.
+This section is setup. You'll copy the board's Java and some starting CSS. After that, you'll only add CSS. These files
+use different names from the Introduction's, so your own quest panel won't change.
 
-Put the styles in `src/main/resources/assets/mymod/ui/styles/shop.css`:
-
-```css
-.shop {                         /* the element with the class shop */
-    padding: 24px;
-    gap: 12px;
-    color: #f4e9d8;
-    background: #2b2118;
-}
-
-#heading {                      /* the one element with the id heading */
-    font-size: 28px;
-}
-
-.shop > text {                  /* text directly inside the shop */
-    color: gold;
-}
-
-.offers {
-    gap: 8px;
-}
-
-.offer {                        /* every offer */
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    background: #3d2e20;
-}
-
-.offer.best {                   /* only an offer that also has the class best */
-    border: 2px solid gold;
-}
-
-.offer .name {                  /* every name inside an offer */
-    flex-grow: 1;
-}
-
-.name, .price {                 /* every name, and every price */
-    font-weight: bold;
-}
-```
-
-Put the page in `src/main/java/com/example/mymod/ShopPage.java`:
+Put the page in `src/main/java/com/example/mymod/QuestBoard.java`:
 
 ```java
 package com.example.mymod;
@@ -77,42 +247,105 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.text.UIText;
 
-public final class ShopPage extends UIElement {
+public final class QuestBoard extends UIElement {
 
-    public ShopPage() {
-        addClass("shop");
+    public QuestBoard() {
+        addClass("board");
 
-        UIText heading = new UIText("Blacksmith");
+        UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIElement ironSword = offer("Iron sword", "6 emeralds");
-        ironSword.addClass("best");        // this element now has two classes: offer and best
+        UIText feedAmount = amount("10");
+        feedAmount.addClass("new");           // this quest isn't new, but its reward is
+        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
 
-        UIElement offers = new UIElement();
-        offers.addClass("offers");
-        offers.append(ironSword, offer("Diamond sword", "24 emeralds"));
+        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
+        findPanel.addClass("new");            // this whole quest is new
 
-        append(heading, offers, new UIText("New offers every day."));
+        UIElement quests = new UIElement();
+        quests.setId("quests");
+        quests.append(feedPanel, findPanel);
+
+        append(heading, quests, new UIText("Come back tomorrow."));
     }
 
-    private static UIElement offer(String itemName, String itemPrice) {
-        UIText name = new UIText(itemName);
-        name.addClass("name");
+    // The number of emeralds in a quest's reward
+    private static UIText amount(String emeralds) {
+        UIText amount = new UIText(emeralds);
+        amount.addClass("amount");
+        return amount;
+    }
 
-        UIText price = new UIText(itemPrice);
-        price.addClass("price");
+    // One quest's panel: its title, its reward and an Accept button
+    private static UIElement questPanel(String quest, UIText amount) {
+        UIText title = new UIText(quest);
+        title.addClass("title");
 
-        UIElement offer = new UIElement();
-        offer.addClass("offer");
-        offer.append(name, price, new Button("Buy"));
-        return offer;
+        UIElement reward = new UIElement();
+        reward.addClass("reward");
+        reward.append(amount, new UIText("emeralds"));
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, reward, new Button("Accept"));
+        return panel;
     }
 }
 ```
 
-The **Buy** buttons don't do anything, because this example is only about how the shop looks.
+`questPanel(...)` makes a panel for one quest, so both panels have the same classes. The class `new` is in two different
+places. **It's on the whole *Find the lost wolf* panel**, because that quest is new. In *Feed the wolves*, **it's only
+on the amount**, because its reward has gone up to 10 emeralds. You'll see why that matters in step 2.
 
-**Do you already have an app?** Show this page in it, and connect `shop.css`.
+Put this starting CSS in `src/main/resources/assets/mymod/ui/styles/quests.css`. **You already know every kind of
+selector in it.** The first five rules give the board its layout and brown backgrounds. The last three are the ones
+you've just seen:
+
+```css
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #2b2118;
+}
+
+#quests {
+    gap: 8px;
+}
+
+.panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: #3d2e20;
+}
+
+.title {
+    flex-grow: 1;
+}
+
+.reward {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+text {
+    color: gold;
+}
+
+.title {
+    font-weight: bold;
+}
+
+#heading {
+    font-size: 32px;
+}
+```
+
+There are two rules for `.title`. That's fine, because they set different properties, so every title gets both.
+
+**Do you already have an app?** Show this page in it, and connect `quests.css`.
 [Add a stylesheet and see changes live](add-a-stylesheet.md) explains how. If you don't have one yet, these files make
 one:
 
@@ -128,11 +361,11 @@ import com.crystalgui.application.ApplicationKind;
 
 public final class MyApp {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:shop")
-            .title("Shop")
-            .window(w -> w.size(480, 320))
-            .sheet("mymod:shop")        // assets/mymod/ui/styles/shop.css
-            .routes(r -> r.page("main", app -> new ShopPage()))
+    public static final ApplicationKind APP = ApplicationKind.define("mymod:quests")
+            .title("Quest board")
+            .window(w -> w.size(560, 340))
+            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
+            .routes(r -> r.page("main", app -> new QuestBoard()))
             .start("main")
             .build();
 
@@ -166,115 +399,492 @@ com.example.mymod.MyPlugin
 
 </details>
 
-Start the game and open a world. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's taskbar, press
-**Start**, the button with a *C* and a gem on it. That opens the launcher, which lists the apps you can open. Choose
-**Shop**.
+Start the game from your project, and open a world. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's
+taskbar, press **Start**, the button with a *C* and a gem on it. That opens the launcher, which lists the apps you can
+open. Choose **Quest board**.
 
-**You should see:** a dark brown window. *Blacksmith* is gold, and bigger than the rest of the text. Below it are two
-lighter brown rows, with the offer's name on the left, and its price and a **Buy** button on the right. The names and
-prices are bold and cream. Only the *Iron sword* row has a gold border. Below the rows, *New offers every day.* is gold.
+You'll have a dark brown window with gold text. *Wolf quests* is at the top, and it's the biggest text on the board.
+Below it are two lighter brown panels, then *Come back tomorrow.* at the bottom. Each panel has its quest's title on the
+left, in bold. On the right, it has the reward and an **Accept** button. If there are no brown backgrounds, look in the
+game's log for `StyleSheetRegistry: no stylesheet found for 'mymod:quests'`. If it's there, check the CSS file's folders
+and name, then close the window and open it again.
 
-**If you don't:**
-
-- **The window isn't dark brown, and nothing is gold:** look in the game's log for
-  `StyleSheetRegistry: no stylesheet found for 'mymod:shop'`. If you find that message, check the CSS file's folders and
-  name, then close the window and open it again. If you don't, check that the page has the class `shop`.
-- **The names and prices are gold:** check for the `>` in `.shop > text`. Without it, the rule chooses all the text
-  inside the shop, not only the text directly inside it.
-- **No row has a gold border:** check that there's no space in `.offer.best`. With a space, it looks for an element with
-  the class `best` **inside** an offer.
-- **Only some of the rules work:** compare the classes and ids in the other rules with the Java. They have to match
-  exactly, including capital letters.
-- **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
-  to match the ones above exactly. Then restart the game.
-
-## How it works
-
-### Choose by type, class or id
-
-Here's how the shop's elements fit together. Each type is first, then its class or id:
+This map shows every element you've made. The lines join each element to the one it's **directly inside**, which is
+above it and further to the left. For example, both panels are directly inside `#quests`. Each element's type comes
+first. Next is its id, if it has one, then its classes. They're written as they are in CSS, so an id starts with `#` and
+a class starts with a dot. On the right are the words you see on the screen:
 
 ```text
-element .shop
-├─ text #heading           Blacksmith
-├─ element .offers
-│  ├─ element .offer .best
-│  │  ├─ text .name        Iron sword
-│  │  ├─ text .price       6 emeralds
-│  │  └─ button            Buy
-│  └─ element .offer
-│     ├─ text .name        Diamond sword
-│     ├─ text .price       24 emeralds
-│     └─ button            Buy
-└─ text                    New offers every day.
+element .board
+├─ text #heading                 Wolf quests
+├─ element #quests
+│  ├─ element .panel
+│  │  ├─ text .title             Feed the wolves
+│  │  ├─ element .reward
+│  │  │  ├─ text .amount .new    10
+│  │  │  └─ text                 emeralds
+│  │  └─ button                  Accept
+│  └─ element .panel .new
+│     ├─ text .title             Find the lost wolf
+│     ├─ element .reward
+│     │  ├─ text .amount         5
+│     │  └─ text                 emeralds
+│     └─ button                  Accept
+└─ text                          Come back tomorrow.
 ```
 
-Here's how to choose elements by their type, class or id, and how to choose them all:
+Keep the map nearby, because every selector in this lesson chooses elements from it. **Leave the game and the Quest
+board window open too.** From here on, put each new rule at the end of `quests.css`, then save the file. The window
+changes without restarting the game.
 
-| Selector | What it chooses | Use it for |
+## Test the basic selectors
+
+You know what each basic selector does. Now let's see them choose elements on your own board.
+
+### 1. Test any selector
+
+Some of the board's elements are invisible, such as the ones that hold the rewards. So we'll use the rule with the red
+lines to show every element:
+
+```css
+* {
+    outline: 2px solid red;
+}
+```
+
+An outline doesn't take up any space, so the board's layout stays the same. On its own, `*` isn't limited to your page.
+It also chooses any elements that CrystalGUI puts around your page.
+
+**You should see:** red lines along the edges of every piece of text, both buttons, and the elements that hold them. You
+can now see the container around each reward, which is `.reward` on the map. There's no line around the word *Accept*
+itself, because it's one of its button's **parts**. CrystalGUI makes those for you, and an ordinary selector can't
+choose them.
+
+**If you don't:** look in the game's log for `CrystalGUI hot reload: mymod:ui/styles/quests.css`. If it's there, compare
+your rule with the one above, and check that its selector is only `*`. If it isn't, check that you saved the right
+`quests.css`.
+
+We'll call this the **test rule**, because you can use it to **test any selector**. Change only its selector, then save.
+The red lines move to the elements that the new selector chooses. **Before you try each of these, use the map to guess
+where the red lines will be:**
+
+| Selector | Where the red lines are |
+|---|---|
+| `text` | around all eight pieces of text |
+| `button` | around both **Accept** buttons |
+| `.panel` | around both panels |
+| `.title` | around *Feed the wolves* and *Find the lost wolf* |
+| `#quests` | around the one container that holds both panels |
+| `#heading` | around *Wolf quests* |
+
+You've now seen all four basic selectors at work. Delete the test rule before you go on. You can put it back at the end
+of `quests.css` whenever you want to test a selector.
+
+## Choose an element more exactly
+
+Sometimes, one basic selector chooses more than you want. Here, you'll put several together to describe one element more
+exactly.
+
+### 2. See why one class isn't always enough
+
+*Find the lost wolf* is a new quest, so let's put a gold border around its panel. In the Java, that panel has the class
+`new`. **This rule won't work how we want yet**, and you'll fix it in the next step:
+
+```css
+.new {
+    border: 2px solid gold;
+}
+```
+
+Look for `.new` on the map before you save. **Which elements will get a gold border?**
+
+**You should see:** the *Find the lost wolf* panel gets a gold border, as we wanted. But so does the *10* in *Feed the
+wolves*, because it has the class `new` too.
+
+**If you don't:** check that the rule says `.new`, with a dot and all lowercase letters.
+
+The rule did exactly what it says: ***"Find every element with the class new."*** It's like telling the decorator to
+paint everything with a blue sticker, when you only meant the **doors** with one. We only want the new **panel**, so the
+selector has to say both.
+
+### 3. Choose an element that has both classes
+
+In `quests.css`, change `.new` to `.panel.new`, and leave the rest of the rule as it is:
+
+```css
+.panel.new {
+    border: 2px solid gold;
+}
+```
+
+**There's nothing between `.panel` and `.new`, not even a space.** That means they both describe **the same element**.
+The rule now says ***"Find every element that has both the class panel and the class new, and give it a gold border."***
+Three elements have at least one of those classes, but only one has both:
+
+| Element | Has `panel`? | Has `new`? | Does `.panel.new` choose it? |
+|---|---|---|---|
+| the *Feed the wolves* panel | yes | no | no |
+| the *10* in *Feed the wolves* | no | yes | no |
+| the *Find the lost wolf* panel | yes | yes | **yes** |
+
+**You should see:** only the *Find the lost wolf* panel has a gold border. The border around *10* is gone.
+
+**If you don't:** look for a space between `.panel` and `.new`, and delete it. With a space, the selector means
+something different, which you'll learn in step 5.
+
+You told CSS which of the two panels you meant, without changing any Java.
+
+### 4. Combine a type, a class and an id
+
+You can combine types, classes and ids in the same way. Let's highlight the reward that's gone up. *10* is the only
+**text** with the class `new`, because the other element with that class is a panel. So we can combine its type with its
+class, like *every **door** with a blue sticker*:
+
+```css
+text.new {
+    background: darkgreen;
+}
+```
+
+This says ***"Find every text element that also has the class new, and make its background dark green."***
+
+**You should see:** a dark green background behind *10*, and nowhere else.
+
+**If you don't:** check that `text` comes first, with no space between it and the dot. In `.newtext`, CSS can't tell
+where the class ends and the type starts, so it looks for one class called `newtext`.
+
+**You can combine types, classes and ids in any of these ways.** This table shows what each one chooses on our board:
+
+| What you combine | Example | In words | It chooses |
+|---|---|---|---|
+| a type and a class | `text.amount` | text with the class `amount` | *10* and *5* |
+| a type and an id | `text#heading` | the text with the id `heading` | *Wolf quests* |
+| two classes | `.amount.new` | elements with both classes | *10* |
+| a class and an id | `#heading.new` | the element with the id `heading`, when it also has the class `new` | nothing yet, because *Wolf quests* doesn't have that class |
+| a type and two classes | `text.amount.new` | text with both classes | *10* |
+| a type, an id and a class | `text#heading.new` | the text with the id `heading`, when it also has the class `new` | nothing yet, for the same reason |
+
+These rules cover them all:
+
+- **Don't put anything between them.** They all describe the same element.
+- **Put the type first.** You can put classes and ids in any order. `.amount.new` and `.new.amount` choose the same
+  elements, and so do `#heading.new` and `.new#heading`.
+- **Use as many classes as you like,** such as `.panel.new.popular`. The element has to have all of them.
+- **You can't combine two types, or two different ids.** An element only has one type and one id. `textbutton` isn't two
+  types. It's one type called `textbutton`.
+- **You don't need `*` here.** `*.amount` chooses the same elements as `.amount`.
+
+`#heading.new` is useful when Java adds a class and takes it away again. The rule then only changes the heading while it
+has that class. If a selector doesn't choose anything, that isn't a mistake, so the log doesn't mention it.
+
+You can now describe an element by its type, its id and any of its classes, all at once.
+
+## Choose elements inside other elements
+
+So far, every selector has described only the elements it changes. You can also say which elements they have to be
+**inside**. This is where the map really helps.
+
+### 5. Choose elements anywhere inside another element
+
+All the text is gold, so nothing stands out. Let's make the text in the panels cream, and keep *Wolf quests* and *Come
+back tomorrow.* gold. `text` would choose all of it, but only the text we want to change is **inside a panel**:
+
+```css
+.panel text {
+    color: #f4e9d8;
+}
+```
+
+**The space between `.panel` and `text` means *anywhere inside*.** Read it as ***"Find every text element anywhere
+inside an element with the class panel, and make its text cream."*** The rule changes the text, not the panel. **A
+selector always changes the elements at its right-hand end.** Everything to the left says which elements they have to be
+inside.
+
+It doesn't matter how many other elements are in between. On the decorator's list, this would be *Paint every shelf in
+the kitchen*. That includes the shelves on the walls **and** the ones inside the cupboards. On the map, *10* is inside
+`.reward`, like a shelf in a cupboard. But `.reward` is inside `.panel`, so the rule chooses *10* too.
+
+There are now two rules for that text's colour. `text` says gold, and `.panel text` says cream. **The more specific
+selector wins**, which means the one that says more exactly what it wants. `.panel text` asks for text *inside a panel*,
+so it wins.
+
+**You should see:** both titles, both amounts and both *emeralds* turn cream. *Wolf quests* and *Come back tomorrow.*
+stay gold. The words on the **Accept** buttons don't change.
+
+**If you don't:** check the space between `.panel` and `text`, and the dot before `panel`. Without the space,
+`.paneltext` is one class.
+
+### 6. Choose elements directly inside another element
+
+Now let's underline both titles, but not the rewards. The titles and the rewards are all inside the panels, so a space
+would choose all of them. But on the map, each title is **directly** inside its panel. The amounts and *emeralds* are
+directly inside `.reward` instead. That's the difference we need:
+
+```css
+.panel > text {
+    text-decoration-line: underline;
+}
+```
+
+`>` means *directly inside*, so this says ***"Find every text element directly inside an element with the class panel,
+and underline it."*** For the decorator, it's *Paint every shelf in the kitchen, but not the ones inside the cupboards*.
+**Before you save, look at the map. Which text will be underlined?**
+
+**You should see:** only *Feed the wolves* and *Find the lost wolf* are underlined. Here's why:
+
+| Text | It's directly inside | Does `.panel > text` choose it? |
 |---|---|---|
-| `text` | every element of that **type**. CrystalGUI gives each kind of element its type, such as `button` for `Button` | changing one kind of element everywhere in your app |
-| `.offer` | every element with that **class**. You add classes with `addClass(...)`, and an element can have more than one | elements that should look alike |
-| `#heading` | the one element with that **id**. You set the id with `setId(...)` | one element that's different from all the others |
-| `*` | every element | changing a property on every element |
+| *Feed the wolves* and *Find the lost wolf* | `.panel` | **yes** |
+| *10*, *5* and both *emeralds* | `.reward` | no |
+| *Wolf quests* and *Come back tomorrow.* | `.board` | no |
 
-**A class is usually the best choice.** You decide what it's called, so it can say what the element is for. You can also
-use it on as many elements as you like.
+**If you don't:** check for the `>`. Without it, the rule also underlines the amounts and *emeralds*. The spaces around
+`>` don't matter, so `.panel>text` is the same.
 
-- **Add each class separately,** such as `addClass("offer")`, then `addClass("best")`. `addClass("offer best")` makes
-  one class with a space in its name, and CSS can't choose it.
-- **Don't use the same id twice.** CSS styles every element with that id, but Java's `getElementById(...)` only finds
-  one of them.
-- **Some class names already have styles,** such as `row`, `column`, `label` and `spacer`. [Element types and built-in
-  styles](../reference/element-types-and-built-in-styles.md#classes-that-already-have-styles) lists them all.
+You could also use `.title` to underline both titles. `.panel > text` is useful when the elements you want don't have a
+class of their own.
 
-### Combine selectors
+### 7. Choose everything inside an element
 
-When one type, class or id chooses too many elements, use more than one in your selector. **What goes between them
-changes what they mean:**
+You can use any kind of selector on either side of a space or `>`, even `*`. Let's put a lighter brown background behind
+each amount and its *emeralds*, so the rewards stand out. They're the only elements inside `.reward`, so we can choose
+everything in it:
 
-| You write | What goes between them | It chooses |
+```css
+.reward * {
+    background: #5a4430;
+}
+```
+
+This says ***"Find every element anywhere inside an element with the class reward, and make its background a lighter
+brown."*** `.reward` itself is on the left of the space, so its background doesn't change.
+
+**You should see:** a lighter brown background behind *5* and both *emeralds*. *10* stays dark green, because `text.new`
+is more specific than `.reward *`. `*` can mean any element, so it doesn't make a selector any more specific.
+
+**If you don't:** check the space before `*`. Without it, `.reward*` chooses the containers with the class `reward`, so
+their whole background changes instead.
+
+### 8. Build and read a longer selector
+
+Now let's put all of this together. We'll make the **new quest's** reward gold, but leave the other reward alone:
+
+```css
+.panel.new > .reward text {
+    color: gold;
+}
+```
+
+This looks harder than the others, but you already know everything in it. **Start at the right-hand end, then move left,
+one space or `>` at a time:**
+
+1. `text` means every text element. **These are the elements that will change.**
+2. The space before it means that they have to be anywhere inside `.reward`.
+3. The `>` means that `.reward` has to be directly inside `.panel.new`.
+4. In `.panel.new`, there's nothing between the two classes, so one element needs both of them.
+
+Together, they say: ***"Find every text element anywhere inside a reward that's directly inside a new panel, and make it
+gold."*** You can keep adding selectors in this way for as long as you need to.
+
+**You should see:** *5* and the *emeralds* beside it turn gold. *10* and its *emeralds* stay cream, because the *Feed
+the wolves* panel doesn't have the class `new`.
+
+**If you don't:** check that there's no space in `.panel.new`, but there is one before `text`.
+
+**Each space or `>` only describes the two selectors beside it.** With three selectors, there are four ways to use
+spaces and `>`. Here they are, using the same three selectors each time:
+
+| Selector | In words | It chooses |
 |---|---|---|
-| `.offer.best` | nothing | an element that has **both** classes |
-| `.offer .name` | a space | every `.name` **anywhere inside** an `.offer` |
-| `.shop > text` | `>` | every `text` **directly inside** a `.shop` |
-| `.name, .price` | a comma | every `.name`, **and** every `.price` |
+| `.board .panel text` | text anywhere inside a panel that's anywhere inside the board | all six pieces of text in the panels |
+| `.board .panel > text` | text directly inside a panel that's anywhere inside the board | *Feed the wolves* and *Find the lost wolf* |
+| `.board > .panel text` | text anywhere inside a panel that's directly inside the board | nothing. The panels are inside `#quests`, so they aren't *directly* inside the board |
+| `.board > .panel > text` | text directly inside a panel that's directly inside the board | nothing, for the same reason |
 
-**Read a selector with a space or `>` from right to left.** In `.shop > text`, start with every `text`, then keep only
-the ones directly inside `.shop`. That leaves *Blacksmith* and *New offers every day.* The names and prices are inside
-the shop too, but they're directly inside an `.offer`, so this rule doesn't choose them.
+You can now build a selector with several containers, and read it back. However long it is, start at the right-hand end
+and take one space or `>` at a time.
 
-- **You can combine types, classes and ids.** `button.big` chooses a button with the class `big`. When you put a type
-  with a class or id, **write the type first**. `.bigbutton` is one class called `bigbutton`.
-- **You can combine more than two.** `.offers > .offer .price` chooses every price inside an offer that's directly
-  inside `.offers`.
-- **Each space or `>` is only about what's straight before and after it.** In `.shop > .offers .price`, `.offers`
-  has to be directly inside `.shop`, but `.price` can be anywhere inside `.offers`.
-- **In a list with commas, each selector works separately.** If CrystalGUI can't use one of them, it skips only that
-  one, and the log has a message that starts with `Dropping the rule for`.
+## Use several selectors, and tell them apart
 
-You can also add a **state**, such as `:hover`, so that a rule only counts some of the time. [Use states to style
-elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md) explains them.
+You know how to describe an element, and how to say which elements it has to be inside. Now you'll use several selectors
+in one rule, then see how much difference one space can make.
 
-If two rules set the same property on the same element, only one of them wins.
-[Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains which one.
+### 9. Use one rule for several selectors
 
-### What a selector can't choose
+Let's add the same shadow to the heading and both titles. They have different selectors, but you don't need to write the
+same rule twice. On the decorator's list, you could write *Paint the front door **and** everything with a blue sticker*.
+In CSS, put a comma between the selectors:
 
-- **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
-  **parts**. For example, the word *Buy* is a part of its button, so `.offer text` doesn't choose it.
-  [Use ::part() to style the parts of an element, such as a slider's handle](style-element-parts-with-part.md) shows how
-  to change it.
-- **An element by its position,** such as the first or last offer. CrystalGUI can't do this at the moment. Instead, add
-  a class to that element in Java, as `ShopPage` does with `best`.
-- **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
-  class here too.
+```css
+#heading,
+.title {
+    text-shadow: 2px 2px 0px black;
+}
+```
 
-## Variations
+**The comma means *and also*,** so this rule says ***"Find the element with the id heading, and also every element with
+the class title. Give them all a black text shadow."*** An element only has to match one of the selectors. The first
+`2px` moves the shadow right, the second moves it down, and `0px` keeps its edges sharp. Each selector is on its own
+line so the list is clear, but `#heading, .title` works in the same way.
 
-Each variation starts from the example above.
+**You should see:** black shadows below and to the right of *Wolf quests*, *Feed the wolves* and *Find the lost wolf*.
+No other text has one.
 
-### Find any element's type
+**If you don't:** check the comma. Without it, `#heading .title` looks for titles *inside* the heading, and there aren't
+any.
+
+**Each selector in the list is completely separate,** so a container before the first one doesn't count for the others.
+For example, suppose you want to choose only the new quest's title and amount:
+
+| Selector | It chooses |
+|---|---|
+| `.panel.new .title, .amount` | *Find the lost wolf*, but **both** amounts. The second selector is only `.amount` |
+| `.panel.new .title, .panel.new .amount` | *Find the lost wolf* and *5*, as you wanted |
+
+If CrystalGUI can't use one selector in the list, it skips only that one. The log has a message that starts with
+`Dropping the rule for`.
+
+### 10. Tell similar selectors apart
+
+One space can completely change what a selector chooses. These four selectors use the same two classes, but what's
+between them is different each time. **Look at the map, and guess what each one chooses:**
+
+1. `.panel.new`
+2. `.panel .new`
+3. `.panel > .new`
+4. `.panel, .new`
+
+Now check your guesses. Put the test rule from step 1 back at the end of `quests.css`, with the first selector:
+
+```css
+.panel.new {
+    outline: 2px solid red;
+}
+```
+
+Save it, then change only its selector to the second one and save again. Do the same for the other two.
+
+**You should see:** red lines around different elements each time:
+
+| Selector | What's between the classes | What it means | Where the red lines are |
+|---|---|---|---|
+| `.panel.new` | nothing | one element with **both** classes | around the *Find the lost wolf* panel. The red line covers its gold border |
+| `.panel .new` | a space | an element with the class `new` **anywhere inside** one with the class `panel` | around *10* |
+| `.panel > .new` | `>` | an element with the class `new` **directly inside** one with the class `panel` | nowhere. *10* is directly inside `.reward`, not `.panel` |
+| `.panel, .new` | a comma | every element with the class `panel`, **and also** every element with the class `new` | around both panels, and around *10* |
+
+**If you don't:** check that you only changed the selector, and that it's exactly the same as the one in the list.
+Compare the spaces too.
+
+If you guessed all four, you can read the most important part of CSS. If any of them surprised you, find the chosen
+elements on the map and follow their lines up to the top. That works for any selector. **Now delete the test rule**, and
+your quest board is finished.
+
+## Every way to combine selectors
+
+Use this section when you need to look up a combination. The examples choose elements on the quest board's
+[map](#set-up-the-quest-board), and leave out any elements that CrystalGUI puts around the page. To see what one
+chooses, put it in the test rule from [step 1](#1-test-any-selector).
+
+### What goes between selectors
+
+| What goes between them | What it means | Example |
+|---|---|---|
+| nothing | they all describe the **same element**. [Step 4](#4-combine-a-type-a-class-and-an-id) lists every combination | `.panel.new` |
+| a space | the second one has to be **anywhere inside** the first | `.panel text` |
+| `>` | the second one has to be **directly inside** the first | `.panel > text` |
+| a comma | the rule is for the first one, **and also** the second | `#heading, .title` |
+
+### Every pair with a space or `>`
+
+You can use a type, a class, an id or `*` on either side of a space or `>`. Here's each kind of container with each kind
+of element inside it:
+
+**Anywhere inside, with a space:**
+
+| Container | Element inside it | Selector | It chooses |
+|---|---|---|---|
+| type | type | `element text` | all eight pieces of text |
+| type | class | `element .amount` | *10* and *5* |
+| type | id | `element #heading` | *Wolf quests* |
+| type | `*` | `element *` | every element inside the board |
+| class | type | `.panel text` | the six pieces of text in the panels |
+| class | class | `.panel .amount` | *10* and *5* |
+| class | id | `.board #heading` | *Wolf quests* |
+| class | `*` | `.panel *` | everything inside both panels |
+| id | type | `#quests text` | the six pieces of text in the panels |
+| id | class | `#quests .amount` | *10* and *5* |
+| id | id | `#quests #heading` | nothing. The heading isn't inside `#quests` |
+| id | `*` | `#quests *` | both panels, and everything inside them |
+| `*` | type | `* text` | all eight pieces of text |
+| `*` | class | `* .amount` | *10* and *5* |
+| `*` | id | `* #heading` | *Wolf quests* |
+| `*` | `*` | `* *` | every element that's inside another one |
+
+**Directly inside, with `>`:**
+
+| Container | Element inside it | Selector | It chooses |
+|---|---|---|---|
+| type | type | `element > text` | all eight pieces of text |
+| type | class | `element > .amount` | *10* and *5* |
+| type | id | `element > #heading` | *Wolf quests* |
+| type | `*` | `element > *` | every element inside the board |
+| class | type | `.panel > text` | both titles |
+| class | class | `.panel > .amount` | nothing. The amounts are directly inside `.reward` |
+| class | id | `.board > #heading` | *Wolf quests* |
+| class | `*` | `.panel > *` | both titles, both `.reward` containers and both buttons |
+| id | type | `#quests > text` | nothing. No text is directly inside `#quests` |
+| id | class | `#quests > .amount` | nothing. The amounts are directly inside `.reward` |
+| id | id | `#quests > #heading` | nothing. The heading isn't inside `#quests` |
+| id | `*` | `#quests > *` | both panels |
+| `*` | type | `* > text` | all eight pieces of text |
+| `*` | class | `* > .amount` | *10* and *5* |
+| `*` | id | `* > #heading` | *Wolf quests* |
+| `*` | `*` | `* > *` | every element that's inside another one |
+
+### Mix them all
+
+**You can put any of the combinations from step 4 on either side of a space or `>`**, and use any of these selectors in
+a list. You can make them as long as you like, but a short one is clearer:
+
+| Selector | In words | It chooses |
+|---|---|---|
+| `.panel.new button` | buttons anywhere inside a new panel | the **Accept** button in *Find the lost wolf* |
+| `#quests > .panel.new` | new panels directly inside the element with the id `quests` | the *Find the lost wolf* panel |
+| `#quests .panel.new > .reward > text.amount` | text with the class `amount`, directly inside a reward. The reward is directly inside a new panel, which is anywhere inside `#quests` | *5* |
+| `.panel:hover text` | text anywhere inside a panel that has the state `:hover` | the text in a panel, while a player points at that panel |
+| `.panel.new text.amount, #heading` | text with the class `amount` anywhere inside a new panel, and also the element with the id `heading` | *5* and *Wolf quests* |
+
+You can add a **state**, such as `:hover`, to any type, class, id or `*`.
+[Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
+explains them all.
+
+If two rules set the same property on the same element,
+[Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
+decides which one is more specific, and what happens if neither is.
+
+### What CSS calls them
+
+Other guides and tools may use these names:
+
+| On this page | CSS's name for it |
+|---|---|
+| a type on its own, such as `text` | **type selector** |
+| a class on its own, such as `.title` | **class selector** |
+| an id on its own, such as `#heading` | **ID selector** |
+| `*` on its own | **universal selector** |
+| selectors with nothing between them, such as `.panel.new` | **compound selector** |
+| a space or `>` between selectors | **combinator**. A space is the **descendant combinator**, and `>` is the **child combinator** |
+| the elements anywhere inside another element | its **descendants** |
+| the elements directly inside another element | its **children** |
+| a selector with spaces or `>` in it, such as `.panel > text` | **complex selector** |
+| selectors with commas between them | **selector list** |
+| a state, such as `:hover` | **pseudo-class** |
+| `::part()` | **pseudo-element** |
+
+## More about types and classes
+
+### Find an element's type
 
 [Element types and built-in styles](../reference/element-types-and-built-in-styles.md#elements-you-can-use) lists the
 types of the elements you can use. To find any other type, look in the element's Java class:
@@ -282,34 +892,34 @@ types of the elements you can use. To find any other type, look in the element's
 1. Open the Java class in your editor. In IntelliJ, hold **Ctrl** (**⌘** on a Mac) and click its name in your code.
 2. Look for a line like `NAME = Name.of("slider")`. The word in quotes is the type.
 3. If there's no `NAME`, open the Java class after `extends`, and look there. A Java class with no `NAME` normally uses
-   the type of the one it extends. `ShopPage` extends `UIElement`, so its type is `element`.
+   the type of the one it extends. `QuestBoard` extends `UIElement`, so its type is `element`.
 
 **If a Java class has its own `NAME`, its elements only have that one type.** `Dropdown` extends `Button`, but its
 `NAME` is `dropdown`. A rule for `button` doesn't choose it. To style both, use `button, dropdown`.
 
 ### Make your own kind of element easy to choose
 
-Suppose you make a Java class called `Offer`, and use it for every offer. **The simplest way to choose offers in CSS is
-to call `addClass(...)` in that constructor.** Every `Offer` you make then has that CSS class:
+Suppose you make a Java class called `QuestPanel`, and use it for every quest. **The simplest way to choose these panels
+in CSS is to call `addClass(...)` in its constructor.** Every `QuestPanel` you make then has that CSS class:
 
 ```java
 package com.example.mymod;
 
 import com.crystalgui.ui.dom.UIElement;
 
-public class Offer extends UIElement {
+public class QuestPanel extends UIElement {
 
-    public Offer() {
-        addClass("offer");
+    public QuestPanel() {
+        addClass("quest-panel");
     }
 }
 ```
 
-In CSS, `.offer` chooses them all. If other Java classes extend `Offer`, their elements get this CSS class too, because
-their constructors always run this one.
+In CSS, `.quest-panel` chooses them all. If other Java classes extend `QuestPanel`, their elements get this CSS class
+too, because their constructors always run this one.
 
-**You can also give `Offer` a type of its own.** Pass the type to `super(...)`. Start it with your mod's id, so it isn't
-the same as another element's type:
+**You can also give `QuestPanel` a type of its own.** Pass the type to `super(...)`. Start it with your mod's id, so it
+isn't the same as another element's type:
 
 ```java
 package com.example.mymod;
@@ -317,25 +927,25 @@ package com.example.mymod;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
-public class Offer extends UIElement {
+public class QuestPanel extends UIElement {
 
-    public static final Name NAME = Name.of("mymod-offer");
+    public static final Name NAME = Name.of("mymod-quest-panel");
 
-    public Offer() {
+    public QuestPanel() {
         super(NAME);
-        addClass("offer");        // it can still have a class too
+        addClass("quest-panel");        // it can still have a class too
     }
 }
 ```
 
-Now `mymod-offer` in CSS chooses every `Offer`. Use only lowercase letters, numbers, `-` and `_` in the type, and start
-it with a letter.
+Now `mymod-quest-panel` in CSS chooses every `QuestPanel`. Use only lowercase letters, numbers, `-` and `_` in the type,
+and start it with a letter.
 
 > [!WARNING]
-> **Use `Name.of(...)` with one part, not two.** `Name.of("mymod", "offer")` is valid Java, but CSS can't choose its type
-> at the moment. Its full name is `mymod:offer`. In a selector, CrystalGUI thinks `:offer` is a state, so it skips the
-> rule. The log has a message that starts with `Dropping the rule for 'mymod:offer'`. You can still choose that element
-> by its class.
+> **Give `Name.of(...)` one name, not two.** `Name.of("mymod", "quest")` is valid Java, but CSS can't choose its type at
+> the moment. Its full name is `mymod:quest`. In a selector, CrystalGUI thinks `:quest` is a state, so it skips the rule.
+> The log has a message that starts with `Dropping the rule for 'mymod:quest'`. You can still choose that element by its
+> class.
 
 **A new type doesn't get the old type's default CSS rules,** which are called
 [built-in styles](../reference/element-types-and-built-in-styles.md#what-built-in-styles-are). For example, if your Java
@@ -344,49 +954,293 @@ and padding. To keep them, don't give it a type. Use `addClass(...)` instead.
 
 ### Change a class while the app is open
 
-Adding or removing a class changes which rules choose an element, so it can change how the element looks while the app
-is open. For example, players could mark the offers they like with a gold border.
+When Java adds or removes a class, CrystalGUI checks again which rules choose that element. It's like putting on a
+sticker or peeling it off, so you can change how the element looks while the app is open. For example, players could
+press a button to mark a quest as new, then press it again to stop marking it.
 
-In `src/main/java/com/example/mymod/ShopPage.java`, replace the `offer(...)` method with this one:
+In `QuestBoard.java`, replace the `panel.append(...)` line in the `questPanel(...)` method with this:
 
 ```java
-    private static UIElement offer(String itemName, String itemPrice) {
-        UIText name = new UIText(itemName);
-        name.addClass("name");
-
-        UIText price = new UIText(itemPrice);
-        price.addClass("price");
-
-        Button mark = new Button("Mark");
-
-        UIElement offer = new UIElement();
-        offer.addClass("offer");
-        offer.append(name, price, mark);
-
-        mark.onPressed.connect(() -> offer.toggleClass("best", !offer.hasClass("best")));
-        return offer;
-    }
+        Button markAsNew = new Button("New");
+        markAsNew.onPressed.connect(() -> panel.toggleClass("new", !panel.hasClass("new")));
+        panel.append(title, reward, markAsNew);
 ```
 
-Restart the game, then open **Shop** again. *Iron sword* already has a gold border, because the constructor gives it the
-class `best`. Press **Mark** on *Diamond sword*, and it gets a gold border too. Press **Mark** again, and that border
-disappears.
+This replaces both **Accept** buttons with **New** buttons. Restart the game, then open **Quest board** again. Press
+**New** on *Feed the wolves*. Its panel gets a gold border, and *10* and its *emeralds* turn gold. Press **New** again
+to change them back. You don't need any new CSS, because the panel now has the class `new`, so `.panel.new` and
+`.panel.new > .reward text` choose different elements.
 
-- **`toggleClass("best", true)`** adds the class, and **`toggleClass("best", false)`** removes it.
-- **`hasClass("best")`** says whether the element already has the class.
+- **`toggleClass("new", true)`** adds the class, and **`toggleClass("new", false)`** removes it.
+- **`hasClass("new")`** says whether the element already has the class.
 
-For changes while players point at an element, press it or use the keyboard, you don't need any Java.
+## What a selector can't choose
+
+- **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
+  **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it.
+  [Use ::part() to style the parts of an element, such as a slider's handle](style-element-parts-with-part.md) shows how
+  to change it.
+- **An element by its position,** such as the first or last panel. CrystalGUI can't do this at the moment. Instead, add
+  a class to that element in Java, as `QuestBoard` does with `new`.
+- **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
+  class here too.
+
+> [!WARNING]
+> **At the moment, a selector with a `>` before a space can miss elements.** If several containers could match the
+> selector straight before the space, CrystalGUI only tries the nearest one. For example, `.board > element text` should
+> choose all the text in the panels, but it doesn't choose any. The nearest `element` around *10* is its `.reward`. That
+> isn't directly inside `.board`, and CrystalGUI doesn't go on to try `#quests`, which is. For now, use a selector that
+> only matches the container you want, such as `.board > #quests text`.
+
+## Try it yourself
+
+1. Give only the **Accept** button in *Find the lost wolf* a gold background and dark text. Put your rule at the end of
+   `quests.css`. **You don't need to change any Java.**
+2. Turn *Wolf quests* and *Come back tomorrow.* light blue, but don't change any text in the panels. Add another rule
+   after your first one.
+3. **What would `.reward.new` choose? And `.reward .new`?** Work it out from the map first. Then check with the test
+   rule.
+
+<details>
+<summary>Answer</summary>
+
+**1.** The button is inside the panel with both classes:
+
+```css
+.panel.new button {
+    color: #2b2118;
+    background: gold;
+}
+```
+
+**2.** On the map, *Wolf quests* and *Come back tomorrow.* are the only text directly inside the board:
+
+```css
+.board > text {
+    color: lightblue;
+}
+```
+
+**3.** `.reward.new` doesn't choose anything, because no element has both classes. `.reward .new` chooses *10*, because
+it has the class `new`, and it's inside a `.reward`. To check, put each one in the test rule:
+
+```css
+.reward .new {
+    outline: 2px solid red;
+}
+```
+
+**You should see:** a gold **Accept** button with dark text in *Find the lost wolf*, and light blue *Wolf quests* and
+*Come back tomorrow.* With `.reward .new`, there's a red line around *10*. With `.reward.new`, there aren't any red
+lines.
+
+**If you don't:** compare the spaces, dots and `>` in your selectors with the ones above.
+
+Before you use the quest board for anything else, delete these rules. Then it'll match the finished files below.
+
+</details>
+
+## The finished files
+
+If your quest board looks different, compare your files with these. If you tried
+[changing a class](#change-a-class-while-the-app-is-open), your `QuestBoard.java` is different, and that's fine.
+
+<details>
+<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+
+```css
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #2b2118;
+}
+
+#quests {
+    gap: 8px;
+}
+
+.panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: #3d2e20;
+}
+
+.title {
+    flex-grow: 1;
+}
+
+.reward {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+text {
+    color: gold;
+}
+
+.title {
+    font-weight: bold;
+}
+
+#heading {
+    font-size: 32px;
+}
+
+.panel.new {
+    border: 2px solid gold;
+}
+
+text.new {
+    background: darkgreen;
+}
+
+.panel text {
+    color: #f4e9d8;
+}
+
+.panel > text {
+    text-decoration-line: underline;
+}
+
+.reward * {
+    background: #5a4430;
+}
+
+.panel.new > .reward text {
+    color: gold;
+}
+
+#heading,
+.title {
+    text-shadow: 2px 2px 0px black;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+public final class QuestBoard extends UIElement {
+
+    public QuestBoard() {
+        addClass("board");
+
+        UIText heading = new UIText("Wolf quests");
+        heading.setId("heading");
+
+        UIText feedAmount = amount("10");
+        feedAmount.addClass("new");           // this quest isn't new, but its reward is
+        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+
+        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
+        findPanel.addClass("new");            // this whole quest is new
+
+        UIElement quests = new UIElement();
+        quests.setId("quests");
+        quests.append(feedPanel, findPanel);
+
+        append(heading, quests, new UIText("Come back tomorrow."));
+    }
+
+    // The number of emeralds in a quest's reward
+    private static UIText amount(String emeralds) {
+        UIText amount = new UIText(emeralds);
+        amount.addClass("amount");
+        return amount;
+    }
+
+    // One quest's panel: its title, its reward and an Accept button
+    private static UIElement questPanel(String quest, UIText amount) {
+        UIText title = new UIText(quest);
+        title.addClass("title");
+
+        UIElement reward = new UIElement();
+        reward.addClass("reward");
+        reward.append(amount, new UIText("emeralds"));
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, reward, new Button("Accept"));
+        return panel;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/MyApp.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.application.ApplicationKind;
+
+public final class MyApp {
+
+    public static final ApplicationKind APP = ApplicationKind.define("mymod:quests")
+            .title("Quest board")
+            .window(w -> w.size(560, 340))
+            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
+            .routes(r -> r.page("main", app -> new QuestBoard()))
+            .start("main")
+            .build();
+
+    private MyApp() {
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/MyPlugin.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.CrystalGuiPlugin;
+
+public final class MyPlugin implements CrystalGuiPlugin {
+
+    @Override
+    public void register(Registrar add) {
+        add.application(MyApp.APP);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
+
+```text
+com.example.mymod.MyPlugin
+```
+
+</details>
+
+## You can now
+
+- match a type, class or id in your Java with its selector in CSS
+- combine selectors to describe one element, or choose elements by what they're inside
+- use one rule for several selectors
+- read any selector from right to left, and test exactly what it chooses
+
+## Next
+
+You can choose any element you make, but your rules change it all the time. Next,
 [Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
-shows how to make them in CSS.
-
-## Related guides
-
-- [Use states to style elements when they're hovered, pressed or disabled](style-hovered-pressed-and-disabled-states.md)
-  shows how to make a rule count only some of the time.
-- [Use ::part() to style the parts of an element, such as a slider's handle](style-element-parts-with-part.md) also
-  shows how to change a button's text.
-- [Use the cascade to fix CSS rules that disagree](fix-conflicting-rules-with-the-cascade.md) explains which rule wins
-  when two of them set the same property.
-- [Use scoped styles to change only one part of your app](style-one-part-of-your-app-with-scoped-styles.md) shows how to
-  stop a stylesheet from changing other elements.
-- [When styles go wrong](when-it-goes-wrong.md) helps when a rule doesn't choose the element you expected.
+shows how to make a rule work only at certain moments, like the porch light that's only on while it's dark.
