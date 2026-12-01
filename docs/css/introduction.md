@@ -98,11 +98,25 @@ and you'll see which one wins.
 So here's the whole name. A **style sheet** is your list of instructions for how each element should look. **Cascading**
 is how CSS chooses when two of those instructions disagree about the same element.
 
+### When an instruction comes and goes
+
+Some instructions only count some of the time. Imagine adding this line to the decorator's list:
+
+> - While it's dark, switch on the porch light.
+
+When it gets dark, the decorator switches the light on. When it's light outside again, they switch it off. **Nobody
+changes the list.** The line is always there, but it only counts while it's dark.
+
+Being dark is a **state**: a condition that can start and stop. Elements have states too. A button has one while the
+mouse is over it, and another while it's being pressed. **You can write a CSS instruction that only counts during one
+of those states.** When the state stops, that instruction stops counting, and your other instructions decide how the
+button looks. You'll try it in step 19.
+
 ## What we'll make
 
 You've already seen it: we're going to turn the plain quest panel on the left into the decorated one on the right. It's
-small enough to understand every part, and you could use it in a real mod. There's also one change these pictures
-can't show: the button gets lighter when you point at it.
+small enough to understand every part, and you could use it in a real mod. There are also changes these pictures
+can't show, such as the button getting lighter when you point at it.
 
 You'll copy the Java once, at the start. After that you'll only write CSS, and **you'll see each change while the game
 is running**. The other CSS guides build on what you learn here.
@@ -112,9 +126,9 @@ is running**. The other CSS guides build on what you learn here.
 - read and write CSS, and choose exactly what it changes
 - pick your own colours and sizes
 - add space around elements, line them up, and put a panel in the middle of its window
-- find out which instruction wins when two disagree, and make a button react to the mouse
+- find out which instruction wins when two disagree, and make the panel react to the mouse and the keyboard
 
-There are eight sections. Each one ends with a working quest panel, so you can take a break after any section:
+There are nine sections. Each one ends with a working quest panel, so you can take a break after any section:
 
 1. [Put the quest panel on the screen](#put-the-quest-panel-on-the-screen)
 2. [What is a UIElement?](#what-is-a-uielement)
@@ -123,10 +137,11 @@ There are eight sections. Each one ends with a working quest panel, so you can t
 5. [Make room around elements](#make-room-around-elements)
 6. [Arrange elements in rows and columns](#arrange-elements-in-rows-and-columns)
 7. [Make your rules work together](#make-your-rules-work-together)
-8. [Finish the quest panel](#finish-the-quest-panel)
+8. [Bring the quest panel to life](#bring-the-quest-panel-to-life)
+9. [Finish the quest panel](#finish-the-quest-panel)
 
-If you already know how CSS rules, padding, margins and `:hover` work, you can skip this lesson and start with
-[Style a card](styling/first-steps.md).
+If you already know how CSS rules, padding, margins, states and transitions work, you can skip this lesson and start
+with [Style a card](styling/first-steps.md).
 
 ## What you need
 
@@ -468,9 +483,9 @@ Add a rule for that id at the end of `quest.css`:
 }
 ```
 
-A hash, `#`, in front of a name means that the name is an id. `goldenrod` is the name of a deep yellow. So this time, the
-rule says ***"Find the element with the id accept, and make its background deep yellow."*** Now you know three ways to
-say **what** you want to change:
+A hash, `#`, in front of a name means that the name is an id. `goldenrod` is the name of a deep yellow. So this time,
+the rule says ***"Find the element with the id accept, and make its background deep yellow."*** Now you know three ways
+to say **what** you want to change:
 
 | You write | It chooses | Like |
 |---|---|---|
@@ -842,8 +857,8 @@ Look at your map again. `bottom` arranges its three children in a row. One of th
 still arranges *Reward* and *Emeralds* in a column. You can build almost any layout this way: put containers inside
 other containers, and choose a row or a column for each container.
 
-**You should see:** from left to right, the emerald, then *Reward* above *Emeralds*, then the **Accept** button. All three
-still touch, and their tops are level.
+**You should see:** from left to right, the emerald, then *Reward* above *Emeralds*, then the **Accept** button. All
+three still touch, and their tops are level.
 
 | In a column | In a row |
 |:---:|:---:|
@@ -1126,15 +1141,17 @@ hyphen between their two words.
 *Reward*. But the word *Accept* **did** inherit something: elements can inherit `font-weight`, so the button passed
 `bold` down to the word, as it already did with its text colour.
 
-## Finish the quest panel
+## Bring the quest panel to life
 
 ### 19. Make the button react to the mouse
 
-Point at **Accept** again. Its gold doesn't change. The built-in styles *do* have another background colour for when you
-point at a button. But, as you saw in step 16, your rules beat the built-in styles. Your `#accept` rule beats **all** the
-built-in background colours for buttons, including that one.
+Your panel looks good, but it doesn't react to players yet. Point at **Accept**, and its gold doesn't change. The
+built-in styles *do* have another background colour for when you point at a button. But, as you saw in step 16, your
+rules beat the built-in styles. Your `#accept` rule beats **all** the built-in background colours for buttons, including
+that one.
 
-So let's choose our own colour for when the mouse is over **Accept**. Put this rule at the very end of `quest.css`:
+So let's choose our own colour. Remember the porch light, which only stays on while it's dark? The lighter gold should
+only show **while the mouse is over the button**. Put this rule at the very end of `quest.css`:
 
 ```css
 #accept:hover {
@@ -1145,30 +1162,225 @@ So let's choose our own colour for when the mouse is over **Accept**. Put this r
 There's a new part after the id, so let's read this one together: ***"Find the element with the id accept, but only
 while the mouse is over it, and make its background a lighter gold."***
 
-`:hover` is the part that means *while the mouse is over it*. It's a **state**: a condition that can start and stop
-while the game is running. Here, the state starts when the mouse moves over the button, and stops when the mouse moves
-away. `:hover` is about the element chosen by `#accept`, so don't put a space between `#accept` and `:hover`.
+`:hover` is the state that means *while the mouse is over it*. A colon comes before the name of every state. `:hover` is
+about the element chosen by `#accept`, so don't put a space between `#accept` and `:hover`.
 
 While the mouse is over the button, the selectors `#accept` and `#accept:hover` both choose the button. You can work out
 which rule wins. `#accept:hover` has an id **and** a state, so it's more specific, and its lighter gold wins. The two
-rules only disagree about `background`, so the button still gets its size, border, corners, text colour and bold
-text from the `#accept` rule.
+rules only disagree about `background`, so the button still gets its size, border, corners, text colour and bold text
+from the `#accept` rule.
 
 **You should see:** the button turns a lighter gold while you point at it. When you stop pointing at it, the darker gold
-comes back.
+comes back. Like the porch light, the button doesn't need another instruction to change back. The `#accept:hover` rule
+stops counting, and your `#accept` rule is still there.
 
 | Mouse away from the button | Mouse over the button |
 |:---:|:---:|
 | <img src="img/introduction/button-not-hovered.webp" alt="The bottom row, with a gold Accept button" width="380"> | <img src="img/introduction/button-hovered.webp" alt="The same row, with a lighter gold Accept button" width="380"> |
 
-**If you don't:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the selector looks
-for elements *inside* the button that the mouse is over.
+**If you don't:**
 
-`:hover` is the only state this quest panel needs.
-[Style hovered, checked and disabled elements](styling/style-hover-and-other-states.md) covers the other states, such as
-a button that's being pressed, or one that players can't press.
+- **The log has a message that starts with `Dropping the rule for '#accept`:** check the spelling of `hover`.
+  CrystalGUI doesn't know the state you typed, so it ignores that rule. Your other rules still work.
+- **There's no message like that:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the
+  selector looks for elements *inside* the button that the mouse is over.
 
-### 20. Round the panel, and learn what to check
+### 20. Make the change smooth
+
+The gold changes all at once, like a light being switched on. Some lights have a dimmer, so they can get brighter or
+darker little by little. Let's do the same with the button's gold.
+
+A gradual change like that is called a **transition**. Add one as the last line in the `#accept` rule, not in
+`#accept:hover`:
+
+```css
+#accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+```
+
+The value has three parts, with a space between each part:
+
+- `background` is the property that should change gradually.
+- `0.2s` is how long the change takes. `s` is the unit for seconds, so this is a fifth of a second. Keep the `0` before
+  the decimal point, because CrystalGUI can't use `.2s`.
+- `ease-out` is how the speed changes along the way. It starts fast, then slows down, like a ball rolling to a stop.
+  This part is called the **easing**.
+
+That's too quick to watch closely, so change `0.2s` to `2s` for now, and save. Point at **Accept**, and keep the
+mouse there until the gold stops changing. **When you move the mouse away, will the gold change back gradually, or all
+at once?** Make your guess, then move the mouse away.
+
+**You should see:** the gold takes two seconds to get lighter, quickly at first, then more slowly. When you move the
+mouse away, the gold takes two seconds to change back in the same way.
+
+**If you don't:**
+
+- **The gold still changes all at once:** check that `transition` is in the `#accept` rule, and that you spelled
+  `background` correctly. CrystalGUI doesn't check that name, so the log won't mention a mistake in it.
+- **The log says `Expected a duration like '200ms' or '0.3s'`:** check that the time comes straight after `background`,
+  and that there's no space between its number and `s`.
+
+| Before you point at it | Partway through | After two seconds |
+|:---:|:---:|:---:|
+| <img src="img/introduction/button-not-hovered.webp" alt="The bottom row, with a gold Accept button" width="250"> | <img src="img/introduction/button-halfway.webp" alt="The same row. The Accept button's gold is between its usual gold and the lighter gold" width="250"> | <img src="img/introduction/button-hovered.webp" alt="The same row, with a lighter gold Accept button" width="250"> |
+
+So why is it gradual in both directions? When a style changes, CrystalGUI uses the `transition` that the element has
+**after** the change. The `#accept` rule chooses the button whether the mouse is over it or not, so the button always
+has the transition. If you'd put it in `#accept:hover` instead, the button would lose it when the mouse left, and the
+gold would change back all at once.
+
+Two seconds would make a real button feel slow, so change `2s` back to `0.2s`, and save. Point at the button again. The
+change is quick now, but it's still smooth. That's all we need to know about transitions for now. The
+[`transition` entry](reference/effects-and-movement.md#transition) lists every kind of easing, and
+[Animate a style change](styling/animate-a-style-change.md) has more about using transitions.
+
+### 21. Show when the button is pressed
+
+When you press a real button, you can feel it move. Players can't feel **Accept** move, so let's make its gold darker
+while they press it.
+
+The state for that is `:active`. It starts when a player presses the element, and stops when they let go. Here's the new
+rule, but **don't add it yet:**
+
+```css
+#accept:active {
+    background: #b8862b;
+}
+```
+
+To press **Accept** with the mouse, you have to point at it first. So when you press it, the button has **two states at
+once**. `#accept:hover` says its background should be a lighter gold, and `#accept:active` says it should be a darker
+gold. **If we want the darker gold, should the new rule go above `#accept:hover` or below it?** Use the three questions
+from step 16 to decide.
+
+Both rules are yours, so the first question doesn't choose a winner. Each selector has one id and one state, so neither
+is more specific, and the second question doesn't either. That leaves the third question: the rule lower down in the
+file wins. So add the new rule **below** `#accept:hover`, then save the file.
+
+**You should see:** the gold gets darker while you hold the left mouse button down on **Accept**. If the mouse is still
+over the button when you let go, the lighter gold comes back. Both changes are smooth, even though you didn't add
+another transition. The one on `#accept` works whenever the button's background changes, whichever rule changes it.
+
+| Mouse over the button | While you press the button |
+|:---:|:---:|
+| <img src="img/introduction/button-hovered.webp" alt="The bottom row, with a lighter gold Accept button" width="380"> | <img src="img/introduction/button-pressed.webp" alt="The same row, with a darker gold Accept button" width="380"> |
+
+**If you don't:** check that `#accept:active` is below `#accept:hover` in `quest.css`. If it's above, the lighter gold
+wins while you press the button.
+
+### 22. Help players who use the keyboard
+
+Some players use the keyboard instead of the mouse. They press **Tab** to move to a button, then **Space** or **Enter**
+to press it. They aren't pointing at anything, so they need another way to see which button they've reached.
+
+CrystalGUI already helps them. Click an empty part of the *Wolf quest* window, so that window gets your key presses.
+Then press **Tab** until a line appears along the inside of **Accept**'s edges. The line comes from the built-in styles,
+so it doesn't match your panel. Let's replace it with one that does. Add this rule at the end of `quest.css`:
+
+```css
+#accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+```
+
+The element that gets the player's key presses has **focus**, so once you reach **Accept** with **Tab**, it has focus.
+`:focus-visible` is the state that means *it has focus, and the player needs to see that*. Clicking a button gives it
+focus too, but it doesn't start this state, because you already know where you clicked.
+
+An **outline** is a line around an element, like a border, but it doesn't take up any space. That's why nothing moves
+when the outline appears. Its value has the same three parts as a border: how thick the line is, what kind it is and its
+colour. `outline-offset` moves the outline away from the button's edges. With `2px`, there's a small gap between the
+button and the outline. The built-in styles use `-2px`, which puts the outline inside the button.
+
+**You should see:** a cream outline around **Accept**, with a small gap between them. If clicking the window made the
+outline disappear, press **Tab** until it comes back. Now hold **Space** or **Enter**. The gold gets darker, because
+holding either key starts the button's `:active` state too. Let go, and the gold changes back.
+
+| The built-in outline | Your outline |
+|:---:|:---:|
+| <img src="img/introduction/button-built-in-outline.webp" alt="The bottom row, with a line inside the edges of the Accept button" width="380"> | <img src="img/introduction/button-outline.webp" alt="The same row. A cream outline goes around the Accept button, with a small gap between them" width="380"> |
+
+**If you don't:**
+
+- **Pressing Tab doesn't show any line:** click an empty part of the *Wolf quest* window again, then keep pressing
+  **Tab**.
+- **You still see the built-in line:** check the spelling of `:focus-visible`, including its hyphen. If it's wrong, the
+  log has a message that starts with `Dropping the rule for '#accept`.
+
+### 23. Point at one element, change another
+
+So far, the element with the state has always been the one that changes. They can be different elements too. Let's make
+the emerald's frame light up when a player points **anywhere on the dark strip**, so the reward stands out.
+
+Add one more rule at the end of `quest.css`:
+
+```css
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+```
+
+This selector has two halves, with a space between them. `.bottom:hover` chooses the element with the **state**, and
+`.item` chooses the element that **changes**. The space means *inside*. So the rule says ***"While the mouse is over an
+element with the class bottom, find every element inside it with the class item. Give each one a light gold border, and
+a lighter brown background."***
+
+Check the spaces carefully. There's no space before `:hover`, because the strip is the element with the state. There's a
+space before `.item`, because the emerald is inside the strip.
+[Choose what a rule styles](styling/choose-what-to-style.md) shows more ways to combine selectors.
+
+When the mouse is over an element, it's also over every container that the element is inside. So the frame lights up
+even when you point at *Reward*, *Emeralds* or the **Accept** button, because they're all inside the strip.
+
+**You should see:** the emerald's frame gets brighter, and the brown inside it gets lighter, while you point anywhere on
+the strip. Both change all at once. Only the button has a `transition`, and elements don't inherit it.
+
+| Mouse away from the strip | Mouse over the strip |
+|:---:|:---:|
+| <img src="img/introduction/strip-not-hovered.webp" alt="The bottom row, with a gold frame around the emerald" width="380"> | <img src="img/introduction/strip-hovered.webp" alt="The same row. The emerald's frame is brighter, and the brown inside it is lighter" width="380"> |
+
+**If you don't:** check the spaces in `.bottom:hover .item`. There has to be one before `.item`, but not before
+`:hover`.
+
+You can add a state to any type, class or id, such as `slider:hover` or `.title:hover`. Here are the three states you've
+used, and two more:
+
+| State | When an element has it |
+|---|---|
+| `:hover` | the mouse is over the element, or over an element inside it |
+| `:active` | a player is pressing the element, with the mouse, **Space** or **Enter** |
+| `:focus-visible` | the element has focus, and the player needs to see that. A button has this state when players reach it with **Tab**, and a text box has it whenever it has focus |
+| `:checked` | the element is turned on, like a switch, or ticked, like a checkbox |
+| `:disabled` | players can't use the element at the moment |
+
+Your panel doesn't need the last two, but here's how they look with the built-in styles. Your own rules can change
+that, in the same way that `#accept:hover` changed the button:
+
+| Selector | Without the state | With the state |
+|---|:---:|:---:|
+| `switch:checked` | ![A switch that's turned off, with its round handle on the left](img/introduction/switch.webp) | ![The same switch turned on, with its round handle on the right](img/introduction/switch-on.webp) |
+| `button:disabled` | ![A dark grey button that says Accept](img/introduction/button.webp) | ![The same button while players can't use it](img/introduction/button-disabled.webp) |
+
+It's the same as the house. **Java decides when a button is disabled**, with a line such as `accept.setEnabled(false)`.
+**CSS decides how a disabled button looks.**
+[Style hovered, checked and disabled elements](styling/style-hover-and-other-states.md) covers all the states.
+
+Point at your panel, press its button, and try it with the keyboard. It reacts every time, and you didn't change any
+Java.
+
+## Finish the quest panel
+
+### 24. Round the panel, and learn what to check
 
 The strip, the emerald's frame and the button all have round corners, so the panel's sharp corners look out of place.
 This last step fixes them. It also shows you what to check when a CSS change doesn't show up, so you'll know what to do
@@ -1207,7 +1419,7 @@ change that doesn't show up, so come back to this table whenever you need it:
 | **1. Did CrystalGUI read the stylesheet?** | Save the stylesheet, then look for a new `CrystalGUI hot reload: wolfquest:ui/styles/quest.css` message in the log. For a different stylesheet, the message shows that file instead. If there's no new message, check that you saved the right file. If you did, restart the game. |
 | **2. Is the property's name right?** | If you type `boarder-radius` by mistake, the log says `Unknown style property 'boarder-radius' — skipping declaration`. Property names use lowercase letters, with a hyphen between each word. |
 | **3. Can CrystalGUI use the value?** | If it can't, look for a log message that starts with `Stylesheet declaration` and ends with `failed to parse — skipping`. The message shows the property and its value. If you set all four sides with one property, such as `padding`, the message can name only one side, such as `padding-top`. Check for a missing unit, such as `px`. Some properties have a different message, such as one that starts with `Unparseable 'border' value`. |
-| **4. Does the rule choose the right element?** | Check for the dot before a class, or the hash before an id. The class or id has to match the Java exactly, including capital letters. If it doesn't match any elements, the log won't mention it, because that isn't an error. |
+| **4. Does the rule choose the right element?** | Check for the dot before a class, the hash before an id, or the colon before a state. The class or id has to match the Java exactly, including capital letters. If it doesn't match any elements, the log won't mention it, because that isn't an error. If you misspell a state, a log message starts with `Dropping the rule for`. |
 | **5. Does another rule win?** | Look for another rule that changes the same property on the same element. Then use the three questions from step 16. |
 | **6. Are the curly brackets and semicolons right?** | Each rule needs one `{` and one `}`, and each value needs a semicolon after it. |
 
@@ -1258,7 +1470,7 @@ panel, and goes back to the darker gold when you point outside the panel.
 
 ## The finished files
 
-Here are all five files at the end of step 20, without the changes from *Try it yourself*. If your quest panel looks
+Here are all five files at the end of step 24, without the changes from *Try it yourself*. If your quest panel looks
 different, compare your files with these.
 
 <details>
@@ -1324,10 +1536,25 @@ different, compare your files with these.
     background: #d9a93f;
     color: #2b1d0c;
     font-weight: bold;
+    transition: background 0.2s ease-out;
 }
 
 #accept:hover {
     background: #f0c865;
+}
+
+#accept:active {
+    background: #b8862b;
+}
+
+#accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
 }
 ```
 
@@ -1447,7 +1674,8 @@ If your mod already had this file, keep its other lines too.
   space inside, around and between them, put one in the middle of its container, and arrange them in rows and
   columns
 - **work out which rule wins when rules disagree**, and when an element inherits its parent's text colour
-- **make an element react to the mouse**, and find out why a CSS change hasn't shown up
+- **use states to make elements react** to the mouse and the keyboard, and make a change smooth with a transition
+- **find out why a CSS change hasn't shown up**
 
 ## Next
 
