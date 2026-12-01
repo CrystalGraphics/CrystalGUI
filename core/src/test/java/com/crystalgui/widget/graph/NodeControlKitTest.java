@@ -7,7 +7,6 @@ import com.crystalgui.graph.NodeField;
 import com.crystalgui.app.shadergraph.node.ShaderColorFieldWidget;
 import com.crystalgui.app.shadergraph.node.ShaderVectorFieldWidget;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.widget.graph.node.NodeFieldWidgets;
 import org.junit.Test;
@@ -65,7 +64,6 @@ public class NodeControlKitTest extends UiDocumentTestBase {
         root = new UIElement();
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
         // Since P6.1.8 step 7: COLOR and VECTOR have no domain-agnostic default in NodeFieldWidgets —
         // the GLSL literal parsing is genuinely the shader domain's, so it registers its own codec
         // (see NodeFieldWidgets' class javadoc). This test's own `fieldFor` already assumes GLSL

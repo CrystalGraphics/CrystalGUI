@@ -178,7 +178,7 @@ public final class StyleSheet {
     /**
      * Parses {@code source}, resolving {@code var()} references against the sheet's own variable
      * definitions merged over {@code externalVariables} — <b>locals win</b>, so a sheet's own
-     * domain variables ({@code graph.css}'s {@code --graph-*}) are sovereign and can never be
+     * domain variables ({@code ua/graph.css}'s {@code --node-*}) are sovereign and can never be
      * captured by a theme that happens to reuse a name. The merged table is resolved to a fixed
      * point first, so definitions may reference definitions ({@link DeclarationParser#resolveTable}).
      */

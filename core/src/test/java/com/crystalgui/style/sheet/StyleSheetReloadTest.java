@@ -25,7 +25,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
 
     @Test
     public void anOpenDocumentShowsTheFileThatWasReadAgain() {
-        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:graph");
+        StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
         sheet.refill(EDITED, Map.of());
         document.styles().addStylesheet(sheet);
         UIElement probe = new UIElement();
@@ -34,21 +34,21 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
         frame();
         assertEquals(0.5f, probe.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
 
-        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/graph.css"));
+        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/decorations.css"));
         frame();
         assertEquals("the file has no such rule", 1f, probe.computedStyle().get(StylePropertyRegistry.OPACITY), 0.001f);
     }
 
     @Test
     public void onlyTheSheetsMadeFromTheFileAreReadAgain() {
-        StyleSheet graph = StyleSheetRegistry.of("crystalgui:graph"), core = StyleSheetRegistry.of("crystalgui:ua/core");
-        int graphRules = graph.getRules().size(), coreRules = core.getRules().size();
-        graph.refill(EDITED, Map.of());
+        StyleSheet decorations = StyleSheetRegistry.of("crystalgui:decorations"), core = StyleSheetRegistry.of("crystalgui:ua/core");
+        int decorationRules = decorations.getRules().size(), coreRules = core.getRules().size();
+        decorations.refill(EDITED, Map.of());
         core.refill(EDITED, Map.of());
 
         assertFalse("nothing loaded it", StyleSheetRegistry.reload("mymod:ui/styles/never-loaded.css"));
-        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/graph.css"));
-        assertEquals(graphRules, graph.getRules().size());
+        assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/decorations.css"));
+        assertEquals(decorationRules, decorations.getRules().size());
         assertEquals("another file's sheet", 1, core.getRules().size());
 
         assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/ua/core.css"));

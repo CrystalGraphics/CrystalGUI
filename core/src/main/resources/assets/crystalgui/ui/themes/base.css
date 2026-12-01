@@ -141,8 +141,6 @@ theme {
     --graph-control-fg: var(--fg-secondary);
     --graph-dot-bg: var(--surface-base);
     --graph-edge: var(--border-base);
-    --graph-node-text: var(--fg-secondary);
-    --graph-node-text-bright: var(--fg);
     --graph-editor-dot-ring-bg: var(--surface-panel);
     --graph-field: var(--surface-recessed);
     --graph-hairline: var(--divider);

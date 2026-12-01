@@ -11,7 +11,6 @@ import com.crystalgui.graph.PortRef;
 import com.crystalgui.graph.port.BasicPortType;
 import com.crystalgui.graph.port.PortType;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Before;
@@ -47,7 +46,6 @@ public class GraphDocumentViewTest extends UiDocumentTestBase {
 
         document.append(root);
         document.styleEngine().addStylesheet(StyleSheet.DEFAULT);
-        document.styleEngine().addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
         frame();
     }
 

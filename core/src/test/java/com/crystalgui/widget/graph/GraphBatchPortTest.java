@@ -8,7 +8,6 @@ import com.crystalgui.graph.port.BasicPortType;
 import com.crystalgui.graph.port.PortType;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.widget.canvas.CanvasView;
@@ -254,7 +253,7 @@ public class GraphBatchPortTest extends UiDocumentTestBase {
     }
 
     /**
-     * <b>A graph is legible on the user-agent sheet alone, and a theme still wins.</b>
+     * <b>A graph has its whole look on the user-agent sheet alone, and an application's rule still wins.</b>
      *
      * <p>It was not. Counted across the whole UA sheet, {@code dialog} had 12 appearance declarations,
      * {@code textfield} 7, {@code button} and {@code menu} 6 each — and {@code graphnode},
@@ -262,41 +261,32 @@ public class GraphBatchPortTest extends UiDocumentTestBase {
      * widget was visible with no theme loaded and the graph was not: laid out perfectly and painting
      * nothing, which reads as a broken widget rather than an unthemed one.</p>
      *
-     * <p>Both halves matter and only the pair is worth asserting. A fallback that a theme could not
-     * override would put the per-type palette in the wrong sheet; a fallback that never applies is the
-     * bug it was written for, still there.</p>
+     * <p>Both halves matter. The per-type colours used to be a sheet an application had to add, so a graph
+     * without it drew every wire the same grey. As user-agent rules they need nothing added, and a rule an
+     * application writes beats them even when it is less specific.</p>
      */
     @Test
-    public void aGraphIsLegibleWithNoThemeAndAThemeStillWins() {
+    public void aGraphHasItsLookWithNothingAddedAndAnApplicationsRuleWins() {
         withDefaultStyles();
         GraphView view = graph();
         GraphNode node = new GraphNode("A");
         view.addNode(node, 0f, 0f);
         NodePort port = node.addInput(FLOAT, "In");
+        NodePort unknown = node.addInput(new BasicPortType("mymod-item", 1), "Item");
         frame();
         frame();
 
-        int bare = port.typeColor();
-        assertTrue("a port dot has no colour at all without a theme -- the wire it feeds would be "
-                        + "invisible too, since NodePort.typeColor() reads exactly this",
-                (bare >>> 24) > 0);
-        assertTrue("the node has no edge without a theme",
+        assertEquals("a float port, and so its wire, has its own colour", 0xFF84E4E7, port.typeColor());
+        assertEquals("a type the sheet does not know is grey, not invisible", 0xFFB4B4B4, unknown.typeColor());
+        assertTrue("the node has no edge",
                 (node.getStyle().getGeneralGroup().borderTopColor() >>> 24) > 0);
 
-        // AND A THEME STILL WINS -- by REDECLARING THE PROPERTY, which is the only mechanism that
-        // works across sheets. `var()` substitutes at parse time, so a token set in a later sheet
-        // cannot reach an earlier sheet's declaration; the first version of this test asserted
-        // exactly that and failed, which is the useful half of writing it. `crystalgui:graph` states
-        // `nodeport.type-float .__dot__ { border-color: ... }` itself, at higher specificity and
-        // later in order, so the per-type palette lands where the user-agent grey was.
-        document.styles().addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
+        // LESS specific than `nodeport.type-float .__dot__`: only its origin can win.
+        document.styles().addStylesheet(StyleSheet.parse(".__dot__ { border-color: #3C8CFFFF; }"));
         frame();
         frame();
 
-        int themed = port.typeColor();
-        assertTrue("the theme did not reach the port dot: still " + Integer.toHexString(themed),
-                themed != bare);
-        assertEquals("a float port takes the theme's vec1 colour", 0xFF84E4E7, themed);
+        assertEquals("the application's rule did not reach the port dot", 0xFF3C8CFF, port.typeColor());
     }
 
     /**

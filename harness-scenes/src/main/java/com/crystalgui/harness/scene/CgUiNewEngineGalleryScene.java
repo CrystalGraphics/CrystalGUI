@@ -21,7 +21,6 @@ import com.crystalgui.graph.port.BasicPortType;
 import com.crystalgui.graph.port.PortType;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.lang.SymbolKind;
 import com.crystalgui.text.lang.SymbolModifier;
 import com.crystalgui.ui.box.Box;
@@ -107,12 +106,6 @@ public class CgUiNewEngineGalleryScene extends UiDocumentScene {
 
     @Override
     protected void style(StyleEngine styles) {
-        // THE GRAPH THEME, which the UA sheet deliberately does not contain. The split is the same
-        // one `ore.css` sits on: `ua/config-kit.css` gives a graphnode its GEOMETRY -- width, min and
-        // max width, the title bar's row and height, the port columns -- and `crystalgui:graph` gives
-        // it the Unity look, every background and border and the per-type port palette a wire reads
-        // its colour from. Without it the nodes lay out and paint nothing.
-        styles.addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
         styles.addStylesheet(StyleSheet.parse(SCENE_CSS));
     }
 

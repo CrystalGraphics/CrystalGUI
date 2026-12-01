@@ -824,8 +824,9 @@ the viewport's structural styling is written from Java at `DEFAULT` origin so th
 
 - **`PortType` is an interface**: CrystalGUI ships the registry, a consumer the types. Compatibility is asked of the
   source type and is asymmetric (a float promotes to a vec3, not back).
-- **`type.cssClass()` is `type-<id>`**, so the palette is the sheet's; `NodePort.typeColor()` reads the dot's computed
-  `border-color` for the wire.
+- **`type.cssClass()` is `type-<id>`**, so the palette is the sheet's: `ua/graph.css` has GLSL's types, and any other
+  is grey until a rule such as `nodeport.type-item .__dot__ { border-color: gold; }`. `NodePort.typeColor()` reads the
+  dot's computed `border-color` for the wire.
 - **One edge per input, many per output**: dropping on an occupied input replaces, through the same `disconnect()`.
 - **`nodeport:blank` means unconnected** (hollow dot, inline editor shown).
 - **The port's padding is the hit area**; the dot and label are `setHitTest(false)`.

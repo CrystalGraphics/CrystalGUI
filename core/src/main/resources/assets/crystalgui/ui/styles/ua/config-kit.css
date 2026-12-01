@@ -16,7 +16,6 @@
     --graph-pad: 8px;
     --graph-pad-x: 12px;
     --graph-gap: 8px;
-    --graph-hairline: 2px;
 
     --cfg-row-h: 40px;
     --cfg-ctrl-h: 36px;
@@ -662,29 +661,4 @@ colorselector .__side__ dropdown .__menu__ menuitem {
 colorselector .__side__ dropdown .__menu__ menuitem text,
 colorselector .__side__ dropdown .__menu__ menuitem::part(label) {
     font-size: 12px;
-}
-
-graphview {
-    background: var(--graph-canvas, #202020);
-}
-graphnode {
-    border-width: 2px;
-    border-color: var(--graph-edge, #1A1A1A);
-    color: var(--graph-node-text, #C8C8C8);
-}
-graphnode > .__title-bar__ {
-    background: var(--graph-title-bg, #56565676);
-    color: var(--graph-node-text-bright, #E8E8E8);
-}
-graphnode .__inputs__ { background-color: var(--graph-inputs-bg, #53535376); }
-graphnode .__outputs__ { background-color: var(--graph-outputs-bg, #35353576); }
-graphnode .__ports__ { background-color: var(--graph-ports-bg, #26262676); }
-graphnode .__controls__ { background: var(--graph-ports-bg, #26262676); }
-graphnode .__control-row__ {
-    background: var(--graph-control-row-bg, #56565676);
-    color: var(--graph-control-fg, #B4B4B4);
-}
-nodeport .__dot__ {
-    background-color: var(--graph-dot-bg, #212121);
-    border-color: var(--graph-port-dynamic, #B4B4B4);
 }

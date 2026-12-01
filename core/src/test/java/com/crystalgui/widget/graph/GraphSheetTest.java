@@ -29,7 +29,6 @@ public class GraphSheetTest {
         UIElementRegistry.bootstrap();
         UIDocument window = new UIDocument().markFrameThread();
         window.styles().addStylesheet(StyleSheet.DEFAULT);
-        window.styles().addStylesheet(StyleSheetRegistry.of("crystalgui:graph"));
         window.styles().addStylesheet(StyleSheetRegistry.of("crystalgui:ore"));
         return window;
     }
