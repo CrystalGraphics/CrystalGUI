@@ -84,8 +84,8 @@ cards.add(card.attachShadow());   // before its content is attached
 
 `StyleEngine.sheetsRevision()` moves on every install and removal.
 
-**Pseudo-class names resolve through `PseudoClasses.lookup(String)`** (case-folded, `-` to `_`). An unknown
-pseudo-class throws out of `StyleSheet.parse` and takes the **whole sheet** with it.
+**Pseudo-class names resolve through `PseudoClasses.lookup(String)`** (case-folded, `-` to `_`). A selector
+with an unknown one is dropped with a warning; the rest of its list and of the sheet still apply.
 
 ### `:focus` vs `:focus-visible`
 
