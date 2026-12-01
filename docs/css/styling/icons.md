@@ -406,8 +406,9 @@ draw a second version, and give it the same name with `_dark` at the end:
 - `src/main/resources/assets/mymod/ui/icons/note.svg` is for light themes.
 - `src/main/resources/assets/mymod/ui/icons/note_dark.svg` is for dark themes.
 
-Your CSS still says `icon("mymod:note")`. **After you add the `_dark` file, restart the game,** because CrystalGUI only
-checks once whether it exists.
+Your CSS still says `icon("mymod:note")`. **After you add the `_dark` file, restart the game.** At the moment, pressing
+**F3+T** isn't always enough. An icon that's already been drawn keeps its old file, unless an SVG file that the game has
+loaded has changed too.
 
 ### Use an icon from somewhere else
 
