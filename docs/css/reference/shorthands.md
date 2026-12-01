@@ -109,11 +109,13 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 ### Outlines and backgrounds
 
-An **outline** is a line around an element, normally outside its border. Unlike a border, it doesn't take up any space.
+An **outline** is a line around an element. Unlike a border, it doesn't take up any space. CrystalGUI's default CSS
+rules, called **built-in styles**, give every element `outline-offset: -2px`. So unless you set `outline-offset`
+yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [`outline`](borders-and-corners.md#outline) | `outline-width`, `outline-style` and `outline-color`, **in any order**. You can use a picture or a gradient [instead](#other-ways-to-write-them) | `outline: 2px solid gold` | draws a gold line around the outside of the element, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [`outline`](borders-and-corners.md#outline) | `outline-width`, `outline-style` and `outline-color`, **in any order**. You can use a picture or a gradient [instead](#other-ways-to-write-them) | `outline: 2px solid gold` | draws a gold line around the element, just inside its edges, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [`outline-offset`](borders-and-corners.md#outline-offset) | the gap between the element and its outline at the top, right, bottom and left | `outline-offset: 4px` | leaves a `4px` gap between the element and its outline on all four sides. A negative value, such as `-4px`, moves the outline inwards | it uses the value for the [opposite side](#one-to-four-values) |
 | [`background`](backgrounds-and-images.md#background) | `background-image` and `background-color`, **in any order**. It also resets `background-tint` | `background: linear-gradient(to right, gold, transparent) #2b2118` | draws a gradient over dark brown. It's gold on the left, and fades until you can only see the brown on the right | without an image, there's no picture or gradient. Without a colour, it's `transparent` |
 
@@ -137,8 +139,8 @@ An **outline** is a line around an element, normally outside its border. Unlike 
     `Unparseable 'flex' value '1 1 0' — skipping declaration`.
 - **On any element, `overflow: hidden` cuts off contents that don't fit.** To let players scroll to the rest, put the
   contents in a `ScrollerView`. That's a Java class for an element that players can scroll. In Java,
-  `new ScrollerView()` makes one. Then append your contents to it. In CSS, choose it with its type, `scrollerview`, or give
-  it a class. That's also the element to use `overflow: hidden scroll` on.
+  `new ScrollerView()` makes one. Then append your contents to it. In CSS, choose it with its type, `scrollerview`, or
+  give it a class. That's also the element to use `overflow: hidden scroll` on.
 - **[`gap`](flexbox.md#gap) also uses one or two values, but it isn't a shorthand,** so it doesn't set `row-gap` or
   `column-gap`. If an element has `row-gap` as well as `gap`, its `row-gap` sets the space between rows, whichever one
   you write first. `column-gap` does the same for the space between columns.
