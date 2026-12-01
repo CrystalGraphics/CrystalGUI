@@ -1,7 +1,7 @@
 # Wolf quest, after *Choose colours and sizes*
 
 This is the whole mod as it should be at the end of [Choose colours and
-sizes](../../../docs/css/introduction/choose-colours-and-sizes.md).
+sizes](../../../docs/css/introduction/4-choose-colours-and-sizes.md).
 
 The panel is dark brown, with a bold title, a bigger emerald and a smaller gold button. It starts from
 [`3-write-your-first-rules`](../3-write-your-first-rules/), and only `quest.css` is different.

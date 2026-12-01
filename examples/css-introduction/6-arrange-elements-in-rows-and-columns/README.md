@@ -1,7 +1,7 @@
 # Wolf quest, after *Arrange elements in rows and columns*
 
 This is the whole mod as it should be at the end of [Arrange elements in rows and
-columns](../../../docs/css/introduction/arrange-elements-in-rows-and-columns.md).
+columns](../../../docs/css/introduction/6-arrange-elements-in-rows-and-columns.md).
 
 The reward and the button share a dark strip, and the emerald has a gold frame. It starts from
 [`5-make-room-around-elements`](../5-make-room-around-elements/), and only `quest.css` is different.

@@ -1,0 +1,46 @@
+# The pictures in docs/css/introduction/6-arrange-elements-in-rows-and-columns.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/6-arrange-elements-in-rows-and-columns
+#   python tools/studio/studio.py prove css/introduction/6-arrange-elements-in-rows-and-columns     tests the page's words, with proof.py
+#
+# Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
+
+page = "docs/css/introduction/6-arrange-elements-in-rows-and-columns.md"
+images = "docs/css/img/introduction/6-arrange-elements-in-rows-and-columns"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[lesson]
+mod = "examples/css-introduction/6-arrange-elements-in-rows-and-columns"
+after = "examples/css-introduction/5-make-room-around-elements"
+answers = "examples/css-introduction/try-it-yourself/6-arrange-elements-in-rows-and-columns"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Where the page puts new rules that don't go at the end
+place = { ".bottom" = ".item", ".words" = "#accept" }
+
+[[picture]]
+name = "gap"
+step = 1
+
+[[picture]]
+name = "row"
+step = 2
+
+[[picture]]
+name = "tidy-row"
+step = 3
+
+[[picture]]
+name = "framed-reward"
+step = 4
+
+# Try it yourself's answer
+[[picture]]
+name = "answer-words-row"
+answer = true

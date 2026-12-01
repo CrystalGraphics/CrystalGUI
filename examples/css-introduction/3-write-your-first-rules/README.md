@@ -1,7 +1,7 @@
 # Wolf quest, after *Write your first rules*
 
 This is the whole mod as it should be at the end of [Write your first
-rules](../../../docs/css/introduction/write-your-first-rules.md).
+rules](../../../docs/css/introduction/3-write-your-first-rules.md).
 
 The stylesheet has its first three rules: gold text, a dark blue-green panel and a deep yellow button. It starts from
 [`2-put-the-quest-panel-on-the-screen`](../2-put-the-quest-panel-on-the-screen/), and only `quest.css` is different.
