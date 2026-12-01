@@ -27,7 +27,14 @@ called its **entry**. It says which of these values the property accepts, and li
 - **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`.
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](shorthands.md#one-to-four-values). For most properties,
-  the game's log has a message like `Stylesheet declaration 'width: 400' failed to parse — skipping`. <!-- wrong -->
+  the game's log has a message like this one, for a `width` with no unit:
+
+  ```text
+  mymod:quests:12 '.panel { width }' is '400', which the property does not take — skipping declaration
+  ```
+
+  It starts with the stylesheet's name, `mymod:quests`, and the line where the rule starts, `12`. Then come the rule's
+  selector, the property and the value. A shorthand's message can say *the shorthand* instead of *the property*.
 
 To set several properties in one line, such as the padding on all four sides, see
 [Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see

@@ -120,7 +120,8 @@ how text looks.
 **If you don't:**
 
 - **The title isn't bigger:** check for `px` right after the number. Without `px`, CrystalGUI skips that change, and the
-  log says `Stylesheet declaration 'font-size: 28' failed to parse — skipping`.
+  log says `wolfquest:quest:3 '.title { font-size }' is '28', which the property does not take — skipping declaration`.
+  The `3` is the line in `quest.css` where the rule starts, so yours could be a different number.
 - **Its letters aren't thicker:** check the spelling of `font-weight` and `bold`.
 
 ## 3. Give elements their own sizes

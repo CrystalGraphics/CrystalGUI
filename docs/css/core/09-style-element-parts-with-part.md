@@ -839,8 +839,8 @@ append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
 | Selector | Why it doesn't work | What to do instead |
 |---|---|---|
 | `button ::part(label)` | with a space, it looks for parts of elements **inside** the button, not the button's own parts | delete the space |
-| `checkbox:part(mark)` | `::part()` needs two colons. The log has a message that starts with `Dropping the rule for` | add the second colon |
-| `checkbox::part()` | it needs a name. The log has a message that starts with `Dropping the rule for` | put one name in the brackets |
+| `checkbox:part(mark)` | `::part()` needs two colons. The log has a message with `Dropping the rule for` in it | add the second colon |
+| `checkbox::part()` | it needs a name. The log has a message with `Dropping the rule for` in it | put one name in the brackets |
 | `button::part(label) text` | nothing can come after a part except its states, so this doesn't choose anything | choose a part with its own name, if there is one |
 | `.options::part(mark)` | the container doesn't have that part. The checkbox does | put the element before `::part()`, as in `.options checkbox::part(mark)` |
 | `dropdown::part(menu)::part(items)` | CrystalGUI only uses the first `::part()`, so it changes `menu` instead | see [Parts inside other parts](#parts-inside-other-parts) |
@@ -1116,7 +1116,7 @@ Find what you see, then check what might be causing it:
 
 | What you see | What to check |
 |---|---|
-| **The part doesn't change, and the game's log has a message that starts with `Dropping the rule for`** | the two colons, and the brackets with one name in them. If there's a state, check its spelling too |
+| **The part doesn't change, and the game's log has a message with `Dropping the rule for` in it** | the two colons, and the brackets with one name in them. If there's a state, check its spelling too |
 | **The part doesn't change, and there's no message** | the part's name, because the log doesn't mention one that doesn't exist. Then check for a space before `::part()`, and delete it. Make sure the element before `::part()` is the one that has the part |
 | **A state never works** | where you put it. Most parts can't have states of their own, so it goes before `::part()`. [Parts that can have their own states](#parts-that-can-have-their-own-states) lists the ones that can |
 | **The part's built-in colour for a state has gone** | your rule without the state. It beats the built-in rules with states, so write your own rule for each state, as in step 3 |

@@ -433,8 +433,8 @@ the mouse away from it.
 
 **You should see:** *Hide accepted quests* is gold while the checkbox isn't ticked, and light green while it is.
 
-**If you don't:** check the spelling of `:checked`. If it's wrong, the game's log has a message that starts with
-`Dropping the rule for`.
+**If you don't:** check the spelling of `:checked`. If it's wrong, the game's log has a message with
+`Dropping the rule for` in it.
 
 The words don't have a colour of their own, so **they inherit the checkbox's**. Before you tick it, the checkbox
 doesn't have its own colour either. It inherits gold from `options`, which inherits it from the board.
@@ -754,7 +754,7 @@ name lowercase, change each `_` to `-`, and put a colon in front. So `FOCUS_VISI
 
 At the moment, CrystalGUI doesn't have any pseudo-classes that choose an element by its position, such as `:first-child`
 and `:nth-child()`. It doesn't have `:not()` or `:has()` either. If you use one, CrystalGUI skips that selector. The
-game's log has a message that starts with `Dropping the rule for`, followed by the selector. Here's what to do instead:
+game's log has a message with `Dropping the rule for` in it, followed by the selector. Here's what to do instead:
 
 | Instead of | Do this |
 |---|---|
@@ -919,7 +919,7 @@ Find what you see, then check what might be causing it:
 
 | What you see | What to check |
 |---|---|
-| **The rule never works, and the game's log has a message that starts with `Dropping the rule for`** | the spelling of the state. CrystalGUI doesn't know that name, so it skips the selector. If it's in a comma list, the other selectors still work |
+| **The rule never works, and the game's log has a message with `Dropping the rule for` in it** | the spelling of the state. CrystalGUI doesn't know that name, so it skips the selector. If it's in a comma list, the other selectors still work |
 | **The rule never works, and there's no message** | the spaces. `.panel:hover` chooses the panel, but `.panel :hover` chooses elements inside it. If the spaces are right, look for a rule that beats yours with [When the wrong rule wins](04-fix-conflicting-rules-with-the-cascade.md#when-the-wrong-rule-wins) |
 | **One state hides another** | their points and order. [Put your states in order](#put-your-states-in-order) shows which ones to put last |
 | **Pressing a panel doesn't start its `:active`** | which element players press. Only that exact element has `:active`, not the panel around it |
