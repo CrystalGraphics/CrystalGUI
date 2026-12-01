@@ -101,6 +101,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
+| `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
@@ -124,6 +125,7 @@ on the desktop. `desktop .__app-row__ @ Wolf quest` is the one that shows that t
 `type`, `key`, `keydown` and `keyup` (so a key can be held down), `wait` (in seconds), `until` (an element appears) and
 `command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
 spot: `["click", "window", 20, 300]` is 20 CSS pixels from the window's left edge, and 300 from its top.
+Clips can also `glide`, which is explained below.
 After a shot presses, clicks or types anything, the next one lets go of it all and opens the app again, so it never
 starts with another shot's focus.
 After a command, the scene's view, time and weather still have to be right. Undo anything else it changes, because the
@@ -177,6 +179,20 @@ comparison shows the same moment. `start` is what starts the movement. Don't use
 ```toml
 clip = { seconds = 1.0, fps = 30, start = [["point", ".card"]] }
 ```
+
+`later` is what happens partway through, and when, in seconds. Don't use `wait` there either. **Use `glide` so readers can
+follow the mouse:** it moves the pointer there frame by frame, and its last number is how many seconds that takes. The
+pointer really moves, so the card reacts when the cursor reaches it. This one starts below the card, glides onto it, then
+glides back:
+
+```toml
+clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 240, 250]], later = [
+    [0.3, ["glide", ".card", 0.5]],
+    [1.8, ["glide", ".stage", 240, 250, 0.5]],
+] }
+```
+
+Both can have an exact spot too, such as `["glide", ".card", 90, 30, 0.5]`. Use one to keep the cursor off any text.
 
 ## How a lesson's CSS works
 
@@ -286,7 +302,8 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 
 `check` uses each page's `pictures.lock.json`, which says what each picture was made from. It finds pictures that
 are missing, out of date, changed by hand or not on their page. It also finds pictures without alt text, and pages that
-don't say how to remake their pictures. **It finds any picture that Git would damage, too:** Git changes the line endings
+don't say how to remake their pictures. **Only pictures that show the mouse cursor depend on `cursor.py`**, so
+changing it doesn't make any others out of date. **It finds any picture that Git would damage, too:** Git changes the line endings
 of files it takes for text, so `.gitattributes` has to say that each kind of picture is binary.
 
 ## How it works
@@ -309,5 +326,5 @@ Every picture is the same each time because:
 **Two games can still differ in a few pixels, by the smallest step a colour can change.** Nobody can see that. If a new
 picture differs from the saved one by 64 pixels or fewer, each by one step, `take` keeps the saved file.
 
-`scenes/` builds the gardens, `compose.py` makes the finished pictures, and `lesson.py` reads a lesson's CSS and files. `prove.py` runs the proofs, and
-`preview.py` draws a whole page.
+`scenes/` builds the gardens, `compose.py` makes the finished pictures, and `cursor.py` draws the mouse cursor.
+`lesson.py` reads a lesson's CSS and files, `prove.py` runs the proofs, and `preview.py` draws a whole page.

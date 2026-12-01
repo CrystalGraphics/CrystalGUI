@@ -14,7 +14,7 @@ import compose
 PAGE = "css/introduction"
 
 WALL = "10 -60 -14 -10 -40 -14"
-OVER, TAB = ["point", "#accept"], ["key", "tab"]
+OVER, AWAY, TAB = ["point", "#accept"], ["away"], ["key", "tab"]
 CLEAN = ["after-world", "after-bad-property", "after-bad-hover", "after-focused", "after-held", "after-pressed",
          "after-failures", "wall-gone", "end"]
 # Each shot that has to fail, and what its error has to say
@@ -71,6 +71,9 @@ def shots(p):
         add(f"after-{name}")
 
     # Shots that can't be taken
+    add("late-action", fails="isn't between its start and end", clip=(1.0, 10, [], [(2.0, AWAY)]))
+    add("late-glide", fails="isn't between its start and end", clip=(1.0, 10, [], [(0.5, ["glide", "#accept", 0.9])]))
+    add("glide-without-time", fails="how many seconds", clip=(1.0, 10, [], [(0.5, ["glide", "#accept"])]))
     add("off-screen-window", window=[-400, 80, 480, 360], fails="doesn't fit")
     add("crop-too-big", around=200, fails="doesn't fit")
     add("no-app", app="wolfquest:nothing", fails="no application is called")
