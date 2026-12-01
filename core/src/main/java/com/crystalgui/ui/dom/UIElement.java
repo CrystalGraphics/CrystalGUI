@@ -480,8 +480,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     public final Collection<String> typeKeys() {
-        return name.namespace().equals(Name.DEFAULT_NAMESPACE)
-                ? List.of(name.toString(), name.local()) : List.of(name.toString());
+        return name.typeKeys();
     }
 
     /** The light parent: what a combinator walks. Null at a document and at a shadow root. */

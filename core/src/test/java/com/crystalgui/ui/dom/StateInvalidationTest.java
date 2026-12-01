@@ -7,6 +7,7 @@ import com.crystalgui.testsupport.UiDocumentTestBase;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -79,17 +80,7 @@ public class StateInvalidationTest extends UiDocumentTestBase {
         assertEquals("un-hovering did not reach it either", 0xFF00FF00, colourOf(mark));
     }
 
-    /**
-     * <b>A state change re-matches the subtree, and the KEYED descendant is certainly in it.</b>
-     *
-     * <p>This asserted the sharper claim on the old engine — that a descendant no rule keys on is not
-     * re-matched at all, which is what made the mechanism a saving rather than a rename. This engine
-     * does not make that saving: a state change invalidates the subtree, so the sibling that appears
-     * in no {@code :hover} rule is re-matched along with the one that does. <b>A KNOWN GAP, recorded
-     * here rather than asserted away</b> — the correctness half (the keyed descendant IS reached, and
-     * something was re-matched at all) is what this pins, and the counter it reads is the seam a
-     * keyed implementation would be measured against.</p>
-     */
+    /** A state change re-matches what a rule reaches through it, and leaves the rest alone. */
     @Test
     public void aStateChangeReMatchesTheKeyedDescendant() {
         build();
@@ -102,5 +93,7 @@ public class StateInvalidationTest extends UiDocumentTestBase {
                 document.styleEngine().rematchCountForTesting() > 0);
         assertTrue("the keyed descendant was not re-matched",
                 document.styleEngine().rematchedForTesting().contains(mark));
+        assertFalse("no rule reaches this one through the panel's state",
+                document.styleEngine().rematchedForTesting().contains(plain));
     }
 }

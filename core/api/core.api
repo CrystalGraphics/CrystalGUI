@@ -11576,7 +11576,6 @@ com/crystalgui/style/sheet/StyleSheet
   method public classDescendantsFrom (Ljava/lang/String;)Ljava/util/Set;
   method public getOrigin ()Lcom/crystalgui/style/StyleOrigin;
   method public getRules ()Ljava/util/List;
-  method public hasUnboundedStateDescendants ()Z
   method public sameSourceAs (Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public source ()Ljava/lang/String;
   method public stateDescendantKeys ()Ljava/util/Set;

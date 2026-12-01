@@ -8,6 +8,7 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.SelectorType;
 import com.crystalgui.style.Styleable;
@@ -90,8 +91,11 @@ public final class StyleSheet {
      */
     private final Set<String> stateDescendantKeys = new HashSet<>();
 
-    /** Whether some such rule's subject cannot be keyed at all, so every descendant must be assumed. */
-    private boolean stateDescendantsUnbounded;
+    /** Ancestor keys some rule reaches through to a subject nothing can be keyed on ({@code foo:hover *}). */
+    private final Set<String> stateDescendantsUnbounded = new HashSet<>();
+
+    /** Whether some such rule's stateful ancestor has no key either ({@code :hover *}). */
+    private boolean stateDescendantsUnboundedFromAny;
 
     /**
      * Descendant keys reachable through an ancestor carrying {@code ancestorKey}. @see #indexStateDescendants
@@ -109,19 +113,20 @@ public final class StyleSheet {
         return stateDescendantKeys;
     }
 
-    /** @see #indexStateDescendants */
+    /**
+     * What a state change on an element carrying {@code ancestorKey} can change below it: the keys a descendant
+     * must carry, an empty set for nothing, or null when any descendant could be affected.
+     */
+    @Nullable
     public Set<String> stateDescendantsFrom(String ancestorKey) {
+        if (stateDescendantsUnbounded.contains(ancestorKey)) return null;
         return stateDescendantsByAncestor.getOrDefault(ancestorKey, Collections.emptySet());
     }
 
-    /** @see #stateDescendantsFromAnyAncestor */
+    /** As {@link #stateDescendantsFrom}, for a state change on any element. */
+    @Nullable
     public Set<String> stateDescendantsFromAnyAncestor() {
-        return stateDescendantsFromAnyAncestor;
-    }
-
-    /** @see #indexStateDescendants */
-    public boolean hasUnboundedStateDescendants() {
-        return stateDescendantsUnbounded;
+        return stateDescendantsUnboundedFromAny ? null : stateDescendantsFromAnyAncestor;
     }
 
     /** Descendant keys a rule reaches through an ancestor carrying the class. @see #indexClassDescendants */
@@ -354,14 +359,7 @@ public final class StyleSheet {
         }
         if (ancestorClasses.isEmpty()) return;
 
-        Set<String> subjectKeys = new HashSet<>();
-        for (var part : compounds.get(compounds.size() - 1).parts()) {
-            if (part.type() == SelectorType.PSEUDO_ELEMENT) break;
-            switch (part.type()) {
-                case ID, CLASS, TYPE -> subjectKeys.add(part.identity());
-                default -> { /* not a key we can narrow on */ }
-            }
-        }
+        Set<String> subjectKeys = keysOf(compounds.get(compounds.size() - 1));
         for (String cls : ancestorClasses) {
             if (subjectKeys.isEmpty()) {
                 classDescendantsUnbounded.add(cls);
@@ -369,6 +367,19 @@ public final class StyleSheet {
                 classDescendantsByClass.computeIfAbsent(cls, k -> new HashSet<>()).addAll(subjectKeys);
             }
         }
+    }
+
+    /** The types, classes and ids an element {@code compound} chooses carries: nothing after a pseudo-element is its own. */
+    private static Set<String> keysOf(CompoundSelector compound) {
+        Set<String> keys = new HashSet<>();
+        for (var part : compound.parts()) {
+            if (part.type() == SelectorType.PSEUDO_ELEMENT) break;
+            switch (part.type()) {
+                case ID, CLASS, TYPE -> keys.add(part.identity());
+                default -> { /* not a key we can narrow on */ }
+            }
+        }
+        return keys;
     }
 
     /**
@@ -419,56 +430,28 @@ public final class StyleSheet {
         // Keying by the stateful ancestor is Blink's RuleFeatureSet: a descendant invalidation set hangs
         // off the thing whose state changed, so `.__quick-pick__:focus-within .__qp-key__` contributes
         // nothing at all unless the element that changed IS a quick-pick.
-        Set<String> ancestorKeys = new HashSet<>();
-        boolean ancestorKeyed = false;
+        Set<String> subjectKeys = keysOf(compounds.get(compounds.size() - 1));
+        stateDescendantKeys.addAll(subjectKeys);
         for (int i = 0; i < compounds.size() - 1; i++) {
-            boolean statefulHere = false;
+            boolean stateful = false;
             for (var part : compounds.get(i).parts()) {
-                if (part.type() == SelectorType.PSEUDO_CLASS) statefulHere = true;
+                if (part.type() == SelectorType.PSEUDO_CLASS) stateful = true;
             }
-            if (!statefulHere) continue;
-            for (var part : compounds.get(i).parts()) {
-                switch (part.type()) {
-                    case ID, CLASS, TYPE -> {
-                        ancestorKeys.add(part.identity());
-                        ancestorKeyed = true;
-                    }
-                    default -> { /* a bare pseudo-class ancestor -- see below */ }
-                }
+            if (!stateful) continue;
+            // A SUBJECT WITH NO KEY (`foo:hover *`) could be any descendant, but only below that ancestor. For the
+            // whole sheet, one such shipped rule made every hover, press and focus re-match its whole subtree.
+            //
+            // Each stateful compound separately: in `:hover .a:focus .b` the bare `:hover` could be any element.
+            Set<String> ancestorKeys = keysOf(compounds.get(i));
+            if (ancestorKeys.isEmpty()) {
+                if (subjectKeys.isEmpty()) stateDescendantsUnboundedFromAny = true;
+                else stateDescendantsFromAnyAncestor.addAll(subjectKeys);
             }
-        }
-
-        boolean keyed = false;
-        Set<String> descendantKeys = new HashSet<>();
-        for (var part : compounds.get(compounds.size() - 1).parts()) {
-            switch (part.type()) {
-                case ID, CLASS, TYPE -> {
-                    stateDescendantKeys.add(part.identity());
-                    descendantKeys.add(part.identity());
-                    keyed = true;
-                }
-                default -> { /* not a key we can narrow on */ }
+            for (String key : ancestorKeys) {
+                if (subjectKeys.isEmpty()) stateDescendantsUnbounded.add(key);
+                else stateDescendantsByAncestor.computeIfAbsent(key, k -> new HashSet<>()).addAll(subjectKeys);
             }
         }
-        if (keyed) {
-            if (ancestorKeyed) {
-                for (String ancestorKey : ancestorKeys) {
-                    stateDescendantsByAncestor
-                            .computeIfAbsent(ancestorKey, k -> new HashSet<>())
-                            .addAll(descendantKeys);
-                }
-            } else {
-                // `:hover .__icon__` -- a stateful ancestor nothing can be keyed on, so any element could
-                // be that ancestor. These stay in the always-consulted set rather than turning the whole
-                // narrowing off, which is the difference between one imprecise RULE and an imprecise SHEET.
-                stateDescendantsFromAnyAncestor.addAll(descendantKeys);
-            }
-        }
-        // A SUBJECT NOTHING CAN BE KEYED ON -- `foo:hover *`, or a bare pseudo-class -- means any
-        // descendant could match, so the narrowing is off for the whole sheet rather than quietly
-        // wrong for that one rule. None of the shipped sheets contains such a rule; the flag is what
-        // makes adding one safe rather than a silent stale-style bug.
-        if (!keyed) stateDescendantsUnbounded = true;
     }
 
     /**
@@ -572,7 +555,8 @@ public final class StyleSheet {
         // narrowing quietly widens to whatever any previously-loaded sheet said. @see #indexStateDescendants
         stateDescendantsByAncestor.clear();
         stateDescendantsFromAnyAncestor.clear();
-        stateDescendantsUnbounded = false;
+        stateDescendantsUnbounded.clear();
+        stateDescendantsUnboundedFromAny = false;
         classDescendantsByClass.clear();
         classDescendantsUnbounded.clear();
         for (var rule : rules) index(rule);
