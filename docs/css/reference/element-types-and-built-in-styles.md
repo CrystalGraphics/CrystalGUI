@@ -7,11 +7,79 @@ kind: reference
 
 # Element types and built-in styles
 
-An element's **type** is the name CSS uses for that kind of element. For example, every `Button` you make in Java has
-the type `button`, so a CSS rule for `button` changes all the ones in your app.
+Add a button to your app, and it already looks like a button, even if you haven't written any CSS. It has a background
+and round corners, and it changes colour while players press it. That's because CrystalGUI comes with its own CSS rules,
+called **built-in styles**. They decide how elements look before you write any rules of your own.
 
-**Built-in styles** are CSS rules that come with CrystalGUI. They decide how elements look before you write any CSS of
-your own. For example, they make a button at least `28px` tall, and change its colour while players point at it.
+Built-in styles choose most elements by their **type**. That's the name CSS uses for a kind of element, such as `button`
+for a button. You can use the same types in your own rules.
+
+## What a type is
+
+You make elements with Java classes, such as `Button`. CSS doesn't use the names of Java classes. Instead, each kind of
+element has a **type**, which is its name in CSS:
+
+| In Java | Its type | A rule that changes it |
+|---|---|---|
+| `new Button("Accept")` | `button` | `button { color: gold; }` |
+| `new Slider()` | `slider` | `slider { width: 200px; }` |
+
+A rule for a type changes **every** element of that type in your app. [Elements you can use](#elements-you-can-use)
+lists the types, and shows which Java class each one belongs to.
+
+## What built-in styles are
+
+Here's how you could add a button to a page in Java:
+
+```java
+append(new Button("Accept"));
+```
+
+This adds a button with the word *Accept* on it, but it doesn't say how the button should look. The built-in styles do
+that. **They're ordinary CSS rules, like the ones you write.** The difference is that they're already inside CrystalGUI.
+Here's part of what they say about buttons:
+
+```css
+button {
+    min-height: 28px;
+    background: var(--button-bg, #9A9A9A);
+    border-radius: var(--radius-control, 4px);
+}
+
+button:active {
+    background: var(--button-pressed-bg, #7A7A7A);
+}
+```
+
+- **`min-height`** makes every button at least `28px` tall.
+- **`background`** gives buttons their colour, and **`border-radius`** gives them round corners. `var(...)` uses a value
+  from the player's **theme**, which is a set of colours and other values for CrystalGUI, such as *Crystal Dark* or
+  *Crystal Light*. If the theme doesn't have that value, CrystalGUI uses the one after the comma, such as `#9A9A9A`,
+  which is grey.
+- **`button:active`** changes the background while players press a button.
+
+**Why does CrystalGUI have them?** Without them, you'd have to style most controls yourself before players could use
+them. A button would only be its text, with no background or padding. You couldn't see the square that players tick in a
+checkbox, because its size and background come from the built-in styles. With them, buttons, checkboxes and other
+controls are ready to use. You only need to write rules for what you want to change.
+
+**Every app uses them automatically.** You don't need a `.sheet(...)` line to add them, and you don't need to change
+their files. To change how an element looks, [write your own rule](#your-rules-win).
+
+### Are they user agent styles?
+
+**Yes.** If you've made websites, you may know them by that name.
+
+A **user agent** is the program that reads CSS and shows the result. For a website, that's the web browser, such as
+Chrome or Firefox. Browsers have their own CSS rules too. That's why a button on a website still looks like a button
+when the site has no CSS. Those rules are called **user agent styles**, and together they're the browser's **user agent
+stylesheet**.
+
+In your app, **CrystalGUI does that job**. It reads the CSS and draws your elements, so CrystalGUI is the user agent,
+and its built-in styles are its user agent styles. That's why [their files](#read-the-built-in-rules) are in a folder
+called `ua`, which is short for *user agent*. In these pages, we always call them **built-in styles**.
+
+## Find what you need
 
 | What you want to know | Where to look |
 |---|---|
@@ -41,10 +109,9 @@ This makes your buttons at least `40px` tall. They keep their built-in colours, 
 - **If no rule sets a property, the element inherits its value or uses the property's default.** The property's entry
   says which. For example, text is white when neither your rules nor the built-in ones give it a colour, and it doesn't
   inherit one.
-- **Most built-in colours come from the player's theme.** A theme is a set of colours for CrystalGUI, such as *Crystal
-  Dark* or *Crystal Light*, and players can change it. If you set an element's `background`, set its `color` too.
-  Otherwise, its text could be hard to read in another theme. The built-in colours for item slots are the same in every
-  theme.
+- **Most built-in colours come from the player's theme,** and players can choose another theme. If you set an element's
+  `background`, set its `color` too. Otherwise, its text could be hard to read in another theme. The built-in colours
+  for item slots are the same in every theme.
 
 [Use the cascade to fix CSS rules that disagree](../styling/fix-conflicting-rules-with-the-cascade.md) explains this in
 more detail.
@@ -68,8 +135,7 @@ styles make the page as tall as the window. The page's `height` has no effect.
 
 ## Elements you can use
 
-A **type** is the name CSS uses for a kind of element, such as `button`. These tables list each element's Java class and
-type.
+These tables list each element's Java class and its [type](#what-a-type-is).
 
 **Size and layout** shows the main sizes, spacing and layout that the built-in styles set for that type. A dash, –,
 means they don't set any. Your own rules can change all of them.
@@ -308,6 +374,5 @@ To see exactly what a built-in rule does, open its stylesheet and search for the
 | [`scene.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
 | [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
 
-In these files, a value like `var(--button-bg, #9A9A9A)` uses the theme's `--button-bg`. If the theme doesn't have one,
-it uses `#9A9A9A`. [Use CSS variables to reuse colours and sizes](../styling/reuse-colours-and-sizes-with-variables.md)
-explains how `var()` works.
+[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Use CSS
+variables to reuse colours and sizes](../styling/reuse-colours-and-sizes-with-variables.md) has more about `var()`.
