@@ -7,6 +7,10 @@ kind: task
 
 # Make frosted glass
 
+<!-- remake: python tools/studio/studio.py take css/styling/frosted-glass -->
+
+<img src="../img/frosted-glass/frosted-glass.webp" alt="A Tip of the day window in front of a white rotunda with a green dome. Through the window, the rotunda is dark and blurred, but the white text is sharp" width="500">
+
 **Frosted glass** is glass you can't see through clearly, like the glass in many bathroom windows. You can still make
 out colours and large shapes behind it, but they're blurry, and the small details disappear.
 
@@ -128,9 +132,9 @@ Start the game and open a world. Press **left Alt** to show CrystalGUI's desktop
 choose **Tip of the day**.
 
 **You should see:** a window with sharp white text. Behind the text, the game is blurred, and its colours are slightly
-stronger. The page's see-through dark blue background is drawn over the game. The title bar looks the same as usual. As
-you drag the window, the glass changes to match its new backdrop. If another CrystalGUI window is behind this one, that
-window is blurred too.
+stronger. The page's see-through dark blue background is drawn over the game. The title bar looks almost the same as
+usual, because its own glass is in front of the page's. As you drag the window, the glass changes to match its new
+backdrop. If another CrystalGUI window is behind this one, that window is blurred too.
 
 **If you don't:**
 
@@ -151,13 +155,16 @@ any other windows, so a filter inside that picture couldn't blur them. **That's 
 window, the window draws the page's `backdrop-filter` instead.** The window is in front of the game and the windows
 behind it, so a filter on the window can blur them.
 
-The page fills the window because its `width` and `height` are both `100%`. The page's `padding` is part of that size,
-so adding more padding doesn't make the page bigger.
+With a `width` of `100%`, the page is as wide as the window. CrystalGUI's built-in styles also make the page as tall as
+the window, so choosing a smaller `height` has no effect. The page's `padding` is part of its size, so adding more
+padding doesn't make the page bigger.
 
 > [!WARNING]
 > **If the page doesn't fill the window, you can't see the game through the page.** The window doesn't draw the page's
-> filter, so you see the window's own solid background behind the page instead. Don't make this page's `width` or
-> `height` smaller than `100%`. To add space around the page's contents, use `padding`.
+> filter, so you see the window's own solid background behind the page instead. Don't make this page's `width` smaller
+> than `100%`. To add space around the page's contents, use `padding`.
+
+<img src="../img/frosted-glass/page-size.webp" alt="Two windows in front of the rotunda. With width: 100%, you can see the blurred rotunda through the page. With width: 80%, you can't see it at all" width="756">
 
 The elements on your page can have their own glass too. For example, a **panel** is a rectangle that holds other
 elements, such as text. A panel's `backdrop-filter` changes whatever your page has drawn behind the panel, such as an
@@ -171,6 +178,8 @@ This filter has two functions, and each one changes the backdrop:
 - **`blur(8px)`** softens the backdrop. Try `4px` to see more detail in the backdrop, or `16px` to see less.
 - **`saturate(1.25)`** makes the backdrop's colours 25% stronger. `1` leaves the colours unchanged, and `0` makes every
   colour grey.
+
+<img src="../img/frosted-glass/blur.webp" alt="Three windows. With blur(4px), the edges of the rotunda's columns are clear. With blur(8px), they're soft. With blur(16px), it's hard to tell the columns apart" width="756">
 
 The [`backdrop-filter`](../reference/effects-and-movement.md#backdrop-filter) entry explains every function you can use,
 and when their order matters.
@@ -188,6 +197,8 @@ a higher pair, such as `cc`.
 > [!WARNING]
 > **A solid background hides the glass completely.** `#161a23` is solid, because it doesn't have those last two
 > characters. If the background is a solid gradient or a solid image, it hides the glass too.
+
+<img src="../img/frosted-glass/background.webp" alt="Four windows. The blurred rotunda is easiest to see with #161a2366, darker with #161a2399 and darker still with #161a23cc. With the solid #161a23, you can't see it at all" width="756">
 
 ### The text stays sharp
 
@@ -227,6 +238,8 @@ with these:
 `background: none` removes the dark blue, so you only see the white tint from *Frosted*. If your text is hard to read,
 replace `none` with a see-through dark colour, such as `#161a2366`.
 
+<img src="../img/frosted-glass/frosted-preset.webp" alt="The Tip of the day window with the Frosted preset. The blurred rotunda is much lighter than with the dark blue background" width="500">
+
 You can copy any of the [seven presets](../reference/effects-and-movement.md#backdrop-filter) from the `backdrop-filter`
 entry. **Copy a preset's whole filter, not its name**, because CSS doesn't know names like *Frosted*. If you set an
 element's style in Java, use a constant from `CgBackdropFilter`, the class for `backdrop-filter` values. Each preset's
@@ -254,6 +267,10 @@ the title bar covers them with its own glass. Here's what each function you adde
 - **`specular(1)`** sets how bright the light on the glass is. You can't see the edge line without `specular`.
 - **`edge(0.3)`** adds the edge line, and **`edge-width(2px)`** makes the line 2 pixels wide.
 - **`rim-ambient(0.5)`** lights the whole edge line, but keeps it brightest at the top-left and bottom-right corners.
+
+Here's the window's bottom-left corner, four times bigger than usual. Behind it, a pond meets some white steps:
+
+<img src="../img/frosted-glass/bezel.webp" alt="The corner without a bezel, then with one. Without it, the pond and steps behind the window are only blurred. With it, they're sharp and bent along the bottom edge, so you can see a lily pad, and faint edge lines run along the left and bottom edges" width="648">
 
 ### Put glass on a panel
 
@@ -296,6 +313,8 @@ line down the middle.
 Restart the game, then open the app again. Above and below the panel, the line between red and yellow is still sharp.
 Through the panel, that line is blurred. The tip stays sharp, because it's in front of the panel's glass.
 
+<img src="../img/frosted-glass/panel.webp" alt="A see-through dark panel in front of a background that's red on the left and yellow on the right. The line between the colours is sharp above and below the panel, but blurred through it. The tip on the panel is sharp" width="500">
+
 The panel's filter doesn't change the page's glass, because the window draws the page's glass. If you remove the
 `background` line from `.tip-page .colours`, you can see the page's glass through the panel. The game behind the panel
 is then as blurred as it is behind the rest of the page, because the panel's filter doesn't add more blur to the game.
@@ -324,6 +343,8 @@ this one:
             .screen(s -> s.fills().background(ApplicationKind.Screen.Background.NONE))
 ```
 
+<img src="../img/frosted-glass/game-screen.webp" alt="Two game screens, with the title and tip at the top left and a blurred rotunda behind them. With .fills() on its own, the rotunda is very dark. With Background.NONE too, it's brighter" width="750">
+
 > [!WARNING]
 > **Keep `.fills()`.** Without `.fills()`, CrystalGUI puts the page in the middle of the game screen, so the page
 > doesn't fill it. You can still see the game through the page, but the page's filter can't blur it.
@@ -342,12 +363,19 @@ page's glass, and it's dark grey unless you choose another colour. To choose one
 
 CrystalGUI still draws the page's background over this colour.
 
+These are taskbar previews of the window. Compare the pages below the two title bars: the one with
+`fallback(#161a23)` is slightly darker and bluer.
+
+<img src="../img/frosted-glass/fallback.webp" alt="Two taskbar previews of the window. With fallback(#161a23), the page is slightly darker and bluer than without fallback()" width="456">
+
 > [!TIP]
 > **Want the same glass as CrystalGUI's own windows?** Once your own glass works, you can try this shortcut instead.
 > Remove `backdrop-filter` from `.tip-page`, but keep its see-through `background`. Then, in
 > `src/main/java/com/example/tips/Tips.java`, change the `.window(...)` line to
 > `.window(w -> w.size(420, 240).glass())`, and restart the game. The window then shows CrystalGUI's built-in glass
 > behind your page. To choose your own filter, use `backdrop-filter`, as in the whole example above.
+
+<img src="../img/frosted-glass/built-in-glass.webp" alt="The Tip of the day window with CrystalGUI's built-in glass. Through the page, the rotunda is blurred, and darker than in the whole example" width="500">
 
 ## Related guides
 
