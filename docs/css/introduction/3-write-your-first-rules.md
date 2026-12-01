@@ -60,7 +60,7 @@ Here, the selector is the type `text`, so this rule changes every piece of text 
 
 **You should see:** *Feed the wolves*, *Bring 5 bones to the pack.*, *Reward* and *Emeralds* turn gold, without
 restarting the game. The word *Accept* doesn't turn gold, because it's inside the button. [Use ::part() to style the
-parts of an element, such as a slider's handle](../core/6-style-element-parts-with-part.md) shows how to change text
+parts of an element, such as a slider's handle](../core/09-style-element-parts-with-part.md) shows how to change text
 like that.
 
 | Without your rule | `color: gold` |
@@ -132,7 +132,7 @@ to say **what** you want to change:
 
 Remember these wolves, because they'll help in [Make your rules work together](7-make-your-rules-work-together.md), when
 two rules disagree. These three kinds of selector are all we need for now. [Use selectors to choose which elements your
-CSS changes](../core/2-choose-elements-with-selectors.md) has more kinds, and shows how to combine them.
+CSS changes](../core/02-choose-elements-with-selectors.md) has more kinds, and shows how to combine them.
 
 **You should see:** a deep yellow **Accept** button. The word *Accept* is hard to read on that yellow, so we'll make it
 clearer in the next lesson. For now, the button stays the same yellow when you point at it.

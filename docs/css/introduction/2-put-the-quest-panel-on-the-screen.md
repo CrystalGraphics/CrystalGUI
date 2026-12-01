@@ -190,7 +190,7 @@ com.example.wolfquest.WolfQuestPlugin
 
 That's a **comment**: a note between `/*` and `*/` that CrystalGUI ignores. There are no instructions in the file yet,
 so your panel will look like the one at the top of this page. CrystalGUI always looks for stylesheets in `ui/styles`,
-and [Add a stylesheet and see changes live](../core/1-add-a-stylesheet.md) shows other ways to connect a stylesheet.
+and [Add a stylesheet and see changes live](../core/01-add-a-stylesheet.md) shows other ways to connect a stylesheet.
 **From now on, we'll call this file `quest.css`.**
 
 Now you can open your window:
@@ -266,8 +266,8 @@ public static final Name NAME = Name.of("text");
 ```
 
 If a class has no `NAME` of its own, it normally uses the one from the class it extends. Your `QuestPage` extends
-`UIElement`, so its type is `element`. You can also find types in [Element types and built-in
-styles](../reference/element-types-and-built-in-styles.md), which lists the elements you can use.
+`UIElement`, so its type is `element`. You can also find types in [Element
+types](../reference/element-types.md), which lists the elements you can use.
 
 ## Try it yourself
 
