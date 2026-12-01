@@ -491,6 +491,10 @@ text inside it:
 `transition`. `opacity`, `transform` and `filter` change how the elements inside look too, but those elements don't
 inherit them. For any property, its entry on a reference page says if it's inherited.
 
+**CSS variables are inherited too.** A CSS variable is a name you give to a value, such as `--gold`. If you set one on a
+container, all the elements inside can use it. [Use CSS variables to reuse colours and
+sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
+
 ## When a style isn't inherited
 
 If an element doesn't inherit the value you expected, check these in order. Stop when you find the problem:

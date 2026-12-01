@@ -745,6 +745,10 @@ always `false`.
 This makes text italic, unless a rule or a closer container sets `font-style`. **To style only your page, use its class
 instead**, such as `.board`.
 
+**`:root` is also useful for CSS variables**, which are names you give to values, such as `--gold`. If you set one in a
+rule for `:root`, all of your app's stylesheets can use it. [Use CSS variables to reuse colours and
+sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
+
 ### Where the names come from
 
 Those are all 13 names you can use. They come from the Java enum `PseudoClasses`. To get the name for CSS, make the Java

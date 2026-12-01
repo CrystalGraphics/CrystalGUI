@@ -51,9 +51,9 @@ button:active {
 
 - **`min-height`** makes every button at least `28px` tall.
 - **`background`** gives buttons their colour, and **`border-radius`** gives them round corners. `var(...)` uses a value
-  from the player's **theme**, which is a set of colours and other values for CrystalGUI, such as *Crystal Dark* or
-  *Crystal Light*. If the theme doesn't have that value, CrystalGUI uses the one after the comma, such as `#9A9A9A`,
-  which is grey.
+  that has a name, such as `--button-bg`. On your board, these two values come from the player's **theme**, which is a
+  set of colours and other values for CrystalGUI, such as *Crystal Dark* or *Crystal Light*. If nothing gives that name
+  a value, CrystalGUI uses the one after the comma, such as `#9A9A9A`, which is grey.
 - **`button:active`** sets the background while players press a button. `:active` is a **state**. A rule with a state
   only works at certain moments, such as while a button is pressed.
 
@@ -430,8 +430,9 @@ effect. If you choose a taller one, the page is taller than the window.
 inherits its value or uses the property's **default value**. The property's entry says which. For example, text is white
 when no rule gives it a colour, and it doesn't inherit one.
 
-**Most built-in colours come from the player's theme,** like the buttons' greys. The built-in colours for item slots are
-the same in every theme.
+**Most built-in colours come from the theme,** like the buttons' greys. That's the player's theme, unless you give your
+app, or part of it, [a theme of its own](08-make-and-use-themes-with-global-variables.md). The built-in colours for item
+slots are the same in all of CrystalGUI's own themes.
 
 ## Classes that already have styles
 

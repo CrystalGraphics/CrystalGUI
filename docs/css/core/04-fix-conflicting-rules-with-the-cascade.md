@@ -494,9 +494,16 @@ For the first question, a style can come from any of these places. **Each one be
 | a transition, while it's running | the bar's width, while the bar grows |
 | a rule with `!important` | `width: 100% !important;` |
 | your Java | `progress.layout(l -> l.widthPercent(50));` |
-| your stylesheets, and any [optional stylesheets](03-change-the-built-in-styles.md#optional-stylesheets) you add, such as Ore | `.progress { width: 0%; }` |
+| your stylesheets, any [optional stylesheets](03-change-the-built-in-styles.md#optional-stylesheets) you add, such as Ore, and any rules in the [theme](08-make-and-use-themes-with-global-variables.md) | `.progress { width: 0%; }` |
 | the [built-in styles](03-change-the-built-in-styles.md) | `button { min-height: 28px; }` |
 | the default styles that some of CrystalGUI's elements set in their own Java | a `Slider` sets some of its own layout in its constructor |
+
+- **A theme's rules count as if they were in the first stylesheet.** One of your own rules wins if it has the same
+  number of points or more.
+- **A line that uses a [CSS variable](07-reuse-colours-and-sizes-with-variables.md), with `var()`, can win even if the
+  variable has no value.** Then the element doesn't use the line that came second. If the property is inherited, it
+  inherits a value. Otherwise, it uses the property's default value. A fallback, which is a value you write after a
+  comma, as in `var(--gold, #d9a93f)`, prevents this.
 
 **These styles are all set on the element itself.** If none of them sets a property, the element might **inherit** its
 value from its container instead. [The next lesson](05-pass-styles-down-with-inheritance.md) is all about that.
