@@ -93,7 +93,7 @@ With `tip` as its scope, a stylesheet can change the tip and everything anywhere
 includes. Suppose the board's last line puts the tip directly inside the board:
 
 ```java
-append(heading, quests, bar, options, pack, tip);
+append(top, quests, bar, options, pack, tip);
 ```
 
 `append(title, ...)` put the tip's title and its message inside the tip, so they're in the scope. The other elements
@@ -101,7 +101,7 @@ aren't:
 
 ```text
 board                  not in the scope
-├─ heading             not in the scope
+├─ top                 not in the scope, and neither are its heading and switch
 ├─ quests              not in the scope, and neither are its panels
 ├─ bar                 not in the scope
 ├─ options             not in the scope
@@ -232,13 +232,13 @@ public final class Tip extends UIElement {
 Finally, put a tip on your board. In `QuestBoard.java`, find this line:
 
 ```java
-        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
 ```
 
 Change `UIText` to `Tip`:
 
 ```java
-        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(top, quests, bar, options, pack, new Tip("Come back tomorrow."));
 ```
 
 **Before you restart the game, look at the last two rules in `tip.css`. Which elements on your board will each one
@@ -252,9 +252,9 @@ have turned white, and both quests' titles are smaller. The next step fixes that
 `StyleSheetRegistry: no stylesheet found for 'mymod:tip'`. If it's there, check the new file's folder and name, then
 restart the game. If it isn't, check that you changed `UIText` to `Tip` in `QuestBoard.java`.
 
-`text` chose all the text your Java made, and `.title` chose the quests' titles too. `.title` didn't turn them light
-blue, because your `.panel .title` rule makes them gold, and has more points. But none of your rules for them set a
-size, so they're `16px` now.
+`text` chose all the text your Java made, and `.title` chose the quests' titles too. `.title` didn't change their
+colours, because your `.panel .title` rule sets those, and has more points. But none of your rules for them set a size,
+so they're `16px` now.
 
 ### 2. Give the stylesheet a scope
 
@@ -341,7 +341,7 @@ scope. **Count the points for all three selectors. What colour will the message 
 then save the file.
 
 **You should see:** both pieces of text in the tip turn bright red. So do *Wolf quests*, the rewards and *Wolves in your
-pack: 1*. The quests' titles stay gold.
+pack: 1*. The quests' titles stay gold and sky blue.
 
 **If you don't:** check that the new rule is in `quests.css`, not `tip.css`, and that there's a space before `text`.
 
@@ -354,7 +354,7 @@ Here's how many points each selector has:
 | `text`, in `tip.css` | 1 | the title and the message |
 
 **The rule with the most points wins, even if another rule has a closer scope.** CrystalGUI only compares scopes when
-the points are the same. The quests' titles stay gold because `.panel .title` has 20 points.
+the points are the same. The quests' titles don't change, because `.panel .title` has 20 points.
 
 The order hasn't changed since you learned about the cascade. **Points come first, then the closest scope, then the
 order.** [The whole cascade](04-fix-conflicting-rules-with-the-cascade.md#the-whole-cascade) has all the questions
@@ -476,6 +476,9 @@ table, `sheet` and `styles` are the same as in step 1:
   the scope `tip`, `button::part(label)` changes the words on any buttons in the tip, but not on buttons outside it.
 - **If the scope is an element, its own rules can change it too.** Give it a class or an id, as step 1 does with `tip`.
 - **Live reload works in scoped stylesheets too,** if you use `StyleSheetRegistry.of(...)` to find them.
+- **If you only want to use different theme colours in part of your app, you don't need a scoped stylesheet.** Give that
+  element a theme of its own, as in [the themes
+  lesson](08-make-and-use-themes-with-global-variables.md#give-one-panel-its-own-theme).
 - **Where a style comes from still matters more than its scope.** For example, your scoped rules still beat the built-in
   styles, and styles set in Java still beat your scoped rules.
 
@@ -539,24 +542,25 @@ pet.whileConnected(() -> {
 
 ```css
 menu {
-    background: #2b2118;
+    background: var(--surface-panel);
 }
 
 menuitem {
     padding-left: 12px;
-    color: #f4e9d8;
+    color: var(--fg);
 }
 
 menuitem:hover {
-    background: #4a3827;
+    background: var(--hover-bg);
 }
 
 menuitem:checked {
-    color: gold;             /* the option that players have chosen */
+    color: var(--accent);    /* the option that players have chosen */
 }
 ```
 
-These rules don't change any other dropdown or menu in your app.
+These rules don't change any other dropdown or menu in your app. **They still use your theme's colours**, because
+elements in a shadow tree inherit variables too.
 
 ### Style one scrollbar
 
@@ -710,11 +714,18 @@ changed one line in `QuestBoard.java`. The other files are the same as in the la
 <summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
 
 ```css
+:root,
+.panel {
+    --quest-text: var(--fg);
+    --quest-highlight: var(--accent);
+    --quest-space: 12px;
+}
+
 .board {
     padding: 24px;
-    gap: 12px;
-    background: #2b2118;
-    color: gold;
+    gap: var(--quest-space);
+    background: var(--surface-panel);
+    color: var(--quest-highlight);
     text-shadow: 1px 1px 0px black;
 }
 
@@ -723,12 +734,13 @@ changed one line in `QuestBoard.java`. The other files are the same as in the la
 }
 
 .panel {
+    --quest-title: var(--quest-highlight);
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: var(--quest-space);
     padding: 10px;
-    background: #3d2e20;
-    color: #f4e9d8;
+    background: var(--surface-raised);
+    color: var(--quest-text);
 }
 
 .title {
@@ -750,7 +762,8 @@ changed one line in `QuestBoard.java`. The other files are the same as in the la
 }
 
 .panel.new {
-    border: 2px solid gold;
+    --quest-highlight: var(--den-new-quest, skyblue);
+    border: 2px solid var(--quest-highlight);
     border-left-width: 8px;
 }
 
@@ -767,7 +780,7 @@ text.new {
 }
 
 .panel.new > .reward {
-    color: gold;
+    color: var(--quest-highlight);
 }
 
 #heading,
@@ -776,12 +789,13 @@ text.new {
 }
 
 .panel:hover {
-    background: #4a3827;
+    background: var(--hover-bg);
 }
 
 .panel.accepted {
+    --quest-highlight: yellowgreen;
     background: darkolivegreen;
-    border-color: yellowgreen;
+    border-color: var(--quest-highlight);
     font-style: italic;
     color: #d5e8b0;
 }
@@ -808,34 +822,34 @@ button:disabled {
 }
 
 .panel .title {
-    color: gold;
+    color: var(--quest-title);
 }
 
 .panel {
-    border: 2px solid #5c4526;
+    border: 2px solid var(--border-base);
 }
 
 .bar {
     height: 10px;
     border: 1px solid currentcolor;
-    background: #1b140e;
+    background: var(--surface-recessed);
 }
 
 .progress {
-    width: 0%;
+    width: var(--quest-done, 0%);
     height: 100%;
-    background: gold;
+    background: var(--quest-highlight);
     transition: width 0.5s ease-out;
 }
 
 .panel:hover .title {
-    color: #fff0a8;
+    color: var(--accent-hover);
 }
 
 .options {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: var(--quest-space);
     padding: 6px;
 }
 
@@ -844,17 +858,17 @@ button:disabled {
 }
 
 textfield {
-    border: 1px solid #5c4526;
-    background: #1b140e;
-    color: gold;
+    border: 1px solid var(--border-base);
+    background: var(--surface-recessed);
+    color: var(--quest-highlight);
 }
 
 textfield:blank {
-    color: #f4e9d8;
+    color: var(--quest-text);
 }
 
 textfield:focus {
-    border-color: gold;
+    border-color: var(--quest-highlight);
 }
 
 textfield:invalid {
@@ -867,7 +881,7 @@ checkbox:checked {
 }
 
 checkbox:hover {
-    color: #fff0a8;
+    color: var(--accent-hover);
 }
 
 checkbox:checked:hover {
@@ -879,21 +893,27 @@ checkbox:checked:hover {
 }
 
 .board :focus-visible {
-    outline: 2px solid #f4e9d8;
+    outline: 2px solid var(--quest-text);
     outline-offset: 2px;
 }
 
 .options:focus-within {
-    background: #3d2e20;
+    background: var(--surface-raised);
+}
+
+.top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
 }
 
 checkbox::part(mark) {
-    border: 2px solid #5c4526;
-    background: #1b140e;
+    border: 2px solid var(--border-base);
+    background: var(--surface-recessed);
 }
 
 checkbox:hover::part(mark) {
-    border-color: #fff0a8;
+    border-color: var(--accent-hover);
 }
 
 checkbox:checked::part(mark) {
@@ -904,7 +924,7 @@ checkbox:checked::part(mark) {
 .pack {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: var(--quest-space);
     padding: 0 6px;
 }
 
@@ -918,15 +938,15 @@ slider {
 }
 
 slider::part(fill) {
-    background: gold;
+    background: var(--quest-highlight);
 }
 
 slider::part(spacer) {
-    background: #1b140e;
+    background: var(--surface-recessed);
 }
 
 slider::part(thumb) {
-    border-color: #f4e9d8;
+    border-color: var(--quest-text);
     background: #d9a93f;
 }
 
@@ -974,38 +994,56 @@ text {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/Tip.java</code></summary>
+<summary><code>src/main/resources/assets/mymod/ui/themes/wolf-den.css</code></summary>
 
-```java
-package com.example.mymod;
+```css
+/*
+ * @theme   Wolf den
+ * @id      mymod:wolf-den
+ * @kind    dark
+ * @extends crystalgui:crystal-dark
+ */
 
-import com.crystalgui.style.StyleEngine;
-import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
-import com.crystalgui.ui.dom.ShadowRoot;
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.text.UIText;
+theme {
+    --fg: #f4e9d8;
+    --surface-raised: #3d2e20;
+    --surface-panel: #2b2118;
+    --surface-recessed: #1b140e;
+    --hover-bg: #4a3827;
+    --border-base: #5c4526;
+    --accent: gold;
+    --accent-hover: #fff0a8;
+    --window-glass-tint: #2b2118e6;
+    --tooltip-bg: var(--surface-panel);
+    --tooltip-border: var(--border-base);
+    --den-new-quest: skyblue;
+}
+```
 
-public final class Tip extends UIElement {
+</details>
 
-    public Tip(String message) {
-        UIText title = new UIText("Tip");
-        title.addClass("title");
+<details>
+<summary><code>src/main/resources/assets/mymod/ui/themes/winter-den.css</code></summary>
 
-        UIElement panel = new UIElement();
-        panel.addClass("tip");                              // the blue panel has this class now
-        panel.append(title, new UIText(message));
+```css
+/*
+ * @theme   Winter den
+ * @id      mymod:winter-den
+ * @kind    dark
+ * @extends mymod:wolf-den
+ */
 
-        ShadowRoot shadow = attachShadow();
-        shadow.append(panel);                               // in the shadow tree
-
-        whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
-            StyleEngine styles = document().styles();
-            styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
-            return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
-        });
-    }
+theme {
+    --fg: #e6f3fb;
+    --surface-raised: #213446;
+    --surface-panel: #16222e;
+    --surface-recessed: #0d151d;
+    --hover-bg: #2b4359;
+    --border-base: #3a5a75;
+    --accent: lightskyblue;
+    --accent-hover: white;
+    --window-glass-tint: #16222ee6;
+    --den-new-quest: orange;
 }
 ```
 
@@ -1017,11 +1055,14 @@ public final class Tip extends UIElement {
 ```java
 package com.example.mymod;
 
+import com.crystalgui.application.AppContext;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.Slider;
+import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 public final class QuestBoard extends UIElement {
@@ -1029,11 +1070,19 @@ public final class QuestBoard extends UIElement {
     private final UIElement progress = new UIElement();
     private int accepted = 0;
 
-    public QuestBoard() {
+    public QuestBoard(AppContext app) {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
+
+        Switch winter = new Switch();
+        winter.onCheckedChanged.connect(on -> app.setTheme(on ? "mymod:winter-den" : "mymod:wolf-den"));
+        Tooltip.attach(winter, "Winter colours");
+
+        UIElement top = new UIElement();
+        top.addClass("top");
+        top.append(heading, winter);
 
         UIText feedAmount = amount("10");
         feedAmount.addClass("new");           // this quest isn't new, but its reward is
@@ -1077,7 +1126,7 @@ public final class QuestBoard extends UIElement {
         pack.addClass("pack");
         pack.append(packSize, wolves);
 
-        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(top, quests, bar, options, pack, new Tip("Come back tomorrow."));
     }
 
     // The number of emeralds in a quest's reward
@@ -1102,10 +1151,48 @@ public final class QuestBoard extends UIElement {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            progress.setVariable("--quest-done", accepted * 50 + "%");
         });
         panel.append(title, reward, accept);
         return panel;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/Tip.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
+
+public final class Tip extends UIElement {
+
+    public Tip(String message) {
+        UIText title = new UIText("Tip");
+        title.addClass("title");
+
+        UIElement panel = new UIElement();
+        panel.addClass("tip");                              // the blue panel has this class now
+        panel.append(title, new UIText(message));
+
+        ShadowRoot shadow = attachShadow();
+        shadow.append(panel);                               // in the shadow tree
+
+        whileConnected(() -> {
+            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleEngine styles = document().styles();
+            styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
+            return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
+        });
     }
 }
 ```
@@ -1143,12 +1230,34 @@ public final class QuestBoardApp {
     public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
             .title("Quest board")
             .window(w -> w.size(560, 440))
+            .theme("mymod:wolf-den")
             .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+            .routes(r -> r.page("main", app -> new QuestBoard(app)))
             .start("main")
             .build();
 
     private QuestBoardApp() {
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/QuestBoardClient.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgraphics.lifecycle.CgLifecycleListener;
+import com.crystalgui.style.theme.ThemeRegistry;
+
+public final class QuestBoardClient implements CgLifecycleListener {
+
+    @Override
+    public void onPreInit() {
+        ThemeRegistry.registerTheme("mymod:wolf-den");
+        ThemeRegistry.registerTheme("mymod:winter-den");
     }
 }
 ```
@@ -1170,6 +1279,15 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
         add.application(QuestBoardApp.APP);
     }
 }
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/META-INF/crystalgraphics/listeners</code></summary>
+
+```text
+client com.example.mymod.QuestBoardClient
 ```
 
 </details>
