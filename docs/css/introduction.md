@@ -200,8 +200,8 @@ This file makes the elements in the pictures. `UIText` makes a piece of text, an
 see a container until CSS gives it a background or a border.
 
 `ItemView` shows a Minecraft item. `CgItemStack.of(...)` says which item, and how many. `minecraft:emerald` is the
-emerald's name in Minecraft, so to show another item, use the name you'd type in Minecraft's `/give` command. This only
-shows the emeralds. It doesn't give them to the player.
+emerald's name in Minecraft, so to show another item, use the name you'd type in Minecraft's `/give` command. `ItemView`
+only shows the emeralds. It doesn't give them to the player.
 
 The **page** fills the window. It's a container too, so `QuestPage` says `extends UIElement`. `append(...)` puts
 elements inside a container. With no name in front of it, as in the last `append`, it puts them inside the page.
@@ -314,10 +314,10 @@ Find the game's **log** too. It's the list of messages the game writes as it run
 work. If you start the game from an editor such as IntelliJ, you'll find the log under *Run* in that editor.
 
 **You should see:** a window called *Wolf quest*. From top to bottom, it has *Feed the wolves*, *Bring 5 bones to the
-pack.*, a tiny emerald, *Reward* and *Emeralds*. All the text is white. Below it, the **Accept** button stretches across
-the window. The panel that holds them all is there too, but it has no background or border yet, so you can't see it.
-Point at the emerald, and Minecraft's own tooltip appears. You can press **Accept**, but it won't start a quest, because
-the Java doesn't connect the button to one.
+pack.*, a tiny emerald, *Reward* and *Emeralds*. All the text is white. Below *Emeralds*, the **Accept** button
+stretches across the window. The panel that holds all of these is there too, but it has no background or border yet, so
+you can't see it. Point at the emerald, and Minecraft's own tooltip appears. You can press **Accept**, but it won't
+start a quest, because the Java doesn't connect the button to one.
 
 ![The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window](img/introduction/before-css.webp)
 
@@ -482,8 +482,8 @@ Remember these wolves, because they'll help in step 16, when two rules disagree.
 we need for now. [Choose what a rule styles](styling/choose-what-to-style.md) has more kinds, and shows how to combine
 them.
 
-**You should see:** a deep yellow **Accept** button. The word *Accept* is hard to read on that yellow, so we'll fix it in
-the next step. For now, the button stays the same yellow when you point at it.
+**You should see:** a deep yellow **Accept** button. The word *Accept* is hard to read on that yellow, so we'll make it
+clearer in the next step. For now, the button stays the same yellow when you point at it.
 
 | Without the `#accept` rule | `background: goldenrod` |
 |:---:|:---:|
@@ -624,7 +624,8 @@ You can also use a percentage. `width: 50%` makes an element half as wide as the
 
 **You should see:** the panel is narrower than before. The emerald is three times as wide and three times as tall, so
 it's easy to see the *10* on it. The button is smaller, and it's on the left side of the panel, with the word *Accept*
-in the middle of the button. If you make the window wider again, all three stay the same size.
+in the middle of the button. If you make the window wider again, the panel, the emerald and the
+button all stay the same size.
 
 | Before choosing sizes | Sizes of their own |
 |:---:|:---:|
@@ -841,7 +842,7 @@ Look at your map again. `bottom` arranges its three children in a row. One of th
 still arranges *Reward* and *Emeralds* in a column. You can build almost any layout this way: put containers inside
 other containers, and choose a row or a column for each container.
 
-**You should see:** from left to right, the emerald, then *Reward* above *Emeralds*, then the **Accept** button. They
+**You should see:** from left to right, the emerald, then *Reward* above *Emeralds*, then the **Accept** button. All three
 still touch, and their tops are level.
 
 | In a column | In a row |
@@ -1108,8 +1109,8 @@ Add the two new rules **between** the `.words` rule and the `#accept` rule. Then
 }
 ```
 
-The panel still passes its cream colour down. **So will *Emeralds* be cream or green?** You learned the answer in the
-last step. Make your guess, then save the file.
+The panel still passes its cream colour down. **So why will *Emeralds* turn green instead?** The last step has
+everything you need to explain it. When you have your answer, save the file.
 
 **You should see:** *Emeralds* is green. *Reward* is smaller than *Emeralds*, and light brown. The word *Accept* has
 thicker letters.
@@ -1150,8 +1151,8 @@ away. `:hover` is about the element chosen by `#accept`, so don't put a space be
 
 While the mouse is over the button, the selectors `#accept` and `#accept:hover` both choose the button. You can work out
 which rule wins. `#accept:hover` has an id **and** a state, so it's more specific, and its lighter gold wins. The two
-rules only disagree about `background`, so the button still gets its size, border, corners and text from the `#accept`
-rule.
+rules only disagree about `background`, so the button still gets its size, border, corners, text colour and bold
+text from the `#accept` rule.
 
 **You should see:** the button turns a lighter gold while you point at it. When you stop pointing at it, the darker gold
 comes back.
@@ -1443,8 +1444,8 @@ If your mod already had this file, keep its other lines too.
 
 - **explain what CSS is**, and read a rule like a sentence: first *what* to change, then *how* to change it
 - **choose elements by type, class or id**, and find any element's type. You can also set their colours and sizes, add
-  space inside, around and between them, put one in the middle of its container, and
-  arrange them in rows and columns
+  space inside, around and between them, put one in the middle of its container, and arrange them in rows and
+  columns
 - **work out which rule wins when rules disagree**, and when an element inherits its parent's text colour
 - **make an element react to the mouse**, and find out why a CSS change hasn't shown up
 
