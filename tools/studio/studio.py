@@ -2,11 +2,13 @@
 
     python tools/studio/studio.py take css/introduction            # every picture on a page, or on several
     python tools/studio/studio.py take css/introduction --only gap # only some, by name
-    python tools/studio/studio.py check                            # what's missing or out of date; no game
+    python tools/studio/studio.py check                            # what's missing, out of date or damaged; no game
+    python tools/studio/studio.py prove css/introduction           # what a page says, checked in the game
+    python tools/studio/studio.py preview css/introduction         # the page as a reader sees it; no game
     python tools/studio/studio.py start | stop | list
 
-`take` starts the game if it isn't up, and leaves it up for the next `take` unless it's given --stop. Restart it after
-changing any Java. README.md says what a shot list can do.
+The game closes after the last shot, unless it's given --keep-open. Restart it after changing any Java. README.md says
+what a shot list can do.
 """
 import argparse
 import hashlib
@@ -21,6 +23,8 @@ import tomllib
 from pathlib import Path
 
 import compose
+import preview
+import prove
 from lesson import Lesson, PageError
 
 HERE = Path(__file__).resolve().parent
@@ -336,7 +340,8 @@ def play(scene_, shots, last=False):
     for shot, lines in warnings(said).items():
         if shot in results and lines:
             why = [] if results[shot]["ok"] else [results[shot]["error"]]
-            results[shot] = {"ok": False, "error": "; ".join(why + ["the log has a warning: " + " | ".join(lines[:6])])}
+            results[shot] = {**results[shot], "ok": False,
+                             "error": "; ".join(why + ["the log has a warning: " + " | ".join(lines[:6])])}
     return out, results
 
 
@@ -467,7 +472,7 @@ def scenery(out, shots, results):
             continue
         differs = compose.difference(first[key][1], picture, inside)
         if differs:
-            results[shot["id"]] = {"ok": False, "error": f"the scenery around the window isn't the same as in "
+            results[shot["id"]] = {**result, "ok": False, "error": f"the scenery around the window isn't the same as in "
                                                           f"{first[key][0]}: it differs in {differs}"}
 
 
@@ -508,8 +513,17 @@ def record(page, picture, file):
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)|<img\b[^>]*>")
 
 
+def damaged(files):
+    """The files Git would store with different bytes: it changes the line endings of anything it takes for text."""
+    names = "\n".join(file.relative_to(ROOT).as_posix() for file in files)
+    stored, real = (subprocess.run(["git", "hash-object", "--stdin-paths", *flags], cwd=ROOT, input=names, text=True,
+                                   capture_output=True, check=True).stdout.split() for flags in ([], ["--no-filters"]))
+    return [file for file, a, b in zip(files, stored, real) if a != b]
+
+
 def check(names):
-    found = []
+    found = [f"{file.relative_to(ROOT).as_posix()} would be damaged in Git: it isn't binary in .gitattributes"
+             for file in damaged(sorted(p for p in (HERE / "world").rglob("*") if p.is_file()))]
     for page in (Page(name) for name in names):
         say = lambda what: found.append(f"{page.name}: {what}")
         for problem in page.problems():
@@ -541,6 +555,8 @@ def check(names):
         for file in sorted(set(wanted) - used):
             say(f"no part of the page shows {file}")
         if page.images.is_dir():
+            for file in damaged(sorted(p for p in page.images.iterdir() if p.is_file())):
+                say(f"{file.name} would be damaged in Git: it isn't binary in .gitattributes")
             for file in sorted(p.name for p in page.images.iterdir() if p.name not in wanted):
                 say(f"{file} is in {page.images.name}/, but not in the shot list")
         if used and f"studio.py take {page.name}" not in page.text:
@@ -566,14 +582,21 @@ def main():
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
     one.add_argument("--keep-open", action="store_true", help="leave the game open for more pictures")
     commands.add_parser("check").add_argument("pages", nargs="*")
+    proof = commands.add_parser("prove")
+    proof.add_argument("pages", nargs="+")
+    proof.add_argument("--keep-open", action="store_true", help="leave the game open")
+    commands.add_parser("preview").add_argument("pages", nargs="+")
     commands.add_parser("start").add_argument("pages", nargs="+")
     commands.add_parser("stop")
     commands.add_parser("list")
     args = parser.parse_args()
     try:
-        if args.command == "take":
+        if args.command in ("take", "prove"):
             try:
-                take(args.pages, args.only, args.keep_open)
+                if args.command == "take":
+                    take(args.pages, args.only, args.keep_open)
+                else:
+                    return 1 if prove.prove(sys.modules[__name__], args.pages, args.keep_open) else 0
             finally:
                 # It has usually closed by now. This also closes one that a problem left open
                 if not args.keep_open and (WORK / "ready").is_file():
@@ -584,6 +607,15 @@ def main():
             return check(args.pages or page_names())
         elif args.command == "start":
             start(sorted({example for name in args.pages for example in Page(name).examples}))
+        elif args.command == "preview":
+            for name in args.pages:
+                page = ROOT / "docs" / f"{name}.md"
+                if not page.is_file():
+                    raise Trouble(f"there's no page at {page}")
+                try:
+                    print(*preview.preview(page, WORK / "preview" / name.replace("/", "-")), sep="\n")
+                except ValueError as missing:
+                    raise Trouble(str(missing)) from None
         elif args.command == "stop":
             stop()
         else:

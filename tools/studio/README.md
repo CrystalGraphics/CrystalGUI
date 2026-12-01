@@ -7,11 +7,14 @@ changing a stylesheet doesn't need a restart.
 ```bash
 python tools/studio/studio.py take css/introduction              # every picture on a page
 python tools/studio/studio.py take css/introduction --only gap   # only some of them
-python tools/studio/studio.py check                              # what's missing or out of date; opens no game
+python tools/studio/studio.py check                              # what's missing, out of date or damaged; opens no game
+python tools/studio/studio.py prove css/introduction             # checks what a page says, in the game
+python tools/studio/studio.py preview css/introduction           # the page as a reader sees it; opens no game
 python tools/studio/studio.py stop                               # closes one that was left open
 ```
 
-It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. It runs Forge 1.20.1.
+It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. `preview` also needs markdown-it-py, and Edge,
+Chrome or Chromium. It runs Forge 1.20.1.
 
 - **The game closes as soon as it has taken the last shot**, before the finished pictures are made. Add `--keep-open` to
   leave it open, so the next `take` starts straight away. `start` leaves it open too. Either way, it closes by itself
@@ -141,6 +144,42 @@ never has a copy of it. Each block has to show the whole of every rule it change
 `place` says which rule they go before. `remove` lists the rules that each step deletes. **If the steps don't add up to
 the finished stylesheet exactly, or the example's files don't match the page's finished files, no pictures are taken.**
 
+## Prove what a page says
+
+A picture shows one moment. **A proof checks the page's words**, such as *"if you let go, the lighter gold comes back"*.
+Make `tools/studio/proofs/<page>.py`. Its shots are all taken in one game, and it never changes a picture:
+
+```python
+def shots(p):
+    p.shot("rest", p.css(19), measure=["#accept"])
+    p.shot("hover", p.css(19), [["point", "#accept"]], measure=["#accept"])
+    p.shot("misspelled", p.swap(p.css(19), "#accept:hover", "#accept:hovr"), [["point", "#accept"]],
+           warns="Dropping the rule for '#accept")
+
+
+def claims(p):
+    p.is_colour("hover", "#accept", "#f0c865", "pointing at it makes it lighter")
+    p.differs("hover", "rest", "the button changes")
+    p.same("misspelled", "rest", "a misspelled state drops only its own rule")
+```
+
+- **Read the CSS from the page**, with `p.css`, `p.answer` and `p.swap`, so the proof tests what readers copy.
+- **A shot has to pass, with no warnings.** With `warns`, it has to fail, and say that text.
+- **`measure` lists the elements whose colours and sizes you need.** `p.size` gives a size in CSS pixels, and `p.colour` one
+  pixel of an element, or of one frame of a `clip`.
+- **Test each mistake the page warns about**, by making it. That's how wrong hints are found.
+- **Make sure a new claim can fail**, by making it wrong once.
+
+[`proofs/css/introduction.py`](proofs/css/introduction.py) is a whole example. **`prove studio` tests the studio itself:** it
+breaks each check on purpose, and each one has to catch it. Run it after changing the studio. Some of its checks wait for
+a time limit, so it's slower.
+
+## Try out a look first
+
+Make `tools/studio/shots/draft.toml`, with `images = "build/studio/draft"`. Give it a different picture for each look, and
+run `take draft`. Git ignores the pictures, and they're side by side in `build/studio/contact-sheet.png`. Delete
+`draft.toml` and `draft.lock.json` when you've chosen.
+
 ## What it checks
 
 A shot that fails any of these doesn't replace its old picture, and `take` says why:
@@ -163,7 +202,8 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 
 `check` uses the `.lock.json` beside each shot list, which says what each picture was made from. It finds pictures that
 are missing, out of date, changed by hand or not on their page. It also finds pictures without alt text, and pages that
-don't say how to remake their pictures.
+don't say how to remake their pictures. **It finds any picture that Git would damage, too:** Git changes the line endings
+of files it takes for text, so `.gitattributes` has to say that each kind of picture is binary.
 
 ## How it works
 
@@ -184,4 +224,5 @@ Every picture is the same each time because:
 **Two games can still differ in a few pixels, by the smallest step a colour can change.** Nobody can see that. If a new
 picture differs from the saved one by 64 pixels or fewer, each by one step, `take` keeps the saved file.
 
-`compose.py` makes the finished pictures. `lesson.py` reads a lesson's CSS and files.
+`compose.py` makes the finished pictures, and `lesson.py` reads a lesson's CSS and files. `prove.py` runs the proofs, and
+`preview.py` draws a whole page.
