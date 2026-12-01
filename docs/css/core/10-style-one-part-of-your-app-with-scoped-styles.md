@@ -133,7 +133,8 @@ board to check what that title is inside. That's allowed, even though the board 
 ### What about @scope?
 
 You might see `@scope` in other guides, because CSS uses it to write a scope in the stylesheet itself. **At the moment,
-CrystalGUI can't use `@scope`.** If you write it, the rules inside it change your whole app. Choose the scope in Java
+CrystalGUI can't use `@scope`.** If you write it, CrystalGUI skips all the rules inside it, so they don't change
+anything. The game's log has a message with `Skipping '@scope' and everything inside it` in it. Choose the scope in Java
 instead.
 
 ## What you'll do
@@ -638,7 +639,8 @@ Find what you see, then check what might be causing it:
 
 | What you see | What to check |
 |---|---|
-| **The stylesheet changes your whole app** | that the line with `addStylesheet(...)` has a scope in its brackets. Check that the stylesheet isn't in your app's `.sheet(...)` too. If you used `@scope` in the CSS, choose the scope in Java instead |
+| **The stylesheet changes your whole app** | that the line with `addStylesheet(...)` has a scope in its brackets. Check that the stylesheet isn't in your app's `.sheet(...)` too |
+| **Rules don't change anything, and the game's log has a message with `Skipping '@scope' and everything inside it` in it** | whether those rules are inside `@scope`. At the moment, CrystalGUI can't use it. Take the rules out of `@scope`, and choose the scope in Java instead |
 | **The stylesheet doesn't change anything** | the game's log, for `StyleSheetRegistry: no stylesheet found for '...'`. Then check that the elements you want to change are in the scope. If they're in a shadow tree, use that tree's shadow root as the scope |
 | **The stylesheet changes the contents of a shadow tree, but not the element it belongs to** | which element has the class. A shadow root's scope doesn't include the element that the shadow tree belongs to, so put the class on an element inside the shadow tree |
 | **Another stylesheet's rule wins** | how many points each selector has. More points beat a closer scope. If their points are the same, the closest scope wins |

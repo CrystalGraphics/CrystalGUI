@@ -234,10 +234,10 @@ When the selectors are different, the order doesn't always decide.
 
 To use the same rules in several apps, add the same stylesheet to each app.
 
-> [!WARNING]
-> **Your stylesheets can't share CSS variables.** A **CSS variable** is a name you give to a value, such as `--gold` for
-> a colour. It only works in the stylesheet where you write it, even if your app uses several stylesheets.
-> [Use CSS variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how to use them.
+> [!TIP]
+> **Your stylesheets can share CSS variables.** A **CSS variable** is a name you give to a value, such as `--gold` for a
+> colour. If you set it in a rule for `:root`, all of your app's stylesheets can use it. [Use CSS variables to reuse
+> colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Add a stylesheet in Java
 
