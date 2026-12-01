@@ -1,10 +1,10 @@
-# Wolf quest, after *Arrange elements in rows and columns*
+# Wolf quest, after *Finish the quest panel, then make it yours*
 
-This is the whole mod as it should be at the end of [Arrange elements in rows and
-columns](../../../docs/css/introduction/6-arrange-elements-in-rows-and-columns.md).
+This is the whole mod as it should be at the end of [Finish the quest panel, then make it
+yours](../../../../docs/css/introduction/9-finish-the-quest-panel.md).
 
-The reward and the button share a dark strip, and the emerald has a gold frame. It starts from
-[`5-make-room-around-elements`](../5-make-room-around-elements/), and only `quest.css` is different.
+This is the finished quest panel, with round corners. It starts from
+[`8-bring-the-quest-panel-to-life`](../8-bring-the-quest-panel-to-life/), and only `quest.css` is different.
 
 ## Before you run it
 
@@ -15,13 +15,13 @@ in `src/main/resources/META-INF/mods.toml`.
 The project is for Forge on Minecraft 1.20.1, and needs Java 17 or newer to run Gradle. To start the game, open a
 terminal in this folder. On Windows, run `gradlew.bat runClient`. On a Mac or Linux, run `./gradlew runClient`. For
 another version or loader, start from its usual mod template, set it up with
-[CrystalGUI's setup guide](../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
+[CrystalGUI's setup guide](../../../../docs/CGUI_SETUP.md#one-version), then copy in `src/main/java`,
 `src/main/resources/assets` and `src/main/resources/META-INF/services`.
 
 ## What's been tested
 
-- **The Java** is exactly the same as in [`examples/wolfquest`](../../wolfquest/), which has been compiled and run with
-  CrystalGUI's current code, in Forge 1.20.1.
+- **The Java** is exactly the same as in [`examples/wolfquest`](../../../wolfquest/), which has been compiled and run
+  with CrystalGUI's current code, in Forge 1.20.1.
 - **The stylesheet** is made from the lesson's steps. The lesson's pictures were taken in the game after those steps.
 - **This folder hasn't been built or run as a project of its own**, so its Gradle and Forge files haven't been tested.
   Other versions and loaders haven't been tested either.

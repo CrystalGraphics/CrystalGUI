@@ -17,8 +17,8 @@ around = 28
 
 [[picture]]
 name = "before-css"
-css_file = "examples/css-introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]
 name = "after-css"
-css_file = "examples/css-introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+css_file = "examples/css/introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"

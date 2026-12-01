@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/8-bring-the-quest-panel-to-life"
-after = "examples/css-introduction/7-make-your-rules-work-together"
-answers = "examples/css-introduction/try-it-yourself/8-bring-the-quest-panel-to-life"
+mod = "examples/css/introduction/8-bring-the-quest-panel-to-life"
+after = "examples/css/introduction/7-make-your-rules-work-together"
+answers = "examples/css/introduction/try-it-yourself/8-bring-the-quest-panel-to-life"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]

@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/5-make-room-around-elements"
-after = "examples/css-introduction/4-choose-colours-and-sizes"
-answers = "examples/css-introduction/try-it-yourself/5-make-room-around-elements"
+mod = "examples/css/introduction/5-make-room-around-elements"
+after = "examples/css/introduction/4-choose-colours-and-sizes"
+answers = "examples/css/introduction/try-it-yourself/5-make-room-around-elements"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
 [[picture]]

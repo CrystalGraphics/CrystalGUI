@@ -17,9 +17,9 @@ crop = "window"
 around = 28
 
 [lesson]
-mod = "examples/css-introduction/9-finish-the-quest-panel"
-after = "examples/css-introduction/8-bring-the-quest-panel-to-life"
-answers = "examples/css-introduction/try-it-yourself/9-finish-the-quest-panel"
+mod = "examples/css/introduction/9-finish-the-quest-panel"
+after = "examples/css/introduction/8-bring-the-quest-panel-to-life"
+answers = "examples/css/introduction/try-it-yourself/9-finish-the-quest-panel"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 # The panel is finished, so the example's stylesheet has to match too
 last = true

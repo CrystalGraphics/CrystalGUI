@@ -25,7 +25,7 @@ This is your finished panel:
 ## What you need
 
 - **Your quest panel, which now reacts to players.** If yours doesn't, compare it with [the last lesson's
-  `quest.css`](../../../examples/css-introduction/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css).
+  `quest.css`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor, with the *Wolf quest* window open
   in the game. Save after each change.
 - **The game's log,** where you can see whether CrystalGUI has read your changes.
@@ -669,36 +669,36 @@ it.
 ## The files
 
 This is the whole mod as it should be now, without any of the three designs:
-[`9-finish-the-quest-panel`](../../../examples/css-introduction/9-finish-the-quest-panel/).
+[`9-finish-the-quest-panel`](../../../examples/css/introduction/9-finish-the-quest-panel/).
 If your quest panel looks different, compare your files with these. The mod's
-[README](../../../examples/css-introduction/9-finish-the-quest-panel/README.md)
+[README](../../../examples/css/introduction/9-finish-the-quest-panel/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | Since the last lesson |
 |---|---|---|
-| [`quest.css`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
-| [`QuestPage.java`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
-| [`WolfQuest.java`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
-| [`WolfQuestPlugin.java`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
-| [`mods.toml`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
-| [`pack.mcmeta`](../../../examples/css-introduction/9-finish-the-quest-panel/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
+| [`quest.css`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
+| [`QuestPage.java`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
+| [`WolfQuest.java`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
+| [`WolfQuestPlugin.java`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
+| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
+| [`mods.toml`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
+| [`pack.mcmeta`](../../../examples/css/introduction/9-finish-the-quest-panel/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
 
 The files that set up the project are the same as in the last lesson:
-[`build.gradle.kts`](../../../examples/css-introduction/9-finish-the-quest-panel/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css-introduction/9-finish-the-quest-panel/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css-introduction/9-finish-the-quest-panel/gradle.properties),
-[`gradlew`](../../../examples/css-introduction/9-finish-the-quest-panel/gradlew),
-[`gradlew.bat`](../../../examples/css-introduction/9-finish-the-quest-panel/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css-introduction/9-finish-the-quest-panel/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css-introduction/9-finish-the-quest-panel/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css-introduction/9-finish-the-quest-panel/.gitignore).
+[`build.gradle.kts`](../../../examples/css/introduction/9-finish-the-quest-panel/build.gradle.kts),
+[`settings.gradle.kts`](../../../examples/css/introduction/9-finish-the-quest-panel/settings.gradle.kts),
+[`gradle.properties`](../../../examples/css/introduction/9-finish-the-quest-panel/gradle.properties),
+[`gradlew`](../../../examples/css/introduction/9-finish-the-quest-panel/gradlew),
+[`gradlew.bat`](../../../examples/css/introduction/9-finish-the-quest-panel/gradlew.bat),
+[`gradle-wrapper.jar`](../../../examples/css/introduction/9-finish-the-quest-panel/gradle/wrapper/gradle-wrapper.jar),
+[`gradle-wrapper.properties`](../../../examples/css/introduction/9-finish-the-quest-panel/gradle/wrapper/gradle-wrapper.properties),
+[`.gitignore`](../../../examples/css/introduction/9-finish-the-quest-panel/.gitignore).
 
 Each design's answer is in its own `quest.css`, outside the mod:
-[Frozen](../../../examples/css-introduction/try-it-yourself/9-finish-the-quest-panel/frozen/src/main/resources/assets/wolfquest/ui/styles/quest.css),
-[Royal](../../../examples/css-introduction/try-it-yourself/9-finish-the-quest-panel/royal/src/main/resources/assets/wolfquest/ui/styles/quest.css)
+[Frozen](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/frozen/src/main/resources/assets/wolfquest/ui/styles/quest.css),
+[Royal](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/royal/src/main/resources/assets/wolfquest/ui/styles/quest.css)
 and
-[Nether](../../../examples/css-introduction/try-it-yourself/9-finish-the-quest-panel/nether/src/main/resources/assets/wolfquest/ui/styles/quest.css).
+[Nether](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/nether/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 
 ## You can now
 
