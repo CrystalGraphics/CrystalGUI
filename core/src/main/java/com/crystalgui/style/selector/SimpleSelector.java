@@ -15,8 +15,10 @@ import org.jetbrains.annotations.Nullable;
  * @param name        what it names, without its punctuation: the class, the part, the state in {@code :state()}
  * @param pseudoClass the built-in state, for {@link Kind#PSEUDO_CLASS} only
  * @param list        what is in the brackets, for {@link Kind#IS}, {@link Kind#WHERE} and {@link Kind#NOT} only
+ * @param nth         the positions, for {@link Kind#NTH} only
  */
-public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pseudoClass, @Nullable SelectorList list) {
+public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pseudoClass, @Nullable SelectorList list,
+                             @Nullable Nth nth) {
 
     /** What it tests. */
     public enum Kind {
@@ -33,6 +35,10 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         /** As {@link #IS}, and adds nothing to specificity. */
         WHERE,
         NOT,
+        /** A position among its siblings: {@code :first-child}, {@code :nth-child()}, {@code :only-of-type}. */
+        NTH,
+        /** {@code :empty}. */
+        EMPTY,
         /** {@code ::part()}, which is a real element in a shadow tree. */
         PART,
         /** {@code ::highlight()}, which is paint over the element's text. */
@@ -40,7 +46,7 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
     }
 
     static SimpleSelector named(Kind kind, String name) {
-        return new SimpleSelector(kind, name, null, null);
+        return new SimpleSelector(kind, name, null, null, null);
     }
 
     /** What this adds to a selector's {@link Specificity}. */
@@ -48,9 +54,10 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         return switch (kind) {
             case UNIVERSAL, WHERE -> 0;
             case TYPE, PART, HIGHLIGHT -> Specificity.of(0, 0, 1);
-            case CLASS, PSEUDO_CLASS, STATE -> Specificity.of(0, 1, 0);
+            case CLASS, PSEUDO_CLASS, STATE, EMPTY -> Specificity.of(0, 1, 0);
             case ID -> Specificity.of(1, 0, 0);
             case IS, NOT -> list.specificity();
+            case NTH -> Specificity.add(Specificity.of(0, 1, 0), nth.of() == null ? 0 : nth.of().specificity());
         };
     }
 }

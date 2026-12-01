@@ -78,8 +78,7 @@ public final class PasteAttributesDialog {
      * On a window whose biggest group holds fewer than {@link #COLUMNS} properties, so the sheet can
      * open it narrower.
      *
-     * <p>A selector cannot count children — there is no {@code :nth-child} here — and this is the one
-     * thing about the width that only the window itself knows. It says how many columns are WANTED and
+     * <p>The biggest group's size is the one thing about the width that only the window itself knows. It says how many columns are WANTED and
      * says nothing about what one is worth; the sheet owns every number. @see #chooseWidth</p>
      */
     public static final String NARROW_CLASS = "__paste-narrow__";

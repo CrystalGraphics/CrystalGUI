@@ -206,7 +206,9 @@ public final class UIText extends UIElement implements Measurable {
     public UIText(@Nullable String initialText) {
         super(NAME);
         text.set(initialText == null ? "" : initialText);
+        setHasText(!text.get().isEmpty());
         text.changed.connect((from, to) -> {
+            setHasText(to != null && !to.isEmpty());
             invalidateShaping();
             // The text IS state, and notifyStateChanged walks out of every enclosing shadow tree -- so
             // a composite's label dirties the COMPOSITE, whose contract carries the text, rather than a

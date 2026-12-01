@@ -82,9 +82,10 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
 
 `style/selector/`, `style/sheet/`
 
-**Supported**: type, class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:state()`, `>`
-and descendant combinators, selector lists, `!important`. **Not supported** (§9): `:has()`, `:nth-child`, attribute
-selectors, `~`/`+`, `@media`, `@import`.
+**Supported**: type, class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:state()`,
+`:empty`, every position (`:first-child` to `:nth-last-of-type()`, and `of` in `:nth-child()` and `:nth-last-child()`),
+all four combinators, selector lists, `!important`. **Not supported** (§9): `:has()`, attribute selectors, `@media`,
+`@import`.
 
 - **Specificity is three counts, compared in order** (`Specificity`): ids, then classes and states, then types and
   pseudo-elements. No number of classes beats an id. `:where()` adds nothing; `:is()` and `:not()` add their most
@@ -92,7 +93,13 @@ selectors, `~`/`+`, `@media`, `@import`.
 - **A selector that can't be read is dropped from `:is()` and `:where()`**, and makes all of a `:not()` invalid.
 - **`:state(name)` is a state the element's own class sets**, with the protected `UIElement.setState(name, on)`. It is
   never saved or sent.
-- **What a change re-matches below an element** comes from `InvalidationSets`, which looks inside brackets too.
+- **Positions count light-tree children in order**, hidden and frozen ones too. The engine's own resize handles don't
+  count. A virtualised list has only the rows it is showing. What is at the top of a shadow tree are siblings.
+- **`:empty` is no children and no text of its own.** A `UIText` or `Button` with words isn't empty, and a shadow tree
+  doesn't count. A class that draws text calls `setHasText(...)`.
+- **What a change re-matches** below an element, and among its siblings, comes from `InvalidationSets`, which looks
+  inside brackets too. When children come, go or move, their parent is recorded (`SiblingChanges`), and its children
+  are looked through once, as the next pass starts. Nothing is recorded if no rule reads siblings.
 
 ### `::part()` — reaching into a widget
 
@@ -568,7 +575,7 @@ it rose out of.
 ## 9. Known Gaps vs. the Web
 
 - **No `@import` or media queries.** External sheets (`StyleSheetRegistry.of("ns:path")`) and custom properties exist.
-- **No `:has()`, `:nth-child`, attribute selectors or `~`/`+`.**
+- **No `:has()` or attribute selectors.**
 - **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
   interpolate component-wise. Axis variants collapse into the two-argument form.
 - **`filter` takes no `url()`**, since there are no SVG filters to name, and no `calc()`. `backdrop-filter` has its own

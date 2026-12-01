@@ -8,7 +8,10 @@ import com.crystalgui.core.settings.Settings;
 import com.crystalgui.core.settings.SettingsScope;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.ui.input.keymap.Keymap;
+import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleScope;
+import com.crystalgui.style.invalidation.SiblingChanges;
+import com.crystalgui.style.invalidation.SiblingGroup;
 import com.crystalgui.ui.input.keymap.KeymapScope;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,7 +45,7 @@ import javax.annotation.Nullable;
  *
  * <p>Not here: everything a stylesheet, a box or an event needs. That is {@link UIElement}.</p>
  */
-public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
+public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, SiblingGroup {
 
     protected UINode(Name name) {
         this.name = Objects.requireNonNull(name, "name");
@@ -333,6 +336,68 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
         return children.size();
     }
 
+    /** How many children are the engine's own, such as resize handles: CSS counts none of them. */
+    private int ambientChildren;
+
+    /** The children CSS counts, as they were at a {@link #childRevision}. */
+    private record Counted(int revision, List<UIElement> children) {
+    }
+
+    /** Null until there is an ambient child. Workers read it, and two making the same one at once does no harm. */
+    @Nullable
+    private Counted counted;
+
+    /** Whether CSS counts any child: {@code :empty} needs none. */
+    final boolean hasCountedChildren() {
+        return children.size() > ambientChildren;
+    }
+
+    /** The children CSS counts: siblings to each other, and what {@code :nth-child()} numbers. */
+    final List<UIElement> countedChildren() {
+        if (ambientChildren == 0) return children;
+        Counted known = counted;
+        if (known == null || known.revision() != childRevision) {
+            List<UIElement> out = new ArrayList<>(children.size());
+            for (UIElement child : children) {
+                if (!child.ambient) out.add(child);
+            }
+            known = new Counted(childRevision, out);
+            counted = known;
+        }
+        return known.children();
+    }
+
+    /**
+     * Called once {@code child} is in the list, at {@code index}, or once it is out of it, from there. Tells the
+     * cascade which children are as they were.
+     */
+    final void childMoved(UIElement child, int index, boolean came) {
+        childRevision++;
+        if (child.ambient) {
+            ambientChildren += came ? 1 : -1;
+            return;
+        }
+        UIDocument doc = document;
+        if (doc == null) return;
+        // With ambient children among them, these are not the positions CSS counts
+        if (ambientChildren > 0) doc.styles().childrenMoved(this, 0, 0);
+        else doc.styles().childrenMoved(this, index, children.size() - index - (came ? 1 : 0));
+        UIElement self = asElement();
+        if (self != null && children.size() - ambientChildren == (came ? 1 : 0)) self.contentsChanged();
+    }
+
+    @Override
+    public final void invalidateSiblings(StyleEngine engine, SiblingChanges changes) {
+        if (document == null || document.styles() != engine) return;
+        List<UIElement> siblings = countedChildren();
+        int count = siblings.size();
+        for (int i = 0; i < count; i++) {
+            UIElement child = siblings.get(i);
+            child.markReached(engine, engine.reachesSibling(changes, i, count, child),
+                    engine.reachBelowSibling(changes, i, count, child));
+        }
+    }
+
     public final int indexOf(UIElement child) {
         return children.indexOf(child);
     }
@@ -401,7 +466,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
         try {
             int at = clampIndex(index, children.size());
             children.add(at, child);
-            childRevision++;
+            childMoved(child, at, true);
             child.parent = this;
             child.attachedTo(this);
             slotsChanged(this);
@@ -424,8 +489,10 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
             TreeObserver<UIElement> to = child.observer;
             UIElement host = asElement();
             if (host != null) m.observe(() -> TreeObserver.Dispatch.removed(to, child, host));
-            children.remove(child);
-            childRevision++;
+            int at = children.indexOf(child);
+            children.remove(at);
+            childMoved(child, at, false);
+            child.ambient = false;
             child.parent = null;
             child.detached();
             slotsChanged(this);
@@ -530,6 +597,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
      * first dialog it built.</p>
      */
     final UINode appendAmbient(UIElement child) {
+        child.ambient = true;
         return insertStructuralAt(children.size(), child);
     }
 

@@ -164,6 +164,9 @@ public class Button extends UIElement {
         this.shadow = attachShadow();
         this.label = new UIText(text == null ? "" : text);
         markLabelled(text);
+        // The label is in its shadow tree, but its words are the button's contents
+        setHasText(label.hasContents());
+        label.text.changed.connect((from, to) -> setHasText(to != null && !to.isEmpty()));
         label.set(Attribute.PART, LABEL_PART);
         label.setHitTest(false);
         shadow.append(label);

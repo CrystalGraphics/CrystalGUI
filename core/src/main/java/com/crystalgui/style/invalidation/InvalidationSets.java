@@ -3,27 +3,29 @@ package com.crystalgui.style.invalidation;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.selector.CompoundSelector;
+import com.crystalgui.style.selector.Nth;
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.Selector.Combinator;
 import com.crystalgui.style.selector.SimpleSelector;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * What each class and state in a sheet's selectors can reach below the element it changes on. <b>Anything it misses
- * keeps an old style.</b> The element itself and its exposed parts are always matched again, so they are not in here.
+ * What each class, id, state and position in a sheet's selectors can reach from the element it changes on. <b>Anything
+ * it misses keeps an old style.</b> The element itself and its exposed parts are always matched again, so they are not
+ * in here.
  *
  * <pre>{@code
  * InvalidationSets sets = new InvalidationSets();
  * sets.add(Selector.parse(".quick-pick:hover .key"));
- * sets.below(PseudoClasses.HOVER, quickPick);     // what has the class key
- * sets.below(PseudoClasses.HOVER, panel);         // null: it is no quick-pick, so nothing below it is even walked
+ * sets.ofState(PseudoClasses.HOVER, quickPick);   // below it, what has the class key
+ * sets.ofState(PseudoClasses.HOVER, panel);       // null: it is no quick-pick, so nothing below it is even walked
  * }</pre>
  *
  * <ul>
@@ -31,8 +33,11 @@ import java.util.Set;
  *       matched every label in the window again, up to 13.5 ms in a frame.</li>
  *   <li><b>What is in brackets counts too.</b> In {@code .a:is(.b .c)}, {@code .b} is above what is chosen, and
  *       {@code .c} is on it. {@code :not()} is the same: its answer changes when what is in it does.</li>
- *   <li><b>One key narrows as well as all of them</b>, as an element has every one its compound names. An id is chosen
- *       over a class, and a class over a type.</li>
+ *   <li><b>Below and beside are told apart</b>, and combine: {@code .a + .b .c} reaches below the next sibling, and
+ *       {@code .a .b + .c} only below, as the sibling is below too. In {@code :nth-child(2 of .a)}, {@code .a} moves
+ *       every sibling's position.</li>
+ *   <li><b>A position, and a sibling combinator, also change when children come, go or move</b>:
+ *       {@link #reachesMoved} and {@link #belowMoved}.</li>
  * </ul>
  *
  * <p>The design is Blink's {@code RuleInvalidationData}, and the visitor that fills it
@@ -40,124 +45,267 @@ import java.util.Set;
  */
 public final class InvalidationSets {
 
-    private static final List<SimpleSelector.Kind> KEYS =
-            List.of(SimpleSelector.Kind.ID, SimpleSelector.Kind.CLASS, SimpleSelector.Kind.TYPE);
+    /** The way from an element whose answer changed to the one a selector chooses: along its siblings, then down. */
+    private record Path(int span, boolean below) {
 
-    /** What a state reaches, by a key of the element it is on. */
-    private static final class Reach {
-        private final Map<String, InvalidationSet> from = new HashMap<>();
-        /** From any element, for a compound that has no key. */
-        @Nullable
-        private InvalidationSet fromAny;
+        private static final Path SAME = new Path(0, false);
+        private static final Path ALL_SIBLINGS = new Path(InvalidationReach.ALL, false);
 
-        void add(Set<String> keys, InvalidationSet below) {
-            if (keys.isEmpty()) fromAny = InvalidationSet.join(fromAny, below);
-            for (String key : keys) from.merge(key, below, InvalidationSet::join);
+        static Path across(Combinator combinator) {
+            return switch (combinator) {
+                case CHILD, DESCENDANT -> new Path(0, true);
+                case NEXT_SIBLING -> new Path(1, false);
+                case SUBSEQUENT_SIBLING -> new Path(InvalidationReach.ALL_AFTER, false);
+            };
         }
 
+        /** This way, and {@code next} from wherever it ends. Once below something, its siblings are below that too. */
+        Path then(Path next) {
+            if (below) return this;
+            int most = Math.max(span, next.span);
+            return new Path(most >= InvalidationReach.ALL_AFTER ? most : span + next.span, next.below);
+        }
+
+        /** What it reaches, if it ends at {@code chosen}; null when it goes nowhere. */
         @Nullable
-        InvalidationSet below(Styleable changed) {
-            InvalidationSet out = fromAny;
-            for (String type : changed.typeKeys()) out = InvalidationSet.join(out, from.get(type));
-            for (String cls : changed.getClasses()) out = InvalidationSet.join(out, from.get(cls));
-            return changed.getId().isEmpty() ? out : InvalidationSet.join(out, from.get(changed.getId()));
+        InvalidationReach to(InvalidationSet chosen) {
+            if (span == 0) return below ? new InvalidationReach(chosen, null, null, 0) : null;
+            return new InvalidationReach(null, below ? null : chosen, below ? chosen : null, span);
         }
     }
 
-    private final Map<String, InvalidationSet> classes = new HashMap<>();
-    private final Map<PseudoClasses, Reach> states = new EnumMap<>(PseudoClasses.class);
-    private final Map<String, Reach> customStates = new HashMap<>();
+    /** What a change reaches, by a key of the element it is on. */
+    private static final class ByKey {
+        private final Map<String, InvalidationReach> from = new HashMap<>();
+        /** From any element, for a compound that has no key. */
+        @Nullable
+        private InvalidationReach fromAny;
 
-    /** Adds what {@code selector}'s classes and states can reach. */
-    public void add(Selector selector) {
-        List<CompoundSelector> compounds = selector.compounds();
-        InvalidationSet chosen = InvalidationSet.of(keysOf(selector.subject().simple()));
-        for (int i = 0; i < compounds.size(); i++) {
-            // What follows ::part() is about the part alone, which is matched again whenever it changes.
-            collect(compounds.get(i).simple(), Collections.emptySet(), i < compounds.size() - 1, chosen);
+        void add(Set<String> keys, @Nullable InvalidationReach reach) {
+            if (reach == null) return;
+            if (keys.isEmpty()) fromAny = InvalidationReach.join(fromAny, reach);
+            for (String key : keys) from.merge(key, reach, InvalidationReach::join);
         }
+
+        @Nullable
+        InvalidationReach of(Styleable changed) {
+            InvalidationReach out = fromAny;
+            for (String type : changed.typeKeys()) out = InvalidationReach.join(out, from.get(type));
+            for (String cls : changed.getClasses()) out = InvalidationReach.join(out, from.get(cls));
+            return changed.getId().isEmpty() ? out : InvalidationReach.join(out, from.get(changed.getId()));
+        }
+
+        void clear() {
+            from.clear();
+            fromAny = null;
+        }
+    }
+
+    /** What children coming, going or moving can reach, for the children it gives new positions. */
+    private static final class Moved {
+        /** Which of those children. */
+        @Nullable
+        private InvalidationSet children;
+        /** What is below each, by its own keys. */
+        private final ByKey below = new ByKey();
+
+        void add(Set<String> keys, Path path, InvalidationSet chosen) {
+            if (!path.below()) {
+                children = InvalidationSet.join(children, chosen);
+            } else {
+                // After a sibling, it is below a child that need not have this compound's keys
+                below.add(path.span() == 0 ? keys : Collections.emptySet(),
+                        new InvalidationReach(chosen, null, null, 0));
+            }
+        }
+
+        void clear() {
+            children = null;
+            below.clear();
+        }
+    }
+
+    private final Map<String, InvalidationReach> classes = new HashMap<>();
+    private final Map<String, InvalidationReach> ids = new HashMap<>();
+    private final Map<PseudoClasses, ByKey> states = new EnumMap<>(PseudoClasses.class);
+    /** Only what any built-in state reaches among siblings, for a change that does not say which state it is. */
+    private final ByKey besideStates = new ByKey();
+    private final Map<String, ByKey> customStates = new HashMap<>();
+    private final ByKey empty = new ByKey();
+    private boolean readsEmpty;
+    /** For the children whose position from the start, or siblings before them, may be new; and from the end. */
+    private final Moved fromStart = new Moved();
+    private final Moved fromEnd = new Moved();
+    /** For those where children moved, and {@link #nextSpan} of those after them: {@code +} reads no further. */
+    private final Moved next = new Moved();
+    private int nextSpan;
+    private boolean readsSiblings;
+
+    /** Adds what {@code selector}'s tests can reach. */
+    public void add(Selector selector) {
+        // What follows ::part() is about the part alone, which is matched again whenever it changes.
+        collect(selector, Collections.emptySet(), Path.SAME,
+                InvalidationSet.of(CompoundSelector.keysOf(selector.subject().simple())));
     }
 
     public void clear() {
         classes.clear();
+        ids.clear();
         states.clear();
+        besideStates.clear();
         customStates.clear();
+        empty.clear();
+        readsEmpty = false;
+        fromStart.clear();
+        fromEnd.clear();
+        next.clear();
+        nextSpan = 0;
+        readsSiblings = false;
     }
 
-    /** What an element gaining or losing {@code cls} reaches below it, or null for nothing. */
+    /** What an element gaining or losing {@code cls} reaches, or null for nothing. */
     @Nullable
-    public InvalidationSet belowClass(String cls) {
+    public InvalidationReach ofClass(String cls) {
         return classes.get(cls);
     }
 
-    /** What {@code state} changing on {@code changed} reaches below it, or null for nothing. */
+    /** As {@link #ofClass}, for an id. */
     @Nullable
-    public InvalidationSet belowState(PseudoClasses state, Styleable changed) {
-        Reach reach = states.get(state);
-        return reach == null ? null : reach.below(changed);
+    public InvalidationReach ofId(String id) {
+        return ids.get(id);
     }
 
-    /** As {@link #belowState}, for a state of the element's own. */
+    /** What {@code state} changing on {@code changed} reaches, or null for nothing. */
     @Nullable
-    public InvalidationSet belowCustomState(String state, Styleable changed) {
-        Reach reach = customStates.get(state);
-        return reach == null ? null : reach.below(changed);
+    public InvalidationReach ofState(PseudoClasses state, Styleable changed) {
+        ByKey reach = states.get(state);
+        return reach == null ? null : reach.of(changed);
+    }
+
+    /** What any built-in state changing on {@code changed} reaches among its siblings, and not below it. */
+    @Nullable
+    public InvalidationReach besideState(Styleable changed) {
+        return besideStates.of(changed);
+    }
+
+    /** As {@link #ofState}, for a state of the element's own. */
+    @Nullable
+    public InvalidationReach ofCustomState(String state, Styleable changed) {
+        ByKey reach = customStates.get(state);
+        return reach == null ? null : reach.of(changed);
+    }
+
+    /** As {@link #ofState}, for {@code :empty}. Only a sheet that {@link #readsEmpty} has any. */
+    @Nullable
+    public InvalidationReach ofEmpty(Styleable changed) {
+        return empty.of(changed);
+    }
+
+    /** Whether any selector has {@code :empty}. */
+    public boolean readsEmpty() {
+        return readsEmpty;
+    }
+
+    /** Whether any selector has a position or a sibling combinator, so that children's order matters. */
+    public boolean readsSiblings() {
+        return readsSiblings;
     }
 
     /**
-     * Records each class and state in {@code tests}, which are all for one element.
+     * Whether children having moved can change what {@code child} matches.
      *
-     * @param outer keys that element has anyway: those of the compound whose brackets these tests are in
-     * @param above whether that element is above the one the selector chooses, not that one itself
+     * @param start whether it is not one of those before all that moved
+     * @param past  how far it is past all that moved, from 0; negative when it is not
      */
-    private void collect(List<SimpleSelector> tests, Set<String> outer, boolean above, InvalidationSet chosen) {
-        Set<String> own = keysOf(tests);
-        Set<String> keys = own.isEmpty() ? outer : own;
-        for (SimpleSelector test : tests) {
-            switch (test.kind()) {
-                case CLASS -> {
-                    if (above) classes.merge(test.name(), chosen, InvalidationSet::join);
-                }
-                case PSEUDO_CLASS -> {
-                    if (above) states.computeIfAbsent(test.pseudoClass(), k -> new Reach()).add(keys, chosen);
-                }
-                case STATE -> {
-                    if (above) customStates.computeIfAbsent(test.name(), k -> new Reach()).add(keys, chosen);
-                }
-                case IS, WHERE, NOT -> {
-                    for (Selector each : test.list().selectors()) {
-                        List<CompoundSelector> inside = each.compounds();
-                        for (int i = 0; i < inside.size() - 1; i++) {
-                            collect(inside.get(i).simple(), Collections.emptySet(), true, chosen);
-                        }
-                        collect(each.subject().simple(), keys, above, chosen);
-                    }
-                }
-                default -> { }
+    public boolean reachesMoved(Styleable child, boolean start, long past) {
+        return start && reaches(fromStart, child) || past < 0 && reaches(fromEnd, child)
+                || start && past < nextSpan && reaches(next, child);
+    }
+
+    private static boolean reaches(Moved moved, Styleable child) {
+        return moved.children != null && moved.children.reaches(child);
+    }
+
+    /** As {@link #reachesMoved}, for what is below {@code child}; null for nothing. */
+    @Nullable
+    public InvalidationSet belowMoved(Styleable child, boolean start, long past) {
+        InvalidationReach out = start ? fromStart.below.of(child) : null;
+        if (past < 0) out = InvalidationReach.join(out, fromEnd.below.of(child));
+        if (start && past < nextSpan) out = InvalidationReach.join(out, next.below.of(child));
+        return out == null ? null : out.below();
+    }
+
+    /**
+     * Records each test in {@code selector}, and in its brackets.
+     *
+     * @param outer keys the element it is about has anyway: those of the compound whose brackets it is in
+     * @param path  the way from that element to the chosen one
+     */
+    private void collect(Selector selector, Set<String> outer, Path path, InvalidationSet chosen) {
+        List<CompoundSelector> compounds = selector.compounds();
+        Path here = path;
+        for (int i = compounds.size() - 1; i >= 0; i--) {
+            List<SimpleSelector> tests = compounds.get(i).simple();
+            Set<String> keys = CompoundSelector.keysOf(tests);
+            if (keys.isEmpty() && i == compounds.size() - 1) keys = outer;
+            for (SimpleSelector test : tests) collect(test, keys, here, chosen);
+            if (i == 0) break;
+            Combinator combinator = selector.combinators().get(i - 1);
+            if (combinator == Combinator.NEXT_SIBLING && here.span() < InvalidationReach.ALL_AFTER) {
+                readsSiblings = true;
+                next.add(keys, here, chosen);
+                nextSpan = Math.max(nextSpan, 1 + here.span());
+            } else if (combinator.isSibling()) {
+                // Whether there is such a sibling depends only on what is before
+                moved(Nth.Side.START, keys, here, chosen);
             }
+            here = Path.across(combinator).then(here);
         }
     }
 
-    /** Keys that every element passing {@code tests} has at least one of; none when it could be any element. */
-    private static Set<String> keysOf(List<SimpleSelector> tests) {
-        for (SimpleSelector.Kind kind : KEYS) {
-            for (SimpleSelector test : tests) {
-                if (test.kind() == kind) return Collections.singleton(test.name());
+    private void collect(SimpleSelector test, Set<String> keys, Path path, InvalidationSet chosen) {
+        InvalidationReach reach = path.to(chosen);
+        switch (test.kind()) {
+            case CLASS -> {
+                if (reach != null) classes.merge(test.name(), reach, InvalidationReach::join);
             }
-        }
-        for (SimpleSelector test : tests) {
-            if (test.kind() != SimpleSelector.Kind.IS && test.kind() != SimpleSelector.Kind.WHERE) continue;
-            Set<String> any = new HashSet<>();
-            for (Selector each : test.list().selectors()) {
-                Set<String> keys = keysOf(each.subject().simple());
-                if (keys.isEmpty()) {
-                    any.clear();
-                    break;
+            case ID -> {
+                if (reach != null) ids.merge(test.name(), reach, InvalidationReach::join);
+            }
+            case PSEUDO_CLASS -> {
+                if (reach != null) {
+                    states.computeIfAbsent(test.pseudoClass(), k -> new ByKey()).add(keys, reach);
+                    if (reach.span() > 0) besideStates.add(keys, reach);
                 }
-                any.addAll(keys);
             }
-            if (!any.isEmpty()) return any;
+            case STATE -> {
+                if (reach != null) customStates.computeIfAbsent(test.name(), k -> new ByKey()).add(keys, reach);
+            }
+            case EMPTY -> {
+                readsEmpty = true;
+                empty.add(keys, reach);
+            }
+            case IS, WHERE, NOT -> {
+                for (Selector each : test.list().selectors()) collect(each, keys, path, chosen);
+            }
+            case NTH -> {
+                moved(test.nth().side(), keys, path, chosen);
+                if (test.nth().of() != null) {
+                    // A sibling that counts has none of this compound's keys, and any of them can move all the others
+                    for (Selector each : test.nth().of().selectors()) {
+                        collect(each, Collections.emptySet(), Path.ALL_SIBLINGS.then(path), chosen);
+                    }
+                }
+            }
+            default -> { }
         }
-        return Collections.emptySet();
+    }
+
+    private void moved(Nth.Side side, Set<String> keys, Path path, InvalidationSet chosen) {
+        readsSiblings = true;
+        // A path along siblings can end at a child that did not move. Whatever it crosses, a combinator or an 'of', is
+        // recorded too, with the rest of the path, for the side that child is on.
+        if (side != Nth.Side.END) fromStart.add(keys, path, chosen);
+        if (side != Nth.Side.START) fromEnd.add(keys, path, chosen);
     }
 }

@@ -2,7 +2,10 @@ package com.crystalgui.style.selector;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Tests with no combinator between them: {@code button.primary:hover}. A {@link Selector} is one or more of these.
@@ -22,6 +25,35 @@ public record CompoundSelector(List<SimpleSelector> simple, @Nullable SimpleSele
         simple = List.copyOf(simple);
         after = List.copyOf(after);
         if (simple.isEmpty() && pseudoElement == null) throw new IllegalArgumentException("Empty compound selector");
+    }
+
+    private static final List<SimpleSelector.Kind> KEYS =
+            List.of(SimpleSelector.Kind.ID, SimpleSelector.Kind.CLASS, SimpleSelector.Kind.TYPE);
+
+    /**
+     * Keys (an id, a class or a type) that every element passing {@code tests} has at least one of; none when it could
+     * be any element. One narrows as well as all of them, as an element has every one that is named.
+     */
+    public static Set<String> keysOf(List<SimpleSelector> tests) {
+        for (SimpleSelector.Kind kind : KEYS) {
+            for (SimpleSelector test : tests) {
+                if (test.kind() == kind) return Collections.singleton(test.name());
+            }
+        }
+        for (SimpleSelector test : tests) {
+            if (test.kind() != SimpleSelector.Kind.IS && test.kind() != SimpleSelector.Kind.WHERE) continue;
+            Set<String> any = new HashSet<>();
+            for (Selector each : test.list().selectors()) {
+                Set<String> keys = keysOf(each.subject().simple());
+                if (keys.isEmpty()) {
+                    any.clear();
+                    break;
+                }
+                any.addAll(keys);
+            }
+            if (!any.isEmpty()) return any;
+        }
+        return Collections.emptySet();
     }
 
     /** As {@link Specificity} counts it. */
