@@ -51,6 +51,54 @@
   "inputs": "83bdbac5aeb13c18",
   "file": "957194ace8421158"
  },
+ "design-frozen": {
+  "inputs": "c06aae149eb753d9",
+  "file": "a820a8a5f1169d99"
+ },
+ "design-frozen-focused": {
+  "inputs": "d506abca0d48eb97",
+  "file": "0cb325121ebdc3b5"
+ },
+ "design-frozen-hovered": {
+  "inputs": "6f0401a4d4ac3a75",
+  "file": "2ef241757ab313e2"
+ },
+ "design-frozen-pressed": {
+  "inputs": "07e8b2247736b2c2",
+  "file": "80ae08dc982a3bc3"
+ },
+ "design-nether": {
+  "inputs": "38ca5e27cb5312cf",
+  "file": "69412d4402d5bd05"
+ },
+ "design-nether-focused": {
+  "inputs": "ed3413d793ee4256",
+  "file": "b68418313dd479c1"
+ },
+ "design-nether-hovered": {
+  "inputs": "cb92661b385323c0",
+  "file": "0dde7d717b071144"
+ },
+ "design-nether-pressed": {
+  "inputs": "d1968c716cccbc9a",
+  "file": "9037f224f36cca7b"
+ },
+ "design-royal": {
+  "inputs": "99ab050ccc14297b",
+  "file": "33ed04ced24c1702"
+ },
+ "design-royal-focused": {
+  "inputs": "a5ebf716cd6ce553",
+  "file": "1aafc82720f52692"
+ },
+ "design-royal-hovered": {
+  "inputs": "92bd7b93b208b864",
+  "file": "d74f34d51055b6cd"
+ },
+ "design-royal-pressed": {
+  "inputs": "471f4a21749121f3",
+  "file": "d2dcaeabcd6dd565"
+ },
  "four-parts": {
   "inputs": "24dd6eb6ca95ce60",
   "file": "de7ac4ae1a98e93e"
@@ -138,14 +186,6 @@
  "tidy-row": {
   "inputs": "dd840d896b2f0837",
   "file": "3d8dd22acac1dd09"
- },
- "try-it-hovered": {
-  "inputs": "930a4eab69707b3c",
-  "file": "9b0e6cb73162b3af"
- },
- "try-it-not-hovered": {
-  "inputs": "6b855d665d66c550",
-  "file": "bde39f5469c8eeac"
  },
  "uitext": {
   "inputs": "61962320e597f07e",

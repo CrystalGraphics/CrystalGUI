@@ -270,11 +270,79 @@ around = 10
 
 # ── Try it yourself ───────────────────────────────────────────────────────────────────────────────────────────────────
 
-[[picture]]
-name = "try-it-not-hovered"
-answer = true
+# Each design from its own answer: the whole window, then the strip in each state. Nether has only 6px above its strip
 
 [[picture]]
-name = "try-it-hovered"
-answer = true
-do = [["point", ".details"]]
+name = "design-frozen"
+answer = "The Frozen answer"
+
+[[picture]]
+name = "design-frozen-hovered"
+answer = "The Frozen answer"
+do = [["point", "#accept"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-frozen-pressed"
+answer = "The Frozen answer"
+do = [["press", "#accept"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-frozen-focused"
+answer = "The Frozen answer"
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-royal"
+answer = "The Royal answer"
+
+[[picture]]
+name = "design-royal-hovered"
+answer = "The Royal answer"
+do = [["point", "#accept"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-royal-pressed"
+answer = "The Royal answer"
+do = [["press", "#accept"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-royal-focused"
+answer = "The Royal answer"
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-nether"
+answer = "The Nether answer"
+
+[[picture]]
+name = "design-nether-hovered"
+answer = "The Nether answer"
+do = [["point", "#accept"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-nether-pressed"
+answer = "The Nether answer"
+do = [["press", "#accept"]]
+crop = ".bottom"
+around = 6
+
+[[picture]]
+name = "design-nether-focused"
+answer = "The Nether answer"
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 6
