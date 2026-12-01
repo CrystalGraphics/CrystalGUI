@@ -1,0 +1,110 @@
+{
+ "border": {
+  "inputs": "e175cf076d756844",
+  "file": "68a834a1e0875d1c"
+ },
+ "border-color": {
+  "inputs": "cca2e82fc26c5066",
+  "file": "1ed28695230e5c35"
+ },
+ "border-color-change": {
+  "inputs": "a68c1e844912eeeb",
+  "file": "a728a5a016f618a4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "border-corner": {
+  "inputs": "95022f2c9341d2ae",
+  "file": "1d9bbc113a54f509"
+ },
+ "border-or-outline": {
+  "inputs": "57afd045c888defb",
+  "file": "31e0c9a4f2c515c4"
+ },
+ "border-radius": {
+  "inputs": "aba0aedc69b1920c",
+  "file": "8684ab61e81de073"
+ },
+ "border-radius-border": {
+  "inputs": "50b677ccc55955cd",
+  "file": "89fe3c1ebd579262"
+ },
+ "border-radius-change": {
+  "inputs": "7990a51fc4dbd0b3",
+  "file": "b21b39ee7091e190",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "border-radius-corners": {
+  "inputs": "2997fe8db1fa2b97",
+  "file": "52ae56bc8458bda1"
+ },
+ "border-radius-curves": {
+  "inputs": "e2ee708d5c4e3a7d",
+  "file": "3a8e2a6653101551"
+ },
+ "border-radius-overflow": {
+  "inputs": "7dc3277f1c5ba825",
+  "file": "4248adda5609c7a2"
+ },
+ "border-side": {
+  "inputs": "c8385a1c93a783f3",
+  "file": "35cf6059d12576cc"
+ },
+ "border-style": {
+  "inputs": "cfbdea88357dfc17",
+  "file": "1fcf9df50ad5f68a"
+ },
+ "border-top-left-radius": {
+  "inputs": "6e465171a179d570",
+  "file": "19480d6927f18208"
+ },
+ "border-width": {
+  "inputs": "047c5e91ebbd4f9e",
+  "file": "2eb193784bf32a82"
+ },
+ "border-width-change": {
+  "inputs": "99ddcda8539b4a05",
+  "file": "588bfd080e29fb3f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "outline": {
+  "inputs": "ca80c3e893ec1309",
+  "file": "9e2c3f39faa6e320"
+ },
+ "outline-change": {
+  "inputs": "416ab2ed4d075fa3",
+  "file": "c95b538427f36ea8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "outline-color": {
+  "inputs": "71b793d466b81799",
+  "file": "10ad5fc6544cff95"
+ },
+ "outline-offset": {
+  "inputs": "4f7ee8516ea638f6",
+  "file": "1ba79723641c5c00"
+ },
+ "outline-offset-corners": {
+  "inputs": "787ba6ec2c761f65",
+  "file": "5d714e979b49e74f"
+ },
+ "outline-picture": {
+  "inputs": "d14d05437ec0bca3",
+  "file": "dc585c1d54768ded"
+ },
+ "outline-style": {
+  "inputs": "b60bb12eebb17669",
+  "file": "a06ac0509e6edd4a"
+ },
+ "outline-width": {
+  "inputs": "abc665b3e10c2bcb",
+  "file": "80dbded9ccc98ca6"
+ },
+ "stroke": {
+  "inputs": "2cf198f94951e027",
+  "file": "6aab540631b59996"
+ },
+ "stroke-width": {
+  "inputs": "a32342626b8123bb",
+  "file": "5dd544d1db565f06"
+ }
+}
