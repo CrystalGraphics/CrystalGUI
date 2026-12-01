@@ -58,6 +58,15 @@ public interface Styleable extends StyleScope {
     Styleable getParent();
 
     /**
+     * The elements with the same parent as this, in order, with this one among them; only this one, for one with no
+     * parent. The same list each time until it changes, as a matcher keeps what it counts by it.
+     */
+    List<? extends Styleable> siblings();
+
+    /** Whether it has any elements, or text of its own: not {@code :empty}. What its shadow tree holds does not count. */
+    boolean hasContents();
+
+    /**
      * Whether its lengths scale with the page's zoom. False for the document's own chrome, which keeps the device's
      * scale at every zoom as a browser's scrollbars do: its effective zoom starts from {@link StyleEngine#deviceScale}.
      */

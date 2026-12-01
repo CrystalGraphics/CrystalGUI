@@ -1,6 +1,7 @@
 package com.crystalgui.headless;
 
 import com.crystalgui.style.selector.CompoundSelector;
+import com.crystalgui.style.selector.Nth;
 import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.selector.SimpleSelector.Kind;
@@ -17,7 +18,8 @@ import static org.junit.Assert.fail;
  * What a selector reads as, what is refused, and how specific it is.
  *
  * <p>Many cases come from web-platform-tests (BSD-3-Clause): {@code css/selectors/parsing/parse-is.html} and
- * {@code parse-not.html}, {@code is-where-error-recovery.html}, {@code not-specificity.html}, and
+ * {@code parse-not.html}, {@code parse-anplusb.html}, {@code nth-child-large-anplusb-clamp.html},
+ * {@code is-where-error-recovery.html}, {@code not-specificity.html}, and
  * {@code custom-elements/state/state-pseudo-class.html}.</p>
  */
 public class SelectorParserTest {
@@ -102,6 +104,9 @@ public class SelectorParserTest {
     public void whatIsNotASelectorIsRefused() {
         for (String invalid : new String[]{
                 "", " ", ">", "> .a", ".a >", ".a > > .b", ".a, .b", ".", ". a", ".3d", "#", ":", "::", ": hover", ".a)",
+                "+ .a", ".a +", ".a ~", ".a + ~ .b", ".a + + .b", ":nth-child", ":nth-child()", ":nth-child(of .a)",
+                ":nth-child(2 of)", ":nth-child(2 of .a, :unknown)", ":nth-child(2 of ::part(x))", ":nth-of-type(2 of .a)",
+                ":nth-child(2 .a)", ":first-child(1)", ":empty()",
                 ".a.", ".a*", ".a text.b:hover*", ".atext#b text*", "{", "a||b",
                 ":not()", ":not(:not())", ":not(::part(x))", ":not(:unknown)", ":not(.a, :unknown)", ":not(:unknown, .a)",
                 ":not(.a,)", ":not", ":is", ":where",
@@ -115,13 +120,9 @@ public class SelectorParserTest {
     public void whatIsNotSupportedSaysSo() {
         refused("[hidden]", "attribute selectors");
         refused(".a[rarity=\"epic\"]", ":state()");
-        refused(".a + .b", "'+'");
-        refused(".a ~ .b", "'~'");
-        refused(".a:is(.b, .c) + .d", "'+'");
-        refused(":not(.a ~ .b)", "'~'");
         refused("&.a", "'&'");
         refused("ns|text", "'|'");
-        refused(":nth-child(2)", ":nth-child()");
+        refused(":nth-col(2)", ":nth-col()");
         refused(":locked", ":state(locked)");
         refused("text::before", "::highlight");
         refused(".a\\:b", "\\");
@@ -139,6 +140,12 @@ public class SelectorParserTest {
         refused("text::highlight(kw):hover", "::highlight()");
         refused("button::part(label)text", "before");
         refused("button::part(label):not(text)", "type");
+        refused("button::part(label):first-child", "private");
+        refused("button::part(label):empty", "private");
+        refused("button::part(label):nth-child(2)", "private");
+        refused("button::part(label):not(:only-of-type)", "private");
+        refused("button::part(label):not(.a + .b)", "only the part itself");
+        refused("button::part(label) + text", "pseudo-element");
         refused("button::part(label):not(.a .b)", "only the part itself");
         refused("button::part(label):not(:not(.a > .b))", "only the part itself");
         assertEquals("and :is() drops it", 1,
@@ -158,6 +165,82 @@ public class SelectorParserTest {
         out.append(".a");
         for (int i = 0; i < depth; i++) out.append(')');
         return out.toString();
+    }
+
+    // ── Positions ───────────────────────────────────────────────────────────────────────────────
+
+    @Test
+    public void siblingsAndTheirSpaceAreRead() {
+        Selector selector = Selector.parse(".a+.b ~ .c>.d .e");
+        assertEquals("[NEXT_SIBLING, SUBSEQUENT_SIBLING, CHILD, DESCENDANT]", selector.combinators().toString());
+        assertEquals(selector, Selector.parse(" .a  +\n.b~.c > .d .e "));
+        specificity(".a + .b ~ text", 0, 2, 1);
+    }
+
+    @Test
+    public void everyWayToWriteAPositionIsRead() {
+        for (String name : new String[]{"nth-child", "nth-last-child", "nth-of-type", "nth-last-of-type"}) {
+            nth(name, "1n+0", 1, 0);
+            nth(name, "n+0", 1, 0);
+            nth(name, "n", 1, 0);
+            nth(name, "-n+0", -1, 0);
+            nth(name, "-n", -1, 0);
+            nth(name, "N", 1, 0);
+            nth(name, "+n+3", 1, 3);
+            nth(name, " +n + 7 ", 1, 7);
+            nth(name, "  N- 123", 1, -123);
+            nth(name, "n- 10", 1, -10);
+            nth(name, "-n\n- 1", -1, -1);
+            nth(name, " 23n\n\n+\n\n123 ", 23, 123);
+            nth(name, "odd", 2, 1);
+            nth(name, " EVEN ", 2, 0);
+            nth(name, "-5", 0, -5);
+            nth(name, "+5", 0, 5);
+            nth(name, "99999999999999999999", 0, Integer.MAX_VALUE);
+            nth(name, "99999999999999999999n", Integer.MAX_VALUE, 0);
+            nth(name, "2n+99999999999999999999", 2, Integer.MAX_VALUE);
+            for (String invalid : new String[]{"n- 1 2", "n-b1", "n-+1", "n-1n", "-n -b1", "-1n- b1", "-n-13b1", "-n-+1",
+                    "-n+n", "+ 1n", "  n +12 3", "  12 n ", "+12n-0+1", "+12N -- 1", "+12 N ", "+ n + 7", "", " ", "1.5",
+                    "2px", "odd even", "2n1"}) {
+                refused(":" + name + "(" + invalid + ")", "");
+            }
+        }
+    }
+
+    @Test
+    public void namedPositionsAreTheSameAsTheirNumbers() {
+        for (String name : new String[]{"child", "of-type"}) {
+            assertEquals(nthOf(":nth-" + name + "(1)"), nthOf(":first-" + name));
+            assertEquals(nthOf(":nth-last-" + name + "(1)"), nthOf(":last-" + name));
+            assertEquals(Nth.Side.BOTH, nthOf(":ONLY-" + name).side());
+            assertEquals(name.equals("of-type"), nthOf(":only-" + name).ofType());
+        }
+        assertEquals(Kind.EMPTY, only(":empty").simple().get(0).kind());
+    }
+
+    @Test
+    public void whatCountsCanBeNarrowed() {
+        assertEquals(2, nthOf(":nth-child(even of .a, .b > text)").of().selectors().size());
+        assertEquals(1, nthOf(":nth-last-child(-n + 3 OF :is(.a, .b))").of().selectors().size());
+        assertEquals("and a list can have positions of its own", 1,
+                nthOf(":nth-child(1 of :nth-child(odd of .a + .b))").of().selectors().size());
+        specificity(":nth-child(2)", 0, 1, 0);
+        specificity(":only-of-type", 0, 1, 0);
+        specificity(":empty", 0, 1, 0);
+        specificity(":nth-child(2 of text, #main.a)", 1, 2, 0);
+        specificity(":where(:nth-child(2 of #main))", 0, 0, 0);
+    }
+
+    private static Nth nthOf(String text) {
+        return only(text).simple().get(0).nth();
+    }
+
+    private static void nth(String name, String formula, int step, int offset) {
+        Nth nth = nthOf(":" + name + "(" + formula + ")");
+        assertEquals(formula, step, nth.step());
+        assertEquals(formula, offset, nth.offset());
+        assertEquals(name.contains("last") ? Nth.Side.END : Nth.Side.START, nth.side());
+        assertEquals(name.endsWith("type"), nth.ofType());
     }
 
     // ── Specificity ─────────────────────────────────────────────────────────────────────────────

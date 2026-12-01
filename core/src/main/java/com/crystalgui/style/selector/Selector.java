@@ -24,7 +24,16 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
         /** {@code >}. */
         CHILD,
         /** A space. */
-        DESCENDANT
+        DESCENDANT,
+        /** {@code +}: the sibling just before. */
+        NEXT_SIBLING,
+        /** {@code ~}: any sibling before. */
+        SUBSEQUENT_SIBLING;
+
+        /** Whether it is between two elements with the same parent. */
+        public boolean isSibling() {
+            return this == NEXT_SIBLING || this == SUBSEQUENT_SIBLING;
+        }
     }
 
     public Selector(List<CompoundSelector> compounds, List<Combinator> combinators) {

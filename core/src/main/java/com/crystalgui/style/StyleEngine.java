@@ -4,8 +4,13 @@ import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.invalidation.InvalidationReach;
 import com.crystalgui.style.invalidation.InvalidationSet;
+import com.crystalgui.style.invalidation.InvalidationSets;
+import com.crystalgui.style.invalidation.SiblingChanges;
+import com.crystalgui.style.invalidation.SiblingGroup;
 import com.crystalgui.style.selector.SelectorMatcher;
+import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
@@ -27,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -35,6 +41,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Collection;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Supplier;
 
 /**
@@ -148,6 +156,16 @@ public final class StyleEngine {
     private Set<Styleable> dirtyMatch = new HashSet<>();
     /** Waiting to be resolved again against the rules they already matched. */
     private Set<Styleable> dirtyResolve = new HashSet<>();
+    /** Parents whose children have to be looked through, once each, when the next round starts. */
+    private Map<SiblingGroup, SiblingChanges> siblingChanges = new IdentityHashMap<>();
+
+    /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
+    private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing) {
+    }
+
+    /** Null until it is needed after a sheet changes. */
+    @Nullable
+    private Asked asked;
 
     public StyleEngine(Supplier<? extends Collection<? extends Styleable>> elements) {
         this.elements = elements;
@@ -179,6 +197,7 @@ public final class StyleEngine {
         adoptIfNew();
         sheets.add(new Installed(sheet, sheet.revision(), root));
         sheetsRevision++;
+        asked = null;
         markAllDirty();
     }
 
@@ -186,6 +205,7 @@ public final class StyleEngine {
     public void removeStylesheet(StyleSheet sheet) {
         if (sheets.removeIf(installed -> installed.sheet() == sheet)) {
             sheetsRevision++;
+            asked = null;
             markAllDirty();
         }
     }
@@ -208,6 +228,7 @@ public final class StyleEngine {
     public void removeStylesheet(StyleSheet sheet, @Nullable StyleScope root) {
         if (sheets.removeIf(installed -> installed.sheet() == sheet && installed.root() == root)) {
             sheetsRevision++;
+            asked = null;
             markAllDirty();
         }
     }
@@ -244,34 +265,116 @@ public final class StyleEngine {
     }
 
     /**
-     * What {@code state} changing on {@code changed} can reach below it. Null is nothing, so there is nothing to walk:
-     * asked before the walk starts, as a hover changes as fast as the mouse moves.
+     * What {@code state} changing on {@code changed} can reach. Null is nothing, so there is nothing to walk: asked
+     * before the walk starts, as a hover changes as fast as the mouse moves.
      */
     @Nullable
-    public InvalidationSet belowState(PseudoClasses state, Styleable changed) {
-        InvalidationSet out = null;
+    public InvalidationReach reachOfState(PseudoClasses state, Styleable changed) {
+        InvalidationReach out = null;
         for (int i = 0; i < reachingSheets(); i++) {
-            out = InvalidationSet.join(out, reachingSheet(i).invalidation().belowState(state, changed));
+            out = InvalidationReach.join(out, reachingSheet(i).invalidation().ofState(state, changed));
         }
         return out;
     }
 
-    /** As {@link #belowState}, for a state of the element's own. */
+    /** As {@link #reachOfState}, for a state of the element's own. */
     @Nullable
-    public InvalidationSet belowCustomState(String state, Styleable changed) {
-        InvalidationSet out = null;
+    public InvalidationReach reachOfCustomState(String state, Styleable changed) {
+        InvalidationReach out = null;
         for (int i = 0; i < reachingSheets(); i++) {
-            out = InvalidationSet.join(out, reachingSheet(i).invalidation().belowCustomState(state, changed));
+            out = InvalidationReach.join(out, reachingSheet(i).invalidation().ofCustomState(state, changed));
         }
         return out;
     }
 
-    /** As {@link #belowState}, for an element gaining or losing {@code cls}. */
+    /** As {@link #reachOfState}, for an element gaining or losing {@code cls}. */
     @Nullable
-    public InvalidationSet belowClass(String cls) {
-        InvalidationSet out = null;
+    public InvalidationReach reachOfClass(String cls) {
+        InvalidationReach out = null;
         for (int i = 0; i < reachingSheets(); i++) {
-            out = InvalidationSet.join(out, reachingSheet(i).invalidation().belowClass(cls));
+            out = InvalidationReach.join(out, reachingSheet(i).invalidation().ofClass(cls));
+        }
+        return out;
+    }
+
+    /** As {@link #reachOfState}, for an element gaining or losing {@code id}. */
+    @Nullable
+    public InvalidationReach reachOfId(String id) {
+        InvalidationReach out = null;
+        for (int i = 0; i < reachingSheets(); i++) {
+            out = InvalidationReach.join(out, reachingSheet(i).invalidation().ofId(id));
+        }
+        return out;
+    }
+
+    /** What a built-in state changing on {@code changed} can reach among its siblings, whichever state it was. */
+    @Nullable
+    public InvalidationReach reachBeside(Styleable changed) {
+        InvalidationReach out = null;
+        List<InvalidationSets> asking = asked().siblings();
+        for (int i = 0; i < asking.size(); i++) {
+            out = InvalidationReach.join(out, asking.get(i).besideState(changed));
+        }
+        return out;
+    }
+
+    /** As {@link #reachOfState}, for {@code changed} becoming {@code :empty}, or not. Ask {@link #readsEmpty} first. */
+    @Nullable
+    public InvalidationReach reachOfEmpty(Styleable changed) {
+        InvalidationReach out = null;
+        List<InvalidationSets> asking = asked().empty();
+        for (int i = 0; i < asking.size(); i++) {
+            out = InvalidationReach.join(out, asking.get(i).ofEmpty(changed));
+        }
+        return out;
+    }
+
+    /** Whether any rule here has {@code :empty}. If not, an element that gains its first child matches as it did. */
+    public boolean readsEmpty() {
+        return !asked().empty().isEmpty();
+    }
+
+    /**
+     * Called when a child of {@code parent} comes, goes or moves, with how many before it and after it are as they
+     * were. Its children are looked through once, when the next pass starts, so a thousand added one at a time are one
+     * walk. Nothing is kept when no rule reads positions or siblings.
+     */
+    public void childrenMoved(SiblingGroup parent, int before, int after) {
+        if (asked().siblings().isEmpty()) return;
+        treeChanged = true;
+        siblingChanges.computeIfAbsent(parent, k -> new SiblingChanges()).moved(before, after);
+    }
+
+    /** As {@link #childrenMoved}, for a change on one child that reaches every one of them from {@code index} on. */
+    public void siblingsReached(SiblingGroup parent, int index, InvalidationReach reach) {
+        treeChanged = true;
+        siblingChanges.computeIfAbsent(parent, k -> new SiblingChanges()).reached(index, reach);
+    }
+
+    /** Whether {@code child}, at {@code index} of {@code count}, can match differently after {@code changes}. */
+    public boolean reachesSibling(SiblingChanges changes, int index, int count, Styleable child) {
+        InvalidationSet reached = changes.siblings(index);
+        if (reached != null && reached.reaches(child)) return true;
+        boolean start = changes.movedFromStart(index);
+        long past = changes.past(index, count);
+        if (!start && past >= 0) return false;
+        List<InvalidationSets> asking = asked().siblings();
+        for (int i = 0; i < asking.size(); i++) {
+            if (asking.get(i).reachesMoved(child, start, past)) return true;
+        }
+        return false;
+    }
+
+    /** As {@link #reachesSibling}, for what is below {@code child}; null for nothing. */
+    @Nullable
+    public InvalidationSet reachBelowSibling(SiblingChanges changes, int index, int count, Styleable child) {
+        InvalidationSet out = changes.belowSiblings(index);
+        boolean start = changes.movedFromStart(index);
+        long past = changes.past(index, count);
+        if (!start && past >= 0) return out;
+        List<InvalidationSets> asking = asked().siblings();
+        for (int i = 0; i < asking.size(); i++) {
+            out = InvalidationSet.join(out, asking.get(i).belowMoved(child, start, past));
         }
         return out;
     }
@@ -287,6 +390,7 @@ public final class StyleEngine {
 
     /** Called from {@link Styleable#invalidateStyleMatch()} — marks an element for re-matching. */
     public void markDirty(Styleable element) {
+        treeChanged = true;
         // BLAMED WHILE PROFILING. A count says three hundred elements were re-matched; only the caller
         // says why, and "why" is the whole question when nothing on screen is moving. @see UiTrace#blame
         // UINode too: a subtree joining the document marks each node from there, and the caller worth naming is
@@ -396,15 +500,44 @@ public final class StyleEngine {
         }
         if (!themeRules.isEmpty()) {
             themeRules.clear();
-            keepRules(player);
-            for (Styleable element : themeStarts) keepRules(themes.find(element.themeId()));
+            asked = null;
+            keepThemeRules();
         }
+    }
+
+    /** Keeps the rules of every theme an element here can be in. */
+    private void keepThemeRules() {
+        keepRules(top.theme());
+        for (Styleable element : themeStarts) keepRules(ownTheme(element));
     }
 
     private void keepRules(@Nullable ResolvedTheme theme) {
         if (theme == null) return;
-        if (theme.rules() != null && !themeRules.contains(theme.rules())) themeRules.add(theme.rules());
-        if (theme.schemeRules() != null && !themeRules.contains(theme.schemeRules())) themeRules.add(theme.schemeRules());
+        keepRules(theme.rules());
+        keepRules(theme.schemeRules());
+    }
+
+    private void keepRules(@Nullable StyleSheet rules) {
+        if (rules == null || themeRules.contains(rules)) return;
+        themeRules.add(rules);
+        asked = null;
+        // Elements may have shared a match without being asked what these rules ask
+        treeChanged = true;
+    }
+
+    private Asked asked() {
+        if (asked != null) return asked;
+        List<InvalidationSets> siblings = new ArrayList<>();
+        List<InvalidationSets> empty = new ArrayList<>();
+        SharingTests tests = new SharingTests();
+        for (int i = 0; i < reachingSheets(); i++) {
+            StyleSheet sheet = reachingSheet(i);
+            if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
+            if (sheet.invalidation().readsEmpty()) empty.add(sheet.invalidation());
+            tests.addAll(sheet.sharingTests());
+        }
+        asked = new Asked(siblings, empty, tests);
+        return asked;
     }
 
     /** Takes each installed sheet as it is now, and answers whether any was read again. */
@@ -417,6 +550,7 @@ public final class StyleEngine {
             sheets.set(i, new Installed(had.sheet(), revision, had.root()));
             changed = true;
         }
+        if (changed) asked = null;
         return changed;
     }
 
@@ -429,7 +563,7 @@ public final class StyleEngine {
      * than acted on here because only the window knows that re-cascading means re-laying-out too.</p>
      */
     public boolean hasPendingMatches() {
-        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty();
+        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty();
     }
 
     /** Exactly what the last {@link #resetRematchCountForTesting} onwards re-matched. Tests only. */
@@ -479,15 +613,22 @@ public final class StyleEngine {
         int total = 0;
         resolvedAgain = 0;
         matchedAgain = 0;
-        sharing = SHARE_STYLES ? new HashMap<>() : null;
-        chains = SHARE_STYLES ? new IdentityHashMap<>() : null;
-        chainIds = SHARE_STYLES ? new HashMap<>() : null;
+        sharing = shareStyles ? new HashMap<>() : null;
+        chains = shareStyles ? new IdentityHashMap<>() : null;
+        chainIds = shareStyles ? new HashMap<>() : null;
         sharedHits = 0;
         prematched = 0;
         matchNanos = 0L;
         applyNanos = 0L;
         for (int round = 0; round < MAX_SETTLE_ROUNDS && hasPendingMatches(); round++) {
             UiSequence.checkpoint();
+            keepThemeRules();
+            if (!siblingChanges.isEmpty()) {
+                Map<SiblingGroup, SiblingChanges> changes = siblingChanges;
+                siblingChanges = new IdentityHashMap<>();
+                changes.forEach((parent, each) -> parent.invalidateSiblings(this, each));
+            }
+            forgetMatches();
             Set<Styleable> matching = dirtyMatch;
             Set<Styleable> resolving = dirtyResolve;
             dirtyMatch = new HashSet<>();
@@ -520,13 +661,8 @@ public final class StyleEngine {
                     }
                 }
             }
-            // A round's own matches only: a later round re-matches what a listener changed in this one.
-            if (sharing != null) {
-                sharing.clear();
-                chains.clear();
-                chainIds.clear();
-            }
         }
+        forgetMatches();
         total += matchedAgain;
         sharing = null;
         chains = null;
@@ -736,14 +872,15 @@ public final class StyleEngine {
     }
 
     private Match matchOf(Styleable element, ResolvedTheme theme) {
-        if (sharing == null) return match(element, theme);
+        if (treeChanged) forgetMatches();
+        if (sharing == null) return match(element, theme, matcher);
         SharingKey key = sharingKey(element, theme);
         Match found = sharing.get(key);
         if (found != null) {
             sharedHits++;
             return found;
         }
-        found = match(element, theme);
+        found = match(element, theme, matcher);
         sharing.put(key, found);
         return found;
     }
@@ -923,8 +1060,13 @@ public final class StyleEngine {
         Styleable[] elements = distinct.values().toArray(new Styleable[0]);
         Match[] matches = new Match[count];
         StyleEnvironment usual = topEnvironment(levels);
+        // ONE FOR EACH WORKER, as each keeps the positions it counts
+        Queue<SelectorMatcher> matchers = new ConcurrentLinkedQueue<>();
         CgJob.forEach(count, i -> {
-            Match made = match(elements[i], in.get(i));
+            SelectorMatcher idle = matchers.poll();
+            SelectorMatcher own = idle == null ? new SelectorMatcher() : idle;
+            Match made = match(elements[i], in.get(i), own);
+            matchers.add(own);
             for (Matched each : made.declarations()) {
                 if (each.value() instanceof DeferredValue<?> deferred) deferred.resolve(usual);
             }
@@ -987,29 +1129,51 @@ public final class StyleEngine {
      * Whether a drain shares one element's matched rules with another that would match identically, Servo's style
      * sharing. {@code -Dcrystalgui.style.share=false} matches every element.
      */
-    private static final boolean SHARE_STYLES =
-            !"false".equals(System.getProperty("crystalgui.style.share"));
+    private static boolean shareStyles = !"false".equals(System.getProperty("crystalgui.style.share"));
+
+    /** For a test that compares the two. */
+    static void setSharing(boolean share) {
+        shareStyles = share;
+    }
 
     /** The current drain round's matches by {@link SharingKey}; null outside a drain. */
     @Nullable
     private Map<SharingKey, Match> sharing;
     private int sharedHits;
 
+    /** Matches on this thread, and keeps the positions it counts. */
+    private SelectorMatcher matcher = new SelectorMatcher();
+
+    /**
+     * Whether anything changed since the matches and positions here were kept. A listener can change the tree in the
+     * middle of a round, and an element matched after that must not take a match, or a position, from before it.
+     */
+    private boolean treeChanged;
+
+    private void forgetMatches() {
+        treeChanged = false;
+        matcher = new SelectorMatcher();
+        if (sharing == null) return;
+        sharing.clear();
+        chains.clear();
+        chainIds.clear();
+    }
+
     /**
      * Everything a match reads of an element. Combinators walk {@link Styleable#getParent()}, comparing each ancestor's
-     * type, id, classes and state, so two elements whose ancestor chains agree on those, level by level, match the same
-     * rules whoever their parents are: no selector here can tell siblings or cousins apart (no {@code :nth-child}, no
-     * sibling combinators, no attribute selectors), and one in brackets reads only the same chain. A {@code ::part} rule reads the host's chain, and a scoped sheet
-     * the distance to its root. A theme is in it only for its rules, so elements in two themes that have none share. A
+     * type, id, classes and state, and whatever else the sheets ask of it: its position, or a sibling before it
+     * ({@link SharingTests}). So two elements whose ancestor chains agree on those, level by level, match the same rules
+     * whoever their parents are. A {@code ::part} rule reads the host's chain, and a scoped sheet the distance to its
+     * root. A theme is in it only for its rules, so elements in two themes that have none share. A
      * variable and an {@code em} are read later, when the match is resolved.
      */
     private record SharingKey(int chain, int hostChain, @Nullable List<Integer> proximities,
                               @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
     }
 
-    /** One level of an ancestor chain: the element's own matched fields over its parent's chain. */
+    /** One level of an ancestor chain: the element's own matched fields and answers, over its parent's chain. */
     private record ChainKey(int parent, String tag, String id, Set<String> classes, @Nullable String part, int state,
-                            Set<String> customStates) {
+                            Set<String> customStates, @Nullable BitSet answers) {
     }
 
     /** Each element's chain this round, and the chains interned so far; null outside a drain. */
@@ -1042,7 +1206,8 @@ public final class StyleEngine {
             if (pseudo.applies(element)) state |= 1 << pseudo.ordinal();
         }
         ChainKey key = new ChainKey(chainOf(element.getParent()), element.tagName(), element.getId(),
-                new HashSet<>(element.getClasses()), element.partName(), state, element.customStates());
+                new HashSet<>(element.getClasses()), element.partName(), state, element.customStates(),
+                asked().sharing().answers(matcher, element));
         Integer id = chainIds.get(key);
         if (id == null) {
             id = chainIds.size() + 1;
@@ -1053,8 +1218,7 @@ public final class StyleEngine {
     }
 
     /** {@code element}'s rules against every sheet, in {@code theme}. Any thread, while nothing changes the tree. */
-    private Match match(Styleable element, ResolvedTheme theme) {
-        SelectorMatcher matcher = new SelectorMatcher();
+    private Match match(Styleable element, ResolvedTheme theme, SelectorMatcher matcher) {
         MatchBuilder matched = new MatchBuilder();
 
         // SPIKE S2. Null for an ordinary element, which is every element in the engine today, so the

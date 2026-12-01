@@ -306,11 +306,12 @@ BSD-3-Clause.
 `::highlight()` name can have dots; escapes, namespaces, attributes and nesting are refused, with a message that says
 so.
 
-`InvalidationSets` takes its design from `core/css/invalidation/` (BSD-3-Clause), and none of its code. **Many of
+`InvalidationSets` takes its design from `core/css/invalidation/`, and `SelectorMatcher` keeps the positions it counts as
+`core/dom/nth_index_cache.cc` does (both BSD-3-Clause). Neither has any of their code. **Many of
 Blink's other selector files are LGPL, such as `css_selector.cc`, `selector_checker.cc`, `rule_set.cc` and
 `style_engine.cc`.** No code here comes from them.
 
-`SelectorParserTest` and `SelectorMatchingTest` port cases from the Web Platform Tests — Copyright © web-platform-tests
+`SelectorParserTest`, `SelectorMatchingTest` and `InvalidationReachTest` port cases from the Web Platform Tests — Copyright © web-platform-tests
 contributors, licensed BSD-3-Clause.
 
 ## Chromium — `TableColumns` (BSD-3-Clause)

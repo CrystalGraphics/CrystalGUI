@@ -194,20 +194,33 @@ assigned explicitly so it stays self-documented rather than at the mercy of a fu
 ### Selectors
 
 `style/selector/` — `SelectorParser` reads a `Selector`: `CompoundSelector`s of `SimpleSelector`s, with a `SelectorList`
-in the brackets of `:is()`, `:where()` and `:not()`. `SelectorMatcher` matches it, is never shared between threads, and
-writes nothing. `Specificity` is three counts, compared in order. A descendant combinator tries every ancestor that
-matches: the nearest may not satisfy a `>` to its left.
+in the brackets of `:is()`, `:where()` and `:not()`, or after `of`. `SelectorMatcher` matches it and writes nothing. It
+keeps the positions it counts, so it is never shared between threads, or used after the tree changes. `Specificity` is
+three counts, compared in order. A descendant combinator tries every ancestor that matches: the nearest may not satisfy
+a `>` to its left.
 
 **Read a Chromium file's own header before porting from it.** The selector parser and `css/invalidation/` are BSD, but
 `css_selector`, `selector_checker`, `rule_set` and `style_engine` are LGPL: their ideas only, never their code.
 
-**What a change re-matches below an element comes from `InvalidationSets`. Anything it misses leaves a stale style.** Adding or
-removing a class, or changing hover, press or focus, re-matches that element and only the descendants a rule could
-reach through the change (`InvalidationSets`, which each `StyleSheet` has one of). **A state is marked by itself, so
+**What a change re-matches comes from `InvalidationSets`. Anything it misses leaves a stale style.** Adding or
+removing a class, or changing hover, press or focus, re-matches that element and only what a rule could reach through
+the change, below it and among its siblings (`InvalidationSets`, which each `StyleSheet` has one of). A frozen element's
+siblings can be on screen, so they're marked even though it isn't. **A state is marked by itself, so
 mark every one a change moves**: focus is also `:focus-within`. Look types up with
 `typeKeys()`, never `tagName()`: a sheet's `text` is `crystalgui:text`. A subject with no key, as in `foo:hover *`,
 reaches everything, but only below a `foo`. `InvalidationReachTest` compares this with re-matching everything. Test
 it with `setHovered`, since `forceState` re-matches the whole subtree.
+
+**Children coming, going or moving go through `UINode.childMoved`.** Change the list any other way, and position and
+sibling rules keep old styles. It records the parent, and how many children at each end are as they were, so adding to
+the end of a list doesn't re-match its rows for `:nth-child()`.
+
+**Anything a selector reads that isn't an element's own type, id, classes, part or states, or those above it, has to be
+in `SharingTests`**, or elements take each other's styles. `StyleSharingTest` compares sharing on, off and on workers.
+Once anything is marked in the middle of a round, matches and positions kept before it are dropped (`treeChanged`).
+
+**Matching runs on workers, so keep what it reads on the element.** Never read a bound property there, as that can run
+anything: `:empty` reads what `setHasText` kept, and not the text.
 
 **Two pseudo-elements exist, and they are not the same kind of thing.** `::part(name)` selects a
 **real element** inside a shadow tree and contributes to that element's own cascade;
@@ -223,7 +236,7 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
 
-**Not supported:** `:has()`, `:nth-child`, attribute selectors, `~`/`+` sibling combinators, `@media`, `@import`. Adding any of the first four means extending `StyleEngine.ChainKey`, which style sharing reads to decide that two elements match alike.
+**Not supported:** `:has()`, attribute selectors, `@media`, `@import`. Either of the first two would have to be in `SharingTests`.
 
 `PseudoClasses` — `ENABLED`, `DISABLED`, `CHECKED`, `BLANK`, `INVALID`, `HOVER`, `ACTIVE`, `FOCUS` —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the

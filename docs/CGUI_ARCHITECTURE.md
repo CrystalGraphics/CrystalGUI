@@ -136,7 +136,7 @@ com.crystalgui.style           ElementStyle, StyleGroup, GeneralGroup, LayoutGro
                                PseudoClasses, StyleEngine, CssParsingUtil, CssAngle
   .sheet                       StyleSheet (+DEFAULT), StyleRule, DeclarationParser, StyleSheetRegistry
   .selector                    Selector, SelectorMatcher, Specificity
-  .invalidation                What each class and state in a selector can reach
+  .invalidation                What each class, state and position in a selector can reach
   .transition                  TransitionEngine, TransitionSpec, ActiveTransition, TransitionValue
   .property                    StyleProperty<T>, StylePropertyRegistry, StyleSlot, StyleValue, IValueInterpolator,
                                Shorthand, Shorthands, EdgeShorthand, PairShorthand

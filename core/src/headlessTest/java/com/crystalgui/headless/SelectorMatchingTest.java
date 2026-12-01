@@ -2,12 +2,16 @@ package com.crystalgui.headless;
 
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.selector.CompoundSelector;
+import com.crystalgui.style.selector.Nth;
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.SelectorMatcher;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -16,10 +20,12 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Combinators and brackets, against a matcher that tries every ancestor and shares no code with the engine's.
+ * Combinators, brackets and positions, against a matcher that tries every ancestor and sibling, and shares no code with
+ * the engine's.
  *
  * <p>{@link #anEntryInBracketsIsMatchedAsItsOwnSelector} follows web-platform-tests' {@code css/selectors/not-complex.html}
- * and {@code is-nested.html} (BSD-3-Clause).</p>
+ * and {@code is-nested.html}, and {@link #anElementWithNoParentIsItsOnlyChild} and {@link #onlyWhatMatchesIsCounted}
+ * follow {@code child-indexed-pseudo-class.html} and {@code nth-child-of-classname.html} (BSD-3-Clause).</p>
  */
 public class SelectorMatchingTest {
 
@@ -74,6 +80,157 @@ public class SelectorMatchingTest {
         assertTrue("outside the brackets, the title is still in the panel",
                 Selector.parse(".panel > :is(.board *)").matches(title));
         assertFalse("nothing could be read in them", Selector.parse(".title:is(:nonsense)").matches(title));
+    }
+
+    /** Small families, and one past the size at which a matcher keeps what it counts. */
+    @Test
+    public void everyPositionAndSiblingMatchesWhatTryingThemAllDoes() {
+        Random random = new Random(3);
+        int matched = 0;
+        for (int round = 0; round < 1500; round++) {
+            List<UIElement> all = new ArrayList<>();
+            family(random, round % 10 == 0 ? 40 : 4, 2, all);
+            SelectorMatcher matcher = new SelectorMatcher();
+            for (int i = 0; i < 4; i++) {
+                Selector selector = Selector.parse(siblingSelector(random, 1 + random.nextInt(4), 2));
+                for (int j = 0; j < 12; j++) {
+                    UIElement element = all.get(random.nextInt(all.size()));
+                    boolean expected = tryEvery(selector, selector.compounds().size() - 1, element);
+                    assertEquals(selector.toString(), expected, matcher.matches(selector, element));
+                    if (expected) matched++;
+                }
+                // Whether a sibling before it matches, which shared styles ask
+                UIElement element = all.get(random.nextInt(all.size()));
+                List<? extends Styleable> siblings = element.siblings();
+                int at = siblings.indexOf(element);
+                boolean any = false;
+                for (int j = 0; j < at; j++) any |= tryEvery(selector, selector.compounds().size() - 1, siblings.get(j));
+                assertEquals(any, matcher.follows(selector, false, element));
+                assertEquals(at > 0 && tryEvery(selector, selector.compounds().size() - 1, siblings.get(at - 1)),
+                        matcher.follows(selector, true, element));
+            }
+        }
+        assertTrue("the rounds matched too little to prove anything: " + matched, matched > 3000);
+    }
+
+    @Test
+    public void anElementWithNoParentIsItsOnlyChild() {
+        UIElement alone = new UIElement();
+        for (String matching : new String[]{":first-child", ":last-child", ":only-child", ":first-of-type", ":last-of-type",
+                ":only-of-type", ":nth-child(1)", ":nth-child(n)", ":nth-last-child(1)", ":nth-last-child(n)",
+                ":nth-of-type(1)", ":nth-of-type(n)", ":nth-last-of-type(1)", ":nth-last-of-type(n)"}) {
+            assertTrue(matching, Selector.parse(matching).matches(alone));
+        }
+        for (String not : new String[]{":nth-child(0)", ":nth-child(2)", ":nth-last-child(2)", ":nth-of-type(2)",
+                ":nth-last-of-type(2)", "* + *", "* ~ *"}) {
+            assertFalse(not, Selector.parse(not).matches(alone));
+        }
+    }
+
+    @Test
+    public void onlyWhatMatchesIsCounted() {
+        UIElement board = new UIElement();
+        String[] classes = {"webkit", null, null, "fast", null, null, "webkit", null, "webkit", null};
+        for (String each : classes) board.append(each == null ? new UIElement() : element(each));
+        chosen(board, ":nth-child(even of .webkit, .fast)", 3, 8);
+        chosen(board, ":nth-last-child(even of .webkit, .fast)", 0, 6);
+        chosen(board, ".webkit:nth-child(odd)", 0, 6, 8);
+        chosen(board, ":nth-child(-n + 2)", 0, 1);
+        chosen(board, ":nth-child(4n - 1)", 2, 6);
+    }
+
+    /** A UIText is empty only without words, and one element in another is enough for that one not to be. */
+    @Test
+    public void emptyMeansNoElementsAndNoText() {
+        Selector empty = Selector.parse(":empty");
+        UIElement panel = new UIElement();
+        assertTrue(empty.matches(panel));
+        UIText text = new UIText("");
+        panel.append(text);
+        assertFalse(empty.matches(panel));
+        assertTrue(empty.matches(text));
+        text.setText("Wolves");
+        assertFalse(empty.matches(text));
+        text.setText("");
+        assertTrue(empty.matches(text));
+        panel.remove(text);
+        assertTrue(empty.matches(panel));
+        UIElement host = new UIElement();
+        host.attachShadow().append(new UIElement());
+        assertTrue("what its shadow tree holds is not its contents", empty.matches(host));
+    }
+
+    @Test
+    public void whatIsAtTheTopOfAShadowTreeHasSiblings() {
+        UIElement host = new UIElement();
+        UIElement first = new UIElement();
+        UIElement second = new UIElement();
+        host.attachShadow().append(first, second);
+        host.append(new UIElement());
+        assertTrue(Selector.parse(":first-child + :last-child").matches(second));
+        assertFalse(Selector.parse(":only-child").matches(first));
+    }
+
+    /** Trying every sibling for each of these twelve would never finish. */
+    @Test(timeout = 5000)
+    public void aLongSiblingSelectorThatCannotMatchStopsEarly() {
+        UIElement parent = new UIElement();
+        UIElement last = null;
+        for (int i = 0; i < 40; i++) parent.append(last = element("a"));
+        StringBuilder css = new StringBuilder(".missing");
+        for (int i = 0; i < 12; i++) css.append(" ~ .a");
+        assertFalse(Selector.parse(css.toString()).matches(last));
+        assertFalse(Selector.parse(css.toString().replace(".missing ~", ".missing >")).matches(last));
+        assertFalse(Selector.parse(css.toString().replace(".missing ~", ".missing")).matches(last));
+    }
+
+    private static void chosen(UIElement parent, String selector, int... expected) {
+        List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < parent.childCount(); i++) {
+            if (Selector.parse(selector).matches(parent.children().get(i))) out.add(i);
+        }
+        List<Integer> wanted = new ArrayList<>();
+        for (int each : expected) wanted.add(each);
+        assertEquals(selector, wanted, out);
+    }
+
+    private static UIElement family(Random random, int most, int depth, List<UIElement> all) {
+        UIElement element = depth == 0 && random.nextBoolean() ? new UIText(random.nextBoolean() ? "" : "text") : new UIElement();
+        for (String each : CLASSES) if (random.nextInt(2) == 0) element.addClass(each);
+        all.add(element);
+        int children = depth == 0 ? 0 : depth == 2 ? most : random.nextInt(4);
+        for (int i = 0; i < children; i++) element.append(family(random, most, depth - 1, all));
+        return element;
+    }
+
+    private static String siblingSelector(Random random, int length, int nesting) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < length; i++) {
+            if (i > 0) out.append(new String[]{" ", " > ", " + ", " ~ ", " + ", " ~ "}[random.nextInt(6)]);
+            boolean named = random.nextInt(3) > 0;
+            if (named) out.append('.').append(CLASSES[random.nextInt(CLASSES.length)]);
+            if (named && random.nextInt(3) > 0) continue;
+            String list = nesting == 0 ? ".a" : siblingSelector(random, 1 + random.nextInt(2), nesting - 1);
+            out.append(switch (random.nextInt(nesting == 0 ? 7 : 11)) {
+                case 0 -> ":first-child";
+                case 1 -> ":last-of-type";
+                case 2 -> ":only-child";
+                case 3 -> ":nth-child(" + formula(random) + ")";
+                case 4 -> ":nth-last-of-type(" + formula(random) + ")";
+                case 5 -> ":empty";
+                case 6 -> ":only-of-type";
+                case 7 -> ":nth-child(" + formula(random) + " of " + list + ")";
+                case 8 -> ":nth-last-child(" + formula(random) + " of " + list + ", .b)";
+                case 9 -> ":not(" + list + ")";
+                default -> ":is(" + list + ", .c)";
+            });
+        }
+        return out.toString();
+    }
+
+    private static String formula(Random random) {
+        int offset = random.nextInt(7) - 3;
+        return (random.nextInt(5) - 2) + "n" + (offset < 0 ? offset : "+" + offset);
     }
 
     /** Trying every way to place these twelve containers among forty ancestors would never finish. */
@@ -131,12 +288,43 @@ public class SelectorMatchingTest {
         return out.append(')').toString();
     }
 
+    private static List<? extends Styleable> family(Styleable element) {
+        return element.getParent() == null ? List.of(element) : ((UIElement) element.getParent()).children();
+    }
+
+    private static boolean isAt(Nth nth, Styleable element, boolean fromEnd) {
+        List<Styleable> counted = new ArrayList<>();
+        for (Styleable each : family(element)) {
+            boolean counts = !nth.ofType() || each.tagName().equals(element.tagName());
+            if (nth.of() != null) {
+                boolean any = false;
+                for (Selector of : nth.of().selectors()) any |= tryEvery(of, of.compounds().size() - 1, each);
+                counts &= any;
+            }
+            if (counts) counted.add(each);
+        }
+        if (fromEnd) Collections.reverse(counted);
+        int position = counted.indexOf(element) + 1;
+        if (position == 0) return false;
+        for (int n = 0; n < 100; n++) {
+            if (nth.step() * n + nth.offset() == position) return true;
+        }
+        return false;
+    }
+
     private static boolean tryEvery(Selector selector, int index, Styleable element) {
         CompoundSelector compound = selector.compounds().get(index);
         for (SimpleSelector test : compound.simple()) {
             boolean passes;
             if (test.kind() == SimpleSelector.Kind.CLASS) {
                 passes = element.getClasses().contains(test.name());
+            } else if (test.kind() == SimpleSelector.Kind.EMPTY) {
+                passes = ((UIElement) element).children().isEmpty()
+                        && !(element instanceof UIText text && !text.getText().isEmpty());
+            } else if (test.kind() == SimpleSelector.Kind.NTH) {
+                Nth nth = test.nth();
+                passes = (nth.side() == Nth.Side.END || isAt(nth, element, false))
+                        && (nth.side() == Nth.Side.START || isAt(nth, element, true));
             } else {
                 boolean any = false;
                 for (Selector each : test.list().selectors()) any |= tryEvery(each, each.compounds().size() - 1, element);
@@ -148,6 +336,15 @@ public class SelectorMatchingTest {
         Styleable ancestor = element.getParent();
         if (selector.combinators().get(index - 1) == Selector.Combinator.CHILD) {
             return ancestor != null && tryEvery(selector, index - 1, ancestor);
+        }
+        if (selector.combinators().get(index - 1).isSibling()) {
+            List<? extends Styleable> siblings = family(element);
+            int at = siblings.indexOf(element);
+            int from = selector.combinators().get(index - 1) == Selector.Combinator.NEXT_SIBLING ? Math.max(0, at - 1) : 0;
+            for (int i = from; i < at; i++) {
+                if (tryEvery(selector, index - 1, siblings.get(i))) return true;
+            }
+            return false;
         }
         for (; ancestor != null; ancestor = ancestor.getParent()) {
             if (tryEvery(selector, index - 1, ancestor)) return true;

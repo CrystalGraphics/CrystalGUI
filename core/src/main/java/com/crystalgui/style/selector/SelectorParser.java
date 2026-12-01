@@ -4,9 +4,12 @@ import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Reads a {@link Selector} from {@link CssTokenizer}'s tokens.
@@ -77,15 +80,17 @@ final class SelectorParser {
 
     private Selector.Combinator combinator(int end) {
         boolean space = skipSpace(end);
-        if (isDelimiter(at, '+') || isDelimiter(at, '~')) throw wrong("'" + textOf(at) + "' isn't supported");
-        if (isDelimiter(at, '>')) {
-            at++;
-            skipSpace(end);
-            if (at == end) throw wrong("nothing follows '>'");
-            return Selector.Combinator.CHILD;
+        Selector.Combinator combinator = isDelimiter(at, '>') ? Selector.Combinator.CHILD
+                : isDelimiter(at, '+') ? Selector.Combinator.NEXT_SIBLING
+                : isDelimiter(at, '~') ? Selector.Combinator.SUBSEQUENT_SIBLING : null;
+        if (combinator == null) {
+            if (!space) throw unexpected();
+            return Selector.Combinator.DESCENDANT;
         }
-        if (!space) throw unexpected();
-        return Selector.Combinator.DESCENDANT;
+        String written = textOf(at++);
+        skipSpace(end);
+        if (at == end) throw wrong("nothing follows '" + written + "'");
+        return combinator;
     }
 
     /** Reads a comma-separated list. A {@code forgiving} one drops each selector that cannot be read. */
@@ -176,7 +181,7 @@ final class SelectorParser {
         if (types.get(at) == CssToken.IDENT) {
             String name = name(at++);
             if (element) throw unsupportedElement(name);
-            return pseudoClass(name);
+            return pseudoClass(name, afterPart || place == Place.BRACKETS_AFTER_PART);
         }
         String called = name(at).toLowerCase(Locale.ROOT);
         String name = called.substring(0, called.length() - 1);
@@ -189,11 +194,24 @@ final class SelectorParser {
         return out;
     }
 
-    private SimpleSelector pseudoClass(String name) {
+    private SimpleSelector pseudoClass(String name, boolean ofPart) {
+        SimpleSelector structural;
         switch (name.toLowerCase(Locale.ROOT)) {
-            case "is": case "where": case "not": case "state":
+            case "is": case "where": case "not": case "state": case "nth-child": case "nth-last-child":
+            case "nth-of-type": case "nth-last-of-type":
                 throw wrong("':" + name + "' needs brackets, with something in them");
-            default:
+            case "first-child": structural = first(name, Nth.Side.START, false); break;
+            case "last-child": structural = first(name, Nth.Side.END, false); break;
+            case "only-child": structural = first(name, Nth.Side.BOTH, false); break;
+            case "first-of-type": structural = first(name, Nth.Side.START, true); break;
+            case "last-of-type": structural = first(name, Nth.Side.END, true); break;
+            case "only-of-type": structural = first(name, Nth.Side.BOTH, true); break;
+            case "empty": structural = SimpleSelector.named(SimpleSelector.Kind.EMPTY, name); break;
+            default: structural = null;
+        }
+        if (structural != null) {
+            if (ofPart) throw notOfPart(name);
+            return structural;
         }
         PseudoClasses state;
         try {
@@ -201,12 +219,23 @@ final class SelectorParser {
         } catch (IllegalArgumentException unknown) {
             throw wrong("':" + name + "' isn't supported. A state of an element's own is ':state(" + name + ")'");
         }
-        return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null);
+        return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null);
+    }
+
+    private static SimpleSelector first(String name, Nth.Side side, boolean ofType) {
+        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(0, 1, side, ofType, null));
+    }
+
+    private static IllegalArgumentException notOfPart(String name) {
+        return wrong("':" + name + "' can't follow '::part()': a part's place in its tree is private");
     }
 
     private SimpleSelector function(String name, int from, int close, Place inside, int nesting) {
         SimpleSelector.Kind kind;
         switch (name) {
+            case "nth-child": case "nth-last-child": case "nth-of-type": case "nth-last-of-type":
+                if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
+                return nth(name, from, close, nesting);
             case "is": kind = SimpleSelector.Kind.IS; break;
             case "where": kind = SimpleSelector.Kind.WHERE; break;
             case "not": kind = SimpleSelector.Kind.NOT; break;
@@ -214,7 +243,48 @@ final class SelectorParser {
             default: throw wrong("':" + name + "()' isn't supported");
         }
         boolean forgiving = kind != SimpleSelector.Kind.NOT;
-        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1));
+        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1), null);
+    }
+
+    /** {@code An+B}: {@code 2n + 1}, {@code -n+3}, {@code 4}. A sign and what it is the sign of are never apart. */
+    private static final Pattern AN_PLUS_B =
+            Pattern.compile("([+-]?\\d*)n(?:\\s*([+-])\\s*(\\d+))?|([+-]?\\d+)", Pattern.CASE_INSENSITIVE);
+
+    private SimpleSelector nth(String name, int from, int close, int nesting) {
+        int of = from;
+        while (of < close && !(types.get(of) == CssToken.IDENT && textOf(of).equalsIgnoreCase("of"))) of++;
+        StringBuilder written = new StringBuilder();
+        for (int i = from; i < of; i++) written.append(textOf(i));
+        String formula = written.toString().trim().toLowerCase(Locale.ROOT);
+        boolean ofType = name.endsWith("of-type");
+        SelectorList list = null;
+        if (of < close) {
+            if (ofType) throw wrong("':" + name + "()' can't have 'of'. ':nth-child(2 of .done)' can");
+            list = list(of + 1, close, false, Place.BRACKETS, nesting + 1);
+        }
+        int step = 0;
+        int offset;
+        Matcher read = AN_PLUS_B.matcher(formula);
+        if (formula.equals("odd") || formula.equals("even")) {
+            step = 2;
+            offset = formula.equals("odd") ? 1 : 0;
+        } else if (!read.matches()) {
+            throw wrong("':" + name + "(" + formula + ")' needs a number, 'odd', 'even' or a pattern such as '3n + 1'");
+        } else if (read.group(4) != null) {
+            offset = number(read.group(4));
+        } else {
+            String times = read.group(1);
+            step = times.isEmpty() || times.equals("+") ? 1 : times.equals("-") ? -1 : number(times);
+            offset = read.group(3) == null ? 0 : number(read.group(2) + read.group(3));
+        }
+        Nth.Side side = name.startsWith("nth-last") ? Nth.Side.END : Nth.Side.START;
+        return new SimpleSelector(SimpleSelector.Kind.NTH, name, null, null, new Nth(step, offset, side, ofType, list));
+    }
+
+    /** As an int, or the nearest one. */
+    private static int number(String digits) {
+        BigInteger value = new BigInteger(digits.startsWith("+") ? digits.substring(1) : digits);
+        return value.max(BigInteger.valueOf(Integer.MIN_VALUE)).min(BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
     }
 
     private SimpleSelector pseudoElement(String name, int from, int close) {

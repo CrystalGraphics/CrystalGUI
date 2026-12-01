@@ -10,6 +10,7 @@ import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.invalidation.InvalidationSets;
 import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.SelectorMatcher;
+import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
@@ -36,8 +37,8 @@ import java.util.function.Consumer;
  * rightmost compound selector's id/class/type for fast per-element candidate lookup.
  *
  * <p>Supported syntax: {@code selector, selector { name: value; --name: value !important; }}, with id, class, type
- * and pseudo-class selectors, {@code :is()}, {@code :where()}, {@code :not()}, {@code :state()}, {@code ::part()},
- * {@code ::highlight()}, and descendant and child combinators. Not attribute selectors, sibling combinators or at-rules.
+ * and pseudo-class selectors, positions, {@code :is()}, {@code :where()}, {@code :not()}, {@code :state()},
+ * {@code ::part()}, {@code ::highlight()}, and all four combinators. Not attribute selectors or at-rules.
  *
  * <p>A sheet is read once and shared by every document: what a {@code var()} in it comes to is each element's own
  * business ({@link DeferredValue}).
@@ -88,10 +89,16 @@ public final class StyleSheet {
 
     /** What a change reaches through this sheet's selectors. */
     private final InvalidationSets invalidation = new InvalidationSets();
+    private final SharingTests sharingTests = new SharingTests();
 
     /** What each class and state in this sheet's selectors can reach below the element it changes on. */
     public InvalidationSets invalidation() {
         return invalidation;
+    }
+
+    /** What else has to agree for two elements to match this sheet's selectors alike. */
+    public SharingTests sharingTests() {
+        return sharingTests;
     }
 
     /** The text {@link #rules} were read from: what an editor's ranges are offsets into. */
@@ -245,6 +252,7 @@ public final class StyleSheet {
         else if (type != null) byType.computeIfAbsent(type, k -> new ArrayList<>()).add(rule);
         else universal.add(rule);
         invalidation.add(rule.selector());
+        sharingTests.add(rule.selector());
     }
 
     /**
@@ -359,6 +367,7 @@ public final class StyleSheet {
         universal.clear();
         // REBUILT WITH THE REST: a reload that added `:hover .__mark__` and not what it reaches would leave the mark stale.
         invalidation.clear();
+        sharingTests.clear();
         for (var rule : rules) index(rule);
         warming.set(false);
         revision++;

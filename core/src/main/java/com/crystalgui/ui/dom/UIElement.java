@@ -13,6 +13,7 @@ import com.crystalgui.style.LayoutGroup;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.invalidation.InvalidationReach;
 import com.crystalgui.style.invalidation.InvalidationSet;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.Styleable;
@@ -208,11 +209,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             UINode old = parent;
             TreeObserver<UIElement> before = observer;
             UIDocument oldDocument = document;
-            old.children.remove(this);
-            old.childRevision++;
+            int was = old.children.indexOf(this);
+            old.children.remove(was);
+            old.childMoved(this, was, false);
             int at = clampIndex(index, newParent.children.size());
             newParent.children.add(at, this);
-            newParent.childRevision++;
+            newParent.childMoved(this, at, true);
             parent = newParent;
             UIDocument newDocument = newParent.document();
             if (oldDocument != newDocument) {
@@ -301,9 +303,15 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         try {
             UIDocument doc = document;
             if (doc != null) doc.unindex(this);
+            String had = this.id;
             this.id = value;
             if (doc != null) doc.index(this);
             invalidateStyleMatch();
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                markBeside(engine, engine.reachOfId(had));
+                markBeside(engine, engine.reachOfId(value));
+            }
             m.observe(() -> TreeObserver.Dispatch.attributeChanged(observer, this));
         } finally {
             m.end();
@@ -562,6 +570,36 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Nullable
     public final Styleable getParent() {
         return parentElement();
+    }
+
+    /** Whether this is the engine's own, such as a resize handle: its parent has it as a child, and CSS does not. */
+    boolean ambient;
+
+    @Override
+    public final List<UIElement> siblings() {
+        return parent == null || ambient ? Collections.singletonList(this) : parent.countedChildren();
+    }
+
+    /** Whether it has text of its own. Kept, as workers read it and a text's own property can run other code. */
+    private boolean hasText;
+
+    @Override
+    public final boolean hasContents() {
+        return hasText || hasCountedChildren();
+    }
+
+    /**
+     * Says whether this element has text of its own, so that {@code :empty} knows. A class that draws text calls it
+     * whenever that changes:
+     *
+     * <pre>{@code
+     * title.changed.connect((from, to) -> setHasText(!to.isEmpty()));
+     * }</pre>
+     */
+    protected final void setHasText(boolean value) {
+        if (hasText == value) return;
+        hasText = value;
+        if (!hasCountedChildren()) contentsChanged();
     }
 
     /** The composed parent: what an inherited value comes from, which crosses into a shadow tree. */
@@ -954,10 +992,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * can see, and its state cannot have moved in a way anyone reads.</p>
      */
     public final void invalidateStyleMatch() {
-        if (frozen) return;
         StyleEngine engine = styleEngine();
         if (engine == null) return;
-        markSubtreeDirty(engine);
+        if (!frozen) markSubtreeDirty(engine);
+        markBeside(engine, engine.reachBeside(this));
     }
 
     /**
@@ -997,6 +1035,97 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     }
 
     /**
+     * {@code state} changed here: this re-matches, and so does what a rule reaches THROUGH it.
+     *
+     * <p><b>Not the subtree.</b> Hover changes as fast as the mouse moves, and focus-within flips on every ancestor of
+     * the focused element, so walking it all re-matched a thousand elements on crossing one panel. Only a rule that
+     * names the state above what it chooses can change something below: {@code InvalidationSets}.</p>
+     */
+    private void invalidateStateMatch(PseudoClasses state) {
+        StyleEngine engine = changedHere();
+        if (engine != null) markReach(engine, engine.reachOfState(state, this));
+    }
+
+    /** As {@link #invalidateStateMatch}, for {@code changed} going on or off this. */
+    private void invalidateClassMatch(String changed) {
+        StyleEngine engine = changedHere();
+        if (engine != null) markReach(engine, engine.reachOfClass(changed));
+    }
+
+    /** This became {@code :empty}, or stopped being. Nothing is marked when no rule asks. */
+    final void contentsChanged() {
+        StyleEngine engine = styleEngine();
+        if (engine == null || !engine.readsEmpty()) return;
+        changedHere();
+        markReach(engine, engine.reachOfEmpty(this));
+    }
+
+    /** Marks this and its exposed parts, unless it is frozen, and answers its engine; null when nothing styles it. */
+    @Nullable
+    private StyleEngine changedHere() {
+        StyleEngine engine = styleEngine();
+        if (engine == null || frozen) return engine;
+        engine.markDirty(this);
+        invalidateExposedParts(engine);
+        return engine;
+    }
+
+    /**
+     * Marks what a change on this reaches. Null is nothing, and then nothing is walked. Thawing matches everything
+     * below a frozen element, so nothing there is marked, but its siblings can be on screen.
+     */
+    private void markReach(StyleEngine engine, @Nullable InvalidationReach reach) {
+        if (reach == null) return;
+        if (!frozen) markBelow(engine, reach.below());
+        markBeside(engine, reach);
+    }
+
+    private void markBelow(StyleEngine engine, @Nullable InvalidationSet below) {
+        if (below == null) return;
+        for (UIElement child : children) {
+            if (!child.frozen) child.markReachable(engine, below);
+        }
+    }
+
+    /** Marks what {@code reach} has of this element's siblings, or leaves it to the next pass if it has no end. */
+    private void markBeside(StyleEngine engine, @Nullable InvalidationReach reach) {
+        if (reach == null || reach.span() == 0 || parent == null || ambient) return;
+        List<UIElement> siblings = parent.countedChildren();
+        int next = reach.span() == InvalidationReach.ALL ? 0 : siblings.indexOf(this) + 1;
+        if (reach.span() >= InvalidationReach.ALL_AFTER) {
+            engine.siblingsReached(parent, next, reach);
+            return;
+        }
+        int end = Math.min(siblings.size(), next + reach.span());
+        for (int i = next; i < end; i++) {
+            UIElement sibling = siblings.get(i);
+            sibling.markReached(engine, reach.siblings() != null && reach.siblings().reaches(sibling),
+                    reach.belowSiblings());
+        }
+    }
+
+    /** Marks this element, when {@code itself}, and what {@code below} reaches. */
+    final void markReached(StyleEngine engine, boolean itself, @Nullable InvalidationSet below) {
+        // A whole family can be on its way out when one of them changes
+        if (frozen || styleEngine() != engine) return;
+        if (itself) {
+            engine.markDirty(this);
+            invalidateExposedParts(engine);
+        }
+        markBelow(engine, below);
+    }
+
+    private void markReachable(StyleEngine engine, InvalidationSet reachable) {
+        if (document != null && reachable.reaches(this)) {
+            engine.markDirty(this);
+            invalidateExposedParts(engine);
+        }
+        for (UIElement child : children) {
+            if (!child.frozen) child.markReachable(engine, reachable);
+        }
+    }
+
+    /**
      * Re-matches this node's own shadow parts, because a {@code ::part} rule is indexed under the
      * <b>host</b>.
      *
@@ -1016,53 +1145,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * matches it. A nested shadow root ends the walk: reaching into one needs {@code exportparts},
      * which does not exist yet, so there is nothing there for an outer rule to match.</p>
      */
-    /**
-     * {@code state} changed here: this re-matches, and so does what a rule reaches THROUGH it.
-     *
-     * <p><b>Not the subtree.</b> Hover changes as fast as the mouse moves, and focus-within flips on every ancestor of
-     * the focused element, so walking it all re-matched a thousand elements on crossing one panel. Only a rule that
-     * names the state above what it chooses can change something below: {@code InvalidationSets}.</p>
-     */
-    private void invalidateStateMatch(PseudoClasses state) {
-        StyleEngine engine = changedHere();
-        if (engine != null) invalidateBelow(engine, engine.belowState(state, this));
-    }
-
-    /** As {@link #invalidateStateMatch}, for {@code changed} going on or off this. */
-    private void invalidateClassMatch(String changed) {
-        StyleEngine engine = changedHere();
-        if (engine != null) invalidateBelow(engine, engine.belowClass(changed));
-    }
-
-    /** Marks this and its exposed parts, and answers its engine; null when nothing is styling it. */
-    @Nullable
-    private StyleEngine changedHere() {
-        if (frozen) return null;
-        StyleEngine engine = styleEngine();
-        if (engine == null) return null;
-        if (document != null) engine.markDirty(this);
-        invalidateExposedParts(engine);
-        return engine;
-    }
-
-    /** Marks what {@code below} reaches. Null is nothing, and then nothing is walked. */
-    private void invalidateBelow(StyleEngine engine, @Nullable InvalidationSet below) {
-        if (below == null) return;
-        for (UIElement child : children) {
-            if (!child.frozen) child.markReachable(engine, below);
-        }
-    }
-
-    private void markReachable(StyleEngine engine, InvalidationSet reachable) {
-        if (document != null && reachable.reaches(this)) {
-            engine.markDirty(this);
-            invalidateExposedParts(engine);
-        }
-        for (UIElement child : children) {
-            if (!child.frozen) child.markReachable(engine, reachable);
-        }
-    }
-
     private void invalidateExposedParts(StyleEngine engine) {
         if (shadowRoot == null) return;
         markExposedParts(shadowRoot, engine);
@@ -1167,7 +1249,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             else next.remove(name);
             customStates = next.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(next);
             StyleEngine engine = changedHere();
-            if (engine != null) invalidateBelow(engine, engine.belowCustomState(name, this));
+            if (engine != null) markReach(engine, engine.reachOfCustomState(name, this));
         } finally {
             m.end();
         }

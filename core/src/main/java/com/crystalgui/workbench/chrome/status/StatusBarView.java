@@ -75,9 +75,7 @@ public class StatusBarView extends UIElement {
      * On the leading entry of each group, so the sheet can draw a divider before every entry <em>but</em>
      * that one.
      *
-     * <p>Carried as a class because the selector engine has no {@code :first-child} — {@code :nth-child}
-     * and the sibling combinators are deliberately unimplemented. A view that knows its own order is the
-     * substitute, and it is the same substitute internal-child classes already are for pseudo-elements.</p>
+     * <p>A class, set by the view as it lays its entries out.</p>
      */
     public static final String FIRST_CLASS = "__first__";
 

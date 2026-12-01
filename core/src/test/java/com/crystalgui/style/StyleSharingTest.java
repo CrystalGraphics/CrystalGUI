@@ -1,13 +1,22 @@
 package com.crystalgui.style;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+
+import org.junit.After;
 import org.junit.Test;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
 
 /**
  * Elements whose ancestor chains agree share one match in a drain; any difference a selector can see keeps them
@@ -33,6 +42,88 @@ public class StyleSharingTest extends UiDocumentTestBase {
         inner.append(leaf);
         under.append(top);
         return leaf;
+    }
+
+    @After
+    public void restore() {
+        StyleEngine.setSharing(true);
+        StyleEngine.setParallelMin(64);
+    }
+
+    /** What sharing has to ask besides an element's own fields: positions, siblings, states of its own and contents. */
+    @Test
+    public void sharedStylesAreTheOnesEachElementWouldHave() {
+        Random random = new Random(21);
+        int reds = 0;
+        for (int round = 0; round < 400; round++) {
+            StringBuilder css = new StringBuilder();
+            for (int i = 0; i < 4; i++) {
+                css.append(selector(random, 2)).append(" { background-color: #")
+                        .append(String.format("%06x", 1 + random.nextInt(0xFFFFFE))).append("; }\n");
+            }
+            long seed = random.nextLong();
+            StyleEngine.setSharing(false);
+            List<Integer> alone = styled(css.toString(), seed, round % 8 == 0 ? 40 : 4);
+            StyleEngine.setSharing(true);
+            StyleEngine.setParallelMin(0);
+            assertEquals("round " + round + "\n" + css, alone, styled(css.toString(), seed, round % 8 == 0 ? 40 : 4));
+            StyleEngine.setParallelMin(1);
+            assertEquals("on workers, round " + round + "\n" + css, alone,
+                    styled(css.toString(), seed, round % 8 == 0 ? 40 : 4));
+            if (new HashSet<>(alone).size() > 1) reds++;
+        }
+        assertTrue("too few rounds styled anything to prove much: " + reds, reds > 100);
+    }
+
+    private static List<Integer> styled(String css, long seed, int most) {
+        List<UIElement> all = new ArrayList<>();
+        UIDocument document = new UIDocument();
+        document.styles().addStylesheet(StyleSheet.parse(css));
+        document.append(family(new Random(seed), most, 3, all));
+        document.calculateStyle(0f);
+        List<Integer> out = new ArrayList<>();
+        for (UIElement each : all) out.add(each.computedStyle().get(StylePropertyRegistry.BACKGROUND_COLOR));
+        return out;
+    }
+
+    private static final class Stated extends UIElement {
+        Stated(boolean on) {
+            setState("on", on);
+        }
+    }
+
+    /** Few classes, so that many of them are alike but for where they are. */
+    private static UIElement family(Random random, int most, int depth, List<UIElement> all) {
+        UIElement element = depth == 0 && random.nextBoolean() ? new UIText(random.nextBoolean() ? "" : "text")
+                : new Stated(random.nextInt(4) == 0);
+        if (random.nextInt(3) == 0) element.addClass("a");
+        if (random.nextInt(3) == 0) element.addClass("b");
+        all.add(element);
+        int children = depth == 0 ? 0 : depth == 2 ? most : 1 + random.nextInt(3);
+        for (int i = 0; i < children; i++) element.append(family(random, most, depth - 1, all));
+        return element;
+    }
+
+    private static String selector(Random random, int nesting) {
+        StringBuilder out = new StringBuilder();
+        int length = 1 + random.nextInt(3);
+        for (int i = 0; i < length; i++) {
+            if (i > 0) out.append(new String[]{" ", " > ", " + ", " ~ "}[random.nextInt(4)]);
+            if (random.nextBoolean()) out.append(random.nextBoolean() ? ".a" : ".b");
+            String list = nesting == 0 ? ".a" : selector(random, nesting - 1);
+            out.append(switch (random.nextInt(9)) {
+                case 0 -> ":first-child";
+                case 1 -> ":nth-child(odd)";
+                case 2 -> ":nth-last-of-type(2)";
+                case 3 -> ":empty";
+                case 4 -> ":state(on)";
+                case 5 -> ":nth-child(even of " + list + ")";
+                case 6 -> ":not(" + list + ")";
+                case 7 -> ":is(" + list + ", .b)";
+                default -> ":only-child";
+            });
+        }
+        return out.toString();
     }
 
     @Test
