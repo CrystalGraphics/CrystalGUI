@@ -9,18 +9,64 @@ kind: lesson
 
 ## What is CSS?
 
-**CSS stands for Cascading Style Sheets.** That name won't mean much yet, so let's leave it for a moment and picture a
-house instead.
+Open your inventory in Minecraft, and you're looking at a **UI**, which is short for *user interface*. A UI is what
+players read and click, such as text, buttons and menus. **CrystalGUI** lets your mod have UIs of its own, and **CSS is
+how you choose what they look like**, including their colours and sizes.
+
+**CSS stands for Cascading Style Sheets.** That name won't mean much yet, so let's leave it for a moment and see how a
+UI is made.
+
+### The two halves of a UI
+
+Imagine a small UI that offers players a quest. It has some text that says what to do, and a button for accepting the
+quest. Like every UI you'll make, it has two halves:
+
+1. **What's in it, and what it does.** It has text and a button, and you decide what happens when a player presses the
+   button.
+2. **What it looks like.** The text could be white or gold. The button could be wide or narrow, and on the left or the
+   right.
+
+Your mod is written in **Java**, so that's where you make the first half. Here's how you'd make some text and a button,
+then put them together. You don't need to copy this code, because it's only here to show you what a UI looks like in
+Java:
+
+```java
+UIText title = new UIText("Feed the wolves");        // a piece of text
+Button accept = new Button("Accept");                // a button
+
+UIElement panel = new UIElement();                   // an empty panel
+panel.append(title, accept);                         // put the text and the button inside it
+```
+
+**In code, a UI is made of elements.** A piece of text is an element, and so is a button. A **panel** is an element too.
+It's a rectangle that holds other elements. Java makes each element with `new`, then `append(...)` puts the text and the
+button inside the panel:
+
+```text
+panel
+├─ title     Feed the wolves
+└─ accept    the Accept button
+```
+
+Java can also say what happens when a player presses the button, but we've left that out to keep the code short.
+
+Now read the Java again. **What colour is the text? How wide is the button? Is the panel in the middle, or in a
+corner?** The Java doesn't say. Those questions are all about the second half: what your UI looks like. **That's what
+CSS is for.** You write your CSS in its own file, so you can change what your UI looks like without changing its Java.
+When the game runs, CrystalGUI puts both halves together.
+
+### Picture a house
+
+You can think of those two halves as two jobs on the same house.
 
 **Java builds the rooms, puts in the doors and brings in the furniture.** It also decides what happens when someone
 opens a door. **CSS paints the walls, chooses how big the furniture is, and decides where each piece goes.** Change the
 CSS, and the same house can look completely different.
 
-A window in your mod works the same way, but instead of doors and furniture, it has **elements**. A piece of text is an
-element, and so is a button. A **panel** is an element too. It's a rectangle that holds other elements.
-
-**Java makes the elements**, and decides what happens when a player presses a button. **CSS chooses each element's
-colours, size and position.** Here's a panel that offers players a quest, before and after CSS decorates it:
+Your UI works the same way, but it has elements instead of doors and furniture. **Java makes the elements**, and
+decides what happens when a player presses a button. **CSS chooses each element's colours, size and position.** Here's
+the quest panel you'll make, before and after CSS decorates it. It's in a window, and has more elements than our small
+example:
 
 <!-- remake: python tools/studio/studio.py take css/introduction -->
 
