@@ -782,9 +782,9 @@ This time, don't add a line. Change the value of the panel's `margin` from `24px
 }
 ```
 
-`auto` is short for *automatic*. The page fills the window, so there's empty space around the panel. `margin: auto`
-shares that space out, like four springs pushing on the panel's sides. The left and right springs push equally, so the
-panel stops halfway across. The top and bottom springs push equally too, so it stops halfway down.
+The page fills the window, so there's empty space around the panel. `margin: auto` shares that space out, like four
+springs pushing on the panel's sides. The left and right springs push equally, so the panel stops halfway across. The
+top and bottom springs push equally too, so it stops halfway down.
 
 **You should see:** the panel in the middle of the window, below the title bar. Make the window bigger, and the panel
 moves to stay in the middle.
