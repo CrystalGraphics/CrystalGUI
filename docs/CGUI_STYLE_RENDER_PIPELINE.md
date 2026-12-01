@@ -124,14 +124,38 @@ What `::part()` cannot express:
 | `dropdown::part(menu) menuitem` | nothing descends from a part |
 | `colorselector .__channel-row__ slider::part(thumb)` | a nested widget's part is in its own shadow tree |
 
-A sheet scoped to the composite's shadow root (below) answers these; `exportparts` does not exist. A `::part` rule
+A sheet on the composite's shadow root (below) answers these; `exportparts` does not exist. A `::part` rule
 that matches nothing fails silently.
 
-### `@scope` — a sheet that only applies inside one subtree
+### Scopes — a sheet, or some of its rules, that only apply inside one subtree
 
 `StyleEngine.addStylesheet(sheet, root)`: only nodes at or under `root` match, and `StyleSlot.proximity` ranks
 between specificity and source order. **Many roots sharing sheets take a `ScopeGroup`**: every install re-matches
 the window.
+
+**`@scope (start) to (end) { ... }`** does the same from CSS, for its own rules. Each root is an element `start`
+chooses; the scope stops at, and leaves out, anything `end` chooses. A selector in it is read from the root
+(`> .title` is its child, `.title` anything inside), and the nearest root wins after specificity. With no `start`,
+the root is what Java installed the sheet for. A bad `start` or `end` drops the whole block, with a warning.
+
+```css
+@scope (.card) to (.card-content) { .title { color: gold; } }
+@scope (.card) { :scope { border-color: gold; } > .title { font-size: 12; } }
+```
+
+**`:scope`** is the root inside `@scope`; elsewhere it is what Java installed the sheet for (`:root` with none), the
+element a `querySelector` starts from, and nothing in a sheet on a shadow root.
+
+### Shadow trees — `:host`, `::slotted()`, and which tree wins
+
+A sheet on a shadow root (`addStylesheet(sheet, host.shadowRoot())`, as a template's are) chooses only what is in that
+tree. **`:host`** and **`:host(.open)`** choose its host, which is above the tree's top: `:host(.open) .menu` works,
+and nothing else chooses the host. **`::slotted(.title)`** chooses what the host's children put in a slot,
+`slot.wide::slotted(*)` only in that slot. Both take one compound.
+
+**The tree is compared before specificity**, as in browsers: a rule from further out wins, so an app's `::part()`
+beats the template's own rules however specific. **For `!important` it is the other way round.** What Java sets is in
+the element's own tree, so a widget's `IMPORTANT` styles beat an app's `::part()` rules, `!important` or not.
 
 ```java
 ScopeGroup cards = new ScopeGroup();

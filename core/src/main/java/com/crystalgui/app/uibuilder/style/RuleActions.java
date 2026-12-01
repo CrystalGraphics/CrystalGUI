@@ -127,7 +127,7 @@ public final class RuleActions {
 
     private static boolean hasRule(CssSourceModel model, String selector) {
         for (CssSourceModel.Rule rule : model.rules()) {
-            if (model.textOf(rule.selectorsRange()).trim().equals(selector)) return true;
+            if (!rule.scoped() && model.textOf(rule.selectorsRange()).trim().equals(selector)) return true;
         }
         return false;
     }

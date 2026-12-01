@@ -15,7 +15,8 @@ import java.util.Set;
  * menu at its closed opacity.</p>
  *
  * @param simple        the tests before any pseudo-element
- * @param pseudoElement {@code ::part()} or {@code ::highlight()}; only a selector's last compound can have one
+ * @param pseudoElement {@code ::part()}, {@code ::slotted()} or {@code ::highlight()}; only a selector's last compound
+ *                      can have one
  * @param after         the tests after {@code ::part()}, for the part itself
  */
 public record CompoundSelector(List<SimpleSelector> simple, @Nullable SimpleSelector pseudoElement,
@@ -54,6 +55,33 @@ public record CompoundSelector(List<SimpleSelector> simple, @Nullable SimpleSele
             if (!any.isEmpty()) return any;
         }
         return Collections.emptySet();
+    }
+
+    /**
+     * Whether it could choose a shadow host from inside that host's own tree, where nothing but {@code :host} does, and
+     * {@code :scope} when the host is the scope's root. Neither can be beside anything else but {@code :is()} and
+     * {@code :where()} of the same, and {@code :not()}.
+     */
+    public boolean canBeHost() {
+        boolean named = false;
+        for (SimpleSelector test : simple) {
+            switch (test.kind()) {
+                case HOST, SCOPE -> named = true;
+                case IS, WHERE -> {
+                    boolean any = false;
+                    for (Selector each : test.list().selectors()) {
+                        any |= each.compounds().size() == 1 && each.subject().canBeHost();
+                    }
+                    if (!any) return false;
+                    named = true;
+                }
+                case NOT -> { }
+                default -> {
+                    return false;
+                }
+            }
+        }
+        return named;
     }
 
     /** As {@link Specificity} counts it. */

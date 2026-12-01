@@ -66,9 +66,11 @@ public final class CssSourceModel {
      * @param sourceOrder what {@code StyleSheet.parse} numbers this rule, or <b>-1</b> when it has no selector or no
      *                    declaration. Every {@code StyleRule} carries this number, so it is how a matched rule is
      *                    traced back to its text.
+     * @param scoped      whether it is in an {@code @scope}. Its selector alone does not say what it is for, so never
+     *                    match one by its text.
      */
     public record Rule(int sourceOrder, TextRange range, TextRange selectorsRange, TextRange bodyRange,
-                       List<Selector> selectors, List<Declaration> declarations) {
+                       List<Selector> selectors, List<Declaration> declarations, boolean scoped) {
     }
 
     /**
@@ -89,7 +91,7 @@ public final class CssSourceModel {
 
         List<Rule> rules = new ArrayList<>();
         for (CssSyntax.Rule rule : CssSyntax.rules(source)) {
-            if (rule.atRule() != null) continue;
+            if (rule.atRule() != null || rule.isStray()) continue;
             List<Selector> selectors = new ArrayList<>();
             for (CssSyntax.Selector each : rule.selectors()) {
                 TextRange range = TextRange.of(each.start(), each.end());
@@ -107,7 +109,8 @@ public final class CssSourceModel {
             TextRange selectorList = selectors.isEmpty() ? whole
                     : TextRange.of(rule.start(), selectors.get(selectors.size() - 1).range().end());
             TextRange body = range(rule.bodyStart(), rule.bodyEnd());
-            rules.add(new Rule(rule.order(), whole, selectorList, body == null ? whole : body, selectors, declarations));
+            rules.add(new Rule(rule.order(), whole, selectorList, body == null ? whole : body, selectors, declarations,
+                    rule.scope() != null));
         }
         return new CssSourceModel(source, rules, comments);
     }

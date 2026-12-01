@@ -799,7 +799,7 @@ public final class StyleFields implements Declarations {
     private CssSourceModel.Rule ruleOf(CssSourceModel model) {
         if (target.ruleOrder() >= 0) return model.ruleAt(target.ruleOrder());
         for (CssSourceModel.Rule rule : model.rules()) {
-            if (model.textOf(rule.selectorsRange()).trim().equals(target.selector())) return rule;
+            if (!rule.scoped() && model.textOf(rule.selectorsRange()).trim().equals(target.selector())) return rule;
         }
         return null;
     }

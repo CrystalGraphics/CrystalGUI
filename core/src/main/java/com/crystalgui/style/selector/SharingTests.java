@@ -14,12 +14,13 @@ import java.util.Set;
 
 /**
  * The tests in some selectors that an element's own type, id, classes and states cannot decide, nor those of what is
- * above it: positions, {@code :empty} and the siblings before it. Two elements that agree on all of those and on
+ * above it: positions, {@code :empty} and the siblings before it, and those of what its slots and hosts are asked. A
+ * test with {@code :scope} in it has an answer for each scope the element can be in. Two elements that agree on all of those and on
  * {@link #answers} match the same selectors, so they can share one match.
  *
  * <pre>{@code
  * SharingTests tests = new SharingTests();
- * tests.add(Selector.parse(".row:nth-child(odd)"));
+ * tests.add(Selector.parse(".row:nth-child(odd)"), null);
  * tests.answers(matcher, firstRow).equals(tests.answers(matcher, thirdRow));   // true
  * tests.answers(matcher, panel);                                               // null: it is no .row, so none is asked
  * }</pre>
@@ -40,7 +41,7 @@ public final class SharingTests {
     private record Asked(Test test, Set<String> keys) {
     }
 
-    private record Numbered(int number, Test test) {
+    private record Numbered(int number, Test test, boolean scoped) {
     }
 
     private final Set<Asked> all = new LinkedHashSet<>();
@@ -48,8 +49,20 @@ public final class SharingTests {
     private final Map<String, List<Numbered>> byKey = new HashMap<>();
     private final List<Numbered> ofAny = new ArrayList<>();
 
-    public void add(Selector selector) {
+    /** Adds what {@code selector} and the {@code @scope}s it is in ask. */
+    public void add(Selector selector, @Nullable ScopeRule scope) {
         collect(selector, Collections.emptySet());
+        if (selector.pseudoElement() != null) collect(selector.pseudoElement().list());
+        for (ScopeRule at = scope; at != null; at = at.outer()) {
+            collect(at.start());
+            collect(at.limits());
+        }
+    }
+
+    /** Adds a list that is about another element than the one it is written for, whose keys say nothing of it. */
+    private void collect(@Nullable SelectorList list) {
+        if (list == null) return;
+        for (Selector each : list.selectors()) collect(each, Collections.emptySet());
     }
 
     public void addAll(SharingTests other) {
@@ -74,16 +87,36 @@ public final class SharingTests {
     }
 
     @Nullable
-    private static BitSet ask(@Nullable List<Numbered> tests, SelectorMatcher matcher, Styleable element,
-                              @Nullable BitSet passed) {
+    private BitSet ask(@Nullable List<Numbered> tests, SelectorMatcher matcher, Styleable element,
+                       @Nullable BitSet passed) {
         if (tests == null) return passed;
         for (int i = 0; i < tests.size(); i++) {
             Numbered each = tests.get(i);
-            if (!each.test().passes(matcher, element)) continue;
-            if (passed == null) passed = new BitSet();
-            passed.set(each.number());
+            if (each.scoped()) {
+                passed = askInEveryScope(each, matcher, element, passed);
+            } else if (each.test().passes(matcher, element)) {
+                passed = set(passed, each.number());
+            }
         }
         return passed;
+    }
+
+    /** One answer for no scope at all, then one for each element up from this one, numbered from the top. */
+    @Nullable
+    private BitSet askInEveryScope(Numbered each, SelectorMatcher matcher, Styleable element, @Nullable BitSet passed) {
+        List<SelectorMatcher.Root> up = matcher.rootsFrom(element, false);
+        for (int i = 0; i <= up.size(); i++) {
+            SelectorMatcher.Root had = matcher.setScope(i == 0 ? SelectorMatcher.Root.NONE : up.get(up.size() - i));
+            if (each.test().passes(matcher, element)) passed = set(passed, each.number() + i * numbered.size());
+            matcher.setScope(had);
+        }
+        return passed;
+    }
+
+    private static BitSet set(@Nullable BitSet passed, int bit) {
+        BitSet out = passed == null ? new BitSet() : passed;
+        out.set(bit);
+        return out;
     }
 
     private void collect(Selector selector, Set<String> outer) {
@@ -99,6 +132,7 @@ public final class SharingTests {
                     case IS, WHERE, NOT -> {
                         for (Selector each : test.list().selectors()) collect(each, keys);
                     }
+                    case HOST -> collect(test.list());
                     default -> { }
                 }
             }
@@ -114,7 +148,8 @@ public final class SharingTests {
 
     private void add(Test test, Set<String> keys) {
         if (!all.add(new Asked(test, keys))) return;
-        Numbered each = numbered.computeIfAbsent(test, k -> new Numbered(numbered.size(), k));
+        Numbered each = numbered.computeIfAbsent(test, k -> new Numbered(numbered.size(), k,
+                k.simple() != null ? k.simple().namesScope() : k.before().namesScope()));
         if (keys.isEmpty()) ofAny.add(each);
         for (String key : keys) byKey.computeIfAbsent(key, k -> new ArrayList<>()).add(each);
     }

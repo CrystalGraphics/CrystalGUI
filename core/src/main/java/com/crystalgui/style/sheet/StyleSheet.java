@@ -8,7 +8,10 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.invalidation.InvalidationSets;
+import com.crystalgui.style.selector.CompoundSelector;
+import com.crystalgui.style.selector.ScopeRule;
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.SelectorList;
 import com.crystalgui.style.selector.SelectorMatcher;
 import com.crystalgui.style.selector.SharingTests;
 import com.crystalgui.style.selector.SimpleSelector;
@@ -27,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
+import java.util.Optional;
 import java.util.StringJoiner;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -38,7 +42,8 @@ import java.util.function.Consumer;
  *
  * <p>Supported syntax: {@code selector, selector { name: value; --name: value !important; }}, with id, class, type
  * and pseudo-class selectors, positions, {@code :is()}, {@code :where()}, {@code :not()}, {@code :state()},
- * {@code ::part()}, {@code ::highlight()}, and all four combinators. Not attribute selectors or at-rules.
+ * {@code :host}, {@code ::part()}, {@code ::slotted()}, {@code ::highlight()}, all four combinators, and {@code @scope}.
+ * Not attribute selectors, or other at-rules.
  *
  * <p>A sheet is read once and shared by every document: what a {@code var()} in it comes to is each element's own
  * business ({@link DeferredValue}).
@@ -82,16 +87,69 @@ public final class StyleSheet {
      */
     @Getter
     private final StyleOrigin origin;
-    private final Map<String, List<StyleRule>> byId = new HashMap<>();
-    private final Map<String, List<StyleRule>> byClass = new HashMap<>();
-    private final Map<String, List<StyleRule>> byType = new HashMap<>();
-    private final List<StyleRule> universal = new ArrayList<>();
+    /** By what chooses the element they are for, or the host of the part they are for. */
+    private final Buckets ordinary = new Buckets();
+    /** By what is in {@code ::slotted()}: what is before it is the slot, and not the element. */
+    private final Buckets slotted = new Buckets();
+    /** Those that can be for a host, from a sheet on its shadow tree. One can be in {@link #ordinary} too. */
+    private final List<StyleRule> ofHost = new ArrayList<>();
+
+    /** Rules, by an id, class or type of the compound that chooses an element. */
+    private static final class Buckets {
+        private final Map<String, List<StyleRule>> byId = new HashMap<>();
+        private final Map<String, List<StyleRule>> byClass = new HashMap<>();
+        private final Map<String, List<StyleRule>> byType = new HashMap<>();
+        private final List<StyleRule> universal = new ArrayList<>();
+        private boolean empty = true;
+
+        void add(StyleRule rule, List<SimpleSelector> tests) {
+            empty = false;
+            String id = null;
+            String cls = null;
+            String type = null;
+            for (SimpleSelector each : tests) {
+                switch (each.kind()) {
+                    case ID -> id = each.name();
+                    case CLASS -> { if (cls == null) cls = each.name(); }
+                    case TYPE -> type = each.name();
+                    default -> { }
+                }
+            }
+            // ONE BUCKET PER RULE, Blink's: an element the rule matches carries every key of its compound, so any one
+            // of them finds it, and a rule in one bucket needs no de-duplication per lookup.
+            if (id != null) byId.computeIfAbsent(id, k -> new ArrayList<>()).add(rule);
+            else if (cls != null) byClass.computeIfAbsent(cls, k -> new ArrayList<>()).add(rule);
+            else if (type != null) byType.computeIfAbsent(type, k -> new ArrayList<>()).add(rule);
+            else universal.add(rule);
+        }
+
+        List<StyleRule> candidatesFor(Styleable element) {
+            // NO DE-DUPLICATION: a rule is in exactly one bucket, and an element asks each of its buckets once.
+            List<StyleRule> candidates = new ArrayList<>(universal);
+            if (!element.getId().isEmpty()) addAll(candidates, byId.get(element.getId()));
+            for (String cls : element.getClasses()) addAll(candidates, byClass.get(cls));
+            for (String type : element.typeKeys()) addAll(candidates, byType.get(type));
+            return candidates;
+        }
+
+        private static void addAll(List<StyleRule> into, @Nullable List<StyleRule> bucket) {
+            if (bucket != null) into.addAll(bucket);
+        }
+
+        void clear() {
+            byId.clear();
+            byClass.clear();
+            byType.clear();
+            universal.clear();
+            empty = true;
+        }
+    }
 
     /** What a change reaches through this sheet's selectors. */
     private final InvalidationSets invalidation = new InvalidationSets();
     private final SharingTests sharingTests = new SharingTests();
 
-    /** What each class and state in this sheet's selectors can reach below the element it changes on. */
+    /** What a change to anything in this sheet's selectors can reach. */
     public InvalidationSets invalidation() {
         return invalidation;
     }
@@ -177,7 +235,8 @@ public final class StyleSheet {
     }
 
     private static boolean holdsThemeVariables(CssSyntax.Rule rule) {
-        if (rule.selectors().isEmpty()) return false;
+        // In an @scope, a rule for :root or anything else is an ordinary one
+        if (rule.selectors().isEmpty() || rule.scope() != null) return false;
         for (CssSyntax.Selector selector : rule.selectors()) {
             String text = selector.text();
             if (!text.equals("theme") && !text.equals("scheme") && !text.equals(":root")) return false;
@@ -187,22 +246,35 @@ public final class StyleSheet {
 
     private static List<StyleRule> rulesOf(Source source, boolean theme) {
         List<StyleRule> out = new ArrayList<>();
+        Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
         for (CssSyntax.Rule rule : CssSyntax.rules(source.text())) {
-            if (rule.order() < 0 && rule.atRule() == null) continue;
+            if (rule.order() < 0 && rule.atRule() == null && !rule.isStray()) continue;
             for (; counted < rule.start(); counted++) {
                 if (source.text().charAt(counted) == '\n') line++;
             }
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
-                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: at-rules are not supported",
-                        at.sheet(), at.line(), rule.atRule());
+                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the only at-rule that's"
+                        + " supported is '@scope'", at.sheet(), at.line(), rule.atRule());
+                continue;
+            }
+            if (rule.isStray()) {
+                String text = source.text().substring(rule.start(), rule.end()).trim();
+                SourcePlace at = source.place(line, text);
+                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}': it has no selector. For the scope's root, put it in"
+                        + " ':scope { ... }'", at.sheet(), at.line(), text);
                 continue;
             }
             StringJoiner written = new StringJoiner(", ");
             for (CssSyntax.Selector selector : rule.selectors()) written.add(selector.text());
             SourcePlace place = source.place(line, written.toString());
+            ScopeRule scope = null;
+            if (rule.scope() != null) {
+                scope = scopeOf(rule.scope(), scopes, place).orElse(null);
+                if (scope == null) continue;
+            }
 
             List<StyleRule.Declaration> declarations = new ArrayList<>();
             List<StyleRule.Variable> variables = new ArrayList<>();
@@ -220,7 +292,9 @@ public final class StyleSheet {
                 // A BAD SELECTOR INVALIDATES ITSELF, NEVER THE SHEET: one :focus-within used to take six
                 // unrelated panels down with it.
                 try {
-                    out.add(new StyleRule(Selector.parse(selector.text()), declarations, variables, rule.order(), place));
+                    Selector read = scope == null ? Selector.parse(selector.text())
+                            : Selector.parseScoped(selector.text());
+                    out.add(new StyleRule(read, declarations, variables, rule.order(), place, scope));
                 } catch (IllegalArgumentException unparseable) {
                     CrystalGuiCore.LOGGER.warn("{}:{} Dropping the rule for '{}': {}", place.sheet(), place.line(),
                             selector.text(), unparseable.getMessage());
@@ -230,29 +304,44 @@ public final class StyleSheet {
         return out;
     }
 
-    private void index(StyleRule rule) {
-        String id = null;
-        String cls = null;
-        String type = null;
-        // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
-        // `::part(pre-icon).__completion-icon__` the class is the part's, and a rule filed under it was never found, so
-        // an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a key of the host.
-        for (SimpleSelector each : rule.selector().subject().simple()) {
-            switch (each.kind()) {
-                case ID -> id = each.name();
-                case CLASS -> { if (cls == null) cls = each.name(); }
-                case TYPE -> type = each.name();
-                default -> { }
+    /** What {@code scope} says, or nothing when it or one around it can't be read, said once for each. */
+    private static Optional<ScopeRule> scopeOf(CssSyntax.Scope scope, Map<CssSyntax.Scope, Optional<ScopeRule>> known,
+                                               SourcePlace firstRule) {
+        Optional<ScopeRule> read = known.get(scope);
+        if (read != null) return read;
+        read = Optional.empty();
+        Optional<ScopeRule> outer = scope.outer() == null ? null : scopeOf(scope.outer(), known, firstRule);
+        if (outer == null || outer.isPresent()) {
+            try {
+                if (!scope.valid()) throw new IllegalArgumentException("only '(start)' and 'to (end)' can follow it");
+                // Nothing that can't be read is left out of either: a scope with fewer limits would reach further
+                read = Optional.of(new ScopeRule(outer == null ? null : outer.get(),
+                        scope.start() == null ? null : SelectorList.parse(scope.start(), outer != null),
+                        scope.limits() == null ? null : SelectorList.parse(scope.limits(), true)));
+            } catch (IllegalArgumentException unreadable) {
+                CrystalGuiCore.LOGGER.warn("{}:{} Dropping the '@scope' around '{}', and everything in it: {}",
+                        firstRule.sheet(), firstRule.line(), firstRule.selectors(), unreadable.getMessage());
             }
         }
-        // ONE BUCKET PER RULE, Blink's: an element the rule matches carries every key of its compound, so any one of
-        // them finds it, and a rule in one bucket needs no de-duplication per lookup.
-        if (id != null) byId.computeIfAbsent(id, k -> new ArrayList<>()).add(rule);
-        else if (cls != null) byClass.computeIfAbsent(cls, k -> new ArrayList<>()).add(rule);
-        else if (type != null) byType.computeIfAbsent(type, k -> new ArrayList<>()).add(rule);
-        else universal.add(rule);
-        invalidation.add(rule.selector());
-        sharingTests.add(rule.selector());
+        known.put(scope, read);
+        return read;
+    }
+
+    private void index(StyleRule rule) {
+        CompoundSelector subject = rule.selector().subject();
+        SimpleSelector pseudo = subject.pseudoElement();
+        if (pseudo != null && pseudo.kind() == SimpleSelector.Kind.SLOTTED) {
+            slotted.add(rule, pseudo.list().selectors().get(0).subject().simple());
+        } else {
+            // BEFORE THE PSEUDO-ELEMENT ONLY: a ::part() rule is looked up with its HOST's keys. In
+            // `::part(pre-icon).__completion-icon__` the class is the part's, and a rule filed under it was never
+            // found, so an icon was not drawn. Only a part rule with no host shows this, as a host's own class is a
+            // key of the host.
+            ordinary.add(rule, subject.simple());
+            if (subject.canBeHost()) ofHost.add(rule);
+        }
+        invalidation.add(rule.selector(), rule.scope());
+        sharingTests.add(rule.selector(), rule.scope());
     }
 
     /**
@@ -260,16 +349,17 @@ public final class StyleSheet {
      * the candidate set, callers must still match each with a {@link SelectorMatcher}.
      */
     public List<StyleRule> candidatesFor(Styleable element) {
-        // NO DE-DUPLICATION: a rule is in exactly one bucket, and an element asks each of its buckets once.
-        List<StyleRule> candidates = new ArrayList<>(universal);
-        if (!element.getId().isEmpty()) addAll(candidates, byId.get(element.getId()));
-        for (String cls : element.getClasses()) addAll(candidates, byClass.get(cls));
-        for (String type : element.typeKeys()) addAll(candidates, byType.get(type));
-        return candidates;
+        return ordinary.candidatesFor(element);
     }
 
-    private static void addAll(List<StyleRule> into, @Nullable List<StyleRule> bucket) {
-        if (bucket != null) into.addAll(bucket);
+    /** As {@link #candidatesFor}, for the {@code ::slotted()} rules that could be for {@code element}, in a slot. */
+    public List<StyleRule> slottedCandidatesFor(Styleable element) {
+        return slotted.empty ? List.of() : slotted.candidatesFor(element);
+    }
+
+    /** Every rule that could be for the host of the shadow tree this sheet is on, or for a part of that host. */
+    public List<StyleRule> hostRules() {
+        return ofHost;
     }
 
     /** Re-reads the {@code ua/} parts at {@link StyleOrigin#USER_AGENT}.
@@ -361,10 +451,9 @@ public final class StyleSheet {
     private void replaceRules(List<StyleRule> replacement) {
         rules.clear();
         rules.addAll(replacement);
-        byId.clear();
-        byClass.clear();
-        byType.clear();
-        universal.clear();
+        ordinary.clear();
+        slotted.clear();
+        ofHost.clear();
         // REBUILT WITH THE REST: a reload that added `:hover .__mark__` and not what it reaches would leave the mark stale.
         invalidation.clear();
         sharingTests.clear();
@@ -377,7 +466,7 @@ public final class StyleSheet {
     public Map<String, String> rootVariables() {
         Map<String, String> out = new HashMap<>();
         for (StyleRule rule : rules) {
-            if (rule.variables().isEmpty() || !rule.place().selectors().equals(":root")) continue;
+            if (rule.scope() != null || rule.variables().isEmpty() || !rule.place().selectors().equals(":root")) continue;
             for (StyleRule.Variable each : rule.variables()) out.put(each.name(), each.value().text());
         }
         return out;

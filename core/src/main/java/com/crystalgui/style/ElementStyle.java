@@ -284,7 +284,7 @@ public final class ElementStyle {
         deferred.put(property, held);
         if (environment == null) {
             // Never styled, as on a server, which has no theme to read.
-            replaceOrPut(property, StyleSlot.unset(property, StyleOrigin.INLINE, 0, StyleSlot.UNSCOPED, 0L));
+            replaceOrPut(property, StyleSlot.unset(property, StyleOrigin.INLINE, 0, 0, StyleSlot.UNSCOPED, 0L));
         } else {
             // NOW, OR A TRANSITION WOULD START FROM UNSET: the next pass is too late to go straight to the new value.
             // With the inline variables it may not have been styled with yet, so nothing is reported until that pass.
@@ -344,7 +344,7 @@ public final class ElementStyle {
         T computed = value == null ? null : value.compute();
         if (computed == null && report) held.value().reportInvalid(environment);
         replaceOrPut(property, computed == null
-                ? StyleSlot.unset(property, StyleOrigin.INLINE, 0, StyleSlot.UNSCOPED, 0L)
+                ? StyleSlot.unset(property, StyleOrigin.INLINE, 0, 0, StyleSlot.UNSCOPED, 0L)
                 : StyleSlot.of(property, StyleOrigin.INLINE, 0, 0L, computed));
     }
 

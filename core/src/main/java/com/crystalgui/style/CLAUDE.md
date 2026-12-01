@@ -21,7 +21,7 @@ IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliber
 
 ```
 candidates: Map<StyleProperty, List<StyleSlot>>   // every value ever set, at any origin
-    ↓ computeCandidateSlot  (origin → specificity → scope proximity → source order)
+    ↓ computeCandidateSlot  (origin → context → specificity → scope proximity → source order)
 computedSlots  — the DISPLAYED winner, INCLUDING any ANIMATION candidate  → getComputed()
 realSlots      — the REAL winner, IGNORING ANIMATION  → what we're settling toward
 ```
@@ -31,8 +31,10 @@ compared against the *displayed* value, an in-flight transition would always loo
 its own last tick), silently defeating both mid-flight retargeting and cleanup. So the diff runs
 against `realSlots`.
 
-`StyleSlot<T>` is `record(property, origin, specificity, proximity, sourceOrder, value, unset)` with full CSS-cascade
-`compareTo`. **An `unset` slot can win**, and then the property takes its inherited or initial value: what a `var()` that
+`StyleSlot<T>` is `record(property, origin, context, specificity, proximity, sourceOrder, value, unset)` with full
+CSS-cascade `compareTo`. **`context` is the tree a rule came from**, before specificity: 0 for the element's own tree
+and everything Java sets, above it for a tree further out (`::part()`), below it for a slot's tree and the element's
+own shadow tree (`::slotted()`, `:host`). The higher wins; it's negated for `!important`, so there the inner wins. **An `unset` slot can win**, and then the property takes its inherited or initial value: what a `var()` that
 comes to nothing makes. Never read a null value as *no candidate*. `replaceOrPutCandidate` **no-ops when the pushed
 value is unchanged** — which is what makes widget-driven geometry feedback loops settle instead of oscillating.
 
@@ -222,8 +224,21 @@ Once anything is marked in the middle of a round, matches and positions kept bef
 **Matching runs on workers, so keep what it reads on the element.** Never read a bound property there, as that can run
 anything: `:empty` reads what `setHasText` kept, and not the text.
 
-**Two pseudo-elements exist, and they are not the same kind of thing.** `::part(name)` selects a
-**real element** inside a shadow tree and contributes to that element's own cascade;
+**A sheet's rules only choose what is in its own tree**: the one Java installed it on, or the document's. They reach
+another tree only through `::part()`, `:host` and `::slotted()`, and `StyleEngine.match` asks each with its own
+candidates. `:host` rules are bucketed apart (`hostRules`), and `::slotted()` ones by what is in their brackets. **A
+host, seen from its own tree, is above that tree's top and chooses only `:host` and `:scope`**: any other test on it
+fails, `:not()` too. `@scope` rules carry a `ScopeRule`; `SelectorMatcher.distance` finds the nearest root, and
+`:scope` is a `SelectorMatcher.Root`, so give a matcher its scope before matching anything that names one. **A list
+naming `:scope` is never kept for long lists, and `SharingTests` asks it once per possible scope**: one rule can be
+tried from several roots.
+
+**Workers never call `assignedSlot()`**, which can assign: `slottedInto()` reads the kept field, and only while the
+slot is still in the parent's shadow tree. **A slot outside a shadow tree holds nothing.** Marking a slot marks what is
+in it, through nested slots, if a sheet has `::slotted()` (`UISlot.markSlotted`).
+
+**Three pseudo-elements exist, and they are not the same kind of thing.** `::part(name)` and `::slotted(x)` select a
+**real element** in another tree and contribute to that element's own cascade;
 `::highlight(name)` selects a paint-time overlay on the originating element and is collected into a
 side table that never touches any element's cascade. `Selector.selectsShadowPart()` is the
 discriminator, and conflating the two is the one way to get this badly wrong — a `::part` rule routed
@@ -236,7 +251,8 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
 
-**Not supported:** `:has()`, attribute selectors, `@media`, `@import`. Either of the first two would have to be in `SharingTests`.
+**Not supported:** `:has()`, attribute selectors, `@media`, `@import`, and `:host-context()`. Either of the first two
+would have to be in `SharingTests`.
 
 `PseudoClasses` — `ENABLED`, `DISABLED`, `CHECKED`, `BLANK`, `INVALID`, `HOVER`, `ACTIVE`, `FOCUS` —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the
@@ -251,7 +267,9 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
 - `DeclarationParser` — one declaration. One naming a `var()` is a `DeferredValue`, and is substituted for each
   element, never in the sheet's text.
 - `sheet/syntax/` — `CssTokenizer` and `CssSyntax`. Read CSS through them, never with a `split` or a regex: a comment,
-  a string or a nested block breaks those.
+  a string or a nested block breaks those. **Rules inside `@scope` are numbered with the rest**, whatever the scope
+  says, because the Builder finds a rule by its number. Never find a rule in `@scope` by its selector's text
+  (`CssSourceModel.Rule.scoped`).
 - `StyleSheet.DEFAULT` — the user-agent sheet (see the headless trap above). **Not applied
   automatically**: a host calls `UiThemeManager.getInstance().installInto(document.styles())`, which adds it with the
   theme slots. A test that only needs the sheet calls `document.styles().addStylesheet(StyleSheet.DEFAULT)`. One that

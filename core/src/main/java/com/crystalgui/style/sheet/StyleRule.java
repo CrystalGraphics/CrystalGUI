@@ -3,8 +3,10 @@ package com.crystalgui.style.sheet;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.selector.ScopeRule;
 import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.variable.VarText;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -16,9 +18,10 @@ import java.util.List;
  *
  * @param variables the custom properties it defines, apart from the rest: they cascade by name, not by property
  * @param place     where it was written, for a warning
+ * @param scope     the {@code @scope} it is in, or null
  */
 public record StyleRule(Selector selector, List<Declaration> declarations, List<Variable> variables, int sourceOrder,
-                        SourcePlace place) {
+                        SourcePlace place, @Nullable ScopeRule scope) {
 
     /**
      * One {@code property: value} pair. {@code important} is tracked per-declaration — a trailing

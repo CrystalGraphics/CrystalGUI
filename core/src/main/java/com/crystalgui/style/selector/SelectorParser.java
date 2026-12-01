@@ -53,13 +53,36 @@ final class SelectorParser {
 
     static Selector parse(String text) {
         SelectorParser parser = new SelectorParser(text);
-        return parser.selector(0, parser.types.size(), Place.TOP, 0);
+        return parser.selector(0, parser.types.size(), Place.TOP, 0, false);
+    }
+
+    static Selector parseScoped(String text) {
+        SelectorParser parser = new SelectorParser(text);
+        return parser.selector(0, parser.types.size(), Place.TOP, 0, true);
+    }
+
+    static SelectorList parseList(String text, boolean scoped) {
+        SelectorParser parser = new SelectorParser(text);
+        return parser.list(0, parser.types.size(), false, Place.BRACKETS, 0, scoped);
     }
 
     // ── Selectors, lists and compounds ──────────────────────────────────────────────────────────
 
-    /** Reads tokens {@code from} up to {@code to}, which are one selector. */
-    private Selector selector(int from, int to, Place place, int nesting) {
+    /** {@code :where(:scope)}: the scope's root, adding nothing to the specificity. */
+    private static CompoundSelector scopeRoot() {
+        SimpleSelector scope = SimpleSelector.named(SimpleSelector.Kind.SCOPE, "scope");
+        SelectorList list = new SelectorList(List.of(
+                new Selector(List.of(new CompoundSelector(List.of(scope), null, List.of())), List.of())));
+        return new CompoundSelector(List.of(
+                new SimpleSelector(SimpleSelector.Kind.WHERE, "where", null, list, null)), null, List.of());
+    }
+
+    /**
+     * Reads tokens {@code from} up to {@code to}, which are one selector.
+     *
+     * @param scoped whether it is read from a scope's root, unless it says where that is
+     */
+    private Selector selector(int from, int to, Place place, int nesting, boolean scoped) {
         if (nesting > MAX_NESTING) throw wrong("its brackets are nested too deeply");
         int end = to;
         while (from < end && types.get(from) == CssToken.WHITESPACE) from++;
@@ -68,10 +91,21 @@ final class SelectorParser {
         at = from;
         List<CompoundSelector> compounds = new ArrayList<>();
         List<Selector.Combinator> combinators = new ArrayList<>();
+        boolean relative = scoped && (isDelimiter(at, '>') || isDelimiter(at, '+') || isDelimiter(at, '~'));
+        if (relative) {
+            compounds.add(scopeRoot());
+            combinators.add(combinator(end));
+        }
         while (true) {
             CompoundSelector compound = compound(end, place, nesting);
             compounds.add(compound);
-            if (at == end) return new Selector(compounds, combinators);
+            if (at == end) {
+                Selector read = new Selector(compounds, combinators);
+                if (!scoped || relative || read.namesScope()) return read;
+                compounds.add(0, scopeRoot());
+                combinators.add(0, Selector.Combinator.DESCENDANT);
+                return new Selector(compounds, combinators);
+            }
             combinators.add(combinator(end));
             if (compound.pseudoElement() != null) throw wrong("nothing can be chosen from a pseudo-element");
             if (place == Place.BRACKETS_AFTER_PART) throw wrong("after '::part()', only the part itself can be tested");
@@ -94,7 +128,7 @@ final class SelectorParser {
     }
 
     /** Reads a comma-separated list. A {@code forgiving} one drops each selector that cannot be read. */
-    private SelectorList list(int from, int to, boolean forgiving, Place place, int nesting) {
+    private SelectorList list(int from, int to, boolean forgiving, Place place, int nesting, boolean scoped) {
         if (nesting > MAX_NESTING) throw wrong("its brackets are nested too deeply");
         List<Selector> out = new ArrayList<>();
         int depth = 0;
@@ -106,7 +140,7 @@ final class SelectorParser {
                 if (depth > 0 || types.get(i) != CssToken.COMMA) continue;
             }
             try {
-                out.add(selector(start, i, place, nesting));
+                out.add(selector(start, i, place, nesting, scoped));
             } catch (IllegalArgumentException unreadable) {
                 if (!forgiving) throw unreadable;
             }
@@ -122,8 +156,9 @@ final class SelectorParser {
         int first = at;
         while (at < end && types.get(at) != CssToken.WHITESPACE && !isDelimiter(at, '>') && !isDelimiter(at, '+')
                 && !isDelimiter(at, '~')) {
-            if (pseudoElement != null && pseudoElement.kind() == SimpleSelector.Kind.HIGHLIGHT) {
-                throw wrong("nothing can follow '::highlight()'");
+            if (pseudoElement != null && pseudoElement.kind() != SimpleSelector.Kind.PART) {
+                throw wrong("nothing can follow '::" + (pseudoElement.kind() == SimpleSelector.Kind.SLOTTED
+                        ? "slotted" : "highlight") + "()'");
             }
             if (types.get(at) == CssToken.IDENT || isDelimiter(at, '*')) {
                 if (at > first) throw wrong("'" + textOf(at) + "' has to come before any class, id or state");
@@ -132,7 +167,7 @@ final class SelectorParser {
                 continue;
             }
             SimpleSelector next = simple(end, place, pseudoElement != null, nesting);
-            if (next.kind() != SimpleSelector.Kind.PART && next.kind() != SimpleSelector.Kind.HIGHLIGHT) {
+            if (!next.isPseudoElement()) {
                 (pseudoElement == null ? simple : after).add(next);
             } else if (pseudoElement == null) {
                 pseudoElement = next;
@@ -188,7 +223,8 @@ final class SelectorParser {
         int from = at + 1;
         int close = closing(at, end);
         Place inside = afterPart || place == Place.BRACKETS_AFTER_PART ? Place.BRACKETS_AFTER_PART : Place.BRACKETS;
-        SimpleSelector out = element ? pseudoElement(name, from, close) : function(name, from, close, inside, nesting);
+        SimpleSelector out = element ? pseudoElement(name, from, close, nesting)
+                : function(name, from, close, inside, nesting);
         // Reading what is inside moved this
         at = Math.min(close + 1, end);
         return out;
@@ -207,6 +243,8 @@ final class SelectorParser {
             case "last-of-type": structural = first(name, Nth.Side.END, true); break;
             case "only-of-type": structural = first(name, Nth.Side.BOTH, true); break;
             case "empty": structural = SimpleSelector.named(SimpleSelector.Kind.EMPTY, name); break;
+            case "scope": structural = SimpleSelector.named(SimpleSelector.Kind.SCOPE, name); break;
+            case "host": structural = SimpleSelector.named(SimpleSelector.Kind.HOST, name); break;
             default: structural = null;
         }
         if (structural != null) {
@@ -227,7 +265,7 @@ final class SelectorParser {
     }
 
     private static IllegalArgumentException notOfPart(String name) {
-        return wrong("':" + name + "' can't follow '::part()': a part's place in its tree is private");
+        return wrong("':" + name + "' can't follow '::part()': where a part is in its tree is private");
     }
 
     private SimpleSelector function(String name, int from, int close, Place inside, int nesting) {
@@ -236,6 +274,10 @@ final class SelectorParser {
             case "nth-child": case "nth-last-child": case "nth-of-type": case "nth-last-of-type":
                 if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
                 return nth(name, from, close, nesting);
+            case "host":
+                if (inside == Place.BRACKETS_AFTER_PART) throw notOfPart(name);
+                return new SimpleSelector(SimpleSelector.Kind.HOST, name, null,
+                        oneCompound(":host(.open)", from, close, nesting), null);
             case "is": kind = SimpleSelector.Kind.IS; break;
             case "where": kind = SimpleSelector.Kind.WHERE; break;
             case "not": kind = SimpleSelector.Kind.NOT; break;
@@ -243,7 +285,16 @@ final class SelectorParser {
             default: throw wrong("':" + name + "()' isn't supported");
         }
         boolean forgiving = kind != SimpleSelector.Kind.NOT;
-        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1), null);
+        return new SimpleSelector(kind, name, null, list(from, close, forgiving, inside, nesting + 1, false), null);
+    }
+
+    /** What is in brackets that take one compound, and nothing else. */
+    private SelectorList oneCompound(String example, int from, int close, int nesting) {
+        SelectorList list = list(from, close, false, Place.BRACKETS, nesting + 1, false);
+        if (list.selectors().size() != 1 || list.selectors().get(0).compounds().size() != 1) {
+            throw wrong("it takes one selector, with no space, '>', '+' or '~', as '" + example + "' does");
+        }
+        return list;
     }
 
     /** {@code An+B}: {@code 2n + 1}, {@code -n+3}, {@code 4}. A sign and what it is the sign of are never apart. */
@@ -260,7 +311,7 @@ final class SelectorParser {
         SelectorList list = null;
         if (of < close) {
             if (ofType) throw wrong("':" + name + "()' can't have 'of'. ':nth-child(2 of .done)' can");
-            list = list(of + 1, close, false, Place.BRACKETS, nesting + 1);
+            list = list(of + 1, close, false, Place.BRACKETS, nesting + 1, false);
         }
         int step = 0;
         int offset;
@@ -287,7 +338,11 @@ final class SelectorParser {
         return value.max(BigInteger.valueOf(Integer.MIN_VALUE)).min(BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
     }
 
-    private SimpleSelector pseudoElement(String name, int from, int close) {
+    private SimpleSelector pseudoElement(String name, int from, int close, int nesting) {
+        if (name.equals("slotted")) {
+            return new SimpleSelector(SimpleSelector.Kind.SLOTTED, name, null,
+                    oneCompound("::slotted(.title)", from, close, nesting), null);
+        }
         if (name.equals("part")) {
             return SimpleSelector.named(SimpleSelector.Kind.PART, onlyName("::part(label)", from, close));
         }
@@ -345,8 +400,8 @@ final class SelectorParser {
     }
 
     private static IllegalArgumentException unsupportedElement(String name) {
-        return wrong("'::" + name + "' isn't supported, only '::part(name)' and '::highlight(name)' are. Use a real"
-                + " element, or an overlay, for '::before' and '::after'");
+        return wrong("'::" + name + "' isn't supported, only '::part(name)', '::slotted(.name)' and"
+                + " '::highlight(name)' are. Use a real element, or an overlay, for '::before' and '::after'");
     }
 
     private IllegalArgumentException unexpected() {

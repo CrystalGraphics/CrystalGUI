@@ -5,6 +5,11 @@ import com.crystalgui.style.StyleOrigin;
 /**
  * One candidate value for one property, with everything the cascade compares.
  *
+ * <p>{@code context} is which tree its rule came from, compared straight after the origin. 0 is the element's own tree,
+ * and what Java sets. A tree further out is above 0, as a {@code ::part()} rule's is, and one further in is below it:
+ * the trees of the slots the element is in, then its own shadow tree. The higher one wins. For {@code !important} the
+ * inner one does, so there it is negated ({@link #context}).</p>
+ *
  * <p>{@code proximity} is CSS Cascade 6's scoping proximity: how many hops the element is from the
  * root of the scope its rule came from, ranked <b>between specificity and order of appearance</b>
  * — a closer scope wins, and only among candidates of equal specificity. An unscoped candidate is
@@ -17,6 +22,7 @@ import com.crystalgui.style.StyleOrigin;
 public record StyleSlot<T> (
         StyleProperty<T> property,
         StyleOrigin origin,
+        int context,
         int specificity,
         int proximity,
         long sourceOrder,
@@ -27,23 +33,23 @@ public record StyleSlot<T> (
     public static final int UNSCOPED = Integer.MAX_VALUE;
 
     public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int specificity, long sourceOrder, T value) {
-        return new StyleSlot<>(property, origin, specificity, UNSCOPED, sourceOrder, value, false);
+        return new StyleSlot<>(property, origin, 0, specificity, UNSCOPED, sourceOrder, value, false);
     }
 
-    public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int specificity, int proximity,
-                                      long sourceOrder, T value) {
-        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, value, false);
+    public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int context, int specificity,
+                                      int proximity, long sourceOrder, T value) {
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false);
     }
 
     /** A candidate that wins as one with a value would, and then leaves the property unset. */
-    public static <T> StyleSlot<T> unset(StyleProperty<T> property, StyleOrigin origin, int specificity, int proximity,
-                                         long sourceOrder) {
-        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, null, true);
+    public static <T> StyleSlot<T> unset(StyleProperty<T> property, StyleOrigin origin, int context, int specificity,
+                                         int proximity, long sourceOrder) {
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, null, true);
     }
 
     /** This candidate, in the same place in the cascade, holding {@code value}. */
     public StyleSlot<T> withValue(T value) {
-        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, value, false);
+        return new StyleSlot<>(property, origin, context, specificity, proximity, sourceOrder, value, false);
     }
 
     /** Whether it has neither a value nor {@link #unset}: one that must never compete. */
@@ -63,9 +69,11 @@ public record StyleSlot<T> (
         return a.compareTo(b);
     }
 
-    /** Origin, then specificity, then scope proximity (closer wins), then order of appearance. */
+    /** Origin, then context (whose tree the rule is in), then specificity, then scope proximity (closer wins), then order of appearance. */
     public int compareTo(StyleSlot<?> o) {
         var c = Integer.compare(this.origin.priority, o.origin.priority);
+        if (c != 0) return c;
+        c = Integer.compare(this.context, o.context);
         if (c != 0) return c;
         c = Integer.compare(this.specificity, o.specificity);
         if (c != 0) return c;

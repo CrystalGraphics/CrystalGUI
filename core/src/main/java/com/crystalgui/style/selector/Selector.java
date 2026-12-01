@@ -17,8 +17,10 @@ import java.util.List;
  *
  * @param combinators what is between each two {@code compounds}, so one fewer than them
  * @param specificity as {@link Specificity} counts it
+ * @param namesScope  whether {@code :scope} is anywhere in it, so that what it matches depends on the scope
  */
-public record Selector(List<CompoundSelector> compounds, List<Combinator> combinators, int specificity) {
+public record Selector(List<CompoundSelector> compounds, List<Combinator> combinators, int specificity,
+                       boolean namesScope) {
 
     public enum Combinator {
         /** {@code >}. */
@@ -37,7 +39,7 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
     }
 
     public Selector(List<CompoundSelector> compounds, List<Combinator> combinators) {
-        this(List.copyOf(compounds), List.copyOf(combinators), total(compounds));
+        this(List.copyOf(compounds), List.copyOf(combinators), total(compounds), namesScope(compounds));
     }
 
     public Selector {
@@ -46,6 +48,16 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
             throw new IllegalArgumentException("Expected " + (compounds.size() - 1) + " combinators for "
                     + compounds.size() + " compound selectors, got " + combinators.size());
         }
+    }
+
+    private static boolean namesScope(List<CompoundSelector> compounds) {
+        for (CompoundSelector each : compounds) {
+            if (each.pseudoElement() != null && each.pseudoElement().namesScope()) return true;
+            for (SimpleSelector test : each.simple()) {
+                if (test.namesScope()) return true;
+            }
+        }
+        return false;
     }
 
     private static int total(List<CompoundSelector> compounds) {
@@ -61,6 +73,15 @@ public record Selector(List<CompoundSelector> compounds, List<Combinator> combin
      */
     public static Selector parse(String text) {
         return SelectorParser.parse(text);
+    }
+
+    /**
+     * As {@link #parse}, for a selector in an {@code @scope}. It can start with a combinator, and one that does, or
+     * that has no {@code :scope}, is read from the scope's root: {@code > img} is {@code :where(:scope) > img}, and
+     * {@code img} is {@code :where(:scope) img}.
+     */
+    public static Selector parseScoped(String text) {
+        return SelectorParser.parseScoped(text);
     }
 
     /** The last compound, which is for the element the selector chooses. */

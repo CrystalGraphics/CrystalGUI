@@ -311,8 +311,8 @@ so.
 Blink's other selector files are LGPL, such as `css_selector.cc`, `selector_checker.cc`, `rule_set.cc` and
 `style_engine.cc`.** No code here comes from them.
 
-`SelectorParserTest`, `SelectorMatchingTest` and `InvalidationReachTest` port cases from the Web Platform Tests — Copyright © web-platform-tests
-contributors, licensed BSD-3-Clause.
+`SelectorParserTest`, `SelectorMatchingTest`, `InvalidationReachTest`, `ScopeRuleTest` and `ShadowCascadeTest` port
+cases from the Web Platform Tests — Copyright © web-platform-tests contributors, licensed BSD-3-Clause.
 
 ## Chromium — `TableColumns` (BSD-3-Clause)
 

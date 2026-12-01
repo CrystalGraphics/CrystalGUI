@@ -1,6 +1,7 @@
 package com.crystalgui.ui.dom;
 
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.SelectorMatcher;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -58,15 +59,21 @@ public final class NodeQueries {
      */
     @Nullable
     public static UIElement querySelector(UINode scope, String selector, boolean includeScope) {
-        return first(scope, selector(selector), includeScope);
+        return first(scope, selector(selector), matcherFrom(scope), includeScope);
+    }
+
+    /** One for a whole search, with the node it starts from as {@code :scope}. */
+    private static SelectorMatcher matcherFrom(UINode scope) {
+        UIElement element = scope.asElement();
+        return new SelectorMatcher(element == null ? SelectorMatcher.Root.NONE : new SelectorMatcher.Root(element, false));
     }
 
     @Nullable
-    private static UIElement first(UINode scope, Selector parsed, boolean includeScope) {
+    private static UIElement first(UINode scope, Selector parsed, SelectorMatcher matcher, boolean includeScope) {
         UIElement self = scope.asElement();
-        if (includeScope && self != null && parsed.matches(self)) return self;
+        if (includeScope && self != null && matcher.matches(parsed, self)) return self;
         for (UIElement child : scope.children()) {
-            UIElement found = first(child, parsed, true);
+            UIElement found = first(child, parsed, matcher, true);
             if (found != null) return found;
         }
         return null;
@@ -75,14 +82,15 @@ public final class NodeQueries {
     /** Every match in {@code scope}'s light subtree, in document order (depth-first pre-order). */
     public static List<UIElement> querySelectorAll(UINode scope, String selector, boolean includeScope) {
         List<UIElement> out = new ArrayList<>();
-        all(scope, selector(selector), includeScope, out);
+        all(scope, selector(selector), matcherFrom(scope), includeScope, out);
         return out;
     }
 
-    private static void all(UINode scope, Selector parsed, boolean includeScope, List<UIElement> out) {
+    private static void all(UINode scope, Selector parsed, SelectorMatcher matcher, boolean includeScope,
+                            List<UIElement> out) {
         UIElement self = scope.asElement();
-        if (includeScope && self != null && parsed.matches(self)) out.add(self);
-        for (UIElement child : scope.children()) all(child, parsed, true, out);
+        if (includeScope && self != null && matcher.matches(parsed, self)) out.add(self);
+        for (UIElement child : scope.children()) all(child, parsed, matcher, true, out);
     }
 
     /**

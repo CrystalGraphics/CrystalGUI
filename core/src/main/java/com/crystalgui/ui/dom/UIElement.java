@@ -13,6 +13,7 @@ import com.crystalgui.style.LayoutGroup;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.StyleScope;
 import com.crystalgui.style.invalidation.InvalidationReach;
 import com.crystalgui.style.invalidation.InvalidationSet;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -225,7 +226,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 // What matches, which sheets reach it and what it inherits all come from its parents. In its shadow
                 // trees too, as a scope can end between the old parent and the new.
                 if (old != newParent && document != null) {
-                    for (UIElement node : UIDocument.nodesIn(this)) document.styles().markDirty(node);
+                    for (UIElement node : UIDocument.nodesIn(this)) {
+                        document.styles().markDirty(node);
+                        if (node instanceof UISlot slot) slot.markSlotted(document.styles());
+                    }
                 }
             }
             slotsChanged(old);
@@ -630,6 +634,21 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     @Override
     @Nullable
+    public final StyleScope ownShadow() {
+        return shadowRoot;
+    }
+
+    @Override
+    @Nullable
+    public final Styleable slottedInto() {
+        UISlot slot = assignedSlot;
+        // Only a host assigns its children, so one that moved away still holds the slot it was in
+        return slot != null && parent != null && parent.shadowRoot != null
+                && slot.containingShadowRoot() == parent.shadowRoot ? slot : null;
+    }
+
+    @Override
+    @Nullable
     public final Styleable shadowHost() {
         ShadowRoot root = containingShadowRoot();
         return root == null ? null : root.host();
@@ -1028,7 +1047,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         // had left, and were styled against a document they were no longer in -- invisibly, because
         // styling something nobody draws produces no wrong pixel and no error.
         if (document != null) engine.markDirty(this);
-        invalidateExposedParts(engine);
+        markThrough(engine);
         for (UIElement child : children) {
             if (!child.frozen) child.markSubtreeDirty(engine);
         }
@@ -1060,13 +1079,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         markReach(engine, engine.reachOfEmpty(this));
     }
 
-    /** Marks this and its exposed parts, unless it is frozen, and answers its engine; null when nothing styles it. */
+    /** Marks this and what rules get to through it, unless it is frozen, and answers its engine; null when nothing styles it. */
     @Nullable
     private StyleEngine changedHere() {
         StyleEngine engine = styleEngine();
         if (engine == null || frozen) return engine;
         engine.markDirty(this);
-        invalidateExposedParts(engine);
+        markThrough(engine);
         return engine;
     }
 
@@ -1110,7 +1129,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (frozen || styleEngine() != engine) return;
         if (itself) {
             engine.markDirty(this);
-            invalidateExposedParts(engine);
+            markThrough(engine);
         }
         markBelow(engine, below);
     }
@@ -1118,11 +1137,28 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private void markReachable(StyleEngine engine, InvalidationSet reachable) {
         if (document != null && reachable.reaches(this)) {
             engine.markDirty(this);
-            invalidateExposedParts(engine);
+            markThrough(engine);
         }
         for (UIElement child : children) {
             if (!child.frozen) child.markReachable(engine, reachable);
         }
+    }
+
+    /**
+     * Marks what rules get to through this element, when what it is or what is around it changed: its exposed parts,
+     * what {@code :host(...)} rules choose in its own shadow tree, and, if it is a slot, what is in it.
+     */
+    private void markThrough(StyleEngine engine) {
+        if (shadowRoot != null) {
+            markExposedParts(shadowRoot, engine);
+            InvalidationSet below = engine.reachBelowHost();
+            if (below != null) {
+                for (UIElement child : shadowRoot.children) {
+                    if (!child.frozen) child.markReachable(engine, below);
+                }
+            }
+        }
+        if (this instanceof UISlot slot) slot.markSlotted(engine);
     }
 
     /**
@@ -1145,11 +1181,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * matches it. A nested shadow root ends the walk: reaching into one needs {@code exportparts},
      * which does not exist yet, so there is nothing there for an outer rule to match.</p>
      */
-    private void invalidateExposedParts(StyleEngine engine) {
-        if (shadowRoot == null) return;
-        markExposedParts(shadowRoot, engine);
-    }
-
     private static void markExposedParts(UINode at, StyleEngine engine) {
         for (UIElement child : at.children) {
             if (!child.frozen && !child.get(Attribute.PART).isEmpty()) engine.markDirty(child);

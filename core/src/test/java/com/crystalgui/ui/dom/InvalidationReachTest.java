@@ -55,8 +55,14 @@ public class InvalidationReachTest {
             List<UIElement> watched = new ArrayList<>(elements);
             for (UIElement each : elements) if (each instanceof Button) watched.add(part(each, "label"));
             StringBuilder css = new StringBuilder();
-            for (int i = 0; i < 5; i++) {
-                css.append(selector(random)).append(" { color: #").append(String.format("%06x", 1 + random.nextInt(0xFFFFFE))).append("; }\n");
+            for (int i = 0; i < 5; i++) css.append(rule(random, selector(random)));
+            StringBuilder inner = new StringBuilder();
+            for (int i = 0; i < 4; i++) inner.append(rule(random, shadowSelector(random)));
+            StyleSheet shadowSheet = StyleSheet.parse(inner.toString());
+            for (UIElement each : elements) {
+                if (each.shadowRoot() != null && !(each instanceof Button)) {
+                    document.styles().addStylesheet(shadowSheet, each.shadowRoot());
+                }
             }
             // A real document has the built-in sheet. Half have only the round's, so that no rule of it can widen them
             if (round % 2 == 0) document.styles().addStylesheet(StyleSheet.DEFAULT);
@@ -74,7 +80,7 @@ public class InvalidationReachTest {
                 List<Object> after = colours(watched);
                 document.styles().invalidateAllMatches();
                 document.calculateStyle(0f);
-                assertEquals("round " + round + ", " + what + "\n" + css, colours(watched), after);
+                assertEquals("round " + round + ", " + what + "\n" + css + "on shadow trees:\n" + inner, colours(watched), after);
                 if (!before.equals(after)) changed++;
             }
         }
@@ -502,14 +508,74 @@ public class InvalidationReachTest {
         if (depth == 0 && random.nextBoolean()) element = new UIText("text");
         else if (depth == 0) element = new Button("button");
         else element = new Stated();
+        all.add(element);
+        if (depth > 0 && random.nextInt(4) == 0) {
+            ShadowRoot shadow = element.attachShadow();
+            UIElement frame = new Stated();
+            UISlot slot = new UISlot();
+            frame.append(slot);
+            UISlot named = new UISlot("x");
+            UIElement last = new UIText("text");
+            shadow.append(frame, named, last);
+            for (UIElement each : new UIElement[]{frame, slot, named, last}) {
+                if (random.nextBoolean()) each.addClass(CLASSES[random.nextInt(CLASSES.length)]);
+                all.add(each);
+            }
+        }
+        if (random.nextInt(4) == 0) element.set(Attribute.SLOT, "x");
         for (String each : CLASSES) if (random.nextInt(3) == 0) element.addClass(each);
         if (random.nextInt(4) == 0) element.setId("id" + random.nextInt(3));
-        all.add(element);
         if (depth > 0) {
             int children = 1 + random.nextInt(2);
             for (int i = 0; i < children; i++) element.append(tree(random, depth - 1, all));
         }
         return element;
+    }
+
+    /** A rule, in an {@code @scope} or two for some. */
+    private static String rule(Random random, String selector) {
+        StringBuilder out = new StringBuilder();
+        int scopes = random.nextInt(3) > 0 ? 0 : 1 + random.nextInt(2);
+        for (int i = 0; i < scopes; i++) {
+            out.append("@scope ");
+            if (random.nextInt(5) > 0) {
+                String start = list(random);
+                out.append('(').append(i > 0 && random.nextBoolean() ? ":scope " : "").append(start).append(") ");
+            }
+            if (random.nextBoolean()) {
+                out.append("to (").append(random.nextBoolean() ? ":scope > " : "").append(list(random)).append(") ");
+            }
+            out.append("{ ");
+        }
+        if (scopes > 0) {
+            selector = switch (random.nextInt(4)) {
+                case 0 -> ":scope";
+                case 1 -> "> " + selector;
+                case 2 -> ":scope " + selector;
+                default -> selector;
+            };
+        }
+        return out + selector + " { color: #" + String.format("%06x", 1 + random.nextInt(0xFFFFFE))
+                + (random.nextInt(6) == 0 ? " !important" : "") + "; }" + " }".repeat(scopes) + "\n";
+    }
+
+    private static String list(Random random) {
+        String brackets = brackets(random, 1);
+        return random.nextBoolean() ? "." + CLASSES[random.nextInt(CLASSES.length)] : brackets;
+    }
+
+    /** One for a sheet on a shadow tree: the host, what is in a slot, or anything in the tree. */
+    private static String shadowSelector(Random random) {
+        String host = random.nextBoolean() ? ":host(" + list(random) + ")" : ":host";
+        return switch (random.nextInt(6)) {
+            case 0 -> host;
+            case 1 -> host + " " + selector(random);
+            case 2 -> host + " > ." + CLASSES[random.nextInt(CLASSES.length)];
+            case 3 -> "::slotted(" + list(random) + ")";
+            case 4 -> (random.nextBoolean() ? host : "." + CLASSES[random.nextInt(CLASSES.length)]
+                    + STATES[random.nextInt(STATES.length)]) + " ::slotted(" + list(random) + ")";
+            default -> selector(random);
+        };
     }
 
     private static String selector(Random random) {
@@ -579,7 +645,7 @@ public class InvalidationReachTest {
     private static String change(Random random, UIElement element, List<UIElement> all, UIElement spare) {
         String cls = CLASSES[random.nextInt(CLASSES.length)];
         String where = " on " + element.tagName() + element.getClasses();
-        switch (random.nextInt(14)) {
+        switch (random.nextInt(15)) {
             case 7, 8 -> {
                 // To another place under the same parent, or under another
                 UIElement into = random.nextBoolean() ? element.parentElement() : all.get(random.nextInt(all.size()));
@@ -607,6 +673,10 @@ public class InvalidationReachTest {
                 if (element instanceof UIText text) text.setText(text.getText().isEmpty() ? "text" : "");
                 else if (element instanceof Button button) button.setText(button.getText().isEmpty() ? "button" : "");
                 return "text" + where;
+            }
+            case 14 -> {
+                element.set(Attribute.SLOT, element.get(Attribute.SLOT).isEmpty() ? "x" : "");
+                return "slot" + where;
             }
             case 13 -> {
                 element.setEnabled(!element.isEnabled());
@@ -641,7 +711,13 @@ public class InvalidationReachTest {
 
     /** Whether {@code child} can go in {@code parent}, which has to be in the tree, for it to be styled at all. */
     private static boolean canHold(UIElement parent, UIElement child) {
-        return parent != null && !(parent instanceof UIDocument) && parent.isConnected() && !child.contains(parent)
+        // Nothing refuses to put a host in its own shadow tree, which contains() does not look in
+        for (UIElement at = parent; at != null;) {
+            if (child.contains(at)) return false;
+            ShadowRoot root = at.containingShadowRoot();
+            at = root == null ? null : root.host();
+        }
+        return parent != null && !(parent instanceof UIDocument) && parent.isConnected()
                 && !(parent instanceof UIText) && !(parent instanceof Button);
     }
 
