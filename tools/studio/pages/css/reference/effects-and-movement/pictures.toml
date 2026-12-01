@@ -1,0 +1,439 @@
+# The pictures in docs/css/reference/effects-and-movement.md, in order.
+#   python tools/studio/studio.py take css/reference/effects-and-movement
+#   python tools/studio/studio.py prove css/reference/effects-and-movement     tests the page's words, with proof.py
+#
+# Each panel's label is its exact CSS, and the presets are quoted from the page. The page shows each `[setups]` rule too,
+# because a reader needs it for the same result. The rest only arranges the picture.
+
+page = "docs/css/reference/effects-and-movement.md"
+images = "docs/css/img/effects-and-movement"
+examples = []
+
+# Glass: a card in front of a picture of the rotunda scene
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { class = "corner" }, { class = "detail" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
+.detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
+"""
+setup = "glass"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+glass = """
+.card {
+    width: 140px;
+    height: 90px;
+    border-radius: 16px;
+}
+"""
+see-through = """
+.card {
+    width: 120px;
+    height: 70px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #ffffff;
+    background: #2b2118;
+}
+"""
+moved = """
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+"""
+moving = """
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    transform: translateX(220px);
+}
+"""
+recoloured = """
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    background: #3f8fd9;
+    transform: translateX(220px);
+}
+"""
+
+# ── backdrop-filter ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "backdrop-filter"
+panel = [{ css = "backdrop-filter: none;" }, { css = "backdrop-filter:\n  blur(8px)\n  saturate(1.25);" }]
+columns = 2
+
+[[picture]]
+name = "backdrop-filter-presets"
+panel = [
+    { label = "Default", quoted = "*Default* has" },
+    { label = "Clear", quoted = "*Clear* has" },
+    { label = "Frosted", quoted = "*Frosted* has" },
+    { label = "Liquid", quoted = "*Liquid* has" },
+    { label = "Acrylic", quoted = "*Acrylic* has" },
+    { label = "Mica", quoted = "*Mica* has" },
+    { label = "Prism", quoted = "*Prism* has" },
+]
+columns = 4
+
+[[picture]]
+name = "blur"
+panel = [
+    { css = "backdrop-filter:\n  blur(0);" },
+    { css = "backdrop-filter:\n  blur(4px);" },
+    { css = "backdrop-filter:\n  blur(8px);" },
+    { css = "backdrop-filter:\n  blur(16px);" },
+]
+
+[[picture]]
+name = "brightness"
+panel = [
+    { css = "backdrop-filter:\n  brightness(0);" },
+    { css = "backdrop-filter:\n  brightness(0.7);" },
+    { css = "backdrop-filter:\n  brightness(1);" },
+    { css = "backdrop-filter:\n  brightness(1.5);" },
+]
+
+[[picture]]
+name = "contrast"
+panel = [
+    { css = "backdrop-filter:\n  contrast(0);" },
+    { css = "backdrop-filter:\n  contrast(0.5);" },
+    { css = "backdrop-filter:\n  contrast(1);" },
+    { css = "backdrop-filter:\n  contrast(1.3);" },
+]
+
+[[picture]]
+name = "saturate"
+panel = [
+    { css = "backdrop-filter:\n  saturate(0);" },
+    { css = "backdrop-filter:\n  saturate(1);" },
+    { css = "backdrop-filter:\n  saturate(1.4);" },
+    { css = "backdrop-filter:\n  saturate(3);" },
+]
+
+[[picture]]
+name = "grayscale"
+panel = [
+    { css = "backdrop-filter:\n  grayscale(0);" },
+    { css = "backdrop-filter:\n  grayscale(0.5);" },
+    { css = "backdrop-filter:\n  grayscale(1);" },
+]
+
+[[picture]]
+name = "sepia"
+panel = [
+    { css = "backdrop-filter:\n  sepia(0);" },
+    { css = "backdrop-filter:\n  sepia(0.6);" },
+    { css = "backdrop-filter:\n  sepia(1);" },
+]
+
+[[picture]]
+name = "invert"
+panel = [
+    { css = "backdrop-filter:\n  invert(0);" },
+    { css = "backdrop-filter:\n  invert(0.5);" },
+    { css = "backdrop-filter:\n  invert(1);" },
+]
+
+[[picture]]
+name = "hue-rotate"
+panel = [
+    { css = "backdrop-filter:\n  hue-rotate(0);" },
+    { css = "backdrop-filter:\n  hue-rotate(90deg);" },
+    { css = "backdrop-filter:\n  hue-rotate(180deg);" },
+    { css = "backdrop-filter:\n  hue-rotate(270deg);" },
+]
+
+[[picture]]
+name = "tint"
+panel = [
+    { css = "backdrop-filter:\n  tint(#1f1f2333);" },
+    { css = "backdrop-filter:\n  tint(#1f1f2366);" },
+    { css = "backdrop-filter:\n  tint(#1f1f23cc);" },
+    { css = "backdrop-filter:\n  tint(#ffd25780);" },
+]
+
+[[picture]]
+name = "luminosity"
+panel = [
+    { css = "backdrop-filter:\n  luminosity(0)\n  tint(#1f1f2366);" },
+    { css = "backdrop-filter:\n  luminosity(0.5)\n  tint(#1f1f2366);" },
+    { css = "backdrop-filter:\n  luminosity(1)\n  tint(#1f1f2366);" },
+    { css = "backdrop-filter:\n  luminosity(0.5);" },
+]
+
+# ── The edges of the glass, zoomed in on its top-left corner ──────────────────────────────────────────────────────────
+
+[[picture]]
+name = "bezel"
+panel = [
+    { css = "backdrop-filter:\n  blur(8px);" },
+    { css = "backdrop-filter:\n  blur(8px)\n  bezel(6px);" },
+    { css = "backdrop-filter:\n  blur(8px)\n  bezel(12px);" },
+    { css = "backdrop-filter:\n  blur(8px)\n  bezel(24px);" },
+]
+crop = ".corner"
+zoom = 2
+
+[[picture]]
+name = "ior"
+panel = [
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(1);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(1.5);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(2);" },
+]
+crop = ".corner"
+zoom = 2
+
+[[picture]]
+name = "chromatic"
+panel = [
+    { css = "backdrop-filter:\n  bezel(20px)\n  ior(2)\n  chromatic(0);" },
+    { css = "backdrop-filter:\n  bezel(20px)\n  ior(2)\n  chromatic(1);" },
+    { css = "backdrop-filter:\n  bezel(20px)\n  ior(2)\n  chromatic(3);" },
+]
+crop = ".detail"
+zoom = 3
+
+[[picture]]
+name = "specular"
+panel = [
+    { css = "backdrop-filter:\n  specular(0)\n  edge(0.5)\n  edge-width(2px);" },
+    { css = "backdrop-filter:\n  specular(0.5)\n  edge(0.5)\n  edge-width(2px);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(2px);" },
+]
+crop = ".corner"
+zoom = 2
+
+[[picture]]
+name = "glow"
+panel = [
+    { css = "backdrop-filter:\n  bezel(12px)\n  specular(1)\n  glow(0);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  specular(1)\n  glow(0.4);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  specular(1)\n  glow(1);" },
+]
+
+[[picture]]
+name = "edge"
+panel = [
+    { css = "backdrop-filter:\n  specular(1)\n  edge(0.2)\n  edge-width(2px);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(2px);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(1)\n  edge-width(2px);" },
+]
+crop = ".corner"
+zoom = 2
+
+[[picture]]
+name = "edge-width"
+panel = [
+    { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(1px);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(4px);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(0.5)\n  edge-width(8px);" },
+]
+crop = ".corner"
+zoom = 2
+
+# The whole card: its four corners are lit differently
+[[picture]]
+name = "rim-ambient"
+panel = [
+    { css = "backdrop-filter:\n  specular(1)\n  edge(1)\n  edge-width(4px)\n  rim-ambient(0);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(1)\n  edge-width(4px)\n  rim-ambient(0.5);" },
+    { css = "backdrop-filter:\n  specular(1)\n  edge(1)\n  edge-width(4px)\n  rim-ambient(1);" },
+]
+
+[[picture]]
+name = "noise"
+panel = [
+    { css = "backdrop-filter:\n  noise(0);" },
+    { css = "backdrop-filter:\n  noise(0.05);" },
+    { css = "backdrop-filter:\n  noise(0.2);" },
+]
+crop = ".detail"
+zoom = 3
+
+[[picture]]
+name = "backdrop-filter-build-up"
+panel = [
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(1.5);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(1.5)\n  specular(1)\n  glow(0.15);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(1.5)\n  specular(1)\n  glow(0.15)\n  edge(0.3)\n  edge-width(2px);" },
+    { css = "backdrop-filter:\n  bezel(12px)\n  ior(1.5)\n  specular(1)\n  glow(0.15)\n  edge(0.3)\n  edge-width(2px)\n  rim-ambient(0.5);" },
+]
+
+[[picture]]
+name = "backdrop-filter-order"
+panel = [
+    { css = "backdrop-filter:\n  grayscale(1)\n  tint(#ffd25780);" },
+    { css = "backdrop-filter:\n  tint(#ffd25780)\n  grayscale(1);" },
+]
+
+# ── opacity ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "opacity"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+setup = "see-through"
+panel = [{ css = "opacity: 1;" }, { css = "opacity: 0.6;" }, { css = "opacity: 0.3;" }]
+
+[[picture]]
+name = "opacity-or-background"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+setup = "see-through"
+panel = [{ css = "opacity: 0.6;" }, { css = "background: #2b211899;" }]
+
+# ── transform: an outline stays in the card's original place ──────────────────────────────────────────────────────────
+
+[[picture]]
+name = "transform"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "place", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }, { class = "original" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.original { position: absolute; left: 0; top: 0; width: 76px; height: 48px; border-radius: 8px; outline: 1px #ffffff; }
+"""
+setup = "moved"
+panel = [
+    { css = "transform: none;" },
+    { css = "transform:\n  translate(0, -4px);" },
+    { css = "transform:\n  translate(0, -4px)\n  rotate(3deg);" },
+]
+
+[[picture]]
+name = "translate"
+like = "transform"
+panel = [
+    { css = "transform:\n  translate(30px, -20px);" },
+    { css = "transform:\n  translateX(100%);" },
+    { css = "transform:\n  translateY(-30px);" },
+]
+
+[[picture]]
+name = "scale"
+like = "transform"
+panel = [
+    { css = "transform: scale(0.6);" },
+    { css = "transform: scale(1.5);" },
+    { css = "transform: scaleX(1.5);" },
+    { css = "transform: scaleY(1.5);" },
+    { css = "transform: scale(-1, 1);" },
+    { css = "transform: scale(1, -1);" },
+]
+columns = 3
+
+[[picture]]
+name = "rotate"
+like = "transform"
+panel = [
+    { css = "transform: rotate(45deg);" },
+    { css = "transform: rotate(-15deg);" },
+    { css = "transform: rotate(0.5turn);" },
+]
+
+[[picture]]
+name = "skew"
+like = "transform"
+panel = [
+    { css = "transform: skewX(20deg);" },
+    { css = "transform: skewY(20deg);" },
+    { css = "transform:\n  skew(20deg, 10deg);" },
+]
+
+[[picture]]
+name = "transform-order"
+like = "transform"
+panel = [
+    { css = "transform:\n  translate(20px)\n  scale(2);" },
+    { css = "transform:\n  scale(2)\n  translate(20px);" },
+    { css = "transform:\n  rotate(90deg)\n  translate(20px);" },
+]
+
+[[picture]]
+name = "transform-origin"
+like = "transform"
+panel = [
+    { css = "transform: rotate(30deg);\ntransform-origin: center;" },
+    { css = "transform: rotate(30deg);\ntransform-origin: top left;" },
+    { css = "transform: rotate(30deg);\ntransform-origin: 20px 100%;" },
+]
+
+# ── transition: every panel starts at the same moment ─────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "transition"
+stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
+"""
+setup = "moving"
+crop = ".track"
+columns = 1
+panel = [{ css = "transition: none;" }, { css = "transition: transform 1s;" }]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "transition-property"
+like = "transition"
+setup = "recoloured"
+panel = [
+    { css = "transition: transform 1s;" },
+    { css = "transition: background 1s;" },
+    { css = "transition: all 1s;" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "transition-time"
+like = "transition"
+panel = [{ css = "transition: transform 0.3s;" }, { css = "transition: transform 1s;" }, { css = "transition: transform 2s;" }]
+clip = { seconds = 3.0, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "transition-delay"
+like = "transition"
+panel = [
+    { css = "transition: transform 1s;" },
+    { css = "transition: transform 1s 0.5s;" },
+    { css = "transition: transform 1s -0.5s;" },
+]
+clip = { seconds = 2.5, fps = 30, start = [["point", ".track"]] }
+
+[[picture]]
+name = "transition-easing"
+like = "transition"
+panel = [
+    { css = "transition:\n  transform 1s linear;" },
+    { css = "transition:\n  transform 1s ease;" },
+    { css = "transition:\n  transform 1s ease-in;" },
+    { css = "transition:\n  transform 1s ease-out;" },
+    { css = "transition:\n  transform 1s ease-in-out;" },
+    { css = "transition: transform 1s\n  cubic-bezier(0.34, 1.56, 0.64, 1);" },
+]
+clip = { seconds = 2.0, fps = 30, start = [["point", ".track"]] }
