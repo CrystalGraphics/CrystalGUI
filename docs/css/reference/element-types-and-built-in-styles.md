@@ -333,7 +333,6 @@ These stylesheets come with CrystalGUI too, but **your app only uses them if you
 | Stylesheet | What it does |
 |---|---|
 | [`crystalgui:ore`](#ore) | uses pictures and Minecraft's font to change how buttons, text fields, tabs and other controls look |
-| `crystalgui:graph` | adds colours for a `GraphView` and the nodes in it. Without this stylesheet, the wires have no colour |
 | `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
 
 To add one, put its name in your app's `.sheet(...)`. That's in the Java class with `ApplicationKind.define(...)`, and
@@ -363,6 +362,9 @@ scrollbars and the dividers in a `SplitView`. It also makes these changes:
 - **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
   part of their pictures.
 - **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
+- **Some parts of a `GraphView` don't follow the rules above.** Node titles are `18px`. Text fields and dropdowns
+  beside a port are `22px` tall, with `14px` text and `4px` round corners. They have a flat background instead of a
+  picture.
 - **The class `panel` has styles too:** a picture for its background, a `gap` of `8px`, and `10px` of padding, except
   for `14px` at the bottom. If your own elements have the class `panel`, they get these styles too, except for any
   properties in your own `.panel` rule.
@@ -394,7 +396,8 @@ To see exactly what a built-in rule does, open its stylesheet and search for the
 | [`overlays.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
 | [`editor.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
 | [`panels.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
-| [`config-kit.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, graph nodes, and the mouse cursor for buttons and other controls |
+| [`config-kit.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, the sizes and layout of graph nodes and ports, and the mouse cursor for buttons and other controls |
+| [`graph.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/graph.css) | how a `GraphView` looks, including its nodes and ports. It also styles the panels in the shader graph editor |
 | [`game.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
 | [`scene.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
 | [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
