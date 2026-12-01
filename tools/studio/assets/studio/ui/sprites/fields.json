@@ -1,0 +1,84 @@
+{
+  "texture": "mymod:textures/gui/panel.png",
+  "elements": {
+    "plain": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ]
+    },
+    "border": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "border": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "scale": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "border": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "borderScale": 3
+    },
+    "hollow": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "border": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "fillCenter": false
+    },
+    "repeat": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "repeat": "repeat"
+    },
+    "repeat-x": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "repeat": "repeat-x"
+    },
+    "repeat-y": {
+      "sprite": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "repeat": "repeat-y"
+    }
+  }
+}
