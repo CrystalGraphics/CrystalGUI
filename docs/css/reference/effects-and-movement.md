@@ -7,6 +7,8 @@ kind: reference
 
 # Effects and movement
 
+<!-- remake: python tools/studio/studio.py take css/reference/effects-and-movement -->
+
 These properties can blur the game behind a page, like frosted glass does. They can also make elements see-through,
 move, resize or turn them, and make style changes happen gradually.
 
@@ -36,6 +38,24 @@ For lengths and colours, see [Units, colours and shorthands](units-and-colours.m
 Changes how an element's backdrop looks, without changing the element itself. The **backdrop** is whatever is behind the
 element, such as the game, other windows or other elements.
 
+<img src="../img/effects-and-movement/backdrop-filter.webp" alt="Two cards in front of a rotunda on a pond. With none, the card is invisible. With blur(8px) saturate(1.25), the part of the rotunda and pond behind the card is blurred, with stronger colours" width="375">
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+In these pictures, `.card` is in front of a screenshot of Minecraft. The only exception is the taskbar previews, which
+show a window. In each panel, the card has this CSS, as well as the CSS or the preset that the label names:
+
+```css
+.card {
+    width: 140px;
+    height: 90px;
+    border-radius: 16px;
+}
+```
+
+</details>
+
 ```css
 .page {
     width: 100%;
@@ -52,7 +72,8 @@ see-through background is drawn on top of the glass, then the elements on the pa
 **What it changes in an app** depends on which element has `backdrop-filter`:
 
 - **An open page that fills its window:** the filter changes the game, and any other windows behind this one. The glass
-  covers the whole window. The title bar draws its own glass on top, so the title bar looks the same as usual.
+  covers the whole window. The title bar draws its own glass on top of the page's, so a strong filter, such as
+  `invert(1)`, changes how the title bar looks too.
 - **An open page that fills its game screen,** where the app opens like Minecraft's inventory instead of in a window:
   the filter changes the game. The app needs `.screen(s -> s.fills())`. Without `.fills()`, CrystalGUI puts the page in
   the middle of the screen, so the page doesn't fill it.
@@ -78,6 +99,10 @@ descriptions use these words:
 - **Coloured fringes:** thin strips of red, green and blue. They appear where the bezel bends the backdrop and pulls its
   colours apart.
 - **Edge line:** a bright line along the outer edge of the glass.
+
+Here's the same card with each preset:
+
+<img src="../img/effects-and-movement/backdrop-filter-presets.webp" alt="The seven presets. Default is slightly blurred and dark, with a faint edge line. Clear isn't blurred, and has a faint edge line. Frosted is blurred and lighter. Liquid has strong colours and the brightest edges. Acrylic is blurred and darker. Mica is so dark that you can barely see the rotunda. Prism bends the trees and dome, with coloured fringes along the edges" width="744">
 
 *Default* has a small blur, stronger colours, a dark tint and grain. Its bezel bends the backdrop, with faint coloured
 fringes and a soft glow. It also has an edge line.
@@ -155,6 +180,50 @@ These functions blur the backdrop, or change its brightness and colours.
 For `brightness`, `contrast` and `saturate`, any amount below `0` counts as `0`. For functions that go from `0` to `1`,
 any amount below `0` counts as `0`, and any amount above `1` counts as `1`.
 
+#### `blur` softens the backdrop
+
+<p><img src="../img/effects-and-movement/blur.webp" alt="With blur(0), the rotunda is sharp. It gets blurrier with blur(4px), blur(8px) and blur(16px)" width="744"></p>
+
+#### `brightness` makes the backdrop darker or brighter
+
+<p><img src="../img/effects-and-movement/brightness.webp" alt="brightness(0) is black, brightness(0.7) is darker, brightness(1) is unchanged, and brightness(1.5) is brighter" width="744"></p>
+
+#### `contrast` changes the difference between the backdrop's dark and light areas
+
+At `0`, there's no difference left, so the whole backdrop is the same grey.
+
+<p><img src="../img/effects-and-movement/contrast.webp" alt="contrast(0) is all the same grey. With contrast(0.5), the light and dark areas look more alike. contrast(1) is unchanged. With contrast(1.3), dark areas are much darker" width="744"></p>
+
+#### `saturate` makes the backdrop's colours weaker or stronger
+
+<p><img src="../img/effects-and-movement/saturate.webp" alt="saturate(0) is grey, saturate(1) is unchanged, saturate(1.4) has stronger colours, and saturate(3) has very strong ones" width="744"></p>
+
+#### `grayscale` turns the backdrop's colours grey
+
+<p><img src="../img/effects-and-movement/grayscale.webp" alt="grayscale(0) is unchanged, grayscale(0.5) has weaker colours, and grayscale(1) is completely grey" width="556"></p>
+
+#### `sepia` makes the backdrop's colours brownish, like an old photo
+
+<p><img src="../img/effects-and-movement/sepia.webp" alt="sepia(0) is unchanged. The colours are brownish with sepia(0.6), and even more so with sepia(1)" width="556"></p>
+
+#### `invert` swaps each of the backdrop's colours for its opposite
+
+At `0.5`, every colour is halfway to its opposite. Halfway is always the same grey, so the whole backdrop is grey.
+
+<p><img src="../img/effects-and-movement/invert.webp" alt="invert(0) is unchanged, invert(0.5) is all the same grey, and invert(1) has opposite colours, such as a pink dome" width="556"></p>
+
+#### `hue-rotate` moves the backdrop's colours around the colour wheel
+
+<p><img src="../img/effects-and-movement/hue-rotate.webp" alt="The dome is green with hue-rotate(0), blue with 90deg, pink with 180deg and olive with 270deg" width="744"></p>
+
+#### `tint` draws a colour over the backdrop
+
+<p><img src="../img/effects-and-movement/tint.webp" alt="Each tint hides more of the rotunda: tint(#1f1f2333), tint(#1f1f2366), then tint(#1f1f23cc). tint(#ffd25780) is gold" width="744"></p>
+
+#### `luminosity` moves the backdrop's brightness towards the tint's brightness
+
+<p><img src="../img/effects-and-movement/luminosity.webp" alt="With tint(#1f1f2366), luminosity(0) has light and dark areas, luminosity(0.5) is darker, and luminosity(1) is very dark, with little difference between areas. Without a tint, luminosity(0.5) is darker too" width="744"></p>
+
 ### Bezel, light and grain functions
 
 These functions add a bezel, a glow, an edge line or grain to the glass, or change how those look. Most of them only
@@ -178,8 +247,52 @@ Use `px` for each length. Any length or amount below `0` counts as `0`, except t
 the edge line have them too. If the element is an open page that fills its window, they follow the window's corners
 instead.
 
+The pictures of `glow` and `rim-ambient` show the whole card. The others zoom in on its top-left corner:
+
+#### `bezel` adds a strip along the inside of the glass's edges, where the blur fades away
+
+<p><img src="../img/effects-and-movement/bezel.webp" alt="The corner of a blurred card. With bezel(6px), bezel(12px) and bezel(24px), a wider and wider strip along its edges fades from blurry to sharp" width="744"></p>
+
+#### `ior` makes the bezel bend the backdrop
+
+<p><img src="../img/effects-and-movement/ior.webp" alt="The corner of a card with a bezel. With ior(1), the trees and dome aren't bent. With ior(1.5) and ior(2), the bezel bends them more and more" width="556"></p>
+
+#### `chromatic` adds coloured fringes where the bezel bends the backdrop
+
+<p><img src="../img/effects-and-movement/chromatic.webp" alt="A closer view of the bent bezel. chromatic(0) has no coloured fringes. With chromatic(1), they're thin, and with chromatic(3), they're wider" width="556"></p>
+
+#### `specular` sets how bright the light from `glow` and `edge` is
+
+<p><img src="../img/effects-and-movement/specular.webp" alt="The corner of a card with an edge line. You can't see the line with specular(0). It's brighter with specular(1) than with specular(0.5)" width="556"></p>
+
+#### `glow` adds a soft light to the bezel
+
+<p><img src="../img/effects-and-movement/glow.webp" alt="A whole card. There's no light with glow(0), a soft light along the edges with glow(0.4), and a much brighter one with glow(1). It's brightest at the top-left and bottom-right corners" width="556"></p>
+
+#### `edge` adds an edge line, and sets how bright it is
+
+<p><img src="../img/effects-and-movement/edge.webp" alt="The corner of a card. Its edge line gets brighter with edge(0.2), edge(0.5) and edge(1)" width="556"></p>
+
+#### `edge-width` sets how wide the edge line is
+
+<p><img src="../img/effects-and-movement/edge-width.webp" alt="The corner of a card. Its edge line gets wider with edge-width(1px), edge-width(4px) and edge-width(8px)" width="556"></p>
+
+#### `rim-ambient` sets how evenly the edge line is lit
+
+<p><img src="../img/effects-and-movement/rim-ambient.webp" alt="A whole card. With rim-ambient(0), its edge line disappears at the top-right and bottom-left corners. It's fainter there with rim-ambient(0.5), and equally bright all the way round with rim-ambient(1)" width="556"></p>
+
+#### `noise` adds grain to the glass
+
+<p><img src="../img/effects-and-movement/noise.webp" alt="A closer view of a card. noise(0) has no grain. The grain is faint with noise(0.05), and strong with noise(0.2)" width="556"></p>
+
+#### Use these functions together
+
 This filter uses most of these functions together:
 `bezel(12px) ior(1.5) specular(1) glow(0.15) edge(0.3) edge-width(2px) rim-ambient(0.5)`.
+
+These panels add its functions, a few at a time:
+
+<img src="../img/effects-and-movement/backdrop-filter-build-up.webp" alt="Four cards. The first bends the dome along its top edge. The second adds a soft glow. The third adds an edge line, which isn't equally bright all the way round. In the fourth, it's more even" width="744">
 
 ### The fallback colour
 
@@ -188,6 +301,12 @@ page that fills its window, that's in small pictures of the window, such as its 
 popup, it's wherever the app's popups have drawn nothing behind that element. Other glass in an app doesn't use this
 colour. Without `fallback()`, the colour is `#2b2d30`. Try `blur(8px) fallback(#2b2118)`.
 
+These are taskbar previews of the window in
+[Make frosted glass](../styling/frosted-glass.md#choose-the-flat-colour-used-instead-of-glass). Compare the pages
+below the two title bars: the one with `fallback(#161a23)` is slightly darker and bluer.
+
+<img src="../img/frosted-glass/fallback.webp" alt="Two taskbar previews of a window. With fallback(#161a23), its page is slightly darker and bluer than without fallback()" width="456">
+
 **How it combines:** CrystalGUI applies the colour functions from left to right. A `blur` gives the same result wherever
 you write it, but you can't write it after `luminosity`. After the colour functions, CrystalGUI adds the light from
 `glow` and `edge`, then the grain from `noise`.
@@ -195,6 +314,9 @@ you write it, but you can't write it after `luminosity`. After the colour functi
 - **The order of colour functions matters.** `grayscale(1) tint(#ffd25780)` makes the backdrop grey, then draws a gold
   tint over it. `tint(#ffd25780) grayscale(1)` draws the gold tint first, then makes both the backdrop and the tint
   grey.
+
+  <img src="../img/effects-and-movement/backdrop-filter-order.webp" alt="Two cards. With grayscale(1) first, the card is gold. With tint(#ffd25780) first, it's grey" width="368">
+
 - **The order of the bezel, light and grain functions doesn't matter**, and you can write `fallback` anywhere. If you
   write one of these functions twice, including `fallback`, CrystalGUI uses the last one.
 - **Two blurs make one bigger blur**, but you can't add their lengths together. `blur(3px) blur(4px)` is the same as
@@ -216,6 +338,28 @@ you write it, but you can't write it after `luminosity`. After the colour functi
 ## opacity
 
 Makes an element and all the elements inside it see-through.
+
+<img src="../img/effects-and-movement/opacity.webp" alt="Three cards with the word Card on them. With opacity: 1, the card is solid. With 0.6 and 0.3, both the card and the word are more and more see-through" width="556">
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+In both `opacity` pictures, `.card` is in front of a screenshot of Minecraft, and has the word *Card* inside it. In each
+panel, the card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 120px;
+    height: 70px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #ffffff;
+    background: #2b2118;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -240,6 +384,9 @@ child looks the same as an element with an `opacity` of `0.25`.
   can't see one through the other.
 - **To make only the background see-through,** give `background` a see-through colour, such as `#2b211899`. This doesn't
   change the element's text.
+
+  <img src="../img/effects-and-movement/opacity-or-background.webp" alt="Two cards. With opacity: 0.6, both the card and the word on it are see-through. With background: #2b211899, only the card is, and the word stays solid white" width="375">
+
 - Any `opacity` below `1` makes the element a stacking context.
 
 **Default:** `1` · **Inherited:** no, but it makes the elements inside see-through too · **Animates:** yes
@@ -249,6 +396,28 @@ child looks the same as an element with an `opacity` of `0.25`.
 ## transform
 
 Moves, resizes, turns or slants an element and all the elements inside it, without moving the elements around it.
+
+<img src="../img/effects-and-movement/transform.webp" alt="Three cards. The first is in its original place. The second is 4 pixels higher. The third is 4 pixels higher, and turned slightly clockwise" width="724">
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+In the `transform` and `transform-origin` pictures, the white outline shows the card's original place. In each panel,
+the card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+```
+
+</details>
 
 ```css
 .card {
@@ -281,6 +450,14 @@ element moves into it. Players click the card where they see it, not in its orig
 - **Use a comma between the numbers inside a function,** and a space between functions. If CrystalGUI can't use one of
   the functions, it skips the whole `transform`.
 
+<p><img src="../img/effects-and-movement/translate.webp" alt="The first card is up and to the right of its outline. With translateX(100%), it's a whole card's width to the right. With translateY(-30px), it's higher" width="724"></p>
+
+<p><img src="../img/effects-and-movement/scale.webp" alt="Six cards. scale(0.6) is smaller than the outline, and scale(1.5) is bigger. scaleX(1.5) is only wider, and scaleY(1.5) is only taller. scale(-1, 1) is flipped left to right, and scale(1, -1) is flipped top to bottom" width="724"></p>
+
+<p><img src="../img/effects-and-movement/rotate.webp" alt="rotate(45deg) turns the card clockwise. rotate(-15deg) turns it slightly anticlockwise. rotate(0.5turn) turns it upside down" width="724"></p>
+
+<p><img src="../img/effects-and-movement/skew.webp" alt="skewX(20deg) slides the card's top to the left and its bottom to the right. skewY(20deg) slides its left side up and its right side down. skew(20deg, 10deg) does both, but less up and down" width="724"></p>
+
 **How it combines:** a function can change the direction or distance that later functions move the element, so their
 order matters:
 
@@ -289,6 +466,8 @@ order matters:
 | `translate(20px) scale(2)` | the element moves `20px` to the right, then doubles in size there |
 | `scale(2) translate(20px)` | the element doubles in size, and so does the distance it moves. It moves `40px` to the right |
 | `rotate(90deg) translate(20px)` | the element turns first, so its *right* now points down. It moves `20px` down |
+
+<img src="../img/effects-and-movement/transform-order.webp" alt="Three cards. With translate(20px) scale(2), the card is twice as big, and a little to the right of its outline. With scale(2) translate(20px), it's twice as far to the right. With rotate(90deg) translate(20px), it's turned and lower down" width="724">
 
 - **A rule replaces the whole value.** If `.card` uses `rotate(3deg)` and `.card:hover` uses `scale(1.1)`, the card
   isn't turned while you point at it. To make the card bigger and keep it turned, use `scale(1.1) rotate(3deg)` in the
@@ -317,6 +496,8 @@ or write as `0` with no unit, counts as `0px`.
 ## transform-origin
 
 Sets the point that [`transform`](#transform) turns, resizes and slants an element around.
+
+<img src="../img/effects-and-movement/transform-origin.webp" alt="Three turned cards. The first turns around its middle. The second turns around its top-left corner, which stays still. The third turns around a point 20 pixels along its bottom edge" width="724">
 
 ```css
 .card {
@@ -364,6 +545,48 @@ through the change
 
 Makes changes to the properties you choose happen gradually, instead of all at once.
 
+<img src="../img/effects-and-movement/transition.webp" alt="A clip of two cards moving to the right. With transition: none, the first moves all at once. With transition: transform 1s, the second takes one second" width="300">
+
+<details>
+<summary>The rest of the CSS in these clips</summary>
+
+In every clip, each card is inside an element with the class `track`. When the mouse starts pointing at a `.track`, its
+card moves to the right. Each panel was recorded separately, then they were lined up to start at the same moment. In
+each panel, the card has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    transform: translateX(220px);
+}
+```
+
+In the clip that compares properties, the card also changes colour:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    background: #3f8fd9;
+    transform: translateX(220px);
+}
+```
+
+</details>
+
 ```css
 .card {
     opacity: 0.7;
@@ -390,6 +613,18 @@ they make one **transition item**. To use more than one transition item, put a c
 | **Delay** (optional) | sets how long to wait before the change starts. With a negative delay, the change starts right away, but partway through, as if it had already been happening for that long. If you leave out the delay, there's no wait | `opacity 0.2s 0.1s` |
 | **Easing** (optional) | chooses when the change speeds up or slows down. If you leave it out, it's `ease` | `opacity 0.2s 0.1s ease-out` |
 
+These cards have a different **property** in each `transition`:
+
+<img src="../img/effects-and-movement/transition-property.webp" alt="A clip of three cards that move to the right and turn blue. With transform 1s, the card turns blue at once, then moves gradually. With background 1s, it moves at once, then turns blue gradually. With all 1s, both changes are gradual" width="300">
+
+These have a different **time**:
+
+<img src="../img/effects-and-movement/transition-time.webp" alt="A clip of three cards moving to the right. 0.3s is the fastest, and 2s is the slowest" width="300">
+
+And these have a different **delay**:
+
+<img src="../img/effects-and-movement/transition-delay.webp" alt="A clip of three cards that each have a 1s transition. The first starts moving straight away. The second waits for 0.5s. The third, with a delay of -0.5s, starts partway along" width="300">
+
 **Easing** can be one of these:
 
 | Easing | How the change happens |
@@ -400,6 +635,8 @@ they make one **transition item**. To use more than one transition item, put a c
 | `ease-out` | starts quickly, then slows down |
 | `ease-in-out` | starts and ends slowly, and is fastest in the middle |
 | `cubic-bezier(x1, y1, x2, y2)` | follows a curve that you make with four numbers. `x1` and `x2` are about how much time has passed, so keep them between `0` and `1`. `y1` and `y2` are about how much of the change has happened, so they can go outside that range. That can make the change go past its final value, then come back, as in `cubic-bezier(0.34, 1.56, 0.64, 1)` |
+
+<img src="../img/effects-and-movement/transition-easing.webp" alt="A clip of six cards moving to the right, one for each kind of easing. They all take one second, but they speed up and slow down at different times. The last goes past its final place, then comes back" width="300">
 
 **How it combines:**
 
