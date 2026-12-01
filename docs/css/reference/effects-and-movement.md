@@ -12,7 +12,7 @@ move, resize or turn them, and make style changes happen gradually.
 
 | Property | What it does |
 |---|---|
-| [`backdrop-filter`](#backdrop-filter) | blurs, recolours or bends what players see behind a page, like glass |
+| [`backdrop-filter`](#backdrop-filter) | blurs, recolours or bends what players see behind an element, like glass |
 | [`opacity`](#opacity) | makes an element and the elements inside it see-through |
 | [`transform`](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
 | [`transform-origin`](#transform-origin) | sets the point that an element turns, resizes and slants around |
@@ -49,17 +49,20 @@ Here, the filter blurs the backdrop and makes its colours stronger. The changed 
 see-through background is drawn on top of the glass, then the elements on the page are drawn on top of the background.
 **A solid background hides the glass completely.**
 
-**Where it works in an app:** at the moment, you can only make glass by putting `backdrop-filter` on the page that's
-open in the app. That page also has to fill its whole window, or the whole game screen.
+**What it changes in an app** depends on which element has `backdrop-filter`:
 
-- **In a window,** the glass covers the whole window. The title bar draws its own glass on top, so the title bar looks
-  the same as usual.
-- **On a game screen,** where the app opens like Minecraft's inventory instead of in a window, the app also needs
-  `.screen(s -> s.fills())`. Without `.fills()`, CrystalGUI puts the page in the middle of the screen, and you get a
-  flat colour instead of glass.
-- **On any other element in the app,** such as a panel, `backdrop-filter` is meant to change whatever is behind that
-  element, including other elements. **CrystalGUI can't do that at the moment**, so you get a flat colour instead of
-  glass. You can choose that colour with [`fallback()`](#the-fallback-colour). If you don't, it's `#2b2d30`.
+- **An open page that fills its window:** the filter changes the game, and any other windows behind this one. The glass
+  covers the whole window. The title bar draws its own glass on top, so the title bar looks the same as usual.
+- **An open page that fills its game screen,** where the app opens like Minecraft's inventory instead of in a window:
+  the filter changes the game. The app needs `.screen(s -> s.fills())`. Without `.fills()`, CrystalGUI puts the page in
+  the middle of the screen, so the page doesn't fill it.
+- **Any other element in a window or game screen,** such as a panel, or a page that doesn't fill the window or game
+  screen: the filter changes whatever the app has drawn behind that element, such as an image. The filter can't change
+  the game or other windows, because CrystalGUI draws the app into a picture of its own, without them. Where the app has
+  drawn nothing behind the element, the filter has nothing to blur or recolour. There, you can see the window's
+  background, the page's glass or the game through the element, and any `tint()` is drawn over them.
+- **An element in a popup,** which opens in front of the page, like a menu: the filter changes whatever the app's popups
+  have drawn behind that element. Where they've drawn nothing, you get the [fallback colour](#the-fallback-colour).
 
 Using `backdrop-filter` also makes the element a stacking context.
 
@@ -172,17 +175,18 @@ the function works by itself.
 
 Use `px` for each length. Any length or amount below `0` counts as `0`, except that an `ior` below `1` counts as `1`. A
 `rim-ambient` above `1` counts as `1`. If the element has round corners from `border-radius`, the glass, the bezel and
-the edge line have them too. In a window, they follow the window's corners instead.
+the edge line have them too. If the element is an open page that fills its window, they follow the window's corners
+instead.
 
 This filter uses most of these functions together:
 `bezel(12px) ior(1.5) specular(1) glow(0.15) edge(0.3) edge-width(2px) rim-ambient(0.5)`.
 
 ### The fallback colour
 
-`fallback(colour)` sets the flat colour that CrystalGUI draws when it can't draw the glass. At the moment, in an app,
-that's on any element except an open page that fills its window or game screen. Small pictures of the window, such as
-its taskbar preview, use this colour too. Without `fallback()`, the colour is `#2b2d30`. Try
-`blur(8px) fallback(#2b2118)`.
+`fallback(colour)` sets the flat colour that CrystalGUI uses where there's nothing for the glass to show. For an open
+page that fills its window, that's in small pictures of the window, such as its taskbar preview. For an element in a
+popup, it's wherever the app's popups have drawn nothing behind that element. Other glass in an app doesn't use this
+colour. Without `fallback()`, the colour is `#2b2d30`. Try `blur(8px) fallback(#2b2118)`.
 
 **How it combines:** CrystalGUI applies the colour functions from left to right. A `blur` gives the same result wherever
 you write it, but you can't write it after `luminosity`. After the colour functions, CrystalGUI adds the light from

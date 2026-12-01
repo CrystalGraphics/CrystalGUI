@@ -133,8 +133,8 @@ window is blurred too.
 
 **If you don't:**
 
-- **The page is one flat colour:** check that the page fills its window, and that its background is see-through. *How it
-  works*, below, explains both.
+- **You can't see the game through the page:** check that the page fills its window, and that its background is
+  see-through. *How it works*, below, explains both.
 - **The title isn't bigger than the tip, and there's no glass:** CrystalGUI hasn't used your CSS. Check that the page
   has the class `tip-page`, and look in the game's log for `StyleSheetRegistry: no stylesheet found for 'tips:tips'`. If
   you find that message, check the CSS file's folders and name, then close the window and open it again.
@@ -154,17 +154,14 @@ The page fills the window because its `width` and `height` are both `100%`. The 
 so adding more padding doesn't make the page bigger.
 
 > [!WARNING]
-> **If the page doesn't fill the window, you get a flat colour instead of glass.** That colour is dark grey, unless
-> you [choose your own](#choose-the-flat-colour-used-instead-of-glass). Don't make this page's `width` or `height`
-> smaller than `100%`. To add space around the page's contents, use `padding`.
+> **If the page doesn't fill the window, you can't see the game through the page.** The window doesn't draw the page's
+> filter, so you see the window's own solid background behind the page instead. Don't make this page's `width` or
+> `height` smaller than `100%`. To add space around the page's contents, use `padding`.
 
-Suppose you put a panel in front of an image on your page, then give the panel its own `backdrop-filter`.
-`backdrop-filter` is meant to change whatever is behind the panel, including that image.
-
-> [!WARNING]
-> **At the moment, CrystalGUI can't draw glass for elements inside an app's page.** The panel gets a flat colour
-> instead, so only put `backdrop-filter` on the page itself. To let the page's glass show through a panel, give the panel a
-> see-through `background` instead.
+The elements on your page can have their own glass too. For example, a **panel** is a rectangle that holds other
+elements, such as text. A panel's `backdrop-filter` changes whatever your page has drawn behind the panel, such as an
+image. The filter can't change the game, because the game isn't in your page's picture.
+[Put glass on a panel](#put-glass-on-a-panel) has an example.
 
 ### The filter changes the backdrop
 
@@ -193,8 +190,9 @@ a higher pair, such as `cc`.
 
 ### The text stays sharp
 
-`backdrop-filter` only changes the backdrop. CrystalGUI draws the text in front of the glass, so the filter doesn't blur
-the text. Any other elements you add to the page are in front of the glass too, so they also stay sharp.
+`backdrop-filter` only changes the backdrop. CrystalGUI draws the text in front of the page's glass, so the page's
+filter doesn't blur the text. Any other elements you add to the page are in front of the page's glass too, so its filter
+doesn't blur them either.
 
 `color: #ffffff` makes the title and the tip white, because both pieces of text inherit their colour from the page.
 `gap` adds space between the title and the tip. `.tip-page .title` means *every element with the class `title` inside
@@ -256,6 +254,51 @@ the title bar covers them with its own glass. Here's what each function you adde
 - **`edge(0.3)`** adds the edge line, and **`edge-width(2px)`** makes the line 2 pixels wide.
 - **`rim-ambient(0.5)`** lights the whole edge line, but keeps it brightest at the top-left and bottom-right corners.
 
+### Put glass on a panel
+
+A panel can have its own glass, which shows the part of your page behind the panel. In this example, a panel is in front
+of a background that's half red and half yellow. The panel blurs the line where those two colours meet.
+
+In `src/main/java/com/example/tips/TipPage.java`, replace the line that starts with `append(title,` with these lines:
+
+```java
+        UIElement colours = new UIElement();
+        colours.addClass("colours");        // the red and yellow background
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");            // the panel that gets its own glass
+        panel.append(new UIText("Sneak near an edge, and you won't fall off."));
+
+        colours.append(panel);              // puts the panel in front of the background
+        append(title, colours);
+```
+
+Then add these rules to the end of `src/main/resources/assets/tips/ui/styles/tips.css`:
+
+```css
+.tip-page .colours {
+    padding: 16px;                          /* leaves some of the background showing around the panel */
+    background: linear-gradient(90deg, #e84a5f 50%, #ffd257 50%);
+}
+
+.tip-page .panel {
+    padding: 10px;
+    border-radius: 10px;
+    background: #161a2399;                  /* see-through, so the panel's glass shows */
+    backdrop-filter: blur(8px);             /* the panel's own glass */
+}
+```
+
+In the gradient, the left half is red and the right half is yellow. Both colours are at `50%`, so they meet in a sharp
+line down the middle.
+
+Restart the game, then open the app again. Above and below the panel, the line between red and yellow is still sharp.
+Through the panel, that line is blurred. The tip stays sharp, because it's in front of the panel's glass.
+
+The panel's filter doesn't change the page's glass, because the window draws the page's glass. If you remove the
+`background` line from `.tip-page .colours`, you can see the page's glass through the panel. The game behind the panel
+is then as blurred as it is behind the rest of the page, because the panel's filter doesn't add more blur to the game.
+
 ### Put the glass on a game screen
 
 Instead of a window, an app can open as a **game screen**, like Minecraft's inventory. The glass can then cover the
@@ -282,13 +325,13 @@ this one:
 
 > [!WARNING]
 > **Keep `.fills()`.** Without `.fills()`, CrystalGUI puts the page in the middle of the game screen, so the page
-> doesn't fill it. You then get a flat colour instead of glass.
+> doesn't fill it. You can still see the game through the page, but the page's filter can't blur it.
 
 ### Choose the flat colour used instead of glass
 
-Small pictures of your window, such as its taskbar preview, can't blur the game. They show a flat colour instead of
-glass, and it's dark grey unless you choose another colour. To choose one that suits your window, add `fallback(...)` to
-the end of the filter in `src/main/resources/assets/tips/ui/styles/tips.css`:
+Small pictures of your window, such as its taskbar preview, can't blur the game. They show a flat colour instead of the
+page's glass, and it's dark grey unless you choose another colour. To choose one that suits your window, add
+`fallback(...)` to the end of the filter in `src/main/resources/assets/tips/ui/styles/tips.css`:
 
 ```css
 .tip-page {
@@ -296,8 +339,7 @@ the end of the filter in `src/main/resources/assets/tips/ui/styles/tips.css`:
 }
 ```
 
-CrystalGUI still draws the page's background over this colour. If the page doesn't fill its window, you'll also see this
-colour there instead of glass.
+CrystalGUI still draws the page's background over this colour.
 
 > [!TIP]
 > **Want the same glass as CrystalGUI's own windows?** Once your own glass works, you can try this shortcut instead.
