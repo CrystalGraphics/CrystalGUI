@@ -55,6 +55,7 @@ public class TestDocumentCoversEveryStyleTest extends UiDocumentTestBase {
     private static final List<String> MUST_CARRY = List.of(
             "backdrop-filter",        // a filter-function list, and the one CSS property with our own
                                       // functions inside it
+            "filter",                 // the same list in CSS's own strict grammar, a shadow inside it
             "gap",                    // a paired length, and one of the properties that had no codec
             "font-family",            // a list
             "transition",             // a list of records, with an easing inside

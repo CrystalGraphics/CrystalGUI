@@ -12,13 +12,16 @@ package com.crystalgui.style.property.visual.shadow;
  */
 public enum ShadowGrammar {
     /** CSS Text Decoration 3: {@code none | [ <color>? && <length>{2,3} ]#}. */
-    TEXT_LEVEL_3(true, false, false),
+    TEXT_LEVEL_3(true, false, false, true),
     /** CSS Text Decoration 4: {@code none | <shadow>#}, with a spread that may not be negative. */
-    TEXT_LEVEL_4(true, true, true),
+    TEXT_LEVEL_4(true, true, true, true),
     /** CSS Backgrounds 3 {@code box-shadow}: {@code none | <shadow>#}, spread of any sign. */
-    BOX(true, true, false),
-    /** Filter Effects 1 {@code drop-shadow()}: one shadow, no spread, no {@code inset}, no {@code none}. */
-    DROP_SHADOW(false, false, false);
+    BOX(true, true, false, true),
+    /**
+     * Filter Effects 1 {@code drop-shadow()}: one shadow, no spread, no {@code inset}, no {@code none}. Its third length
+     * is a Gaussian's sigma, not the blur radius the others take.
+     */
+    DROP_SHADOW(false, false, false, false);
 
     /** Whether {@code none} and a comma-separated list are accepted. */
     public final boolean list;
@@ -26,8 +29,11 @@ public enum ShadowGrammar {
     public final boolean insetAndSpread;
     /** Whether a negative spread is invalid, as CSS Text Decoration 4 makes it for text. */
     public final boolean spreadNonNegative;
+    /** Whether a number with no unit is a pixel length. CSS takes only 0 without one. */
+    public final boolean bareNumbers;
 
-    ShadowGrammar(boolean list, boolean insetAndSpread, boolean spreadNonNegative) {
+    ShadowGrammar(boolean list, boolean insetAndSpread, boolean spreadNonNegative, boolean bareNumbers) {
+        this.bareNumbers = bareNumbers;
         this.list = list;
         this.insetAndSpread = insetAndSpread;
         this.spreadNonNegative = spreadNonNegative;

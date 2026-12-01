@@ -9727,6 +9727,7 @@ com/crystalgui/style/CssAngle
   access public,final
   extends java/lang/Object
   method public,static parse (Ljava/lang/String;)Ljava/lang/Float;
+  method public,static parseDegrees (Ljava/lang/String;)Ljava/lang/Float;
   method public,static toDegreesString (F)Ljava/lang/String;
 com/crystalgui/style/CssComments
   access public,final
@@ -9756,6 +9757,7 @@ com/crystalgui/style/CssLength$Unit
 com/crystalgui/style/CssParsingUtil
   access public,final
   extends java/lang/Object
+  method public,static splitComponents (Ljava/lang/String;)Ljava/util/List;
   method public,static splitFunctionList (Ljava/lang/String;)Ljava/util/List;
   method public,static splitTopLevelCommas (Ljava/lang/String;)Ljava/util/List;
   method public,static splitTopLevelSpaces (Ljava/lang/String;)Ljava/util/List;
@@ -9827,6 +9829,8 @@ com/crystalgui/style/GeneralGroup
   method public color (I)Lcom/crystalgui/style/GeneralGroup;
   method public cursor ()Lcom/crystalgui/core/cursor/Cursor;
   method public cursor (Lcom/crystalgui/core/cursor/Cursor;)Lcom/crystalgui/style/GeneralGroup;
+  method public filter ()Lcom/crystalgui/style/property/visual/filter/FilterList;
+  method public filter (Lcom/crystalgui/style/property/visual/filter/FilterList;)Lcom/crystalgui/style/GeneralGroup;
   method public fontFamily ()Ljava/util/List;
   method public fontFamily (Ljava/util/List;)Lcom/crystalgui/style/GeneralGroup;
   method public fontSize ()F
@@ -10453,6 +10457,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_FAMILY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_STYLE Lcom/crystalgui/style/property/StyleProperty;
@@ -11125,6 +11130,60 @@ com/crystalgui/style/property/visual/color/StyleColorProperty$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/filter/FilterFunction
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;FLcom/crystalgui/style/property/visual/shadow/Shadow;)V
+  method public amount ()F
+  method public kind ()Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  method public shadow ()Lcom/crystalgui/style/property/visual/shadow/Shadow;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static blur (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static brightness (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static contrast (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static dropShadow (Lcom/crystalgui/style/property/visual/shadow/Shadow;)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static grayscale (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static hueRotate (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static invert (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static opacity (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static saturate (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static sepia (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+com/crystalgui/style/property/visual/filter/FilterFunction$Kind
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BLUR Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final BRIGHTNESS Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final CONTRAST Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final DROP_SHADOW Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final GRAYSCALE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final HUE_ROTATE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final INVERT Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final OPACITY Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final SATURATE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final SEPIA Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  method public css ()Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+com/crystalgui/style/property/visual/filter/FilterList
+  access public,final
+  extends java/lang/Object
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/filter/FilterList;
+  method public equals (Ljava/lang/Object;)Z
+  method public get (I)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public hashCode ()I
+  method public isNone ()Z
+  method public size ()I
+  method public toCg (I)Lcom/crystalgraphics/api/paint/effect/CgFilter;
+  method public toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/filter/FilterList;Lcom/crystalgui/style/property/visual/filter/FilterList;F)Lcom/crystalgui/style/property/visual/filter/FilterList;
+  method public,static of ([Lcom/crystalgui/style/property/visual/filter/FilterFunction;)Lcom/crystalgui/style/property/visual/filter/FilterList;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/filter/FilterList;
+com/crystalgui/style/property/visual/filter/FilterProperty
+  access public,final
+  extends com/crystalgui/style/property/StyleProperty
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/image/ImageKinds
   access public,final
   extends java/lang/Object
@@ -11171,11 +11230,13 @@ com/crystalgui/style/property/visual/shadow/Shadow
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static currentColor (FFFFZ)Lcom/crystalgui/style/property/visual/shadow/Shadow;
+  method public,static lerp (Lcom/crystalgui/style/property/visual/shadow/Shadow;Lcom/crystalgui/style/property/visual/shadow/Shadow;F)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static neutralLike (Lcom/crystalgui/style/property/visual/shadow/Shadow;)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static of (FFFFIZ)Lcom/crystalgui/style/property/visual/shadow/Shadow;
 com/crystalgui/style/property/visual/shadow/ShadowGrammar
   access public,final,enum
   extends java/lang/Enum
+  field public,final bareNumbers Z
   field public,final insetAndSpread Z
   field public,final list Z
   field public,final spreadNonNegative Z
@@ -11222,6 +11283,7 @@ com/crystalgui/style/property/visual/stacking/Isolation
 com/crystalgui/style/property/visual/stacking/WillChange
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final FILTER Lcom/crystalgui/style/property/visual/stacking/WillChange;
   field public,static,final OPACITY Lcom/crystalgui/style/property/visual/stacking/WillChange;
   field public,static,final SCROLL_POSITION Lcom/crystalgui/style/property/visual/stacking/WillChange;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/visual/stacking/WillChange;

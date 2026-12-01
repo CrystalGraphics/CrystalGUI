@@ -74,6 +74,38 @@ public final class CssParsingUtil {
     }
 
     /**
+     * Splits {@code raw} into CSS component values: on whitespace outside brackets, and after a function, which needs
+     * no whitespace before what follows. Brackets nest to any depth.
+     *
+     * <pre>
+     *   "blur(2px)sepia(1)"           -> ["blur(2px)", "sepia(1)"]
+     *   "drop-shadow(1px 2px red)"    -> ["drop-shadow(1px 2px red)"]
+     *   "rgb(0, 0, 0)1px 2px"         -> ["rgb(0, 0, 0)", "1px", "2px"]
+     * </pre>
+     */
+    public static List<String> splitComponents(String raw) {
+        List<String> tokens = new ArrayList<>();
+        int depth = 0, start = -1;
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (depth == 0 && Character.isWhitespace(c)) {
+                if (start >= 0) tokens.add(raw.substring(start, i));
+                start = -1;
+                continue;
+            }
+            if (start < 0) start = i;
+            if (c == '(') {
+                depth++;
+            } else if (c == ')' && depth > 0 && --depth == 0) {
+                tokens.add(raw.substring(start, i + 1));
+                start = -1;
+            }
+        }
+        if (start >= 0) tokens.add(raw.substring(start));
+        return tokens;
+    }
+
+    /**
      * Splits {@code raw} on top-level commas only — commas nested inside {@code func(...)} calls
      * (e.g. {@code cubic-bezier(a,b,c,d)}, {@code sprite(path, 1 2 3 4, ...)}) don't split entries.
      */

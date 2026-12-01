@@ -1,6 +1,7 @@
 package com.crystalgui.ui.box;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
@@ -967,11 +968,13 @@ public final class BoxTree {
         long inner = Math.max(box.contentRevision, box.hostedRevision);
         boolean retainable = box.selfRetainable;
         boolean backdrop = box.selfBackdrop;
+        boolean filtered = !box.node.computedStyle().get(StylePropertyRegistry.FILTER).isNone();
         for (int ci = 0; ci < box.hosted.size(); ci++) {
             Box child = box.hosted.get(ci);
             inner = Math.max(inner, Math.max(child.placeRevision, child.innerRevision));
             retainable &= child.retainable;
-            backdrop |= child.hasBackdrop;
+            // Glass inside a filter sees nothing behind this box
+            backdrop |= child.hasBackdrop && !filtered;
         }
         box.innerRevision = inner;
         box.retainable = retainable;
@@ -1050,6 +1053,23 @@ public final class BoxTree {
     }
 
     private void composeInkBounds(Box box) {
+        composeSourceBounds(box);
+        box.sourceX0 = box.inkX0;
+        box.sourceY0 = box.inkY0;
+        box.sourceX1 = box.inkX1;
+        box.sourceY1 = box.inkY1;
+        CgFilter filter = box.filter(box.node.computedStyle());
+        if (filter.isNone() || !box.hasInk()) return;
+        Matrix4f m = box.localToWorld;
+        filter.reach(m.m00(), m.m01(), m.m10(), m.m11(), inkLocal);
+        box.inkX0 -= inkLocal[0];
+        box.inkY0 -= inkLocal[1];
+        box.inkX1 += inkLocal[2];
+        box.inkY1 += inkLocal[3];
+    }
+
+    /** {@link #composeInkBounds} before the box's own {@code filter}, which takes in its {@code overflow} clip. */
+    private void composeSourceBounds(Box box) {
         worldAabb(box, box.localInkL, box.localInkT, box.localInkR, box.localInkB, inkLocal);
         box.inkX0 = inkLocal[0];
         box.inkY0 = inkLocal[1];

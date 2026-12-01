@@ -6,6 +6,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import com.crystalgui.style.property.visual.Overflow;
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.transform.Transform;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -122,5 +123,10 @@ public class StackingOrderTest extends UiDocumentTestBase {
 
         row2.generalStyle(g -> g.isolation(Isolation.ISOLATE));
         assertEquals("row2 is its context, so it is over row2's own background", under, at());
+
+        row2.generalStyle(g -> g.isolation(Isolation.AUTO));
+        assertEquals("and not its context again", row2, at());
+        row2.generalStyle(g -> g.filter(FilterList.parse("blur(0)")));
+        assertEquals("any filter makes it one, even one that changes nothing", under, at());
     }
 }

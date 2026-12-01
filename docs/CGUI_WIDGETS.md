@@ -1128,7 +1128,7 @@ batching (`CgFrame.batches()`). The layer counts account for every layer:
 
 | Count | Means |
 |---|---|
-| `layers-opacity` · `layers-mask` | What the layer is **for**. A mask layer is two targets and a composite; an opacity layer is one, and the two are removed by different things. `layers-mask` counts only the masks that could not be a rounded clip |
+| `layers-opacity` · `layers-filter` · `layers-mask` | What the layer is **for**; a box both faded and filtered counts in both, usually as one layer. A mask layer is two targets and a composite; an opacity layer is one, and the two are removed by different things. `layers-mask` counts only the masks that could not be a rounded clip |
 | `layers-elided` · `masks-elided` | A layer that was **not** opened — an opacity folded into the draw, a rounded box with no children to clip |
 | `clips-rounded` | A rounded `overflow: hidden` clipped with no layer at all: a `CgClipTree` entry its children's draws carry |
 | `segments-replayed` · `segments-changed` | A box's own paint recorded again from what it kept, against painted anew |

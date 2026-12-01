@@ -12,7 +12,7 @@ import com.crystalgui.style.property.visual.color.StyleColor;
  * }</pre>
  *
  * <p>Easy to get wrong: {@code blur} is the CSS blur <b>radius</b>. What a renderer blurs with is
- * {@link #sigma()}, half of it.</p>
+ * {@link #sigma()}, half of it. Only in {@code drop-shadow()} is it the sigma already.</p>
  */
 public record Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset) {
 
@@ -44,7 +44,7 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
     }
 
     /** Pairwise linear, colour included; the caller has already checked {@code inset} matches. */
-    static Shadow lerp(Shadow from, Shadow to, float t) {
+    public static Shadow lerp(Shadow from, Shadow to, float t) {
         return new Shadow(
                 lerp(from.x, to.x, t),
                 lerp(from.y, to.y, t),

@@ -22,6 +22,7 @@ import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.visual.Resize;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.filter.FilterList;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.transition.TransitionSpec;
 import com.crystalgui.style.property.visual.transform.Transform;
@@ -507,6 +508,22 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup tooltipDelay(float seconds) {
         set(StylePropertyRegistry.TOOLTIP_DELAY, seconds);
+        return this;
+    }
+
+    /** What is done to the element itself, everything in it as one picture. */
+    public FilterList filter() {
+        return getValueSave(StylePropertyRegistry.FILTER);
+    }
+
+    /**
+     * <pre>{@code
+     * g.filter(FilterList.of(FilterFunction.grayscale(1f), FilterFunction.brightness(0.6f)));
+     * g.filter(FilterList.NONE);
+     * }</pre>
+     */
+    public GeneralGroup filter(FilterList filter) {
+        set(StylePropertyRegistry.FILTER, filter);
         return this;
     }
 

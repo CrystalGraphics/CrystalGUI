@@ -263,10 +263,20 @@ taken and what was deliberately not.
 (`third_party/blink/renderer/core/animation/`) — Copyright The Chromium Authors, licensed BSD-3-Clause.
 
 **Modified**: the grammar switch carries a fourth case, CSS Text Decoration 4's non-negative text spread,
-which Blink does not parse; a bare number is a pixel length, as it is for every length here; there is no
+which Blink does not parse; outside `drop-shadow()`, a number with no unit is a pixel length; there is no
 `calc()`; and the colour holds its `currentcolor` weight in a record rather than an `InterpolableColor`.
 `ShadowData`'s two rules — sigma is half the radius, and the `ceil(3σ)` outset — are Blink's too, but that
 file is LGPL and they are implemented from the spec sentence and from Skia instead.
+
+## Chromium — CSS `filter` (BSD-3-Clause)
+
+In `core/src/main/java/com/crystalgui/style/property/visual/filter/`, `FilterParser` ports Blink's
+`css_parsing_utils::ConsumeFilterFunction` (`third_party/blink/renderer/core/css/properties/css_parsing_utils.cc`), and
+`FilterList.interpolate` ports `CSSFilterListInterpolationType::MaybeMergeSingles` and `InterpolableFilter`
+(`third_party/blink/renderer/core/animation/`) — Copyright The Chromium Authors, licensed BSD-3-Clause.
+`FilterWptTest` ports the Web Platform Tests for both, licensed BSD-3-Clause.
+
+**Modified**: no `url()` and no `calc()`; amounts are limited where the value is made rather than where it is parsed.
 
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
