@@ -3,6 +3,7 @@ package com.crystalgui.style;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.variable.StyleEnvironment;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
@@ -74,7 +75,7 @@ public final class ElementStyle {
      * primary null-prevention mechanism. Don't remove it as "dead code."
      */
     public <T> void putCandidate(StyleProperty<T> p, StyleSlot<T> slot) {
-        if (slot.value() == null) {
+        if (slot.isEmpty()) {
             CrystalGuiCore.LOGGER.warn("Refusing to add a null-valued candidate for '{}' (origin={})", p.name, slot.origin());
             return;
         }
@@ -106,7 +107,7 @@ public final class ElementStyle {
         if (slots.isEmpty()) return;
         var touched = new LinkedHashSet<StyleProperty<?>>();
         for (var slot : slots) {
-            if (slot.value() == null) {
+            if (slot.isEmpty()) {
                 // Backstop — see putCandidate()'s @implNote.
                 CrystalGuiCore.LOGGER.warn("Refusing to add a null-valued candidate for '{}' (origin={})",
                         slot.property().name, slot.origin());
@@ -139,7 +140,7 @@ public final class ElementStyle {
         candidates.values().removeIf(List::isEmpty);
 
         for (var slot : newSlots) {
-            if (slot.value() == null) {
+            if (slot.isEmpty()) {
                 CrystalGuiCore.LOGGER.warn("Refusing to add a null-valued candidate for '{}' (origin={})",
                         slot.property().name, slot.origin());
                 continue;
@@ -149,6 +150,37 @@ public final class ElementStyle {
         }
 
         resolveTouched(touched);
+    }
+
+    /**
+     * {@link #replaceCandidates} for the cascade's own slots, which it knows one by one: {@code old} is exactly what
+     * it last put here. Where the two lists line up, as they do when the same rules are resolved again, only the
+     * properties whose slot changed are touched.
+     */
+    void replaceApplied(List<StyleSlot<?>> old, List<StyleSlot<?>> fresh) {
+        if (old == fresh) return;
+        int size = fresh.size();
+        boolean aligned = old.size() == size;
+        for (int i = 0; aligned && i < size; i++) aligned = old.get(i).property() == fresh.get(i).property();
+
+        Set<StyleProperty<?>> touched = null;
+        for (int i = 0; i < old.size(); i++) {
+            StyleSlot<?> was = old.get(i);
+            if (aligned && was.equals(fresh.get(i))) continue;
+            if (touched == null) touched = new LinkedHashSet<>();
+            touched.add(was.property());
+            List<StyleSlot<?>> slots = candidates.get(was.property());
+            // Equal, not the same: the one put here may be an earlier pass's
+            if (slots != null && slots.remove(was) && slots.isEmpty()) candidates.remove(was.property());
+        }
+        for (int i = 0; i < size; i++) {
+            StyleSlot<?> now = fresh.get(i);
+            if (aligned && now.equals(old.get(i))) continue;
+            if (touched == null) touched = new LinkedHashSet<>();
+            touched.add(now.property());
+            candidates.computeIfAbsent(now.property(), k -> new ArrayList<>()).add(now);
+        }
+        if (touched != null) resolveTouched(touched);
     }
 
     /**
@@ -165,7 +197,7 @@ public final class ElementStyle {
         List<StyleSlot<?>> reclassified = new ArrayList<>();
         for (var slots : candidates.values()) {
             for (var slot : slots) {
-                if (slot.origin() == StyleOrigin.INLINE) {
+                if (slot.origin() == StyleOrigin.INLINE && !slot.unset()) {
                     reclassified.add(reorigin(slot));
                 }
             }
@@ -393,7 +425,7 @@ public final class ElementStyle {
      */
     public <T> T getSettled(StyleProperty<T> p) {
         StyleSlot<T> slot = computeCandidateSlot(p, true);
-        if (slot != null) return slot.value();
+        if (slot != null && !slot.unset()) return slot.value();
         if (p.isInheritable()) {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getSettled(p);
@@ -439,7 +471,7 @@ public final class ElementStyle {
     @Nullable
     public <T> T getComputed(StyleProperty<T> p) {
         var computedSlot = computedSlots.get(p);
-        if (computedSlot != null) return (T) computedSlot.value();
+        if (computedSlot != null && !computedSlot.unset()) return (T) computedSlot.value();
         if (p.isInheritable()) {
             var parent = host.inheritsFrom();
             if (parent != null) return parent.getStyle().getComputed(p);
@@ -454,6 +486,39 @@ public final class ElementStyle {
 
     public void markTaffyStyleDirty() {
         host.markTreeDirty();
+    }
+
+    // ── What the cascade last did here ───────────────────────────────────────
+
+    /**
+     * The rules the engine last matched and the slots it put here for them, so it can take back exactly those, or
+     * resolve the same rules again. An {@code IMPORTANT} slot may as well be a widget's, so its origin cannot tell.
+     *
+     * <p>It survives a detach. An element moved without it would be matched as if for the first time: its new slots
+     * would join its old ones, which would go on winning. Taking the slots back at the detach instead would resolve
+     * layout properties on an element whose layout node is already gone. It is spent on the next match.</p>
+     */
+    @Nullable
+    StyleEngine.Applied applied;
+
+    @Nullable
+    private StyleEnvironment environment;
+
+    /** The variables this element has: its own rules', then those it inherits, then its theme's. */
+    public StyleEnvironment environment() {
+        if (environment != null) return environment;
+        Styleable parent = host.inheritsFrom();
+        return parent == null ? StyleContext.current().environment() : parent.getStyle().environment();
+    }
+
+    /** The environment the engine last worked out, or null before it has. */
+    @Nullable
+    StyleEnvironment resolvedEnvironment() {
+        return environment;
+    }
+
+    void setEnvironment(StyleEnvironment environment) {
+        this.environment = environment;
     }
 
     // ── The frozen answer ────────────────────────────────────────────────────

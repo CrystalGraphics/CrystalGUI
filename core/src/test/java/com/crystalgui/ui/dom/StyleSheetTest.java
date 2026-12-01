@@ -138,29 +138,16 @@ public class StyleSheetTest extends UiDocumentTestBase {
         }
     }
 
+    /** What a var() comes to is each element's, so a sheet holds it as written, and so is the variable. */
     @Test
-    public void cssVariableSubstitutesInDeclarationValue() {
-        // .vars's own rule has zero real declarations (only --gap, which isn't one) so it's
-        // dropped entirely (see parse()'s declarations.isEmpty() -> continue) — .a's rule is the
-        // only one that ends up in getRules().
-        var sheet = StyleSheet.parse(".vars { --gap: 10px; } .a { margin-top: var(--gap); }");
-        assertEquals(1, sheet.getRules().size());
-        var decls = sheet.getRules().get(0).declarations();
-        assertEquals(1, decls.size());
-        assertEquals(LengthPercentageAuto.length(10), findValue(decls, LayoutProperties.MARGIN_TOP));
-    }
-
-    @Test
-    public void cssVariableForwardReferenceWorks() {
-        // Referenced by a rule declared BEFORE the rule that defines it — real CSS custom
-        // properties don't care about declaration order within their scope, and the two-pass
-        // parse (collectVariables runs over the whole sheet before any rule is parsed) must not
-        // either.
-        var sheet = StyleSheet.parse(".a { z-index: var(--my-z); } .vars { --my-z: 7; }");
-        assertEquals(1, sheet.getRules().size());
-        var decls = sheet.getRules().get(0).declarations();
-        assertEquals(1, decls.size());
-        assertEquals(ZIndex.of(7), decls.get(0).value().compute());
+    public void aSheetHoldsVariablesAndTheirUsesUnresolved() {
+        var rules = StyleSheet.parse(".a { z-index: var(--my-z, 3); } .vars { --my-z: 7; }").getRules();
+        assertEquals(2, rules.size());
+        assertEquals("only its fallback, with no element to ask", ZIndex.of(3),
+                rules.get(0).declarations().get(0).value().compute());
+        assertTrue(rules.get(1).declarations().isEmpty());
+        assertEquals("--my-z", rules.get(1).variables().get(0).name());
+        assertEquals("7", rules.get(1).variables().get(0).value().text());
     }
 
     @Test

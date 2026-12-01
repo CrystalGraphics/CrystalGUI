@@ -48,6 +48,15 @@ public abstract class StyleValue<T> {
         computed = true;
     }
 
+    private boolean reported;
+
+    /** True the first time it is asked, to whoever then says what is wrong with it. */
+    public synchronized boolean reportOnce() {
+        boolean first = !reported;
+        reported = true;
+        return first;
+    }
+
     protected abstract @Nullable T doCompute(String rawValue);
 
     /** A value already parsed: {@code raw} is how it is written, {@code value} what it is. */

@@ -45,7 +45,7 @@ public abstract class StyleGroup<TYPE extends StyleGroup<TYPE>> {
     public <T> T getValue(StyleProperty<T> property, StyleOrigin origin) {
         if (!style.candidates.containsKey(property)) return null;
         return cast(style.candidates.get(property).stream()
-                .filter(slot -> slot.origin() == origin)
+                .filter(slot -> slot.origin() == origin && !slot.unset())
                 .sorted(((a, b) -> StyleSlot.compare(b, a)))
                 .map(StyleSlot::value)
                 .findFirst()

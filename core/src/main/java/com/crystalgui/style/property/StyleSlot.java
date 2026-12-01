@@ -10,6 +10,9 @@ import com.crystalgui.style.StyleOrigin;
  * — a closer scope wins, and only among candidates of equal specificity. An unscoped candidate is
  * {@link #UNSCOPED}, which every scoped one beats; the old engine, which scopes nothing, orders
  * exactly as it did before the field existed.</p>
+ *
+ * <p>An {@code unset} candidate competes as any other and has no value: when it wins, the property takes its inherited
+ * or initial value, as CSS's {@code unset} does. A {@code var()} that comes to nothing makes one.</p>
  */
 public record StyleSlot<T> (
         StyleProperty<T> property,
@@ -17,18 +20,35 @@ public record StyleSlot<T> (
         int specificity,
         int proximity,
         long sourceOrder,
-        T value
+        T value,
+        boolean unset
 ) {
     /** Not from a scoped sheet: loses proximity to anything that is. */
     public static final int UNSCOPED = Integer.MAX_VALUE;
 
     public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int specificity, long sourceOrder, T value) {
-        return new StyleSlot<>(property, origin, specificity, UNSCOPED, sourceOrder, value);
+        return new StyleSlot<>(property, origin, specificity, UNSCOPED, sourceOrder, value, false);
     }
 
     public static <T> StyleSlot<T> of(StyleProperty<T> property, StyleOrigin origin, int specificity, int proximity,
                                       long sourceOrder, T value) {
-        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, value);
+        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, value, false);
+    }
+
+    /** A candidate that wins as one with a value would, and then leaves the property unset. */
+    public static <T> StyleSlot<T> unset(StyleProperty<T> property, StyleOrigin origin, int specificity, int proximity,
+                                         long sourceOrder) {
+        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, null, true);
+    }
+
+    /** This candidate, in the same place in the cascade, holding {@code value}. */
+    public StyleSlot<T> withValue(T value) {
+        return new StyleSlot<>(property, origin, specificity, proximity, sourceOrder, value, false);
+    }
+
+    /** Whether it has neither a value nor {@link #unset}: one that must never compete. */
+    public boolean isEmpty() {
+        return value == null && !unset;
     }
 
     /** Same property, origin, specificity and order — the "same declaration" test a replace uses. */

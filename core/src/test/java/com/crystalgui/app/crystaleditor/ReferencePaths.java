@@ -31,8 +31,7 @@ import java.util.stream.Stream;
  * <p><b>Weak structures.</b> A {@code WeakHashMap} key, a {@code Reference}, and a set built over
  * either keep nothing alive — and because this is a breadth-first search it returns the SHORTEST path,
  * so following one hides every real path behind it. Three of the first four answers this gave were
- * weak edges: {@code StyleEngine.appliedByElement} (documented weak on purpose),
- * {@code StyleEngine.LIVE} (ditto) and a listener queue.</p>
+ * weak edges: two maps of the style engine's, weak on purpose, and a listener queue.</p>
  *
  * <p><b>JDK internals it cannot open.</b> {@code setAccessible} throws for {@code ArrayList.elementData}
  * and {@code HashMap.table} under the module system, so collections are walked through their public

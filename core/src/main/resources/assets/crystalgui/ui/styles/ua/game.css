@@ -44,7 +44,7 @@ labelview {
 labelview::part(text) {
     white-space: nowrap;
     font-size: 8px;
-    color: var(--mc-dark-gray, #404040);
+    color: var(--mc-label-fg, #404040);
 }
 
 blockview {
@@ -143,7 +143,7 @@ tooltip.__item__::part(description) {
 tooltip.__minecraft__ {
     padding: 0px;
     border-width: 0px;
-    background-color: var(--mc-none, #00000000);
+    background-color: transparent;
 }
 
 tooltip.__item__::part(picture) {

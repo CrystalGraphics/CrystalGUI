@@ -3,15 +3,16 @@ package com.crystalgui.style;
 import com.crystalgui.core.async.Published;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Map;
+import com.crystalgui.style.variable.StyleEnvironment;
+import com.crystalgui.style.variable.VarText;
+import com.crystalgui.style.variable.VariableTable;
+
 import javax.annotation.Nullable;
+import java.util.Map;
 
 /**
- * What every document's cascade reads that is not its own: the theme's variables, the theme's and the scheme's
- * rules, and each sheet of the user-agent and the applications bound to those variables. One immutable generation
- * of it is published; a theme switch builds the next, and a document adopts it at its next frame.
+ * The theme every document's cascade reads: its variables, and the theme's and the editor scheme's own rules. One
+ * immutable generation of it is published; a theme switch builds the next, and a document adopts it at its next frame.
  *
  * <pre>{@code
  * // A document installs the stack once, and adopts each new generation on its own sequence
@@ -23,28 +24,22 @@ import javax.annotation.Nullable;
  * String accent = StyleContext.current().variables().get("--accent");
  * }</pre>
  *
- * <p>A sheet a document installs is a <em>base</em>: its text, parsed once. {@link #resolve} answers the sheet the
- * cascade reads under this generation, built once and shared by every document that asks (Blink's
- * {@code StyleEngine} shares one {@code RuleSet} the same way); a sheet that names no {@code var()} is its own
- * resolution and builds nothing. {@link #THEME} and {@link #SCHEME} are slots, not sheets: they resolve to this
- * generation's rules for the theme and for the editor scheme.</p>
- *
- * <p>Easy to get wrong: a sheet's rules are never swapped in place for a theme change. Holding a resolved sheet past
- * a frame holds a superseded generation; hold the base and resolve again.</p>
+ * <p>{@link #THEME} and {@link #SCHEME} are slots, not sheets: {@link #resolve} answers this generation's rules for
+ * them. Any other sheet is the same in every generation; what its {@code var()}s come to is each element's.</p>
  */
 public final class StyleContext {
 
     /** The stack's slot for the active theme's own rules, installed between the user-agent sheet and the schemes. */
-    public static final StyleSheet THEME = StyleSheet.parse("", Map.of());
+    public static final StyleSheet THEME = StyleSheet.parse("", "the theme's rules");
 
     /** The stack's slot for the active editor scheme's rules. */
-    public static final StyleSheet SCHEME = StyleSheet.parse("", Map.of());
+    public static final StyleSheet SCHEME = StyleSheet.parse("", "the editor scheme's rules");
 
     /** The published generations. Updated by the style service; read from any thread. */
-    public static final Published<StyleContext> PUBLISHED = Published.of("style", new StyleContext(Map.of(),
-            StyleSheet.parse("", Map.of()), StyleSheet.parse("", Map.of()), null, null, false));
+    public static final Published<StyleContext> PUBLISHED = Published.of("style", new StyleContext(VariableTable.EMPTY,
+            StyleSheet.parse(""), StyleSheet.parse(""), null, null, false));
 
-    private final Map<String, String> variables;
+    private final StyleEnvironment environment;
     private final StyleSheet theme;
     private final StyleSheet scheme;
     @Nullable
@@ -52,17 +47,16 @@ public final class StyleContext {
     @Nullable
     private final String schemeId;
     private final boolean light;
-    private final Map<StyleSheet, StyleSheet> resolved = Collections.synchronizedMap(new IdentityHashMap<>());
 
     /**
-     * @param variables the resolved tokens every sheet binds to, {@code --name} to value
-     * @param theme     the rules the active theme and its ancestors add, already parsed against {@code variables}
+     * @param variables the theme's, every definition worked out
+     * @param theme     the rules the active theme and its ancestors add
      * @param scheme    the same for the editor scheme
      * @param light     whether the theme draws on a light ground, which decides which file-type icons are drawn
      */
-    public StyleContext(Map<String, String> variables, StyleSheet theme, StyleSheet scheme,
+    public StyleContext(VariableTable variables, StyleSheet theme, StyleSheet scheme,
                         @Nullable String themeId, @Nullable String schemeId, boolean light) {
-        this.variables = Map.copyOf(variables);
+        this.environment = StyleEnvironment.of(variables);
         this.theme = theme;
         this.scheme = scheme;
         this.themeId = themeId;
@@ -80,9 +74,14 @@ public final class StyleContext {
         return PUBLISHED.generation().number();
     }
 
-    /** The resolved tokens. */
+    /** The theme's variables, worked out. */
     public Map<String, String> variables() {
-        return variables;
+        return environment.theme().values();
+    }
+
+    /** What an element has when no rule has defined a variable on it or above it. */
+    public StyleEnvironment environment() {
+        return environment;
     }
 
     @Nullable
@@ -100,35 +99,26 @@ public final class StyleContext {
         return light;
     }
 
-    /** The sheet the cascade reads for {@code base} in this generation, built at most once for all documents. */
+    /** The sheet the cascade reads for {@code base} in this generation: itself, unless it is a slot. */
     public StyleSheet resolve(StyleSheet base) {
         if (base == THEME) return theme;
-        if (base == SCHEME) return scheme;
-        if (!base.usesVariables()) return base;
-        synchronized (resolved) {
-            StyleSheet have = resolved.get(base);
-            // A hot reload refills a base where it stands, so a copy bound from its old text is stale.
-            if (have == null || !have.sameSourceAs(base)) {
-                have = base.bound(variables);
-                if (have != base) have.warmValues();
-                resolved.put(base, have);
-            }
-            return have;
-        }
+        return base == SCHEME ? scheme : base;
     }
 
     /**
-     * Resolves the sheets every document is likely to install — the user-agent sheet and the loaded registry sheets —
-     * so the builder pays for their rule indices and the documents find them ready when they adopt this generation.
+     * Parses, on the job pool, what this theme makes of the values in every sheet a document is likely to have, so
+     * the documents that adopt it find them ready.
      */
     public StyleContext prepared() {
-        resolve(StyleSheet.DEFAULT);
-        for (StyleSheet sheet : StyleSheetRegistry.loaded()) resolve(sheet);
+        Map<String, VarText> userAgent = StyleSheet.DEFAULT.rootVariables();
+        StyleEnvironment root = environment.atThemeRoot(userAgent, userAgent.keySet());
+        StyleSheet.DEFAULT.warmValues(root);
+        for (StyleSheet sheet : StyleSheetRegistry.loaded()) sheet.warmValues(root);
         return this;
     }
 
     /** A new generation with the same content, for a change that is in the sheets' text: a hot reload. */
     public StyleContext renewed() {
-        return new StyleContext(variables, theme, scheme, themeId, schemeId, light);
+        return new StyleContext(environment.theme(), theme, scheme, themeId, schemeId, light);
     }
 }

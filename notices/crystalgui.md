@@ -20,6 +20,9 @@ The repository-level index, with the full reasoning behind each entry, is
 | **IBM Plex Sans** | `assets/crystalgui/ui/fonts/IBMPlexSans-Regular.ttf` | SIL OFL 1.1 — © 2017 IBM Corp., Reserved Font Name "Plex" | Verbatim. Licence: `IBMPlexSans-OFL.txt`, beside it |
 | **GrapesJS** sorter | `com/crystalgui/widget/dnd/SortPlacement`, `com/crystalgui/widget/surface/EdgePan`, `com/crystalgui/app/uibuilder/canvas/DropResolver`, `com/crystalgui/app/uibuilder/document/{TreeDropRules,TreeMoves}` | BSD-3-Clause — © 2017–current Artur Arseniev | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** shadow parsing and interpolation | `com/crystalgui/style/property/visual/shadow/{ShadowParser,ShadowList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
+| **Chromium (Blink)** filter parsing and interpolation | `com/crystalgui/style/property/visual/filter/{FilterParser,FilterList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
+| **Chromium (Blink)** CSS tokenizer and variable resolution | `com/crystalgui/style/sheet/syntax/CssTokenizer`, `com/crystalgui/style/variable/{VariableResolver,VarText,DeferredValue}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
+| **Chromium (Blink)** table column sizing | `com/crystalgui/widget/text/TableColumns` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Skia** linear-sampled blur kernel | `com/crystalgui/render/LinearBlurKernel`, `assets/crystalgui/shaders/gui_blur.shader` | BSD-3-Clause — © Google LLC | **Ported source, modified.** Licence below |
 | **jvmDowngrader** runtime stubs | `com/crystalgui/shadow/xyz/wagyourtail/` | MIT — © wagyourtail | Emitted by the downgrade that makes one jar load on Java 8 and Java 17 alike |
 

@@ -73,7 +73,7 @@ dockgroup .__missing__ {
     gap: 8px;
 }
 
-* {
+:root {
     --panel-header-h: 44px;
 
     --tool-window-min-h: 120px;
@@ -1073,7 +1073,7 @@ workbench splitview.__vertical__ > .__divider__ {
     outline: 2px var(--region-drop-border, #3574F0);
 }
 
-* {
+:root {
     --activity-bar-w: 40px;
     --activity-bar-named-w: 88px;
 }

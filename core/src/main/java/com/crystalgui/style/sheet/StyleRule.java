@@ -4,6 +4,7 @@ import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.variable.VarText;
 
 import java.util.List;
 
@@ -12,8 +13,12 @@ import java.util.List;
  * selector list in the source produces one {@code StyleRule} per selector, all sharing the same
  * declarations and {@code sourceOrder} — they were declared together, at the same position in the
  * sheet.
+ *
+ * @param variables the custom properties it defines, apart from the rest: they cascade by name, not by property
+ * @param place     where it was written, for a warning
  */
-public record StyleRule(Selector selector, List<Declaration> declarations, int sourceOrder) {
+public record StyleRule(Selector selector, List<Declaration> declarations, List<Variable> variables, int sourceOrder,
+                        SourcePlace place) {
 
     /**
      * One {@code property: value} pair. {@code important} is tracked per-declaration — a trailing
@@ -21,4 +26,7 @@ public record StyleRule(Selector selector, List<Declaration> declarations, int s
      * {@link StyleOrigin#IMPORTANT}, not the whole rule.
      */
     public record Declaration(StyleProperty<?> property, StyleValue<?> value, boolean important) {}
+
+    /** One {@code --name: value}. It cascades as a declaration does, and is inherited by everything inside. */
+    public record Variable(String name, VarText value, boolean important) {}
 }

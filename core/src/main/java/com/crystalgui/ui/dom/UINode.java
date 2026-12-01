@@ -558,7 +558,9 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
     /** The slot this node is assigned to inside its parent's shadow tree, or null. */
     @Nullable
     public final UISlot assignedSlot() {
-        if (parent != null && parent.shadowRoot != null) parent.shadowRoot.ensureAssigned();
+        // Only a host assigns its children, so one that moved away still holds the slot it was in.
+        if (parent == null || parent.shadowRoot == null) return null;
+        parent.shadowRoot.ensureAssigned();
         return assignedSlot;
     }
 
@@ -1065,10 +1067,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope {
                 // and a state change calls `invalidateStyleMatch()`, which marks the element dirty
                 // again. Told first, the style engine dropped the element and was handed it straight
                 // back: it stayed in `dirtyMatch` for a tree it had left, the next cascade re-matched
-                // it, and `rematch` wrote it into `highlightsByElement`, which is a STRONG map keyed by
-                // element and is only ever cleaned by the detach notification that had already run. So
-                // a detached subtree was pinned in the style engine for the life of the document --
-                // silently, because a re-match of something nobody draws produces no symptom at all.
+                // it, silently, because styling something nobody draws produces no symptom at all.
                 doc.styles().onElementDetached(self);
             }
             doc.queue(this::leaveTree);

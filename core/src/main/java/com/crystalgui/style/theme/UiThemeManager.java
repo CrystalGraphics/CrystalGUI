@@ -7,8 +7,8 @@ import com.crystalgui.core.settings.Preferences;
 import com.crystalgui.core.signal.Connection;
 import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.StyleEngine;
-import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.variable.VariableTable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -38,16 +38,17 @@ import java.util.Set;
  * }</pre>
  *
  * <p>The stack is {@link StyleSheet#DEFAULT} → {@link StyleContext#THEME} → {@link StyleContext#SCHEME} → the
- * document's own sheets. A switch merges the variable tables of the inheritance chain (root-first) and the scheme,
- * resolves them to a fixed point once, parses the chain's override rules against that table, and publishes the
- * result; nothing is rewritten in place and no document is told to restyle.</p>
+ * document's own sheets. A switch merges the variables of the inheritance chain (root-first) and the scheme, works
+ * them out once, and publishes them with the chain's override rules; nothing is rewritten in place and no document is
+ * told to restyle. A document resolves what its elements already matched again: no rule is matched, unless the theme
+ * has rules of its own.</p>
  *
  * <p>Following the player's choice, showing it once its theme is registered, and reloading the theme in use are ported
  * from VS Code's {@code workbenchThemeService.ts} ({@code restoreColorTheme}, {@code installRegistryListeners},
  * {@code reloadCurrentColorTheme}), MIT.</p>
  *
- * <p>Easy to get wrong: the sheets' own text is unthemed. A sheet read outside a document's engine shows the
- * fallbacks of its {@code var()}s; resolve it through {@link StyleContext#resolve}.</p>
+ * <p>Easy to get wrong: a sheet is unthemed. A value that names a {@code var()}, read from a sheet and not from an
+ * element, is what its fallbacks come to.</p>
  */
 public final class UiThemeManager {
 
@@ -340,14 +341,16 @@ public final class UiThemeManager {
         if (activeScheme != null) merged.putAll(activeScheme.variables());
         merged.putAll(overrides);
 
-        Map<String, String> table = DeclarationParser.resolveTable(merged);
+        VariableTable table = VariableTable.of(merged);
 
         // One parse over the concatenated chain, root-first — cross-link source order falls out of
         // the single parse instead of needing rules renumbered by hand.
         StringBuilder themeCss = new StringBuilder();
         for (UiTheme link : chain) themeCss.append(link.source()).append('\n');
-        StyleSheet themeRules = StyleSheet.parse(themeCss.toString(), table);
-        StyleSheet schemeRules = StyleSheet.parse(activeScheme == null ? "" : activeScheme.source(), table);
+        StyleSheet themeRules = StyleSheet.parseTheme(themeCss.toString(),
+                activeTheme == null ? "no theme" : "the theme " + activeTheme.id());
+        StyleSheet schemeRules = StyleSheet.parseTheme(activeScheme == null ? "" : activeScheme.source(),
+                activeScheme == null ? "no scheme" : "the scheme " + activeScheme.id());
         // The file-type icons are DRAWINGS, not tinted glyphs: a filled multi-colour shape cannot be recoloured
         // for the opposite ground, so the set follows the theme's declared kind. Unthemed keeps the dark set.
         boolean light = activeTheme != null && activeTheme.kind() == UiTheme.Kind.LIGHT;
@@ -381,7 +384,7 @@ public final class UiThemeManager {
 
     private static Map<String, String> readBaseTable(Map<String, String> otherwise) {
         String css = CgIO.loadSource(BASE_TABLE);
-        if (css != null) return Map.copyOf(StyleSheet.variablesOf(css));
+        if (css != null) return Map.copyOf(StyleSheet.themeVariables(css));
         CrystalGuiCore.LOGGER.warn("UiThemeManager: themes/base.css not found — {}", otherwise.isEmpty()
                 ? "component-token derivations unavailable" : "keeping the derivations already loaded");
         return otherwise;

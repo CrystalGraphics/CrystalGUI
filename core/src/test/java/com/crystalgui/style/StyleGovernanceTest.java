@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.lang.SymbolKind;
 
@@ -250,6 +251,47 @@ public class StyleGovernanceTest {
                 + "If it is a theme-independent palette value, add it to FALLBACK_ONLY_* above — deliberately,\n"
                 + "since a light theme then inherits the dark file's value:\n"
                 + String.join("\n", offences), offences.isEmpty());
+    }
+
+    /** A name that rests on its fallback is one value, so every use has to give the same one. */
+    @Test
+    public void aFallbackOnlyTokenHasOneFallback() {
+        Map<String, Set<String>> fallbacks = new HashMap<>();
+        for (String sheet : STRUCTURE_SHEETS) {
+            for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    Matcher use = VAR_WITH_FALLBACK.matcher(each.value());
+                    while (use.find()) {
+                        if (!isFallbackOnly(use.group(1))) continue;
+                        String written = use.group();
+                        fallbacks.computeIfAbsent(use.group(1), k -> new HashSet<>())
+                                .add(written.substring(written.indexOf(',') + 1, written.length() - 1).trim());
+                    }
+                }
+            }
+        }
+        List<String> offences = new ArrayList<>();
+        fallbacks.forEach((name, values) -> {
+            if (values.size() > 1) offences.add(name + ": " + values);
+        });
+        assertTrue("one name for two values: give one of them its own name:" + NL + String.join(NL, offences),
+                offences.isEmpty());
+    }
+
+    /** {@code * { --x }} sets it again on every element, so nothing above one can change it. {@code :root} inherits. */
+    @Test
+    public void noSheetDefinesAVariableOnEveryElement() {
+        List<String> offences = new ArrayList<>();
+        for (String sheet : STRUCTURE_SHEETS) {
+            for (CssSyntax.Rule rule : CssSyntax.rules(load(STYLES + sheet))) {
+                boolean universal = rule.selectors().stream().anyMatch(s -> s.text().equals("*"));
+                if (universal && rule.declarations().stream().anyMatch(CssSyntax.Declaration::isCustom)) {
+                    offences.add(sheet + " at " + rule.start());
+                }
+            }
+        }
+        assertTrue("variables on every element, where ':root' is meant:" + NL + String.join(NL, offences),
+                offences.isEmpty());
     }
 
     // ── rule 3: naming lint ─────────────────────────────────────────────────────────────────────

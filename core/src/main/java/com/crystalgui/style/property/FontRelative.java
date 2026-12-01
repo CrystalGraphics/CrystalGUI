@@ -10,7 +10,7 @@ import com.crystalgui.style.CssLength;
  * rule matches — that sharing is what makes a stylesheet cheap. An {@code em} has no answer at that
  * point: it is a different number of pixels on every element, and a different number again the moment
  * anything changes a font size. So the unit is recorded at parse time and resolved per element, in
- * {@code StyleEngine.rematch}, which is the first place both the declaration and an element are in hand.</p>
+ * {@code StyleEngine}'s resolve step, the first place both the declaration and an element are in hand.</p>
  *
  * <h3>What it is for</h3>
  *

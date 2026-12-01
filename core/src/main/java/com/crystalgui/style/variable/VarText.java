@@ -1,0 +1,215 @@
+package com.crystalgui.style.variable;
+
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.sheet.syntax.CssToken;
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * A value's text with its {@code var()} references found, read once and substituted for each set of variables.
+ *
+ * <pre>{@code
+ * VarText text = VarText.parse("1px solid var(--line, #444)");
+ * text.names();                                        // --line
+ * text.substitute(name -> null);                       // "1px solid #444"
+ * text.substitute(Map.of("--line", "gold")::get);      // "1px solid gold"
+ * VarText.parse("var(line)");                          // null: no such reference
+ * }</pre>
+ *
+ * <ul>
+ *   <li>A {@code var()} inside a string or an unquoted {@code url()} is text.</li>
+ *   <li>A fallback is everything after the first comma, commas and nothing at all included, and may hold a
+ *       {@code var()}. It is substituted only when it is used.</li>
+ *   <li>What is substituted never joins the text beside it: {@code var(--n)px} is never {@code 10px}.</li>
+ * </ul>
+ *
+ * <p>Substitution is ported from Blink's {@code StyleCascade::ResolveTokensInto} and {@code AppendDataWithFallback}
+ * ({@code style_cascade.cc}, BSD-3-Clause).</p>
+ */
+public final class VarText {
+
+    /** The longest a substituted value gets, Blink's {@code kMaxVariableBytes}: a chain can double at every link. */
+    static final int MAX_LENGTH = 2_097_152;
+
+    /** Fallbacks nested deeper than this make the value malformed. */
+    private static final int MAX_NESTING = 64;
+
+    /** Where a reference's value comes from. */
+    @FunctionalInterface
+    public interface Lookup {
+        /** The variable's text, or null when it has none. */
+        @Nullable
+        String get(String name);
+
+        /** Whether the last answer ends the substitution, its fallback included: a name in its own cycle. */
+        default boolean stopped() {
+            return false;
+        }
+    }
+
+    private record Reference(String name, @Nullable VarText fallback) {
+    }
+
+    private final String text;
+    /** The text between references, and one {@link Reference} each; a {@code String} or a {@code Reference}. */
+    private final Object[] parts;
+    private final String[] names;
+
+    private VarText(String text, List<Object> parts, Set<String> names) {
+        this.text = text;
+        this.parts = parts.toArray();
+        this.names = names.toArray(new String[0]);
+    }
+
+    /** Whether {@code value} could hold a reference; one that could not needs no {@link #parse}. */
+    public static boolean mayReference(String value) {
+        int at = value.indexOf('(');
+        while (at >= 0) {
+            if (at >= 3 && value.regionMatches(true, at - 3, "var", 0, 3)) return true;
+            at = value.indexOf('(', at + 1);
+        }
+        return false;
+    }
+
+    /** Reads {@code value}, or answers null when a {@code var()} in it is malformed. */
+    @Nullable
+    public static VarText parse(String value) {
+        return parse(value, 0);
+    }
+
+    @Nullable
+    private static VarText parse(String value, int nesting) {
+        if (nesting > MAX_NESTING) return null;
+        List<Object> parts = new ArrayList<>();
+        Set<String> names = new LinkedHashSet<>();
+        if (!mayReference(value)) {
+            parts.add(value);
+            return new VarText(value, parts, names);
+        }
+        CssTokenizer tokens = new CssTokenizer(value, false);
+        int from = 0;
+        while (tokens.next() != CssToken.EOF) {
+            if (tokens.type() != CssToken.FUNCTION || !tokens.text().toLowerCase(Locale.ROOT).equals("var(")) continue;
+            if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
+            do tokens.next(); while (tokens.type().blank());
+            String name = tokens.text();
+            if (tokens.type() != CssToken.IDENT || !CssSyntax.isCustomProperty(name)) return null;
+            do tokens.next(); while (tokens.type().blank());
+            VarText fallback = null;
+            if (tokens.type() == CssToken.COMMA) {
+                int start = tokens.end();
+                int depth = 0;
+                while (true) {
+                    tokens.next();
+                    if (tokens.type() == CssToken.EOF) break;
+                    if (tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0) break;
+                    if (tokens.type().opens()) depth++;
+                    else if (tokens.type().closes()) depth--;
+                }
+                fallback = parse(value.substring(start, tokens.start()).trim(), nesting + 1);
+                if (fallback == null) return null;
+                for (String each : fallback.names) names.add(each);
+            } else if (tokens.type() != CssToken.RIGHT_PARENTHESIS && tokens.type() != CssToken.EOF) {
+                return null;
+            }
+            names.add(name);
+            parts.add(new Reference(name, fallback));
+            from = tokens.end();
+        }
+        if (from < value.length()) parts.add(value.substring(from));
+        return new VarText(value, parts, names);
+    }
+
+    /** The text as written. */
+    public String text() {
+        return text;
+    }
+
+    /** Every variable it names, its fallbacks' included, each once. */
+    public List<String> names() {
+        return List.of(names);
+    }
+
+    int nameCount() {
+        return names.length;
+    }
+
+    String name(int index) {
+        return names[index];
+    }
+
+    /** Whether it names any variable. */
+    public boolean hasReferences() {
+        return names.length > 0;
+    }
+
+    /** The text with every reference filled in, or null when one has no value and no fallback that does. */
+    @Nullable
+    public String substitute(Lookup lookup) {
+        if (names.length == 0) return text;
+        StringBuilder out = new StringBuilder();
+        return append(out, lookup) ? out.toString() : null;
+    }
+
+    private boolean append(StringBuilder out, Lookup lookup) {
+        boolean whole = true;
+        for (Object part : parts) {
+            if (part instanceof String literal) {
+                whole &= join(out, literal);
+                continue;
+            }
+            Reference reference = (Reference) part;
+            String value = lookup.get(reference.name());
+            if (lookup.stopped()) {
+                whole = false;
+            } else if (value != null) {
+                whole &= join(out, value);
+            } else if (reference.fallback() != null) {
+                StringBuilder fallback = new StringBuilder();
+                whole &= reference.fallback().append(fallback, lookup) && join(out, fallback);
+            } else {
+                whole = false;
+            }
+            // Not stopped at the first failure, as in Blink: a cycle through a later reference is still a cycle
+        }
+        return whole;
+    }
+
+    /** Appends {@code piece}, apart from what is there when the two would read as one token. */
+    private static boolean join(StringBuilder out, CharSequence piece) {
+        if (out.length() + piece.length() > MAX_LENGTH) return false;
+        if (out.length() > 0 && piece.length() > 0) {
+            char last = out.charAt(out.length() - 1);
+            char first = piece.charAt(0);
+            boolean open = CssTokenizer.isNameChar(last) || last == '#' || last == '@' || last == '+' || last == '.'
+                    || last == '/';
+            if (open && (CssTokenizer.isNameChar(first) || first == '(' || first == '%' || first == '.'
+                    || first == '*' || first == '/')) {
+                out.append(' ');
+            }
+        }
+        out.append(piece);
+        return true;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof VarText && ((VarText) other).text.equals(text);
+    }
+
+    @Override
+    public int hashCode() {
+        return text.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return text;
+    }
+}

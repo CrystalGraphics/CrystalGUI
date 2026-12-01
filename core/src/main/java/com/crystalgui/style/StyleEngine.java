@@ -6,10 +6,16 @@ import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.sheet.SourcePlace;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.transition.TransitionEngine;
+import com.crystalgui.style.variable.DeferredValue;
+import com.crystalgui.style.variable.StyleEnvironment;
+import com.crystalgui.style.variable.VarText;
+import com.crystalgui.style.variable.VariableTable;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.trace.UiTrace;
 import lombok.Getter;
@@ -24,15 +30,25 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 import java.util.Collection;
 import java.util.function.Supplier;
 
 /**
- * One instance per {@link UIWindow}. Owns the registered stylesheets, the dirty-rematch queue
- * (selector re-matching on id/class/pseudo-class change), and — via {@link TransitionEngine} — the
- * active state-transition driver. Driven once per frame from {@code UIDocument.frame}, before
- * layout.
+ * One document's cascade: its stylesheets, the elements waiting to be restyled, and its transitions
+ * ({@link TransitionEngine}). Driven once per frame from {@code UIDocument.frame}, before layout.
+ *
+ * <p>An element is restyled in three steps, parents first:</p>
+ * <ol>
+ *   <li><b>match</b>: which rules choose it. It reads selectors and nothing else, so it is shared by elements no
+ *       selector can tell apart, and made on workers;</li>
+ *   <li><b>inherit</b>: its {@link StyleEnvironment}, from its parent's and the variables those rules define;</li>
+ *   <li><b>resolve</b>: what each declaration comes to with those variables and its font size, and then into its
+ *       {@link ElementStyle}.</li>
+ * </ol>
+ *
+ * <p>Only a class, a state, an id or a sheet can change a match. A variable, a theme or a font size starts at the
+ * second or third step, with the rules already matched: an element that uses no variable takes its parent's
+ * environment and is done. Blink splits it the same way.</p>
  */
 public final class StyleEngine {
 
@@ -99,55 +115,28 @@ public final class StyleEngine {
     private final Supplier<? extends Collection<? extends Styleable>> elements;
 
     /**
-     * A sheet and the subtree it is installed for; a null root is the whole tree. {@code sheet} is the base the
-     * document installed, {@code effective} what the cascade reads under the generation last adopted.
+     * A sheet and the subtree it is installed for; a null root is the whole tree. {@code sheet} is the one the
+     * document installed, {@code effective} what the cascade reads for it: the same, unless it is a slot of
+     * {@link StyleContext}. {@code revision} is the effective sheet's, as last matched.
      */
-    private record Installed(StyleSheet sheet, StyleSheet effective, @Nullable StyleScope root) {
+    private record Installed(StyleSheet sheet, StyleSheet effective, int revision, @Nullable StyleScope root) {
+        Installed(StyleSheet sheet, StyleSheet effective, @Nullable StyleScope root) {
+            this(sheet, effective, effective.revision(), root);
+        }
     }
 
-    /** The {@link StyleContext} generation the effective sheets were resolved from. */
+    /** The {@link StyleContext} generation last adopted, and its variables. */
     private long adopted = -1;
+    private StyleEnvironment themed = StyleEnvironment.EMPTY;
 
     @Getter
     private final TransitionEngine transitionEngine = new TransitionEngine();
 
     private final List<Installed> sheets = new ArrayList<>();
-    private final Set<Styleable> dirtyMatch = new HashSet<>();
-
-    /** Exactly the STYLESHEET/IMPORTANT-origin slots this engine last applied to each element — kept
-     * so a re-match can remove precisely what it added, without guessing by origin (an IMPORTANT-
-     * origin slot might equally have come from user Java code via StyleGroup.setImportant()).
-     *
-     * <p><b>WEAK, and it SURVIVES A DETACH.</b> It used to be dropped in {@link #onElementDetached},
-     * which is correct only for an element that never comes back — and this record is the only thing
-     * that knows which candidates were the sheet's. An element detached and re-attached somewhere else
-     * therefore re-matched with {@code previouslyApplied == null} and simply <b>added</b> its new slots
-     * on top of the old ones, which kept their specificity and kept winning, permanently, with nothing
-     * in either rule looking wrong. Reparenting does not invalidate a match on its own, so anything
-     * moved out from under a descendant selector depends on this: a tool window's header adopted into a
-     * window's caption and then docked back came home still carrying the caption's {@code padding-left:
-     * 0}, and was broken only <em>after a round trip</em>. Hide-as-detach makes that shape routine.</p>
-     *
-     * <p>Withdrawing the slots at detach time instead is the obvious repair and it does not work: the
-     * removal re-resolves every touched property, a layout property's listener calls into
-     * {@code TaffyBridge}, and by then {@code unregisterElement} has already freed the Taffy node —
-     * {@code NullPointerException} out of {@code markDirtyRecursive}. The record has to outlive the
-     * detach and be spent on the next match.</p>
-     *
-     * <p>Weak keys are what keep that from being a leak: an element that really is gone takes its entry
-     * with it, and one that comes back still has it.</p> */
-    private final Map<Styleable, List<StyleSlot<?>>> appliedByElement = new WeakHashMap<>();
-
-    /**
-     * Resolved {@code ::highlight(name)} styles, per element, per highlight name.
-     *
-     * <p>Kept apart from the element's own cascade because a highlight pseudo-element is not an element:
-     * it has no box, no children and no transitions, and folding its declarations into
-     * {@link ElementStyle} would recolour the whole paragraph. Rebuilt wholesale in {@link #rematch},
-     * so it stays in step with the ordinary cascade by construction rather than by a second
-     * invalidation path.</p>
-     */
-    private final Map<Styleable, Map<String, HighlightStyle>> highlightsByElement = new HashMap<>();
+    /** Waiting to be matched. */
+    private Set<Styleable> dirtyMatch = new HashSet<>();
+    /** Waiting to be resolved again against the rules they already matched. */
+    private Set<Styleable> dirtyResolve = new HashSet<>();
 
     public StyleEngine(Supplier<? extends Collection<? extends Styleable>> elements) {
         this.elements = elements;
@@ -220,13 +209,12 @@ public final class StyleEngine {
      * sheets in place precisely so existing registrations stay valid, which means nothing about the sheet
      * <em>list</em> changes and no existing hook fires.</p>
      *
-     * <p>Re-matching is enough on its own: {@code rematch} remembers the slots it last applied per element
-     * and replaces that whole set atomically, so a declaration deleted from the file is dropped rather
-     * than left behind as a winning candidate nothing overwrites.</p>
+     * <p>Re-matching is enough on its own: each element has what the engine last applied to it, and that is
+     * replaced in one step, so a declaration deleted from the file is dropped rather than left behind as a
+     * winning candidate nothing overwrites.</p>
      */
     public void invalidateAllMatches() {
-        // A sheet edited where it stands can resolve to a new copy under this generation.
-        resolveAgain(StyleContext.current());
+        readSheets(StyleContext.current());
         markAllDirty();
     }
 
@@ -339,6 +327,20 @@ public final class StyleEngine {
     }
 
     /**
+     * Marks an element whose parent for inheritance changed, or whose font size did: what it inherits is worked out
+     * again, and the rules it matched are resolved against that. Nothing is matched.
+     */
+    public void markUnresolved(Styleable element) {
+        if (element.getStyle().applied != null) dirtyResolve.add(element);
+    }
+
+    /** As {@link #markUnresolved}, unless nothing it matched is in {@code em}. */
+    public void markFontRelative(Styleable element) {
+        Applied applied = element.getStyle().applied;
+        if (applied != null && applied.resolved().fontRelative()) dirtyResolve.add(element);
+    }
+
+    /**
      * Whether any element has a transition running, or waiting out its delay: what a capture waits for. The document's
      * own thread.
      * <pre>{@code
@@ -352,14 +354,11 @@ public final class StyleEngine {
     /**
      * Called when an element leaves the tree — stops tracking it for matching and animation.
      *
-     * <p>What it does <b>not</b> do is forget which slots it applied — see {@link #appliedByElement}.</p>
+     * <p>What it does <b>not</b> do is forget which slots it applied — see {@link ElementStyle#applied}.</p>
      */
     public void onElementDetached(Styleable element) {
         dirtyMatch.remove(element);
-        // appliedByElement is deliberately NOT cleared here — see its own note. It is what the next
-        // match spends to withdraw the rules that stopped applying, and an element that never returns
-        // takes its entry with it through the weak key.
-        highlightsByElement.remove(element);
+        dirtyResolve.remove(element);
         transitionEngine.onElementDetached(element);
     }
 
@@ -379,41 +378,54 @@ public final class StyleEngine {
     }
 
     /**
-     * Reads the sheets of the newest {@link StyleContext} generation if one was published since this engine last
-     * did, and re-matches the tree against them. A theme switch reaches a document only through this, at its own
-     * frame, so no document's cascade is ever half one theme.
+     * Adopts the newest {@link StyleContext} generation if one was published since this engine last did. A theme
+     * switch reaches a document only through this, at its own frame, so no document's cascade is ever half one theme.
+     *
+     * <p>Rules that changed are matched again. Variables alone start at the elements nothing is inherited by, and go
+     * down from there.</p>
      */
     private void adoptIfNew() {
         long latest = StyleContext.number();
         if (latest == adopted) return;
         adopted = latest;
-        resolveAgain(StyleContext.current());
-        // A reload edits a sheet's rules where it stands, so the same sheets can say something new.
-        if (!sheets.isEmpty()) markAllDirty();
+        StyleContext context = StyleContext.current();
+        StyleEnvironment before = themed;
+        themed = context.environment();
+        if (readSheets(context)) {
+            markAllDirty();
+        } else if (themed != before) {
+            for (Styleable element : elements.get()) {
+                if (element.inheritsFrom() == null) markUnresolved(element);
+            }
+        }
     }
 
-    private void resolveAgain(StyleContext context) {
+    /** Takes each installed sheet as it is now, and answers whether any rule could be different. */
+    private boolean readSheets(StyleContext context) {
         boolean changed = false;
+        boolean rules = false;
         for (int i = 0; i < sheets.size(); i++) {
-            Installed installed = sheets.get(i);
-            StyleSheet effective = context.resolve(installed.sheet());
-            if (effective == installed.effective()) continue;
-            sheets.set(i, new Installed(installed.sheet(), effective, installed.root()));
-            changed = true;
+            Installed had = sheets.get(i);
+            StyleSheet now = context.resolve(had.sheet());
+            if (now == had.effective() && now.revision() == had.revision()) continue;
+            sheets.set(i, new Installed(had.sheet(), now, had.root()));
+            changed |= now != had.effective();
+            rules |= now == had.effective() || !now.isEmpty() || !had.effective().isEmpty();
         }
         if (changed) sheetsRevision++;
+        return rules;
     }
 
     /**
-     * Whether any element is waiting to be re-matched.
+     * Whether any element is waiting to be restyled.
      *
-     * <p>Exists so {@code UIWindow} can tell whether <em>layout</em> dirtied the cascade — a ticker or an
+     * <p>Exists so {@code UIDocument} can tell whether <em>layout</em> dirtied the cascade — a ticker or an
      * {@code onLayoutChanged} hook that sets a class runs after this frame's {@link #calculateStyle}, so
      * without a second pass the class is set and its computed style is a frame behind it. Reported rather
      * than acted on here because only the window knows that re-cascading means re-laying-out too.</p>
      */
     public boolean hasPendingMatches() {
-        return !dirtyMatch.isEmpty();
+        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty();
     }
 
     /** Exactly what the last {@link #resetRematchCountForTesting} onwards re-matched. Tests only. */
@@ -453,17 +465,15 @@ public final class StyleEngine {
     private static final int MAX_SETTLE_ROUNDS = 8;
 
     private void drainDirtyMatch() {
-        if (dirtyMatch.isEmpty()) return;
-        // PARENTS FIRST, AND UNTIL SETTLED. The dirty set is a hash set, so a child could be matched
-        // before its parent -- and an `em` on the child then resolved against a font size the parent
-        // had not computed yet, which is the wrong number until the next frame. Depth order is what a
-        // top-down style recalc is. And a match that dirties descendants (a font-size change; the
-        // reentrant invalidateStyleMatch() calls style-change listeners make) is drained again in the
-        // same pass, bounded, so one calculateStyle() answers for the whole tree. Snapshot-and-clear
-        // per round, so those reentrant calls land in the cleared set rather than throwing a
-        // ConcurrentModificationException.
+        if (!hasPendingMatches()) return;
+        // PARENTS FIRST, AND UNTIL SETTLED. A variable and an `em` both come from the parent, so the parent has to be
+        // done: parents as inheritance has them, through shadow roots and slots, not as a combinator walks them. And
+        // a listener may dirty more on the way (a class it sets, a font size that moved), drained again in the same
+        // pass, bounded, so one calculateStyle() answers for the whole tree. The sets are swapped out each round, so
+        // those land in the next one's.
         long timed = CgTrace.stamp(UiTrace.FLOW);
         int total = 0;
+        int resolvedAgain = 0;
         sharing = SHARE_STYLES ? new HashMap<>() : null;
         chains = SHARE_STYLES ? new IdentityHashMap<>() : null;
         chainIds = SHARE_STYLES ? new HashMap<>() : null;
@@ -471,22 +481,41 @@ public final class StyleEngine {
         prematched = 0;
         matchNanos = 0L;
         applyNanos = 0L;
-        for (int round = 0; round < MAX_SETTLE_ROUNDS && !dirtyMatch.isEmpty(); round++) {
+        for (int round = 0; round < MAX_SETTLE_ROUNDS && hasPendingMatches(); round++) {
             UiSequence.checkpoint();
-            var batch = new ArrayList<>(dirtyMatch);
-            dirtyMatch.clear();
-            batch.sort((a, b) -> Integer.compare(depthOf(a), depthOf(b)));
+            Set<Styleable> matching = dirtyMatch;
+            Set<Styleable> resolving = dirtyResolve;
+            dirtyMatch = new HashSet<>();
+            dirtyResolve = new HashSet<>();
+            List<List<Styleable>> levels = new ArrayList<>();
+            for (Styleable element : matching) level(levels, depthOf(element)).add(element);
+            for (Styleable element : resolving) {
+                if (!matching.contains(element)) level(levels, depthOf(element)).add(element);
+            }
             // NAMES WHAT IS CHURNING, not merely how much. "Style is slow" is not actionable; "2,143
             // elements re-matched, 2,000 of them .__error-stripe__" is a fix. On the blame channel: it asks
             // who is churning, and eight shifting counters a batch would bury the frame's own.
-            if (CgTrace.isEnabled(UiTrace.BLAME)) profileBatch(batch);
-            if (recordRematches) rematchedForTesting.addAll(batch);
-            if (sharing != null && parallelMin > 0 && batch.size() >= parallelMin) prematch(batch);
-            for (var element : batch) {
-                UiSequence.checkpoint();
-                rematch(element);
+            if (CgTrace.isEnabled(UiTrace.BLAME)) profileBatch(matching);
+            if (recordRematches) rematchedForTesting.addAll(matching);
+            total += matching.size();
+            if (sharing != null && parallelMin > 0 && matching.size() >= parallelMin) prematch(levels, matching);
+            for (int depth = 0; depth < levels.size(); depth++) {
+                // Restyling one adds only to the level below, so this list is whole.
+                for (Styleable element : levels.get(depth)) {
+                    UiSequence.checkpoint();
+                    // One that a listener took out of the tree has nothing to inherit from any more.
+                    if (element.styleEngine() != this) continue;
+                    boolean match = matching.remove(element);
+                    boolean resolve = resolving.remove(element);
+                    if (!match) resolvedAgain++;
+                    if (restyle(element, match, resolve)) {
+                        List<Styleable> below = level(levels, depth + 1);
+                        element.forEachInheritor(child -> {
+                            if (!matching.contains(child)) below.add(child);
+                        });
+                    }
+                }
             }
-            total += batch.size();
             // A round's own matches only: a later round re-matches what a listener changed in this one.
             if (sharing != null) {
                 sharing.clear();
@@ -497,34 +526,39 @@ public final class StyleEngine {
         sharing = null;
         chains = null;
         chainIds = null;
+        environments.clear();
+        resolutions.clear();
         // A prematched element's lookup counts as a shared hit; its match was made once, on a worker.
         CgTrace.add(UiTrace.FRAME, "style-matched", total - sharedHits + prematched);
         CgTrace.add(UiTrace.FRAME, "style-shared", sharedHits - prematched);
+        if (resolvedAgain > 0) CgTrace.add(UiTrace.FRAME, "style-unmatched", resolvedAgain);
         if (prematched > 0) CgTrace.add(UiTrace.FRAME, "style-prematched", prematched);
         if (matchNanos + applyNanos > 0L) {
             CgTrace.add(UiTrace.FRAME, "style-match-us", matchNanos / 1_000L);
             CgTrace.add(UiTrace.FRAME, "style-apply-us", applyNanos / 1_000L);
         }
-        if (!dirtyMatch.isEmpty()) {
+        if (hasPendingMatches()) {
             CrystalGuiCore.LOGGER.warn("Style matching did not settle in {} rounds; {} element(s) carry to the next pass",
-                    MAX_SETTLE_ROUNDS, dirtyMatch.size());
+                    MAX_SETTLE_ROUNDS, dirtyMatch.size() + dirtyResolve.size());
         }
-        var batch = new ArrayList<Styleable>();   // for the step label below
-        for (int i = 0; i < total; i++) batch.add(null);
-        // THE PER-ELEMENT COST, stated rather than assumed. Everything about narrowing invalidation rests
-        // on "a rematch costs ~20-25us", which was a comment in this file and never a measurement -- and
-        // the trade between marking fewer elements and walking a smaller tree is decided by that number.
-        CgTrace.spanDone(UiTrace.FLOW, "style:rematch x" + batch.size(), timed);
+        // THE PER-ELEMENT COST, stated rather than assumed: what narrowing an invalidation is weighed against.
+        CgTrace.spanDone(UiTrace.FLOW, "style:rematch x" + total, timed);
     }
 
-    /** Counts the batch by the most specific class each element carries, for the frame report. */
+    private static List<Styleable> level(List<List<Styleable>> levels, int depth) {
+        while (levels.size() <= depth) levels.add(new ArrayList<>());
+        return levels.get(depth);
+    }
+
+    /** How far down {@code element} is in the tree that inheritance follows. */
     private static int depthOf(Styleable element) {
         int depth = 0;
-        for (Styleable at = element.getParent(); at != null; at = at.getParent()) depth++;
+        for (Styleable at = element.inheritsFrom(); at != null; at = at.inheritsFrom()) depth++;
         return depth;
     }
 
-    private static void profileBatch(List<Styleable> batch) {
+    /** Counts the batch by the most specific class each element carries, for the frame report. */
+    private static void profileBatch(Collection<Styleable> batch) {
         CgTrace.add(UiTrace.FRAME, "rematched", batch.size());
         Map<String, Integer> byName = new HashMap<>();
         for (Styleable element : batch) {
@@ -588,68 +622,207 @@ public final class StyleEngine {
      * highlighter emits names without knowing which of them a given theme cares about.</p>
      */
     public HighlightStyle highlightStyle(Styleable element, String name) {
-        var forElement = highlightsByElement.get(element);
-        if (forElement == null) return HighlightStyle.EMPTY;
-        return forElement.getOrDefault(name, HighlightStyle.EMPTY);
+        Applied applied = element.getStyle().applied;
+        Map<String, HighlightStyle> highlights = applied == null ? null : applied.resolved().highlights();
+        return highlights == null ? HighlightStyle.EMPTY : highlights.getOrDefault(name, HighlightStyle.EMPTY);
+    }
+
+    /** What the engine last did for an element: the rules it matched, and what they came to. */
+    record Applied(Match match, Resolved resolved) {
     }
 
     /**
-     * Re-runs the cascade for one element.
-     *
-     * <h3>A second pass, but only for an element that actually uses {@code em}</h3>
-     *
-     * <p>An {@code em} needs the element's <b>computed</b> {@code font-size}, and that is not known until
-     * this pass has applied the rules that might set it — nor is it enough to pick the winning
-     * {@code font-size} declaration out of the sheets, because a widget writing its own size at INLINE or
-     * IMPORTANT beats every sheet and does not appear here at all. So the first pass resolves against
-     * whatever the element's font size was, and if applying the pass changed it, the whole thing runs
-     * again against the settled value.</p>
-     *
-     * <p>Bounded at two passes rather than looped to a fixpoint. A third could only differ if a
-     * {@code font-size} were itself authored in {@code em} <em>and</em> the change moved the winner — and
-     * a self-referential font size is the one case where a fixpoint loop genuinely might not terminate.
-     * {@code replaceOrPutCandidate} no-ops on unchanged values, so the second pass costs a walk and
-     * nothing else.</p>
+     * One declaration of a match. {@code slot} is ready when every element shares its value. Otherwise it is the same
+     * place in the cascade, unset, and {@code value} is what is resolved into it: a {@code var()} or an {@code em}.
      */
-    private void rematch(Styleable element) {
-        float fontSize = element.getStyle().getGeneralGroup().fontSize();
-        boolean fontRelative = rematchAgainst(element, fontSize);
-        if (fontRelative) {
-            float settled = element.getStyle().getGeneralGroup().fontSize();
-            if (settled != fontSize) rematchAgainst(element, settled);
+    private record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value) {
+    }
+
+    /**
+     * The rules an element matched, with its highlights' and its variables' winners chosen. Only selectors decide it,
+     * so elements no selector can tell apart hold the same instance. Never mutated.
+     *
+     * @param ready     every declaration's slot, when they are all ready; else null
+     * @param variables each variable its rules define, as the winner writes it
+     * @param userAgent the ones the user-agent sheet's definition won: a theme's beats it where the theme starts
+     */
+    record Match(List<Matched> declarations, @Nullable List<StyleSlot<?>> ready,
+                 @Nullable Map<String, Map<StyleProperty<?>, Matched>> highlights, boolean deferredHighlights,
+                 Map<String, VarText> variables, Set<String> userAgent) {
+
+        /** Whether it comes to the same everywhere. */
+        boolean isReady() {
+            return ready != null && !deferredHighlights;
         }
-        // WHETHER A LATER FONT-SIZE CHANGE HAS TO COME BACK HERE. Nothing else re-runs this pass, so an
-        // element whose size is written after its rules matched -- a widget imposing its own at IMPORTANT,
-        // which is what TextEditor does to its gutter on every zoom -- would keep the em pixels it was
-        // given when the sheet last matched. @see Styleable#invalidateFontRelativeStyles
-        element.setHasFontRelativeStyles(fontRelative);
     }
 
+    /** What a match comes to in one environment, and at one font size when {@code fontRelative}. Never mutated. */
+    record Resolved(StyleEnvironment environment, int fontBits, boolean fontRelative, List<StyleSlot<?>> slots,
+                    @Nullable Map<String, HighlightStyle> highlights) {
+    }
+
+    /** One drain's environments and resolutions, shared by the elements that would work out the same. */
+    private final Map<Match, Map<StyleEnvironment, StyleEnvironment>> environments = new IdentityHashMap<>();
+    private final Map<Match, List<Resolved>> resolutions = new IdentityHashMap<>();
+
     /**
-     * One cascade pass, with {@code em} resolved against {@code fontSize}.
+     * Restyles one element, whose parent is done.
      *
-     * @return whether any matched declaration was font-relative, i.e. whether the answer depends on
-     *         {@code fontSize} at all
+     * @param match   whether to match its rules; otherwise the ones it last matched stand
+     * @param resolve whether to resolve them again even in the environment it had
+     * @return whether its environment changed, so what inherits it is restyled too
      */
-    private boolean rematchAgainst(Styleable element, float fontSize) {
+    private boolean restyle(Styleable element, boolean match, boolean resolve) {
+        ElementStyle style = element.getStyle();
+        Applied before = style.applied;
+        if (!match && before == null) return false;
         boolean timed = CgTrace.isEnabled(UiTrace.FRAME);
         long began = timed ? System.nanoTime() : 0L;
-        Map<SharingKey, Match> table = sharing;
-        SharingKey key = table == null ? null : sharingKey(element, fontSize);
-        Match match = key == null ? null : table.get(key);
-        if (match == null) {
-            match = match(element, fontSize);
-            if (key != null) table.put(key, match);
-        } else {
-            sharedHits++;
-        }
-        long matched = timed ? System.nanoTime() : 0L;
-        apply(element, match);
+        Match matched = match ? matchOf(element) : before.match();
+        long done = timed ? System.nanoTime() : 0L;
+
+        StyleEnvironment had = style.resolvedEnvironment();
+        StyleEnvironment environment = environmentOf(element, matched);
+        boolean moved = !environment.equals(had);
+        if (moved) style.setEnvironment(environment);
+        else environment = had;       // the same instance, so the same inputs are found by identity below
+
+        if (match || resolve || moved && !matched.isReady()) apply(element, matched, environment);
         if (timed) {
-            matchNanos += matched - began;
-            applyNanos += System.nanoTime() - matched;
+            matchNanos += done - began;
+            applyNanos += System.nanoTime() - done;
         }
-        return match.fontRelative();
+        return moved;
+    }
+
+    private Match matchOf(Styleable element) {
+        if (sharing == null) return match(element);
+        SharingKey key = sharingKey(element);
+        Match found = sharing.get(key);
+        if (found != null) {
+            sharedHits++;
+            return found;
+        }
+        found = match(element);
+        sharing.put(key, found);
+        return found;
+    }
+
+    /** The variables {@code element} has: its parent's, under those its rules define. */
+    private StyleEnvironment environmentOf(Styleable element, Match match) {
+        Styleable parent = element.inheritsFrom();
+        StyleEnvironment above = parent == null ? themed : parent.getStyle().environment();
+        if (match.variables().isEmpty()) return above;
+        Map<StyleEnvironment, StyleEnvironment> made =
+                environments.computeIfAbsent(match, k -> new IdentityHashMap<>(2));
+        StyleEnvironment found = made.get(above);
+        if (found == null) {
+            found = parent == null ? above.atThemeRoot(match.variables(), match.userAgent())
+                    : above.with(match.variables());
+            made.put(above, found);
+        }
+        return found;
+    }
+
+    /**
+     * Puts what {@code match} comes to on {@code element}, in place of what is there.
+     *
+     * <p><b>Twice, for an element that uses {@code em} and whose font size moved.</b> An {@code em} needs the
+     * computed {@code font-size}, which is not known until the rules that might set it are applied; nor is the
+     * winning declaration enough, as a widget's own size at INLINE or IMPORTANT beats every sheet. So it is resolved
+     * against the size the element had, then against the settled one if that differs. Two at most: only a
+     * {@code font-size} that is itself in {@code em} could differ a third time, and that might never settle.</p>
+     */
+    private void apply(Styleable element, Match match, StyleEnvironment environment) {
+        GeneralGroup general = element.getStyle().getGeneralGroup();
+        float fontSize = general.fontSize();
+        Resolved resolved = resolutionOf(match, environment, fontSize);
+        put(element, match, resolved);
+        if (!resolved.fontRelative()) return;
+        float settled = general.fontSize();
+        if (settled != fontSize) put(element, match, resolutionOf(match, environment, settled));
+    }
+
+    private static void put(Styleable element, Match match, Resolved resolved) {
+        ElementStyle style = element.getStyle();
+        Applied before = style.applied;
+        // RECORDED FIRST: this runs listeners, and whatever one of them asks for has to start from what is being put
+        // here, not from what was.
+        style.applied = new Applied(match, resolved);
+        // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
+        // from that.
+        style.replaceApplied(before == null ? Collections.emptyList() : before.resolved().slots(), resolved.slots());
+    }
+
+    private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize) {
+        int fontBits = Float.floatToIntBits(fontSize);
+        List<Resolved> made = resolutions.computeIfAbsent(match, k -> new ArrayList<>(1));
+        for (int i = 0; i < made.size(); i++) {
+            Resolved each = made.get(i);
+            if ((each.environment() == environment || match.isReady())
+                    && (!each.fontRelative() || each.fontBits() == fontBits)) {
+                return each;
+            }
+        }
+        Resolved resolved = resolve(match, environment, fontSize);
+        made.add(resolved);
+        return resolved;
+    }
+
+    private static Resolved resolve(Match match, StyleEnvironment environment, float fontSize) {
+        boolean fontRelative = false;
+        List<StyleSlot<?>> slots = match.ready();
+        if (slots == null) {
+            slots = new ArrayList<>(match.declarations().size());
+            for (Matched each : match.declarations()) {
+                if (each.value() == null) {
+                    slots.add(each.slot());
+                    continue;
+                }
+                StyleValue<?> value = valueIn(each.value(), environment);
+                fontRelative |= isFontRelative(value);
+                StyleSlot<?> slot = fill(each.slot(), value, fontSize);
+                if (slot != null) slots.add(slot);
+            }
+        }
+        Map<String, HighlightStyle> highlights = null;
+        if (match.highlights() != null) {
+            highlights = new HashMap<>();
+            for (Map.Entry<String, Map<StyleProperty<?>, Matched>> named : match.highlights().entrySet()) {
+                Map<StyleProperty<?>, Object> values = new HashMap<>();
+                for (Matched each : named.getValue().values()) {
+                    // NaN: an `em` in a highlight stays at its reference size, as it has no element of its own.
+                    StyleSlot<?> slot = each.value() == null ? each.slot()
+                            : fill(each.slot(), valueIn(each.value(), environment), Float.NaN);
+                    if (slot != null && !slot.unset()) values.put(slot.property(), slot.value());
+                }
+                highlights.put(named.getKey(), new HighlightStyle(values));
+            }
+        }
+        return new Resolved(environment, Float.floatToIntBits(fontSize), fontRelative, slots, highlights);
+    }
+
+    /** {@code value} with {@code environment}'s variables; null, and said why, when that comes to nothing. */
+    @Nullable
+    private static StyleValue<?> valueIn(StyleValue<?> value, StyleEnvironment environment) {
+        if (!(value instanceof DeferredValue<?> deferred)) return value;
+        StyleValue<?> resolved = deferred.resolve(environment);
+        // Without a theme a document has no variables to miss: its sheets are on their fallbacks.
+        if (resolved == null && environment.theme() != VariableTable.EMPTY) deferred.reportInvalid(environment);
+        return resolved;
+    }
+
+    /** {@code place} with {@code value} in it; {@code place} itself, unset, for none; null for one that is malformed. */
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static <T> StyleSlot<T> fill(StyleSlot<T> place, @Nullable StyleValue<?> value, float fontSize) {
+        if (value == null) return place;
+        // THE ONE PLACE AN `em` BECOMES A NUMBER. A StyleValue is parsed once and shared by every element
+        // its rule matches, so it cannot hold the answer -- this is the first point where a declaration
+        // and an element are both in hand. @see FontRelative
+        T computed = (T) (isFontRelative(value) && Float.isFinite(fontSize)
+                ? ((FontRelative<?>) value).resolveAgainst(fontSize) : value.compute());
+        return computed == null ? null : place.withValue(computed);
     }
 
     /**
@@ -664,25 +837,23 @@ public final class StyleEngine {
     }
 
     /**
-     * Matches a large round's distinct elements across {@link CgJob#forEach}'s workers before the round applies them,
+     * Matches a large round's distinct elements across {@link CgJob#forEach}'s workers before the round restyles them,
      * Stylo's split: matching reads the sheets and the tree and writes nothing, applying writes the cascade and runs
-     * listeners, so only the first leaves this thread.
+     * listeners, so only the first leaves this thread. Each result is filed under its {@link SharingKey}, where the
+     * round finds it.
      *
-     * <p>Each result is filed under its {@link SharingKey}, computed with the font size the element has now. The
-     * round then applies in depth order as it always does and finds a result only where the key still agrees once
-     * the element's parents are applied: a font size moved by a parent is a different key, matched there.</p>
+     * <p>The worker also parses what the match's values come to with the top element's variables. That is what nearly
+     * every element has; one that does not parses its own.</p>
      *
      * <p>This thread works too and waits only for what a worker has taken, so a pool busy with other work delays
      * nothing.</p>
      */
-    private void prematch(List<Styleable> batch) {
+    private void prematch(List<List<Styleable>> levels, Set<Styleable> matching) {
         LinkedHashMap<SharingKey, Styleable> distinct = new LinkedHashMap<>();
-        Map<SharingKey, Float> sizes = new HashMap<>();
-        for (Styleable element : batch) {
-            float fontSize = element.getStyle().getGeneralGroup().fontSize();
-            SharingKey key = sharingKey(element, fontSize);
-            if (sharing.containsKey(key) || distinct.putIfAbsent(key, element) != null) continue;
-            sizes.put(key, fontSize);
+        for (List<Styleable> level : levels) {
+            for (Styleable element : level) {
+                if (matching.contains(element)) distinct.putIfAbsent(sharingKey(element), element);
+            }
         }
         int count = distinct.size();
         if (count < parallelMin) return;
@@ -690,10 +861,29 @@ public final class StyleEngine {
         SharingKey[] keys = distinct.keySet().toArray(new SharingKey[0]);
         Styleable[] elements = distinct.values().toArray(new Styleable[0]);
         Match[] matches = new Match[count];
-        CgJob.forEach(count, i -> matches[i] = match(elements[i], sizes.get(keys[i])));
+        StyleEnvironment top = topEnvironment(levels);
+        CgJob.forEach(count, i -> {
+            Match made = match(elements[i]);
+            for (Matched each : made.declarations()) {
+                if (each.value() instanceof DeferredValue<?> deferred) deferred.resolve(top);
+            }
+            matches[i] = made;
+        });
         for (int i = 0; i < count; i++) sharing.put(keys[i], matches[i]);
         prematched += count;
         CgTrace.zoneDone(UiTrace.FRAME, "style:prematch", timed);
+    }
+
+    /** The variables of the element everything in {@code levels} inherits from, worked out now when it is one of them. */
+    private StyleEnvironment topEnvironment(List<List<Styleable>> levels) {
+        for (List<Styleable> level : levels) {
+            if (level.isEmpty()) continue;
+            Styleable top = level.get(0);
+            while (top.inheritsFrom() != null) top = top.inheritsFrom();
+            StyleEnvironment known = top.getStyle().resolvedEnvironment();
+            return known != null ? known : environmentOf(top, matchOf(top));
+        }
+        return themed;
     }
 
     /** Distinct matches made on workers this drain; their uses are counted as shared, so this is subtracted back. */
@@ -715,19 +905,14 @@ public final class StyleEngine {
     private Map<SharingKey, Match> sharing;
     private int sharedHits;
 
-    /** What one element's rules came to: never mutated, so siblings may hold the same instance. */
-    private record Match(List<StyleSlot<?>> slots, @Nullable Map<String, HighlightStyle> highlights,
-                         boolean fontRelative) {
-    }
-
     /**
      * Everything a match reads of an element. Combinators walk {@link Styleable#getParent()}, comparing each ancestor's
      * type, id, classes and state, so two elements whose ancestor chains agree on those, level by level, match the same
      * rules whoever their parents are: no selector here can tell siblings or cousins apart (no {@code :nth-child}, no
-     * sibling combinators, no attribute selectors). A {@code ::part} rule reads the host's chain, a scoped sheet the
-     * distance to its root, and an {@code em} the font size.
+     * sibling combinators, no attribute selectors). A {@code ::part} rule reads the host's chain, and a scoped sheet
+     * the distance to its root. A variable and an {@code em} are read later, when the match is resolved.
      */
-    private record SharingKey(int chain, int hostChain, @Nullable List<Integer> proximities, int fontBits) {
+    private record SharingKey(int chain, int hostChain, @Nullable List<Integer> proximities) {
     }
 
     /** One level of an ancestor chain: the element's own matched fields over its parent's chain. */
@@ -742,7 +927,7 @@ public final class StyleEngine {
 
     private static final PseudoClasses[] PSEUDO = PseudoClasses.values();
 
-    private SharingKey sharingKey(Styleable element, float fontSize) {
+    private SharingKey sharingKey(Styleable element) {
         Styleable host = element.shadowHost();
         List<Integer> proximities = null;
         for (Installed installed : sheets) {
@@ -751,7 +936,7 @@ public final class StyleEngine {
             proximities.add(proximityOf(element, installed.root()));
             if (host != null) proximities.add(proximityOf(host, installed.root()));
         }
-        return new SharingKey(chainOf(element), chainOf(host), proximities, Float.floatToIntBits(fontSize));
+        return new SharingKey(chainOf(element), chainOf(host), proximities);
     }
 
     /** {@code element}'s interned ancestor chain, 0 for none. */
@@ -774,14 +959,9 @@ public final class StyleEngine {
         return id;
     }
 
-    /** {@code element}'s rules against every sheet, with {@code em} resolved against {@code fontSize}. */
-    private Match match(Styleable element, float fontSize) {
-        boolean sawFontRelative = false;
-
-        List<StyleSlot<?>> newSlots = new ArrayList<>();
-        // name -> property -> winning slot. Built alongside the element's own cascade rather than in a
-        // second pass, so the two cannot disagree about which rules matched.
-        Map<String, Map<StyleProperty<?>, StyleSlot<?>>> highlightSlots = new HashMap<>();
+    /** {@code element}'s rules against every sheet. Any thread, while nothing changes the tree. */
+    private Match match(Styleable element) {
+        MatchBuilder matched = new MatchBuilder();
 
         // SPIKE S2. Null for an ordinary element, which is every element in the engine today, so the
         // whole shadow path below costs one map lookup per rematch until something attaches a root.
@@ -829,22 +1009,12 @@ public final class StyleEngine {
                                 && rule.selector().matchesOriginating(shadowHost)
                                 // ...and whatever follows `::part()` is about the PART, not the host.
                                 && rule.selector().matchesAfterPseudoElement(element)) {
-                            int partSpecificity = rule.selector().specificity();
-                            var partDecls = rule.declarations();
-                            for (int i = 0; i < partDecls.size(); i++) {
-                                var decl = partDecls.get(i);
-                                var origin = decl.important() ? StyleOrigin.IMPORTANT : sheet.getOrigin();
-                                long order = (long) sheetIndex * SHEET_ORDER_STRIDE
-                                        + (long) rule.sourceOrder() * DECLARATION_ORDER_MULTIPLIER + i;
-                                if (isFontRelative(decl)) sawFontRelative = true;
-                                var slot = toSlot(decl, origin, partSpecificity, hostProximity, order, fontSize);
-                                if (slot != null) newSlots.add(slot);
-                            }
+                            matched.add(rule, sheet, sheetIndex, hostProximity);
                         }
                         continue;
                     }
                     if (ordinaryRulesReach && rule.selector().matchesOriginating(element)) {
-                        collectHighlight(highlightSlots, pseudo.argument(), rule, sheet, sheetIndex, proximity);
+                        matched.addHighlight(pseudo.argument(), rule, sheet, sheetIndex, proximity);
                     }
                     continue;
                 }
@@ -855,173 +1025,186 @@ public final class StyleEngine {
                 // pairing rather than of the rule.
                 if (!ordinaryRulesReach) continue;
                 if (!rule.selector().matches(element)) continue;
-                int specificity = rule.selector().specificity();
-                var decls = rule.declarations();
-                for (int i = 0; i < decls.size(); i++) {
-                    var decl = decls.get(i);
-                    // The sheet's own origin, so a USER_AGENT sheet (StyleSheet.DEFAULT) can never
-                    // out-rank an author one. `!important` still escalates to IMPORTANT regardless —
-                    // which is why default.css must not use it: doing so would jump it above every
-                    // author sheet and defeat the whole point.
-                    var origin = decl.important() ? StyleOrigin.IMPORTANT : sheet.getOrigin();
-                    // Registration index packed ABOVE the rule index, so a later-registered sheet
-                    // outranks an earlier one at equal specificity — CSS's "later sheet wins".
-                    // StyleSheet.parse restarts sourceOrder at 0 for every sheet, so without this a
-                    // big sheet's rule #40 beat a later sheet's rule #2 purely by rule count.
-                    long sourceOrder = (long) sheetIndex * SHEET_ORDER_STRIDE
-                            + (long) rule.sourceOrder() * DECLARATION_ORDER_MULTIPLIER + i;
-                    if (isFontRelative(decl)) sawFontRelative = true;
-                    var slot = toSlot(decl, origin, specificity, proximity, sourceOrder, fontSize);
-                    if (slot != null) newSlots.add(slot);
+                matched.add(rule, sheet, sheetIndex, proximity);
+            }
+        }
+        return matched.build();
+    }
+
+    /**
+     * Where a declaration stands among the others of its origin, specificity and scope: its sheet's place among the
+     * installed ones packed above its rule's, as every sheet numbers its own rules from 0. So a later sheet wins,
+     * however few rules it has.
+     */
+    private static long orderOf(StyleRule rule, int sheetIndex, int declaration) {
+        return (long) sheetIndex * SHEET_ORDER_STRIDE + (long) rule.sourceOrder() * DECLARATION_ORDER_MULTIPLIER
+                + declaration;
+    }
+
+    /**
+     * The sheet's own origin, so a user-agent rule never outranks an author's; {@code !important} goes to IMPORTANT
+     * whatever its sheet, which is why the user-agent sheet must not use it.
+     */
+    private static StyleOrigin originOf(StyleSheet sheet, boolean important) {
+        return important ? StyleOrigin.IMPORTANT : sheet.getOrigin();
+    }
+
+    /** Collects the rules one element matches. */
+    private static final class MatchBuilder {
+        private final List<Matched> declarations = new ArrayList<>();
+        private boolean allReady = true;
+        /** name → property → the winner, chosen beside the element's own rules so the two agree on what matched. */
+        @Nullable
+        private Map<String, Map<StyleProperty<?>, Matched>> highlights;
+        /** Each variable's winner and, in a slot of no property, its place in the cascade. Null until there is one. */
+        @Nullable
+        private Map<String, VarText> variables;
+        @Nullable
+        private Map<String, StyleSlot<Object>> variablePlaces;
+
+        void add(StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity) {
+            int specificity = rule.selector().specificity();
+            List<StyleRule.Declaration> declared = rule.declarations();
+            for (int i = 0; i < declared.size(); i++) {
+                Matched matched = matched(rule, declared.get(i), sheet, specificity, proximity,
+                        orderOf(rule, sheetIndex, i));
+                if (matched == null) continue;
+                declarations.add(matched);
+                allReady &= matched.value() == null;
+            }
+            List<StyleRule.Variable> defined = rule.variables();
+            for (int i = 0; i < defined.size(); i++) {
+                StyleRule.Variable variable = defined.get(i);
+                if (variables == null) {
+                    variables = new HashMap<>();
+                    variablePlaces = new HashMap<>();
+                }
+                StyleSlot<Object> place = StyleSlot.unset(null, originOf(sheet, variable.important()), specificity,
+                        proximity, orderOf(rule, sheetIndex, i));
+                StyleSlot<Object> had = variablePlaces.get(variable.name());
+                if (had != null && StyleSlot.compare(had, place) >= 0) continue;
+                variablePlaces.put(variable.name(), place);
+                variables.put(variable.name(), variable.value());
+            }
+        }
+
+        /**
+         * Folds one matched {@code ::highlight(name)} rule into the per-name winners.
+         *
+         * <p>Resolves by ordinary {@link StyleSlot#compare} rather than by a bespoke rule, so a highlight
+         * obeys origin, specificity and source order exactly as any other declaration does — a theme can
+         * override the user-agent sheet's {@code ::highlight()} colours the same way it overrides anything
+         * else.</p>
+         *
+         * <p><b>Declarations outside the allowed set are dropped with a warning.</b> CSS restricts highlight
+         * pseudo-elements to properties that cannot affect layout, and the restriction is the feature: a
+         * {@code font-size} here would reflow the text as you typed in a search box. Silently ignoring it
+         * would leave an author with a rule that looks right and does nothing.</p>
+         */
+        void addHighlight(String name, StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity) {
+            int specificity = rule.selector().specificity();
+            List<StyleRule.Declaration> declared = rule.declarations();
+            for (int i = 0; i < declared.size(); i++) {
+                StyleRule.Declaration declaration = declared.get(i);
+                if (!HighlightStyle.ALLOWED.contains(declaration.property())) {
+                    if (declaration.value().reportOnce()) refuseInHighlight(name, rule, declaration.property());
+                    continue;
+                }
+                Matched matched = matched(rule, declaration, sheet, specificity, proximity,
+                        orderOf(rule, sheetIndex, i));
+                if (matched == null) continue;
+                if (highlights == null) highlights = new HashMap<>();
+                Map<StyleProperty<?>, Matched> winners = highlights.computeIfAbsent(name, k -> new HashMap<>());
+                Matched had = winners.get(declaration.property());
+                if (had == null || StyleSlot.compare(had.slot(), matched.slot()) < 0) {
+                    winners.put(declaration.property(), matched);
                 }
             }
         }
 
-        Map<String, HighlightStyle> resolved = null;
-        if (!highlightSlots.isEmpty()) {
-            resolved = new HashMap<>();
-            for (var entry : highlightSlots.entrySet()) {
-                Map<StyleProperty<?>, Object> values = new HashMap<>();
-                entry.getValue().forEach((property, slot) -> values.put(property, slot.value()));
-                resolved.put(entry.getKey(), new HighlightStyle(values));
-            }
-        }
-        return new Match(newSlots, resolved, sawFontRelative);
-    }
-
-    /** Puts {@code match} on {@code element}, replacing what its last match put there. */
-    private void apply(Styleable element, Match match) {
-        var previouslyApplied = appliedByElement.get(element);
-        List<StyleSlot<?>> newSlots = match.slots();
-        if (match.highlights() == null) {
-            highlightsByElement.remove(element);
-        } else {
-            highlightsByElement.put(element, match.highlights());
-        }
-
-        if (newSlots.isEmpty()) {
-            appliedByElement.remove(element);
-            if (previouslyApplied != null && !previouslyApplied.isEmpty()) {
-                element.getStyle().removeCandidates(previouslyApplied::contains);
-            }
-        } else {
-            appliedByElement.put(element, newSlots);
-            if (previouslyApplied != null && !previouslyApplied.isEmpty()) {
-                // Atomic remove+add — see ElementStyle.replaceCandidates()'s doc for why this must
-                // not be two separate calls (would defeat transitions via a spurious null passthrough).
-                element.getStyle().replaceCandidates(previouslyApplied::contains, newSlots);
+        private static void refuseInHighlight(String name, StyleRule rule, StyleProperty<?> property) {
+            // Two different failures, deliberately worded differently: one is the author asking for
+            // something CSS itself forbids, the other is the author asking for something CSS allows
+            // and we cannot draw yet. Collapsing them would tell the first author to go and check a
+            // spec that agrees with them.
+            if (HighlightStyle.NOT_YET_PAINTABLE.contains(property)) {
+                CrystalGuiCore.LOGGER.warn(
+                        "{} is valid on ::highlight({}) per CSS but is NOT IMPLEMENTED here yet, so it"
+                                + " was ignored. It needs per-range geometry from the text layout, which"
+                                + " CgStyleSpan cannot express. Recolor or underline the range instead.",
+                        rule.place().of(property.name), name);
             } else {
-                element.getStyle().putCandidates(newSlots);
+                CrystalGuiCore.LOGGER.warn(
+                        "{} is not allowed on ::highlight({}) and was ignored. Highlight"
+                                + " pseudo-elements accept only properties that cannot affect layout —"
+                                + " CSS Pseudo-Elements 4 — because a highlight must never reflow the text"
+                                + " it highlights.",
+                        rule.place().of(property.name), name);
             }
         }
-    }
 
-    /**
-     * Folds one matched {@code ::highlight(name)} rule into the per-name winner map.
-     *
-     * <p>Resolves by ordinary {@link StyleSlot#compare} rather than by a bespoke rule, so a highlight
-     * obeys origin, specificity and source order exactly as any other declaration does — a theme can
-     * override the user-agent sheet's {@code ::highlight()} colours the same way it overrides anything
-     * else.</p>
-     *
-     * <p><b>Declarations outside the allowed set are dropped with a warning.</b> CSS restricts highlight
-     * pseudo-elements to properties that cannot affect layout, and the restriction is the feature: a
-     * {@code font-size} here would reflow the text as you typed in a search box. Silently ignoring it
-     * would leave an author with a rule that looks right and does nothing.</p>
-     */
-    private void collectHighlight(Map<String, Map<StyleProperty<?>, StyleSlot<?>>> out, String name,
-                                  StyleRule rule, StyleSheet sheet, int sheetIndex, int proximity) {
-        int specificity = rule.selector().specificity();
-        var decls = rule.declarations();
-        for (int i = 0; i < decls.size(); i++) {
-            var decl = decls.get(i);
-            if (!HighlightStyle.ALLOWED.contains(decl.property())) {
-                // Two different failures, deliberately worded differently: one is the author asking for
-                // something CSS itself forbids, the other is the author asking for something CSS allows
-                // and we cannot draw yet. Collapsing them would tell the first author to go and check a
-                // spec that agrees with them.
-                if (HighlightStyle.NOT_YET_PAINTABLE.contains(decl.property())) {
-                    CrystalGuiCore.LOGGER.warn(
-                            "'{}' is valid on ::highlight({}) per CSS but is NOT IMPLEMENTED here yet, so it"
-                                    + " was ignored. It needs per-range geometry from the text layout, which"
-                                    + " CgStyleSpan cannot express. Recolor or underline the range instead.",
-                            decl.property().name, name);
-                } else {
-                    CrystalGuiCore.LOGGER.warn(
-                            "'{}' is not allowed on ::highlight({}) and was ignored. Highlight"
-                                    + " pseudo-elements accept only properties that cannot affect layout —"
-                                    + " CSS Pseudo-Elements 4 — because a highlight must never reflow the text"
-                                    + " it highlights.",
-                            decl.property().name, name);
+        @Nullable
+        private static Matched matched(StyleRule rule, StyleRule.Declaration declaration, StyleSheet sheet,
+                                       int specificity, int proximity, long order) {
+            StyleOrigin origin = originOf(sheet, declaration.important());
+            StyleValue<?> value = declaration.value();
+            if (value instanceof DeferredValue || isFontRelative(value)) {
+                return new Matched(StyleSlot.unset(declaration.property(), origin, specificity, proximity, order), value);
+            }
+            StyleSlot<?> slot = toSlot(declaration, origin, specificity, proximity, order, rule.place());
+            return slot == null ? null : new Matched(slot, null);
+        }
+
+        Match build() {
+            List<StyleSlot<?>> ready = null;
+            if (allReady) {
+                ready = new ArrayList<>(declarations.size());
+                for (Matched each : declarations) ready.add(each.slot());
+            }
+            boolean deferredHighlights = false;
+            if (highlights != null) {
+                for (Map<StyleProperty<?>, Matched> winners : highlights.values()) {
+                    for (Matched each : winners.values()) deferredHighlights |= each.value() != null;
                 }
-                continue;
             }
-            var origin = decl.important() ? StyleOrigin.IMPORTANT : sheet.getOrigin();
-            long sourceOrder = (long) sheetIndex * SHEET_ORDER_STRIDE
-                    + (long) rule.sourceOrder() * DECLARATION_ORDER_MULTIPLIER + i;
-            var slot = toSlot(decl, origin, specificity, proximity, sourceOrder, Float.NaN);
-            if (slot == null) continue;
-            var forName = out.computeIfAbsent(name, ignored -> new HashMap<>());
-            var existing = forName.get(decl.property());
-            if (existing == null || existing.compareTo(slot) < 0) {
-                forName.put(decl.property(), slot);
+            if (variables == null) {
+                return new Match(declarations, ready, highlights, deferredHighlights, Collections.emptyMap(),
+                        Collections.emptySet());
             }
+            Set<String> userAgent = new HashSet<>();
+            for (Map.Entry<String, StyleSlot<Object>> each : variablePlaces.entrySet()) {
+                if (each.getValue().origin() == StyleOrigin.USER_AGENT) userAgent.add(each.getKey());
+            }
+            return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent);
         }
     }
 
     /**
-     * Builds a {@link StyleSlot} from a matched declaration, or {@code null} if the declaration's
-     * value failed to parse — a malformed value (e.g. {@code color: notacolor;}) must never become a
-     * cascade winner with a bogus null value, silently overriding a real lower-priority one.
-     */
-    @Nullable
-    static <T> StyleSlot<T> toSlot(StyleRule.Declaration decl, StyleOrigin origin, int specificity, long sourceOrder) {
-        return toSlot(decl, origin, specificity, StyleSlot.UNSCOPED, sourceOrder, Float.NaN);
-    }
-
-    /**
-     * @param fontSize the element's computed {@code font-size}, for resolving {@code em}. {@code NaN}
-     *                 means "not known", which leaves a font-relative value at its reference size — see
-     *                 {@link FontRelative}.
+     * Builds a {@link StyleSlot} from a declaration whose value every element shares, or {@code null} if the value
+     * failed to parse — a malformed value (e.g. {@code color: notacolor;}) must never become a cascade winner with a
+     * bogus null value, silently overriding a real lower-priority one. Said once for each declaration.
      */
     @Nullable
     @SuppressWarnings("unchecked")
-    static <T> StyleSlot<T> toSlot(StyleRule.Declaration decl, StyleOrigin origin, int specificity,
-                                   int proximity, long sourceOrder, float fontSize) {
-        var property = (StyleProperty<T>) decl.property();
-        T value;
-        // THE ONE PLACE AN `em` BECOMES A NUMBER. A StyleValue is parsed once and shared by every element
-        // its rule matches, so it cannot hold the answer -- this is the first point where a declaration
-        // and an element are both in hand. @see FontRelative
-        if (decl.value() instanceof FontRelative<?> relative && relative.isFontRelative()
-                && Float.isFinite(fontSize)) {
-            value = (T) relative.resolveAgainst(fontSize);
-        } else {
-            value = (T) decl.value().compute();
+    static <T> StyleSlot<T> toSlot(StyleRule.Declaration declaration, StyleOrigin origin, int specificity,
+                                   int proximity, long order, SourcePlace place) {
+        StyleProperty<T> property = (StyleProperty<T>) declaration.property();
+        T value = (T) declaration.value().compute();
+        if (value != null) return StyleSlot.of(property, origin, specificity, proximity, order, value);
+        if (declaration.value().reportOnce()) {
+            CrystalGuiCore.LOGGER.warn("{} is '{}', which the property does not take — skipping declaration",
+                    place.of(property.name), declaration.value().rawValue);
         }
-        if (value == null) {
-            CrystalGuiCore.LOGGER.warn("Stylesheet declaration '{}: {}' failed to parse — skipping",
-                    property.name, decl.value().rawValue);
-            return null;
-        }
-        return StyleSlot.of(property, origin, specificity, proximity, sourceOrder, value);
+        return null;
     }
 
-    /** Whether a matched declaration's value is an {@code em} and so needs the element's font size. */
-    private static boolean isFontRelative(StyleRule.Declaration decl) {
-        return decl.value() instanceof FontRelative<?> relative && relative.isFontRelative();
+    private static boolean isFontRelative(@Nullable StyleValue<?> value) {
+        return value instanceof FontRelative<?> relative && relative.isFontRelative();
     }
 
     public List<StyleSheet> getSheets() {
         List<StyleSheet> out = new ArrayList<>(sheets.size());
         for (Installed installed : sheets) out.add(installed.sheet());
-        return out;
-    }
-
-    /** What the cascade reads for each installed sheet, in order: the sheets of the generation last adopted. */
-    public List<StyleSheet> effectiveSheets() {
-        List<StyleSheet> out = new ArrayList<>(sheets.size());
-        for (Installed installed : sheets) out.add(installed.effective());
         return out;
     }
 

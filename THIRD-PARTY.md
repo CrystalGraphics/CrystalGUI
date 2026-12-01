@@ -279,6 +279,23 @@ BSD-3-Clause.
 
 **Modified**: no `url()` and no `calc()`; amounts are limited where the value is made rather than where it is parsed.
 
+## Chromium — CSS tokenizer and variables (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/style/sheet/syntax/CssTokenizer.java` ports Blink's `CSSTokenizer`
+(`third_party/blink/renderer/core/css/parser/css_tokenizer.cc`). In
+`core/src/main/java/com/crystalgui/style/variable/`, `VariableResolver` ports `CascadeResolver`'s cycle detection
+(`core/css/resolver/cascade_resolver.cc`), and it, `VarText` and `DeferredValue` port how `StyleCascade` resolves custom
+properties, `var()` and pending substitutions (`core/css/resolver/style_cascade.cc`) — Copyright The Chromium Authors,
+licensed BSD-3-Clause.
+
+**Modified**: tokens are ranges of the source rather than values, so escapes are kept as written; comments are tokens,
+and `//` starts one outside strings, `url()` and brackets; a malformed `var()` drops its declaration as it is parsed. A
+space, and not an empty comment, keeps substituted text apart from what is beside it. Results are cached by the values
+of the variables they name.
+
+`StyleEngine` re-resolves an element whose variables changed without matching it again, as Blink does. **Only the idea is
+used**: `computed_style.cc`, where Blink decides this, is LGPL, and none of its code is here.
+
 ## Chromium — `TableColumns` (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/widget/text/TableColumns.java` is a port of Blink's table column

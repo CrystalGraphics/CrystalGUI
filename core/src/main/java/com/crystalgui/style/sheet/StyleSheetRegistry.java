@@ -3,10 +3,12 @@ package com.crystalgui.style.sheet;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.StyleContext;
+import com.crystalgui.style.StyleOrigin;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -68,21 +70,26 @@ public final class StyleSheetRegistry {
      * next call rather than staying permanently empty once the owning resource pack loads. */
     public static StyleSheet of(String namespacedPath) {
         StyleSheet sheet = CACHE.computeIfAbsent(namespacedPath, StyleSheetRegistry::load);
-        return sheet != null ? sheet : StyleSheet.parse("");
+        return sheet != null ? sheet : StyleSheet.parse("", namespacedPath);
     }
 
     private static StyleSheet load(String namespacedPath) {
-        String css = fetchSource(namespacedPath);
+        StyleSheet.Source css = sourceOf(namespacedPath);
         if (css == null) {
             CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: no stylesheet found for '{}'", namespacedPath);
             return null;
         }
         try {
-            return StyleSheet.parse(css);
+            return StyleSheet.parse(css, StyleOrigin.STYLESHEET);
         } catch (Exception e) {
             CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: failed to parse '{}': {}", namespacedPath, e.getMessage());
             return null;
         }
+    }
+
+    /** Every sheet read so far, which is every sheet a document is likely to install. */
+    public static Collection<StyleSheet> loaded() {
+        return List.copyOf(CACHE.values());
     }
 
     /**
@@ -95,31 +102,29 @@ public final class StyleSheetRegistry {
      * every widget out at 0x0 and points at nothing. (Counted "nine" until CrystalOS added a tenth,
      * which is the kind of number not worth restating in prose.)</p>
      */
-    /** Every sheet read so far, which is every sheet a document is likely to install. */
-    public static Collection<StyleSheet> loaded() {
-        return List.copyOf(CACHE.values());
-    }
-
-    static String sourceOf(String namespacedPath) {
-        return fetchSource(namespacedPath);
-    }
-
-    private static String fetchSource(String namespacedPath) {
+    @Nullable
+    static StyleSheet.Source sourceOf(String namespacedPath) {
         if (!DEFAULT_SHEET.equals(namespacedPath)) {
-            return CgIO.loadSource(toResourcePath(namespacedPath));
+            String css = CgIO.loadSource(toResourcePath(namespacedPath));
+            return css == null ? null : StyleSheet.Source.of(css, namespacedPath);
         }
         StringBuilder joined = new StringBuilder();
-        boolean anyPart = false;
+        TreeMap<Integer, String> names = new TreeMap<>();
+        int line = 1;
         for (String part : DEFAULT_SHEET_PARTS) {
             String css = CgIO.loadSource(toResourcePath(part));
             if (css == null) {
                 CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: user-agent part '{}' is missing", part);
                 continue;
             }
+            names.put(line, part);
             joined.append(css).append('\n');
-            anyPart = true;
+            for (int i = 0; i < css.length(); i++) {
+                if (css.charAt(i) == '\n') line++;
+            }
+            line++;
         }
-        return anyPart ? joined.toString() : null;
+        return names.isEmpty() ? null : new StyleSheet.Source(joined.toString(), names);
     }
 
     /**
@@ -184,15 +189,13 @@ public final class StyleSheetRegistry {
     }
 
     private static boolean reread(String key, StyleSheet sheet) {
-        String css = fetchSource(key);
+        StyleSheet.Source css = sourceOf(key);
         if (css == null) {
             CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: '{}' is unreadable; keeping the rules already loaded", key);
             return false;
         }
         try {
-            // refill rather than replaceRules: the retained source must follow the file, or the
-            // next theme swap would rebind against the PRE-reload text.
-            sheet.refill(css, StyleContext.current().variables());
+            sheet.refill(css);
             return true;
         } catch (Exception e) {
             CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: '{}' failed to parse ({}); keeping the previous rules",
@@ -201,12 +204,12 @@ public final class StyleSheetRegistry {
         }
     }
 
-    // Parsed unthemed and apart from the cache
+    // Apart from the cache
     private static boolean rereadUserAgent() {
-        String ua = fetchSource(DEFAULT_SHEET);
+        StyleSheet.Source ua = sourceOf(DEFAULT_SHEET);
         if (ua == null) return false;
         try {
-            StyleSheet.DEFAULT.refill(ua, Map.of());
+            StyleSheet.DEFAULT.refill(ua);
             return true;
         } catch (Exception e) {
             CrystalGuiCore.LOGGER.warn("StyleSheetRegistry: the user-agent sheet failed to parse ({}); keeping the "

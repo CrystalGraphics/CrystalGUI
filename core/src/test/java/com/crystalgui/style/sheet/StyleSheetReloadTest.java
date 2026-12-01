@@ -4,7 +4,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import java.util.Map;
 
 import org.junit.After;
 import org.junit.Test;
@@ -26,7 +25,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
     @Test
     public void anOpenDocumentShowsTheFileThatWasReadAgain() {
         StyleSheet sheet = StyleSheetRegistry.of("crystalgui:decorations");
-        sheet.refill(EDITED, Map.of());
+        sheet.refill(StyleSheet.Source.of(EDITED, "test:edited"));
         document.styles().addStylesheet(sheet);
         UIElement probe = new UIElement();
         probe.addClass("probe");
@@ -43,8 +42,8 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
     public void onlyTheSheetsMadeFromTheFileAreReadAgain() {
         StyleSheet decorations = StyleSheetRegistry.of("crystalgui:decorations"), core = StyleSheetRegistry.of("crystalgui:ua/core");
         int decorationRules = decorations.getRules().size(), coreRules = core.getRules().size();
-        decorations.refill(EDITED, Map.of());
-        core.refill(EDITED, Map.of());
+        decorations.refill(StyleSheet.Source.of(EDITED, "test:edited"));
+        core.refill(StyleSheet.Source.of(EDITED, "test:edited"));
 
         assertFalse("nothing loaded it", StyleSheetRegistry.reload("mymod:ui/styles/never-loaded.css"));
         assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/decorations.css"));
@@ -58,7 +57,7 @@ public class StyleSheetReloadTest extends UiDocumentTestBase {
     @Test
     public void aPartOfTheUserAgentSheetReadsTheWholeSheetAgain() {
         int rules = StyleSheet.DEFAULT.getRules().size();
-        StyleSheet.DEFAULT.refill(EDITED, Map.of());
+        StyleSheet.DEFAULT.refill(StyleSheet.Source.of(EDITED, "test:edited"));
         assertTrue(StyleSheetRegistry.reload("crystalgui:ui/styles/ua/desktop.css"));
         assertEquals(rules, StyleSheet.DEFAULT.getRules().size());
     }
