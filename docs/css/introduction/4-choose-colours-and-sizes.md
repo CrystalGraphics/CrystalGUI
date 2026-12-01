@@ -71,8 +71,8 @@ colours yourself. Choose a colour in any colour picker, then copy its hex code.
 
 You can add a fourth pair at the end to make a colour see-through. It goes from `00`, which makes the colour invisible,
 to `ff`, which makes it solid, so you can't see through it at all. Every colour in this quest panel is solid, so that's
-all we need to know about see-through colours for now. [Units, colours and
-shorthands](../reference/units-and-colours.md) covers every way to write a colour, and lists all the colour names.
+all we need to know about see-through colours for now. [Units and colours](../reference/units-and-colours.md) covers
+every way to write a colour, and lists all the colour names.
 
 **You should see:** light brown text on a dark brown panel, with a gold button. The word *Accept* is dark brown now, so
 it's much easier to read.

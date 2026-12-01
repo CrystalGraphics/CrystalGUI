@@ -266,8 +266,8 @@ public static final Name NAME = Name.of("text");
 ```
 
 If a class has no `NAME` of its own, it normally uses the one from the class it extends. Your `QuestPage` extends
-`UIElement`, so its type is `element`. You can also find types in
-[The styles that come built in](../reference/built-in-styles.md), which lists the elements you can use.
+`UIElement`, so its type is `element`. You can also find types in [Element types and built-in
+styles](../reference/element-types-and-built-in-styles.md), which lists the elements you can use.
 
 ## Try it yourself
 
