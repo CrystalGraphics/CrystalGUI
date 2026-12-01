@@ -30,7 +30,7 @@ step = 1
 
 [[picture]]
 name = "after-css"
-step = 20
+step = 24
 
 # ── Put the quest panel on the screen ─────────────────────────────────────────────────────────────────────────────────
 
@@ -204,6 +204,69 @@ step = 19
 do = [["point", "#accept"]]
 crop = ".bottom"
 around = 12
+
+# With the 2s the step asks readers to try. ease-out starts fast, so halfway between the golds comes before one second
+[[picture]]
+name = "button-halfway"
+step = 20
+change = [["0.2s", "2s"]]
+moment = 0.6
+start = [["point", "#accept"]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "button-pressed"
+step = 21
+do = [["press", "#accept"]]
+crop = ".bottom"
+around = 12
+
+# As the step says to: an empty part of the window, then Tab
+[[picture]]
+name = "button-built-in-outline"
+step = 21
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "button-outline"
+step = 22
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "strip-not-hovered"
+step = 23
+crop = ".bottom"
+around = 12
+# Nothing changes until the mouse is over the strip, so it's the same as button-not-hovered
+may_match = true
+
+[[picture]]
+name = "strip-hovered"
+step = 23
+do = [["point", ".words"]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "switch-on"
+scale = 1
+stage = { class = "stage", children = [{ kind = "switch", class = "example", state = { checked = true } }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "button-disabled"
+scale = 1
+stage = { class = "stage", children = [{ kind = "button", class = "example", text = "Accept", attrs = { enabled = false } }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
 
 # ── Try it yourself ───────────────────────────────────────────────────────────────────────────────────────────────────
 
