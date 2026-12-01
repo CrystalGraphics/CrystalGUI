@@ -1,6 +1,6 @@
 ---
 title: Element types and built-in styles
-description: The type of every element you can use, CrystalGUI's default CSS rules, and the class names to avoid.
+description: The type of every element you can use, CrystalGUI's default CSS rules, its optional stylesheets such as Ore, and the class names to avoid.
 sidebar_position: 16
 kind: reference
 ---
@@ -13,6 +13,10 @@ rules**, called **built-in styles**. They decide how elements look unless your o
 
 Built-in styles choose most elements by their **type**. That's the name CSS uses for a kind of element, such as `button`
 for a button. You can use the same types in your own rules.
+
+This page also covers CrystalGUI's [optional stylesheets](#optional-stylesheets). One of them is **Ore**, which uses
+pictures for buttons and other controls, and a Minecraft font for all text. It isn't one of the built-in styles, so you
+choose whether to add it.
 
 ## What a type is
 
@@ -56,7 +60,8 @@ button:active {
   from the player's **theme**, which is a set of colours and other values for CrystalGUI, such as *Crystal Dark* or
   *Crystal Light*. If the theme doesn't have that value, CrystalGUI uses the one after the comma, such as `#9A9A9A`,
   which is grey.
-- **`button:active`** changes the background while players press a button.
+- **`button:active`** changes the background while players press a button. `:active` is a **state**. A rule with a state
+  only works at certain moments, such as while a button is pressed.
 
 **Why does CrystalGUI have them?** Without them, you'd have to style most controls yourself before players could use
 them. A button would only be its text, with no background or padding. You couldn't see the square that players tick in a
@@ -87,7 +92,7 @@ called `ua`, which is short for *user agent*. In these pages, we always call the
 | What every element starts with | [Every element](#every-element) |
 | An element's Java class, its type in CSS, and its starting size | [Elements you can use](#elements-you-can-use) |
 | Which class names already have styles | [Classes that already have styles](#classes-that-already-have-styles) |
-| How to add CrystalGUI's other stylesheets | [Optional stylesheets](#optional-stylesheets) |
+| How to use Ore, or another optional stylesheet | [Optional stylesheets](#optional-stylesheets) |
 | The exact CSS of a built-in rule | [Read the built-in rules](#read-the-built-in-rules) |
 
 ## Your rules win
@@ -131,11 +136,28 @@ These built-in styles apply to every element, including containers:
 outline, and it looks the same during `:focus-visible`.
 
 **Your app's pages:** if your app's Java shows a page with `.routes(...)`, and the app opens in a window, the built-in
-styles make the page as tall as the window. The page's `height` has no effect.
+styles make the page as tall as the window. Choosing a smaller `height` for the page has no effect. If you choose a
+taller one, the page is taller than the window.
 
 ## Elements you can use
 
 These tables list each element's Java class and its [type](#what-a-type-is).
+
+**To use one of these Java classes, start with its name.** For example, to use `ColorSelector`:
+
+1. Type `ColorSelector` in your Java, then let your editor import it. In IntelliJ, press **Alt+Enter**, or
+   **Option+Enter** on a Mac. Choose the import that starts with `com.crystalgui`, because other classes can have the
+   same name.
+2. Open the Java class. In IntelliJ, hold **Ctrl** (**⌘** on a Mac) and click `ColorSelector`. Then find the lines that
+   start with `public ColorSelector(`. They're its **constructors**, and each one shows what to put between the
+   brackets.
+3. `ColorSelector` has a constructor with nothing between its brackets, `public ColorSelector()`. So you can write
+   `new ColorSelector()`, then append the element to a container:
+
+```java
+UIElement panel = new UIElement();
+panel.append(new ColorSelector());
+```
 
 **Size and layout** shows the main sizes, spacing and layout that the built-in styles set for that type. A dash, –,
 means they don't set any. Your own rules can change all of them.
@@ -314,26 +336,30 @@ These stylesheets come with CrystalGUI too, but **your app only uses them if you
 | `crystalgui:graph` | adds colours for a `GraphView` and the nodes in it. Without this stylesheet, the wires have no colour |
 | `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
 
-To add one, use `.sheet(...)` in the Java that sets up your app. **Put it before your own stylesheet:**
+To add one, put its name in your app's `.sheet(...)`. That's in the Java class with `ApplicationKind.define(...)`, and
+[Add a stylesheet and see changes live](../core/1-add-a-stylesheet.md) shows that whole file. **Put the optional
+stylesheet before your own.** This adds Ore to that guide's app:
 
 ```java
-            .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
+            .sheet("crystalgui:ore", "mymod:welcome")        // your own stylesheet goes last
 ```
+
+`mymod:welcome` is that guide's stylesheet, so replace it with the name of yours.
 
 **These aren't built-in styles, so your rules don't always win.** CrystalGUI treats their rules like your own: the more
 specific selector wins. If both selectors are equally specific, the last stylesheet in the list wins.
 
-`.sheet(...)` works for pages that you show with `.routes(...)`. At the moment, it doesn't work for Java pages that you
-show with `.content(...)`.
+`.sheet(...)` works for pages that you show with `.routes(...)`. At the moment, it doesn't work if you use
+`.content(...)` to show a page that's a Java class.
 
 ### Ore
 
 Ore uses pictures instead of flat colours for buttons, dropdowns, text fields, checkboxes, switches, sliders, tabs,
 scrollbars and the dividers in a `SplitView`. It also makes these changes:
 
-- **Every element uses the Minecraft font that comes with CrystalGraphics,** with a `font-size` of `20px`. All text is
-  `2px` lower than usual. Ore gives every element its own `font-family`, so elements don't inherit one from their
-  container. To use another font, give it to the text itself.
+- **Every element uses the Minecraft font that comes with CrystalGraphics,** the mod that CrystalGUI uses to draw
+  everything. Its `font-size` is `20px`. All text is `2px` lower than usual. Ore gives every element its own
+  `font-family`, so elements don't inherit one from their container. To use another font, give it to the text itself.
 - **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
   part of their pictures.
 - **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
@@ -354,8 +380,8 @@ error. This stylesheet gives each of these classes a text colour:
 `decoration-conflict`, `decoration-ignored`, `decoration-error`, `decoration-warning`, `decoration-info`,
 `decoration-dirty`, `decoration-readonly` and `decoration-running`.
 
-It also draws a line through text with the class `decoration-deleted`. You can use these classes on your own elements
-too.
+It also draws a line through text with the class `decoration-deleted`. **You don't need to add these classes yourself.**
+CrystalGUI adds them, and this stylesheet only chooses how they look.
 
 ## Read the built-in rules
 
@@ -363,7 +389,7 @@ To see exactly what a built-in rule does, open its stylesheet and search for the
 
 | Stylesheet | What it styles |
 |---|---|
-| [`core.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline for keyboard players, and your app's pages |
+| [`core.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline that shows which element players have reached with the keyboard, and your app's pages |
 | [`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
 | [`overlays.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
 | [`editor.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
