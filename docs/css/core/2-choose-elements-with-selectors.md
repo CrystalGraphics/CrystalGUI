@@ -45,8 +45,19 @@ You can read it as a sentence: ***"Find all the text, and make it gold."***
   **value**, which is what to change it to. A rule can have as many of these lines as you like.
 
 The decorator's job depends on knowing *which* walls you mean. CSS is the same. **If you can choose an element, you can
-change how it looks.** There are only four basic selectors, and every other selector is made from them. We'll start with
-those four, then put them together.
+change how it looks.** There are only four basic selectors, and every other selector is made from them.
+
+**In this lesson, you'll make a quest board and use selectors to style it.** It's a window with two quests, each in its
+own panel. When a player accepts a quest, its panel will turn green.
+
+**Get ready to:**
+
+- match each basic selector with its Java
+- combine selectors to choose an element more exactly, or by the elements it's inside
+- test any selector, to see exactly which elements it chooses
+- find any element's type, and change its classes while the app is open
+
+First, you'll meet the four basic selectors. Then you'll make the board, and use them on it one step at a time.
 
 ## The four basic selectors
 
@@ -87,7 +98,7 @@ Other kinds of elements have their own types:
 | `new Button("Accept")` | a button | `button` |
 | `new UIElement()` | a **container**, which can hold other elements. A panel is one | `element` |
 
-[Find an element's type](#find-an-elements-type) shows how to find the type of any other element.
+[Find an element's type](#11-find-any-elements-type) shows how to find the type of any other element.
 
 ### Class: choose elements that share a name
 
@@ -198,33 +209,27 @@ Here are all four basic selectors, with the Java and the line on the decorator's
 **Classes and ids have to match exactly in Java and CSS, including capital letters.** If Java says `"title"`, then
 `.Title` won't find it. For a type, use its CSS name, such as `text`, not the name of the Java class, `UIText`.
 
-## What we'll make
+## Why we'll combine selectors
 
-The Introduction's quest panel had one quest. Now let's make a **quest board**: a window with two quests, each in its
-own panel. *Feed the wolves* is still there, and *Find the lost wolf* is a new quest.
+The Introduction's quest panel had one quest. Your quest board will have two. *Feed the wolves* is still there, and
+*Find the lost wolf* is a new quest.
 
 Both panels have a title, a reward and an **Accept** button. That's why one basic selector won't always be enough.
 `button` chooses both **Accept** buttons, for example. How would you change only the one in the **new** panel? You can
 do that by combining the four basic selectors. We'll combine them one step at a time, and you'll see the board change as
 you go.
 
-**Get ready to:**
-
-- test any selector, to see exactly which elements it chooses
-- combine selectors to choose an element more exactly, or by the elements it's inside
-- use one rule for several selectors
-- read long selectors, and write your own
-
-This lesson has four sections. Each one ends with something that works, so you can stop there and come back later:
+This lesson has five sections. Each one ends with something that works, so you can stop there and come back later:
 
 1. [Test the basic selectors](#test-the-basic-selectors)
 2. [Choose an element more exactly](#choose-an-element-more-exactly)
 3. [Choose elements inside other elements](#choose-elements-inside-other-elements)
 4. [Use several selectors, and tell them apart](#use-several-selectors-and-tell-them-apart)
+5. [More about types and classes](#more-about-types-and-classes)
 
-After the steps, [Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in one
-place, for when you need to look one up. [The cheat sheet](#the-cheat-sheet) at the end has every selector from this
-lesson in one CSS file.
+When you need to look something up later, go to the end of the lesson.
+[Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in tables, and
+[the cheat sheet](#the-cheat-sheet) has every selector in one CSS file.
 
 ## What you need
 
@@ -236,8 +241,10 @@ lesson in one CSS file.
 
 ## Set up the quest board
 
-This section is setup. You'll copy the board's Java and some starting CSS. After that, you'll only add CSS. These files
-use different names from the Introduction's, so your own quest panel won't change.
+This section is setup. You'll copy the board's Java and some starting CSS. After that, you'll mostly add CSS.
+
+**Make the quest board its own app, even if you already have one.** A stylesheet works on every page in its app. In an
+app you already have, the board's rules could change your other pages, and their rules could change the board.
 
 Put the page in `src/main/java/com/example/mymod/QuestBoard.java`:
 
@@ -346,23 +353,16 @@ text {
 
 There are two rules for `.title`. That's fine, because they set different properties, so every title gets both.
 
-**Do you already have an app?** Show this page in it, and connect `quests.css`.
-[Add a stylesheet and see changes live](1-add-a-stylesheet.md) explains how. If you don't have one yet, these files make
-one:
-
-<details>
-<summary>The app that shows the page</summary>
-
-Put the app in `src/main/java/com/example/mymod/MyApp.java`:
+Put the app in `src/main/java/com/example/mymod/QuestBoardApp.java`:
 
 ```java
 package com.example.mymod;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class MyApp {
+public final class QuestBoardApp {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quests")
+    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
             .title("Quest board")
             .window(w -> w.size(560, 340))
             .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
@@ -370,45 +370,56 @@ public final class MyApp {
             .start("main")
             .build();
 
-    private MyApp() {
+    private QuestBoardApp() {
     }
 }
 ```
 
-List the app in `src/main/java/com/example/mymod/MyPlugin.java`:
+- **`define("mymod:quest_board")`** gives the app its unique name. **`.sheet("mymod:quests")`** finds its stylesheet,
+  `quests.css`. They do different jobs, so they don't have to match.
+- **`.title(...)`** is the app's name in the launcher and on its window. **`.window(...)`** sets the window's size.
+- **`.routes(...)`** says how to make the app's page and calls it `main`. **`.start("main")`** shows that page when the
+  app opens.
+
+List the app in `src/main/java/com/example/mymod/QuestBoardPlugin.java`. Your mod can have more than one plugin, so keep
+any that you already have:
 
 ```java
 package com.example.mymod;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class MyPlugin implements CrystalGuiPlugin {
+public final class QuestBoardPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(MyApp.APP);
+        add.application(QuestBoardApp.APP);
     }
 }
 ```
 
-Add this line to `src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin`. If your mod doesn't have that
-file yet, make it. If it does, keep the lines that are already in it:
+Add this line to `src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin`, so CrystalGUI can find
+`QuestBoardPlugin`. If your mod doesn't have that file yet, make it. If it does, keep the lines that are already in it:
 
 ```text
-com.example.mymod.MyPlugin
+com.example.mymod.QuestBoardPlugin
 ```
-
-</details>
 
 Start the game from your project, and open a world. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's
 taskbar, press **Start**, the button with a *C* and a gem on it. That opens the launcher, which lists the apps you can
 open. Choose **Quest board**.
 
-You'll have a dark brown window with gold text. *Wolf quests* is at the top, and it's the biggest text on the board.
-Below it are two lighter brown panels, then *Come back tomorrow.* at the bottom. Each panel has its quest's title on the
-left, in bold. On the right, it has the reward and an **Accept** button. If there are no brown backgrounds, look in the
-game's log for `StyleSheetRegistry: no stylesheet found for 'mymod:quests'`. If it's there, check the CSS file's folders
-and name, then close the window and open it again.
+**You should see:** a dark brown window with gold text. *Wolf quests* is at the top, and it's the biggest text on the
+board. Below it are two lighter brown panels, then *Come back tomorrow.* at the bottom. Each panel has its quest's title
+on the left, in bold. On the right, it has the reward and an **Accept** button.
+
+**If you don't:**
+
+- **There are no brown backgrounds:** look in the game's log for
+  `StyleSheetRegistry: no stylesheet found for 'mymod:quests'`. If it's there, check the CSS file's folders and name,
+  then close the window and open it again. If it isn't, compare `quests.css` with the CSS above.
+- **Quest board isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added
+  have to match the ones above exactly. Then restart the game.
 
 This map shows every element you've made. The lines join each element to the one it's **directly inside**, which is
 above it and further to the left. For example, both panels are directly inside `#quests`, because
@@ -472,12 +483,16 @@ where the red lines will be:**
 
 | Selector | Where the red lines are |
 |---|---|
-| `text` | around all eight pieces of text |
+| `text` | around all eight pieces of text. Four of their red lines are much wider than the words, as explained below |
 | `button` | around both **Accept** buttons |
 | `.panel` | around both panels |
-| `.title` | around *Feed the wolves* and *Find the lost wolf* |
+| `.title` | around both titles **and** the empty space after their words, up to the gap before the reward |
 | `#quests` | around the one container that holds both panels |
-| `#heading` | around *Wolf quests* |
+| `#heading` | around *Wolf quests*, and right across the board inside its padding |
+
+**A red line goes around the whole element, which can be wider than its words.** *Wolf quests* and *Come back tomorrow.*
+are elements in a column, so each one is as wide as the space inside the board. The titles have `flex-grow: 1`, so each
+one fills the empty space in its row.
 
 You've now seen all four basic selectors at work. Delete the test rule before you go on. You can put it back at the end
 of `quests.css` whenever you want to test a selector.
@@ -676,8 +691,8 @@ On the decorator's list, this would be *Paint every shelf in the kitchen*. That 
 cupboard.
 
 There are now two rules for that text's colour. `text` says gold, and `.panel text` says cream. **The more specific
-selector wins**, which means the one that says more exactly what it wants. `.panel text` asks for text *inside a panel*,
-so it wins.
+selector wins.** That depends on the types, classes and ids in the **whole** selector. `text` only has a type, but
+`.panel text` has a class too, so it wins. The space between them doesn't count.
 
 **You should see:** both titles, both amounts and both *emeralds* turn cream. *Wolf quests* and *Come back tomorrow.*
 stay gold. The words on the **Accept** buttons don't change.
@@ -720,29 +735,41 @@ Here are both selectors side by side:
 **If you don't:** check for the `>`. Without it, the rule also underlines the amounts and *emeralds*. The spaces around
 `>` don't matter, so `.panel>text` is the same.
 
+**`>` doesn't count either, so it doesn't make a selector more specific.** `.panel text` and `.panel > text` are
+equally specific, because each has one class and one type. If they disagreed about the same property, the one lower down
+in the file would win. [Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md)
+explains how CrystalGUI compares selectors.
+
 You could also use `.title` to underline both titles. `.panel > text` is useful when the elements you want don't have a
 class of their own.
 
 ### 7. Choose everything inside an element
 
-You can use any kind of selector on either side of a space or `>`, even `*`. Let's put a lighter brown background behind
-each amount and its *emeralds*, so the rewards stand out. `reward.append(amount, new UIText("emeralds"))` puts only
-those two elements inside each reward, so we can choose everything in it:
+Each quest's title should stand out more than its reward, so let's make all the reward's text smaller. You might try
+`.reward { font-size: 16px; }`, but the text would stay the same size. CrystalGUI's default CSS rules, called **built-in
+styles**, give every element its own `font-size`. That means the text doesn't use the reward's. **So we need to choose
+the elements inside the reward, not the reward itself.**
+
+In Java, `reward.append(amount, new UIText("emeralds"))` puts only those two elements inside each reward. We want to
+choose both, and `*` can do that. You can use any kind of selector on either side of a space or `>`, even `*`:
 
 ```css
 .reward * {
-    background: #5a4430;
+    font-size: 16px;
 }
 ```
 
-This says ***"Find every element anywhere inside an element with the class reward, and make its background a lighter
-brown."*** `.reward` itself is on the left of the space, so its background doesn't change.
+This says ***"Find every element anywhere inside an element with the class reward, and make its text 16px."*** `.reward`
+itself is on the left of the space, so the rule doesn't choose it. If you add another piece of text to the reward later,
+this rule will choose that too.
 
-**You should see:** a lighter brown background behind *5* and both *emeralds*. *10* stays dark green, because `text.new`
-is more specific than `.reward *`. `*` can mean any element, so it doesn't make a selector any more specific.
+**You should see:** *10*, *5* and both *emeralds* get smaller. The titles and the words on the buttons stay the same
+size.
 
 **If you don't:** check the space before `*`. Without it, `.reward*` chooses the containers with the class `reward`, so
-their whole background changes instead.
+the text inside them stays the same size.
+
+`*` can mean any element, so **it doesn't make a selector more specific.** `.reward *` is only as specific as `.reward`.
 
 ### 8. Build and read a longer selector
 
@@ -863,14 +890,475 @@ Save it, then change only its selector to the second one and save again. Do the 
 Compare the spaces too.
 
 If you guessed all four, you can read the most important part of CSS. If any of them surprised you, find the chosen
-elements on the map and follow their lines up to the top. That works for any selector. **Now delete the test rule**, and
-your quest board is finished.
+elements on the map and follow their lines up to the top. That works for any selector. **Now delete the test rule.**
+
+## More about types and classes
+
+You can now choose any element on your board. Let's go back to the Java that your selectors match. You'll find out where
+types come from, make your own kind of panel, then change a class while the app is open. Steps 12 and 13 change your
+Java, so you'll need to restart the game after each one.
+
+### 11. Find any element's type
+
+So far, this lesson has told you each type, such as `text` and `button`. CrystalGUI has many more kinds of elements. To
+write a rule for one, such as a slider, you need to know its type. Let's find the type of `Button`. You already know
+what it should be, so you can check your answer.
+
+In `QuestBoard.java`, open the `Button` Java class. In IntelliJ, hold **Ctrl** (**⌘** on a Mac) and click `Button`.
+Then look for `NAME` in the file that opens.
+
+**You should see:** this line:
+
+```java
+public static final Name NAME = Name.of("button");
+```
+
+The word in quotes is the type, so CSS calls this kind of element `button`. You can find the type of any other element
+in the same way. In `Slider`, for example, the line says `Name.of("slider")`.
+
+**If you don't:** look at the `package` line near the top of the file. It should say `com.crystalgui.widget.control`.
+Some versions of Minecraft have a Java class called `Button` too, but it isn't a CrystalGUI element.
+
+**Some Java classes don't have a `NAME`.** If you can't find one, open the Java class after `extends`, and look there. A
+Java class with no `NAME` normally uses the type of the one it extends. Your `QuestBoard` has no `NAME` and extends
+`UIElement`, so its type is `element`.
+
+**If a Java class has its own `NAME`, its elements only have that one type.** `Dropdown` extends `Button`, but its
+`NAME` is `dropdown`. A rule for `button` doesn't choose it. To style both, use `button, dropdown`.
+
+[Element types and built-in styles](../reference/element-types-and-built-in-styles.md#elements-you-can-use) lists the
+types of the elements you can use, so you can look them up there too.
+
+### 12. Make your own kind of panel
+
+So far, `questPanel(...)` adds the class `panel` to each panel. If you made another quest panel in a different
+file and forgot that line, `.panel` wouldn't choose it. Let's make a Java class for quest panels that always adds the
+class for you.
+
+Put it in `src/main/java/com/example/mymod/QuestPanel.java`:
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.ui.dom.UIElement;
+
+public class QuestPanel extends UIElement {
+
+    public QuestPanel() {
+        addClass("panel");
+    }
+}
+```
+
+The constructor runs every time you make a `QuestPanel`, so **every one starts with the CSS class `panel`.** If other
+Java classes extend `QuestPanel`, their elements get this CSS class too, because their constructors always run this one.
+
+Now use it on the board. In `QuestBoard.java`, find these two lines in `questPanel(...)`:
+
+```java
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+```
+
+Replace them with this line:
+
+```java
+        UIElement panel = new QuestPanel();
+```
+
+Restart the game, then open **Quest board** again.
+
+**You should see:** the board looks exactly the same. That's right. Both panels still have the class `panel`, but now
+`QuestPanel` adds it. `QuestPanel` has no `NAME`, so the panels' type is still `element`, and your map hasn't changed
+either.
+
+**If you don't:** if the panels have lost their lighter brown background, check for `addClass("panel")` in
+`QuestPanel`'s constructor, with no dot.
+
+**You can also give your own kind of element its own type.** You don't need to here, because `.panel` already chooses
+every quest panel. **So don't change your file.** Here's how `QuestPanel` would look with its own type. You pass the
+type to `super(...)`, and start it with your mod's id so it isn't the same as another element's type:
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.ui.dom.Name;
+import com.crystalgui.ui.dom.UIElement;
+
+public class QuestPanel extends UIElement {
+
+    public static final Name NAME = Name.of("mymod-quest-panel");
+
+    public QuestPanel() {
+        super(NAME);
+        addClass("panel");        // it can still have a class too
+    }
+}
+```
+
+With this version, `mymod-quest-panel` in CSS would choose every `QuestPanel`, but `element` wouldn't choose them any
+more. Use only lowercase letters, numbers, `-` and `_` in the type, and start it with a letter.
+
+> [!WARNING]
+> **Give `Name.of(...)` one name, not two.** `Name.of("mymod", "quest")` is valid Java, but CSS can't choose its type at
+> the moment. Its full name is `mymod:quest`. In a selector, CrystalGUI thinks `:quest` is a state, so it skips the rule.
+> The log has a message that starts with `Dropping the rule for 'mymod:quest'`. You can still choose that element by its
+> class.
+
+**A new type doesn't get the old type's default CSS rules,** which are called
+[built-in styles](../reference/element-types-and-built-in-styles.md#what-built-in-styles-are). For example, if your Java
+class extends `Button` and has its own type, the built-in rules for `button` don't choose it, so it loses its colours
+and padding. To keep them, don't give it a type. Use `addClass(...)` instead.
+
+### 13. Change a class while the app is open
+
+If you press **Accept** now, nothing on the board changes. Players can't tell which quests they've accepted. Let's make
+a quest's panel green once they accept it. **Java will add a class to the panel, and CSS will say how that class
+looks.** It's like putting on a sticker.
+
+In `QuestBoard.java`, find this line in `questPanel(...)`:
+
+```java
+        panel.append(title, reward, new Button("Accept"));
+```
+
+Replace it with these three lines:
+
+```java
+        Button accept = new Button("Accept");
+        accept.onPressed.connect(() -> panel.addClass("accepted"));
+        panel.append(title, reward, accept);
+```
+
+- **`accept.onPressed.connect(...)`** runs the code after `->` each time a player presses that **Accept** button.
+- **`panel.addClass("accepted")`** adds the class `accepted` to that button's panel. If the panel already has the class,
+  nothing happens.
+
+Then add this rule at the end of `quests.css`:
+
+```css
+.panel.accepted {
+    background: darkolivegreen;
+}
+```
+
+This says ***"Find every element that has both the class panel and the class accepted, and make its background dark
+olive green."*** It has two classes, so it's more specific than the `.panel` rule that makes the panels brown. When Java
+adds or removes a class, CrystalGUI checks which rules now choose that element, so you don't need to do anything else.
+Restart the game, open **Quest board**, then press **Accept** on either quest.
+
+**You should see:** both panels are brown when the board opens. When you press **Accept**, that quest's panel turns dark
+olive green. The other panel doesn't change. If you accept *Find the lost wolf*, it keeps its gold border, because its
+panel still has the class `new` too.
+
+**If you don't:** check that Java says `addClass("accepted")`, with no dot, and that CSS says `.panel.accepted`, with no
+space. If you had to change the Java, restart the game. Otherwise, save `quests.css`.
+
+**Java decides when the panel has the class, and CSS decides how it looks.** It's like the house: Java builds it, and
+CSS decorates it. These are the methods you can use to change or check a class:
+
+| In Java | What it does |
+|---|---|
+| `panel.addClass("accepted")` | adds the class |
+| `panel.removeClass("accepted")` | removes the class |
+| `panel.toggleClass("accepted", true)` | adds the class. With `false`, it removes it |
+| `panel.hasClass("accepted")` | says whether the element has the class |
+| `panel.toggleClass("accepted", !panel.hasClass("accepted"))` | adds the class if it isn't there, and removes it if it is |
+
+> [!WARNING]
+> **At the moment, changing a container's class doesn't always update the elements inside it.** The problem happens when
+> the right-hand end of the selector is only a type, such as `.panel.accepted text` or `.panel.accepted button`. Use a
+> class, an id or `*` there instead. For example, `.panel.accepted .title` and `.panel.accepted *` both work.
+>
+> This doesn't affect `.panel.accepted`, because it changes the panel itself.
+
+Your quest board is finished, and it shows players which quests they've accepted!
+
+## What a selector can't choose
+
+- **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
+  **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. [Use ::part()
+  to style the parts of an element, such as a slider's handle](6-style-element-parts-with-part.md) shows how to change
+  it.
+- **An element by its position,** such as the first or last panel. CrystalGUI can't do this at the moment. Instead, add
+  a class to that element in Java, as `QuestBoard` does with `new`.
+- **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
+  class here too.
+
+> [!WARNING]
+> **At the moment, a selector with a `>` before a space can miss elements.** If several containers could match the
+> selector straight before the space, CrystalGUI only tries the nearest one. For example, `.board > element text` should
+> choose all the text in the panels, but it doesn't choose any. The nearest `element` around *10* is its `.reward`. That
+> isn't directly inside `.board`, and CrystalGUI doesn't go on to try `#quests`, which is. For now, use a selector that
+> only matches the container you want, such as `.board > #quests text`.
+
+## Try it yourself
+
+1. Give only the **Accept** button in *Find the lost wolf* a gold background and dark text. Put your rule at the end of
+   `quests.css`. **You don't need to change any Java.**
+2. Turn *Wolf quests* and *Come back tomorrow.* light blue, but don't change any text in the panels. Add another rule
+   after your first one.
+3. **What would `.reward.new` choose? And `.reward .new`?** Work it out from the map first. Then check with the test
+   rule.
+
+<details>
+<summary>Answer</summary>
+
+**1.** The button is inside the panel with both classes:
+
+```css
+.panel.new button {
+    color: #2b2118;
+    background: gold;
+}
+```
+
+**2.** On the map, *Wolf quests* and *Come back tomorrow.* are the only text directly inside the board:
+
+```css
+.board > text {
+    color: lightblue;
+}
+```
+
+**3.** `.reward.new` doesn't choose anything, because no element has both classes. `.reward .new` chooses *10*, because
+it has the class `new`, and it's inside a `.reward`. To check, put each one in the test rule:
+
+```css
+.reward .new {
+    outline: 2px solid red;
+}
+```
+
+**You should see:** a gold **Accept** button with dark text in *Find the lost wolf*, and light blue *Wolf quests* and
+*Come back tomorrow.* With `.reward .new`, there's a red line around *10*. With `.reward.new`, there aren't any red
+lines.
+
+**If you don't:** compare the spaces, dots and `>` in your selectors with the ones above.
+
+Before you use the quest board for anything else, delete these three rules. Then it'll match the finished files below.
+
+</details>
+
+## The finished files
+
+If your quest board looks different, compare your files with these.
+
+<details>
+<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+
+```css
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #2b2118;
+}
+
+#quests {
+    gap: 8px;
+}
+
+.panel {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: #3d2e20;
+}
+
+.title {
+    flex-grow: 1;
+}
+
+.reward {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+text {
+    color: gold;
+}
+
+.title {
+    font-weight: bold;
+}
+
+#heading {
+    font-size: 32px;
+}
+
+.panel.new {
+    border: 2px solid gold;
+}
+
+text.new {
+    background: darkgreen;
+}
+
+.panel text {
+    color: #f4e9d8;
+}
+
+.panel > text {
+    text-decoration-line: underline;
+}
+
+.reward * {
+    font-size: 16px;
+}
+
+.panel.new > .reward text {
+    color: gold;
+}
+
+#heading,
+.title {
+    text-shadow: 2px 2px 0px black;
+}
+
+.panel.accepted {
+    background: darkolivegreen;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.text.UIText;
+
+public final class QuestBoard extends UIElement {
+
+    public QuestBoard() {
+        addClass("board");
+
+        UIText heading = new UIText("Wolf quests");
+        heading.setId("heading");
+
+        UIText feedAmount = amount("10");
+        feedAmount.addClass("new");           // this quest isn't new, but its reward is
+        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+
+        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
+        findPanel.addClass("new");            // this whole quest is new
+
+        UIElement quests = new UIElement();
+        quests.setId("quests");
+        quests.append(feedPanel, findPanel);
+
+        append(heading, quests, new UIText("Come back tomorrow."));
+    }
+
+    // The number of emeralds in a quest's reward
+    private static UIText amount(String emeralds) {
+        UIText amount = new UIText(emeralds);
+        amount.addClass("amount");
+        return amount;
+    }
+
+    // One quest's panel: its title, its reward and an Accept button
+    private static UIElement questPanel(String quest, UIText amount) {
+        UIText title = new UIText(quest);
+        title.addClass("title");
+
+        UIElement reward = new UIElement();
+        reward.addClass("reward");
+        reward.append(amount, new UIText("emeralds"));
+
+        UIElement panel = new QuestPanel();
+        Button accept = new Button("Accept");
+        accept.onPressed.connect(() -> panel.addClass("accepted"));
+        panel.append(title, reward, accept);
+        return panel;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.ui.dom.UIElement;
+
+public class QuestPanel extends UIElement {
+
+    public QuestPanel() {
+        addClass("panel");
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.application.ApplicationKind;
+
+public final class QuestBoardApp {
+
+    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
+            .title("Quest board")
+            .window(w -> w.size(560, 340))
+            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
+            .routes(r -> r.page("main", app -> new QuestBoard()))
+            .start("main")
+            .build();
+
+    private QuestBoardApp() {
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.CrystalGuiPlugin;
+
+public final class QuestBoardPlugin implements CrystalGuiPlugin {
+
+    @Override
+    public void register(Registrar add) {
+        add.application(QuestBoardApp.APP);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
+
+```text
+com.example.mymod.QuestBoardPlugin
+```
+
+</details>
 
 ## Every way to combine selectors
 
-Use this section when you need to look up a combination. The examples choose elements on the quest board's
-[map](#set-up-the-quest-board), and leave out any elements that CrystalGUI puts around the page. To see what one
-chooses, put it in the test rule from [step 1](#1-test-any-selector).
+You don't have to read this section now. It's here for when you need to look up a combination. The examples choose
+elements on the quest board's [map](#set-up-the-quest-board). They leave out any elements that CrystalGUI puts around
+the page. To see what one chooses, put it in the test rule from [step 1](#1-test-any-selector).
 
 ### What goes between selectors
 
@@ -946,9 +1434,8 @@ a list. You can make them as long as you like, but a short one is clearer:
 | `.panel:hover text` | text anywhere inside a panel that has the state `:hover` | the text in a panel, while a player points at that panel |
 | `.panel.new text.amount, #heading` | text with the class `amount` anywhere inside a new panel, and also the element with the id `heading` | *5* and *Wolf quests* |
 
-You can add a **state**, such as `:hover`, to any type, class, id or `*`.
-[Use states to style elements when they're hovered, pressed or disabled](4-style-hovered-pressed-and-disabled-states.md)
-explains them all.
+You can add a **state**, such as `:hover`, to any type, class, id or `*`. [Use states to style elements when they're
+hovered, pressed or disabled](4-style-hovered-pressed-and-disabled-states.md) explains them all.
 
 If two rules set the same property on the same element,
 [Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
@@ -972,356 +1459,6 @@ Other guides and tools may use these names:
 | selectors with commas between them | **selector list** |
 | a state, such as `:hover` | **pseudo-class** |
 | `::part()` | **pseudo-element** |
-
-## More about types and classes
-
-### Find an element's type
-
-[Element types and built-in styles](../reference/element-types-and-built-in-styles.md#elements-you-can-use) lists the
-types of the elements you can use. To find any other type, look in the element's Java class:
-
-1. Open the Java class in your editor. In IntelliJ, hold **Ctrl** (**⌘** on a Mac) and click its name in your code.
-2. Look for a line like `NAME = Name.of("slider")`. The word in quotes is the type.
-3. If there's no `NAME`, open the Java class after `extends`, and look there. A Java class with no `NAME` normally uses
-   the type of the one it extends. `QuestBoard` extends `UIElement`, so its type is `element`.
-
-**If a Java class has its own `NAME`, its elements only have that one type.** `Dropdown` extends `Button`, but its
-`NAME` is `dropdown`. A rule for `button` doesn't choose it. To style both, use `button, dropdown`.
-
-### Make your own kind of element easy to choose
-
-Suppose you make a Java class called `QuestPanel`, and use it for every quest. **The simplest way to choose these panels
-in CSS is to call `addClass(...)` in its constructor.** Every `QuestPanel` you make then has that CSS class:
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("quest-panel");
-    }
-}
-```
-
-In CSS, `.quest-panel` chooses them all. If other Java classes extend `QuestPanel`, their elements get this CSS class
-too, because their constructors always run this one.
-
-**You can also give `QuestPanel` a type of its own.** Pass the type to `super(...)`. Start it with your mod's id, so it
-isn't the same as another element's type:
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.Name;
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public static final Name NAME = Name.of("mymod-quest-panel");
-
-    public QuestPanel() {
-        super(NAME);
-        addClass("quest-panel");        // it can still have a class too
-    }
-}
-```
-
-Now `mymod-quest-panel` in CSS chooses every `QuestPanel`. Use only lowercase letters, numbers, `-` and `_` in the type,
-and start it with a letter.
-
-> [!WARNING]
-> **Give `Name.of(...)` one name, not two.** `Name.of("mymod", "quest")` is valid Java, but CSS can't choose its type at
-> the moment. Its full name is `mymod:quest`. In a selector, CrystalGUI thinks `:quest` is a state, so it skips the rule.
-> The log has a message that starts with `Dropping the rule for 'mymod:quest'`. You can still choose that element by its
-> class.
-
-**A new type doesn't get the old type's default CSS rules,** which are called
-[built-in styles](../reference/element-types-and-built-in-styles.md#what-built-in-styles-are). For example, if your Java
-class extends `Button` and has its own type, the built-in rules for `button` don't choose it, so it loses its colours
-and padding. To keep them, don't give it a type. Use `addClass(...)` instead.
-
-### Change a class while the app is open
-
-When Java adds or removes a class, CrystalGUI checks again which rules choose that element. It's like putting on a
-sticker or peeling it off, so you can change how the element looks while the app is open. For example, players could
-press a button to mark a quest as new, then press it again to stop marking it.
-
-In `QuestBoard.java`, replace the `panel.append(...)` line in the `questPanel(...)` method with this:
-
-```java
-        Button markAsNew = new Button("New");
-        markAsNew.onPressed.connect(() -> panel.toggleClass("new", !panel.hasClass("new")));
-        panel.append(title, reward, markAsNew);
-```
-
-This replaces both **Accept** buttons with **New** buttons. Restart the game, then open **Quest board** again. Press
-**New** on *Feed the wolves*. Its panel gets a gold border, and *10* and its *emeralds* turn gold. Press **New** again
-to change them back. You don't need any new CSS, because the panel now has the class `new`, so `.panel.new` and
-`.panel.new > .reward text` choose different elements.
-
-- **`toggleClass("new", true)`** adds the class, and **`toggleClass("new", false)`** removes it.
-- **`hasClass("new")`** says whether the element already has the class.
-
-## What a selector can't choose
-
-- **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
-  **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. [Use ::part()
-  to style the parts of an element, such as a slider's handle](6-style-element-parts-with-part.md) shows how to change
-  it.
-- **An element by its position,** such as the first or last panel. CrystalGUI can't do this at the moment. Instead, add
-  a class to that element in Java, as `QuestBoard` does with `new`.
-- **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
-  class here too.
-
-> [!WARNING]
-> **At the moment, a selector with a `>` before a space can miss elements.** If several containers could match the
-> selector straight before the space, CrystalGUI only tries the nearest one. For example, `.board > element text` should
-> choose all the text in the panels, but it doesn't choose any. The nearest `element` around *10* is its `.reward`. That
-> isn't directly inside `.board`, and CrystalGUI doesn't go on to try `#quests`, which is. For now, use a selector that
-> only matches the container you want, such as `.board > #quests text`.
-
-## Try it yourself
-
-1. Give only the **Accept** button in *Find the lost wolf* a gold background and dark text. Put your rule at the end of
-   `quests.css`. **You don't need to change any Java.**
-2. Turn *Wolf quests* and *Come back tomorrow.* light blue, but don't change any text in the panels. Add another rule
-   after your first one.
-3. **What would `.reward.new` choose? And `.reward .new`?** Work it out from the map first. Then check with the test
-   rule.
-
-<details>
-<summary>Answer</summary>
-
-**1.** The button is inside the panel with both classes:
-
-```css
-.panel.new button {
-    color: #2b2118;
-    background: gold;
-}
-```
-
-**2.** On the map, *Wolf quests* and *Come back tomorrow.* are the only text directly inside the board:
-
-```css
-.board > text {
-    color: lightblue;
-}
-```
-
-**3.** `.reward.new` doesn't choose anything, because no element has both classes. `.reward .new` chooses *10*, because
-it has the class `new`, and it's inside a `.reward`. To check, put each one in the test rule:
-
-```css
-.reward .new {
-    outline: 2px solid red;
-}
-```
-
-**You should see:** a gold **Accept** button with dark text in *Find the lost wolf*, and light blue *Wolf quests* and
-*Come back tomorrow.* With `.reward .new`, there's a red line around *10*. With `.reward.new`, there aren't any red
-lines.
-
-**If you don't:** compare the spaces, dots and `>` in your selectors with the ones above.
-
-Before you use the quest board for anything else, delete these rules. Then it'll match the finished files below.
-
-</details>
-
-## The finished files
-
-If your quest board looks different, compare your files with these. If you tried
-[changing a class](#change-a-class-while-the-app-is-open), your `QuestBoard.java` is different, and that's fine.
-
-<details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
-
-```css
-.board {
-    padding: 24px;
-    gap: 12px;
-    background: #2b2118;
-}
-
-#quests {
-    gap: 8px;
-}
-
-.panel {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    background: #3d2e20;
-}
-
-.title {
-    flex-grow: 1;
-}
-
-.reward {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-text {
-    color: gold;
-}
-
-.title {
-    font-weight: bold;
-}
-
-#heading {
-    font-size: 32px;
-}
-
-.panel.new {
-    border: 2px solid gold;
-}
-
-text.new {
-    background: darkgreen;
-}
-
-.panel text {
-    color: #f4e9d8;
-}
-
-.panel > text {
-    text-decoration-line: underline;
-}
-
-.reward * {
-    background: #5a4430;
-}
-
-.panel.new > .reward text {
-    color: gold;
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.control.Button;
-import com.crystalgui.widget.text.UIText;
-
-public final class QuestBoard extends UIElement {
-
-    public QuestBoard() {
-        addClass("board");
-
-        UIText heading = new UIText("Wolf quests");
-        heading.setId("heading");
-
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
-
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
-
-        UIElement quests = new UIElement();
-        quests.setId("quests");
-        quests.append(feedPanel, findPanel);
-
-        append(heading, quests, new UIText("Come back tomorrow."));
-    }
-
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private static UIElement questPanel(String quest, UIText amount) {
-        UIText title = new UIText(quest);
-        title.addClass("title");
-
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
-
-        UIElement panel = new UIElement();
-        panel.addClass("panel");
-        panel.append(title, reward, new Button("Accept"));
-        return panel;
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/MyApp.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.application.ApplicationKind;
-
-public final class MyApp {
-
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quests")
-            .title("Quest board")
-            .window(w -> w.size(560, 340))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
-            .start("main")
-            .build();
-
-    private MyApp() {
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/MyPlugin.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.CrystalGuiPlugin;
-
-public final class MyPlugin implements CrystalGuiPlugin {
-
-    @Override
-    public void register(Registrar add) {
-        add.application(MyApp.APP);
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
-
-```text
-com.example.mymod.MyPlugin
-```
-
-</details>
 
 ## The cheat sheet
 
@@ -1382,7 +1519,7 @@ open in your editor while you write CSS, or look at it here:
  *
  *   append(heading, quests, new UIText("Come back tomorrow."));
  *   quests.append(feedPanel, findPanel);
- *   panel.append(title, reward, new Button("Accept"));       (for each panel)
+ *   panel.append(title, reward, accept);                     (for each panel)
  *   reward.append(amount, new UIText("emeralds"));           (for each reward)
  *
  * Contents:
@@ -1422,9 +1559,21 @@ element { outline: 2px solid red; }
    Board: Feed the wolves and Find the lost wolf */
 .title { outline: 2px solid red; }
 
-/* Java:  panel.addClass("panel")
+/* Java:  addClass("panel") in QuestPanel's constructor
    Board: both panels */
 .panel { outline: 2px solid red; }
+
+/* Java:  addClass("board") in QuestBoard's constructor
+   Board: the board itself, which holds everything else */
+.board { outline: 2px solid red; }
+
+/* Java:  reward.addClass("reward")
+   Board: the containers that hold each amount and its emeralds */
+.reward { outline: 2px solid red; }
+
+/* Java:  amount.addClass("amount")
+   Board: 10 and 5 */
+.amount { outline: 2px solid red; }
 
 /* Elements of different types can share a class.
    Java:  feedAmount.addClass("new") and findPanel.addClass("new")
@@ -1487,6 +1636,11 @@ text.amount.new { outline: 2px solid red; }
 /* A type, an id and a class: the text with the id heading, when it also has the class new.
    Board: nothing, unless Java adds the class new to Wolf quests */
 text#heading.new { outline: 2px solid red; }
+
+/* Two classes, when Java only adds one of them later: panels that a player has accepted.
+   Java:  panel.addClass("accepted"), when a player presses Accept
+   Board: nothing, until a player accepts a quest. Then it's that quest's panel */
+.panel.accepted { outline: 2px solid red; }
 
 /* As many classes as you like: elements with all three.
    Board: nothing, because no element has the class popular */
@@ -1725,7 +1879,7 @@ button, dropdown { outline: 2px solid red; }
 /* ==== 7. SIMILAR SELECTORS THAT MEAN DIFFERENT THINGS =================================== */
 
 /* Nothing in between: one element with both classes.
-   Java:  panel.addClass("panel") and findPanel.addClass("new"), for the same panel
+   Java:  addClass("panel") in QuestPanel, and findPanel.addClass("new"), for the same panel
    Board: the Find the lost wolf panel */
 .panel.new { outline: 2px solid red; }
 
@@ -1806,15 +1960,19 @@ button:hover { outline: 2px solid red; }
 
 
 /* ==== 10. YOUR OWN KINDS OF ELEMENTS ====================================================
-   The quest board doesn't have either of these, so they don't choose anything on it. */
+   Your own Java class can add a class to its elements, give them their own type, or both.
+   QuestPanel only adds a class. */
 
 /* A class that your own Java class adds to every element it makes.
-   Java:  addClass("quest-panel") in the constructor */
-.quest-panel { outline: 2px solid red; }
+   Java:  addClass("panel") in QuestPanel's constructor
+   Board: both panels */
+.panel { outline: 2px solid red; }
 
-/* A type of its own for your Java class. Start the type with your mod's id.
+/* A type of its own for your Java class. Start the type with your mod's id. If QuestPanel had
+   this type, element wouldn't choose the panels any more.
    Java:  public static final Name NAME = Name.of("mymod-quest-panel");
-          then super(NAME) in the constructor */
+          then super(NAME) in the constructor
+   Board: nothing, because QuestPanel doesn't have its own type */
 mymod-quest-panel { outline: 2px solid red; }
 
 
@@ -1838,6 +1996,15 @@ mymod-quest-panel { outline: 2px solid red; }
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
 
+   Selectors that don't always update at the moment:
+
+   When Java adds or removes a container's class, CrystalGUI doesn't update the elements
+   inside it if the right-hand end of the selector is only a type:
+
+   .panel.accepted text
+   .panel.accepted button
+                     Use a class, an id or * there instead: .panel.accepted .title
+
    What CSS can't choose:
 
    The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
@@ -1856,10 +2023,10 @@ mymod-quest-panel { outline: 2px solid red; }
 
 ## You can now
 
-- match a type, class or id in your Java with its selector in CSS
-- combine selectors to describe one element, or choose elements by what they're inside
-- use one rule for several selectors
+- match a type, class or id in your Java with its selector in CSS, and find any element's type
+- combine selectors to describe one element, choose elements by what they're inside, or use one rule for several
 - read any selector from right to left, and test exactly what it chooses
+- change how an element looks by adding or removing its classes in Java
 
 ## Next
 

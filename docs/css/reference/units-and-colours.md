@@ -7,8 +7,9 @@ kind: reference
 
 # Units and colours
 
-Many CSS values are numbers or colours. A number can have a **unit** straight after it, such as the `px` in `20px`. The
-unit says how the number is measured. Colours can be names, such as `gold`, or codes, such as `#d9a93f`.
+In a line of CSS, the **value** comes after the colon. For example, the value in `width: 20px` is `20px`. Many values
+are numbers or colours. A number can have a **unit** straight after it, such as the `px` in `20px`. The unit says how
+the number is measured. Colours can be names, such as `gold`, or codes, such as `#d9a93f`.
 
 | What you want to write | Examples |
 |---|---|
@@ -16,8 +17,9 @@ unit says how the number is measured. Colours can be names, such as `gold`, or c
 | [A number, an angle, a time or a share of space](#numbers-angles-times-and-shares) | `0.5`, `45deg`, `200ms`, `1fr` |
 | [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)` |
 
-Each property's entry says which of these it accepts, and lists any words you can use, such as `center`. In the
-examples, `.panel` is an element that holds other elements, and `.title` is some text.
+Each property has its own section on one of the reference pages, such as [`width`](size.md#width). That section is
+called its **entry**. It says which of these values the property accepts, and lists any words you can use, such as
+`center`. In the examples, `.panel` is an element that holds other elements, and `.title` is some text.
 
 - **Don't put a space between a number and its unit.** For example, `width: 20 px` doesn't work. <!-- wrong -->
 - **Units, colour names and hex colours can use capital letters,** so `20PX` is the same as `20px`. The only exception
@@ -25,7 +27,7 @@ examples, `.panel` is an element that holds other elements, and `.title` is some
 - **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`.
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](shorthands.md#one-to-four-values). For most properties,
-  the log has a message like `Stylesheet declaration 'width: 400' failed to parse — skipping`. <!-- wrong -->
+  the game's log has a message like `Stylesheet declaration 'width: 400' failed to parse — skipping`. <!-- wrong -->
 
 To set several properties in one line, such as the padding on all four sides, see
 [Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
@@ -63,14 +65,17 @@ Numbers can have a decimal point. They can also be negative, such as `-4px`, in 
 **A CSS pixel can cover more than one of the screen's own pixels**, so a UI doesn't become tiny on a high-resolution
 screen. CrystalGUI multiplies every `px` length by a scale. At a scale of `2`, `10px` covers 20 of the screen's pixels.
 
-The scale depends on how the app opens. A **game screen** is an app that opens like Minecraft's inventory, instead of in
-a window:
+The scale depends on whether the app's Java chooses Minecraft's *GUI Scale*. An app can open in a window or as a **game
+screen**, which opens like Minecraft's inventory:
 
-| Where the element is | Its scale |
+| The app | Its scale |
 |---|---|
-| **An app in a window, and most game screens** | the computer's display scale (such as 150%) × the player's **Scale** setting for CrystalGUI's desktop × the app's zoom |
-| **A game screen whose Java has `.screen(s -> s.gameScale())`** | Minecraft's *GUI Scale* setting. One CSS pixel is the same size as one of the pixels in Minecraft's own menus. The app's zoom doesn't change it |
+| **Most apps, in a window or as a game screen** | the computer's display scale (such as 150%) × the player's **Scale** setting for CrystalGUI's desktop × the app's zoom |
+| **An app whose Java has `.screen(s -> s.gameScale())`**, in a window or as a game screen | Minecraft's *GUI Scale* setting. One CSS pixel is the same size as one of the pixels in Minecraft's own menus. The app's zoom doesn't change it |
 
+- **`.screen(s -> s.gameScale())` goes in the Java that sets up the app,** between `ApplicationKind.define(...)` and
+  `.build()`, like `.sheet(...)`. [Add a stylesheet and see changes live](../core/1-add-a-stylesheet.md) shows that
+  whole file. If your app doesn't have this line, it uses the first row of the table.
 - **Players can change an app's zoom** by holding **Ctrl** (**⌘** on a Mac) and turning the mouse wheel.
 - **On Minecraft 1.12.2 and older,** CrystalGUI doesn't know the computer's display scale, so it counts as 100%.
 - **If the game window is small,** CrystalGUI can use a smaller scale for its desktop than the one the player chose, so
@@ -99,8 +104,8 @@ different area. Those two links say which. For properties that aren't in this ta
 ### Where em works
 
 `em` always uses the **element's own** `font-size`, not its container's. Elements start with a `font-size` of `20px`, so
-`1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, the built-in
-styles do that.
+`1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, its default
+CSS rules do that. They're called [**built-in styles**](element-types-and-built-in-styles.md#what-built-in-styles-are).
 
 **These accept `em`:**
 
@@ -130,6 +135,9 @@ units. A plain **number** doesn't have a unit.
 }
 ```
 
+`ease-out` isn't a number or a unit. It makes a transition start fast, then slow down. The
+[`transition`](motion-and-transitions.md#transition) entry explains it and lists the others.
+
 **Values**
 
 | Value | What it means | Try |
@@ -141,7 +149,7 @@ units. A plain **number** doesn't have a unit.
 | `grad` | an angle in gradians. There are 400 in a full turn | `50grad` |
 | `ms` | a time in milliseconds. There are 1,000 in a second | `200ms` |
 | `s` | a time in seconds | `0.3s` |
-| `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `1fr` |
+| `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `grid-template-columns: 1fr 2fr`, on an element with `display: grid` |
 
 - **Angles** are used in [`transform`](motion-and-transitions.md#transform),
   [gradients](backgrounds-and-images.md#background-image), and `hue-rotate()` in
@@ -155,7 +163,8 @@ units. A plain **number** doesn't have a unit.
   [`scroll-duration`](scrolling-and-resizing.md#scroll-duration),
   [`tooltip-delay`](scrolling-and-resizing.md#tooltip-delay) and
   [`cycle-period`](backgrounds-and-images.md#cycle-period), write a plain number of seconds, such as `0.2`.
-- **`fr`** only works in [grid](grid.md) columns and rows.
+- **`fr`** only works in [grid](grid.md) columns and rows, in properties such as `grid-template-columns` and
+  `grid-template-rows`.
 
 ## Colours
 

@@ -75,7 +75,7 @@ import com.crystalgui.application.ApplicationKind;
 
 public final class MyApp {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:welcome")
+    public static final ApplicationKind APP = ApplicationKind.define("mymod:welcome_app")
             .title("Welcome back")
             .window(w -> w.size(420, 240))
             .sheet("mymod:welcome")        // assets/mymod/ui/styles/welcome.css
@@ -155,6 +155,9 @@ You can also put your stylesheets in folders of their own:
 Use only lowercase letters, numbers, `_` and `-` in the names of your folders and CSS files. Some Minecraft versions
 can't find files with capital letters or spaces in their names.
 
+**Don't mix this up with the name in `define("mymod:welcome_app")`.** That's the app's unique name, and it doesn't
+choose a file. The two names do different jobs, so they don't have to match.
+
 ### What the stylesheet changes
 
 The stylesheet works on **every page in this app**, but not on other apps. `.welcome-page` chooses the page, because
@@ -163,8 +166,8 @@ page. To find out more, see [Use selectors to choose which elements your CSS
 changes](2-choose-elements-with-selectors.md).
 
 > [!WARNING]
-> Show your pages with `.routes(...)`, as in the example. At the moment, if you show a Java page with `.content(...)`
-> instead, CrystalGUI doesn't load the stylesheet from `.sheet(...)`. You can still
+> Show your pages with `.routes(...)`, as in the example. At the moment, if you use `.content(...)` to show a page
+> that's a Java class, such as `WelcomePage`, CrystalGUI doesn't load the stylesheet from `.sheet(...)`. You can still
 > [add it in Java](#add-a-stylesheet-in-java).
 
 ### How live reload works
@@ -192,18 +195,42 @@ Each variation starts from the example above.
 
 ### Use more than one stylesheet
 
-A big app is easier to change when its CSS is in several files. For example, you could put the rules that every page
-uses in `src/main/resources/assets/mymod/ui/styles/shared.css`. Once you've made that file, connect it too. In
-`src/main/java/com/example/mymod/MyApp.java`, add its name before `"mymod:welcome"`, with a comma between them:
+A big app is easier to change when its CSS is in several files. For example, the rules that every page uses could have a
+file of their own, called `shared.css`. Below, the rule for `text` works on every page. The rule for `.welcome-page` is
+only there to show what happens when two files disagree. Put both rules in
+`src/main/resources/assets/mymod/ui/styles/shared.css`:
+
+```css
+.welcome-page {
+    background: darkgreen;
+}
+
+text {
+    font-weight: bold;
+}
+```
+
+Now connect it too. In `src/main/java/com/example/mymod/MyApp.java`, add its name before `"mymod:welcome"`, with a comma
+between them. Then restart the game and open **Welcome back** again:
 
 ```java
             .sheet("mymod:shared", "mymod:welcome")
 ```
 
-If rules in two of your files disagree and their selectors are equally specific, **the last stylesheet in the list
-wins**. Here, that's `welcome.css`. So put the styles that every page uses first, and the styles for one page after
-them. [Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains what
-*specific* means.
+**You should see:** all the text is bold now, because of the rule for `text` in `shared.css`. But the background is
+still dark brown, not dark green.
+
+**If you don't:** if the text isn't bold, look in the game's log for
+`StyleSheetRegistry: no stylesheet found for 'mymod:shared'`. If it's there, check that `shared.css` is in the same
+folder as `welcome.css`.
+
+The background stays brown because both files have a rule for `.welcome-page`, and the rules disagree about
+`background`. **When two rules have the same selector, the one in the last stylesheet in the list wins.** Here, that's
+`welcome.css`. So put the styles that every page uses first, and the styles for one page after them. You can now delete
+the `.welcome-page` rule from `shared.css`.
+
+When the selectors are different, the order doesn't always decide.
+[Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains what else does.
 
 To use the same rules in several apps, add the same stylesheet to each app.
 
@@ -214,8 +241,9 @@ To use the same rules in several apps, add the same stylesheet to each app.
 
 ### Add a stylesheet in Java
 
-A page can also add a stylesheet while it's on the screen, and remove it afterwards. You need this for a Java page that
-you show with `.content(...)`. It's also useful when only one page needs a stylesheet.
+A page can also add a stylesheet while it's on the screen, and remove it afterwards. You need this if you use
+`.content(...)` to show a page that's a Java class, such as `WelcomePage`. It's also useful when only one page needs a
+stylesheet.
 
 In `src/main/java/com/example/mymod/WelcomePage.java`, add these imports:
 
@@ -261,6 +289,9 @@ pack. To test a resource pack, use your mod's jar in a normal game.
 
 ## Related guides
 
+- [Optional stylesheets](../reference/element-types-and-built-in-styles.md#optional-stylesheets) lists the ones that
+  come with CrystalGUI. One of them is Ore, which uses pictures for buttons and other controls, and a Minecraft font for
+  all text.
 - [Use selectors to choose which elements your CSS changes](2-choose-elements-with-selectors.md) shows how to choose
   exactly the elements you want.
 - [Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains which rule

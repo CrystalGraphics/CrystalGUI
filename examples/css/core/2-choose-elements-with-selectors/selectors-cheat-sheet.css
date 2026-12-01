@@ -36,7 +36,7 @@
  *
  *   append(heading, quests, new UIText("Come back tomorrow."));
  *   quests.append(feedPanel, findPanel);
- *   panel.append(title, reward, new Button("Accept"));       (for each panel)
+ *   panel.append(title, reward, accept);                     (for each panel)
  *   reward.append(amount, new UIText("emeralds"));           (for each reward)
  *
  * Contents:
@@ -76,9 +76,21 @@ element { outline: 2px solid red; }
    Board: Feed the wolves and Find the lost wolf */
 .title { outline: 2px solid red; }
 
-/* Java:  panel.addClass("panel")
+/* Java:  addClass("panel") in QuestPanel's constructor
    Board: both panels */
 .panel { outline: 2px solid red; }
+
+/* Java:  addClass("board") in QuestBoard's constructor
+   Board: the board itself, which holds everything else */
+.board { outline: 2px solid red; }
+
+/* Java:  reward.addClass("reward")
+   Board: the containers that hold each amount and its emeralds */
+.reward { outline: 2px solid red; }
+
+/* Java:  amount.addClass("amount")
+   Board: 10 and 5 */
+.amount { outline: 2px solid red; }
 
 /* Elements of different types can share a class.
    Java:  feedAmount.addClass("new") and findPanel.addClass("new")
@@ -141,6 +153,11 @@ text.amount.new { outline: 2px solid red; }
 /* A type, an id and a class: the text with the id heading, when it also has the class new.
    Board: nothing, unless Java adds the class new to Wolf quests */
 text#heading.new { outline: 2px solid red; }
+
+/* Two classes, when Java only adds one of them later: panels that a player has accepted.
+   Java:  panel.addClass("accepted"), when a player presses Accept
+   Board: nothing, until a player accepts a quest. Then it's that quest's panel */
+.panel.accepted { outline: 2px solid red; }
 
 /* As many classes as you like: elements with all three.
    Board: nothing, because no element has the class popular */
@@ -379,7 +396,7 @@ button, dropdown { outline: 2px solid red; }
 /* ==== 7. SIMILAR SELECTORS THAT MEAN DIFFERENT THINGS =================================== */
 
 /* Nothing in between: one element with both classes.
-   Java:  panel.addClass("panel") and findPanel.addClass("new"), for the same panel
+   Java:  addClass("panel") in QuestPanel, and findPanel.addClass("new"), for the same panel
    Board: the Find the lost wolf panel */
 .panel.new { outline: 2px solid red; }
 
@@ -460,15 +477,19 @@ button:hover { outline: 2px solid red; }
 
 
 /* ==== 10. YOUR OWN KINDS OF ELEMENTS ====================================================
-   The quest board doesn't have either of these, so they don't choose anything on it. */
+   Your own Java class can add a class to its elements, give them their own type, or both.
+   QuestPanel only adds a class. */
 
 /* A class that your own Java class adds to every element it makes.
-   Java:  addClass("quest-panel") in the constructor */
-.quest-panel { outline: 2px solid red; }
+   Java:  addClass("panel") in QuestPanel's constructor
+   Board: both panels */
+.panel { outline: 2px solid red; }
 
-/* A type of its own for your Java class. Start the type with your mod's id.
+/* A type of its own for your Java class. Start the type with your mod's id. If QuestPanel had
+   this type, element wouldn't choose the panels any more.
    Java:  public static final Name NAME = Name.of("mymod-quest-panel");
-          then super(NAME) in the constructor */
+          then super(NAME) in the constructor
+   Board: nothing, because QuestPanel doesn't have its own type */
 mymod-quest-panel { outline: 2px solid red; }
 
 
@@ -491,6 +512,15 @@ mymod-quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
+
+   Selectors that don't always update at the moment:
+
+   When Java adds or removes a container's class, CrystalGUI doesn't update the elements
+   inside it if the right-hand end of the selector is only a type:
+
+   .panel.accepted text
+   .panel.accepted button
+                     Use a class, an id or * there instead: .panel.accepted .title
 
    What CSS can't choose:
 
