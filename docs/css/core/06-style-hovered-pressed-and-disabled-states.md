@@ -704,7 +704,7 @@ Your Java can give focus to an element too, unless its value is `NONE`. For exam
 
 | State | When an element has it | Try | What it does |
 |---|---|---|---|
-| `:checked` | a `Checkbox` is ticked, a `Switch` is on, or a `Tab` is the one that's open. A `MenuItem` has it while it's the option players have chosen in a `Dropdown`. A `GraphNode` has it while it's selected, and a `SceneToolButton` while players are using its tool | `switch:checked { background: gold; }` | makes a switch gold while it's on |
+| `:checked` | a `Checkbox` is ticked, a `Switch` is on, or a `Tab` is the one that's open. A `MenuItem` has it after your Java runs `setSelected(true)` on it. A `GraphNode` has it while it's selected, and a `SceneToolButton` while players are using its tool | `switch:checked { background: gold; }` | makes a switch gold while it's on |
 | `:blank` | a `TextField` is empty, or an `ItemView` or `ItemSlot` has no item. A `NodePort` has it while nothing is connected to it | `itemslot:blank { opacity: 0.5; }` | makes an item slot see-through while it's empty |
 | `:invalid` | what's in the element isn't allowed. [Text that isn't allowed](#text-that-isnt-allowed) shows what starts it | `textfield:invalid { color: tomato; }` | turns a text box's text red while it isn't allowed |
 
