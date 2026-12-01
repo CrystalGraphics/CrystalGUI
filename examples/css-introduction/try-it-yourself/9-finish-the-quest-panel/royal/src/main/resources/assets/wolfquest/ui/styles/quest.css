@@ -1,0 +1,151 @@
+/* The quest panel's styles */
+
+.title {
+    color: #ffd257;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.panel {
+    width: 400px;
+    padding: 20px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    margin: auto;
+    gap: 12px;
+    background: #2b2118;
+    color: #f4e9d8;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
+}
+
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+#accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+#accept:hover {
+    background: #f0c865;
+}
+
+#accept:active {
+    background: #b8862b;
+}
+
+#accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+/* Royal */
+
+.title {
+    color: #f3d27a;
+    font-size: 30px;
+}
+
+.panel {
+    width: 416px;
+    padding: 28px;
+    border: 3px solid #cfa54a;
+    border-radius: 4px;
+    gap: 14px;
+    align-items: center;
+    background: #21103f;
+    color: #e9dcc0;
+    outline: 1px solid #cfa54a;
+    outline-offset: -12px;
+}
+
+.details {
+    font-size: 18px;
+}
+
+.bottom {
+    width: 100%;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid #a8843d;
+    border-radius: 2px;
+    background: #150927;
+}
+
+.item {
+    width: 52px;
+    height: 52px;
+    padding: 8px;
+    border: 2px solid #cfa54a;
+    border-radius: 26px;
+    background: #3d2470;
+}
+
+.reward-label {
+    color: #b59a62;
+}
+
+#accept {
+    width: 92px;
+    height: 34px;
+    border: 1px solid #fff0bd;
+    border-radius: 2px;
+    background: #d8ae4f;
+    color: #24113f;
+}
+
+#accept:hover {
+    background: #f3d27a;
+}
+
+#accept:active {
+    background: #a9832f;
+}
+
+#accept:focus-visible {
+    outline: 1px solid #fff0bd;
+}
+
+.bottom:hover .item {
+    border: 2px solid #fff0bd;
+    background: #573894;
+}

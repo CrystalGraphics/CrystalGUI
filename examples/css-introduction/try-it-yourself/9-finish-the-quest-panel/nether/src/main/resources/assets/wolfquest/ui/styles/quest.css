@@ -1,0 +1,152 @@
+/* The quest panel's styles */
+
+.title {
+    color: #ffd257;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.panel {
+    width: 400px;
+    padding: 20px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    margin: auto;
+    gap: 12px;
+    background: #2b2118;
+    color: #f4e9d8;
+}
+
+.bottom {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
+}
+
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+#accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+#accept:hover {
+    background: #f0c865;
+}
+
+#accept:active {
+    background: #b8862b;
+}
+
+#accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+/* Nether */
+
+.title {
+    color: #ffb066;
+    font-size: 26px;
+}
+
+.panel {
+    width: 284px;
+    padding: 18px;
+    border: 2px solid #8f3518;
+    border-radius: 12px;
+    gap: 6px;
+    align-items: center;
+    background: #1f0c0b;
+    color: #d8b5a3;
+}
+
+.details {
+    font-size: 17px;
+}
+
+.bottom {
+    flex-direction: column;
+    width: 100%;
+    padding: 5px;
+    gap: 10px;
+    border: 1px solid #1f0c0b;
+    background: #1f0c0b;
+}
+
+.item {
+    width: 58px;
+    height: 58px;
+    padding: 11px;
+    border: 2px solid #e0672f;
+    border-radius: 29px;
+    background: #3a1410;
+}
+
+.words {
+    align-items: center;
+}
+
+.reward-label {
+    color: #a8745f;
+}
+
+#accept {
+    width: 100%;
+    height: 36px;
+    border: 1px solid #f2925a;
+    background: #c74a1c;
+    color: #fff3e6;
+}
+
+#accept:hover {
+    background: #e0622c;
+}
+
+#accept:active {
+    background: #9c3712;
+}
+
+#accept:focus-visible {
+    outline: 2px solid #ffb066;
+}
+
+.bottom:hover .item {
+    border: 2px solid #ffb066;
+    background: #572016;
+}
