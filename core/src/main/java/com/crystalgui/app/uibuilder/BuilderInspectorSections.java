@@ -37,7 +37,8 @@ import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.selector.CompoundSelector;
-import com.crystalgui.style.selector.SelectorType;
+import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.theme.ThemeRegistry;
@@ -1017,15 +1018,23 @@ public final class BuilderInspectorSections {
         for (StyleSheet sheet : window.styles().getSheets()) {
             for (StyleRule rule : sheet.getRules()) {
                 for (CompoundSelector compound : rule.selector().compounds()) {
-                    for (CompoundSelector.Part part : compound.parts()) {
-                        if (part.type() == SelectorType.CLASS && !ClassNames.isEngine(part.identity())) {
-                            names.add(part.identity());
-                        }
-                    }
+                    collectClasses(compound.simple(), names);
+                    collectClasses(compound.after(), names);
                 }
             }
         }
         return names;
+    }
+
+    /** Adds the classes in {@code tests}, those in their brackets included. */
+    private static void collectClasses(List<SimpleSelector> tests, Set<String> into) {
+        for (SimpleSelector test : tests) {
+            if (test.kind() == SimpleSelector.Kind.CLASS && !ClassNames.isEngine(test.name())) into.add(test.name());
+            if (test.list() == null) continue;
+            for (Selector each : test.list().selectors()) {
+                for (CompoundSelector compound : each.compounds()) collectClasses(compound.simple(), into);
+            }
+        }
     }
 
     /** Sizes as the array control holds them, as the header's {@code [[w, h], ...]}; unreadable ones dropped. */

@@ -3,6 +3,7 @@ package com.crystalgui.headless;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.selector.CompoundSelector;
 import com.crystalgui.style.selector.Selector;
+import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
 
@@ -14,7 +15,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/** Combinators: every ancestor a descendant combinator could mean is tried, as CSS does. */
+/**
+ * Combinators and brackets, against a matcher that tries every ancestor and shares no code with the engine's.
+ *
+ * <p>{@link #anEntryInBracketsIsMatchedAsItsOwnSelector} follows web-platform-tests' {@code css/selectors/not-complex.html}
+ * and {@code is-nested.html} (BSD-3-Clause).</p>
+ */
 public class SelectorMatchingTest {
 
     private static final String[] CLASSES = {"a", "b", "c"};
@@ -48,6 +54,26 @@ public class SelectorMatchingTest {
             if (expected) matched++;
         }
         assertTrue("the rounds matched too little to prove anything: " + matched, matched > 300);
+    }
+
+    @Test
+    public void anEntryInBracketsIsMatchedAsItsOwnSelector() {
+        UIElement board = element("board");
+        UIElement panel = element("panel");
+        UIElement title = element("title");
+        board.append(panel);
+        panel.append(title);
+
+        assertTrue(Selector.parse(".title:is(.board .title)").matches(title));
+        assertTrue("the space reaches past the panel", Selector.parse(".title:is(.board .title, .missing)").matches(title));
+        assertFalse(Selector.parse(".title:is(.board > .title)").matches(title));
+        assertTrue(Selector.parse(".title:not(.board > .title)").matches(title));
+        assertFalse("any one of them is enough", Selector.parse(".title:not(.missing, .board .title)").matches(title));
+        assertTrue(Selector.parse(":is(.board, .missing) > :where(.panel) .title").matches(title));
+        assertTrue(Selector.parse(".title:not(:not(.panel > *))").matches(title));
+        assertTrue("outside the brackets, the title is still in the panel",
+                Selector.parse(".panel > :is(.board *)").matches(title));
+        assertFalse("nothing could be read in them", Selector.parse(".title:is(:nonsense)").matches(title));
     }
 
     /** Trying every way to place these twelve containers among forty ancestors would never finish. */
@@ -86,14 +112,38 @@ public class SelectorMatchingTest {
         List<String> parts = new ArrayList<>();
         for (int i = 0; i < length; i++) {
             if (i > 0) parts.add(random.nextBoolean() ? ">" : "");
-            parts.add("." + CLASSES[random.nextInt(CLASSES.length)]);
+            parts.add(compound(random, 2));
         }
         return String.join(" ", parts);
     }
 
+    private static String compound(Random random, int nesting) {
+        String cls = "." + CLASSES[random.nextInt(CLASSES.length)];
+        if (nesting == 0 || random.nextInt(3) > 0) return cls;
+        String name = new String[]{":is(", ":where(", ":not("}[random.nextInt(3)];
+        StringBuilder out = new StringBuilder(random.nextBoolean() ? cls : "").append(name);
+        int entries = 1 + random.nextInt(2);
+        for (int i = 0; i < entries; i++) {
+            if (i > 0) out.append(", ");
+            if (random.nextBoolean()) out.append(compound(random, nesting - 1)).append(random.nextBoolean() ? " > " : " ");
+            out.append(compound(random, nesting - 1));
+        }
+        return out.append(')').toString();
+    }
+
     private static boolean tryEvery(Selector selector, int index, Styleable element) {
         CompoundSelector compound = selector.compounds().get(index);
-        if (!compound.matches(element)) return false;
+        for (SimpleSelector test : compound.simple()) {
+            boolean passes;
+            if (test.kind() == SimpleSelector.Kind.CLASS) {
+                passes = element.getClasses().contains(test.name());
+            } else {
+                boolean any = false;
+                for (Selector each : test.list().selectors()) any |= tryEvery(each, each.compounds().size() - 1, element);
+                passes = any != (test.kind() == SimpleSelector.Kind.NOT);
+            }
+            if (!passes) return false;
+        }
         if (index == 0) return true;
         Styleable ancestor = element.getParent();
         if (selector.combinators().get(index - 1) == Selector.Combinator.CHILD) {

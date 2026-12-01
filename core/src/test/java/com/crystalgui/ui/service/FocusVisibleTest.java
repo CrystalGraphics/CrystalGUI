@@ -73,7 +73,7 @@ public class FocusVisibleTest extends UiDocumentTestBase {
 
     /**
      * The highest-value assertion in this file, because of how it fails: pseudo-class names are
-     * validated eagerly in {@code CompoundSelector.Part}, and the exception propagates out of
+     * validated eagerly as a selector is parsed, and the exception once propagated out of
      * {@code StyleSheet.parse} — so an unmapped {@code :focus-visible} doesn't skip one rule, it takes
      * the WHOLE sheet with it. Through {@code StyleSheetRegistry} that surfaces as a silently empty
      * theme, and through {@code StyleSheet.DEFAULT} as every widget laying out at zero size.

@@ -1,5 +1,6 @@
 package com.crystalgui.style.node;
 
+import com.crystalgui.style.selector.Specificity;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
@@ -135,14 +136,13 @@ public class HighlightTest extends UiDocumentTestBase {
                 document.styleEngine().highlightStyle(outside, "kw").isEmpty());
     }
 
-    /** Pseudo-elements count in the TYPE component of specificity (weight 1), not the class component —
-     * easy to get wrong by analogy with pseudo-classes, which really are 10. */
+    /** Pseudo-elements are counted with types, not with classes as pseudo-classes are. */
     @Test
-    public void aPseudoElementWeighsOneNotTen() {
+    public void aPseudoElementCountsAsAType() {
         var withPseudo = com.crystalgui.style.selector.Selector.parse("text::highlight(kw)");
         var withPseudoClass = com.crystalgui.style.selector.Selector.parse("text:hover");
-        assertEquals(2, withPseudo.specificity());
-        assertEquals(11, withPseudoClass.specificity());
+        assertEquals(Specificity.of(0, 0, 2), withPseudo.specificity());
+        assertEquals(Specificity.of(0, 1, 1), withPseudoClass.specificity());
     }
 
     @Test

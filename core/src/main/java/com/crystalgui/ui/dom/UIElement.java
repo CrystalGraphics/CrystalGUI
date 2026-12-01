@@ -13,6 +13,8 @@ import com.crystalgui.style.LayoutGroup;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.ElementStyle;
 import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.invalidation.InvalidationSet;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -40,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.EnumMap;
@@ -1014,50 +1017,44 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * which does not exist yet, so there is nothing there for an outer rule to match.</p>
      */
     /**
-     * A pseudo-class of this node changed: it re-matches, and so does what a rule reaches THROUGH that state.
+     * {@code state} changed here: this re-matches, and so does what a rule reaches THROUGH it.
      *
-     * <p><b>Not the subtree.</b> {@link #invalidateStyleMatch} marks everything below, which a class change needs
-     * -- {@code .__collapsed__ > .__content__} -- and a state change almost never does: only a rule with a
-     * pseudo-class on an ANCESTOR compound can change a descendant's match, and the sheets index which descendants
-     * those rules can reach from which ancestors (Blink's RuleFeatureSet). Hover changes as fast as the mouse
-     * moves, and focus-within flips on every ancestor of the focus owner, so the full walk re-matched a whole
-     * panel -- a thousand elements -- on crossing it, and both panels on a click that moved focus between them.</p>
+     * <p><b>Not the subtree.</b> Hover changes as fast as the mouse moves, and focus-within flips on every ancestor of
+     * the focused element, so walking it all re-matched a thousand elements on crossing one panel. Only a rule that
+     * names the state above what it chooses can change something below: {@code InvalidationSets}.</p>
      */
-    private void invalidateStateMatch() {
-        if (frozen) return;
-        StyleEngine engine = styleEngine();
-        if (engine == null) return;
-        if (document != null) engine.markDirty(this);
-        invalidateExposedParts(engine);
-        // NULL IS NOTHING BELOW: no rule reaches through this node's state, so its subtree is not even walked.
-        Set<String> reachable = engine.stateDescendantKeysFrom(this);
-        if (reachable == null) return;
-        for (UIElement child : children) {
-            if (!child.frozen) child.markReachable(engine, reachable);
-        }
+    private void invalidateStateMatch(PseudoClasses state) {
+        StyleEngine engine = changedHere();
+        if (engine != null) invalidateBelow(engine, engine.belowState(state, this));
     }
 
-    /**
-     * {@code changed} went on or came off this node: it re-matches, and so does what a rule reaches THROUGH that
-     * class. The class twin of {@link #invalidateStateMatch} -- toggling {@code .active} on a window walked and
-     * re-matched all of its twelve hundred elements, where the sheets name a handful that can depend on it.
-     */
+    /** As {@link #invalidateStateMatch}, for {@code changed} going on or off this. */
     private void invalidateClassMatch(String changed) {
-        if (frozen) return;
+        StyleEngine engine = changedHere();
+        if (engine != null) invalidateBelow(engine, engine.belowClass(changed));
+    }
+
+    /** Marks this and its exposed parts, and answers its engine; null when nothing is styling it. */
+    @Nullable
+    private StyleEngine changedHere() {
+        if (frozen) return null;
         StyleEngine engine = styleEngine();
-        if (engine == null) return;
+        if (engine == null) return null;
         if (document != null) engine.markDirty(this);
         invalidateExposedParts(engine);
-        Set<String> reachable = engine.classDescendantKeysFrom(changed);
-        if (reachable == null) return;
+        return engine;
+    }
+
+    /** Marks what {@code below} reaches. Null is nothing, and then nothing is walked. */
+    private void invalidateBelow(StyleEngine engine, @Nullable InvalidationSet below) {
+        if (below == null) return;
         for (UIElement child : children) {
-            if (!child.frozen) child.markReachable(engine, reachable);
+            if (!child.frozen) child.markReachable(engine, below);
         }
     }
 
-    /** The descendant half of {@link #invalidateStateMatch}: marks only what carries a reachable key. */
-    private void markReachable(StyleEngine engine, Set<String> reachable) {
-        if (document != null && StyleEngine.carriesAny(this, reachable)) {
+    private void markReachable(StyleEngine engine, InvalidationSet reachable) {
+        if (document != null && reachable.reaches(this)) {
             engine.markDirty(this);
             invalidateExposedParts(engine);
         }
@@ -1082,12 +1079,12 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** The input service's. A change is a pseudo-class change, so it re-matches. */
     public final void setHovered(boolean value) {
-        if (hovered != value) { hovered = value; invalidateStateMatch(); }
+        if (hovered != value) { hovered = value; invalidateStateMatch(PseudoClasses.HOVER); }
     }
 
     /** The input service's. */
     public final void setPressed(boolean value) {
-        if (pressed != value) { pressed = value; invalidateStateMatch(); }
+        if (pressed != value) { pressed = value; invalidateStateMatch(PseudoClasses.ACTIVE); }
     }
 
     /**
@@ -1110,17 +1107,80 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * and nothing would clear it until that node was focused and blurred again through the service.</p>
      */
     public final void setFocused(boolean value) {
-        if (focused != value) { focused = value; invalidateStateMatch(); }
+        if (focused != value) {
+            focused = value;
+            invalidateStateMatch(PseudoClasses.FOCUS);
+            invalidateStateMatch(PseudoClasses.FOCUS_WITHIN);       // which this is part of: isFocusWithin()
+        }
         setFocusVisible(value);
     }
 
     public final void setFocusVisible(boolean value) {
-        if (focusVisible != value) { focusVisible = value; invalidateStateMatch(); }
+        if (focusVisible != value) { focusVisible = value; invalidateStateMatch(PseudoClasses.FOCUS_VISIBLE); }
     }
 
     /** The focus service's: an ancestor of the focus owner. */
     public final void setFocusWithin(boolean value) {
-        if (focusWithin != value) { focusWithin = value; invalidateStateMatch(); }
+        if (focusWithin != value) { focusWithin = value; invalidateStateMatch(PseudoClasses.FOCUS_WITHIN); }
+    }
+
+    // ── States of an element's own ───────────────────────────────────────────
+
+    /** Replaced on each change, as a worker may be reading it. */
+    private Set<String> customStates = Collections.emptySet();
+
+    /**
+     * Turns a state of this element's own on or off. CSS reads it with {@code :state()}, and only the element's own
+     * class can change it: the web's {@code ElementInternals.states}.
+     *
+     * <pre>{@code
+     * public class QuestSlot extends UIElement {
+     *     public void lock(boolean locked) {
+     *         setState("locked", locked);
+     *     }
+     * }
+     * }</pre>
+     * <pre>{@code
+     * questslot:state(locked)             { opacity: 0.5; }
+     * questslot:not(:state(locked)):hover { border-color: gold; }
+     * .board::part(slot):state(locked)    { opacity: 0.5; }
+     * }</pre>
+     *
+     * <ul>
+     *   <li>The name has no colon, and is a CSS name: letters, numbers, {@code -} and {@code _}, not starting with a
+     *       number.</li>
+     *   <li>It is never saved or sent, as {@code :hover} is not. Set it on each side from what is.</li>
+     *   <li>It has nothing to do with the built-in states: {@code setState("hover", true)} is {@code :state(hover)}.</li>
+     * </ul>
+     *
+     * @throws IllegalArgumentException for a name that is not a CSS name
+     */
+    protected final void setState(String name, boolean on) {
+        if (!CssSyntax.isName(name)) {
+            throw new IllegalArgumentException("a state's name is a CSS name with no colon, such as 'locked': " + name);
+        }
+        if (customStates.contains(name) == on) return;
+        Mutation m = beginMutation("changing a state");
+        try {
+            Set<String> next = new HashSet<>(customStates);
+            if (on) next.add(name);
+            else next.remove(name);
+            customStates = next.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(next);
+            StyleEngine engine = changedHere();
+            if (engine != null) invalidateBelow(engine, engine.belowCustomState(name, this));
+        } finally {
+            m.end();
+        }
+    }
+
+    /** Whether the state {@code name}, which this element's own class sets, is on: {@code :state(name)}. */
+    public final boolean hasState(String name) {
+        return customStates.contains(name);
+    }
+
+    @Override
+    public final Set<String> customStates() {
+        return customStates;
     }
 
     // ── Focus policy, typing, chords ─────────────────────────────────────────

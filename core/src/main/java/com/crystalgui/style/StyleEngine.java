@@ -4,6 +4,8 @@ import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.invalidation.InvalidationSet;
+import com.crystalgui.style.selector.SelectorMatcher;
 import com.crystalgui.style.property.FontRelative;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StyleSlot;
@@ -242,60 +244,36 @@ public final class StyleEngine {
     }
 
     /**
-     * What a state change on {@code ancestor} can reach — the keys, or null for <b>nothing at all</b>.
-     *
-     * <h3>Resolved once per invalidation, not once per descendant</h3>
-     *
-     * <p>The flat question -- could any state rule reach an element carrying this key -- has the same answer
-     * for every ancestor, so a hover anywhere marked every element whose tag or class appeared in any such
-     * rule. {@code text} is one of those, so every label in the window re-matched on every mouse move.</p>
-     *
-     * <p>This asks the narrow one, and it is answered <em>before</em> the walk starts: a null return means
-     * the subtree is not walked at all, which is the second half of the win — the old walk visited every
-     * descendant unconditionally and only narrowed what it MARKED.</p>
-     *
-     * @return the reachable descendant keys, or null when a state change here can reach nothing
+     * What {@code state} changing on {@code changed} can reach below it. Null is nothing, so there is nothing to walk:
+     * asked before the walk starts, as a hover changes as fast as the mouse moves.
      */
     @Nullable
-    public Set<String> stateDescendantKeysFrom(Styleable ancestor) {
-        Set<String> reachable = null;
+    public InvalidationSet belowState(PseudoClasses state, Styleable changed) {
+        InvalidationSet out = null;
         for (int i = 0; i < reachingSheets(); i++) {
-            StyleSheet sheet = reachingSheet(i);
-            Set<String> keys = sheet.stateDescendantsFromAnyAncestor();
-            if (keys == null) return EVERYTHING;
-            reachable = addAll(reachable, keys);
-            for (String type : ancestor.typeKeys()) {
-                keys = sheet.stateDescendantsFrom(type);
-                if (keys == null) return EVERYTHING;
-                reachable = addAll(reachable, keys);
-            }
-            for (String cls : ancestor.getClasses()) {
-                keys = sheet.stateDescendantsFrom(cls);
-                if (keys == null) return EVERYTHING;
-                reachable = addAll(reachable, keys);
-            }
-            if (!ancestor.getId().isEmpty()) {
-                keys = sheet.stateDescendantsFrom(ancestor.getId());
-                if (keys == null) return EVERYTHING;
-                reachable = addAll(reachable, keys);
-            }
+            out = InvalidationSet.join(out, reachingSheet(i).invalidation().belowState(state, changed));
         }
-        return reachable;
+        return out;
     }
 
-    /**
-     * What an element gaining or losing {@code cls} can reach below it -- the keys, {@link #EVERYTHING}, or
-     * null for nothing. {@link #stateDescendantKeysFrom}'s twin for a class change.
-     */
+    /** As {@link #belowState}, for a state of the element's own. */
     @Nullable
-    public Set<String> classDescendantKeysFrom(String cls) {
-        Set<String> reachable = null;
+    public InvalidationSet belowCustomState(String state, Styleable changed) {
+        InvalidationSet out = null;
         for (int i = 0; i < reachingSheets(); i++) {
-            Set<String> keys = reachingSheet(i).classDescendantsFrom(cls);
-            if (keys == null) return EVERYTHING;
-            reachable = addAll(reachable, keys);
+            out = InvalidationSet.join(out, reachingSheet(i).invalidation().belowCustomState(state, changed));
         }
-        return reachable;
+        return out;
+    }
+
+    /** As {@link #belowState}, for an element gaining or losing {@code cls}. */
+    @Nullable
+    public InvalidationSet belowClass(String cls) {
+        InvalidationSet out = null;
+        for (int i = 0; i < reachingSheets(); i++) {
+            out = InvalidationSet.join(out, reachingSheet(i).invalidation().belowClass(cls));
+        }
+        return out;
     }
 
     /** How many sheets a change can reach an element through: the installed ones, then {@link #themeRules}. */
@@ -306,32 +284,6 @@ public final class StyleEngine {
     private StyleSheet reachingSheet(int index) {
         return index < sheets.size() ? sheets.get(index).sheet() : themeRules.get(index - sheets.size());
     }
-
-    /** Allocates only when there is something to add — the common answer is "nothing". */
-    @Nullable
-    private static Set<String> addAll(@Nullable Set<String> into, Set<String> more) {
-        if (more.isEmpty()) return into;
-        if (into == null) into = new HashSet<>(more.size() * 2);
-        into.addAll(more);
-        return into;
-    }
-
-    /** The sentinel for "narrowing is off": a subject nothing can be keyed on, reached through what changed. */
-    public static final Set<String> EVERYTHING = Collections.unmodifiableSet(new HashSet<>());
-
-    /** Whether {@code descendant} carries any of {@code reachable}. @see #stateDescendantKeysFrom */
-    public static boolean carriesAny(Styleable descendant, Set<String> reachable) {
-        if (reachable == EVERYTHING) return true;
-        // typeKeys(), not tagName(): a sheet's `text` is written for `crystalgui:text`.
-        for (String type : descendant.typeKeys()) {
-            if (reachable.contains(type)) return true;
-        }
-        for (String cls : descendant.getClasses()) {
-            if (reachable.contains(cls)) return true;
-        }
-        return !descendant.getId().isEmpty() && reachable.contains(descendant.getId());
-    }
-
 
     /** Called from {@link Styleable#invalidateStyleMatch()} — marks an element for re-matching. */
     public void markDirty(Styleable element) {
@@ -1047,7 +999,7 @@ public final class StyleEngine {
      * Everything a match reads of an element. Combinators walk {@link Styleable#getParent()}, comparing each ancestor's
      * type, id, classes and state, so two elements whose ancestor chains agree on those, level by level, match the same
      * rules whoever their parents are: no selector here can tell siblings or cousins apart (no {@code :nth-child}, no
-     * sibling combinators, no attribute selectors). A {@code ::part} rule reads the host's chain, and a scoped sheet
+     * sibling combinators, no attribute selectors), and one in brackets reads only the same chain. A {@code ::part} rule reads the host's chain, and a scoped sheet
      * the distance to its root. A theme is in it only for its rules, so elements in two themes that have none share. A
      * variable and an {@code em} are read later, when the match is resolved.
      */
@@ -1056,7 +1008,8 @@ public final class StyleEngine {
     }
 
     /** One level of an ancestor chain: the element's own matched fields over its parent's chain. */
-    private record ChainKey(int parent, String tag, String id, Set<String> classes, @Nullable String part, int state) {
+    private record ChainKey(int parent, String tag, String id, Set<String> classes, @Nullable String part, int state,
+                            Set<String> customStates) {
     }
 
     /** Each element's chain this round, and the chains interned so far; null outside a drain. */
@@ -1089,7 +1042,7 @@ public final class StyleEngine {
             if (pseudo.applies(element)) state |= 1 << pseudo.ordinal();
         }
         ChainKey key = new ChainKey(chainOf(element.getParent()), element.tagName(), element.getId(),
-                new HashSet<>(element.getClasses()), element.partName(), state);
+                new HashSet<>(element.getClasses()), element.partName(), state, element.customStates());
         Integer id = chainIds.get(key);
         if (id == null) {
             id = chainIds.size() + 1;
@@ -1101,6 +1054,7 @@ public final class StyleEngine {
 
     /** {@code element}'s rules against every sheet, in {@code theme}. Any thread, while nothing changes the tree. */
     private Match match(Styleable element, ResolvedTheme theme) {
+        SelectorMatcher matcher = new SelectorMatcher();
         MatchBuilder matched = new MatchBuilder();
 
         // SPIKE S2. Null for an ordinary element, which is every element in the engine today, so the
@@ -1148,16 +1102,16 @@ public final class StyleEngine {
                         // element's own cascade rather than to a side table. It applies when this element
                         // is exposed under that part name AND the compound describes its host.
                         if (partRulesReach
-                                && pseudo.argument().equals(element.partName())
-                                && rule.selector().matchesOriginating(shadowHost)
+                                && pseudo.name().equals(element.partName())
+                                && matcher.matchesOriginating(rule.selector(), shadowHost)
                                 // ...and whatever follows `::part()` is about the PART, not the host.
-                                && rule.selector().matchesAfterPseudoElement(element)) {
+                                && matcher.matchesAfterPart(rule.selector(), element)) {
                             matched.add(rule, sheet, sheetIndex, hostProximity);
                         }
                         continue;
                     }
-                    if (ordinaryRulesReach && rule.selector().matchesOriginating(element)) {
-                        matched.addHighlight(pseudo.argument(), rule, sheet, sheetIndex, proximity);
+                    if (ordinaryRulesReach && matcher.matchesOriginating(rule.selector(), element)) {
+                        matched.addHighlight(pseudo.name(), rule, sheet, sheetIndex, proximity);
                     }
                     continue;
                 }
@@ -1167,7 +1121,7 @@ public final class StyleEngine {
                 // for an element in the LIGHT tree with the same class, so the scope is a property of the
                 // pairing rather than of the rule.
                 if (!ordinaryRulesReach) continue;
-                if (!rule.selector().matches(element)) continue;
+                if (!matcher.matches(rule.selector(), element)) continue;
                 matched.add(rule, sheet, sheetIndex, proximity);
             }
         }
