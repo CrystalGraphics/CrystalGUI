@@ -1,0 +1,306 @@
+---
+title: The styles that come built in
+description: What elements look like before you write any CSS, the type of every element you can use, and the class names to avoid.
+sidebar_position: 14
+kind: reference
+---
+
+# The styles that come built in
+
+**Built-in styles** are CSS rules that come with CrystalGUI. They decide how elements look before you write any CSS of
+your own. For example, they make a button at least `28px` tall, and change its colour while players point at it.
+
+| What you want to know | Where to look |
+|---|---|
+| Which rule wins, yours or a built-in one | [Your rules win](#your-rules-win) |
+| What every element starts with | [Every element](#every-element) |
+| An element's Java class, its type in CSS, and its starting size | [Elements you can use](#elements-you-can-use) |
+| Which class names already have styles | [Classes that already have styles](#classes-that-already-have-styles) |
+| How to add CrystalGUI's other stylesheets | [Optional stylesheets](#optional-stylesheets) |
+| The exact CSS of a built-in rule | [Read the built-in rules](#read-the-built-in-rules) |
+
+## Your rules win
+
+If one of your rules and a built-in rule set the same property on the same element, **yours wins**, even if the built-in
+rule has a more specific selector. Built-in rules still set every property that you don't.
+
+```css
+button {
+    min-height: 40px;
+}
+```
+
+This makes your buttons at least `40px` tall. They keep their built-in colours, padding and round corners.
+
+- **A rule without a state also beats the built-in rules for states.** For example, `button { background: darkgreen; }`
+  stops buttons from changing colour while players point at them, press them or can't use them. To change their colour
+  again, add your own `button:hover`, `button:active` and `button:disabled` rules.
+- **If no rule sets a property, the element inherits its value or uses the property's default.** The property's entry
+  says which. For example, text is white when neither your rules nor the built-in ones give it a colour, and it doesn't
+  inherit one.
+- **Most built-in colours come from the player's theme.** A theme is a set of colours for CrystalGUI, such as *Crystal
+  Dark* or *Crystal Light*, and players can change it. If you set an element's `background`, set its `color` too.
+  Otherwise, its text could be hard to read in another theme. The built-in colours for item slots are the same in every
+  theme.
+
+[Know which rule wins](../styling/know-which-rule-wins.md) explains this in more detail.
+
+## Every element
+
+These built-in styles apply to every element, including containers:
+
+| Style | What it does |
+|---|---|
+| `font-size: 20px` | makes text `20px`. Every element has its own `font-size`, so **elements don't inherit one from their container** |
+| `outline-offset: -2px` | puts an outline inside the element's edges |
+| a `2px` outline, during `:focus-visible` | shows which element players have reached with the keyboard. Its colour comes from the theme |
+
+**These types don't have that outline:** `canvasview`, `configuratorpanel`, `dialog`, `graphview`, `listview`,
+`menuitem`, `sceneview`, `scrollerview`, `surface`, `tableview`, `texteditor` and `treeview`. `menu` always has a `2px`
+outline, and it looks the same during `:focus-visible`.
+
+**Your app's pages:** if your app's Java shows a page with `.routes(...)`, and the app opens in a window, the built-in
+styles make the page as tall as the window. The page's `height` has no effect.
+
+## Elements you can use
+
+A **type** is the name CSS uses for a kind of element, such as `button`. These tables list each element's Java class and
+type.
+
+**Size and layout** shows the main sizes, spacing and layout that the built-in styles set for that type. A dash, –,
+means they don't set any. Your own rules can change all of them.
+
+- **A type only chooses elements with exactly that type.** In Java, `Dropdown`, `Tab` and `MenuItem` all extend
+  `Button`, but each has its own type. A rule for `button` doesn't choose any of them.
+- **Three of these Java classes have no type of their own.** `ActionButton` and `SceneToolButton` use `button`, and
+  `ItemTooltip` uses `tooltip`.
+- **Some elements have more elements inside them,** such as the round handle on a slider. To change those, see
+  [Style the parts inside a widget](../styling/style-the-inside-of-a-widget.md).
+- **These tables leave out elements that CrystalGUI only uses for its desktop, its own apps, or inside other
+  elements.** To find their types, see [Choose what a rule styles](../styling/choose-what-to-style.md).
+
+### Containers, tabs and scrolling
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `UIElement` | `element` | holding other elements | – |
+| `ScrollerView` | `scrollerview` | scrolling contents that are too big to fit | – |
+| `SplitView` | `splitview` | showing elements side by side or one above another, with dividers that players can drag | `width: 100%`, `height: 100%`. Its dividers are `8px` thick |
+| `TabView` | `tabview` | letting players switch between elements with tabs | `width: 100%`, `height: 100%` |
+| `Tab` | `tab` | one tab in a `TabView` | `2px` of padding above and below, and `8px` on the left and right. It also has an invisible `2px` border |
+| `PageStack` | `pagestack` | showing one of several elements at a time | – |
+| `ContextToolbar` | `contexttoolbar` | a toolbar that changes to suit what the player is doing | `width: 100%`. The theme can set its height. If it doesn't, the height is `44px` |
+| `CanvasView` | `canvasview` | a large area that holds other elements. Players can move around it, and zoom in or out | – |
+
+### Text
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `UIText` | `text` | a piece of text | – |
+| `MarkupView` | `markupview` | formatted text, such as headings, lists and code | `width: 100%`, with a `12px` gap |
+| `TextEditor` | `texteditor` | editing code or several lines of text | `line-height: 1.4`, in the JetBrains Mono font |
+
+### Buttons and other controls
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `Button` | `button` | a button that players can press | at least `28px` tall. It has `4px` of padding, except for `2px` above its contents. Its contents are in the middle |
+| `ActionButton` | `button` | a button with an icon that runs a command or opens a menu | the same as `button` |
+| `Checkbox` | `checkbox` | a setting that players can turn on or off, with a label | the square that players tick is `24px` wide and tall. There's a `4px` gap between the square and its label, and `2px` of padding around both |
+| `Switch` | `switch` | a switch that players can turn on or off | `50px` wide and `24px` tall |
+| `Slider` | `slider` | choosing a number by dragging a handle | `300px` wide and `40px` tall. Its handle is `20px` wide and tall |
+| `TextField` | `textfield` | typing one line of text | `32px` tall, with `6px` of padding |
+| `SearchField` | `searchfield` | typing a search, with a search icon and a clear button | `width: 100%` |
+| `SearchTree` | `searchtree` | searching a list that's sorted into folders | fills the width of its container, and the empty space in a column |
+| `Dropdown` | `dropdown` | choosing one option from a list | the same as `button`, but with its text on the left and its arrow on the right |
+| `ColorSelector` | `colorselector` | choosing a colour | `376px` wide, with `6px` of padding |
+
+### Progress, messages and icons
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `ProgressBar` | `progressbar` | showing how much of something is done | `240px` wide and `8px` tall |
+| `RadarChart` | `radarchart` | comparing values that spread out from a centre | `320px` wide and tall |
+| `EmptyState` | `emptystate` | showing a message when a container is empty | covers its whole container, with the message in the middle. Its text is `18px` |
+| `SymbolIcon` | `symbolicon` | an icon for a part of some code, such as a Java class | – |
+
+### Popups
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `Popover` | `popover` | a popup attached to another element | at least `120px` wide, with `4px` of padding |
+| `Menu` | `menu` | a list of actions or options | at least `120px` wide, with `6px` of padding above and below, and `4px` on the left and right |
+| `MenuItem` | `menuitem` | one row in a `Menu` | at least `22px` tall. Its text is `14px` |
+| `CreateMenu` | `createmenu` | choosing what to add, from a list that players can search | – |
+| `Tooltip` | `tooltip` | a note that appears when players point at an element | `16px` text in lines up to `340px` wide, with padding around them |
+| `ItemTooltip` | `tooltip` | Minecraft's tooltip for an item | the same as `tooltip`, but with no padding when Minecraft draws it |
+| `Dialog` | `dialog` | a popup with a title bar, which opens over the page | at least `160px` wide and `80px` tall. Its contents have `12px` of padding around them |
+
+### Minecraft items, blocks and entities
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `ItemView` | `itemview` | a Minecraft item | `16px` wide and tall |
+| `ItemSlot` | `itemslot` | an item in a slot, like one in the inventory | `18px` wide and tall, with a `1px` border |
+| `FluidView` | `fluidview` | a tank of fluid | `16px` wide and `48px` tall |
+| `BlockView` | `blockview` | a Minecraft block | `32px` wide and tall |
+| `EntityView` | `entityview` | a Minecraft player, mob or other entity | `49px` wide and `70px` tall |
+| `LabelView` | `labelview` | a line of text in Minecraft's own font | – |
+| `PictureView` | `pictureview` | a picture that Minecraft or your mod keeps drawing | `64px` wide and tall |
+| `SceneView` | `sceneview` | a 3D view of blocks and other objects | at least `32px` wide and tall |
+| `SceneMarker` | `scenemarker` | a note attached to a place in a `SceneView` | `12px` wide and tall |
+| `SceneToolButton` | `button` | a button that chooses a tool for a `SceneView` | the same as `button` |
+
+### Lists, trees and tables
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `ListView` | `listview` | a list with rows | – |
+| `TreeView` | `treeview` | a list with rows that open to show more rows | – |
+| `TableView` | `tableview` | a table with rows, and columns that players can sort | – |
+| `InsertionMarker` | `insertionmarker` | showing where a dragged row or tab will go | – |
+| `DragGhost` | `dragghost` | the label that follows the mouse while players drag something | – |
+
+### Forms
+
+These are a form's rows, sections, fields and text. No built-in rule sets a size for any of these types. Other built-in
+rules style the elements inside them.
+
+| Java class | Type | What it's for |
+|---|---|---|
+| `Configurator` | `configurator` | one row in a form: a label and its field |
+| `ConfiguratorGroup` | `configuratorgroup` | a section that players can open and close |
+| `ConfiguratorPanel` | `configuratorpanel` | a form that scrolls |
+| `Inspector` | `inspector` | showing the settings of whatever the player has selected |
+| `HeaderControl` | `headercontrol` | a heading |
+| `NoteControl` | `notecontrol` | a paragraph of help |
+| `InfoControl` | `infocontrol` | a value that players can read, but not change |
+| `TextControl` | `textcontrol` | text |
+| `ClassChips` | `classchips` | a list of names that players can add to |
+| `NumberControl` | `numbercontrol` | a number |
+| `SliderControl` | `slidercontrol` | a number, with a slider |
+| `VectorControl` | `vectorcontrol` | two to four numbers side by side |
+| `MatrixControl` | `matrixcontrol` | a grid of numbers |
+| `BooleanControl` | `booleancontrol` | a setting that players can turn on or off |
+| `SelectControl` | `selectcontrol` | one option from a list |
+| `MaskControl` | `maskcontrol` | several options that players can turn on or off separately |
+| `AnchorControl` | `anchorcontrol` | one of nine points on a rectangle, such as its middle or a corner |
+| `ColorControl` | `colorcontrol` | a colour |
+| `AssetControl` | `assetcontrol` | a file, such as an image |
+| `ArrayControl` | `arraycontrol` | a list of values that players can add to |
+
+### Graphs, timelines and frame rates
+
+| Java class | Type | What it's for | Size and layout |
+|---|---|---|---|
+| `SurfaceEditor` | `surface` | an area where players can add, select and move elements | `width: 100%`, `height: 100%` |
+| `GraphView` | `graphview` | a graph made of nodes joined by wires | – |
+| `GraphNode` | `graphnode` | one node in a `GraphView` | `80px` to `640px` wide, with a `2px` border |
+| `NodePort` | `nodeport` | a point on a node where a wire can join it | a row with an `8px` gap and `6px` of padding |
+| `TimelineRuler` | `timelineruler` | the times along a timeline | fills the empty space in a row |
+| `SpanTrack` | `spantrack` | showing when each task starts and finishes on a timeline | fills the empty space in a row |
+| `CounterTrack` | `countertrack` | showing how a number changes from frame to frame | `width: 100%`, and `68px` tall |
+| `FrameStripTrack` | `framestrip` | a bar for each frame, showing how long it took | `width: 100%`. It's `144px` tall, but can shrink to `64px` |
+| `FrameScrollbar` | `framescrollbar` | scrolling a `FrameStripTrack` | `width: 100%`, and `24px` tall |
+| `FrameStatsOverlay` | `framestats` | showing the frame rate | up to `600px` wide |
+
+## Classes that already have styles
+
+Four class names that you might choose for your own elements already have built-in styles:
+
+| Class | Its built-in CSS |
+|---|---|
+| `row` | `flex-direction: row`, `align-items: center` and `gap: 16px` |
+| `column` | `flex-direction: column` and `gap: 16px` |
+| `spacer` | `flex-grow: 1` |
+| `label` | a `color` that comes from the theme: the colour of its ordinary text |
+
+If you give an element one of these classes, it gets that CSS too, **even if you never write a rule for that class**.
+You can use this on purpose:
+
+```java
+UIElement buttons = new UIElement();
+buttons.addClass("row");        // side by side, with a 16px gap
+buttons.append(new Button("Accept"), new Button("Decline"));
+```
+
+If you don't want those styles, choose another name, such as `quest-row`. **The built-in styles also use these names**,
+so don't choose them either:
+
+- names that start with two underscores, such as `__content__`
+- names that start with `app-inspector`, `completion-kind-`, `cue-selector` or `noderole-`
+- `decoration-library`, and `decoration-error` on a `Tab`
+- `scene-tool` on a button, and `pinned` on a `SceneMarker`. `SceneToolButton` already has the class `scene-tool`
+
+## Optional stylesheets
+
+These stylesheets come with CrystalGUI too, but **your app only uses them if you add them**:
+
+| Stylesheet | What it does |
+|---|---|
+| [`crystalgui:ore`](#ore) | uses pictures and Minecraft's font to change how buttons, text fields, tabs and other controls look |
+| `crystalgui:graph` | adds colours for a `GraphView` and the nodes in it. Without this stylesheet, the wires have no colour |
+| `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
+
+To add one, use `.sheet(...)` in the Java that sets up your app. **Put it above your own stylesheet:**
+
+```java
+            .sheet("crystalgui:ore")
+            .sheet("wolfquest:quest")        // your own stylesheet
+```
+
+**These aren't built-in styles, so your rules don't always win.** CrystalGUI treats their rules like your own: the more
+specific selector wins. If both selectors are equally specific, the stylesheet you add last wins.
+
+`.sheet(...)` works for pages that you show with `.routes(...)`. At the moment, it doesn't work for Java pages that you
+show with `.content(...)`.
+
+### Ore
+
+Ore uses pictures instead of flat colours for buttons, dropdowns, text fields, checkboxes, switches, sliders, tabs,
+scrollbars and the dividers in a `SplitView`. It also makes these changes:
+
+- **Every element uses the Minecraft font that comes with CrystalGraphics,** with a `font-size` of `20px`. All text is
+  `2px` lower than usual. Ore gives every element its own `font-family`, so elements don't inherit one from their
+  container. To use another font, give it to the text itself.
+- **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
+  part of their pictures.
+- **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
+- **The class `panel` has styles too:** a picture for its background, a `gap` of `8px`, and `10px` of padding, except
+  for `14px` at the bottom. If your own elements have the class `panel`, they get these styles too, except for any
+  properties in your own `.panel` rule.
+
+**Ore has its own rules for states,** such as `button:hover`. They're more specific than a rule for `button` or for one
+class, such as `.accept`. If you change an element's `background`, add rules for its states as well, such as
+`.accept:hover`. Put your stylesheet below Ore, as in the example above.
+
+### Decorations
+
+In apps with an editor and a list of files, CrystalGUI can give a file or its tab a class, such as when the file has an
+error. This stylesheet gives each of these classes a text colour:
+
+`decoration-modified`, `decoration-added`, `decoration-deleted`, `decoration-renamed`, `decoration-untracked`,
+`decoration-conflict`, `decoration-ignored`, `decoration-error`, `decoration-warning`, `decoration-info`,
+`decoration-dirty`, `decoration-readonly` and `decoration-running`.
+
+It also draws a line through text with the class `decoration-deleted`. You can use these classes on your own elements
+too.
+
+## Read the built-in rules
+
+To see exactly what a built-in rule does, open its stylesheet and search for the type or class:
+
+| Stylesheet | What it styles |
+|---|---|
+| [`core.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline for keyboard players, and your app's pages |
+| [`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
+| [`overlays.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
+| [`editor.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
+| [`panels.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
+| [`config-kit.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, graph nodes, and the mouse cursor for buttons and other controls |
+| [`game.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
+| [`scene.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
+| [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
+
+In these files, a value like `var(--button-bg, #9A9A9A)` uses the theme's `--button-bg`. If the theme doesn't have one,
+it uses `#9A9A9A`. [Reuse colours and sizes](../styling/reuse-colours-and-sizes.md) explains how `var()` works.
