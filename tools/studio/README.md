@@ -65,7 +65,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
-| `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer |
+| `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. If a transition has a delay of more than 3 seconds, make this longer than the delay, or the picture can be taken before it starts |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
