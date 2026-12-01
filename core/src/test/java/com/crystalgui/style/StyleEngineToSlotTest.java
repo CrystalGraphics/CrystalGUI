@@ -2,6 +2,8 @@ package com.crystalgui.style;
 
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.StyleSlot;
+import com.crystalgui.style.sheet.SourcePlace;
 import com.crystalgui.style.sheet.StyleRule;
 import org.junit.Test;
 
@@ -19,7 +21,7 @@ public class StyleEngineToSlotTest {
     public void malformedDeclarationValueIsSkippedNotStoredAsNull() {
         var decl = new StyleRule.Declaration(StylePropertyRegistry.COLOR, new ColorValue("notacolor"), false);
 
-        var slot = StyleEngine.toSlot(decl, StyleOrigin.STYLESHEET, 10, 0);
+        var slot = toSlot(decl, StyleOrigin.STYLESHEET);
 
         assertNull("a malformed value must never become a cascade-winning slot", slot);
     }
@@ -28,7 +30,7 @@ public class StyleEngineToSlotTest {
     public void wellFormedDeclarationValueProducesARealSlot() {
         var decl = new StyleRule.Declaration(StylePropertyRegistry.COLOR, new ColorValue("#FF0000"), false);
 
-        var slot = StyleEngine.toSlot(decl, StyleOrigin.STYLESHEET, 10, 0);
+        var slot = toSlot(decl, StyleOrigin.STYLESHEET);
 
         assertNotNull(slot);
         assertEquals((Integer) 0xFFFF0000, slot.value());
@@ -39,6 +41,10 @@ public class StyleEngineToSlotTest {
         var decl = new StyleRule.Declaration(StylePropertyRegistry.COLOR, new ColorValue("notacolor"), true);
 
         assertTrue(decl.important());
-        assertNull(StyleEngine.toSlot(decl, StyleOrigin.IMPORTANT, 10, 0));
+        assertNull(toSlot(decl, StyleOrigin.IMPORTANT));
+    }
+
+    private static StyleSlot<?> toSlot(StyleRule.Declaration declaration, StyleOrigin origin) {
+        return StyleEngine.toSlot(declaration, origin, 10, StyleSlot.UNSCOPED, 0L, SourcePlace.INLINE);
     }
 }

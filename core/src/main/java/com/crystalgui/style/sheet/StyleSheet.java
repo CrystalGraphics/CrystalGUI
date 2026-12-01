@@ -5,7 +5,6 @@ import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
-import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.style.selector.CompoundSelector;
@@ -13,6 +12,10 @@ import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.SelectorType;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.variable.DeferredValue;
+import com.crystalgui.style.variable.StyleEnvironment;
+import com.crystalgui.style.variable.VarText;
 import javax.annotation.Nullable;
 
 import lombok.Getter;
@@ -24,18 +27,23 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Set;
+import java.util.StringJoiner;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.regex.Matcher;
+import java.util.function.Consumer;
 
 /**
  * A parsed LSS-subset stylesheet: an ordered list of {@link StyleRule}s, bucket-indexed by the
  * rightmost compound selector's id/class/type for fast per-element candidate lookup.
  *
- * <p>Supported syntax: {@code selector, selector { name: value; name: value !important; }} — see
- * the stylesheet+transitions plan for the documented CSS subset (id/class/type/pseudo-class
- * selectors, descendant/child combinators, comma-separated selector lists, {@code !important}; NOT
- * {@code :not()}, attribute selectors, sibling combinators, pseudo-elements, at-rules).
+ * <p>Supported syntax: {@code selector, selector { name: value; --name: value !important; }}, with id, class, type
+ * and pseudo-class selectors, {@code ::part()} and {@code ::highlight()}, and descendant and child combinators. Not
+ * {@code :not()}, attribute selectors, sibling combinators or at-rules.
+ *
+ * <p>A sheet is read once and shared by every document: what a {@code var()} in it comes to is each element's own
+ * business ({@link DeferredValue}).
  *
  * <p>{@code sourceOrder} is local to one sheet — two different sheets that both match the same
  * element+property at identical specificity fall back to sheet registration order in
@@ -57,9 +65,7 @@ public final class StyleSheet {
 
     /**
      * The engine's user-agent stylesheet: the {@code assets/crystalgui/ui/styles/ua/*.css} parts,
-     * concatenated in {@link StyleSheetRegistry#DEFAULT_SHEET_PARTS} order. (One 6,000-line
-     * {@code default.css} until plan/style-overhaul.md step 8 split it at its own section boundaries —
-     * a pure move; the concatenation is the old file.)
+     * concatenated in {@link StyleSheetRegistry#DEFAULT_SHEET_PARTS} order.
      *
      * <p>Gives every widget functional (deliberately unthemed) geometry, plus a few generic layout
      * helpers. <b>Not applied automatically</b> — hand it to the engine like any other sheet:</p>
@@ -145,152 +151,133 @@ public final class StyleSheet {
         return classDescendantsByClass.getOrDefault(cls, Collections.emptySet());
     }
 
-    /**
-     * The CSS text this sheet was parsed from — retained so the sheet can be {@linkplain #bound bound}
-     * to a different variable table, which is what a theme switch is.
-     *
-     * <p>Deliberately kept in memory rather than re-read through {@code CgIO} on demand: a theme
-     * swap must not depend on the resource still being readable, and inline sheets
-     * ({@code StyleSheet.parse(...)} in a scene or test) have no path to re-read from at all.</p>
-     */
-    private String rawSource;
-    /** {@link #rawSource} compiled, what {@link #bound} builds from; null exactly when it is. */
-    @Nullable private Compiled compiled;
+    /** The text {@link #rules} were read from: what an editor's ranges are offsets into. */
+    private Source source;
 
-    private StyleSheet(List<StyleRule> rules) {
-        this(rules, StyleOrigin.STYLESHEET);
-    }
+    /** Moves each time the rules change where the sheet stands. @see #revision */
+    private volatile int revision;
 
-    private StyleSheet(List<StyleRule> rules, StyleOrigin origin) {
-        // A MUTABLE COPY the sheet owns. Callers hand in whatever they have -- parse() a fresh ArrayList,
-        // loadUserAgentSheet() the immutable result of getRules() -- and replaceRules has to be able to
-        // empty it. Storing the caller's list meant DEFAULT held a List.copyOf and every hot reload threw
-        // UnsupportedOperationException on the one sheet the feature exists for.
+    private StyleSheet(Source source, List<StyleRule> rules, StyleOrigin origin) {
+        this.source = source;
+        // A COPY the sheet owns: replaceRules has to be able to empty it.
         this.rules = new ArrayList<>(rules);
         this.origin = origin;
         for (var rule : this.rules) index(rule);
     }
 
     /**
-     * Parses {@code source} against the {@linkplain StyleContext#variables() variables of the current
-     * generation} — so a sheet parsed while a theme is active resolves the theme's tokens, regardless of load
-     * order. With no theme the table is empty and only the sheet's own variables apply.
+     * A sheet's text, and which file each part of it came from.
+     *
+     * @param names the file that starts at each line, by that line, from 1
+     */
+    record Source(String text, NavigableMap<Integer, String> names) {
+
+        static Source of(String text, String name) {
+            TreeMap<Integer, String> names = new TreeMap<>();
+            names.put(1, name);
+            return new Source(text, names);
+        }
+
+        SourcePlace place(int line, String selectors) {
+            Map.Entry<Integer, String> file = names.floorEntry(line);
+            return new SourcePlace(file.getValue(), line - file.getKey() + 1, selectors);
+        }
+    }
+
+    /**
+     * Parses {@code source}. A warning calls it a stylesheet; give it a name where it has one:
+     *
+     * <pre>{@code
+     * StyleSheet.parse(".price { color: var(--gold); }");
+     * StyleSheet.parse(css, "mymod:prices");      // warnings start "mymod:prices:1"
+     * }</pre>
      */
     public static StyleSheet parse(String source) {
-        return parse(source, StyleContext.current().variables());
+        return parse(source, "a stylesheet");
+    }
+
+    /** As {@link #parse(String)}, called {@code name} in a warning. */
+    public static StyleSheet parse(String source, String name) {
+        return parse(Source.of(source, name), StyleOrigin.STYLESHEET);
+    }
+
+    static StyleSheet parse(Source source, StyleOrigin origin) {
+        return new StyleSheet(source, rulesOf(source, false), origin);
     }
 
     /**
-     * Parses {@code source}, resolving {@code var()} references against the sheet's own variable
-     * definitions merged over {@code externalVariables} — <b>locals win</b>, so a sheet's own
-     * domain variables ({@code ua/graph.css}'s {@code --node-*}) are sovereign and can never be
-     * captured by a theme that happens to reuse a name. The merged table is resolved to a fixed
-     * point first, so definitions may reference definitions ({@link DeclarationParser#resolveTable}).
+     * Parses a theme's or an editor scheme's rules. What {@link #themeVariables} reads is left out, as a theme's
+     * variables are not a rule's: they go under every sheet, the user-agent's included.
      */
-    public static StyleSheet parse(String source, Map<String, String> externalVariables) {
-        Compiled compiled = Compiled.of(source);
-        StyleSheet sheet = new StyleSheet(compiled.rules(externalVariables));
-        sheet.rawSource = source;
-        sheet.compiled = compiled;
-        return sheet;
+    public static StyleSheet parseTheme(String source, String name) {
+        Source named = Source.of(source, name);
+        return new StyleSheet(named, rulesOf(named, true), StyleOrigin.STYLESHEET);
     }
 
-    private static StyleSheet parseAs(String source, Map<String, String> externalVariables, StyleOrigin origin) {
-        Compiled compiled = Compiled.of(source);
-        StyleSheet sheet = new StyleSheet(compiled.rules(externalVariables), origin);
-        sheet.rawSource = source;
-        sheet.compiled = compiled;
-        return sheet;
+    /** The variables a theme or a scheme defines, as written: those of its {@code theme}, {@code scheme} and {@code :root} rules. */
+    public static Map<String, String> themeVariables(String source) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (CssSyntax.Rule rule : CssSyntax.rules(source)) {
+            if (!holdsThemeVariables(rule)) continue;
+            for (CssSyntax.Declaration each : rule.declarations()) {
+                if (each.isCustom()) out.put(each.name(), each.value());
+            }
+        }
+        return out;
     }
 
-    /**
-     * A sheet's source with everything a variable table cannot change done once: comments stripped, rules and
-     * declarations scanned, selectors parsed, and each declaration with no {@code var()} parsed. A rebind against a
-     * new table re-parses only the declarations holding a {@code var()}.
-     */
-    private record Compiled(Map<String, String> locals, List<Rule> rules) {
-
-        /** One rule: its selectors, and per declaration either its fixed parse or its raw text to substitute. */
-        private record Rule(List<Selector> selectors, List<DeclarationParser.Raw> raw,
-                            List<List<StyleRule.Declaration>> fixed) {
+    private static boolean holdsThemeVariables(CssSyntax.Rule rule) {
+        if (rule.selectors().isEmpty()) return false;
+        for (CssSyntax.Selector selector : rule.selectors()) {
+            String text = selector.text();
+            if (!text.equals("theme") && !text.equals("scheme") && !text.equals(":root")) return false;
         }
-
-        static Compiled of(String source) {
-            String stripped = DeclarationParser.stripComments(source);
-            Map<String, String> locals = DeclarationParser.collectVariables(stripped);
-            List<Rule> rules = new ArrayList<>();
-            Matcher ruleMatcher = DeclarationParser.RULE_PATTERN.matcher(stripped);
-            while (ruleMatcher.find()) {
-                String selectorList = ruleMatcher.group(1).trim();
-                if (selectorList.isEmpty()) continue;
-                List<DeclarationParser.Raw> raw = DeclarationParser.scanBlock(ruleMatcher.group(2));
-                if (raw.isEmpty()) continue;
-                List<Selector> selectors = new ArrayList<>();
-                for (String selectorText : selectorList.split(",")) {
-                    String trimmed = selectorText.trim();
-                    if (trimmed.isEmpty()) continue;
-                    // A BAD SELECTOR INVALIDATES ITS RULE, NEVER THE SHEET. One :focus-within used to take
-                    // six unrelated panels down with it (audit §5 S3); CSS drops the rule and keeps going.
-                    try {
-                        selectors.add(Selector.parse(trimmed));
-                    } catch (IllegalArgumentException unparseable) {
-                        CrystalGuiCore.LOGGER.warn("Dropping the rule for '{}': {}", trimmed, unparseable.getMessage());
-                    }
-                }
-                List<List<StyleRule.Declaration>> fixed = new ArrayList<>(raw.size());
-                for (DeclarationParser.Raw declaration : raw) {
-                    if (declaration.usesVariables()) {
-                        fixed.add(null);
-                    } else {
-                        List<StyleRule.Declaration> parsed = new ArrayList<>(1);
-                        DeclarationParser.parse(parsed, declaration, Map.of());
-                        fixed.add(parsed);
-                    }
-                }
-                rules.add(new Rule(selectors, raw, fixed));
-            }
-            return new Compiled(locals, rules);
-        }
-
-        /** Whether any declaration names a {@code var()}, so a different table can change a rule. */
-        boolean usesVariables() {
-            for (Rule rule : rules) {
-                if (rule.fixed().contains(null)) return true;
-            }
-            return false;
-        }
-
-        /** The rules, {@code var()} resolved against the locals merged over {@code externalVariables}. */
-        List<StyleRule> rules(Map<String, String> externalVariables) {
-            Map<String, String> variables;
-            if (externalVariables.isEmpty()) {
-                variables = DeclarationParser.resolveTable(locals);
-            } else {
-                Map<String, String> merged = new LinkedHashMap<>(externalVariables);
-                merged.putAll(locals);
-                variables = DeclarationParser.resolveTable(merged);
-            }
-            List<StyleRule> out = new ArrayList<>();
-            int sourceOrder = 0;
-            for (Rule rule : rules) {
-                List<StyleRule.Declaration> declarations = new ArrayList<>();
-                for (int i = 0; i < rule.raw().size(); i++) {
-                    List<StyleRule.Declaration> fixed = rule.fixed().get(i);
-                    if (fixed != null) declarations.addAll(fixed);
-                    else DeclarationParser.parse(declarations, rule.raw().get(i), variables);
-                }
-                if (declarations.isEmpty()) continue;
-                for (Selector selector : rule.selectors()) out.add(new StyleRule(selector, declarations, sourceOrder));
-                sourceOrder++;
-            }
-            return out;
-        }
+        return true;
     }
 
-    /** Collects the {@code --name: value} definitions in {@code source} (comments stripped, every
-     * rule, unresolved) — the public face of variable collection, for the theme layer. */
-    public static Map<String, String> variablesOf(String source) {
-        return DeclarationParser.collectVariables(DeclarationParser.stripComments(source));
+    private static List<StyleRule> rulesOf(Source source, boolean theme) {
+        List<StyleRule> out = new ArrayList<>();
+        int line = 1;
+        int counted = 0;
+        for (CssSyntax.Rule rule : CssSyntax.rules(source.text())) {
+            if (rule.order() < 0 && rule.atRule() == null) continue;
+            for (; counted < rule.start(); counted++) {
+                if (source.text().charAt(counted) == '\n') line++;
+            }
+            if (rule.atRule() != null) {
+                SourcePlace at = source.place(line, rule.atRule());
+                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: at-rules are not supported",
+                        at.sheet(), at.line(), rule.atRule());
+                continue;
+            }
+            StringJoiner written = new StringJoiner(", ");
+            for (CssSyntax.Selector selector : rule.selectors()) written.add(selector.text());
+            SourcePlace place = source.place(line, written.toString());
+
+            List<StyleRule.Declaration> declarations = new ArrayList<>();
+            List<StyleRule.Variable> variables = new ArrayList<>();
+            boolean themeVariables = theme && holdsThemeVariables(rule);
+            for (CssSyntax.Declaration each : rule.declarations()) {
+                if (!each.isCustom()) {
+                    DeclarationParser.parse(declarations, each, place);
+                } else if (!themeVariables) {
+                    StyleRule.Variable variable = DeclarationParser.variable(each, place);
+                    if (variable != null) variables.add(variable);
+                }
+            }
+            if (declarations.isEmpty() && variables.isEmpty()) continue;
+            for (CssSyntax.Selector selector : rule.selectors()) {
+                // A BAD SELECTOR INVALIDATES ITSELF, NEVER THE SHEET: one :focus-within used to take six
+                // unrelated panels down with it.
+                try {
+                    out.add(new StyleRule(Selector.parse(selector.text()), declarations, variables, rule.order(), place));
+                } catch (IllegalArgumentException unparseable) {
+                    CrystalGuiCore.LOGGER.warn("{}:{} Dropping the rule for '{}': {}", place.sheet(), place.line(),
+                            selector.text(), unparseable.getMessage());
+                }
+            }
+        }
+        return out;
     }
 
     private void index(StyleRule rule) {
@@ -478,10 +465,10 @@ public final class StyleSheet {
      * forever, a packaging slip would otherwise surface only as every widget silently laying out at
      * 0x0 — which is precisely the failure this file exists to prevent. */
     private static StyleSheet loadUserAgentSheet() {
-        String css = StyleSheetRegistry.sourceOf(StyleSheetRegistry.DEFAULT_SHEET);
-        // Unthemed: its own fallbacks. A theme reaches a document through StyleContext#resolve, never through this.
-        StyleSheet sheet = parseAs(css == null ? "" : css, Map.of(), StyleOrigin.USER_AGENT);
-        if (sheet.getRules().isEmpty()) {
+        Source css = StyleSheetRegistry.sourceOf(StyleSheetRegistry.DEFAULT_SHEET);
+        StyleSheet sheet = parse(css == null ? Source.of("", StyleSheetRegistry.DEFAULT_SHEET) : css,
+                StyleOrigin.USER_AGENT);
+        if (sheet.rules.isEmpty()) {
             CrystalGuiCore.LOGGER.error(
                     "StyleSheet.DEFAULT is EMPTY — every 'assets/crystalgui/ui/styles/ua/*.css' part is "
                             + "missing or failed to parse. Widgets have no default geometry and will lay "
@@ -499,21 +486,40 @@ public final class StyleSheet {
     private static final boolean WARM = !"false".equals(System.getProperty("crystalgui.style.warm"));
 
     /**
-     * Parses every declared value on the job pool, once, so the first style pass to match a rule finds its
-     * values ready: on a window's first frame half of matching was parsing values (a sprite decoded, an icon read).
-     * Returns at once; a value a pass needs before its worker reaches it is computed by the pass, and only once.
+     * Parses every declared value that names no {@code var()} on the job pool, once, so the first style pass to match
+     * a rule finds its values ready: on a window's first frame half of matching was parsing values (a sprite decoded,
+     * an icon read). Returns at once; a value a pass needs before its worker reaches it is computed by the pass, and
+     * only once. The rest wait for {@link #warmValues(StyleEnvironment)}.
      */
     public void warmValues() {
         if (!WARM || !warming.compareAndSet(false, true)) return;
         List<StyleValue<?>> values = new ArrayList<>();
         for (StyleRule rule : rules) {
-            for (StyleRule.Declaration declaration : rule.declarations()) values.add(declaration.value());
+            for (StyleRule.Declaration declaration : rule.declarations()) {
+                if (!(declaration.value() instanceof DeferredValue)) values.add(declaration.value());
+            }
         }
+        warm(values, StyleValue::compute);
+    }
+
+    /** As {@link #warmValues()}, for the values that name a {@code var()}: what each is with {@code environment}'s. */
+    public void warmValues(StyleEnvironment environment) {
+        if (!WARM) return;
+        List<DeferredValue<?>> values = new ArrayList<>();
+        for (StyleRule rule : rules) {
+            for (StyleRule.Declaration declaration : rule.declarations()) {
+                if (declaration.value() instanceof DeferredValue<?> deferred) values.add(deferred);
+            }
+        }
+        warm(values, value -> value.resolve(environment));
+    }
+
+    private static <V> void warm(List<V> values, Consumer<V> each) {
         for (int from = 0; from < values.size(); from += WARM_CHUNK) {
-            List<StyleValue<?>> chunk = values.subList(from, Math.min(values.size(), from + WARM_CHUNK));
+            List<V> chunk = values.subList(from, Math.min(values.size(), from + WARM_CHUNK));
             CgJob.executor(CgJobLane.LATENCY).execute(() -> {
                 try (CgTrace.Zone ignored = CgTrace.zone(UiTrace.FRAME, "style:warmValues")) {
-                    for (StyleValue<?> value : chunk) value.compute();
+                    for (V value : chunk) each.accept(value);
                 }
             });
         }
@@ -534,13 +540,11 @@ public final class StyleSheet {
      *
      * <p>The indices are rebuilt too, not merely appended to: {@link #candidatesFor} answers out of them,
      * so a rule deleted from the file has to leave the buckets or it keeps matching. Dropping a stale
-     * <em>candidate</em> is then {@code StyleEngine.rematch}'s job, which it already does correctly — it
-     * remembers what it last applied per element and swaps the whole set atomically.</p>
+     * <em>candidate</em> is {@link StyleEngine}'s job: it remembers what it last applied to each element and
+     * replaces that in one step.</p>
      *
-     * <p>Package-private, and reached through {@link StyleSheetRegistry#reloadAll()} rather than called
-     * directly: a sheet does not know which file it came from, and the registry is what does.</p>
      */
-    void replaceRules(List<StyleRule> replacement) {
+    private void replaceRules(List<StyleRule> replacement) {
         rules.clear();
         rules.addAll(replacement);
         byId.clear();
@@ -560,49 +564,43 @@ public final class StyleSheet {
         classDescendantsByClass.clear();
         classDescendantsUnbounded.clear();
         for (var rule : rules) index(rule);
+        warming.set(false);
+        revision++;
     }
 
-    /** Whether {@code other} was built from the same compiled text as this sheet. */
-    public boolean sameSourceAs(StyleSheet other) {
-        return compiled == other.compiled;
+    /** The variables its {@code :root} rules define, and nothing else chooses: what an app's top element has of them. */
+    public Map<String, VarText> rootVariables() {
+        Map<String, VarText> out = new HashMap<>();
+        for (StyleRule rule : rules) {
+            if (rule.variables().isEmpty() || !rule.place().selectors().equals(":root")) continue;
+            for (StyleRule.Variable each : rule.variables()) out.put(each.name(), each.value());
+        }
+        return out;
     }
 
-    /** Whether a different variable table could change a rule of this sheet. */
-    public boolean usesVariables() {
-        return compiled != null && compiled.usesVariables();
+    /** Moves each time the rules change where the sheet stands: what tells a document that has it to match again. */
+    public int revision() {
+        return revision;
     }
 
-    /**
-     * This sheet's text bound to {@code variables}, as a new sheet at the same origin; this one, unchanged, when no
-     * rule names a {@code var()}. What {@link StyleContext#resolve} builds, once per generation.
-     */
-    public StyleSheet bound(Map<String, String> variables) {
-        if (!usesVariables()) return this;
-        StyleSheet sheet = new StyleSheet(compiled.rules(variables), origin);
-        sheet.rawSource = rawSource;
-        sheet.compiled = compiled;
-        return sheet;
+    /** Whether it has no rule at all, so adding or removing it changes nothing. */
+    public boolean isEmpty() {
+        return rules.isEmpty();
     }
 
-    /**
-     * Replaces both the retained source and the rules — the <b>hot-reload</b> operation, for when
-     * the file's text itself changed. Parses against {@code externalVariables} so a reload while a
-     * theme is active keeps the theme's values.
-     */
-    void refill(String newSource, Map<String, String> externalVariables) {
-        this.rawSource = newSource;
-        this.compiled = Compiled.of(newSource);
-        replaceRules(compiled.rules(externalVariables));
+    /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
+    void refill(Source next) {
+        source = next;
+        replaceRules(rulesOf(next, false));
     }
 
     /**
-     * The text this was parsed from, or null for a sheet built any other way.
+     * The text this was parsed from.
      *
      * <p>What an editor measures against: {@code CssSourceModel.parse(sheet.source())} gives the rules with
      * their ranges, and every range is an offset into <em>this</em> string.</p>
      */
-    @Nullable
     public String source() {
-        return rawSource;
+        return source.text();
     }
 }

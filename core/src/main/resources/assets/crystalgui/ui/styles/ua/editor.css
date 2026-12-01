@@ -420,7 +420,7 @@ tableview .__cell__ {
     overflow: hidden;
 }
 
-* {
+:root {
     --scrollbar-size: 8px;
     --scrollbar-gutter: 14px;
     --scrollbar-radius: 6px;

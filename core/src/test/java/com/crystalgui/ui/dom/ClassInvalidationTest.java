@@ -106,18 +106,22 @@ public class ClassInvalidationTest extends UiDocumentTestBase {
                 document.styleEngine().rematchedForTesting().stream().filter(e -> e == popup || popup.children().contains(e)).count());
     }
 
+    /** The rules an {@code em} came from still match, so only its size is worked out again. */
     @Test
-    public void aFontSizeChangeStillReachesItsSubtree() {
+    public void aFontSizeChangeResolvesTheEmsBelowItAndMatchesNothing() {
         build();
-        document.styleEngine().addStylesheet(StyleSheet.parse("* { font-size: 10px; }\n.__big__ { font-size: 20px; }\n"));
+        label.addClass("__wide__");
+        document.styleEngine().addStylesheet(StyleSheet.parse(
+                ".__win__ { font-size: 10px; } .__big__.__big__ { font-size: 20px; } .__wide__ { width: 3em; }"));
         frame();
+        assertEquals(30f, label.box().width(), 0f);
         document.styleEngine().resetRematchCountForTesting();
 
         window.addClass("__big__");
         frame();
 
-        assertTrue("an em below the window was resolved against the old size",
-                document.styleEngine().rematchedForTesting().contains(label));
+        assertEquals(60f, label.box().width(), 0f);
+        assertFalse(document.styleEngine().rematchedForTesting().contains(label));
     }
 
     @Test

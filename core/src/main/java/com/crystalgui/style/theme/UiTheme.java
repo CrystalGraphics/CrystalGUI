@@ -32,10 +32,9 @@ import java.util.regex.Pattern;
  * {@code @theme <name>} — the first tag is what declares which of the two artifacts this is.</p>
  *
  * <h3>Validation is refusal, not degradation</h3>
- * <p>{@link #parse} throws on a malformed header <em>and on CSS whose rules would not survive</em>
- * (a broken selector — the {@code :focus-within} poison — throws out of the trial parse). A theme
- * arrives from outside eventually, and a half-installed one must degrade to "not offered", never to
- * a blank window; {@link ThemeRegistry} turns the throw into a logged refusal.</p>
+ * <p>{@link #parse} throws on a malformed header, so a file that does not say what it is is never offered;
+ * {@link ThemeRegistry} turns the throw into a logged refusal. A mistake in its CSS costs the rule or the declaration
+ * it is in, as in any sheet.</p>
  */
 @Getter
 @Accessors(fluent = true)
@@ -62,8 +61,7 @@ public final class UiTheme {
     private final String editorScheme;
     @Nullable
     private final String author;
-    /** The full CSS text — override rules are re-parsed from it at apply time, against the merged
-     * variable table of the whole inheritance chain (a theme's own rules may use {@code var()}). */
+    /** The full CSS text, which its override rules are read from when it is applied. */
     private final String source;
     /** This file's raw {@code --name: value} definitions, unresolved — resolution happens once, on
      * the merged chain, in {@code UiThemeManager.apply()}. */
@@ -147,13 +145,8 @@ public final class UiTheme {
                     + parentId + "'");
         }
 
-        // The poison check: parse the CSS now, with no external table, so a selector that would
-        // throw does it HERE — at registration, where it becomes a refusal — rather than at apply,
-        // where it would take the whole sheet down in front of the user.
-        StyleSheet.parse(source, Map.of());
-
         return new UiTheme(id, displayName, role, kind, parentId, noneToNull(editorScheme), author,
-                source, Map.copyOf(StyleSheet.variablesOf(source)));
+                source, Map.copyOf(StyleSheet.themeVariables(source)));
     }
 
     /** Strips a trailing comment close and any {@code *}-decoration the tag value dragged along. */

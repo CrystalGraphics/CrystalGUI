@@ -3,7 +3,7 @@
  * Parts join in StyleSheetRegistry.DEFAULT_SHEET_PARTS order; rule order across them matters.
  */
 
-* {
+:root {
     --graph-node-w: 268px;
     --graph-head-h: 48px;
     --graph-port-h: 36px;

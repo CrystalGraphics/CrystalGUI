@@ -1,14 +1,19 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgraphics.util.io.CgIO;
+import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.variable.DeferredValue;
+import com.crystalgui.style.variable.StyleEnvironment;
+import com.crystalgui.style.variable.VariableTable;
 import com.crystalgui.ui.dom.UIElementRegistry;
 import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 
 import static org.junit.Assert.assertTrue;
 
@@ -25,31 +30,39 @@ public class ShippedSheetsParseTest {
     @Test
     public void everyShippedDeclarationParses() {
         UIElementRegistry.bootstrap();
-        Map<String, String> sources = new HashMap<>();
-        Map<String, String> variables = new HashMap<>();
+        Map<String, List<CssSyntax.Rule>> sheets = new LinkedHashMap<>();
+        Map<String, String> definitions = new HashMap<>();
         for (String path : sheets()) {
             String css = CgIO.loadSource(path);
             if (css == null) continue;
-            String stripped = DeclarationParser.stripComments(css);
-            sources.put(path, stripped);
-            variables.putAll(DeclarationParser.collectVariables(stripped));
+            List<CssSyntax.Rule> rules = CssSyntax.rules(css);
+            sheets.put(path, rules);
+            for (CssSyntax.Rule rule : rules) {
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    if (each.isCustom()) definitions.put(each.name(), each.value());
+                }
+            }
         }
-        assertTrue("the shipped sheets are not being read: " + sources.keySet(), sources.size() >= 15);
-        variables = DeclarationParser.resolveTable(variables);
+        assertTrue("the shipped sheets are not being read: " + sheets.keySet(), sheets.size() >= 15);
+        StyleEnvironment environment = StyleEnvironment.of(VariableTable.of(definitions));
 
         List<String> failures = new ArrayList<>();
         int checked = 0;
-        for (Map.Entry<String, String> sheet : sources.entrySet()) {
-            Matcher rule = DeclarationParser.RULE_PATTERN.matcher(sheet.getValue());
-            while (rule.find()) {
-                for (DeclarationParser.Raw raw : DeclarationParser.scanBlock(rule.group(2))) {
+        for (Map.Entry<String, List<CssSyntax.Rule>> sheet : sheets.entrySet()) {
+            for (CssSyntax.Rule rule : sheet.getValue()) {
+                for (CssSyntax.Declaration each : rule.declarations()) {
+                    if (each.isCustom()) continue;
                     checked++;
                     List<StyleRule.Declaration> out = new ArrayList<>();
-                    DeclarationParser.parse(out, raw, variables);
-                    String where = raw.name() + ": " + raw.value() + "  (" + sheet.getKey() + ")";
+                    DeclarationParser.parse(out, each, SourcePlace.INLINE);
+                    String where = each.name() + ": " + each.value() + "  (" + sheet.getKey() + ")";
                     if (out.isEmpty()) failures.add("dropped  " + where);
                     for (StyleRule.Declaration d : out) {
-                        if (d.value().compute() == null) failures.add(d.property().name + " does not parse  " + where);
+                        StyleValue<?> value = d.value() instanceof DeferredValue<?> deferred
+                                ? deferred.resolve(environment) : d.value();
+                        if (value == null || value.compute() == null) {
+                            failures.add(d.property().name + " does not parse  " + where);
+                        }
                     }
                 }
             }

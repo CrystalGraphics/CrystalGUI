@@ -157,14 +157,13 @@ public class StylePropertyRegistry {
      * The size every {@code em} on this element is a multiple of.
      *
      * <p>The listener is what makes the unit <b>live</b> rather than resolved-once. An {@code em} is
-     * turned into pixels during {@code StyleEngine.rematch}, and nothing else re-runs that — so a font
+     * turned into pixels when {@code StyleEngine} resolves what matched, and nothing else re-runs that — so a font
      * size arriving afterwards, from a widget writing its own at INLINE or IMPORTANT, would leave every
      * {@code em} on the element at the size it had when its rules last matched. {@code TextEditor} does
      * exactly that to its gutter on every zoom, which is the case this was found on.</p>
      *
      * <p>Costs one predicate per font-size change on elements that use no {@code em} at all, which is
-     * nearly all of them: {@code invalidateFontRelativeStyles} checks a flag the engine sets during the
-     * match and returns.</p>
+     * nearly all of them: {@code StyleEngine.markFontRelative} asks what was resolved and returns.</p>
      */
     public static final StyleProperty<Float> FONT_SIZE = create("font-size", Float.class, 16f, FontSizeValue::new)
             .setInheritable(true).setWriter(size -> plainNumber(size) + "px");

@@ -3,6 +3,7 @@ package com.crystalgui.style;
 import com.crystalgui.style.property.StyleProperty;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 
 /**
@@ -66,6 +67,10 @@ public interface Styleable extends StyleScope {
     @Nullable
     default Styleable inheritsFrom() {
         return getParent();
+    }
+
+    /** Each element that {@link #inheritsFrom()} this one, but a frozen one: it is styled when it thaws. */
+    default void forEachInheritor(Consumer<? super Styleable> each) {
     }
 
     /** The host of the shadow tree this is inside, or null when it is not inside one. */
@@ -174,9 +179,6 @@ public interface Styleable extends StyleScope {
 
     /** A layout-affecting value changed; whatever lays this out has to run again. */
     void markTreeDirty();
-
-    /** Whether any applied declaration is font-relative ({@code em}), so a font-size change re-matches. */
-    void setHasFontRelativeStyles(boolean value);
 
     /**
      * One property's real value changed. The old engine runs the property's listeners here (which is

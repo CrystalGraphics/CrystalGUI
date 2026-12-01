@@ -3,7 +3,7 @@
  * After ua/inspector, whose panel rules tie with these.
  */
 
-* {
+:root {
     --node-canvas: var(--graph-canvas, #202020);
     --node-header: var(--graph-header, #393939);
     --node-panel: var(--graph-panel, #2B2B2B);

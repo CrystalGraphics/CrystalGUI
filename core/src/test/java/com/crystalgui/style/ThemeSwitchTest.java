@@ -22,7 +22,7 @@ import org.junit.Test;
 /** A theme switch asked for by a document is built once, off every document, and adopted by each at its own frame. */
 public class ThemeSwitchTest {
 
-    private static final StyleSheet APP = StyleSheet.parse("a { color: var(--accent, #123456); }", Map.of());
+    private static final StyleSheet APP = StyleSheet.parse("a { color: var(--accent, #123456); }");
 
     private final UiThemeManager themes = UiThemeManager.getInstance();
 
@@ -45,7 +45,7 @@ public class ThemeSwitchTest {
     }
 
     @Test
-    public void aSwitchFromADocumentIsBuiltOnceAndEveryDocumentAdoptsTheSameSheets() throws Exception {
+    public void aSwitchFromADocumentIsBuiltOnceAndNoDocumentGetsSheetsOfItsOwn() throws Exception {
         List<UiTheme> all = ThemeRegistry.themes();
         assertTrue("two themes to switch between", all.size() >= 2);
         StyleEngine first = document();
@@ -66,11 +66,9 @@ public class ThemeSwitchTest {
         assertEquals("one generation for one switch", before + 1, StyleContext.number());
         assertEquals(all.get(0).id(), StyleContext.current().themeId());
         for (StyleEngine engine : List.of(first, second, third)) engine.calculateStyle(0f);
-        StyleSheet shared = first.effectiveSheets().get(3);
-        assertNotNull(shared);
-        assertNotSame("the app sheet is bound to the theme", APP, shared);
-        assertSame(shared, second.effectiveSheets().get(3));
-        assertSame(shared, third.effectiveSheets().get(3));
+        for (StyleEngine engine : List.of(first, second, third)) {
+            assertSame("the sheet itself, whatever the theme", APP, engine.getSheets().get(3));
+        }
         asker.close();
     }
 

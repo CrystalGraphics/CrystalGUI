@@ -119,7 +119,6 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     private boolean focused;
     private boolean focusVisible;
     private boolean focusWithin;
-    private boolean fontRelativeStyles;
 
     /** The listener groups, one per event type, created on first use. */
     public final EventListenerGroup.Map<UIElement> events = new EventListenerGroup.Map<>(this);
@@ -221,6 +220,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
                 // Which sheets reach a node depends on its tree scope: a popover leaving its widget's shadow tree
                 // for the top layer kept the match it made inside, where no ordinary rule could reach it.
                 if (shadowHost() != hostBefore) invalidateStyleMatch();
+                // What it inherits comes from its new parent.
+                else if (document != null) document.styles().markUnresolved(this);
             }
             slotsChanged(old);
             slotsChanged(newParent);
@@ -495,6 +496,13 @@ public class UIElement extends UINode implements EventTarget, Styleable {
     @Nullable
     public Styleable inheritsFrom() {
         return composedParent();
+    }
+
+    @Override
+    public final void forEachInheritor(Consumer<? super Styleable> each) {
+        for (UIElement child : composedChildren()) {
+            if (!child.frozen) each.accept(child);
+        }
     }
 
     @Override
@@ -814,15 +822,9 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (box != null) box.markLayoutDirty();
     }
 
-    @Override
-    public final void setHasFontRelativeStyles(boolean value) {
-        fontRelativeStyles = value;
-    }
-
     /**
-     * A font-size change re-matches this subtree, because an {@code em} anywhere under it was
-     * resolved against a size that has moved. The old engine does this with a listener on the property;
-     * here it is the host's own business.
+     * A font-size change resolves this subtree's {@code em}s again: each was worked out from a size that may have
+     * moved. The rules they came from still match.
      */
     @Override
     public void computedChanged(StyleProperty<?> property, @Nullable Object oldValue, @Nullable Object newValue) {
@@ -830,7 +832,10 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         // subtree joining the document is matched parents first in one pass anyway. Walking it here matched
         // every joining subtree twice -- a tooltip or a popup, 600 elements, on a random hover.
         if (property == StylePropertyRegistry.FONT_SIZE && oldValue != null) {
-            for (UIElement node : composedSubtree()) node.invalidateStyleMatch();
+            StyleEngine engine = styleEngine();
+            if (engine != null) {
+                for (UIElement node : composedSubtree()) engine.markFontRelative(node);
+            }
         }
         // display: none is a structural fact -- a box exists or it does not.
         if (property == LayoutProperties.DISPLAY) displayChanged();
@@ -897,11 +902,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         // Not an optimisation. `Focus.forget` blurs on the way out, which invalidates the match on the
         // detaching frame and marks its whole subtree -- AFTER each of those nodes has already been
         // handed to `StyleEngine.onElementDetached`. They went back into `dirtyMatch` for a tree they
-        // had left, the next cascade re-matched them, and `rematch` wrote them into
-        // `highlightsByElement`, which is a STRONG map keyed by element and is cleaned only by the
-        // detach notification that had already run. So every closed window's whole subtree stayed
-        // pinned in the style engine for the life of the document -- invisibly, because re-matching
-        // something nobody draws produces no wrong pixel and no error.
+        // had left, and were styled against a document they were no longer in -- invisibly, because
+        // styling something nobody draws produces no wrong pixel and no error.
         if (document != null) engine.markDirty(this);
         invalidateExposedParts(engine);
         for (UIElement child : children) {

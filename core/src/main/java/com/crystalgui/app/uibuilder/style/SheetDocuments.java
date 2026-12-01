@@ -15,7 +15,6 @@ import com.crystalgui.document.DocumentReference;
 import com.crystalgui.document.TextDocumentModel;
 import com.crystalgui.fs.CgPath;
 import com.crystalgui.fs.Resource;
-import com.crystalgui.style.StyleContext;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.TextBuffer;
@@ -278,7 +277,7 @@ public final class SheetDocuments {
             return;
         }
         TextBuffer buffer = model.buffer();
-        Sheet entry = new Sheet(id, parse(buffer.toString()), resource, buffer, reference, true);
+        Sheet entry = new Sheet(id, StyleSheet.parse(buffer.toString(), id), resource, buffer, reference, true);
         // THE CANVAS FOLLOWS THE TEXT, whoever typed it -- this pane, an editor tab on the same file, or
         // an undo in either. One buffer is what makes that a subscription rather than a copy.
         entry.watch = buffer.onChanged.connect(change -> refill(entry));
@@ -291,13 +290,8 @@ public final class SheetDocuments {
         // A new sheet for the new text, never the old one rewritten: the engine re-matches every element, including
         // the ones the old rules did not reach and these may.
         window.styles().removeStylesheet(entry.sheet);
-        entry.sheet = parse(entry.buffer == null ? "" : entry.buffer.toString());
+        entry.sheet = StyleSheet.parse(entry.buffer == null ? "" : entry.buffer.toString(), entry.id);
         reorder();
-    }
-
-    /** Parsed against the bound theme variables, so a sheet's {@code var()} reads what the theme set. */
-    private static StyleSheet parse(String text) {
-        return StyleSheet.parse(text, StyleContext.current().variables());
     }
 
     /**
