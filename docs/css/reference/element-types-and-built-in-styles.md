@@ -1,6 +1,6 @@
 ---
 title: Element types and built-in styles
-description: The type of every element you can use, how each one looks before you write any CSS, and the class names to avoid.
+description: The type of every element you can use, CrystalGUI's default CSS rules, and the class names to avoid.
 sidebar_position: 16
 kind: reference
 ---
@@ -8,8 +8,8 @@ kind: reference
 # Element types and built-in styles
 
 Add a button to your app, and it already looks like a button, even if you haven't written any CSS. It has a background
-and round corners, and it changes colour while players press it. That's because CrystalGUI comes with its own CSS rules,
-called **built-in styles**. They decide how elements look before you write any rules of your own.
+and round corners, and it changes colour while players press it. That's because CrystalGUI comes with **default CSS
+rules**, called **built-in styles**. They decide how elements look unless your own rules change them.
 
 Built-in styles choose most elements by their **type**. That's the name CSS uses for a kind of element, such as `button`
 for a button. You can use the same types in your own rules.
@@ -36,8 +36,8 @@ append(new Button("Accept"));
 ```
 
 This adds a button with the word *Accept* on it, but it doesn't say how the button should look. The built-in styles do
-that. **They're ordinary CSS rules, like the ones you write.** The difference is that they're already inside CrystalGUI.
-Here's part of what they say about buttons:
+that. **They're CrystalGUI's default CSS rules.** They work like the rules you write, but they're already inside
+CrystalGUI. Here's part of what they say about buttons:
 
 ```css
 button {
@@ -71,12 +71,12 @@ their files. To change how an element looks, [write your own rule](#your-rules-w
 **Yes.** If you've made websites, you may know them by that name.
 
 A **user agent** is the program that reads CSS and shows the result. For a website, that's the web browser, such as
-Chrome or Firefox. Browsers have their own CSS rules too. That's why a button on a website still looks like a button
+Chrome or Firefox. Browsers have default CSS rules too. That's why a button on a website still looks like a button
 when the site has no CSS. Those rules are called **user agent styles**, and together they're the browser's **user agent
 stylesheet**.
 
 In your app, **CrystalGUI does that job**. It reads the CSS and draws your elements, so CrystalGUI is the user agent,
-and its built-in styles are its user agent styles. That's why [their files](#read-the-built-in-rules) are in a folder
+and its default CSS rules are its user agent styles. That's why [their files](#read-the-built-in-rules) are in a folder
 called `ua`, which is short for *user agent*. In these pages, we always call them **built-in styles**.
 
 ## Find what you need
@@ -106,9 +106,9 @@ This makes your buttons at least `40px` tall. They keep their built-in colours, 
 - **A rule without a state also beats the built-in rules for states.** For example, `button { background: darkgreen; }`
   stops buttons from changing colour while players point at them, press them or can't use them. To change their colour
   again, add your own `button:hover`, `button:active` and `button:disabled` rules.
-- **If no rule sets a property, the element inherits its value or uses the property's default.** The property's entry
-  says which. For example, text is white when neither your rules nor the built-in ones give it a colour, and it doesn't
-  inherit one.
+- **If neither your rules nor the built-in ones set a property,** the element inherits its value or uses the property's
+  **default value**. The property's entry says which. For example, text is white when no rule gives it a colour, and it
+  doesn't inherit one.
 - **Most built-in colours come from the player's theme,** and players can choose another theme. If you set an element's
   `background`, set its `color` too. Otherwise, its text could be hard to read in another theme. The built-in colours
   for item slots are the same in every theme.

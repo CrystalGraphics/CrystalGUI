@@ -79,8 +79,8 @@ paint, even though the line about white paint comes last. Is that the colour you
 *Which selector is more specific?* is one of three questions CrystalGUI asks when rules disagree about the same property
 on the same element. It asks the questions in this order, and stops as soon as one rule wins:
 
-1. **Is only one of the rules yours?** CrystalGUI comes with its own rules, called **built-in styles**. They decide how
-   elements look before you write any CSS. They make text `20px`, for example, and give buttons their colours. If a
+1. **Is only one of the rules yours?** CrystalGUI comes with default CSS rules, called **built-in styles**. They decide
+   how elements look before you write any CSS. They make text `20px`, for example, and give buttons their colours. If a
    built-in style disagrees with one of your rules, yours wins, even when the built-in selector is more specific. That's
    how your title became `28px`, and how your button turned gold. Otherwise, a more specific built-in style could stop
    your change from working.
