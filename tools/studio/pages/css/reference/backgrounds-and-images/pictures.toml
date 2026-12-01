@@ -1,0 +1,473 @@
+# The pictures in docs/css/reference/backgrounds-and-images.md, in order.
+#   python tools/studio/studio.py take css/reference/backgrounds-and-images
+#   python tools/studio/studio.py prove css/reference/backgrounds-and-images     tests the page's words, with proof.py
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label is the CSS for while players point at the card. The rest only arranges the picture.
+#
+# The `mymod:` pictures, icons and sheet are in tools/studio/assets/mymod. `examples/stripes` has the page's Java for
+# `paint()`.
+
+page = "docs/css/reference/backgrounds-and-images.md"
+images = "docs/css/img/backgrounds-and-images"
+examples = ["stripes"]
+
+# A card in front of a picture of the bridge scene, so see-through colours show it
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+card = """
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+"""
+square = """
+.card {
+    width: 140px;
+    height: 140px;
+}
+"""
+button = """
+.card {
+    width: 116px;
+    height: 44px;
+}
+"""
+fading = """
+.card {
+    width: 100px;
+    height: 60px;
+    border-radius: 8px;
+    background-image: linear-gradient(gold, tomato);
+    transition: background-image 1s;
+}
+"""
+entity = """
+entityview {
+    width: 100px;
+    height: 110px;
+    background: #14161a;
+}
+"""
+
+# ── background, background-color and background-image ─────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "background"
+panel = [
+    { css = "background: none;" },
+    { css = "background:\n  #2b2118;" },
+    { css = "background:\n  linear-gradient(\n  to right, gold,\n  transparent)\n  #2b2118;" },
+    { css = "background:\n  grid(16px,\n  #ffffff22),\n  linear-gradient(\n  #5c4526,\n  transparent)\n  #2b2118;" },
+]
+columns = 4
+
+[[picture]]
+name = "background-color"
+panel = [
+    { css = "background-color:\n  transparent;" },
+    { css = "background-color:\n  #2b211899;" },
+    { css = "background-color:\n  #2b2118;" },
+    { css = "background-color:\n  teal;" },
+]
+columns = 4
+
+# The first image is in front. A solid one hides the one behind it
+[[picture]]
+name = "background-image"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "background-image:\n  grid(16px,\n  #00000080),\n  linear-gradient(\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  gold, tomato),\n  grid(16px,\n  #00000080);" },
+]
+
+# ── Gradients ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "linear-gradient-direction"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  to top,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to bottom,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to left,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to top right,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to bottom right,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to bottom left,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to top left,\n  gold, tomato);" },
+]
+columns = 4
+
+[[picture]]
+name = "linear-gradient-angle"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  0deg,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(\n  45deg,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(\n  90deg,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(\n  -45deg,\n  gold, navy);" },
+]
+columns = 4
+
+[[picture]]
+name = "linear-gradient-colours"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato,\n  navy);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 20%,\n  tomato 80%);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 50%,\n  tomato 50%);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold,\n  transparent);" },
+]
+columns = 4
+
+[[picture]]
+name = "radial-gradient-shape"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  radial-gradient(\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  gold 30%, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  gold 50%,\n  navy 50%);" },
+]
+columns = 4
+
+# The same starting point each time, so only how far it goes changes
+[[picture]]
+name = "radial-gradient-size"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-corner\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-corner\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  40px\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  60px 25%\n  at 35% 40%,\n  gold, navy);" },
+]
+columns = 4
+
+[[picture]]
+name = "radial-gradient-position"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  radial-gradient(\n  circle at left,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle at bottom,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  at right top,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  at 30% 40px,\n  gold, navy);" },
+]
+columns = 4
+
+# ── Pictures from files ───────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "image"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "square"
+panel = [
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\");" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  \"0 16 32 16\");" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  #c9a15a);" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/scroll.png\",\n  \"0 16 32 16\", #c9a15a);" },
+]
+columns = 2
+
+# The same map, in a file with twice as many pixels across and down, as a resource pack's might have
+[[picture]]
+name = "image-size"
+like = "image"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 320px; height: 164px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\");" },
+    { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\", \"64 64\");" },
+]
+
+# The same small picture. With sprite(), its corners don't stretch
+[[picture]]
+name = "sprite"
+like = "image"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "button"
+zoom = 2
+panel = [
+    { css = "background-image: image(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\");" },
+]
+
+# Bigger pixels, because each of the picture's is only one CSS pixel
+[[picture]]
+name = "sprite-sides"
+like = "image"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "button"
+zoom = 2
+panel = [
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"16 0 16 16\", \"4 4 4 4\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"16 0 16 16\", \"4 2 4 6\");" },
+]
+
+[[picture]]
+name = "sprite-repeat"
+like = "sprite-sides"
+panel = [
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\",\n  \"stretch\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\",\n  \"repeat\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\",\n  \"round\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\",\n  \"space\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\",\n  \"repeat stretch\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\",\n  \"stretch repeat\");" },
+]
+columns = 2
+
+# The page's own sheet, then CrystalGUI's
+[[picture]]
+name = "asset"
+like = "image"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 100px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "button"
+panel = [
+    { css = "background-image:\n  asset(\"mymod:theme\",\n    \"panel\");" },
+    { css = "background-image:\n  asset(\"mymod:theme\",\n    \"gem\");" },
+    { css = "background-image:\n  asset(\"crystalgui:ore\",\n    \"button\");" },
+]
+columns = 3
+
+# What each field in a sheet changes. The sheet is tools/studio/assets/studio/ui/sprites/fields.json
+[[picture]]
+name = "asset-fields"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 150px; height: 60px; align-items: center; justify-content: center; background: #22262d; }
+.plain { background-image: asset("studio:fields", "plain"); }
+.border { background-image: asset("studio:fields", "border"); }
+.scale { background-image: asset("studio:fields", "scale"); }
+.hollow { background-image: asset("studio:fields", "hollow"); }
+.repeat { background-image: asset("studio:fields", "repeat"); }
+.repeat-x { background-image: asset("studio:fields", "repeat-x"); }
+.repeat-y { background-image: asset("studio:fields", "repeat-y"); }
+"""
+setup = "button"
+zoom = 2
+panel = [
+    { label = "\"sprite\": [0, 0, 16, 16]", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card plain" }] }] } },
+    { label = "\"border\": [4, 4, 4, 4]", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card border" }] }] } },
+    { label = "\"border\": [4, 4, 4, 4],\n\"borderScale\": 3", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card scale" }] }] } },
+    { label = "\"border\": [4, 4, 4, 4],\n\"fillCenter\": false", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card hollow" }] }] } },
+    { label = "\"repeat\": \"repeat\"", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card repeat" }] }] } },
+    { label = "\"repeat\": \"repeat-x\"", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card repeat-x" }] }] } },
+    { label = "\"repeat\": \"repeat-y\"", stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card repeat-y" }] }] } },
+]
+columns = 2
+
+# ── Icons and shapes ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+# The potion's bottle uses currentColor, and what's in it has a colour of its own
+[[picture]]
+name = "icon"
+like = "background-image"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "background-image:\n  icon(\"crystalgui:trash\");" },
+    { css = "background-image:\n  icon(\"mymod:potion\");" },
+    { css = "background-image:\n  icon(\"mymod:potion\",\n    gold);" },
+    { css = "background-image:\n  icon(\"mymod:potion\",\n    gold, monochrome);" },
+]
+columns = 2
+
+# One icon with two files: sword.svg, and sword_dark.svg for dark themes
+[[picture]]
+name = "icon-theme"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: var(--surface-panel); }
+.card { background-image: icon("mymod:sword"); }
+"""
+panel = [
+    { label = "a light theme", stage = { class = "stage", children = [{ class = "scene", attrs = { theme = "crystalgui:crystal-light" }, children = [{ class = "card" }] }] } },
+    { label = "a dark theme", stage = { class = "stage", children = [{ class = "scene", attrs = { theme = "crystalgui:crystal-dark" }, children = [{ class = "card" }] }] } },
+]
+
+# Every shape, with its name under it
+[[picture]]
+name = "shape"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 460px; height: 300px; flex-direction: row; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 6px; background: #22262d; }
+.cell { width: 106px; height: 64px; align-items: center; justify-content: center; gap: 4px; }
+.picture { width: 42px; height: 42px; border-radius: 6px; background-color: #3a404b; }
+.cell text { font-size: 12px; white-space: nowrap; color: #f2f3f5; }
+.chevron-up { background-image: shape("chevron-up"); }
+.chevron-down { background-image: shape("chevron-down"); }
+.chevron-left { background-image: shape("chevron-left"); }
+.chevron-right { background-image: shape("chevron-right"); }
+.triangle-up { background-image: shape("triangle-up"); }
+.triangle-down { background-image: shape("triangle-down"); }
+.triangle-left { background-image: shape("triangle-left"); }
+.triangle-right { background-image: shape("triangle-right"); }
+.arrow-up { background-image: shape("arrow-up"); }
+.arrow-down { background-image: shape("arrow-down"); }
+.arrow-left { background-image: shape("arrow-left"); }
+.arrow-right { background-image: shape("arrow-right"); }
+.checkmark { background-image: shape("checkmark"); }
+.cross { background-image: shape("cross"); }
+.plus { background-image: shape("plus"); }
+.minus { background-image: shape("minus"); }
+"""
+setup = ""
+stage = { class = "stage", children = [{ class = "scene", children = [
+    { class = "cell", children = [{ class = "picture chevron-up" }, { kind = "text", text = "chevron-up" }] },
+    { class = "cell", children = [{ class = "picture chevron-down" }, { kind = "text", text = "chevron-down" }] },
+    { class = "cell", children = [{ class = "picture chevron-left" }, { kind = "text", text = "chevron-left" }] },
+    { class = "cell", children = [{ class = "picture chevron-right" }, { kind = "text", text = "chevron-right" }] },
+    { class = "cell", children = [{ class = "picture triangle-up" }, { kind = "text", text = "triangle-up" }] },
+    { class = "cell", children = [{ class = "picture triangle-down" }, { kind = "text", text = "triangle-down" }] },
+    { class = "cell", children = [{ class = "picture triangle-left" }, { kind = "text", text = "triangle-left" }] },
+    { class = "cell", children = [{ class = "picture triangle-right" }, { kind = "text", text = "triangle-right" }] },
+    { class = "cell", children = [{ class = "picture arrow-up" }, { kind = "text", text = "arrow-up" }] },
+    { class = "cell", children = [{ class = "picture arrow-down" }, { kind = "text", text = "arrow-down" }] },
+    { class = "cell", children = [{ class = "picture arrow-left" }, { kind = "text", text = "arrow-left" }] },
+    { class = "cell", children = [{ class = "picture arrow-right" }, { kind = "text", text = "arrow-right" }] },
+    { class = "cell", children = [{ class = "picture checkmark" }, { kind = "text", text = "checkmark" }] },
+    { class = "cell", children = [{ class = "picture cross" }, { kind = "text", text = "cross" }] },
+    { class = "cell", children = [{ class = "picture plus" }, { kind = "text", text = "plus" }] },
+    { class = "cell", children = [{ class = "picture minus" }, { kind = "text", text = "minus" }] },
+] }] }
+
+# ── Patterns and mixes ────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "grid"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "background-image:\n  grid(16px, gold);" },
+    { css = "background-image:\n  grid(16px 8px,\n  gold);" },
+    { css = "background-image:\n  grid(16px, gold,\n  4px);" },
+    { css = "background-image:\n  grid(16px,\n  #ffffff80);" },
+]
+columns = 4
+
+# The stripes are the page's Java, in examples/stripes
+[[picture]]
+name = "paint"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  #5c4526;" },
+    { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  gold;" },
+]
+
+# At the moment, some of the colour behind the mix is added to it, so this is on black, which adds nothing
+[[picture]]
+name = "cross-fade"
+like = "background-image"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #000000; }
+"""
+panel = [
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 0%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 30%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 70%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato)\n  100%,\n  linear-gradient(\n  navy, teal));" },
+]
+columns = 4
+
+# One with the same direction and number of colours, then one that fades, then one that fades out. On black, as above
+[[picture]]
+name = "background-image-change"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #000000; }
+"""
+setup = "fading"
+on = ".card:hover"
+panel = [
+    { css = "background-image:\n  linear-gradient(\n    navy, teal);" },
+    { css = "background-image:\n  linear-gradient(to right,\n    navy 50%, teal 50%);" },
+    { css = "background-image: none;" },
+]
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later = [
+    [0.2, ["glide", ".card", 50, 46, 0.4]],
+    [2.4, ["glide", ".scene", 118, 106, 0.4]],
+] }
+
+# ── background-tint ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+# The card has a picture of the cottage scene
+[[picture]]
+name = "background-tint"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.card { background-image: image("studio:textures/cottage.png"); }
+"""
+panel = [
+    { css = "background-tint:\n  white;" },
+    { css = "background-tint:\n  #888888;" },
+    { css = "background-tint:\n  gold;" },
+    { css = "background-tint:\n  #ffffff80;" },
+]
+columns = 4
+
+# It only changes an icon's currentColor parts. It's a shape's whole colour, and it doesn't change background-color
+[[picture]]
+name = "background-tint-kinds"
+like = "icon"
+panel = [
+    { css = "background-image:\n  icon(\"mymod:potion\");\nbackground-tint: tomato;" },
+    { css = "background-image:\n  shape(\"checkmark\");\nbackground-tint: tomato;" },
+    { css = "background-color: #3f8fd9;\nbackground-image:\n  shape(\"checkmark\");\nbackground-tint: tomato;" },
+]
+columns = 3
+
+# ── object-fit ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "object-fit"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", state = { entity = "minecraft:villager" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 130px; align-items: center; justify-content: center; background: #3a404b; }
+"""
+setup = "entity"
+on = "entityview"
+panel = [{ css = "object-fit: fill;" }, { css = "object-fit: none;" }]
+moving = true

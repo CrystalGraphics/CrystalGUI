@@ -1,0 +1,8 @@
+{
+  "texture": "mymod:textures/gui/theme.png",
+  "borderScale": 2,
+  "elements": {
+    "panel": { "sprite": [0, 0, 16, 16], "border": [4, 4, 4, 4] },
+    "gem":   { "sprite": [16, 0, 8, 8] }
+  }
+}
