@@ -824,6 +824,7 @@ editor scheme's.
 | `--window-control-hover-bg` | `var(--pressed-bg)` | base.css |
 | `--window-control-hover-fg` | `var(--fg)` | base.css |
 | `--window-fg` | `var(--fg)` | base.css |
+| `--window-glass-tint` | `#16171A66` | crystal-dark.css |
 | `--window-icon-glyph` | `var(--fg-on-accent)` | base.css |
 | `--window-icon-mono-bg` | `#DE2A4D` | crystal-dark.css |
 | `--window-icon-mono-bg-end` | `#C51E7C` | crystal-dark.css |
@@ -845,6 +846,7 @@ editor scheme's.
 | `--window-title-active-fg` | `var(--fg)` | base.css |
 | `--window-title-bg` | `var(--surface-base)` | base.css |
 | `--window-title-fg` | `var(--fg-secondary)` | base.css |
+| `--window-title-glass-tint` | `#FFFFFF1C` | crystal-dark.css |
 | `--workbench-bg` | `var(--surface-base)` | base.css |
 | `--workbench-control-hover-bg` | `var(--hover-bg)` | base.css |
 | `--workbench-control-pressed-bg` | `var(--pressed-bg)` | base.css |

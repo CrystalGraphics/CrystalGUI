@@ -601,7 +601,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     private boolean probing() {
         return traceCost != null || hoverSweep != null || closeWhenClean || graphCost != null || PROFILER_SHOT
-                || MINIMISE_SHOT || bankCanvas != null;
+                || MINIMISE_SHOT || THEMED || bankCanvas != null;
     }
 
     private void afterFrame(HarnessContext ctx, FrameInfo frame, long workStart) {
@@ -620,7 +620,20 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (PROFILER_SHOT) driveProfilerShot(ctx, frame.getFrameNumber());
         if (MINIMISE_SHOT) driveMinimiseShot(ctx);
         if (bankCanvas != null && bankCanvas.frame()) bankCanvas = null;
+        // Once the desktop has settled, as the startup capture waits for
+        if (THEMED && viewport.presentedFrames() > 60) {
+            if (themed == null) themed = new ThemedAppProbe(desktop);
+            String shot = themed.frame();
+            if (shot != null) ctx.getArtifactService().requestCapture(shot);
+            themedDone = themed.done();
+        }
     }
+
+    /** {@code -Dcrystalgui.harness.desktop.themed=true}. @see ThemedAppProbe */
+    private static final boolean THEMED = Boolean.getBoolean("crystalgui.harness.desktop.themed");
+
+    private ThemedAppProbe themed;
+    private volatile boolean themedDone;
 
     /** {@code -Dcrystalgui.harness.desktop.bank.canvas=true}: the bank's scripted chart measured. @see BankCanvasProbe */
     private static final boolean BANK_CANVAS = Boolean.getBoolean("crystalgui.harness.desktop.bank.canvas");
@@ -2192,7 +2205,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !baselineDone;
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !baselineDone && !themedDone;
     }
 
     @Override
@@ -2207,7 +2220,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean shouldShutdownOnComplete() {
-        return PROFILER_SHOT || TRACE_COST || BASELINE;
+        return PROFILER_SHOT || TRACE_COST || BASELINE || THEMED;
     }
 
     private ProfilerSettings profilerSettings() {

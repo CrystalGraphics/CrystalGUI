@@ -44,6 +44,13 @@ public interface ApplicationFrame {
      */
     void showLoading(boolean loading);
 
+    /**
+     * Puts this frame in the theme {@code id}, null for the player's, with the content that is in the frame's own
+     * document. Content in a document of its own has its theme there.
+     */
+    default void setTheme(@Nullable String id) {
+    }
+
     /** Replaces what it shows with the fault view for {@code report}, which the player closes. */
     void showFault(FaultReport report);
 

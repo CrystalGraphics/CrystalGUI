@@ -1,5 +1,7 @@
 package com.crystalgui.style.variable;
 
+import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgui.serialization.style.InlineStyleCodec;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -16,6 +18,7 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.dom.UISlot;
 import com.crystalgui.widget.control.Button;
+import com.google.gson.JsonParser;
 import org.junit.After;
 import org.junit.Test;
 
@@ -292,6 +295,75 @@ public class VariableCascadeTest extends UiDocumentTestBase {
         assertSame("its variables moved, and nothing it uses did", untouched, inner.getStyle().computed());
     }
 
+    // ── On the element itself ───────────────────────────────────────────────────────────────────
+
+    private static void inline(UIElement element, String style) {
+        InlineStyleCodec.CODEC.decode(CgJsonOps.INSTANCE, new JsonParser().parse(style), element);
+    }
+
+    @Test
+    public void aVariableSetFromJavaBeatsARulesButNotAnImportantOne() {
+        build(".inner { --c: #FF0000; } .outer { --i: #FF0000 !important; } .leaf { color: var(--c); }");
+        document.styles().resetRematchCountForTesting();
+        inner.setVariable("--c", "#00FF00");
+        outer.setVariable("--i", "#00FF00");
+        document.calculateStyle(0f);
+        assertEquals(GREEN, colour(leaf));
+        assertEquals("#00FF00", leaf.variable("--c"));
+        assertEquals("#FF0000", outer.variable("--i"));
+        assertEquals("no rule is matched", 0, document.styles().rematchCountForTesting());
+
+        inner.setVariable("--c", null);
+        document.calculateStyle(0f);
+        assertEquals(RED, colour(leaf));
+    }
+
+    @Test
+    public void anInlineValueFollowsItsVariablesUntilAnotherReplacesIt() {
+        build(".outer { --c: #FF0000; } .green { --c: #00FF00; }");
+        inline(leaf, "{\"color\": \"var(--c)\"}");
+        assertEquals("at once, on an element that is styled", RED, colour(leaf));
+        outer.addClass("green");
+        outer.removeClass("outer");
+        document.calculateStyle(0f);
+        assertEquals(GREEN, colour(leaf));
+
+        leaf.generalStyle(s -> s.color(0xFF123456));
+        outer.addClass("outer");
+        outer.removeClass("green");
+        document.calculateStyle(0f);
+        assertEquals(0xFF123456, colour(leaf));
+    }
+
+    @Test
+    public void anInvalidInlineValueUnsetsItsProperty() {
+        build(".outer { color: #FF0000; } .leaf { color: #00FF00; }");
+        theme(Map.of("--other", "#000000"));
+        inline(leaf, "{\"color\": \"var(--nothing)\"}");
+        document.calculateStyle(0f);
+        assertEquals("inherited, and not the rule's", RED, colour(leaf));
+    }
+
+    @Test
+    public void aValueMayUseAVariableWrittenAfterItInTheSameStyle() {
+        build(".leaf { opacity: 1; }");
+        theme(Map.of("--other", "#000000"));
+        inline(leaf, "{\"color\": \"var(--later)\", \"--later\": \"#00FF00\"}");
+        assertEquals("at once", GREEN, colour(leaf));
+        document.calculateStyle(0f);
+        assertEquals(GREEN, colour(leaf));
+    }
+
+    /** Going straight from one value to the next is what lets a transition see both. */
+    @Test
+    public void anInlineValueOnAStyledElementIsNeverUnsetInBetween() {
+        build(":root { --o: 0.5; } .leaf { opacity: 1; transition: opacity 1s linear; }");
+        inline(leaf, "{\"opacity\": \"var(--o)\"}");
+        assertEquals("what it is heading for", 0.5f, leaf.getStyle().getSettled(StylePropertyRegistry.OPACITY), 0f);
+        inline(leaf, "{\"opacity\": \"var(--o, 1)\"}");
+        assertEquals(0.5f, leaf.getStyle().getSettled(StylePropertyRegistry.OPACITY), 0f);
+    }
+
     /** Whatever changes, restyling what it reaches comes to what restyling everything does. */
     @Test
     public void everyChangeComesToWhatRestylingEverythingWould() {
@@ -382,7 +454,18 @@ public class VariableCascadeTest extends UiDocumentTestBase {
 
     private static String change(Random random, List<UIElement> elements) {
         UIElement at = elements.get(random.nextInt(elements.size()));
-        switch (random.nextInt(8)) {
+        switch (random.nextInt(11)) {
+            case 8:
+            case 9:
+                String variable = NAMES[random.nextInt(NAMES.length)];
+                String to = random.nextInt(3) == 0 ? null
+                        : random.nextInt(3) == 0 ? "var(" + NAMES[random.nextInt(NAMES.length)] + ", " + hex(random) + ")"
+                        : hex(random);
+                at.setVariable(variable, to);
+                return "variable " + variable + ": " + to;
+            case 10:
+                inline(at, "{\"color\": \"var(" + NAMES[random.nextInt(NAMES.length)] + ")\"}");
+                return "inline colour";
             case 0:
                 UiTheme[] themes = new UiTheme[THEMES.length - 1];
                 for (int i = 0; i < themes.length; i++) themes[i] = theme(random, THEMES[i]);
@@ -398,13 +481,13 @@ public class VariableCascadeTest extends UiDocumentTestBase {
                 at.generalStyle(s -> s.fontSize(size));
                 return "font size";
             case 2:
-                UIElement to = elements.get(random.nextInt(elements.size()));
+                UIElement into = elements.get(random.nextInt(elements.size()));
                 // Into itself, through its shadow tree or not, is no tree
-                for (UIElement up = to; up != null; up = up.parentElement() != null ? up.parentElement() : (UIElement) up.shadowHost()) {
+                for (UIElement up = into; up != null; up = up.parentElement() != null ? up.parentElement() : (UIElement) up.shadowHost()) {
                     if (up == at) return "nothing";
                 }
                 if (at.parentElement() == null) return "nothing";
-                to.append(at);
+                into.append(at);
                 return "moved";
             default:
                 String name = CLASSES[random.nextInt(CLASSES.length)];

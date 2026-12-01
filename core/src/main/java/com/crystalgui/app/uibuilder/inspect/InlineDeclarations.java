@@ -44,6 +44,7 @@ final class InlineDeclarations implements Declarations {
     @Override
     public String valueOf(StyleProperty<?> property) {
         String text = node.getStyle().inlineText(property);
+        if (text == null) text = node.getStyle().inlineDeferredText(property);
         return text == null ? "" : text;
     }
 

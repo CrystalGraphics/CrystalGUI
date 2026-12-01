@@ -67,6 +67,13 @@ public interface ApplicationHost {
     default void menu(Application application, int menuId) {
     }
 
+    /**
+     * {@code app}'s {@link AppContext#theme()} changed: puts what it shows in it, and what shows it. It may still be
+     * being built, and have no frame. This host's thread.
+     */
+    default void themed(AppContext app) {
+    }
+
     /** Runs {@code work} on the host's thread on its next turn, never within this call. Any thread. */
     default void post(Runnable work) {
         execute(work);

@@ -41,6 +41,20 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
         return new Single<>(property, text, place);
     }
 
+    /**
+     * {@code css} as an inline value of {@code property}, or null when it names no variable.
+     *
+     * @param css the live part, with no comments
+     * @throws IllegalArgumentException for a malformed {@code var()}
+     */
+    @Nullable
+    public static <T> DeferredValue<T> inline(StyleProperty<T> property, String css) {
+        if (!VarText.mayReference(css)) return null;
+        VarText text = VarText.parse(css);
+        if (text == null) throw new IllegalArgumentException("a malformed var() in " + property.name + ": " + css);
+        return text.hasReferences() ? of(property, text, SourcePlace.INLINE) : null;
+    }
+
     /** {@code text} as {@code shorthand}'s value: one declaration of every longhand it sets. */
     public static List<StyleRule.Declaration> expand(Shorthand shorthand, VarText text, boolean important,
                                                      SourcePlace place) {
@@ -55,6 +69,9 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
     /** This value with {@code environment}'s variables, or null when it is invalid there. */
     @Nullable
     public abstract StyleValue<T> resolve(StyleEnvironment environment);
+
+    /** Every variable it names, its fallbacks' included. */
+    public abstract List<String> names();
 
     /**
      * Says why this is invalid in {@code environment}, the first time it is asked. Apart from {@link #resolve}, which
@@ -84,6 +101,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
                 StyleValue<T> value = property.valueParser.parse(said);
                 return value.compute() == null ? null : value;
             });
+        }
+
+        @Override
+        public List<String> names() {
+            return text.names();
         }
 
         @Override
@@ -139,6 +161,11 @@ public abstract class DeferredValue<T> extends StyleValue<T> {
         public StyleValue<T> resolve(StyleEnvironment environment) {
             Map<StyleProperty<?>, StyleValue<?>> all = expansion.results.get(environment);
             return all == null ? null : (StyleValue<T>) all.get(property);
+        }
+
+        @Override
+        public List<String> names() {
+            return expansion.text.names();
         }
 
         @Override

@@ -690,7 +690,7 @@ public final class StyleEngine {
      * One declaration of a match. {@code slot} is ready when every element shares its value. Otherwise it is the same
      * place in the cascade, unset, and {@code value} is what is resolved into it: a {@code var()} or an {@code em}.
      */
-    private record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value) {
+    record Matched(StyleSlot<?> slot, @Nullable StyleValue<?> value) {
     }
 
     /**
@@ -700,12 +700,14 @@ public final class StyleEngine {
      * @param ready     every declaration's slot, when they are all ready; else null
      * @param variables   each variable its rules define, as the winner writes it
      * @param userAgent   the ones the user-agent sheet's definition won: any theme beats it at the top
+     * @param important   the ones an {@code !important} definition won: it beats an inline one
+     * @param places      where in the cascade each variable's winner stands, for an inspector
      * @param themeRules  the theme's rules it was matched with, and {@code schemeRules} the scheme's; null for none
      */
     record Match(List<Matched> declarations, @Nullable List<StyleSlot<?>> ready,
                  @Nullable Map<String, Map<StyleProperty<?>, Matched>> highlights, boolean deferredHighlights,
-                 Map<String, VarText> variables, Set<String> userAgent,
-                 @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
+                 Map<String, VarText> variables, Set<String> userAgent, Set<String> important,
+                 Map<String, StyleSlot<Object>> places, @Nullable StyleSheet themeRules, @Nullable StyleSheet schemeRules) {
 
         /** Whether {@code theme}'s rules are the ones it was matched with. */
         boolean isFor(ResolvedTheme theme) {
@@ -757,7 +759,7 @@ public final class StyleEngine {
         long done = timed ? System.nanoTime() : 0L;
 
         StyleEnvironment had = style.resolvedEnvironment();
-        StyleEnvironment environment = environmentOf(above, own, parent == null, matched);
+        StyleEnvironment environment = environmentOf(above, own, parent == null, matched, style.inlineDefinitions());
         boolean moved = !environment.equals(had);
         if (moved) {
             style.setEnvironment(environment);
@@ -767,6 +769,7 @@ public final class StyleEngine {
         }
 
         if (match || resolve || moved && !matched.isReady()) apply(element, matched, environment);
+        if (match || resolve || moved) style.resolveInline(environment);
         if (timed) {
             matchNanos += done - began;
             applyNanos += System.nanoTime() - done;
@@ -794,21 +797,36 @@ public final class StyleEngine {
     }
 
     /**
-     * What an element has: what is {@code above} it, as its {@code own} theme leaves that, under what its rules define.
+     * What an element has: what is {@code above} it, as its {@code own} theme leaves that, under what its rules define,
+     * under what is defined {@code inline}.
      *
      * @param atTop whether it inherits from nothing, so its theme starts at it even when none is set there
      */
     private StyleEnvironment environmentOf(StyleEnvironment above, @Nullable ResolvedTheme own, boolean atTop,
-                                           Match match) {
+                                           Match match, @Nullable Map<String, VarText> inline) {
         StyleEnvironment from = own == null ? above : entered.computeIfAbsent(own, k -> new IdentityHashMap<>(2))
                 .computeIfAbsent(above, each -> each.enter(own));
-        if (match.variables().isEmpty()) return from;
         boolean starts = own != null || atTop;
+        // This element's alone, so nothing would find it again.
+        if (inline != null) return withInline(from, match, inline, starts, atTop);
+        if (match.variables().isEmpty()) return from;
         return (starts ? startings : environments).computeIfAbsent(match, k -> new IdentityHashMap<>(2))
                 .computeIfAbsent(from, each -> !starts ? each.with(match.variables())
                         // Below the top, a rule that chooses the element itself is nearer than its theme, whatever
                         // its sheet. At the top are the user-agent sheet's defaults, which any theme beats.
                         : each.atThemeRoot(match.variables(), atTop ? match.userAgent() : Collections.emptySet()));
+    }
+
+    private static StyleEnvironment withInline(StyleEnvironment from, Match match, Map<String, VarText> inline,
+                                               boolean starts, boolean atTop) {
+        Map<String, VarText> defined = new HashMap<>(match.variables());
+        Set<String> userAgent = atTop ? new HashSet<>(match.userAgent()) : Collections.emptySet();
+        for (Map.Entry<String, VarText> each : inline.entrySet()) {
+            if (match.important().contains(each.getKey())) continue;
+            defined.put(each.getKey(), each.getValue());
+            if (atTop) userAgent.remove(each.getKey());
+        }
+        return starts ? from.atThemeRoot(defined, userAgent) : from.with(defined);
     }
 
     /**
@@ -974,7 +992,8 @@ public final class StyleEngine {
             StyleEnvironment known = first.getStyle().resolvedEnvironment();
             if (known != null) return known;
             ResolvedTheme own = ownTheme(first);
-            return environmentOf(top, own, true, matchOf(first, own == null ? top.theme() : own));
+            return environmentOf(top, own, true, matchOf(first, own == null ? top.theme() : own),
+                    first.getStyle().inlineDefinitions());
         }
         return top;
     }
@@ -1293,14 +1312,17 @@ public final class StyleEngine {
             }
             if (variables == null) {
                 return new Match(declarations, ready, highlights, deferredHighlights, Collections.emptyMap(),
-                        Collections.emptySet(), theme.rules(), theme.schemeRules());
+                        Collections.emptySet(), Collections.emptySet(), Collections.emptyMap(), theme.rules(),
+                        theme.schemeRules());
             }
             Set<String> userAgent = new HashSet<>();
+            Set<String> important = new HashSet<>();
             for (Map.Entry<String, StyleSlot<Object>> each : variablePlaces.entrySet()) {
                 if (each.getValue().origin() == StyleOrigin.USER_AGENT) userAgent.add(each.getKey());
+                if (each.getValue().origin() == StyleOrigin.IMPORTANT) important.add(each.getKey());
             }
-            return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent, theme.rules(),
-                    theme.schemeRules());
+            return new Match(declarations, ready, highlights, deferredHighlights, variables, userAgent, important,
+                    variablePlaces, theme.rules(), theme.schemeRules());
         }
     }
 

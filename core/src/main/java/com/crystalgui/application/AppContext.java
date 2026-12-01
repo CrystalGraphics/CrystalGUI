@@ -64,6 +64,10 @@ public final class AppContext {
     @Nullable
     private final WorkspaceClient workspace;
 
+    /** The theme it is in now, or null for the player's. */
+    @Nullable
+    private volatile String theme;
+
     /** Its document's sequence, where its states are read; the calling thread until its document is made. */
     private volatile Executor sequence = Runnable::run;
     private final Map<StateKey<?>, Replica<?>> states = new ConcurrentHashMap<>();
@@ -75,6 +79,7 @@ public final class AppContext {
         this.storage = storage;
         this.cache = cache;
         this.workspace = workspace;
+        this.theme = kind.theme();
     }
 
     /**
@@ -212,6 +217,32 @@ public final class AppContext {
             Application application = runtime.applications().applicationOf(this);
             if (application != null) runtime.host().close(application);
         });
+    }
+
+    /**
+     * Puts this application in another theme while it runs: what it shows, its popups, and its windows' frames. Any thread.
+     *
+     * <pre>{@code
+     * dark.onPressed.connect(() -> app.setTheme("mymod:midnight"));
+     * reset.onPressed.connect(() -> app.setTheme(app.kind().theme()));    // the one it starts in
+     * follow.onPressed.connect(() -> app.setTheme(null));                 // the player's
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It is not kept: the next launch starts in {@link ApplicationKind#theme()}. To keep a player's choice, save it
+     *       and set it as the application is built.</li>
+     *   <li>A window with a theme of its own ({@code AppWindow.setTheme}) keeps it.</li>
+     * </ul>
+     */
+    public void setTheme(@Nullable String id) {
+        theme = id;
+        runtime.host().execute(() -> runtime.host().themed(this));
+    }
+
+    /** The theme this application is in, by id, or null for the player's: its kind's until {@link #setTheme}. Any thread. */
+    @Nullable
+    public String theme() {
+        return theme;
     }
 
     /**

@@ -722,8 +722,10 @@ public class Desktop extends UIElement implements DataProvider {
         if (open != null && open.state() != WindowState.DESTROYED && !open.isClosing()) return open;
         WindowFrame frame = new WindowFrame(kind.displayName());
         if (kind.icon() != null) frame.setIcon(kind.icon());
-        // ITS APPLICATION'S: the pin's slot on the bar, and its kind's size when nothing was recorded
+        // ITS APPLICATION'S: the pin's slot on the bar, and its kind's size when nothing was recorded. Its theme too, as
+        // its window takes this one's place.
         frame.setApplication(kind).markApplicationMain();
+        frame.setTheme(kind.theme());
         frame.content().addClass(LOADING_CLASS);
         UIElement own = kind.makeLoadingView();
         frame.content().append(own != null ? own : new LoadingMark(kind.icon(), kind.displayName()));

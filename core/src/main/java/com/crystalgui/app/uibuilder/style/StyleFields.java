@@ -510,6 +510,7 @@ public final class StyleFields implements Declarations {
         StyleProperty<?> styled = propertyOf(property);
         if (styled == null) return "";
         String text = node.getStyle().inlineText(styled);
+        if (text == null) text = node.getStyle().inlineDeferredText(styled);
         if (text != null) return CssValues.isOff(text) ? CssValues.bodyOf(text) : text;
         List<StyleSlot<?>> slots = node.getStyle().candidates.get(styled);
         if (slots == null) return "";

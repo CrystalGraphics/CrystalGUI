@@ -202,6 +202,19 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         return AppDocument.zoomOf(this) / appDocument.scale();
     }
 
+    /** The portal {@code frame} shows its content through, or null when that is in the frame's own document. */
+    @Nullable
+    static ClientPortal of(WindowFrame frame) {
+        for (UIElement each : frame.content().children()) {
+            if (each instanceof ClientPortal portal) return portal;
+        }
+        return null;
+    }
+
+    AppDocument appDocument() {
+        return appDocument;
+    }
+
     /** The client this shows. */
     public ClientRoot client() {
         return client;

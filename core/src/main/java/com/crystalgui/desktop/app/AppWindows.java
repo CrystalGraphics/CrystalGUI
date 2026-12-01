@@ -100,6 +100,7 @@ public final class AppWindows {
         if (document != null) {
             client = new ClientRoot();
             if (spec.content() != null) client.setContent(spec.content());
+            client.setTheme(spec.theme());
             document.addClient(client);
         }
         ClientRoot shown = client;
@@ -131,6 +132,10 @@ public final class AppWindows {
             frame.setApplication(kind);
             if (spec.main() || spec.owner() == null && !hasMain(desktop, kind)) frame.markApplicationMain();
         }
+        // THE FRAME IS THE SHELL'S, so it takes its theme itself: its own, else the application's.
+        if (spec.theme() != null) frame.setTheme(spec.theme());
+        else if (document != null) document.keepThemed(frame);
+        else frame.setTheme(desktop.applicationHost().themeFor(frame));
         if (spec.width() > 0 && spec.height() > 0) frame.resizeTo(spec.width(), spec.height());
         if (spec.placed()) frame.moveTo(spec.left(), spec.top());
         desktop.addWindow(frame, spec.takesFocus());

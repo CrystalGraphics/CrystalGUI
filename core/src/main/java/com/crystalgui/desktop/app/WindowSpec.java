@@ -47,6 +47,9 @@ public final class WindowSpec {
     /** A namespaced icon id, as the taskbar and the title bar show it. */
     @Nullable
     private String icon;
+    /** The window's own theme, by id, over the application's; null for the application's. */
+    @Nullable
+    private String theme;
     /** The name the window's place and size are remembered under. */
     @Nullable
     private String key;

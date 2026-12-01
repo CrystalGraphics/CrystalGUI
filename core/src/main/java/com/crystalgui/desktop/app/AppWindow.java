@@ -168,7 +168,7 @@ public final class AppWindow {
 
     private ClientRoot captionClient(UIElement content) {
         ClientRoot client = new ClientRoot();
-        client.asCaption();
+        client.asCaption(this.client);
         content.addClass(WindowFrame.ADOPTED_CHROME_CLASS);
         client.setContent(content);
         document.addClient(client);
@@ -188,6 +188,25 @@ public final class AppWindow {
         if (cw <= 0f || ch <= 0f || cw > outer.width() || ch > outer.height()) return outer;
         float side = (outer.width() - cw) / 2f;
         return new WindowBounds(outer.left() + side, outer.top() + (outer.height() - ch) - side, cw, ch);
+    }
+
+    /**
+     * Puts this window in a theme of its own, frame and content, whatever its application's is; null for the
+     * application's again. Any thread.
+     *
+     * <pre>{@code
+     * preview.setTheme("crystalgui:crystal-light");     // this window is light, the application's others are not
+     * }</pre>
+     */
+    public AppWindow setTheme(@Nullable String id) {
+        onShell(() -> {
+            // FROM THE FRAME: a handle out of AppWindows.all() or active() holds no document.
+            ClientPortal portal = ClientPortal.of(frame);
+            Desktop shell = desktop != null ? desktop : frame.desktop();
+            if (portal != null) portal.appDocument().themeWindow(frame, portal.client(), id);
+            else frame.setTheme(id != null || shell == null ? id : shell.applicationHost().themeFor(frame));
+        });
+        return this;
     }
 
     /** The title shown in the caption, the taskbar and the switcher. */

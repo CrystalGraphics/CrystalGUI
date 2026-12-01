@@ -119,6 +119,8 @@ public final class ApplicationKind {
     private final Object start;
     private final List<String> sheets;
     @Nullable
+    private final String theme;
+    @Nullable
     private final Opener opener;
     private final boolean offered;
     private final boolean requiresScripts;
@@ -155,6 +157,7 @@ public final class ApplicationKind {
         this.routes = b.routes;
         this.start = b.start;
         this.sheets = List.copyOf(b.sheets);
+        this.theme = b.theme;
         this.opener = b.opener;
         this.offered = b.offered;
         this.requiresScripts = b.requiresScripts;
@@ -340,6 +343,12 @@ public final class ApplicationKind {
     @Nullable
     public Object start() {
         return start;
+    }
+
+    /** The theme it starts in, or null for the player's. @see Builder#theme */
+    @Nullable
+    public String theme() {
+        return theme;
     }
 
     /** The sheets its documents install, in cascade order. @see Builder#sheet */
@@ -662,6 +671,8 @@ public final class ApplicationKind {
         private final Map<String, Integer> floors = new LinkedHashMap<>();
         private final List<String> sheets = new ArrayList<>();
         @Nullable
+        private String theme;
+        @Nullable
         private Opener opener;
         private boolean offered;
         private boolean requiresScripts;
@@ -794,6 +805,29 @@ public final class ApplicationKind {
          */
         public Builder menu(String menuType) {
             this.menu = menuType;
+            return this;
+        }
+
+        /**
+         * The theme it starts in, by id: everything it shows, its popups, and its windows' frames and title bars. Nothing
+         * else changes. Without one, it is in the player's theme.
+         *
+         * <pre>{@code
+         * ThemeRegistry.registerTheme("mymod:midnight");      // at client start: assets/mymod/ui/themes/midnight.css
+         * ApplicationKind.define("mymod:quests").theme("mymod:midnight").launch(QuestApp::new).build();
+         *
+         * app.setTheme("crystalgui:crystal-light");           // its AppContext, while it runs
+         * }</pre>
+         *
+         * <ul>
+         *   <li>Until a theme with that id is registered, it is in the player's.</li>
+         *   <li>A player who chose a high-contrast theme sees that one here too.</li>
+         *   <li>The taskbar, the launcher and notifications are the desktop's, and stay in the player's theme.</li>
+         *   <li>To theme one window or one element, use {@code WindowSpec.theme} or {@code UIElement.setTheme}.</li>
+         * </ul>
+         */
+        public Builder theme(String id) {
+            this.theme = id;
             return this;
         }
 

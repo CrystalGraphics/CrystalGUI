@@ -5,12 +5,15 @@ import com.crystalgui.ui.dom.UIElement;
 import javax.annotation.Nullable;
 
 import java.util.function.Consumer;
+import java.util.List;
+import java.util.Objects;
 
 import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.FaultReport;
 import com.crystalgui.application.Presentation;
 import com.crystalgui.core.window.WindowState;
 import com.crystalgui.desktop.window.LoadingMark;
+import com.crystalgui.desktop.window.WindowFrame;
 
 /** An application shown in its main window: the {@link Presentation#WINDOW} host. */
 final class WindowHost implements ApplicationFrame {
@@ -20,12 +23,16 @@ final class WindowHost implements ApplicationFrame {
     /** The loading view over its content, while one shows. */
     @Nullable
     private UIElement cover;
+    /** The theme its windows were last put in: one in another has a theme of its own, and keeps it. */
+    @Nullable
+    private String theme;
     /** Let go for another host: its destroy is not the application's quit. */
     private boolean released;
 
     WindowHost(AppWindow window, Runnable quit, Consumer<FaultReport> fault, Consumer<Boolean> visible) {
         this.window = window;
         this.fault = fault;
+        this.theme = window.frame().themeId();
         // MINIMISED OR PUT AWAY BY ITS X (hideOnClose) IS HIDDEN; restored is shown. Released, it is another host's.
         window.frame().onHidden.connect(() -> {
             if (!released) visible.accept(false);
@@ -79,6 +86,16 @@ final class WindowHost implements ApplicationFrame {
             if (cover.parent() != null) cover.parent().remove(cover);
             cover = null;
         }
+    }
+
+    @Override
+    public void setTheme(@Nullable String id) {
+        WindowFrame main = window.frame();
+        for (WindowFrame each : main.desktop() == null ? List.of(main)
+                : main.desktop().windowManager().registry().windows()) {
+            if (DesktopApplicationHost.mainOf(each) == main && Objects.equals(each.themeId(), theme)) each.setTheme(id);
+        }
+        theme = id;
     }
 
     @Override

@@ -520,7 +520,7 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     max-width: 100%;
     max-height: 100%;
     resize: both;
-    background: var(--failure-bg, #16171A66);
+    background: var(--window-glass-tint, #16171A66);
     --glass-fallback: var(--window-bg, #191A1C);
     color: var(--window-fg, #DFE1E5);
 }
@@ -550,12 +550,12 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
     align-items: center;
     flex-shrink: 0;
     padding-left: 10px;
-    background: var(--failure-title-bg, #FFFFFF1C);
+    background: var(--window-title-glass-tint, #FFFFFF1C);
     color: var(--window-title-active-fg, #DFE1E5);
 }
 
 .__window__.__active__ > .__title-bar__ {
-    background: var(--failure-title-bg, #FFFFFF1C);
+    background: var(--window-title-glass-tint, #FFFFFF1C);
     color: var(--window-title-active-fg, #DFE1E5);
 }
 
@@ -712,8 +712,8 @@ taskbar .__entry__::part(pre-icon).__tile-6__ { background: linear-gradient(135d
 }
 
 .__window__.__page-glass__ > .__title-bar__ {
-    background: linear-gradient(180deg, var(--failure-title-bg, #FFFFFF1C), var(--failure-title-bg, #FFFFFF1C));
-    background-color: var(--failure-bg, #16171A66);
+    background: linear-gradient(180deg, var(--window-title-glass-tint, #FFFFFF1C), var(--window-title-glass-tint, #FFFFFF1C));
+    background-color: var(--window-glass-tint, #16171A66);
 }
 
 /* Not the fill idiom: a networked window arrives unsized, and a zero basis would leave it a strip. */

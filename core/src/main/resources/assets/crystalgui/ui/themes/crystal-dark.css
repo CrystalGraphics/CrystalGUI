@@ -94,6 +94,8 @@ theme {
     --taskbar-tooltip-border: #0000001A;
     --taskbar-tooltip-fg: #1A1A1A;
     --taskbar-glass-tint: #20202013;
+    --window-glass-tint: #16171A66;
+    --window-title-glass-tint: #FFFFFF1C;
     --hidden-veil: #191A1C99;
     --hidden-veil-recessed: #13141699;
     --loading-wash: #0E0F1199;

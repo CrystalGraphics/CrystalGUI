@@ -2124,11 +2124,12 @@ com/crystalgui/app/uibuilder/inspect/MatchedRules
 com/crystalgui/app/uibuilder/inspect/MatchedRules$Declaration
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Lcom/crystalgui/style/StyleOrigin;Z)V
+  method public <init> (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/String;Lcom/crystalgui/style/StyleOrigin;Z)V
   method public origin ()Lcom/crystalgui/style/StyleOrigin;
   method public property ()Lcom/crystalgui/style/property/StyleProperty;
   method public value ()Ljava/lang/Object;
   method public won ()Z
+  method public written ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -3075,9 +3076,11 @@ com/crystalgui/application/AppContext
   method public runtime ()Lcom/crystalgui/application/ApplicationRuntime;
   method public service (Ljava/lang/Class;)Ljava/lang/Object;
   method public service (Ljava/lang/Class;Ljava/util/function/Supplier;)Ljava/lang/Object;
+  method public setTheme (Ljava/lang/String;)V
   method public state (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/state/Replica;
   method public state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/state/Replica;
   method public storage ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
+  method public theme ()Ljava/lang/String;
   method public,static of (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/application/AppContext;
 com/crystalgui/application/Application
   access public,abstract,interface
@@ -3105,6 +3108,7 @@ com/crystalgui/application/ApplicationDocument
 com/crystalgui/application/ApplicationFrame
   access public,abstract,interface
   extends java/lang/Object
+  method public setTheme (Ljava/lang/String;)V
   method public,abstract activate ()V
   method public,abstract close ()V
   method public,abstract hide ()V
@@ -3120,6 +3124,7 @@ com/crystalgui/application/ApplicationHost
   method public loading (Lcom/crystalgui/application/Application;Z)V
   method public menu (Lcom/crystalgui/application/Application;I)V
   method public post (Ljava/lang/Runnable;)V
+  method public themed (Lcom/crystalgui/application/AppContext;)V
   method public,abstract activate (Lcom/crystalgui/application/Application;)V
   method public,abstract close (Lcom/crystalgui/application/Application;)V
   method public,abstract couldntStart (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/application/Presentation;Lcom/crystalgui/application/FaultReport;)V
@@ -3174,6 +3179,7 @@ com/crystalgui/application/ApplicationKind
   method public sheets ()Ljava/util/List;
   method public start ()Ljava/lang/Object;
   method public states ()Ljava/util/List;
+  method public theme ()Ljava/lang/String;
   method public title ()Ljava/lang/String;
   method public toString ()Ljava/lang/String;
   method public window ()Lcom/crystalgui/application/ApplicationKind$Window;
@@ -3218,6 +3224,7 @@ com/crystalgui/application/ApplicationKind$Builder
   method public start (Ljava/lang/Object;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public state (Lcom/crystalgraphics/net/object/CgNetType;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public state (Lcom/crystalgui/application/state/StateKey;)Lcom/crystalgui/application/ApplicationKind$Builder;
+  method public theme (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public title (Ljava/lang/String;)Lcom/crystalgui/application/ApplicationKind$Builder;
   method public window (Ljava/util/function/Consumer;)Lcom/crystalgui/application/ApplicationKind$Builder;
 com/crystalgui/application/ApplicationKind$KindCommand
@@ -6028,6 +6035,7 @@ com/crystalgui/desktop/app/AppDocument
   method public fault (Ljava/lang/Throwable;)V
   method public hasClient ()Z
   method public hidePopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public keepThemed (Lcom/crystalgui/ui/dom/UIElement;)V
   method public name (Ljava/lang/String;)V
   method public openClient (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/ClientRoot;
   method public popups ()Lcom/crystalgui/desktop/app/PopupLayer;
@@ -6035,8 +6043,11 @@ com/crystalgui/desktop/app/AppDocument
   method public presentedFrames ()J
   method public removeClient (Lcom/crystalgui/desktop/app/ClientRoot;)V
   method public run (Ljava/lang/Runnable;)V
+  method public setTheme (Ljava/lang/String;)V
   method public showPopupsIn (Lcom/crystalgui/ui/dom/UIDocument;)V
+  method public stopTheming (Lcom/crystalgui/ui/dom/UIElement;)V
   method public suspend (Z)V
+  method public theme ()Ljava/lang/String;
   method public windowDeviceHeight ()F
   method public windowDeviceWidth ()F
   method public windowHeight ()F
@@ -6087,6 +6098,7 @@ com/crystalgui/desktop/app/AppWindow
   method public resizeTo (FF)Lcom/crystalgui/desktop/app/AppWindow;
   method public restore ()V
   method public setContent (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/desktop/app/AppWindow;
+  method public setTheme (Ljava/lang/String;)Lcom/crystalgui/desktop/app/AppWindow;
   method public state ()Lcom/crystalgui/core/window/WindowState;
   method public styleClass (Ljava/lang/String;Z)Lcom/crystalgui/desktop/app/AppWindow;
   method public title ()Ljava/lang/String;
@@ -6157,6 +6169,7 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public post (Ljava/lang/Runnable;)V
   method public present (Lcom/crystalgui/application/Application;Lcom/crystalgui/application/Presentation;)V
   method public reportFailure (Lcom/crystalgui/application/ApplicationKind;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+  method public themed (Lcom/crystalgui/application/AppContext;)V
   method public useDocuments (Lcom/crystalgui/desktop/app/AppDocuments;)V
   method public useScreens (Lcom/crystalgui/desktop/app/DesktopApplicationHost$Screens;)V
   method public,static frameOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationFrame;
@@ -6220,6 +6233,8 @@ com/crystalgui/desktop/app/WindowSpec
   method public size (FF)Lcom/crystalgui/desktop/app/WindowSpec;
   method public styled (Ljava/lang/String;)Lcom/crystalgui/desktop/app/WindowSpec;
   method public takesFocus ()Z
+  method public theme ()Ljava/lang/String;
+  method public theme (Ljava/lang/String;)Lcom/crystalgui/desktop/app/WindowSpec;
   method public title ()Ljava/lang/String;
   method public titleShown ()Z
   method public titleShown (Z)Lcom/crystalgui/desktop/app/WindowSpec;
@@ -9783,6 +9798,7 @@ com/crystalgui/style/ElementStyle
   method public <init> (Lcom/crystalgui/style/Styleable;)V
   method public candidateAt (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/StyleOrigin;)Lcom/crystalgui/style/property/StyleSlot;
   method public clearCandidates ()V
+  method public clearInline ()V
   method public clearInlineTexts ()V
   method public computeCandidate (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/Object;
   method public computeCandidateSlot (Lcom/crystalgui/style/property/StyleProperty;)Lcom/crystalgui/style/property/StyleSlot;
@@ -9797,18 +9813,23 @@ com/crystalgui/style/ElementStyle
   method public getLayoutGroup ()Lcom/crystalgui/style/LayoutGroup;
   method public getSettled (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/Object;
   method public getTaffyBridge ()Lcom/crystalgui/style/TaffyBridge;
+  method public inlineDeferredProperties ()Ljava/util/Set;
+  method public inlineDeferredText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineTextProperties ()Ljava/util/List;
+  method public inlineVariables ()Ljava/util/Map;
   method public layout (Ljava/util/function/Consumer;)Lcom/crystalgui/style/ElementStyle;
   method public markTaffyStyleDirty ()V
   method public moveInlineAsDefault ()V
   method public putCandidate (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/StyleSlot;)V
   method public putCandidates (Ljava/util/List;)V
+  method public putInlineDeferred (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/variable/DeferredValue;Ljava/lang/String;)V
   method public removeCandidates (Lcom/crystalgui/style/property/StyleProperty;Ljava/util/function/Predicate;)V
   method public removeCandidates (Ljava/util/function/Predicate;)V
   method public replaceCandidates (Ljava/util/function/Predicate;Ljava/util/List;)V
   method public replaceOrPutCandidate (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/property/StyleSlot;)V
   method public setInlineText (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/String;)V
+  method public setInlineVariable (Ljava/lang/String;Ljava/lang/String;)V
   method public startAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
   method public tickAnimationSlot (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;I)V
 com/crystalgui/style/GeneralGroup
@@ -10211,6 +10232,32 @@ com/crystalgui/style/StyleGroup
   method public,static importantPipeline (Lcom/crystalgui/style/StyleGroup;Ljava/util/function/Consumer;)Lcom/crystalgui/style/StyleGroup;
   method public,static inlinePipeline (Lcom/crystalgui/style/StyleGroup;Ljava/util/function/Consumer;)Lcom/crystalgui/style/StyleGroup;
   method public,static pipeline (Lcom/crystalgui/style/StyleOrigin;Lcom/crystalgui/style/StyleGroup;Ljava/util/function/Consumer;)Lcom/crystalgui/style/StyleGroup;
+com/crystalgui/style/StyleInspection
+  access public,final
+  extends java/lang/Object
+  method public,static variables (Lcom/crystalgui/style/Styleable;)Ljava/util/List;
+  method public,static written (Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleSlot;)Ljava/lang/String;
+com/crystalgui/style/StyleInspection$Source
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final INLINE Lcom/crystalgui/style/StyleInspection$Source;
+  field public,static,final NOWHERE Lcom/crystalgui/style/StyleInspection$Source;
+  field public,static,final RULE Lcom/crystalgui/style/StyleInspection$Source;
+  field public,static,final THEME Lcom/crystalgui/style/StyleInspection$Source;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/StyleInspection$Source;
+  method public,static values ()[Lcom/crystalgui/style/StyleInspection$Source;
+com/crystalgui/style/StyleInspection$Variable
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/style/StyleInspection$Source;Lcom/crystalgui/style/Styleable;Lcom/crystalgui/style/property/StyleSlot;)V
+  method public element ()Lcom/crystalgui/style/Styleable;
+  method public name ()Ljava/lang/String;
+  method public place ()Lcom/crystalgui/style/property/StyleSlot;
+  method public source ()Lcom/crystalgui/style/StyleInspection$Source;
+  method public value ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/StyleOrigin
   access public,final,enum
   extends java/lang/Enum
@@ -11900,9 +11947,11 @@ com/crystalgui/style/variable/DeferredValue
   access public,abstract
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Ljava/lang/Object;
+  method public,abstract names ()Ljava/util/List;
   method public,abstract reportInvalid (Lcom/crystalgui/style/variable/StyleEnvironment;)V
   method public,abstract resolve (Lcom/crystalgui/style/variable/StyleEnvironment;)Lcom/crystalgui/style/property/StyleValue;
   method public,static expand (Lcom/crystalgui/style/property/Shorthand;Lcom/crystalgui/style/variable/VarText;ZLcom/crystalgui/style/sheet/SourcePlace;)Ljava/util/List;
+  method public,static inline (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/String;)Lcom/crystalgui/style/variable/DeferredValue;
   method public,static of (Lcom/crystalgui/style/property/StyleProperty;Lcom/crystalgui/style/variable/VarText;Lcom/crystalgui/style/sheet/SourcePlace;)Lcom/crystalgui/style/variable/DeferredValue;
 com/crystalgui/style/variable/StyleEnvironment
   access public,final
@@ -14590,6 +14639,7 @@ com/crystalgui/ui/dom/UIElement
   method public setRetainsFocus (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public setScrollExempt (Z)Lcom/crystalgui/ui/dom/UIElement;
   method public setTheme (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public setVariable (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public style (Ljava/util/function/Consumer;)Lcom/crystalgui/ui/dom/UIElement;
   method public textInputArea ()[F
   method public toString ()Ljava/lang/String;
@@ -14652,9 +14702,11 @@ com/crystalgui/ui/dom/UIElement
   method public,final styleEngine ()Lcom/crystalgui/style/StyleEngine;
   method public,final swapPrefixedClass (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final tagName ()Ljava/lang/String;
+  method public,final theme ()Lcom/crystalgui/style/theme/ResolvedTheme;
   method public,final themeId ()Ljava/lang/String;
   method public,final toLocal (FF)Lorg/joml/Vector2f;
   method public,final typeKeys ()Ljava/util/Collection;
+  method public,final variable (Ljava/lang/String;)Ljava/lang/String;
   method public,static sourceOf (Lcom/crystalgui/core/command/CommandContext;)Lcom/crystalgui/ui/dom/UIElement;
   method public,static sourceOf (Lcom/crystalgui/core/data/DataContext;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/ui/dom/UIElementRegistry

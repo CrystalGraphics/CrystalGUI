@@ -6,6 +6,7 @@ import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.State;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.style.Styleable;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.ui.dom.Attribute;
@@ -756,9 +757,29 @@ public class Tooltip extends UIElement {
     }
 
     private void joinDocumentOf(UIElement anchor) {
-        if (parent() != null) return;
         UIDocument host = anchor.document();
-        if (host != null) host.append(this);
+        if (parent() == null && host != null) host.append(this);
+        takeThemeOf(anchor);
+    }
+
+    /** The theme taken from an anchor; empty for none. Another one here was set on the tooltip itself, and stays. */
+    private String takenTheme = "";
+
+    /**
+     * Takes the theme {@code anchor} is in, as nothing else gives it to a tooltip: its parent is the document.
+     *
+     * <p>Not the document's own, which it has already. Set here as well, that theme would start again at the tooltip, and
+     * its values would replace the ones an app's {@code :root} gives the same names.</p>
+     */
+    private void takeThemeOf(UIElement anchor) {
+        if (!get(Attribute.THEME).equals(takenTheme)) return;
+        UIDocument host = anchor.document();
+        String found = null;
+        for (Styleable at = anchor; at != null && at != host && found == null; at = at.inheritsFrom()) {
+            found = at.themeId();
+        }
+        takenTheme = found == null ? "" : found;
+        setTheme(found);
     }
 
     /**
