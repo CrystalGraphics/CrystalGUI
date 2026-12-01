@@ -6,6 +6,7 @@
 *.[jJ][pP][gG]          binary
 *.[jJ][pP][eE][gG]      binary
 *.[gG][iI][fF]          binary
+*.[wW][eE][bB][pP]      binary
 *.[tT][iI][fF]          binary
 *.[tT][iI][fF][fF]      binary
 *.[iI][cC][oO]          binary
@@ -32,6 +33,7 @@
 *.[dD][lL][lL]          binary
 *.[dD][yY][lL][iI][bB]  binary
 *.[pP][sS][dD]          binary
+*.[dD][aA][tT]          binary
 *.[tT][tT][fF]          binary
 *.[oO][tT][fF]          binary
 
