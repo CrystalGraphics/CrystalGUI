@@ -27,12 +27,19 @@ Three tiers of tokens (Material 3's ref/sys/comp, by their names):
 
 Every colour in an engine sheet is spelled `var(--token, #fallback)` — the fallback is the
 themeless resting value, so `StyleSheet.DEFAULT` alone still renders a complete, functional UI.
-A theme switch publishes the next `StyleContext` generation (`UiThemeManager.apply`): the resolved
-tokens, the theme's and the scheme's rules, and — built once on first use and shared by every document —
-each sheet that names a `var()` bound to those tokens. Nothing is rewritten in place. A document adopts the
-generation at its next frame (`StyleEngine.calculateStyle`), so a document is never half one theme.
-`StyleSheet.DEFAULT` and every registry sheet stay the unthemed text; read one outside a document's engine and you
-see the fallbacks, so resolve it with `StyleContext.current().resolve(sheet)`.
+**Every element is in one theme**: the nearest one set on it or above it, else the player's. Two elements in one
+document can be in different themes.
+
+- **`ThemeSet`** is one immutable generation: every registered theme, and what the player chose. `UiThemeManager`
+  publishes the next one when any of that changes, and each document adopts it at its next frame
+  (`StyleEngine.calculateStyle`), so a document is never half one generation.
+- **`ResolvedTheme`** is one theme with its editor scheme, its variables worked out. It is built once and shared by every
+  document, and a generation that doesn't change it keeps the same instance.
+- **A theme switch matches no rule.** It resolves values again, from the elements where the theme starts. Elements only
+  match again when the new theme, or its editor scheme, has different rules of its own (depth 2 below). `ThemeSet.THEME`
+  and `ThemeSet.SCHEME` are the stack's slots for those rules.
+- `StyleSheet.DEFAULT` and every registry sheet hold `var()` as written. `DeferredValue.compute()`, for a caller with no
+  element, uses the fallbacks. What an element really has is `element.variable(name)` and `element.theme()`.
 
 ## 2. How a theme reaches a widget — three depths
 
@@ -85,10 +92,37 @@ has it from its first frame (`UiThemeManager.followPreferences`), with no workbe
 
 | | What shows |
 |---|---|
-| The player chose nothing | Crystal Dark and Islands Dark, or what `setTheme` put in force |
+| The player chose nothing | Crystal Dark and Islands Dark |
 | They chose a theme that is not registered yet | as if they chose nothing, until it is registered |
 | They choose a theme | that one: `Preferences.update(p -> p.with(Preferences.THEME, id))`, kept |
-| A mod calls `UiThemeManager.setTheme(id)` | that one, in every application, until the player chooses another. Not kept |
+
+Only the player changes the theme of the whole game. A mod themes what is its own:
+
+### A theme for an application, a window or an element
+
+| What | How | What it reaches |
+|---|---|---|
+| An application | `ApplicationKind.define(id).theme("mymod:midnight")` is where it starts; `AppContext.setTheme(id)` changes it, from any thread | its content, frames and title bars, and its menus, dialogs and tooltips |
+| One window | `WindowSpec.theme(id)`, or `AppWindow.setTheme(id)` | its frame and content, over the application's |
+| An element | `UIElement.setTheme(id)`, or `Attribute.THEME` | it and everything inside it. Saved and sent with the element |
+
+```java
+ApplicationKind.define("mymod:quests").theme("mymod:midnight")      // ...then the rest of the builder
+
+board.setTheme("crystalgui:crystal-light");                        // an element, whatever its application has
+board.setTheme(null);                                              // back to the theme around it
+```
+
+- `null` puts each back to what it would otherwise have: a window follows its application's current theme, and an
+  application the player's.
+- **An id that isn't registered yet counts as no theme**, until it is. No theme file has to load on a dedicated server.
+- **A player who chose a high-contrast theme sees it everywhere**, and the player's own values apply in every theme.
+- A CSS variable set above a themed element keeps its value inside, unless the theme has that variable.
+- A tooltip has its anchor's theme. An application's loading window has its kind's. The failure window, the taskbar, the
+  launcher and notifications are the player's.
+- Painting code that chooses by theme reads the element's own, never the player's:
+  `FileIconTheme.Variant.in(getStyle().environment().theme())`. `UIElement.onThemeLightChanged()` says when it went from
+  light to dark or back.
 
 ### Editing one while the game runs
 
@@ -115,6 +149,9 @@ theme may define none of them. Both directions are build-enforced; the split is 
   for a full release cycle before the old name dies.
 - **No `!important`, no `asset()`, no bare hex** in the engine's `ua/` parts — a hex may appear
   only as a `var()` fallback. `StyleGovernanceTest` enforces all of it.
+- **A window's glass has its own tints**, `--window-glass-tint` and `--window-title-glass-tint`, and the failure window has
+  its own (`--failure-*`). A light theme's window tint has to be strong enough for its dark title to read over a black
+  backdrop: 4.5:1 for text, 3:1 for icons.
 - **The user-agent sheet is several files, one sheet** (`StyleSheetRegistry.DEFAULT_SHEET_PARTS`).
   Order across the parts matters as much as order within one.
 

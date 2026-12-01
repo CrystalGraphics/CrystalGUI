@@ -7,7 +7,6 @@ import com.crystalgui.style.sheet.SourcePlace;
 import com.crystalgui.style.sheet.StyleRule;
 import org.junit.Test;
 
-import java.util.List;
 
 import static org.junit.Assert.*;
 

@@ -70,7 +70,8 @@ A rule stated in `AGENTS.md` or a package guide is not repeated here.
 | **A remap test's fixture uses inheritance**, not composition | a delegating fixture never exercises the hierarchy walk |
 | **A prototype's members are non-enumerable**: `ScriptableObject.getAllIds()`, not `getIds()` | the inherited half of a member list vanishes |
 | **`core/`'s language SPI names no language's facts**: `CompletionItem.builderFrom(symbol).inheritedFromObject(…)`; every `SymbolInfo.with*` carries every field | an order-sensitive wither drops a field for the second engine |
-| **`icon()` keeps the icon's name; its file is chosen as it draws** (`CgUiImage.Icon.path()`) | a theme swap changes no icon |
+| **`icon()` keeps the icon's name; its file is chosen as it draws, for the element's own theme** (`CgUiImage.Icon.path(Variant)`, `FileIconTheme.Variant.in(theme)`) | a theme swap changes no icon, or a light app draws the player's dark ones |
+| **A shipped variable's default goes on `:root`, never `*`** (`StyleGovernanceTest`) | every element defines it again, and nothing above can override it |
 | A widget's cascade identity is its **tag**, never its Java supertype | `button {}` does not match `dropdown` |
 | `TransitionEngine` advances on `System.nanoTime()`, ignoring the delta | assert inputs (resting value, state class, ANIMATION candidate), not intermediate values |
 | `requestFocus` rings; pointer focus uses `requestPointerFocus` | every click outlines the widget |

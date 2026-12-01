@@ -5,7 +5,7 @@
 ## Stack 2: Style — the cascade
 
 > **Full reference: `docs/CGUI_STYLE_RENDER_PIPELINE.md`.** This is the map, not the territory.
-> 86 files — the largest stack in the engine.
+> It's the largest stack in the engine.
 
 ### Origins
 
@@ -21,7 +21,7 @@ IMPORTANT(4) < ANIMATION(5)`. Two are easy to get backwards and both are deliber
 
 ```
 candidates: Map<StyleProperty, List<StyleSlot>>   // every value ever set, at any origin
-    ↓ computeCandidateSlot  (origin → specificity → source order)
+    ↓ computeCandidateSlot  (origin → specificity → scope proximity → source order)
 computedSlots  — the DISPLAYED winner, INCLUDING any ANIMATION candidate  → getComputed()
 realSlots      — the REAL winner, IGNORING ANIMATION  → what we're settling toward
 ```
@@ -31,9 +31,10 @@ compared against the *displayed* value, an in-flight transition would always loo
 its own last tick), silently defeating both mid-flight retargeting and cleanup. So the diff runs
 against `realSlots`.
 
-`StyleSlot<T>` is `record(property, origin, specificity, sourceOrder, value)` with full CSS-cascade
-`compareTo`. `replaceOrPutCandidate` **no-ops when the pushed value is unchanged** — which is what
-makes widget-driven geometry feedback loops settle instead of oscillating.
+`StyleSlot<T>` is `record(property, origin, specificity, proximity, sourceOrder, value, unset)` with full CSS-cascade
+`compareTo`. **An `unset` slot can win**, and then the property takes its inherited or initial value: what a `var()` that
+comes to nothing makes. Never read a null value as *no candidate*. `replaceOrPutCandidate` **no-ops when the pushed
+value is unchanged** — which is what makes widget-driven geometry feedback loops settle instead of oscillating.
 
 ### Writing styles — the origin pipelines
 
@@ -229,20 +230,51 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`.
 - `StyleSheet.parse(String)` — inline CSS text.
 - `StyleSheetRegistry.of("crystalgui:ore")` — loads `assets/{ns}/ui/styles/{path}.css`, lazily parsed
   and `ConcurrentHashMap`-cached, so repeated calls return the same instance.
-- `DeclarationParser` — declaration-level parsing including `var(--x)` custom-property substitution.
+- `DeclarationParser` — one declaration. One naming a `var()` is a `DeferredValue`, and is substituted for each
+  element, never in the sheet's text.
+- `sheet/syntax/` — `CssTokenizer` and `CssSyntax`. Read CSS through them, never with a `split` or a regex: a comment,
+  a string or a nested block breaks those.
 - `StyleSheet.DEFAULT` — the user-agent sheet (see the headless trap above). **Not applied
-  automatically** — `window.getStyleEngine().addStylesheet(StyleSheet.DEFAULT)` is a real call a caller
-  has to make. A test that asserts on `default.css` behaviour without it silently exercises no CSS and
-  passes for the wrong reason.
+  automatically**: a host calls `UiThemeManager.getInstance().installInto(document.styles())`, which adds it with the
+  theme slots. A test that only needs the sheet calls `document.styles().addStylesheet(StyleSheet.DEFAULT)`. One that
+  asserts on `default.css` behaviour without it silently exercises no CSS and passes for the wrong reason.
 
 ### `StyleEngine` — the per-window driver
 
 A flat ordered sheet list (`addStylesheet`/`removeStylesheet`/`getSheets` — there is **no**
-`clearStylesheets`), a dirty-match set, and `calculateStyle(delta)` which re-matches, cascades, and
-ticks transitions.
+`clearStylesheets`), and `calculateStyle(delta)`, which restyles what is marked, parents first, then ticks transitions.
+
+**Each element is restyled in three steps: match, inherit, resolve** (`CGUI_STYLE_RENDER_PIPELINE.md` §1 has the table).
+Ask for the cheapest that covers the change:
+
+| What changed | Call |
+|---|---|
+| a class, an id, a state, a sheet, or it joined the tree | `markDirty`: matches |
+| its theme | `onThemeSet`, which `setTheme` calls; below it, only what needs it |
+| an inline variable, or what it inherits from | `markUnresolved`: no matching |
+| its font size, with `em` in use | `markFontRelative` |
+
+- **`Match` depends only on selectors and the theme's own rules.** Put no value in it that a theme, a variable or a font
+  size decides: elements share it, and it's kept when those change.
+- **An environment that comes out equal keeps its old instance** (`restyle`). Resolved values are looked up by that
+  instance, so a new equal one could resolve them again for nothing.
+- **Workers only match, and parse values ahead with the top element's variables** (`prematch`). They write to no element.
+  Each element's environment and values are worked out and applied on the document's thread.
 
 > Sheet order is registration order, and re-adding a sheet **appends** it — i.e. at the *highest*
 > priority. This matters for any runtime theme switch.
+
+### Variables and themes
+
+`style/variable/` and `style/theme/`. An element's `StyleEnvironment` is its theme's `VariableTable`, shared by everything
+in that theme, under the few variables that rules or inline styles defined.
+
+- **Read `environment().theme()` on the element**, never `ThemeSet.current().player()`, for anything it draws.
+- A theme starts at `setTheme`, or at the top of the document. `enter` drops the inherited values of names the theme
+  defines. `atThemeRoot` works out the theme's own definitions again when a rule there changes a name they use.
+- `ThemeSet` generations share their `built` map, so a theme nothing changed is the same `ResolvedTheme`, and `==` says
+  whether it moved. Making an equal copy would resolve every document again.
+- The fallback of every `var()` in the shipped sheets is the look with no theme at all.
 
 ### Transitions
 
