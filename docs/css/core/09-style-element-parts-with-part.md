@@ -1,47 +1,125 @@
 ---
 title: Use ::part() to style the parts of an element, such as a slider's handle
-description: Learn how to find and style the smaller elements that checkboxes, sliders and buttons are made from.
+description: Learn what parts, light trees and shadow trees are, then find and style the parts of checkboxes, sliders and buttons.
 sidebar_position: 9
 kind: lesson
 ---
 
 # Use ::part() to style the parts of an element, such as a slider's handle
 
-Look at the checkbox on your quest board. Its words match the board, but its square still has CrystalGUI's colours. If
-you gave the checkbox a background, it would go behind the words too. You need to change **only the square**.
+Here's how you'd make the small quest panel from [Introduction to CSS](../introduction/1-introduction-to-css.md):
 
-The square is a **part** of the checkbox. **A part is one of the smaller elements that CrystalGUI makes an element
-from.** The handle of a slider is a part, and so is the word on a button. Ordinary rules can't choose parts, but you can
-choose them by name with **`::part()`**.
+```java
+UIText title = new UIText("Feed the wolves");        // a piece of text
+Button accept = new Button("Accept");                // a button
 
-In this lesson, you'll use it to give the checkbox its own square. You'll also add a slider with a gold handle, and make
-the words on your buttons move when players press them.
+UIElement panel = new UIElement();                   // an empty panel
+panel.append(title, accept);                         // put the text and the button inside it
+```
+
+This was your very first rule:
+
+```css
+text {
+    color: gold;
+}
+```
+
+It says ***"Find all the text, and make it gold."*** *Feed the wolves* turns gold. But the word *Accept* doesn't, even
+though it's text too. **So why does the rule miss it?**
+
+Look at the Java again. You made *Feed the wolves* yourself, with `new UIText(...)`. But for *Accept*, you only gave the
+button a word:
+
+```java
+Button accept = new Button("Accept");
+```
+
+**The button then made its own `UIText` to show that word.** So players see two pieces of text, but you only made one of
+them. Your rule finds the text you made. It doesn't find the text that the button made for itself.
+
+The word *Accept* is one of the button's **parts**. **Parts are the smaller elements that an element is made from.** A
+checkbox has parts too: the square that players tick, and the words beside it.
+
+To style a part, you need a kind of selector you haven't used yet, called **`::part()`**. **In this lesson, you'll learn
+how it works, then use it on your quest board.** You'll change the checkbox's square, add a slider with a gold handle,
+and make the word on a button move when players press it.
 
 **Get ready to:**
 
-- style one part of an element, without changing the rest
-- find the name of any part
+- turn the word *Accept* gold, and find out why your first rule couldn't
+- find the name of any part, so you can style it
 - change a part when players point at its element, press it or tick it
-- choose which elements' parts you change
+- choose exactly which elements' parts you change
 
-## What a part is
+We'll start with the word *Accept*. You don't need to copy any code until step 1, where you'll go back to your quest
+board.
 
-This line in `QuestBoard.java` makes your checkbox:
+## Parts: the elements you didn't make
+
+Suppose the builder brings a wardrobe into the house. It's one piece of furniture, but it has doors and handles. **The
+builder didn't make those.** They came with the wardrobe. Now your list says:
+
+> - Paint **every door** white.
+
+You mean the doors that the builder put into the house, so those are the ones the decorator paints. They leave the
+wardrobe's doors alone. To change those, your list has to mention the wardrobe too:
+
+> - Paint **the wardrobe's doors** gold.
+
+Your button is like the wardrobe. You put the button in the panel, and its word came with it. A rule for `text` is like
+*every door*, so it leaves the word alone. To change the word, your rule has to say **which element** it belongs to, and
+**which part** of that element it is.
+
+### Turn the word Accept gold
+
+You know which element it is: the button. But which part? **Each part you can style has a name.** Here's a shorter
+version of the Java inside `Button` that makes the word and names it:
 
 ```java
-Checkbox hide = new Checkbox("Hide accepted quests");
+UIText label = new UIText("Accept");        // makes the word
+label.set(Attribute.PART, "label");         // gives it the part name "label"
 ```
 
-Your Java only makes one element. But on the screen, you can see a square **and** some words. `Checkbox` makes both of
-them for you, and keeps them inside the checkbox. They're its parts, and each one has a name:
+You use `addClass(...)` to give an element a class. In the same way, `Button` uses `set(Attribute.PART, ...)` to give
+the word a **part name**. Its name is `label`, so now you have both halves:
 
-```text
-checkbox          the element your Java makes
-├─ mark           the square that players tick
-└─ label          Hide accepted quests
+```css
+button::part(label) {
+    color: gold;
+}
 ```
 
-Here's a rule that changes only the square. You don't need to add it to your board:
+| In the rule | What it chooses |
+|---|---|
+| `button` | the **element**: every button |
+| `::part(label)` | the **part** of it called `label`. Write two colons, then `part`, then the part's name in brackets |
+
+There are no spaces in `button::part(label)`. The rule says ***"Find every button, and make its label gold."*** **Now
+the word *Accept* turns gold.**
+
+Here are both of your rules, beside the decorator's list:
+
+| On the decorator's list | In CSS | What it chooses |
+|---|---|---|
+| every door | `text` | the text you made, *Feed the wolves* |
+| the wardrobe's doors | `button::part(label)` | the word that the button made, *Accept* |
+
+A rule that doesn't use `::part()`, like the first one, is an **ordinary rule**. **Ordinary rules can't choose parts.**
+
+### Other elements have parts too
+
+A checkbox makes its square in the same way. Here's how CrystalGUI's `Checkbox` does it, with the rest of its code left
+out. This time, the name is in a constant called `MARK_PART`:
+
+```java
+public static final String MARK_PART = "mark";        // the name
+
+UIElement mark = new UIElement();                     // makes the square
+mark.set(Attribute.PART, MARK_PART);                  // gives it that name
+```
+
+**What would you write before the `{` to choose the square?** Decide, then compare it with this rule:
 
 ```css
 checkbox::part(mark) {
@@ -49,40 +127,262 @@ checkbox::part(mark) {
 }
 ```
 
-It has two colons, then `part`, with the part's name in brackets. **`checkbox` chooses the element, and `::part(mark)`
-chooses a part of it.** So the rule says ***"Find every checkbox, and make the corners of its mark completely round."***
-That turns the square into a circle.
+This says ***"Find every checkbox, and make the corners of its mark completely round."*** The square becomes a circle,
+and the words stay the same. Some other elements have parts too, but not all of them do:
 
-### Why ordinary rules can't choose a part
+| In Java | What you see | The names of its parts |
+|---|---|---|
+| `new Button("Accept")` | a button with a word on it | `label` is the word |
+| `new Checkbox("Hide accepted quests")` | a square with words beside it | `mark` is the square, and `label` is the words |
+| `new ProgressBar()` | a bar that fills up | `fill` is the coloured bar that shows how much is done |
+| `new UIText("Feed the wolves")` | a piece of text | it doesn't have any |
+| `new UIElement()` | nothing, until CSS gives it a background or a border | it doesn't have any |
 
-Think of the house again. This time, the builder brings in a wardrobe. It comes from the shop already made, with its own
-doors and handles. Now suppose your list says:
+- **You don't choose a part's name.** It comes from the Java class that makes the part. In [step
+  5](#5-find-the-names-of-its-parts), you'll find the names of a slider's parts yourself.
+- **The names have to match exactly**, including capital letters. `::part(Mark)` doesn't find `"mark"`.
+- **Different elements can use the same name.** The words on a button and beside a checkbox are both called `label`.
+  `button::part(label)` only chooses the words on buttons.
+- **A part name isn't a class or an id.** `.mark` and `#mark` don't choose the square.
+- **If a part doesn't have a name, `::part()` can't choose it.**
 
-> - Paint **every door** white.
+You can style parts now, but there's still one question left. The word *Accept* is a `UIText`, and so is *Feed the
+wolves*. **So how can CSS tell them apart?** It doesn't know who made each one. It only looks at which **tree** they're
+in.
 
-You mean the doors that the builder put into the house, so the decorator paints those. **They leave the wardrobe's doors
-alone**, because they're part of the wardrobe. If you want to change those, your list has to mention the wardrobe too:
+## The light tree and the shadow tree
 
-> - Paint **the wardrobe's doors** gold.
+The maps in these lessons show which elements are inside which. A map like that is called a **tree**, because it divides
+into branches. **An element can keep other elements in two separate trees:**
 
-A checkbox is like the wardrobe. Your Java brings it in already made, with a square and some words. An ordinary rule
-such as `.options text` is like *every door*. It doesn't choose the checkbox's words, because they're part of the
-checkbox. `checkbox::part(label)` is like *the wardrobe's doors*, so it does.
+- **Its light tree** holds the elements that you put inside it with `append(...)`.
+- **Its shadow tree** holds the elements that it's made from, such as its parts.
 
-**This protects the elements you use.** Otherwise, a rule for the text in a panel would also change the words on its
-buttons. You'd have to undo that for every button.
+Think of a bedroom and its wardrobe. The bed and the wardrobe are **in** the bedroom, because the builder put them
+there. That's like the light tree. The wardrobe's doors are part **of** the wardrobe, because it came with them. That's
+like the shadow tree.
 
-### Parts still inherit
+The names don't mean that one is bright and the other is dark. **Players see the elements in both trees.** The
+difference is that ordinary rules can find elements in a light tree, but they can't look inside a shadow tree.
 
-Ordinary rules can't choose a part, but **a part can still inherit from its element**. You've already seen this. The
-word *Accept* is a part of its button, and it gets its dark brown from your `button` rule. So you only need `::part()`
-for some changes, and you'll see which ones in step 8.
+### The light tree: what you put inside an element
 
-### What CSS calls it
+You already use light trees. Each time your Java puts one element inside another, `append(...)` adds it to a **light
+tree**:
 
-`::part()` is a **pseudo-element**. An element's parts are kept in its **shadow tree**, which ordinary rules can't look
-inside. You might see those names in other guides and tools, or in CrystalGUI's Java classes. In these pages, we talk
-about an element's **parts**.
+```java
+UIElement panel = new UIElement();
+panel.addClass("panel");
+
+panel.append(title, accept);        // puts both of them in the panel's light tree
+```
+
+`append(...)` is used on `panel`, so the title and the button go into the **panel's** light tree:
+
+```text
+panel
+└─ its light tree
+   ├─ title         Feed the wolves
+   └─ accept        the button
+```
+
+A space means *anywhere inside*, and `>` means *directly inside*. **Both of them look through light trees**, so this
+rule finds the title:
+
+```css
+.panel text {
+    color: gold;
+}
+```
+
+It says ***"Find all the text anywhere inside a panel, and make it gold."*** It looks in the panel's light tree, then in
+the light tree of each element there, and so on. *Feed the wolves* turns gold. The word *Accept* doesn't, because it
+isn't in the panel's light tree or the button's.
+
+- **Every space and `>` you've used in these lessons looked through light trees.** Your app's page has a light tree too,
+  and that's how a selector with only one name, such as `text`, finds its elements.
+- **In Java, `children()` gives you the elements directly inside a light tree.** Here, `panel.children()` gives you the
+  title and the button.
+
+### The shadow tree: what an element is made from
+
+So where's the word *Accept*? You've already seen how `Button` makes it and names it. The first and last lines here are
+new, and they say where it goes:
+
+```java
+ShadowRoot shadow = attachShadow();        // gives the button a shadow tree
+
+UIText label = new UIText("Accept");       // makes the word
+label.set(Attribute.PART, "label");        // gives it the part name "label"
+
+shadow.append(label);                      // puts it in the shadow tree
+```
+
+- **`attachShadow()`** gives the button its own **shadow tree**. The **shadow root** it returns is the top of that tree.
+  In Java, that's a `ShadowRoot`.
+- **`shadow.append(label)`** puts the word in the shadow tree. **Look at what comes before `.append(...)`.** It's
+  `shadow`, the shadow root, not the button. That's the only difference from `panel.append(title, accept)`.
+
+Here's the map again, with the button's shadow tree:
+
+```text
+panel
+└─ its light tree
+   ├─ title               Feed the wolves
+   └─ accept              the button
+      └─ its shadow tree
+         └─ label         the word Accept
+```
+
+An ordinary rule can find the button, because it's in the panel's light tree. **But it can't look inside the button's
+shadow tree**, so it never finds the word. These two rules show the difference:
+
+```css
+button text {
+    color: gold;             /* looks in the button's light tree: no text there */
+}
+
+button::part(label) {
+    color: gold;             /* looks for its part called label: the word Accept */
+}
+```
+
+**Only the second rule turns the word gold.** The first says ***"Find all the text anywhere inside a button."*** That
+means text in its light tree, and there isn't any.
+
+- **A shadow tree hides everything inside it.** If an element in a shadow tree has its own light tree, ordinary rules
+  can't look inside that light tree either. [A dropdown's list](#a-dropdowns-list) is like this.
+- **In Java, `shadowRoot()` gives you an element's shadow root.** `accept.children()` is empty, because nothing is in
+  its light tree. The word is in `accept.shadowRoot().children()`.
+- **Java's `querySelector(...)` finds an element with a CSS selector, and only searches light trees.**
+  `accept.querySelector("text")` gives you `null`, but `accept.shadowRoot().querySelector("text")` gives you the word.
+- **Not every element has a shadow tree.** If it doesn't, such as a `UIText` or your panel, `shadowRoot()` gives you
+  `null`.
+
+### The same text in each tree
+
+To see that only the tree matters, let's put the same text in both. The first quest keeps its title in its **light
+tree**:
+
+```java
+UIText lightTitle = new UIText("Feed the wolves");
+
+UIElement lightQuest = new UIElement();
+lightQuest.addClass("quest");
+lightQuest.append(lightTitle);                        // in its light tree
+```
+
+The second keeps its title in its **shadow tree**, and gives it a part name:
+
+```java
+UIText shadowTitle = new UIText("Feed the wolves");
+shadowTitle.set(Attribute.PART, "title");
+
+UIElement shadowQuest = new UIElement();
+shadowQuest.addClass("quest");
+
+ShadowRoot shadow = shadowQuest.attachShadow();
+shadow.append(shadowTitle);                           // in its shadow tree
+```
+
+Both quests have the class `quest`, and both titles are a `UIText`. On the screen, **they look exactly the same**.
+Here's a rule that tries to change them both:
+
+```css
+.quest text {
+    color: gold;
+}
+```
+
+**Which title turns gold?** Decide before you look at the table. Then do the same for the other two rules:
+
+| Rule | The title in the light tree | The title in the shadow tree |
+|---|---|---|
+| `.quest text { color: gold; }` | **turns gold** | doesn't change, because an ordinary rule can't look inside a shadow tree |
+| `.quest::part(title) { color: gold; }` | doesn't change. `::part()` only chooses elements in a shadow tree | **turns gold** |
+| `.quest { color: gold; }` | **turns gold**, because it inherits the colour | **turns gold**, because it inherits the colour too |
+
+The last row might surprise you. **An ordinary rule can't choose an element in a shadow tree, but that element can still
+inherit.** The rule only chooses the two quests. They both pass their colour down to their titles, whichever tree each
+title is in. In the same way, your quest board's `button` rule makes the word *Accept* dark brown.
+
+### One element can use both
+
+Some elements come with parts, and also hold the elements you give them. A `ScrollerView` is one. It lets players scroll
+its contents, so it needs scrollbars **and** your elements:
+
+```java
+ScrollerView list = new ScrollerView();
+list.append(new UIText("Feed the wolves"));        // in its light tree
+```
+
+Your Java adds the text to its light tree. `ScrollerView` keeps the scrollbars in its shadow tree:
+
+```text
+list
+├─ its light tree
+│  └─ text                Feed the wolves
+└─ its shadow tree
+   ├─ slot                shows everything in the light tree here
+   ├─ v-scroller          the scrollbar on the right
+   ├─ h-scroller          the scrollbar along the bottom
+   └─ corner              the square where they meet
+```
+
+The shadow tree also has a **slot**. **It's the position where the elements from the light tree appear.** In Java, it's
+a `UISlot`. It isn't an item slot, like the ones in your inventory. Your text appears in the slot, but **it's still in
+the light tree**, so ordinary rules can choose it:
+
+| Selector | What it chooses |
+|---|---|
+| `scrollerview text` | *Feed the wolves*, because it's in the light tree |
+| `scrollerview scroller` | nothing. The type of each scrollbar is `scroller`, but they're both in the shadow tree |
+| `scrollerview::part(v-scroller)` | the scrollbar on the right, by its part name |
+
+**If an element has a shadow tree with no slot, the elements in its light tree don't appear on the screen.** A button's
+shadow tree has a slot too, after its word. We left it out of the map above. A checkbox doesn't have one, so compare the
+two:
+
+```java
+Button accept = new Button("Accept");
+Checkbox hide = new Checkbox("Hide accepted quests");
+
+accept.append(new UIText("!"));         // appears after the word Accept
+hide.append(new UIText("New"));         // doesn't appear
+```
+
+The `!` is in the button's light tree, and the word *Accept* is in its shadow tree. So `button > text` chooses the `!`,
+but not the word. They're both a `UIText`, so **only their trees are different.**
+
+### Both trees side by side
+
+| | Light tree | Shadow tree |
+|---|---|---|
+| **What's in it** | the elements you put inside another element | the elements that an element is made from |
+| **On your board** | each panel's title, reward and button | each button's word, and the checkbox's square and words |
+| **How Java adds to it** | `panel.append(title)` | `attachShadow()` once, then `append(...)` on the shadow root, as in `shadow.append(label)` |
+| **What to use it for in your own elements** | elements that other Java adds, such as a panel's title | elements that every copy is made from, such as a checkbox's square |
+| **How Java looks inside it** | `panel.children()` | `accept.shadowRoot().children()` |
+| **Can ordinary rules look inside it?** | yes, unless it's inside a shadow tree | no |
+| **How CSS chooses an element in it** | an ordinary selector, such as `.panel text` | `::part()`, if the element has a part name |
+| **Do elements in it inherit styles?** | yes | yes |
+| **Do players see it?** | yes. But if that element has a shadow tree too, the shadow tree needs a slot | yes |
+
+### Why parts are kept separate
+
+**A shadow tree protects an element from rules that weren't meant for it.** Suppose the word on a button was in the
+button's light tree. Then `.panel text` would choose that word too, and so would `text` on its own. A rule for your
+titles would also change the words on every button, checkbox and dropdown, so you'd have to change them all back.
+
+Instead, each element keeps its own parts safe, and gives a name to the ones you can change. **You only change a part
+when you choose it with `::part()`, or when it inherits a style.**
+
+### What other guides call them
+
+CSS calls `::part()` a **pseudo-element**. Other guides and tools may say **light DOM** for a light tree, and **shadow
+DOM** for a shadow tree. The element that a shadow tree belongs to is called its **host**. For example, the button is
+the host of the shadow tree with the word *Accept* in it. In these pages, we always say **light tree** and **shadow
+tree**.
 
 ## What you'll do
 
@@ -114,9 +414,10 @@ checkbox is ticked.
 
 ### 1. Try an ordinary rule
 
-Let's make the square dark brown, like the text box beside it. It's an element inside the checkbox, and its type is
-`element`. So you could try the kind of selector you already know. **It won't work yet**, and you'll fix it in the next
-step. Add this rule, but don't save the file:
+The checkbox's words match your board, but its square still has CrystalGUI's colours. Let's make it dark brown, like the
+text box beside it. You know that takes `::part()`. But first, let's try an ordinary rule on your own board, so you'll
+recognise what happens if you ever forget. The square's type is `element`. **This rule won't work**, and you'll fix it
+in the next step. Add it, but don't save the file:
 
 ```css
 checkbox element {
@@ -126,23 +427,23 @@ checkbox element {
 ```
 
 This says ***"Find every element with the type element, anywhere inside a checkbox. Give it a brown border and a very
-dark brown background."*** **Why won't it choose the square?** Think of the wardrobe, make your guess, then save.
+dark brown background."*** **Which of the checkbox's two trees does this selector look in, and which one is the square
+in?** Make your guesses, then save.
 
-**You should see:** nothing changes. That's right, because the square is a part, and an ordinary rule can't choose one.
+**You should see:** nothing changes. That's right. The space looks in the checkbox's **light tree**, but the square is
+in its **shadow tree**.
 
 **If you don't:** if the checkbox or the row around it changed, check that the selector is `checkbox element`, with only
 a space between the two words.
 
-A space or `>` finds elements that were added to a container with **the container's own `append(...)`**. Here's an
-example from your board:
+Your Java put the checkbox in the **light tree** of `options`, so `.options checkbox` would choose it:
 
 ```java
 options.append(name, hide);
 ```
 
-This puts the checkbox inside `options`, so `.options checkbox` would choose it. But nothing runs
-`hide.append(...)`, so `checkbox element` doesn't find anything inside the checkbox. `Checkbox` keeps the square and the
-words separately, as its parts.
+But your Java never runs `hide.append(...)`, so the checkbox's own light tree is empty. `Checkbox` used its shadow root
+to add the square, so it's in the shadow tree.
 
 ### 2. Choose the square by its name
 
@@ -215,8 +516,8 @@ The whole checkbox now matches your board, whether it's ticked or not.
 
 ## Find and style a slider's parts
 
-You were given the name `mark`. But what if you need another part, of another element? You'll add a slider, then find
-its names yourself.
+You've seen the line that sets the name `mark`. But what if you need a part of another element? You'll add a slider,
+then find the names of its parts yourself.
 
 ### 4. Add a slider
 
@@ -540,7 +841,7 @@ append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
 | `button ::part(label)` | with a space, it looks for parts of elements **inside** the button, not the button's own parts | delete the space |
 | `checkbox:part(mark)` | `::part()` needs two colons. The log has a message that starts with `Dropping the rule for` | add the second colon |
 | `checkbox::part()` | it needs a name. The log has a message that starts with `Dropping the rule for` | put one name in the brackets |
-| `button::part(label) text` | it can't choose elements inside a part. It doesn't choose anything | choose a part with its own name, if there is one |
+| `button::part(label) text` | nothing can come after a part except its states, so this doesn't choose anything | choose a part with its own name, if there is one |
 | `.options::part(mark)` | the container doesn't have that part. The checkbox does | put the element before `::part()`, as in `.options checkbox::part(mark)` |
 | `dropdown::part(menu)::part(items)` | CrystalGUI only uses the first `::part()`, so it changes `menu` instead | see [Parts inside other parts](#parts-inside-other-parts) |
 
@@ -691,12 +992,15 @@ like that, put it after the part:**
 
 ## Parts inside other parts
 
-Some parts have parts of their own. A `ScrollerView` has a scrollbar, and that scrollbar has a handle:
+Some parts have parts of their own, so there's a shadow tree inside another shadow tree. A `ScrollerView` has a
+scrollbar, and that scrollbar has a handle:
 
 ```text
 ScrollerView
-└─ v-scroller          a part of the ScrollerView, and also a Scroller
-   └─ thumb            a part of the Scroller
+└─ its shadow tree
+   └─ v-scroller              a part of the ScrollerView, and also a Scroller
+      └─ its shadow tree
+         └─ thumb             a part of the Scroller
 ```
 
 You can't put two `::part()`s in one selector. **Instead, start from the element that the part belongs to.** The handle
@@ -708,14 +1012,28 @@ scroller::part(thumb) {
 }
 ```
 
-This makes the handle of **every** scrollbar in your app gold. At the moment, you can't choose the scrollbar of only one
-`ScrollerView`. `.quests scroller::part(thumb)` doesn't work, because a space can't look inside an element's parts.
+This makes the handle of **every** scrollbar in your app gold. A selector can't choose the one in only one
+`ScrollerView`. For example, `#quests scroller::part(thumb)` doesn't work. The space only looks through light trees, but
+the `Scroller` is in a shadow tree. **You can do it with a scoped stylesheet**, which only works in one part of your
+app. [Use scoped styles to change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md)
+explains how.
 
 ### A dropdown's list
 
-The list that a dropdown opens is its part called `menu`. The options in it are `MenuItem`s, but they're inside that
-part, so **at the moment, ordinary rules for `menuitem` don't choose them.** They also don't get the built-in styles for
-a `menuitem`, such as its padding. You can still style them in two ways:
+The list that a dropdown opens is its part called `menu`. It's a `Menu`, and its options are `MenuItem`s in its light
+tree. But the whole list is in the **dropdown's** shadow tree, with the options inside it:
+
+```text
+dropdown
+└─ its shadow tree
+   └─ menu                    the list
+      └─ its light tree
+         ├─ menuitem          an option
+         └─ menuitem          another option
+```
+
+**So your app's rules for `menuitem` can't choose these options.** At the moment, they don't get the built-in styles for
+a `menuitem` either, such as its padding. You can still style them in two ways:
 
 ```css
 dropdown::part(menu) {
@@ -735,10 +1053,13 @@ menuitem:checked::part(label) {
 - **For other styles,** use `menuitem::part(label)`. It chooses the words in every option of a dropdown, and also in
   every other menu in your app. A state can go before `::part(label)`, such as `:checked` or `:hover`.
 
+To style the options themselves, such as their backgrounds, you need [a scoped
+stylesheet](10-style-one-part-of-your-app-with-scoped-styles.md).
+
 ## Give your own element parts
 
-If you make an element of your own, it can have parts too. Then other rules can't change them by accident, and you
-choose which ones can be styled.
+If you make an element of your own, it can have a shadow tree and parts too. Then ordinary rules can't change its parts
+by accident, and you choose which ones can be styled.
 
 For example, each reward on your board is a container with two pieces of text. This class makes one element that has
 both of them as parts. **You don't need to add it to your board.** Here's the class:
@@ -761,14 +1082,15 @@ public class Reward extends UIElement {
         UIText amount = new UIText(emeralds);
         amount.set(Attribute.PART, AMOUNT_PART);              // gives it that name
 
-        ShadowRoot parts = attachShadow();                    // keeps other rules out
-        parts.append(amount, new UIText("emeralds"));
+        ShadowRoot shadow = attachShadow();                   // gives it a shadow tree
+        shadow.append(amount, new UIText("emeralds"));        // puts both pieces of text in it
     }
 }
 ```
 
-- **`attachShadow()`** makes a place inside the element that ordinary rules can't reach. Put your parts there with
-  `parts.append(...)`. Only run `attachShadow()` once for each element, because running it again stops with an error.
+- **`attachShadow()`** gives the element a shadow tree. Add your parts with `shadow.append(...)`, not with `append(...)`
+  on its own, which would put them in the light tree. Only run `attachShadow()` once for each element, because running
+  it again stops with an error.
 - **`set(Attribute.PART, ...)`** gives one of them a name, so `::part()` can choose it. *emeralds* doesn't have a name,
   so CSS can't choose it. It can still inherit styles, such as `color`.
 - **`AMOUNT_PART`** keeps the name in one place, where people who use your class can find it.
@@ -781,10 +1103,9 @@ You'd make one with `new Reward("10")`. This rule would then change only its num
 }
 ```
 
-**After `attachShadow()`, elements that you add with the usual `append(...)` don't appear.** If your element also needs
-to hold other elements, add a `UISlot` where they should go, such as `parts.append(amount, new UISlot())`. They appear
-in its position. They aren't parts, so ordinary rules can choose them. `UISlot` is in the package
-`com.crystalgui.ui.dom`.
+**If your element also needs to hold other elements, add a slot** to its shadow tree, where they should appear. For
+example, `shadow.append(amount, new UISlot())` shows them after the number. Without a slot, anything added to its light
+tree doesn't appear. `UISlot` is in the package `com.crystalgui.ui.dom`.
 
 **If players shouldn't press or point at a part on its own,** use `setHitTest(false)` on it, as `Slider` does. Then your
 element gets the states, such as `:hover`.
@@ -812,7 +1133,15 @@ Find what you see, then check what might be causing it:
    - `slider:hover::part(fill)`
 2. Underline the checkbox's words while the checkbox is ticked. Its square shouldn't have a line. **Would this work
    without `::part()`?** Decide before you write your rule.
-3. Make the slider's handle almost square, with corners of `4px`. While players drag it, make its border gold instead of
+3. Suppose you add these two lines to your Java, at the end of `QuestBoard`'s constructor. **Which tree does each piece
+   of text go into, and which one will players see?** You don't need to change your files for this one.
+
+   ```java
+   hide.append(new UIText("New"));
+   options.append(new UIText("Saved"));
+   ```
+
+4. Make the slider's handle almost square, with corners of `4px`. While players drag it, make its border gold instead of
    cream. **You only need one new rule, and one new line in another rule.**
 
 <details>
@@ -823,7 +1152,7 @@ Find what you see, then check what might be causing it:
 | Selector | What it chooses |
 |---|---|
 | `.panel > button::part(label)` | the word *Accept* on both buttons. Each button is directly inside its panel |
-| `.options text` | **nothing**. The checkbox's words are one of its parts, and the text box doesn't have any `UIText` inside it |
+| `.options text` | **nothing**. A space only looks through light trees, and there's no text in this one. The checkbox's words are in its shadow tree, and a text box draws its own text without using a `UIText` |
 | `.options ::part(label)` | *Hide accepted quests*. The space means it looks at the parts of every element anywhere inside the options, and only the checkbox has one called `label` |
 | `slider:hover::part(fill)` | the line to the left of the handle, while the mouse is anywhere over the slider |
 
@@ -837,7 +1166,11 @@ checkbox:checked::part(label) {
 }
 ```
 
-**3.** Make `border-radius` the last line in your `slider::part(thumb)` rule:
+**3.** Both of them go into a **light tree**. *New* goes into the checkbox's, and *Saved* goes into the one for
+`options`. **Players only see *Saved*.** The checkbox has a shadow tree, but it doesn't have a slot to show *New*.
+`options` doesn't have a shadow tree, so everything in its light tree appears.
+
+**4.** Make `border-radius` the last line in your `slider::part(thumb)` rule:
 
 ```css
 slider::part(thumb) {
@@ -859,9 +1192,9 @@ It has the same selector as the rule from step 7, but it only sets the border's 
 works.
 
 **You should see:** in part 2, *Hide accepted quests* is underlined while the checkbox is ticked, and not while it
-isn't. In part 3, the handle is almost square, and its border turns gold while you drag it.
+isn't. In part 4, the handle is almost square, and its border turns gold while you drag it.
 
-**If you don't:** in part 2, check that `:checked` is before `::part(label)`. In part 3, check that `border-radius` is
+**If you don't:** in part 2, check that `:checked` is before `::part(label)`. In part 4, check that `border-radius` is
 in the `slider::part(thumb)` rule, and not in `slider`.
 
 Before you start the next lesson, delete both new rules and the `border-radius` line. Then your board will match the
@@ -1291,10 +1624,10 @@ com.example.mymod.QuestBoardPlugin
 
 ## You can now
 
-- style one part of an element, without changing the rest
-- find the name of any part, and see where it is on the screen
-- decide whether a state goes before or after a part
-- choose which elements' parts change, and give your own element parts
+- find the name of any part, then style it without changing the rest of its element
+- tell an element's light tree from its shadow tree, so you know which selector to use
+- choose exactly which parts change, and whether a state goes before or after a part
+- give your own element a shadow tree and parts
 
 ## Next
 
