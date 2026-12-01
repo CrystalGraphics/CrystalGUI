@@ -274,7 +274,8 @@ In `core/src/main/java/com/crystalgui/style/property/visual/filter/`, `FilterPar
 `css_parsing_utils::ConsumeFilterFunction` (`third_party/blink/renderer/core/css/properties/css_parsing_utils.cc`), and
 `FilterList.interpolate` ports `CSSFilterListInterpolationType::MaybeMergeSingles` and `InterpolableFilter`
 (`third_party/blink/renderer/core/animation/`) — Copyright The Chromium Authors, licensed BSD-3-Clause.
-`FilterWptTest` ports the Web Platform Tests for both, licensed BSD-3-Clause.
+`FilterWptTest` ports the Web Platform Tests for both — Copyright © web-platform-tests contributors, licensed
+BSD-3-Clause.
 
 **Modified**: no `url()` and no `calc()`; amounts are limited where the value is made rather than where it is parsed.
 
