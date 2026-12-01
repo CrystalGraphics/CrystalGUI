@@ -98,7 +98,8 @@ Other kinds of elements have their own types:
 | `new Button("Accept")` | a button | `button` |
 | `new UIElement()` | a **container**, which can hold other elements. A panel is one | `element` |
 
-[Find an element's type](#11-find-any-elements-type) shows how to find the type of any other element.
+**Each type comes from a line called `NAME` in the element's Java class.** For example, `Button` has
+`Name.of("button")`. In [step 11](#11-find-any-elements-type), you'll use `NAME` to find the type of any other element.
 
 ### Class: choose elements that share a name
 
@@ -142,8 +143,7 @@ says what to do with every element that has one.**
 - **Choose a name that says what the element is for,** such as `title`, not how it looks, such as `bold`. You might want
   to change how it looks later. Use letters, numbers, `-` and `_`, but not spaces or dots.
 - **Some class names already have styles,** such as `row`, `column`, `label` and `spacer`.
-  [Classes that already have styles](../reference/element-types-and-built-in-styles.md#classes-that-already-have-styles)
-  lists them all.
+  [Classes that already have styles](03-change-the-built-in-styles.md#classes-that-already-have-styles) lists them all.
 
 ### Id: choose one element by its own name
 
@@ -737,7 +737,7 @@ Here are both selectors side by side:
 
 **`>` doesn't count either, so it doesn't make a selector more specific.** `.panel text` and `.panel > text` are
 equally specific, because each has one class and one type. If they disagreed about the same property, the one lower down
-in the file would win. [Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md)
+in the file would win. [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md)
 explains how CrystalGUI compares selectors.
 
 You could also use `.title` to underline both titles. `.panel > text` is useful when the elements you want don't have a
@@ -926,8 +926,8 @@ Java class with no `NAME` normally uses the type of the one it extends. Your `Qu
 **If a Java class has its own `NAME`, its elements only have that one type.** `Dropdown` extends `Button`, but its
 `NAME` is `dropdown`. A rule for `button` doesn't choose it. To style both, use `button, dropdown`.
 
-[Element types and built-in styles](../reference/element-types-and-built-in-styles.md#elements-you-can-use) lists the
-types of the elements you can use, so you can look them up there too.
+[Element types](../reference/element-types.md#elements-you-can-use) lists the types of the elements you can use, so you
+can look them up there too.
 
 ### 12. Make your own kind of panel
 
@@ -1006,9 +1006,9 @@ more. Use only lowercase letters, numbers, `-` and `_` in the type, and start it
 > class.
 
 **A new type doesn't get the old type's default CSS rules,** which are called
-[built-in styles](../reference/element-types-and-built-in-styles.md#what-built-in-styles-are). For example, if your Java
-class extends `Button` and has its own type, the built-in rules for `button` don't choose it, so it loses its colours
-and padding. To keep them, don't give it a type. Use `addClass(...)` instead.
+[built-in styles](03-change-the-built-in-styles.md#what-built-in-styles-are). For example, if your Java class extends
+`Button` and has its own type, the built-in rules for `button` don't choose it, so it loses its colours and padding. To
+keep them, don't give it a type. Use `addClass(...)` instead.
 
 ### 13. Change a class while the app is open
 
@@ -1071,7 +1071,7 @@ Your quest board is finished, and it shows players which quests they've accepted
 
 - **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
   **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. [Use ::part()
-  to style the parts of an element, such as a slider's handle](6-style-element-parts-with-part.md) shows how to change
+  to style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) shows how to change
   it.
 - **An element by its position,** such as the first or last panel. CrystalGUI can't do this at the moment. Instead, add
   a class to that element in Java, as `QuestBoard` does with `new`.
@@ -1421,10 +1421,10 @@ a list. You can make them as long as you like, but a short one is clearer:
 | `.panel.new text.amount, #heading` | text with the class `amount` anywhere inside a new panel, and also the element with the id `heading` | *5* and *Wolf quests* |
 
 You can add a **state**, such as `:hover`, to any type, class, id or `*`. [Use states to style elements when they're
-hovered, pressed or disabled](4-style-hovered-pressed-and-disabled-states.md) explains them all.
+hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains them all.
 
 If two rules set the same property on the same element,
-[Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
+[Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
 decides which one is more specific, and what happens if neither is.
 
 ### What CSS calls them
@@ -1460,7 +1460,7 @@ to the end of your `quests.css` and save. Red lines show what it chooses. Delete
 > so you won't be able to tell which selector chose what.
 
 Keep
-[`selectors-cheat-sheet.css`](../../../examples/css/core/2-choose-elements-with-selectors/selectors-cheat-sheet.css)
+[`selectors-cheat-sheet.css`](../../../examples/css/core/02-choose-elements-with-selectors/selectors-cheat-sheet.css)
 open in your editor while you write CSS, or look at it here:
 
 <details>
@@ -2007,7 +2007,7 @@ mymod-quest-panel { outline: 2px solid red; }
 
 ## Next
 
-You can choose any element you make. But two rules can choose the same element and disagree about how it looks, like the
-decorator with red paint **and** white paint for the front door. Next,
-[Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) shows how CSS chooses
-between them, and what to do when the wrong rule wins.
+You can choose any element you make. But your two **Accept** buttons already have colours and round corners, and you
+haven't written any rules for them. Next,
+[Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) shows you where those styles
+come from, and how to make the buttons match your board.

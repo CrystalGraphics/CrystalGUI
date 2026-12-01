@@ -125,7 +125,7 @@ An **outline** is a line around an element, normally outside its border. Unlike 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
 | [`flex`](flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
-| [`overflow`](scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [`ScrollerView`](element-types-and-built-in-styles.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
+| [`overflow`](scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [`ScrollerView`](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
 
 - **In `flex`, the size always goes last.** At the moment, `flex: 120px 1` doesn't work. <!-- wrong -->
 - **In `flex`, a size of `0` always needs a unit, such as `0px`.** Without one, CrystalGUI doesn't use it as the size:

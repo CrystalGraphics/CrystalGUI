@@ -209,7 +209,7 @@ doesn't blur them either.
 `color: #ffffff` makes the title and the tip white, because both pieces of text inherit their colour from the page.
 `gap` adds space between the title and the tip. `.tip-page .title` means *every element with the class `title` inside
 `.tip-page`*, so that rule only makes this page's title bigger. [Use selectors to choose which elements your CSS
-changes](../core/2-choose-elements-with-selectors.md) has more ways to combine selectors.
+changes](../core/02-choose-elements-with-selectors.md) has more ways to combine selectors.
 
 ## Variations
 
@@ -381,7 +381,7 @@ These are taskbar previews of the window. Compare the pages below the two title 
 
 - [Add backgrounds and gradients](backgrounds-and-gradients.md) shows how to make a see-through gradient, so you can put
   it over your glass.
-- [Use CSS variables to reuse colours and sizes](../core/5-reuse-colours-and-sizes-with-variables.md) shows how to use
+- [Use CSS variables to reuse colours and sizes](../core/07-reuse-colours-and-sizes-with-variables.md) shows how to use
   the same glass colours on several pages.
 - [Add borders, round corners and outlines](add-borders-and-corners.md) shows how to make the panels on your page stand
   out from the glass.

@@ -31,7 +31,7 @@ called its **entry**. It says which of these values the property accepts, and li
 
 To set several properties in one line, such as the padding on all four sides, see
 [Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
-[Use CSS variables to reuse colours and sizes](../core/5-reuse-colours-and-sizes-with-variables.md).
+[Use CSS variables to reuse colours and sizes](../core/07-reuse-colours-and-sizes-with-variables.md).
 
 ## Lengths
 
@@ -74,7 +74,7 @@ screen**, which opens like Minecraft's inventory:
 | **An app whose Java has `.screen(s -> s.gameScale())`**, in a window or as a game screen | Minecraft's *GUI Scale* setting. One CSS pixel is the same size as one of the pixels in Minecraft's own menus. The app's zoom doesn't change it |
 
 - **`.screen(s -> s.gameScale())` goes in the Java that sets up the app,** between `ApplicationKind.define(...)` and
-  `.build()`, like `.sheet(...)`. [Add a stylesheet and see changes live](../core/1-add-a-stylesheet.md) shows that
+  `.build()`, like `.sheet(...)`. [Add a stylesheet and see changes live](../core/01-add-a-stylesheet.md) shows that
   whole file. If your app doesn't have this line, it uses the first row of the table.
 - **Players can change an app's zoom** by holding **Ctrl** (**⌘** on a Mac) and turning the mouse wheel.
 - **On Minecraft 1.12.2 and older,** CrystalGUI doesn't know the computer's display scale, so it counts as 100%.
@@ -105,7 +105,7 @@ different area. Those two links say which. For properties that aren't in this ta
 
 `em` always uses the **element's own** `font-size`, not its container's. Elements start with a `font-size` of `20px`, so
 `1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, its default
-CSS rules do that. They're called [**built-in styles**](element-types-and-built-in-styles.md#what-built-in-styles-are).
+CSS rules do that. They're called [**built-in styles**](../core/03-change-the-built-in-styles.md#what-built-in-styles-are).
 
 **These accept `em`:**
 

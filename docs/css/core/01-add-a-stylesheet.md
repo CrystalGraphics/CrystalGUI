@@ -163,7 +163,7 @@ choose a file. The two names do different jobs, so they don't have to match.
 The stylesheet works on **every page in this app**, but not on other apps. `.welcome-page` chooses the page, because
 `WelcomePage.java` gives it that class. `.welcome-page .title` chooses every element with the class `title` inside the
 page. To find out more, see [Use selectors to choose which elements your CSS
-changes](2-choose-elements-with-selectors.md).
+changes](02-choose-elements-with-selectors.md).
 
 > [!WARNING]
 > Show your pages with `.routes(...)`, as in the example. At the moment, if you use `.content(...)` to show a page
@@ -230,14 +230,14 @@ The background stays brown because both files have a rule for `.welcome-page`, a
 the `.welcome-page` rule from `shared.css`.
 
 When the selectors are different, the order doesn't always decide.
-[Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains what else does.
+[Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains what else does.
 
 To use the same rules in several apps, add the same stylesheet to each app.
 
 > [!WARNING]
 > **Your stylesheets can't share CSS variables.** A **CSS variable** is a name you give to a value, such as `--gold` for
 > a colour. It only works in the stylesheet where you write it, even if your app uses several stylesheets.
-> [Use CSS variables to reuse colours and sizes](5-reuse-colours-and-sizes-with-variables.md) shows how to use them.
+> [Use CSS variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how to use them.
 
 ### Add a stylesheet in Java
 
@@ -272,7 +272,7 @@ reload still works.
 - **`StyleSheetRegistry.of(...)`** finds the file in the same way as `.sheet(...)`, with the same kind of name.
 - **`document()`** is the app's own document, which holds every element in the app. Its stylesheets can style all of
   them, even though this page added one. To style only this page, see
-  [Use scoped styles to change only one part of your app](7-style-one-part-of-your-app-with-scoped-styles.md).
+  [Use scoped styles to change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md).
 
 > [!WARNING]
 > **Only add a stylesheet from one place at a time.** `removeStylesheet(sheet)` removes it from the whole app, even if
@@ -289,17 +289,17 @@ pack. To test a resource pack, use your mod's jar in a normal game.
 
 ## Related guides
 
-- [Optional stylesheets](../reference/element-types-and-built-in-styles.md#optional-stylesheets) lists the ones that
-  come with CrystalGUI. One of them is Ore, which uses pictures for buttons and other controls, and a Minecraft font for
-  all text.
-- [Use selectors to choose which elements your CSS changes](2-choose-elements-with-selectors.md) shows how to choose
+- [Optional stylesheets](03-change-the-built-in-styles.md#optional-stylesheets) lists the ones that come with
+  CrystalGUI. One of them is Ore, which uses pictures for buttons and other controls, and a Minecraft font for all text.
+- [Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md) shows how to choose
   exactly the elements you want.
-- [Use the cascade to fix CSS rules that disagree](3-fix-conflicting-rules-with-the-cascade.md) explains which rule
+- [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains which rule
   wins, including when the rules are in different stylesheets.
-- [Use CSS variables to reuse colours and sizes](5-reuse-colours-and-sizes-with-variables.md) shows how to use the same
+- [Use CSS variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how to use the same
   values in many rules.
-- [Use scoped styles to change only one part of your app](7-style-one-part-of-your-app-with-scoped-styles.md) shows how
+- [Use scoped styles to change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md) shows how
   to stop a stylesheet from changing other elements.
 - [When styles go wrong](../styling/when-it-goes-wrong.md) helps when a change doesn't show up.
-- [Element types and built-in styles](../reference/element-types-and-built-in-styles.md) lists what CrystalGUI's
-  elements look like before you add a stylesheet, and the other stylesheets you can add.
+- [Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) explains why elements
+  already have colours and sizes before you add a stylesheet, and shows how to change them.
+- [Element types](../reference/element-types.md) lists the elements you can use, and their names in CSS.
