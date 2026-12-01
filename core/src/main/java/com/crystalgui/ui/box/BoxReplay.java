@@ -24,6 +24,8 @@ final class BoxReplay {
 
     /** The segment under the box's children, and the one over them. */
     static final int BEFORE = 0, AFTER = 1;
+    /** Its glass, no segment: never kept, and only {@linkplain #place placed}. */
+    static final int GLASS = 2;
     /**
      * The key's floats: the canvas's transform (six affine components), the part of the box's own ink the clip leaves
      * (four, in device pixels), and the canvas's opacity, which a chunk's colours carry (one).
@@ -39,8 +41,8 @@ final class BoxReplay {
     /** Check mode: a fresh paint to compare against what was kept, and whether a difference was named yet. */
     private final CgPaintChunk[] fresh = new CgPaintChunk[2];
     private final boolean[] reported = new boolean[2];
-    /** Per segment, where it last drew in a surface. @see #place */
-    private final CgKeptLayer.Placement[] placements = new CgKeptLayer.Placement[2];
+    /** Per segment and for the glass, where it last drew in a surface. @see #place */
+    private final CgKeptLayer.Placement[] placements = new CgKeptLayer.Placement[3];
 
     /**
      * Whether {@code segment} is recorded under this same key; the key is stored either way, and a segment whose key

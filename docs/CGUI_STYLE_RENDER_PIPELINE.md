@@ -253,7 +253,10 @@ translucent.
 **In an application, only the page that fills its window sees the game.** An application is drawn into a picture its
 window shows, so a filter in it has only that picture behind it. The filter of the page on top (a `Navigator`'s, else the
 window's content) goes on the window instead, in place of the window's own glass (`ClientRoot.glass`,
-`WindowFrame.PAGE_GLASS_CLASS`); the title bar keeps its look. Any other element's filter there is its flat `fallback`.
+`WindowFrame.PAGE_GLASS_CLASS`); the title bar keeps its look. **Any other element's filter changes what the application
+has drawn behind it.** Where that is nothing, the element is see-through in a window (`Surface.Owner.seeThrough`), so
+the window's background or its page's glass shows, unfiltered; in a popup, and in a window's own preview, it is its
+flat `fallback`.
 
 Rounding and the border apply to whatever `background:` resolves to (§7); there is no rounded-rectangle background
 function.

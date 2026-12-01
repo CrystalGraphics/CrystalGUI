@@ -49,9 +49,27 @@ public final class Surface {
 
         /**
          * Whether something needs its picture now. A box with glass in it is drawn straight into the frame, so only
-         * while this is true is it also drawn into a surface, with its glass flat.
+         * while this is true is it also drawn into a surface, where its glass has only the box behind it. Nothing
+         * asks where {@link #shownAsPicture}.
          */
         default boolean wantsPicture() {
+            return false;
+        }
+
+        /**
+         * Whether its picture is all that is ever shown of it, so it is drawn into its surface whatever is in it:
+         * glass there filters what the picture holds. False: glass takes it off its surface, into the frame, where
+         * what is behind it is. A window's contents and an application's popups, which another document shows.
+         */
+        default boolean shownAsPicture() {
+            return false;
+        }
+
+        /**
+         * Whether its picture is always shown over a background of its own, so glass over nothing in it stays
+         * see-through. False: glass there is its filter's {@code fallback()}.
+         */
+        default boolean seeThrough() {
             return false;
         }
 

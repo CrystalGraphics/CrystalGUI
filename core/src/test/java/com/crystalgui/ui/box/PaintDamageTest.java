@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
@@ -165,6 +166,19 @@ public class PaintDamageTest extends UiDocumentTestBase {
         parent.append(new HandPainted().layout(l -> l.width(10).height(10)));
         document.update(W, H);
         assertFalse("a hand painter reaches every ancestor", parent.box().retainable());
+    }
+
+    /** What glass filters in a texture is drawn there too, so a change behind it is a change the tree sees. */
+    @Test
+    public void glassIsStillKeepable() {
+        document.styles().addStylesheet(StyleSheet.parse(".glass { backdrop-filter: blur(4px); }"));
+        UIElement parent = new UIElement().layout(l -> l.width(40).height(20));
+        parent.append(new UIElement().addClass("glass").layout(l -> l.width(10).height(10)));
+        document.append(parent);
+        document.update(W, H);
+
+        assertTrue(parent.box().hasBackdrop());
+        assertTrue(parent.box().retainable());
     }
 
     /** A label is the exception that makes retention worth having — it is in nearly every subtree. */

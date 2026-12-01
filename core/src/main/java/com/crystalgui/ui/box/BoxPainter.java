@@ -140,13 +140,14 @@ public final class BoxPainter {
                 box.noteMovedNode(canvas.movable(1f, 0f, 0f, 1f, x, y), ctx.frameId(), movedWorld);
                 Matrix4f inner = new Matrix4f(base).translateLocal(-x, -y, 0f);
                 // GLASS IN IT: drawn into the frame as any box, where its backdrop is the frame behind it -- a surface
-                // holds only the box, so a filter inside one blurs nothing
-                boolean glass = box.hasBackdrop();
-                if (glass || !paintSurface(box, ctx, inner, asContext, opacity, true)) {
+                // holds only the box. Unless its picture is all that is shown of it
+                Surface.Owner owner = box.node() instanceof Surface.Owner o ? o : null;
+                boolean inFrame = box.hasBackdrop() && (owner == null || !owner.shownAsPicture());
+                if (inFrame || !paintSurface(box, ctx, inner, asContext, opacity, true)) {
                     paintBoxIn(box, ctx, inner, asContext, opacity, false);
                 }
-                // ITS PICTURE TOO, while something wants it: drawn beside the frame with its glass flat.
-                if (glass && box.node() instanceof Surface.Owner owner && owner.wantsPicture()) {
+                // ITS PICTURE TOO, while something wants it: drawn beside the frame, with only itself behind its glass.
+                if (inFrame && owner != null && owner.wantsPicture()) {
                     paintSurface(box, ctx, inner, asContext, opacity, false);
                 }
             } finally {
@@ -426,9 +427,11 @@ public final class BoxPainter {
         }
     }
 
-    /** A box's own paint under its children, as one segment. @see CgUiPaintContext#beginSegment */
+    /** A box's glass, then its own paint under its children as one segment. @see CgUiPaintContext#beginSegment */
     private void paintOwnBefore(Box box, ComputedStyle style, UIElement node, CgUiPaintContext ctx, Radii radii) {
         int key = keyOf(box, node, ctx, BoxReplay.BEFORE);
+        // Outside the segment, which a pass of its own would keep from being replayed
+        if (paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, key != SAME);
         if (key == SAME && !checked(box, BoxReplay.BEFORE) && box.replay.replay(BoxReplay.BEFORE, ctx)) {
             place(box, ctx, BoxReplay.BEFORE, false);
             return;
@@ -469,6 +472,19 @@ public final class BoxPainter {
         }
         if (box.replay == null) box.replay = new BoxReplay();
         box.replay.place(ctx.canvas(), walk, segment, ink[0], ink[1], ink[2], ink[3], changed);
+    }
+
+    /**
+     * Where {@code box}'s glass just drew in the surface being walked, if one is: {@code changed} when its key is not
+     * the last walk's. Anything behind it that changed damages its own place, which the kept layer grows over the glass.
+     */
+    private void placeGlass(Box box, CgUiPaintContext ctx, boolean changed) {
+        CgKeptLayer.Walk walk = walking;
+        if (walk == null) return;
+        float[] t = ctx.canvas().transform(affine);
+        boundsThrough(0f, 0f, box.width(), box.height(), t[0], t[1], t[2], t[3], t[4], t[5]);
+        if (box.replay == null) box.replay = new BoxReplay();
+        box.replay.place(ctx.canvas(), walk, BoxReplay.GLASS, ink[0], ink[1], ink[2], ink[3], changed);
     }
 
     /** Check mode: a segment whose key holds is painted and compared rather than replayed. */
@@ -775,18 +791,23 @@ public final class BoxPainter {
 
     // ── Background ───────────────────────────────────────────────────────────
 
+    /**
+     * The glass under a box, if it has any. It is not the background: {@code backdrop-filter} acts on what is BEHIND the
+     * element, so the element's own background is drawn over the result. It clips itself to the radii.
+     */
+    private boolean paintBackdrop(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
+        CgBackdropFilter backdrop = backdrop(box.node(), style);
+        if (backdrop == CgBackdropFilter.NONE) return false;
+        CgCanvasBox pane = ctx.canvas().box(0f, 0f, box.width(), box.height()).backdropFilter(backdrop);
+        CgCornerRadii corners = corners(box, radii);
+        if (corners != null) pane.radii(corners);
+        pane.draw();
+        return true;
+    }
+
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         float width = box.width(), height = box.height();
-
-        // THE BACKDROP FIRST, and it is not the background: `backdrop-filter` acts on what is BEHIND the element, so the
-        // element's own background is drawn over the result. It clips itself to the radii.
-        CgBackdropFilter backdrop = backdrop(box.node(), style);
         CgCornerRadii corners = corners(box, radii);
-        if (backdrop != CgBackdropFilter.NONE) {
-            CgCanvasBox pane = ctx.canvas().box(0f, 0f, width, height).backdropFilter(backdrop);
-            if (corners != null) pane.radii(corners);
-            pane.draw();
-        }
 
         // CSS's order: the colour, then the image over it, then the border. The tint multiplies the image alone.
         // A canvas paints its root's background, which the root then leaves out. @see UIElement#backgroundFrom

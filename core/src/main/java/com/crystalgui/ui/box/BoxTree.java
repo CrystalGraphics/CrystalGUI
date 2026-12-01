@@ -1042,11 +1042,10 @@ public final class BoxTree {
         box.localInkT = inkLocal[1];
         box.localInkR = inkLocal[2];
         box.localInkB = inkLocal[3];
-        // A subtree is keepable only while nothing in it paints out of state the tree cannot see, and
-        // `backdrop-filter` never is -- what it composites is behind the element and outside this tree
-        // altogether. @see UIElement#paintsDynamically
+        // A subtree is keepable only while nothing in it paints out of state the tree cannot see. Glass kept in a
+        // picture filters that picture alone, which is redrawn with what changed. @see UIElement#paintsDynamically
         box.selfBackdrop = BoxPainter.backdrop(box.node, style) != CgBackdropFilter.NONE;
-        box.selfRetainable = !box.node.paintsDynamically() && !box.selfBackdrop;
+        box.selfRetainable = !box.node.paintsDynamically();
         return true;
     }
 

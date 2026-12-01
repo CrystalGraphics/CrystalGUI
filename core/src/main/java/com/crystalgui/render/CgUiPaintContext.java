@@ -295,7 +295,8 @@ public final class CgUiPaintContext {
         }
         surface.lastFrame = frameId;
         if (key instanceof Surface.Owner owner) {
-            surface.layer.keep(owner.keepsSurface()).reserve(owner.reserveWidth(), owner.reserveHeight());
+            surface.layer.keep(owner.keepsSurface()).seeThrough(owner.seeThrough())
+                    .reserve(owner.reserveWidth(), owner.reserveHeight());
             owner.surface(surface);
         }
         return surface;

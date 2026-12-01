@@ -94,6 +94,17 @@ public class ClientRootTest extends UiDocumentTestBase {
         assertNull("a page longer than the window is what the scroll is for", client.overflowing());
     }
 
+    /** Drawn into the application's frame instead, it would be where nothing shows it. */
+    @Test
+    public void whatAnApplicationShowsIsDrawnIntoItsPictureWhateverIsInIt() {
+        ClientRoot client = new ClientRoot();
+        assertTrue(client.shownAsPicture());
+        assertTrue("over its window's background", client.seeThrough());
+        PopupLayer popups = new PopupLayer();
+        assertTrue(popups.shownAsPicture());
+        assertFalse("over whatever it opened on", popups.seeThrough());
+    }
+
     /** The window draws it behind the picture, so the picture leaves it out and stays one kept surface. */
     @Test
     public void theGlassIsThePagesOnTopWhileItFillsTheWindow() {

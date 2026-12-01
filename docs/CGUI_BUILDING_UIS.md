@@ -244,7 +244,8 @@ public final class FurnacePlugin implements CrystalGuiPlugin {
 - **Its look** is the kind's too: `.sheet("mymod:panel")` styles its routes' pages, `.icon("mymod:logo")` is an SVG
   (`assets/mymod/ui/icons/logo.svg`), and `.icon(CgItemStack.of("minecraft:gold_block", 1))` an item as Minecraft draws
   it. A page that fills its window may have glass of its own, `backdrop-filter: blur(16px) saturate(1.25)` under a
-  translucent `background`, which then replaces the window's; elsewhere in an application a filter cannot see the game.
+  translucent `background`, which then replaces the window's. Any other element's filter changes what the page has
+  drawn behind it, and never the game.
   `.window(w -> w.glass())` is the window's own frosted glass behind the page instead, for a tint alone.
 
 ### 4.3 A page: read, edit, ask

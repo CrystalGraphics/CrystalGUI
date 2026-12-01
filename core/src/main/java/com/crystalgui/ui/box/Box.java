@@ -147,8 +147,8 @@ public final class Box {
     /**
      * Whether this box's subtree can be kept as a texture at all.
      *
-     * <p>False as soon as anything under it paints by hand or filters what is behind it, because
-     * neither is a change the box tree can see. @see UIElement#paintsDynamically</p>
+     * <p>False as soon as anything under it paints by hand, which is no change the box tree can see. Glass is not:
+     * what it filters in a texture is drawn there too. @see UIElement#paintsDynamically</p>
      */
     boolean retainable;
 
@@ -610,8 +610,9 @@ public final class Box {
     }
 
     /**
-     * Whether this box or anything under it has a {@code backdrop-filter}. Such a box cannot be drawn into a surface of
-     * its own: the filter captures what the target holds behind it, and a surface holds nothing but the box.
+     * Whether this box or anything under it has a {@code backdrop-filter}. Such a box is drawn into the frame, not a
+     * surface of its own, where the filter would have only the box behind it, unless its surface is all that is shown
+     * of it ({@code Surface.Owner.shownAsPicture}).
      */
     public boolean hasBackdrop() {
         return hasBackdrop;

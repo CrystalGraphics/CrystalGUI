@@ -109,6 +109,14 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > pane after it until something is painted over what a pane samples or a layer opens (CrystalGraphics' retake rule),
 > captured over the host's frame (`CgCanvasRecorder` sets it as the canvas's `behind`).
 
+> **Glass takes a box off its surface, unless its picture is all that is shown of it.** A window with glass is drawn
+> into the frame, where the game is behind it. A `Surface.Owner.shownAsPicture()` (`ClientRoot`, `PopupLayer`) is always
+> drawn into its surface: another document shows that picture, and what it draws into its own frame nothing shows.
+> Glass there filters the picture it is in, and captures for itself alone. **A box's glass is drawn outside its
+> segment**, so the rest replays, and placed on its own (`BoxReplay.GLASS`), damaged when the box's key moves; what
+> changes behind it damages its own place, which the kept layer grows over the glass. `--mode=ui-kept` compares a
+> damaged walk with a whole one.
+
 ### Supporting classes
 
 - **`PaintSegments`**: the context's segments over `CgPaintChunk`, and their replay.

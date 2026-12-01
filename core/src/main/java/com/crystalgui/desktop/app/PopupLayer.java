@@ -140,4 +140,10 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     public boolean keepsSurface() {
         return false;
     }
+
+    /** The shell shows nothing but this picture. */
+    @Override
+    public boolean shownAsPicture() {
+        return true;
+    }
 }

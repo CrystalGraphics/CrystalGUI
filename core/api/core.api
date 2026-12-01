@@ -6117,10 +6117,11 @@ com/crystalgui/desktop/app/ClientRoot
   method public picture ()Lcom/crystalgui/render/Surface;
   method public reserveHeight ()I
   method public reserveWidth ()I
+  method public seeThrough ()Z
   method public setClientSize (FF)V
   method public setContent (Lcom/crystalgui/ui/dom/UIElement;)V
+  method public shownAsPicture ()Z
   method public surface (Lcom/crystalgui/render/Surface;)V
-  method public wantsPicture ()Z
 com/crystalgui/desktop/app/DesktopApplicationHost
   access public,final
   extends java/lang/Object
@@ -6178,6 +6179,7 @@ com/crystalgui/desktop/app/PopupLayer
   method public onChanged (Ljava/lang/Runnable;)V
   method public picture ()Lcom/crystalgui/render/Surface;
   method public rectangles ()[[F
+  method public shownAsPicture ()Z
   method public surface (Lcom/crystalgui/render/Surface;)V
 com/crystalgui/desktop/app/WindowSpec
   access public,final
@@ -9168,6 +9170,8 @@ com/crystalgui/render/Surface$Owner
   extends java/lang/Object
   method public reserveHeight ()I
   method public reserveWidth ()I
+  method public seeThrough ()Z
+  method public shownAsPicture ()Z
   method public wantsPicture ()Z
   method public,abstract keepsSurface ()Z
   method public,abstract surface (Lcom/crystalgui/render/Surface;)V

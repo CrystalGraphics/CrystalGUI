@@ -382,9 +382,15 @@ public final class ClientRoot extends UIElement implements Surface.Owner {
         return reserveHeight;
     }
 
-    /** Always: the shell shows nothing but this picture, so glass inside the client must not take it off the surface. */
+    /** The shell shows nothing but this picture. */
     @Override
-    public boolean wantsPicture() {
+    public boolean shownAsPicture() {
+        return true;
+    }
+
+    /** Over its window's background, or its page's own glass ({@link #glass}). */
+    @Override
+    public boolean seeThrough() {
         return true;
     }
 }
