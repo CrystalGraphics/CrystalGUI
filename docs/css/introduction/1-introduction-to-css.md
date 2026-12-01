@@ -171,7 +171,7 @@ is running**. At the end, you can turn the same panel into three new designs by 
 
 ## Why you'd want it
 
-With CSS, your UI can look like it belongs in your mod. It could look like carved wood, ice or a royal certificate. You
+With CSS, your UI can look like it belongs in your mod. It could look like carved wood, ice or fire. You
 can keep changing it while the game is running, so you don't have to restart to try another colour. The other CSS guides
 build on what you learn here.
 
