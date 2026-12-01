@@ -123,8 +123,9 @@ Add this line to `src/main/resources/META-INF/services/com.crystalgui.CrystalGui
 com.example.tips.TipsPlugin
 ```
 
-Start the game and open a world. Press **left Alt** to show CrystalGUI's desktop. Press **Start** on CrystalGUI's
-taskbar to open the launcher, which lists the apps you can open. Then choose **Tip of the day**.
+Start the game and open a world. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's taskbar, press
+**Start**, the button with a *C* and a gem on it. That opens the launcher, which lists the apps you can open. Then
+choose **Tip of the day**.
 
 **You should see:** a window with sharp white text. Behind the text, the game is blurred, and its colours are slightly
 stronger. The page's see-through dark blue background is drawn over the game. The title bar looks the same as usual. As
