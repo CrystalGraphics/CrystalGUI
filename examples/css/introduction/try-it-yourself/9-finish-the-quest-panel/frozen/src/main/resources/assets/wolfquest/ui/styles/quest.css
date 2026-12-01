@@ -118,6 +118,10 @@
     color: #4a7f9b;
 }
 
+.item-name {
+    color: #1f7a46;
+}
+
 #accept {
     width: 104px;
     border: 1px solid #1a7fb4;

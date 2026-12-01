@@ -83,9 +83,9 @@ Your quest panel is finished! The Java is the same as when you copied it. Every 
 At the start of these lessons, we said that when you change the CSS, the same house can look completely different. Now
 you can do that yourself. Here's your quest panel in three new designs:
 
-| Frozen | Royal | Nether |
+| Frozen | Cherry Grove | Blaze |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/9-finish-the-quest-panel/design-frozen.webp" alt="The quest panel in pale blue, with a thin blue line around the outside" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-royal.webp" alt="The quest panel in purple and gold, with the title and details in the middle" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-nether.webp" alt="A narrow, dark red quest panel, with everything in one column" width="250"> |
+| <img src="../img/introduction/9-finish-the-quest-panel/design-frozen.webp" alt="The quest panel in pale blue, with a thin blue line around the outside" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-cherry-grove.webp" alt="The quest panel in pale pink, with the title and details in the middle" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-blaze.webp" alt="A narrow, golden yellow quest panel, with everything in one column" width="250"> |
 | New colours, sizes and shapes | The title and details move to the middle | Almost everything moves |
 
 **It's still the same house.** Each design uses the Java you already have and your finished `quest.css`, with new rules
@@ -119,7 +119,7 @@ These goals are the same for every design:
 - When you reach **Accept** with **Tab**, there's a line around it, with a small gap between the line and the button.
 - When you point anywhere on the strip, the emerald's frame lights up. **Accept** is inside the strip, so the frame
   lights up when you point at the button too.
-- *Emeralds* stays the same green.
+- *Emeralds* is a darker green than before, because the old green is hard to read on these pale strips.
 
 Here's how to work on a design:
 
@@ -213,6 +213,7 @@ You can't read a hex colour from a picture, so here are your pots of paint:
 | The title | `#0d4668` | |
 | *Bring 5 bones to the pack.* | `#2f6685` | |
 | *Reward* | `#4a7f9b` | |
+| *Emeralds* | `#1f7a46` | |
 | The strip | `#eaf7fd`, with a `#f6fcff` border | |
 | The emerald's circle | `#0d4668`, with a `#69c3ea` border | while you point at the strip, `#1a6a98`, with a `#f6fcff` border |
 | **Accept** | `#1a7fb4`, with a border in the same colour and `#ffffff` text | while you point at it, `#36a3da`. While you press it, `#12668f`. When you reach it with **Tab**, the line around it is `#0d4668` |
@@ -271,6 +272,10 @@ Put these rules below your `/* Frozen */` comment:
     color: #4a7f9b;
 }
 
+.item-name {
+    color: #1f7a46;
+}
+
 #accept {
     width: 104px;
     border: 1px solid #1a7fb4;
@@ -305,6 +310,7 @@ Put these rules below your `/* Frozen */` comment:
 - **The details inherit their colour from the panel,** as they did when you [passed the panel's colour
   down](7-make-your-rules-work-together.md#2-let-the-panel-pass-its-colour-down). You could put that colour in the
   `.details` rule instead.
+- **`.item-name` gives *Emeralds* its darker green.** Without this rule, it would still be the old light green.
 - **`#accept:active` is below `#accept:hover`.** They're equally specific, so the lower one wins while you press the
   button with the mouse, as it did when you [showed when the button is
   pressed](8-bring-the-quest-panel-to-life.md#3-show-when-the-button-is-pressed). Without a new `#accept:active` rule,
@@ -325,40 +331,43 @@ can still change the panel, so delete them.
 
 </details>
 
-### Royal
+### Cherry Grove
 
-A royal quest needs purple and gold, with an extra gold line like the ones on fancy certificates. This time, you'll also
-move the title and the details to the middle. Watch what that does to the strip.
+In Minecraft's cherry groves, pink petals fall from trees with dark wood. This design uses those colours, with an extra
+pink line inside the border. This time, you'll also move the title and the details to the middle. Watch what that does to
+the strip.
 
-<img src="../img/introduction/9-finish-the-quest-panel/design-royal.webp" alt="The Royal design. The panel is deep purple, with a gold border and a thinner gold line inside it. The gold title and the pale details are in the middle. Below them, a wide strip holds the emerald in a purple circle with a gold border, and a small gold Accept button" width="520">
+<img src="../img/introduction/9-finish-the-quest-panel/design-cherry-grove.webp" alt="The Cherry Grove design. The panel is pale pink, with a darker pink border and a thinner line in the same pink inside it. The dark plum title and the lighter plum details are in the middle. Below them, a wide, almost white strip holds the emerald in a dark plum circle with a pink border, Emeralds in dark green, and a small, deep pink Accept button" width="520">
 
 **Your goals:**
 
-- The panel is deep purple, with almost square corners and a slightly thicker gold border.
-- A thinner gold line goes all the way around the **inside** of the panel's border, with a gap between them.
-- The title is gold and a little bigger than before. *Bring 5 bones to the pack.* is a little smaller. Both are halfway
-  across the panel.
-- The strip is very dark purple, with a thin gold border and almost square corners. It still fills the width inside the
+- The panel is pale pink, with almost square corners and a slightly thicker, darker pink border.
+- A thinner line in the same pink as the border goes all the way around the **inside** of the border, with a gap between
+  them.
+- The title is dark plum and a little bigger than before. *Bring 5 bones to the pack.* is a lighter plum, and a little
+  smaller than before. Both are halfway across the panel.
+- The strip is almost white, with a thin pink border and almost square corners. It still fills the width inside the
   panel's padding.
-- The emerald is in a purple circle with a gold border. The circle is a little bigger than the old frame.
-- **Accept** is gold with dark purple text. It's a little smaller than before, with almost square corners.
+- The emerald is in a dark plum circle with a pink border. The circle is a little bigger than the old frame.
+- **Accept** is deep pink with white text. It's a little smaller than before, with almost square corners.
 
 | Pointing at Accept | Pressing Accept | After reaching Accept with Tab |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/9-finish-the-quest-panel/design-royal-hovered.webp" alt="The strip with a lighter gold Accept button. The emerald's circle is a lighter purple, with a pale gold border" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-royal-pressed.webp" alt="The strip with a darker gold Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-royal-focused.webp" alt="The strip with a thin, pale gold line around the Accept button, and a small gap between them" width="250"> |
+| <img src="../img/introduction/9-finish-the-quest-panel/design-cherry-grove-hovered.webp" alt="The strip with a lighter pink Accept button. The emerald's circle is a lighter plum, with a deep pink border" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-cherry-grove-pressed.webp" alt="The strip with a darker pink Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-cherry-grove-focused.webp" alt="The strip with a thin, dark plum line around the Accept button, and a small gap between them" width="250"> |
 
-Royal needs these colours:
+Cherry Grove needs these colours:
 
 | What to paint | Its usual colours | Its colours during a state |
 |---|---|---|
-| The panel | `#21103f`, with a `#cfa54a` border | |
-| The line inside the border | `#cfa54a` | |
-| The title | `#f3d27a` | |
-| *Bring 5 bones to the pack.* | `#e9dcc0` | |
-| *Reward* | `#b59a62` | |
-| The strip | `#150927`, with a `#a8843d` border | |
-| The emerald's circle | `#3d2470`, with a `#cfa54a` border | while you point at the strip, `#573894`, with a `#fff0bd` border |
-| **Accept** | `#d8ae4f`, with a `#fff0bd` border and `#24113f` text | while you point at it, `#f3d27a`. While you press it, `#a9832f`. When you reach it with **Tab**, the line around it is `#fff0bd` |
+| The panel | `#f7d3df`, with a `#e58aa9` border | |
+| The line inside the border | `#e58aa9` | |
+| The title | `#5b1f3a` | |
+| *Bring 5 bones to the pack.* | `#7a4258` | |
+| *Reward* | `#8f566d` | |
+| *Emeralds* | `#2f7a45` | |
+| The strip | `#fef2f6`, with a `#efb6c8` border | |
+| The emerald's circle | `#5a2a3e`, with a `#e58aa9` border | while you point at the strip, `#84405c`, with a `#b5386a` border |
+| **Accept** | `#b5386a`, with a `#9c2c58` border and `#ffffff` text | while you point at it, `#c64576`. While you press it, `#8c2449`. When you reach it with **Tab**, the line around it is `#5b1f3a` |
 
 <details>
 <summary>Hint: I don't know how to put the title and the details in the middle</summary>
@@ -381,7 +390,7 @@ make the strip fill that space?
 </details>
 
 <details>
-<summary>Hint: the extra gold line is outside the panel</summary>
+<summary>Hint: the extra pink line is outside the panel</summary>
 
 When you [helped players who use the keyboard](8-bring-the-quest-panel-to-life.md#4-help-players-who-use-the-keyboard),
 the built-in styles drew a line inside **Accept**, and you moved your own line outside it. Compare the two
@@ -390,26 +399,26 @@ the built-in styles drew a line inside **Accept**, and you moved your own line o
 </details>
 
 <details>
-<summary>The Royal answer</summary>
+<summary>The Cherry Grove answer</summary>
 
-Put these rules below your `/* Royal */` comment:
+Put these rules below your `/* Cherry Grove */` comment:
 
 ```css
 .title {
-    color: #f3d27a;
+    color: #5b1f3a;
     font-size: 30px;
 }
 
 .panel {
     width: 416px;
     padding: 28px;
-    border: 3px solid #cfa54a;
+    border: 3px solid #e58aa9;
     border-radius: 4px;
     gap: 14px;
     align-items: center;
-    background: #21103f;
-    color: #e9dcc0;
-    outline: 1px solid #cfa54a;
+    background: #f7d3df;
+    color: #7a4258;
+    outline: 1px solid #e58aa9;
     outline-offset: -12px;
 }
 
@@ -421,48 +430,52 @@ Put these rules below your `/* Royal */` comment:
     width: 100%;
     gap: 14px;
     padding: 12px;
-    border: 1px solid #a8843d;
+    border: 1px solid #efb6c8;
     border-radius: 2px;
-    background: #150927;
+    background: #fef2f6;
 }
 
 .item {
     width: 52px;
     height: 52px;
     padding: 8px;
-    border: 2px solid #cfa54a;
+    border: 2px solid #e58aa9;
     border-radius: 26px;
-    background: #3d2470;
+    background: #5a2a3e;
 }
 
 .reward-label {
-    color: #b59a62;
+    color: #8f566d;
+}
+
+.item-name {
+    color: #2f7a45;
 }
 
 #accept {
     width: 92px;
     height: 34px;
-    border: 1px solid #fff0bd;
+    border: 1px solid #9c2c58;
     border-radius: 2px;
-    background: #d8ae4f;
-    color: #24113f;
+    background: #b5386a;
+    color: #ffffff;
 }
 
 #accept:hover {
-    background: #f3d27a;
+    background: #c64576;
 }
 
 #accept:active {
-    background: #a9832f;
+    background: #8c2449;
 }
 
 #accept:focus-visible {
-    outline: 1px solid #fff0bd;
+    outline: 1px solid #5b1f3a;
 }
 
 .bottom:hover .item {
-    border: 2px solid #fff0bd;
-    background: #573894;
+    border: 2px solid #b5386a;
+    background: #84405c;
 }
 ```
 
@@ -475,53 +488,63 @@ Put these rules below your `/* Royal */` comment:
   and the border. An outline doesn't take up any space, so nothing else moves.
 - **The circle is `52px` wide and tall, and its `border-radius` is half of that.** Its border is `2px` thick in both the
   `.item` rule and the `.bottom:hover .item` rule, so the emerald stays the same size when the circle lights up.
+- **`.item-name` gives *Emeralds* its darker green.** Without this rule, it would still be the old light green.
 - **Each state still needs its own colours.** `#accept:active` goes below `#accept:hover`, so it wins while you press
   **Accept** with the mouse. The new `.bottom:hover .item` rule replaces the old one, which would turn the inside of the
   circle brown while you point at the strip.
 
-**You should see:** a purple and gold panel with a second gold line inside its border. The title and the details are in
-the middle, and the strip fills the width inside the panel's padding. Hold the left mouse button down on **Accept**, and
-its gold gets darker. Let go with the mouse still over it, and the gold smoothly gets lighter. When you reach **Accept**
-with **Tab**, there's a thin, pale gold line around it.
+**You should see:** a pale pink panel with a second pink line inside its border. The title and the details are in the
+middle, and the strip fills the width inside the panel's padding. Hold the left mouse button down on **Accept**, and its
+pink gets darker. Let go with the mouse still over it, and the pink smoothly gets lighter. When you reach **Accept** with
+**Tab**, there's a thin, dark plum line around it.
 
 **If you don't:** if you can still see part of another design, delete that design's rules from `quest.css`. If the strip
 is still narrow, check that `width: 100%` is in this `.bottom` rule.
 
 </details>
 
-### Nether
+### Blaze
 
-This is the biggest change of the three. You'll arrange the elements in one column, from the title down to **Accept**.
-The strip seems to vanish too, but **it's still there. Point at the strip, and the emerald's frame still lights up.**
+Blazes are the fiery yellow mobs in Minecraft's Nether, so this design uses the colours of a flame: yellow, orange and
+red. It's also the biggest change of the three. You'll arrange the elements in one column, from the title down to
+**Accept**. Watch how the strip changes shape to fit its contents.
 
-<img src="../img/introduction/9-finish-the-quest-panel/design-nether.webp" alt="The Nether design. The narrow panel is very dark red, with a dark orange border. In the middle, from top to bottom, are the light orange title, the details, the emerald in a circle with an orange border, Reward, Emeralds and a wide orange Accept button. You can't see the strip" width="520">
+<img src="../img/introduction/9-finish-the-quest-panel/design-blaze.webp" alt="The Blaze design. The narrow panel is golden yellow, with very round corners, a thick, very pale yellow border and a thin orange line around the outside. The dark red title and the red-brown details are in the middle. Below them, a tall, pale yellow strip holds the emerald in a dark red circle with an orange border, then Reward, Emeralds in dark green, and a wide red Accept button with round ends" width="520">
 
 **Your goals:**
 
-- The panel is very dark red, with a dark orange border. It's much narrower than before.
-- The title and *Bring 5 bones to the pack.* are both smaller than before.
+- The panel is golden yellow, with much rounder corners and a thicker, very pale yellow border. It's much narrower than
+  before.
+- A thin orange line goes all the way around the outside of the panel. There's a small gap between the line and the
+  panel's border, and you can see the window's background in that gap.
+- The title is dark red, and *Bring 5 bones to the pack.* is red-brown. Both are smaller than before.
 - From top to bottom, the order is the title, the details, the emerald, *Reward*, *Emeralds*, then **Accept**. Each of
   them is halfway across the panel.
-- You can't see the strip. When you point at the space beside the emerald, the emerald's circle still lights up.
-- The emerald's circle is very dark red, with an orange border. It's a little bigger than the old frame.
-- **Accept** is orange with almost white text. It's nearly as wide as the space inside the panel's padding.
+- The strip is pale yellow, with a thin yellow-orange border and rounder corners. It still fills the width inside the
+  panel's padding.
+- The emerald is in a dark red circle with an orange border. The circle is a little bigger than the old frame.
+- **Accept** is red with white text, and its left and right ends are round. It fills the width inside the strip's
+  padding.
 
 | Pointing at Accept | Pressing Accept | After reaching Accept with Tab |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/9-finish-the-quest-panel/design-nether-hovered.webp" alt="The emerald, the words and the Accept button. The button is a lighter orange. The emerald's circle is a lighter red, with a light orange border" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-nether-pressed.webp" alt="The same part of the panel with a darker orange Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-nether-focused.webp" alt="The same part of the panel with a light orange line around the Accept button, and a small gap between them" width="250"> |
+| <img src="../img/introduction/9-finish-the-quest-panel/design-blaze-hovered.webp" alt="The strip with a lighter red Accept button. The emerald's circle is a lighter red too, with a yellow-orange border" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-blaze-pressed.webp" alt="The strip with a darker red Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/9-finish-the-quest-panel/design-blaze-focused.webp" alt="The strip with a dark red line around the Accept button, and a small gap between them" width="250"> |
 
-There's no colour for the strip this time. Working out how to hide it is part of the challenge:
+Blaze needs these colours:
 
 | What to paint | Its usual colours | Its colours during a state |
 |---|---|---|
-| The panel | `#1f0c0b`, with a `#8f3518` border | |
-| The title | `#ffb066` | |
-| *Bring 5 bones to the pack.* | `#d8b5a3` | |
-| *Reward* | `#a8745f` | |
-| The emerald's circle | `#3a1410`, with a `#e0672f` border | while you point at the strip, `#572016`, with a `#ffb066` border |
-| **Accept** | `#c74a1c`, with a `#f2925a` border and `#fff3e6` text | while you point at it, `#e0622c`. While you press it, `#9c3712`. When you reach it with **Tab**, the line around it is `#ffb066` |
+| The panel | `#ffd484`, with a `#fff4d6` border | |
+| The line around the panel | `#ff7a1a` | |
+| The title | `#8a1a0b` | |
+| *Bring 5 bones to the pack.* | `#85340f` | |
+| *Reward* | `#95481d` | |
+| *Emeralds* | `#1c6837` | |
+| The strip | `#fff0cc`, with a `#ffbf5e` border | |
+| The emerald's circle | `#7a160b`, with a `#ff8a1f` border | while you point at the strip, `#a52a12`, with a `#ffb52e` border |
+| **Accept** | `#bf2f0b`, with a `#a02507` border and `#ffffff` text | while you point at it, `#d23f15`. While you press it, `#932205`. When you reach it with **Tab**, the line around it is `#8a1a0b` |
 
-**The first two hints for Royal can help with this design too.**
+**Frozen's hint and the first two hints for Cherry Grove can help with this design too.**
 
 <details>
 <summary>Hint: the emerald, the words and Accept are still side by side</summary>
@@ -553,34 +576,27 @@ to put its own children in the middle?
 </details>
 
 <details>
-<summary>Hint: I can't hide the strip without changing the Java</summary>
+<summary>The Blaze answer</summary>
 
-The strip has a background and a border. Before you [drew its
-border](5-make-room-around-elements.md#2-draw-a-gold-border), the dark brown panel was hard to see on the dark window.
-Which colours would make the strip **impossible** to see on the panel?
-
-</details>
-
-<details>
-<summary>The Nether answer</summary>
-
-Put these rules below your `/* Nether */` comment:
+Put these rules below your `/* Blaze */` comment:
 
 ```css
 .title {
-    color: #ffb066;
+    color: #8a1a0b;
     font-size: 26px;
 }
 
 .panel {
-    width: 284px;
-    padding: 18px;
-    border: 2px solid #8f3518;
-    border-radius: 12px;
+    width: 300px;
+    padding: 16px;
+    border: 4px solid #fff4d6;
+    border-radius: 24px;
     gap: 6px;
     align-items: center;
-    background: #1f0c0b;
-    color: #d8b5a3;
+    background: #ffd484;
+    color: #85340f;
+    outline: 2px solid #ff7a1a;
+    outline-offset: 3px;
 }
 
 .details {
@@ -590,19 +606,20 @@ Put these rules below your `/* Nether */` comment:
 .bottom {
     flex-direction: column;
     width: 100%;
-    padding: 5px;
-    gap: 10px;
-    border: 1px solid #1f0c0b;
-    background: #1f0c0b;
+    padding: 10px;
+    gap: 8px;
+    border: 1px solid #ffbf5e;
+    border-radius: 16px;
+    background: #fff0cc;
 }
 
 .item {
-    width: 58px;
-    height: 58px;
-    padding: 11px;
-    border: 2px solid #e0672f;
-    border-radius: 29px;
-    background: #3a1410;
+    width: 56px;
+    height: 56px;
+    padding: 10px;
+    border: 2px solid #ff8a1f;
+    border-radius: 28px;
+    background: #7a160b;
 }
 
 .words {
@@ -610,52 +627,62 @@ Put these rules below your `/* Nether */` comment:
 }
 
 .reward-label {
-    color: #a8745f;
+    color: #95481d;
+}
+
+.item-name {
+    color: #1c6837;
 }
 
 #accept {
     width: 100%;
     height: 36px;
-    border: 1px solid #f2925a;
-    background: #c74a1c;
-    color: #fff3e6;
+    border: 1px solid #a02507;
+    border-radius: 18px;
+    background: #bf2f0b;
+    color: #ffffff;
 }
 
 #accept:hover {
-    background: #e0622c;
+    background: #d23f15;
 }
 
 #accept:active {
-    background: #9c3712;
+    background: #932205;
 }
 
 #accept:focus-visible {
-    outline: 2px solid #ffb066;
+    outline: 2px solid #8a1a0b;
 }
 
 .bottom:hover .item {
-    border: 2px solid #ffb066;
-    background: #572016;
+    border: 2px solid #ffb52e;
+    background: #a52a12;
 }
 ```
 
 - **`flex-direction: column` puts the emerald, the words and Accept one below another.** They're all children of
   `.bottom`, which used to arrange them in a row.
+- **The strip gets taller by itself.** It has no `height`, so it's as tall as it needs to be for its contents, with the
+  gaps, padding and border.
 - **Three containers each put their own children in the middle.** `.panel` and `.words` need `align-items: center`.
   `.bottom` has had it since you [tidied up the row](6-arrange-elements-in-rows-and-columns.md#3-tidy-up-the-row). Now
   that `.bottom` uses a column, *across* means left to right there too.
 - **Two elements need `width: 100%`.** The strip fills the width inside the panel's padding. Then **Accept** fills the
   width inside the strip's padding. If only **Accept** had it, the strip would still be narrow, and so would the button.
-- **The strip's background and border are the same colour as the panel,** so you can't see them. The strip is still
-  there, so the `.bottom:hover .item` rule still works.
-- **The circle is `58px` wide and tall, and its `border-radius` is `29px`,** which is half of that. Its border is `2px`
-  both normally and while it's lit up, so the emerald doesn't change size.
+- **The line around the panel is an outline.** There's no state in the selector `.panel`, so the outline is always
+  there. `outline-offset: 3px` makes the gap.
+- **The circle is `56px` wide and tall, and its `border-radius` is `28px`,** which is half of that. Its border is `2px`
+  both normally and while it's lit up, so the emerald doesn't change size. **Accept** is `36px` tall, so its
+  `border-radius` is `18px`, which makes its ends round.
+- **`.item-name` gives *Emeralds* its darker green.** Without this rule, it would still be the old light green.
 - **The new rules for the states replace the old golds and browns.** `#accept:active` is below `#accept:hover`, so it
   wins while you press **Accept** with the mouse.
 
-**You should see:** a narrow, dark red panel, with the six elements from your goals in one column. Move the mouse to the
-left of the emerald. You can't see the strip there, but the mouse is over it, so the emerald's circle lights up. Press
-**Tab** until there's a light orange line around **Accept**, then hold **Space**. The orange gets darker.
+**You should see:** a narrow, golden yellow panel with a thin orange line around it, and the six elements from your goals
+in one column. Move the mouse to the left of the emerald, but keep it on the strip. The emerald's circle lights up, and
+**Accept** doesn't change. Press **Tab** until there's a dark red line around **Accept**, then hold **Space**. The
+button's red gets darker.
 
 **If you don't:** check which rules have `width: 100%`, and which have `align-items: center`. If one of those lines is
 in the wrong rule, it changes the wrong element, or puts the wrong container's children in the middle.
@@ -696,9 +723,9 @@ The files that set up the project are the same as in the last lesson:
 
 Each design's answer is in its own `quest.css`, outside the mod:
 [Frozen](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/frozen/src/main/resources/assets/wolfquest/ui/styles/quest.css),
-[Royal](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/royal/src/main/resources/assets/wolfquest/ui/styles/quest.css)
+[Cherry Grove](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/cherry-grove/src/main/resources/assets/wolfquest/ui/styles/quest.css)
 and
-[Nether](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/nether/src/main/resources/assets/wolfquest/ui/styles/quest.css).
+[Blaze](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/blaze/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 
 ## You can now
 

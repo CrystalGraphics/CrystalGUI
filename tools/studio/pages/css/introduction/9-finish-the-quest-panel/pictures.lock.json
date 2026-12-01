@@ -1,56 +1,56 @@
 {
+ "design-blaze": {
+  "inputs": "b939e3f339e0a56e",
+  "file": "72faf2522bb78326"
+ },
+ "design-blaze-focused": {
+  "inputs": "472873559d0eb3f3",
+  "file": "e87f36c807ad4253"
+ },
+ "design-blaze-hovered": {
+  "inputs": "5cf6787ed20a8c3f",
+  "file": "b1d2be3b3766acfb",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-blaze-pressed": {
+  "inputs": "8f7fa6f130f34445",
+  "file": "c7fb08a1fc018b30",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-cherry-grove": {
+  "inputs": "d60df06dfcc99be4",
+  "file": "139d319c85d01864"
+ },
+ "design-cherry-grove-focused": {
+  "inputs": "189816b629d5de03",
+  "file": "1f8c4a7e091f1f16"
+ },
+ "design-cherry-grove-hovered": {
+  "inputs": "b4c746b98bc0a188",
+  "file": "0143d1fdd1159506",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "design-cherry-grove-pressed": {
+  "inputs": "12b5b5baa234a6ba",
+  "file": "819ea3c2122ee8e5",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "design-frozen": {
-  "inputs": "214f37e1f7d5c14f",
-  "file": "a820a8a5f1169d99"
+  "inputs": "1dc89c9191bfe09d",
+  "file": "d7c6a7ce74d8fb37"
  },
  "design-frozen-focused": {
-  "inputs": "1df732cc335620cb",
-  "file": "0cb325121ebdc3b5"
+  "inputs": "c127f277aff16d1e",
+  "file": "0f656d78c1da597f"
  },
  "design-frozen-hovered": {
-  "inputs": "15075dacfaba5172",
-  "file": "46880462811f8da9",
+  "inputs": "885ff1427a9aa543",
+  "file": "27731c9550ba1ea0",
   "cursor": "40b74ba2c589d5ac"
  },
  "design-frozen-pressed": {
-  "inputs": "1293de667a28d8d8",
-  "file": "fa9cb6fee96ef512",
-  "cursor": "40b74ba2c589d5ac"
- },
- "design-nether": {
-  "inputs": "45a0215ddc0014f1",
-  "file": "69412d4402d5bd05"
- },
- "design-nether-focused": {
-  "inputs": "69a719fbd1029273",
-  "file": "b68418313dd479c1"
- },
- "design-nether-hovered": {
-  "inputs": "57628452fe53961f",
-  "file": "2222e09605ac5ebe",
-  "cursor": "40b74ba2c589d5ac"
- },
- "design-nether-pressed": {
-  "inputs": "616f8476d99f38d1",
-  "file": "40fd1d8b7ca3617a",
-  "cursor": "40b74ba2c589d5ac"
- },
- "design-royal": {
-  "inputs": "6db9e9f7fd63ec3b",
-  "file": "33ed04ced24c1702"
- },
- "design-royal-focused": {
-  "inputs": "ba6a906b7f5a4c45",
-  "file": "1aafc82720f52692"
- },
- "design-royal-hovered": {
-  "inputs": "f0a6aa0951386bb6",
-  "file": "1fdd9cb88a8f4d29",
-  "cursor": "40b74ba2c589d5ac"
- },
- "design-royal-pressed": {
-  "inputs": "f10857da1a4caa1d",
-  "file": "7382304f34da9d7d",
+  "inputs": "80851910ec2b1019",
+  "file": "fce74c4bbe20daa7",
   "cursor": "40b74ba2c589d5ac"
  }
 }
