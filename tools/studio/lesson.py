@@ -239,11 +239,13 @@ class SeriesLesson(Lesson):
             return ["its answer has CSS, so it needs a folder in the shot list's `answers`"] if answers else []
         home = self.root / self.settings["answers"]
         files = {p for p in home.rglob("*") if p.is_file()}
-        names = sorted(p.name.capitalize() for p in home.iterdir()) if self.settings.get("answers_at_end") else [""]
+        # `cherry-grove` is Cherry Grove's
+        names = (sorted(p.name.replace("-", " ").title() for p in home.iterdir()) if self.settings.get("answers_at_end")
+                 else [""])
         if len(names) != len(answers):
             out.append(f"the page has {len(answers)} answers with CSS, and {home} has {len(names)}")
         for name in names:
-            file = home / name.lower() / self.settings["sheet"]
+            file = home / name.lower().replace(" ", "-") / self.settings["sheet"]
             compare(file, self.answer(name), "what the page's answer makes")
             files.discard(file)
         return out + [f"{file} isn't part of an answer" for file in sorted(files)]
