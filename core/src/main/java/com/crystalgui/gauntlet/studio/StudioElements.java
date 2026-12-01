@@ -121,6 +121,14 @@ final class StudioElements {
         });
     }
 
+    /** Whether anything in the application or on the desktop has a transition running, or waiting out its delay. */
+    boolean transitioning() {
+        boolean[] found = new boolean[1];
+        CgUiScreen.run(() -> found[0] = CgUiScreen.document().styles().isTransitioning());
+        ApplicationDocument document = document(kind);
+        return found[0] || document != null && document.ask(() -> document.document().styles().isTransitioning());
+    }
+
     /** {@code kind}'s window, on the desktop's thread; null while it has none. */
     @Nullable
     static WindowFrame window(String kind) {

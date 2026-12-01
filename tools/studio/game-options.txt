@@ -12,7 +12,7 @@ overrideHeight:1280
 guiScale:3
 renderDistance:8
 simulationDistance:5
-graphicsMode:1
+graphicsMode:0
 ao:true
 biomeBlendRadius:2
 renderClouds:"false"

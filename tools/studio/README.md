@@ -18,8 +18,8 @@ It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. It run
   after 5 minutes without work.
 - **If you left it open and then changed any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a
   shot list doesn't need that.
-- **Close other Minecraft dev games first, and let other Gradle builds finish**, including an IDE's. The studio won't
-  start while either is running. Building would change files a game is using, and two builds at once break each other.
+- **Other games and Gradle builds can keep running.** Dev games share compiled files, so if a build changes them,
+  an open game can fail. Restart the game and try again.
 - **You can use other windows while it works.** Its game ignores your mouse and the movement keys. While the desktop's
   open, it ignores every other key too, including the Alt in Alt-Tab, which would close or open the desktop. If the
   desktop closes anyway, that shot fails, and the next one opens it again.
@@ -57,15 +57,17 @@ On the page, give each picture alt text, and say once how to remake them all:
 |---|---|
 | `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
-| `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state` and `children`. It can also be the path of a UI document |
+| `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
 | `css = "…"` | the whole stylesheet, for an app or a stage |
 | `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page |
-| `answer = true` | in a lesson, the finished stylesheet plus the rules in *Try it yourself* |
+| `change = [["0.2s", "2s"]]` | with `step`, changes that text in the step's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once |
+| `answer = true` | in a lesson, the finished stylesheet plus the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
 | `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
-| `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. If a transition has a delay of more than 3 seconds, make this longer than the delay, or the picture can be taken before it starts |
+| `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
+| `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
@@ -76,7 +78,11 @@ On the page, give each picture alt text, and say once how to remake them all:
 on the desktop. `desktop .__app-row__ @ Wolf quest` is the one that shows that text. `window` is the app's whole window.
 
 **Actions:** `point`, `click`, `press` and `release` (so a button can be held down), `away`, `scroll` (with how far),
-`type`, `key`, `wait` (in seconds), `until` (an element appears) and `command` (a Minecraft command, without the slash).
+`type`, `key`, `keydown` and `keyup` (so a key can be held down), `wait` (in seconds), `until` (an element appears) and
+`command` (a Minecraft command, without the slash). `point`, `click` and `press` use the element's centre, or an exact
+spot: `["click", "window", 20, 300]` is 20 CSS pixels from the window's left edge, and 300 from its top.
+After a shot presses, clicks or types anything, the next one lets go of it all and opens the app again, so it never
+starts with another shot's focus.
 After a command, the scene's view, time and weather still have to be right. Undo anything else it changes, because the
 next shots use the same world until the game restarts.
 
@@ -144,7 +150,8 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 - **Every element it names exists.** The window is exactly where it should be, and the pointer is over the right
   element, or nothing.
 - **CrystalGUI's desktop is open.**
-- **Nothing is still loading or moving.** Two pictures in a row, half a second of animation apart, are exactly the same.
+- **Nothing is still loading or moving.** Two pictures in a row, half a second of animation apart, are exactly the same,
+  and no transition is running or waiting out its delay.
 - **The game's window is the right size** (2048×1280). If you resize it, the shots fail until you change it back.
 - **The player faces the right way, and the time and weather are right.** These are read from the game, not assumed.
   For the default scene, that's yaw 180, pitch 0, `/time set day` and `/weather clear`.
