@@ -184,7 +184,7 @@ stylesheet](#share-a-scoped-stylesheet).
   `quest.css` in `src/main/resources/assets/wolfquest/ui/styles/`. You'll also make a new stylesheet and a new Java
   class. When a step asks you to guess, wait until you've guessed before you save the file. Save all your other changes
   straight away.
-- **Step 7 uses light trees and shadow trees.** [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md#the-light-tree-and-the-shadow-tree) explains them.
+- **Step 7 uses light trees and shadow trees.** [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md#the-light-tree-and-the-shadow-tree) explains them.
 
 ---
 
@@ -555,7 +555,7 @@ block, still reaches the tip. **Delete the whole `@scope (.board) to (.tip)` blo
 ### 7. Protect the tip with a shadow tree
 
 To keep **every** ordinary rule out, put the tip's contents in a shadow tree. Ordinary rules can't look inside one, as
-[`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md#the-shadow-tree-what-an-element-is-made-from)
+[Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md#the-shadow-tree-what-an-element-is-made-from)
 explains. `tip.css` still needs to reach them, so **its scope has to be in that shadow tree
 too. We'll use the shadow root, the top of the tree.**
 
@@ -681,7 +681,7 @@ table, `sheet` and `styles` are the same as in step 5:
 - **Live reload works in scoped stylesheets too,** if you use `StyleSheetRegistry.of(...)` to find them.
 - **If you only want one element and everything inside it to use a different set of colours, you may not need a
   scoped stylesheet.** A **theme** is a set of colours that CrystalGUI's own elements use too, and one element can have
-  a theme of its own. [`Lesson 10: Make and use themes, with global variables that work in every stylesheet`](10-make-and-use-themes-with-global-variables.md#give-one-panel-its-own-theme)
+  a theme of its own. [Lesson 10: Make and use themes, with global variables that work in every stylesheet](10-make-and-use-themes-with-global-variables.md#give-one-panel-its-own-theme)
   shows how.
 - **Where a style comes from still matters more than its scope.** For example, your scoped rules still beat the built-in
   styles, and styles set in Java still beat your scoped rules.
@@ -718,7 +718,7 @@ file use that shadow tree's root as their scope**, so their ordinary rules only 
 
 ## Style only one dropdown or scrollbar
 
-In [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md), two limits came from shadow
+In [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md), two limits came from shadow
 trees:
 
 - **Ordinary rules can't choose a dropdown's options,** because they're inside the dropdown's shadow tree.
@@ -1379,5 +1379,5 @@ com.example.wolfquest.WolfQuestPlugin
 
 The starter's stylesheet uses the cream `#f4e9d8` in three rules: for the board's text, the search box's text and the
 outline around an **Accept** button that players reach with **Tab**. To change that cream, you'd have to find all
-three. Next, [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) shows you how
+three. Next, [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows you how
 to change it in only one place. Like every core page, it starts fresh from the starter quest board.

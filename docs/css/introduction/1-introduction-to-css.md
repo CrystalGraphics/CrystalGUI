@@ -141,7 +141,7 @@ pot of white paint. **Which one should they use?**
 
 They need a way to choose, and so does CSS, because its instructions can disagree in the same way. ***Cascading* is how
 CSS chooses.** Remember which colour you'd pick for the door. In
-[`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md), two of your own instructions will disagree, and
+[Lesson 7: Make your rules work together](7-make-your-rules-work-together.md), two of your own instructions will disagree, and
 you'll see which one wins.
 
 So here's the whole name. A **style sheet** is your list of instructions for how each element should look. **Cascading**
@@ -160,7 +160,7 @@ Being dark is a **state**: a condition that can start and stop. Elements have st
 mouse is over it, and another while it's being pressed. **You can write a CSS instruction that only counts during one
 of those states.** When the state stops, that instruction stops counting, and your other instructions decide how the
 button looks. You'll try it in
-[`Lesson 8: Bring the quest panel to life`](8-bring-the-quest-panel-to-life.md).
+[Lesson 8: Bring the quest panel to life](8-bring-the-quest-panel-to-life.md).
 
 ---
 
@@ -193,14 +193,14 @@ a working quest panel at the end of each one, so you can take a break after any 
 
 | Page | Lesson | What you'll do |
 |---|---|---|
-| 2 | [`Lesson 2: Put the quest panel on the screen`](2-put-the-quest-panel-on-the-screen.md) | copy the Java and open the undecorated panel. Then find the name CSS uses for each kind of element |
-| 3 | [`Lesson 3: Write your first rules`](3-write-your-first-rules.md) | read and write CSS, and choose exactly what it changes |
-| 4 | [`Lesson 4: Choose colours and sizes`](4-choose-colours-and-sizes.md) | pick your own colours and sizes |
-| 5 | [`Lesson 5: Make room around elements`](5-make-room-around-elements.md) | add space around elements, and put the panel in the middle of its window |
-| 6 | [`Lesson 6: Arrange elements in rows and columns`](6-arrange-elements-in-rows-and-columns.md) | put elements side by side, line them up, and frame the reward |
-| 7 | [`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md) | find out which rule wins when two disagree, and let the panel pass its text colour down |
-| 8 | [`Lesson 8: Bring the quest panel to life`](8-bring-the-quest-panel-to-life.md) | make the panel react to the mouse and the keyboard |
-| 9 | [`Lesson 9: Finish the quest panel, then make it yours`](9-finish-the-quest-panel.md) | round its corners, find out why a change hasn't shown up, and make three new designs by yourself |
+| 2 | [Lesson 2: Put the quest panel on the screen](2-put-the-quest-panel-on-the-screen.md) | copy the Java and open the undecorated panel. Then find the name CSS uses for each kind of element |
+| 3 | [Lesson 3: Write your first rules](3-write-your-first-rules.md) | read and write CSS, and choose exactly what it changes |
+| 4 | [Lesson 4: Choose colours and sizes](4-choose-colours-and-sizes.md) | pick your own colours and sizes |
+| 5 | [Lesson 5: Make room around elements](5-make-room-around-elements.md) | add space around elements, and put the panel in the middle of its window |
+| 6 | [Lesson 6: Arrange elements in rows and columns](6-arrange-elements-in-rows-and-columns.md) | put elements side by side, line them up, and frame the reward |
+| 7 | [Lesson 7: Make your rules work together](7-make-your-rules-work-together.md) | find out which rule wins when two disagree, and let the panel pass its text colour down |
+| 8 | [Lesson 8: Bring the quest panel to life](8-bring-the-quest-panel-to-life.md) | make the panel react to the mouse and the keyboard |
+| 9 | [Lesson 9: Finish the quest panel, then make it yours](9-finish-the-quest-panel.md) | round its corners, find out why a change hasn't shown up, and make three new designs by yourself |
 
 First, Java has to build the house. Let's
-[`Lesson 2: Put the quest panel on the screen`](2-put-the-quest-panel-on-the-screen.md).
+[Lesson 2: Put the quest panel on the screen](2-put-the-quest-panel-on-the-screen.md).

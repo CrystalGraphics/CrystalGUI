@@ -282,33 +282,33 @@ Before you start the next lesson, delete those three lines from `.words`, but ke
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
-[`6-arrange-elements-in-rows-and-columns`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/).
+[6-arrange-elements-in-rows-and-columns](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/).
 If your quest panel looks different, compare your files with these. The mod's
 [README](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | Since the last lesson |
 |---|---|---|
-| [`quest.css`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
-| [`QuestPage.java`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
-| [`WolfQuest.java`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
-| [`WolfQuestPlugin.java`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
-| [`mods.toml`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
-| [`pack.mcmeta`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
+| [quest.css](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
+| [QuestPage.java](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
+| [WolfQuest.java](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
+| [WolfQuestPlugin.java](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
+| [com.crystalgui.CrystalGuiPlugin](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
+| [mods.toml](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
+| [pack.mcmeta](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
 
 The files that set up the project are the same as in the last lesson:
-[`build.gradle.kts`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradle.properties),
-[`gradlew`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradlew),
-[`gradlew.bat`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/.gitignore).
+[build.gradle.kts](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/build.gradle.kts),
+[settings.gradle.kts](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/settings.gradle.kts),
+[gradle.properties](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradle.properties),
+[gradlew](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradlew),
+[gradlew.bat](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradlew.bat),
+[gradle-wrapper.jar](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradle/wrapper/gradle-wrapper.jar),
+[gradle-wrapper.properties](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/gradle/wrapper/gradle-wrapper.properties),
+[.gitignore](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/.gitignore).
 
 The *Try it yourself* answer is in its own
-[`quest.css`](../../../examples/css/introduction/try-it-yourself/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css),
+[quest.css](../../../examples/css/introduction/try-it-yourself/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
 ---
@@ -324,5 +324,5 @@ outside the mod.
 
 ## Next
 
-Your layout is tidy, but all the text outside the button is the same colour. In [`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md), you'll help the title and the prize stand out. Two of your rules will
+Your layout is tidy, but all the text outside the button is the same colour. In [Lesson 7: Make your rules work together](7-make-your-rules-work-together.md), you'll help the title and the prize stand out. Two of your rules will
 also disagree for the first time, so you'll find out which paint the decorator should use.

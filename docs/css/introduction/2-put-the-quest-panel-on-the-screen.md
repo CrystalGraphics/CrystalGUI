@@ -317,30 +317,30 @@ When you're done, delete those three imports.
 ## The files
 
 Here's the whole mod as it should be now:
-[`2-put-the-quest-panel-on-the-screen`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/).
+[2-put-the-quest-panel-on-the-screen](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/).
 If your quest panel looks different, compare your files with these. The mod's
 [README](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | New or changed |
 |---|---|---|
-| [`quest.css`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **new** |
-| [`QuestPage.java`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | **new** |
-| [`WolfQuest.java`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | **new** |
-| [`WolfQuestPlugin.java`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | **new** |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | **new** |
-| [`mods.toml`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | **new** |
-| [`pack.mcmeta`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | **new** |
+| [quest.css](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **new** |
+| [QuestPage.java](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | **new** |
+| [WolfQuest.java](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | **new** |
+| [WolfQuestPlugin.java](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | **new** |
+| [com.crystalgui.CrystalGuiPlugin](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | **new** |
+| [mods.toml](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | **new** |
+| [pack.mcmeta](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | **new** |
 
 These files set up the project, and they're all new:
-[`build.gradle.kts`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle.properties),
-[`gradlew`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradlew),
-[`gradlew.bat`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/.gitignore).
+[build.gradle.kts](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/build.gradle.kts),
+[settings.gradle.kts](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/settings.gradle.kts),
+[gradle.properties](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle.properties),
+[gradlew](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradlew),
+[gradlew.bat](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradlew.bat),
+[gradle-wrapper.jar](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle/wrapper/gradle-wrapper.jar),
+[gradle-wrapper.properties](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle/wrapper/gradle-wrapper.properties),
+[.gitignore](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/.gitignore).
 
 ---
 
@@ -354,4 +354,4 @@ These files set up the project, and they're all new:
 
 ## Next
 
-Now that you know what `text` means in CSS, you're ready to use it. In [`Lesson 3: Write your first rules`](3-write-your-first-rules.md), you'll start decorating the panel, and watch it change while the game is running.
+Now that you know what `text` means in CSS, you're ready to use it. In [Lesson 3: Write your first rules](3-write-your-first-rules.md), you'll start decorating the panel, and watch it change while the game is running.

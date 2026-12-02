@@ -106,10 +106,10 @@ Some words on the board have no red line: *Accept*, *Hide accepted quests* and *
 them in Java, but not with `UIText`. `new Button("Accept")` hands the word to the button, and the button makes its own
 text from it, as one of its **parts**: the smaller elements that it's made from. The checkbox does the same with its
 words. The text box draws its hint, *Search quests*, itself, so the hint isn't an element at all. A rule for `text`
-only chooses the text you made. [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) shows how to choose parts too.
+only chooses the text you made. [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows how to choose parts too.
 
 The rule turns the details gold. The other text keeps its own colour, such as the green *Emeralds*, because the starter
-has a more specific rule for it. [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains which rule wins.
+has a more specific rule for it. [Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains which rule wins.
 
 Other kinds of elements have their own types:
 
@@ -702,7 +702,7 @@ Here are both selectors side by side:
 
 **`>` doesn't count either, so it doesn't make a selector more specific.** `.panel text` and `.panel > text` are
 equally specific, because each has one class and one type. If they disagreed about the same property, the one lower down
-in the file would win. [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md)
+in the file would win. [Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md)
 explains how CrystalGUI compares selectors.
 
 You could also use `.title, .details` to choose them, as step 9 shows. `.panel > text` is useful when the elements you
@@ -776,7 +776,7 @@ colours, because that panel doesn't have the class `new`:
 **If you don't:** check that there's no space in `.panel.new`, but there is one before `text`.
 
 This rule beats the starter's rules for `.reward-label` and `.item-name`, because it has three classes and a type, so it's
-more specific. [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains
+more specific. [Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains
 how CrystalGUI counts them.
 
 **Each space or `>` only describes the two selectors beside it.** With three selectors, there are four ways to use
@@ -1093,7 +1093,7 @@ looks for one element that's a new panel **and** a title or an item name, and th
 
 **`:where()` chooses exactly the same elements as `:is()`.** Change `:is` to `:where`, and the red lines stay where they
 are. The difference is how specific the selector is, which decides which rule wins when two disagree.
-[`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains it. **Delete the
+[Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains it. **Delete the
 test rule.**
 
 Your board now has an italic note at the bottom, and a gold line on the quest whose reward has gone up. **Neither
@@ -1298,12 +1298,12 @@ Your quest board now shows players which quests they've accepted!
 
   <img src="../img/core/02-choose-elements-with-selectors/cant-choose.webp" alt="The bottom row of Feed the wolves up close. Reward and Emeralds each have a red line around them. The Accept button and its word have none" width="507">
 
-  [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) shows
+  [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows
   how to change it.
 - **An element by an attribute.** In a web browser, `[...]` chooses elements by what's written in their HTML, such as
   `[disabled]`. CrystalGUI doesn't support it, and the log says
   `Dropping the rule for '[disabled]': attribute selectors aren't supported. Use a class or ':state()'`. Use a class,
-  as `QuestPage` does with `new`. [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
+  as `QuestPage` does with `new`. [Lesson 6: Use states to style elements when they're hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
 
 ---
 
@@ -1932,10 +1932,10 @@ a list. You can make them as long as you like, but a short one is clearer:
 | `.panel:has(.item-name.new) > .title` | the title directly inside a panel that has a new item name anywhere inside it | *Feed the wolves* |
 | `#quests > :not(:first-child) button` | buttons anywhere inside an element that's directly inside `#quests`, but isn't the first one | the **Accept** button in *Find the lost wolf* |
 
-You can add a **state**, such as `:hover`, to any type, class, id or `*`. [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) explains them all.
+You can add a **state**, such as `:hover`, to any type, class, id or `*`. [Lesson 6: Use states to style elements when they're hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains them all.
 
 If two rules set the same property on the same element,
-[`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
+[Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
 decides which one is more specific, and what happens if neither is.
 
 ### What CSS calls them
@@ -1975,7 +1975,7 @@ to the end of your `quest.css` and save. Red lines show what it chooses. Delete 
 > so you won't be able to tell which selector chose what.
 
 Keep
-[`selectors-cheat-sheet.css`](../../../examples/css/core/02-choose-elements-with-selectors/selectors-cheat-sheet.css)
+[selectors-cheat-sheet.css](../../../examples/css/core/02-choose-elements-with-selectors/selectors-cheat-sheet.css)
 open in your editor while you write CSS, or look at it here:
 
 <details>
@@ -2669,6 +2669,6 @@ wolfquest|quest-panel { outline: 2px solid red; }
 
 You can choose any element on the board. But the checkbox beside *Hide accepted quests* already has a dark square, and
 the starter's stylesheet has no rules for it. Next,
-[`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md) shows you where that look
+[Lesson 3: Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) shows you where that look
 comes from, and how to change it. It starts from a fresh copy of the starter board, so you don't need to keep anything
 from this lesson.

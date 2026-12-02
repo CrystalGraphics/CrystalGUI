@@ -20,30 +20,30 @@ backgrounds. They change how Minecraft's own items and entities are shown.
 
 | Property | What it does |
 |---|---|
-| [`background`](#background) | sets the colour and the images together |
-| [`background-color`](#background-color) | sets only the colour |
-| [`background-image`](#background-image) | sets only the images, such as gradients, pictures and icons |
-| [`background-tint`](#background-tint) | changes the colours of the images |
-| [`object-fit`](#object-fit) | chooses how big an entity is, and where it goes, in an `EntityView` |
-| [`cycle-period`](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
+| [background](#background) | sets the colour and the images together |
+| [background-color](#background-color) | sets only the colour |
+| [background-image](#background-image) | sets only the images, such as gradients, pictures and icons |
+| [background-tint](#background-tint) | changes the colours of the images |
+| [object-fit](#object-fit) | chooses how big an entity is, and where it goes, in an `EntityView` |
+| [cycle-period](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
 
-**Every way to make an image** is in the [`background-image`](#background-image) entry. They all work in
-[`overlay`](overlays-masks-and-clipping.md#overlay) and [`outline`](borders-corners-and-outlines.md#outline) too. At the
-moment, only some of them work in [`mask`](overlays-masks-and-clipping.md#mask), and its entry says which.
+**Every way to make an image** is in the [background-image](#background-image) entry. They all work in
+[overlay](overlays-masks-and-clipping.md#overlay) and [outline](borders-corners-and-outlines.md#outline) too. At the
+moment, only some of them work in [mask](overlays-masks-and-clipping.md#mask), and its entry says which.
 
 | Image | What it draws |
 |---|---|
-| [`image()`](#image) | a picture from a file, or part of one |
-| [`sprite()`](#sprite) | a picture whose corners don't stretch, such as a button or a frame |
-| [`asset()`](#asset) | a named picture from a **sprite sheet**, a file that lists several pictures |
-| [`icon()`](#icon) | an icon from an SVG file |
-| [`cross-fade()`](#cross-fade) | a mix of two images |
-| [`shape()`](#shape) | a simple shape, such as an arrow or a tick |
-| [`linear-gradient()`](#linear-gradient) | colours that blend into each other in a straight line |
-| [`radial-gradient()`](#radial-gradient) | colours that blend into each other from a point outwards |
-| [`conic-gradient()`](#conic-gradient) | colours that blend into each other around a point, like the hands of a clock |
-| [`grid()`](#grid) | a pattern of lines, like squared paper |
-| [`paint()`](#paint) | anything your Java draws |
+| [image()](#image) | a picture from a file, or part of one |
+| [sprite()](#sprite) | a picture whose corners don't stretch, such as a button or a frame |
+| [asset()](#asset) | a named picture from a **sprite sheet**, a file that lists several pictures |
+| [icon()](#icon) | an icon from an SVG file |
+| [cross-fade()](#cross-fade) | a mix of two images |
+| [shape()](#shape) | a simple shape, such as an arrow or a tick |
+| [linear-gradient()](#linear-gradient) | colours that blend into each other in a straight line |
+| [radial-gradient()](#radial-gradient) | colours that blend into each other from a point outwards |
+| [conic-gradient()](#conic-gradient) | colours that blend into each other around a point, like the hands of a clock |
+| [grid()](#grid) | a pattern of lines, like squared paper |
+| [paint()](#paint) | anything your Java draws |
 
 In the examples, `.card` is an element with other elements inside it.
 
@@ -101,8 +101,8 @@ Write one or both of these parts, **in either order**, with a space between them
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Images** | draws one or more images in front of the colour. Use any image from [`background-image`](#background-image), with commas between them. The first one is in front of the others | there are no images | `background: linear-gradient(gold, tomato)` |
-| **Colour** | fills the element behind the images. Use any value from [`background-color`](#background-color). If you use several images, put the colour beside the **last** one | it's `transparent` | `background: #2b2118` |
+| **Images** | draws one or more images in front of the colour. Use any image from [background-image](#background-image), with commas between them. The first one is in front of the others | there are no images | `background: linear-gradient(gold, tomato)` |
+| **Colour** | fills the element behind the images. Use any value from [background-color](#background-color). If you use several images, put the colour beside the **last** one | it's `transparent` | `background: #2b2118` |
 
 To remove the colour and the images, write `background: none`.
 
@@ -115,17 +115,17 @@ Here, the grid is in front of the gradient, and the gradient is in front of the 
 ```
 
 **How it combines:** `background` is a [shorthand](shorthands.md) for `background-image`, `background-color` and
-[`background-tint`](#background-tint). **It always sets all three**, even if you leave a part out. It always sets
+[background-tint](#background-tint). **It always sets all three**, even if you leave a part out. It always sets
 `background-tint` back to white, which doesn't change the images.
 
 - **To change only one of them, put its property below `background`.** If it's above, `background` replaces it.
 - **You can't use `currentcolor`.**
-- **You can't add a size or position** for an image. The [`background-image`](#background-image) entry says what to use
+- **You can't add a size or position** for an image. The [background-image](#background-image) entry says what to use
   instead.
 
 **Default:** there's no background, because the colour is `transparent` and there are no images · **Inherited:** no, but
 if an element has no background, you see its container's background behind it · **Animates:** yes.
-[`background-image`](#background-image) says how images change
+[background-image](#background-image) says how images change
 
 **Used in:** [Add backgrounds and gradients](../styling/backgrounds-and-gradients.md)
 
@@ -160,9 +160,9 @@ You can't use `none` or `currentcolor`. A whole number counts as a colour, but i
 contents are in front of all three.
 
 - **Where an image is solid, it hides the colour.**
-- **[`border-radius`](borders-corners-and-outlines.md#border-radius) rounds its corners.**
-- **[`background-tint`](#background-tint) doesn't change this colour.** It only changes the images.
-- **[`background`](#background) sets the colour too**, so put `background-color` below it.
+- **[border-radius](borders-corners-and-outlines.md#border-radius) rounds its corners.**
+- **[background-tint](#background-tint) doesn't change this colour.** It only changes the images.
+- **[background](#background) sets the colour too**, so put `background-color` below it.
 
 **Default:** `transparent` · **Inherited:** no · **Animates:** yes
 
@@ -194,7 +194,7 @@ The first one is in front**, and each one after it is behind the one before. Ico
 proportions. Every other image fills the whole element.
 
 You can also use one colour, as a hex colour or with `rgb()`, but not a colour name. To fill an element with a colour,
-use [`background-color`](#background-color) instead.
+use [background-color](#background-color) instead.
 
 ---
 
@@ -216,7 +216,7 @@ any order**, with commas between them:
 |---|---|---|---|
 | **Area** (optional) | uses only part of the picture. Write `"x y width height"`, in the picture's pixels. `x` and `y` are where the area's top-left corner is, counted across and down from the picture's top-left corner. [Use part of a picture](#use-part-of-a-picture) shows them on a picture | it uses the whole picture | `image("mymod:textures/gui/scroll.png", "0 16 32 16")` |
 | **Picture size** (optional) | `"width height"`: the size of the picture you measured your area on. You only need it if a resource pack might replace the picture with a bigger one. [Keep the right area in a bigger picture](#keep-the-right-area-in-a-bigger-picture) shows why | the area counts the pixels of the file it finds | `image("mymod:textures/gui/scroll.png", "0 16 32 16", "64 64")` |
-| **Tint** (optional) | changes the picture's colours, like [`background-tint`](#background-tint) | the colours don't change | `image("mymod:textures/gui/scroll.png", #c9a15a)` |
+| **Tint** (optional) | changes the picture's colours, like [background-tint](#background-tint) | the colours don't change | `image("mymod:textures/gui/scroll.png", #c9a15a)` |
 
 - **CrystalGUI tells the area and the picture size apart by how many numbers they have:** four is an area, and two is a
   picture size.
@@ -333,8 +333,8 @@ The cards in all the `sprite()` and `asset()` pictures have this CSS too:
 }
 ```
 
-1. **The path** to the picture, as in [`image()`](#image).
-2. **The area** to cut into nine pieces: `"x y width height"`, as in [`image()`](#use-part-of-a-picture).
+1. **The path** to the picture, as in [image()](#image).
+2. **The area** to cut into nine pieces: `"x y width height"`, as in [image()](#use-part-of-a-picture).
 3. **The sides**: `"left top right bottom"`. Each number is how many pixels in from that edge of the area the cut goes.
 
 Here's `panel.png` again, with a faint line around every pixel. Each of its two pictures is outlined in the colour of
@@ -352,7 +352,7 @@ nine pieces.
   start at the top.
 - **If your file holds only one picture,** the area is the whole file, such as `"0 0 16 16"` for a file 16 pixels wide
   and 16 tall.
-- **You can't add a tint inside `sprite()`.** Use [`background-tint`](#background-tint) instead.
+- **You can't add a tint inside `sprite()`.** Use [background-tint](#background-tint) instead.
 
 #### Choose sides that fit your picture
 
@@ -375,7 +375,7 @@ After the sides, you can add either or both of these, **in either order**, each 
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Picture size** (optional) | `"width height"`: the size of the picture you measured your area and sides on, as in [`image()`](#keep-the-right-area-in-a-bigger-picture). You only need it if a resource pack might replace your picture with a bigger one. The corners stay the same size in the element: a bigger file gives them more detail, not more size. `"32 16"` is `panel.png`'s own size | the numbers count the pixels of the file it finds | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "32 16")` |
+| **Picture size** (optional) | `"width height"`: the size of the picture you measured your area and sides on, as in [image()](#keep-the-right-area-in-a-bigger-picture). You only need it if a resource pack might replace your picture with a bigger one. The corners stay the same size in the element: a bigger file gives them more detail, not more size. `"32 16"` is `panel.png`'s own size | the numbers count the pixels of the file it finds | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "32 16")` |
 | **Repeat** (optional) | says what the sides and the middle do instead of stretching. The next table has the four words you can use | they stretch | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "round")` |
 
 | Repeat | What happens to the sides and the middle |
@@ -438,11 +438,11 @@ these fields in a sheet:
 |---|---|---|---|---|
 | `texture` | at the top, or in one picture | says which file the picture is in. A picture's own `texture` is used instead of the one at the top | each picture needs one, either at the top or of its own | `"texture": "mymod:textures/gui/theme.png"` |
 | `elements` | at the top | lists the pictures, each with its name | the sheet doesn't work | `"elements": { "gem": { "sprite": [16, 0, 8, 8] } }` |
-| `sprite` | in a picture | uses only part of the file: `[x, y, width, height]` in the file's pixels, like an area in [`image()`](#use-part-of-a-picture) | it uses the whole file | `"sprite": [0, 0, 16, 16]` |
-| `border` | in a picture | keeps the corners from stretching: `[left, top, right, bottom]`, like the sides in [`sprite()`](#sprite). Each number is how many pixels in from that edge of the `sprite` area the cut is | the whole picture stretches | `"border": [4, 4, 4, 4]` |
+| `sprite` | in a picture | uses only part of the file: `[x, y, width, height]` in the file's pixels, like an area in [image()](#use-part-of-a-picture) | it uses the whole file | `"sprite": [0, 0, 16, 16]` |
+| `border` | in a picture | keeps the corners from stretching: `[left, top, right, bottom]`, like the sides in [sprite()](#sprite). Each number is how many pixels in from that edge of the `sprite` area the cut is | the whole picture stretches | `"border": [4, 4, 4, 4]` |
 | `borderScale` | at the top, or in one picture | makes the sides and corners from `border` that many times bigger. If a picture has its own, CrystalGUI multiplies the two | it's `1` | `"borderScale": 2` |
 | `fillCenter` | in a picture | `false` leaves the middle empty. It only works with `border` | it's `true` | `"fillCenter": false` |
-| `repeat` | in a picture | repeats the picture instead of stretching it. It can be `stretch`, `repeat`, `round` or `space`, as in [`sprite()`](#sprite). `repeat-x` only repeats it across, and `repeat-y` only repeats it down | it's `stretch` | `"repeat": "round"` |
+| `repeat` | in a picture | repeats the picture instead of stretching it. It can be `stretch`, `repeat`, `round` or `space`, as in [sprite()](#sprite). `repeat-x` only repeats it across, and `repeat-y` only repeats it down | it's `stretch` | `"repeat": "round"` |
 
 All of these pictures have `"sprite": [0, 0, 16, 16]`. The first one has nothing else, and the others also have the
 fields in their labels. The cards are **shown at twice their real size**:
@@ -456,7 +456,7 @@ fields in their labels. The cards are **shown at twice their real size**:
   that starts with `[sprite] asset(` and says what's wrong. If one picture's entry in the sheet has a mistake, none of
   the sheet's pictures work.
 - **The numbers in `sprite` and `border` are always for the picture's real size.** At the moment, a sheet can't have a
-  picture size like the one in [`image()`](#image). If a resource pack replaces the picture with a bigger version, the
+  picture size like the one in [image()](#image). If a resource pack replaces the picture with a bigger version, the
   sheet uses the wrong part of it.
 
 ---
@@ -485,11 +485,11 @@ bottle. `monochrome` changes the whole icon:
 
   <p><img src="../img/backgrounds-and-images/icon-theme.webp" alt="The same sword icon twice. In a light theme, its blade is dark grey on a white background. In a dark theme, its blade is very pale blue on a dark background" width="368"></p>
 
-- **At the moment, icons don't use the element's [`color`](text-and-fonts.md#color) in a background.** Parts that use
-  `currentColor` are white, unless you choose a colour in `icon()` or with [`background-tint`](#background-tint). In
-  [`overlay`](overlays-masks-and-clipping.md#overlay), an icon with no colour of its own does use the element's `color`.
+- **At the moment, icons don't use the element's [color](text-and-fonts.md#color) in a background.** Parts that use
+  `currentColor` are white, unless you choose a colour in `icon()` or with [background-tint](#background-tint). In
+  [overlay](overlays-masks-and-clipping.md#overlay), an icon with no colour of its own does use the element's `color`.
 - **If CrystalGUI can't find the file, or can't draw it,** it skips the whole line. The log has the same message as for
-  any other value it can't use, which is explained at the end of [`background-image`](#background-image).
+  any other value it can't use, which is explained at the end of [background-image](#background-image).
 
 ---
 
@@ -505,7 +505,7 @@ comma and the second image:
 ```
 
 These examples mix two pictures: `badge.png`, a blue shield with a gold star, 32 pixels wide and 32 tall, and the
-treasure map from [`image()`](#image). The percentage says how much of the badge to use, and the map makes up the rest.
+treasure map from [image()](#image). The percentage says how much of the badge to use, and the map makes up the rest.
 With `0%` you only see the map, and with `100%` you only see the badge, each as it is:
 
 <p><img src="../img/backgrounds-and-images/cross-fade.webp" alt="Four square cards. With 0%, you only see the treasure map. With 30%, you mostly see the map, with a faint blue shield and gold star. With 70%, you mostly see the shield and star, with a faint map. With 100%, you only see the blue shield and its gold star" width="687"></p>
@@ -557,7 +557,7 @@ While the mouse is over the card, it has this CSS:
 gradient that goes down. While the mouse is over it, its `background-image` changes to a gradient that goes across: dark
 blue on its left half, and blue-green on its right. They go in different directions, so CrystalGUI cross-fades them, as
 it does the badge and the map. Two gradients with the same direction and number of colours change gradually instead, as
-[`background-image`](#background-image) shows:
+[background-image](#background-image) shows:
 
 <p><img src="../img/backgrounds-and-images/cross-fade-gradients.webp" alt="A clip of the mouse moving onto a card with a gold and orange-red gradient from top to bottom, then away. The gradient fades out as one that's dark blue on its left half and blue-green on its right fades in, then fades back when the mouse leaves" width="236"></p>
 
@@ -606,11 +606,11 @@ Here's every shape in white, on a grey square. Its name is below it:
 
 <p><img src="../img/backgrounds-and-images/shape.webp" alt="All 16 shapes: four chevrons, four triangles, four arrows, a tick, an X, a plus and a minus. Each chevron, triangle and arrow points in the direction in its name" width="460"></p>
 
-You can't add a shape of your own to this list. Use [`icon()`](#icon) for a picture of your own, or [`paint()`](#paint)
+You can't add a shape of your own to this list. Use [icon()](#icon) for a picture of your own, or [paint()](#paint)
 to draw one in Java.
 
-**At the moment, shapes don't use the element's [`color`](text-and-fonts.md#color) in a background.** They're white,
-unless you change [`background-tint`](#background-tint). In [`overlay`](overlays-masks-and-clipping.md#overlay), they do
+**At the moment, shapes don't use the element's [color](text-and-fonts.md#color) in a background.** They're white,
+unless you change [background-tint](#background-tint). In [overlay](overlays-masks-and-clipping.md#overlay), they do
 use the element's `color` .
 
 ---
@@ -675,7 +675,7 @@ and where it starts. **Put spaces between those parts, then a comma before the c
 | **Shape** (optional) | `circle` goes the same distance in every direction. `ellipse` is an oval | it's an `ellipse`. If the size is one length, it's a `circle` | `radial-gradient(circle, gold, tomato)` |
 | **Size** (optional) | says how far it is from the starting point to `100%` | it's `farthest-corner` | `radial-gradient(closest-side, gold, tomato)` |
 | **Position** (optional) | `at`, then the starting point. Put this after the shape and size | it starts in the middle | `radial-gradient(circle at top left, gold, tomato)` |
-| **Colours** | the same as in [`linear-gradient()`](#linear-gradient). The first colour is at the starting point | the same as in `linear-gradient()` | `radial-gradient(gold 30%, tomato)` |
+| **Colours** | the same as in [linear-gradient()](#linear-gradient). The first colour is at the starting point | the same as in `linear-gradient()` | `radial-gradient(gold 30%, tomato)` |
 
 **The size** can be one of these:
 
@@ -730,7 +730,7 @@ it goes around. **Put a space between those two parts, then a comma before the c
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
 | **Start** (optional) | `from`, then an angle: where the first colour is. `0deg` is straight up, and a bigger angle turns it further clockwise | it starts straight up | `conic-gradient(from 90deg, gold, tomato)` |
-| **Position** (optional) | `at`, then the point it goes around, as in [`radial-gradient()`](#radial-gradient). Put this after the start | it goes around the middle | `conic-gradient(at 25% 25%, gold, tomato)` |
+| **Position** (optional) | `at`, then the point it goes around, as in [radial-gradient()](#radial-gradient). Put this after the start | it goes around the middle | `conic-gradient(at 25% 25%, gold, tomato)` |
 | **Colours** | two or more colours, in order, going clockwise. You can add a percentage or an angle after each one, to say how far around it goes. `25%` is a quarter of the way around, the same as `90deg` | the first is at `0%`, and the last is at `100%`, all the way around. Any others are spread evenly between the colours beside them | `conic-gradient(gold, tomato 90deg, navy)` |
 
 - **The last colour meets the first one with a sharp line.** To blend all the way around instead, end with the first
@@ -804,13 +804,13 @@ CgUiPainter.register("mymod:stripes", (canvas, width, height, colour) -> {
 
 This fills the card with upright brown stripes, `4px` wide, with `4px` gaps between them. You can see through the gaps.
 
-Here are the stripes in two colours. [`background-tint`](#background-tint) is the `colour` in the Java:
+Here are the stripes in two colours. [background-tint](#background-tint) is the `colour` in the Java:
 
 <p><img src="../img/backgrounds-and-images/paint.webp" alt="Two cards in front of a red bridge, with upright stripes and gaps between them. The first card's stripes are brown, and the second card's are gold. You can see the bridge through the gaps" width="368"></p>
 
 - **The top-left corner of the element is `0, 0`.** `width` and `height` are the element's size.
-- **`colour` is [`background-tint`](#background-tint) in a background.** In
-  [`overlay`](overlays-masks-and-clipping.md#overlay), it's white.
+- **`colour` is [background-tint](#background-tint) in a background.** In
+  [overlay](overlays-masks-and-clipping.md#overlay), it's white.
 - **Register it once, in your mod's client code.** CrystalGUI can call it many times a frame, so don't make new objects
   in it.
 - **If nothing has registered that name,** CrystalGUI draws nothing, and the log doesn't mention it. If you register it
@@ -820,23 +820,23 @@ Here are the stripes in two colours. [`background-tint`](#background-tint) is th
 
 ### How the images combine, and how they change
 
-**How it combines:** CrystalGUI draws the images in front of [`background-color`](#background-color), but behind the
+**How it combines:** CrystalGUI draws the images in front of [background-color](#background-color), but behind the
 border and the contents.
 
 - **At the moment, you can't choose the size or position of a background image, or repeat it.** `background-size` ,
   `background-position` and `background-repeat` don't work. For a picture that keeps its shape, use
-  [`overlay`](overlays-masks-and-clipping.md#overlay), which has
-  [`overlay-size`](overlays-masks-and-clipping.md#overlay-size) and
-  [`overlay-position`](overlays-masks-and-clipping.md#overlay-position). It's drawn in front of the contents, instead of
-  behind them. To repeat a picture, use [`sprite()`](#sprite).
-- **[`border-radius`](borders-corners-and-outlines.md#border-radius) rounds the corners of the images,** except for
+  [overlay](overlays-masks-and-clipping.md#overlay), which has
+  [overlay-size](overlays-masks-and-clipping.md#overlay-size) and
+  [overlay-position](overlays-masks-and-clipping.md#overlay-position). It's drawn in front of the contents, instead of
+  behind them. To repeat a picture, use [sprite()](#sprite).
+- **[border-radius](borders-corners-and-outlines.md#border-radius) rounds the corners of the images,** except for
   icons, shapes and `paint()` . Those can be drawn past the round corners.
 - **The border is drawn in front of the images, so a thick border hides their edges.** At the moment, a see-through
-  border can hide them too. The [`border`](borders-corners-and-outlines.md#border) entry says what you see instead.
+  border can hide them too. The [border](borders-corners-and-outlines.md#border) entry says what you see instead.
 - **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
   `which the property does not take — skipping declaration`. It starts with the stylesheet's name and the number of the
-  line where the rule starts, such as `mymod:quests:12`. `url()` doesn't work here, so use [`image()`](#image).
-- **[`background`](#background) sets the images too**, so put `background-image` below it.
+  line where the rule starts, such as `mymod:quests:12`. `url()` doesn't work here, so use [image()](#image).
+- **[background](#background) sets the images too**, so put `background-image` below it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
 
@@ -849,7 +849,7 @@ How the images change depends on what they are:
 | any other image, or `none` | a different image, or `none` | the first fades out while the second fades in |
 
 In this clip, each card starts with the same gradient, and the label is the CSS for while the mouse is over the card. In
-the first, the colours change. In the second, the gradient fades out while the treasure map from [`image()`](#image)
+the first, the colours change. In the second, the gradient fades out while the treasure map from [image()](#image)
 fades in. In the third, the gradient fades out:
 
 <p><img src="../img/backgrounds-and-images/background-image-change.webp" alt="A clip of the mouse moving onto three cards with a gold and orange-red gradient, then away. The first card's colours gradually change to dark blue and blue-green. The second fades into a picture of a treasure map. The third fades out completely. They all go back when the mouse leaves" width="724"></p>
@@ -912,16 +912,16 @@ to remove a tint.
 
 **How it combines:** CrystalGUI multiplies each colour in the images by the tint.
 
-- **It changes every image in the list,** but not [`background-color`](#background-color).
+- **It changes every image in the list,** but not [background-color](#background-color).
 - **In an icon, it only changes the parts that use `currentColor`.** If you use `monochrome`, it changes the whole icon.
-- **At the moment, it's also the colour of any [`shape()`](#shape),** because shapes in a background don't use the
-  element's `color`. A [`paint()`](#paint) gets it as its `colour`.
+- **At the moment, it's also the colour of any [shape()](#shape),** because shapes in a background don't use the
+  element's `color`. A [paint()](#paint) gets it as its `colour`.
 - **Here's what that means for each kind.** In these cards, the tint turns the bottle and the shape orange-red. It
   doesn't change what's in the bottle, or the blue `background-color`:
 
   <p><img src="../img/backgrounds-and-images/background-tint-kinds.webp" alt="Three cards. The first has an orange-red bottle with purple inside. The second has an orange-red tick. The third has an orange-red tick on a blue background" width="724"></p>
 
-- **[`background`](#background) sets it back to white**, so put `background-tint` below it.
+- **[background](#background) sets it back to white**, so put `background-tint` below it.
 
 **Default:** white (`#ffffff`) · **Inherited:** no · **Animates:** yes
 

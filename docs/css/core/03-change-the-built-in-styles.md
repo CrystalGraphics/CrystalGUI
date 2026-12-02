@@ -133,7 +133,7 @@ own rules replace.
 
 Before you change how a disabled button looks, it helps to know what the built-in styles already do to buttons. They're
 ordinary CSS, so you can read them yourself. Most of the rules for buttons are in
-[`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css). Open it, and search for
+[widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css). Open it, and search for
 `button`. **You don't need to copy or change anything in this file.** Near the top, you'll find these four rules:
 
 ```css
@@ -407,7 +407,7 @@ rule for the checkbox, so the line is the built-in one, inside its edges:
 
 <img src="../img/core/03-change-the-built-in-styles/focus-line.webp" alt="The checkbox Hide accepted quests after pressing Tab, up close, with a blue line just inside its edges" width="375">
 
-That's why, in [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
+That's why, in [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
 wouldn't make *Reward* and *Emeralds* smaller. Each piece of text already has its own `font-size`, so that page uses
 `.words *`.
 
@@ -433,7 +433,7 @@ slots are the same in all of CrystalGUI's own themes.
 
 A built-in rule can choose a class too. Four class names that you might choose for your own elements already have
 built-in styles. Their rules are in
-[`overlays.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css):
+[overlays.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css):
 
 | Class | Its built-in CSS | What it does |
 |---|---|---|
@@ -487,7 +487,7 @@ button {
 
 2. Delete that rule, then click an empty part of the board. Press **Tab** until you see a line inside the edges of the
    checkbox, *Hide accepted quests*. **Which two built-in rules draw that line and put it inside the checkbox's
-   edges?** Find them in [`core.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css). Now
+   edges?** Find them in [core.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css). Now
    give only your checkbox a cream line, `#f4e9d8`. Make it `2px` thick, and leave a `2px` gap around the **outside**
    of the checkbox.
 
@@ -913,7 +913,7 @@ app only uses them if you add them:**
 
 | Stylesheet | What it does |
 |---|---|
-| [`crystalgui:ore`](#ore) | uses pictures and Minecraft's font to change how buttons, text fields, tabs and other controls look |
+| [crystalgui:ore](#ore) | uses pictures and Minecraft's font to change how buttons, text fields, tabs and other controls look |
 | `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
 
 To add one, put its name in your app's `.sheet(...)`, **before your own stylesheet**. For example, this line in
@@ -977,18 +977,18 @@ others too:
 
 | Stylesheet | What it styles |
 |---|---|
-| [`core.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline that shows which element players have reached with the keyboard, and your app's pages |
-| [`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
-| [`overlays.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
-| [`editor.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
-| [`panels.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
-| [`config-kit.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, the sizes and layout of graph nodes and ports, and the mouse pointer for buttons and other controls |
-| [`graph.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/graph.css) | how a `GraphView` looks, including its nodes and ports. It also styles the panels in the shader graph editor |
-| [`game.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
-| [`scene.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
-| [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
+| [core.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline that shows which element players have reached with the keyboard, and your app's pages |
+| [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
+| [overlays.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
+| [editor.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
+| [panels.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
+| [config-kit.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, the sizes and layout of graph nodes and ports, and the mouse pointer for buttons and other controls |
+| [graph.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/graph.css) | how a `GraphView` looks, including its nodes and ports. It also styles the panels in the shader graph editor |
+| [game.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
+| [scene.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
+| [profiler.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
 
-[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
+[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
 
 ---
 
@@ -1004,5 +1004,5 @@ others too:
 ## Next
 
 Your rules always beat the built-in ones. But what happens when **your own** rules disagree, and the wrong one wins?
-Next, [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) shows you how to
+Next, [Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) shows you how to
 find out why, and how to fix it. Like every core page, it starts fresh from the starter quest board.

@@ -30,7 +30,7 @@ This is what **Accept** will look like when a player reaches it with the keyboar
 
 - **Your quest panel, with its gold title and green *Emeralds*,** open in its window. You can also start from [the last
   lesson's
-  `quest.css`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css).
+  quest.css](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **A mouse and a keyboard,** to try every change.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. In step 3, decide where the new
   rule goes before you add it. Save every other change straight away.
@@ -136,7 +136,7 @@ gold would change back all at once.
 
 A button feels better when it reacts quickly, so change `1s` back to `0.2s`, and save. Point at the button again. The
 change is quicker now, but it's still smooth. That's all we need to know about transitions for now. The
-[`transition` entry](../reference/motion-and-transitions.md#transition) lists every kind of easing, and
+[transition entry](../reference/motion-and-transitions.md#transition) lists every kind of easing, and
 [Use transitions to make style changes smooth](../styling/smooth-style-changes-with-transitions.md) has more about
 using transitions.
 
@@ -341,33 +341,33 @@ The next lesson starts without this change, so delete the `.panel:hover .title` 
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
-[`8-bring-the-quest-panel-to-life`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/).
+[8-bring-the-quest-panel-to-life](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/).
 If your quest panel looks different, compare your files with these. The mod's
 [README](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | Since the last lesson |
 |---|---|---|
-| [`quest.css`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
-| [`QuestPage.java`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
-| [`WolfQuest.java`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
-| [`WolfQuestPlugin.java`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
-| [`mods.toml`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
-| [`pack.mcmeta`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
+| [quest.css](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
+| [QuestPage.java](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
+| [WolfQuest.java](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
+| [WolfQuestPlugin.java](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
+| [com.crystalgui.CrystalGuiPlugin](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
+| [mods.toml](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
+| [pack.mcmeta](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
 
 The files that set up the project are the same as in the last lesson:
-[`build.gradle.kts`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradle.properties),
-[`gradlew`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradlew),
-[`gradlew.bat`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/.gitignore).
+[build.gradle.kts](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/build.gradle.kts),
+[settings.gradle.kts](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/settings.gradle.kts),
+[gradle.properties](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradle.properties),
+[gradlew](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradlew),
+[gradlew.bat](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradlew.bat),
+[gradle-wrapper.jar](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradle/wrapper/gradle-wrapper.jar),
+[gradle-wrapper.properties](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/gradle/wrapper/gradle-wrapper.properties),
+[.gitignore](../../../examples/css/introduction/8-bring-the-quest-panel-to-life/.gitignore).
 
 The *Try it yourself* answer is in its own
-[`quest.css`](../../../examples/css/introduction/try-it-yourself/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css),
+[quest.css](../../../examples/css/introduction/try-it-yourself/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
 ---
@@ -382,6 +382,6 @@ outside the mod.
 
 ## Next
 
-Only one detail is left. In [`Lesson 9: Finish the quest panel, then make it yours`](9-finish-the-quest-panel.md), you'll round the
+Only one detail is left. In [Lesson 9: Finish the quest panel, then make it yours](9-finish-the-quest-panel.md), you'll round the
 panel's corners, and learn what to check when a change doesn't show up. Then you can turn the same panel into three new
 designs, by yourself.

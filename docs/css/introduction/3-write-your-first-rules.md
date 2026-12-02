@@ -27,7 +27,7 @@ see:
 ## What you need
 
 - **Your quest panel, open in its window.** If you don't have it yet, do
-  [`Lesson 2: Put the quest panel on the screen`](2-put-the-quest-panel-on-the-screen.md) first, because you'll need its Java.
+  [Lesson 2: Put the quest panel on the screen](2-put-the-quest-panel-on-the-screen.md) first, because you'll need its Java.
 - **Your stylesheet, open in your editor.** It's `src/main/resources/assets/wolfquest/ui/styles/quest.css`, and we'll
   keep calling it `quest.css`.
 
@@ -138,7 +138,7 @@ to say **what** you want to change:
 | `.panel` | every element with that **class** | every wolf in your pack |
 | `#accept` | the one element with that **id** | one wolf with its own name |
 
-Remember these wolves, because they'll help in [`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md), when
+Remember these wolves, because they'll help in [Lesson 7: Make your rules work together](7-make-your-rules-work-together.md), when
 two rules disagree. These three kinds of selector are all we need for now. [Use selectors to choose which elements your
 CSS changes](../core/02-choose-elements-with-selectors.md) has more kinds, and shows how to combine them.
 
@@ -203,33 +203,33 @@ will match the pictures again.
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
-[`3-write-your-first-rules`](../../../examples/css/introduction/3-write-your-first-rules/).
+[3-write-your-first-rules](../../../examples/css/introduction/3-write-your-first-rules/).
 If your quest panel looks different, compare your files with these. The mod's
 [README](../../../examples/css/introduction/3-write-your-first-rules/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | Since the last lesson |
 |---|---|---|
-| [`quest.css`](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
-| [`QuestPage.java`](../../../examples/css/introduction/3-write-your-first-rules/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
-| [`WolfQuest.java`](../../../examples/css/introduction/3-write-your-first-rules/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
-| [`WolfQuestPlugin.java`](../../../examples/css/introduction/3-write-your-first-rules/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
-| [`mods.toml`](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
-| [`pack.mcmeta`](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
+| [quest.css](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
+| [QuestPage.java](../../../examples/css/introduction/3-write-your-first-rules/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
+| [WolfQuest.java](../../../examples/css/introduction/3-write-your-first-rules/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
+| [WolfQuestPlugin.java](../../../examples/css/introduction/3-write-your-first-rules/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
+| [com.crystalgui.CrystalGuiPlugin](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
+| [mods.toml](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
+| [pack.mcmeta](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
 
 The files that set up the project are the same as in the last lesson:
-[`build.gradle.kts`](../../../examples/css/introduction/3-write-your-first-rules/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css/introduction/3-write-your-first-rules/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css/introduction/3-write-your-first-rules/gradle.properties),
-[`gradlew`](../../../examples/css/introduction/3-write-your-first-rules/gradlew),
-[`gradlew.bat`](../../../examples/css/introduction/3-write-your-first-rules/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css/introduction/3-write-your-first-rules/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css/introduction/3-write-your-first-rules/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css/introduction/3-write-your-first-rules/.gitignore).
+[build.gradle.kts](../../../examples/css/introduction/3-write-your-first-rules/build.gradle.kts),
+[settings.gradle.kts](../../../examples/css/introduction/3-write-your-first-rules/settings.gradle.kts),
+[gradle.properties](../../../examples/css/introduction/3-write-your-first-rules/gradle.properties),
+[gradlew](../../../examples/css/introduction/3-write-your-first-rules/gradlew),
+[gradlew.bat](../../../examples/css/introduction/3-write-your-first-rules/gradlew.bat),
+[gradle-wrapper.jar](../../../examples/css/introduction/3-write-your-first-rules/gradle/wrapper/gradle-wrapper.jar),
+[gradle-wrapper.properties](../../../examples/css/introduction/3-write-your-first-rules/gradle/wrapper/gradle-wrapper.properties),
+[.gitignore](../../../examples/css/introduction/3-write-your-first-rules/.gitignore).
 
 The *Try it yourself* answer is in its own
-[`quest.css`](../../../examples/css/introduction/try-it-yourself/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css),
+[quest.css](../../../examples/css/introduction/try-it-yourself/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
 ---
@@ -244,5 +244,5 @@ outside the mod.
 
 ## Next
 
-Your rules work, but their colours don't go together. In [`Lesson 4: Choose colours and sizes`](4-choose-colours-and-sizes.md),
+Your rules work, but their colours don't go together. In [Lesson 4: Choose colours and sizes](4-choose-colours-and-sizes.md),
 you'll mix your own colours, then make the title, the emerald and the button easier to see and use.

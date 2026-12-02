@@ -109,7 +109,7 @@ class in a selector, but it isn't a real one, because your Java never adds it. I
 pseudo-classes, look for the same names here. In these pages, we always call them **states**.
 
 Some pseudo-classes choose an element by its order or by what's around it, such as `:first-child` and `:has()`. They
-aren't states, so [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md)
+aren't states, so [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md)
 teaches them. [States CrystalGUI doesn't have](#states-crystalgui-doesnt-have) lists the few that don't exist here.
 
 ---
@@ -386,7 +386,7 @@ checkbox:checked {
 ```
 
 This rule sets the colour on the checkbox itself, but the words are one of its parts. **So why will the words turn
-green?** [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) has the answer. Make your guess, then save. Tick the checkbox, and
+green?** [Lesson 5: Use inheritance to pass styles from a container to its contents](05-pass-styles-down-with-inheritance.md) has the answer. Make your guess, then save. Tick the checkbox, and
 move the mouse away from it.
 
 **You should see:** *Hide accepted quests* is cream while the checkbox isn't ticked, and light green while it is. Here's
@@ -480,7 +480,7 @@ element .board
 ```
 
 **A selector can't go from the search box to the panels, but it can start from a container around both of them.** The
-board is one. [`:has()`](02-choose-elements-with-selectors.md#15-choose-an-element-by-whats-inside-it-with-has)
+board is one. [:has()](02-choose-elements-with-selectors.md#15-choose-an-element-by-whats-inside-it-with-has)
 chooses an element by what's inside it, so it can choose the board while it holds a search box that isn't empty:
 
 ```css
@@ -733,7 +733,7 @@ This makes text italic, unless a rule or a closer container sets `font-style`. *
 instead**, such as `.board`.
 
 **`:root` is also useful for CSS variables**, which are names you give to values, such as `--gold`. If you set one in a
-rule for `:root`, every element in your app can use it, because they're all inside the root element. [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) shows how.
+rule for `:root`, every element in your app can use it, because they're all inside the root element. [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Where the names come from
 
@@ -821,7 +821,7 @@ append(heading, options, quests, status, note);        // the whole board
 | inside `:has()` | `.board:has(checkbox:checked)` | the board, while a checkbox anywhere inside it is ticked | 21 |
 | inside `:not()` | `button:not(:hover)` | every button that the mouse **isn't** over | 11 |
 
-[`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) explains
+[Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) explains
 parts.
 
 ---
@@ -1471,5 +1471,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 The checkbox's words now change colour when players point at it or tick it, but its square is still CrystalGUI's dark
-grey. No rule you know can choose that square, because you didn't make it. The checkbox did. Next, [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) shows you how. Like every
+grey. No rule you know can choose that square, because you didn't make it. The checkbox did. Next, [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows you how. Like every
 core page, it starts fresh from the starter quest board.
