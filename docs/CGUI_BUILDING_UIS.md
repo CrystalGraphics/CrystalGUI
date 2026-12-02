@@ -143,9 +143,10 @@ document.styles().addStylesheet(StyleSheet.DEFAULT);                    // the b
 
 - `StyleSheet.DEFAULT` is **not** applied for you; without it widgets have no default geometry.
 - 8-digit hex is `#RRGGBBAA`, alpha last.
-- Selectors: `tag`, `.class`, `#id`, `:hover` `:focus` `:focus-visible` `:active` `:checked` `:disabled` `:blank` `:occluded`
-  `:invalid` `:enabled` `:empty`, positions such as `:first-child` and `:nth-child(odd)`, `:is()` `:where()` `:not()`
-  `:state()`, and all four combinators. Not supported: `:has()`, attribute selectors, `@media`, `@import`.
+- Selectors: `tag`, `.class`, `#id`, every state in `docs/CGUI_WIDGETS.md`'s table (`:hover`, `:checked`, `:read-only`,
+  `:popover-open` and the rest), `:empty`, positions such as `:first-child` and `:nth-child(odd)`, `:is()` `:where()`
+  `:not()` `:has()` `:state()`, `::part()`, `:host`, `::slotted()`, `@scope`, and all four combinators. Not supported:
+  attribute selectors, `@media`, `@import`.
 - **Sizes belong in CSS**: a pixel value typed into a widget wants to be a rule, which is what makes theming
   possible.
 
