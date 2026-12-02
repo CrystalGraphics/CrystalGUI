@@ -82,15 +82,21 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
 
 `style/selector/`, `style/sheet/`
 
-**Supported**: type, class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:state()`,
-`:empty`, every position (`:first-child` to `:nth-last-of-type()`, and `of` in `:nth-child()` and `:nth-last-child()`),
-all four combinators, selector lists, `!important`. **Not supported** (§9): `:has()`, attribute selectors, `@media`,
-`@import`.
+**Supported**: type, class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:has()`,
+`:state()`, `:empty`, every position (`:first-child` to `:nth-last-of-type()`, and `of` in `:nth-child()` and
+`:nth-last-child()`), all four combinators, selector lists, `!important`. **Not supported** (§9): attribute selectors,
+`@media`, `@import`.
 
 - **Specificity is three counts, compared in order** (`Specificity`): ids, then classes and states, then types and
   pseudo-elements. No number of classes beats an id. `:where()` adds nothing; `:is()` and `:not()` add their most
   specific selector, whichever one matches.
 - **A selector that can't be read is dropped from `:is()` and `:where()`**, and makes all of a `:not()` invalid.
+- **The built-in states are `PseudoClasses`**, each read from a `Styleable` method that a control overrides:
+  `:hover`, `:active`, `:focus`, `:focus-visible`, `:focus-within`, `:enabled`, `:disabled`, `:checked`, `:blank`,
+  `:invalid`, `:valid`, `:read-write`, `:read-only`, `:placeholder-shown`, `:indeterminate`, `:open`, `:popover-open`,
+  `:modal`, `:occluded` and `:root`. `:read-only` is every element that isn't `:read-write`, panels included, and
+  `:valid` is only for elements that check what's entered (`checksInput()`), as in the HTML spec. `:required`,
+  `:optional`, `:default`, `:user-valid`, `:user-invalid`, `:in-range` and `:out-of-range` are refused, each with why.
 - **`:state(name)` is a state the element's own class sets**, with the protected `UIElement.setState(name, on)`. It is
   never saved or sent.
 - **Positions count light-tree children in order**, hidden and frozen ones too. The engine's own resize handles don't

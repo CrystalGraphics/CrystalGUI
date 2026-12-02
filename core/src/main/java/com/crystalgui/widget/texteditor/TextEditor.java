@@ -23,6 +23,7 @@ import com.crystalgui.core.signal.Signal;
 import com.crystalgui.core.undo.UndoScope;
 import com.crystalgui.core.undo.UndoStack;
 import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -3504,12 +3505,21 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * is missed is a read-only document that quietly changed.</p>
      */
     public TextEditor setReadOnly(boolean value) {
+        if (readOnly == value) return this;
         this.readOnly = value;
+        invalidateStateMatch(PseudoClasses.READ_WRITE);
+        invalidateStateMatch(PseudoClasses.READ_ONLY);
         return this;
     }
 
     public boolean isReadOnly() {
         return readOnly;
+    }
+
+    /** {@code :read-write} while enabled and not read-only; {@code :read-only} otherwise. */
+    @Override
+    public boolean isReadWrite() {
+        return isEnabled() && !readOnly;
     }
 
     public TextEditor setAutoCloseBrackets(boolean value) {

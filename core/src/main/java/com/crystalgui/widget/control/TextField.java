@@ -377,6 +377,28 @@ public class TextField extends UIElement implements Measurable {
         return invalid || super.isInvalid();
     }
 
+    /** Every field checks what's typed into it, so it's always {@code :valid} or {@code :invalid}. */
+    @Override
+    public boolean checksInput() {
+        return true;
+    }
+
+    /** {@code :read-write} while enabled, {@code :read-only} while disabled. */
+    @Override
+    public boolean isReadWrite() {
+        return isEnabled();
+    }
+
+    /**
+     * {@code :placeholder-shown}: empty, with a hint. True with or without focus, though the hint is only drawn while
+     * focused unless {@link #setPlaceholderShownUnfocused}: style the drawn hint with
+     * {@code textfield:placeholder-shown:focus}.
+     */
+    @Override
+    public boolean isPlaceholderShown() {
+        return text.isEmpty() && !placeholder.isEmpty();
+    }
+
     // ── Value ───────────────────────────────────────────────────────────────
 
     /** Exactly what's in the box, including content that doesn't currently validate. */
@@ -435,6 +457,7 @@ public class TextField extends UIElement implements Measurable {
         String next = placeholder == null ? "" : placeholder;
         if (next.equals(this.placeholder)) return this;
         this.placeholder = next;
+        invalidateStateMatch(PseudoClasses.PLACEHOLDER_SHOWN);
         onStyleChanged();
         // Contracted state. Without this a server setting a placeholder after the window opened wrote
         // it into its own copy and nowhere else -- and an empty placeholder looks like a design choice.
@@ -1057,7 +1080,7 @@ public class TextField extends UIElement implements Measurable {
         this.measuredText = null;   // force a re-measure of prefixWidths
         resetBlink();
         onStyleChanged();
-        invalidateStyleMatch();     // :blank / :invalid may have flipped
+        invalidateStyleMatch();     // :blank, :placeholder-shown, :valid and :invalid may have flipped
         notifyStateChanged();
         onTextChanged.emit(next);
     }

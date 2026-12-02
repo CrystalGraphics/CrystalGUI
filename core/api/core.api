@@ -10165,10 +10165,17 @@ com/crystalgui/style/PseudoClasses
   field public,static,final FOCUS_VISIBLE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final FOCUS_WITHIN Lcom/crystalgui/style/PseudoClasses;
   field public,static,final HOVER Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final INDETERMINATE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final INVALID Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final MODAL Lcom/crystalgui/style/PseudoClasses;
   field public,static,final OCCLUDED Lcom/crystalgui/style/PseudoClasses;
   field public,static,final OPEN Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final PLACEHOLDER_SHOWN Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final POPOVER_OPEN Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final READ_ONLY Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final READ_WRITE Lcom/crystalgui/style/PseudoClasses;
   field public,static,final ROOT Lcom/crystalgui/style/PseudoClasses;
+  field public,static,final VALID Lcom/crystalgui/style/PseudoClasses;
   method public applies (Lcom/crystalgui/style/Styleable;)Z
   method public,static lookup (Ljava/lang/String;)Lcom/crystalgui/style/PseudoClasses;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/PseudoClasses;
@@ -10304,14 +10311,21 @@ com/crystalgui/style/Styleable
   access public,abstract,interface
   extends java/lang/Object
   implements com/crystalgui/style/StyleScope
+  method public checksInput ()Z
   method public customStates ()Ljava/util/Set;
   method public followsPageZoom ()Z
   method public forEachInheritor (Ljava/util/function/Consumer;)V
   method public forcedState (Lcom/crystalgui/style/PseudoClasses;)Ljava/lang/Boolean;
   method public inheritsFrom ()Lcom/crystalgui/style/Styleable;
+  method public isIndeterminate ()Z
+  method public isModal ()Z
   method public isOccluded ()Z
   method public isOpen ()Z
+  method public isPlaceholderShown ()Z
+  method public isPopoverOpen ()Z
+  method public isReadWrite ()Z
   method public isRoot ()Z
+  method public matchesOpen ()Z
   method public matchesType (Ljava/lang/String;)Z
   method public onThemeLightChanged ()V
   method public themeId ()Ljava/lang/String;
@@ -14827,6 +14841,7 @@ com/crystalgui/ui/dom/UIElement
   implements com/crystalgui/style/Styleable
   implements com/crystalgui/ui/event/EventTarget
   method protected,final attachDefaultListener (Lcom/crystalgui/ui/event/EventListenerGroup;Lcom/crystalgui/ui/event/UIEvent$Listener;)V
+  method protected,final invalidateStateMatch (Lcom/crystalgui/style/PseudoClasses;)V
   method protected,final notifyStateChanged ()V
   method protected,final setHasText (Z)V
   method protected,final setState (Ljava/lang/String;Z)V
@@ -17156,6 +17171,7 @@ com/crystalgui/widget/config/control/TextControl
   method public <init> ()V
   method public <init> (Lcom/crystalgui/core/config/ConfigDescriptor;Ljava/lang/String;)V
   method public adoptLabel (Lcom/crystalgui/ui/dom/UIElement;)Z
+  method public checksInput ()Z
   method public field ()Lcom/crystalgui/widget/control/TextField;
   method public isEditing ()Z
   method public isInvalid ()Z
@@ -17338,6 +17354,7 @@ com/crystalgui/widget/control/TextField
   method public <init> ()V
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/control/TextField;
   method public caretX (I)F
+  method public checksInput ()Z
   method public claimsKey (ICI)Z
   method public clearSelection ()Lcom/crystalgui/widget/control/TextField;
   method public commit ()Z
@@ -17365,6 +17382,8 @@ com/crystalgui/widget/control/TextField
   method public isCaretVisible ()Z
   method public isConflicting ()Z
   method public isInvalid ()Z
+  method public isPlaceholderShown ()Z
+  method public isReadWrite ()Z
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintDecoration (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public presentFocused ()Lcom/crystalgui/widget/control/TextField;
@@ -17598,7 +17617,6 @@ com/crystalgui/widget/display/ProgressBar
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FILL_PART Ljava/lang/String;
   field public,static,final FRACTION Lcom/crystalgui/ui/contract/State;
-  field public,static,final INDETERMINATE_CLASS Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method protected connected ()V
   method public <init> ()V
@@ -18765,6 +18783,8 @@ com/crystalgui/widget/overlay/Popover
   method public hideChain ()V
   method public isFreelyPositioned ()Z
   method public isOpen ()Z
+  method public isPopoverOpen ()Z
+  method public matchesOpen ()Z
   method public moveTo (FF)Lcom/crystalgui/widget/overlay/Popover;
   method public parentPopover ()Lcom/crystalgui/widget/overlay/Popover;
   method public presentInline ()Lcom/crystalgui/widget/overlay/Popover;
@@ -20196,6 +20216,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public isInsertSpaces ()Z
   method public isOffSideLanguage ()Z
   method public isReadOnly ()Z
+  method public isReadWrite ()Z
   method public isRelativeLineNumbers ()Z
   method public isScrollBeyondLastLine ()Z
   method public isSelecting ()Z

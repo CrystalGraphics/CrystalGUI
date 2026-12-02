@@ -7,6 +7,7 @@ import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.StateTypes;
 import com.crystalgui.ui.contract.State;
+import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.StyleGroup;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
@@ -67,8 +68,6 @@ public class ProgressBar extends UIElement {
     /** The moving part. {@code progressbar::part(fill)} in a sheet — themed there, never sized here. */
     public static final String FILL_PART = "fill";
 
-    /** On the bar itself while it has no total to measure against, so a theme can style the sweep. */
-    public static final String INDETERMINATE_CLASS = "__indeterminate__";
 
     /** How much of the track one sweep of the indeterminate stripe occupies. */
     private static final float SWEEP_WIDTH = 0.3f;
@@ -131,17 +130,17 @@ public class ProgressBar extends UIElement {
          * that make an indeterminate bar indeterminate.
          */
         if (applied && resolved == this.fraction) return;
+        boolean wasIndeterminate = isIndeterminate();
         applied = true;
         this.fraction = resolved;
+        if (nowIndeterminate != wasIndeterminate) invalidateStateMatch(PseudoClasses.INDETERMINATE);
 
         if (nowIndeterminate) {
-            addClass(INDETERMINATE_CLASS);
             StyleGroup.inlinePipeline(fill.getStyle().getLayoutGroup(),
                     l -> l.widthPercent(SWEEP_WIDTH * 100f).marginLeft(0f));
             startTicking();
             applySweep();
         } else {
-            removeClass(INDETERMINATE_CLASS);
             Box stripe = fill.box();
             if (stripe != null) stripe.setTransform(null);
             // The ticker drops itself on its next tick; nothing to unregister.
@@ -154,7 +153,6 @@ public class ProgressBar extends UIElement {
             StyleGroup.inlinePipeline(fill.getStyle().getLayoutGroup(),
                     l -> l.widthPercent(percent).marginLeft(0f));
         }
-        invalidateStyleMatch();
         // A SERVER-DRIVEN BAR IS THE WHOLE POINT OF writeState BELOW, AND THIS IS WHAT DELIVERS IT.
         // Without it the fraction travels in the opening description and never again: the bar arrives
         // at whatever it was when the window opened and freezes there, with the server's own value
@@ -170,6 +168,8 @@ public class ProgressBar extends UIElement {
         return fraction;
     }
 
+    /** {@code :indeterminate}, so a theme can style the sweep: {@code progressbar:indeterminate::part(fill)}. */
+    @Override
     public boolean isIndeterminate() {
         return fraction < 0f;
     }

@@ -115,26 +115,31 @@ public interface Styleable extends StyleScope {
     @Nullable
     String partName();
 
-    /** {@code :root}. */
     /**
-     * Whether this is a popup that is currently showing — CSS's {@code :popover-open}.
+     * Whether this is open: a dialog or popover showing, a find bar or menu bar opened. False by default.
      *
-     * <p>A PSEUDO-CLASS rather than a class, and the difference is what made it necessary. The open
-     * state was a {@code __open__} class flipped by the widget, which an outer sheet can read on a
-     * popover in the light tree and <b>cannot read on one inside a shadow tree</b>: classes do not
-     * cross that boundary, so a {@code Dropdown}'s menu matched the base rule through
-     * {@code ::part(menu)} — which sets {@code opacity: 0} while closed — and matched nothing that
-     * lifted it again. The menu opened, promoted, placed itself correctly and was drawn at zero
-     * alpha: invisible, with every observable saying it was open.</p>
-     *
-     * <p>A pseudo-class is legal after {@code ::part()} where a class is not, which is exactly why the
-     * web spells this one {@code :popover-open}. False by default: a node that is not a popup is not
-     * open.</p>
+     * <p>{@code :open} reads {@link #matchesOpen()}, which is this unless the element shows its open look later.</p>
      */
     default boolean isOpen() {
         return false;
     }
 
+    /**
+     * What {@code :open} reads: {@link #isOpen()}, unless the element shows its open look later than it opens.
+     *
+     * <pre>{@code
+     * popover.show();       // isOpen() is true now, and matchesOpen() from its first frame with a box,
+     *                       // so a sheet's fade in starts from the closed look
+     * }</pre>
+     *
+     * <p>A pseudo-class rather than a class, because an outer sheet can read it after {@code ::part()}: a dropdown's
+     * menu is {@code dropdown::part(menu):open}.</p>
+     */
+    default boolean matchesOpen() {
+        return isOpen();
+    }
+
+    /** {@code :root}: the top of a tree, a document or a detached element's root. */
     default boolean isRoot() {
         return getParent() == null;
     }
@@ -173,6 +178,46 @@ public interface Styleable extends StyleScope {
     }
 
     boolean isInvalid();
+
+    /**
+     * {@code :read-write}: the player can type into this. {@code :read-only} is every element where it's false.
+     *
+     * <pre>{@code
+     * textfield:read-write { border-color: var(--accent); }
+     * texteditor:read-only { background: var(--panel-dim); }   // panels and text are :read-only too
+     * }</pre>
+     */
+    default boolean isReadWrite() {
+        return false;
+    }
+
+    /** {@code :placeholder-shown}: no value, and a hint to show in its place. */
+    default boolean isPlaceholderShown() {
+        return false;
+    }
+
+    /** {@code :indeterminate}: a progress bar that doesn't know how far along it is. */
+    default boolean isIndeterminate() {
+        return false;
+    }
+
+    /**
+     * Whether this checks what's entered into it, so that it's either {@code :valid} or {@code :invalid}. A plain
+     * element is neither, as in browsers.
+     */
+    default boolean checksInput() {
+        return false;
+    }
+
+    /** {@code :modal}: a dialog opened with {@code showModal()}. */
+    default boolean isModal() {
+        return false;
+    }
+
+    /** {@code :popover-open}: a popover showing, from its first frame with a box. See {@link #matchesOpen()}. */
+    default boolean isPopoverOpen() {
+        return false;
+    }
 
     boolean isHovered();
 

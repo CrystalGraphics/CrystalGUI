@@ -370,6 +370,12 @@ public class TextControl extends ValueControl<String> {
         return invalid || super.isInvalid();
     }
 
+    /** It checks every value typed into it, so it's always {@code :valid} or {@code :invalid}. */
+    @Override
+    public boolean checksInput() {
+        return true;
+    }
+
     @Override
     protected void writeToWidgets(@Nullable String value) {
         field.setText(value == null ? "" : value);

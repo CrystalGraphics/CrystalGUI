@@ -208,7 +208,9 @@ a `>` to its left.
 removing a class, or changing hover, press or focus, re-matches that element and only what a rule could reach through
 the change, below it and among its siblings (`InvalidationSets`, which each `StyleSheet` has one of). A frozen element's
 siblings can be on screen, so they're marked even though it isn't. **A state is marked by itself, so
-mark every one a change moves**: focus is also `:focus-within`. Look types up with
+mark every one a change moves**: focus is also `:focus-within`. A control whose state changes calls
+`invalidateStateMatch(state)`, once per change and never per frame, and shows the look a state needs from the state
+itself, never with `forceState`, which is the player's (a `Popover`'s `matchesOpen()` holds `:open` until its first frame). Look types up with
 `typeKeys()`, never `tagName()`: a sheet's `text` is `crystalgui:text`. A subject with no key, as in `foo:hover *`,
 reaches everything, but only below a `foo`. `InvalidationReachTest` compares this with re-matching everything. Test
 it with `setHovered`, since `forceState` re-matches the whole subtree.

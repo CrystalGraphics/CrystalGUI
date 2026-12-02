@@ -40,9 +40,24 @@ public enum PseudoClasses {
     FOCUS_WITHIN(Styleable::isFocusWithin),
     /** Hidden behind something in a 3D view: a scene marker behind a block. */
     OCCLUDED(Styleable::isOccluded),
+    /** An open dialog or popover, or another element that opens: {@link Styleable#matchesOpen()}. */
+    OPEN(Styleable::matchesOpen),
     /** The top of a tree: a document, or a detached subtree's root. Where a UA sheet sets its font size. */
-    OPEN(Styleable::isOpen),
-    ROOT(Styleable::isRoot);
+    ROOT(Styleable::isRoot),
+    /** An enabled element the player can type into: a {@code TextField}, or a {@code TextEditor} that isn't read-only. */
+    READ_WRITE(Styleable::isReadWrite),
+    /** Every element that isn't {@link #READ_WRITE}, panels and text included, as in the HTML spec. */
+    READ_ONLY(el -> !el.isReadWrite()),
+    /** An empty {@code TextField} with a hint, whether or not it has focus. */
+    PLACEHOLDER_SHOWN(Styleable::isPlaceholderShown),
+    /** A {@code ProgressBar} with no known progress. */
+    INDETERMINATE(Styleable::isIndeterminate),
+    /** An element that checks what's entered, and has no problem with it. Plain elements are neither this nor invalid. */
+    VALID(el -> el.checksInput() && !el.isInvalid()),
+    /** A {@code Dialog} opened with {@code showModal()}. */
+    MODAL(Styleable::isModal),
+    /** An open {@code Popover}, menus and dropdowns included, from its first frame with a box. */
+    POPOVER_OPEN(Styleable::isPopoverOpen);
 
     final Predicate<Styleable> elementPredicate;
     PseudoClasses(Predicate<Styleable> predicate) {

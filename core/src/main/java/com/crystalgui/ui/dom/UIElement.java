@@ -1075,7 +1075,7 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      * the focused element, so walking it all re-matched a thousand elements on crossing one panel. Only a rule that
      * names the state above what it chooses can change something below: {@code InvalidationSets}.</p>
      */
-    private void invalidateStateMatch(PseudoClasses state) {
+    protected final void invalidateStateMatch(PseudoClasses state) {
         StyleEngine engine = changedHere();
         if (engine == null) return;
         markReach(engine, engine.reachOfState(state, this));
