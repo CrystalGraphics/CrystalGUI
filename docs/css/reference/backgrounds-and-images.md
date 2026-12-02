@@ -788,6 +788,8 @@ Here are the stripes in two colours. [`background-tint`](#background-tint) is th
 - **If nothing has registered that name,** CrystalGUI draws nothing, and the log doesn't mention it. If you register it
   later, it appears the next time CrystalGUI draws the element.
 
+### How the images combine, and how they change
+
 **How it combines:** CrystalGUI draws the images in front of [`background-color`](#background-color), but behind the
 border and the contents.
 
