@@ -22,6 +22,7 @@ import org.joml.Vector2f;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -76,7 +77,7 @@ final class StudioElements {
     }
 
     static final String WINDOW = "window";
-    private static final String DESKTOP = "desktop ", SHOWING = " @ ";
+    private static final String DESKTOP = "desktop ", SHOWING = " @ ", PART = "::part(";
 
     private final String kind;
 
@@ -183,7 +184,24 @@ final class StudioElements {
         int showing = name.indexOf(SHOWING);
         String selector = showing < 0 ? name : name.substring(0, showing);
         String text = showing < 0 ? null : name.substring(showing + SHOWING.length());
-        return first(document, Selector.parse(selector), text);
+        // A selector never matches a part on its own: find the host, then its part by name
+        int part = selector.indexOf(PART);
+        if (part < 0) return first(document, Selector.parse(selector), text);
+        UIElement host = first(document, Selector.parse(selector.substring(0, part)), text);
+        String wanted = selector.substring(part + PART.length(), selector.indexOf(')', part)).trim();
+        return host == null ? null : part(host, host, wanted);
+    }
+
+    @Nullable
+    private static UIElement part(UIElement host, UIElement in, String wanted) {
+        for (UIElement child : in.composedChildren()) {
+            String names = child.partName();
+            if (names != null && child.shadowHost() == host && child.box() != null
+                    && Arrays.asList(names.trim().split("\\s+")).contains(wanted)) return child;
+            UIElement found = part(host, child, wanted);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     // The flat tree, a widget's own parts too: querySelector stops at a widget

@@ -103,6 +103,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
 | `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
+| `class = "studio-shadow"`, on a stage element | puts that element's `children` in its shadow tree, not its light tree, so ordinary rules can't reach them and `::part()` can. Give a child `attrs = { part = "title" }` to name it |
 | `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene. `assets/mymod/` has the pictures, icons and sheet that the reference pages' examples name |
 | `setup = "card"` | adds that rule from the list's `[setups]`. It's the same in every panel, and readers need it, so **the page has to show it exactly** |
 | `section = "Put glass on a panel"` | in a task page, its whole example's stylesheet with that section's CSS put in. `""` is only the whole example |
@@ -113,7 +114,9 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `answer = true` | in a lesson, the finished stylesheet with the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
 | `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
+| `crop = "slider::part(thumb)"` | a part, found by its host's selector, then its part name. It works anywhere an element's name does, such as a map's labels |
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
+| `theme = "crystalgui:crystal-light"` | the theme the shot's app is in, or a stage's. Without it, the app is in its kind's theme, so a shot never keeps the last one's. It can be a panel's, to show the same thing in two themes |
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |

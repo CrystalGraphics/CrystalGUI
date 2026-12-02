@@ -21,6 +21,7 @@ import com.crystalgraphics.render.view.CgView;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.application.AppContext;
 import com.crystalgui.application.Application;
 import com.crystalgui.application.ApplicationFrame;
 import com.crystalgui.application.ApplicationKind;
@@ -54,6 +55,7 @@ import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 /**
@@ -72,6 +74,7 @@ import java.util.function.BooleanSupplier;
  *  "app": "wolfquest:quest",                          // or "stage": a UI document; neither, for the desktop
  *  "sheets": {"wolfquest:quest": "#accept:hover {"},  // each whole, reloaded as a save reloads it
  *  "scale": 1,                                        // the desktop's; crystalgui.ui.screenScale unless it says
+ *  "theme": "crystalgui:crystal-light",                // the application's; its kind's unless it says
  *  "window": [80, 60, 480, 360],                      // left, top, width, height, unscaled
  *  "do": [["point", "#accept"]],                      // point away click press release type key keydown keyup scroll wait until command
  *  "measure": ["#accept"],
@@ -571,6 +574,7 @@ public final class StudioTest extends CgGauntletController {
                     && document2.hasClient() && document2.presentedFrames() > FRAMES
                     && (!next.has("stage") || StudioStage.current());
         });
+        theme(wants, next.has("theme") ? text(next, "theme") : null);
         if (next.has("window")) place(next.getAsJsonArray("window"));
         // A document starts with its pointer at its own corner, hovering what is there, until one passes over it
         then("pass over the window", () -> {
@@ -578,6 +582,23 @@ public final class StudioTest extends CgGauntletController {
             return point(window.centreX(), window.centreY());
         });
         then("leave the window", () -> point(AWAY, AWAY));
+    }
+
+    /** The application in {@code theme}, or in its kind's when null, so a shot never inherits the last shot's. */
+    private void theme(String wants, @Nullable String theme) {
+        long[] from = new long[1];
+        String[] want = new String[1];
+        then("set the theme", () -> {
+            Application running = StudioElements.running(wants);
+            AppContext context = StudioElements.applications().contextOf(running);
+            want[0] = theme != null ? theme : StudioElements.applications().kindOf(running).theme();
+            if (!Objects.equals(context.theme(), want[0])) context.setTheme(want[0]);
+            from[0] = StudioElements.document(wants) instanceof AppDocument document ? document.presentedFrames() : 0;
+            return true;
+        });
+        then("the theme is drawn", () -> StudioElements.document(wants) instanceof AppDocument document
+                && (want[0] == null || document.ask(() -> want[0].equals(document.document().theme().id())))
+                && document.presentedFrames() > from[0] + FRAMES);
     }
 
     /** {@code css} as {@code id}'s sheet: written to the override folder, then changed as a watched save changes it. */
