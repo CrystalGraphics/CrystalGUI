@@ -45,6 +45,11 @@ To style a part, you need a kind of selector you haven't used yet, called **`::p
 how it works, then use it on the [starter quest board](00-get-the-starter-quest-board.md).** You'll change the
 checkbox's square, add a slider with a gold handle, and make the word on a button move when players press it.
 
+Here's the board at the end of this lesson. The checkbox's square is dark brown, the slider is gold, and the mouse is
+over *Find the lost wolf*, so its *Accept* is underlined:
+
+<!-- picture: finished -->
+
 **Get ready to:**
 
 - turn the word *Accept* gold, and find out why your first rule couldn't
@@ -100,6 +105,11 @@ button::part(label) {
 There are no spaces in `button::part(label)`. The rule says ***"Find every button, and make its label gold."*** **Now
 the word *Accept* turns gold.**
 
+Here's the small quest panel with each rule. On the left, `text` turns *Feed the wolves* gold, but not *Accept*. On the
+right, `button::part(label)` turns *Accept* gold:
+
+<!-- picture: accept-gold -->
+
 **Why two colons?** One colon starts a state, such as `:hover`, which is about the element you've already chosen: is the
 mouse over it? Two colons tell CSS that you're choosing a **different element**, a piece of the one before them. CSS
 calls a piece like that a **pseudo-element**, and writes it with two colons, so you can tell the two kinds apart at a
@@ -144,6 +154,10 @@ and the words stay the same. Some other elements have parts too, but not all of 
 | `new ProgressBar()` | a bar that fills up | `fill` is the coloured bar that shows how much is done |
 | `new UIText("Feed the wolves")` | a piece of text | it doesn't have any |
 | `new UIElement()` | nothing, until CSS gives it a background or a border | it doesn't have any |
+
+Here's a button, a checkbox and a slider, with each part outlined and its name beside it:
+
+<!-- picture: parts-map -->
 
 - **You don't choose a part's name.** It comes from the Java class that makes the part. In [step
   5](#5-find-the-names-of-its-parts), you'll find the names of a slider's parts yourself.
@@ -311,6 +325,10 @@ Here's a rule that tries to change them both:
 | `.quest::part(title) { color: gold; }` | doesn't change. `::part()` only chooses elements in a shadow tree | **turns gold** |
 | `.quest { color: gold; }` | **turns gold**, because it inherits the colour | **turns gold**, because it inherits the colour too |
 
+Here are the two quests with the first rule. The title in the light tree is gold, and the one in the shadow tree isn't:
+
+<!-- picture: same-text -->
+
 The last row might surprise you. **An ordinary rule can't choose an element in a shadow tree, but that element can still
 inherit.** The rule only chooses the two quests. They both pass their colour down to their titles, whichever tree each
 title is in. In the same way, the starter's `.accept` rule makes the word *Accept* dark brown.
@@ -476,7 +494,10 @@ checkbox::part(mark) {
 name in the brackets has to match the part's name exactly. Save the file, then tick and untick the checkbox.
 
 **You should see:** the square is very dark brown, with a brown border. When you tick it, you still see the tick, but
-the square stays dark brown. The words look the same as before.
+the square stays dark brown. The words look the same as before. Here's the checkbox up close, first not ticked, then
+ticked:
+
+<!-- picture: step-2 -->
 
 **If you don't:** if the square hasn't changed, check both colons and the spelling of `mark`. If you misspell a part's
 name, the log won't mention it, because that isn't an error. There's no part with that name, so the rule doesn't choose
@@ -525,6 +546,11 @@ mark that has `:checked`, but only the checkbox ever has that state:
 |---|---|
 | `checkbox:checked::part(mark)` | the checkbox |
 | `checkbox::part(mark):checked` | the mark |
+
+Here's the checkbox up close in all four cases: not ticked, with the mouse over it, ticked, and ticked with the state
+after the part:
+
+<!-- picture: step-3 -->
 
 **Change the selector back to `checkbox:checked::part(mark)`, and save again.**
 
@@ -614,7 +640,9 @@ drag the bottom edge of the window down until you can. CrystalGUI has remembered
 
 **You should see:** a new row with *Wolves in your pack: 1* on the left, and a slider on the right. The slider has a
 round handle on a thick line. As you drag the handle to the right, the number goes up, and the line to the left of the
-handle is a different colour.
+handle is a different colour:
+
+<!-- picture: step-4 -->
 
 **If you don't:**
 
@@ -671,6 +699,10 @@ and save. Then change `thumb` to `spacer`, and save again.
 | `thumb` | the handle |
 | `spacer` | the line to the right of the handle |
 
+Here's the slider with each of the three outlines:
+
+<!-- picture: step-5 -->
+
 **If you don't:** if there's no red outline, check both colons and the part's name. If you can't see one of the lines,
 move the handle closer to the middle.
 
@@ -702,7 +734,9 @@ text colour, and a gold background."*** That's the board's cream, and the same g
 The built-in styles still set the size, round corners and thickness of each part, because your rules only set colours.
 
 **You should see:** the line is bright gold on the left of the handle, and very dark brown on the right. The handle is
-gold, with a cream border.
+gold, with a cream border:
+
+<!-- picture: step-6 -->
 
 **If you don't:** find the part with the wrong colour, then check its name in the rule. The table in step 5 shows which
 name goes with which part.
@@ -737,7 +771,10 @@ Both rules have 12 points, so `:active` goes last, as it does for the starter's 
 handle.
 
 **You should see:** the handle turns a lighter gold when you point anywhere on the slider, even at the line. It turns
-darker while you drag it. When you let go and move the mouse away, it goes back to the first gold.
+darker while you drag it. When you let go and move the mouse away, it goes back to the first gold. Here's the slider up
+close: as it is, with the mouse over its line, and while you drag its handle:
+
+<!-- picture: step-7 -->
 
 **If you don't:** check that `:hover` and `:active` come straight after `slider`, and that the `:active` rule is below
 the `:hover` one.
@@ -775,7 +812,10 @@ The starter's `.accept` rule already sets the word's **colour**, without using `
 change without accepting the quest, move the mouse off the button before you let go.**
 
 **You should see:** the word moves down a little while you hold the mouse button, but the button stays where it is. The
-word moves back when you let go.
+word moves back when you let go. Here's a pressed **Accept** button, enlarged so you can see the 2 pixels. On the left,
+there's no rule. On the right, the word is lower:
+
+<!-- picture: step-8 -->
 
 **If you don't:** if the whole button moves, check that `::part(label)` is in the selector.
 
@@ -818,7 +858,9 @@ label, in the same colour as the word."*** `border-bottom` is a border on only o
 **How many points does this selector have?** Work it out, then save. Point at the details in *Find the lost wolf*.
 
 **You should see:** a dark brown line under *Accept* in *Find the lost wolf*, but not in *Feed the wolves*. Move the
-mouse to *Feed the wolves*, and the line moves with it.
+mouse to *Feed the wolves*, and the line moves with it:
+
+<!-- picture: step-9 -->
 
 **If you don't:** check that there's no space in `.panel:hover`, and that there's one before `button`.
 
@@ -882,6 +924,10 @@ To find a part that isn't listed here, such as in another mod's element, follow
 
 ### Buttons, checkboxes and other controls
 
+Here are these controls, with each part outlined and its name beside it:
+
+<!-- picture: parts-controls -->
+
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
 | `Button` | `label` | the words | `button::part(label) { text-decoration-line: underline; }` | underlines the words |
@@ -926,6 +972,10 @@ slider::part(thumb) {
 
 ### Tabs, menus and tooltips
 
+Here are a tab, a menu and a tooltip, with each part outlined and its name beside it:
+
+<!-- picture: parts-tabs -->
+
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
 | `Tab` | `label` | its name | `tab:checked::part(label) { color: gold; }` | makes the name of the open tab gold |
@@ -945,6 +995,10 @@ slider::part(thumb) {
 
 ### Progress, charts and messages
 
+Here are these elements, with each part outlined and its name beside it:
+
+<!-- picture: parts-progress -->
+
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
 | `ProgressBar` | `fill` | the coloured bar that shows how much is done | `progressbar::part(fill) { background: gold; }` | makes it gold |
@@ -959,6 +1013,10 @@ slider::part(thumb) {
 | `SymbolIcon` | `completion-mark-static`, `completion-mark-final` | the small marks that show a piece of code is `static` or `final` | `symbolicon::part(completion-mark-static) { opacity: 0.5; }` | makes the `static` mark fainter |
 
 ### Minecraft items, entities and 3D views
+
+Here are these elements, with each part outlined and its name beside it:
+
+<!-- picture: parts-items -->
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -982,6 +1040,10 @@ slider::part(thumb) {
 `ListView`, `TreeView`, `TableView`, `TextEditor` and `ConfiguratorPanel` all extend `ScrollerView`, so they have its
 parts too. Use each element's own type, such as `listview::part(corner)`. Each scrollbar is an element of its own,
 called a `Scroller`. Its type is `scroller`.
+
+Here are these elements, with each part outlined and its name beside it:
+
+<!-- picture: parts-scrolling -->
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -1059,6 +1121,10 @@ dropdown
          ├─ menuitem          an option
          └─ menuitem          another option
 ```
+
+Here's an open dropdown, with its list and the list's options outlined and named:
+
+<!-- picture: dropdown-menu -->
 
 **So your app's rules for `menuitem` can't choose these options.** At the moment, they don't get the built-in styles for
 a `menuitem` either, such as its padding. You can still style them in two ways:
@@ -1140,6 +1206,10 @@ anything added to its light tree doesn't appear. `UISlot` is in the package `com
 
 **If players shouldn't press or point at a part on its own,** use `setHitTest(false)` on it, as `Slider` does. Then your
 element gets the states, such as `:hover`.
+
+Here's that element, with its part outlined and named:
+
+<!-- picture: own-parts -->
 
 ---
 
@@ -1227,7 +1297,10 @@ It has the same selector as the rule from step 7, but it only sets the border's 
 works.
 
 **You should see:** in part 2, *Hide accepted quests* is underlined while the checkbox is ticked, and not while it
-isn't. In part 4, the handle is almost square, and its border turns gold while you drag it.
+isn't. In part 4, the handle is almost square, and its border turns gold while you drag it. Here's the board with the
+answers:
+
+<!-- picture: try-it-answer -->
 
 **If you don't:** in part 2, check that `:checked` is before `::part(label)`. In part 4, check that `border-radius` is
 in the `slider::part(thumb)` rule, and not in `slider`.
