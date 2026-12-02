@@ -51,7 +51,11 @@ step = 2
 [[picture]]
 name = "step-3"
 step = 3
-do = [["point", ".bottom"]]
+crop = ".bottom"
+# Less than the panel's 10px gap, so the details above stay out
+around = 6
+cursor = false
+panel = [{ label = "as it is", do = [["away"]] }, { label = "pointed at", do = [["point", ".bottom"]] }]
 
 # ── Step 4: Feed the wolves accepted and pointed at: its border stays yellow-green ───────────────────────────────────
 
@@ -59,6 +63,19 @@ do = [["point", ".bottom"]]
 name = "step-4"
 step = 4
 do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+
+# ── Step 4: the accepted panel pointed at, with .panel.accepted last, then first ────────────────────────────────────
+
+[[picture]]
+name = "step-4-order"
+step = 4
+crop = ".panel"
+around = 12
+do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+panel = [
+    { label = ".panel.accepted last" },
+    { label = ".panel.accepted first", change = [[".panel:hover {\n    border-color: #ffe08a;\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n    border-color: yellowgreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n    border-color: yellowgreen;\n}\n\n.panel:hover {\n    border-color: #ffe08a;\n}\n"]] },
+]
 
 # ── Step 5: the accepted panel's thick left strip, up close ────────────────────────────────────────────────────────────────────
 
@@ -79,6 +96,39 @@ do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
 # The whole board would look the same as the finished one, so this is the status strip up close
 crop = ".status"
 around = 12
+
+# ── Step 5: border-left-width below border (8px), then above it (2px) ─────────────────────────────────────────────
+
+[[picture]]
+name = "step-5-order"
+step = 5
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+# Both quests, because a thinner border changes how the row shares its width, so one panel isn't the same size twice
+crop = "#quests"
+around = 12
+panel = [
+    { label = "border-left-width below border" },
+    { label = "border-left-width above border", change = [["    border: 2px solid yellowgreen;\n    border-left-width: 8px;\n", "    border-left-width: 8px;\n    border: 2px solid yellowgreen;\n"]] },
+]
+
+# ── Step 7: !important beats Java's 50%: the whole bar gold after one quest ───────────────────────────────────────────
+
+[[picture]]
+name = "step-7"
+step = 7
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+crop = ".status"
+around = 12
+
+# ── Step 8: the 2s transition, straight away, after one second and after two ─────────────────────────────────────────
+
+[[picture]]
+name = "step-8"
+step = 8
+start = [["click", ".panel .accept"], ["away"]]
+crop = ".status"
+around = 12
+moments = [[0, "straight away"], [1, "after 1 second"], [2, "after 2 seconds"]]
 
 # ── Try it yourself: an accepted quest's light green title, and red buttons, one of them pointed at ─────────────────
 

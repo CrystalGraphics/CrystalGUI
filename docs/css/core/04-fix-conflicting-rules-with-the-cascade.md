@@ -201,7 +201,7 @@ guess, then save and point at one.
 **You should see:** both frames turn green. While you point at a bottom row, its frame is light gold again, and the
 emeralds' background gets lighter. Here's one bottom row up close, first as it is, then while you point at it:
 
-<!-- picture: step-3 -->
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-3.webp" alt="One bottom row up close, twice. As it is, the emeralds' frame is green. With the mouse over the row, the frame is light gold and the emeralds' background is lighter" width="880">
 
 **If you don't:** if the frames don't turn green, check the space between `.bottom` and `.item`.
 
@@ -265,7 +265,7 @@ separately for each property.
 Here's the accepted panel up close while you point at it. On the left, `.panel.accepted` comes last. On the right, it
 comes first:
 
-<!-- picture: step-4-order -->
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-4-order.webp" alt="The accepted Feed the wolves panel with the mouse over it, twice. With .panel.accepted last, its border is yellow-green. With .panel.accepted first, its border is light gold, but its background is still olive green" width="880">
 
 **Put the `.panel.accepted` rule back below `.panel:hover`, and save again.** The border is yellow-green again.
 
@@ -300,7 +300,7 @@ accepted, press **Accept** on one.
 `2px` again, because `border` now comes last. Here's the panel's left side both ways, with `border-left-width` below
 `border` on the left, and above it on the right:
 
-<!-- picture: step-5-order -->
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-5-order.webp" alt="Both quests, twice. With border-left-width below border, the accepted panel has a thick yellow-green strip down its left side. With it above border, all four sides are thin" width="880">
 
 Put `border-left-width` back below `border`, and save again.
 
@@ -429,7 +429,7 @@ bar will be gold?** Make your guess, then save.
 
 **You should see:** the whole bar fills with gold, even though you've only accepted one quest:
 
-<!-- picture: step-7 -->
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-7.webp" alt="The status strip up close after one quest is accepted. The count says 1 of 2, but the whole bar is gold" width="880">
 
 **If you don't:** check the exclamation mark, and make sure `!important` is before the semicolon.
 
@@ -466,7 +466,7 @@ then close the board's window and open it again to start over. Accept a quest, a
 to fill the bar. Here's the status strip after you accept the first quest: straight away, after one second, and after
 two seconds:
 
-<!-- picture: step-8 -->
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-8.webp" alt="The status strip three times after accepting a quest: empty straight away, a third full after one second, and half full after two seconds" width="880">
 
 **If you don't:** if the gold part jumps straight to its new width, check the `s` after `2`. Without it, CrystalGUI
 can't read the whole `transition` line, so it doesn't use it. The game's log has a message that starts with
