@@ -4,7 +4,7 @@
 # The map is of the finished panel, so it uses the last lesson's stylesheet.
 
 page = "docs/css/introduction/02-put-the-quest-panel-on-the-screen.md"
-images = "docs/css/img/introduction/02-put-the-quest-panel-on-the-screen"
+images = "images/css/introduction/02-put-the-quest-panel-on-the-screen"
 examples = ["wolfquest"]
 scene = "default"
 

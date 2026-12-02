@@ -16,7 +16,7 @@ behind an element, like frosted glass does. They don't change the element's size
 Here's the same see-through gold card in front of a picture of a rotunda, with one of each. The last one blurs the
 rotunda behind the card, but not the card:
 
-<p><img src="../img/filters-and-effects/overview.webp" alt="Six see-through gold cards with the word Card, in front of a rotunda. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the last, the rotunda behind the card is blurry, but the card is sharp" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/overview.webp" alt="Six see-through gold cards with the word Card, in front of a rotunda. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the last, the rotunda behind the card is blurry, but the card is sharp" width="556"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -67,7 +67,7 @@ Makes an element and all the elements inside it see-through.
 inside it together, as one picture. [filter](#filter) changes that picture in more ways, and its `opacity()` function
 does the same job as this property.
 
-<img src="../img/filters-and-effects/opacity.webp" alt="Three cards with the word Card on them. With opacity: 1, the card is solid. With 0.6 and 0.3, both the card and the word are more and more see-through" width="556">
+<img src="../../../images/css/reference/filters-and-effects/opacity.webp" alt="Three cards with the word Card on them. With opacity: 1, the card is solid. With 0.6 and 0.3, both the card and the word are more and more see-through" width="556">
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -115,7 +115,7 @@ child looks the same as an element with an `opacity` of `0.25`.
 - **To make only the background see-through,** give `background` a see-through colour, such as `#2b211899`. This doesn't
   change the element's text.
 
-  <img src="../img/filters-and-effects/opacity-or-background.webp" alt="Two cards. With opacity: 0.6, both the card and the word on it are see-through. With background: #2b211899, only the card is, and the word stays solid white" width="375">
+  <img src="../../../images/css/reference/filters-and-effects/opacity-or-background.webp" alt="Two cards. With opacity: 0.6, both the card and the word on it are see-through. With background: #2b211899, only the card is, and the word stays solid white" width="375">
 
 - Any `opacity` below `1` makes the element a stacking context.
 
@@ -130,7 +130,7 @@ elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 Blurs an element, changes its colours or gives it a shadow. It changes the element and everything inside it together.
 
-<img src="../img/filters-and-effects/filter.webp" alt="Two cards, each with a picture of a rotunda and the word Rotunda. With none, the card is brown and the picture is in full colour. With grayscale(1) brightness(0.6), the whole card is grey and darker" width="375">
+<img src="../../../images/css/reference/filters-and-effects/filter.webp" alt="Two cards, each with a picture of a rotunda and the word Rotunda. With none, the card is brown and the picture is in full colour. With grayscale(1) brightness(0.6), the whole card is grey and darker" width="375">
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -182,7 +182,7 @@ it.
 **To change what's behind an element instead,** use [backdrop-filter](#backdrop-filter). Both of these cards are
 see-through. `filter` blurs the card and its word, but `backdrop-filter` only blurs what's behind them:
 
-<img src="../img/filters-and-effects/filter-or-backdrop-filter.webp" alt="Two see-through cards with the word Card, in front of a rotunda. With filter: blur(1.5px), the card and its word are blurry, but the rotunda behind them is sharp. With backdrop-filter: blur(1.5px), the card and its word are sharp, but the rotunda behind them is blurry" width="375">
+<img src="../../../images/css/reference/filters-and-effects/filter-or-backdrop-filter.webp" alt="Two see-through cards with the word Card, in front of a rotunda. With filter: blur(1.5px), the card and its word are blurry, but the rotunda behind them is sharp. With backdrop-filter: blur(1.5px), the card and its word are sharp, but the rotunda behind them is blurry" width="375">
 
 **Values**
 
@@ -214,43 +214,43 @@ also be a percentage, so `140%` is the same as `1.4`.
 
 #### `blur` softens the element
 
-<p><img src="../img/filters-and-effects/filter-blur.webp" alt="With blur(0), the card and its word are sharp. They get blurrier with blur(1px), blur(2px) and blur(4px), and the card's edges get softer too" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-blur.webp" alt="With blur(0), the card and its word are sharp. They get blurrier with blur(1px), blur(2px) and blur(4px), and the card's edges get softer too" width="744"></p>
 
 #### `brightness` makes the element darker or brighter
 
-<p><img src="../img/filters-and-effects/filter-brightness.webp" alt="brightness(0) is a black card. brightness(0.6) is darker, brightness(1) is unchanged, and brightness(1.5) is brighter" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-brightness.webp" alt="brightness(0) is a black card. brightness(0.6) is darker, brightness(1) is unchanged, and brightness(1.5) is brighter" width="744"></p>
 
 #### `contrast` changes the difference between the element's dark and light areas
 
 At `0`, there's no difference left, so the whole card is the same grey.
 
-<p><img src="../img/filters-and-effects/filter-contrast.webp" alt="contrast(0) is a plain grey card. With contrast(0.5), the light and dark areas look more alike. contrast(1) is unchanged. With contrast(1.5), dark areas are darker and light areas are lighter" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-contrast.webp" alt="contrast(0) is a plain grey card. With contrast(0.5), the light and dark areas look more alike. contrast(1) is unchanged. With contrast(1.5), dark areas are darker and light areas are lighter" width="744"></p>
 
 #### `saturate` makes the element's colours weaker or stronger
 
-<p><img src="../img/filters-and-effects/filter-saturate.webp" alt="saturate(0) is grey, saturate(1) is unchanged, saturate(1.5) has stronger colours, and saturate(3) has very strong ones" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-saturate.webp" alt="saturate(0) is grey, saturate(1) is unchanged, saturate(1.5) has stronger colours, and saturate(3) has very strong ones" width="744"></p>
 
 #### `grayscale` turns the element's colours grey
 
-<p><img src="../img/filters-and-effects/filter-grayscale.webp" alt="grayscale(0) is unchanged, grayscale(0.5) has weaker colours, and grayscale(1) is completely grey" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-grayscale.webp" alt="grayscale(0) is unchanged, grayscale(0.5) has weaker colours, and grayscale(1) is completely grey" width="556"></p>
 
 #### `sepia` makes the element's colours brownish, like an old photo
 
-<p><img src="../img/filters-and-effects/filter-sepia.webp" alt="sepia(0) is unchanged. The colours are brownish with sepia(0.6), and even more so with sepia(1)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-sepia.webp" alt="sepia(0) is unchanged. The colours are brownish with sepia(0.6), and even more so with sepia(1)" width="556"></p>
 
 #### `invert` swaps each of the element's colours for its opposite
 
 At `0.5`, every colour is halfway to its opposite. Halfway is always the same grey, so the whole card is grey.
 
-<p><img src="../img/filters-and-effects/filter-invert.webp" alt="invert(0) is unchanged, invert(0.5) is a plain grey card, and invert(1) has opposite colours, such as a pale blue card with black text" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-invert.webp" alt="invert(0) is unchanged, invert(0.5) is a plain grey card, and invert(1) has opposite colours, such as a pale blue card with black text" width="556"></p>
 
 #### `hue-rotate` moves the element's colours around the colour wheel
 
-<p><img src="../img/filters-and-effects/filter-hue-rotate.webp" alt="The card and its picture have different colours with hue-rotate(0), 90deg, 180deg and 270deg. The word stays white" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-hue-rotate.webp" alt="The card and its picture have different colours with hue-rotate(0), 90deg, 180deg and 270deg. The word stays white" width="744"></p>
 
 #### `opacity` makes the element see-through
 
-<p><img src="../img/filters-and-effects/filter-opacity.webp" alt="With opacity(1), the card is solid. With opacity(0.6) and opacity(0.3), the card, its picture and its word are more and more see-through" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/filter-opacity.webp" alt="With opacity(1), the card is solid. With opacity(0.6) and opacity(0.3), the card, its picture and its word are more and more see-through" width="556"></p>
 
 ---
 
@@ -275,18 +275,18 @@ its brackets, **with spaces between them, not commas**:
 
 #### The first two lengths move the shadow
 
-<p><img src="../img/filters-and-effects/drop-shadow.webp" alt="Three cards with sharp red shadows. With drop-shadow(8px 0 #c9482b), the shadow is to the right. With drop-shadow(0 8px #c9482b), it's below. With drop-shadow(-8px -8px #c9482b), it's above and to the left" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/drop-shadow.webp" alt="Three cards with sharp red shadows. With drop-shadow(8px 0 #c9482b), the shadow is to the right. With drop-shadow(0 8px #c9482b), it's below. With drop-shadow(-8px -8px #c9482b), it's above and to the left" width="556"></p>
 
 #### The third length softens the shadow
 
-<p><img src="../img/filters-and-effects/drop-shadow-blur.webp" alt="Three cards, each with a black shadow below it. It has sharp edges without a third length. It's softer and spreads further with 3px, and even more so with 8px" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/drop-shadow-blur.webp" alt="Three cards, each with a black shadow below it. It has sharp edges without a third length. It's softer and spreads further with 3px, and even more so with 8px" width="556"></p>
 
 #### The shadow has the same shape as what the element draws
 
 With a background, the shadow has the background's shape, including its round corners. Without one, the image and the
 word have their own shadows.
 
-<p><img src="../img/filters-and-effects/drop-shadow-shape.webp" alt="Two cards with a shadow to the bottom right. With a brown background, the shadow is the shape of the card. With background: none, only the picture and the word have shadows" width="375"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/drop-shadow-shape.webp" alt="Two cards with a shadow to the bottom right. With a brown background, the shadow is the shape of the card. With background: none, only the picture and the word have shadows" width="375"></p>
 
 #### `text-shadow` only gives the text a shadow
 
@@ -294,13 +294,13 @@ word have their own shadows.
 whole card. **The same blur length is also twice as soft in `drop-shadow()`.** For example, `4px` there is as soft as
 `8px` in `text-shadow`.
 
-<p><img src="../img/filters-and-effects/drop-shadow-or-text-shadow.webp" alt="Two cards. With text-shadow, only the word has a red shadow. With drop-shadow, the whole card has one" width="375"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/drop-shadow-or-text-shadow.webp" alt="Two cards. With text-shadow, only the word has a red shadow. With drop-shadow, the whole card has one" width="375"></p>
 
 #### A second `drop-shadow` also gives the first shadow a shadow
 
 The blue shadow is behind both the card and its red shadow.
 
-<p><img src="../img/filters-and-effects/drop-shadow-twice.webp" alt="Two cards. With one drop-shadow, the card has a red shadow to its right. With a second one, there's also a blue shadow below both the card and its red shadow" width="375"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/drop-shadow-twice.webp" alt="Two cards. With one drop-shadow, the card has a red shadow to its right. With a second one, there's also a blue shadow below both the card and its red shadow" width="375"></p>
 
 ---
 
@@ -312,7 +312,7 @@ before it.
 - **The order of the functions can change the result.** `grayscale(1) sepia(1)` makes the card grey, then brownish.
   `sepia(1) grayscale(1)` makes it brownish, then grey.
 
-  <img src="../img/filters-and-effects/filter-order.webp" alt="Two cards. With grayscale(1) sepia(1), the card is brownish. With sepia(1) grayscale(1), it's grey" width="375">
+  <img src="../../../images/css/reference/filters-and-effects/filter-order.webp" alt="Two cards. With grayscale(1) sepia(1), the card is brownish. With sepia(1) grayscale(1), it's grey" width="375">
 
 - **After each function, colours can't be darker than black or brighter than white.** So one function might not undo
   another. `brightness(2)` can turn pale colours white, and adding `brightness(0.5)` then turns them all into the same
@@ -357,7 +357,7 @@ CrystalGUI fills in the missing ones with values that don't change how the eleme
 Changes how an element's backdrop looks, without changing the element itself. The **backdrop** is whatever is behind the
 element, such as the game, other windows or other elements. To change the element instead, use [filter](#filter).
 
-<img src="../img/filters-and-effects/backdrop-filter.webp" alt="Two cards in front of a rotunda on a pond. With none, the card is invisible. With blur(8px) saturate(1.25), the part of the rotunda and pond behind the card is blurred, with stronger colours" width="375">
+<img src="../../../images/css/reference/filters-and-effects/backdrop-filter.webp" alt="Two cards in front of a rotunda on a pond. With none, the card is invisible. With blur(8px) saturate(1.25), the part of the rotunda and pond behind the card is blurred, with stronger colours" width="375">
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -424,7 +424,7 @@ descriptions use these words:
 
 Here's the same card with each preset:
 
-<img src="../img/filters-and-effects/backdrop-filter-presets.webp" alt="The seven presets. Default is slightly blurred and dark, with a faint edge line. Clear isn't blurred, and has a faint edge line. Frosted is blurred and lighter. Liquid has strong colours and the brightest edges. Acrylic is blurred and darker. Mica is so dark that you can barely see the rotunda. Prism bends the trees and dome, with coloured fringes along the edges" width="744">
+<img src="../../../images/css/reference/filters-and-effects/backdrop-filter-presets.webp" alt="The seven presets. Default is slightly blurred and dark, with a faint edge line. Clear isn't blurred, and has a faint edge line. Frosted is blurred and lighter. Liquid has strong colours and the brightest edges. Acrylic is blurred and darker. Mica is so dark that you can barely see the rotunda. Prism bends the trees and dome, with coloured fringes along the edges" width="744">
 
 *Default* has a small blur, stronger colours, a dark tint and grain. Its bezel bends the backdrop, with faint coloured
 fringes and a soft glow. It also has an edge line.
@@ -506,47 +506,47 @@ any amount below `0` counts as `0`, and any amount above `1` counts as `1`.
 
 #### `blur` softens the backdrop
 
-<p><img src="../img/filters-and-effects/blur.webp" alt="With blur(0), the rotunda is sharp. It gets blurrier with blur(4px), blur(8px) and blur(16px)" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/blur.webp" alt="With blur(0), the rotunda is sharp. It gets blurrier with blur(4px), blur(8px) and blur(16px)" width="744"></p>
 
 #### `brightness` makes the backdrop darker or brighter
 
-<p><img src="../img/filters-and-effects/brightness.webp" alt="brightness(0) is black, brightness(0.7) is darker, brightness(1) is unchanged, and brightness(1.5) is brighter" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/brightness.webp" alt="brightness(0) is black, brightness(0.7) is darker, brightness(1) is unchanged, and brightness(1.5) is brighter" width="744"></p>
 
 #### `contrast` changes the difference between the backdrop's dark and light areas
 
 At `0`, there's no difference left, so the whole backdrop is the same grey.
 
-<p><img src="../img/filters-and-effects/contrast.webp" alt="contrast(0) is all the same grey. With contrast(0.5), the light and dark areas look more alike. contrast(1) is unchanged. With contrast(1.3), dark areas are much darker" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/contrast.webp" alt="contrast(0) is all the same grey. With contrast(0.5), the light and dark areas look more alike. contrast(1) is unchanged. With contrast(1.3), dark areas are much darker" width="744"></p>
 
 #### `saturate` makes the backdrop's colours weaker or stronger
 
-<p><img src="../img/filters-and-effects/saturate.webp" alt="saturate(0) is grey, saturate(1) is unchanged, saturate(1.4) has stronger colours, and saturate(3) has very strong ones" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/saturate.webp" alt="saturate(0) is grey, saturate(1) is unchanged, saturate(1.4) has stronger colours, and saturate(3) has very strong ones" width="744"></p>
 
 #### `grayscale` turns the backdrop's colours grey
 
-<p><img src="../img/filters-and-effects/grayscale.webp" alt="grayscale(0) is unchanged, grayscale(0.5) has weaker colours, and grayscale(1) is completely grey" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/grayscale.webp" alt="grayscale(0) is unchanged, grayscale(0.5) has weaker colours, and grayscale(1) is completely grey" width="556"></p>
 
 #### `sepia` makes the backdrop's colours brownish, like an old photo
 
-<p><img src="../img/filters-and-effects/sepia.webp" alt="sepia(0) is unchanged. The colours are brownish with sepia(0.6), and even more so with sepia(1)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/sepia.webp" alt="sepia(0) is unchanged. The colours are brownish with sepia(0.6), and even more so with sepia(1)" width="556"></p>
 
 #### `invert` swaps each of the backdrop's colours for its opposite
 
 At `0.5`, every colour is halfway to its opposite. Halfway is always the same grey, so the whole backdrop is grey.
 
-<p><img src="../img/filters-and-effects/invert.webp" alt="invert(0) is unchanged, invert(0.5) is all the same grey, and invert(1) has opposite colours, such as a pink dome" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/invert.webp" alt="invert(0) is unchanged, invert(0.5) is all the same grey, and invert(1) has opposite colours, such as a pink dome" width="556"></p>
 
 #### `hue-rotate` moves the backdrop's colours around the colour wheel
 
-<p><img src="../img/filters-and-effects/hue-rotate.webp" alt="The dome is green with hue-rotate(0), blue with 90deg, pink with 180deg and olive with 270deg" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/hue-rotate.webp" alt="The dome is green with hue-rotate(0), blue with 90deg, pink with 180deg and olive with 270deg" width="744"></p>
 
 #### `tint` draws a colour over the backdrop
 
-<p><img src="../img/filters-and-effects/tint.webp" alt="Each tint hides more of the rotunda: tint(#1f1f2333), tint(#1f1f2366), then tint(#1f1f23cc). tint(#ffd25780) is gold" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/tint.webp" alt="Each tint hides more of the rotunda: tint(#1f1f2333), tint(#1f1f2366), then tint(#1f1f23cc). tint(#ffd25780) is gold" width="744"></p>
 
 #### `luminosity` moves the backdrop's brightness towards the tint's brightness
 
-<p><img src="../img/filters-and-effects/luminosity.webp" alt="With tint(#1f1f2366), luminosity(0) has light and dark areas, luminosity(0.5) is darker, and luminosity(1) is very dark, with little difference between areas. Without a tint, luminosity(0.5) is darker too" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/luminosity.webp" alt="With tint(#1f1f2366), luminosity(0) has light and dark areas, luminosity(0.5) is darker, and luminosity(1) is very dark, with little difference between areas. Without a tint, luminosity(0.5) is darker too" width="744"></p>
 
 ---
 
@@ -577,39 +577,39 @@ The pictures of `glow` and `rim-ambient` show the whole card. The others zoom in
 
 #### `bezel` adds a strip along the inside of the glass's edges, where the blur fades away
 
-<p><img src="../img/filters-and-effects/bezel.webp" alt="The corner of a blurred card. With bezel(6px), bezel(12px) and bezel(24px), a wider and wider strip along its edges fades from blurry to sharp" width="744"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/bezel.webp" alt="The corner of a blurred card. With bezel(6px), bezel(12px) and bezel(24px), a wider and wider strip along its edges fades from blurry to sharp" width="744"></p>
 
 #### `ior` makes the bezel bend the backdrop
 
-<p><img src="../img/filters-and-effects/ior.webp" alt="The corner of a card with a bezel. With ior(1), the trees and dome aren't bent. With ior(1.5) and ior(2), the bezel bends them more and more" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/ior.webp" alt="The corner of a card with a bezel. With ior(1), the trees and dome aren't bent. With ior(1.5) and ior(2), the bezel bends them more and more" width="556"></p>
 
 #### `chromatic` adds coloured fringes where the bezel bends the backdrop
 
-<p><img src="../img/filters-and-effects/chromatic.webp" alt="A closer view of the bent bezel. chromatic(0) has no coloured fringes. With chromatic(1), they're thin, and with chromatic(3), they're wider" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/chromatic.webp" alt="A closer view of the bent bezel. chromatic(0) has no coloured fringes. With chromatic(1), they're thin, and with chromatic(3), they're wider" width="556"></p>
 
 #### `specular` sets how bright the light from `glow` and `edge` is
 
-<p><img src="../img/filters-and-effects/specular.webp" alt="The corner of a card with an edge line. You can't see the line with specular(0). It's brighter with specular(1) than with specular(0.5)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/specular.webp" alt="The corner of a card with an edge line. You can't see the line with specular(0). It's brighter with specular(1) than with specular(0.5)" width="556"></p>
 
 #### `glow` adds a soft light to the bezel
 
-<p><img src="../img/filters-and-effects/glow.webp" alt="A whole card. There's no light with glow(0), a soft light along the edges with glow(0.4), and a much brighter one with glow(1). It's brightest at the top-left and bottom-right corners" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/glow.webp" alt="A whole card. There's no light with glow(0), a soft light along the edges with glow(0.4), and a much brighter one with glow(1). It's brightest at the top-left and bottom-right corners" width="556"></p>
 
 #### `edge` adds an edge line, and sets how bright it is
 
-<p><img src="../img/filters-and-effects/edge.webp" alt="The corner of a card. Its edge line gets brighter with edge(0.2), edge(0.5) and edge(1)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/edge.webp" alt="The corner of a card. Its edge line gets brighter with edge(0.2), edge(0.5) and edge(1)" width="556"></p>
 
 #### `edge-width` sets how wide the edge line is
 
-<p><img src="../img/filters-and-effects/edge-width.webp" alt="The corner of a card. Its edge line gets wider with edge-width(1px), edge-width(4px) and edge-width(8px)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/edge-width.webp" alt="The corner of a card. Its edge line gets wider with edge-width(1px), edge-width(4px) and edge-width(8px)" width="556"></p>
 
 #### `rim-ambient` sets how evenly the edge line is lit
 
-<p><img src="../img/filters-and-effects/rim-ambient.webp" alt="A whole card. With rim-ambient(0), its edge line disappears at the top-right and bottom-left corners. It's fainter there with rim-ambient(0.5), and equally bright all the way round with rim-ambient(1)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/rim-ambient.webp" alt="A whole card. With rim-ambient(0), its edge line disappears at the top-right and bottom-left corners. It's fainter there with rim-ambient(0.5), and equally bright all the way round with rim-ambient(1)" width="556"></p>
 
 #### `noise` adds grain to the glass
 
-<p><img src="../img/filters-and-effects/noise.webp" alt="A closer view of a card. noise(0) has no grain. The grain is faint with noise(0.05), and strong with noise(0.2)" width="556"></p>
+<p><img src="../../../images/css/reference/filters-and-effects/noise.webp" alt="A closer view of a card. noise(0) has no grain. The grain is faint with noise(0.05), and strong with noise(0.2)" width="556"></p>
 
 #### Use these functions together
 
@@ -618,7 +618,7 @@ This filter uses most of these functions together:
 
 These panels add its functions, a few at a time:
 
-<img src="../img/filters-and-effects/backdrop-filter-build-up.webp" alt="Four cards. The first bends the dome along its top edge. The second adds a soft glow. The third adds an edge line, which isn't equally bright all the way round. In the fourth, it's more even" width="744">
+<img src="../../../images/css/reference/filters-and-effects/backdrop-filter-build-up.webp" alt="Four cards. The first bends the dome along its top edge. The second adds a soft glow. The third adds an edge line, which isn't equally bright all the way round. In the fourth, it's more even" width="744">
 
 ---
 
@@ -633,7 +633,7 @@ These are taskbar previews of the window in
 [Make frosted glass](../styling/frosted-glass.md#choose-the-flat-colour-used-instead-of-glass). Compare the pages
 below the two title bars: the one with `fallback(#161a23)` is slightly darker and bluer.
 
-<img src="../img/frosted-glass/fallback.webp" alt="Two taskbar previews of a window. With fallback(#161a23), its page is slightly darker and bluer than without fallback()" width="456">
+<img src="../../../images/css/styling/frosted-glass/fallback.webp" alt="Two taskbar previews of a window. With fallback(#161a23), its page is slightly darker and bluer than without fallback()" width="456">
 
 ---
 
@@ -647,7 +647,7 @@ you write it, but you can't write it after `luminosity`. After the colour functi
   tint over it. `tint(#ffd25780) grayscale(1)` draws the gold tint first, then makes both the backdrop and the tint
   grey.
 
-  <img src="../img/filters-and-effects/backdrop-filter-order.webp" alt="Two cards. With grayscale(1) first, the card is gold. With tint(#ffd25780) first, it's grey" width="368">
+  <img src="../../../images/css/reference/filters-and-effects/backdrop-filter-order.webp" alt="Two cards. With grayscale(1) first, the card is gold. With tint(#ffd25780) first, it's grey" width="368">
 
 - **The order of the bezel, light and grain functions doesn't matter**, and you can write `fallback` anywhere. If you
   write one of these functions twice, including `fallback`, CrystalGUI uses the last one.

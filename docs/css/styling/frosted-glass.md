@@ -9,7 +9,7 @@ kind: task
 
 <!-- remake: python tools/studio/studio.py take css/styling/frosted-glass -->
 
-<img src="../img/frosted-glass/frosted-glass.webp" alt="A Tip of the day window in front of a white rotunda with a green dome. Through the window, the rotunda is dark and blurred, but the white text is sharp" width="500">
+<img src="../../../images/css/styling/frosted-glass/frosted-glass.webp" alt="A Tip of the day window in front of a white rotunda with a green dome. Through the window, the rotunda is dark and blurred, but the white text is sharp" width="500">
 
 **Frosted glass** is glass you can't see through clearly, like the glass in many bathroom windows. You can still make
 out colours and large shapes behind it, but they're blurry, and the small details disappear.
@@ -170,7 +170,7 @@ its size, so adding more padding doesn't make the page bigger.
 > filter, so you see the window's own solid background behind the page instead. Don't make this page's `width` smaller
 > than `100%`. To add space around the page's contents, use `padding`.
 
-<img src="../img/frosted-glass/page-size.webp" alt="Two windows in front of the rotunda. With width: 100%, you can see the blurred rotunda through the page. With width: 80%, you can't see it at all" width="756">
+<img src="../../../images/css/styling/frosted-glass/page-size.webp" alt="Two windows in front of the rotunda. With width: 100%, you can see the blurred rotunda through the page. With width: 80%, you can't see it at all" width="756">
 
 The elements on your page can have their own glass too. For example, a **panel** is a rectangle that holds other
 elements, such as text. A panel's `backdrop-filter` changes whatever your page has drawn behind the panel, such as an
@@ -185,7 +185,7 @@ This filter has two functions, and each one changes the backdrop:
 - **`saturate(1.25)`** makes the backdrop's colours 25% stronger. `1` leaves the colours unchanged, and `0` makes every
   colour grey.
 
-<img src="../img/frosted-glass/blur.webp" alt="Three windows. With blur(4px), the edges of the rotunda's columns are clear. With blur(8px), they're soft. With blur(16px), it's hard to tell the columns apart" width="756">
+<img src="../../../images/css/styling/frosted-glass/blur.webp" alt="Three windows. With blur(4px), the edges of the rotunda's columns are clear. With blur(8px), they're soft. With blur(16px), it's hard to tell the columns apart" width="756">
 
 The [backdrop-filter](../reference/filters-and-effects.md#backdrop-filter) entry explains every function you can use,
 and when their order matters.
@@ -204,7 +204,7 @@ a higher pair, such as `cc`.
 > **A solid background hides the glass completely.** `#161a23` is solid, because it doesn't have those last two
 > characters. If the background is a solid gradient or a solid image, it hides the glass too.
 
-<img src="../img/frosted-glass/background.webp" alt="Four windows. The blurred rotunda is easiest to see with #161a2366, darker with #161a2399 and darker still with #161a23cc. With the solid #161a23, you can't see it at all" width="756">
+<img src="../../../images/css/styling/frosted-glass/background.webp" alt="Four windows. The blurred rotunda is easiest to see with #161a2366, darker with #161a2399 and darker still with #161a23cc. With the solid #161a23, you can't see it at all" width="756">
 
 ### The text stays sharp
 
@@ -246,7 +246,7 @@ with these:
 `background: none` removes the dark blue, so you only see the white tint from *Frosted*. If your text is hard to read,
 replace `none` with a see-through dark colour, such as `#161a2366`.
 
-<img src="../img/frosted-glass/frosted-preset.webp" alt="The Tip of the day window with the Frosted preset. The blurred rotunda is much lighter than with the dark blue background" width="500">
+<img src="../../../images/css/styling/frosted-glass/frosted-preset.webp" alt="The Tip of the day window with the Frosted preset. The blurred rotunda is much lighter than with the dark blue background" width="500">
 
 You can copy any of the [seven presets](../reference/filters-and-effects.md#backdrop-filter) from the `backdrop-filter`
 entry. **Copy a preset's whole filter, not its name**, because CSS doesn't know names like *Frosted*. If you set an
@@ -278,7 +278,7 @@ the title bar covers them with its own glass. Here's what each function you adde
 
 Here's the window's bottom-left corner, four times bigger than usual. Behind it, a pond meets some white steps:
 
-<img src="../img/frosted-glass/bezel.webp" alt="The corner without a bezel, then with one. Without it, the pond and steps behind the window are only blurred. With it, they're sharp and bent along the bottom edge, so you can see a lily pad, and faint edge lines run along the left and bottom edges" width="648">
+<img src="../../../images/css/styling/frosted-glass/bezel.webp" alt="The corner without a bezel, then with one. Without it, the pond and steps behind the window are only blurred. With it, they're sharp and bent along the bottom edge, so you can see a lily pad, and faint edge lines run along the left and bottom edges" width="648">
 
 ### Put glass on a panel
 
@@ -321,7 +321,7 @@ line down the middle.
 Restart the game, then open the app again. Above and below the panel, the line between red and yellow is still sharp.
 Through the panel, that line is blurred. The tip stays sharp, because it's in front of the panel's glass.
 
-<img src="../img/frosted-glass/panel.webp" alt="A see-through dark panel in front of a background that's red on the left and yellow on the right. The line between the colours is sharp above and below the panel, but blurred through it. The tip on the panel is sharp" width="500">
+<img src="../../../images/css/styling/frosted-glass/panel.webp" alt="A see-through dark panel in front of a background that's red on the left and yellow on the right. The line between the colours is sharp above and below the panel, but blurred through it. The tip on the panel is sharp" width="500">
 
 The panel's filter doesn't change the page's glass, because the window draws the page's glass. If you remove the
 `background` line from `.tip-page .colours`, you can see the page's glass through the panel. The game behind the panel
@@ -351,7 +351,7 @@ this one:
             .screen(s -> s.fills().background(ApplicationKind.Screen.Background.NONE))
 ```
 
-<img src="../img/frosted-glass/game-screen.webp" alt="Two game screens, with the title and tip at the top left and a blurred rotunda behind them. With .fills() on its own, the rotunda is very dark. With Background.NONE too, it's brighter" width="750">
+<img src="../../../images/css/styling/frosted-glass/game-screen.webp" alt="Two game screens, with the title and tip at the top left and a blurred rotunda behind them. With .fills() on its own, the rotunda is very dark. With Background.NONE too, it's brighter" width="750">
 
 > [!WARNING]
 > **Keep `.fills()`.** Without `.fills()`, CrystalGUI puts the page in the middle of the game screen, so the page
@@ -374,7 +374,7 @@ CrystalGUI still draws the page's background over this colour.
 These are taskbar previews of the window. Compare the pages below the two title bars: the one with
 `fallback(#161a23)` is slightly darker and bluer.
 
-<img src="../img/frosted-glass/fallback.webp" alt="Two taskbar previews of the window. With fallback(#161a23), the page is slightly darker and bluer than without fallback()" width="456">
+<img src="../../../images/css/styling/frosted-glass/fallback.webp" alt="Two taskbar previews of the window. With fallback(#161a23), the page is slightly darker and bluer than without fallback()" width="456">
 
 > [!TIP]
 > **Want the same glass as CrystalGUI's own windows?** Once your own glass works, you can try this shortcut instead.
@@ -383,7 +383,7 @@ These are taskbar previews of the window. Compare the pages below the two title 
 > `.window(w -> w.size(420, 240).glass())`, and restart the game. The window then shows CrystalGUI's built-in glass
 > behind your page. To choose your own filter, use `backdrop-filter`, as in the whole example above.
 
-<img src="../img/frosted-glass/built-in-glass.webp" alt="The Tip of the day window with CrystalGUI's built-in glass. Through the page, the rotunda is blurred, and darker than in the whole example" width="500">
+<img src="../../../images/css/styling/frosted-glass/built-in-glass.webp" alt="The Tip of the day window with CrystalGUI's built-in glass. Through the page, the rotunda is blurred, and darker than in the whole example" width="500">
 
 ---
 

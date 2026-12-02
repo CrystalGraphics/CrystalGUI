@@ -14,7 +14,7 @@ This is what you'll make:
 
 <!-- remake: python tools/studio/studio.py take css/introduction/04-choose-colours-and-sizes -->
 
-<img src="../img/introduction/04-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="520">
+<img src="../../../images/css/introduction/04-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="520">
 
 **Get ready to:**
 
@@ -83,7 +83,7 @@ it's much easier to read.
 
 | Colour names | Hex colours |
 |:---:|:---:|
-| <img src="../img/introduction/03-write-your-first-rules/golden-button.webp" alt="The same panel with a deep yellow Accept button. The word on it is hard to read" width="380"> | <img src="../img/introduction/04-choose-colours-and-sizes/wooden-colours.webp" alt="The panel is now dark brown, with light brown text. The Accept button is gold, with a dark brown word that's easy to read" width="380"> |
+| <img src="../../../images/css/introduction/03-write-your-first-rules/golden-button.webp" alt="The same panel with a deep yellow Accept button. The word on it is hard to read" width="380"> | <img src="../../../images/css/introduction/04-choose-colours-and-sizes/wooden-colours.webp" alt="The panel is now dark brown, with light brown text. The Accept button is gold, with a dark brown word that's easy to read" width="380"> |
 
 **If you don't:** find the colour that's wrong, then check its `#` and the six characters after the `#`. Those
 characters can only be `0` to `9` or `a` to `f`. CrystalGUI can't use a hex colour with any other character in it.
@@ -121,7 +121,7 @@ how text looks.
 
 | `20px` and normal | `28px` and bold |
 |:---:|:---:|
-| <img src="../img/introduction/04-choose-colours-and-sizes/wooden-colours.webp" alt="The panel is now dark brown, with light brown text. The Accept button is gold, with a dark brown word that's easy to read" width="380"> | <img src="../img/introduction/04-choose-colours-and-sizes/bold-title.webp" alt="Feed the wolves is now bigger than the rest of the text, and its letters are thicker" width="380"> |
+| <img src="../../../images/css/introduction/04-choose-colours-and-sizes/wooden-colours.webp" alt="The panel is now dark brown, with light brown text. The Accept button is gold, with a dark brown word that's easy to read" width="380"> | <img src="../../../images/css/introduction/04-choose-colours-and-sizes/bold-title.webp" alt="Feed the wolves is now bigger than the rest of the text, and its letters are thicker" width="380"> |
 
 **If you don't:**
 
@@ -175,7 +175,7 @@ button all stay the same size.
 
 | Before choosing sizes | Sizes of their own |
 |:---:|:---:|
-| <img src="../img/introduction/04-choose-colours-and-sizes/bold-title.webp" alt="Feed the wolves is now bigger than the rest of the text, and its letters are thicker" width="380"> | <img src="../img/introduction/04-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="380"> |
+| <img src="../../../images/css/introduction/04-choose-colours-and-sizes/bold-title.webp" alt="Feed the wolves is now bigger than the rest of the text, and its letters are thicker" width="380"> | <img src="../../../images/css/introduction/04-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="380"> |
 
 **If you don't:** check that each new line ends with a semicolon. If one is missing, CrystalGUI reads that line and the
 next line as a single value. It can't use that value, so it skips both changes.
@@ -222,7 +222,7 @@ at the end. If the panel hasn't changed, check that its `width` is `50%`, withou
 
 Here are both changes, before the window is made any wider:
 
-<img src="../img/introduction/04-choose-colours-and-sizes/answer-half-width.webp" alt="The quest panel fills the left half of its window. Bring 5 bones to the pack. is small and bold" width="380">
+<img src="../../../images/css/introduction/04-choose-colours-and-sizes/answer-half-width.webp" alt="The quest panel fills the left half of its window. Bring 5 bones to the pack. is small and bold" width="380">
 
 Before you start the next lesson, delete the `.details` rule, and change the panel's `width` back to `400px`.
 

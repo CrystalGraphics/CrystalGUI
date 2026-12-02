@@ -15,7 +15,7 @@ make moving an element less work for the game.
 Here's the same card moved, resized, turned and slanted. The white outline is where the card would be without its
 `transform`:
 
-<p><img src="../img/motion-and-transitions/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="480"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -39,7 +39,7 @@ Each label is the CSS that's different in that card. Each card has this CSS too:
 A `transition` makes a change happen gradually. In this clip, the card moves to the right while players point at the
 dark strip. Without `transition`, it would jump there:
 
-<p><img src="../img/motion-and-transitions/overview-change.webp" alt="A clip of a small gold card sliding smoothly from the left end of a dark strip to the right end" width="300"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/overview-change.webp" alt="A clip of a small gold card sliding smoothly from the left end of a dark strip to the right end" width="300"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -86,7 +86,7 @@ For lengths, see [Units and colours](units-and-colours.md).
 
 Moves, resizes, turns or slants an element and all the elements inside it, without moving the elements around it.
 
-<img src="../img/motion-and-transitions/transform.webp" alt="Three cards. The first is in its original place. The second is 4 pixels higher. The third is 4 pixels higher, and turned slightly clockwise" width="724">
+<img src="../../../images/css/reference/motion-and-transitions/transform.webp" alt="Three cards. The first is in its original place. The second is 4 pixels higher. The third is 4 pixels higher, and turned slightly clockwise" width="724">
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -139,13 +139,13 @@ element moves into it. Players click the card where they see it, not in its orig
 - **Use a comma between the numbers inside a function,** and a space between functions. If CrystalGUI can't use one of
   the functions, it skips the whole `transform`.
 
-<p><img src="../img/motion-and-transitions/translate.webp" alt="The first card is up and to the right of its outline. With translateX(100%), it's a whole card's width to the right. With translateY(-30px), it's higher" width="724"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/translate.webp" alt="The first card is up and to the right of its outline. With translateX(100%), it's a whole card's width to the right. With translateY(-30px), it's higher" width="724"></p>
 
-<p><img src="../img/motion-and-transitions/scale.webp" alt="Six cards. scale(0.6) is smaller than the outline, and scale(1.5) is bigger. scaleX(1.5) is only wider, and scaleY(1.5) is only taller. scale(-1, 1) is flipped left to right, and scale(1, -1) is flipped top to bottom" width="724"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/scale.webp" alt="Six cards. scale(0.6) is smaller than the outline, and scale(1.5) is bigger. scaleX(1.5) is only wider, and scaleY(1.5) is only taller. scale(-1, 1) is flipped left to right, and scale(1, -1) is flipped top to bottom" width="724"></p>
 
-<p><img src="../img/motion-and-transitions/rotate.webp" alt="rotate(45deg) turns the card clockwise. rotate(-15deg) turns it slightly anticlockwise. rotate(0.5turn) turns it upside down" width="724"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/rotate.webp" alt="rotate(45deg) turns the card clockwise. rotate(-15deg) turns it slightly anticlockwise. rotate(0.5turn) turns it upside down" width="724"></p>
 
-<p><img src="../img/motion-and-transitions/skew.webp" alt="skewX(20deg) slides the card's top to the left and its bottom to the right. skewY(20deg) slides its left side up and its right side down. skew(20deg, 10deg) does both, but less up and down" width="724"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/skew.webp" alt="skewX(20deg) slides the card's top to the left and its bottom to the right. skewY(20deg) slides its left side up and its right side down. skew(20deg, 10deg) does both, but less up and down" width="724"></p>
 
 **How it combines:** a function can change the direction or distance that later functions move the element, so their
 order matters:
@@ -156,7 +156,7 @@ order matters:
 | `scale(2) translate(20px)` | the element doubles in size, and so does the distance it moves. It moves `40px` to the right |
 | `rotate(90deg) translate(20px)` | the element turns first, so its *right* now points down. It moves `20px` down |
 
-<img src="../img/motion-and-transitions/transform-order.webp" alt="Three cards. With translate(20px) scale(2), the card is twice as big, and a little to the right of its outline. With scale(2) translate(20px), it's twice as far to the right. With rotate(90deg) translate(20px), it's turned and lower down" width="724">
+<img src="../../../images/css/reference/motion-and-transitions/transform-order.webp" alt="Three cards. With translate(20px) scale(2), the card is twice as big, and a little to the right of its outline. With scale(2) translate(20px), it's twice as far to the right. With rotate(90deg) translate(20px), it's turned and lower down" width="724">
 
 - **A rule replaces the whole value.** If `.card` uses `rotate(3deg)` and `.card:hover` uses `scale(1.1)`, the card
   isn't turned while you point at it. To make the card bigger and keep it turned, use `scale(1.1) rotate(3deg)` in the
@@ -189,7 +189,7 @@ elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 Sets the point that [transform](#transform) turns, resizes and slants an element around.
 
-<img src="../img/motion-and-transitions/transform-origin.webp" alt="Three turned cards. The first turns around its middle. The second turns around its top-left corner, which stays still. The third turns around a point 20 pixels along its bottom edge" width="724">
+<img src="../../../images/css/reference/motion-and-transitions/transform-origin.webp" alt="Three turned cards. The first turns around its middle. The second turns around its top-left corner, which stays still. The third turns around a point 20 pixels along its bottom edge" width="724">
 
 ```css
 .card {
@@ -240,7 +240,7 @@ elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 Makes changes to the properties you choose happen gradually, instead of all at once.
 
-<img src="../img/motion-and-transitions/transition.webp" alt="A clip of two cards moving to the right. With transition: none, the first moves all at once. With transition: transform 1s, the second takes one second" width="300">
+<img src="../../../images/css/reference/motion-and-transitions/transition.webp" alt="A clip of two cards moving to the right. With transition: none, the first moves all at once. With transition: transform 1s, the second takes one second" width="300">
 
 <details>
 <summary>The rest of the CSS in these clips</summary>
@@ -310,15 +310,15 @@ they make one **transition item**. To use more than one transition item, put a c
 
 These cards have a different **property** in each `transition`:
 
-<img src="../img/motion-and-transitions/transition-property.webp" alt="A clip of three cards that move to the right and turn blue. With transform 1s, the card turns blue at once, then moves gradually. With background 1s, it moves at once, then turns blue gradually. With all 1s, both changes are gradual" width="300">
+<img src="../../../images/css/reference/motion-and-transitions/transition-property.webp" alt="A clip of three cards that move to the right and turn blue. With transform 1s, the card turns blue at once, then moves gradually. With background 1s, it moves at once, then turns blue gradually. With all 1s, both changes are gradual" width="300">
 
 These have a different **time**:
 
-<img src="../img/motion-and-transitions/transition-time.webp" alt="A clip of three cards moving to the right. 0.3s is the fastest, and 2s is the slowest" width="300">
+<img src="../../../images/css/reference/motion-and-transitions/transition-time.webp" alt="A clip of three cards moving to the right. 0.3s is the fastest, and 2s is the slowest" width="300">
 
 And these have a different **delay**:
 
-<img src="../img/motion-and-transitions/transition-delay.webp" alt="A clip of three cards that each have a 1s transition. The first starts moving straight away. The second waits for 0.5s. The third, with a delay of -0.5s, starts partway along" width="300">
+<img src="../../../images/css/reference/motion-and-transitions/transition-delay.webp" alt="A clip of three cards that each have a 1s transition. The first starts moving straight away. The second waits for 0.5s. The third, with a delay of -0.5s, starts partway along" width="300">
 
 **Easing** can be one of these:
 
@@ -331,7 +331,7 @@ And these have a different **delay**:
 | `ease-in-out` | starts and ends slowly, and is fastest in the middle |
 | `cubic-bezier(x1, y1, x2, y2)` | follows a curve that you make with four numbers. `x1` and `x2` are about how much time has passed, so keep them between `0` and `1`. `y1` and `y2` are about how much of the change has happened, so they can go outside that range. That can make the change go past its final value, then come back, as in `cubic-bezier(0.34, 1.56, 0.64, 1)` |
 
-<img src="../img/motion-and-transitions/transition-easing.webp" alt="A clip of six cards moving to the right, one for each kind of easing. They all take one second, but they speed up and slow down at different times. The last goes past its final place, then comes back" width="300">
+<img src="../../../images/css/reference/motion-and-transitions/transition-easing.webp" alt="A clip of six cards moving to the right, one for each kind of easing. They all take one second, but they speed up and slow down at different times. The last goes past its final place, then comes back" width="300">
 
 **How it combines:**
 

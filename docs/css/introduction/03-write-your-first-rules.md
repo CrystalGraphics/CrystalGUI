@@ -15,7 +15,7 @@ see:
 
 <!-- remake: python tools/studio/studio.py take css/introduction/03-write-your-first-rules -->
 
-<img src="../img/introduction/03-write-your-first-rules/golden-button.webp" alt="The same panel with a deep yellow Accept button. The word on it is hard to read" width="520">
+<img src="../../../images/css/introduction/03-write-your-first-rules/golden-button.webp" alt="The same panel with a deep yellow Accept button. The word on it is hard to read" width="520">
 
 **Get ready to:**
 
@@ -69,7 +69,7 @@ how to change text like that.
 
 | Without your rule | `color: gold` |
 |:---:|:---:|
-| <img src="../img/introduction/01-introduction-to-css/before-css.webp" alt="The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window" width="380"> | <img src="../img/introduction/03-write-your-first-rules/gold-text.webp" alt="The same window with all four pieces of text in gold. The word Accept is still light grey" width="380"> |
+| <img src="../../../images/css/introduction/01-introduction-to-css/before-css.webp" alt="The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window" width="380"> | <img src="../../../images/css/introduction/03-write-your-first-rules/gold-text.webp" alt="The same window with all four pieces of text in gold. The word Accept is still light grey" width="380"> |
 
 **If you don't:** look for `CrystalGUI hot reload: wolfquest:ui/styles/quest.css` in the game's log.
 
@@ -107,7 +107,7 @@ The panel is as wide as the window, because we haven't chosen a width for it yet
 
 | Without a background | `background: darkslategray` |
 |:---:|:---:|
-| <img src="../img/introduction/03-write-your-first-rules/gold-text.webp" alt="The same window with all four pieces of text in gold. The word Accept is still light grey" width="380"> | <img src="../img/introduction/03-write-your-first-rules/panel-background.webp" alt="A dark blue-green panel behind the text, the emerald and the button, as wide as the window" width="380"> |
+| <img src="../../../images/css/introduction/03-write-your-first-rules/gold-text.webp" alt="The same window with all four pieces of text in gold. The word Accept is still light grey" width="380"> | <img src="../../../images/css/introduction/03-write-your-first-rules/panel-background.webp" alt="A dark blue-green panel behind the text, the emerald and the button, as wide as the window" width="380"> |
 
 **If you don't:** check for a dot before `panel`, with no space after it. Without the dot, CSS looks for a *type* called
 `panel`, and no element has that type.
@@ -147,7 +147,7 @@ clearer in the next lesson. For now, the button stays the same yellow when you p
 
 | Without the `#accept` rule | `background: goldenrod` |
 |:---:|:---:|
-| <img src="../img/introduction/03-write-your-first-rules/panel-background.webp" alt="A dark blue-green panel behind the text, the emerald and the button, as wide as the window" width="380"> | <img src="../img/introduction/03-write-your-first-rules/golden-button.webp" alt="The same panel with a deep yellow Accept button. The word on it is hard to read" width="380"> |
+| <img src="../../../images/css/introduction/03-write-your-first-rules/panel-background.webp" alt="A dark blue-green panel behind the text, the emerald and the button, as wide as the window" width="380"> | <img src="../../../images/css/introduction/03-write-your-first-rules/golden-button.webp" alt="The same panel with a deep yellow Accept button. The word on it is hard to read" width="380"> |
 
 **If you don't:** check that the rule says `#accept`, with a hash and a lowercase `a`. The ids and classes in your CSS
 have to match the ones in the Java exactly, including capital letters.
@@ -191,7 +191,7 @@ would choose it.
 
 Here's the panel with your `.item-name` rule. Adding the `slider` rule wouldn't change it:
 
-<img src="../img/introduction/03-write-your-first-rules/answer-red-strip.webp" alt="The quest panel with a dark red strip behind Emeralds. The strip is as wide as the panel, and no other text has one" width="380">
+<img src="../../../images/css/introduction/03-write-your-first-rules/answer-red-strip.webp" alt="The quest panel with a dark red strip behind Emeralds. The strip is as wide as the panel, and no other text has one" width="380">
 
 Before you start the next lesson, delete the `.item-name` rule, and the `slider` rule if you added it. Then your panel
 will match the pictures again.

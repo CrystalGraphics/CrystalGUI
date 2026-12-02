@@ -5,7 +5,7 @@
 # the page's finished files. Step 2 renames the starter's .title rule to .panel .title, where it was.
 
 page = "docs/css/core/04-fix-conflicting-rules-with-the-cascade.md"
-images = "docs/css/img/core/04-fix-conflicting-rules-with-the-cascade"
+images = "images/css/core/04-fix-conflicting-rules-with-the-cascade"
 examples = ["wolfquestcascade"]
 scene = "default"
 

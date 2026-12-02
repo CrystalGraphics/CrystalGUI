@@ -7,7 +7,7 @@
 # because a reader needs it for the same result. The rest only arranges the picture.
 
 page = "docs/css/reference/filters-and-effects.md"
-images = "docs/css/img/filters-and-effects"
+images = "images/css/reference/filters-and-effects"
 examples = []
 
 # Glass: a card in front of a picture of the rotunda scene

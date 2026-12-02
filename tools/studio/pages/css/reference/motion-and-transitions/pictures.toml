@@ -6,7 +6,7 @@
 # because a reader needs it for the same result. The rest only arranges the picture.
 
 page = "docs/css/reference/motion-and-transitions.md"
-images = "docs/css/img/motion-and-transitions"
+images = "images/css/reference/motion-and-transitions"
 examples = []
 
 [defaults]

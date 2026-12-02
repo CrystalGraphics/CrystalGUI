@@ -21,7 +21,7 @@ between styles on the same element. Inheritance is about what happens when **non
 lesson, you'll use it to make an accepted quest's text italic with one line, and find out why some of its text won't
 take its colour. Here's the board at the end of the lesson, after a player has accepted *Feed the wolves*:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/finished.webp" alt="The starter quest board at the end of the lesson, after Feed the wolves has been accepted. Its panel is dark olive green, and all of its text is italic except the word Accept. Its details are pale green. All the text on the board has a thin shadow, and there's a thin cream line around the progress bar" width="636">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/finished.webp" alt="The starter quest board at the end of the lesson, after Feed the wolves has been accepted. Its panel is dark olive green, and all of its text is italic except the word Accept. Its details are pale green. All the text on the board has a thin shadow, and there's a thin cream line around the progress bar" width="636">
 
 **Get ready to:**
 
@@ -142,7 +142,7 @@ its button be italic too?** Make your guess before you press it.
 **and** the word *Accept* on its button are all italic. *Find the lost wolf* hasn't changed, because it hasn't been
 accepted:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-1.webp" alt="The board after accepting Feed the wolves. Its panel is dark olive green, and its title, details, Reward, Emeralds and the word Accept are all italic. Find the lost wolf hasn't changed" width="636">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-1.webp" alt="The board after accepting Feed the wolves. Its panel is dark olive green, and its title, details, Reward, Emeralds and the word Accept are all italic. Find the lost wolf hasn't changed" width="636">
 
 **If you don't:** check that the selector is `.panel.accepted`, with no space, and that you pressed **Accept** on
 *Feed the wolves*.
@@ -188,7 +188,7 @@ It's like the white chairs. They're in the yellow kitchen, but your list gives t
 **You should see:** the word *Accept* in *Feed the wolves* is upright again. The rest of that panel's text is still
 italic:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-2.webp" alt="The accepted quest's bottom row up close. Reward and Emeralds are italic, but the word Accept is upright" width="519">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-2.webp" alt="The accepted quest's bottom row up close. Reward and Emeralds are italic, but the word Accept is upright" width="519">
 
 **If you don't:** check that you added the line to the `.accept` rule, and not to `.accept:hover` or another rule.
 
@@ -211,7 +211,7 @@ rules that choose text in the panel. Make your guess, then save.
 **You should see:** only the details turn pale green. *Feed the wolves* is still gold, *Reward* is still light brown
 and *Emeralds* is still green. They're all still italic:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-3.webp" alt="The board after step 3, with Feed the wolves accepted. Its details are pale green. Its title is still gold, Reward is still light brown and Emeralds is still green" width="636">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-3.webp" alt="The board after step 3, with Feed the wolves accepted. Its details are pale green. Its title is still gold, Reward is still light brown and Emeralds is still green" width="636">
 
 **If you don't:** if the details stay cream, check that `color` is inside the `.panel.accepted` rule, and that *Feed
 the wolves* is still accepted.
@@ -263,7 +263,7 @@ it. Before you save, look at the accepted quest. `.panel.accepted` makes the **p
 **You should see:** *Reward* stays light brown in both panels, even in the accepted one. Nothing else changes. Here's
 the accepted quest's bottom row up close:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-4.webp" alt="The accepted quest's bottom row up close. Reward is still light brown, and Emeralds is still green, both in italics" width="537">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-4.webp" alt="The accepted quest's bottom row up close. Reward is still light brown, and Emeralds is still green, both in italics" width="537">
 
 **If you don't:** if *Reward* turns cream in *Find the lost wolf*, check that the `color` line is in the `.words` rule.
 If it turns pale green in *Feed the wolves*, check the same thing.
@@ -310,7 +310,7 @@ shadow?** Make your guess, then save.
 letters. **The word *Accept* doesn't get one**, and neither do the checkbox's words, *Hide accepted quests*. The
 shadows are thin, so here's the accepted panel up close:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-5.webp" alt="The accepted Feed the wolves panel up close. Its title, details, Reward and Emeralds each have a thin black shadow. The word Accept doesn't" width="591">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-5.webp" alt="The accepted Feed the wolves panel up close. Its title, details, Reward and Emeralds each have a thin black shadow. The word Accept doesn't" width="591">
 
 **If you don't:** if none of the text has a shadow, check the spaces in `1px 1px 0px black`.
 
@@ -360,7 +360,7 @@ bar, `currentcolor` means cream.** `border` isn't inherited, but the colour it u
 
 **You should see:** a thin cream line around the progress bar. Here's the status strip up close:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-6.webp" alt="The status strip up close, with a thin cream line around the progress bar, which is half full" width="880">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-6.webp" alt="The status strip up close, with a thin cream line around the progress bar, which is half full" width="880">
 
 **If you don't:** check that `currentcolor` is one word, with no hyphen.
 
@@ -369,7 +369,7 @@ Now see how far one colour can go. In the `.board` rule, change `#f4e9d8` to `li
 doesn't. Your rules set its colour on the text itself, or on a container that's closer than the board, such as the
 accepted panel:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/step-6-lightblue.webp" alt="The board with the board's colour changed to lightblue, after accepting Feed the wolves. The details in Find the lost wolf, the checkbox's words and the line around the bar are light blue. The rest of the text keeps its colour" width="636">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/step-6-lightblue.webp" alt="The board with the board's colour changed to lightblue, after accepting Feed the wolves. The details in Find the lost wolf, the checkbox's words and the line around the bar are light blue. The rest of the text keeps its colour" width="636">
 
 **Change it back to `#f4e9d8`, and save again.**
 
@@ -581,7 +581,7 @@ colour of their own. It has 0 points, but that's enough to beat an inherited val
 as described above. Here's the board with each part's answer, after accepting *Feed the wolves*. Part 1 is first, then
 part 2's bold words, then part 3's red words:
 
-<img src="../img/core/05-pass-styles-down-with-inheritance/try-it-answer.webp" alt="Three copies of the board, each with one answer, after accepting Feed the wolves. With .panel.accepted .words, Reward in that panel is pale green. With #quests, the details, Reward and Emeralds in both panels are bold. With * and red, the details, both Rewards, the checkbox's words and the line around the bar are red" width="880">
+<img src="../../../images/css/core/05-pass-styles-down-with-inheritance/try-it-answer.webp" alt="Three copies of the board, each with one answer, after accepting Feed the wolves. With .panel.accepted .words, Reward in that panel is pale green. With #quests, the details, Reward and Emeralds in both panels are bold. With * and red, the details, both Rewards, the checkbox's words and the line around the bar are red" width="880">
 
 **If you don't:** for part 1, check that there's a space between `.panel.accepted` and `.words`. For parts 2 and 3,
 check that you only have one of those two rules in the file at a time.

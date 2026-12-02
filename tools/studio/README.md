@@ -77,7 +77,7 @@ Make `pages/<page>/pictures.toml`. Each `[[picture]]` becomes `<name>.webp` in t
 
 ```toml
 page = "docs/css/styling/frosted-glass.md"
-images = "docs/css/img"
+images = "images/css/styling/frosted-glass"   # beside examples/, in the same folders as the page
 examples = []                   # the mods in examples/ that it shows
 
 [[picture]]
@@ -93,7 +93,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 ```markdown
 <!-- remake: python tools/studio/studio.py take css/styling/frosted-glass -->
 
-![A dark brown panel with rounded corners and the word Hello](../img/rounded-panel.webp)
+![A dark brown panel with rounded corners and the word Hello](../../../images/css/styling/frosted-glass/rounded-panel.webp)
 ```
 
 ## What a picture can show

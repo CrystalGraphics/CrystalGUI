@@ -6,7 +6,7 @@
 # The test rule's red lines are a panel's own `on`, so they never become part of a step's stylesheet.
 
 page = "docs/css/core/02-choose-elements-with-selectors.md"
-images = "docs/css/img/core/02-choose-elements-with-selectors"
+images = "images/css/core/02-choose-elements-with-selectors"
 examples = ["wolfquestselectors"]
 scene = "default"
 

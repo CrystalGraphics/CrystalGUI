@@ -64,7 +64,7 @@ Each card is in front of a screenshot of Minecraft. You can see through the firs
 background. The second has a colour. The third has a gradient in front of the colour, and the last has a grid, a
 gradient and a colour:
 
-<p><img src="../img/backgrounds-and-images/background.webp" alt="Four cards with the word Card, in front of a red bridge. You can see through the first one. The second is dark brown. The third fades from gold on the left to dark brown on the right. The last has thin lines like squared paper over a brown gradient" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/background.webp" alt="Four cards with the word Card, in front of a red bridge. You can see through the first one. The second is dark brown. The third fades from gold on the left to dark brown on the right. The last has thin lines like squared paper over a brown gradient" width="744"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -137,7 +137,7 @@ Fills an element with one colour, behind its images.
 
 The second colour is see-through, so you can still see some of the bridge:
 
-<p><img src="../img/backgrounds-and-images/background-color.webp" alt="Four cards with the word Card, in front of a red bridge. You can see through the first one. You can see part of the bridge through the second, which is dark brown. The third is solid dark brown, and the last is blue-green" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/background-color.webp" alt="Four cards with the word Card, in front of a red bridge. You can see through the first one. You can see part of the bridge through the second, which is dark brown. The third is solid dark brown, and the last is blue-green" width="744"></p>
 
 ```css
 .card {
@@ -177,7 +177,7 @@ Draws one or more images behind an element's contents, such as a gradient, a pic
 Both cards have the same two images, in a different order. **The first image is in front.** In the second card, the
 gradient is solid, so it hides the grid:
 
-<p><img src="../img/backgrounds-and-images/background-image.webp" alt="Two cards. The first has dark lines in front of a gold and orange-red gradient. The second only shows the gradient" width="368"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/background-image.webp" alt="Two cards. The first has dark lines in front of a gold and orange-red gradient. The second only shows the gradient" width="368"></p>
 
 ```css
 .card {
@@ -231,7 +231,7 @@ any order**, with commas between them:
 `scroll.png` is 64 pixels wide and 64 pixels tall. Here it is four times as big as its file, with a line every 16 of its
 pixels. The numbers along the edges count its pixels from its top-left corner:
 
-<p><img src="../img/backgrounds-and-images/image-area.webp" alt="The treasure map enlarged, with lines that divide it into four rows of four squares. The numbers 0, 16, 32, 48 and 64 run along its top and left edges. An orange-red outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/image-area.webp" alt="The treasure map enlarged, with lines that divide it into four rows of four squares. The numbers 0, 16, 32, 48 and 64 run along its top and left edges. An orange-red outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
 
 The orange-red outline is the area `"0 16 32 16"`:
 
@@ -247,7 +247,7 @@ the selection's width and height.
 The second and fourth cards use only that area, so they show the two trees and the mountain, stretched to fill the
 card. The last two cards have a brown tint:
 
-<p><img src="../img/backgrounds-and-images/image.webp" alt="Four square pictures of a treasure map. The first shows the whole scroll. The second only shows two trees and a mountain from its left side, stretched taller. The third shows the whole scroll in darker, browner colours. The fourth shows the same trees and mountain as the second, in those colours" width="608"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/image.webp" alt="Four square pictures of a treasure map. The first shows the whole scroll. The second only shows two trees and a mountain from its left side, stretched taller. The third shows the whole scroll in darker, browner colours. The fourth shows the same trees and mountain as the second, in those colours" width="608"></p>
 
 <details>
 <summary>The rest of the CSS in the cards of the map</summary>
@@ -269,14 +269,14 @@ A resource pack can replace your picture with a more detailed version. `big-scro
 many pixels across and down, so it's 128 pixels wide and 128 tall. Here it is twice as big as its file, so it's the same
 size as the map above. The numbers along its edges count its own pixels:
 
-<p><img src="../img/backgrounds-and-images/image-size-map.webp" alt="The bigger treasure map, with the same four rows of four squares. The numbers along its edges are 0, 32, 64, 96 and 128. A small orange-red outline covers the bottom half of the top-left square, at the paper's edge. A gold outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/image-size-map.webp" alt="The bigger treasure map, with the same four rows of four squares. The numbers along its edges are 0, 32, 64, 96 and 128. A small orange-red outline covers the bottom half of the top-left square, at the paper's edge. A gold outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
 
 Your area still says `"0 16 32 16"`, which you measured on the 64-pixel map. **Without a picture size, CrystalGUI counts
 the pixels of the file it finds,** so it uses the small orange-red area, at the edge of the paper. **`"64 64"` says that
 your numbers count the pixels of a picture 64 wide and 64 tall.** This file is twice as big as that, so CrystalGUI
 doubles every number. It uses the gold area, which is the same part of the map as before:
 
-<p><img src="../img/backgrounds-and-images/image-size.webp" alt="Two square pictures from the bigger map. Without a picture size, the first only shows the edge of the paper. With it, the second shows the two trees and the mountain" width="648"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/image-size.webp" alt="Two square pictures from the bigger map. Without a picture size, the first only shows the edge of the paper. With it, the second shows the two trees and the mountain" width="648"></p>
 
 If the file is the same size as your picture size, nothing changes. So you can add a picture size before anyone makes a
 bigger version.
@@ -292,13 +292,13 @@ The examples here all use `panel.png`, a file 32 pixels wide and 16 pixels tall.
 panel on the left, and a button on the right. Here it is as it is, eight times as big, with its pixels counted along the
 top and the left:
 
-<p><img src="../img/backgrounds-and-images/sprite-png.webp" alt="panel.png enlarged. Its left half is a dark square panel with a gold corner in each corner and brown stripes along its sides. Its right half is a gold button with a dark strip along its bottom. The numbers 0, 8, 16, 24 and 32 run along its top, and 0, 8 and 16 down its left" width="324"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite-png.webp" alt="panel.png enlarged. Its left half is a dark square panel with a gold corner in each corner and brown stripes along its sides. Its right half is a gold button with a dark strip along its bottom. The numbers 0, 8, 16, 24 and 32 run along its top, and 0, 8 and 16 down its left" width="324"></p>
 
 CrystalGUI cuts a picture into nine pieces, like a noughts-and-crosses board, then puts each piece in the element.
 Here are the nine pieces of the panel, numbered, in `panel.png` and in an element `36px` wide and `22px` tall. Both are
 eight times as big as they really are, and the orange-red lines are the cuts:
 
-<p><img src="../img/backgrounds-and-images/sprite-nine.webp" alt="On the left, a small square panel with gold corners, cut by two lines across and two lines down into nine numbered pieces. On the right, the same nine pieces in a wider and taller element. Corners 1, 3, 7 and 9 are the same size as on the left. Sides 2 and 8 are stretched wider, sides 4 and 6 are stretched taller, and the middle, 5, is stretched both ways" width="528"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite-nine.webp" alt="On the left, a small square panel with gold corners, cut by two lines across and two lines down into nine numbered pieces. On the right, the same nine pieces in a wider and taller element. Corners 1, 3, 7 and 9 are the same size as on the left. Sides 2 and 8 are stretched wider, sides 4 and 6 are stretched taller, and the middle, 5, is stretched both ways" width="528"></p>
 
 - **The corners, 1, 3, 7 and 9,** go in the element's corners as they are, so they always stay the same size.
 - **The top and bottom sides, 2 and 8,** stretch left and right. **The left and right sides, 4 and 6,** stretch up and
@@ -309,7 +309,7 @@ Both cards use the panel from `panel.png`. `image()` stretches all of it, so the
 **the corners keep their shape**, and only the sides and middle stretch. Both cards are **shown at twice their real
 size**:
 
-<p><img src="../img/backgrounds-and-images/sprite.webp" alt="Two wide panels made from the same small picture, with gold corners. In the first, the gold corners are stretched wide. In the second, they're small and square, and only the sides and middle are stretched" width="608"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite.webp" alt="Two wide panels made from the same small picture, with gold corners. In the first, the gold corners are stretched wide. In the second, they're small and square, and only the sides and middle are stretched" width="608"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -340,7 +340,7 @@ The cards in all the `sprite()` and `asset()` pictures have this CSS too:
 Here's `panel.png` again, with a faint line around every pixel. Each of its two pictures is outlined in the colour of
 its area:
 
-<p><img src="../img/backgrounds-and-images/sprite-file.webp" alt="panel.png enlarged: a dark panel with gold corners fills its left half, and a gold button with a dark strip along its bottom fills its right half. An orange-red outline goes around the panel, labelled The panel: 0 0 16 16. A gold outline goes around the button, labelled The button: 16 0 16 16" width="304"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite-file.webp" alt="panel.png enlarged: a dark panel with gold corners fills its left half, and a gold button with a dark strip along its bottom fills its right half. An orange-red outline goes around the panel, labelled The panel: 0 0 16 16. A gold outline goes around the button, labelled The button: 16 0 16 16" width="304"></p>
 
 So the CSS above uses the panel: `"0 0 16 16"` starts at the file's top-left corner, and is 16 pixels wide and 16 tall.
 Then `"4 4 4 4"` cuts 4 pixels in from each of the panel's edges. Those are the orange-red lines in the picture of the
@@ -360,14 +360,14 @@ nine pieces.
 edge and a light line, and its bottom 6 rows are its dark strip and the dark edge below it. Here's the button with two
 sets of sides, eight times as big as the file:
 
-<p><img src="../img/backgrounds-and-images/sprite-cuts.webp" alt="The button enlarged twice, each with orange-red lines 4 pixels in from its left and right. In the first, with sides 4 4 4 4, the bottom line is 4 pixels up, so it cuts through the dark strip. In the second, with sides 4 2 4 6, the top line is 2 pixels down and the bottom line is 6 pixels up, so the whole dark strip is below it" width="340"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite-cuts.webp" alt="The button enlarged twice, each with orange-red lines 4 pixels in from its left and right. In the first, with sides 4 4 4 4, the bottom line is 4 pixels up, so it cuts through the dark strip. In the second, with sides 4 2 4 6, the top line is 2 pixels down and the bottom line is 6 pixels up, so the whole dark strip is below it" width="340"></p>
 
 With `"4 4 4 4"`, the bottom cut goes through the strip, so the strip's top two rows are in the middle. With
 `"4 2 4 6"`, the top side is 2 pixels tall and the bottom side is 6, so the edge, the line and the whole strip are in
 the sides. Here are both in a wide card. In the first, the middle stretches the top of the strip, so the strip is too
 tall. In the second, it stays the same height. Both cards are **shown at twice their real size**:
 
-<p><img src="../img/backgrounds-and-images/sprite-sides.webp" alt="Two gold buttons with a dark strip along the bottom. In the first, part of the strip is stretched, so it's too tall. In the second, the strip is the right height" width="608"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite-sides.webp" alt="Two gold buttons with a dark strip along the bottom. In the first, part of the strip is stretched, so it's too tall. In the second, the strip is the right height" width="608"></p>
 
 #### Add a picture size or a repeat
 
@@ -393,7 +393,7 @@ word both ways.
 In these cards, look at the brown stripes along each side, and the small marks in the middle. They're **shown at twice
 their real size** too:
 
-<p><img src="../img/backgrounds-and-images/sprite-repeat.webp" alt="Six panels with gold corners and striped sides. stretch makes the stripes and the marks in the middle longer. repeat makes lots of copies at their own size, and cuts some off. round makes a whole number of copies that fit. space leaves gaps between whole copies. With repeat stretch, all four sides repeat, and the marks in the middle repeat across and stretch up and down. With stretch repeat, the sides look the same, but the marks stretch across and repeat up and down" width="608"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/sprite-repeat.webp" alt="Six panels with gold corners and striped sides. stretch makes the stripes and the marks in the middle longer. repeat makes lots of copies at their own size, and cuts some off. round makes a whole number of copies that fit. space leaves gaps between whole copies. With repeat stretch, all four sides repeat, and the marks in the middle repeat across and stretch up and down. With stretch repeat, the sides look the same, but the marks stretch across and repeat up and down" width="608"></p>
 
 ---
 
@@ -425,11 +425,11 @@ of the names under `elements` in that file:**
 This sheet has two pictures, `panel` and `gem`, from the same file, `theme.png`. Here it is, eight times as big as the
 file, with a faint line around every pixel. Each picture's `sprite` area is outlined in the colour of its name:
 
-<p><img src="../img/backgrounds-and-images/asset-sheet.webp" alt="theme.png enlarged: a panel with gold corners fills its left half, and a green gem sits in the top left of its right half. An orange-red outline goes around the whole panel, which is the area [0, 0, 16, 16]. A gold outline goes around the gem, which is the area [16, 0, 8, 8]" width="304"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/asset-sheet.webp" alt="theme.png enlarged: a panel with gold corners fills its left half, and a green gem sits in the top left of its right half. An orange-red outline goes around the whole panel, which is the area [0, 0, 16, 16]. A gold outline goes around the gem, which is the area [16, 0, 8, 8]" width="304"></p>
 
 The first two cards use those two pictures. The last card uses CrystalGUI's own sheet:
 
-<p><img src="../img/backgrounds-and-images/asset.webp" alt="Three cards. The first is a panel with gold corners. The second is a green gem that's stretched wide. The last is one of Ore's grey Minecraft buttons" width="724"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/asset.webp" alt="Three cards. The first is a panel with gold corners. The second is a green gem that's stretched wide. The last is one of Ore's grey Minecraft buttons" width="724"></p>
 
 The panel has a `border`, so its corners don't stretch. The gem doesn't have one, so all of it stretches. You can use
 these fields in a sheet:
@@ -447,7 +447,7 @@ these fields in a sheet:
 All of these pictures have `"sprite": [0, 0, 16, 16]`. The first one has nothing else, and the others also have the
 fields in their labels. The cards are **shown at twice their real size**:
 
-<p><img src="../img/backgrounds-and-images/asset-fields.webp" alt="Seven cards made from the same panel picture. With only sprite, all of it is stretched. With border, its corners stay small. With borderScale 3, the corners are three times bigger. With fillCenter false, the middle is see-through. With repeat, whole copies of the panel fill the card. repeat-x makes one stretched row of copies, and repeat-y makes one stretched column" width="608"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/asset-fields.webp" alt="Seven cards made from the same panel picture. With only sprite, all of it is stretched. With border, its corners stay small. With borderScale 3, the corners are three times bigger. With fillCenter false, the middle is see-through. With repeat, whole copies of the panel fill the card. repeat-x makes one stretched row of copies, and repeat-y makes one stretched column" width="608"></p>
 
 - **CrystalGUI comes with one sheet, `crystalgui:ore`.** It has the pictures from Ore, CrystalGUI's Minecraft look. You
   can use it without Ore's stylesheet, as in `asset("crystalgui:ore", "button")`. To find the other names, open
@@ -476,14 +476,14 @@ first:
 The bottle in `potion.svg` uses `currentColor`, but the purple potion has its own colour. So `gold` only changes the
 bottle. `monochrome` changes the whole icon:
 
-<p><img src="../img/backgrounds-and-images/icon.webp" alt="Four icons. The first is a white bin. The second is a potion in a white bottle, with purple inside. In the third, the bottle is gold, but it's still purple inside. The fourth is all gold" width="480"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/icon.webp" alt="Four icons. The first is a white bin. The second is a potion in a white bottle, with purple inside. In the third, the bottle is gold, but it's still purple inside. The fourth is all gold" width="480"></p>
 
 - **An icon can have a second version for dark themes.** Give it the same name with `_dark` at the end. With
   `sword.svg` and `sword_dark.svg`, `icon("mymod:sword")` uses the second one in dark themes, and the first one in light
   themes. If there's only `sword.svg`, every theme uses it.
   Both cards use `icon("mymod:sword")`. The first is in Crystal Light, and the second is in Crystal Dark:
 
-  <p><img src="../img/backgrounds-and-images/icon-theme.webp" alt="The same sword icon twice. In a light theme, its blade is dark grey on a white background. In a dark theme, its blade is very pale blue on a dark background" width="368"></p>
+  <p><img src="../../../images/css/reference/backgrounds-and-images/icon-theme.webp" alt="The same sword icon twice. In a light theme, its blade is dark grey on a white background. In a dark theme, its blade is very pale blue on a dark background" width="368"></p>
 
 - **At the moment, icons don't use the element's [color](text-and-fonts.md#color) in a background.** Parts that use
   `currentColor` are white, unless you choose a colour in `icon()` or with [background-tint](#background-tint). In
@@ -508,7 +508,7 @@ These examples mix two pictures: `badge.png`, a blue shield with a gold star, 32
 treasure map from [image()](#image). The percentage says how much of the badge to use, and the map makes up the rest.
 With `0%` you only see the map, and with `100%` you only see the badge, each as it is:
 
-<p><img src="../img/backgrounds-and-images/cross-fade.webp" alt="Four square cards. With 0%, you only see the treasure map. With 30%, you mostly see the map, with a faint blue shield and gold star. With 70%, you mostly see the shield and star, with a faint map. With 100%, you only see the blue shield and its gold star" width="687"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/cross-fade.webp" alt="Four square cards. With 0%, you only see the treasure map. With 30%, you mostly see the map, with a faint blue shield and gold star. With 70%, you mostly see the shield and star, with a faint map. With 100%, you only see the blue shield and its gold star" width="687"></p>
 
 | Part | What it does | Try |
 |---|---|---|
@@ -527,7 +527,7 @@ percentage as the transition runs. In this clip, the card starts with the badge.
 `background-image` changes to the map, so the badge fades into the map. When the mouse leaves, the map fades back into
 the badge:
 
-<p><img src="../img/backgrounds-and-images/cross-fade-change.webp" alt="A clip of the mouse moving onto a square card that shows the blue badge. Over two seconds, the badge fades out as the treasure map fades in, with both showing at once halfway through. When the mouse moves away, the map fades back into the badge" width="236"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/cross-fade-change.webp" alt="A clip of the mouse moving onto a square card that shows the blue badge. Over two seconds, the badge fades out as the treasure map fades in, with both showing at once halfway through. When the mouse moves away, the map fades back into the badge" width="236"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -559,7 +559,7 @@ blue on its left half, and blue-green on its right. They go in different directi
 it does the badge and the map. Two gradients with the same direction and number of colours change gradually instead, as
 [background-image](#background-image) shows:
 
-<p><img src="../img/backgrounds-and-images/cross-fade-gradients.webp" alt="A clip of the mouse moving onto a card with a gold and orange-red gradient from top to bottom, then away. The gradient fades out as one that's dark blue on its left half and blue-green on its right fades in, then fades back when the mouse leaves" width="236"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/cross-fade-gradients.webp" alt="A clip of the mouse moving onto a card with a gold and orange-red gradient from top to bottom, then away. The gradient fades out as one that's dark blue on its left half and blue-green on its right fades in, then fades back when the mouse leaves" width="236"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -604,7 +604,7 @@ as big as the element's shortest side. Write one name inside the brackets:
 
 Here's every shape in white, on a grey square. Its name is below it:
 
-<p><img src="../img/backgrounds-and-images/shape.webp" alt="All 16 shapes: four chevrons, four triangles, four arrows, a tick, an X, a plus and a minus. Each chevron, triangle and arrow points in the direction in its name" width="460"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/shape.webp" alt="All 16 shapes: four chevrons, four triangles, four arrows, a tick, an X, a plus and a minus. Each chevron, triangle and arrow points in the direction in its name" width="460"></p>
 
 You can't add a shape of your own to this list. Use [icon()](#icon) for a picture of your own, or [paint()](#paint)
 to draw one in Java.
@@ -646,14 +646,14 @@ Blends colours into each other in a straight line. Write these parts inside the 
 
 Each gradient starts gold and ends orange-red:
 
-<p><img src="../img/backgrounds-and-images/linear-gradient-direction.webp" alt="Eight cards that go from gold to orange-red: to the top, right, bottom and left sides, then to the top right, bottom right, bottom left and top left corners" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/linear-gradient-direction.webp" alt="Eight cards that go from gold to orange-red: to the top, right, bottom and left sides, then to the top right, bottom right, bottom left and top left corners" width="744"></p>
 
 #### A bigger angle turns the gradient clockwise
 
 `0deg` goes up, and `90deg` goes right. `45deg` is halfway between them, and `-45deg` turns the other way. Each of these
 gradients starts gold and ends dark blue:
 
-<p><img src="../img/backgrounds-and-images/linear-gradient-angle.webp" alt="Four cards that go from gold to dark blue. With 0deg, it goes up. With 45deg, it goes up and to the right. With 90deg, it goes right. With -45deg, it goes up and to the left" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/linear-gradient-angle.webp" alt="Four cards that go from gold to dark blue. With 0deg, it goes up. With 45deg, it goes up and to the right. With 90deg, it goes right. With -45deg, it goes up and to the left" width="744"></p>
 
 #### Colours can have positions, sharp lines and see-through parts
 
@@ -661,7 +661,7 @@ The first gradient has three colours. The second has plain gold up to 20%, and p
 both colours are at 50%, so there's a sharp line between them. The last one fades out, so you can see the bridge on its
 right side:
 
-<p><img src="../img/backgrounds-and-images/linear-gradient-colours.webp" alt="Four cards. The first goes from gold to orange-red, then dark blue. The second has plain strips of gold and orange-red at its sides, and blends between them. The third is gold on its left half and orange-red on its right half, with a sharp line between them. The last is gold on the left, and fades out until you can see the bridge on the right" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/linear-gradient-colours.webp" alt="Four cards. The first goes from gold to orange-red, then dark blue. The second has plain strips of gold and orange-red at its sides, and blends between them. The third is gold on its left half and orange-red on its right half, with a sharp line between them. The last is gold on the left, and fades out until you can see the bridge on the right" width="744"></p>
 
 ---
 
@@ -705,20 +705,20 @@ and where it starts. **Put spaces between those parts, then a comma before the c
 The first gradient has no shape, so it's an oval. The second is a circle. The last two have positions after their
 colours. In the last one, both colours are at 50%, so there's a sharp line between them:
 
-<p><img src="../img/backgrounds-and-images/radial-gradient-shape.webp" alt="Four cards that are gold in the middle and dark blue around it. The first is an oval blend, and the second is a circle. The third has a bigger area of plain gold in the middle. The last is a gold oval with a sharp edge, on dark blue" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/radial-gradient-shape.webp" alt="Four cards that are gold in the middle and dark blue around it. The first is an oval blend, and the second is a circle. The third has a bigger area of plain gold in the middle. The last is a gold oval with a sharp edge, on dark blue" width="744"></p>
 
 #### The size says how far the gradient goes
 
 Each gradient starts at the same point, above and to the left of the middle. The first four are circles, and the next
 two are ovals. The last two have one length, then a length and a percentage:
 
-<p><img src="../img/backgrounds-and-images/radial-gradient-size.webp" alt="Eight cards with gold that blends into dark blue from a point above and to the left of the middle. The first four are circles, and the gold spreads further or less far, depending on which side or corner they reach. The next two are ovals. The last two are a small circle, and a wide, flat oval" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/radial-gradient-size.webp" alt="Eight cards with gold that blends into dark blue from a point above and to the left of the middle. The first four are circles, and the gold spreads further or less far, depending on which side or corner they reach. The next two are ovals. The last two are a small circle, and a wide, flat oval" width="744"></p>
 
 #### The position says where the gradient starts
 
 Each gradient is gold where it starts:
 
-<p><img src="../img/backgrounds-and-images/radial-gradient-position.webp" alt="Four cards with a gold circle that blends into dark blue. The first starts at the middle of the left side, and the second at the middle of the bottom. The third starts in the top right corner. The last starts above and to the left of the middle" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/radial-gradient-position.webp" alt="Four cards with a gold circle that blends into dark blue. The first starts at the middle of the left side, and the second at the middle of the bottom. The third starts in the top right corner. The last starts above and to the left of the middle" width="744"></p>
 
 ---
 
@@ -748,14 +748,14 @@ At the moment, CrystalGUI doesn't have `repeating-linear-gradient()`, `repeating
 
 Each gradient goes around from gold to orange-red, then dark blue, and back to gold:
 
-<p><img src="../img/backgrounds-and-images/conic-gradient-start.webp" alt="Four cards with colours that go around a point, from gold to orange-red, dark blue and back to gold. In the first, gold is straight up from the middle. In the second, it's to the right. In the third and fourth, the point is near the top left corner, and gold is straight up from it, then to the right of it" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/conic-gradient-start.webp" alt="Four cards with colours that go around a point, from gold to orange-red, dark blue and back to gold. In the first, gold is straight up from the middle. In the second, it's to the right. In the third and fourth, the point is near the top left corner, and gold is straight up from it, then to the right of it" width="744"></p>
 
 #### Colours can have positions and sharp lines
 
 The first gradient only has two colours, so there's a sharp line where dark blue meets gold. The second goes back to
 gold, so there isn't one. The last two have sharp lines between all their colours:
 
-<p><img src="../img/backgrounds-and-images/conic-gradient-colours.webp" alt="Four cards with colours that go around the middle. The first goes from gold to dark blue, with a sharp line straight up from the middle. The second goes from gold to dark blue and back, with no sharp line. The third is a gold quarter at the top right, and the rest is dark brown. The last has a gold quarter, then an orange-red quarter, then dark blue for the other half" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/conic-gradient-colours.webp" alt="Four cards with colours that go around the middle. The first goes from gold to dark blue, with a sharp line straight up from the middle. The second goes from gold to dark blue and back, with no sharp line. The third is a gold quarter at the top right, and the rest is dark brown. The last has a gold quarter, then an orange-red quarter, then dark blue for the other half" width="744"></p>
 
 ---
 
@@ -773,7 +773,7 @@ the brackets, with commas between them:
 The first grid has squares. The second has rectangles, the third has thicker lines, and the last has see-through white
 lines. You can see the bridge through all the gaps:
 
-<p><img src="../img/backgrounds-and-images/grid.webp" alt="Four cards with grids in front of a red bridge. The first has thin gold lines that make squares. The second has wide, short rectangles. The third has thicker gold lines. The last has see-through white lines" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/grid.webp" alt="Four cards with grids in front of a red bridge. The first has thin gold lines that make squares. The second has wide, short rectangles. The third has thicker gold lines. The last has see-through white lines" width="744"></p>
 
 Write all the lengths in `px`. You can leave out the unit. They can't use `%` or `em`. Each spacing has to be more
 than `0`, and the line width can't be negative. With a line width of `0`, there are no lines.
@@ -806,7 +806,7 @@ This fills the card with upright brown stripes, `4px` wide, with `4px` gaps betw
 
 Here are the stripes in two colours. [background-tint](#background-tint) is the `colour` in the Java:
 
-<p><img src="../img/backgrounds-and-images/paint.webp" alt="Two cards in front of a red bridge, with upright stripes and gaps between them. The first card's stripes are brown, and the second card's are gold. You can see the bridge through the gaps" width="368"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/paint.webp" alt="Two cards in front of a red bridge, with upright stripes and gaps between them. The first card's stripes are brown, and the second card's are gold. You can see the bridge through the gaps" width="368"></p>
 
 - **The top-left corner of the element is `0, 0`.** `width` and `height` are the element's size.
 - **`colour` is [background-tint](#background-tint) in a background.** In
@@ -852,7 +852,7 @@ In this clip, each card starts with the same gradient, and the label is the CSS 
 the first, the colours change. In the second, the gradient fades out while the treasure map from [image()](#image)
 fades in. In the third, the gradient fades out:
 
-<p><img src="../img/backgrounds-and-images/background-image-change.webp" alt="A clip of the mouse moving onto three cards with a gold and orange-red gradient, then away. The first card's colours gradually change to dark blue and blue-green. The second fades into a picture of a treasure map. The third fades out completely. They all go back when the mouse leaves" width="724"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/background-image-change.webp" alt="A clip of the mouse moving onto three cards with a gold and orange-red gradient, then away. The first card's colours gradually change to dark blue and blue-green. The second fades into a picture of a treasure map. The third fades out completely. They all go back when the mouse leaves" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -883,7 +883,7 @@ Changes the colours of an element's background images. It works like looking at 
 The card has a picture of a cottage. Grey makes it darker. Gold has no blue in it, so it removes all of the picture's
 blue. The see-through colour makes the picture see-through:
 
-<p><img src="../img/backgrounds-and-images/background-tint.webp" alt="Four pictures of a cottage, in front of a red bridge. The first has its usual colours. The second is darker. The third is yellower. You can see the bridge through the last one" width="744"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/background-tint.webp" alt="Four pictures of a cottage, in front of a red bridge. The first has its usual colours. The second is darker. The third is yellower. You can see the bridge through the last one" width="744"></p>
 
 ```css
 .card {
@@ -919,7 +919,7 @@ to remove a tint.
 - **Here's what that means for each kind.** In these cards, the tint turns the bottle and the shape orange-red. It
   doesn't change what's in the bottle, or the blue `background-color`:
 
-  <p><img src="../img/backgrounds-and-images/background-tint-kinds.webp" alt="Three cards. The first has an orange-red bottle with purple inside. The second has an orange-red tick. The third has an orange-red tick on a blue background" width="724"></p>
+  <p><img src="../../../images/css/reference/backgrounds-and-images/background-tint-kinds.webp" alt="Three cards. The first has an orange-red bottle with purple inside. The second has an orange-red tick. The third has an orange-red tick on a blue background" width="724"></p>
 
 - **[background](#background) sets it back to white**, so put `background-tint` below it.
 
@@ -937,7 +937,7 @@ Minecraft.
 `fill` makes the villager nine tenths as tall as the view. `none` draws each block of their height as `30px`, so they're
 smaller here:
 
-<p><img src="../img/backgrounds-and-images/object-fit.webp" alt="Two dark rectangles with a villager in each. With fill, the villager is almost as tall as the rectangle. With none, they're much smaller, and lower down" width="368"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/object-fit.webp" alt="Two dark rectangles with a villager in each. With fill, the villager is almost as tall as the rectangle. With none, they're much smaller, and lower down" width="368"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -1006,7 +1006,7 @@ the `ItemView` shows each kind of planks for two seconds, then starts again.
 In this clip, both `ItemView`s show every kind of planks. The second one's `cycle-period` is half as long, so it changes
 twice as often:
 
-<p><img src="../img/backgrounds-and-images/cycle-period.webp" alt="A clip of two items. Both are planks, and change to another kind of planks in turn. The second changes twice as often as the first" width="313"></p>
+<p><img src="../../../images/css/reference/backgrounds-and-images/cycle-period.webp" alt="A clip of two items. Both are planks, and change to another kind of planks in turn. The second changes twice as often as the first" width="313"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
