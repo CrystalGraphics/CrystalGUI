@@ -167,7 +167,7 @@ public class Dialog extends UIElement {
 
     @Getter
     private boolean open;
-    /** Whether this was opened with {@link #showModal()} rather than {@link #show()}. */
+    /** Whether this was opened with {@link #showModal()} rather than {@link #show()}: {@code :modal}. */
     @Getter
     private boolean modal;
     /** Built lazily: a modeless dialog never needs one, and most dialogs are modeless. */

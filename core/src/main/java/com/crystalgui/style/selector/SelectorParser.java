@@ -9,6 +9,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,6 +21,16 @@ import java.util.regex.Pattern;
  * It differs after {@code ::part()}: a class or an id can follow too, and nothing there can have a combinator.</p>
  */
 final class SelectorParser {
+
+    /** The web's states that no element here has, with why. A control that gains the feature adds its state then. */
+    private static final Map<String, String> UNSUPPORTED_STATES = Map.of(
+            "required", "no element can be marked as required",
+            "optional", "no element can be marked as required, so none is optional either",
+            "default", "no element is a default button or option",
+            "user-valid", "nothing records whether the player has changed a value. Use ':valid'",
+            "user-invalid", "nothing records whether the player has changed a value. Use ':invalid'",
+            "in-range", "a number control limits its value before it's set, so it's never out of range",
+            "out-of-range", "a number control limits its value before it's set, so it's never out of range");
 
     /** Brackets nested deeper than this make the selector invalid, rather than overflow the stack. */
     private static final int MAX_NESTING = 64;
@@ -273,6 +284,8 @@ final class SelectorParser {
         try {
             state = PseudoClasses.lookup(name);
         } catch (IllegalArgumentException unknown) {
+            String why = UNSUPPORTED_STATES.get(name);
+            if (why != null) throw wrong("':" + name + "' isn't supported: " + why);
             throw wrong("':" + name + "' isn't supported. A state of an element's own is ':state(" + name + ")'");
         }
         return new SimpleSelector(SimpleSelector.Kind.PSEUDO_CLASS, name, state, null, null);

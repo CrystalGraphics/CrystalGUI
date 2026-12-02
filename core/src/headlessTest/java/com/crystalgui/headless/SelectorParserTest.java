@@ -379,6 +379,24 @@ public class SelectorParserTest {
         return only(text).simple().get(0).list().selectors().size();
     }
 
+    /** The built-in states parse after a type and after {@code ::part()}; the web's ones we can't have say why. */
+    @Test
+    public void builtInStatesParseAndTheOnesNoElementHasSayWhy() {
+        for (String state : new String[]{"read-write", "read-only", "placeholder-shown", "indeterminate", "valid",
+                "modal", "popover-open"}) {
+            Selector.parse("textfield:" + state);
+            Selector.parse("dropdown::part(menu):" + state);
+        }
+        refused("textfield:required", "no element can be marked as required");
+        refused("textfield:optional", "none is optional either");
+        refused("button:default", "default button or option");
+        refused("textfield:user-valid", "Use ':valid'");
+        refused("textfield:user-invalid", "Use ':invalid'");
+        refused("numbercontrol:in-range", "never out of range");
+        refused("numbercontrol:out-of-range", "never out of range");
+        refused("textfield:wolf", "':state(wolf)'");
+    }
+
     private static void refused(String text, String saying) {
         Selector read;
         try {

@@ -100,6 +100,9 @@ public class Popover extends UIElement {
     @Getter
     private boolean open;
 
+    /** Whether it shows its open look: from its first frame with a box, or always when presented inline. */
+    private boolean shown;
+
     /** Which side of the anchor to prefer. Flipping and clamping are {@link AnchoredPlacement}'s job. */
     @Getter
     @Setter
@@ -317,7 +320,8 @@ public class Popover extends UIElement {
      * inherits its cascade — which is where a caller doing this by hand should have put it anyway.</p>
      */
     private void attachIfNeeded(@Nullable UIElement near) {
-        if (getParent() != null || near == null) return;
+        // parent(), not getParent(): at the top of a shadow tree, such as a dropdown's menu, the parent is its root
+        if (parent() != null || near == null) return;
         UIDocument window = near.document();
         if (window == null) return;
         hostFor(window, near).append(this);
@@ -443,8 +447,26 @@ public class Popover extends UIElement {
         StyleGroup.inlinePipeline(getStyle().getLayoutGroup(),
                 l -> l.display(TaffyDisplay.FLEX).positionType(TaffyPosition.RELATIVE));
         addClass(OPEN_CLASS);
-        forceState(PseudoClasses.OPEN, true);
+        setShown(true);
         return this;
+    }
+
+    /** {@code :open}: from its first frame with a box, not from {@link #show()}, so a sheet's fade in plays. */
+    @Override
+    public boolean matchesOpen() {
+        return shown;
+    }
+
+    @Override
+    public boolean isPopoverOpen() {
+        return shown;
+    }
+
+    private void setShown(boolean value) {
+        if (shown == value) return;
+        shown = value;
+        invalidateStateMatch(PseudoClasses.OPEN);
+        invalidateStateMatch(PseudoClasses.POPOVER_OPEN);
     }
 
     /** Hook for subclasses to move focus inside, once the popover is open and promoted. */
@@ -626,10 +648,10 @@ public class Popover extends UIElement {
             // THE OPEN LOOK ON THE FIRST FRAME WITH A BOX, not this one, as a dialog's: a box coming out of
             // `display: none` has no earlier opacity, so the sheet's fade in snapped. `:open` is held off
             // until then too, since it is what the sheet keys the fade on; isOpen() stays true for logic.
-            forceState(PseudoClasses.OPEN, false);
+            setShown(false);
             revealAfterLayout();
         } else {
-            forceState(PseudoClasses.OPEN, null);
+            setShown(false);
             // AND CLOSING DOES NOT. The subtree is display:none by the line above, so nothing will read
             // a descendant's computed style before the next open re-adds the class and re-matches them
             // all. A picker with a full result list is 345 elements, and re-matching them on the way out
@@ -643,7 +665,8 @@ public class Popover extends UIElement {
     }
 
     /**
-     * Adds {@link #OPEN_CLASS} and lets {@code :open} through on the first frame this popover has a box.
+     * Adds {@link #OPEN_CLASS}, and lets {@code :open} and {@code :popover-open} through, on the first frame this
+     * popover has a box.
      * RECURSES, and must: a rule keyed through either decides what every descendant looks like.
      */
     private void revealAfterLayout() {
@@ -662,7 +685,7 @@ public class Popover extends UIElement {
 
     private void reveal() {
         addClass(OPEN_CLASS);
-        forceState(PseudoClasses.OPEN, null);
+        setShown(true);
     }
 
     // ── Placement ───────────────────────────────────────────────────────────
