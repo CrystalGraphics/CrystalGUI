@@ -95,8 +95,9 @@ CrystalGUI doesn't know what a quest is, so it doesn't have a state for acceptin
 class in a selector, but it isn't a real one, because your Java never adds it. If another guide or tool mentions
 pseudo-classes, look for the same names here. In these pages, we always call them **states**.
 
-There are also some pseudo-classes that CrystalGUI doesn't have. [Pseudo-classes you can't
-use](#pseudo-classes-you-cant-use) shows what to do instead.
+Some pseudo-classes choose an element by its order or by what's around it, such as `:first-child` and `:has()`. They
+aren't states, so [the selectors lesson](02-choose-elements-with-selectors.md) teaches them. [States CrystalGUI doesn't
+have](#states-crystalgui-doesnt-have) lists the few that don't exist here.
 
 ## What you'll do
 
@@ -277,7 +278,6 @@ Replace it with these lines:
         name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
 
         Checkbox hide = new Checkbox("Hide accepted quests");
-        hide.onCheckedChanged.connect(checked -> toggleClass("hide-accepted", checked));
 
         UIElement options = new UIElement();
         options.addClass("options");
@@ -298,9 +298,6 @@ Here's what the new lines do. You'll use most of them in the next few steps:
   somewhere else, not after each letter. Its code puts the name in the heading. If there isn't a name, it puts *Wolf
   quests* back.
 - **`new Checkbox("Hide accepted quests")`** makes a checkbox with those words beside it.
-- **`onCheckedChanged.connect(...)`** runs its code when the checkbox is ticked or unticked. `checked` is `true` when
-  it's ticked. **`toggleClass("hide-accepted", checked)`** then adds a class to the board if `checked` is `true`, and
-  removes it if not. No rule uses that class yet.
 - **`options`** is a container for both of them. The last line puts it between the progress bar and *Come back
   tomorrow.*
 
@@ -515,24 +512,20 @@ element .board
 └─ text
 ```
 
-**A selector can use a state to change the element that has it, or elements inside that one.** At the moment, it can't
-change an element anywhere else. The board is a container around the checkbox **and** the panels, so the board needs to
-know when the checkbox is ticked. You added the Java for that in step 4:
-
-```java
-hide.onCheckedChanged.connect(checked -> toggleClass("hide-accepted", checked));
-```
-
-There's no name in front of `toggleClass`, so it changes the **board's** classes. While the checkbox is ticked, the
-board has the class `hide-accepted`. That means a selector can start from the board instead:
+**A selector can't go from the checkbox to the panels, but it can start from a container around both of them.** The
+board is one. [`:has()`](02-choose-elements-with-selectors.md#15-choose-an-element-by-whats-inside-it-with-has)
+chooses an element by what's inside it, so it can choose the board while it holds a ticked checkbox:
 
 ```css
-.hide-accepted .panel.accepted {
+.board:has(checkbox:checked) .panel.accepted {
     display: none;
 }
 ```
 
-This says ***"Find every accepted panel anywhere inside an element with the class hide-accepted, and hide it."***
+This says ***"Find every accepted panel anywhere inside a board that has a ticked checkbox anywhere inside it, and hide
+it."*** Read it in two halves. `.board:has(checkbox:checked)` chooses the board, but only while its checkbox is ticked.
+The space and `.panel.accepted` then find the accepted panels inside that board.
+
 `display: none` hides an element as if it weren't there at all. It doesn't take up any space, and players can't click
 it. The [`display` entry](../reference/position-and-stacking.md#display) explains its other values.
 
@@ -542,7 +535,7 @@ Accept *Feed the wolves* if you haven't yet. Tick the checkbox, then untick it.
 untick the checkbox, the panel comes back, and it's still green. *Find the lost wolf* stays until you accept it. The
 progress bar always stays the same.
 
-**If you don't:** check the spaces in `.hide-accepted .panel.accepted`. There's only one, before `.panel`.
+**If you don't:** check the spaces. There's only one, before `.panel`, and none inside `.board:has(checkbox:checked)`.
 
 Players can now name their wolf, see straight away if the name isn't allowed, and hide the quests they've accepted!
 
@@ -707,11 +700,15 @@ Your Java can give focus to an element too, unless its value is `NONE`. For exam
 | `:checked` | a `Checkbox` is ticked, a `Switch` is on, or a `Tab` is the one that's open. A `MenuItem` has it after your Java runs `setSelected(true)` on it. A `GraphNode` has it while it's selected, and a `SceneToolButton` while players are using its tool | `switch:checked { background: gold; }` | makes a switch gold while it's on |
 | `:blank` | a `TextField` is empty, or an `ItemView` or `ItemSlot` has no item. A `NodePort` has it while nothing is connected to it | `itemslot:blank { opacity: 0.5; }` | makes an item slot see-through while it's empty |
 | `:invalid` | what's in the element isn't allowed. [Text that isn't allowed](#text-that-isnt-allowed) shows what starts it | `textfield:invalid { color: tomato; }` | turns a text box's text red while it isn't allowed |
+| `:valid` | a `TextField` or a `TextControl` has something that's allowed. Other elements never have `:valid`, even when they aren't `:invalid` | `textfield:valid { color: lightgreen; }` | turns a text box's text light green while it's allowed |
+| `:placeholder-shown` | a `TextField` is empty and has a hint. It has it even while the hint isn't drawn: a text box only draws its hint while it has focus, unless your Java runs `setPlaceholderShownUnfocused(true)` on it | `textfield:placeholder-shown:focus { color: #b8a88f; }` | makes the hint light brown while players can see it |
+| `:indeterminate` | a `ProgressBar` doesn't know how much is done, so it has no fraction to show | `progressbar:indeterminate { opacity: 0.6; }` | makes a progress bar fainter while it's waiting |
 
 **To find out if another element uses one of these,** open its Java class, as you do to find its type. If it has
-`isChecked()`, it uses `:checked`. `isBlank()` is for `:blank`, and `isInvalid()` is for `:invalid`. If you can't find
-the method, look in the class it extends. `UIElement` has all three too, but its `isChecked()` and `isBlank()` are
-always `false`.
+`isChecked()`, it uses `:checked`. `isBlank()` is for `:blank`, `isInvalid()` is for `:invalid`, `checksInput()` is for
+`:valid`, `isPlaceholderShown()` is for `:placeholder-shown`, and `isIndeterminate()` is for `:indeterminate`. If you
+can't find the method, look in the class it extends. `UIElement` has all six too, but only its `isInvalid()` can answer
+`true`.
 
 ### Whether players can use an element
 
@@ -719,6 +716,8 @@ always `false`.
 |---|---|---|---|
 | `:disabled` | your Java has run `setEnabled(false)` on it. An `ItemSlot` for a crafting result also has it while players can't take the result | `button:disabled { color: #b8a88f; }` | makes the word on a disabled button light brown |
 | `:enabled` | it isn't disabled. That includes elements players can't use anyway, such as text | `button:enabled { font-weight: bold; }` | makes the word on a button bold until the button is disabled |
+| `:read-write` | players can type in it: a `TextField` that isn't disabled, or a `TextEditor` that isn't disabled or read-only | `texteditor:read-write { background: #1e1a14; }` | gives a text editor a dark background while players can edit it |
+| `:read-only` | players can't type in it. **Every element that isn't `:read-write` has it, including panels and text,** so name a type too | `texteditor:read-only { opacity: 0.7; }` | makes a text editor fainter while players can't edit it |
 
 **Disabling a container doesn't disable the elements inside it.** After `panel.setEnabled(false)`, the panel has
 `:disabled`, but its button doesn't. Disable each button as well.
@@ -727,7 +726,10 @@ always `false`.
 
 | State | When an element has it | Try | What it does |
 |---|---|---|---|
-| `:open` | a `Popover` or `Menu` is open, or the list that a `Dropdown` opens. These are elements that open in front of the others. It starts once the element has a size and position | `popover:open { border: 1px solid gold; }` | gives a popover a gold border while it's open |
+| `:open` | a `Popover` or `Menu` is open, or the list that a `Dropdown` opens. So is a `Dialog`, and other elements that open, such as the find bar in a text editor. A popover, menu or list starts it once it has a size and position | `dialog:open { border: 1px solid gold; }` | gives a dialog a gold border while it's open |
+| `:popover-open` | the same as `:open`, but only for a `Popover`, a `Menu` and the list that a `Dropdown` opens | `menu:popover-open { border: 1px solid gold; }` | gives a menu a gold border while it's open |
+| `:state(name)` | your element's own Java class has run `setState(name, true)`. [Give your own element a state](#give-your-own-element-a-state) shows how | `.panel:state(accepted) { background: darkolivegreen; }` | makes a panel green while its own Java says it's accepted |
+| `:modal` | a `Dialog` that your Java opened with `showModal()`. Players can't use anything else until it closes | `dialog:modal { border: 2px solid gold; }` | gives a dialog a gold border while it blocks the rest |
 | `:occluded` | a `SceneMarker` is behind a block. It's a marker in a 3D view of the world | `scenemarker:occluded { opacity: 0.2; }` | makes a marker very faint while it's behind a block |
 
 ### The element at the top
@@ -751,20 +753,30 @@ sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Where the names come from
 
-Those are all 13 names you can use. They come from the Java enum `PseudoClasses`. To get the name for CSS, make the Java
-name lowercase, change each `_` to `-`, and put a colon in front. So `FOCUS_VISIBLE` is `:focus-visible`.
+Those are all 20 names you can use, as well as `:state()`. They come from the Java enum `PseudoClasses`. To get the name
+for CSS, make the Java name lowercase, change each `_` to `-`, and put a colon in front. So `FOCUS_VISIBLE` is
+`:focus-visible`.
 
-### Pseudo-classes you can't use
+### States CrystalGUI doesn't have
 
-At the moment, CrystalGUI doesn't have any pseudo-classes that choose an element by its position, such as `:first-child`
-and `:nth-child()`. It doesn't have `:not()` or `:has()` either. If you use one, CrystalGUI skips that selector. The
-game's log has a message with `Dropping the rule for` in it, followed by the selector. Here's what to do instead:
+**Some of CSS's pseudo-classes aren't states.** `:first-child`, `:not()`, `:has()` and the others that choose an
+element by its order or by what's around it are in [Choose elements by their order and by what's around
+them](02-choose-elements-with-selectors.md#choose-elements-by-their-order-and-by-whats-around-them).
 
-| Instead of | Do this |
-|---|---|
-| `.panel:first-child` or `.panel:nth-child(2)` | in Java, add a class to that panel, such as `findPanel.addClass("second")`. Then use `.panel.second` |
-| `.panel:not(.new)` | use `.panel` for the style you want, then put the old style back with `.panel.new`. It has more points, so it wins |
-| `.board:has(.accepted)` | in Java, add a class to the board when a quest is accepted. Step 9 does this with the checkbox |
+**A few states from web browsers don't exist here,** because CrystalGUI's elements have nothing that would start them.
+If you use one, CrystalGUI skips that selector. The game's log has a message with `Dropping the rule for` in it,
+followed by the selector and this reason:
+
+| State | Why CrystalGUI doesn't have it | What the log says |
+|---|---|---|
+| `:required` and `:optional` | no element can be marked as required | `':required' isn't supported: no element can be marked as required` |
+| `:default` | no element is a default button or option | `':default' isn't supported: no element is a default button or option` |
+| `:user-valid` and `:user-invalid` | nothing records whether the player has changed a value. Use `:valid` or `:invalid` instead | `':user-valid' isn't supported: nothing records whether the player has changed a value. Use ':valid'` |
+| `:in-range` and `:out-of-range` | a number control limits its value before it's set, so it's never out of range | `':in-range' isn't supported: a number control limits its value before it's set, so it's never out of range` |
+
+**For any other name CrystalGUI doesn't know,** the reason suggests [a state of your element's
+own](#give-your-own-element-a-state), such as `':locked' isn't supported. A state of an element's own is
+':state(locked)'`.
 
 ## Text that isn't allowed
 
@@ -818,6 +830,8 @@ append(heading, quests, bar, options, new UIText("Come back tomorrow."));     //
 | in a comma list | `button:hover, button:focus-visible` | a button, while it has **either** state, or both. Count each selector separately | 11 each |
 | before a part | `button:hover::part(label)` | the word on a button, while the mouse is over the button | 12 |
 | after a part | `dropdown::part(menu):open` | the list that a dropdown opens, while it's open | 12 |
+| inside `:has()` | `.board:has(checkbox:checked)` | the board, while a checkbox anywhere inside it is ticked | 21 |
+| inside `:not()` | `button:not(:hover)` | every button that the mouse **isn't** over | 11 |
 
 [Use ::part() to style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) explains
 parts.
@@ -845,12 +859,54 @@ checkbox:enabled:checked:hover {
 
 ## Give your own element a state
 
-You can't make up a new state, but a Java class that you write can decide when its elements have one of CrystalGUI's.
-For example, an accepted quest is like a ticked checkbox. So you could use `:checked` for it, instead of the class
-`accepted`. **You don't need to change your board**, because the class works well. Use a state when your element works
-like one that already has it, such as your own kind of checkbox.
+A Java class that you write can give its elements a state in two ways: **a state of its own**, with any name you choose,
+or **one of CrystalGUI's**. **You don't need to change your board**, because the class `accepted` works well. Use a
+state when the condition belongs to the element itself, and only its own Java should start and stop it.
 
-`UIElement` has a method for each of these states, and CrystalGUI uses its answer:
+### A state of its own, with `:state()`
+
+Inside your own class, `setState(name, on)` turns a state on or off. CSS chooses it with `:state(name)`. Here's a
+`QuestPanel` with a state called `accepted`:
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.ui.dom.UIElement;
+
+public class QuestPanel extends UIElement {
+
+    public QuestPanel() {
+        addClass("panel");
+    }
+
+    public void setAccepted(boolean accepted) {
+        setState("accepted", accepted);       // the panel has :state(accepted) while this is true
+    }
+}
+```
+
+To use it, `questPanel(...)` would make the panel with `QuestPanel panel = new QuestPanel();`. When the button is
+pressed, `panel.setAccepted(true);` would replace `panel.addClass("accepted");`. Then this rule would choose the panel
+of each accepted quest:
+
+```css
+.panel:state(accepted) {
+    background: darkolivegreen;
+}
+```
+
+- **Only the element's own class can call `setState(...)`.** Other code calls a method you write, such as
+  `setAccepted(true)`. That's the difference from a class, which any code can add.
+- **The name is up to you**, but it has to be a CSS name: letters, numbers, `-` and `_`, starting with a letter.
+- **It has nothing to do with CrystalGUI's states.** `setState("hover", true)` starts `:state(hover)`, not `:hover`.
+- **`:state(accepted)` counts as many points as a class.** CrystalGUI finds the rules again by itself, so you don't
+  need anything else.
+
+### One of CrystalGUI's states
+
+If your element works like one that already has a state, such as your own kind of checkbox, it can use that state.
+For example, an accepted quest is like a ticked checkbox, so you could use `:checked`. `UIElement` has a method for each
+of these states, and CrystalGUI uses its answer:
 
 | To decide when an element has | Write your own version of |
 |---|---|
@@ -923,14 +979,14 @@ Find what you see, then check what might be causing it:
 
 | What you see | What to check |
 |---|---|
-| **The rule never works, and the game's log has a message with `Dropping the rule for` in it** | the spelling of the state. CrystalGUI doesn't know that name, so it skips the selector. If it's in a comma list, the other selectors still work |
+| **The rule never works, and the game's log has a message with `Dropping the rule for` in it** | the spelling of the state. CrystalGUI doesn't know that name, so it skips the selector, and the message ends with the reason. If it's in a comma list, the other selectors still work |
 | **The rule never works, and there's no message** | the spaces. `.panel:hover` chooses the panel, but `.panel :hover` chooses elements inside it. If the spaces are right, look for a rule that beats yours with [When the wrong rule wins](04-fix-conflicting-rules-with-the-cascade.md#when-the-wrong-rule-wins) |
 | **One state hides another** | their points and order. [Put your states in order](#put-your-states-in-order) shows which ones to put last |
 | **Pressing a panel doesn't start its `:active`** | which element players press. Only that exact element has `:active`, not the panel around it |
 | **`:focus` never starts** | whether the element can have focus. [Focus](#focus) shows how to let it |
 | **An outline appears when players click a button** | the state's name. Use `:focus-visible` instead of `:focus` |
-| **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, use Java to add a class to a container around both of them, as in step 9 |
-| **Your own element has the state, but keeps its old styles** | whether your Java runs `invalidateStyleMatch()` each time the answer changes |
+| **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, start from a container around both of them with `:has()`, as in step 9 |
+| **Your own element has the state, but keeps its old styles** | if you wrote your own `isChecked()` or similar, whether your Java runs `invalidateStyleMatch()` each time the answer changes. `setState(...)` does that for you |
 | **A change is smooth when the state starts, but not when it stops** | which rule has the `transition`. Put it in the rule without the state, as in [Make the change smooth](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) |
 
 ## Try it yourself
@@ -1166,7 +1222,7 @@ checkbox:checked:hover {
     color: #d0ffd0;
 }
 
-.hide-accepted .panel.accepted {
+.board:has(checkbox:checked) .panel.accepted {
     display: none;
 }
 
@@ -1230,7 +1286,6 @@ public final class QuestBoard extends UIElement {
         name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
 
         Checkbox hide = new Checkbox("Hide accepted quests");
-        hide.onCheckedChanged.connect(checked -> toggleClass("hide-accepted", checked));
 
         UIElement options = new UIElement();
         options.addClass("options");

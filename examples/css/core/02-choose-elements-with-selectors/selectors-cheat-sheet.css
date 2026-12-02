@@ -48,9 +48,12 @@
  *   6. A comma: and also
  *   7. Similar selectors that mean different things
  *   8. States: only at certain moments
- *   9. Longer selectors
- *  10. Your own kinds of elements
- *  11. Common mistakes, and what CSS can't choose
+ *   9. + and ~: after another element
+ *  10. Order: where an element comes in its container
+ *  11. Brackets: not, is, where and has
+ *  12. Longer selectors
+ *  13. Your own kinds of elements
+ *  14. Common mistakes, and what CSS can't choose
  */
 
 
@@ -449,7 +452,105 @@ button:hover { outline: 2px solid red; }
 .panel:hover text { outline: 2px solid red; }
 
 
-/* ==== 9. LONGER SELECTORS ===============================================================
+/* ==== 9. + AND ~: AFTER ANOTHER ELEMENT =================================================
+   Both only look at elements directly inside the same container. The order is the order
+   append(...) put them in. */
+
+/* +: straight after. The element with the id quests, straight after the heading.
+   Java:  append(heading, quests, ...)
+   Board: #quests */
+#heading + #quests { outline: 2px solid red; }
+
+/* +: a panel straight after another panel.
+   Java:  quests.append(feedPanel, findPanel)
+   Board: Find the lost wolf */
+.panel + .panel { outline: 2px solid red; }
+
+/* ~: anywhere after. Text after the heading, directly inside the same container.
+   Board: Come back tomorrow. */
+#heading ~ text { outline: 2px solid red; }
+
+/* +: text straight after the heading.
+   Board: nothing, because #quests comes straight after the heading */
+#heading + text { outline: 2px solid red; }
+
+
+/* ==== 10. ORDER: WHERE AN ELEMENT COMES IN ITS CONTAINER ================================
+   These ask each element where it comes among the elements directly inside its own
+   container. They count from 1. Don't put a space before the colon. */
+
+/* The first element directly inside #quests.
+   Board: Feed the wolves */
+#quests > :first-child { outline: 2px solid red; }
+
+/* The last element directly inside #quests.
+   Board: Find the lost wolf */
+#quests > :last-child { outline: 2px solid red; }
+
+/* Text that comes first in its own container.
+   Board: Wolf quests, both titles, 10 and 5 */
+.board text:first-child { outline: 2px solid red; }
+
+/* The second element directly inside each panel.
+   Board: both rewards */
+.panel > :nth-child(2) { outline: 2px solid red; }
+
+/* The 1st, 3rd, 5th and so on. even is the 2nd, 4th, 6th, and 3n + 1 is the 1st, 4th, 7th.
+   Board: Feed the wolves */
+#quests > :nth-child(odd) { outline: 2px solid red; }
+
+/* -of-type only counts elements of the same type. Here, the 2nd piece of text directly
+   inside the board.
+   Board: Come back tomorrow. */
+.board > text:nth-of-type(2) { outline: 2px solid red; }
+
+/* Text that's 2nd among ALL the elements directly inside the board.
+   Board: nothing, because the 2nd is #quests */
+.board > text:nth-child(2) { outline: 2px solid red; }
+
+/* An element that's alone in its container.
+   Board: nothing, because each reward holds two pieces of text */
+.reward > :only-child { outline: 2px solid red; }
+
+/* An element with nothing directly inside it and no text of its own.
+   Board: nothing, because every title and button has words */
+.panel > :empty { outline: 2px solid red; }
+
+
+/* ==== 11. BRACKETS: NOT, IS, WHERE AND HAS ==============================================
+   Each takes selectors in brackets, with commas between them. */
+
+/* :not(): every panel that doesn't have the class new.
+   Board: Feed the wolves */
+.panel:not(.new) { outline: 2px solid red; }
+
+/* :not() with a list: text inside a panel that's neither a title nor an amount.
+   Board: both emeralds */
+.panel text:not(.title, .amount) { outline: 2px solid red; }
+
+/* :is(): anything that matches one of these, inside a new panel. The same as
+   .panel.new .title, .panel.new .amount
+   Board: Find the lost wolf and 5 */
+.panel.new :is(.title, .amount) { outline: 2px solid red; }
+
+/* :where(): it chooses the same as :is(), but it adds no points in the cascade.
+   Board: Find the lost wolf and 5 */
+.panel.new :where(.title, .amount) { outline: 2px solid red; }
+
+/* :has(): a panel with a new amount anywhere inside it. The panel changes, not the amount.
+   Board: Feed the wolves */
+.panel:has(.amount.new) { outline: 2px solid red; }
+
+/* :has() with >: a panel with a title directly inside it.
+   Board: both panels */
+.panel:has(> .title) { outline: 2px solid red; }
+
+/* :has() with +: a panel with another panel straight after it.
+   Board: Feed the wolves */
+.panel:has(+ .panel) { outline: 2px solid red; }
+
+
+/* ==== 12. LONGER SELECTORS ==============================================================
    These mix everything above. Short selectors are easier to read, so only make one longer
    when you need to. */
 
@@ -476,7 +577,7 @@ button:hover { outline: 2px solid red; }
 .panel.new text.amount, #heading { outline: 2px solid red; }
 
 
-/* ==== 10. YOUR OWN KINDS OF ELEMENTS ====================================================
+/* ==== 13. YOUR OWN KINDS OF ELEMENTS ====================================================
    Your own Java class can add a class to its elements, give them their own type, or both.
    QuestPanel only adds a class. */
 
@@ -493,7 +594,7 @@ button:hover { outline: 2px solid red; }
 mymod-quest-panel { outline: 2px solid red; }
 
 
-/* ==== 11. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
+/* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
    There aren't any rules to try here.
 
    Common mistakes:
@@ -512,6 +613,10 @@ mymod-quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
+   .panel :first-child
+                     has a space, so it chooses the first element in every container INSIDE a
+                     panel. For the first panel itself, leave out the space: .panel:first-child
+   :nth-child(0)     chooses nothing, because counting starts at 1.
 
    What CSS can't choose:
 
@@ -522,6 +627,5 @@ mymod-quest-panel { outline: 2px solid red; }
    Name.of("mymod", "quest"). Use a class, or a type with only one name, such as
    Name.of("mymod-quest").
 
-   An element by its position, such as the first or last panel, by what's beside it, or by
-   leaving others out. CrystalGUI can't do these at the moment. Add a class to the element in
-   Java instead. */
+   An element by an attribute, such as [disabled]. CrystalGUI doesn't support attribute
+   selectors. Use a class, or :state() for a state of your own. */

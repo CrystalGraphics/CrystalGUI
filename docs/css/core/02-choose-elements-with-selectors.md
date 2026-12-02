@@ -54,6 +54,7 @@ own panel. When a player accepts a quest, its panel will turn green.
 
 - match each basic selector with its Java
 - combine selectors to choose an element more exactly, or by the elements it's inside
+- choose elements by their order, by what comes before them, by what they don't have, or by what's inside them
 - test any selector, to see exactly which elements it chooses
 - find any element's type, and change its classes while the app is open
 
@@ -99,7 +100,7 @@ Other kinds of elements have their own types:
 | `new UIElement()` | a **container**, which can hold other elements. A panel is one | `element` |
 
 **Each type comes from a line called `NAME` in the element's Java class.** For example, `Button` has
-`Name.of("button")`. In [step 11](#11-find-any-elements-type), you'll use `NAME` to find the type of any other element.
+`Name.of("button")`. In [step 17](#17-find-any-elements-type), you'll use `NAME` to find the type of any other element.
 
 ### Class: choose elements that share a name
 
@@ -219,13 +220,14 @@ Both panels have a title, a reward and an **Accept** button. That's why one basi
 do that by combining the four basic selectors. We'll combine them one step at a time, and you'll see the board change as
 you go.
 
-This lesson has five sections. Each one ends with something that works, so you can stop there and come back later:
+This lesson has six sections. Each one ends with something that works, so you can stop there and come back later:
 
 1. [Test the basic selectors](#test-the-basic-selectors)
 2. [Choose an element more exactly](#choose-an-element-more-exactly)
 3. [Choose elements inside other elements](#choose-elements-inside-other-elements)
 4. [Use several selectors, and tell them apart](#use-several-selectors-and-tell-them-apart)
-5. [More about types and classes](#more-about-types-and-classes)
+5. [Choose elements by their order and by what's around them](#choose-elements-by-their-order-and-by-whats-around-them)
+6. [More about types and classes](#more-about-types-and-classes)
 
 When you need to look something up later, go to the end of the lesson.
 [Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in tables, and
@@ -892,13 +894,208 @@ Compare the spaces too.
 If you guessed all four, you can read the most important part of CSS. If any of them surprised you, find the chosen
 elements on the map and follow their lines up to the top. That works for any selector. **Now delete the test rule.**
 
+## Choose elements by their order and by what's around them
+
+So far, a selector has chosen an element by its own type, class or id, and by what it's inside. Now you'll choose
+elements by where they come in their container, by what comes before them, by what they **don't** have, and by what's
+inside them. None of these steps change any Java.
+
+**The elements directly inside a container are in an order: the order that `append(...)` put them in.** For example,
+`quests.append(feedPanel, findPanel)` puts *Feed the wolves* first and *Find the lost wolf* second. On the map, the
+elements directly inside the same container are in that order, from top to bottom.
+
+### 11. Choose the first or last element in a container
+
+A list often treats its first or last item differently, such as a line under every quest except the last. Put the test
+rule back at the end of `quests.css`, with this selector:
+
+```css
+#quests > :first-child {
+    outline: 2px solid red;
+}
+```
+
+**`:first-child` means *"the first element directly inside its container"*.** It starts with a colon, and you can add
+it to any type, class, id or `*`. Read the whole selector as ***"Find the element directly inside #quests that comes
+first in it."*** Here, `:first-child` is on its own, so it means `*:first-child`.
+
+**You should see:** a red line around the *Feed the wolves* panel. Now change `:first-child` to `:last-child` and save.
+The red line moves to *Find the lost wolf*.
+
+**If you don't:** check the colon before `first-child`. If there are red lines inside the panels too, check for the
+`>`. Without it, `#quests :first-child` chooses the first element in every container anywhere inside `#quests`.
+
+**`:first-child` doesn't mean *"the first one this selector finds"*.** It asks each element whether it comes first in
+its own container. **Look at the map, and guess what this one chooses:** `.board text:first-child`.
+
+**You should see:** red lines around *Wolf quests*, both titles, *10* and *5*. Each of them is the first element
+directly inside its own container: the board, a panel or a reward.
+
+### 12. Choose an element by its number in the order
+
+`:first-child` and `:last-child` only reach the ends. **`:nth-child()` chooses by a number**, counting from 1. Change
+the test rule's selector to this:
+
+```css
+.panel > :nth-child(2) {
+    outline: 2px solid red;
+}
+```
+
+***"Find each element directly inside a panel that comes second in it."*** In each panel, the title is first, the
+reward is second and the button is third.
+
+**You should see:** red lines around both rewards, *10 emeralds* and *5 emeralds*.
+
+**If you don't:** check that the number is in brackets, with no space before them: `:nth-child(2)`.
+
+The brackets can also hold a pattern. Here are three, and
+[Every way to combine selectors](#every-way-to-combine-selectors) at the end of this lesson lists them all:
+
+| In the brackets | It counts | On this board, `#quests > :nth-child(...)` chooses |
+|---|---|---|
+| `odd` | the 1st, 3rd, 5th and so on | *Feed the wolves* |
+| `even` | the 2nd, 4th, 6th and so on | *Find the lost wolf* |
+| `3n + 1` | every third one, starting from the 1st: the 1st, 4th, 7th and so on | *Feed the wolves* |
+
+**To count only one type, use `:nth-of-type()` instead.** The board has three elements directly inside it: *Wolf
+quests*, `#quests` and *Come back tomorrow.* Try these two selectors, and compare them:
+
+| Selector | It counts | Where the red lines are |
+|---|---|---|
+| `.board > text:nth-child(2)` | every element directly inside the board. It has to be the 2nd **and** be text | nowhere. The 2nd is `#quests`, which isn't text |
+| `.board > text:nth-of-type(2)` | only the text directly inside the board | around *Come back tomorrow.*, the 2nd piece of text |
+
+`:first-of-type` and `:last-of-type` count in the same way. **Delete the test rule** when you're done.
+
+### 13. Choose an element by what comes before it
+
+*Come back tomorrow.* is gold, like everything else outside the panels. Let's make it a softer colour. It doesn't have a
+class or an id, but it comes after *Wolf quests* in the board. Add this rule at the end of `quests.css`:
+
+```css
+#heading ~ text {
+    color: tan;
+}
+```
+
+**`~` means *"anywhere after it, in the same container"*.** ***"Find every piece of text that comes anywhere after the
+element with the id heading, and is directly inside the same container. Make it tan."*** On the map, *Wolf quests* and
+*Come back tomorrow.* are both directly inside the board, with `#quests` between them. In Java, they're both in the
+board's `append(heading, quests, new UIText("Come back tomorrow."))`.
+
+**You should see:** *Come back tomorrow.* turns a light, sandy brown. *Wolf quests* stays gold, because it doesn't come
+after itself. The text in the panels doesn't change, because it isn't directly inside the board.
+
+**If you don't:** check the `~`, and that `#heading` is spelled as it is in `heading.setId("heading")`.
+
+**`+` means *"straight after it"*,** with nothing in between. Put the test rule back with `.panel + .panel`, then try
+`#heading + text`:
+
+| Selector | In words | Where the red lines are |
+|---|---|---|
+| `.panel + .panel` | a panel that comes straight after another panel, in the same container | around *Find the lost wolf* |
+| `#heading + text` | text that comes straight after the heading | nowhere. `#quests` comes straight after the heading, not text |
+| `#heading + #quests` | the element with the id `quests`, straight after the heading | around `#quests` |
+
+**Both `+` and `~` only look at elements directly inside the same container.** The title in each panel comes after the
+heading on the screen, but it's in a different container, so `#heading ~ .title` doesn't choose it. Delete the test
+rule.
+
+### 14. Leave elements out with `:not()`
+
+Sometimes it's easier to say what you **don't** want. **`:not()` chooses elements that don't match what's in its
+brackets.** Put the test rule back with this selector:
+
+```css
+.panel text:not(.title) {
+    outline: 2px solid red;
+}
+```
+
+***"Find the text anywhere inside a panel, but not the text with the class title."***
+
+**You should see:** red lines around *10*, *5* and both *emeralds*, but not around the titles. **Before you try the next
+two, guess where their red lines will be:**
+
+| Selector | Where the red lines are |
+|---|---|
+| `.panel:not(.new)` | around *Feed the wolves*, the only panel without the class `new` |
+| `.panel text:not(.title, .amount)` | around both *emeralds*. With a comma, it leaves out anything that matches either one |
+
+**If you don't:** check that the colon comes straight after `text`, with no space. `.panel text :not(.title)` has a
+space, so it chooses elements **inside** the text, and there aren't any.
+
+### 15. Choose an element by what's inside it with `:has()`
+
+In step 2, the class `new` caused a problem, because it's on the amount in *Feed the wolves*, not on its panel. Its
+reward has gone up, so let's mark that whole panel with a gold line down its left side. Delete the test rule, and add
+this rule at the end of `quests.css`:
+
+```css
+.panel:has(.amount.new) {
+    border-left: 4px solid gold;
+}
+```
+
+**`:has()` chooses an element by what's inside it.** ***"Find every panel that has an element with both of the classes
+amount and new anywhere inside it. Give it a gold line down its left side."*** The panel is the element that changes,
+not the amount.
+
+**You should see:** a gold line down the left side of the *Feed the wolves* panel. *Find the lost wolf* doesn't get one,
+because its amount, *5*, isn't new.
+
+**If you don't:** check that `.amount.new` has no space in it. With a space, `.amount .new` looks for something inside
+the amount.
+
+**Without `+` or `~`, `:has()` only looks inside the element.** **Guess what `.panel:has(.new)` chooses,** then check
+with the test rule:
+only *Feed the wolves*. *Find the lost wolf* has the class `new` itself, but nothing inside it does.
+
+What's in the brackets can start with `>`, `+` or `~`, to look somewhere else:
+
+| Selector | It chooses panels that have... | Where the red lines are |
+|---|---|---|
+| `.panel:has(> .title)` | a title **directly** inside them | around both panels |
+| `.panel:has(+ .panel)` | another panel straight **after** them | around *Feed the wolves* |
+
+**Use the narrowest one that works.** Whenever something inside a panel changes, CrystalGUI checks its `:has()` again.
+`> .title` only looks at what's directly inside the panel, not at everything inside it. Delete the test rule.
+
+### 16. Write a list inside a selector with `:is()` and `:where()`
+
+In step 9, `.panel.new .title, .panel.new .amount` repeated `.panel.new`. **`:is()` takes a list, and chooses anything
+that matches one of them.** Put the test rule back with this selector:
+
+```css
+.panel.new :is(.title, .amount) {
+    outline: 2px solid red;
+}
+```
+
+***"Find anything with the class title, or with the class amount, anywhere inside a new panel."*** It's the same as the
+two selectors from step 9, but `.panel.new` is only written once.
+
+**You should see:** red lines around *Find the lost wolf* and *5*.
+
+**If you don't:** check the space before `:is`, and the comma in the brackets. Without the space, `.panel.new:is(...)`
+looks for one element that's a new panel **and** a title or an amount, and there isn't one.
+
+**`:where()` chooses exactly the same elements as `:is()`.** Change `:is` to `:where`, and the red lines stay where they
+are. The difference is how specific the selector is, which decides which rule wins when two disagree.
+[Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains it. **Delete the
+test rule.**
+
+Your board now has a soft brown *Come back tomorrow.*, and a gold line on the quest whose reward has gone up. **Neither
+of them needed a class or any Java.**
+
 ## More about types and classes
 
 You can now choose any element on your board. Let's go back to the Java that your selectors match. You'll find out where
-types come from, make your own kind of panel, then change a class while the app is open. Steps 12 and 13 change your
+types come from, make your own kind of panel, then change a class while the app is open. Steps 18 and 19 change your
 Java, so you'll need to restart the game after each one.
 
-### 11. Find any element's type
+### 17. Find any element's type
 
 So far, this lesson has told you each type, such as `text` and `button`. CrystalGUI has many more kinds of elements. To
 write a rule for one, such as a slider, you need to know its type. Let's find the type of `Button`. You already know
@@ -929,7 +1126,7 @@ Java class with no `NAME` normally uses the type of the one it extends. Your `Qu
 [Element types](../reference/element-types.md#elements-you-can-use) lists the types of the elements you can use, so you
 can look them up there too.
 
-### 12. Make your own kind of panel
+### 18. Make your own kind of panel
 
 So far, `questPanel(...)` adds the class `panel` to each panel. If you made another quest panel in a different
 file and forgot that line, `.panel` wouldn't choose it. Let's make a Java class for quest panels that always adds the
@@ -1010,7 +1207,7 @@ more. Use only lowercase letters, numbers, `-` and `_` in the type, and start it
 `Button` and has its own type, the built-in rules for `button` don't choose it, so it loses its colours and padding. To
 keep them, don't give it a type. Use `addClass(...)` instead.
 
-### 13. Change a class while the app is open
+### 19. Change a class while the app is open
 
 If you press **Accept** now, nothing on the board changes. Players can't tell which quests they've accepted. Let's make
 a quest's panel green once they accept it. **Java will add a class to the panel, and CSS will say how that class
@@ -1073,10 +1270,11 @@ Your quest board is finished, and it shows players which quests they've accepted
   **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. [Use ::part()
   to style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) shows how to change
   it.
-- **An element by its position,** such as the first or last panel. CrystalGUI can't do this at the moment. Instead, add
-  a class to that element in Java, as `QuestBoard` does with `new`.
-- **An element by what's beside it,** or by leaving others out. CrystalGUI can't do this at the moment either. Use a
-  class here too.
+- **An element by an attribute.** In a web browser, `[...]` chooses elements by what's written in their HTML, such as
+  `[disabled]`. CrystalGUI doesn't support it, and the log says
+  `Dropping the rule for '[disabled]': attribute selectors aren't supported. Use a class or ':state()'`. Use a class,
+  as `QuestBoard` does with `new`. [Use states to style elements when they're hovered, pressed or
+  disabled](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
 
 ## Try it yourself
 
@@ -1201,6 +1399,14 @@ text.new {
 #heading,
 .title {
     text-shadow: 2px 2px 0px black;
+}
+
+#heading ~ text {
+    color: tan;
+}
+
+.panel:has(.amount.new) {
+    border-left: 4px solid gold;
 }
 
 .panel.accepted {
@@ -1355,6 +1561,8 @@ In the Java here, `title` and `amount` are both pieces of text:
 | nothing | they all describe the **same element**. [Step 4](#4-combine-a-type-a-class-and-an-id) lists every combination | `.panel.new` | `panel.addClass("panel")` and `panel.addClass("new")`. It chooses `panel` |
 | a space | the second one has to be **anywhere inside** the first, which includes directly inside it | `.panel text` | `panel.append(title, reward)` and `reward.append(amount)`. It chooses `title` **and** `amount` |
 | `>` | the second one has to be **directly inside** the first | `.panel > text` | `panel.append(title, reward)` and `reward.append(amount)`. It **only** chooses `title` |
+| `+` | the second one comes **straight after** the first, directly inside the same container | `#heading + #quests` | `append(heading, quests, ...)` in `QuestBoard`. It chooses `quests` |
+| `~` | the second one comes **anywhere after** the first, directly inside the same container | `#heading ~ text` | `append(heading, quests, new UIText("Come back tomorrow."))`. It chooses *Come back tomorrow.* |
 | a comma | the rule is for the first one, **and also** the second | `#heading, .title` | `heading.setId("heading")` and `title.addClass("title")`. It chooses both |
 
 For a space or `>`, `panel` needs the class `panel` too, from `panel.addClass("panel")`.
@@ -1407,6 +1615,66 @@ of element inside it:
 | `*` | id | `* > #heading` | *Wolf quests* |
 | `*` | `*` | `* > *` | every element that's inside another one |
 
+### Every pair with `+` or `~`
+
+The same kinds of selectors go on either side of `+` and `~`. Both only look at elements directly inside the same
+container: the board's three, the two panels in `#quests`, what's in each panel, and what's in each reward:
+
+| Before | After | Selector | It chooses |
+|---|---|---|---|
+| id | id | `#heading + #quests` | `#quests` |
+| id | type | `#heading + text` | nothing. `#quests` comes straight after the heading |
+| id | type | `#heading ~ text` | *Come back tomorrow.* |
+| class | class | `.panel + .panel` | *Find the lost wolf* |
+| class | class | `.panel ~ .new` | *Find the lost wolf* |
+| id | `*` | `#heading ~ *` | `#quests` and *Come back tomorrow.* |
+| type | type | `text + element` | `#quests`, and both rewards, which come straight after the titles |
+| `*` | type | `* + text` | *Come back tomorrow.*, and both *emeralds*, which come straight after the amounts |
+
+### Choose by order, and with brackets
+
+Add any of these to a type, class, id or `*`, with no space before the colon. On its own, each one means the same as
+`*` with it. **None of them can follow `::part()`.**
+
+| Selector | It chooses | Example | On this board, it chooses |
+|---|---|---|---|
+| `:first-child` | the first element directly inside its container | `#quests > :first-child` | *Feed the wolves* |
+| `:last-child` | the last element directly inside its container | `#quests > :last-child` | *Find the lost wolf* |
+| `:only-child` | an element that's alone in its container | `.reward > :only-child` | nothing. Each reward holds two pieces of text |
+| `:nth-child(...)` | the element whose number in its container matches what's in the brackets, counting from 1 | `.panel > :nth-child(2)` | both rewards |
+| `:nth-last-child(...)` | the same, counting from the last one | `.panel > :nth-last-child(1)` | both **Accept** buttons |
+| `:first-of-type`, `:last-of-type`, `:only-of-type` | the same as `:first-child`, `:last-child` and `:only-child`, but they only count elements of the same type | `.board > text:last-of-type` | *Come back tomorrow.* |
+| `:nth-of-type(...)`, `:nth-last-of-type(...)` | the same as `:nth-child(...)` and `:nth-last-child(...)`, but they only count elements of the same type | `.board > text:nth-of-type(2)` | *Come back tomorrow.* |
+| `:empty` | an element with no elements directly inside it and no text of its own | `.panel > :empty` | nothing. Every title and button has words, and every reward holds text |
+| `:not(...)` | an element that matches **none** of the selectors in the brackets | `.panel:not(.new)` | *Feed the wolves* |
+| `:is(...)` | an element that matches **any** of the selectors in the brackets | `.panel.new :is(.title, .amount)` | *Find the lost wolf* and *5* |
+| `:where(...)` | the same as `:is(...)`, but it [adds no points](04-fix-conflicting-rules-with-the-cascade.md) | `.panel.new :where(.title, .amount)` | *Find the lost wolf* and *5* |
+| `:has(...)` | an element with something in it, or after it, that matches what's in the brackets | `.panel:has(.amount.new)` | *Feed the wolves* |
+
+**What goes in `:nth-child()`'s brackets.** All four `nth` selectors take the same numbers and patterns:
+
+| In the brackets | It counts | `#quests > :nth-child(...)` chooses |
+|---|---|---|
+| a number, such as `2` | only that one | *Find the lost wolf* |
+| `odd` | the 1st, 3rd, 5th and so on | *Feed the wolves* |
+| `even` | the 2nd, 4th, 6th and so on | *Find the lost wolf* |
+| `2n + 1` | every 2nd one, starting from the 1st. It's the same as `odd` | *Feed the wolves* |
+| `n + 2` | every one from the 2nd on | *Find the lost wolf* |
+| `-n + 1` | every one up to the 1st | *Feed the wolves* |
+| `2 of .new` | the 2nd of the elements that match `.new`. Only `:nth-child()` and `:nth-last-child()` can have `of` | nothing. Only one panel has the class `new` |
+
+**Things to know about these:**
+
+- **Hidden elements count**, even though they aren't shown. In a list that only makes elements for the rows on the
+  screen, only those rows count.
+- **`:empty` doesn't count parts.** The word on a button is one of its parts, but the button also has that word as its
+  own text, so it isn't empty.
+- **`:not()`, `:is()` and `:where()` take a list, with commas.** If CrystalGUI can't use one selector in `:is()` or
+  `:where()`, it leaves out only that one. If it can't use one in `:not()`, it drops the whole selector.
+- **In `:has()`, each selector starts from the element itself.** It can start with a space, `>`, `+` or `~`, and a space
+  is the same as none: `.panel:has(.amount)` and `.panel:has(> .reward > .amount)` both choose both panels. `:has()`
+  can't be inside another `:has()`.
+
 ### Mix them all
 
 **You can put any of the combinations from step 4 on either side of a space or `>`**, and use any of these selectors in
@@ -1419,6 +1687,8 @@ a list. You can make them as long as you like, but a short one is clearer:
 | `#quests .panel.new > .reward > text.amount` | text with the class `amount`, directly inside a reward. The reward is directly inside a new panel, which is anywhere inside `#quests` | *5* |
 | `.panel:hover text` | text anywhere inside a panel that has the state `:hover` | the text in a panel, while a player points at that panel |
 | `.panel.new text.amount, #heading` | text with the class `amount` anywhere inside a new panel, and also the element with the id `heading` | *5* and *Wolf quests* |
+| `.panel:has(.amount.new) > .title` | the title directly inside a panel that has a new amount anywhere inside it | *Feed the wolves* |
+| `#quests > :not(:first-child) button` | buttons anywhere inside an element that's directly inside `#quests`, but isn't the first one | the **Accept** button in *Find the lost wolf* |
 
 You can add a **state**, such as `:hover`, to any type, class, id or `*`. [Use states to style elements when they're
 hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains them all.
@@ -1438,12 +1708,13 @@ Other guides and tools may use these names:
 | an id on its own, such as `#heading` | **ID selector** |
 | `*` on its own | **universal selector** |
 | selectors with nothing between them, such as `.panel.new` | **compound selector** |
-| a space or `>` between selectors | **combinator**. A space is the **descendant combinator**, and `>` is the **child combinator** |
+| a space, `>`, `+` or `~` between selectors | **combinator**. A space is the **descendant combinator**, `>` is the **child combinator**, `+` is the **next-sibling combinator** and `~` is the **subsequent-sibling combinator** |
 | the elements anywhere inside another element | its **descendants** |
 | the elements directly inside another element | its **children** |
+| the elements directly inside the same container | **siblings** |
 | a selector with spaces or `>` in it, such as `.panel > text` | **complex selector** |
 | selectors with commas between them | **selector list** |
-| a state, such as `:hover` | **pseudo-class** |
+| a state, such as `:hover`, and everything in [Choose by order, and with brackets](#choose-by-order-and-with-brackets) | **pseudo-class**. `:first-child` and the others that count are **tree-structural pseudo-classes**, `:not()`, `:is()` and `:where()` are **logical combinations**, and `:has()` is the **relational pseudo-class** |
 | `::part()` | **pseudo-element** |
 
 ## The cheat sheet
@@ -1517,9 +1788,12 @@ open in your editor while you write CSS, or look at it here:
  *   6. A comma: and also
  *   7. Similar selectors that mean different things
  *   8. States: only at certain moments
- *   9. Longer selectors
- *  10. Your own kinds of elements
- *  11. Common mistakes, and what CSS can't choose
+ *   9. + and ~: after another element
+ *  10. Order: where an element comes in its container
+ *  11. Brackets: not, is, where and has
+ *  12. Longer selectors
+ *  13. Your own kinds of elements
+ *  14. Common mistakes, and what CSS can't choose
  */
 
 
@@ -1918,7 +2192,105 @@ button:hover { outline: 2px solid red; }
 .panel:hover text { outline: 2px solid red; }
 
 
-/* ==== 9. LONGER SELECTORS ===============================================================
+/* ==== 9. + AND ~: AFTER ANOTHER ELEMENT =================================================
+   Both only look at elements directly inside the same container. The order is the order
+   append(...) put them in. */
+
+/* +: straight after. The element with the id quests, straight after the heading.
+   Java:  append(heading, quests, ...)
+   Board: #quests */
+#heading + #quests { outline: 2px solid red; }
+
+/* +: a panel straight after another panel.
+   Java:  quests.append(feedPanel, findPanel)
+   Board: Find the lost wolf */
+.panel + .panel { outline: 2px solid red; }
+
+/* ~: anywhere after. Text after the heading, directly inside the same container.
+   Board: Come back tomorrow. */
+#heading ~ text { outline: 2px solid red; }
+
+/* +: text straight after the heading.
+   Board: nothing, because #quests comes straight after the heading */
+#heading + text { outline: 2px solid red; }
+
+
+/* ==== 10. ORDER: WHERE AN ELEMENT COMES IN ITS CONTAINER ================================
+   These ask each element where it comes among the elements directly inside its own
+   container. They count from 1. Don't put a space before the colon. */
+
+/* The first element directly inside #quests.
+   Board: Feed the wolves */
+#quests > :first-child { outline: 2px solid red; }
+
+/* The last element directly inside #quests.
+   Board: Find the lost wolf */
+#quests > :last-child { outline: 2px solid red; }
+
+/* Text that comes first in its own container.
+   Board: Wolf quests, both titles, 10 and 5 */
+.board text:first-child { outline: 2px solid red; }
+
+/* The second element directly inside each panel.
+   Board: both rewards */
+.panel > :nth-child(2) { outline: 2px solid red; }
+
+/* The 1st, 3rd, 5th and so on. even is the 2nd, 4th, 6th, and 3n + 1 is the 1st, 4th, 7th.
+   Board: Feed the wolves */
+#quests > :nth-child(odd) { outline: 2px solid red; }
+
+/* -of-type only counts elements of the same type. Here, the 2nd piece of text directly
+   inside the board.
+   Board: Come back tomorrow. */
+.board > text:nth-of-type(2) { outline: 2px solid red; }
+
+/* Text that's 2nd among ALL the elements directly inside the board.
+   Board: nothing, because the 2nd is #quests */
+.board > text:nth-child(2) { outline: 2px solid red; }
+
+/* An element that's alone in its container.
+   Board: nothing, because each reward holds two pieces of text */
+.reward > :only-child { outline: 2px solid red; }
+
+/* An element with nothing directly inside it and no text of its own.
+   Board: nothing, because every title and button has words */
+.panel > :empty { outline: 2px solid red; }
+
+
+/* ==== 11. BRACKETS: NOT, IS, WHERE AND HAS ==============================================
+   Each takes selectors in brackets, with commas between them. */
+
+/* :not(): every panel that doesn't have the class new.
+   Board: Feed the wolves */
+.panel:not(.new) { outline: 2px solid red; }
+
+/* :not() with a list: text inside a panel that's neither a title nor an amount.
+   Board: both emeralds */
+.panel text:not(.title, .amount) { outline: 2px solid red; }
+
+/* :is(): anything that matches one of these, inside a new panel. The same as
+   .panel.new .title, .panel.new .amount
+   Board: Find the lost wolf and 5 */
+.panel.new :is(.title, .amount) { outline: 2px solid red; }
+
+/* :where(): it chooses the same as :is(), but it adds no points in the cascade.
+   Board: Find the lost wolf and 5 */
+.panel.new :where(.title, .amount) { outline: 2px solid red; }
+
+/* :has(): a panel with a new amount anywhere inside it. The panel changes, not the amount.
+   Board: Feed the wolves */
+.panel:has(.amount.new) { outline: 2px solid red; }
+
+/* :has() with >: a panel with a title directly inside it.
+   Board: both panels */
+.panel:has(> .title) { outline: 2px solid red; }
+
+/* :has() with +: a panel with another panel straight after it.
+   Board: Feed the wolves */
+.panel:has(+ .panel) { outline: 2px solid red; }
+
+
+/* ==== 12. LONGER SELECTORS ==============================================================
    These mix everything above. Short selectors are easier to read, so only make one longer
    when you need to. */
 
@@ -1945,7 +2317,7 @@ button:hover { outline: 2px solid red; }
 .panel.new text.amount, #heading { outline: 2px solid red; }
 
 
-/* ==== 10. YOUR OWN KINDS OF ELEMENTS ====================================================
+/* ==== 13. YOUR OWN KINDS OF ELEMENTS ====================================================
    Your own Java class can add a class to its elements, give them their own type, or both.
    QuestPanel only adds a class. */
 
@@ -1962,7 +2334,7 @@ button:hover { outline: 2px solid red; }
 mymod-quest-panel { outline: 2px solid red; }
 
 
-/* ==== 11. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
+/* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
    There aren't any rules to try here.
 
    Common mistakes:
@@ -1981,6 +2353,10 @@ mymod-quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
+   .panel :first-child
+                     has a space, so it chooses the first element in every container INSIDE a
+                     panel. For the first panel itself, leave out the space: .panel:first-child
+   :nth-child(0)     chooses nothing, because counting starts at 1.
 
    What CSS can't choose:
 
@@ -1991,9 +2367,8 @@ mymod-quest-panel { outline: 2px solid red; }
    Name.of("mymod", "quest"). Use a class, or a type with only one name, such as
    Name.of("mymod-quest").
 
-   An element by its position, such as the first or last panel, by what's beside it, or by
-   leaving others out. CrystalGUI can't do these at the moment. Add a class to the element in
-   Java instead. */
+   An element by an attribute, such as [disabled]. CrystalGUI doesn't support attribute
+   selectors. Use a class, or :state() for a state of your own. */
 ```
 
 </details>
@@ -2002,8 +2377,8 @@ mymod-quest-panel { outline: 2px solid red; }
 
 - match a type, class or id in your Java with its selector in CSS, and find any element's type
 - combine selectors to describe one element, choose elements by what they're inside, or use one rule for several
-- read any selector from right to left, and test exactly what it chooses
-- change how an element looks by adding or removing its classes in Java
+- choose elements by their order, by what comes before them, by what they don't have and by what's inside them
+- read any selector from right to left, test exactly what it chooses, and change an element's classes in Java
 
 ## Next
 
