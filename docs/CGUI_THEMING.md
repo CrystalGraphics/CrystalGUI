@@ -81,9 +81,11 @@ theme {
   parse first (so yours win ties by source order). A sparse theme over `crystal-dark` is the
   intended shape.
 - Put each header tag on its own line: a tag's value is the rest of its line.
-- Register with `ThemeRegistry.registerTheme("mymod:my-theme")` (reads
-  `assets/mymod/ui/themes/my-theme.css`) in your client start, or ship it in a resource pack and register it from
-  there. Every registered theme is in the Preferences dropdown, whenever it was registered.
+- List it in your `CrystalGuiPlugin`: `add.theme("mymod:my-theme")` reads `assets/mymod/ui/themes/my-theme.css`
+  on the client, before the first document's first frame (`add.scheme` for `ui/schemes/`). A theme that only exists
+  once the game runs, such as one in a resource pack or one a player writes, is registered then with
+  `ThemeRegistry.registerTheme("mymod:my-theme")`. Every registered theme is in the Preferences dropdown, whenever it
+  was registered.
 
 ### Which theme is in force
 

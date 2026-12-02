@@ -79,6 +79,15 @@ public class ThemeChoiceTest {
     }
 
     @Test
+    public void aPluginsListedThemeIsInForceFromTheFirstFrame() {
+        choose("listedtest:listed");
+        themes.followPreferences();
+        assertEquals("listedtest:listed", themes.activeThemeId());
+        assertEquals("#123456", value("--fg"));
+        assertSame("its scheme too", UiTheme.Role.SCHEME, ThemeRegistry.get("listedtest:listed-scheme").role());
+    }
+
+    @Test
     public void aChoiceRegisteredLateIsShownThen() {
         choose(MINE);
         themes.followPreferences();

@@ -1,6 +1,8 @@
 package com.crystalgui.style.theme;
 
 import com.crystalgraphics.util.io.CgIO;
+import com.crystalgui.CrystalGuiPlugin;
+import com.crystalgui.CrystalGuiPlugins;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.async.Broadcast;
 import org.jetbrains.annotations.Nullable;
@@ -14,10 +16,17 @@ import java.util.Map;
 /**
  * Every theme and editor colour scheme the process knows, by its declared {@code @id}.
  *
+ * <p>A mod lists its themes in its {@link CrystalGuiPlugin}, and they're read on the client before the first
+ * document's first frame:</p>
+ *
  * <pre>{@code
- * // A mod's client start: assets/mymod/ui/themes/midnight.css, then assets/mymod/ui/schemes/midnight.css
- * ThemeRegistry.registerTheme("mymod:midnight");
- * ThemeRegistry.registerScheme("mymod:midnight");
+ * add.theme("mymod:midnight").scheme("mymod:midnight");   // assets/mymod/ui/themes/, then ui/schemes/midnight.css
+ * }</pre>
+ *
+ * <p>A theme that only exists once the game runs, such as one a player writes, is registered by name then:</p>
+ *
+ * <pre>{@code
+ * ThemeRegistry.registerTheme("mymod:player-made");
  *
  * // A list of them, kept up to date
  * for (UiTheme theme : ThemeRegistry.themes()) rows.add(theme.id(), theme.displayName());
@@ -84,6 +93,21 @@ public final class ThemeRegistry {
     }
 
     private static boolean builtinsRegistered;
+    private static boolean listedRegistered;
+
+    /**
+     * Registers every theme and scheme a {@link CrystalGuiPlugin} listed, once. {@link UiThemeManager#followPreferences}
+     * calls it, so a host doesn't have to; a file that is missing or refused is logged, and the rest still register.
+     */
+    public static synchronized void registerListed() {
+        if (listedRegistered) return;
+        listedRegistered = true;
+        boolean any = false;
+        for (String theme : CrystalGuiPlugins.themes()) any |= registerFile(toAssetId(theme, "ui/themes/"), UiTheme.Role.THEME);
+        for (String scheme : CrystalGuiPlugins.schemes()) any |= registerFile(toAssetId(scheme, "ui/schemes/"), UiTheme.Role.SCHEME);
+        // ONCE, for all of them.
+        if (any) UiThemeManager.getInstance().registryChanged();
+    }
 
     /**
      * Registers the engine's shipped themes and schemes, once — call from any host that offers a theme
@@ -134,6 +158,7 @@ public final class ThemeRegistry {
 
     public static synchronized void resetForTesting() {
         builtinsRegistered = false;
+        listedRegistered = false;
         REGISTRY.clear();
         ORIGINS.clear();
         UiThemeManager.getInstance().registryChanged();

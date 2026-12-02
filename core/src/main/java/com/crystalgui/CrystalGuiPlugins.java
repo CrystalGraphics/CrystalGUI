@@ -2,6 +2,7 @@ package com.crystalgui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -22,6 +23,7 @@ import com.crystalgui.workbench.extension.WorkbenchExtension;
  * CrystalGuiPlugins.load();                                   // common pre-init; any registry also calls it
  * for (ApplicationKind kind : CrystalGuiPlugins.applications()) registry.install(kind);
  * for (Supplier<? extends NodeKinds> group : CrystalGuiPlugins.elements()) group.get().register();
+ * for (String theme : CrystalGuiPlugins.themes()) ThemeRegistry.registerTheme(theme);
  * }</pre>
  *
  * <ul>
@@ -38,6 +40,10 @@ public final class CrystalGuiPlugins {
     private static final List<Supplier<? extends NodeKinds>> ELEMENTS = new ArrayList<>();
     // Threads: guarded by the class's monitor, written once by load.
     private static final List<Supplier<? extends LanguageKinds>> LANGUAGES = new ArrayList<>();
+    // Threads: guarded by the class's monitor, written once by load.
+    private static final List<String> THEMES = new ArrayList<>();
+    // Threads: guarded by the class's monitor, written once by load.
+    private static final List<String> SCHEMES = new ArrayList<>();
     // Threads: guarded by the class's monitor, written once by load.
     private static final List<Supplier<? extends SurfaceExtension>> SURFACE_EXTENSIONS = new ArrayList<>();
     // Threads: guarded by the class's monitor, written once by load.
@@ -69,6 +75,8 @@ public final class CrystalGuiPlugins {
             APPLICATIONS.addAll(listed.applications);
             ELEMENTS.addAll(listed.elements);
             LANGUAGES.addAll(listed.languages);
+            THEMES.addAll(listed.themes);
+            SCHEMES.addAll(listed.schemes);
             SURFACE_EXTENSIONS.addAll(listed.surfaceExtensions);
             WORKBENCH_EXTENSIONS.addAll(listed.workbenchExtensions);
             if (listed.primary != null) {
@@ -123,6 +131,18 @@ public final class CrystalGuiPlugins {
         return List.copyOf(LANGUAGES);
     }
 
+    /** Every theme listed, as the {@code namespace:path} of its file under {@code ui/themes/}, in listing order. */
+    public static synchronized List<String> themes() {
+        load();
+        return List.copyOf(THEMES);
+    }
+
+    /** Every editor colour scheme listed, as the {@code namespace:path} of its file under {@code ui/schemes/}. */
+    public static synchronized List<String> schemes() {
+        load();
+        return List.copyOf(SCHEMES);
+    }
+
     /** Every surface extension listed. */
     public static synchronized List<Supplier<? extends SurfaceExtension>> surfaceExtensions() {
         load();
@@ -146,6 +166,8 @@ public final class CrystalGuiPlugins {
         final List<ApplicationKind> applications = new ArrayList<>();
         final List<Supplier<? extends NodeKinds>> elements = new ArrayList<>();
         final List<Supplier<? extends LanguageKinds>> languages = new ArrayList<>();
+        final List<String> themes = new ArrayList<>();
+        final List<String> schemes = new ArrayList<>();
         final List<Supplier<? extends SurfaceExtension>> surfaceExtensions = new ArrayList<>();
         final List<Supplier<? extends WorkbenchExtension>> workbenchExtensions = new ArrayList<>();
         @Nullable
@@ -166,6 +188,18 @@ public final class CrystalGuiPlugins {
         @Override
         public CrystalGuiPlugin.Registrar elements(Supplier<? extends NodeKinds> group) {
             elements.add(group);
+            return this;
+        }
+
+        @Override
+        public CrystalGuiPlugin.Registrar theme(String namespacedPath) {
+            themes.add(Objects.requireNonNull(namespacedPath, "namespacedPath"));
+            return this;
+        }
+
+        @Override
+        public CrystalGuiPlugin.Registrar scheme(String namespacedPath) {
+            schemes.add(Objects.requireNonNull(namespacedPath, "namespacedPath"));
             return this;
         }
 

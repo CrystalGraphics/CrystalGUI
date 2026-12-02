@@ -142,6 +142,7 @@ public final class WorkbenchSettings {
 
     static {
         ThemeRegistry.registerBuiltins();
+        ThemeRegistry.registerListed();
     }
 
     /**
