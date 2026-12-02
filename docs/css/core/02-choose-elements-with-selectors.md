@@ -704,7 +704,7 @@ Here are both selectors side by side:
 
 **`>` doesn't count either, so it doesn't make a selector more specific.** `.panel text` and `.panel > text` are
 equally specific, because each has one class and one type. If they disagreed about the same property, the one lower down
-in the file would win. [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md)
+in the file would win. [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md)
 explains how CrystalGUI compares selectors.
 
 You could also use `.title, .details` to choose them, as step 9 shows. `.panel > text` is useful when the elements you
@@ -778,7 +778,7 @@ colours, because that panel doesn't have the class `new`:
 **If you don't:** check that there's no space in `.panel.new`, but there is one before `text`.
 
 This rule beats the starter's rules for `.reward-label` and `.item-name`, because it has three classes and a type, so it's
-more specific. [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains
+more specific. [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains
 how CrystalGUI counts them.
 
 **Each space or `>` only describes the two selectors beside it.** With three selectors, there are four ways to use
@@ -1095,7 +1095,7 @@ looks for one element that's a new panel **and** a title or an item name, and th
 
 **`:where()` chooses exactly the same elements as `:is()`.** Change `:is` to `:where`, and the red lines stay where they
 are. The difference is how specific the selector is, which decides which rule wins when two disagree.
-[Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains it. **Delete the
+[`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains it. **Delete the
 test rule.**
 
 Your board now has an italic note at the bottom, and a gold line on the quest whose reward has gone up. **Neither
@@ -1300,7 +1300,7 @@ Your quest board now shows players which quests they've accepted!
 
   <img src="../img/core/02-choose-elements-with-selectors/cant-choose.webp" alt="The bottom row of Feed the wolves up close. Reward and Emeralds each have a red line around them. The Accept button and its word have none" width="507">
 
-  [Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows
+  [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) shows
   how to change it.
 - **An element by an attribute.** In a web browser, `[...]` chooses elements by what's written in their HTML, such as
   `[disabled]`. CrystalGUI doesn't support it, and the log says
@@ -1939,7 +1939,7 @@ You can add a **state**, such as `:hover`, to any type, class, id or `*`. [Use s
 hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains them all.
 
 If two rules set the same property on the same element,
-[Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
+[`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI
 decides which one is more specific, and what happens if neither is.
 
 ### What CSS calls them
@@ -2673,6 +2673,6 @@ wolfquest|quest-panel { outline: 2px solid red; }
 
 You can choose any element on the board. But the checkbox beside *Hide accepted quests* already has a dark square, and
 the starter's stylesheet has no rules for it. Next,
-[Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) shows you where that look
+[`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md) shows you where that look
 comes from, and how to change it. It starts from a fresh copy of the starter board, so you don't need to keep anything
 from this lesson.

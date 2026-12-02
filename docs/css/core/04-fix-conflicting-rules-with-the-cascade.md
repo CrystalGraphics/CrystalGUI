@@ -330,7 +330,7 @@ rule in the last stylesheet wins, and here that's `quest.css`:
 | `.panel { gap: 20px; }`, with 10 points | `.panel { gap: 10px; }`, with 10 points | the one in `quest.css`. The points are the same, and it's in the last stylesheet |
 | `.panel.accepted { gap: 20px; }`, with 20 points | `.panel { gap: 10px; }`, with 10 points | on an accepted quest's panel, the one in `shared.css`, because it has more points. The other panel only has the one in `quest.css` |
 
-[Add a stylesheet and see changes live](01-add-a-stylesheet.md#use-more-than-one-stylesheet) shows how to add more than
+[`Page 1: Add a stylesheet and see changes live`](01-add-a-stylesheet.md#use-more-than-one-stylesheet) shows how to add more than
 one.
 
 If you can count the points and check the order, you can work out which of your own rules will win.

@@ -38,7 +38,7 @@ Here's the board at the end of this lesson, first in *Wolf den*, then with its s
 
 ## What a theme is
 
-In [Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md), you can read
+In [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md), you can read
 CrystalGUI's own rule for buttons. Here's
 the line that sets their background:
 
@@ -85,7 +85,7 @@ bar, the button, the checkbox and the switch all change:
 
 ### A whole set of pots
 
-In [Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md), you fill your own
+In [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md), you fill your own
 pots of paint and put labels on them. **A theme is a whole set of pots that are
 already filled.** Every set has pots with the same labels, but the paint can be different. Suppose the decorator's own
 list says:
@@ -196,7 +196,7 @@ when a theme doesn't work](#when-a-theme-doesnt-work).
 ## What you need
 
 - **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use CSS variables and
-  `var(...)`, which [Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md)
+  `var(...)`, which [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md)
   explains.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Each step tells you when to save

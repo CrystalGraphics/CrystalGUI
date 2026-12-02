@@ -109,7 +109,7 @@ class in a selector, but it isn't a real one, because your Java never adds it. I
 pseudo-classes, look for the same names here. In these pages, we always call them **states**.
 
 Some pseudo-classes choose an element by its order or by what's around it, such as `:first-child` and `:has()`. They
-aren't states, so [Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md)
+aren't states, so [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md)
 teaches them. [States CrystalGUI doesn't have](#states-crystalgui-doesnt-have) lists the few that don't exist here.
 
 ---
@@ -823,7 +823,7 @@ append(heading, options, quests, status, note);        // the whole board
 | inside `:has()` | `.board:has(checkbox:checked)` | the board, while a checkbox anywhere inside it is ticked | 21 |
 | inside `:not()` | `button:not(:hover)` | every button that the mouse **isn't** over | 11 |
 
-[Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) explains
+[`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) explains
 parts.
 
 ---
