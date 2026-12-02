@@ -23,12 +23,16 @@ Here's the panel you'll have at the end, with a title and a prize that stand out
 - let the panel pass its text colour down
 - make the title, the prize and the button's word stand out
 
+---
+
 ## What you need
 
 - **Your quest panel, with its dark strip and framed emerald.** If you've lost your place, start from [the last lesson's
   `quest.css`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Some steps ask you to guess what
   will happen **before** you save. Save all your other changes straight away.
+
+---
 
 ## 1. Find out which rule wins
 
@@ -102,6 +106,8 @@ These three questions settle every disagreement in this quest panel. Some styles
 [Use the cascade to fix CSS rules that disagree](../core/04-fix-conflicting-rules-with-the-cascade.md) explains all of
 them.
 
+---
+
 ## 2. Let the panel pass its colour down
 
 The `text` rule colours **every** piece of text you make with `UIText` in your app. If you add more text outside the
@@ -151,6 +157,8 @@ inherited, every element in your panel would have a gold line around it.
 itself, as you did in the `.title` rule. That's enough about inheriting for now. [Use inheritance to pass styles from
 a container to its contents](../core/05-pass-styles-down-with-inheritance.md) explains it in more detail.
 
+---
+
 ## 3. Make the prize stand out
 
 Inheriting made three pieces of text cream at once, but they don't all do the same job. *Reward* is only a label, so it
@@ -197,6 +205,8 @@ hyphen between their two words.
 *Emeralds* is green because it has a colour of its own now, so it doesn't inherit the panel's cream. The same is true of
 *Reward*. But the word *Accept* **did** inherit something: elements can inherit `font-weight`, so the button passed
 `bold` down to the word, as it already did with its text colour.
+
+---
 
 ## Try it yourself
 
@@ -246,6 +256,8 @@ Now put everything back for the next lesson. Delete the `button` rule, and the `
 
 </details>
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
@@ -278,11 +290,15 @@ The *Try it yourself* answer is in its own
 [`quest.css`](../../../examples/css/introduction/try-it-yourself/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
+---
+
 ## You can now
 
 - **work out which rule wins** when two disagree
 - **explain the *Cascading* in Cascading Style Sheets**
 - **work out when an element inherits** a colour from its container
+
+---
 
 ## Next
 

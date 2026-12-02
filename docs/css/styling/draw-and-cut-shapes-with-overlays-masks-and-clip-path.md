@@ -20,6 +20,8 @@ Use an overlay to show something extra without adding another element, such as t
 `clip-path` when you want a different shape, or to uncover an element bit by bit. In CSS, the three properties are
 called **`overlay`**, **`mask`** and **`clip-path`**.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -29,6 +31,8 @@ called **`overlay`**, **`mask`** and **`clip-path`**.
   elements. If any of those are new, [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
 - **Icons and gradients.** The example uses one of each. [Add icons](icons.md) and [Add backgrounds and
   gradients](backgrounds-and-gradients.md) explain how they work.
+
+---
 
 ## The whole example
 
@@ -208,6 +212,8 @@ picture, so your map's edges might look different.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### The Java decides which element each rule changes
@@ -291,6 +297,8 @@ changes are smooth.
 | cut off contents that go past an element's sides or its round corners | [`overflow: hidden`](../reference/scrolling-and-resizing.md#overflow) |
 | cut off part of an element and its contents, or uncover it smoothly | `clip-path` |
 | give an element's contents a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
+
+---
 
 ## Variations
 
@@ -423,6 +431,8 @@ to the page:
 
 The bottom of the page fades into its brown background, including the button. You can still click the button, because
 players can use whatever is behind an overlay. In a real app, put the overlay on the container that holds your list.
+
+---
 
 ## Related guides
 

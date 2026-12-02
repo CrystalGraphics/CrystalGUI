@@ -22,6 +22,8 @@ This is your finished panel:
 - find out why a CSS change hasn't shown up
 - turn the same panel into a new design, without being given the rules
 
+---
+
 ## What you need
 
 - **Your quest panel, which now reacts to players.** If yours doesn't, compare it with [the last lesson's
@@ -29,6 +31,8 @@ This is your finished panel:
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor, with the *Wolf quest* window open
   in the game. Save after each change.
 - **The game's log,** where you can see whether CrystalGUI has read your changes.
+
+---
 
 ## 1. Round the panel, and learn what to check
 
@@ -77,6 +81,8 @@ change that doesn't show up, so come back to this table whenever you need it:
 For other problems, try [When styles go wrong](../styling/when-it-goes-wrong.md).
 
 Your quest panel is finished! The Java is the same as when you copied it. Every change since then came from your CSS.
+
+---
 
 ## Try it yourself
 
@@ -693,6 +699,8 @@ If you made even one of these designs, you worked out a whole set of rules from 
 with your own ideas. Picture the panel you want, pick one change, then decide **what** to change and **how** to change
 it.
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without any of the three designs:
@@ -727,6 +735,8 @@ Each design's answer is in its own `quest.css`, outside the mod:
 and
 [Blaze](../../../examples/css/introduction/try-it-yourself/9-finish-the-quest-panel/blaze/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 
+---
+
 ## You can now
 
 You've finished *Introduction to CSS*. Here's what you can do now:
@@ -738,6 +748,8 @@ You've finished *Introduction to CSS*. Here's what you can do now:
 - **work out which rule wins when rules disagree**, when an element inherits its parent's text colour, and why a CSS
   change hasn't shown up
 - **use states to make elements react** to the mouse and the keyboard, and make a change smooth with a transition
+
+---
 
 ## Next
 

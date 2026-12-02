@@ -25,6 +25,8 @@ which turns everything icy blue, and add a switch so players can choose between 
 - make a second theme from the first, and let players switch between them
 - give one panel a theme of its own
 
+---
+
 ## What a theme is
 
 In [the built-in styles lesson](03-change-the-built-in-styles.md), you read CrystalGUI's own rule for buttons. Here's
@@ -111,6 +113,8 @@ the player's theme                                   Crystal Dark, unless they c
 When something in your app opens a tooltip, a menu or a dialog, that's in your app's theme as well. If it opens from an
 element with its own theme, such as `feedPanel`, it uses that theme instead.
 
+---
+
 ## What you'll do
 
 This lesson's steps are in four sections. Each one ends with something that works, so you can stop there and come back
@@ -125,6 +129,8 @@ After the steps, there's everything else you might need to look up, such as [the
 variables](#the-general-theme-variables), [how to choose a theme in Java](#choose-a-theme-in-java) and [what to check
 when a theme doesn't work](#when-a-theme-doesnt-work).
 
+---
+
 ## What you need
 
 - **The finished quest board from [the last lesson](07-reuse-colours-and-sizes-with-variables.md),** open in the game.
@@ -134,6 +140,8 @@ when a theme doesn't work](#when-a-theme-doesnt-work).
   changes.
 - **`QuestBoard.java` and `QuestBoardApp.java`,** in `src/main/java/com/example/mymod/`. If you need to restart the
   game, the step says so.
+
+---
 
 ## Make your own theme
 
@@ -279,6 +287,8 @@ the file, CrystalGUI keeps using the last version that worked. If there's no mes
 You can now follow a built-in colour back to its variable. **Change the general variable if you can, so everything still
 matches. Use the specific one when only that kind of element should change.**
 
+---
+
 ## Use its colours on your board
 
 *Wolf den* has some of your board's colours, but `quests.css` still has its own copies. If they come from the theme
@@ -375,6 +385,8 @@ too. **Change it back to `#2b2118`, and save again.**
 
 Your board now gets almost all of its colours from its theme. If you give it another theme, most of the board will
 change too.
+
+---
 
 ## Make a winter theme
 
@@ -590,6 +602,8 @@ is spelled the same way in all three files.
 
 Your themes can now change colours that CrystalGUI knows nothing about.
 
+---
+
 ## Give one panel its own theme
 
 So far, the whole app has changed theme together. You can also give **one element** its own theme, and everything
@@ -656,6 +670,8 @@ change in `quests.css`**, so your colours work in any panel you give its own the
 to see the change.
 
 You can now theme a whole app, or a single panel inside it.
+
+---
 
 ## The general theme variables
 
@@ -765,6 +781,8 @@ the theme's colour for all of your page's text, set it on your page's main conta
 }
 ```
 
+---
+
 ## Choose a theme in Java
 
 You can choose a theme for a whole app, one window or one element:
@@ -822,6 +840,8 @@ These methods are only up to date once the page has been styled. If you use them
 straight after `setTheme(...)`, they can give you the wrong answers. **For colours, use `var(...)` in your CSS
 instead,** because it updates by itself when the theme changes.
 
+---
+
 ## Which value an element uses
 
 Here's the whole order from the last lesson, with themes added. CrystalGUI starts with the element, then checks each
@@ -842,6 +862,8 @@ your app's theme too.
 This is why setting one of CrystalGUI's variables on `:root` can be confusing. `:root { --accent: tomato; }` makes
 `--accent` red **in your app**, whichever theme it uses. But your window's title bar isn't in your app, so it ignores
 your rule. **To change a colour everywhere your theme is used, set it in the theme.**
+
+---
 
 ## Everything a theme file can have
 
@@ -904,6 +926,8 @@ scheme**. Its file is in `ui/schemes/`, starts with `@scheme` instead of `@theme
 *Crystal Dark* suggests, so you can use it as an example. The player chooses their own scheme, but `@editor-scheme` can
 choose one for an app or an element with your theme.
 
+---
+
 ## When a theme doesn't work
 
 Find what you see, then check what might be causing it. Each message about a theme file starts with `ThemeRegistry` or
@@ -923,6 +947,8 @@ Find what you see, then check what might be causing it. Each message about a the
 | **The title bar still has the old colour, but the app changed** | whether you set the variable on `:root`. Set it in the theme instead |
 | **Your text is white in a light theme** | whether it has a colour. Use `color: var(--fg)` on its container, as in [the general variables](#the-general-theme-variables) |
 | **Your own theme variable doesn't have the colour you chose** | whether the theme being used has that variable. If it doesn't, the fallback is used, as in step 8 |
+
+---
 
 ## Try it yourself
 
@@ -1009,6 +1035,8 @@ Before you start the next lesson, put everything back:
 Then restart the game. Your board will match the finished files below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -1473,12 +1501,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - make a theme, and use it for your app and its window
 - follow a built-in colour back to its variable, then choose whether to change a general variable or a specific one
 - make one theme from another, add your own variables, and let players switch
 - give one element its own theme, with every colour from that theme
+
+---
 
 ## Next
 

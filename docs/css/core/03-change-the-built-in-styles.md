@@ -25,6 +25,8 @@ dark brown, and players won't be able to press it again.
 
 First, let's look at what built-in styles are. Then you'll use your own rules to change them.
 
+---
+
 ## What built-in styles are
 
 Here's how your `QuestBoard.java` makes each **Accept** button:
@@ -89,6 +91,8 @@ In your app, **CrystalGUI does that job**. It reads the CSS and draws your eleme
 and its default CSS rules are its user agent styles. That's why [their files](#read-the-built-in-rules) are in a folder
 called `ua`, which is short for *user agent*. In these pages, we always call them **built-in styles**.
 
+---
+
 ## What you'll do
 
 This lesson's steps are in two sections. Each section ends with something that works, so you can stop there and come
@@ -102,6 +106,8 @@ styles that [every element](#every-element) and [some classes](#classes-that-alr
 [Optional stylesheets](#optional-stylesheets) and [Read the built-in rules](#read-the-built-in-rules) are there for when
 you need to look something up.
 
+---
+
 ## What you need
 
 - **The finished quest board from [the last lesson](02-choose-elements-with-selectors.md),** open in the game. If yours
@@ -111,6 +117,8 @@ you need to look something up.
   step tells you to wait.
 - **The basics of states and outlines.** [Bring the quest panel to
   life](../introduction/8-bring-the-quest-panel-to-life.md) introduces both.
+
+---
 
 ## Find and change a built-in style
 
@@ -212,6 +220,8 @@ edge. Your rule doesn't set that property any more, so **the built-in value come
 again.
 
 You can now change one built-in style without losing the others.
+
+---
 
 ## Choose your own colours
 
@@ -376,6 +386,8 @@ still press it.
 
 Your buttons now match the board, react to players, and show which quests they've already accepted!
 
+---
+
 ## Turn off a built-in style
 
 So far, you've changed built-in styles by choosing a different size or colour. Sometimes, you may want to remove one
@@ -402,6 +414,8 @@ Here's how to do that for a button. **You don't need to change your board.** To 
 3. Put the property and that value in your own rule.
 
 To bring the built-in style back, delete your line.
+
+---
 
 ## Every element
 
@@ -433,6 +447,8 @@ when no rule gives it a colour, and it doesn't inherit one.
 **Most built-in colours come from the theme,** like the buttons' greys. That's the player's theme, unless you give your
 app, or part of it, [a theme of its own](08-make-and-use-themes-with-global-variables.md). The built-in colours for item
 slots are the same in all of CrystalGUI's own themes.
+
+---
 
 ## Classes that already have styles
 
@@ -472,6 +488,8 @@ names**, so don't choose them either:
 - names that start with `app-inspector`, `completion-kind-`, `cue-selector` or `noderole-`
 - `decoration-library`, and `decoration-error` on a `Tab`
 - `scene-tool` on a button, and `pinned` on a `SceneMarker`. `SceneToolButton` already has the class `scene-tool`
+
+---
 
 ## Try it yourself
 
@@ -534,6 +552,8 @@ Before you start the next lesson, delete the `button:focus-visible` rule. Then y
 below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -773,6 +793,8 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## Optional stylesheets
 
 You don't have to read this section now. CrystalGUI also comes with two stylesheets that aren't built-in styles. **Your
@@ -833,6 +855,8 @@ error. This stylesheet gives each of these classes a text colour:
 It also draws a line through text with the class `decoration-deleted`. **You don't need to add these classes yourself.**
 CrystalGUI adds them, and this stylesheet only chooses how they look.
 
+---
+
 ## Read the built-in rules
 
 Use this table when you want to see exactly what the built-in styles do to an element. Open the stylesheet, then search
@@ -856,12 +880,16 @@ others too:
 [What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Use CSS
 variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
 
+---
+
 ## You can now
 
 - find the built-in rules for any element
 - change only the built-in styles you want to, or turn one off
 - explain why your rule beats a built-in one, even when it's less specific
 - give an element its own colours for each state, with the rules in the right order
+
+---
 
 ## Next
 

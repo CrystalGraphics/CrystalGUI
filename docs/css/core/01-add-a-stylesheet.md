@@ -14,6 +14,8 @@ it while the game is running, and your app's open window changes too. This is ca
 Use a stylesheet when you want to choose your app's colours, sizes and layout. Live reload makes it quicker to find the
 ones that look right, because you don't have to restart the game to see each change.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -21,6 +23,8 @@ ones that look right, because you don't have to restart the game to see each cha
   pages need.
 - **The basics of CSS.** You'll use types, classes, colours and sizes. If any of those are new, start with
   [Introduction to CSS](../introduction/1-introduction-to-css.md).
+
+---
 
 ## The whole example
 
@@ -135,6 +139,8 @@ title turns light green, and the game's log says `CrystalGUI hot reload: mymod:u
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### How CrystalGUI finds the file
@@ -188,6 +194,8 @@ CrystalGUI reads it again. Every open window that uses the file then changes.
 resources. Minecraft does that when you change resource packs. You can also do it yourself: go back to the game, with no
 menus or windows open, then hold **F3** and press **T**. The log then says how many stylesheets CrystalGUI read, in a
 message that starts with `CrystalGUI resource reload:`.
+
+---
 
 ## Variations
 
@@ -286,6 +294,8 @@ needs any of your rules that they want to keep.
 
 In a game that you start from your project, CrystalGUI uses the file in your project instead of the one in the resource
 pack. To test a resource pack, use your mod's jar in a normal game.
+
+---
 
 ## Related guides
 

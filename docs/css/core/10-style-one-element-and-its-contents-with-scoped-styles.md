@@ -49,6 +49,8 @@ be dark blue, and the rest of your board will stay the same.
 
 First, you'll see how a scope works. You don't need to copy any code until step 1.
 
+---
+
 ## How a scope works
 
 So far, the decorator has followed your list in the whole house. Now suppose you pin a **second list to the bedroom
@@ -140,6 +142,8 @@ the scope. Step 2 uses it.
 - **Ordinary rules still can't look inside a shadow tree.** To change a part of an element in the scope, such as the
   word on a button, use `::part()` as usual.
 
+---
+
 ## What you'll do
 
 The steps are in four sections. Each section ends with something that works, so you can stop there and come back later:
@@ -153,6 +157,8 @@ After the steps, you can look up [every kind of scope](#every-kind-of-scope). Yo
 one dropdown or scrollbar](#style-only-one-dropdown-or-scrollbar), and how to [share a scoped
 stylesheet](#share-a-scoped-stylesheet).
 
+---
+
 ## What you need
 
 - **The finished quest board from [the lesson on parts](09-style-element-parts-with-part.md),** open in the game. If
@@ -162,6 +168,8 @@ stylesheet](#share-a-scoped-stylesheet).
   `quests.css` in `src/main/resources/assets/mymod/ui/styles/`. You'll also make a new stylesheet and a new Java class.
   When a step asks you to guess, wait until you've guessed before you save the file. Save all your other changes
   straight away.
+
+---
 
 ## Give the tip its own rules
 
@@ -271,6 +279,8 @@ to normal. *Wolf quests* is gold again, and the quests' titles are the size they
 You can now use short selectors such as `text` for the tip, without changing the rest of your board. That's your first
 scope!
 
+---
+
 ## Work out which rule wins
 
 The tip's rules can't change the rest of your board now. But the other rules in `quests.css` still change your whole
@@ -355,6 +365,8 @@ order.** [The whole cascade](04-fix-conflicting-rules-with-the-cascade.md#the-wh
 CrystalGUI asks.
 
 **Now delete the `.board text` rule, and save the file.** Your board and its tip go back to their usual colours.
+
+---
 
 ## Let the tip bring its own stylesheet
 
@@ -464,6 +476,8 @@ job:
 | What the rules can look at | only what's inside the scope, so `.board .title` chooses nothing | the whole app, as long as the element they change is in the scope, so `.board .title` chooses the tip's title |
 
 The tip now brings its own look wherever you use it.
+
+---
 
 ## Keep other rules out
 
@@ -594,6 +608,8 @@ Save both files. The rest of the board goes back to its usual colours, and the t
 Your tip now brings its own styles, and keeps them separate from the rest of your app. Nothing in `quests.css` can
 choose its text, and nothing in `tip.css` can change your quests!
 
+---
+
 ## Every kind of scope
 
 You don't have to read the rest of these sections now. They're here for when you need to look something up. In this
@@ -661,6 +677,8 @@ Here's what colour *emeralds* would be in each panel:
 
 If you put one UI file inside another, CrystalGUI gives that copy its own shadow tree. **The stylesheets listed in that
 file use that shadow tree's root as their scope**, so their ordinary rules only change that copy.
+
+---
 
 ## Style only one dropdown or scrollbar
 
@@ -734,6 +752,8 @@ scroller::part(thumb) {
 This only changes the scrollbars in `list`. **With `list` as the scope, this wouldn't work**, because the scrollbars are
 in its shadow tree, not its light tree.
 
+---
+
 ## Share a scoped stylesheet
 
 Your board could have as many tips as you like. Each `Tip` adds `tip.css` with its own scope, so it's fine to use the
@@ -790,6 +810,8 @@ public final class TipList extends UIElement {
 - **When your Java has finished with a tip, you don't have to remove it from the group.** If nothing else uses it, the
   group won't keep it.
 
+---
+
 ## When a scoped stylesheet doesn't work
 
 Find what you see, then check what might be causing it:
@@ -805,6 +827,8 @@ Find what you see, then check what might be causing it:
 | **Another stylesheet's rule wins** | how many points each selector has. More points beat a closer scope. If their points are the same, the closest scope wins |
 | **The stylesheet's styles disappear when you remove a different element** | the line with `removeStylesheet(...)`. It needs the same scope as `addStylesheet(...)` |
 | **An element you added to a `ScopeGroup` doesn't change** | that `add(...)` runs before the element is on the screen |
+
+---
 
 ## Try it yourself
 
@@ -872,6 +896,8 @@ the board isn't, so no other text changes. You could add the line to the `text` 
 Parts 1 and 2 don't change your files. To match the finished files below, delete the `font-style` line from part 3.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -1468,12 +1494,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - write rules that only change one element and its contents with `@scope`, and change that element with `:scope`
 - work out which rule wins: the one with the most points, then the closest scope, then the last one
 - let an element bring its own stylesheet, scoped in Java, and keep other rules out with `to` or a shadow tree
 - style only one dropdown or scrollbar
+
+---
 
 ## Next
 

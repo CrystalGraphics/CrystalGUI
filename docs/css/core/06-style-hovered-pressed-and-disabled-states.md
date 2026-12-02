@@ -24,6 +24,8 @@ able to see where they are.
 - combine states, and stop them from getting in each other's way
 - show players which element they're using with the keyboard
 
+---
+
 ## What a state is
 
 This line in `QuestBoard.java` makes each **Accept** button:
@@ -99,6 +101,8 @@ Some pseudo-classes choose an element by its order or by what's around it, such 
 aren't states, so [the selectors lesson](02-choose-elements-with-selectors.md) teaches them. [States CrystalGUI doesn't
 have](#states-crystalgui-doesnt-have) lists the few that don't exist here.
 
+---
+
 ## What you'll do
 
 This lesson's steps are in three sections. Each one ends with something that works, so you can stop there and come back
@@ -111,6 +115,8 @@ later:
 After the steps, there are tables for when you need to look something up. You'll also find out how [your own elements
 can have a state](#give-your-own-element-a-state).
 
+---
+
 ## What you need
 
 - **The finished quest board from [the last lesson](05-pass-styles-down-with-inheritance.md),** open in the game. If
@@ -122,6 +128,8 @@ can have a state](#give-your-own-element-a-state).
 - **`QuestBoard.java` and `QuestBoardApp.java`,** in `src/main/java/com/example/mymod/`. You'll only change them in step
   4.
 - **A mouse and a keyboard,** to try every change.
+
+---
 
 ## React to the mouse
 
@@ -243,6 +251,8 @@ state on either element, or on both:
 **Change the selector back to `.panel:hover .title`, and save again.**
 
 Your panels now react wherever players point, and accepted quests still look accepted.
+
+---
 
 ## React to what players type and tick
 
@@ -539,6 +549,8 @@ progress bar always stays the same.
 
 Players can now name their wolf, see straight away if the name isn't allowed, and hide the quests they've accepted!
 
+---
+
 ## Show what the keyboard is using
 
 Some players use the keyboard instead of the mouse. They press **Tab** to move between buttons, the text box and the
@@ -646,6 +658,8 @@ The text box and the checkbox are inside `options`, but the button isn't. `:focu
 panels: **every container around the focused element has it too**.
 
 Your whole board now reacts, whether players use a mouse or a keyboard!
+
+---
 
 ## Every state
 
@@ -778,6 +792,8 @@ followed by the selector and this reason:
 own](#give-your-own-element-a-state), such as `':locked' isn't supported. A state of an element's own is
 ':state(locked)'`.
 
+---
+
 ## Text that isn't allowed
 
 `:invalid` starts when your Java says that what's in an element isn't allowed. For a text box, you can do that in
@@ -802,6 +818,8 @@ panel.set(Attribute.INVALID, "");                             // not invalid any
 
 `.panel:invalid` would now choose that panel until the second line runs. Players don't see the reason unless you show it
 yourself, such as in a `UIText`.
+
+---
 
 ## Every way to use a state
 
@@ -836,6 +854,8 @@ append(heading, quests, bar, options, new UIText("Come back tomorrow."));     //
 [Use ::part() to style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) explains
 parts.
 
+---
+
 ## Put your states in order
 
 An element can have several states at once, so more than one rule can set the same property. If the rules have the same
@@ -856,6 +876,8 @@ checkbox:enabled:checked:hover {
     color: #d0ffd0;
 }
 ```
+
+---
 
 ## Give your own element a state
 
@@ -954,6 +976,8 @@ panel of each accepted quest:
 }
 ```
 
+---
+
 ## Keep a state on while you style it
 
 Some states are hard to look at while you change your CSS. For example, `:hover` stops as soon as you move the mouse to
@@ -973,6 +997,8 @@ change each `-` to `_`. So `:focus-visible` is `PseudoClasses.FOCUS_VISIBLE`.
 **This only changes which rules choose the element.** For example, `PseudoClasses.DISABLED` makes a button look
 disabled, but players can still press it. Delete the line when you've finished testing.
 
+---
+
 ## When a state doesn't work
 
 Find what you see, then check what might be causing it:
@@ -988,6 +1014,8 @@ Find what you see, then check what might be causing it:
 | **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, start from a container around both of them with `:has()`, as in step 9 |
 | **Your own element has the state, but keeps its old styles** | if you wrote your own `isChecked()` or similar, whether your Java runs `invalidateStyleMatch()` each time the answer changes. `setState(...)` does that for you |
 | **A change is smooth when the state starts, but not when it stops** | which rule has the `transition`. Put it in the rule without the state, as in [Make the change smooth](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) |
+
+---
 
 ## Try it yourself
 
@@ -1048,6 +1076,8 @@ Before you start the next lesson, delete the rules from parts 1 and 3, and chang
 `button:hover`. Then your board will match the finished files below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -1397,12 +1427,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - make any element react to the mouse, the keyboard, or what players type and tick
 - use a state on one element to change the elements inside it
 - fix a clash between two states, by changing their order or by combining them
 - show players which element they're using with the keyboard
+
+---
 
 ## Next
 

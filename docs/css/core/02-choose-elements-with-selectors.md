@@ -60,6 +60,8 @@ own panel. When a player accepts a quest, its panel will turn green.
 
 First, you'll meet the four basic selectors. Then you'll make the board, and use them on it one step at a time.
 
+---
+
 ## The four basic selectors
 
 **Three of the four match something in your Java.** For each of those, you'll see the Java first, then the CSS that goes
@@ -210,6 +212,8 @@ Here are all four basic selectors, with the Java and the line on the decorator's
 **Classes and ids have to match exactly in Java and CSS, including capital letters.** If Java says `"title"`, then
 `.Title` won't find it. For a type, use its CSS name, such as `text`, not the name of the Java class, `UIText`.
 
+---
+
 ## Why we'll combine selectors
 
 The Introduction's quest panel had one quest. Your quest board will have two. *Feed the wolves* is still there, and
@@ -233,6 +237,8 @@ When you need to look something up later, go to the end of the lesson.
 [Every way to combine selectors](#every-way-to-combine-selectors) has all the combinations in tables, and
 [the cheat sheet](#the-cheat-sheet) has every selector in one CSS file.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -240,6 +246,8 @@ When you need to look something up later, go to the end of the lesson.
   pages need.
 - **The basics of CSS.** You'll use colours, sizes, borders and rows. If any of those are new, start with
   [Introduction to CSS](../introduction/1-introduction-to-css.md).
+
+---
 
 ## Set up the quest board
 
@@ -452,6 +460,8 @@ Keep the map nearby, because every selector in this lesson chooses elements from
 board window open too.** From here on, put each new rule at the end of `quests.css`, then save the file. The window
 changes without restarting the game.
 
+---
+
 ## Test the basic selectors
 
 You know what each basic selector does. Now let's see them choose elements on your own board.
@@ -498,6 +508,8 @@ one fills the empty space in its row.
 
 You've now seen all four basic selectors at work. Delete the test rule before you go on. You can put it back at the end
 of `quests.css` whenever you want to test a selector.
+
+---
 
 ## Choose an element more exactly
 
@@ -608,6 +620,8 @@ These rules cover them all:
 has that class. If a selector doesn't choose anything, that isn't a mistake, so the log doesn't mention it.
 
 You can now describe an element by its type, its id and any of its classes, all at once.
+
+---
 
 ## Choose elements inside other elements
 
@@ -815,6 +829,8 @@ spaces and `>`. Here they are, using the same three selectors each time:
 You can now build a selector with several containers, and read it back. However long it is, start at the right-hand end
 and take one space or `>` at a time.
 
+---
+
 ## Use several selectors, and tell them apart
 
 You know how to describe an element, and how to say which elements it has to be inside. Now you'll use several selectors
@@ -893,6 +909,8 @@ Compare the spaces too.
 
 If you guessed all four, you can read the most important part of CSS. If any of them surprised you, find the chosen
 elements on the map and follow their lines up to the top. That works for any selector. **Now delete the test rule.**
+
+---
 
 ## Choose elements by their order and by what's around them
 
@@ -1089,6 +1107,8 @@ test rule.**
 Your board now has a soft brown *Come back tomorrow.*, and a gold line on the quest whose reward has gone up. **Neither
 of them needed a class or any Java.**
 
+---
+
 ## More about types and classes
 
 You can now choose any element on your board. Let's go back to the Java that your selectors match. You'll find out where
@@ -1266,6 +1286,8 @@ CSS decorates it. These are the methods you can use to change or check a class:
 
 Your quest board is finished, and it shows players which quests they've accepted!
 
+---
+
 ## What a selector can't choose
 
 - **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
@@ -1277,6 +1299,8 @@ Your quest board is finished, and it shows players which quests they've accepted
   `Dropping the rule for '[disabled]': attribute selectors aren't supported. Use a class or ':state()'`. Use a class,
   as `QuestBoard` does with `new`. [Use states to style elements when they're hovered, pressed or
   disabled](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
+
+---
 
 ## Try it yourself
 
@@ -1325,6 +1349,8 @@ lines.
 Before you use the quest board for anything else, delete these three rules. Then it'll match the finished files below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -1548,6 +1574,8 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## Every way to combine selectors
 
 You don't have to read this section now. It's here for when you need to look up a combination. The examples choose
@@ -1719,6 +1747,8 @@ Other guides and tools may use these names:
 | selectors with commas between them | **selector list** |
 | a state, such as `:hover`, and everything in [Choose by order, and with brackets](#choose-by-order-and-with-brackets) | **pseudo-class**. `:first-child` and the others that count are **tree-structural pseudo-classes**, `:not()`, `:is()` and `:where()` are **logical combinations**, and `:has()` is the **relational pseudo-class** |
 | `::part()` | **pseudo-element** |
+
+---
 
 ## The cheat sheet
 
@@ -2374,12 +2404,16 @@ mymod|quest-panel { outline: 2px solid red; }
 
 </details>
 
+---
+
 ## You can now
 
 - match a type, class or id in your Java with its selector in CSS, and find any element's type
 - combine selectors to describe one element, choose elements by what they're inside, or use one rule for several
 - choose elements by their order, by what comes before them, by what they don't have and by what's inside them
 - read any selector from right to left, test exactly what it chooses, and change an element's classes in Java
+
+---
 
 ## Next
 

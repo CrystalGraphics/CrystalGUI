@@ -18,6 +18,8 @@ In CSS, a property called **`background`** sets the colour and the gradients. Yo
 **`linear-gradient(...)`** goes in a straight line, such as from the top to the bottom. **`radial-gradient(...)`**
 spreads out from a point, like the light around a torch.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -25,6 +27,8 @@ spreads out from a point, like the light around a torch.
   pages need.
 - **The basics of CSS.** You'll use classes and hex colours, including see-through ones. If any of those are new,
   [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+
+---
 
 ## The whole example
 
@@ -141,6 +145,8 @@ and the grass still fill it. The sun stays the same size, but moves to the right
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### The first gradient is in front
@@ -197,6 +203,8 @@ both kinds of gradient.
 `background` always sets all the gradients **and** the colour. If another rule for this page, such as `.sky:hover`, has
 its own `background`, it replaces the whole scene. To change only the colour, use
 [`background-color`](../reference/backgrounds-and-images.md#background-color).
+
+---
 
 ## Variations
 
@@ -330,6 +338,8 @@ the text is easy to read. Towards the bottom, it gets more see-through, so playe
 > [!WARNING]
 > **Leave out the colour at the end of `background`.** A solid colour, such as `#a9d8ff`, would hide the glass
 > completely, even though the gradient in front of it is see-through.
+
+---
 
 ## Related guides
 
