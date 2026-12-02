@@ -123,7 +123,7 @@ public class SelectorParserTest {
         refused("[hidden]", "attribute selectors");
         refused(".a[rarity=\"epic\"]", ":state()");
         refused("&.a", "'&'");
-        refused("ns|text", "'|'");
+        refused("|text", "'|' isn't expected there");
         refused(":nth-col(2)", ":nth-col()");
         refused(":locked", ":state(locked)");
         refused("text::before", "::highlight");
@@ -395,6 +395,18 @@ public class SelectorParserTest {
         refused("numbercontrol:in-range", "never out of range");
         refused("numbercontrol:out-of-range", "never out of range");
         refused("textfield:wolf", "':state(wolf)'");
+    }
+
+    /** {@code mymod|gauge} is the type mymod:gauge, a mod's own element. */
+    @Test
+    public void aNamespacedTypeIsItsQualifiedName() {
+        SimpleSelector type = Selector.parse("mymod|gauge.big").compounds().get(0).simple().get(0);
+        assertEquals(SimpleSelector.Kind.TYPE, type.kind());
+        assertEquals("mymod:gauge", type.name());
+        assertEquals(1, Specificity.types(Selector.parse("mymod|gauge").specificity()));
+        refused("*|gauge", "'*|' isn't supported");
+        refused("mymod|", "'|' needs a type straight after it");
+        refused("mymod|.big", "'|' needs a type straight after it");
     }
 
     private static void refused(String text, String saying) {

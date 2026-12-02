@@ -211,8 +211,16 @@ final class SelectorParser {
         SimpleSelector type = isDelimiter(at, '*') ? SimpleSelector.named(SimpleSelector.Kind.UNIVERSAL, "*")
                 : SimpleSelector.named(SimpleSelector.Kind.TYPE, name(at));
         at++;
-        if (isDelimiter(at, '|')) throw wrong("'|' isn't supported");
-        return type;
+        if (!isDelimiter(at, '|')) return type;
+        // A namespace: `mymod|gauge` is the type mymod:gauge, a mod's own element. There's no @namespace to declare it
+        if (type.kind() == SimpleSelector.Kind.UNIVERSAL) {
+            throw wrong("'*|' isn't supported: name the namespace, as in 'mymod|gauge'");
+        }
+        at++;
+        if (at >= types.size() || types.get(at) != CssToken.IDENT) throw wrong("'|' needs a type straight after it");
+        String local = name(at);
+        at++;
+        return SimpleSelector.named(SimpleSelector.Kind.TYPE, type.name() + ":" + local);
     }
 
     // ── Simple selectors ────────────────────────────────────────────────────────────────────────
