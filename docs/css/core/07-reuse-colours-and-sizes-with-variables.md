@@ -917,7 +917,7 @@ checkbox:checked:hover {
     color: #d0ffd0;
 }
 
-.hide-accepted .panel.accepted {
+.board:has(checkbox:checked) .panel.accepted {
     display: none;
 }
 
@@ -981,7 +981,6 @@ public final class QuestBoard extends UIElement {
         name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
 
         Checkbox hide = new Checkbox("Hide accepted quests");
-        hide.onCheckedChanged.connect(checked -> toggleClass("hide-accepted", checked));
 
         UIElement options = new UIElement();
         options.addClass("options");

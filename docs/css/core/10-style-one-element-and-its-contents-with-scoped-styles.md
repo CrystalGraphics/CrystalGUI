@@ -43,7 +43,7 @@ your board will stay the same.
 **Get ready to:**
 
 - make an element that comes with its own stylesheet
-- keep that stylesheet's rules from changing other elements
+- keep that stylesheet's rules from changing other elements, or write a scope in CSS with `@scope`
 - work out which rule wins when a scoped stylesheet disagrees with another one
 - keep your other rules from changing the tip
 
@@ -130,20 +130,19 @@ board to check what that title is inside. That's allowed, even though the board 
 - **Ordinary rules still can't look inside a shadow tree.** To change a part of an element in the scope, such as the
   word on a button, use `::part()` as usual.
 
-### What about @scope?
+### Or write the scope in the CSS
 
-You might see `@scope` in other guides, because CSS uses it to write a scope in the stylesheet itself. **At the moment,
-CrystalGUI can't use `@scope`.** If you write it, CrystalGUI skips all the rules inside it, so they don't change
-anything. The game's log has a message with `Skipping '@scope' and everything inside it` in it. Choose the scope in Java
-instead.
+You can also write a scope in the stylesheet itself, with `@scope`. That suits rules that live in a stylesheet with no
+scope, such as `quests.css`. Step 6 shows how.
 
 ## What you'll do
 
-The steps are in three sections. Each section ends with something that works, so you can stop there and come back later:
+The steps are in four sections. Each section ends with something that works, so you can stop there and come back later:
 
 1. [Give the tip its own styles](#give-the-tip-its-own-styles)
 2. [Work out which rule wins](#work-out-which-rule-wins)
 3. [Keep other rules out](#keep-other-rules-out)
+4. [Write a scope in the stylesheet](#write-a-scope-in-the-stylesheet)
 
 After the steps, you can look up [every kind of scope](#every-kind-of-scope). You'll also find out how to style [only
 one dropdown or scrollbar](#style-only-one-dropdown-or-scrollbar), and how to [share a scoped
@@ -460,6 +459,63 @@ Save both files. The rest of the board goes back to its usual colours, and the t
 Your tip now brings its own styles, and keeps them separate from the rest of your app. Nothing in `quests.css` can
 choose its text, and nothing in `tip.css` can change your quests!
 
+## Write a scope in the stylesheet
+
+The tip chose its scope in Java, because it brings its own stylesheet. But `quests.css` has several rules that only
+matter inside a quest's panel, such as `.panel .title` and `.panel > text`. Each one has to start with `.panel`. If you
+forgot it in one of them, that rule could change the whole board, as `.title` did at the start of this lesson.
+
+### 6. Scope rules with `@scope`
+
+**`@scope` writes the scope in the stylesheet itself.** The rules inside it only change elements inside the scope. Add
+this at the end of `quests.css`:
+
+```css
+@scope (.panel) {
+    :scope {
+        border-radius: 6px;
+    }
+
+    .amount {
+        font-weight: bold;
+    }
+}
+```
+
+**`@scope (.panel)` means *"Use these rules only inside each element with the class panel."*** The selector in the
+brackets chooses the scope, as `tip` did in Java. Each panel is a scope of its own, so the rules work in both. The rules
+go between `{` and `}`, as they would anywhere else.
+
+- **`.amount`** only chooses amounts inside a panel. It does what `.panel .amount` would, but you don't have to write
+  `.panel`.
+- **`:scope` chooses the panel itself.** An ordinary rule inside `@scope` can only choose elements **inside** the scope,
+  never the element that starts it. That's different from step 2, where `.tip` changed the tip. To change the panel, use
+  `:scope`.
+
+Save `quests.css`. You don't need to restart the game.
+
+**You should see:** both panels have round corners, and *10* and *5* are bold. Nothing else on the board changes.
+
+**If you don't:**
+
+- **Nothing changes:** look in the game's log for `Dropping the '@scope' around`. It means CrystalGUI couldn't read the
+  selector in the brackets after `@scope`, so it skipped every rule in the block. Check that it's `(.panel)`, with the
+  dot.
+- **The amounts are bold, but the corners aren't round:** check that the first rule says `:scope`, with a colon. A rule
+  for `.panel` inside the block would look for panels inside each panel, and there aren't any.
+
+**`to` stops the scope at another element.** Write it after the brackets, with a selector in brackets of its own. The
+scope then stops at any element that selector chooses, and leaves out that element and everything inside it. Here's
+what a rule for `text` would change in a few different scopes:
+
+| Scope | What `text { ... }` inside it changes |
+|---|---|
+| `@scope (.panel)` | all the text in both panels: the titles, the amounts and both *emeralds* |
+| `@scope (.panel) to (.reward)` | only the titles. The scope stops at each reward, so the amounts and *emeralds* aren't in it |
+| `@scope (.reward)` | the amounts and both *emeralds*, which are the text inside each reward |
+
+Your board now has round panels and bold amounts, and the rules that make them only reach inside the panels.
+
 ## Every kind of scope
 
 You don't have to read the rest of these sections now. They're here for when you need to look something up. In this
@@ -471,10 +527,28 @@ table, `sheet` and `styles` are the same as in step 1:
 | an element | `styles.addStylesheet(sheet, tip)` | `tip`, and everything anywhere inside it, except elements in shadow trees |
 | a shadow root | `styles.addStylesheet(sheet, shadow)` | everything in that shadow tree, but not the element it belongs to. If another shadow tree is inside it, the rules can't change elements in that one |
 | several elements or shadow roots | `styles.addStylesheet(sheet, group)`, where `group` is a `ScopeGroup` | all of its scopes. See [Share a scoped stylesheet](#share-a-scoped-stylesheet) |
+| `@scope` in the stylesheet | `@scope (.panel) { ... }` | everything inside each element that the selector in the brackets chooses, but not that element itself, except with `:scope`. With `to (...)`, it stops at the elements that selector chooses |
 
 - **To change a part, use `::part()`.** The element that has the part needs to be in the scope. In a stylesheet with
   the scope `tip`, `button::part(label)` changes the words on any buttons in the tip, but not on buttons outside it.
 - **If the scope is an element, its own rules can change it too.** Give it a class or an id, as step 1 does with `tip`.
+  In `@scope`, only `:scope` can change it.
+- **`:scope` chooses the element that starts the scope.** In `@scope`, that's the element the brackets chose. In a
+  stylesheet that Java gave an element, it's that element. In a stylesheet with no scope, it's the same as `:root`. In a
+  stylesheet whose scope is a shadow root, it doesn't choose anything.
+- **A rule inside `@scope` can start with `>`**, as in `> .title`, for the elements directly inside the scope's element.
+- **`@scope` can go inside another `@scope`.** Its brackets then choose an element inside the outer scope. If Java gave
+  the stylesheet a scope too, the rules only change elements that are in both.
+- **The scope that starts closest to an element wins, after points**, just as for scopes from Java. A theme's variables
+  never come from a rule in `@scope`, even one for `:root`.
+- **A line straight inside `@scope`, outside any rule, is skipped.** The log has a message with `it has no selector` in
+  it. Any other at-rule, such as `@media`, is skipped with everything inside it, and the log says `the only at-rule
+  that's supported is '@scope'`.
+- **`:host` chooses the element that a shadow tree belongs to,** from a stylesheet whose scope is that shadow root.
+  `:host(.open)` only chooses it while it also has the class `open`. Ordinary rules in that stylesheet can't choose it.
+- **`::slotted(...)` chooses the elements from the light tree that a slot shows.** In a stylesheet whose scope is a
+  shadow root, `::slotted(.title)` chooses each element with the class `title` that a slot in that tree shows. Its
+  brackets take one selector with no spaces, such as `.title` or `text.title`.
 - **Live reload works in scoped stylesheets too,** if you use `StyleSheetRegistry.of(...)` to find them.
 - **If you only want one element and everything inside it to use different theme colours, you don't need a scoped
   stylesheet.** Give that element a theme of its own, as in [the themes
@@ -644,9 +718,11 @@ Find what you see, then check what might be causing it:
 | What you see | What to check |
 |---|---|
 | **The stylesheet changes your whole app** | that the line with `addStylesheet(...)` has a scope in its brackets. Check that the stylesheet isn't in your app's `.sheet(...)` too |
-| **Rules don't change anything, and the game's log has a message with `Skipping '@scope' and everything inside it` in it** | whether those rules are inside `@scope`. At the moment, CrystalGUI can't use it. Take the rules out of `@scope`, and choose the scope in Java instead |
+| **Rules in `@scope` don't change anything, and the game's log has a message with `Dropping the '@scope' around` in it** | the selectors in the brackets after `@scope` and after `to`. If CrystalGUI can't read one, it skips the whole block. The message ends with the reason |
+| **A line in `@scope` doesn't work, and the log has a message with `it has no selector` in it** | whether the line is straight inside `@scope`, outside any rule. Put it in a rule. For the scope's own element, use `:scope { ... }` |
+| **A rule in `@scope` doesn't change the element that starts the scope** | the selector. An ordinary rule inside `@scope` can't choose that element, so use `:scope` |
 | **The stylesheet doesn't change anything** | the game's log, for `StyleSheetRegistry: no stylesheet found for '...'`. Then check that the elements you want to change are in the scope. If they're in a shadow tree, use that tree's shadow root as the scope |
-| **The stylesheet changes the contents of a shadow tree, but not the element it belongs to** | which element has the class. A shadow root's scope doesn't include the element that the shadow tree belongs to, so put the class on an element inside the shadow tree |
+| **The stylesheet changes the contents of a shadow tree, but not the element it belongs to** | which element has the class. A shadow root's scope doesn't include the element that the shadow tree belongs to. Use `:host` to choose that element, or put the class on an element inside the shadow tree |
 | **Another stylesheet's rule wins** | how many points each selector has. More points beat a closer scope. If their points are the same, the closest scope wins |
 | **The stylesheet's styles disappear when you remove a different element** | the line with `removeStylesheet(...)`. It needs the same scope as `addStylesheet(...)` |
 | **An element you added to a `ScopeGroup` doesn't change** | that `add(...)` runs before the element is on the screen |
@@ -707,8 +783,9 @@ Parts 1 and 2 don't change your files. To match the finished files below, delete
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson added `tip.css` and `Tip.java`, and
-changed one line in `QuestBoard.java`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. This lesson added `tip.css` and `Tip.java`,
+changed one line in `QuestBoard.java`, and added the `@scope` block at the end of `quests.css`. The other files are the
+same as in the last lesson.
 
 <details>
 <summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
@@ -888,7 +965,7 @@ checkbox:checked:hover {
     color: #d0ffd0;
 }
 
-.hide-accepted .panel.accepted {
+.board:has(checkbox:checked) .panel.accepted {
     display: none;
 }
 
@@ -964,6 +1041,16 @@ button:active::part(label) {
 
 .panel.new button::part(label) {
     border-bottom: 2px solid currentcolor;
+}
+
+@scope (.panel) {
+    :scope {
+        border-radius: 6px;
+    }
+
+    .amount {
+        font-weight: bold;
+    }
 }
 ```
 
@@ -1109,7 +1196,6 @@ public final class QuestBoard extends UIElement {
         name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
 
         Checkbox hide = new Checkbox("Hide accepted quests");
-        hide.onCheckedChanged.connect(checked -> toggleClass("hide-accepted", checked));
 
         UIElement options = new UIElement();
         options.addClass("options");
@@ -1303,7 +1389,7 @@ com.example.mymod.QuestBoardPlugin
 
 ## You can now
 
-- add a stylesheet that only changes one element and everything inside it
+- give a stylesheet a scope in Java, or write one in CSS with `@scope`, so it only changes one element and its contents
 - work out which rule wins: the one with the most points, then the closest scope, then the last one
 - use a shadow tree to keep other rules out of an element
 - style only one dropdown or scrollbar

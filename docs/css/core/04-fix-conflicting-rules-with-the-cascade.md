@@ -481,11 +481,12 @@ on the same element. **It asks these questions in order, and stops at the first 
 | | Question | What wins |
 |---|---|---|
 | **1** | Where does the style come from? | the one that's highest in the next table |
-| **2** | How many points does its selector have? | the one with the most |
-| **3** | Are the rules in [scoped styles](10-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
-| **4** | Are the rules in different stylesheets? | the one in the last stylesheet |
-| **5** | Are they different rules in the same stylesheet? | the one lower down in the file |
-| **6** | Are they different lines in the same rule? | the lower line |
+| **2** | Does one rule reach the element from another tree, with [`::part()`](09-style-element-parts-with-part.md), or with [`::slotted()` or `:host`](10-style-one-element-and-its-contents-with-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
+| **3** | How many points does its selector have? | the one with the most |
+| **4** | Are the rules in [scoped styles](10-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
+| **5** | Are the rules in different stylesheets? | the one in the last stylesheet |
+| **6** | Are they different rules in the same stylesheet? | the one lower down in the file |
+| **7** | Are they different lines in the same rule? | the lower line |
 
 For the first question, a style can come from any of these places. **Each one beats all the ones below it:**
 
@@ -505,6 +506,9 @@ For the first question, a style can come from any of these places. **Each one be
   inherits a value. Otherwise, it uses the property's default value. A fallback, which is a value you write after a
   comma, as in `var(--gold, #d9a93f)`, prevents this.
 
+**A style that Java sets counts as coming from the element's own tree,** for question 2. So when one of CrystalGUI's
+elements sets a style as important in its own Java, an app's `::part()` rule can't beat it, even with `!important`.
+
 **These styles are all set on the element itself.** If none of them sets a property, the element might **inherit** its
 value from its container instead. [The next lesson](05-pass-styles-down-with-inheritance.md) is all about that.
 
@@ -522,18 +526,29 @@ Use these examples to count the points in your own selectors:
 | `button:hover` | 1 type and 1 state | 11 |
 | `.panel text` and `.panel > text` | 1 class and 1 type. A space and `>` are both 0 | 11 |
 | `.panel.new` | 2 classes | 20 |
+| `.panel:not(.new)` | 2 classes. `:not()` counts what's in its brackets | 20 |
+| `.panel.new :where(.title, .amount)` | 2 classes. `:where()` always counts 0 | 20 |
 | `.panel:hover .title` | 2 classes and 1 state | 30 |
+| `.panel:has(.amount.new)` | 3 classes. `:has()` counts what's in its brackets | 30 |
 | `.panel.new > .reward text` | 3 classes and 1 type | 31 |
 | `#heading` | 1 id | 100 |
+| `:is(.title, #heading)` | 1 id. `:is()` counts the selector in its brackets with the most points | 100 |
 | `text#heading` | 1 type and 1 id | 101 |
 | `#quests .title` | 1 id and 1 class | 110 |
+| `#quests > :first-child` | 1 id and 1 class. `:first-child` counts like a class | 110 |
 
 - **Count each selector in a comma list separately.** In `#heading, .title`, the rule has 100 points when it chooses the
   heading, and 10 when it chooses a title.
 - **`::highlight()`** is worth 1, like a part. [Use ::highlight() to style some of the words in a
   text](../styling/style-some-words-with-highlight.md) explains what it does.
-- **The points are added together as one number.** Ten classes or states are worth 100, so they tie with one id, and
-  eleven beat it.
+- **`:first-child`, `:nth-child()` and the other selectors that count an element's order** are worth 10, like a class.
+  So are `:empty` and `:state()`. `:nth-child(2 of .new)` also adds the points of what comes after `of`.
+- **`:is()`, `:not()` and `:has()` count the selector in their brackets with the most points.** `:where()` counts 0, so
+  it never makes a rule harder to beat.
+- **An id beats any number of classes, and a class beats any number of types.** CrystalGUI keeps the ids, the classes
+  and the types as three separate counts. It compares the ids first, then the classes, then the types. So 100, 10 and
+  1 give the right answer while a selector has fewer than ten of each. Eleven classes add up to 110, but they still
+  lose to one id.
 
 ## When the wrong rule wins
 

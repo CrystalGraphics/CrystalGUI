@@ -844,9 +844,10 @@ append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
 | `button ::part(label)` | with a space, it looks for parts of elements **inside** the button, not the button's own parts | delete the space |
 | `checkbox:part(mark)` | `::part()` needs two colons. The log has a message with `Dropping the rule for` in it | add the second colon |
 | `checkbox::part()` | it needs a name. The log has a message with `Dropping the rule for` in it | put one name in the brackets |
-| `button::part(label) text` | nothing can come after a part except its states, so this doesn't choose anything | choose a part with its own name, if there is one |
+| `button::part(label) text` | after a part, a selector can only have its states, classes and ids, with no space, `>`, `+` or `~`. CrystalGUI skips it, and the log says `nothing can be chosen from a pseudo-element` | choose a part with its own name, if there is one |
+| `.panel > button::part(label):last-child` | a part's order in its tree is private, so nothing that counts the order can follow `::part()`, and neither can `:has()`. The log says `':last-child' can't follow '::part()'` | put the order on the element instead. `.panel > button:last-child::part(label)` chooses the word on a button that's last in its panel |
 | `.options::part(mark)` | the container doesn't have that part. The checkbox does | put the element before `::part()`, as in `.options checkbox::part(mark)` |
-| `dropdown::part(menu)::part(items)` | CrystalGUI only uses the first `::part()`, so it changes `menu` instead | see [Parts inside other parts](#parts-inside-other-parts) |
+| `dropdown::part(menu)::part(items)` | a selector can only have one `::part()`. CrystalGUI skips it, and the log says `it can only have one pseudo-element` | see [Parts inside other parts](#parts-inside-other-parts) |
 
 ## The parts of each element
 
@@ -988,8 +989,8 @@ like that, put it after the part:**
 | `Scroller` | `head`, `track`, `thumb`, `tail`, and a text editor's marks | `scroller::part(thumb):active` |
 
 - **Two of them can have other states.** A search field's `field` is a text box, so it has the same states as one, such
-  as `searchfield::part(field):focus`. A dropdown's `menu` has `:open` while the list is open, so you can use
-  `dropdown::part(menu):open`.
+  as `searchfield::part(field):focus`. A dropdown's `menu` has `:open` and `:popover-open` while the list is
+  open, so you can use `dropdown::part(menu):open`.
 - **Players can't point at the other parts on their own.** To change them when players point at their element or press
   it, put the state before `::part()`, as in step 7.
 
@@ -1388,7 +1389,7 @@ checkbox:checked:hover {
     color: #d0ffd0;
 }
 
-.hide-accepted .panel.accepted {
+.board:has(checkbox:checked) .panel.accepted {
     display: none;
 }
 
@@ -1585,7 +1586,6 @@ public final class QuestBoard extends UIElement {
         name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
 
         Checkbox hide = new Checkbox("Hide accepted quests");
-        hide.onCheckedChanged.connect(checked -> toggleClass("hide-accepted", checked));
 
         UIElement options = new UIElement();
         options.addClass("options");

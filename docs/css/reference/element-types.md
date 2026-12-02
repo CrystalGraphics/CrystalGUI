@@ -69,7 +69,7 @@ click the name of the Java class, such as `Slider`. The type is the word in quot
   `button, dropdown`.
 
 You can give your own Java class a `NAME` too. [Make your own kind of
-panel](../core/02-choose-elements-with-selectors.md#12-make-your-own-kind-of-panel) shows how, and when a class is
+panel](../core/02-choose-elements-with-selectors.md#18-make-your-own-kind-of-panel) shows how, and when a class is
 better.
 
 ## Elements you can use
