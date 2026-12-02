@@ -31,6 +31,10 @@ It says ***"Find every element with the class title, and make its text 16 pixels
 so do *Feed the wolves* and *Find the lost wolf*, because they have the class `title` too. **So how can you change only
 the tip's title?**
 
+Here's the board with that rule. The tip's title and both quests' titles are all `16px`:
+
+<!-- picture: no-scope -->
+
 You could write `.tip .title`. But the tip needs other rules too, and they'd all need `.tip` in front. If you forgot it
 in one of them, that rule could change the whole board.
 
@@ -39,6 +43,10 @@ titles inside the tip. The tip is their **scope**: the element they can change, 
 
 **In this lesson, you'll give the tip rules of its own, and keep them away from the rest of the board.** The tip will
 be dark blue, and the rest of the board will stay the same.
+
+Here's the board at the end of this lesson, with the tip at the bottom:
+
+<!-- picture: finished -->
 
 **Get ready to:**
 
@@ -95,6 +103,11 @@ Here's what the rule for `.title` does, with and without the scope:
 | on its own, with no scope | gets smaller | get smaller |
 | inside `@scope (.tip)` | **gets smaller** | **stay the same** |
 
+Here's the board with the same rule inside `@scope (.tip)`. Only the tip's title is `16px`, and the quests' titles are
+their usual size:
+
+<!-- picture: with-scope -->
+
 The rule is exactly the same both times. **Only the scope is different.**
 
 ### What's in the scope
@@ -119,6 +132,11 @@ board                  not in the scope
    ├─ title            in the scope
    └─ message          in the scope
 ```
+
+Here's the same thing on the board. The tip and its two pieces of text are outlined, and everything outside the scope is
+dimmed:
+
+<!-- picture: scope-map -->
 
 **A rule inside `@scope` is read from the tip, and looks inside it.** Here's what some rules would change inside
 `@scope (.tip)`:
@@ -233,7 +251,9 @@ your guesses, then restart the game and open **Wolf quest**.
 
 **You should see:** a dark blue tip at the bottom, with a small light blue *Tip* on the left, and *New quests arrive
 every morning.* in white beside it. The rest of the board has changed too. Both quests' titles are smaller and light
-blue, and their details have turned white. The next step fixes that.
+blue, and their details have turned white. The next step fixes that:
+
+<!-- picture: step-1 -->
 
 **If you don't:** if there's no blue tip, check that the last `append(...)` in the constructor has `tip` in it, and that
 `tip.addClass("tip")` is there. Then restart the game, because live reload doesn't work for Java.
@@ -274,7 +294,9 @@ would look for another tip inside the tip. `:scope` chooses the tip itself.
 **Will the tip still look the same? And what about the rest of the board?** Make your guesses, then save the file.
 
 **You should see:** the tip looks the same as before, because all three rules still change it. Everything else is back
-to normal. The quests' titles are gold and the size they were before, and the details are cream again.
+to normal. The quests' titles are gold and the size they were before, and the details are cream again:
+
+<!-- picture: step-2 -->
 
 **If you don't:**
 
@@ -321,7 +343,10 @@ Now two rules for `.title` disagree about `font-weight`. One is in the scope, an
 points. **Which one wins?** Think about which list the decorator would use in the bedroom. Make your guess, then save
 the file.
 
-**You should see:** *Tip* isn't bold any more. The quests' titles are still bold.
+**You should see:** *Tip* isn't bold any more. The quests' titles are still bold. Here's the tip up close, first
+before you add the line, then after:
+
+<!-- picture: step-3 -->
 
 **If you don't:** check that you added the line to the `.title` rule inside `@scope (.tip)`, not the one higher up.
 
@@ -351,7 +376,9 @@ closest scope. **Count the points for all three selectors. What colour will the 
 guesses, then save the file.
 
 **You should see:** both pieces of text in the tip turn bright red. So does every other piece of text on the board,
-except *Wolf quests*.
+except *Wolf quests*:
+
+<!-- picture: step-4 -->
 
 **If you don't:** check that the new rule is outside `@scope (.tip)`, after its last `}`, and that there's a space
 before `text`.
@@ -516,7 +543,9 @@ class tip, and leave out everything inside it. Find the text anywhere inside the
 **Will the tip turn red this time?** Make your guess, then save the file.
 
 **You should see:** every piece of text on the board turns bright red, except *Wolf quests*, **and the tip doesn't
-change**. Its title is still light blue, and its message is still white.
+change**. Its title is still light blue, and its message is still white:
+
+<!-- picture: step-6 -->
 
 **If you don't:** check for `to (.tip)` after `@scope (.board)`, with its own brackets. If nothing turns red, check
 `:scope text`.
@@ -740,7 +769,10 @@ menuitem:checked {
 ```
 
 These rules give the options your board's browns, cream and gold, and they don't change any other dropdown or menu in
-your app.
+your app. Here are two dropdowns, open. The first has `pet-options.css` as its scoped stylesheet, with *Wolf* chosen.
+The second doesn't, so its options have the built-in colours:
+
+<!-- picture: dropdown -->
 
 ### Style one scrollbar
 
@@ -759,7 +791,10 @@ scroller::part(thumb) {
 ```
 
 This only changes the scrollbars in `list`. **With `list` as the scope, this wouldn't work**, because the scrollbars are
-in its shadow tree, not its light tree.
+in its shadow tree, not its light tree. Here are two scrolling lists. The first is `list`, with a gold scrollbar. The
+second has the built-in scrollbar:
+
+<!-- picture: scrollbar -->
 
 ---
 
@@ -899,7 +934,9 @@ doesn't change.** The starter's `.title` has 10 points, and points come before s
 the board isn't, so no other text changes. You could add the line to the `text` rule instead.
 
 **You should see:** in part 3, *Tip* and *New quests arrive every morning.* are italic. No other text on the board
-changes.
+changes. Here are part 2's *Feed the wolves*, with light blue details and its gold title, then part 3's italic tip:
+
+<!-- picture: try-it-answer -->
 
 **If you don't:** check that the new line is in `tip.css`, between the curly brackets of the `.tip` rule.
 
