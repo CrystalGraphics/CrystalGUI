@@ -8,12 +8,16 @@ kind: lesson
 # Make and use themes, with global variables that work in every stylesheet
 
 Your quest board is brown and gold, but the window around it isn't. Look at the title bar above the board. It's dark,
-see-through glass, and its title is almost white, like every other window's. Nothing in `quests.css` can change that.
-Your stylesheet only changes the elements **inside** your app, and CrystalGUI puts the title bar around it.
+see-through glass, and its title is almost white, like every other window's. **No rule in `quests.css` can change it,
+not even one for `:root`.** In the last lesson, you saw that your app has its own root element, its `document`, with
+everything your app shows inside it. Your stylesheets only change the elements inside that `document`, and the title
+bar isn't one of them. It belongs to CrystalGUI's desktop, which has a root element of its own.
 
-The title bar's colours come from a **theme. A theme is a set of CSS variables, with values that are ready to use.**
-CrystalGUI uses them to colour its title bars, tooltips, menus, dialogs and buttons. Give your app a different theme,
-and all of those can change together.
+So the title bar's colours come from somewhere that isn't in any app's stylesheet: a **theme**. **A theme is a set of
+CSS variables, with values that are ready to use.** You choose one for your app, and CrystalGUI uses it for everything
+that belongs to your app, wherever it is: your page, your window's title bar, and the tooltips, menus and dialogs your
+app opens. CrystalGUI's own elements, such as buttons, use its variables too. Give your app a different theme, and all
+of those can change together.
 
 In this lesson, you'll make a theme called *Wolf den*, so your window matches your board. Then you'll make *Winter den*,
 which turns everything icy blue, and add a switch so players can choose between them.
@@ -39,20 +43,27 @@ button {
 ```
 
 You now know how to read it: *"Make the background button-bg. If that has no value, make it grey."* Where does
-`--button-bg` get its value? **From the theme.** CrystalGUI comes with two themes, called *Crystal Dark* and *Crystal
-Light*. Players have *Crystal Dark* unless they choose another one. This is how *Crystal Dark* sets one of its
-variables:
+`--button-bg` get its value? Your stylesheet doesn't set it. **It comes from the theme.**
+
+CrystalGUI comes with two themes, called *Crystal Dark* and *Crystal Light*. Players have *Crystal Dark* unless they
+choose another one. **Each theme is a file of CSS.** These lines from two of CrystalGUI's files decide a button's
+background in *Crystal Dark*:
 
 ```css
+/* base.css, which every theme starts from */
+theme {
+    --button-bg: var(--surface-raised);
+}
+
+/* crystal-dark.css, Crystal Dark's own file */
 theme {
     --surface-raised: #2B2B2B;
 }
 ```
 
-`theme` isn't a type of element, and this isn't an ordinary rule. **It's where a theme sets its variables.** *Surfaces*
-are backgrounds, and a *raised* one looks closer to players than what's behind it, like a button. In every theme,
-`--button-bg` is made from `--surface-raised`, unless the theme says otherwise. So each theme's value for
-`--surface-raised` also decides the colour of ordinary buttons:
+*Surfaces* are backgrounds, and a *raised* one looks closer to players than what's behind it, like a button.
+`--button-bg` is made from `--surface-raised`, as you made one variable from another in the last lesson. So each theme
+only has to set `--surface-raised`, and that decides the colour of ordinary buttons:
 
 | Theme | It sets | Ordinary buttons are |
 |---|---|---|
@@ -77,11 +88,39 @@ list can use the pots from the set too.
 When you make a theme, you don't have to fill every pot yourself. You can start from another theme, and only refill the
 ones you want to change.
 
+### Why a theme has a `theme` block
+
+`theme { ... }` is written like a rule, but `theme` isn't a type of element, so it doesn't choose any elements. **It's
+where a theme keeps its values.**
+
+Why doesn't a theme set them on `:root`, as you set yours? Because a rule for `:root` sets a variable on one root
+element, so it only reaches one app. A theme has to reach elements with different root elements. Your board is inside
+your app's `document`. Your window's title bar is part of an element called `window`, which is on CrystalGUI's desktop,
+and the desktop has a `document` of its own. CrystalGUI shows your app's `document` inside that window:
+
+```text
+the desktop's document              your app's document, which your :root rule chooses
+└─ window, with its title bar       └─ clientroot
+   (your app is shown in here)         └─ .board
+```
+
+**So a theme's values don't belong to any element.** Each app has a theme, and CSS looks there once it has looked at
+the elements. For an element in your app, CSS looks for a variable's value in this order:
+
+1. on the element that uses it
+2. on each element it's inside, up to the root element, where your `:root` rule sets your own variables
+3. in your app's theme
+4. in the fallback, if there is one
+
+Your window's frame uses your app's theme too, even though it's on the desktop, so the theme can colour its title bar.
+[Which value an element uses](#which-value-an-element-uses) has the whole order.
+
 ### Why they're called global variables
 
-Your own variables, such as `--quest-space`, are set on `:root` in your stylesheet. They only work in your app. A
-theme's variables work in **every app that uses that theme**, from any stylesheet. That's why they're called **global
-variables**. You use both kinds in the same way, with `var(...)`. What's different is where they come from:
+Your own variables, such as `--quest-space`, are set on your app's root element, so they only work in your app. A
+theme's variables work for **every element in that theme**, in any app and on CrystalGUI's desktop, because CSS looks in
+the theme for each of them. That's why they're called **global variables**. You use both kinds in the same way, with
+`var(...)`. What's different is where they come from:
 
 | | A variable on `:root` | A theme variable |
 |---|---|---|
@@ -92,15 +131,22 @@ variables**. You use both kinds in the same way, with `var(...)`. What's differe
 
 ### Which theme an element is in
 
-**Every element is in exactly one theme.** You choose a theme for your app in Java, with its unique name, such as
-`mymod:wolf-den`. An element can also have its own theme, which is used for everything inside it too:
+**Every element is in exactly one theme.** You choose your app's theme in Java, by its unique name, such as
+`mymod:wolf-den`. It goes in `QuestBoardApp.java`, where you describe your app with its title and stylesheet. You'll
+add it there in step 1. An element can also have a theme of its own, so that part of your page can look different, such
+as one panel in the snow. That theme is used for everything inside the element too:
 
 ```java
-.theme("mymod:wolf-den")                        // in QuestBoardApp: your whole app
-feedPanel.setTheme("mymod:winter-den");         // in QuestBoard: one panel, and everything inside it
+// In QuestBoardApp: your whole app, its windows, and what they open
+ApplicationKind.define("mymod:quest_board")
+        .theme("mymod:wolf-den")
+
+// In QuestBoard: one panel, and everything inside it
+feedPanel.setTheme("mymod:winter-den");
 ```
 
-As with inherited colours, **the closest one wins**:
+As with inherited colours, **the closest one wins**. This isn't a tree of elements, but of the places where a theme is
+chosen:
 
 ```text
 the player's theme                                   Crystal Dark, unless they choose another one
@@ -653,12 +699,12 @@ Why did only its background and border change? Compare how they get their colour
 | What | How it gets its colour | Where `var(...)` is worked out | What it looks like |
 |---|---|---|---|
 | its background | `background: var(--surface-raised);` | on the panel, in *Winter den* | blue |
-| its title | `--quest-highlight: var(--accent);` is set on `:root`, and the panel inherits it | **at the top**, in *Wolf den* | gold |
+| its title | `--quest-highlight: var(--accent);` is set on `:root`, and the panel inherits it | **on the root element**, in *Wolf den* | gold |
 
 You saw this in [the last lesson](07-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **a
-variable is worked out on the element that sets it.** `:root` sets `--quest-text` and `--quest-highlight` at the top,
-where the theme is *Wolf den*. The panel inherits the finished cream and gold, so changing its theme is too late to
-change them.
+variable is worked out on the element that sets it.** `:root` sets `--quest-text` and `--quest-highlight` on the root
+element, where the theme is *Wolf den*. The panel inherits the finished cream and gold, so changing its theme is too
+late to change them.
 
 The fix is the same too: set them on the element whose value you want to use. In `quests.css`, add `.panel` to the
 selector of the `:root` rule:
@@ -672,9 +718,9 @@ selector of the `:root` rule:
 }
 ```
 
-The comma means *and*, so this rule sets all three variables at the top, **and** on every panel. Now each panel works
-them out in its own theme. New and accepted quests keep their own colours, because `.panel.new` and `.panel.accepted`
-have more points than `.panel`. Save the file.
+The comma means *and*, so this rule sets all three variables on the root element, **and** on every panel. Now each panel
+works them out in its own theme. New and accepted quests keep their own colours, because `.panel.new` and
+`.panel.accepted` have more points than `.panel`. Save the file.
 
 **You should see:** the title in *Feed the wolves* turns light blue, and *10* and *emeralds* turn very pale blue. Its
 button is still gold, and *10* is still on dark green, because their rules don't use the theme. The rest of the board is
@@ -870,8 +916,8 @@ container around it. **It uses the first value it finds:**
    2. your Java, with `setVariable(...)`
    3. any other rule
    4. **a theme that's set on this element,** if it has the variable
-2. **On each element it's inside**, in the same order, from the closest up to the one at the top.
-3. **At the top**, it uses your app's `:root` rule, then your app's theme, then CrystalGUI's built-in values.
+2. **On each element it's inside**, in the same order, from the closest up to the root element.
+3. **On the root element**, it uses your app's `:root` rule, then your app's theme, then CrystalGUI's built-in values.
 4. **In the fallback**, if there is one.
 
 The player can also set their own values for a theme's variables. **They count as part of every theme**, so they work in
