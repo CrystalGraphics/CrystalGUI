@@ -18,126 +18,75 @@ ones that look right, because you don't have to restart the game to see each cha
 
 ## What you need
 
-- **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
-  You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
-  pages need.
-- **The basics of CSS.** You'll use types, classes, colours and sizes. If any of those are new, start with
-  [Introduction to CSS](../introduction/1-introduction-to-css.md).
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use types, classes, ids,
+  colours and sizes.
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md).** This page uses its stylesheet, and
+  adds a second one in [Use more than one stylesheet](#use-more-than-one-stylesheet).
 
 ---
 
 ## The whole example
 
-This makes a small *Welcome back* window, with a stylesheet that you can change while the window is open. **Do you
-already have an app that shows its pages with `.routes(...)`?** Use that app instead. You only need a CSS file and the
-`.sheet(...)` line. [How CrystalGUI finds the file](#how-crystalgui-finds-the-file) shows how to write that line for
-your own mod.
+The starter quest board already has a stylesheet. It takes two pieces: the CSS file, and one line of Java that connects
+it to the app.
 
-Put the styles in `src/main/resources/assets/mymod/ui/styles/welcome.css`:
+The CSS file is `src/main/resources/assets/wolfquest/ui/styles/quest.css`. Its first rules style the board and its
+heading:
 
 ```css
-.welcome-page {
+.board {
     padding: 24px;
-    gap: 10px;
+    gap: 12px;
+    background: #140f0a;
     color: #f4e9d8;
-    background: #2b2118;
 }
 
-.welcome-page .title {
-    color: gold;
-    font-size: 28px;
-}
-```
-
-Put the page in `src/main/java/com/example/mymod/WelcomePage.java`:
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.text.UIText;
-
-public final class WelcomePage extends UIElement {
-
-    public WelcomePage() {
-        addClass("welcome-page");        // CSS can find the page by this name
-
-        UIText title = new UIText("Welcome back");
-        title.addClass("title");
-
-        append(title, new UIText("Your wolves missed you."));
-    }
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
 }
 ```
 
-Put the app in `src/main/java/com/example/mymod/MyApp.java`:
+The line that connects it is in `src/main/java/com/example/wolfquest/WolfQuest.java`, where the app is set up:
 
 ```java
-package com.example.mymod;
-
-import com.crystalgui.application.ApplicationKind;
-
-public final class MyApp {
-
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:welcome_app")
-            .title("Welcome back")
-            .window(w -> w.size(420, 240))
-            .sheet("mymod:welcome")        // assets/mymod/ui/styles/welcome.css
-            .routes(r -> r.page("main", app -> new WelcomePage()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(560, 640))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
-
-    private MyApp() {
-    }
-}
 ```
 
-List the app in `src/main/java/com/example/mymod/MyPlugin.java`:
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.CrystalGuiPlugin;
-
-public final class MyPlugin implements CrystalGuiPlugin {
-
-    @Override
-    public void register(Registrar add) {
-        add.application(MyApp.APP);
-    }
-}
-```
-
-Add this line to `src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin`, so CrystalGUI can find
-`MyPlugin`. If your mod doesn't have that file yet, make it. If it does, keep the lines that are already in it:
-
-```text
-com.example.mymod.MyPlugin
-```
+`.sheet("wolfquest:quest")` tells CrystalGUI to use `quest.css` for this app. [How CrystalGUI finds the
+file](#how-crystalgui-finds-the-file) explains how that name leads to the file. **To add a stylesheet to your own
+app**, put your CSS file in your mod's `ui/styles` folder, and add a `.sheet(...)` line like this one.
 
 Now see it change:
 
 1. **Start the game from your project,** such as with `runClient` in Gradle, and open a world.
 2. Press **left Alt** to show CrystalGUI's desktop. On CrystalGUI's taskbar, press **Start**, the button with a *C* and
-   a gem on it. That opens the launcher, which lists the apps you can open. Choose **Welcome back**.
-3. Leave that window open. In `welcome.css`, change `gold` to `lightgreen`, then save the file.
+   a gem on it. That opens the launcher, which lists the apps you can open. Choose **Wolf quest**.
+3. Leave that window open. In `quest.css`, in the `#heading` rule, change `#ffd257` to `lightgreen`, then save the file.
 
-**You should see:** a dark brown window with a big gold title, and cream text below it. When you save the file, the
-title turns light green, and the game's log says `CrystalGUI hot reload: mymod:ui/styles/welcome.css`.
+**You should see:** the board, with *Wolf quests* in big gold letters at the top. When you save the file, *Wolf quests*
+turns light green, and the game's log says `CrystalGUI hot reload: wolfquest:ui/styles/quest.css`. Change it back to
+`#ffd257`, and save again.
 
 **If you don't:**
 
-- **There's no dark brown, and the title isn't gold:** look in the game's log for
-  `StyleSheetRegistry: no stylesheet found for 'mymod:welcome'`. If that message is there, check the CSS file's folders
-  and name, then close the window and open it again. If it isn't, check the spelling of the two classes in both
-  `WelcomePage.java` and `welcome.css`.
-- **The title stays gold after you save, and there's no `hot reload` message:** check that you changed `welcome.css` in
+- **The board has no dark brown background, and its text isn't gold:** look in the game's log for
+  `StyleSheetRegistry: no stylesheet found for 'wolfquest:quest'`. If that message is there, check the CSS file's
+  folders and name, then close the window and open it again. If it isn't, check that `QuestPage.java` is the starter's.
+- **The heading stays gold after you save, and there's no `hot reload` message:** check that you changed `quest.css` in
   `src/main/resources`, not a copy in a folder such as `build`. [How live reload works](#how-live-reload-works) has more
   to check.
-- **There's a `hot reload` message, but the title stays gold:** CrystalGUI has read the file, so check the line you
+- **There's a `hot reload` message, but the heading stays gold:** CrystalGUI has read the file, so check the line you
   changed. It needs a colon after `color`, and a semicolon at the end.
-- **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
-  to match the ones above exactly. Then restart the game.
+- **The app isn't in the launcher:** check the file in `META-INF/services`. It has to say
+  `com.example.wolfquest.WolfQuestPlugin`. Then restart the game.
 
 ---
 
@@ -145,36 +94,37 @@ title turns light green, and the game's log says `CrystalGUI hot reload: mymod:u
 
 ### How CrystalGUI finds the file
 
-`.sheet("mymod:welcome")` connects the stylesheet. It gives CrystalGUI the file's name in two parts, with a colon
+`.sheet("wolfquest:quest")` connects the stylesheet. It gives CrystalGUI the file's name in two parts, with a colon
 between them:
 
-- **`mymod`** is a folder inside `assets`. It's normally your mod's id.
-- **`welcome`** is the CSS file's name, without `.css`. CrystalGUI always looks in the `ui/styles` folder.
+- **`wolfquest`** is a folder inside `assets`. It's normally your mod's id.
+- **`quest`** is the CSS file's name, without `.css`. CrystalGUI always looks in the `ui/styles` folder.
 
 You can also put your stylesheets in folders of their own:
 
 | In your Java | The file, inside `src/main/resources` |
 |---|---|
-| `.sheet("mymod:welcome")` | `assets/mymod/ui/styles/welcome.css` |
-| `.sheet("mymod:shop/prices")` | `assets/mymod/ui/styles/shop/prices.css` |
+| `.sheet("wolfquest:quest")` | `assets/wolfquest/ui/styles/quest.css` |
+| `.sheet("wolfquest:shop/prices")` | `assets/wolfquest/ui/styles/shop/prices.css` |
 
 Use only lowercase letters, numbers, `_` and `-` in the names of your folders and CSS files. Some Minecraft versions
 can't find files with capital letters or spaces in their names.
 
-**Don't mix this up with the name in `define("mymod:welcome_app")`.** That's the app's unique name, and it doesn't
-choose a file. The two names do different jobs, so they don't have to match.
+**Don't mix this up with the name in `define("wolfquest:quest")`.** That's the app's unique name, and it doesn't choose
+a file. On the starter board the two names happen to be the same, but they do different jobs, so they don't have to
+match.
 
 ### What the stylesheet changes
 
-The stylesheet works on **every page in this app**, but not on other apps. `.welcome-page` chooses the page, because
-`WelcomePage.java` gives it that class. `.welcome-page .title` chooses every element with the class `title` inside the
-page. To find out more, see [Use selectors to choose which elements your CSS
+The stylesheet works on **every page in this app**, but not on other apps. `.board` chooses the page, because
+`QuestPage.java` gives it that class with `addClass("board")`. `#heading` chooses the heading, because `QuestPage.java`
+gives it that id with `setId("heading")`. To find out more, see [Use selectors to choose which elements your CSS
 changes](02-choose-elements-with-selectors.md).
 
 > [!WARNING]
-> Show your pages with `.routes(...)`, as in the example. At the moment, if you use `.content(...)` to show a page
-> that's a Java class, such as `WelcomePage`, CrystalGUI doesn't load the stylesheet from `.sheet(...)`. You can still
-> [add it in Java](#add-a-stylesheet-in-java).
+> Show your pages with `.routes(...)`, as `WolfQuest.java` does. At the moment, if you use `.content(...)` to show a
+> page that's a Java class, such as `QuestPage`, CrystalGUI doesn't load the stylesheet from `.sheet(...)`. You can
+> still [add it in Java](#add-a-stylesheet-in-java).
 
 ### How live reload works
 
@@ -204,12 +154,12 @@ Each variation starts from the example above.
 ### Use more than one stylesheet
 
 A big app is easier to change when its CSS is in several files. For example, the rules that every page uses could have a
-file of their own, called `shared.css`. Below, the rule for `text` works on every page. The rule for `.welcome-page` is
-only there to show what happens when two files disagree. Put both rules in
-`src/main/resources/assets/mymod/ui/styles/shared.css`:
+file of their own, called `shared.css`. Below, the rule for `text` works on every page. The rule for `.board` is only
+there to show what happens when two files disagree. Put both rules in
+`src/main/resources/assets/wolfquest/ui/styles/shared.css`:
 
 ```css
-.welcome-page {
+.board {
     background: darkgreen;
 }
 
@@ -218,24 +168,24 @@ text {
 }
 ```
 
-Now connect it too. In `src/main/java/com/example/mymod/MyApp.java`, add its name before `"mymod:welcome"`, with a comma
-between them. Then restart the game and open **Welcome back** again:
+Now connect it too. In `WolfQuest.java`, add its name before `"wolfquest:quest"`, with a comma between them. Then
+restart the game and open **Wolf quest** again:
 
 ```java
-            .sheet("mymod:shared", "mymod:welcome")
+            .sheet("wolfquest:shared", "wolfquest:quest")
 ```
 
-**You should see:** all the text is bold now, because of the rule for `text` in `shared.css`. But the background is
-still dark brown, not dark green.
+**You should see:** the text that `QuestPage.java` makes is all bold now, because of the rule for `text` in
+`shared.css`. You'll notice it most in the details under each title, and in *Come back tomorrow.* But the board's
+background is still dark brown, not dark green.
 
-**If you don't:** if the text isn't bold, look in the game's log for
-`StyleSheetRegistry: no stylesheet found for 'mymod:shared'`. If it's there, check that `shared.css` is in the same
-folder as `welcome.css`.
+**If you don't:** if the details aren't bold, look in the game's log for
+`StyleSheetRegistry: no stylesheet found for 'wolfquest:shared'`. If it's there, check that `shared.css` is in the same
+folder as `quest.css`.
 
-The background stays brown because both files have a rule for `.welcome-page`, and the rules disagree about
-`background`. **When two rules have the same selector, the one in the last stylesheet in the list wins.** Here, that's
-`welcome.css`. So put the styles that every page uses first, and the styles for one page after them. You can now delete
-the `.welcome-page` rule from `shared.css`.
+The background stays brown because both files have a rule for `.board`, and the rules disagree about `background`.
+**When two rules have the same selector, the one in the last stylesheet in the list wins.** Here, that's `quest.css`. So put the styles that every page uses first, and the styles for one page after them. You can now delete
+the `.board` rule from `shared.css`.
 
 When the selectors are different, the order doesn't always decide.
 [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains what else does.
@@ -250,10 +200,10 @@ To use the same rules in several apps, add the same stylesheet to each app.
 ### Add a stylesheet in Java
 
 A page can also add a stylesheet while it's on the screen, and remove it afterwards. You need this if you use
-`.content(...)` to show a page that's a Java class, such as `WelcomePage`. It's also useful when only one page needs a
+`.content(...)` to show a page that's a Java class, such as `QuestPage`. It's also useful when only one page needs a
 stylesheet.
 
-In `src/main/java/com/example/mymod/WelcomePage.java`, add these imports:
+In `src/main/java/com/example/wolfquest/QuestPage.java`, add these imports:
 
 ```java
 import com.crystalgui.style.StyleEngine;
@@ -265,14 +215,14 @@ Then add this to the end of the constructor, below `append(...)`:
 
 ```java
         whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:welcome");
+            StyleSheet sheet = StyleSheetRegistry.of("wolfquest:quest");
             StyleEngine styles = document().styles();
             styles.addStylesheet(sheet);                       // when the page opens
             return () -> styles.removeStylesheet(sheet);       // when it closes
         });
 ```
 
-Now remove the `.sheet(...)` line from `MyApp.java`, and restart the game. The window looks the same as before, and live
+Now remove the `.sheet(...)` line from `WolfQuest.java`, and restart the game. The window looks the same as before, and live
 reload still works.
 
 - **`whileConnected(...)`** runs the first part when the page joins the app's window. When the page leaves, it runs the
@@ -289,7 +239,7 @@ reload still works.
 ### Change a stylesheet with a resource pack
 
 Players and modpack makers can replace your stylesheet without changing your mod. In the resource pack, they put their
-own file at the same path, `assets/mymod/ui/styles/welcome.css`. Their file replaces your **whole** file, so it also
+own file at the same path, `assets/wolfquest/ui/styles/quest.css`. Their file replaces your **whole** file, so it also
 needs any of your rules that they want to keep.
 
 In a game that you start from your project, CrystalGUI uses the file in your project instead of the one in the resource
