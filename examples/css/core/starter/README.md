@@ -3,7 +3,7 @@
 This is the quest board that every page in [the core ideas of CSS](../../../../docs/css/core/) starts from.
 [Get the starter quest board](../../../../docs/css/core/00-get-the-starter-quest-board.md) shows what's in it.
 
-It grows the quest panel from [Introduction to CSS](../../../../docs/css/introduction/1-introduction-to-css.md) into a
+It grows the quest panel from [Introduction to CSS](../../../../docs/css/introduction/01-introduction-to-css.md) into a
 board with two quests, a progress bar, a text box and a checkbox. Its stylesheet only uses what the Introduction
 teaches. **Copy this folder fresh for each page**, because no page needs another page's changes.
 

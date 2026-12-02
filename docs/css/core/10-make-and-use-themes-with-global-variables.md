@@ -194,7 +194,7 @@ when a theme doesn't work](#when-a-theme-doesnt-work).
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use CSS variables and
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use CSS variables and
   `var(...)`, which [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md)
   explains.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.

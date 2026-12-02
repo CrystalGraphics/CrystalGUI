@@ -178,7 +178,7 @@ stylesheet](#share-a-scoped-stylesheet).
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.**
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **Your mod open in your editor.** You'll change `QuestPage.java` in `src/main/java/com/example/wolfquest/`, and
   `quest.css` in `src/main/resources/assets/wolfquest/ui/styles/`. You'll also make a new stylesheet and a new Java

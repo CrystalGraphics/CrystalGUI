@@ -29,7 +29,7 @@ Each one has a CSS property with the same name: **`opacity`** and **`transform`*
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **The basics of CSS.** You'll use classes, rows, `:hover` and transitions, and choose elements inside other elements.
-  If any of those are new, [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+  If any of those are new, [Introduction to CSS](../introduction/01-introduction-to-css.md) covers them.
 
 ---
 

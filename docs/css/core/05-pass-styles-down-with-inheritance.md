@@ -104,7 +104,7 @@ you need to look something up.
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.**
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. This lesson only changes CSS.
   Save after each change, unless a step tells you to wait.

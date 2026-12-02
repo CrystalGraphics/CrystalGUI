@@ -28,7 +28,7 @@ called **`overlay`**, **`mask`** and **`clip-path`**.
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **The basics of CSS.** You'll use classes, see-through hex colours and transitions, and choose elements inside other
-  elements. If any of those are new, [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+  elements. If any of those are new, [Introduction to CSS](../introduction/01-introduction-to-css.md) covers them.
 - **Icons and gradients.** The example uses one of each. [Add icons](icons.md) and [Add backgrounds and
   gradients](backgrounds-and-gradients.md) explain how they work.
 

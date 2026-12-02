@@ -1,0 +1,97 @@
+# The pictures in docs/css/introduction/02-put-the-quest-panel-on-the-screen.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/02-put-the-quest-panel-on-the-screen
+#
+# The map is of the finished panel, so it uses the last lesson's stylesheet.
+
+page = "docs/css/introduction/02-put-the-quest-panel-on-the-screen.md"
+images = "docs/css/img/introduction/02-put-the-quest-panel-on-the-screen"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[lesson]
+mod = "examples/css/introduction/02-put-the-quest-panel-on-the-screen"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+[[picture]]
+name = "panel-map"
+css_file = "examples/css/introduction/09-finish-the-quest-panel/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".panel"
+around = 18
+numbered = true
+outline = [
+    { element = ".panel", text = ".panel", note = "the quest panel", badge = [0, 0] },
+    { element = ".title", text = ".title", note = "text", badge = [1, 0.5] },
+    { element = ".details", text = ".details", note = "text", badge = [1, 0.5] },
+    { element = ".bottom", text = ".bottom", note = "holds the reward and the button", badge = [0.5, 1] },
+    { element = ".item", text = ".item", note = "the emerald", badge = [0, 0] },
+    { element = ".words", text = ".words", note = "an invisible container", badge = [1, 0.5], outset = 3 },
+    { element = ".reward-label", text = ".reward-label", note = "text", badge = [0.72, 0.5] },
+    { element = ".item-name", text = ".item-name", note = "text", badge = [0.72, 0.5] },
+    { element = "#accept", text = "#accept", note = "the button", badge = [1, 0] },
+]
+
+[[picture]]
+name = "start-menu"
+app = ""
+# At 2, the launcher covers the taskbar, and with it the button that opens it
+scale = 1.5
+do = [
+    ["click", "desktop .__start__"],
+    ["until", "desktop .__app-row__ @ Wolf quest"],
+    ["point", "desktop .__app-row__ @ Wolf quest"],
+]
+crop = [270, 70, 820, 783]
+around = 0
+
+[[picture]]
+name = "uitext"
+scale = 1
+stage = { class = "stage", children = [{ kind = "text", class = "example", text = "Feed the wolves" }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "button"
+scale = 1
+stage = { class = "stage", children = [{ kind = "button", class = "example", text = "Accept" }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "itemview"
+scale = 1
+stage = { class = "stage", children = [{ kind = "itemview", class = "example", state = { items = "minecraft:emerald 10" } }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.example { width: 48px; height: 48px; }
+"""
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "switch"
+scale = 1
+stage = { class = "stage", children = [{ kind = "switch", class = "example" }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "slider"
+scale = 1
+stage = { class = "stage", children = [{ kind = "slider", class = "example", state = { value = 0.5 } }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.example { width: 160px; }
+"""
+crop = ".example"
+around = 10

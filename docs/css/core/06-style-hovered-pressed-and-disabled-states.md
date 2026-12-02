@@ -130,7 +130,7 @@ can have a state](#give-your-own-element-a-state).
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** It uses `:hover` and `:active` on the
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** It uses `:hover` and `:active` on the
   button, and this lesson starts from there.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. **Put each new rule at the end of
@@ -229,7 +229,7 @@ below the one for `:hover`, so a disabled button never looks as if it can be pre
 
 When a panel lights up, its title could light up too. This time, the mouse is over one element, the panel, and a
 **different** element changes. You've seen a selector like that in [Bring the quest panel to
-life](../introduction/8-bring-the-quest-panel-to-life.md#5-point-at-one-element-change-another), and the starter's
+life](../introduction/08-bring-the-quest-panel-to-life.md#5-point-at-one-element-change-another), and the starter's
 `.bottom:hover .item` is one too:
 
 ```css
@@ -984,7 +984,7 @@ Find what you see, then check what might be causing it:
 | **An outline appears when players click a button** | the state's name. Use `:focus-visible` instead of `:focus` |
 | **A state on one element should change another, but doesn't** | which element is inside which. The element that changes has to be inside the one with the state. If it isn't, start from a container around both of them with `:has()`, as in step 8 |
 | **Your own element has the state, but keeps its old styles** | if you wrote your own `isChecked()` or similar, whether your Java runs `invalidateStyleMatch()` each time the answer changes. `setState(...)` does that for you |
-| **A change is smooth when the state starts, but not when it stops** | which rule has the `transition`. Put it in the rule without the state, as in [Make the change smooth](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) |
+| **A change is smooth when the state starts, but not when it stops** | which rule has the `transition`. Put it in the rule without the state, as in [Make the change smooth](../introduction/08-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) |
 
 ---
 

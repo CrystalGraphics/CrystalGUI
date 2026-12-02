@@ -183,9 +183,9 @@ class Lesson:
 class SeriesLesson(Lesson):
     """A lesson in a series. Its whole mod is in the repository, and its steps start from the last lesson's mod.
 
-        mod = "examples/css/introduction/4-choose-colours-and-sizes"
-        after = "examples/css/introduction/3-write-your-first-rules"     # the first lesson has none
-        answers = "examples/css/introduction/try-it-yourself/4-choose-colours-and-sizes"     # if its answer has CSS
+        mod = "examples/css/introduction/04-choose-colours-and-sizes"
+        after = "examples/css/introduction/03-write-your-first-rules"     # the first lesson has none
+        answers = "examples/css/introduction/try-it-yourself/04-choose-colours-and-sizes"     # if its answer has CSS
         sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
     Its steps have to add up to its mod's stylesheet, exactly. Its answers' stylesheets have to be exactly what the page's

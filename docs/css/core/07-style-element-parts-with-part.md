@@ -7,7 +7,7 @@ kind: lesson
 
 # Use ::part() to style the parts of an element, such as a slider's handle
 
-Here's how you'd make the small quest panel from [Introduction to CSS](../introduction/1-introduction-to-css.md):
+Here's how you'd make the small quest panel from [Introduction to CSS](../introduction/01-introduction-to-css.md):
 
 ```java
 UIText title = new UIText("Feed the wolves");        // a piece of text
@@ -428,7 +428,7 @@ other parts](#parts-inside-other-parts), and how to [give your own element parts
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use states, such as `:hover`
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use states, such as `:hover`
   and `:checked`, which [Lesson 6: Use states to style elements when they're hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains in full.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. **Put each new rule at the end of

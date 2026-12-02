@@ -1,0 +1,117 @@
+# The pictures in docs/css/introduction/08-bring-the-quest-panel-to-life.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/introduction/08-bring-the-quest-panel-to-life
+#   python tools/studio/studio.py prove css/introduction/08-bring-the-quest-panel-to-life     tests the page's words, with proof.py
+#
+# Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
+
+page = "docs/css/introduction/08-bring-the-quest-panel-to-life.md"
+images = "docs/css/img/introduction/08-bring-the-quest-panel-to-life"
+examples = ["wolfquest"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [120, 80, 480, 360]
+crop = "window"
+around = 28
+
+[lesson]
+mod = "examples/css/introduction/08-bring-the-quest-panel-to-life"
+after = "examples/css/introduction/07-make-your-rules-work-together"
+answers = "examples/css/introduction/try-it-yourself/08-bring-the-quest-panel-to-life"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+[[picture]]
+name = "button-not-hovered"
+step = 1
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "button-hovered"
+step = 1
+# Not over the word Accept, so the cursor doesn't cover it
+do = [["point", "#accept", 94, 24]]
+crop = ".bottom"
+around = 12
+
+# Step 19 has no transition. The other panel adds step 20's, with the 1s it asks readers to try. The mouse stays long
+# enough to see each change end, then goes back, so the clip ends where it starts
+[[picture]]
+name = "button-transition"
+step = 1
+on = "#accept"
+panel = [{ label = "Without a transition" }, { css = "transition: background 1s ease-out;" }]
+columns = 1
+crop = ".bottom"
+around = 12
+clip = { seconds = 4.8, fps = 30, start = [["point", ".bottom", 190, 44]], later = [
+    [0.5, ["glide", "#accept", 94, 24, 0.5]],
+    [2.6, ["glide", ".bottom", 190, 44, 0.5]],
+] }
+
+[[picture]]
+name = "button-pressed"
+step = 3
+do = [["press", "#accept", 94, 24]]
+crop = ".bottom"
+around = 12
+
+# As the step says to: an empty part of the window, then Tab
+[[picture]]
+name = "button-built-in-outline"
+step = 3
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "button-outline"
+step = 4
+do = [["click", "window", 20, 340], ["away"], ["key", "tab"]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "strip-not-hovered"
+step = 5
+crop = ".bottom"
+around = 12
+# Nothing changes until the mouse is over the strip, so it's the same as button-not-hovered
+may_match = true
+
+[[picture]]
+name = "strip-hovered"
+step = 5
+do = [["point", ".bottom", 190, 44]]
+crop = ".bottom"
+around = 12
+
+[[picture]]
+name = "switch-on"
+scale = 1
+stage = { class = "stage", children = [{ kind = "switch", class = "example", state = { checked = true } }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+[[picture]]
+name = "button-disabled"
+scale = 1
+stage = { class = "stage", children = [{ kind = "button", class = "example", text = "Accept", attrs = { enabled = false } }] }
+css = ".stage { width: 100%; height: 100%; align-items: center; justify-content: center; }"
+crop = ".example"
+around = 10
+
+# Try it yourself's answer. The mouse starts beside the panel, stays on it until the first change has ended,
+# then goes back, so the clip ends where it starts
+[[picture]]
+name = "answer-title"
+answer = true
+crop = ".panel"
+around = 36
+clip = { seconds = 3.2, fps = 30, start = [["point", "window", 462, 130]], later = [
+    [0.5, ["glide", ".panel", 360, 40, 0.4]],
+    [1.9, ["glide", "window", 462, 130, 0.4]],
+] }

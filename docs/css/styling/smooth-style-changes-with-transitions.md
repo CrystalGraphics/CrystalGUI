@@ -15,7 +15,7 @@ players will see it often, so they aren't waiting for it. For changes that playe
 error message, you may not want one at all.
 
 In CSS, you add one with a property called **`transition`**. [Bring the quest panel to
-life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) uses it to make a button's colour
+life](../introduction/08-bring-the-quest-panel-to-life.md#2-make-the-change-smooth) uses it to make a button's colour
 change smoothly, and this guide starts from there. You'll make several properties change at their own speeds, start some
 changes later than others, and make a menu close faster than it opens.
 
@@ -27,7 +27,7 @@ changes later than others, and make a menu close faster than it opens.
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **The basics of CSS.** You'll use classes, rows, states and a transition, and choose elements inside other elements.
-  If any of those are new, [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+  If any of those are new, [Introduction to CSS](../introduction/01-introduction-to-css.md) covers them.
 - **Icons.** The example uses three that come with CrystalGUI. [Add icons](icons.md) explains how they work.
 
 ---

@@ -9,7 +9,7 @@ kind: lesson
 
 <!-- remake: python tools/studio/studio.py take css/core/02-choose-elements-with-selectors -->
 
-[Introduction to CSS](../introduction/1-introduction-to-css.md) starts with a small panel that offers players a quest.
+[Introduction to CSS](../introduction/01-introduction-to-css.md) starts with a small panel that offers players a quest.
 Here's how you'd make one in Java:
 
 ```java
@@ -275,7 +275,7 @@ When you need to look something up later, go to the end of the lesson.
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use colours, sizes, borders and
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use colours, sizes, borders and
   rows.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game. Its page has a
   picture of the board as it starts.
