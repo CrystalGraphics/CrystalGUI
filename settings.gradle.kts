@@ -88,10 +88,20 @@ val harnessRequested = System.getProperty("crystalgui.harness") == "true"
 // The harness takes CrystalGUI as a library; harness-scenes holds CrystalGUI's own scenes, and puts itself on its run.
 if (!embedded || harnessRequested) include("gl-debug-harness", "harness-scenes")
 
-// The example mods, a project each (examples/<name>), compiled and tested here and in none of CrystalGUI's jars.
+// The example mods, a project each, compiled and tested here and in none of CrystalGUI's jars: examples/<name>, and
+// the readers' mods nested under examples/ (examples/css/core/starter is :examples:css:core:starter). A reader's mod
+// has a Forge build of its own, for the reader; this build ignores it, and compiles the mod as it does every example.
 if (!embedded || harnessRequested) {
-    file("examples").listFiles().orEmpty().filter { it.resolve("src/main").isDirectory }.sorted()
-        .forEach { include("examples:${it.name}") }
+    val examplesDir = file("examples")
+    // try-it-yourself holds only the files a lesson's answer changes, so none of it is a whole mod
+    val skipped = setOf("build", "src", "gradle", ".gradle", "run", "runs", "try-it-yourself")
+    fun modsUnder(dir: File): List<File> = dir.listFiles().orEmpty().filter { it.isDirectory && it.name !in skipped }
+        .sorted().flatMap { if (it.resolve("src/main").isDirectory) listOf(it) else modsUnder(it) }
+    for (mod in modsUnder(examplesDir)) {
+        val path = ":examples:" + mod.relativeTo(examplesDir).invariantSeparatorsPath.replace('/', ':')
+        include(path)
+        if (mod.parentFile != examplesDir) project(path).buildFileName = "crystalgui-example.gradle.kts"
+    }
 }
 
 // The tree-sitter syntax backend. Its jars are checked in under lib/tree-sitter/, so this is an ordinary

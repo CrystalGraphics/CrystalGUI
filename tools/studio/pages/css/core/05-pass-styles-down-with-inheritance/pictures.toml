@@ -1,12 +1,12 @@
 # The pictures in docs/css/core/05-pass-styles-down-with-inheritance.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/05-pass-styles-down-with-inheritance
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/wolfquestinherit, which has
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/starter, which has
 # the page's finished files. Step 5 quotes the built-in rule for buttons; it isn't the reader's, so it's removed.
 
 page = "docs/css/core/05-pass-styles-down-with-inheritance.md"
 images = "images/css/core/05-pass-styles-down-with-inheritance"
-examples = ["wolfquestinherit"]
+examples = ["css/core/starter"]
 scene = "default"
 
 [defaults]

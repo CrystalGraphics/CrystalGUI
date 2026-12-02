@@ -6,7 +6,7 @@
 
 page = "docs/css/introduction/04-choose-colours-and-sizes.md"
 images = "images/css/introduction/04-choose-colours-and-sizes"
-examples = ["wolfquest"]
+examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
 [defaults]

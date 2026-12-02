@@ -6,7 +6,7 @@
 
 page = "docs/css/introduction/07-make-your-rules-work-together.md"
 images = "images/css/introduction/07-make-your-rules-work-together"
-examples = ["wolfquest"]
+examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
 [defaults]

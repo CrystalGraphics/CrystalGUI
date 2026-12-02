@@ -2,12 +2,12 @@
 #   python tools/studio/studio.py take css/core/02-choose-elements-with-selectors
 #
 # The page starts from the starter board (examples/css/core/starter). `step = 4` is the starter's stylesheet with the
-# page's steps up to step 4 put in. The game runs examples/wolfquestselectors, which has the page's finished files.
+# page's steps up to step 4 put in. The game runs examples/css/core/02-choose-elements-with-selectors, which has the page's finished files.
 # The test rule's red lines are a panel's own `on`, so they never become part of a step's stylesheet.
 
 page = "docs/css/core/02-choose-elements-with-selectors.md"
 images = "images/css/core/02-choose-elements-with-selectors"
-examples = ["wolfquestselectors"]
+examples = ["css/core/02-choose-elements-with-selectors"]
 scene = "default"
 
 [defaults]

@@ -150,9 +150,9 @@ def claims(p):
     p.is_colour("stripes", ".card", "#22262d", "then there's a 4px gap", 6 / 140)
     p.same("nobody's paint", "none", "a paint() nobody has registered draws nothing, and the log says nothing")
     block = next(code for code in re.findall(r"```java\n(.*?)```", p.page.text, re.S) if "CgUiPainter.register(" in code)
-    example = p.studio.ROOT / "examples/stripes/src/main/java/com/example/stripes/StripesClient.java"
+    example = p.studio.ROOT / "examples/css/reference/backgrounds-and-images/stripes/src/main/java/com/example/stripes/StripesClient.java"
     p.ok(" ".join(block.split()) in " ".join(example.read_text(encoding="utf-8").split()),
-         "examples/stripes has the page's Java for paint()")
+         "examples/css/reference/backgrounds-and-images/stripes has the page's Java for paint()")
     sheet = re.search(r"```json\n(.*?)```", p.page.text, re.S).group(1)
     mine = (p.studio.ASSETS / "mymod/ui/sprites/theme.json").read_text(encoding="utf-8")
     p.ok(sheet.strip() == mine.strip(), "the sheet in the pictures is the page's")

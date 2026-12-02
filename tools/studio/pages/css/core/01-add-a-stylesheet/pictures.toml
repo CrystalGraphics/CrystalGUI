@@ -1,12 +1,12 @@
 # The pictures in docs/css/core/01-add-a-stylesheet.md.
 #   python tools/studio/studio.py take css/core/01-add-a-stylesheet
 #
-# The board is examples/wolfquestboard, which has exactly the starter's files (examples/css/core/starter). Every picture
+# The board is examples/css/core/starter, which has exactly the starter's files (examples/css/core/starter). Every picture
 # starts from the starter's stylesheet, and the page's changes are a panel's own CSS.
 
 page = "docs/css/core/01-add-a-stylesheet.md"
 images = "images/css/core/01-add-a-stylesheet"
-examples = ["wolfquestboard"]
+examples = ["css/core/starter"]
 scene = "default"
 
 [defaults]

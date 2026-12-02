@@ -78,7 +78,7 @@ Make `pages/<page>/pictures.toml`. Each `[[picture]]` becomes `<name>.webp` in t
 ```toml
 page = "docs/css/styling/frosted-glass.md"
 images = "images/css/styling/frosted-glass"   # beside examples/, in the same folders as the page
-examples = []                   # the mods in examples/ that it shows
+examples = []                   # the mods it shows, by their path under examples/, such as "css/core/starter"
 
 [[picture]]
 name = "rounded-panel"
@@ -264,8 +264,8 @@ With a `[guide]` section, the CSS comes from the page's whole example and its va
 [guide]
 whole = "The whole example"         # the heading its files are under
 sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
-example = "tips"                    # examples/tips has exactly those files
-variations = ["tipvariations"]      # the mods with the page's other Java
+example = "css/styling/frosted-glass/tips"      # examples/css/styling/frosted-glass/tips has exactly those files
+variations = ["css/styling/frosted-glass/tipvariations"]      # the mods with the page's other Java
 ```
 
 A variation's property replaces that property in the rule with the same selector, or goes at the end of that rule. New

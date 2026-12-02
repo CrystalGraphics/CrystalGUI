@@ -1,13 +1,13 @@
 # The pictures in docs/css/core/07-style-element-parts-with-part.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/07-style-element-parts-with-part
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/wolfquestparts, which has
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/07-style-element-parts-with-part, which has
 # the page's finished files: step 4's slider row, in a window 520 tall. Steps 1 to 3 are close-ups, so the row doesn't
 # show in them.
 
 page = "docs/css/core/07-style-element-parts-with-part.md"
 images = "images/css/core/07-style-element-parts-with-part"
-examples = ["wolfquestparts"]
+examples = ["css/core/07-style-element-parts-with-part"]
 scene = "default"
 
 [defaults]

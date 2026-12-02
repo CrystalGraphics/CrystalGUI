@@ -16,6 +16,8 @@ import re
 from pathlib import Path
 
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```[ \t]*$", re.S | re.M)
+# A reader's mod describes itself to Forge in these. No page shows them, and the build makes its own for a dev run.
+DESCRIPTORS = {"src/main/resources/META-INF/mods.toml", "src/main/resources/pack.mcmeta"}
 RULE = re.compile(r"^([^\s{}/][^{}]*?)\s*\{\n(.*?)^\}", re.S | re.M)
 
 
@@ -217,7 +219,8 @@ class SeriesLesson(Lesson):
                 out.append(f"{file} isn't the same as {what}:\n" + difference(text, read(file)))
 
         compare(self.mod / sheet, self.css(max(self.steps)), "what the steps add up to")
-        real = {p.relative_to(example).as_posix(): read(p) for p in (Path(example) / "src").rglob("*") if p.is_file()}
+        real = {p.relative_to(example).as_posix(): read(p) for p in (Path(example) / "src").rglob("*")
+                if p.is_file() and p.relative_to(example).as_posix() not in DESCRIPTORS}
         for path, text in real.items():
             if path != sheet or self.settings.get("last"):
                 compare(self.mod / path, text, f"in {example}")
@@ -259,12 +262,35 @@ class EpisodeLesson(Lesson):
         sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
 
     Its steps start from the starter's stylesheet, and have to add up to the finished one on the page. The example the game
-    runs has to have exactly the page's finished files.
+    runs is the starter plus the page's changes: each other finished file on the page exactly, and the starter's file
+    wherever the page shows none. A page that only changes CSS runs the starter itself, since its shots bring the CSS.
     """
 
     def __init__(self, page, settings, root):
         self.root = root
         super().__init__(page, settings)
+
+    def problems(self, example):
+        out, files, sheet = [], self.finished(), self.settings["sheet"]
+        if sheet not in files:
+            out.append(f"{sheet} isn't one of the page's finished files")
+        elif files[sheet] != self.css(max(self.steps)):
+            out.append(f"the steps don't add up to the finished {sheet}:\n" + difference(files[sheet], self.css(max(self.steps))))
+        starter, example = self.root / self.settings["starter"], Path(example)
+        theirs = {p.relative_to(starter).as_posix() for p in (starter / "src").rglob("*") if p.is_file()}
+        ours = {p.relative_to(example).as_posix() for p in (example / "src").rglob("*") if p.is_file()}
+        for path in sorted(theirs | ours | set(files)):
+            if path == sheet:
+                continue          # proven by the steps above; the shots bring it into the game
+            real = example / path
+            want, what = (files[path], "on the page") if path in files else (read(starter / path), "in the starter")
+            if not real.is_file():
+                out.append(f"{real} doesn't exist")
+            elif path not in files and path not in theirs:
+                out.append(f"{real} isn't on the page, or in the starter")
+            elif read(real) != want:
+                out.append(f"{real} isn't the same as {what}:\n" + difference(want, read(real)))
+        return out
 
     def beginning(self):
         sheet = read(self.root / self.settings["starter"] / self.settings["sheet"])
@@ -323,7 +349,7 @@ class Guide:
         out = []
         home = examples / self.settings["example"]
         real = {p.relative_to(home).as_posix(): p.read_text(encoding="utf-8").replace("\r\n", "\n")
-                for p in (home / "src").rglob("*") if p.is_file()}
+                for p in (home / "src").rglob("*") if p.is_file() and p.relative_to(home).as_posix() not in DESCRIPTORS}
         for path in sorted(set(self.files) | set(real)):
             if path not in real:
                 out.append(f"{home / path} doesn't exist")

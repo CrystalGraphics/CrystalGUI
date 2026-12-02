@@ -5,7 +5,7 @@
 
 page = "docs/css/introduction/01-introduction-to-css.md"
 images = "images/css/introduction/01-introduction-to-css"
-examples = ["wolfquest"]
+examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
 [defaults]

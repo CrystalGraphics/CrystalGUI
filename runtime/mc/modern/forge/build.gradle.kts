@@ -82,7 +82,8 @@ if (!stubMode && legacyForge == null && !usesUniminedMinecraft) {
     }
 }
 
-// The example mods on a dev run, the bank on 1.20.1's: -PcgExample=<name>,<name> is others, -PcgExample=none is none.
+// The example mods on a dev run, the bank on 1.20.1's: -PcgExample=<name>,<name> is others, by name or by path under
+// examples/ (css/core/starter); -PcgExample=none is none.
 // Both mods {} and crystalgraphics-run.gradle.kts read it. A build embedding CrystalGUI has no examples.
 val examples: List<String> = (providers.gradleProperty("cgExample").orNull
     ?: "bank".takeIf { property("mc.version") == "1.20.1" }).orEmpty().split(",").map { it.trim() }
@@ -134,9 +135,10 @@ legacyForge?.apply {
             }
         }
         for (example in examples) {
-            evaluationDependsOn(":examples:$example")
-            val sets = project(":examples:$example").extensions.getByType<SourceSetContainer>()
-            create(example) {
+            val mod = ":examples:" + example.replace('/', ':')      // a name, or a path such as css/core/starter
+            evaluationDependsOn(mod)
+            val sets = project(mod).extensions.getByType<SourceSetContainer>()
+            create(project(mod).extra["modId"] as String) {
                 sourceSet(sets["main"])
                 sourceSet(sets["forge"])
             }

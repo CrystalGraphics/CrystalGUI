@@ -6,7 +6,7 @@
 
 page = "docs/css/introduction/05-make-room-around-elements.md"
 images = "images/css/introduction/05-make-room-around-elements"
-examples = ["wolfquest"]
+examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
 [defaults]

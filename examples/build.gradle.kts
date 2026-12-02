@@ -7,7 +7,8 @@ import cgbuildlogic.requestJvm
 val crystalgraphics = rootProject.extra["crystalgraphicsVersion"]
 val joml = rootProject.properties["jomlVersion"]
 
-subprojects {
+// Only the mods: the folders between examples/ and a nested mod (examples/css, examples/css/core) are projects too.
+configure(subprojects.filter { it.file("src/main").isDirectory }) {
     apply(plugin = "java-library")
 
     extensions.configure<JavaPluginExtension> {
@@ -46,8 +47,19 @@ subprojects {
         systemProperty("crystalgui.download.remote", "false")
     }
 
-    // What makes it a mod of its own in a Forge dev run (-PcgExample=<name>): its mods.toml, and no @Mod class
-    val id = name
+    // A reader's mod (examples/css/...) names itself in its own mods.toml, which asks for released versions. A dev run
+    // uses the descriptor below instead, with the same id, and the mod's output stays out of the reader's folder.
+    val own = file("src/main/resources/META-INF/mods.toml")
+    val id = if (own.isFile) Regex("""modId\s*=\s*"([a-z][a-z0-9_]*)"""").find(own.readText())!!.groupValues[1] else name
+    extra["modId"] = id
+    if (parent != rootProject.project(":examples")) {
+        layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("examples" + path.removePrefix(":examples").replace(':', '/')))
+    }
+    if (own.isFile) {
+        extensions.getByType<SourceSetContainer>()["main"].resources.exclude("META-INF/mods.toml", "pack.mcmeta")
+    }
+
+    // What makes it a mod of its own in a Forge dev run (-PcgExample=<name or path>): its mods.toml, and no @Mod class
     val forgeMod = tasks.register("forgeMod") {
         val into = layout.buildDirectory.dir("forge")
         outputs.dir(into)
