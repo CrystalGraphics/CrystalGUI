@@ -8,9 +8,20 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public final class QuestPage extends UIElement {
 
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
     public QuestPage() {
@@ -19,34 +30,48 @@ public final class QuestPage extends UIElement {
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
+
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
+
+        UIElement quests = new UIElement();
+        quests.setId("quests");
         UIElement feedPanel = questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10);
         UIElement findPanel = questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5);
         findPanel.addClass("new");                                   // this whole quest is new
         feedPanel.querySelector(".item-name").addClass("new");       // this quest isn't new, but its reward is
-
-        UIElement quests = new UIElement();
-        quests.setId("quests");
         quests.append(feedPanel, findPanel);
 
-        progress.addClass("progress");
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
 
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
+
+        progress.addClass("progress");
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        TextField name = new TextField();
-        name.addClass("name");
-        name.setPlaceholder("Name your wolf");
-        name.setPlaceholderShownUnfocused(true);
-        name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
 
-        Checkbox hide = new Checkbox("Hide accepted quests");
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
 
-        UIElement options = new UIElement();
-        options.addClass("options");
-        options.append(name, hide);
-
-        append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+        append(heading, options, quests, status, note);
     }
 
     // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
@@ -84,8 +109,22 @@ public final class QuestPage extends UIElement {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
+    }
+
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }

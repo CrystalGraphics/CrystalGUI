@@ -54,7 +54,7 @@ a window with two quests, each in its own panel, and you'll make the new quest s
 player accepts a quest, its panel will turn green. Here's the board at the end of the lesson, after a player has
 accepted *Feed the wolves*:
 
-<img src="../img/core/02-choose-elements-with-selectors/finished.webp" alt="The Wolf quest window at the end of the lesson. Wolf quests and both titles are underlined, and the titles and details are italic. Feed the wolves has been accepted, so its panel is olive green, with a thick gold line down its left side and a gold Emeralds. Find the lost wolf has a sky blue border, and its Reward and Emeralds are sky blue. The progress bar is half full, and Come back tomorrow. is a sandy brown" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/finished.webp" alt="The Wolf quest window at the end of the lesson. Wolf quests and both titles are underlined, and the titles and details are italic. Feed the wolves has been accepted, so its panel is olive green, with a thick gold line down its left side and a gold Emeralds. Find the lost wolf has a sky blue border, and its Reward and Emeralds are sky blue. The count under the panels says 1 of 2, the progress bar is half full, and the note at the bottom is italic" width="636">
 
 **Get ready to:**
 
@@ -97,20 +97,20 @@ text {
 ```
 
 This is the rule you saw at the top of the page: ***"Find all the text, and make it gold."*** It chooses every piece of
-text that you make with `UIText`. On the starter board, that's ten pieces of text. Here they are with a red line around
-each one, so you can see exactly what `text` chooses:
+text that you make with `UIText`. On the starter board, that's twelve pieces of text. Here they are with a red line
+around each one, so you can see exactly what `text` chooses:
 
-<img src="../img/core/02-choose-elements-with-selectors/basic-type.webp" alt="The starter board with a red line around each of its ten pieces of text: Wolf quests, both titles, both details, both Reward, both Emeralds and Come back tomorrow. The words on the buttons, the checkbox's words and the text box's hint have no red line" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/basic-type.webp" alt="The starter board with a red line around each of its twelve pieces of text: Wolf quests, both titles, both details, both Reward, both Emeralds, Quests accepted, 0 of 2 and New quests arrive every morning. The words on the buttons, the checkbox's words and the text box's hint have no red line" width="636">
 
-Some words on the board have no red line: *Accept*, *Hide accepted quests* and *Name your wolf*. You wrote
+Some words on the board have no red line: *Accept*, *Hide accepted quests* and *Search quests*. You wrote
 them in Java, but not with `UIText`. `new Button("Accept")` hands the word to the button, and the button makes its own
 text from it, as one of its **parts**: the smaller elements that it's made from. The checkbox does the same with its
-words. The text box draws its hint, *Name your wolf*, itself, so the hint isn't an element at all. A rule for `text`
+words. The text box draws its hint, *Search quests*, itself, so the hint isn't an element at all. A rule for `text`
 only chooses the text you made. [Use ::part() to style the parts of an element, such as a slider's
 handle](07-style-element-parts-with-part.md) shows how to choose parts too.
 
-The rule turns the details and *Come back tomorrow.* gold. Some of the other text keeps its own colour, such as the green
-*Emeralds*, because the starter has a more specific rule for it. [Use the cascade to fix CSS rules that
+The rule turns the details gold. The other text keeps its own colour, such as the green *Emeralds*, because the starter
+has a more specific rule for it. [Use the cascade to fix CSS rules that
 disagree](04-fix-conflicting-rules-with-the-cascade.md) explains which rule wins.
 
 Other kinds of elements have their own types:
@@ -225,11 +225,12 @@ look for anything in particular, so **you don't need to add anything to your Jav
 ```
 
 This says ***"Find every element, and draw a red line along its edges."*** On the starter board, there's a red line
-around the board, the heading, both panels and everything inside them, the progress bar, the text box, the checkbox and
-*Come back tomorrow.* The word *Accept*, the checkbox's square and words, and the hint have no red line of their
-own, for the same reason as in the `text` section: they're parts, or not an element at all.
+around the board, the heading, the row of options with the text box and the checkbox, both panels and everything inside
+them, the status strip and everything inside it, and the note at the bottom. The word *Accept*, the checkbox's square
+and words, and the hint have no red line of their own, for the same reason as in the `text` section: they're parts, or
+not an element at all.
 
-<img src="../img/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, both panels, every piece of text, both emerald pictures, both buttons, the progress bar, the text box, the checkbox and Come back tomorrow. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, the row of options, the text box, the checkbox, both panels, every piece of text, both emerald pictures, both buttons, the status strip, its row and its progress bar. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
 
 You won't often want to change every element. But this rule will be very useful in step 1.
 
@@ -291,31 +292,37 @@ When you need to look something up later, go to the end of the lesson.
 This section is setup. *Find the lost wolf* is a new quest, and the reward for *Feed the wolves* has gone up. Selectors
 can't know that, so the Java has to say it, with a class called `new`. Several steps use it.
 
-In `QuestPage.java`, find these two lines in the constructor:
+In `QuestPage.java`, find where the constructor puts both quests' panels inside `quests`:
+
+```java
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+```
+
+To add a class to one panel, the Java needs a name for each one. Replace those two lines with these five:
 
 ```java
         UIElement feedPanel = questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10);
         UIElement findPanel = questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5);
-```
-
-Add two lines below them:
-
-```java
         findPanel.addClass("new");                                   // this whole quest is new
         feedPanel.querySelector(".item-name").addClass("new");       // this quest isn't new, but its reward is
+        quests.append(feedPanel, findPanel);
 ```
 
+- **The first two lines** make the same panels as before, and call them `feedPanel` and `findPanel`.
 - **`findPanel.addClass("new")`** gives the class to the whole *Find the lost wolf* panel.
 - **`feedPanel.querySelector(".item-name")`** finds the first element with the class `item-name` inside the *Feed the
   wolves* panel. That's the word *Emeralds*, beside its reward. `querySelector(...)` takes a selector, just like CSS, so
   everything you learn on this page works in it too. `.addClass("new")` then gives that word the class.
+- **`quests.append(feedPanel, findPanel)`** puts both panels inside `quests`, as the old line did.
 
 **The class `new` is now on two different kinds of element**: a whole panel, and one word. You'll see why that matters in
 step 2. Save the file, then restart the game and open **Wolf quest** again.
 
 **You should see:** the same board as before. That's right: nothing in `quest.css` uses the class `new` yet.
 
-**If you don't:** if the game won't start, check the two new lines, including the dot in `".item-name"`.
+**If you don't:** if the game won't start, check the five new lines, including the dot in `".item-name"` and the
+semicolon at the end of each one.
 
 This map shows every element on the board. The lines join each element to the one it's **directly inside**, which is
 above it and further to the left. For example, both panels are directly inside `#quests`, because
@@ -326,6 +333,9 @@ right are the words you see on the screen:
 ```text
 element .board
 ├─ text #heading                         Wolf quests
+├─ element .options
+│  ├─ textfield .search                  Search quests
+│  └─ checkbox                           Hide accepted quests
 ├─ element #quests
 │  ├─ element .panel
 │  │  ├─ text .title                     Feed the wolves
@@ -345,12 +355,13 @@ element .board
 │        │  ├─ text .reward-label        Reward
 │        │  └─ text .item-name           Emeralds
 │        └─ button .accept               Accept
-├─ element .bar
-│  └─ element .progress
-├─ element .options
-│  ├─ textfield .name                    Name your wolf
-│  └─ checkbox                           Hide accepted quests
-└─ text                                  Come back tomorrow.
+├─ element .status
+│  ├─ element .status-row
+│  │  ├─ text .status-label              Quests accepted
+│  │  └─ text .count                     0 of 2
+│  └─ element .bar
+│     └─ element .progress
+└─ text .note                            New quests arrive every morning.
 ```
 
 `itemview` is the type of the element that shows the emeralds, an `ItemView`. Here's the same map drawn on the board.
@@ -389,7 +400,7 @@ the word *Accept* itself, or the checkbox's square and words, because they're **
 CrystalGUI makes those for you, and an ordinary selector can't choose them. The hint has no line of its own either,
 because the text box draws it:
 
-<img src="../img/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, both panels, every piece of text, both emerald pictures, both buttons, the progress bar, the text box, the checkbox and Come back tomorrow. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, the row of options, the text box, the checkbox, both panels, every piece of text, both emerald pictures, both buttons, the status strip, its row and its progress bar. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
 
 **If you don't:** look in the game's log for `CrystalGUI hot reload: wolfquest:ui/styles/quest.css`. If it's there,
 compare your rule with the one above, and check that its selector is only `*`. If it isn't, check that you saved the
@@ -401,7 +412,7 @@ where the red lines will be:**
 
 | Selector | Where the red lines are |
 |---|---|
-| `text` | around all ten pieces of text. Some of their red lines are much wider than the words, as explained below |
+| `text` | around all twelve pieces of text. Some of their red lines are much wider than the words, as explained below |
 | `button` | around both **Accept** buttons |
 | `.panel` | around both panels |
 | `.title` | around both titles, right across their panels |
@@ -410,10 +421,11 @@ where the red lines will be:**
 
 Here are all six, each on its own copy of the board:
 
-<img src="../img/core/02-choose-elements-with-selectors/test-basic-selectors.webp" alt="Six copies of the board, each with the test rule's selector above it. text: red lines around all ten pieces of text. button: around both Accept buttons. .panel: around both panels. .title: around both titles, right across their panels. #quests: around one container holding both panels. #heading: around Wolf quests, right across the board" width="880">
+<img src="../img/core/02-choose-elements-with-selectors/test-basic-selectors.webp" alt="Six copies of the board, each with the test rule's selector above it. text: red lines around all twelve pieces of text. button: around both Accept buttons. .panel: around both panels. .title: around both titles, right across their panels. #quests: around one container holding both panels. #heading: around Wolf quests, right across the board" width="880">
 
-**A red line goes around the whole element, which can be wider than its words.** *Wolf quests*, *Come back tomorrow.*,
+**A red line goes around the whole element, which can be wider than its words.** *Wolf quests*, the note at the bottom,
 the titles and the details are elements in a column, so each one is as wide as the space inside its container.
+
 
 You've now seen all four basic selectors at work. Delete the test rule before you go on. You can put it back at the end
 of `quest.css` whenever you want to test a selector.
@@ -614,9 +626,9 @@ CSS.
 
 ### 5. Choose elements anywhere inside another element
 
-The text in the panels sits on a brown background, so let's give it a shadow, which makes it stand out. *Wolf quests*
-and *Come back tomorrow.* don't need one. `text` would choose all of them, but only the text we want to change is
-**inside a panel**:
+The text in the panels sits on a brown background, so let's give it a shadow, which makes it stand out. *Wolf quests*,
+the status strip's words and the note at the bottom don't need one. `text` would choose all of them, but only the text
+we want to change is **inside a panel**:
 
 ```css
 .panel text {
@@ -642,10 +654,10 @@ On the decorator's list, this would be *Paint every shelf in the kitchen*. That 
 cupboard.
 
 **You should see:** a thin black shadow below and to the right of all the text in both panels: the titles, the details,
-*Reward* and *Emeralds*. *Wolf quests* and *Come back tomorrow.* don't have one. The words on the **Accept** buttons
-don't change either:
+*Reward* and *Emeralds*. *Wolf quests*, *Quests accepted*, *0 of 2* and the note don't have one. The words on the
+**Accept** buttons don't change either:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-5.webp" alt="The board after step 5. All the text in both panels has a thin black shadow. Wolf quests and Come back tomorrow. don't" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/step-5.webp" alt="The board after step 5. All the text in both panels has a thin black shadow. Wolf quests, the status strip's words and the note don't" width="636">
 
 **If you don't:** check the space between `.panel` and `text`, and the dot before `panel`. Without the space,
 `.paneltext` is one class.
@@ -683,7 +695,9 @@ Here are both selectors side by side:
 |---|---|---|---|
 | the titles and the details | `panel.append(title, details, ...)` | **yes** | **yes** |
 | *Reward* and *Emeralds* | `words.append(rewardLabel, itemName)` | **yes** | no, because it's directly inside `.words` |
-| *Wolf quests* and *Come back tomorrow.* | `append(heading, ..., new UIText("Come back tomorrow."))` | no | no |
+| *Wolf quests* and the note | `append(heading, ..., note)` | no | no |
+| *Quests accepted* and *0 of 2* | `statusRow.append(statusLabel, count)` | no | no |
+
 
 **If you don't:** check for the `>`. Without it, the rule also makes *Reward* and *Emeralds* italic. The spaces around
 `>` don't matter, so `.panel>text` is the same.
@@ -902,10 +916,10 @@ Now change `:first-child` to `:last-child` and save. The red line moves to *Find
 **`:first-child` doesn't mean *"the first one this selector finds"*.** It asks each element whether it comes first in
 its own container. **Look at the map, and guess what this one chooses:** `.board text:first-child`.
 
-**You should see:** red lines around *Wolf quests*, both titles and both *Reward*s. Each of them is the first element
-directly inside its own container: the board, a panel or `words`:
+**You should see:** red lines around *Wolf quests*, both titles, both *Reward*s and *Quests accepted*. Each of them is
+the first element directly inside its own container: the board, a panel, `words` or the status strip's row:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-11-guess.webp" alt="The board with red lines around Wolf quests, both titles and both Reward" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/step-11-guess.webp" alt="The board with red lines around Wolf quests, both titles, both Reward and Quests accepted" width="636">
 
 ### 12. Choose an element by its number in the order
 
@@ -938,41 +952,41 @@ The brackets can also hold a pattern. Here are three, and
 | `3n + 1` | every third one, starting from the 1st: the 1st, 4th, 7th and so on | *Feed the wolves* |
 
 **To count only one type, use `:nth-of-type()` instead.** The board has five elements directly inside it: *Wolf
-quests*, `#quests`, the progress bar, `.options` and *Come back tomorrow.* Two of them are text. Try these two selectors,
-and compare them:
+quests*, `.options`, `#quests`, `.status` and the note. Two of them are text. Try these two selectors, and compare them:
 
 | Selector | It counts | Where the red lines are |
 |---|---|---|
-| `.board > text:nth-child(2)` | every element directly inside the board. It has to be the 2nd **and** be text | nowhere. The 2nd is `#quests`, which isn't text |
-| `.board > text:nth-of-type(2)` | only the text directly inside the board | around *Come back tomorrow.*, the 2nd piece of text |
+| `.board > text:nth-child(2)` | every element directly inside the board. It has to be the 2nd **and** be text | nowhere. The 2nd is `.options`, which isn't text |
+| `.board > text:nth-of-type(2)` | only the text directly inside the board | around the note, the 2nd piece of text |
 
 `:first-of-type` and `:last-of-type` count in the same way. **Delete the test rule** when you're done.
 
 ### 13. Choose an element by what comes before it
 
-*Come back tomorrow.* is the same cream as the details. Let's make it a softer colour, so it doesn't look like part of a
-quest. It doesn't have a class or an id, but it comes after *Wolf quests* in the board. Add this rule at the end of
-`quest.css`:
+The note at the bottom, *New quests arrive every morning.*, isn't about one quest, so let's make it italic, like a note
+in a book's margin. If you add more notes to the board later, they should look the same. Each would need the class
+`note` from its Java, but there's a way that doesn't need any: they all come after *Wolf quests* in the board. Add this
+rule at the end of `quest.css`:
 
 ```css
 #heading ~ text {
-    color: tan;
+    font-style: italic;
 }
 ```
 
 **`~` means *"anywhere after it, in the same container"*.** ***"Find every piece of text that comes anywhere after the
-element with the id heading, and is directly inside the same container. Make it tan."*** On the map, *Wolf quests* and
-*Come back tomorrow.* are both directly inside the board, with `#quests`, the progress bar and `.options` between them.
-In Java, they're all in the board's `append(heading, quests, bar, options, new UIText("Come back tomorrow."))`.
+element with the id heading, and is directly inside the same container. Make it italic."*** On the map, *Wolf quests*
+and the note are both directly inside the board, with `.options`, `#quests` and `.status` between them. In Java,
+they're all in the board's `append(heading, options, quests, status, note)`.
 
-**You should see:** *Come back tomorrow.* turns a light, sandy brown. *Wolf quests* stays gold, because it doesn't come
-after itself. The text in the panels doesn't change, because it isn't directly inside the board:
+**You should see:** the note turns italic. *Wolf quests* doesn't, because it doesn't come after itself. The text in the
+panels and in the status strip doesn't change either, because it isn't directly inside the board:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-13.webp" alt="The board after step 13. Come back tomorrow. is a sandy brown. Wolf quests is still gold" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/step-13.webp" alt="The board after step 13. New quests arrive every morning. is italic. Wolf quests isn't" width="636">
 
-Here's the bottom of the board up close, with *Come back tomorrow.* in its new colour:
+Here's the bottom of the board up close, with the note in italics:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-13-close.webp" alt="The bottom of the board up close, with Come back tomorrow. in sandy brown below the text box" width="880">
+<img src="../img/core/02-choose-elements-with-selectors/step-13-close.webp" alt="The bottom of the board up close, with New quests arrive every morning. in italics below the status strip" width="880">
 
 **If you don't:** check the `~`, and that `#heading` is spelled as it is in `heading.setId("heading")`.
 
@@ -982,8 +996,8 @@ Here's the bottom of the board up close, with *Come back tomorrow.* in its new c
 | Selector | In words | Where the red lines are |
 |---|---|---|
 | `.panel + .panel` | a panel that comes straight after another panel, in the same container | around *Find the lost wolf* |
-| `#heading + text` | text that comes straight after the heading | nowhere. `#quests` comes straight after the heading, not text |
-| `#heading + #quests` | the element with the id `quests`, straight after the heading | around `#quests` |
+| `#heading + text` | text that comes straight after the heading | nowhere. `.options` comes straight after the heading, not text |
+| `#heading + .options` | the element with the class `options`, straight after the heading | around the row of options |
 
 **Both `+` and `~` only look at elements directly inside the same container.** The title in each panel comes after the
 heading on the screen, but it's in a different container, so `#heading ~ .title` doesn't choose it. Delete the test
@@ -1084,7 +1098,8 @@ are. The difference is how specific the selector is, which decides which rule wi
 [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains it. **Delete the
 test rule.**
 
-Your board now has a soft brown *Come back tomorrow.*, and a gold line on the quest whose reward has gone up. **Neither
+Your board now has an italic note at the bottom, and a gold line on the quest whose reward has gone up. **Neither
+
 of them needed a class or any Java.**
 
 ---
@@ -1222,7 +1237,9 @@ The starter's Java already does the first half. Find these lines in `questPanel(
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
 ```
 
@@ -1231,7 +1248,8 @@ The starter's Java already does the first half. Find these lines in `questPanel(
 - **`panel.addClass("accepted")`** adds the class `accepted` to that button's panel. If the panel already has the class,
   nothing happens.
 
-The other lines disable the button and fill the progress bar. **So the class is already there, and only the CSS is
+The other lines disable the button, change the count, fill the progress bar, and hide the quest if *Hide accepted
+quests* is ticked. **So the class is already there, and only the CSS is
 missing.** Add this rule at the end of `quest.css`:
 
 ```css
@@ -1246,14 +1264,15 @@ adds or removes a class, CrystalGUI checks which rules now choose that element a
 need to do anything else. Save the file, then press **Accept** on *Find the lost wolf*.
 
 **You should see:** both panels are brown before you press anything. When you press **Accept**, that quest's panel
-turns dark olive green, and the progress bar fills up by half. The other panel doesn't change. *Find the lost wolf*
+turns dark olive green, the count says *1 of 2*, and the progress bar fills up by half. The other panel doesn't change. *Find the lost wolf*
 keeps its sky blue border, because its panel still has the class `new` too. Here's the board before you press anything:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-19-before.webp" alt="The board before any quest is accepted. Both panels are dark brown, and the progress bar is empty" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/step-19-before.webp" alt="The board before any quest is accepted. Both panels are dark brown, the count says 0 of 2, and the progress bar is empty" width="636">
 
 And here it is after you press **Accept** on *Find the lost wolf*:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-19-after.webp" alt="The board after pressing Accept on Find the lost wolf. Its panel is olive green and still has its sky blue border. Feed the wolves is still brown, and the progress bar is half full" width="636">
+<img src="../img/core/02-choose-elements-with-selectors/step-19-after.webp" alt="The board after pressing Accept on Find the lost wolf. Its panel is olive green and still has its sky blue border. Feed the wolves is still brown, the count says 1 of 2, and the progress bar is half full"
+ width="636">
 
 **If you don't:** check that CSS says `.panel.accepted`, with no space. If you've already pressed **Accept** before
 adding the rule, the panel turns green as soon as you save, because it already has the class.
@@ -1448,28 +1467,13 @@ If your board looks different, compare your files with these. They're the [start
     background: #5a4430;
 }
 
-.bar {
-    height: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 6px;
-    background: #1b140e;
-}
-
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 6px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
-}
-
 .options {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
 }
 
-.name {
+.search {
     flex-grow: 1;
 }
 
@@ -1479,6 +1483,51 @@ textfield {
     border-radius: 8px;
     background: #1b140e;
     color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
 }
 
 .panel.new {
@@ -1511,7 +1560,7 @@ text.new {
 }
 
 #heading ~ text {
-    color: tan;
+    font-style: italic;
 }
 
 .panel:has(.item-name.new) {
@@ -1539,9 +1588,20 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public final class QuestPage extends UIElement {
 
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
     public QuestPage() {
@@ -1550,34 +1610,48 @@ public final class QuestPage extends UIElement {
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
+
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
+
+        UIElement quests = new UIElement();
+        quests.setId("quests");
         UIElement feedPanel = questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10);
         UIElement findPanel = questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5);
         findPanel.addClass("new");                                   // this whole quest is new
         feedPanel.querySelector(".item-name").addClass("new");       // this quest isn't new, but its reward is
-
-        UIElement quests = new UIElement();
-        quests.setId("quests");
         quests.append(feedPanel, findPanel);
 
-        progress.addClass("progress");
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
 
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
+
+        progress.addClass("progress");
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        TextField name = new TextField();
-        name.addClass("name");
-        name.setPlaceholder("Name your wolf");
-        name.setPlaceholderShownUnfocused(true);
-        name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
 
-        Checkbox hide = new Checkbox("Hide accepted quests");
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
 
-        UIElement options = new UIElement();
-        options.addClass("options");
-        options.append(name, hide);
-
-        append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+        append(heading, options, quests, status, note);
     }
 
     // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
@@ -1615,9 +1689,23 @@ public final class QuestPage extends UIElement {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
+    }
+
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -1654,7 +1742,7 @@ public final class WolfQuest {
 
     public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
             .title("Wolf quest")
-            .window(w -> w.size(800, 440))
+            .window(w -> w.size(800, 480))
             .sheet("wolfquest:quest")        // this connects your CSS file
             .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
@@ -1712,8 +1800,8 @@ In the Java here, `title` and `itemName` are both pieces of text:
 | nothing | they all describe the **same element**. [Step 4](#4-combine-a-type-a-class-and-an-id) lists every combination | `.panel.new` | `panel.addClass("panel")` and `findPanel.addClass("new")`. It chooses the *Find the lost wolf* panel |
 | a space | the second one has to be **anywhere inside** the first, which includes directly inside it | `.panel text` | `panel.append(title, details, bottom)`, `bottom.append(item, words, accept)` and `words.append(rewardLabel, itemName)`. It chooses `title` **and** `itemName` |
 | `>` | the second one has to be **directly inside** the first | `.panel > text` | the same Java. It chooses `title`, but **not** `itemName` |
-| `+` | the second one comes **straight after** the first, directly inside the same container | `#heading + #quests` | `append(heading, quests, ...)` in `QuestPage`. It chooses `quests` |
-| `~` | the second one comes **anywhere after** the first, directly inside the same container | `#heading ~ text` | `append(heading, quests, bar, options, new UIText("Come back tomorrow."))`. It chooses *Come back tomorrow.* |
+| `+` | the second one comes **straight after** the first, directly inside the same container | `#heading + .options` | `append(heading, options, ...)` in `QuestPage`. It chooses `options` |
+| `~` | the second one comes **anywhere after** the first, directly inside the same container | `#heading ~ text` | `append(heading, options, quests, status, note)`. It chooses `note` |
 | a comma | the rule is for the first one, **and also** the second | `#heading, .title` | `heading.setId("heading")` and `title.addClass("title")`. It chooses both |
 
 For a space or `>`, `panel` needs the class `panel` too, from `panel.addClass("panel")`.
@@ -1721,7 +1809,7 @@ For a space or `>`, `panel` needs the class `panel` too, from `panel.addClass("p
 
 Here are the examples for a space, `>`, `+` and `~`, each in the test rule on the finished board:
 
-<img src="../img/core/02-choose-elements-with-selectors/between-selectors.webp" alt="Four copies of the finished board, each with a selector above it. .panel text: red lines around all the text in both panels. .panel &gt; text: around the titles and details only. #heading + #quests: around the container that holds both panels. #heading ~ text: around Come back tomorrow." width="880">
+<img src="../img/core/02-choose-elements-with-selectors/between-selectors.webp" alt="Four copies of the finished board, each with a selector above it. .panel text: red lines around all the text in both panels. .panel &gt; text: around the titles and details only. #heading + .options: around the row of options. #heading ~ text: around New quests arrive every morning." width="880">
 
 ### Every pair with a space or `>`
 
@@ -1732,7 +1820,7 @@ of element inside it:
 
 | Container | Element inside it | Selector | It chooses |
 |---|---|---|---|
-| type | type | `element text` | all ten pieces of text |
+| type | type | `element text` | all twelve pieces of text |
 | type | class | `element .item-name` | both *Emeralds* |
 | type | id | `element #heading` | *Wolf quests* |
 | type | `*` | `element *` | every element inside the board |
@@ -1744,7 +1832,7 @@ of element inside it:
 | id | class | `#quests .item-name` | both *Emeralds* |
 | id | id | `#quests #heading` | nothing. The heading isn't inside `#quests` |
 | id | `*` | `#quests *` | both panels, and everything inside them |
-| `*` | type | `* text` | all ten pieces of text |
+| `*` | type | `* text` | all twelve pieces of text |
 | `*` | class | `* .item-name` | both *Emeralds* |
 | `*` | id | `* #heading` | *Wolf quests* |
 | `*` | `*` | `* *` | every element that's inside another one |
@@ -1753,7 +1841,7 @@ of element inside it:
 
 | Container | Element inside it | Selector | It chooses |
 |---|---|---|---|
-| type | type | `element > text` | all ten pieces of text. Each one is directly inside the board, a panel or `.words`, which are all `element`s |
+| type | type | `element > text` | all twelve pieces of text. Each one is directly inside the board, a panel, `.words` or `.status-row`, which are all `element`s |
 | type | class | `element > .item-name` | both *Emeralds* |
 | type | id | `element > #heading` | *Wolf quests* |
 | type | `*` | `element > *` | every element inside the board |
@@ -1765,7 +1853,7 @@ of element inside it:
 | id | class | `#quests > .item-name` | nothing. Each *Emeralds* is directly inside `.words` |
 | id | id | `#quests > #heading` | nothing. The heading isn't inside `#quests` |
 | id | `*` | `#quests > *` | both panels |
-| `*` | type | `* > text` | all ten pieces of text |
+| `*` | type | `* > text` | all twelve pieces of text |
 | `*` | class | `* > .item-name` | both *Emeralds* |
 | `*` | id | `* > #heading` | *Wolf quests* |
 | `*` | `*` | `* > *` | every element that's inside another one |
@@ -1773,19 +1861,19 @@ of element inside it:
 ### Every pair with `+` or `~`
 
 The same kinds of selectors go on either side of `+` and `~`. Both only look at elements directly inside the same
-container: the board's five, the two panels in `#quests`, what's in each panel, what's in each bottom row and each
-`.words`, the progress bar's one, and the two in `.options`:
+container: the board's five, the two in `.options`, the two panels in `#quests`, what's in each panel, what's in each
+bottom row and each `.words`, the two in `.status` and the two in `.status-row`, and the progress bar's one:
 
 | Before | After | Selector | It chooses |
 |---|---|---|---|
-| id | id | `#heading + #quests` | `#quests` |
-| id | type | `#heading + text` | nothing. `#quests` comes straight after the heading |
-| id | type | `#heading ~ text` | *Come back tomorrow.* |
+| id | class | `#heading + .options` | `.options` |
+| id | type | `#heading + text` | nothing. `.options` comes straight after the heading |
+| id | type | `#heading ~ text` | the note, *New quests arrive every morning.* |
 | class | class | `.panel + .panel` | *Find the lost wolf* |
 | class | class | `.panel ~ .new` | *Find the lost wolf* |
-| id | `*` | `#heading ~ *` | `#quests`, the progress bar, `.options` and *Come back tomorrow.* |
-| type | type | `text + element` | `#quests`, and both `.bottom` rows, which come straight after the details |
-| `*` | type | `* + text` | *Come back tomorrow.*, both details and both *Emeralds*. Each comes straight after another element |
+| id | `*` | `#heading ~ *` | `.options`, `#quests`, `.status` and the note |
+| type | type | `text + element` | `.options`, which comes straight after the heading, and both `.bottom` rows, which come straight after the details |
+| `*` | type | `* + text` | the note, both details, both *Emeralds* and *0 of 2*. Each comes straight after another element |
 
 ### Choose by order, and with brackets
 
@@ -1799,8 +1887,9 @@ Add any of these to a type, class, id or `*`, with no space before the colon. On
 | `:only-child` | an element that's alone in its container | `.bar > :only-child` | `.progress`, the only element in the progress bar |
 | `:nth-child(...)` | the element whose number in its container matches what's in the brackets, counting from 1 | `.panel > :nth-child(2)` | both details |
 | `:nth-last-child(...)` | the same, counting from the last one | `.panel > :nth-last-child(1)` | both `.bottom` rows |
-| `:first-of-type`, `:last-of-type`, `:only-of-type` | the same as `:first-child`, `:last-child` and `:only-child`, but they only count elements of the same type | `.board > text:last-of-type` | *Come back tomorrow.* |
-| `:nth-of-type(...)`, `:nth-last-of-type(...)` | the same as `:nth-child(...)` and `:nth-last-child(...)`, but they only count elements of the same type | `.board > text:nth-of-type(2)` | *Come back tomorrow.* |
+| `:first-of-type`, `:last-of-type`, `:only-of-type` | the same as `:first-child`, `:last-child` and `:only-child`, but they only count elements of the same type | `.board > text:last-of-type` | the note |
+| `:nth-of-type(...)`, `:nth-last-of-type(...)` | the same as `:nth-child(...)` and `:nth-last-child(...)`, but they only count elements of the same type | `.board > text:nth-of-type(2)` | the note |
+
 | `:empty` | an element with no elements directly inside it and no text of its own | `.bar > :empty` | `.progress`. Nothing is inside it, so it's empty, even while it fills up |
 | `:not(...)` | an element that matches **none** of the selectors in the brackets | `.panel:not(.new)` | *Feed the wolves* |
 | `:is(...)` | an element that matches **any** of the selectors in the brackets | `.panel.new :is(.title, .item-name)` | *Find the lost wolf* and its *Emeralds* |
@@ -1916,6 +2005,9 @@ open in your editor while you write CSS, or look at it here:
  *
  *   element .board
  *   ├─ text #heading                         Wolf quests
+ *   ├─ element .options
+ *   │  ├─ textfield .search                  Search quests
+ *   │  └─ checkbox                           Hide accepted quests
  *   ├─ element #quests
  *   │  ├─ element .panel
  *   │  │  ├─ text .title                     Feed the wolves
@@ -1935,20 +2027,23 @@ open in your editor while you write CSS, or look at it here:
  *   │        │  ├─ text .reward-label        Reward
  *   │        │  └─ text .item-name           Emeralds
  *   │        └─ button .accept               Accept
- *   ├─ element .bar
- *   │  └─ element .progress
- *   ├─ element .options
- *   │  ├─ textfield .name                    Name your wolf
- *   │  └─ checkbox                           Hide accepted quests
- *   └─ text                                  Come back tomorrow.
+ *   ├─ element .status
+ *   │  ├─ element .status-row
+ *   │  │  ├─ text .status-label              Quests accepted
+ *   │  │  └─ text .count                     0 of 2
+ *   │  └─ element .bar
+ *   │     └─ element .progress
+ *   └─ text .note                            New quests arrive every morning.
  *
  * The Java that puts these elements inside each other. The element that you call append(...)
  * on is the one that directly holds the others. In the first line, it's the board itself:
  *
- *   append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+ *   append(heading, options, quests, status, note);
+ *   options.append(search, hide);
  *   quests.append(feedPanel, findPanel);
+ *   status.append(statusRow, bar);
+ *   statusRow.append(statusLabel, count);
  *   bar.append(progress);
- *   options.append(name, hide);
  *   panel.append(title, details, bottom);                    (for each panel)
  *   bottom.append(item, words, accept);                      (for each panel)
  *   words.append(rewardLabel, itemName);                     (for each panel)
@@ -1975,7 +2070,7 @@ open in your editor while you write CSS, or look at it here:
 
 /* Type: every element of one kind. You don't need to add anything else to your Java.
    Java:  new UIText("Feed the wolves")
-   Board: all ten pieces of text. The words on the buttons and the checkbox are parts, which
+   Board: all twelve pieces of text. The words on the buttons and the checkbox are parts, which
           ordinary selectors can't choose */
 text { outline: 2px solid red; }
 
@@ -1986,8 +2081,8 @@ button { outline: 2px solid red; }
 
 /* Type: every container that you make with UIElement.
    Java:  new UIElement(), or a Java class that extends it and has no type of its own
-   Board: the board, #quests, both panels, both .bottom rows, both .words, the progress bar,
-          .progress and .options */
+   Board: the board, .options, #quests, both panels, both .bottom rows, both .words, .status,
+          .status-row, the progress bar and .progress */
 element { outline: 2px solid red; }
 
 /* Type: the elements that show a Minecraft item.
@@ -2108,7 +2203,7 @@ text#heading.new { outline: 2px solid red; }
 /* ---- The container is chosen by its type ---- */
 
 /* Text anywhere inside an element with the type element.
-   Board: all ten pieces of text */
+   Board: all twelve pieces of text */
 element text { outline: 2px solid red; }
 
 /* Elements with the class item-name, anywhere inside an element with the type element.
@@ -2166,7 +2261,7 @@ element * { outline: 2px solid red; }
 /* ---- The container can be any element ---- */
 
 /* Text inside any other element.
-   Board: all ten pieces of text */
+   Board: all twelve pieces of text */
 * text { outline: 2px solid red; }
 
 /* Elements with the class item-name, inside any other element.
@@ -2196,7 +2291,8 @@ element * { outline: 2px solid red; }
 /* ---- The container is chosen by its type ---- */
 
 /* Text directly inside an element with the type element.
-   Board: all ten pieces of text. Each one is directly inside the board, a panel or .words */
+   Board: all twelve pieces of text. Each one is directly inside the board, a panel, .words or
+          .status-row */
 element > text { outline: 2px solid red; }
 
 /* Elements with the class item-name, directly inside an element with the type element.
@@ -2218,7 +2314,7 @@ element > * { outline: 2px solid red; }
 .panel > text { outline: 2px solid red; }
 
 /* Text directly inside the board.
-   Board: Wolf quests and Come back tomorrow. */
+   Board: Wolf quests and New quests arrive every morning. */
 .board > text { outline: 2px solid red; }
 
 /* Elements with the class item-name, directly inside a panel.
@@ -2254,7 +2350,7 @@ element > * { outline: 2px solid red; }
 /* ---- The container can be any element ---- */
 
 /* Text directly inside any other element.
-   Board: all ten pieces of text */
+   Board: all twelve pieces of text */
 * > text { outline: 2px solid red; }
 
 /* Elements with the class item-name, directly inside any other element.
@@ -2381,10 +2477,10 @@ button:hover { outline: 2px solid red; }
    Both only look at elements directly inside the same container. The order is the order
    append(...) put them in. */
 
-/* +: straight after. The element with the id quests, straight after the heading.
-   Java:  append(heading, quests, ...)
-   Board: #quests */
-#heading + #quests { outline: 2px solid red; }
+/* +: straight after. The element with the class options, straight after the heading.
+   Java:  append(heading, options, ...)
+   Board: .options */
+#heading + .options { outline: 2px solid red; }
 
 /* +: a panel straight after another panel.
    Java:  quests.append(feedPanel, findPanel)
@@ -2397,11 +2493,11 @@ button:hover { outline: 2px solid red; }
 .title + text { outline: 2px solid red; }
 
 /* ~: anywhere after. Text after the heading, directly inside the same container.
-   Board: Come back tomorrow. */
+   Board: New quests arrive every morning. */
 #heading ~ text { outline: 2px solid red; }
 
 /* +: text straight after the heading.
-   Board: nothing, because #quests comes straight after the heading */
+   Board: nothing, because .options comes straight after the heading */
 #heading + text { outline: 2px solid red; }
 
 
@@ -2418,7 +2514,7 @@ button:hover { outline: 2px solid red; }
 #quests > :last-child { outline: 2px solid red; }
 
 /* Text that comes first in its own container.
-   Board: Wolf quests, both titles and both Reward */
+   Board: Wolf quests, both titles, both Reward and Quests accepted */
 .board text:first-child { outline: 2px solid red; }
 
 /* The second element directly inside each panel.
@@ -2431,11 +2527,11 @@ button:hover { outline: 2px solid red; }
 
 /* -of-type only counts elements of the same type. Here, the 2nd piece of text directly
    inside the board.
-   Board: Come back tomorrow. */
+   Board: New quests arrive every morning. */
 .board > text:nth-of-type(2) { outline: 2px solid red; }
 
 /* Text that's 2nd among ALL the elements directly inside the board.
-   Board: nothing, because the 2nd is #quests */
+   Board: nothing, because the 2nd is .options */
 .board > text:nth-child(2) { outline: 2px solid red; }
 
 /* An element that's alone in its container.
