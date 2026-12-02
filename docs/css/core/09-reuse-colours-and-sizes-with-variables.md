@@ -461,7 +461,7 @@ You've used variables to share values between rules. They can also pass a value 
 
 ### 7. Use a variable that has no value
 
-In [the cascade lesson](04-fix-conflicting-rules-with-the-cascade.md#6-let-java-set-a-width), Java set the progress
+In [the cascade lesson](04-fix-conflicting-rules-with-the-cascade.md#6-see-javas-width-win), Java set the progress
 bar's width. It was like a bookcase that the builder had fixed into the wall, so no normal rule could change it.
 **There's a better way. Java can say how much of the bar should be filled, and your CSS can decide how to show it.** The
 builder only fills a pot, and your list decides where to use it.

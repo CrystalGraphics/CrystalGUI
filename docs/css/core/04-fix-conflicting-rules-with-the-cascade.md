@@ -7,16 +7,23 @@ kind: lesson
 
 # Use the cascade to fix CSS rules that disagree
 
-Your quest board has gold buttons now, but the quests' titles are cream, so they don't stand out. Let's make the titles
-gold too. That sounds like one small rule, but when you add it, **nothing will change**. Another rule has already
-chosen a colour for the titles, and it wins.
+<!-- remake: python tools/studio/studio.py take css/core/04-fix-conflicting-rules-with-the-cascade -->
+
+The text in each panel of the [starter quest board](00-get-the-starter-quest-board.md) has four colours: a gold title,
+cream details, a light brown *Reward* and a green *Emeralds*. Let's make the panels calmer, with all of their text
+cream, except the titles, which stay gold. That sounds like one small rule, but when you add it, **the titles will turn
+cream too**. Your new rule will beat a rule you didn't expect it to.
 
 When several rules set the same property on the same element, CrystalGUI can only use one of them. **The way it chooses
-is called the cascade.** Once you know how it works, you can find out why the wrong rule won, and fix it.
+is called the cascade.** Once you know how it works, you can work out which rule will win, and fix it when the wrong one
+does.
 
 You already know part of it, from the decorator and the front door. In this lesson, you'll learn the rest. By the end,
-the titles will be gold, and every panel will have a border that turns green when its quest is accepted. A progress bar
-will also fill up as players accept quests.
+the titles will be gold again, a panel's border will light up when you point at it, and an accepted quest's panel will
+turn green, with a thick strip down its left side. You'll also see why the progress bar's width comes from Java, not
+from your CSS. Here's the board at the end of the lesson, after a player has accepted *Feed the wolves*:
+
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/finished.webp" alt="The starter quest board at the end of the lesson. The titles are gold, and the rest of the text in the panels is cream. The emeralds have green frames. Feed the wolves has been accepted, so its panel is dark olive green, with a yellow-green border and a thick strip down its left side. The count says 1 of 2, and the progress bar is half full" width="636">
 
 **Get ready to:**
 
@@ -29,11 +36,11 @@ will also fill up as players accept quests.
 
 ## What the cascade is
 
-Here are two rules that are already in your `quests.css`:
+Here's the starter's rule for the titles, and the rule you'll add in step 1 to make the text in the panels cream:
 
 ```css
-text {
-    color: gold;
+.title {
+    color: #ffd257;
 }
 
 .panel text {
@@ -41,11 +48,11 @@ text {
 }
 ```
 
-The first rule makes all the text gold. The second makes text cream when it's anywhere inside a panel. In
-`QuestBoard.java`, this line puts each title directly inside its panel:
+The first rule makes the titles gold. The second makes text cream when it's anywhere inside a panel. In
+`QuestPage.java`, this line puts each title directly inside its panel:
 
 ```java
-panel.append(title, reward, accept);
+panel.append(title, details, bottom);
 ```
 
 So **both rules choose the titles**. They disagree about `color`, and each title can only be one colour.
@@ -55,13 +62,15 @@ CrystalGUI, and the cascade is its way. A *cascade* is a waterfall that drops fr
 picture a disagreement falling from one question to the next, until a question has a winner. These are the three
 questions you know from the Introduction:
 
-1. **Is only one of the rules yours?** If so, yours wins. In the last lesson, your gold buttons beat the built-in
-   styles, even when a built-in selector was more specific.
-2. **Which selector is more specific?** `.panel text` is more specific than `text`, so the titles are cream.
+1. **Is only one of the rules yours?** If so, yours wins. In [Use your own rules to change CrystalGUI's built-in
+   styles](03-change-the-built-in-styles.md), the starter's gold `.accept` rule beats the built-in rule for disabled
+   buttons, even though the built-in selector is more specific.
+2. **Which selector is more specific?** `.panel text` is more specific than `.title`, so the titles will be cream.
 3. **Which rule comes last?** If the selectors are equally specific, the rule lower down in the file wins.
 
 **CrystalGUI asks these questions separately for each property.** When a rule loses, only its value for that property
-isn't used. Its other properties still work, unless another rule beats them too.
+isn't used. Its other properties still work, unless another rule beats them too. The titles will stay big and bold,
+because `.panel text` doesn't set `font-size` or `font-weight`.
 
 That's enough for a small stylesheet. But *more specific* can be hard to judge in a long selector, and styles don't only
 come from rules. You'll deal with both in three sections. Each section ends with something that works, so you can stop
@@ -79,39 +88,42 @@ the lesson.
 
 ## What you need
 
-- **The finished quest board from [the last lesson](03-change-the-built-in-styles.md),** open in the game. If yours is
-  different, copy [its finished files](03-change-the-built-in-styles.md#the-finished-files), then restart the game.
-- **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. When a step asks you to guess, wait
-  until you've guessed before you save. Save all your other changes straight away.
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use classes, states such as
+  `:hover`, and transitions.
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. When a step asks you to guess,
+  wait until you've guessed before you save. Save all your other changes straight away.
 
 ---
 
 ## Count a selector's points
 
-Let's find out why the titles won't turn gold. Then you'll learn to work out which rule wins by counting.
+Let's find out why the titles lose their gold. Then you'll learn to work out which rule wins by counting.
 
-### 1. See a rule lose
+### 1. See a rule win where you didn't expect it
 
-The titles should be gold, so let's write a rule that says so. **It won't work yet**, and you'll fix it in the next
-step. Add it at the end of `quests.css`, but don't save the file:
+Let's make all the text in the panels cream. Add this rule at the end of `quest.css`, but don't save the file:
 
 ```css
-.title {
-    color: gold;
+.panel text {
+    color: #f4e9d8;
 }
 ```
 
-This says ***"Find every element with the class title, and make its text gold."*** It's the last rule in the file, and
-both titles have the class `title`. **So why won't it work?** Look for another rule that sets a colour for the titles.
-Make your guess, then save.
+This says ***"Find every text element anywhere inside a panel, and make it cream."*** That's the titles, the details,
+*Reward* and *Emeralds*. The starter's `.title` rule makes the titles gold, further up the file. **Will the titles stay
+gold, or turn cream?** Make your guess, then save.
 
-**You should see:** nothing changes. Both titles are still cream. That's right, because `.panel text` beats your new
-rule.
+**You should see:** *Reward* and *Emeralds* turn cream, as we wanted. But **both titles turn cream too**. They're still
+big and bold:
 
-**If you don't:** if the titles turned gold, check that the `.panel text` rule is still in `quests.css`.
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-1.webp" alt="The board after step 1. All the text in both panels is cream, including the titles, which are still big and bold" width="636">
+
+**If you don't:** if nothing changes, check that there's a space between `.panel` and `text`. `.paneltext` is one class,
+and no element has it.
 
 Both rules are yours, so the first question doesn't have a winner. The second one does: `.panel text` is more specific
-than `.title`. The third question is never asked, so it doesn't matter that your new rule comes last.
+than `.title`. The third question is never asked, so it doesn't matter which rule comes last.
 
 But why is `.panel text` more specific? You know that a class is more specific than a type. `.title` has a class, and
 `text` is only a type. **What matters is the whole selector.** `.panel text` has a class **and** a type, so it's more
@@ -137,21 +149,25 @@ It's hard to see which selector is more specific when they're long. CrystalGUI w
 | `.title` | 10 for `.title` | **10** |
 | `.panel text` | 10 for `.panel`, and 1 for `text` | **11** |
 
-11 is more than 10, so `.panel text` wins. Your rule needs more than 11 points.
+11 is more than 10, so `.panel text` wins. The titles' rule needs more than 11 points.
 
-In Java, `panel.append(title, reward, accept)` puts each title inside its panel. **So you can add the panel's class to
-your selector, and it'll still choose the same two titles.** In the rule you added, change `.title` to `.panel .title`:
+In Java, `panel.append(title, details, bottom)` puts each title inside its panel. **So you can add the panel's class to
+the titles' selector, and it'll still choose the same two titles.** Near the top of `quest.css`, find the `.title` rule.
+Change its selector to `.panel .title`, and leave the rest of the rule as it is:
 
 ```css
 .panel .title {
-    color: gold;
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 ```
 
 It now has 10 points for `.panel` and 10 for `.title`. **That's 20**, so it beats `.panel text`.
 
-**You should see:** both titles turn gold. In *Feed the wolves*, the reward's text is still cream, because your new rule
-doesn't choose it.
+**You should see:** both titles turn gold again. The details, *Reward* and *Emeralds* stay cream:
+
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-2.webp" alt="The board after step 2. The titles are gold again, and the details, Reward and Emeralds are cream" width="636">
 
 **If you don't:** check that both names start with a dot, with a space between them. `.panel.title`, with no space,
 chooses one element with both classes, and no element has both.
@@ -159,33 +175,39 @@ chooses one element with both classes, and no element has both.
 The proper name for a selector's points is its **specificity**. You'll see that name in other guides and tools, and it
 means the same.
 
-Now try a longer one. In the selectors lesson, `.panel.new > .reward text` made the new quest's reward gold. **How many
-points does it have?** There are three classes and a type, so it's 10 + 10 + 10 + 1, which is **31**. That's how it
-beats `.panel text`.
+Now try a longer one. The starter has a rule for `.bottom:hover .item`, which lights up a quest's emeralds while you
+point at its bottom row. **How many points does it have?** There are two classes and a state, so it's 10 + 10 + 10,
+which is **30**.
 
-You found out why a rule lost, and fixed it by counting.
+You found out why a rule won, and fixed it by counting.
 
 ### 3. See points beat the order
 
-*Find the lost wolf* has a gold border because it's new, but *Feed the wolves* doesn't have a border at all. Let's give
-every panel a dark brown one. Add this rule below all the others in `quests.css`, but don't save it yet:
+The frame around each quest's emeralds is gold, like the panels. Let's make it green, to match the word *Emeralds*.
+Add this rule below all the others in `quest.css`, but don't save it yet:
 
 ```css
-.panel {
-    border: 2px solid #5c4526;
+.bottom .item {
+    border-color: #7be08a;
 }
 ```
 
-This chooses both panels. Further up the file, `.panel.new` gives *Find the lost wolf* a gold border, so these two rules
-disagree. Your new rule comes last. **Will that panel's border be gold or dark brown?** Count the points, make your
-guess, then save.
+`border-color` only changes the border's colour. It doesn't change how thick the border is. This rule has two classes,
+so it has 20 points, and beats the starter's `.item` rule, which has 10.
 
-**You should see:** *Feed the wolves* gets a dark brown border. *Find the lost wolf* keeps its gold one.
+But further up the file, `.bottom:hover .item` makes the frame light gold while you point at the bottom row. Your new
+rule comes last. **While you point at a bottom row, will its frame be green or light gold?** Count the points, make your
+guess, then save and point at one.
 
-**If you don't:** if *Feed the wolves* doesn't have a border, check the spaces in `2px solid #5c4526`.
+**You should see:** both frames turn green. While you point at a bottom row, its frame is light gold again, and the
+emeralds' background gets lighter:
 
-`.panel` has 10 points. `.panel.new` has two classes, so it has 20 points, and wins. **CrystalGUI only looks at the
-order when the points are the same.** A rule with fewer points can't win by coming last.
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-3.webp" alt="The board after step 3. The emeralds' frame in Find the lost wolf is green. The mouse is over the bottom row of Feed the wolves, so its frame is light gold and its emeralds' background is lighter" width="636">
+
+**If you don't:** if the frames don't turn green, check the space between `.bottom` and `.item`.
+
+`.bottom .item` has 20 points. `.bottom:hover .item` has 30, and wins. **CrystalGUI only looks at the order when the
+points are the same.** A rule with fewer points can't win by coming last.
 
 You can now use counting to work out which rule wins before you save.
 
@@ -198,59 +220,77 @@ choose which rule should win.
 
 ### 4. Let the last rule win
 
-When a player accepts *Find the lost wolf*, its panel turns green, but the border stays gold. It still looks like a new
-quest. Let's make the border green too.
-
-Find the `.panel.accepted` rule in `quests.css`, and add `border-color` below its `background`:
+The panels don't change when you point at them, and nothing shows which quests a player has accepted. Let's fix both.
+Add these two rules at the end of `quest.css`:
 
 ```css
+.panel:hover {
+    border-color: #ffe08a;
+}
+
 .panel.accepted {
     background: darkolivegreen;
     border-color: yellowgreen;
 }
 ```
 
-`border-color` only changes the border's colour. It doesn't change how thick the border is.
+The first rule makes a panel's border light gold while you point at it. The second gives an accepted quest's panel a
+dark olive green background and a yellow-green border. Pressing **Accept** gives that panel the class `accepted`, from
+this line in `QuestPage.java`:
 
-Once *Find the lost wolf* is accepted, its panel has **three** classes: `panel`, `new` and `accepted`. `.panel.new`
-makes its border gold, and `.panel.accepted` makes its border green. **How many points does each selector have? And
-which rule is lower down in the file?** Guess the colour of the border, then save. Now press **Accept** on *Find the
-lost wolf*.
+```java
+            panel.addClass("accepted");
+```
 
-**You should see:** its background turns dark olive green, and its border turns yellow-green.
+Once *Feed the wolves* is accepted, while you point at its panel, both rules choose it, and they disagree about the
+border's colour. **How many points does each selector have? And which rule is lower down in the file?** Guess the
+colour of the border, then save. Press **Accept** on *Feed the wolves*, and keep pointing at its panel.
 
-**If you don't:** if the border stays gold, check that `.panel.accepted` is below `.panel.new` in the file.
+**You should see:** when you point at *Find the lost wolf*, its border turns light gold. *Feed the wolves* turns dark
+olive green when you accept it, and its border is yellow-green, even while you point at it:
 
-Each selector has two classes, so **both have 20 points**. That's a tie, so CrystalGUI asks the third question: which
-rule comes last? `.panel.accepted` is lower down, so its yellow-green wins.
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-4.webp" alt="The board after accepting Feed the wolves, with the mouse over its panel. The panel is dark olive green, and its border is yellow-green. The count says 1 of 2" width="636">
+
+**If you don't:** if the accepted panel's border is light gold while you point at it, check that `.panel.accepted` is
+below `.panel:hover` in the file.
+
+`.panel:hover` has a class and a state, and `.panel.accepted` has two classes, so **both have 20 points**. That's a tie,
+so CrystalGUI asks the third question: which rule comes last? `.panel.accepted` is lower down, so its yellow-green wins.
 
 Let's check. Leave the window open, so the quest stays accepted. Move the whole `.panel.accepted` rule **above** the
-`.panel.new` rule, and save. The border turns gold again, but **the background is still green**. The two rules only
-disagree about the border's colour, because `.panel.new` doesn't set a background. The other rule that does is `.panel`,
-and `.panel.accepted` has more points. Remember, CrystalGUI chooses separately for each property.
+`.panel:hover` rule, and save. While you point at *Feed the wolves*, its border is light gold now, but **the background
+is still green**. The two rules only disagree about the border's colour, because `.panel:hover` doesn't set a
+background. The other rule that does is `.panel`, and `.panel.accepted` has more points. Remember, CrystalGUI chooses
+separately for each property.
 
-**Put the `.panel.accepted` rule back where it was, and save again.** The border turns yellow-green again.
+**Put the `.panel.accepted` rule back below `.panel:hover`, and save again.** The border is yellow-green again.
+
+**Closing the window starts the board again.** The next time you open it, neither quest has been accepted.
 
 ### 5. Put the lines in the right order
 
-A new quest could stand out even more. Let's make the left side of its border thicker, like a coloured strip along the
-edge of the panel. In the `.panel.new` rule, add `border-left-width` below `border`:
+An accepted quest could stand out even more. Let's give its panel a thick strip down its left side. In the
+`.panel.accepted` rule, replace the `border-color` line with these two lines:
 
 ```css
-.panel.new {
-    border: 2px solid gold;
+.panel.accepted {
+    background: darkolivegreen;
+    border: 2px solid yellowgreen;
     border-left-width: 8px;
 }
 ```
 
-`border-left-width` sets how thick the border is on the left. But `border` sets how thick it is on **all four** sides,
-including the left. So these two lines disagree, and **they're in the same rule**. The points can't decide, because it's
-one selector. The order decides instead: **the lower line wins.**
+`border` sets how thick the border is, its style and its colour, on all four sides. `border-left-width` sets how thick it
+is on the left. So these two lines disagree about the left side, and **they're in the same rule**. The points can't
+decide, because it's one selector. The order decides instead: **the lower line wins.**
 
-**You should see:** the border on the left of *Find the lost wolf* is now four times as thick. Its other three sides are
-the same as before. If the quest is accepted, all four sides are still yellow-green.
+**You should see:** the border on the left of the accepted panel is now four times as thick. Its other three sides are
+the same as before. Here's that panel up close:
 
-**If you don't:** check that `border-left-width` is below `border`, and that its value is `8px`.
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-5.webp" alt="The accepted Feed the wolves panel up close. Its yellow-green border is four times as thick down its left side" width="596">
+
+**If you don't:** check that `border-left-width` is below `border`, and that its value is `8px`. If no quest is
+accepted, press **Accept** on one.
 
 **What do you think will happen if you put `border-left-width` above `border`?** Move it, then save. All four sides are
 `2px` again, because `border` now comes last. Put `border-left-width` back below `border`, and save again.
@@ -260,8 +300,8 @@ exceptions below it.** [Shorthands: set several properties at once](../reference
 sets.
 
 **The same can happen when a shorthand is in a different rule.** For example, suppose you put `border-left-width: 8px`
-in the `.panel` rule instead. *Feed the wolves* would have a thick left side, but *Find the lost wolf* wouldn't.
-`.panel.new` has more points, and its `border` sets all four sides.
+in the `.panel` rule instead. *Find the lost wolf* would have a thick left side, but an accepted panel wouldn't.
+`.panel.accepted` has more points, and its `border` sets all four sides.
 
 #### When an app has several stylesheets
 
@@ -269,16 +309,16 @@ Your quest board has one stylesheet, but an app can have more. For example, this
 in their own stylesheet, `shared.css`. You don't need to change your board:
 
 ```java
-            .sheet("mymod:shared", "mymod:quests")        // shared.css, then quests.css
+            .sheet("wolfquest:shared", "wolfquest:quest")        // shared.css, then quest.css
 ```
 
 **CrystalGUI compares the rules in all of them together.** It still checks the points first. If they're the same, the
-rule in the last stylesheet wins, and here that's `quests.css`:
+rule in the last stylesheet wins, and here that's `quest.css`:
 
-| In `shared.css` | In `quests.css` | Which rule wins |
+| In `shared.css` | In `quest.css` | Which rule wins |
 |---|---|---|
-| `.panel { gap: 20px; }`, with 10 points | `.panel { gap: 12px; }`, with 10 points | the one in `quests.css`. The points are the same, and it's in the last stylesheet |
-| `.panel.new { gap: 20px; }`, with 20 points | `.panel { gap: 12px; }`, with 10 points | on a new quest's panel, the one in `shared.css`, because it has more points. The other panel only has the one in `quests.css` |
+| `.panel { gap: 20px; }`, with 10 points | `.panel { gap: 10px; }`, with 10 points | the one in `quest.css`. The points are the same, and it's in the last stylesheet |
+| `.panel.accepted { gap: 20px; }`, with 20 points | `.panel { gap: 10px; }`, with 10 points | on an accepted quest's panel, the one in `shared.css`, because it has more points. The other panel only has the one in `quest.css` |
 
 [Add a stylesheet and see changes live](01-add-a-stylesheet.md#use-more-than-one-stylesheet) shows how to add more than
 one.
@@ -289,113 +329,55 @@ If you can count the points and check the order, you can work out which of your 
 
 ## Use styles that don't come from your rules
 
-Not every style comes from a rule. Java can set some too, and a transition changes a value little by little. You'll use
-both to make a progress bar, and see what `!important` does.
+Not every style comes from a rule. Java can set some too, and a transition changes a value little by little. The
+starter's progress bar uses both. You'll see why each one wins, and what `!important` does.
 
-### 6. Let Java set a width
+### 6. See Java's width win
 
-Players can't see how many quests they've accepted without checking each panel. A progress bar would show them. CSS can
-choose its colours, but only Java knows how many quests have been accepted. **So Java will set how wide the gold part
-is.**
-
-Make these four changes in `QuestBoard.java`. First, add these lines at the top of the Java class, above
-`public QuestBoard() {`:
-
-```java
-    private final UIElement progress = new UIElement();
-    private int accepted = 0;
-
-```
-
-- **`progress`** is the gold part of the bar. It's here, not in the constructor, so that the code for the **Accept**
-  buttons can use it too.
-- **`accepted`** counts the quests that have been accepted. It starts at `0`.
-
-Second, find this line in the constructor:
-
-```java
-        append(heading, quests, new UIText("Come back tomorrow."));
-```
-
-Replace it with these lines:
+The progress bar under the panels shows how many quests a player has accepted. CSS chooses its colours, but only Java
+knows how many quests have been accepted. **So Java sets how wide the gold part is.** These lines from the starter's
+`QuestPage.java` do it. You don't need to change them:
 
 ```java
         progress.addClass("progress");
-
-        UIElement bar = new UIElement();
-        bar.addClass("bar");
-        bar.append(progress);
-
-        append(heading, quests, bar, new UIText("Come back tomorrow."));
-```
-
-`bar` is the whole bar, and `progress` is directly inside it. The last line puts the bar between the quests and *Come
-back tomorrow.*
-
-Third, find this line:
-
-```java
-    private static UIElement questPanel(String quest, UIText amount) {
-```
-
-Delete the word `static`:
-
-```java
-    private UIElement questPanel(String quest, UIText amount) {
-```
-
-A `static` method can't use `progress` and `accepted`, because they belong to one board. Without `static`,
-`questPanel(...)` can use them.
-
-Fourth, find this line in `questPanel(...)`:
-
-```java
-            accept.setEnabled(false);
-```
-
-Add these two lines below it:
-
-```java
+        ...
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            ...
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
 ```
 
-- **`accepted++`** adds 1 to the number of accepted quests.
-- **`progress.layout(l -> l.widthPercent(accepted * 50))`** sets the gold part's width in Java. With one accepted quest,
-  that's `50%` of the bar, and with two, it's `100%`. `layout(...)` is for styles such as width, height and padding,
-  and `l` is what you use to set them.
+- **`progress`** is the gold part of the bar. It's inside the bar, `.bar`, which is the dark part.
+- **`accepted++`** adds 1 to the number of accepted quests, each time a player presses **Accept**.
+- **`progress.layout(l -> l.widthPercent(...))`** sets the gold part's width in Java. `QUESTS` is the number of quests,
+  `2`, so with one accepted quest, that's `50%` of the bar, and with two, it's `100%`. `layout(...)` is for styles such
+  as width, height and padding, and `l` is what you use to set them.
 
-Now add these two rules at the end of `quests.css`:
+Here's the starter's rule for the gold part:
 
 ```css
-.bar {
-    height: 10px;
-    background: #1b140e;
-}
-
 .progress {
     width: 0%;
     height: 100%;
-    background: gold;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
 }
 ```
 
-The bar is dark. At first, its gold part is `0%` wide, so you can't see it. When a player accepts a quest, `.progress`
-still says `width: 0%`, but Java says `50%`. **Which width will CrystalGUI use?** Make your guess, then save both files
-and restart the game. Open **Quest board**, and press **Accept** on one of the quests.
+At first, the gold part is `0%` wide, so you can't see it. When a player accepts a quest, `.progress` still says
+`width: 0%`, but Java says `50%`. **Which width will CrystalGUI use?** Make your guess, then press **Accept** on one of
+the quests.
 
-**You should see:** an empty dark bar between the quests and *Come back tomorrow.* When you accept a quest, the left
-half of the bar turns gold straight away. When you accept the other one, the whole bar is gold.
+**You should see:** the left half of the bar fills with gold. When you accept the other quest, the whole bar is gold.
+Here's the status strip up close, with one quest accepted:
 
-**If you don't:**
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-6.webp" alt="The status strip up close, after one quest has been accepted. It says Quests accepted, 1 of 2, and the left half of the bar is gold" width="880">
 
-- **You can't see the bar at all:** check that the last line you added in the constructor has `bar` in its
-  `append(...)`, and that `.bar` has a `height`.
-- **The bar stays empty:** check that `progress.addClass("progress")` is in the constructor, and that both new lines are
-  below `accept.setEnabled(false)`. Then restart the game.
+**If you don't:** if the bar stays empty, check that the starter's `QuestPage.java` still has the
+`progress.layout(...)` line, then restart the game.
 
 **Java's width won, even though your rule has points.** Would a rule with more points beat it? Try it with at least one
-quest accepted. Put this rule last in `quests.css`, and save:
+quest accepted. Put this rule last in `quest.css`, and save:
 
 ```css
 .board .bar .progress {
@@ -411,7 +393,7 @@ suppose they build a bookcase into the wall, with a fixed width. Nothing on the 
 change that width.
 
 **So only use Java for styles that Java has to work out, such as this width.** Leave all the others to CSS. For example,
-if Java set a button's background, your `button:hover` rule couldn't change it any more. [Use Java to set and read an
+if Java set a button's background, your `.accept:hover` rule couldn't change it any more. [Use Java to set and read an
 element's styles](../styling/set-and-read-styles-in-java.md) shows the other styles you can set in Java.
 
 ### 7. See what `!important` does
@@ -426,15 +408,17 @@ In the `.progress` rule, change `width: 0%;` to `width: 100% !important;`:
 .progress {
     width: 100% !important;
     height: 100%;
-    background: gold;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
 }
 ```
 
-`!important` goes after the value, before the semicolon. It only works on that one line, so it doesn't change `height`
-or `background`. It's like adding ***"whatever happens"*** to a line on your list. Java says the width is `50%`. **How
-much of the bar will be gold?** Make your guess, then save.
+`!important` goes after the value, before the semicolon. It only works on that one line, so it doesn't change the other
+lines. It's like adding ***"whatever happens"*** to a line on your list. Java says the width is `50%`. **How much of the
+bar will be gold?** Make your guess, then save.
 
-**You should see:** the whole bar is gold, even though you've only accepted one quest.
+**You should see:** the whole bar fills with gold, even though you've only accepted one quest.
 
 **If you don't:** check the exclamation mark, and make sure `!important` is before the semicolon.
 
@@ -448,40 +432,38 @@ order first.** Only use `!important` if you need to beat a style that's set in J
 
 Change the line back to `width: 0%;`, and save. Half of the bar is gold again, so Java's width is back.
 
-### 8. Fill the bar smoothly
+### 8. Watch a transition win
 
-The gold part jumps to its new width all at once. Let's make it grow smoothly instead, as you did with the colours in
-[Bring the quest panel to life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth). Make
-`transition` the last line in the `.progress` rule:
+The gold part doesn't jump to its new width. It grows, because of the last line in the starter's `.progress` rule,
+which you met in [Bring the quest panel to life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth).
+Half a second is too quick to see what's happening, so let's slow it down. Change `0.5s` to `2s`:
 
 ```css
 .progress {
     width: 0%;
     height: 100%;
-    background: gold;
-    transition: width 0.5s ease-out;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 2s ease-out;
 }
 ```
 
-It says ***"When the width changes, change it gradually. Take half a second, and slow down at the end."*** Save the
-file, then close the board's window and open it again to start over. Accept a quest, and watch the bar.
+It says ***"When the width changes, change it gradually. Take two seconds, and slow down at the end."*** Save the file,
+then close the board's window and open it again to start over. Accept a quest, and watch the bar.
 
-**You should see:** the gold part grows smoothly from nothing to half of the bar. When you accept the other quest, it
-grows to fill the bar.
+**You should see:** the gold part grows slowly from nothing to half of the bar. When you accept the other quest, it grows
+to fill the bar.
 
-**If you don't:**
-
-- **The gold part still jumps straight away:** check the spelling of `width` in the `transition`. The log won't mention
-  a mistake there.
-- **Nothing happens at first, then the gold part jumps:** check for the `%` in `width: 0%`. Java sets the width with a
-  percentage, and the change is only smooth if both widths use the same unit.
+**If you don't:** if the gold part still grows quickly, check the `s` after `2`. The log won't mention a mistake in a
+`transition`.
 
 Which style sets the width while the bar is growing? It's between your rule's `0%` and Java's `50%`, so it can't be
 either of those. **The transition sets it.** While a transition is running, its value beats every other style, even one
 with `!important`. Otherwise, the bar would jump straight to its new width. When the transition ends, the usual winner
 takes over again. Here, that's Java's `50%`.
 
-Your board now shows players how far they've got, and you know why each of its styles wins!
+Your board now shows players which quest they're pointing at and which they've accepted, and you know why each of its
+styles wins!
 
 ---
 
@@ -522,7 +504,8 @@ For the first question, a style can come from any of these places. **Each one be
 elements sets a style as important in its own Java, an app's `::part()` rule can't beat it, even with `!important`.
 
 **These styles are all set on the element itself.** If none of them sets a property, the element might **inherit** its
-value from its container instead. [The next lesson](05-pass-styles-down-with-inheritance.md) is all about that.
+value from its container instead. [Use inheritance to pass styles from a container to its
+contents](05-pass-styles-down-with-inheritance.md) is all about that.
 
 ---
 
@@ -536,15 +519,15 @@ Use these examples to count the points in your own selectors:
 | `text` | 1 type | 1 |
 | `button::part(label)` | 1 type and 1 part | 2 |
 | `.title` | 1 class | 10 |
-| `.reward *` | 1 class. The space and `*` are both 0 | 10 |
+| `.words *` | 1 class. The space and `*` are both 0 | 10 |
 | `button:hover` | 1 type and 1 state | 11 |
 | `.panel text` and `.panel > text` | 1 class and 1 type. A space and `>` are both 0 | 11 |
-| `.panel.new` | 2 classes | 20 |
-| `.panel:not(.new)` | 2 classes. `:not()` counts what's in its brackets | 20 |
-| `.panel.new :where(.title, .amount)` | 2 classes. `:where()` always counts 0 | 20 |
+| `.panel.accepted` | 2 classes | 20 |
+| `.panel:not(.accepted)` | 2 classes. `:not()` counts what's in its brackets | 20 |
+| `.panel.accepted :where(.title, .item-name)` | 2 classes. `:where()` always counts 0 | 20 |
 | `.panel:hover .title` | 2 classes and 1 state | 30 |
-| `.panel:has(.amount.new)` | 3 classes. `:has()` counts what's in its brackets | 30 |
-| `.panel.new > .reward text` | 3 classes and 1 type | 31 |
+| `.panel:has(.accept:disabled)` | 2 classes and 1 state. `:has()` counts what's in its brackets | 30 |
+| `.panel.accepted > .bottom text` | 3 classes and 1 type | 31 |
 | `#heading` | 1 id | 100 |
 | `:is(.title, #heading)` | 1 id. `:is()` counts the selector in its brackets with the most points | 100 |
 | `text#heading` | 1 type and 1 id | 101 |
@@ -556,7 +539,7 @@ Use these examples to count the points in your own selectors:
 - **`::highlight()`** is worth 1, like a part. [Use ::highlight() to style some of the words in a
   text](../styling/style-some-words-with-highlight.md) explains what it does.
 - **`:first-child`, `:nth-child()` and the other selectors that count an element's order** are worth 10, like a class.
-  So are `:empty` and `:state()`. `:nth-child(2 of .new)` also adds the points of what comes after `of`.
+  So are `:empty` and `:state()`. `:nth-child(2 of .accepted)` also adds the points of what comes after `of`.
 - **`:is()`, `:not()` and `:has()` count the selector in their brackets with the most points.** `:where()` counts 0, so
   it never makes a rule harder to beat.
 - **An id beats any number of classes, and a class beats any number of types.** CrystalGUI keeps the ids, the classes
@@ -597,17 +580,17 @@ titles that are text.
 ## Try it yourself
 
 1. **How many points do these selectors have?** Write down your answers before you check them:
-   - `.reward > .amount`
+   - `.words > .item-name`
    - `.panel:hover text`
-   - `#quests .panel.new button:hover`
-2. Make the *Find the lost wolf* title light blue, but keep *Feed the wolves* gold. Put your rule at the end of
-   `quests.css`. **Don't use `!important`, and don't change any Java.**
-3. Suppose you add this rule at the end of `quests.css`. `tomato` is a bright red. **What colour will a button be when
-   the mouse isn't over it, while you point at it, and after its quest is accepted?** Count the points and check the
-   order. Make your guesses, then add the rule and see if you're right:
+   - `#quests .panel.accepted button:hover`
+2. Make the title of an accepted quest light green, but keep the other title gold. Put your rule at the end of
+   `quest.css`. **Don't use `!important`, and don't change any Java.**
+3. Suppose you add this rule at the end of `quest.css`. `tomato` is a bright red. **What colour will an Accept button be
+   when the mouse isn't over it, and while you point at it?** Count the points and check the order. Make your guesses,
+   then add the rule and see if you're right:
 
 ```css
-.panel button {
+.bottom button {
     background: tomato;
 }
 ```
@@ -619,51 +602,33 @@ titles that are text.
 
 | Selector | How to count it | Points |
 |---|---|---|
-| `.reward > .amount` | 2 classes. `>` is 0 | **20** |
+| `.words > .item-name` | 2 classes. `>` is 0 | **20** |
 | `.panel:hover text` | 1 class, 1 state and 1 type | **21** |
-| `#quests .panel.new button:hover` | 1 id, 2 classes, 1 type and 1 state | **131** |
+| `#quests .panel.accepted button:hover` | 1 id, 2 classes, 1 type and 1 state | **131** |
 
-**2.** Only the *Find the lost wolf* panel has the class `new`, so put `.panel.new` in front of `.title`:
+**2.** Only an accepted quest's panel has the class `accepted`, so put `.panel.accepted` in front of `.title`:
 
 ```css
-.panel.new .title {
-    color: lightblue;
+.panel.accepted .title {
+    color: lightgreen;
 }
 ```
 
-It has three classes, so it has 30 points, and beats the 20 points in `.panel .title`. You could use `.new .title`
+It has three classes, so it has 30 points, and beats the 20 points in `.panel .title`. You could use `.accepted .title`
 instead. It only has 20 points, so it's a tie, but it wins because it's lower down in the file.
 
-**3.** It's **red all three times**. `.panel button` has one class and one type, so it has 11 points. `button:hover`,
-`button:active` and `button:disabled` each have one type and one state, so they have 11 points too. It's a tie each
-time, and `.panel button` comes last, so it always wins. After a quest is accepted, the word on its button still turns
-light brown. That comes from the `color` in `button:disabled`, and `.panel button` doesn't set `color`.
+**3.** It's **red** when the mouse isn't over the button, and **light gold** while you point at it. `.bottom button` has
+one class and one type, so it has 11 points. That beats the starter's `.accept`, which has 10, so the button is red.
+`.accept:hover` has a class and a state, so it has 20 points, and beats `.bottom button` while you point at the button,
+even though it's higher up in the file. In the same way, `.accept:active` makes it darker gold while you press it.
 
-To keep the button's other colours, move the rule **above** `button:hover`. Then the buttons are red until you point at
-them, press them or accept their quest:
+**You should see:** an accepted quest's title turns light green, and the other title stays gold. The **Accept** buttons
+are red, and turn light gold while you point at them.
 
-```css
-.panel button {
-    background: tomato;
-}
+<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/try-it-answer.webp" alt="The board with the Try it yourself answers, after accepting Feed the wolves. Its title is light green and its disabled Accept button is red. The mouse is over the Accept button in Find the lost wolf, which is light gold, and that panel's border is light gold too" width="636">
 
-button:hover {
-    background: #f0c865;
-}
-```
-
-`.panel button` still beats `button`, which only has 1 point. But now the rules with states are lower down, so they win
-those ties.
-
-**You should see:** a light blue *Find the lost wolf* title. When the new rule is at the end of the file, the buttons
-are always red. When you move it above `button:hover`, each button is only red when you aren't pointing at it or
-pressing it, and its quest hasn't been accepted.
-
-**If you don't:** for part 2, check that there's no space in `.panel.new`, but there is one before `.title`. For part 3,
-check that each rule is in the right position in the file.
-
-Before you start the next lesson, delete the rules for parts 2 and 3. Then your board will match the finished files
-below.
+**If you don't:** for part 2, check that there's no space in `.panel.accepted`, but there is one before `.title`. If the
+title doesn't change, press **Accept** first. For part 3, check the space in `.bottom button`.
 
 </details>
 
@@ -671,216 +636,324 @@ below.
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson changed `quests.css` and
-`QuestBoard.java`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. They're the [starter quest
+board](00-get-the-starter-quest-board.md) with this lesson's changes, which are all in `quest.css`. The other files are
+the same as the starter's. The answers to *Try it yourself* aren't in them.
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
 
 ```css
+/* The quest board's styles */
+
 .board {
     padding: 24px;
     gap: 12px;
-    background: #2b2118;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
 }
 
 #quests {
-    gap: 8px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.panel .title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
     flex-direction: row;
     align-items: center;
     gap: 12px;
     padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
     background: #3d2e20;
 }
 
-.title {
+.words {
     flex-grow: 1;
 }
 
-.reward {
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+.options {
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    gap: 16px;
 }
 
-text {
-    color: gold;
+.search {
+    flex-grow: 1;
 }
 
-.title {
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 8px;
+    background: #1b140e;
+    color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
     font-weight: bold;
 }
 
-#heading {
-    font-size: 32px;
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
 }
 
-.panel.new {
-    border: 2px solid gold;
-    border-left-width: 8px;
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 2s ease-out;
 }
 
-text.new {
-    background: darkgreen;
+.note {
+    color: #b8a88f;
+    font-size: 14px;
 }
 
 .panel text {
     color: #f4e9d8;
 }
 
-.panel > text {
-    text-decoration-line: underline;
+.bottom .item {
+    border-color: #7be08a;
 }
 
-.reward * {
-    font-size: 16px;
-}
-
-.panel.new > .reward text {
-    color: gold;
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
+.panel:hover {
+    border-color: #ffe08a;
 }
 
 .panel.accepted {
     background: darkolivegreen;
-    border-color: yellowgreen;
-}
-
-button {
-    padding-left: 16px;
-    padding-right: 16px;
-    background: #d9a93f;
-    color: #2b1d0c;
-}
-
-button:hover {
-    background: #f0c865;
-}
-
-button:active {
-    background: #b8862b;
-}
-
-button:disabled {
-    background: #4a3d2a;
-    color: #b8a88f;
-}
-
-.panel .title {
-    color: gold;
-}
-
-.panel {
-    border: 2px solid #5c4526;
-}
-
-.bar {
-    height: 10px;
-    background: #1b140e;
-}
-
-.progress {
-    width: 0%;
-    height: 100%;
-    background: gold;
-    transition: width 0.5s ease-out;
+    border: 2px solid yellowgreen;
+    border-left-width: 8px;
 }
 ```
 
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
-public final class QuestBoard extends UIElement {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+public final class QuestPage extends UIElement {
+
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
-    public QuestBoard() {
+    public QuestPage() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
 
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
 
         progress.addClass("progress");
-
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        append(heading, quests, bar, new UIText("Come back tomorrow."));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
+
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
+
+        append(heading, options, quests, status, note);
     }
 
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private UIElement questPanel(String quest, UIText amount) {
+    // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
+    private UIElement questPanel(String quest, String task, int emeralds) {
         UIText title = new UIText(quest);
         title.addClass("title");
 
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
+        UIText details = new UIText(task);
+        details.addClass("details");
 
-        UIElement panel = new QuestPanel();
+        ItemView item = new ItemView(CgItemStack.of("minecraft:emerald", emeralds));
+        item.addClass("item");
+
+        UIText rewardLabel = new UIText("Reward");
+        rewardLabel.addClass("reward-label");
+
+        UIText itemName = new UIText("Emeralds");
+        itemName.addClass("item-name");
+
+        UIElement words = new UIElement();
+        words.addClass("words");
+        words.append(rewardLabel, itemName);
+
         Button accept = new Button("Accept");
+        accept.addClass("accept");        // a class, because each panel has its own button
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(item, words, accept);
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, details, bottom);
+
         accept.onPressed.connect(() -> {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
-        panel.append(title, reward, accept);
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
     }
-}
-```
 
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("panel");
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -888,24 +961,24 @@ public class QuestPanel extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuest.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class QuestBoardApp {
+public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
-            .title("Quest board")
-            .window(w -> w.size(560, 340))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(800, 480))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
 
-    private QuestBoardApp() {
+    private WolfQuest() {
     }
 }
 ```
@@ -913,18 +986,18 @@ public final class QuestBoardApp {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class QuestBoardPlugin implements CrystalGuiPlugin {
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(QuestBoardApp.APP);
+        add.application(WolfQuest.APP);
     }
 }
 ```
@@ -935,7 +1008,7 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
-com.example.mymod.QuestBoardPlugin
+com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
@@ -954,6 +1027,6 @@ com.example.mymod.QuestBoardPlugin
 ## Next
 
 The cascade chooses between styles that are set on the **same element**. But look at the word *Accept*. It's dark brown,
-and none of your rules choose it. Next, [Use inheritance to pass styles from a container to its
+and no rule chooses the word itself. Next, [Use inheritance to pass styles from a container to its
 contents](05-pass-styles-down-with-inheritance.md) shows where its colour comes from, and how one rule can style a whole
-group of elements.
+group of elements. Like every core page, it starts fresh from the starter quest board.
