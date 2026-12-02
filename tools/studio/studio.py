@@ -216,7 +216,7 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns"}
 
 
 def measured(picture):
@@ -571,7 +571,7 @@ def make(page, picture, shots, out, results):
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
         panels = [[taken(shot, i) for i in range(count)] for shot in shots]
         frames = panels[0] if len(shots) == 1 else [
-            compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns")) for i in range(count)]
+            compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), picture.get("label_size", 13)) for i in range(count)]
         compose.save_clip(frames, fps, file)
         return file, bool(drawn)
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
@@ -579,10 +579,11 @@ def make(page, picture, shots, out, results):
         for i in range(len(panels) - 1):
             if compose.same(panels[i], panels[i + 1]):
                 raise ValueError(f"panels {i + 1} and {i + 2} are exactly the same")
-        done = compose.comparison(panels, labels(picture), picture.get("columns"))
+        done = compose.comparison(panels, labels(picture), picture.get("columns"), picture.get("label_size", 13))
     elif "outline" in picture:
-        draw = compose.numbered if picture.get("numbered") else compose.outlines
-        done = draw(panels[0], results[shots[0]["id"]]["places"], picture["outline"])
+        places = results[shots[0]["id"]]["places"]
+        done = (compose.numbered(panels[0], places, picture["outline"], picture.get("list_columns", 1)) if picture.get("numbered")
+                else compose.outlines(panels[0], places, picture["outline"]))
     elif "four_parts" in picture:
         parts = picture["four_parts"]
         done = compose.four_parts(panels[0], results[shots[0]["id"]]["places"][parts["element"]], parts.get("notes", {}))

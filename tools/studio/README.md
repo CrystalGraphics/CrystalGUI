@@ -163,7 +163,11 @@ crop = ".card"
 around = 12
 ```
 
-A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`. For CSS that's too long
+A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`.
+
+**A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
+compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
+it). A panel can also name its own `on`, to compare the same CSS on different selectors; its label is then that selector. For CSS that's too long
 for a label, use `quoted = "*Frosted* has"`: that's the first CSS block on the page after a line that starts with that text.
 
 **A labelled diagram** outlines elements where they really are. `four_parts` colours an element's margin, border,
@@ -176,7 +180,8 @@ four_parts = { element = ".card", notes = { padding = "20px" } }
 
 With more than about five labels, the lines start to cross. Add `numbered = true` to use numbered badges and a numbered
 list instead, with no lines. `badge` is where an element's number goes, across then down, from 0 to 1. It's `[1, 0]`, the
-top-right corner, unless you change it. If a child has the same edges as its container, the child's outline hides the
+top-right corner, unless you change it. A list that's taller than the picture can be split into columns with
+`list_columns = 2`. If a child has the same edges as its container, the child's outline hides the
 container's, so use `outset` to draw the container's outline a few CSS pixels further out:
 
 ```toml

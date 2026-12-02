@@ -103,11 +103,12 @@ def columns_for(count, panel_width):
     return 1
 
 
-def comparison(panels, labels, columns=None):
-    """Matching panels, each under its label. Every panel has to be the same size."""
+def comparison(panels, labels, columns=None, label_size=13):
+    """Matching panels, each under its label. Every panel has to be the same size. A grid of big panels that's shown
+    small needs a bigger `label_size`, in CSS pixels."""
     if len({panel.size for panel in panels}) != 1:
         raise ValueError(f"the panels aren't the same size: {[panel.size for panel in panels]}")
-    face, pad = font(13, code=True), 6 * SCALE
+    face, pad = font(label_size, code=True), 6 * SCALE
     line = sum(face.getmetrics())
     lines = max(label.count("\n") + 1 for label in labels)
     strip = line * lines + 2 * pad
@@ -179,18 +180,20 @@ def outlines(picture, places, labels):
     return labelled(out, pointed)
 
 
-def numbered(picture, places, labels):
+def numbered(picture, places, labels, lists=1):
     """Each element outlined, with a numbered badge on it and a numbered list beside the picture: for a crowded one, where
     lines would cross. `badge` is where on the element it goes, across then down from 0 to 1, its top-right unless said.
-    `outset` draws an outline that many CSS pixels further out, where a child has the same edges and would hide it."""
+    `outset` draws an outline that many CSS pixels further out, where a child has the same edges and would hide it.
+    `lists` splits a long list into that many columns, so it's no taller than the picture."""
     size, name, small = 18 * SCALE, font(14, code=True), font(12)
     number = font(12, code=True)
     rows = [(label["text"], label.get("note", "")) for label in labels]
     gap = 10 * SCALE
     side = 3 * gap + size + max(max(width_of(text, name), width_of(note, small)) for text, note in rows)
     step = 40 * SCALE
-    height = max(picture.height, step * len(rows) + gap)
-    out = Image.new("RGB", (picture.width + side, height), BACK)
+    per = -(-len(rows) // lists)
+    height = max(picture.height, step * per + gap)
+    out = Image.new("RGB", (picture.width + side * lists, height), BACK)
     out.paste(picture, (0, (height - picture.height) // 2))
     draw, shift = ImageDraw.Draw(out), (height - picture.height) // 2
 
@@ -210,9 +213,9 @@ def numbered(picture, places, labels):
     # After every outline, so none is drawn over a number
     for mark in marks:
         badge(*mark)
-    top = (height - step * len(rows)) // 2
+    top = (height - step * per) // 2
     for i, (text, note) in enumerate(rows):
-        x, y = picture.width + gap + size // 2, top + i * step + step // 2
+        x, y = picture.width + i // per * side + gap + size // 2, top + i % per * step + step // 2
         colour = OUTLINES[i % len(OUTLINES)]
         badge(x, y, i, colour)
         draw.text((x + size // 2 + gap, y - 8 * SCALE), text, fill=colour, font=name, anchor="lm")
