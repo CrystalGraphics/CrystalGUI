@@ -7,8 +7,8 @@ kind: lesson
 
 # Use scoped styles to change only one element and its contents
 
-At the bottom of your quest board, *Come back tomorrow.* looks like the rest of the text. Suppose you turn it into a
-tip, with a title of its own. In Java, the tip is a container with two pieces of text inside it:
+At the bottom of the [starter quest board](00-get-the-starter-quest-board.md), the note *New quests arrive every
+morning.* looks like any other text. Suppose you turn it into a tip, with a title of its own. In Java, the tip is a container with two pieces of text inside it:
 
 ```java
 UIText tipTitle = new UIText("Tip");
@@ -16,7 +16,7 @@ tipTitle.addClass("title");                                    // the tip's titl
 
 UIElement tip = new UIElement();                               // an empty container
 tip.addClass("tip");
-tip.append(tipTitle, new UIText("Come back tomorrow."));       // put both pieces of text inside it
+tip.append(tipTitle, new UIText("New quests arrive every morning."));   // put both pieces of text inside it
 ```
 
 You want the tip's title to be smaller than the rest of the text, so you write this rule:
@@ -37,8 +37,8 @@ in one of them, that rule could change the whole board.
 Instead, you can tell CrystalGUI that some rules are **only for the tip**. Then `.title` in those rules only finds
 titles inside the tip. The tip is their **scope**: the element they can change, along with everything inside it.
 
-**In this lesson, you'll give the tip rules of its own, and keep them away from the rest of your board.** The tip will
-be dark blue, and the rest of your board will stay the same.
+**In this lesson, you'll give the tip rules of its own, and keep them away from the rest of the board.** The tip will
+be dark blue, and the rest of the board will stay the same.
 
 **Get ready to:**
 
@@ -103,7 +103,7 @@ The scope is the tip and everything anywhere inside it. The Java decides what th
 line puts the tip directly inside the board:
 
 ```java
-append(heading, quests, bar, options, pack, tip);
+append(heading, options, quests, status, tip);
 ```
 
 `tip.append(tipTitle, ...)` put the tip's title and its message inside the tip, so they're in the scope. The other
@@ -112,10 +112,9 @@ elements aren't:
 ```text
 board                  not in the scope
 ├─ heading             not in the scope
+├─ options             not in the scope, and neither are the search box and the checkbox
 ├─ quests              not in the scope, and neither are its panels
-├─ bar                 not in the scope
-├─ options             not in the scope
-├─ pack                not in the scope
+├─ status              not in the scope
 └─ tip                 the element that starts the scope
    ├─ title            in the scope
    └─ message          in the scope
@@ -161,13 +160,14 @@ stylesheet](#share-a-scoped-stylesheet).
 
 ## What you need
 
-- **The finished quest board from [the lesson on parts](07-style-element-parts-with-part.md),** open in the game. If
-  yours is different, copy [its finished files](07-style-element-parts-with-part.md#the-finished-files), then restart
-  the game. Step 7 uses the light tree and shadow tree from that lesson.
-- **Your mod open in your editor.** You'll change `QuestBoard.java` in `src/main/java/com/example/mymod/`, and
-  `quests.css` in `src/main/resources/assets/mymod/ui/styles/`. You'll also make a new stylesheet and a new Java class.
-  When a step asks you to guess, wait until you've guessed before you save the file. Save all your other changes
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.**
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **Your mod open in your editor.** You'll change `QuestPage.java` in `src/main/java/com/example/wolfquest/`, and
+  `quest.css` in `src/main/resources/assets/wolfquest/ui/styles/`. You'll also make a new stylesheet and a new Java
+  class. When a step asks you to guess, wait until you've guessed before you save the file. Save all your other changes
   straight away.
+- **Step 7 uses light trees and shadow trees.** [Use ::part() to style the parts of an element, such as a slider's
+  handle](07-style-element-parts-with-part.md#the-light-tree-and-the-shadow-tree) explains them.
 
 ---
 
@@ -177,13 +177,18 @@ First, the tip's rules will change the whole board. Then you'll give them a scop
 
 ### 1. Make the tip
 
-The tip needs to be on the board before it can have a look of its own. In `QuestBoard.java`, find this line:
+**This step is mostly setup.** The tip needs to be on the board before it can have a look of its own. In
+`QuestPage.java`, find the lines that make the note and put everything on the board:
 
 ```java
-        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
+
+        append(heading, options, quests, status, note);
 ```
 
-Replace it with these lines, which make the tip from the start of this lesson and put it at the bottom of the board:
+Replace them with these lines, which make the tip from the start of this lesson and put it at the bottom of the board,
+where the note was:
 
 ```java
         UIText tipTitle = new UIText("Tip");
@@ -191,13 +196,15 @@ Replace it with these lines, which make the tip from the start of this lesson an
 
         UIElement tip = new UIElement();
         tip.addClass("tip");
-        tip.append(tipTitle, new UIText("Come back tomorrow."));
+        tip.append(tipTitle, new UIText("New quests arrive every morning."));
 
-        append(heading, quests, bar, options, pack, tip);
+        append(heading, options, quests, status, tip);
 ```
 
+The starter's `.note` rule doesn't choose anything now, so you can leave it in `quest.css`.
+
 Now give it some CSS. **These rules don't have a scope yet, so they'll change the rest of your board too.** You'll fix
-that in the next step. Add them at the end of `quests.css`:
+that in the next step. Add them at the end of `quest.css`:
 
 ```css
 .tip {
@@ -221,23 +228,23 @@ text {
 The first rule puts the tip's contents in a row, on a dark blue background. The other two choose the colours of its
 text, and make its title smaller.
 
-**Before you restart the game, look at the last two rules. Which elements on your board will each one choose?** Make
-your guesses, then restart the game and open **Quest board**.
+**Before you restart the game, look at the last two rules. Which elements on the board will each one choose?** Make
+your guesses, then restart the game and open **Wolf quest**.
 
-**You should see:** a dark blue tip at the bottom, with a small light blue *Tip* on the left, and *Come back tomorrow.*
-in white on the right. The rest of your board has changed too. *Wolf quests*, the rewards and *Wolves in your pack: 1*
-have turned white, and both quests' titles are smaller. The next step fixes that.
+**You should see:** a dark blue tip at the bottom, with a small light blue *Tip* on the left, and *New quests arrive
+every morning.* in white beside it. The rest of the board has changed too. Both quests' titles are smaller and light
+blue, and their details have turned white. The next step fixes that.
 
 **If you don't:** if there's no blue tip, check that the last `append(...)` in the constructor has `tip` in it, and that
 `tip.addClass("tip")` is there. Then restart the game, because live reload doesn't work for Java.
 
-`text` chose all the text your Java made, and `.title` chose the quests' titles too. `.title` didn't change their
-colours, because your `.panel .title` rule sets those, and has more points. But none of your rules for them set a size,
-so they're `16px` now.
+`.title` chose the quests' titles too. The starter's `.title` rule has the same points, and your new one comes later, so
+yours wins. `text` chose all the text your Java made. Most of it has a rule with a class or an id, which beats `text`,
+so it keeps its colour. The details don't, so they're white now.
 
 ### 2. Give the rules a scope with `@scope`
 
-These three rules are only for the tip, so the tip should be their scope. In `quests.css`, put them inside
+These three rules are only for the tip, so the tip should be their scope. In `quest.css`, put them inside
 `@scope (.tip)`, and change the first rule's selector from `.tip` to `:scope`:
 
 ```css
@@ -264,10 +271,10 @@ These three rules are only for the tip, so the tip should be their scope. In `qu
 Each rule is the same as before. Only the first one's selector has changed, because inside `@scope (.tip)`, `.tip`
 would look for another tip inside the tip. `:scope` chooses the tip itself.
 
-**Will the tip still look the same? And what about the rest of your board?** Make your guesses, then save the file.
+**Will the tip still look the same? And what about the rest of the board?** Make your guesses, then save the file.
 
 **You should see:** the tip looks the same as before, because all three rules still change it. Everything else is back
-to normal. *Wolf quests* is gold again, and the quests' titles are the size they were before.
+to normal. The quests' titles are gold and the size they were before, and the details are cream again.
 
 **If you don't:**
 
@@ -283,52 +290,53 @@ scope!
 
 ## Work out which rule wins
 
-The tip's rules can't change the rest of your board now. But the other rules in `quests.css` still change your whole
-app, **and that includes the tip**. So what happens when a rule in the scope disagrees with one outside it?
+The tip's rules can't change the rest of the board now. But the other rules in `quest.css` still change your whole app,
+**and that includes the tip**. So what happens when a rule in the scope disagrees with one outside it?
 
 ### 3. Let the closest scope win
 
-Look at the tip again. *Come back tomorrow.* is on the far right, with a big space after *Tip*. Nothing in
-`@scope (.tip)` does that. It comes from this rule, which is higher up in `quests.css`:
+Look at the tip again. *Tip* is bold. Nothing in `@scope (.tip)` makes it bold. It comes from the starter's rule for
+the quests' titles, which is higher up in `quest.css`:
 
 ```css
 .title {
-    flex-grow: 1;
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 ```
 
-It's there to make the quests' titles fill the empty space in their panels. It chooses the tip's title too, so *Tip*
-grows and pushes the message away. Let's change that only for the tip. Add `flex-grow: 0;` to the `.title` rule
-**inside `@scope (.tip)`**:
+It's there to make the quests' titles stand out. It chooses the tip's title too, because that has the class `title`.
+Let's change that only for the tip. Add `font-weight: normal;` to the `.title` rule **inside `@scope (.tip)`**:
 
 ```css
     .title {
         color: skyblue;
         font-size: 16px;
-        flex-grow: 0;
+        font-weight: normal;
     }
 ```
 
-Now two rules for `.title` disagree about `flex-grow`. One is in the scope, and one isn't. Both selectors have 10
+Now two rules for `.title` disagree about `font-weight`. One is in the scope, and one isn't. Both selectors have 10
 points. **Which one wins?** Think about which list the decorator would use in the bedroom. Make your guess, then save
 the file.
 
-**You should see:** *Come back tomorrow.* moves to the left, so it's right beside *Tip*. The quests' titles haven't
-changed, and still fill the empty space in their panels.
+**You should see:** *Tip* isn't bold any more. The quests' titles are still bold.
 
 **If you don't:** check that you added the line to the `.title` rule inside `@scope (.tip)`, not the one higher up.
 
 When both lists say how to paint the same chair, the list on the bedroom door is **closer to it** than the list for the
 whole house. So the decorator follows the bedroom list. CSS works in the same way: **if two rules have the same points,
 the one with the closest scope wins.** The tip's title is inside the scope `.tip`, and the other rule has no scope, so
-the rule in `@scope (.tip)` wins.
+the rule in `@scope (.tip)` wins. That's also why *Tip* has been light blue and small since step 2, though the
+starter's `.title` sets a colour and a size too.
 
 You might remember that the last rule can also win. **CrystalGUI checks the scopes first**, so the order doesn't matter
 here. The rule in `@scope (.tip)` would win even if it came first in the file.
 
 ### 4. See when points beat a scope
 
-Does the closest scope always win? Let's test that. Add this rule to the end of `quests.css`, after the `@scope` block,
+Does the closest scope always win? Let's test that. Add this rule to the end of `quest.css`, after the `@scope` block,
 but don't save it yet:
 
 ```css
@@ -342,8 +350,8 @@ rule makes the tip's message white, and your `.title` rule makes its title light
 closest scope. **Count the points for all three selectors. What colour will the message and the title be?** Make your
 guesses, then save the file.
 
-**You should see:** both pieces of text in the tip turn bright red. So do *Wolf quests*, the rewards and *Wolves in your
-pack: 1*. The quests' titles stay gold and sky blue.
+**You should see:** both pieces of text in the tip turn bright red. So does every other piece of text on the board,
+except *Wolf quests*.
 
 **If you don't:** check that the new rule is outside `@scope (.tip)`, after its last `}`, and that there's a space
 before `text`.
@@ -357,27 +365,27 @@ Here's how many points each selector has:
 | `text`, inside `@scope (.tip)` | 1 | the title and the message |
 
 **The rule with the most points wins, even if another rule has a closer scope.** CrystalGUI only compares scopes when
-the points are the same. `@scope (.tip)` itself adds no points. The quests' titles don't change, because `.panel .title`
-has 20 points.
+the points are the same. `@scope (.tip)` itself adds no points. *Wolf quests* doesn't change, because `#heading` has 100
+points.
 
 The order hasn't changed since you learned about the cascade. **Points come first, then the closest scope, then the
 order.** [The whole cascade](04-fix-conflicting-rules-with-the-cascade.md#the-whole-cascade) has all the questions
 CrystalGUI asks.
 
-**Now delete the `.board text` rule, and save the file.** Your board and its tip go back to their usual colours.
+**Now delete the `.board text` rule, and save the file.** The board and its tip go back to their usual colours.
 
 ---
 
 ## Let the tip bring its own stylesheet
 
-The tip's look is in `quests.css`. If you wanted the same tip in another app, you'd have to copy its rules into that
+The tip's look is in `quest.css`. If you wanted the same tip in another app, you'd have to copy its rules into that
 app's stylesheet too. Instead, the tip can be a Java class that **brings its own stylesheet** wherever it's used, with
 the tip as that stylesheet's scope.
 
 ### 5. Make a `Tip` class with its own stylesheet
 
 First, move the tip's rules into a stylesheet of their own. Make a new file,
-`src/main/resources/assets/mymod/ui/styles/tip.css`:
+`src/main/resources/assets/wolfquest/ui/styles/tip.css`:
 
 ```css
 .tip {
@@ -391,7 +399,7 @@ First, move the tip's rules into a stylesheet of their own. Make a new file,
 .title {
     color: skyblue;
     font-size: 16px;
-    flex-grow: 0;
+    font-weight: normal;
 }
 
 text {
@@ -400,12 +408,12 @@ text {
 ```
 
 These are the rules from your `@scope` block, without `@scope` around them. The first rule says `.tip` again, instead
-of `:scope`. You'll see why below. Now **delete the whole `@scope (.tip)` block from `quests.css`**.
+of `:scope`. You'll see why below. Now **delete the whole `@scope (.tip)` block from `quest.css`**.
 
-Next, make a class for the tip. Put this in a new file, `src/main/java/com/example/mymod/Tip.java`:
+Next, make a class for the tip. Put this in a new file, `src/main/java/com/example/wolfquest/Tip.java`:
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -424,7 +432,7 @@ public final class Tip extends UIElement {
         append(title, new UIText(message));
 
         whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleSheet sheet = StyleSheetRegistry.of("wolfquest:tip");
             StyleEngine styles = document().styles();
             styles.addStylesheet(sheet, this);                       // when the tip is added to the app
             return () -> styles.removeStylesheet(sheet, this);       // when it's removed
@@ -433,8 +441,8 @@ public final class Tip extends UIElement {
 }
 ```
 
-- **`StyleSheetRegistry.of("mymod:tip")`** finds `tip.css`, in the same way that `.sheet("mymod:quests")` finds
-  `quests.css`.
+- **`StyleSheetRegistry.of("wolfquest:tip")`** finds `tip.css`, in the same way that `.sheet("wolfquest:quest")` finds
+  `quest.css`.
 - **`document().styles()`** gives you the object that keeps all the app's stylesheets.
 - **`addStylesheet(sheet, this)`** adds `tip.css` with a scope. Inside `Tip.java`, the tip is called **`this`**. **If
   there's a second value in the brackets, it's the scope**, so every rule in `tip.css` only changes the tip and
@@ -445,23 +453,23 @@ public final class Tip extends UIElement {
   the other one would lose its styles. [Add a stylesheet in Java](01-add-a-stylesheet.md#add-a-stylesheet-in-java) uses
   `whileConnected(...)` in the same way.
 
-Finally, use the class. In `QuestBoard.java`, delete the six lines that made the tip in step 1. Then change the last
-`append(...)` back to this, with `Tip` instead of `UIText`:
+Finally, use the class. In `QuestPage.java`, delete the lines that made the tip in step 1, from `UIText tipTitle` to
+`tip.append(...)`. Then change the last `append(...)` to this, with a `Tip` at the end:
 
 ```java
-        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(heading, options, quests, status, new Tip("New quests arrive every morning."));
 ```
 
-**Will the tip look any different?** Make your guess, then restart the game and open **Quest board**.
+**Will the tip look any different?** Make your guess, then restart the game and open **Wolf quest**.
 
 **You should see:** the tip looks exactly the same, and so does the rest of your board. That's right: the same rules
 now come from `tip.css`, and they still only change the tip.
 
 **If you don't:**
 
-- **There's no blue tip:** look in the game's log for `StyleSheetRegistry: no stylesheet found for 'mymod:tip'`. If
+- **There's no blue tip:** look in the game's log for `StyleSheetRegistry: no stylesheet found for 'wolfquest:tip'`. If
   it's there, check the new file's folder and name, then restart the game. If it isn't, check that the last
-  `append(...)` in `QuestBoard.java` has `new Tip("Come back tomorrow.")` in it.
+  `append(...)` in `QuestPage.java` has `new Tip("New quests arrive every morning.")` in it.
 - **The rest of the board has turned white:** check for `, this` in the line with `addStylesheet`.
 
 **Why does `.tip` work here, when it didn't inside `@scope`?** A scope from Java includes its own element, so the rules
@@ -471,7 +479,7 @@ job:
 | | `@scope` in a stylesheet | a scope from Java |
 |---|---|---|
 | Where you write it | around some of the rules, in any stylesheet | in the Java that adds the stylesheet |
-| What it's for | rules for one part of your app, in a stylesheet such as `quests.css` | a stylesheet that an element brings with it, such as `tip.css` |
+| What it's for | rules for one part of your app, in a stylesheet such as `quest.css` | a stylesheet that an element brings with it, such as `tip.css` |
 | The element that starts the scope | only `:scope` can change it | ordinary rules can change it, such as `.tip` |
 | What the rules can look at | only what's inside the scope, so `.board .title` chooses nothing | the whole app, as long as the element they change is in the scope, so `.board .title` chooses the tip's title |
 
@@ -488,7 +496,7 @@ are two ways to stop other rules from reaching the tip.
 ### 6. Stop a scope at the tip with `to`
 
 If you write the other rules yourself, you can give them a scope that **stops** at the tip. Add this at the end of
-`quests.css`:
+`quest.css`:
 
 ```css
 @scope (.board) to (.tip) {
@@ -507,7 +515,7 @@ class tip, and leave out everything inside it. Find the text anywhere inside the
 
 **Will the tip turn red this time?** Make your guess, then save the file.
 
-**You should see:** *Wolf quests*, the rewards and *Wolves in your pack: 1* turn bright red, **but the tip doesn't
+**You should see:** every piece of text on the board turns bright red, except *Wolf quests*, **and the tip doesn't
 change**. Its title is still light blue, and its message is still white.
 
 **If you don't:** check for `to (.tip)` after `@scope (.board)`, with its own brackets. If nothing turns red, check
@@ -518,8 +526,9 @@ block, still reaches the tip. **Delete the whole `@scope (.board) to (.tip)` blo
 
 ### 7. Protect the tip with a shadow tree
 
-To keep **every** ordinary rule out, put the tip's contents in a shadow tree. In the last lesson, you learned that
-ordinary rules can't look inside one. `tip.css` still needs to reach them, so **its scope has to be in that shadow tree
+To keep **every** ordinary rule out, put the tip's contents in a shadow tree. Ordinary rules can't look inside one, as
+[Use ::part() to style the parts of an element](07-style-element-parts-with-part.md#the-shadow-tree-what-an-element-is-made-from)
+explains. `tip.css` still needs to reach them, so **its scope has to be in that shadow tree
 too. We'll use the shadow root, the top of the tree.**
 
 In `Tip.java`, add this line below the `import` for `StyleSheetRegistry`:
@@ -543,7 +552,7 @@ Then replace the whole constructor with this one:
         shadow.append(panel);                               // in the shadow tree
 
         whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleSheet sheet = StyleSheetRegistry.of("wolfquest:tip");
             StyleEngine styles = document().styles();
             styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
             return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
@@ -559,7 +568,7 @@ Tip                           not in the scope
    └─ panel                   the blue panel, with the class tip
       └─ its light tree
          ├─ title             Tip
-         └─ message           Come back tomorrow.
+         └─ message           New quests arrive every morning.
 ```
 
 - **`shadow.append(panel)`** puts the blue panel in the shadow tree. The title and the message are in the panel's light
@@ -568,10 +577,9 @@ Tip                           not in the scope
   and the message with its ordinary rules.** The `Tip` itself isn't in its own shadow tree. That's why the new `panel`
   has the class `tip`, instead of the `Tip`.
 
-Restart the game and open **Quest board**. The tip looks almost the same, but *Tip* isn't bold any more. Its bold came
-from a `.title` rule in `quests.css`, which can't choose it now.
+Restart the game and open **Wolf quest**. The tip looks the same.
 
-Let's test the shadow tree with the rule from step 4, which has no scope. Add it to the end of `quests.css` again, but
+Let's test the shadow tree with the rule from step 4, which has no scope. Add it to the end of `quest.css` again, but
 don't save it yet:
 
 ```css
@@ -583,7 +591,7 @@ don't save it yet:
 It still has more points than the rules in `tip.css`. **Will the tip turn bright red this time?** Make your guess, then
 save the file.
 
-**You should see:** *Wolf quests*, the rewards and *Wolves in your pack: 1* turn bright red, **but the tip doesn't
+**You should see:** every piece of text on the board turns bright red, except *Wolf quests*, **but the tip doesn't
 change**. Its title is still light blue, and its message is still white.
 
 **If you don't:**
@@ -594,18 +602,18 @@ change**. Its title is still light blue, and its message is still white.
   in the light tree, and the `Tip`'s shadow tree has no slot to show it.
 
 `.board text` still has the most points, but it can't choose text in the tip, because **it can't look inside the shadow
-tree**. The tip only uses its own rules, the built-in styles, and styles that it inherits. For example, its text still
-has the black shadow from the board, because `text-shadow` is inherited.
+tree**. The tip only uses its own rules, the built-in styles, and styles that it inherits. For example, if the board
+had a `text-shadow`, the tip's text would still get it, because `text-shadow` is inherited.
 
 Now tidy up:
 
-1. **In `quests.css`,** delete the whole `.board text` rule.
-2. **In `tip.css`,** delete the `flex-grow: 0;` line. The `.title` rule in `quests.css` can't choose the tip's title
-   now, so there's nothing to change back.
+1. **In `quest.css`,** delete the whole `.board text` rule.
+2. **In `tip.css`,** delete the `font-weight: normal;` line. The `.title` rule in `quest.css` can't choose the tip's
+   title now, so there's nothing to change back.
 
 Save both files. The rest of the board goes back to its usual colours, and the tip looks the same.
 
-Your tip now brings its own styles, and keeps them separate from the rest of your app. Nothing in `quests.css` can
+Your tip now brings its own styles, and keeps them separate from the rest of your app. Nothing in `quest.css` can
 choose its text, and nothing in `tip.css` can change your quests!
 
 ---
@@ -682,7 +690,8 @@ file use that shadow tree's root as their scope**, so their ordinary rules only 
 
 ## Style only one dropdown or scrollbar
 
-In the last lesson, two limits came from shadow trees:
+In [Use ::part() to style the parts of an element](07-style-element-parts-with-part.md), two limits came from shadow
+trees:
 
 - **Ordinary rules can't choose a dropdown's options,** because they're inside the dropdown's shadow tree.
 - **`scroller::part(thumb)` changes every scrollbar,** because you can't use a space to choose only one.
@@ -701,7 +710,7 @@ Dropdown pet = new Dropdown("Choose a pet");
 pet.addOptions("Wolf", "Cat", "Parrot");
 
 pet.whileConnected(() -> {
-    StyleSheet sheet = StyleSheetRegistry.of("mymod:pet-options");
+    StyleSheet sheet = StyleSheetRegistry.of("wolfquest:pet-options");
     StyleEngine styles = pet.document().styles();
     styles.addStylesheet(sheet, pet.shadowRoot());
     return () -> styles.removeStylesheet(sheet, pet.shadowRoot());
@@ -766,7 +775,7 @@ instead. It's one scope that can have many elements in it, so you only add the s
 that uses one:
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.style.ScopeGroup;
 import com.crystalgui.style.StyleEngine;
@@ -781,7 +790,7 @@ public final class TipList extends UIElement {
 
     public TipList() {
         whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleSheet sheet = StyleSheetRegistry.of("wolfquest:tip");
             StyleEngine styles = document().styles();
             styles.addStylesheet(sheet, tips);                       // only once, for every tip
             return () -> styles.removeStylesheet(sheet, tips);
@@ -805,7 +814,7 @@ public final class TipList extends UIElement {
 - **Run `tips.add(tip)` before you put the tip on the screen.** If you add it to the group afterwards, its styles
   can stay the same until something else makes CrystalGUI check that element again.
 - **You can put shadow roots in a `ScopeGroup` too.** In this example, each tip's scope is the tip itself, so the rules
-  in `quests.css` can still change its contents. To keep them out, give each tip a shadow tree, and add its shadow root
+  in `quest.css` can still change its contents. To keep them out, give each tip a shadow tree, and add its shadow root
   to the group instead.
 - **When your Java has finished with a tip, you don't have to remove it from the group.** If nothing else uses it, the
   group won't keep it.
@@ -832,14 +841,14 @@ Find what you see, then check what might be causing it:
 
 ## Try it yourself
 
-1. Suppose you put some rules at the end of `quests.css`, inside `@scope (.options)`. `options` has the text box and
+1. Suppose you put some rules at the end of `quest.css`, inside `@scope (.options)`. `options` has the search box and
    the checkbox in it. **What would a rule with each of these selectors change?** Two of them wouldn't change anything:
    - `checkbox`
    - `.board checkbox`
    - `button`
    - `checkbox::part(mark)`
-2. Suppose `quests.css` ends with these two blocks. **What colour are *Feed the wolves* and its *emeralds*?** Remember
-   what's already in `quests.css`.
+2. Suppose `quest.css` ends with these two blocks. **What colour are *Feed the wolves* and its details?** Remember
+   what's already in `quest.css`.
 
    ```css
    @scope (.panel) {
@@ -864,14 +873,14 @@ Find what you see, then check what might be causing it:
 
 | Selector | What it would change |
 |---|---|
-| `checkbox` | the checkbox. `options.append(name, hide)` put it inside `options` |
+| `checkbox` | the checkbox. `options.append(search, hide)` put it inside `options` |
 | `.board checkbox` | **nothing**. A rule in `@scope` is read from `options`, so it looks for a board inside `options` |
 | `button` | **nothing**. The **Accept** buttons are in the quests' panels, not in `options` |
 | `checkbox::part(mark)` | the checkbox's square. The checkbox is in the scope, so you can choose its parts |
 
-**2.** ***emeralds* is light blue.** Both rules have 1 point, so the closest scope wins. Each panel is inside
+**2.** **The details are light blue.** Both rules have 1 point, so the closest scope wins. Each panel is inside
 `#quests`, so `@scope (.panel)` is closer, and it doesn't matter that the other block comes last. ***Feed the wolves*
-doesn't change.** `.panel .title` has 20 points, and points come before scopes.
+doesn't change.** The starter's `.title` has 10 points, and points come before scopes.
 
 **3.** In `tip.css`, add `font-style: italic;` to the `.tip` rule:
 
@@ -889,11 +898,10 @@ doesn't change.** `.panel .title` has 20 points, and points come before scopes.
 `font-style` is inherited, so both pieces of text get it from the blue panel. The panel is in the scope, and the rest of
 the board isn't, so no other text changes. You could add the line to the `text` rule instead.
 
-**You should see:** in part 3, *Tip* and *Come back tomorrow.* are italic. No other text on your board changes.
+**You should see:** in part 3, *Tip* and *New quests arrive every morning.* are italic. No other text on the board
+changes.
 
 **If you don't:** check that the new line is in `tip.css`, between the curly brackets of the `.tip` rule.
-
-Parts 1 and 2 don't change your files. To match the finished files below, delete the `font-style` line from part 3.
 
 </details>
 
@@ -901,254 +909,179 @@ Parts 1 and 2 don't change your files. To match the finished files below, delete
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson added `tip.css` and `Tip.java`, and
-changed one line in `QuestBoard.java`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. They're the [starter quest
+board](00-get-the-starter-quest-board.md) with this lesson's changes. `tip.css` and `Tip.java` are new, and
+`QuestPage.java` makes a `Tip` instead of the note. `quest.css` is the same as the starter's again, because the tip's
+rules moved to `tip.css`, and the test rules were deleted. The answers to *Try it yourself* aren't in them.
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
 
 ```css
+/* The quest board's styles */
+
 .board {
     padding: 24px;
     gap: 12px;
-    background: #2b2118;
-    color: gold;
-    text-shadow: 1px 1px 0px black;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
 }
 
 #quests {
-    gap: 8px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
     flex-direction: row;
     align-items: center;
     gap: 12px;
     padding: 10px;
-    background: #3d2e20;
-    color: #f4e9d8;
-}
-
-.title {
-    flex-grow: 1;
-}
-
-.reward {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-.title {
-    font-weight: bold;
-}
-
-#heading {
-    font-size: 32px;
-}
-
-.panel.new {
-    border: 2px solid gold;
-    border-left-width: 8px;
-}
-
-text.new {
-    background: darkgreen;
-}
-
-.panel > text {
-    text-decoration-line: underline;
-}
-
-.reward * {
-    font-size: 16px;
-}
-
-.panel.new > .reward {
-    color: gold;
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
-}
-
-.panel:hover {
-    background: #4a3827;
-}
-
-.panel.accepted {
-    background: darkolivegreen;
-    border-color: yellowgreen;
-    font-style: italic;
-    color: #d5e8b0;
-}
-
-button {
-    padding-left: 16px;
-    padding-right: 16px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-style: normal;
-}
-
-button:hover {
-    background: #f0c865;
-}
-
-button:active {
-    background: #b8862b;
-}
-
-button:disabled {
-    background: #4a3d2a;
-    color: #b8a88f;
-}
-
-.panel .title {
-    color: gold;
-}
-
-.panel {
-    border: 2px solid #5c4526;
-}
-
-.bar {
-    height: 10px;
-    border: 1px solid currentcolor;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
     background: #1b140e;
 }
 
-.progress {
-    width: 0%;
-    height: 100%;
-    background: gold;
-    transition: width 0.5s ease-out;
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
 }
 
-.panel:hover .title {
-    color: #fff0a8;
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
 }
 
 .options {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
-    padding: 6px;
+    gap: 16px;
 }
 
-.name {
+.search {
     flex-grow: 1;
 }
 
 textfield {
+    padding: 6px;
     border: 1px solid #5c4526;
+    border-radius: 8px;
     background: #1b140e;
-    color: gold;
-}
-
-textfield:blank {
     color: #f4e9d8;
 }
 
-textfield:focus {
-    border-color: gold;
-}
-
-textfield:invalid {
-    border-color: tomato;
-    color: tomato;
-}
-
-checkbox:checked {
-    color: lightgreen;
-}
-
-checkbox:hover {
-    color: #fff0a8;
-}
-
-checkbox:checked:hover {
-    color: #d0ffd0;
-}
-
-.board:has(checkbox:checked) .panel.accepted {
-    display: none;
-}
-
-.board :focus-visible {
-    outline: 2px solid #f4e9d8;
-    outline-offset: 2px;
-}
-
-.options:focus-within {
-    background: #3d2e20;
-}
-
-checkbox::part(mark) {
-    border: 2px solid #5c4526;
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
     background: #1b140e;
 }
 
-checkbox:hover::part(mark) {
-    border-color: #fff0a8;
-}
-
-checkbox:checked::part(mark) {
-    border-color: yellowgreen;
-    background: darkolivegreen;
-}
-
-.pack {
+.status-row {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
-    padding: 0 6px;
 }
 
-.pack text {
+.status-label {
     flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
 }
 
-slider {
-    width: 220px;
-    height: 26px;
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
 }
 
-slider::part(fill) {
-    background: gold;
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
 }
 
-slider::part(spacer) {
-    background: #1b140e;
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
 }
 
-slider::part(thumb) {
-    border-color: #f4e9d8;
-    background: #d9a93f;
-}
-
-slider:hover::part(thumb) {
-    background: #f0c865;
-}
-
-slider:active::part(thumb) {
-    background: #b8862b;
-}
-
-button:active::part(label) {
-    transform: translate(0, 2px);
-}
-
-.panel.new button::part(label) {
-    border-bottom: 2px solid currentcolor;
+.note {
+    color: #b8a88f;
+    font-size: 14px;
 }
 ```
 
 </details>
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/tip.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/tip.css</code></summary>
 
 ```css
 .tip {
@@ -1172,99 +1105,132 @@ text {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
-import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
-public final class QuestBoard extends UIElement {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+public final class QuestPage extends UIElement {
+
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
-    public QuestBoard() {
+    public QuestPage() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
 
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
 
         progress.addClass("progress");
-
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        TextField name = new TextField();
-        name.addClass("name");
-        name.setPlaceholder("Name your wolf");
-        name.setPlaceholderShownUnfocused(true);
-        name.setPattern("[A-Za-z ]*");
-        name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
 
-        Checkbox hide = new Checkbox("Hide accepted quests");
-
-        UIElement options = new UIElement();
-        options.addClass("options");
-        options.append(name, hide);
-
-        UIText packSize = new UIText("Wolves in your pack: 1");
-
-        Slider wolves = new Slider();
-        wolves.setRange(1, 10);
-        wolves.setStep(1);
-        wolves.attachListener(count -> packSize.setText("Wolves in your pack: " + Math.round(count)));
-
-        UIElement pack = new UIElement();
-        pack.addClass("pack");
-        pack.append(packSize, wolves);
-
-        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(heading, options, quests, status, new Tip("New quests arrive every morning."));
     }
 
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private UIElement questPanel(String quest, UIText amount) {
+    // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
+    private UIElement questPanel(String quest, String task, int emeralds) {
         UIText title = new UIText(quest);
         title.addClass("title");
 
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
+        UIText details = new UIText(task);
+        details.addClass("details");
 
-        UIElement panel = new QuestPanel();
+        ItemView item = new ItemView(CgItemStack.of("minecraft:emerald", emeralds));
+        item.addClass("item");
+
+        UIText rewardLabel = new UIText("Reward");
+        rewardLabel.addClass("reward-label");
+
+        UIText itemName = new UIText("Emeralds");
+        itemName.addClass("item-name");
+
+        UIElement words = new UIElement();
+        words.addClass("words");
+        words.append(rewardLabel, itemName);
+
         Button accept = new Button("Accept");
+        accept.addClass("accept");        // a class, because each panel has its own button
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(item, words, accept);
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, details, bottom);
+
         accept.onPressed.connect(() -> {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
-        panel.append(title, reward, accept);
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
+    }
+
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -1272,10 +1238,10 @@ public final class QuestBoard extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/Tip.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/Tip.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -1298,7 +1264,7 @@ public final class Tip extends UIElement {
         shadow.append(panel);                               // in the shadow tree
 
         whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleSheet sheet = StyleSheetRegistry.of("wolfquest:tip");
             StyleEngine styles = document().styles();
             styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
             return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
@@ -1310,42 +1276,24 @@ public final class Tip extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuest.java</code></summary>
 
 ```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("panel");
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
-
-```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class QuestBoardApp {
+public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
-            .title("Quest board")
-            .window(w -> w.size(560, 440))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(800, 480))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
 
-    private QuestBoardApp() {
+    private WolfQuest() {
     }
 }
 ```
@@ -1353,18 +1301,18 @@ public final class QuestBoardApp {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class QuestBoardPlugin implements CrystalGuiPlugin {
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(QuestBoardApp.APP);
+        add.application(WolfQuest.APP);
     }
 }
 ```
@@ -1375,7 +1323,7 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
-com.example.mymod.QuestBoardPlugin
+com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
@@ -1393,6 +1341,7 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-Your stylesheet now uses the cream `#f4e9d8` in four rules: for the panels' text, the text box's hint, the outline and
-the slider's handle. To change that cream, you'd have to find all four. Next, [Use CSS variables to reuse colours and
-sizes](09-reuse-colours-and-sizes-with-variables.md) shows you how to change it in only one place.
+The starter's stylesheet uses the cream `#f4e9d8` in three rules: for the board's text, the search box's text and the
+outline around an **Accept** button that players reach with **Tab**. To change that cream, you'd have to find all
+three. Next, [Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows you how
+to change it in only one place. Like every core page, it starts fresh from the starter quest board.
