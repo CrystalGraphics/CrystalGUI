@@ -155,7 +155,7 @@ class Lesson:
             raise PageError("there's no section called The finished files")
         files = {}
         for m in re.finditer(r"<summary>(.*?)</summary>\s*\n```\w*\n(.*?)^```", found[1], re.S | re.M):
-            files[m[1].strip()] = m[2]
+            files[re.sub(r"</?code>", "", m[1]).strip()] = m[2]
         return files
 
     def problems(self, example):
@@ -251,10 +251,35 @@ class SeriesLesson(Lesson):
         return out + [f"{file} isn't part of an answer" for file in sorted(files)]
 
 
+class EpisodeLesson(Lesson):
+    """A lesson in an encyclopedia series. Each one starts from the series' starter mod, copied fresh, and its finished
+    files are on its page.
+
+        starter = "examples/css/core/starter"
+        sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+    Its steps start from the starter's stylesheet, and have to add up to the finished one on the page. The example the game
+    runs has to have exactly the page's finished files.
+    """
+
+    def __init__(self, page, settings, root):
+        self.root = root
+        super().__init__(page, settings)
+
+    def beginning(self):
+        sheet = read(self.root / self.settings["starter"] / self.settings["sheet"])
+        first, found = re.match(r"/\*.*?\*/", sheet, re.S), rules(sheet)
+        comment = first[0] if first else ""
+        if not first or joined(comment, found) != sheet:
+            raise PageError("the starter's stylesheet has to be a comment, then rules, with an empty line between them:\n"
+                            + difference(joined(comment, found), sheet))
+        return comment, found
+
+
 def whole_files(text):
-    """Each file that's shown whole: its path, then its text. The path comes before its code."""
+    """Each file that's shown whole: its path, in backticks or a collapsed file's <code>, then its text."""
     return {m[1]: m[2] for m in re.finditer(
-        r"`(src/main/[^`]+)`[^\n]*(?:\n(?!```)[^\n]*)*\n```\w*\n(.*?)^```", text, re.S | re.M)}
+        r"(?:`|<code>)(src/main/[^`<]+)(?:`|</code>)[^\n]*(?:\n(?!```)[^\n]*)*\n```\w*\n(.*?)^```", text, re.S | re.M)}
 
 
 class Guide:

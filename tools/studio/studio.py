@@ -33,7 +33,7 @@ import cursor
 import preview
 import prove
 import scenes
-from lesson import FENCE, Guide, Lesson, PageError, SeriesLesson, quoted, read
+from lesson import FENCE, EpisodeLesson, Guide, Lesson, PageError, SeriesLesson, quoted, read
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -81,6 +81,7 @@ class Page:
         self.defaults = self.list.get("defaults", {})
         settings = self.list.get("lesson")
         self.lesson = (None if not settings else SeriesLesson(self.text, settings, ROOT) if "mod" in settings
+                       else EpisodeLesson(self.text, settings, ROOT) if "starter" in settings
                        else Lesson(self.text, settings))
         self.guide = Guide(self.text, self.list["guide"]) if "guide" in self.list else None
         # What stays the same in a comparison's panels, which readers need too
@@ -122,7 +123,7 @@ class Page:
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
@@ -174,7 +175,8 @@ class Page:
                 raise Trouble(f"a panel of {picture['name']} has CSS and a label: the CSS is its label")
             own = quoted(self.text, panel["quoted"]) if "quoted" in panel else panel["css"]
             lines = "\n".join(f"    {line.strip()}" for line in own.strip().split("\n"))
-            css = (css or "") + f"\n{picture['on']} {{\n{lines}\n}}\n"
+            # A panel with its own `on` compares selectors with the same CSS, such as the test rule's red lines
+            css = (css or "") + f"\n{panel.get('on', picture.get('on'))} {{\n{lines}\n}}\n"
         return css
 
     def inputs(self, picture):
@@ -591,8 +593,8 @@ def make(page, picture, shots, out, results):
 
 
 def labels(picture):
-    """What a panel's label says: its own CSS, or the words it's given."""
-    return [panel.get("label", panel.get("css", "").strip()) for panel in picture["panel"]]
+    """What a panel's label says: its own selector or CSS, or the words it's given."""
+    return [panel.get("label", panel["on"] if "on" in panel else panel.get("css", "").strip()) for panel in picture["panel"]]
 
 
 def scenery(out, shots, results):
