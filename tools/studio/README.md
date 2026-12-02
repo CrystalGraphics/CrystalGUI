@@ -163,7 +163,8 @@ crop = ".card"
 around = 12
 ```
 
-A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`.
+A panel can change any key instead of the CSS, such as `do` or `section`. Then it needs a `label`. `first = "…"` is CSS
+from another stylesheet listed before the picture's own, such as a shared one, so its rules lose any tie.
 
 **A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
 compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
