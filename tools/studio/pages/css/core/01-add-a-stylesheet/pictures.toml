@@ -1,0 +1,49 @@
+# The pictures in docs/css/core/01-add-a-stylesheet.md.
+#   python tools/studio/studio.py take css/core/01-add-a-stylesheet
+#
+# The board is examples/wolfquestboard, which has exactly the starter's files (examples/css/core/starter). Every picture
+# starts from the starter's stylesheet, and the page's changes are a panel's own CSS.
+
+page = "docs/css/core/01-add-a-stylesheet.md"
+images = "docs/css/img/core/01-add-a-stylesheet"
+examples = ["wolfquestboard"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+# ── At the top: live reload, before and after the heading's colour is changed and saved ──────────────────────────────
+
+[[picture]]
+name = "live-reload"
+on = "#heading"
+panel = [{ css = "color: #ffd257;" }, { css = "color: lightgreen;" }]
+columns = 2
+crop = ".board"
+around = 0
+label_size = 26
+
+# ── Use more than one stylesheet: shared.css comes first, so quest.css's .board wins ─────────────────────────────────
+
+[[picture]]
+name = "two-stylesheets"
+panel = [{ label = "quest.css" }, { label = "shared.css, then quest.css", first = """
+.board {
+    background: darkgreen;
+}
+
+text {
+    font-weight: bold;
+}
+""" }]
+columns = 2
+crop = ".panel"
+around = 12
+label_size = 20
