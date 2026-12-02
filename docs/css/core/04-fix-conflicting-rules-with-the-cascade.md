@@ -493,9 +493,9 @@ on the same element. **It asks these questions in order, and stops at the first 
 | | Question | What wins |
 |---|---|---|
 | **1** | Where does the style come from? | the one that's highest in the next table |
-| **2** | Does one rule reach the element from another tree, with [`::part()`](09-style-element-parts-with-part.md), or with [`::slotted()` or `:host`](10-style-one-element-and-its-contents-with-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
+| **2** | Does one rule reach the element from another tree, with [`::part()`](07-style-element-parts-with-part.md), or with [`::slotted()` or `:host`](08-style-one-element-and-its-contents-with-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
 | **3** | How many points does its selector have? | the one with the most |
-| **4** | Are the rules in [scoped styles](10-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
+| **4** | Are the rules in [scoped styles](08-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
 | **5** | Are the rules in different stylesheets? | the one in the last stylesheet |
 | **6** | Are they different rules in the same stylesheet? | the one lower down in the file |
 | **7** | Are they different lines in the same rule? | the lower line |
@@ -507,13 +507,13 @@ For the first question, a style can come from any of these places. **Each one be
 | a transition, while it's running | the bar's width, while the bar grows |
 | a rule with `!important` | `width: 100% !important;` |
 | your Java | `progress.layout(l -> l.widthPercent(50));` |
-| your stylesheets, any [optional stylesheets](03-change-the-built-in-styles.md#optional-stylesheets) you add, such as Ore, and any rules in the [theme](08-make-and-use-themes-with-global-variables.md) | `.progress { width: 0%; }` |
+| your stylesheets, any [optional stylesheets](03-change-the-built-in-styles.md#optional-stylesheets) you add, such as Ore, and any rules in the [theme](10-make-and-use-themes-with-global-variables.md) | `.progress { width: 0%; }` |
 | the [built-in styles](03-change-the-built-in-styles.md) | `button { min-height: 28px; }` |
 | the default styles that some of CrystalGUI's elements set in their own Java | a `Slider` sets some of its own layout in its constructor |
 
 - **A theme's rules count as if they were in the first stylesheet.** One of your own rules wins if it has the same
   number of points or more.
-- **A line that uses a [CSS variable](07-reuse-colours-and-sizes-with-variables.md), with `var()`, can win even if the
+- **A line that uses a [CSS variable](09-reuse-colours-and-sizes-with-variables.md), with `var()`, can win even if the
   variable has no value.** Then the element doesn't use the line that came second. If the property is inherited, it
   inherits a value. Otherwise, it uses the property's default value. A fallback, which is a value you write after a
   comma, as in `var(--gold, #d9a93f)`, prevents this.

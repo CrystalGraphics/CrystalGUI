@@ -40,7 +40,7 @@ called its **entry**. It says which of these values the property accepts, and li
 
 To set several properties in one line, such as the padding on all four sides, see
 [Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
-[Use CSS variables to reuse colours and sizes](../core/07-reuse-colours-and-sizes-with-variables.md).
+[Use CSS variables to reuse colours and sizes](../core/09-reuse-colours-and-sizes-with-variables.md).
 
 ---
 
@@ -217,7 +217,7 @@ a mix of two colours. The hue is where the colour is on a colour wheel, such as 
 | `oklab(lightness a b)` | the same lightness as `oklch()`, then two amounts instead of chroma and hue. **`a`** goes from green, below `0`, to red, above it. **`b`** goes from blue, below `0`, to yellow, above it. Each one goes up to about `0.4` either way | `oklab(0.75 0.02 0.11)` is a gold, `#d3a656` |
 | `hwb(hue whiteness blackness)` | a hue, then how much white and how much black are mixed into it. The hue is the same as in `hsl()`. With `0%` of each, you get the purest colour. More whiteness makes it paler, and more blackness makes it darker. If the two add up to `100%` or more, you get a grey | `hwb(40 0% 0%)` is a pure orange-gold, `#ffaa00`. `hwb(40 20% 10%)` mixes in some white and a little black: `#e6aa33` |
 | `lab(lightness a b)`, `lch(lightness chroma hue)` | older versions of `oklab()` and `oklch()`, called CIE Lab and LCh, which other design tools often use. **Lightness** goes from `0`, black, to `100`, white, or from `0%` to `100%`. `a` and `b` go up to about `125` either way, and chroma from `0` to about `150`. Colours with the same lightness don't look as evenly bright as they do in `oklch()` | `lab(72 10 50)` is a gold, `#d5a952`. `lch(72% 50 80)` is almost the same gold, `#d3a954` |
-| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../core/08-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
+| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
 | `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
 | `currentcolor` | the element's own [`color`](text-and-fonts.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |

@@ -507,7 +507,7 @@ inherit them. For any property, its entry on a reference page says if it's inher
 
 **CSS variables are inherited too.** A CSS variable is a name you give to a value, such as `--gold`. If you set one on a
 container, all the elements inside can use it. [Use CSS variables to reuse colours and
-sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
+sizes](09-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ---
 

@@ -445,7 +445,7 @@ inherits its value or uses the property's **default value**. The property's entr
 when no rule gives it a colour, and it doesn't inherit one.
 
 **Most built-in colours come from the theme,** like the buttons' greys. That's the player's theme, unless you give your
-app, or part of it, [a theme of its own](08-make-and-use-themes-with-global-variables.md). The built-in colours for item
+app, or part of it, [a theme of its own](10-make-and-use-themes-with-global-variables.md). The built-in colours for item
 slots are the same in all of CrystalGUI's own themes.
 
 ---
@@ -878,7 +878,7 @@ others too:
 | [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
 
 [What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Use CSS
-variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
+variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
 
 ---
 

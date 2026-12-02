@@ -1,7 +1,7 @@
 ---
 title: Use scoped styles to change only one element and its contents
 description: Use @scope, or a stylesheet scoped in Java, so rules only change one element and its contents.
-sidebar_position: 10
+sidebar_position: 8
 kind: lesson
 ---
 
@@ -103,7 +103,7 @@ The scope is the tip and everything anywhere inside it. The Java decides what th
 line puts the tip directly inside the board:
 
 ```java
-append(top, quests, bar, options, pack, tip);
+append(heading, quests, bar, options, pack, tip);
 ```
 
 `tip.append(tipTitle, ...)` put the tip's title and its message inside the tip, so they're in the scope. The other
@@ -111,7 +111,7 @@ elements aren't:
 
 ```text
 board                  not in the scope
-├─ top                 not in the scope, and neither are its heading and switch
+├─ heading             not in the scope
 ├─ quests              not in the scope, and neither are its panels
 ├─ bar                 not in the scope
 ├─ options             not in the scope
@@ -161,8 +161,8 @@ stylesheet](#share-a-scoped-stylesheet).
 
 ## What you need
 
-- **The finished quest board from [the lesson on parts](09-style-element-parts-with-part.md),** open in the game. If
-  yours is different, copy [its finished files](09-style-element-parts-with-part.md#the-finished-files), then restart
+- **The finished quest board from [the lesson on parts](07-style-element-parts-with-part.md),** open in the game. If
+  yours is different, copy [its finished files](07-style-element-parts-with-part.md#the-finished-files), then restart
   the game. Step 7 uses the light tree and shadow tree from that lesson.
 - **Your mod open in your editor.** You'll change `QuestBoard.java` in `src/main/java/com/example/mymod/`, and
   `quests.css` in `src/main/resources/assets/mymod/ui/styles/`. You'll also make a new stylesheet and a new Java class.
@@ -180,7 +180,7 @@ First, the tip's rules will change the whole board. Then you'll give them a scop
 The tip needs to be on the board before it can have a look of its own. In `QuestBoard.java`, find this line:
 
 ```java
-        append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
 ```
 
 Replace it with these lines, which make the tip from the start of this lesson and put it at the bottom of the board:
@@ -193,7 +193,7 @@ Replace it with these lines, which make the tip from the start of this lesson an
         tip.addClass("tip");
         tip.append(tipTitle, new UIText("Come back tomorrow."));
 
-        append(top, quests, bar, options, pack, tip);
+        append(heading, quests, bar, options, pack, tip);
 ```
 
 Now give it some CSS. **These rules don't have a scope yet, so they'll change the rest of your board too.** You'll fix
@@ -449,7 +449,7 @@ Finally, use the class. In `QuestBoard.java`, delete the six lines that made the
 `append(...)` back to this, with `Tip` instead of `UIText`:
 
 ```java
-        append(top, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
 ```
 
 **Will the tip look any different?** Make your guess, then restart the game and open **Quest board**.
@@ -633,8 +633,7 @@ table, `sheet` and `styles` are the same as in step 5:
 - **A rule inside `@scope` can start with `>`**, as in `> .title`, for the elements directly inside the scope's element.
 - **`@scope` can go inside another `@scope`.** Its brackets then choose an element inside the outer scope. If Java gave
   the stylesheet a scope too, the rules only change elements that are in both.
-- **The scope that starts closest to an element wins, after points**, just as for scopes from Java. A theme's variables
-  never come from a rule in `@scope`, even one for `:root`.
+- **The scope that starts closest to an element wins, after points**, just as for scopes from Java.
 - **A line straight inside `@scope`, outside any rule, is skipped.** The log has a message with `it has no selector` in
   it. Any other at-rule, such as `@media`, is skipped with everything inside it, and the log says `the only at-rule
   that's supported is '@scope'`.
@@ -644,9 +643,10 @@ table, `sheet` and `styles` are the same as in step 5:
   shadow root, `::slotted(.title)` chooses each element with the class `title` that a slot in that tree shows. Its
   brackets take one selector with no spaces, such as `.title` or `text.title`.
 - **Live reload works in scoped stylesheets too,** if you use `StyleSheetRegistry.of(...)` to find them.
-- **If you only want one element and everything inside it to use different theme colours, you don't need a scoped
-  stylesheet.** Give that element a theme of its own, as in [the themes
-  lesson](08-make-and-use-themes-with-global-variables.md#give-one-panel-its-own-theme).
+- **If you only want one element and everything inside it to use a different set of colours, you may not need a
+  scoped stylesheet.** A **theme** is a set of colours that CrystalGUI's own elements use too, and one element can have
+  a theme of its own. [The themes lesson](10-make-and-use-themes-with-global-variables.md#give-one-panel-its-own-theme)
+  shows how.
 - **Where a style comes from still matters more than its scope.** For example, your scoped rules still beat the built-in
   styles, and styles set in Java still beat your scoped rules.
 
@@ -713,25 +713,25 @@ pet.whileConnected(() -> {
 
 ```css
 menu {
-    background: var(--surface-panel);
+    background: #2b2118;
 }
 
 menuitem {
     padding-left: 12px;
-    color: var(--fg);
+    color: #f4e9d8;
 }
 
 menuitem:hover {
-    background: var(--hover-bg);
+    background: #4a3827;
 }
 
 menuitem:checked {
-    color: var(--accent);    /* the option that players have chosen */
+    color: gold;    /* the option that players have chosen */
 }
 ```
 
-These rules don't change any other dropdown or menu in your app. **They still use your theme's colours**, because
-elements in a shadow tree inherit variables too.
+These rules give the options your board's browns, cream and gold, and they don't change any other dropdown or menu in
+your app.
 
 ### Style one scrollbar
 
@@ -908,18 +908,11 @@ changed one line in `QuestBoard.java`. The other files are the same as in the la
 <summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
 
 ```css
-:root,
-.panel {
-    --quest-text: var(--fg);
-    --quest-highlight: var(--accent);
-    --quest-space: 12px;
-}
-
 .board {
     padding: 24px;
-    gap: var(--quest-space);
-    background: var(--surface-panel);
-    color: var(--quest-highlight);
+    gap: 12px;
+    background: #2b2118;
+    color: gold;
     text-shadow: 1px 1px 0px black;
 }
 
@@ -928,13 +921,12 @@ changed one line in `QuestBoard.java`. The other files are the same as in the la
 }
 
 .panel {
-    --quest-title: var(--quest-highlight);
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 10px;
-    background: var(--surface-raised);
-    color: var(--quest-text);
+    background: #3d2e20;
+    color: #f4e9d8;
 }
 
 .title {
@@ -956,8 +948,7 @@ changed one line in `QuestBoard.java`. The other files are the same as in the la
 }
 
 .panel.new {
-    --quest-highlight: var(--den-new-quest, skyblue);
-    border: 2px solid var(--quest-highlight);
+    border: 2px solid gold;
     border-left-width: 8px;
 }
 
@@ -974,7 +965,7 @@ text.new {
 }
 
 .panel.new > .reward {
-    color: var(--quest-highlight);
+    color: gold;
 }
 
 #heading,
@@ -983,13 +974,12 @@ text.new {
 }
 
 .panel:hover {
-    background: var(--hover-bg);
+    background: #4a3827;
 }
 
 .panel.accepted {
-    --quest-highlight: yellowgreen;
     background: darkolivegreen;
-    border-color: var(--quest-highlight);
+    border-color: yellowgreen;
     font-style: italic;
     color: #d5e8b0;
 }
@@ -1016,34 +1006,34 @@ button:disabled {
 }
 
 .panel .title {
-    color: var(--quest-title);
+    color: gold;
 }
 
 .panel {
-    border: 2px solid var(--border-base);
+    border: 2px solid #5c4526;
 }
 
 .bar {
     height: 10px;
     border: 1px solid currentcolor;
-    background: var(--surface-recessed);
+    background: #1b140e;
 }
 
 .progress {
-    width: var(--quest-done, 0%);
+    width: 0%;
     height: 100%;
-    background: var(--quest-highlight);
+    background: gold;
     transition: width 0.5s ease-out;
 }
 
 .panel:hover .title {
-    color: var(--accent-hover);
+    color: #fff0a8;
 }
 
 .options {
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 6px;
 }
 
@@ -1052,17 +1042,17 @@ button:disabled {
 }
 
 textfield {
-    border: 1px solid var(--border-base);
-    background: var(--surface-recessed);
-    color: var(--quest-highlight);
+    border: 1px solid #5c4526;
+    background: #1b140e;
+    color: gold;
 }
 
 textfield:blank {
-    color: var(--quest-text);
+    color: #f4e9d8;
 }
 
 textfield:focus {
-    border-color: var(--quest-highlight);
+    border-color: gold;
 }
 
 textfield:invalid {
@@ -1075,7 +1065,7 @@ checkbox:checked {
 }
 
 checkbox:hover {
-    color: var(--accent-hover);
+    color: #fff0a8;
 }
 
 checkbox:checked:hover {
@@ -1087,27 +1077,21 @@ checkbox:checked:hover {
 }
 
 .board :focus-visible {
-    outline: 2px solid var(--quest-text);
+    outline: 2px solid #f4e9d8;
     outline-offset: 2px;
 }
 
 .options:focus-within {
-    background: var(--surface-raised);
-}
-
-.top {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    background: #3d2e20;
 }
 
 checkbox::part(mark) {
-    border: 2px solid var(--border-base);
-    background: var(--surface-recessed);
+    border: 2px solid #5c4526;
+    background: #1b140e;
 }
 
 checkbox:hover::part(mark) {
-    border-color: var(--accent-hover);
+    border-color: #fff0a8;
 }
 
 checkbox:checked::part(mark) {
@@ -1118,7 +1102,7 @@ checkbox:checked::part(mark) {
 .pack {
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 0 6px;
 }
 
@@ -1132,15 +1116,15 @@ slider {
 }
 
 slider::part(fill) {
-    background: var(--quest-highlight);
+    background: gold;
 }
 
 slider::part(spacer) {
-    background: var(--surface-recessed);
+    background: #1b140e;
 }
 
 slider::part(thumb) {
-    border-color: var(--quest-text);
+    border-color: #f4e9d8;
     background: #d9a93f;
 }
 
@@ -1188,75 +1172,16 @@ text {
 </details>
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/themes/wolf-den.css</code></summary>
-
-```css
-/*
- * @theme   Wolf den
- * @id      mymod:wolf-den
- * @kind    dark
- * @extends crystalgui:crystal-dark
- */
-
-theme {
-    --fg: #f4e9d8;
-    --surface-raised: #3d2e20;
-    --surface-panel: #2b2118;
-    --surface-recessed: #1b140e;
-    --hover-bg: #4a3827;
-    --border-base: #5c4526;
-    --accent: gold;
-    --accent-hover: #fff0a8;
-    --window-glass-tint: #2b2118e6;
-    --tooltip-bg: var(--surface-panel);
-    --tooltip-border: var(--border-base);
-    --den-new-quest: skyblue;
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/resources/assets/mymod/ui/themes/winter-den.css</code></summary>
-
-```css
-/*
- * @theme   Winter den
- * @id      mymod:winter-den
- * @kind    dark
- * @extends mymod:wolf-den
- */
-
-theme {
-    --fg: #e6f3fb;
-    --surface-raised: #213446;
-    --surface-panel: #16222e;
-    --surface-recessed: #0d151d;
-    --hover-bg: #2b4359;
-    --border-base: #3a5a75;
-    --accent: lightskyblue;
-    --accent-hover: white;
-    --window-glass-tint: #16222ee6;
-    --den-new-quest: orange;
-}
-```
-
-</details>
-
-<details>
 <summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
 
 ```java
 package com.example.mymod;
 
-import com.crystalgui.application.AppContext;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.Slider;
-import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
-import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 public final class QuestBoard extends UIElement {
@@ -1264,19 +1189,11 @@ public final class QuestBoard extends UIElement {
     private final UIElement progress = new UIElement();
     private int accepted = 0;
 
-    public QuestBoard(AppContext app) {
+    public QuestBoard() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
-
-        Switch winter = new Switch();
-        winter.onCheckedChanged.connect(on -> app.setTheme(on ? "mymod:winter-den" : "mymod:wolf-den"));
-        Tooltip.attach(winter, "Winter colours");
-
-        UIElement top = new UIElement();
-        top.addClass("top");
-        top.append(heading, winter);
 
         UIText feedAmount = amount("10");
         feedAmount.addClass("new");           // this quest isn't new, but its reward is
@@ -1319,7 +1236,7 @@ public final class QuestBoard extends UIElement {
         pack.addClass("pack");
         pack.append(packSize, wolves);
 
-        append(top, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
     }
 
     // The number of emeralds in a quest's reward
@@ -1344,7 +1261,7 @@ public final class QuestBoard extends UIElement {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.setVariable("--quest-done", accepted * 50 + "%");
+            progress.layout(l -> l.widthPercent(accepted * 50));
         });
         panel.append(title, reward, accept);
         return panel;
@@ -1423,34 +1340,12 @@ public final class QuestBoardApp {
     public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
             .title("Quest board")
             .window(w -> w.size(560, 440))
-            .theme("mymod:wolf-den")
             .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard(app)))
+            .routes(r -> r.page("main", app -> new QuestBoard()))
             .start("main")
             .build();
 
     private QuestBoardApp() {
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardClient.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgraphics.lifecycle.CgLifecycleListener;
-import com.crystalgui.style.theme.ThemeRegistry;
-
-public final class QuestBoardClient implements CgLifecycleListener {
-
-    @Override
-    public void onPreInit() {
-        ThemeRegistry.registerTheme("mymod:wolf-den");
-        ThemeRegistry.registerTheme("mymod:winter-den");
     }
 }
 ```
@@ -1477,15 +1372,6 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 </details>
 
 <details>
-<summary><code>src/main/resources/META-INF/crystalgraphics/listeners</code></summary>
-
-```text
-client com.example.mymod.QuestBoardClient
-```
-
-</details>
-
-<details>
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
@@ -1507,6 +1393,6 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-You've used `@scope` and Java to choose what your rules can change. Java can also change the styles of one element, with
-no stylesheet at all. [Use Java to set and read an element's styles](../styling/set-and-read-styles-in-java.md) shows
-you how, and when to use CSS instead.
+Your stylesheet now uses the cream `#f4e9d8` in four rules: for the panels' text, the text box's hint, the outline and
+the slider's handle. To change that cream, you'd have to find all four. Next, [Use CSS variables to reuse colours and
+sizes](09-reuse-colours-and-sizes-with-variables.md) shows you how to change it in only one place.
