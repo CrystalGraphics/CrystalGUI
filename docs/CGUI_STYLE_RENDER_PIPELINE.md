@@ -82,7 +82,7 @@ with ordinary calls, then calls this at the end of construction so any sheet ove
 
 `style/selector/`, `style/sheet/`
 
-**Supported**: type, class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:has()`,
+**Supported**: type (a mod's own as `mymod|gauge`), class, id, universal and pseudo-class selectors, `:is()`, `:where()`, `:not()`, `:has()`,
 `:state()`, `:empty`, every position (`:first-child` to `:nth-last-of-type()`, and `of` in `:nth-child()` and
 `:nth-last-child()`), all four combinators, selector lists, `!important`. **Not supported** (§9): attribute selectors,
 `@media`, `@import`.

@@ -548,8 +548,9 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
     }
 
     void refuseAsChild(UIElement child) {
-        if (child == this || child.contains(this)) {
-            throw new IllegalArgumentException("A node cannot contain itself");
+        // Through shadow roots to their hosts: a host inside its own shadow tree recursed until the stack overflowed
+        for (UINode at = this; at != null; at = at instanceof ShadowRoot root ? root.host() : at.parent) {
+            if (at == child) throw new IllegalArgumentException("A node cannot contain itself");
         }
         if (child instanceof UIDocument) throw new IllegalArgumentException("A document is a root, never a child");
         // A SHADOW ROOT WAS REFUSED HERE AND NO LONGER CAN BE PASSED. It is a UINode and not a

@@ -25,8 +25,8 @@ import com.crystalgui.ui.dom.UIElement;
  * <ul>
  *   <li>Engine state classes ({@code __selected__}, {@code __labelled__}) are left out: a sheet does not
  *       write them and they come and go.</li>
- *   <li>A type of CrystalGUI's own is written bare ({@code button}). A mod's type has no CSS spelling, so its step is
- *       {@code *}, and its classes or position pick it out.</li>
+ *   <li>A type of CrystalGUI's own is written bare ({@code button}), and a mod's with its namespace
+ *       ({@code mymod|gauge}).</li>
  *   <li>{@code root} is where the walk stops, never above it — the canvas is not part of the document.</li>
  * </ul>
  */
@@ -55,7 +55,7 @@ public final class NodeSelectors {
     /** The type as a sheet spells it. */
     private static String type(UIElement node) {
         Name name = node.name();
-        return name.namespace().equals(Name.DEFAULT_NAMESPACE) ? name.local() : "*";
+        return name.namespace().equals(Name.DEFAULT_NAMESPACE) ? name.local() : name.namespace() + "|" + name.local();
     }
 
     private static String step(UIElement node) {
