@@ -123,7 +123,7 @@ class Page:
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
@@ -169,6 +169,9 @@ class Page:
             if (css or "").count(old) != 1:
                 raise Trouble(f"{picture['name']} changes {old!r}, which is in its CSS {(css or '').count(old)} times, not once")
             css = css.replace(old, new)
+        if "first" in panel:
+            # Another stylesheet listed before this one, such as a shared one: its rules lose any tie with the picture's
+            css = panel["first"].strip() + "\n\n" + (css or "")
         if "css" in panel or "quoted" in panel:
             # The label is the CSS, exactly: one rule for the element the comparison is about. Quoted CSS is too long for one
             if "label" in panel and "css" in panel:
