@@ -1,0 +1,68 @@
+# The pictures in docs/css/core/03-change-the-built-in-styles.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/03-change-the-built-in-styles
+#
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/wolfquestbuiltin, which has
+# the page's finished files. Step 1 quotes widgets.css's rules for buttons; they aren't the reader's, so they're removed.
+
+page = "docs/css/core/03-change-the-built-in-styles.md"
+images = "docs/css/img/core/03-change-the-built-in-styles"
+examples = ["wolfquestbuiltin"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+remove = { 1 = ["button, dropdown", "button:hover, dropdown:hover", "button:active, dropdown:active", "button:disabled, dropdown:disabled"] }
+
+# ── At the top: the finished board, with Feed the wolves accepted and its button disabled ─────────────────────────────
+
+[[picture]]
+name = "finished"
+step = 4
+do = [["click", ".panel .accept"], ["away"]]
+
+# ── Step 1: the starter's .accept rules cut, so the buttons have only the built-in styles, one of them pointed at ─────
+
+[[picture]]
+name = "step-1"
+css_file = "tools/studio/pages/css/core/03-change-the-built-in-styles/without-accept-rules.css"
+do = [["point", ".panel .accept"]]
+
+# ── Step 2: .accept without its color line, so the word has the built-in colour ──────────────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+change = [["    color: #2b1d0c;\n", ""]]
+
+# ── Step 3: Feed the wolves accepted, its disabled button still gold, and lighter while pointed at ───────────────────
+
+[[picture]]
+name = "step-3"
+step = 3
+do = [["click", ".panel .accept"], ["point", ".panel .accept"]]
+
+# ── Step 4: the same, with .accept:disabled at the end ───────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-4"
+step = 4
+do = [["click", ".panel .accept"], ["point", ".panel .accept"]]
+
+# ── Try it yourself: the checkbox reached with Tab, with its own cream line outside it ──────────────────────────────
+
+[[picture]]
+name = "try-it-answer"
+step = 4
+panel = [{ on = "checkbox:focus-visible", css = "outline: 2px solid #f4e9d8;\noutline-offset: 2px;" }]
+do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"]]
+cursor = false
