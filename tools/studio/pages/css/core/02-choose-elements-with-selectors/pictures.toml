@@ -13,8 +13,8 @@ scene = "default"
 [defaults]
 app = "wolfquest:quest"
 sheet = "wolfquest:quest"
-window = [280, 160, 800, 440]
-# The board needs an 800 by 440 window, which only fits on the screen with some room around it below scale 2
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
 scale = 1.5
 crop = "window"
 around = 24
@@ -60,6 +60,9 @@ list_columns = 2
 outline = [
     { element = ".board", text = "element .board", note = "the whole page", badge = [0, 0] },
     { element = "#heading", text = "text #heading", note = "Wolf quests", badge = [1, 0.5] },
+    { element = ".options", text = "element .options", note = "the row of options", badge = [0, 0], outset = 3 },
+    { element = ".search", text = "textfield .search", note = "Search quests", badge = [1, 0.5] },
+    { element = "checkbox", text = "checkbox", note = "Hide accepted quests", badge = [0, 1] },
     { element = "#quests", text = "element #quests", note = "holds both panels", badge = [0.5, 0], outset = 4 },
     { element = ".panel", text = "element .panel", note = "Feed the wolves", badge = [0, 0] },
     { element = ".panel.new", text = "element .panel .new", note = "Find the lost wolf", badge = [1, 0] },
@@ -71,11 +74,12 @@ outline = [
     { element = ".reward-label", text = "text .reward-label", note = "Reward", badge = [1, 0] },
     { element = ".item-name", text = "text .item-name .new", note = "Emeralds", badge = [1, 1] },
     { element = ".accept", text = "button .accept", note = "Accept", badge = [1, 0] },
-    { element = ".bar", text = "element .bar", note = "the progress bar", badge = [1, 0.5] },
-    { element = ".options", text = "element .options", note = "a row", badge = [0, 0], outset = 3 },
-    { element = ".name", text = "textfield .name", note = "Name your wolf", badge = [1, 0.5] },
-    { element = "checkbox", text = "checkbox", note = "Hide accepted quests", badge = [1, 0] },
-    { element = ".board > text:last-child", text = "text", note = "Come back tomorrow.", badge = [1, 0.5] },
+    { element = ".status", text = "element .status", note = "the status strip", badge = [0, 0], outset = 3 },
+    { element = ".status-row", text = "element .status-row", note = "a row", badge = [0.5, 0] },
+    { element = ".status-label", text = "text .status-label", note = "Quests accepted", badge = [0.3, 0.5] },
+    { element = ".count", text = "text .count", note = "0 of 2", badge = [0, 1], outset = 4 },
+    { element = ".bar", text = "element .bar", note = "the progress bar", badge = [0.5, 1] },
+    { element = ".note", text = "text .note", note = "New quests arrive every morning.", badge = [1, 0.5] },
 ]
 
 # ── What inside means in Java: the Feed the wolves panel, each element named as the Java names it ──────────────────────
@@ -211,9 +215,9 @@ step = 13
 [[picture]]
 name = "step-13-close"
 step = 13
-crop = ".board > text:last-child"
-# Enough room for the whole text box above it
-around = 72
+crop = ".note"
+# The note is near the window's bottom edge, so a little room keeps the picture inside the window
+around = 24
 
 [[picture]]
 name = "step-14"
@@ -282,6 +286,6 @@ label_size = 26
 panel = [
     { on = ".panel text", css = "outline: 2px solid red;" },
     { on = ".panel > text", css = "outline: 2px solid red;" },
-    { on = "#heading + #quests", css = "outline: 2px solid red;" },
+    { on = "#heading + .options", css = "outline: 2px solid red;" },
     { on = "#heading ~ text", css = "outline: 2px solid red;" },
 ]

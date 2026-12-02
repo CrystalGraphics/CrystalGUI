@@ -17,6 +17,9 @@
  *
  *   element .board
  *   ├─ text #heading                         Wolf quests
+ *   ├─ element .options
+ *   │  ├─ textfield .search                  Search quests
+ *   │  └─ checkbox                           Hide accepted quests
  *   ├─ element #quests
  *   │  ├─ element .panel
  *   │  │  ├─ text .title                     Feed the wolves
@@ -36,20 +39,23 @@
  *   │        │  ├─ text .reward-label        Reward
  *   │        │  └─ text .item-name           Emeralds
  *   │        └─ button .accept               Accept
- *   ├─ element .bar
- *   │  └─ element .progress
- *   ├─ element .options
- *   │  ├─ textfield .name                    Name your wolf
- *   │  └─ checkbox                           Hide accepted quests
- *   └─ text                                  Come back tomorrow.
+ *   ├─ element .status
+ *   │  ├─ element .status-row
+ *   │  │  ├─ text .status-label              Quests accepted
+ *   │  │  └─ text .count                     0 of 2
+ *   │  └─ element .bar
+ *   │     └─ element .progress
+ *   └─ text .note                            New quests arrive every morning.
  *
  * The Java that puts these elements inside each other. The element that you call append(...)
  * on is the one that directly holds the others. In the first line, it's the board itself:
  *
- *   append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+ *   append(heading, options, quests, status, note);
+ *   options.append(search, hide);
  *   quests.append(feedPanel, findPanel);
+ *   status.append(statusRow, bar);
+ *   statusRow.append(statusLabel, count);
  *   bar.append(progress);
- *   options.append(name, hide);
  *   panel.append(title, details, bottom);                    (for each panel)
  *   bottom.append(item, words, accept);                      (for each panel)
  *   words.append(rewardLabel, itemName);                     (for each panel)
@@ -76,7 +82,7 @@
 
 /* Type: every element of one kind. You don't need to add anything else to your Java.
    Java:  new UIText("Feed the wolves")
-   Board: all ten pieces of text. The words on the buttons and the checkbox are parts, which
+   Board: all twelve pieces of text. The words on the buttons and the checkbox are parts, which
           ordinary selectors can't choose */
 text { outline: 2px solid red; }
 
@@ -87,8 +93,8 @@ button { outline: 2px solid red; }
 
 /* Type: every container that you make with UIElement.
    Java:  new UIElement(), or a Java class that extends it and has no type of its own
-   Board: the board, #quests, both panels, both .bottom rows, both .words, the progress bar,
-          .progress and .options */
+   Board: the board, .options, #quests, both panels, both .bottom rows, both .words, .status,
+          .status-row, the progress bar and .progress */
 element { outline: 2px solid red; }
 
 /* Type: the elements that show a Minecraft item.
@@ -209,7 +215,7 @@ text#heading.new { outline: 2px solid red; }
 /* ---- The container is chosen by its type ---- */
 
 /* Text anywhere inside an element with the type element.
-   Board: all ten pieces of text */
+   Board: all twelve pieces of text */
 element text { outline: 2px solid red; }
 
 /* Elements with the class item-name, anywhere inside an element with the type element.
@@ -267,7 +273,7 @@ element * { outline: 2px solid red; }
 /* ---- The container can be any element ---- */
 
 /* Text inside any other element.
-   Board: all ten pieces of text */
+   Board: all twelve pieces of text */
 * text { outline: 2px solid red; }
 
 /* Elements with the class item-name, inside any other element.
@@ -297,7 +303,8 @@ element * { outline: 2px solid red; }
 /* ---- The container is chosen by its type ---- */
 
 /* Text directly inside an element with the type element.
-   Board: all ten pieces of text. Each one is directly inside the board, a panel or .words */
+   Board: all twelve pieces of text. Each one is directly inside the board, a panel, .words or
+          .status-row */
 element > text { outline: 2px solid red; }
 
 /* Elements with the class item-name, directly inside an element with the type element.
@@ -319,7 +326,7 @@ element > * { outline: 2px solid red; }
 .panel > text { outline: 2px solid red; }
 
 /* Text directly inside the board.
-   Board: Wolf quests and Come back tomorrow. */
+   Board: Wolf quests and New quests arrive every morning. */
 .board > text { outline: 2px solid red; }
 
 /* Elements with the class item-name, directly inside a panel.
@@ -355,7 +362,7 @@ element > * { outline: 2px solid red; }
 /* ---- The container can be any element ---- */
 
 /* Text directly inside any other element.
-   Board: all ten pieces of text */
+   Board: all twelve pieces of text */
 * > text { outline: 2px solid red; }
 
 /* Elements with the class item-name, directly inside any other element.
@@ -482,10 +489,10 @@ button:hover { outline: 2px solid red; }
    Both only look at elements directly inside the same container. The order is the order
    append(...) put them in. */
 
-/* +: straight after. The element with the id quests, straight after the heading.
-   Java:  append(heading, quests, ...)
-   Board: #quests */
-#heading + #quests { outline: 2px solid red; }
+/* +: straight after. The element with the class options, straight after the heading.
+   Java:  append(heading, options, ...)
+   Board: .options */
+#heading + .options { outline: 2px solid red; }
 
 /* +: a panel straight after another panel.
    Java:  quests.append(feedPanel, findPanel)
@@ -498,11 +505,11 @@ button:hover { outline: 2px solid red; }
 .title + text { outline: 2px solid red; }
 
 /* ~: anywhere after. Text after the heading, directly inside the same container.
-   Board: Come back tomorrow. */
+   Board: New quests arrive every morning. */
 #heading ~ text { outline: 2px solid red; }
 
 /* +: text straight after the heading.
-   Board: nothing, because #quests comes straight after the heading */
+   Board: nothing, because .options comes straight after the heading */
 #heading + text { outline: 2px solid red; }
 
 
@@ -519,7 +526,7 @@ button:hover { outline: 2px solid red; }
 #quests > :last-child { outline: 2px solid red; }
 
 /* Text that comes first in its own container.
-   Board: Wolf quests, both titles and both Reward */
+   Board: Wolf quests, both titles, both Reward and Quests accepted */
 .board text:first-child { outline: 2px solid red; }
 
 /* The second element directly inside each panel.
@@ -532,11 +539,11 @@ button:hover { outline: 2px solid red; }
 
 /* -of-type only counts elements of the same type. Here, the 2nd piece of text directly
    inside the board.
-   Board: Come back tomorrow. */
+   Board: New quests arrive every morning. */
 .board > text:nth-of-type(2) { outline: 2px solid red; }
 
 /* Text that's 2nd among ALL the elements directly inside the board.
-   Board: nothing, because the 2nd is #quests */
+   Board: nothing, because the 2nd is .options */
 .board > text:nth-child(2) { outline: 2px solid red; }
 
 /* An element that's alone in its container.

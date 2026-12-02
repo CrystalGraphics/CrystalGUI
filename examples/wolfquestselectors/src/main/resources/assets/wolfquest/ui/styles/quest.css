@@ -94,28 +94,13 @@
     background: #5a4430;
 }
 
-.bar {
-    height: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 6px;
-    background: #1b140e;
-}
-
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 6px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
-}
-
 .options {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
 }
 
-.name {
+.search {
     flex-grow: 1;
 }
 
@@ -125,6 +110,51 @@ textfield {
     border-radius: 8px;
     background: #1b140e;
     color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
 }
 
 .panel.new {
@@ -157,7 +187,7 @@ text.new {
 }
 
 #heading ~ text {
-    color: tan;
+    font-style: italic;
 }
 
 .panel:has(.item-name.new) {
