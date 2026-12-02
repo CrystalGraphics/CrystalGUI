@@ -200,7 +200,7 @@ The background stays brown because both files have a rule for `.board`, and the 
 the `.board` rule from `shared.css`.
 
 When the selectors are different, the order doesn't always decide.
-[Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains what else does.
+[`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains what else does.
 
 To use the same rules in several apps, add the same stylesheet to each app.
 
@@ -263,16 +263,16 @@ pack. To test a resource pack, use your mod's jar in a normal game.
 
 - [Optional stylesheets](03-change-the-built-in-styles.md#optional-stylesheets) lists the ones that come with
   CrystalGUI. One of them is Ore, which uses pictures for buttons and other controls, and a Minecraft font for all text.
-- [Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md) shows how to choose
+- [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md) shows how to choose
   exactly the elements you want.
-- [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains which rule
+- [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains which rule
   wins, including when the rules are in different stylesheets.
-- [Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows how to use the same
+- [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) shows how to use the same
   values in many rules.
 - [Use scoped styles to change only one element and its
   contents](08-style-one-element-and-its-contents-with-scoped-styles.md) shows how to stop a stylesheet from changing
   other elements.
 - [When styles go wrong](../styling/when-it-goes-wrong.md) helps when a change doesn't show up.
-- [Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) explains why elements
+- [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md) explains why elements
   already have colours and sizes before you add a stylesheet, and shows how to change them.
 - [Element types](../reference/element-types.md) lists the elements you can use, and their names in CSS.

@@ -28,7 +28,7 @@ By the end of this lesson, it'll look like this:
 
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor, and the *Wolf quest* window open
   in the game. You'll keep saving after each change.
-- **The same panel as at the end of [Choose colours and sizes](4-choose-colours-and-sizes.md).** If yours is different,
+- **The same panel as at the end of [`Lesson 4: Choose colours and sizes`](4-choose-colours-and-sizes.md).** If yours is different,
   copy [its finished
   `quest.css`](../../../examples/css/introduction/4-choose-colours-and-sizes/src/main/resources/assets/wolfquest/ui/styles/quest.css)
   over your own.
@@ -274,5 +274,5 @@ outside the mod.
 ## Next
 
 The panel has some room now, but everything inside it is still in one column. In
-[Arrange elements in rows and columns](6-arrange-elements-in-rows-and-columns.md), you'll put the reward beside the
+[`Lesson 6: Arrange elements in rows and columns`](6-arrange-elements-in-rows-and-columns.md), you'll put the reward beside the
 button, then frame it like a prize.

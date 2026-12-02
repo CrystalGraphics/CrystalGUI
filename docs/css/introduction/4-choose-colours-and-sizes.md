@@ -27,7 +27,7 @@ This is what you'll make:
 ## What you need
 
 - **The quest panel with your three rules,** open in its window. If yours looks different from the picture at the top of
-  [the last lesson](3-write-your-first-rules.md), replace what's in your `quest.css` with [that lesson's finished
+  [`Lesson 3: Write your first rules`](3-write-your-first-rules.md), replace what's in your `quest.css` with [that lesson's finished
   one](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Save it after each change.
 
@@ -97,7 +97,7 @@ will show players where to start reading.
 
 Add this rule **above** the `text` rule in `quest.css`, right below the comment. Being above the `text` rule doesn't
 change how the title looks yet, but it'll matter in
-[Make your rules work together](7-make-your-rules-work-together.md):
+[`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md):
 
 ```css
 .title {
@@ -275,5 +275,5 @@ outside the mod.
 ## Next
 
 The panel's colours go together now, but its contents still touch its edges. It's also stuck in the corner of the
-window. In [Make room around elements](5-make-room-around-elements.md), you'll give them some space, then put the panel
+window. In [`Lesson 5: Make room around elements`](5-make-room-around-elements.md), you'll give them some space, then put the panel
 in the middle.

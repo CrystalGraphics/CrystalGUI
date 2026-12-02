@@ -16,7 +16,7 @@ It comes from the button. The starter's `.accept` rule makes the button's text c
 word a colour of its own. So the word uses the button's colour instead. **When an element uses a value from the element
 it's inside, that's called inheritance.** We say that the word **inherits** its colour from the button.
 
-In [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md), CrystalGUI chooses
+In [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md), CrystalGUI chooses
 between styles on the same element. Inheritance is about what happens when **none of them** sets a property. In this
 lesson, you'll use it to make an accepted quest's text italic with one line, and find out why some of its text won't
 take its colour. Here's the board at the end of the lesson, after a player has accepted *Feed the wolves*:

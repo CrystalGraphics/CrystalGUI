@@ -27,7 +27,7 @@ see:
 ## What you need
 
 - **Your quest panel, open in its window.** If you don't have it yet, do
-  [the last lesson](2-put-the-quest-panel-on-the-screen.md) first, because you'll need its Java.
+  [`Lesson 2: Put the quest panel on the screen`](2-put-the-quest-panel-on-the-screen.md) first, because you'll need its Java.
 - **Your stylesheet, open in your editor.** It's `src/main/resources/assets/wolfquest/ui/styles/quest.css`, and we'll
   keep calling it `quest.css`.
 
@@ -138,7 +138,7 @@ to say **what** you want to change:
 | `.panel` | every element with that **class** | every wolf in your pack |
 | `#accept` | the one element with that **id** | one wolf with its own name |
 
-Remember these wolves, because they'll help in [Make your rules work together](7-make-your-rules-work-together.md), when
+Remember these wolves, because they'll help in [`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md), when
 two rules disagree. These three kinds of selector are all we need for now. [Use selectors to choose which elements your
 CSS changes](../core/02-choose-elements-with-selectors.md) has more kinds, and shows how to combine them.
 
@@ -244,5 +244,5 @@ outside the mod.
 
 ## Next
 
-Your rules work, but their colours don't go together. In [Choose colours and sizes](4-choose-colours-and-sizes.md),
+Your rules work, but their colours don't go together. In [`Lesson 4: Choose colours and sizes`](4-choose-colours-and-sizes.md),
 you'll mix your own colours, then make the title, the emerald and the button easier to see and use.

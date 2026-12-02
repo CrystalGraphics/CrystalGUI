@@ -1002,5 +1002,5 @@ variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.
 ## Next
 
 Your rules always beat the built-in ones. But what happens when **your own** rules disagree, and the wrong one wins?
-Next, [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) shows you how to
+Next, [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) shows you how to
 find out why, and how to fix it. Like every core page, it starts fresh from the starter quest board.

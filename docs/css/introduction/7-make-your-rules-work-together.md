@@ -100,7 +100,7 @@ Sheets.** Now you know what all three words mean.
 
 When a rule loses, CrystalGUI only ignores the losing rule's value for the property they disagree about. That rule's
 other properties still work, and you'll see an example in
-[the next lesson](8-bring-the-quest-panel-to-life.md#1-make-the-button-react-to-the-mouse).
+[`Lesson 8: Bring the quest panel to life`](8-bring-the-quest-panel-to-life.md#1-make-the-button-react-to-the-mouse).
 
 These three questions settle every disagreement in this quest panel. Some stylesheets need more questions than these.
 [Use the cascade to fix CSS rules that disagree](../core/04-fix-conflicting-rules-with-the-cascade.md) explains all of
@@ -302,5 +302,5 @@ outside the mod.
 
 ## Next
 
-Your panel looks great, but it never changes. In [Bring the quest panel to life](8-bring-the-quest-panel-to-life.md),
+Your panel looks great, but it never changes. In [`Lesson 8: Bring the quest panel to life`](8-bring-the-quest-panel-to-life.md),
 you'll make it react when players point at it, press its button or use the keyboard.

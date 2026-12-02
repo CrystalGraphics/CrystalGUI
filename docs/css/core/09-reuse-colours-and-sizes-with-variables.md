@@ -164,7 +164,7 @@ work](#when-a-variable-doesnt-work).
 ## What you need
 
 - **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use inheritance, which
-  [Use inheritance to pass styles from a container to its contents](05-pass-styles-down-with-inheritance.md) explains in
+  [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) explains in
   full.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. When a step asks you to guess,

@@ -382,6 +382,6 @@ outside the mod.
 
 ## Next
 
-Only one detail is left. In [Finish the quest panel, then make it yours](9-finish-the-quest-panel.md), you'll round the
+Only one detail is left. In [`Lesson 9: Finish the quest panel, then make it yours`](9-finish-the-quest-panel.md), you'll round the
 panel's corners, and learn what to check when a change doesn't show up. Then you can turn the same panel into three new
 designs, by yourself.
