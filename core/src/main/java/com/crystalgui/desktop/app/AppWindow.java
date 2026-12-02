@@ -19,7 +19,7 @@ import com.crystalgui.ui.dom.UIElement;
  * the manager reports back. You get one from {@link AppWindows#open} and never touch the frame that draws it.
  *
  * <pre>{@code
- * AppWindow main = app.windows().open(WindowSpec.titled("Planner").size(900, 600));
+ * AppWindow main = AppWindows.of(app).open(WindowSpec.titled("Planner").size(900, 600));
  * main.setContent(new PlannerView(app));
  * main.onCloseRequested(() -> !dirty());          // false keeps the window: ask the user first
  * main.onClosed(() -> release());                 // however it was closed

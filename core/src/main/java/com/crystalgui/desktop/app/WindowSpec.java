@@ -21,10 +21,10 @@ import lombok.experimental.Accessors;
  *
  * <pre>{@code
  * // The common case: a titled window with its content, sized by the application's kind unless told otherwise
- * AppWindow main = app.windows().open(WindowSpec.titled("Planner").icon("mymod:planner").content(new PlannerView()));
+ * AppWindow main = AppWindows.of(app).open(WindowSpec.titled("Planner").icon("mymod:planner").content(new PlannerView()));
  *
  * // A window of a given size that opens behind and is put back where the user left it
- * app.windows().open(WindowSpec.titled("Log").size(480, 320).key("mymod:log").background());
+ * AppWindows.of(app).open(WindowSpec.titled("Log").size(480, 320).key("mymod:log").background());
  * }</pre>
  *
  * <ul>

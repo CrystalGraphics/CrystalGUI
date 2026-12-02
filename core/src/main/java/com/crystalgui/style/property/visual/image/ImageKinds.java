@@ -61,12 +61,17 @@ public final class ImageKinds {
         register(Kind.function("asset", "Asset", "asset", ImageValue::parseAsset));
         register(Kind.function("shape", "Shape", "shape", ImageValue::parseShape));
         register(Kind.function("icon", "Icon", "icon", ImageValue::parseIcon));
-        // Linear and radial share one section: both are "a gradient" to whoever copies one
+        // Linear, radial and conic share one section: each is "a gradient" to whoever copies one
         Kind linear = Kind.function("gradient", "Gradient", "linear-gradient", ImageValue::parseLinearGradient);
         Kind radial = Kind.function("gradient", "Gradient", "radial-gradient", ImageValue::parseRadialGradient);
+        Kind conic = Kind.function("gradient", "Gradient", "conic-gradient", ImageValue::parseConicGradient);
         register(new Kind("gradient", "Gradient",
-                css -> linear.matches().test(css) || radial.matches().test(css),
-                css -> (linear.matches().test(css.toLowerCase(Locale.ROOT)) ? linear : radial).parse().apply(css)));
+                css -> linear.matches().test(css) || radial.matches().test(css) || conic.matches().test(css),
+                css -> {
+                    String lower = css.toLowerCase(Locale.ROOT);
+                    Kind kind = linear.matches().test(lower) ? linear : radial.matches().test(lower) ? radial : conic;
+                    return kind.parse().apply(css);
+                }));
         register(Kind.function("grid", "Grid", "grid", ImageValue::parseGrid));
         register(Kind.function("paint", "Painter", "paint", ImageValue::parsePaint));
         register(Kind.function("cross-fade", "Cross-fade", "cross-fade", ImageValue::parseCrossFade));

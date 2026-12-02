@@ -7,6 +7,7 @@ import java.util.function.LongSupplier;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.mc.item.CgIngredient;
 import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgraphics.mc.render.item.CgItemIcon;
@@ -110,8 +111,8 @@ public class ItemView extends UIElement {
         NONE
     }
 
-    /** The shared clock every view cycles by, in nanoseconds; a test steps it. */
-    static LongSupplier clock = System::nanoTime;
+    /** The shared clock every view cycles by, in nanoseconds: the frame's, so a capture holds it still; a test steps it. */
+    static LongSupplier clock = () -> (long) (CgFrameClock.seconds() * 1e9);
 
     private final PictureView icon = new PictureView();
     private final PictureView decorations = new PictureView();

@@ -3,6 +3,8 @@ package com.crystalgui.style.node;
 import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.style.StyleOrigin;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.property.StyleSlot;
 import com.crystalgui.style.property.general.floats.FloatProperty;
 import com.crystalgui.ui.dom.UIElement;
@@ -145,6 +147,35 @@ public class TransitionEngineTest extends UiDocumentTestBase {
         // is gone there's nothing left to compute at all. Leaving it orphaned (the bug this guards
         // against) would instead leave getComputed() permanently frozen at the stale shadow value.
         assertNull(element.getStyle().getComputed(property));
+    }
+
+    @Test
+    public void aTransitionBackToAnInheritedValueRunsTowardTheParentsValue() {
+        long[] now = {0L};
+        TransitionEngine.timeSource(() -> now[0]);
+        try {
+            document.styles().addStylesheet(StyleSheet.parse(".board { color: #000000; }"
+                    + " .title { transition: color 1s linear; } .title.hot { color: #802020; }"));
+            UIElement board = new UIElement().addClass("board");
+            UIElement title = new UIElement().addClass("title").addClass("hot");
+            board.append(title);
+            document.append(board);
+            document.calculateStyle(0f);
+            assertEquals(0xFF802020, (int) title.getStyle().getComputed(StylePropertyRegistry.COLOR));
+
+            title.removeClass("hot");
+            document.calculateStyle(0f);
+            now[0] = 500_000_000L;
+            document.calculateStyle(0.5f);
+            int halfway = title.getStyle().getComputed(StylePropertyRegistry.COLOR);
+            assertEquals("halfway to the board's black, never toward the initial white", 0x40, (halfway >> 16) & 0xFF, 2);
+            assertEquals(0x10, (halfway >> 8) & 0xFF, 2);
+            now[0] = 2_000_000_000L;
+            document.calculateStyle(1.5f);
+            assertEquals(0xFF000000, (int) title.getStyle().getComputed(StylePropertyRegistry.COLOR));
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
     }
 
     @Test

@@ -13,6 +13,7 @@ import java.util.regex.Pattern;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.api.paint.brush.CgTiling;
@@ -82,7 +83,8 @@ public class FluidView extends UIElement {
     private static final long TICK_NANOS = 50_000_000L;
     private static final Pattern FRAMETIME = Pattern.compile("\"frametime\"\\s*:\\s*(\\d+)");
     private static final Map<String, Sprite> SPRITES = new ConcurrentHashMap<>();
-    static LongSupplier clock = System::nanoTime;
+    /** The frame's time, in nanoseconds, as {@code ItemView}'s; a test steps it. */
+    static LongSupplier clock = () -> (long) (CgFrameClock.seconds() * 1e9);
 
     static {
         // A pack change may change a sprite's frames

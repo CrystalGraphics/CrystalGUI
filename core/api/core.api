@@ -9229,6 +9229,7 @@ com/crystalgui/render/image/CgUiImage
   method public,static number (F)Ljava/lang/String;
   method public,static paint (Lcom/crystalgraphics/api/paint/CgPaint;)Lcom/crystalgui/render/image/CgUiImage$Paint;
   method public,static painted (Lcom/crystalgui/render/image/CgUiPainter;)Lcom/crystalgui/render/image/CgUiImage$Painted;
+  method public,static percent (F)Ljava/lang/String;
   method public,static quote (Ljava/lang/String;)Ljava/lang/String;
   method public,static svg (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage$Icon;
 com/crystalgui/render/image/CgUiImage$Color
@@ -9265,9 +9266,21 @@ com/crystalgui/render/image/CgUiImage$Gradient
   method public paint (FF)Lcom/crystalgraphics/api/paint/gradient/CgGradient;
   method public stops ()Ljava/util/List;
   method public toString ()Ljava/lang/String;
+  method public,static conic (Lcom/crystalgui/render/image/CgUiImage$Gradient$Conic;Ljava/util/List;)Lcom/crystalgui/render/image/CgUiImage$Gradient;
   method public,static linear (FLjava/util/List;)Lcom/crystalgui/render/image/CgUiImage$Gradient;
   method public,static linear (Lcom/crystalgui/render/image/CgUiImage$Gradient$Corner;Ljava/util/List;)Lcom/crystalgui/render/image/CgUiImage$Gradient;
   method public,static radial (Lcom/crystalgui/render/image/CgUiImage$Gradient$Radial;Ljava/util/List;)Lcom/crystalgui/render/image/CgUiImage$Gradient;
+com/crystalgui/render/image/CgUiImage$Gradient$Conic
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final DEFAULT Lcom/crystalgui/render/image/CgUiImage$Gradient$Conic;
+  method public <init> (FLcom/crystalgui/render/image/CgUiImage$Gradient$Length;Lcom/crystalgui/render/image/CgUiImage$Gradient$Length;)V
+  method public centreX ()Lcom/crystalgui/render/image/CgUiImage$Gradient$Length;
+  method public centreY ()Lcom/crystalgui/render/image/CgUiImage$Gradient$Length;
+  method public fromDegrees ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/render/image/CgUiImage$Gradient$Corner
   access public,final,enum
   extends java/lang/Enum
@@ -9560,6 +9573,7 @@ com/crystalgui/render/texture/asset/FileIconTheme
   method public iconFor (Ljava/lang/String;ZZ)Ljava/lang/String;
   method public iconNames ()Ljava/util/Set;
   method public imageFor (Ljava/lang/String;ZZ)Lcom/crystalgui/render/image/CgUiImage$Icon;
+  method public,static generation ()I
   method public,static getDefault ()Lcom/crystalgui/render/texture/asset/FileIconTheme;
   method public,static invalidateCache ()V
   method public,static of (Ljava/lang/String;)Lcom/crystalgui/render/texture/asset/FileIconTheme;

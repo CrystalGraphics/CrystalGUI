@@ -147,6 +147,33 @@ public class ImageValueFormsTest {
         assertNull("one stop", ImageValue.parse("radial-gradient(circle, #FFF)"));
     }
 
+    // ── conic-gradient ──
+
+    @Test
+    public void aConicReadsItsStartCentreAndAngleStops() {
+        CgGradient g = gradient("conic-gradient(from 90deg at 25% 10px, #FF0000, #00FF00 90deg, #0000FF 50%)")
+                .paint(200f, 100f);
+        assertEquals(CgGradient.Shape.CONIC, g.shape());
+        assertEquals(0.25f, g.geometry(0), 1e-4f);
+        assertEquals("10px down a 100px box", 0.1f, g.geometry(1), 1e-4f);
+        assertEquals(90f, g.geometry(2), 1e-4f);
+        assertEquals("an angle is a fraction of a turn", 0.25f, g.position(1), 1e-4f);
+        assertEquals(0.5f, g.position(2), 1e-4f);
+        CgGradient plain = gradient("conic-gradient(#FF0000, #0000FF)").paint(10f, 10f);
+        assertEquals("CSS's default: from up, at the centre", 0f, plain.geometry(2), 1e-4f);
+        assertEquals(0.5f, plain.geometry(0), 1e-4f);
+    }
+
+    @Test
+    public void aConicWritesTheCssItWasReadFrom() {
+        String css = "conic-gradient(from 45deg at 30% 70%, #ff0000, #0000ff 25%)";
+        assertEquals(css, ImageValue.parse(css).css());
+        assertEquals(gradient(css), ImageValue.parse(ImageValue.parse(css).css()));
+        assertNull("a word that is no position", ImageValue.parse("conic-gradient(from 10deg near 0, #FFF, #000)"));
+        assertNull("from with no angle", ImageValue.parse("conic-gradient(from, #FFF, #000)"));
+        assertNull("one stop", ImageValue.parse("conic-gradient(#FFF)"));
+    }
+
     // ── icon, shape, none, repeat ──
 
     @Test
