@@ -1174,7 +1174,8 @@ either.
 
 **You can also give your own kind of element its own type.** You don't need to here, because `.panel` already chooses
 every quest panel. **So don't change your file.** Here's how `QuestPanel` would look with its own type. You pass the
-type to `super(...)`, and start it with your mod's id so it isn't the same as another element's type:
+type to `super(...)`. Give it two names, your mod's id and then the type's own name, so it can't be the same as another
+mod's type:
 
 ```java
 package com.example.mymod;
@@ -1184,7 +1185,7 @@ import com.crystalgui.ui.dom.UIElement;
 
 public class QuestPanel extends UIElement {
 
-    public static final Name NAME = Name.of("mymod-quest-panel");
+    public static final Name NAME = Name.of("mymod", "quest-panel");
 
     public QuestPanel() {
         super(NAME);
@@ -1193,14 +1194,15 @@ public class QuestPanel extends UIElement {
 }
 ```
 
-With this version, `mymod-quest-panel` in CSS would choose every `QuestPanel`, but `element` wouldn't choose them any
-more. Use only lowercase letters, numbers, `-` and `_` in the type, and start it with a letter.
+With this version, `mymod|quest-panel` in CSS would choose every `QuestPanel`, but `element` wouldn't choose them any
+more. **In CSS, put `|` between the two names.** `quest-panel` on its own wouldn't choose them, because the type is in
+your mod's namespace, not CrystalGUI's. Use only lowercase letters, numbers, `-` and `_` in each name, and start each
+one with a letter.
 
 > [!WARNING]
-> **Give `Name.of(...)` one name, not two.** `Name.of("mymod", "quest")` is valid Java, but CSS can't choose its type at
-> the moment. Its full name is `mymod:quest`. In a selector, CrystalGUI thinks `:quest` is a state, so it skips the rule.
-> The log has a message with `Dropping the rule for 'mymod:quest'` in it. You can still choose that element by its
-> class.
+> **Don't write `mymod:quest-panel` in CSS.** In a selector, CrystalGUI thinks `:quest-panel` is a state, so it skips the
+> rule. The log has a message with `Dropping the rule for 'mymod:quest-panel'` in it. Use `|`, as in
+> `mymod|quest-panel`.
 
 **A new type doesn't get the old type's default CSS rules,** which are called
 [built-in styles](03-change-the-built-in-styles.md#what-built-in-styles-are). For example, if your Java class extends
@@ -1704,6 +1706,7 @@ Other guides and tools may use these names:
 | On this page | CSS's name for it |
 |---|---|
 | a type on its own, such as `text` | **type selector** |
+| the name before `\|` in a type from a mod, such as `mymod` in `mymod\|quest-panel` | its **namespace** |
 | a class on its own, such as `.title` | **class selector** |
 | an id on its own, such as `#heading` | **ID selector** |
 | `*` on its own | **universal selector** |
@@ -2326,12 +2329,12 @@ button:hover { outline: 2px solid red; }
    Board: both panels */
 .panel { outline: 2px solid red; }
 
-/* A type of its own for your Java class. Start the type with your mod's id. If QuestPanel had
-   this type, element wouldn't choose the panels any more.
-   Java:  public static final Name NAME = Name.of("mymod-quest-panel");
+/* A type of its own for your Java class: your mod's id, then the type's own name, with | between
+   them in CSS. If QuestPanel had this type, element wouldn't choose the panels any more.
+   Java:  public static final Name NAME = Name.of("mymod", "quest-panel");
           then super(NAME) in the constructor
    Board: nothing, because QuestPanel doesn't have its own type */
-mymod-quest-panel { outline: 2px solid red; }
+mymod|quest-panel { outline: 2px solid red; }
 
 
 /* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
@@ -2353,6 +2356,8 @@ mymod-quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
+   mymod:quest-panel is the type mymod and the state :quest-panel, so CrystalGUI skips the rule.
+                     For a type from a mod, put | between its names: mymod|quest-panel
    .panel :first-child
                      has a space, so it chooses the first element in every container INSIDE a
                      panel. For the first panel itself, leave out the space: .panel:first-child
@@ -2362,10 +2367,6 @@ mymod-quest-panel { outline: 2px solid red; }
 
    The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
    but ::part() can. The guide to ::part() explains how.
-
-   A type with a colon in its name. At the moment, CSS can't choose the type from
-   Name.of("mymod", "quest"). Use a class, or a type with only one name, such as
-   Name.of("mymod-quest").
 
    An element by an attribute, such as [disabled]. CrystalGUI doesn't support attribute
    selectors. Use a class, or :state() for a state of your own. */

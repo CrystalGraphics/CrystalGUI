@@ -72,6 +72,15 @@ You can give your own Java class a `NAME` too. [Make your own kind of
 panel](../core/02-choose-elements-with-selectors.md#18-make-your-own-kind-of-panel) shows how, and when a class is
 better.
 
+**A type from a mod has two names**: the mod's id, then the type's own name. In CSS, put `|` between them:
+
+| Java | Its type in CSS |
+|---|---|
+| `Name.of("mymod", "gauge")` | `mymod\|gauge`. `gauge` on its own doesn't choose it |
+| `Name.of("button")` | `button`. It's in CrystalGUI's own namespace, so `crystalgui\|button` chooses the same elements |
+
+Don't write `mymod:gauge` in CSS. CrystalGUI reads the colon as the start of a state, so it skips the rule.
+
 ## Elements you can use
 
 These tables list each element's Java class and its type, which comes from [its `NAME`](#where-a-type-comes-from).

@@ -586,12 +586,12 @@ button:hover { outline: 2px solid red; }
    Board: both panels */
 .panel { outline: 2px solid red; }
 
-/* A type of its own for your Java class. Start the type with your mod's id. If QuestPanel had
-   this type, element wouldn't choose the panels any more.
-   Java:  public static final Name NAME = Name.of("mymod-quest-panel");
+/* A type of its own for your Java class: your mod's id, then the type's own name, with | between
+   them in CSS. If QuestPanel had this type, element wouldn't choose the panels any more.
+   Java:  public static final Name NAME = Name.of("mymod", "quest-panel");
           then super(NAME) in the constructor
    Board: nothing, because QuestPanel doesn't have its own type */
-mymod-quest-panel { outline: 2px solid red; }
+mymod|quest-panel { outline: 2px solid red; }
 
 
 /* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
@@ -613,6 +613,8 @@ mymod-quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
+   mymod:quest-panel is the type mymod and the state :quest-panel, so CrystalGUI skips the rule.
+                     For a type from a mod, put | between its names: mymod|quest-panel
    .panel :first-child
                      has a space, so it chooses the first element in every container INSIDE a
                      panel. For the first panel itself, leave out the space: .panel:first-child
@@ -622,10 +624,6 @@ mymod-quest-panel { outline: 2px solid red; }
 
    The parts of an element, such as the word on a button. Ordinary selectors can't choose them,
    but ::part() can. The guide to ::part() explains how.
-
-   A type with a colon in its name. At the moment, CSS can't choose the type from
-   Name.of("mymod", "quest"). Use a class, or a type with only one name, such as
-   Name.of("mymod-quest").
 
    An element by an attribute, such as [disabled]. CrystalGUI doesn't support attribute
    selectors. Use a class, or :state() for a state of your own. */
