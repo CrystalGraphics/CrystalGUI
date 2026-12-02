@@ -593,6 +593,19 @@ variables in `shared.css`, and use them in `quests.css`. You don't need to chang
 It also works if the stylesheet that sets them comes last. If **both** files set the same variable on `:root`, they
 disagree, so the cascade chooses one. The selectors are the same, so the one in the last stylesheet wins.
 
+**If `shared.css` is turning into a set of colours for your whole look, make a theme instead.** [The next
+lesson](08-make-and-use-themes-with-global-variables.md) shows how. A theme is made for this job, and it can do much more
+than `shared.css`:
+
+- **It reaches your window's title bar,** which no rule in your stylesheets can change.
+- **CrystalGUI's own elements use its variables,** such as buttons, tooltips, menus and dialogs, so they match your
+  board.
+- **Your app, one of its windows or one element can switch to another theme while your app is running,** and players can
+  choose a theme of their own.
+- **It can start from another theme,** so you only set the colours that are different.
+
+Keep `shared.css` for values that only your own rules use, such as the gaps on your board.
+
 ### Choose a good name
 
 - **Capital letters matter.** `--quest-title` and `--Quest-title` are different variables.
