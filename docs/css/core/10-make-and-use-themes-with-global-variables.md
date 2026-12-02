@@ -816,7 +816,8 @@ the picture names the general variable it comes from:
 
 1. the title bar's glass: `--window-glass-tint`
 2. the window's title and the words: `--fg`
-3. the page's background: `--surface-panel`
+3. the page's background: `--surface-panel`. A page has no built-in background, so this one comes from its own rule,
+   `background: var(--surface-panel);`
 4. the button and the checkbox's square: `--surface-raised`
 5. the text box's background: `--surface-recessed`
 6. the borders: `--border-base`
