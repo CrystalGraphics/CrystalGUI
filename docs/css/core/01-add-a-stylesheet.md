@@ -25,7 +25,7 @@ ones that look right, because you don't have to restart the game to see each cha
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use types, classes, ids,
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use types, classes, ids,
   colours and sizes.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md).** This page uses its stylesheet, and
   adds a second one in [Use more than one stylesheet](#use-more-than-one-stylesheet).

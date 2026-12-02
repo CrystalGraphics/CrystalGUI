@@ -27,7 +27,7 @@ draws an outline.
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **The basics of CSS.** You'll use classes, ids, padding, hex colours and states. If any of those are new,
-  [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+  [Introduction to CSS](../introduction/01-introduction-to-css.md) covers them.
 
 ---
 

@@ -26,7 +26,7 @@ spreads out from a point, like the light around a torch.
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **The basics of CSS.** You'll use classes and hex colours, including see-through ones. If any of those are new,
-  [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+  [Introduction to CSS](../introduction/01-introduction-to-css.md) covers them.
 
 ---
 
@@ -350,5 +350,5 @@ the text is easy to read. Towards the bottom, it gets more see-through, so playe
   its background.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) has more about making changes
   gradual.
-- [Choose colours and sizes](../introduction/4-choose-colours-and-sizes.md#1-mix-your-own-colours) shows how to mix your
+- [Choose colours and sizes](../introduction/04-choose-colours-and-sizes.md#1-mix-your-own-colours) shows how to mix your
   own hex colours.

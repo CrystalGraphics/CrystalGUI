@@ -12,7 +12,7 @@ kind: task
 <img src="../img/core/00-get-the-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Under it, a text box that says Search quests, and a checkbox that says Hide accepted quests. Below them are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under the panels, a dark strip says Quests accepted, 0 of 2, above an empty bar. At the bottom, in small letters: New quests arrive every morning." width="636">
 
 The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the
-quest panel you made in [Introduction to CSS](../introduction/1-introduction-to-css.md), grown into a whole board. Every
+quest panel you made in [Introduction to CSS](../introduction/01-introduction-to-css.md), grown into a whole board. Every
 page in this part of the guide starts from a fresh copy of it.
 
 These pages are the **core ideas of CSS**: selectors, built-in styles, the cascade, inheritance, states, parts, scopes,
@@ -40,7 +40,7 @@ This page shows what's on the board, how it's different from your quest panel, a
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** The pages here use everything it
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** The pages here use everything it
   teaches, and the starter grows its quest panel.
 - **A Minecraft mod project that can run CrystalGUI,** such as the Introduction's. The starter's
   [README](../../../examples/css/core/starter/README.md) says which versions it's set up for.
@@ -525,7 +525,7 @@ page, put those three files back to the starter's, so the page starts from the s
 
 ## Related guides
 
-- [Finish the quest panel, then make it yours](../introduction/9-finish-the-quest-panel.md) is where the quest panel
+- [Finish the quest panel, then make it yours](../introduction/09-finish-the-quest-panel.md) is where the quest panel
   that the board grows from was finished.
 - [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md) is the suggested first
   idea to learn with the board.

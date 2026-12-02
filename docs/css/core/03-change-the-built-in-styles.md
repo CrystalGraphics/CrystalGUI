@@ -116,8 +116,8 @@ you need to look something up.
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use states, such as `:hover`,
-  and [Bring the quest panel to life](../introduction/8-bring-the-quest-panel-to-life.md) introduces them.
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use states, such as `:hover`,
+  and [Bring the quest panel to life](../introduction/08-bring-the-quest-panel-to-life.md) introduces them.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Save it after each change, unless
   a step tells you to wait. The window changes without restarting the game.
@@ -301,7 +301,7 @@ door.
 
 `button:disabled` is on CrystalGUI's list, and `.accept` is on yours. They disagree about `background` and `color`, so
 yours wins. **CrystalGUI only checks which selector is more specific when both rules are on the same list.** That's why
-the first of [the three questions](../introduction/7-make-your-rules-work-together.md#1-find-out-which-rule-wins) is
+the first of [the three questions](../introduction/07-make-your-rules-work-together.md#1-find-out-which-rule-wins) is
 *Is only one of the rules yours?*
 
 The same goes for the built-in `button:hover` and `button:active`. That's why the starter needs its own `.accept:hover`

@@ -87,7 +87,7 @@ the lesson.
 
 ## What you need
 
-- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use classes, states such as
+- **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.** You'll use classes, states such as
   `:hover`, and transitions.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. When a step asks you to guess,
@@ -446,7 +446,7 @@ Change the line back to `width: 0%;`, and save. Half of the bar is gold again, s
 ### 8. Watch a transition win
 
 The gold part doesn't jump to its new width. It grows, because of the last line in the starter's `.progress` rule,
-which you met in [Bring the quest panel to life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smooth).
+which you met in [Bring the quest panel to life](../introduction/08-bring-the-quest-panel-to-life.md#2-make-the-change-smooth).
 Half a second is too quick to see what's happening, so let's slow it down. Change `0.5s` to `2s`:
 
 ```css
@@ -569,7 +569,7 @@ If a change doesn't show up, check these in order. Stop when you find the proble
 
 | Check | What to look for | How to fix it |
 |---|---|---|
-| **1. Did CrystalGUI use your line?** | Look in the game's log for a message about your stylesheet. [Round the panel, and learn what to check](../introduction/9-finish-the-quest-panel.md#1-round-the-panel-and-learn-what-to-check) explains the messages | fix the mistake, then save |
+| **1. Did CrystalGUI use your line?** | Look in the game's log for a message about your stylesheet. [Round the panel, and learn what to check](../introduction/09-finish-the-quest-panel.md#1-round-the-panel-and-learn-what-to-check) explains the messages | fix the mistake, then save |
 | **2. Does your selector choose the element?** | Put your selector in [the test rule](02-choose-elements-with-selectors.md#1-test-any-selector), and look for the red lines | change the selector until it chooses the right element |
 | **3. Does Java set the property?** | Look for `layout(...)`, `generalStyle(...)` or `style(...)` in your Java | remove it from the Java. If you can't, use `!important` |
 | **4. Does another line use `!important`?** | Search your stylesheets for `!important` | remove it. If you can't, use `!important` in your own line, then do checks 5 and 6 |
