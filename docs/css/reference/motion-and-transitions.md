@@ -291,9 +291,8 @@ And these have a different **delay**:
   and takes its full time.
 - **Give the property a starting value too.** If neither CSS nor Java has set the property on that element before, its
   first change happens all at once. That's why `.card` sets `opacity` in the example. **An inherited value doesn't
-  count.** At the moment, if the element goes back to an inherited value, such as its container's `color`, it changes
-  gradually towards the property's default instead, then jumps to the inherited value. For `color`, the default is
-  white. To avoid this, set the property on the element itself.
+  count.** Once the element has had a value of its own, it can change back to an inherited one gradually, such as its
+  container's `color`.
 - **CrystalGUI doesn't check the property's name.** If you misspell the name, or choose a property that can't animate,
   the change happens all at once, and the log doesn't say why.
 - **If CrystalGUI can't use one transition item,** it skips the whole `transition`. The log says why, such as

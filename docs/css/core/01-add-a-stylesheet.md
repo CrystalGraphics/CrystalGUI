@@ -271,8 +271,8 @@ reload still works.
   part after `return`.
 - **`StyleSheetRegistry.of(...)`** finds the file in the same way as `.sheet(...)`, with the same kind of name.
 - **`document()`** is the app's own document, which holds every element in the app. Its stylesheets can style all of
-  them, even though this page added one. To style only this page, see
-  [Use scoped styles to change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md).
+  them, even though this page added one. To style only this page, see [Use scoped styles to change only one element and
+  its contents](10-style-one-element-and-its-contents-with-scoped-styles.md).
 
 > [!WARNING]
 > **Only add a stylesheet from one place at a time.** `removeStylesheet(sheet)` removes it from the whole app, even if
@@ -297,8 +297,9 @@ pack. To test a resource pack, use your mod's jar in a normal game.
   wins, including when the rules are in different stylesheets.
 - [Use CSS variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how to use the same
   values in many rules.
-- [Use scoped styles to change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md) shows how
-  to stop a stylesheet from changing other elements.
+- [Use scoped styles to change only one element and its
+  contents](10-style-one-element-and-its-contents-with-scoped-styles.md) shows how to stop a stylesheet from changing
+  other elements.
 - [When styles go wrong](../styling/when-it-goes-wrong.md) helps when a change doesn't show up.
 - [Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) explains why elements
   already have colours and sizes before you add a stylesheet, and shows how to change them.

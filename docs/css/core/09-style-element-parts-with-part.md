@@ -1016,10 +1016,10 @@ scroller::part(thumb) {
 ```
 
 This makes the handle of **every** scrollbar in your app gold. A selector can't choose the one in only one
-`ScrollerView`. For example, `#quests scroller::part(thumb)` doesn't work. The space only looks through light trees, but
-the `Scroller` is in a shadow tree. **You can do it with a scoped stylesheet**, which only works in one part of your
-app. [Use scoped styles to change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md)
-explains how.
+`ScrollerView` . For example, `#quests scroller::part(thumb)` doesn't work. The space only looks through light trees,
+but the `Scroller` is in a shadow tree. **You can do it with a scoped stylesheet**, which only works in one part of your
+app. [Use scoped styles to change only one element and its
+contents](10-style-one-element-and-its-contents-with-scoped-styles.md) explains how.
 
 ### A dropdown's list
 
@@ -1057,7 +1057,7 @@ menuitem:checked::part(label) {
   every other menu in your app. A state can go before `::part(label)`, such as `:checked` or `:hover`.
 
 To style the options themselves, such as their backgrounds, you need [a scoped
-stylesheet](10-style-one-part-of-your-app-with-scoped-styles.md).
+stylesheet](10-style-one-element-and-its-contents-with-scoped-styles.md).
 
 ## Give your own element parts
 
@@ -1748,6 +1748,6 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Use scoped styles to
-change only one part of your app](10-style-one-part-of-your-app-with-scoped-styles.md) shows how to keep a whole
-stylesheet to one part of your app.
+Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Use scoped styles
+to change only one element and its contents](10-style-one-element-and-its-contents-with-scoped-styles.md) shows how to
+make a whole stylesheet change only one element and everything inside it.

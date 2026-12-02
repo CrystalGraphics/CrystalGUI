@@ -232,8 +232,8 @@ never stretches.** It's as big as it can be without changing its shape, and goes
 fits inside all of its `72px`. With `content-box`, the icon stays inside the padding. Each button is `56px` wide, with
 `14px` of padding on each side, so its icon has `28px`. Without `content-box`, each icon would have all `56px`.
 
-[`overlay`](../reference/overlays-and-masks.md#overlay) has the rest of the properties for changing an overlay's size
-and position.
+[`overlay`](../reference/overlays-masks-and-clipping.md#overlay) has the rest of the properties for changing an
+overlay's size and position.
 
 ### The icon matches the text's colour
 
@@ -406,9 +406,8 @@ draw a second version, and give it the same name with `_dark` at the end:
 - `src/main/resources/assets/mymod/ui/icons/note.svg` is for light themes.
 - `src/main/resources/assets/mymod/ui/icons/note_dark.svg` is for dark themes.
 
-Your CSS still says `icon("mymod:note")`. **After you add the `_dark` file, restart the game.** At the moment, pressing
-**F3+T** isn't always enough. An icon that's already been drawn keeps its old file, unless an SVG file that the game has
-loaded has changed too.
+Your CSS still says `icon("mymod:note")`. **After you add the `_dark` file, press F3+T** to reload the game's resources,
+or restart the game.
 
 ### Use an icon from somewhere else
 
@@ -427,8 +426,8 @@ use it in your mod. Then open the file in a text editor, and check these:
 ## Related guides
 
 - [Backgrounds and images](../reference/backgrounds-and-images.md#icon) has every value for `icon()` and `shape()`.
-- [Use overlays and masks to draw over elements or cut them into
-  shapes](draw-and-cut-shapes-with-overlays-and-masks.md) shows other ways to use overlays.
+- [Use overlays, masks and clip-path to draw over elements or cut them into
+  shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows other ways to use overlays.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use pictures instead, such as Minecraft's
   own.
 - [Use states to style elements when they're hovered, pressed or

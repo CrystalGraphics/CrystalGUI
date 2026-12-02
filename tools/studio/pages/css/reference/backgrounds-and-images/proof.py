@@ -49,6 +49,16 @@ SAME = {
                    "white doesn't change it"),
     "all of the first": ("background-image: cross-fade(#ffd700 100%, #008080);", "background-image: #ffd700;",
                          "100% is only the first"),
+    "conic default": ("background-image: conic-gradient(gold, navy);",
+                      "background-image: conic-gradient(from 0deg at center, gold 0%, navy 100%);",
+                      "a conic gradient starts straight up, around the middle"),
+    "conic angle": ("background-image: conic-gradient(gold, tomato 90deg, navy);",
+                    "background-image: conic-gradient(gold, tomato 25%, navy);", "90deg is a quarter of the way around"),
+    "conic lower position": ("background-image: conic-gradient(gold 60%, navy 20%);",
+                             "background-image: conic-gradient(gold 60%, navy 60%);",
+                             "a lower position counts as the earlier one"),
+    "conic at": ("background-image: conic-gradient(at 25% 25%, gold, navy);",
+                 "background-image: conic-gradient(at 35px 22.5px, gold, navy);", "the position is as in radial-gradient()"),
 }
 DIFFERENT = {
     "icon tint": ('background-image: icon("mymod:potion"); background-tint: tomato;', 'background-image: icon("mymod:potion");',
@@ -57,6 +67,8 @@ DIFFERENT = {
                    "a tint is a shape's whole colour"),
     "order of images": ("background-image: grid(16px, #000000), linear-gradient(gold, tomato);",
                         "background-image: linear-gradient(gold, tomato), grid(16px, #000000);", "the first image is in front"),
+    "conic start": ("background-image: conic-gradient(gold, navy);",
+                    "background-image: conic-gradient(from 90deg, gold, navy);", "from turns it"),
     "sprite's corners": (f"background-image: {PANEL});",
                          'background-image: image("mymod:textures/gui/panel.png", "0 0 16 16");', "a sprite's corners don't stretch"),
 }
@@ -66,7 +78,8 @@ SKIPPED = {
     "a colour name": "background-image: gold;", "a url": 'background-image: url("mymod:textures/gui/scroll.png");',
     "units in an area": f'background-image: {SCROLL}, "0px 16px 32px 16px");', "a size in %": "background-image: radial-gradient(40%, gold, navy);",
     "an em position": "background-image: radial-gradient(at 1em 1em, gold, navy);", "a grid in %": "background-image: grid(10%, gold);",
-    "a conic gradient": "background-image: conic-gradient(gold, navy);", "a shape": 'background-image: shape("star");',
+    "a px conic position": "background-image: conic-gradient(gold 10px, navy);",
+    "a shape": 'background-image: shape("star");',
     "no percentage": "background-image: cross-fade(linear-gradient(gold, navy), linear-gradient(navy, teal));",
     "a size of background": "background-size: cover;",
 }
@@ -96,12 +109,14 @@ def shots(p):
     card("sharp line", "background-image: linear-gradient(to right, #ffd700 50%, #ff6347 50%);")
     for pair in ("stretch", "repeat stretch", "stretch repeat"):
         card("sides " + pair, f'background-image: {PANEL}, "{pair}");')
-    # At the moment, a grid counts in the screen's own pixels: two for each px here
     card("grid", "background-image: grid(16px, #ffd700, 4px);")
     for behind in ("#000000", "#404040"):
         more = f".scene {{ background: {behind}; }}\n"
         card("mixed on " + behind, "background-image: cross-fade(#ffd700 0%, #008080);", more)
         card("plain on " + behind, "background-image: #008080;", more)
+        card("half on " + behind, "background-image: cross-fade(#ffd700 50%, #008080);", more)
+    card("pie", "background-image: conic-gradient(#ffd700 25%, #2b2118 25%);")
+    card("turned pie", "background-image: conic-gradient(from 90deg, #ffd700 25%, #2b2118 25%);")
     change = (1.25, 4, [["point", ".card"]])
     card("fading in", "background-image: none; transition: background-image 1s linear;",
          ".scene { background: #ffffff; }\n.card:hover { background-image: linear-gradient(#000000, #000000); }\n", clip=change)
@@ -136,6 +151,16 @@ def claims(p):
     mine = (p.studio.ASSETS / "mymod/ui/sprites/theme.json").read_text(encoding="utf-8")
     p.ok(sheet.strip() == mine.strip(), "the sheet in the pictures is the page's")
 
+    for name, at, colour, why in (("pie", (0.75, 0.25), "#ffd700", "a quarter is gold, at the top right"),
+                                  ("pie", (0.25, 0.75), "#2b2118", "and the rest is dark brown"),
+                                  ("turned pie", (0.75, 0.75), "#ffd700", "from 90deg turns the quarter to the bottom right"),
+                                  ("turned pie", (0.75, 0.25), "#2b2118", "so the top right is brown")):
+        p.is_colour(name, ".card", colour, why, *at)
+    p.is_colour("grid", ".card", "#ffd700", "there's a line every 16px", 17 / 140, 8 / 90)
+    p.is_colour("grid", ".card", "#22262d", "and a space between them", 8 / 140, 8 / 90)
+    p.same("mixed on #404040", "plain on #404040", "0% is only the second image, whatever is behind it", inside=".card")
+    p.same("half on #000000", "half on #404040", "two solid images make a solid mix", inside=".card")
+
     print("-- at the moment")
 
     def changes(shot, across):
@@ -150,17 +175,9 @@ def claims(p):
         p.ok(both[0] > 4 * stretched[0] and both[1] > 4 * stretched[1],
              f"{pair}: the top and left sides both repeat (they change {both} times, but {stretched} times when they stretch)")
     p.differs("sides repeat stretch", "sides stretch repeat", "but the middle is different")
-    p.is_colour("grid", ".card", "#ffd700", "there's a line every 8px, which is 16 of the screen's pixels", 8 / 140, 4 / 90)
-    p.is_colour("grid", ".card", "#22262d", "and a space between them", 4 / 140, 4 / 90)
-    p.same("mixed on #000000", "plain on #000000", "on black, 0% is only the second image", inside=".card")
-    p.differs("mixed on #404040", "plain on #404040", "on grey, it isn't")
-    mixed, plain = (p.colour(f"{name} on #404040", ".card", 0.5, 0.02) for name in ("mixed", "plain"))
-    added = [int(mixed[i:i + 2], 16) - int(plain[i:i + 2], 16) for i in (1, 3, 5)]
-    p.ok(all(abs(more - 0x40) <= 1 for more in added), f"all of the grey is added to it ({plain} is {mixed})")
 
     print("-- changes, in quarters of a second")
-    black = [p.colour("fading in", ".card", 0.5, 0.5, frame) for frame in range(5)]
-    p.ok(black == ["#ffffff"] * 4 + ["#000000"], f"a black image that's fading in can't be seen until the end ({black})")
-    for name, first, last in (("gradients", "#000000", "#ffffff"), ("fading out", "#ffffff", "#22262d")):
+    for name, first, last in (("fading in", "#ffffff", "#000000"), ("gradients", "#000000", "#ffffff"),
+                              ("fading out", "#ffffff", "#22262d")):
         middle = [p.colour(name, ".card", 0.5, 0.5, frame) for frame in range(5)]
         p.ok(middle[0] == first and middle[4] == last and len(set(middle)) == 5, f"{name}: it changes gradually ({middle})")

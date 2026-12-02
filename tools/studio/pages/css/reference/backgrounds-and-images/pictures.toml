@@ -56,6 +56,12 @@ fading = """
     transition: background-image 1s;
 }
 """
+items = """
+itemview {
+    width: 48px;
+    height: 48px;
+}
+"""
 entity = """
 entityview {
     width: 100px;
@@ -99,84 +105,7 @@ panel = [
     { css = "background-image:\n  linear-gradient(\n  gold, tomato),\n  grid(16px,\n  #00000080);" },
 ]
 
-# ── Gradients ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-[[picture]]
-name = "linear-gradient-direction"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  linear-gradient(\n  to top,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to bottom,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to left,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to top right,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to bottom right,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to bottom left,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to top left,\n  gold, tomato);" },
-]
-columns = 4
-
-[[picture]]
-name = "linear-gradient-angle"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  linear-gradient(\n  0deg,\n  gold, navy);" },
-    { css = "background-image:\n  linear-gradient(\n  45deg,\n  gold, navy);" },
-    { css = "background-image:\n  linear-gradient(\n  90deg,\n  gold, navy);" },
-    { css = "background-image:\n  linear-gradient(\n  -45deg,\n  gold, navy);" },
-]
-columns = 4
-
-[[picture]]
-name = "linear-gradient-colours"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
-panel = [
-    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato,\n  navy);" },
-    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 20%,\n  tomato 80%);" },
-    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 50%,\n  tomato 50%);" },
-    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold,\n  transparent);" },
-]
-columns = 4
-
-[[picture]]
-name = "radial-gradient-shape"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  radial-gradient(\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  gold 30%, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  gold 50%,\n  navy 50%);" },
-]
-columns = 4
-
-# The same starting point each time, so only how far it goes changes
-[[picture]]
-name = "radial-gradient-size"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-corner\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-corner\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  40px\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  60px 25%\n  at 35% 40%,\n  gold, navy);" },
-]
-columns = 4
-
-[[picture]]
-name = "radial-gradient-position"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  radial-gradient(\n  circle at left,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle at bottom,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  at right top,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  at 30% 40px,\n  gold, navy);" },
-]
-columns = 4
-
-# ── Pictures from files ───────────────────────────────────────────────────────────────────────────────────────────────
+# ── Pictures, sprites and icons ───────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
 name = "image"
@@ -293,8 +222,6 @@ panel = [
 ]
 columns = 2
 
-# ── Icons and shapes ──────────────────────────────────────────────────────────────────────────────────────────────────
-
 # The potion's bottle uses currentColor, and what's in it has a colour of its own
 [[picture]]
 name = "icon"
@@ -323,6 +250,19 @@ panel = [
     { label = "a light theme", stage = { class = "stage", children = [{ class = "scene", attrs = { theme = "crystalgui:crystal-light" }, children = [{ class = "card" }] }] } },
     { label = "a dark theme", stage = { class = "stage", children = [{ class = "scene", attrs = { theme = "crystalgui:crystal-dark" }, children = [{ class = "card" }] }] } },
 ]
+
+# ── Mixes and shapes ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "cross-fade"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 0%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 30%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 70%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato)\n  100%,\n  linear-gradient(\n  navy, teal));" },
+]
+columns = 4
 
 # Every shape, with its name under it
 [[picture]]
@@ -370,7 +310,107 @@ stage = { class = "stage", children = [{ class = "scene", children = [
     { class = "cell", children = [{ class = "picture minus" }, { kind = "text", text = "minus" }] },
 ] }] }
 
-# ── Patterns and mixes ────────────────────────────────────────────────────────────────────────────────────────────────
+# ── Gradients ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "linear-gradient-direction"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  to top,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to bottom,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to left,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to top right,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to bottom right,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to bottom left,\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  to top left,\n  gold, tomato);" },
+]
+columns = 4
+
+[[picture]]
+name = "linear-gradient-angle"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  0deg,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(\n  45deg,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(\n  90deg,\n  gold, navy);" },
+    { css = "background-image:\n  linear-gradient(\n  -45deg,\n  gold, navy);" },
+]
+columns = 4
+
+[[picture]]
+name = "linear-gradient-colours"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato,\n  navy);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 20%,\n  tomato 80%);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 50%,\n  tomato 50%);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold,\n  transparent);" },
+]
+columns = 4
+
+[[picture]]
+name = "radial-gradient-shape"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  radial-gradient(\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  gold 30%, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  gold 50%,\n  navy 50%);" },
+]
+columns = 4
+
+# The same starting point each time, so only how far it goes changes
+[[picture]]
+name = "radial-gradient-size"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-corner\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-corner\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  40px\n  at 35% 40%,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  60px 25%\n  at 35% 40%,\n  gold, navy);" },
+]
+columns = 4
+
+[[picture]]
+name = "radial-gradient-position"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  radial-gradient(\n  circle at left,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle at bottom,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  at right top,\n  gold, navy);" },
+    { css = "background-image:\n  radial-gradient(\n  circle\n  at 30% 40px,\n  gold, navy);" },
+]
+columns = 4
+
+# Each goes around and back to gold, so only where it starts and what it goes around change
+[[picture]]
+name = "conic-gradient-start"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  conic-gradient(\n  gold, tomato,\n  navy, gold);" },
+    { css = "background-image:\n  conic-gradient(\n  from 90deg,\n  gold, tomato,\n  navy, gold);" },
+    { css = "background-image:\n  conic-gradient(\n  at 25% 25%,\n  gold, tomato,\n  navy, gold);" },
+    { css = "background-image:\n  conic-gradient(\n  from 90deg\n  at 25% 25%,\n  gold, tomato,\n  navy, gold);" },
+]
+columns = 4
+
+[[picture]]
+name = "conic-gradient-colours"
+like = "background-image"
+panel = [
+    { css = "background-image:\n  conic-gradient(\n  gold, navy);" },
+    { css = "background-image:\n  conic-gradient(\n  gold, navy,\n  gold);" },
+    { css = "background-image:\n  conic-gradient(\n  gold 25%,\n  #2b2118 25%);" },
+    { css = "background-image:\n  conic-gradient(\n  gold 25%,\n  tomato 25%,\n  tomato 50%,\n  navy 50%);" },
+]
+columns = 4
+
+# ── Patterns ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
 name = "grid"
@@ -392,29 +432,15 @@ panel = [
     { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  gold;" },
 ]
 
-# At the moment, some of the colour behind the mix is added to it, so this is on black, which adds nothing
-[[picture]]
-name = "cross-fade"
-like = "background-image"
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #000000; }
-"""
-panel = [
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 0%,\n  linear-gradient(\n  navy, teal));" },
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 30%,\n  linear-gradient(\n  navy, teal));" },
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 70%,\n  linear-gradient(\n  navy, teal));" },
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato)\n  100%,\n  linear-gradient(\n  navy, teal));" },
-]
-columns = 4
+# ── Changes ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-# One with the same direction and number of colours, then one that fades, then one that fades out. On black, as above
+# One with the same direction and number of colours, then one that fades, then one that fades out
 [[picture]]
 name = "background-image-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #000000; }
+.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "fading"
 on = ".card:hover"
@@ -458,7 +484,7 @@ panel = [
 ]
 columns = 3
 
-# ── object-fit ────────────────────────────────────────────────────────────────────────────────────────────────────────
+# ── object-fit and cycle-period ───────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
 name = "object-fit"
@@ -471,3 +497,16 @@ setup = "entity"
 on = "entityview"
 panel = [{ css = "object-fit: fill;" }, { css = "object-fit: none;" }]
 moving = true
+
+# Both show every kind of planks: the second twice as often. The studio's clock moves them, so each run is the same
+[[picture]]
+name = "cycle-period"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", state = { items = "#minecraft:planks" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 120px; height: 90px; align-items: center; justify-content: center; background: #3a404b; }
+"""
+setup = "items"
+on = "itemview"
+panel = [{ css = "cycle-period: 1;" }, { css = "cycle-period: 0.5;" }]
+clip = { seconds = 4, fps = 10 }

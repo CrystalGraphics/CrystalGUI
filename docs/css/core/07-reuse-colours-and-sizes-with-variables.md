@@ -524,8 +524,8 @@ set a variable decides which elements can use it:**
 - **Don't set a variable on `*`.** `*` sets it on every element it chooses, so those elements don't inherit it. If
   `* { --quest-highlight: tomato; }` were on your board, *5* would turn red, even though its panel makes the variable
   sky blue.
-- **In a [scoped stylesheet](10-style-one-part-of-your-app-with-scoped-styles.md), `:root` doesn't work,** because the
-  element at the top isn't in the scope. Set the variable on the scope itself, such as `.tip`.
+- **In a [scoped stylesheet](10-style-one-element-and-its-contents-with-scoped-styles.md), `:root` doesn't work,**
+  because the element at the top isn't in the scope. Set the variable on the scope itself, such as `.tip` .
 
 ### Share variables between stylesheets
 
@@ -1096,7 +1096,7 @@ com.example.mymod.QuestBoardPlugin
 ## You can now
 
 - keep a colour or a size in one place, and change it everywhere with one line
-- give one part of your app its own value, and work out which value each element uses
+- give one element and everything inside it their own value, and work out which value each element uses
 - make one variable from another, and choose where to set it
 - add a fallback, and let Java set a value that CSS uses
 

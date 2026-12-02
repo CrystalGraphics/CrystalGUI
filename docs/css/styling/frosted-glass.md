@@ -383,7 +383,7 @@ These are taskbar previews of the window. Compare the pages below the two title 
   it over your glass.
 - [Use CSS variables to reuse colours and sizes](../core/07-reuse-colours-and-sizes-with-variables.md) shows how to use
   the same glass colours on several pages.
-- [Add borders, round corners and outlines](add-borders-and-corners.md) shows how to make the panels on your page stand
-  out from the glass.
+- [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to make the panels on your
+  page stand out from the glass.
 - [Filters and effects](../reference/filters-and-effects.md) explains every `backdrop-filter` function, and has all
   seven presets.

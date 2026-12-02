@@ -1,13 +1,13 @@
 ---
-title: Borders and corners
+title: Borders, corners and outlines
 description: Every value for borders, round corners, outlines, and the lines that markers draw in a 3D view.
 sidebar_position: 7
 kind: reference
 ---
 
-# Borders and corners
+# Borders, corners and outlines
 
-<!-- remake: python tools/studio/studio.py take css/reference/borders-and-corners -->
+<!-- remake: python tools/studio/studio.py take css/reference/borders-corners-and-outlines -->
 
 These properties draw lines around elements, and round their corners, so players can see where an element begins and
 ends. There are two kinds of line, and an element can have both:
@@ -21,7 +21,7 @@ Each of these cards has a picture of a cottage inside it, which fills the space 
 lines. **The border takes up space, so the picture gets smaller. The outline doesn't, so the picture stays the same
 size:**
 
-<p><img src="../img/borders-and-corners/border-or-outline.webp" alt="Three cards with a picture of a cottage. The first has no lines. The second has a thick gold border, and its picture is smaller. The third has a thick gold outline around it, and its picture is the same size as the first one's" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/border-or-outline.webp" alt="Three cards with a picture of a cottage. The first has no lines. The second has a thick gold border, and its picture is smaller. The third has a thick gold outline around it, and its picture is the same size as the first one's" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -80,7 +80,7 @@ Draws a border on all four sides, and sets its width, style and colour.
 The second and third cards choose their own values. The last one only has a width, so its border is solid, and the same
 colour as its text:
 
-<p><img src="../img/borders-and-corners/border.webp" alt="Four brown cards. The first has no border. The second has a thin gold border, and the third has a thicker orange-red one. The last has a thin cream border, the same colour as the word Card" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border.webp" alt="Four brown cards. The first has no border. The second has a thin gold border, and the third has a thicker orange-red one. The last has a thin cream border, the same colour as the word Card" width="480"></p>
 
 ```css
 .card {
@@ -115,7 +115,7 @@ all four sides. **It always sets all three**, even if you leave some of them out
   divides them. You can see it when the two sides have different colours.
   If one side is thicker, that straight line changes its angle, so it still reaches the inner corner:
 
-  <p><img src="../img/borders-and-corners/border-corner.webp" alt="Two cards with an orange-red left border and gold borders on the other sides. A slanted line divides each left corner. When the left border is wider, the line is less steep" width="480"></p>
+  <p><img src="../img/borders-corners-and-outlines/border-corner.webp" alt="Two cards with an orange-red left border and gold borders on the other sides. A slanted line divides each left corner. When the left border is wider, the line is less steep" width="480"></p>
 
 - **At the moment, a see-through border doesn't show the element's own background.** If the background is only a colour,
   a gradient or a picture, players see whatever is behind the element through the border. If the element has a gradient
@@ -127,7 +127,7 @@ all four sides. **It always sets all three**, even if you leave some of them out
 widths and colours do, but the styles don't. [`border-color`](#border-color) shows the smoothest way to make a border
 appear
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## border-top
 
@@ -140,7 +140,7 @@ and colour.
 
 The third card has a border on all four sides, then `border-bottom` removes the bottom one:
 
-<p><img src="../img/borders-and-corners/border-side.webp" alt="Four cards. The first has a very thin gold line along its top. The second has a thick orange-red line down its right side. The third has gold borders on every side except the bottom. The last has a thick cream line down its left side" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-side.webp" alt="Four cards. The first has a very thin gold line along its top. The second has a thick orange-red line down its right side. The third has gold borders on every side except the bottom. The last has a thick cream line down its left side" width="480"></p>
 
 ```css
 .card {
@@ -170,7 +170,7 @@ leave a part out, the width is `3px`, the style is `solid` and the colour is `cu
 **Default:** there's no border, because the width is `auto`, which counts as `0` · **Inherited:** no · **Animates:** the
 width and colour do, but the style doesn't. [`border-width`](#border-width) says how widths change
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## border-width
 
@@ -185,7 +185,7 @@ Sets how thick the border is. `border-width` sets all four sides. `border-top-wi
 The first three cards have one value, so all four sides are the same. `1em` is the size of the card's text, and `5%` is
 part of its container's width. The others have two, three and four values:
 
-<p><img src="../img/borders-and-corners/border-width.webp" alt="Six cards with gold borders. With 1px, it's a thin line on every side. 1em is thicker, and 5% is thick too. With 1px 4px, the sides are thicker than the top and bottom. With three values, the top, sides and bottom are all different. With four, there's no top border, and the right, bottom and left ones get thicker in that order" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/border-width.webp" alt="Six cards with gold borders. With 1px, it's a thin line on every side. 1em is thicker, and 5% is thick too. With 1px 4px, the sides are thicker than the top and bottom. With three values, the top, sides and bottom are all different. With four, there's no top border, and the right, bottom and left ones get thicker in that order" width="724"></p>
 
 ```css
 .card {
@@ -233,7 +233,7 @@ have to use `%`. If they don't, the width changes all at once, halfway through
 *Card* starts in the card's top left corner. Each label is the CSS for while the mouse is over the card. A `2px` border
 only has a few steps to get there. The thicker one has more, and it pushes the word down and to the right:
 
-<p><img src="../img/borders-and-corners/border-width-change.webp" alt="A clip of the mouse moving onto two cards, then away. The first card's border becomes a thin gold line in a few steps. The second card's border grows into a thick one, and pushes the word Card down and to the right. Both disappear when the mouse leaves" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-width-change.webp" alt="A clip of the mouse moving onto two cards, then away. The first card's border becomes a thin gold line in a few steps. The second card's border grows into a thick one, and pushes the word Card down and to the right. Both disappear when the mouse leaves" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -253,7 +253,7 @@ Both cards have this CSS:
 
 </details>
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## border-style
 
@@ -268,7 +268,7 @@ Says whether there's a border. `border-style` sets all four sides. `border-top-s
 The first card has a border on all four sides. In the others, `none` removes it from every side, then from the top and
 bottom, then from the right and bottom:
 
-<p><img src="../img/borders-and-corners/border-style.webp" alt="Four cards with thick gold borders. With solid, all four sides have one. With none, there's no border. With none solid, only the left and right sides have one. With solid none none solid, only the top and left sides do" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-style.webp" alt="Four cards with thick gold borders. With solid, all four sides have one. With none, there's no border. With none solid, only the left and right sides have one. With solid none none solid, only the top and left sides do" width="480"></p>
 
 ```css
 .card {
@@ -297,7 +297,7 @@ values](shorthands.md#one-to-four-values) says which sides each one sets.
 
 **Default:** `solid` · **Inherited:** no · **Animates:** no
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## border-color
 
@@ -312,7 +312,7 @@ Sets the border's colour. `border-color` sets all four sides. `border-top-color`
 `currentcolor` is the colour of the word *Card*. One colour changes every side. Two change the top and bottom, then the
 left and right. Four change the top, right, bottom and left:
 
-<p><img src="../img/borders-and-corners/border-color.webp" alt="Four cards with thick borders. The first is cream, like its text. The second is gold. The third is gold at the top and bottom, and orange-red on the sides. The last has gold at the top, orange-red on the right, light blue at the bottom and light purple on the left" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-color.webp" alt="Four cards with thick borders. The first is cream, like its text. The second is gold. The third is gold at the top and bottom, and orange-red on the sides. The last has gold at the top, orange-red on the right, light blue at the bottom and light purple on the left" width="480"></p>
 
 ```css
 .card {
@@ -361,7 +361,7 @@ values](shorthands.md#one-to-four-values) says which sides each one sets.
 This clip shows that way of making a border appear. Each border starts brown, like the card, then turns gold. It's
 already there, so the word *Card* doesn't move. The transition is longer than the one above, so it's easier to see:
 
-<p><img src="../img/borders-and-corners/border-color-change.webp" alt="A clip of the mouse moving onto two brown cards, then away. With no transition, the first card's border turns gold straight away. With transition: border-color 1s, the second card's border gradually turns gold, then fades back to brown" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-color-change.webp" alt="A clip of the mouse moving onto two brown cards, then away. With no transition, the first card's border turns gold straight away. With transition: border-color 1s, the second card's border gradually turns gold, then fades back to brown" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -389,7 +389,7 @@ Both cards have this CSS, as well as the CSS in the label:
 **Default:** `currentcolor` · **Inherited:** no, but `currentcolor` can use a `color` that the element inherited ·
 **Animates:** yes
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## border-radius
 
@@ -398,7 +398,7 @@ Rounds all four corners of an element's background and border.
 `20%` is part of the card's width and part of its height, so the curves are wider than they are tall. `50%` makes an
 oval:
 
-<p><img src="../img/borders-and-corners/border-radius.webp" alt="Four brown cards. With 0, the corners are square. With 12px, they're a little round. With 20%, they're rounder, and wider than they are tall. With 50%, the whole card is an oval" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-radius.webp" alt="Four brown cards. With 0, the corners are square. With 12px, they're a little round. With 20%, they're rounder, and wider than they are tall. With 50%, the whole card is an oval" width="480"></p>
 
 ```css
 .card {
@@ -417,7 +417,7 @@ values](shorthands.md#one-to-four-values) says which corners each one sets.
 With two values, the first one is for the top left and bottom right corners, and the second is for the other two. With
 three, the second one is for the top right **and** bottom left:
 
-<p><img src="../img/borders-and-corners/border-radius-corners.webp" alt="Three cards. With 30px 0, the top left and bottom right corners are round. With 30px 10px 0, the top left corner is very round, the top right and bottom left ones are a little round, and the bottom right one is square. With four values, the corners get rounder going clockwise from a square top left corner" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/border-radius-corners.webp" alt="Three cards. With 30px 0, the top left and bottom right corners are round. With 30px 10px 0, the top left corner is very round, the top right and bottom left ones are a little round, and the bottom right one is square. With four values, the corners get rounder going clockwise from a square top left corner" width="724"></p>
 
 | Value | What it does | Try |
 |---|---|---|
@@ -440,7 +440,7 @@ can have one to four values:
 Here are the first three. The last card's corners are too big to fit, so CrystalGUI makes them smaller until each end is
 half a circle:
 
-<p><img src="../img/borders-and-corners/border-radius-curves.webp" alt="Four cards. The first has wide, shallow curves. The second has narrow, tall curves. The third has wide curves in only its top left and bottom right corners. The last has completely round left and right ends" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-radius-curves.webp" alt="Four cards. The first has wide, shallow curves. The second has narrow, tall curves. The third has wide curves in only its top left and bottom right corners. The last has completely round left and right ends" width="480"></p>
 
 **How it combines:** `border-radius` is a [shorthand](shorthands.md) for the four corners, such as
 [`border-top-left-radius`](#border-top-left-radius). **To make one corner different, put its property below
@@ -452,14 +452,14 @@ half a circle:
   thickness. If the border is as thick as the curve, or thicker, the inner corner is square.
   In each of these, the outer curve is `20px`. The last border is `20px` thick too, so its inner corners are square:
 
-  <p><img src="../img/borders-and-corners/border-radius-border.webp" alt="Three cards with round outer corners and gold borders. As the border gets thicker, its inner corners get less round. The thickest one's inner corners are square" width="724"></p>
+  <p><img src="../img/borders-corners-and-outlines/border-radius-border.webp" alt="Three cards with round outer corners and gold borders. As the border gets thicker, its inner corners get less round. The thickest one's inner corners are square" width="724"></p>
 
 - **Text and elements inside the element can still stick out past its round corners.** To cut them off, use [`overflow:
   hidden`](scrolling-and-resizing.md#overflow). They're cut off along the border's inner corners. The element's own
   background colours, gradients and pictures always follow its round corners.
   The cottage is an element inside the card, so only `overflow: hidden` cuts off its corners:
 
-  <p><img src="../img/borders-and-corners/border-radius-overflow.webp" alt="Two cards with a picture of a cottage inside. With overflow: visible, the cottage has square corners. With overflow: hidden, its corners are round too" width="480"></p>
+  <p><img src="../img/borders-corners-and-outlines/border-radius-overflow.webp" alt="Two cards with a picture of a cottage inside. With overflow: visible, the cottage has square corners. With overflow: hidden, its corners are round too" width="480"></p>
 
 - **Players can't point at or click the element outside its round corners.** They can still click an element inside it
   that sticks out there, unless `overflow` cuts that element off.
@@ -473,7 +473,7 @@ half a circle:
 In this clip, both cards start with `border-radius: 0%`. Each label is the CSS for while the mouse is over the card.
 `0%` to `50%` is smooth, but `0%` to `40px` isn't, because the units are different:
 
-<p><img src="../img/borders-and-corners/border-radius-change.webp" alt="A clip of the mouse moving onto two brown cards with square corners, then away. The first card smoothly becomes an oval, then goes back. The second card's corners suddenly become round halfway through the change, and suddenly become square again after the mouse leaves" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-radius-change.webp" alt="A clip of the mouse moving onto two brown cards with square corners, then away. The first card smoothly becomes an oval, then goes back. The second card's corners suddenly become round halfway through the change, and suddenly become square again after the mouse leaves" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -495,7 +495,7 @@ Both cards have this CSS:
 
 </details>
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## border-top-left-radius
 
@@ -509,7 +509,7 @@ round one corner.
 The second and third cards have two values, so their curves go further in one direction. The last one has `20px`
 corners, then makes the bottom left one square:
 
-<p><img src="../img/borders-and-corners/border-top-left-radius.webp" alt="Four brown cards. The first only has a round top left corner. The second has a wide curve in its top right corner. The third has a tall curve in its bottom right corner. The last has three round corners, and a square bottom left one" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/border-top-left-radius.webp" alt="Four brown cards. The first only has a round top left corner. The second has a wide curve in its top right corner. The third has a tall curve in its bottom right corner. The last has three round corners, and a square bottom left one" width="480"></p>
 
 ```css
 .card {
@@ -537,7 +537,7 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes, in the same way as [`border-radius`](#border-radius)
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## outline
 
@@ -546,7 +546,7 @@ Draws a line around an element without taking up any space, or uses a picture or
 Without your own [`outline-offset`](#outline-offset), part of a thicker outline can go past the card's edges. The last
 card only has a width, so its outline is the same colour as its text:
 
-<p><img src="../img/borders-and-corners/outline.webp" alt="Four brown cards. The first has no outline. The second has a thin gold outline just inside its edges. The third has a thicker orange-red outline that also goes outside them. The last has a thin cream outline, the same colour as its text" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/outline.webp" alt="Four brown cards. The first has no outline. The second has a thin gold outline just inside its edges. The third has a thicker orange-red outline that also goes outside them. The last has a thin cream outline, the same colour as its text" width="480"></p>
 
 ```css
 button:focus-visible {
@@ -587,7 +587,7 @@ colour, and it doesn't follow the element's round corners.
 Here's one of each. With `outline-offset: 0`, they cover the whole card. The frame's red corners stay the same size,
 and its gold sides stretch to fit:
 
-<p><img src="../img/borders-and-corners/outline-picture.webp" alt="Three brown cards with the word Card. The first has a gold frame with a small red square in each corner. The second has a thin white frame. The third is brown in the middle, and gets more and more gold towards its corners" width="548"></p>
+<p><img src="../img/borders-corners-and-outlines/outline-picture.webp" alt="Three brown cards with the word Card. The first has a gold frame with a small red square in each corner. The second has a thin white frame. The third is brown in the middle, and gets more and more gold towards its corners" width="548"></p>
 
 **How it combines:** `outline` is a [shorthand](shorthands.md) that always sets the picture, width, style and colour. A
 width, style or colour removes the picture. A picture sets the other three back to their default values. It doesn't
@@ -601,11 +601,11 @@ change [`outline-offset`](#outline-offset).
   which element they've reached in another way. [Every
   element](../core/03-change-the-built-in-styles.md#every-element) says which elements don't have it.
 - **CrystalGUI draws the outline last,** in front of the element's background, contents and
-  [`overlay`](overlays-and-masks.md#overlay). An element that's drawn later, such as the next one in a row, can still
-  cover it.
+  [`overlay`](overlays-masks-and-clipping.md#overlay). An element that's drawn later, such as the next one in a row, can
+  still cover it.
 - **The element's own `overflow` doesn't cut off its outline,** but a container's can.
 - **[`opacity`](filters-and-effects.md#opacity) and [`filter`](filters-and-effects.md#filter) change the outline too.**
-- **If the element has [`clip-path`](overlays-and-masks.md#clip-path),** the outline goes around the area that
+- **If the element has [`clip-path`](overlays-masks-and-clipping.md#clip-path),** the outline goes around the area that
   `clip-path` shows. A picture or gradient doesn't. It still fills the element's whole area, and `clip-path` can cut it
   off.
 - **The outline isn't part of the element's size.** Clicking it outside the element's edges doesn't click the element.
@@ -614,7 +614,7 @@ change [`outline-offset`](#outline-offset).
 width and colour do, but the style doesn't. A picture fades into another picture, and so does a gradient. If both
 gradients have the same shape, their colours change smoothly instead
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## outline-width
 
@@ -622,7 +622,7 @@ Sets how thick the outline is, on all four sides.
 
 `5%` is part of the card's own width:
 
-<p><img src="../img/borders-and-corners/outline-width.webp" alt="Three cards with gold outlines. With 1px, it's very thin. With 3px, it's thicker. With 5%, it's thicker still, and goes outside the card's edges" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/outline-width.webp" alt="Three cards with gold outlines. With 1px, it's very thin. With 3px, it's thicker. With 5%, it's thicker still, and goes outside the card's edges" width="724"></p>
 
 ```css
 .card {
@@ -654,7 +654,7 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 **Default:** `0` · **Inherited:** no · **Animates:** yes, if both widths use `px`, or both use `%`. It changes in steps,
 because the width is rounded. If the units are different, it changes all at once, halfway through
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## outline-style
 
@@ -662,7 +662,7 @@ Says whether there's an outline.
 
 `none` removes the outline:
 
-<p><img src="../img/borders-and-corners/outline-style.webp" alt="Two cards. With solid, there's a gold outline around the first one. With none, the second one doesn't have an outline" width="480"></p>
+<p><img src="../img/borders-corners-and-outlines/outline-style.webp" alt="Two cards. With solid, there's a gold outline around the first one. With none, the second one doesn't have an outline" width="480"></p>
 
 ```css
 .card {
@@ -692,7 +692,7 @@ You can't use `hidden` here, even though `border-style` accepts it.
 
 **Default:** `solid` · **Inherited:** no · **Animates:** no
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## outline-color
 
@@ -700,7 +700,7 @@ Sets the outline's colour.
 
 `currentcolor` is the colour of the word *Card*:
 
-<p><img src="../img/borders-and-corners/outline-color.webp" alt="Three cards with outlines. The first is cream, like the word Card. The second is gold, and the third is orange-red" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/outline-color.webp" alt="Three cards with outlines. The first is cream, like the word Card. The second is gold, and the third is orange-red" width="724"></p>
 
 ```css
 .card {
@@ -731,7 +731,7 @@ When players point at the card, its gold outline gradually turns orange-red.
 **Default:** `currentcolor` · **Inherited:** no, but `currentcolor` can use a `color` that the element inherited ·
 **Animates:** yes
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## outline-offset
 
@@ -741,7 +741,7 @@ Moves the outline away from the element's edges, or inside them.
 left and right, and part of its height on the top and bottom. The last card has one value for the top and bottom, and
 another for the sides:
 
-<p><img src="../img/borders-and-corners/outline-offset.webp" alt="Six cards with thin gold outlines. With -2px, it's just inside the card's edges, and with 0, it's just outside them. With 4px, there's a small gap. With -12px, it's well inside the card. With 10%, the gaps on the sides are bigger than the ones above and below. With 4px 20px, there are small gaps above and below, and big ones on the sides" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/outline-offset.webp" alt="Six cards with thin gold outlines. With -2px, it's just inside the card's edges, and with 0, it's just outside them. With 4px, there's a small gap. With -12px, it's well inside the card. With 10%, the gaps on the sides are bigger than the ones above and below. With 4px 20px, there are small gaps above and below, and big ones on the sides" width="724"></p>
 
 ```css
 .card {
@@ -774,7 +774,7 @@ only one side, because CrystalGUI's names for them, such as `outline-offset-top`
 - **The outline's round corners get bigger or smaller with the gap.** A square corner always stays square.
   The last two cards have the same `12px` corners, but the outline with the gap has bigger ones:
 
-  <p><img src="../img/borders-and-corners/outline-offset-corners.webp" alt="Three cards with gold outlines. The first card and its outline both have square corners, even with a gap. The second has round corners, and its outline follows them closely. The third has the same round corners, but its outline is further away, and its corners are rounder" width="724"></p>
+  <p><img src="../img/borders-corners-and-outlines/outline-offset-corners.webp" alt="Three cards with gold outlines. The first card and its outline both have square corners, even with a gap. The second has round corners, and its outline follows them closely. The third has the same round corners, but its outline is further away, and its corners are rounder" width="724"></p>
 
 - **For a picture or gradient,** the offset makes its area bigger or smaller than the element.
 
@@ -785,7 +785,7 @@ different, it changes all at once, halfway through
 This clip shows the three parts of an outline that can change gradually. Each label is the CSS for while the mouse is
 over the card. The width and offset change in small steps:
 
-<p><img src="../img/borders-and-corners/outline-change.webp" alt="A clip of the mouse moving onto three cards with thin gold outlines, then away. The first outline gradually turns orange-red. The second gets thicker. The third moves away from its card. They all go back when the mouse leaves" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/outline-change.webp" alt="A clip of the mouse moving onto three cards with thin gold outlines, then away. The first outline gradually turns orange-red. The second gets thicker. The third moves away from its card. They all go back when the mouse leaves" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -808,7 +808,7 @@ All three cards have this CSS:
 
 </details>
 
-**Used in:** [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
+**Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
 ## stroke
 
@@ -818,7 +818,7 @@ Sets the colour of the lines that a `SceneMarker` draws in a 3D view. To draw li
 Here, a marker draws lines around a block at the top of a tower. The last marker has its own `color`, and
 `currentcolor` uses it:
 
-<p><img src="../img/borders-and-corners/stroke.webp" alt="A small stone tower, three times, with lines drawn along the edges of one of its top blocks. The lines are gold, then orange-red, then light blue" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/stroke.webp" alt="A small stone tower, three times, with lines drawn along the edges of one of its top blocks. The lines are gold, then orange-red, then light blue" width="724"></p>
 
 ```css
 scenemarker {
@@ -863,7 +863,7 @@ Sets how thick a `SceneMarker`'s lines are in a 3D view.
 
 All three use the same gold. `1.5px` is the built-in width:
 
-<p><img src="../img/borders-and-corners/stroke-width.webp" alt="The same tower three times, with gold lines around one of its top blocks. The lines get thicker from 1.5px to 3px, then 6px" width="724"></p>
+<p><img src="../img/borders-corners-and-outlines/stroke-width.webp" alt="The same tower three times, with gold lines around one of its top blocks. The lines get thicker from 1.5px to 3px, then 6px" width="724"></p>
 
 ```css
 scenemarker {
