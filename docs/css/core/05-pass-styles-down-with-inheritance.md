@@ -188,7 +188,7 @@ It's like the white chairs. They're in the yellow kitchen, but your list gives t
 **You should see:** the word *Accept* in *Feed the wolves* is upright again. The rest of that panel's text is still
 italic:
 
-<!-- picture: step-2 -->
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-2.webp" alt="The accepted quest's bottom row up close. Reward and Emeralds are italic, but the word Accept is upright" width="519">
 
 **If you don't:** check that you added the line to the `.accept` rule, and not to `.accept:hover` or another rule.
 
@@ -369,7 +369,7 @@ Now see how far one colour can go. In the `.board` rule, change `#f4e9d8` to `li
 doesn't. Your rules set its colour on the text itself, or on a container that's closer than the board, such as the
 accepted panel:
 
-<!-- picture: step-6-lightblue -->
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-6-lightblue.webp" alt="The board with the board's colour changed to lightblue, after accepting Feed the wolves. The details in Find the lost wolf, the checkbox's words and the line around the bar are light blue. The rest of the text keeps its colour" width="636">
 
 **Change it back to `#f4e9d8`, and save again.**
 
@@ -581,7 +581,7 @@ colour of their own. It has 0 points, but that's enough to beat an inherited val
 as described above. Here's the board with each part's answer, after accepting *Feed the wolves*. Part 1 is first, then
 part 2's bold words, then part 3's red words:
 
-<!-- picture: try-it-answer -->
+<img src="../img/core/05-pass-styles-down-with-inheritance/try-it-answer.webp" alt="Three copies of the board, each with one answer, after accepting Feed the wolves. With .panel.accepted .words, Reward in that panel is pale green. With #quests, the details, Reward and Emeralds in both panels are bold. With * and red, the details, both Rewards, the checkbox's words and the line around the bar are red" width="880">
 
 **If you don't:** for part 1, check that there's a space between `.panel.accepted` and `.words`. For parts 2 and 3,
 check that you only have one of those two rules in the file at a time.
