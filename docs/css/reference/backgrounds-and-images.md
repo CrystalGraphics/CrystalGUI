@@ -479,27 +479,29 @@ bottle. `monochrome` changes the whole icon:
 
 ### cross-fade()
 
-Mixes two images. Write the first image and how much of it to use, then a comma and the second image:
+Mixes two images, so you see one picture fading into another. Write the first image and how much of it to use, then a
+comma and the second image:
 
 ```css
 .card {
-    background-image: cross-fade(linear-gradient(gold, tomato) 30%, linear-gradient(navy, teal));
+    background-image: cross-fade(image("mymod:textures/gui/badge.png") 30%, image("mymod:textures/gui/scroll.png"));
 }
 ```
 
-Here, 30% of the mix is the gold and orange-red gradient, and the other 70% is the blue one.
-[`linear-gradient()`](#linear-gradient), further down this page, explains gradients.
+These examples mix two pictures: `badge.png`, a blue shield with a gold star, 32 pixels wide and 32 tall, and the
+treasure map from [`image()`](#image). The percentage says how much of the badge to use, and the map makes up the rest.
+With `0%` you only see the map, and with `100%` you only see the badge, each as it is:
+
+<p><img src="../img/backgrounds-and-images/cross-fade.webp" alt="Four square cards. With 0%, you only see the treasure map. With 30%, you mostly see the map, with a faint blue shield and gold star. With 70%, you mostly see the shield and star, with a faint map. With 100%, you only see the blue shield and its gold star" width="687"></p>
 
 | Part | What it does | Try |
 |---|---|---|
 | **The first image and its amount** | any image on this page, then how much of it to use. `0%` uses only the second image, and `100%` uses only the first. You have to write the percentage | `cross-fade(shape("plus") 25%, shape("cross"))` |
-| **The second image** | any image on this page. It makes up the rest, so don't give it a percentage | `cross-fade(grid(8px, gold) 50%, linear-gradient(navy, teal))` |
+| **The second image** | any image on this page. It makes up the rest, so don't give it a percentage | `cross-fade(image("mymod:textures/gui/badge.png") 50%, image("mymod:textures/gui/scroll.png"))` |
 
-The percentage says how much of the first gradient to use. The rest of the mix is the second one:
-
-<p><img src="../img/backgrounds-and-images/cross-fade.webp" alt="Four cards. With 0%, you only see a gradient from dark blue to blue-green. With 30%, there's some gold and orange-red mixed in. With 70%, it's mostly gold and orange-red. With 100%, you only see the gold and orange-red gradient" width="744"></p>
-
-**Where both images are solid, so is the mix.** You can only see through it where one of the images is see-through.
+**Where both images are solid, so is the mix.** You can only see through it where one of the images is see-through. In
+the `70%` card, the badge has no pixels around the bottom of the shield, so only the map's 30% is there: that part of
+the map is faint, and the dark background shows through.
 
 To use one colour as an image, write a hex colour or `rgb()`, not a colour name. You can also make one image fade
 gradually into another with a [transition](motion-and-transitions.md#transition), without using `cross-fade()`.
@@ -751,10 +753,10 @@ How the images change depends on what they are:
 | any other image, or `none` | a different image, or `none` | the first fades out while the second fades in |
 
 In this clip, each card starts with the same gradient, and the label is the CSS for while the mouse is over the card. In
-the first, the colours change. In the second, the direction is different, so the old gradient fades out while the new
-one fades in. In the third, it fades out:
+the first, the colours change. In the second, the gradient fades out while the treasure map from [`image()`](#image)
+fades in. In the third, the gradient fades out:
 
-<p><img src="../img/backgrounds-and-images/background-image-change.webp" alt="A clip of the mouse moving onto three cards with a gold and orange-red gradient, then away. The first card's colours gradually change to dark blue and blue-green. The second fades into a gradient that's dark blue on its left half and blue-green on its right. The third fades out completely. They all go back when the mouse leaves" width="724"></p>
+<p><img src="../img/backgrounds-and-images/background-image-change.webp" alt="A clip of the mouse moving onto three cards with a gold and orange-red gradient, then away. The first card's colours gradually change to dark blue and blue-green. The second fades into a picture of a treasure map. The third fades out completely. They all go back when the mouse leaves" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>

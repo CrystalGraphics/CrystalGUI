@@ -448,16 +448,17 @@ panel = [
 
 # ── Mixes and shapes ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+# badge.png mixed into the treasure map. 0% and 100% show each picture whole
 [[picture]]
 name = "cross-fade"
-like = "background-image"
+like = "image"
 panel = [
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 0%,\n  linear-gradient(\n  navy, teal));" },
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 30%,\n  linear-gradient(\n  navy, teal));" },
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato) 70%,\n  linear-gradient(\n  navy, teal));" },
-    { css = "background-image:\n  cross-fade(\n  linear-gradient(\n  gold, tomato)\n  100%,\n  linear-gradient(\n  navy, teal));" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  0%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  30%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  70%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
+    { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  100%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
 ]
-columns = 4
+columns = 2
 
 # Every shape, with its name under it
 [[picture]]
@@ -641,7 +642,7 @@ setup = "fading"
 on = ".card:hover"
 panel = [
     { css = "background-image:\n  linear-gradient(\n    navy, teal);" },
-    { css = "background-image:\n  linear-gradient(to right,\n    navy 50%, teal 50%);" },
+    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");" },
     { css = "background-image: none;" },
 ]
 clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later = [
