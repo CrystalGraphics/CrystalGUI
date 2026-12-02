@@ -140,8 +140,7 @@ so **every element in your app can use a variable set there**: every page, every
 outside your page. If you set `--quest-text` on `.board` instead, only the board and its contents could use it.
 [Where to set a variable](#where-to-set-a-variable) compares the places you can set one.
 
-Another app has a root element of its own, so it can't use your app's variables. [Make and use themes, with global
-variables that work in every stylesheet](10-make-and-use-themes-with-global-variables.md) shows variables that every app
+Another app has a root element of its own, so it can't use your app's variables. [`Lesson 10: Make and use themes, with global variables that work in every stylesheet`](10-make-and-use-themes-with-global-variables.md) shows variables that every app
 can use.
 
 ---
@@ -388,8 +387,7 @@ progress bar's filled part stays gold, because the bar isn't inside a panel:
 selectors have 20 points, and `.panel.accepted` is lower down, so it wins. Everything in the panel then inherits
 yellow-green.
 
-So finding a variable's value takes two steps, as it did for colours in [Use inheritance to pass styles from a
-container to its contents](05-pass-styles-down-with-inheritance.md#4-move-a-colour-to-a-container-and-see-the-closest-one-win).
+So finding a variable's value takes two steps, as it did for colours in [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md#4-move-a-colour-to-a-container-and-see-the-closest-one-win).
 **First, the cascade chooses a value for each element that sets the variable. Then each element uses the closest one.**
 
 ### 6. Make one variable from another
@@ -469,8 +467,7 @@ You've used variables to share values between rules. They can also pass a value 
 
 ### 7. Use a variable that has no value
 
-The starter's Java sets the progress bar's width, as [Use the cascade to fix CSS rules that
-disagree](04-fix-conflicting-rules-with-the-cascade.md#6-see-javas-width-win) shows. It's like a bookcase that the
+The starter's Java sets the progress bar's width, as [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md#6-see-javas-width-win) shows. It's like a bookcase that the
 builder has fixed into the wall, so no normal rule can change it. **There's a better way. Java can say how much of the
 bar should be filled, and your CSS can decide how to show it.** The builder only fills a pot, and your list decides
 where to use it.
@@ -709,8 +706,7 @@ When an element uses a variable, CrystalGUI looks for its value in this order, a
 3. **In the fallback**, if there is one.
 
 If there's no value at all, the property isn't set, as in step 7. The player's theme can set variables too, and
-[Make and use themes, with global variables that work in every
-stylesheet](10-make-and-use-themes-with-global-variables.md) shows where it fits in.
+[`Lesson 10: Make and use themes, with global variables that work in every stylesheet`](10-make-and-use-themes-with-global-variables.md) shows where it fits in.
 
 ---
 
@@ -1231,6 +1227,5 @@ com.example.wolfquest.WolfQuestPlugin
 
 The board's cream, its gold and its main gap now come from its own variables. But look around it. The window's title bar still has
 CrystalGUI's colours, and tooltips, menus and dialogs would too. Their colours come from variables as well, in the
-player's **theme**. Next, [Make and use themes, with global variables that work in every
-stylesheet](10-make-and-use-themes-with-global-variables.md) shows you how to make your own theme, so that they match
+player's **theme**. Next, [`Lesson 10: Make and use themes, with global variables that work in every stylesheet`](10-make-and-use-themes-with-global-variables.md) shows you how to make your own theme, so that they match
 your board. Like every core page, it starts fresh from the starter quest board.

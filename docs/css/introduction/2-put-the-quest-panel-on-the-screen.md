@@ -354,5 +354,4 @@ These files set up the project, and they're all new:
 
 ## Next
 
-Now that you know what `text` means in CSS, you're ready to use it. In [Write your first
-rules](3-write-your-first-rules.md), you'll start decorating the panel, and watch it change while the game is running.
+Now that you know what `text` means in CSS, you're ready to use it. In [`Lesson 3: Write your first rules`](3-write-your-first-rules.md), you'll start decorating the panel, and watch it change while the game is running.

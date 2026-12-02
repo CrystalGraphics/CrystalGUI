@@ -429,8 +429,7 @@ other parts](#parts-inside-other-parts), and how to [give your own element parts
 ## What you need
 
 - **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use states, such as `:hover`
-  and `:checked`, which [Use states to style elements when they're hovered, pressed or
-  disabled](06-style-hovered-pressed-and-disabled-states.md) explains in full.
+  and `:checked`, which [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) explains in full.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. **Put each new rule at the end of
   the file**, unless a step gives you another place. When a step asks you to guess, wait until you've guessed before you
@@ -506,8 +505,7 @@ anything.
 You changed one part, and left the rest of the checkbox alone. But before this step, the square changed colour when you
 ticked it or pointed at it, and now it doesn't. The built-in rules for that are `checkbox:checked::part(mark)` and
 `checkbox:hover::part(mark)`. They both set `background`, so **your rule beats them**, even though they have more
-points. It's the same reason the starter's gold `.accept` rule beats the built-in rule for disabled buttons, in [Use your
-own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md). The tick still appears because it comes from
+points. It's the same reason the starter's gold `.accept` rule beats the built-in rule for disabled buttons, in [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md). The tick still appears because it comes from
 `overlay`, which draws a picture in front of an element. Your rule doesn't set it, so the built-in one still works.
 
 ### 3. Change the square when it's ticked
@@ -1105,8 +1103,7 @@ scroller::part(thumb) {
 This makes the handle of **every** scrollbar in your app gold. A selector can't choose the one in only one
 `ScrollerView` . For example, `#quests scroller::part(thumb)` doesn't work. The space only looks through light trees,
 but the `Scroller` is in a shadow tree. **You can do it with a scoped stylesheet**, which only works in one part of your
-app. [Use scoped styles to change only one element and its
-contents](08-style-one-element-and-its-contents-with-scoped-styles.md) explains how.
+app. [`Lesson 8: Use scoped styles to change only one element and its contents`](08-style-one-element-and-its-contents-with-scoped-styles.md) explains how.
 
 ### A dropdown's list
 
@@ -1753,7 +1750,6 @@ com.example.wolfquest.WolfQuestPlugin
 
 ## Next
 
-Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Use scoped styles
-to change only one element and its contents](08-style-one-element-and-its-contents-with-scoped-styles.md) shows how to
+Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [`Lesson 8: Use scoped styles to change only one element and its contents`](08-style-one-element-and-its-contents-with-scoped-styles.md) shows how to
 make a whole stylesheet change only one element and everything inside it. Like every core page, it starts fresh from
 the starter quest board.

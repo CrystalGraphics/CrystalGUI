@@ -9,8 +9,7 @@ kind: lesson
 
 The [starter quest board](00-get-the-starter-quest-board.md) is brown and gold, but the window around it isn't. Look at
 the title bar above the board. It's dark, see-through glass, and its title is almost white, like every other window's.
-**No rule in `quest.css` can change it, not even one for `:root`.** [Use CSS variables to reuse colours and
-sizes](09-reuse-colours-and-sizes-with-variables.md#the-root-element) shows that your app has its own root element, its
+**No rule in `quest.css` can change it, not even one for `:root`.** [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md#the-root-element) shows that your app has its own root element, its
 `document`, with everything your app shows inside it. Your stylesheets only change the elements inside that `document`, and the title
 bar isn't one of them. It belongs to CrystalGUI's desktop, which has a root element of its own.
 
@@ -763,8 +762,7 @@ Why didn't the details change? Compare how the title and the details get their c
 | the title | `color: var(--accent);`, in the `.title` rule, which chooses the title | on the title, in *Winter den* | light blue |
 | the details | no rule chooses them. They inherit their colour from the board, whose rule says `color: var(--fg);` | **on the board**, in *Wolf den* | cream |
 
-You saw this in [Use CSS variables to reuse colours and
-sizes](09-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **`var(...)` is worked out on the
+You saw this in [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **`var(...)` is worked out on the
 element whose rule uses it.** The board works out `var(--fg)` in its own theme, *Wolf den*, and the details inherit the
 finished cream. Changing the panel's theme is too late to change it.
 
@@ -990,8 +988,7 @@ changes. `light-dark()` decides the same way as `isLight()`.
 
 ## Which value an element uses
 
-Here's the whole order from [Use CSS variables to reuse colours and
-sizes](09-reuse-colours-and-sizes-with-variables.md#which-value-an-element-uses), with themes added. CrystalGUI starts with the element, then checks each
+Here's the whole order from [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md#which-value-an-element-uses), with themes added. CrystalGUI starts with the element, then checks each
 container around it. **It uses the first value it finds:**
 
 1. **On the element**, whichever of these sets the variable first:

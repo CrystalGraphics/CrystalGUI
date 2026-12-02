@@ -315,8 +315,7 @@ shadows are thin, so here's the accepted panel up close:
 **If you don't:** if none of the text has a shadow, check the spaces in `1px 1px 0px black`.
 
 Nothing in your stylesheet sets `text-shadow` for buttons. To find out what does, look for `button` in the built-in
-styles. You can read its rule in [Use your own rules to change CrystalGUI's built-in
-styles](03-change-the-built-in-styles.md#1-find-the-rules-for-your-buttons). This is the line that matters:
+styles. You can read its rule in [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md#1-find-the-rules-for-your-buttons). This is the line that matters:
 
 ```css
 button {
@@ -394,8 +393,7 @@ Now the colour for the details, the checkbox's words and the line around the bar
 You've already seen why. In the built-in styles, `* { font-size: 20px; }` chooses **every** element, so each piece of
 text already has its own `font-size`. It has 0 points, but it still stops the text from inheriting the board's.
 
-- **To change the size of text, choose the text itself.** That's why [Use selectors to choose which elements your CSS
-  changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element) uses
+- **To change the size of text, choose the text itself.** That's why [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element) uses
   `.words * { font-size: 15px; }`, not `.words { font-size: 15px; }`.
 - **To change the size of the word on a button, put `font-size` on the button,** such as `.accept { font-size: 16px; }`.
   The word is a part, so `*` doesn't choose it. It inherits the button's size instead.
@@ -465,8 +463,7 @@ text inside it:
 inherit them. For any property, its entry on a reference page says if it's inherited.
 
 **CSS variables are inherited too.** A CSS variable is a name you give to a value, such as `--gold`. If you set one on a
-container, all the elements inside can use it. [Use CSS variables to reuse colours and
-sizes](09-reuse-colours-and-sizes-with-variables.md) shows how.
+container, all the elements inside can use it. [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ---
 
@@ -976,6 +973,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 The board only changes when players point at its buttons, press them or accept a quest. There are many more states,
-such as one for when players type something a text box doesn't allow. Next, [Use states to style elements when they're
-hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) covers every state, and shows how to make
+such as one for when players type something a text box doesn't allow. Next, [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) covers every state, and shows how to make
 your own. Like every core page, it starts fresh from the starter quest board.

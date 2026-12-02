@@ -324,6 +324,5 @@ outside the mod.
 
 ## Next
 
-Your layout is tidy, but all the text outside the button is the same colour. In [Make your rules work
-together](7-make-your-rules-work-together.md), you'll help the title and the prize stand out. Two of your rules will
+Your layout is tidy, but all the text outside the button is the same colour. In [`Lesson 7: Make your rules work together`](7-make-your-rules-work-together.md), you'll help the title and the prize stand out. Two of your rules will
 also disagree for the first time, so you'll find out which paint the decorator should use.
