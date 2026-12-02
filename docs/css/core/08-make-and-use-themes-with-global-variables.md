@@ -104,15 +104,18 @@ the desktop's document              your app's document, which your :root rule c
    (your app is shown in here)         └─ .board
 ```
 
-**So a theme's values don't belong to any element.** Each app has a theme, and CSS looks there once it has looked at
-the elements. For an element in your app, CSS looks for a variable's value in this order:
+**So a theme's values don't belong to any element.** Instead, CrystalGUI puts elements **in** a theme. When your app
+opens, it puts your app's `document` in your app's theme, so everything inside it is in that theme too. **It also puts
+each of your app's window frames in it**, even though they're on the desktop. That's how your theme can colour your
+title bar. If your app's theme changes, CrystalGUI changes both.
+
+For an element in your app, CSS looks for a variable's value in this order:
 
 1. on the element that uses it
 2. on each element it's inside, up to the root element, where your `:root` rule sets your own variables
 3. in your app's theme
 4. in the fallback, if there is one
 
-Your window's frame uses your app's theme too, even though it's on the desktop, so the theme can colour its title bar.
 [Which value an element uses](#which-value-an-element-uses) has the whole order.
 
 ### Why they're called global variables
