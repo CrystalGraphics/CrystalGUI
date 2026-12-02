@@ -524,8 +524,9 @@ theme's name:
 guess, then save all three files and restart the game. Open **Wolf quest**, but don't accept a quest yet.
 
 **You should see:** the board and its title bar are dark blue. *Wolf quests*, the titles and the count are light blue,
-and the details are very pale blue. **The Accept buttons, the gold borders of the panels and the emeralds, *Reward* and
-*Emeralds* keep their colours.** Their rules in `quest.css` don't use the theme.
+and the details are very pale blue. **Some colours stay as they were:** the **Accept** buttons, the gold borders of the
+panels and the emeralds, the emeralds' brown backgrounds, and the light brown *Reward*, *Quests accepted* and note.
+*Emeralds* stays green. Their rules in `quest.css` don't use the theme.
 
 **If you don't:** search the log for `ThemeRegistry`, as in step 1. If the board is still brown, check that the new name
 is the same in `@id`, `add.theme(...)` and `.theme(...)`.
