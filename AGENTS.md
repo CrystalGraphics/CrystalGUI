@@ -219,7 +219,8 @@ These behaviours are conventions, not derivable answers: each is one line, invis
 | Source | Licence | What you may do |
 |---|---|---|
 | VS Code / Monaco, CodeMirror 6 | **MIT** | **Port the code.** Attribute in the class javadoc, naming the source file. |
-| **Chromium**, **NVIDIA Flow** | **BSD-3-Clause** | **Port the code.** Attribute in the class javadoc and in `THIRD-PARTY.md`. CrystalGraphics' `CgRateEstimator` and `vfx.fluid` are two. |
+| **Chromium** (most files), **NVIDIA Flow** | **BSD-3-Clause** | **Port the code.** Attribute in the class javadoc and in `THIRD-PARTY.md`. CrystalGraphics' `CgRateEstimator` and `vfx.fluid` are two. **Read each Chromium file's own header first:** not all of it is BSD |
+| **Chromium**: Blink's older files, such as `css_selector`, `selector_checker`, `rule_set`, `rule_feature_set`, `style_engine`, `element.h` and `html_element` | **LGPL** | **Read for ideas only**, never port their code. The selector engine was written from the specs and the BSD files beside them |
 | **Mantaflow** | **Apache-2.0** | **Port the code.** Keep its copyright in the file's header, mark what changed, and add a `THIRD-PARTY.md` row. CrystalGraphics' fluid detail and inflow are ported from it. |
 | **Zed**, **wget** | **GPL** | **Read for shape only.** Copying would impose GPL on this repository. `Rope`/`TextSummary` take `SumTree`'s *design*; the progress channel takes wget's *refresh the ETA about once a second* and not a line of its code. |
 
