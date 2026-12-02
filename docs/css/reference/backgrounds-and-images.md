@@ -192,33 +192,59 @@ use [`background-color`](#background-color) instead.
 
 ### image()
 
-Draws a picture from a file, or part of one. It stretches to fill the element. Write the path first, then any of the
-other parts **in any order**, with commas between them:
+Draws a picture from a file, or part of one. It stretches to fill the element:
+
+```css
+.card {
+    background-image: image("mymod:textures/gui/scroll.png");
+}
+```
+
+**The path comes first,** in quotes. `"mymod:textures/gui/scroll.png"` is the file
+`src/main/resources/assets/mymod/textures/gui/scroll.png` in your mod. After the path, you can add any of these, **in
+any order**, with commas between them:
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Path** | says where the picture is. `"mymod:textures/gui/scroll.png"` is `assets/mymod/textures/gui/scroll.png` | you have to write it | `image("mymod:textures/gui/scroll.png")` |
-| **Area** (optional) | uses only part of the picture. It's four whole numbers in quotes: how far the area is from the left and from the top, then its width and height. They're all in the picture's own pixels | it uses the whole picture | `image("mymod:textures/gui/scroll.png", "0 16 32 16")` |
-| **Picture size** (optional) | the width and height that your numbers are for, in quotes. It lets a resource pack replace the picture with a bigger version, without any changes to your CSS | it's the picture's real size | `image("mymod:textures/gui/scroll.png", "0 16 32 16", "64 64")` |
+| **Area** (optional) | uses only part of the picture. Write `"x y width height"`, in the picture's pixels. `x` and `y` are where the area's top-left corner is, counted across and down from the picture's top-left corner. [Use part of a picture](#use-part-of-a-picture) shows them on a picture | it uses the whole picture | `image("mymod:textures/gui/scroll.png", "0 16 32 16")` |
+| **Picture size** (optional) | `"width height"`: the size of the picture you measured your area on. You only need it if a resource pack might replace the picture with a bigger one. [Keep the right area in a bigger picture](#keep-the-right-area-in-a-bigger-picture) shows why | the area counts the pixels of the file it finds | `image("mymod:textures/gui/scroll.png", "0 16 32 16", "64 64")` |
 | **Tint** (optional) | changes the picture's colours, like [`background-tint`](#background-tint) | the colours don't change | `image("mymod:textures/gui/scroll.png", #c9a15a)` |
 
+- **CrystalGUI tells the area and the picture size apart by how many numbers they have:** four is an area, and two is a
+  picture size.
+- **Don't put units in them.** Write `"0 16 32 16"`, not `"0px 16px 32px 16px"`.
 - **Each pixel keeps its sharp edges,** even when the picture is much bigger than its file. That suits Minecraft's pixel
   art.
 - **If CrystalGUI can't find the picture,** it draws a purple and black checkerboard. Check the path, including the
   folders and capital letters.
-- **Don't put units in the area or size.** Write `"0 16 32 16"`, not `"0px 16px 32px 16px"`.
 
-#### An area uses part of a picture, and a tint changes its colours
+#### Use part of a picture
 
-`scroll.png` is 64 pixels wide and 64 pixels tall. The second and fourth cards only use part of it. The last two have a
-brown tint:
+`scroll.png` is 64 pixels wide and 64 pixels tall. Here it is four times as big as its file, with a line every 16 of its
+pixels. The numbers along the edges count its pixels from its top-left corner:
+
+<p><img src="../img/backgrounds-and-images/image-area.webp" alt="The treasure map enlarged, with lines that divide it into four rows of four squares. The numbers 0, 16, 32, 48 and 64 run along its top and left edges. An orange-red outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
+
+The orange-red outline is the area `"0 16 32 16"`:
+
+1. **`x` is `0`,** so the area starts at the picture's left edge.
+2. **`y` is `16`,** so it starts 16 pixels down, one row of squares.
+3. **The width is `32`:** two squares, half the picture.
+4. **The height is `16`:** one square.
+
+**To find the numbers for a picture of your own,** open it in an image editor, such as Paint or GIMP, and point at the
+top-left corner of the part you want. The editor shows that point's `x` and `y`. Then select the part: the editor shows
+the selection's width and height.
+
+The second and fourth cards use only that area, so they show the two trees and the mountain, stretched to fill the
+card. The last two cards have a brown tint:
 
 <p><img src="../img/backgrounds-and-images/image.webp" alt="Four square pictures of a treasure map. The first shows the whole scroll. The second only shows two trees and a mountain from its left side, stretched taller. The third shows the whole scroll in darker, browner colours. The fourth shows the same trees and mountain as the second, in those colours" width="608"></p>
 
 <details>
-<summary>The rest of the CSS in these two pictures</summary>
+<summary>The rest of the CSS in the cards of the map</summary>
 
-In the pictures of the map, the card has this CSS too:
+The cards of the map, here and in the next section, have this CSS too:
 
 ```css
 .card {
@@ -229,22 +255,37 @@ In the pictures of the map, the card has this CSS too:
 
 </details>
 
-#### A picture size keeps the right area in a bigger version
+#### Keep the right area in a bigger picture
 
-`big-scroll.png` is the same map, but it's twice as wide and twice as tall. The numbers in the area are for the smaller
-map. **Without a picture size, CrystalGUI uses the wrong part,** so the first card only shows the edge of the paper.
-`"64 64"` says which size the numbers are for, so the second card uses the right part:
+A resource pack can replace your picture with a more detailed version. `big-scroll.png` is the same map with twice as
+many pixels across and down, so it's 128 pixels wide and 128 tall. Here it is twice as big as its file, so it's the same
+size as the map above. The numbers along its edges count its own pixels:
+
+<p><img src="../img/backgrounds-and-images/image-size-map.webp" alt="The bigger treasure map, with the same four rows of four squares. The numbers along its edges are 0, 32, 64, 96 and 128. A small orange-red outline covers the bottom half of the top-left square, at the paper's edge. A gold outline covers the two left squares of the second row, which hold two trees and a mountain" width="324"></p>
+
+Your area still says `"0 16 32 16"`, which you measured on the 64-pixel map. **Without a picture size, CrystalGUI counts
+the pixels of the file it finds,** so it uses the small orange-red area, at the edge of the paper. **`"64 64"` says that
+your numbers count the pixels of a picture 64 wide and 64 tall.** This file is twice as big as that, so CrystalGUI
+doubles every number. It uses the gold area, which is the same part of the map as before:
 
 <p><img src="../img/backgrounds-and-images/image-size.webp" alt="Two square pictures from the bigger map. Without a picture size, the first only shows the edge of the paper. With it, the second shows the two trees and the mountain" width="648"></p>
+
+If the file is the same size as your picture size, nothing changes. So you can add a picture size before anyone makes a
+bigger version.
 
 ### sprite()
 
 Draws a picture that can fit an element of any size, **without stretching its corners**. Use it for buttons, panels and
-frames. CrystalGUI cuts the picture into nine pieces, like a noughts-and-crosses board:
+frames. CrystalGUI cuts the picture into nine pieces, like a noughts-and-crosses board, then puts each piece in the
+element. Here are the nine pieces of a small panel, numbered, in its file and in an element `36px` wide and `22px` tall.
+Both are eight times as big as they really are, and the orange-red lines are the cuts:
 
-- **the four corners** always stay the same size
-- **the top and bottom sides** stretch left and right, and **the left and right sides** stretch up and down
-- **the middle** stretches in both directions
+<p><img src="../img/backgrounds-and-images/sprite-nine.webp" alt="On the left, a small square panel with gold corners, cut by two lines across and two lines down into nine numbered pieces. On the right, the same nine pieces in a wider and taller element. Corners 1, 3, 7 and 9 are the same size as on the left. Sides 2 and 8 are stretched wider, sides 4 and 6 are stretched taller, and the middle, 5, is stretched both ways" width="528"></p>
+
+- **The corners, 1, 3, 7 and 9,** go in the element's corners as they are, so they always stay the same size.
+- **The top and bottom sides, 2 and 8,** stretch left and right. **The left and right sides, 4 and 6,** stretch up and
+  down.
+- **The middle, 5,** stretches in both directions to fill the rest.
 
 Both cards use the same small picture. `image()` stretches all of it, so the corners look squashed. With `sprite()`,
 **the corners keep their shape**, and only the sides and middle stretch. Both cards are **shown at twice their real
@@ -266,15 +307,37 @@ The cards in all the `sprite()` and `asset()` pictures have this CSS too:
 
 </details>
 
-Write the first three parts in this order, then either or both of the others **in either order**. Put commas between
-them, and put each one in quotes:
+**Write three parts, in this order,** each in quotes, with commas between them:
+
+```css
+.card {
+    background-image: sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4");
+}
+```
+
+1. **The path** to the picture, as in [`image()`](#image).
+2. **The area** that holds the sprite: `"x y width height"`, as in [`image()`](#image). `panel.png` has two sprites
+   side by side, a panel and a button, so `"0 0 16 16"` chooses the panel on its left. If your picture is only one
+   sprite, the area is the whole picture, such as `"0 0 16 16"` for a picture 16 pixels wide and 16 tall.
+3. **The sides**: `"left top right bottom"`, in the picture's pixels. Each number is how many pixels in from that edge
+   of the area the cut is. `"4 4 4 4"` cuts 4 pixels in from every edge.
+
+Here are both sprites in `panel.png`, eight times as big as the file, with a faint line around every pixel. The
+orange-red lines are where their sides cut them:
+
+<p><img src="../img/backgrounds-and-images/sprite-cuts.webp" alt="Two enlarged sprites, each 16 pixels square, with orange-red lines across them. The panel on the left is cut 4 pixels in from every edge, so each corner is a gold square. The button on the right is cut 4 pixels in from the left and right, 2 from the top and 6 from the bottom, so its whole dark strip is below the bottom line" width="340"></p>
+
+- **In the element, each pixel of a side or a corner is `1px`,** so the panel's corners are always `4px` wide and `4px`
+  tall.
+- **The button's sides are `"4 2 4 6"`.** Its bottom side is 6 pixels tall, so the whole dark strip is in it, and never
+  stretches.
+- **The order isn't the one `margin` and `padding` use,** which start at the top. The sides start at the left.
+
+After those three parts, you can add either or both of these, **in either order**, each in quotes:
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Path** | says where the picture is, as in [`image()`](#image) | you have to write it | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4")` |
-| **Area** | chooses part of the picture, as in [`image()`](#image) | you have to write it | `sprite("mymod:textures/gui/panel.png", "16 0 16 16", "4 4 4 4")` |
-| **Sides** | how many of the picture's pixels make up the left, top, right and bottom sides, in that order. Each pixel in the sides and corners is `1px` | you have to write all four | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 2 4 6")` |
-| **Picture size** (optional) | the width and height that your numbers are for, as in [`image()`](#image) | it's the picture's real size | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "64 64")` |
+| **Picture size** (optional) | `"width height"`: the size of the picture you measured your area and sides on, as in [`image()`](#keep-the-right-area-in-a-bigger-picture). In a bigger version of the picture, the corners stay the same size in the element. `"32 16"` is `panel.png`'s own size, so it changes nothing until a resource pack replaces the file | the numbers count the pixels of the file it finds | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "32 16")` |
 | **Repeat** (optional) | repeats the sides and middle instead of stretching them | they stretch | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "round")` |
 
 **Repeat** can be any of these. Put it in quotes, like `"round"` in the example above:
@@ -295,9 +358,9 @@ them, and put each one in quotes:
 
 #### The sides have to match the picture
 
-This button's bottom side is 6 pixels tall, because it includes the dark strip. In the first card, the bottom side is
-only 4, so the rest of the strip stretches with the middle. In the second, the whole strip is in the bottom side, so it
-doesn't. Both cards are **shown at twice their real size**:
+These cards use the button from the picture above. In the first, its sides are `"4 4 4 4"`, so its bottom side is only 4
+pixels tall. The top of the dark strip is in the middle, which stretches. In the second, `"4 2 4 6"` puts the whole
+strip in the bottom side, so it stays the same height. Both cards are **shown at twice their real size**:
 
 <p><img src="../img/backgrounds-and-images/sprite-sides.webp" alt="Two gold buttons with a dark strip along the bottom. In the first, part of the strip is stretched, so it's too tall. In the second, the strip is the right height" width="608"></p>
 
@@ -333,8 +396,12 @@ of the names under `elements` in that file:**
 }
 ```
 
-This sheet has two pictures, `panel` and `gem`, from the same file. The first two cards use them. The last card uses
-CrystalGUI's own sheet:
+This sheet has two pictures, `panel` and `gem`, from the same file, `theme.png`. Here it is, eight times as big as the
+file, with a faint line around every pixel. Each picture's `sprite` area is outlined in the colour of its name:
+
+<p><img src="../img/backgrounds-and-images/asset-sheet.webp" alt="theme.png enlarged: a panel with gold corners fills its left half, and a green gem sits in the top left of its right half. An orange-red outline goes around the whole panel, which is the area [0, 0, 16, 16]. A gold outline goes around the gem, which is the area [16, 0, 8, 8]" width="304"></p>
+
+The first two cards use those two pictures. The last card uses CrystalGUI's own sheet:
 
 <p><img src="../img/backgrounds-and-images/asset.webp" alt="Three cards. The first is a panel with gold corners. The second is a green gem that's stretched wide. The last is one of Ore's grey Minecraft buttons" width="724"></p>
 
@@ -345,8 +412,8 @@ these fields in a sheet:
 |---|---|---|---|---|
 | `texture` | at the top, or in one picture | says which file the picture is in. A picture's own `texture` is used instead of the one at the top | each picture needs one, either at the top or of its own | `"texture": "mymod:textures/gui/theme.png"` |
 | `elements` | at the top | lists the pictures, each with its name | the sheet doesn't work | `"elements": { "gem": { "sprite": [16, 0, 8, 8] } }` |
-| `sprite` | in a picture | uses only part of the file: how far from the left and from the top, then its width and height | it uses the whole file | `"sprite": [0, 0, 16, 16]` |
-| `border` | in a picture | keeps the corners from stretching, like the sides in [`sprite()`](#sprite). The order is left, top, right, bottom | the whole picture stretches | `"border": [4, 4, 4, 4]` |
+| `sprite` | in a picture | uses only part of the file: `[x, y, width, height]` in the file's pixels, like an area in [`image()`](#use-part-of-a-picture) | it uses the whole file | `"sprite": [0, 0, 16, 16]` |
+| `border` | in a picture | keeps the corners from stretching: `[left, top, right, bottom]`, like the sides in [`sprite()`](#sprite). Each number is how many pixels in from that edge of the `sprite` area the cut is | the whole picture stretches | `"border": [4, 4, 4, 4]` |
 | `borderScale` | at the top, or in one picture | makes the sides and corners from `border` that many times bigger. If a picture has its own, CrystalGUI multiplies the two | it's `1` | `"borderScale": 2` |
 | `fillCenter` | in a picture | `false` leaves the middle empty. It only works with `border` | it's `true` | `"fillCenter": false` |
 | `repeat` | in a picture | repeats the picture instead of stretching it. It can be `stretch`, `repeat`, `round` or `space`, as in [`sprite()`](#sprite). `repeat-x` only repeats it across, and `repeat-y` only repeats it down | it's `stretch` | `"repeat": "round"` |
@@ -669,8 +736,9 @@ How the images change depends on what they are:
 | a hex colour or `rgb()` | another hex colour or `rgb()` | it changes gradually |
 | any other image, or `none` | a different image, or `none` | the first fades out while the second fades in |
 
-In this clip, each card starts with the same gradient, and the label is the CSS for while the mouse is over the card. In the first, the colours change. In the second, the direction is
-different, so the old gradient fades out while the new one fades in. In the third, it fades out:
+In this clip, each card starts with the same gradient, and the label is the CSS for while the mouse is over the card. In
+the first, the colours change. In the second, the direction is different, so the old gradient fades out while the new
+one fades in. In the third, it fades out:
 
 <p><img src="../img/backgrounds-and-images/background-image-change.webp" alt="A clip of the mouse moving onto three cards with a gold and orange-red gradient, then away. The first card's colours gradually change to dark blue and blue-green. The second fades into a gradient that's dark blue on its left half and blue-green on its right. The third fades out completely. They all go back when the mouse leaves" width="724"></p>
 
