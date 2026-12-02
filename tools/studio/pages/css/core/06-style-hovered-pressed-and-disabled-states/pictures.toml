@@ -1,12 +1,12 @@
 # The pictures in docs/css/core/06-style-hovered-pressed-and-disabled-states.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/06-style-hovered-pressed-and-disabled-states
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/wolfqueststates, which has
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/06-style-hovered-pressed-and-disabled-states, which has
 # the page's finished files, including step 5's setPattern line.
 
 page = "docs/css/core/06-style-hovered-pressed-and-disabled-states.md"
 images = "images/css/core/06-style-hovered-pressed-and-disabled-states"
-examples = ["wolfqueststates"]
+examples = ["css/core/06-style-hovered-pressed-and-disabled-states"]
 scene = "default"
 
 [defaults]

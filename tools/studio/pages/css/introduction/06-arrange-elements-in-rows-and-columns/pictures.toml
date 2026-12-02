@@ -6,7 +6,7 @@
 
 page = "docs/css/introduction/06-arrange-elements-in-rows-and-columns.md"
 images = "images/css/introduction/06-arrange-elements-in-rows-and-columns"
-examples = ["wolfquest"]
+examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
 [defaults]

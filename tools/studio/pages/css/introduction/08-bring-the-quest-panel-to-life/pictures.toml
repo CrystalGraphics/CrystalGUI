@@ -6,7 +6,7 @@
 
 page = "docs/css/introduction/08-bring-the-quest-panel-to-life.md"
 images = "images/css/introduction/08-bring-the-quest-panel-to-life"
-examples = ["wolfquest"]
+examples = ["css/introduction/09-finish-the-quest-panel"]
 scene = "default"
 
 [defaults]

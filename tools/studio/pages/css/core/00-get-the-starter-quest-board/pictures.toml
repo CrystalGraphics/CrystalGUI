@@ -1,11 +1,11 @@
 # The pictures in docs/css/core/00-get-the-starter-quest-board.md.
 #   python tools/studio/studio.py take css/core/00-get-the-starter-quest-board
 #
-# The board is examples/wolfquestboard, which has exactly the starter's files (examples/css/core/starter).
+# The board is examples/css/core/starter, which has exactly the starter's files (examples/css/core/starter).
 
 page = "docs/css/core/00-get-the-starter-quest-board.md"
 images = "images/css/core/00-get-the-starter-quest-board"
-examples = ["wolfquestboard"]
+examples = ["css/core/starter"]
 scene = "default"
 
 [defaults]
@@ -21,7 +21,7 @@ around = 24
 [guide]
 whole = "The whole example"
 sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
-example = "wolfquestboard"
+example = "css/core/starter"
 
 [[picture]]
 name = "starter-board"

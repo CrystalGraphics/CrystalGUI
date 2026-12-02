@@ -1,12 +1,12 @@
 # The pictures in docs/css/core/04-fix-conflicting-rules-with-the-cascade.md, in the order the page shows them.
 #   python tools/studio/studio.py take css/core/04-fix-conflicting-rules-with-the-cascade
 #
-# The page starts from the starter board (examples/css/core/starter). The game runs examples/wolfquestcascade, which has
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/css/core/starter, which has
 # the page's finished files. Step 2 renames the starter's .title rule to .panel .title, where it was.
 
 page = "docs/css/core/04-fix-conflicting-rules-with-the-cascade.md"
 images = "images/css/core/04-fix-conflicting-rules-with-the-cascade"
-examples = ["wolfquestcascade"]
+examples = ["css/core/starter"]
 scene = "default"
 
 [defaults]

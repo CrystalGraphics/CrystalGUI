@@ -6,7 +6,7 @@
 
 page = "docs/css/styling/frosted-glass.md"
 images = "images/css/styling/frosted-glass"
-examples = ["tips", "tipvariations"]
+examples = ["css/styling/frosted-glass/tips", "css/styling/frosted-glass/tipvariations"]
 scene = "rotunda"
 
 [defaults]
@@ -17,12 +17,12 @@ window = [302, 190, 420, 240]
 crop = "window"
 around = 40
 
-# The whole example is examples/tips, and the page's other Java is in examples/tipvariations
+# The whole example is examples/css/styling/frosted-glass/tips, and the page's other Java is in examples/css/styling/frosted-glass/tipvariations
 [guide]
 whole = "The whole example"
 sheet = "src/main/resources/assets/tips/ui/styles/tips.css"
-example = "tips"
-variations = ["tipvariations"]
+example = "css/styling/frosted-glass/tips"
+variations = ["css/styling/frosted-glass/tipvariations"]
 
 [[picture]]
 name = "frosted-glass"

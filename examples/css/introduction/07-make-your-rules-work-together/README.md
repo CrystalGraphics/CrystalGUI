@@ -21,8 +21,8 @@ another version or loader, start from its usual mod template, set it up with
 
 ## What's been tested
 
-- **The Java** is exactly the same as in [`examples/wolfquest`](../../../wolfquest/), which has been compiled and run
-  with CrystalGUI's current code, in Forge 1.20.1.
+- **The Java** is compiled with CrystalGUI's current code, as part of CrystalGUI's own build. The same Java runs in
+  Forge 1.20.1 whenever the Introduction's pictures are taken.
 - **The stylesheet** is made from the lesson's steps. The lesson's pictures were taken in the game after those steps.
 - **This folder hasn't been built or run as a project of its own**, so its Gradle and Forge files haven't been tested.
   Other versions and loaders haven't been tested either.

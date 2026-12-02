@@ -5,12 +5,12 @@
 # Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
 # result. In the clips, the label is the CSS for while players point at the card. The rest only arranges the picture.
 #
-# The `mymod:` pictures, icons and sheet are in tools/studio/assets/mymod. `examples/stripes` has the page's Java for
+# The `mymod:` pictures, icons and sheet are in tools/studio/assets/mymod. `examples/css/reference/backgrounds-and-images/stripes` has the page's Java for
 # `paint()`.
 
 page = "docs/css/reference/backgrounds-and-images.md"
 images = "images/css/reference/backgrounds-and-images"
-examples = ["stripes"]
+examples = ["css/reference/backgrounds-and-images/stripes"]
 
 # A card in front of a picture of the bridge scene, so see-through colours show it
 [defaults]
@@ -663,7 +663,7 @@ panel = [
 ]
 columns = 4
 
-# The stripes are the page's Java, in examples/stripes
+# The stripes are the page's Java, in examples/css/reference/backgrounds-and-images/stripes
 [[picture]]
 name = "paint"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
