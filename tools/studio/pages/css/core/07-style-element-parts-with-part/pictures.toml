@@ -47,7 +47,7 @@ panel = [{ on = "text", css = "color: gold;" }, { on = "button::part(label)", cs
 
 [[picture]]
 name = "parts-map"
-stage = { class = "controls", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", gap = "28px", width = "320px" }, children = [
+stage = { class = "controls", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "28px", width = "320px" }, children = [
     { kind = "button", text = "Accept" },
     { kind = "checkbox", text = "Hide accepted quests" },
     { kind = "slider", state = { min = 1, max = 10, step = 1, value = 4 } },
@@ -65,7 +65,7 @@ outline = [
     { element = "slider::part(spacer)", text = "spacer", note = "the line right of the handle" },
 ]
 
-# ── The same text in each tree: .quest text turns the light tree's title gold, not the shadow tree's ───────────────
+# ── The same text in each tree: .quest text turns the light tree's title gold (the top one), not the shadow tree's ───────────────
 
 [[picture]]
 name = "same-text"
@@ -73,15 +73,11 @@ stage = { class = "both", style = { "margin-left" = "24px", "margin-top" = "24px
     { class = "quest", children = [{ kind = "text", text = "Feed the wolves" }] },
     { class = "quest studio-shadow", children = [{ kind = "text", text = "Feed the wolves", attrs = { part = "title" } }] },
 ] }
-css = ".quest text {\n    color: gold;\n}\n"
 crop = ".both"
+label_rule = true
+panel = [{ label = "no rule" }, { on = ".quest text", css = "color: gold;" }]
 around = 16
 cursor = false
-numbered = true
-outline = [
-    { element = ".quest", text = "lightQuest", note = "its title is in its light tree", badge = [1, 0.5] },
-    { element = ".quest::part(title)", text = "shadowQuest", note = "its title is in its shadow tree", badge = [1, 0.5] },
-]
 
 # ── Steps 2 and 3: the checkbox's square ────────────────────────────────────────────────────────────────────────────
 
@@ -172,3 +168,108 @@ do = [["point", "#quests > .panel:last-child .details"]]
 name = "try-it-answer"
 answer = true
 do = [["click", "checkbox"], ["click", "slider"], ["press", "slider::part(thumb)"]]
+
+# ── The parts of each element: one map for each group, with what a stage can make. Parts that only appear when Java
+# asks for them, such as icons, aren't in the maps ──────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "parts-controls"
+stage = { class = "group", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "24px", width = "360px" }, children = [
+    { kind = "button", text = "Accept" },
+    { kind = "checkbox", text = "Hide accepted quests", state = { checked = true } },
+    { kind = "switch", state = { checked = true } },
+    { kind = "slider", state = { min = 1, max = 10, step = 1, value = 4 } },
+    { kind = "dropdown", state = { options = ["Wolf", "Cat", "Parrot"], selected = 0 } },
+    { kind = "searchfield", state = { placeholder = "Search quests", text = "wolf" } },
+] }
+crop = ".group"
+around = 32
+cursor = false
+numbered = true
+list_columns = 2
+outline = [
+    { element = "button::part(label)", text = "button: label", note = "its words" },
+    { element = "checkbox::part(mark)", text = "checkbox: mark", note = "the square", badge = [0, 0] },
+    { element = "checkbox::part(label)", text = "checkbox: label", note = "the words beside it" },
+    { element = "switch::part(knob)", text = "switch: knob", note = "the round handle" },
+    { element = "switch::part(spacer)", text = "switch: spacer", note = "the track", badge = [0, 0] },
+    { element = "slider::part(fill)", text = "slider: fill", note = "the line left of the handle", badge = [0, 0] },
+    { element = "slider::part(thumb)", text = "slider: thumb", note = "the handle", badge = [0.5, 0] },
+    { element = "slider::part(spacer)", text = "slider: spacer", note = "the line right of the handle" },
+    { element = "dropdown::part(label)", text = "dropdown: label", note = "the chosen option" },
+    { element = "dropdown::part(post-icon)", text = "dropdown: post-icon", note = "the arrow" },
+    { element = "searchfield::part(icon)", text = "searchfield: icon", note = "the magnifying glass", badge = [0, 0] },
+    { element = "searchfield::part(field)", text = "searchfield: field", note = "where players type", badge = [0.5, 0] },
+    { element = "searchfield::part(clear)", text = "searchfield: clear", note = "the button that empties it" },
+]
+
+[[picture]]
+name = "parts-tabs"
+stage = { class = "group", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "24px", width = "360px" }, children = [
+    { kind = "tab", text = "Quests" },
+    { kind = "menu", children = [{ kind = "menuitem", text = "Accept" }, { kind = "menuitem", text = "Decline" }] },
+    { kind = "tooltip", text = "Winter colours" },
+] }
+crop = ".group"
+around = 32
+cursor = false
+numbered = true
+outline = [
+    { element = "tab::part(label)", text = "tab: label", note = "its name" },
+    { element = "menu::part(items)", text = "menu: items", note = "the container for its options", badge = [0, 0] },
+    { element = "menuitem::part(label)", text = "menuitem: label", note = "an option's words" },
+    { element = "tooltip::part(label)", text = "tooltip: label", note = "its words" },
+]
+
+[[picture]]
+name = "parts-progress"
+stage = { class = "group", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "24px", width = "360px" }, children = [
+    { kind = "progressbar", style = { width = "300px" }, state = { fraction = 0.6 } },
+    { kind = "radarchart", style = { width = "220px", height = "220px" }, state = { labels = ["Speed", "Bite", "Howl"], values = [0.6, 0.9, 0.4] } },
+] }
+crop = ".group"
+around = 32
+cursor = false
+numbered = true
+outline = [
+    { element = "progressbar::part(fill)", text = "progressbar: fill", note = "how much is done" },
+    { element = "radarchart::part(point)", text = "radarchart: point", note = "a dot on a line" },
+    { element = "radarchart::part(axis-label)", text = "radarchart: axis-label", note = "a line's name" },
+]
+
+[[picture]]
+name = "parts-items"
+stage = { class = "group", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "24px", width = "360px" }, children = [
+    { kind = "itemview", style = { width = "48px", height = "48px" }, state = { items = "minecraft:emerald 10" } },
+    { kind = "itemview", style = { width = "48px", height = "48px" }, state = { items = "minecraft:emerald 12500" } },
+    { kind = "labelview", state = { text = "Emeralds" } },
+] }
+crop = ".group"
+around = 32
+cursor = false
+numbered = true
+outline = [
+    { element = "itemview::part(icon)", text = "itemview: icon", note = "the item" },
+    { element = "itemview::part(overlay)", text = "itemview: overlay", note = "its count", badge = [0, 0] },
+    { element = "itemview::part(amount)", text = "itemview: amount", note = "a count too big for one stack" },
+    { element = "labelview::part(text)", text = "labelview: text", note = "its words" },
+]
+
+[[picture]]
+name = "parts-scrolling"
+stage = { class = "group", style = { "margin-left" = "40px", "margin-top" = "40px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "24px", width = "360px" }, children = [
+    { kind = "scrollerview", style = { width = "240px", height = "120px" }, children = [
+        { kind = "text", text = "Feed the wolves" }, { kind = "text", text = "Find the lost wolf" }, { kind = "text", text = "Build a den" },
+        { kind = "text", text = "Hunt for food" }, { kind = "text", text = "Find a mate" }, { kind = "text", text = "Howl at the moon" },
+        { kind = "text", text = "Guard the pups" }, { kind = "text", text = "Chase the rabbits" },
+    ] },
+] }
+crop = ".group"
+around = 32
+cursor = false
+numbered = true
+outline = [
+    { element = "scrollerview::part(v-scroller)", text = "scrollerview: v-scroller", note = "the scrollbar on the right" },
+    { element = "scroller::part(track)", text = "scroller: track", note = "the scrollbar's groove", badge = [0, 0.5] },
+    { element = "scroller::part(thumb)", text = "scroller: thumb", note = "the part you drag", badge = [0, 0] },
+]
