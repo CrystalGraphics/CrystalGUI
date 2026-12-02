@@ -28,9 +28,9 @@ pages/css/styling/frosted-glass/
 | Bring the quest panel to life | [`pages/css/introduction/8-bring-the-quest-panel-to-life/`](pages/css/introduction/8-bring-the-quest-panel-to-life/) |
 | Finish the quest panel, then make it yours | [`pages/css/introduction/9-finish-the-quest-panel/`](pages/css/introduction/9-finish-the-quest-panel/) |
 | Make frosted glass | [`pages/css/styling/frosted-glass/`](pages/css/styling/frosted-glass/) |
-| Borders and corners | [`pages/css/reference/borders-and-corners/`](pages/css/reference/borders-and-corners/) |
+| Borders, corners and outlines | [`pages/css/reference/borders-corners-and-outlines/`](pages/css/reference/borders-corners-and-outlines/) |
 | Backgrounds and images | [`pages/css/reference/backgrounds-and-images/`](pages/css/reference/backgrounds-and-images/) |
-| Overlays and masks | [`pages/css/reference/overlays-and-masks/`](pages/css/reference/overlays-and-masks/) |
+| Overlays, masks and clipping | [`pages/css/reference/overlays-masks-and-clipping/`](pages/css/reference/overlays-masks-and-clipping/) |
 | Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
 | Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
 

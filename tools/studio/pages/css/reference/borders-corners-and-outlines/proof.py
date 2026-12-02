@@ -1,4 +1,4 @@
-"""What docs/css/reference/borders-and-corners.md says: what each border and outline looks like, and how it changes."""
+"""What docs/css/reference/borders-corners-and-outlines.md says: what each border and outline looks like, and how it changes."""
 
 # Two sets of CSS that have to look exactly the same, and why
 SAME = {

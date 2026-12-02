@@ -1,11 +1,11 @@
 ---
-title: Use overlays and masks to draw over elements or cut them into shapes
+title: Use overlays, masks and clip-path to draw over elements or cut them into shapes
 description: Put images in front of elements, give them torn or round edges, and uncover them smoothly.
 sidebar_position: 8
 kind: task
 ---
 
-# Use overlays and masks to draw over elements or cut them into shapes
+# Use overlays, masks and clip-path to draw over elements or cut them into shapes
 
 Normally, an element is a rectangle, with its contents in front of its background. This guide has three ways to change
 that:
@@ -240,7 +240,7 @@ the island's edges. The mask doesn't draw the picture, so you don't see any pape
 
 **At the moment, a mask also needs `overflow: hidden`** on the same element, or another value that cuts off its
 contents. Without that, the mask has no effect. Only pictures and colours work as masks. The
-[`mask`](../reference/overlays-and-masks.md#mask) entry has the other limits.
+[`mask`](../reference/overlays-masks-and-clipping.md#mask) entry has the other limits.
 
 ### Overlays go in front of the contents
 
@@ -261,7 +261,7 @@ away. There isn't one on `.map`, so the padlock disappears at once.
 > [!WARNING]
 > **Some elements inside are drawn in front of an overlay.** If the X had `position: absolute` or an `opacity` below
 > `1`, it wouldn't get darker. To fix that, add `isolation: isolate` to `.island`. The
-> [`overlay`](../reference/overlays-and-masks.md#overlay) entry says which elements this happens to.
+> [`overlay`](../reference/overlays-masks-and-clipping.md#overlay) entry says which elements this happens to.
 
 ### clip-path can uncover an element
 
@@ -279,15 +279,15 @@ doesn't move either.
 > **Give `clip-path` a starting value.** `none` has no rectangle, so a change from `none` happens all at once, halfway
 > through. That's why the `.clue` rule says `inset(0)`, even though that doesn't cut anything off.
 
-[`clip-path`](../reference/overlays-and-masks.md#clip-path) explains every part of `inset()`, and which changes are
-smooth.
+[`clip-path`](../reference/overlays-masks-and-clipping.md#clip-path) explains every part of `inset()` , and which
+changes are smooth.
 
 ### Choose which one to use
 
 | To do this | Use |
 |---|---|
 | draw an image in front of an element's contents | `overlay` |
-| round the corners of an element's background and border | [`border-radius`](../reference/borders-and-corners.md#border-radius) |
+| round the corners of an element's background and border | [`border-radius`](../reference/borders-corners-and-outlines.md#border-radius) |
 | cut off contents that go past an element's sides or its round corners | [`overflow: hidden`](../reference/scrolling-and-resizing.md#overflow) |
 | cut off part of an element and its contents, or uncover it smoothly | `clip-path` |
 | give an element's contents a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
@@ -426,11 +426,12 @@ players can use whatever is behind an overlay. In a real app, put the overlay on
 
 ## Related guides
 
-- [Overlays and masks](../reference/overlays-and-masks.md) explains every value, and what masks can't do at the moment.
+- [Overlays, masks and clipping](../reference/overlays-masks-and-clipping.md) explains every value, and what masks can't
+  do at the moment.
 - [Add icons](icons.md) shows how to draw your own icons, and change their colours.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use your own pictures, and find Minecraft's.
-- [Add borders, round corners and outlines](add-borders-and-corners.md) shows how to round an element's corners without
-  cutting anything off.
+- [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to round an element's corners
+  without cutting anything off.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) has more about smooth
   changes.
 - [Use overflow to scroll contents that don't fit](../layout/scroll-contents-with-overflow.md) shows how to make a list

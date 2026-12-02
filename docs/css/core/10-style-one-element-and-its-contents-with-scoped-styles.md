@@ -1,11 +1,11 @@
 ---
-title: Use scoped styles to change only one part of your app
+title: Use scoped styles to change only one element and its contents
 description: Add a stylesheet that only changes one element and its contents, then work out which rule wins and keep other rules out.
 sidebar_position: 10
 kind: lesson
 ---
 
-# Use scoped styles to change only one part of your app
+# Use scoped styles to change only one element and its contents
 
 At the bottom of your quest board, *Come back tomorrow.* looks like the rest of the text. Suppose you turn it into a
 tip, with a title of its own:
@@ -226,7 +226,7 @@ public final class Tip extends UIElement {
 - **`StyleSheetRegistry.of("mymod:tip")`** finds `tip.css`, in the same way that `.sheet("mymod:quests")` finds
   `quests.css`.
 - **`document().styles()`** gives you the object that keeps all the app's stylesheets.
-- **`whileConnected(...)`** runs its code when the tip is added to the app. When the tip is removed, it runs the part
+- **`whileConnected(...)`** runs its code when the tip is added to the app. When the tip is removed, it runs the code
   after `return`. [Add a stylesheet in Java](01-add-a-stylesheet.md#add-a-stylesheet-in-java) uses it in the same way.
 
 Finally, put a tip on your board. In `QuestBoard.java`, find this line:
@@ -476,8 +476,8 @@ table, `sheet` and `styles` are the same as in step 1:
   the scope `tip`, `button::part(label)` changes the words on any buttons in the tip, but not on buttons outside it.
 - **If the scope is an element, its own rules can change it too.** Give it a class or an id, as step 1 does with `tip`.
 - **Live reload works in scoped stylesheets too,** if you use `StyleSheetRegistry.of(...)` to find them.
-- **If you only want to use different theme colours in part of your app, you don't need a scoped stylesheet.** Give that
-  element a theme of its own, as in [the themes
+- **If you only want one element and everything inside it to use different theme colours, you don't need a scoped
+  stylesheet.** Give that element a theme of its own, as in [the themes
   lesson](08-make-and-use-themes-with-global-variables.md#give-one-panel-its-own-theme).
 - **Where a style comes from still matters more than its scope.** For example, your scoped rules still beat the built-in
   styles, and styles set in Java still beat your scoped rules.

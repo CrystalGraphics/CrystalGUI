@@ -86,8 +86,8 @@ between each part:
 - `#c9a15a` is the line's colour, a gold hex colour.
 
 The border is part of the panel's `width` too. It takes up another `2px` on the left and `2px` on the right, so there's
-`356px` left for the panel's contents. [Add borders, round corners and outlines](../styling/add-borders-and-corners.md)
-shows how to give each side of an element a different border.
+`356px` left for the panel's contents. [Add borders, round corners and
+outlines](../styling/add-borders-corners-and-outlines.md) shows how to give each side of an element a different border.
 
 **You should see:** a thin gold line all the way around the panel.
 

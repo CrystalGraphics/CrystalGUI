@@ -1,12 +1,12 @@
-# The pictures in docs/css/reference/borders-and-corners.md, in order.
-#   python tools/studio/studio.py take css/reference/borders-and-corners
-#   python tools/studio/studio.py prove css/reference/borders-and-corners     tests the page's words, with proof.py
+# The pictures in docs/css/reference/borders-corners-and-outlines.md, in order.
+#   python tools/studio/studio.py take css/reference/borders-corners-and-outlines
+#   python tools/studio/studio.py prove css/reference/borders-corners-and-outlines     tests the page's words, with proof.py
 #
 # Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
 # result. In the clips, the label is the CSS for while players point at the card. The rest only arranges the picture.
 
-page = "docs/css/reference/borders-and-corners.md"
-images = "docs/css/img/borders-and-corners"
+page = "docs/css/reference/borders-corners-and-outlines.md"
+images = "docs/css/img/borders-corners-and-outlines"
 examples = []
 
 # A brown card, on a dark background

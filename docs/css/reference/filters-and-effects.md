@@ -281,9 +281,9 @@ before it.
 - **After each function, colours can't be darker than black or brighter than white.** So one function might not undo
   another. `brightness(2)` can turn pale colours white, and adding `brightness(0.5)` then turns them all into the same
   grey.
-- **The filter comes before the element's `clip-path` and `opacity`.**
-  [`clip-path`](overlays-and-masks.md#clip-path) can cut off its blur or shadow, and [`opacity`](#opacity) makes the
-  shadow see-through too.
+- **The filter comes before the element's `clip-path` and `opacity` .**
+  [`clip-path`](overlays-masks-and-clipping.md#clip-path) can cut off its blur or shadow, and [`opacity`](#opacity)
+  makes the shadow see-through too.
 - **An element's own [`overflow`](scrolling-and-resizing.md#overflow) can't cut off its blur or shadow,** because it's
   used before the filter. A parent's `overflow` can.
 - **If you turn, resize or slant the element with [`transform`](motion-and-transitions.md#transform),** its blur and

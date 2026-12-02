@@ -273,8 +273,8 @@ home page](../README.md), then look for *Animates*. Its entry also says which va
 > that element before, its first change happens all at once. That's why `.name` sets `opacity: 0`.
 >
 > **A value that's inherited doesn't count.** Each choice would inherit the same colour from the page, but `.choice`
-> still sets its own `color`. At the moment, without it, the text would change towards white when the mouse moves away,
-> then jump to the inherited colour. With dark text, that looks like a flash.
+> still sets its own `color`. Without it, the first time the mouse moved onto a choice, its colour would change all at
+> once.
 
 ### Changing a size moves the elements beside it
 
@@ -412,7 +412,7 @@ given an element a transition, such as one of CrystalGUI's own.
   elements](fade-move-and-turn-with-opacity-and-transforms.md) shows changes that don't move other elements.
 - [Use states to style elements when they're hovered, pressed or
   disabled](../core/06-style-hovered-pressed-and-disabled-states.md) has every state that can start a change.
-- [Use overlays and masks to draw over elements or cut them into
-  shapes](draw-and-cut-shapes-with-overlays-and-masks.md) shows how to uncover an element smoothly.
+- [Use overlays, masks and clip-path to draw over elements or cut them into
+  shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how to uncover an element smoothly.
 - [Use the cascade to fix CSS rules that disagree](../core/04-fix-conflicting-rules-with-the-cascade.md) explains why a
   running transition beats every other style.

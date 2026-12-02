@@ -1,4 +1,4 @@
-"""What docs/css/reference/overlays-and-masks.md says: what's drawn in front, what a mask hides and what clip-path cuts off."""
+"""What docs/css/reference/overlays-masks-and-clipping.md says: what's drawn in front, what a mask hides and what clip-path cuts off."""
 
 BADGE = 'overlay: image("mymod:textures/gui/badge.png");'
 HEART = 'overflow: hidden; mask: image("mymod:textures/gui/heart.png");'
@@ -134,9 +134,10 @@ def claims(p):
     p.ok(low("smooth")[0] == "#3f8fd9" and low("smooth")[2] == "#22262d" and
          p.colour("smooth", ".card", 0.5, 0.6, 1) == "#3f8fd9", f"inset(0) moves up smoothly ({low('smooth')})")
     dark = [p.colour("fading in", ".card", 0.5, 0.5, frame) for frame in range(5)]
-    p.ok(dark == ["#3f8fd9"] * 4 + ["#000000"], f"at the moment, a black overlay can't be seen until it has faded in ({dark})")
+    p.ok(dark[0] == "#3f8fd9" and dark[4] == "#000000" and len(set(dark)) == 5,
+         f"a black overlay fades in gradually ({dark})")
     shade = [p.colour("darkening", ".card", 0.5, 0.5, frame) for frame in range(5)]
-    p.ok(len(set(shade)) == 5, f"but a see-through colour gets darker gradually ({shade})")
+    p.ok(len(set(shade)) == 5, f"and so does a see-through colour ({shade})")
     for name in ("from none", "mixed units"):
         p.ok(low(name)[1] == "#3f8fd9" and low(name)[3] == "#22262d", f"{name}: it changes all at once, halfway ({low(name)})")
     side = [p.colour("opening", ".card", 0.15, 0.5, frame) for frame in range(5)]

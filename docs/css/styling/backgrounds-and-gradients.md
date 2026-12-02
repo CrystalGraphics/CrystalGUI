@@ -336,8 +336,8 @@ the text is easy to read. Towards the bottom, it gets more see-through, so playe
 - [Backgrounds and images](../reference/backgrounds-and-images.md) explains every kind of background in full.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use a picture as the background.
 - [Make frosted glass](frosted-glass.md) blurs the game behind your window.
-- [Add borders, round corners and outlines](add-borders-and-corners.md) shows how to frame an element, or round its
-  background.
+- [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to frame an element, or round
+  its background.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) has more about making changes
   gradual.
 - [Choose colours and sizes](../introduction/4-choose-colours-and-sizes.md#1-mix-your-own-colours) shows how to mix your

@@ -482,7 +482,7 @@ on the same element. **It asks these questions in order, and stops at the first 
 |---|---|---|
 | **1** | Where does the style come from? | the one that's highest in the next table |
 | **2** | How many points does its selector have? | the one with the most |
-| **3** | Are the rules in [scoped styles](10-style-one-part-of-your-app-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
+| **3** | Are the rules in [scoped styles](10-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
 | **4** | Are the rules in different stylesheets? | the one in the last stylesheet |
 | **5** | Are they different rules in the same stylesheet? | the one lower down in the file |
 | **6** | Are they different lines in the same rule? | the lower line |

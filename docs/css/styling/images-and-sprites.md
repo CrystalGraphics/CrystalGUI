@@ -302,8 +302,8 @@ spaces there. Then use its path:
 ```
 
 The picture stretches to fill the element, and at the moment, you can't change that for a background. To keep its shape,
-use `overlay` on an element of its own. [Use overlays and masks to draw over elements or cut them into
-shapes](draw-and-cut-shapes-with-overlays-and-masks.md) shows how.
+use `overlay` on an element of its own. [Use overlays, masks and clip-path to draw over elements or cut them into
+shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how.
 
 ### Make a stretchy button or frame
 
@@ -455,8 +455,9 @@ slightly different position. To copy that, add `object-fit: none`, and change th
 - [Add backgrounds and gradients](backgrounds-and-gradients.md) shows how to put a gradient in front of a picture, so
   text is easier to read.
 - [Add icons](icons.md) shows how to use icons that stay sharp at any size.
-- [Use overlays and masks to draw over elements or cut them into
-  shapes](draw-and-cut-shapes-with-overlays-and-masks.md) shows how to keep a picture's shape.
-- [Add borders, round corners and outlines](add-borders-and-corners.md) shows how to use a picture as an outline.
+- [Use overlays, masks and clip-path to draw over elements or cut them into
+  shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how to keep a picture's shape.
+- [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to use a picture as an
+  outline.
 - [Use your own rules to change CrystalGUI's built-in
   styles](../core/03-change-the-built-in-styles.md#ore) shows how to give your whole app Ore's Minecraft look.

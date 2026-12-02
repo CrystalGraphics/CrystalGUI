@@ -1,14 +1,14 @@
-# The pictures in docs/css/reference/overlays-and-masks.md, in order.
-#   python tools/studio/studio.py take css/reference/overlays-and-masks
-#   python tools/studio/studio.py prove css/reference/overlays-and-masks     tests the page's words, with proof.py
+# The pictures in docs/css/reference/overlays-masks-and-clipping.md, in order.
+#   python tools/studio/studio.py take css/reference/overlays-masks-and-clipping
+#   python tools/studio/studio.py prove css/reference/overlays-masks-and-clipping     tests the page's words, with proof.py
 #
 # Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
 # result. In the clips, the label says what changes. The rest only arranges the picture.
 #
 # The `mymod:` pictures are in tools/studio/assets/mymod.
 
-page = "docs/css/reference/overlays-and-masks.md"
-images = "docs/css/img/overlays-and-masks"
+page = "docs/css/reference/overlays-masks-and-clipping.md"
+images = "docs/css/img/overlays-masks-and-clipping"
 examples = []
 
 # A card with a picture of the moon gate scene, and a word on it
