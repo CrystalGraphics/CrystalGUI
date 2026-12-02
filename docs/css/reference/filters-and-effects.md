@@ -270,6 +270,8 @@ The blue shadow is behind both the card and its red shadow.
 
 <p><img src="../img/filters-and-effects/drop-shadow-twice.webp" alt="Two cards. With one drop-shadow, the card has a red shadow to its right. With a second one, there's also a blue shadow below both the card and its red shadow" width="375"></p>
 
+### How the filter functions combine
+
 **How it combines:** CrystalGUI applies the functions from left to right. Each function changes the result of the one
 before it.
 
@@ -590,6 +592,8 @@ These are taskbar previews of the window in
 below the two title bars: the one with `fallback(#161a23)` is slightly darker and bluer.
 
 <img src="../img/frosted-glass/fallback.webp" alt="Two taskbar previews of a window. With fallback(#161a23), its page is slightly darker and bluer than without fallback()" width="456">
+
+### How the backdrop functions combine
 
 **How it combines:** CrystalGUI applies the colour functions from left to right. A `blur` gives the same result wherever
 you write it, but you can't write it after `luminosity`. After the colour functions, CrystalGUI adds the light from
