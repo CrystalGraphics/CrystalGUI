@@ -62,8 +62,7 @@ CrystalGUI, and the cascade is its way. A *cascade* is a waterfall that drops fr
 picture a disagreement falling from one question to the next, until a question has a winner. These are the three
 questions you know from the Introduction:
 
-1. **Is only one of the rules yours?** If so, yours wins. In [Use your own rules to change CrystalGUI's built-in
-   styles](03-change-the-built-in-styles.md), the starter's gold `.accept` rule beats the built-in rule for disabled
+1. **Is only one of the rules yours?** If so, yours wins. In [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md), the starter's gold `.accept` rule beats the built-in rule for disabled
    buttons, even though the built-in selector is more specific.
 2. **Which selector is more specific?** `.panel text` is more specific than `.title`, so the titles will be cream.
 3. **Which rule comes last?** If the selectors are equally specific, the rule lower down in the file wins.
@@ -520,8 +519,7 @@ For the first question, a style can come from any of these places. **Each one be
 elements sets a style as important in its own Java, an app's `::part()` rule can't beat it, even with `!important`.
 
 **These styles are all set on the element itself.** If none of them sets a property, the element might **inherit** its
-value from its container instead. [Use inheritance to pass styles from a container to its
-contents](05-pass-styles-down-with-inheritance.md) is all about that.
+value from its container instead. [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) is all about that.
 
 ---
 
@@ -1043,6 +1041,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 The cascade chooses between styles that are set on the **same element**. But look at the word *Accept*. It's dark brown,
-and no rule chooses the word itself. Next, [Use inheritance to pass styles from a container to its
-contents](05-pass-styles-down-with-inheritance.md) shows where its colour comes from, and how one rule can style a whole
+and no rule chooses the word itself. Next, [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) shows where its colour comes from, and how one rule can style a whole
 group of elements. Like every core page, it starts fresh from the starter quest board.

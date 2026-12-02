@@ -106,12 +106,10 @@ Some words on the board have no red line: *Accept*, *Hide accepted quests* and *
 them in Java, but not with `UIText`. `new Button("Accept")` hands the word to the button, and the button makes its own
 text from it, as one of its **parts**: the smaller elements that it's made from. The checkbox does the same with its
 words. The text box draws its hint, *Search quests*, itself, so the hint isn't an element at all. A rule for `text`
-only chooses the text you made. [Use ::part() to style the parts of an element, such as a slider's
-handle](07-style-element-parts-with-part.md) shows how to choose parts too.
+only chooses the text you made. [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) shows how to choose parts too.
 
 The rule turns the details gold. The other text keeps its own colour, such as the green *Emeralds*, because the starter
-has a more specific rule for it. [Use the cascade to fix CSS rules that
-disagree](04-fix-conflicting-rules-with-the-cascade.md) explains which rule wins.
+has a more specific rule for it. [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains which rule wins.
 
 Other kinds of elements have their own types:
 
@@ -1305,8 +1303,7 @@ Your quest board now shows players which quests they've accepted!
 - **An element by an attribute.** In a web browser, `[...]` chooses elements by what's written in their HTML, such as
   `[disabled]`. CrystalGUI doesn't support it, and the log says
   `Dropping the rule for '[disabled]': attribute selectors aren't supported. Use a class or ':state()'`. Use a class,
-  as `QuestPage` does with `new`. [Use states to style elements when they're hovered, pressed or
-  disabled](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
+  as `QuestPage` does with `new`. [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) explains `:state()`.
 
 ---
 
@@ -1935,8 +1932,7 @@ a list. You can make them as long as you like, but a short one is clearer:
 | `.panel:has(.item-name.new) > .title` | the title directly inside a panel that has a new item name anywhere inside it | *Feed the wolves* |
 | `#quests > :not(:first-child) button` | buttons anywhere inside an element that's directly inside `#quests`, but isn't the first one | the **Accept** button in *Find the lost wolf* |
 
-You can add a **state**, such as `:hover`, to any type, class, id or `*`. [Use states to style elements when they're
-hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) explains them all.
+You can add a **state**, such as `:hover`, to any type, class, id or `*`. [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) explains them all.
 
 If two rules set the same property on the same element,
 [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) explains how CrystalGUI

@@ -184,8 +184,7 @@ stylesheet](#share-a-scoped-stylesheet).
   `quest.css` in `src/main/resources/assets/wolfquest/ui/styles/`. You'll also make a new stylesheet and a new Java
   class. When a step asks you to guess, wait until you've guessed before you save the file. Save all your other changes
   straight away.
-- **Step 7 uses light trees and shadow trees.** [Use ::part() to style the parts of an element, such as a slider's
-  handle](07-style-element-parts-with-part.md#the-light-tree-and-the-shadow-tree) explains them.
+- **Step 7 uses light trees and shadow trees.** [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md#the-light-tree-and-the-shadow-tree) explains them.
 
 ---
 

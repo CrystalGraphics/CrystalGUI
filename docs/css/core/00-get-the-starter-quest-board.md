@@ -506,8 +506,7 @@ more. These are the differences you'll notice:
 **Pressing Accept also changes the board in ways that CSS can use.** It gives the quest's panel the class `accepted`,
 and makes the button **disabled** so players can't press it again. It also changes the count, such as to *1 of 2*, and
 fills the progress bar by half. The starter's CSS doesn't
-use the class `accepted` yet. [Use selectors to choose which elements your CSS
-changes](02-choose-elements-with-selectors.md) shows how to style an accepted quest.
+use the class `accepted` yet. [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md) shows how to style an accepted quest.
 
 The starter's CSS only uses what you learned in the Introduction. It doesn't use anything from these pages, so each
 page can teach its own idea from the start.

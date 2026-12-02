@@ -403,8 +403,7 @@ rule for the checkbox, so the line is the built-in one, inside its edges:
 
 <!-- picture: focus-line -->
 
-That's why, in [Use selectors to choose which elements your CSS
-changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
+That's why, in [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
 wouldn't make *Reward* and *Emeralds* smaller. Each piece of text already has its own `font-size`, so that page uses
 `.words *`.
 
@@ -985,8 +984,7 @@ others too:
 | [`scene.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
 | [`profiler.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
 
-[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Use CSS
-variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
+[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
 
 ---
 

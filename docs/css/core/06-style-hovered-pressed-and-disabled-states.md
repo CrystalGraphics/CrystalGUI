@@ -386,8 +386,7 @@ checkbox:checked {
 ```
 
 This rule sets the colour on the checkbox itself, but the words are one of its parts. **So why will the words turn
-green?** [Use inheritance to pass styles from a container to its
-contents](05-pass-styles-down-with-inheritance.md) has the answer. Make your guess, then save. Tick the checkbox, and
+green?** [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) has the answer. Make your guess, then save. Tick the checkbox, and
 move the mouse away from it.
 
 **You should see:** *Hide accepted quests* is cream while the checkbox isn't ticked, and light green while it is. Here's
@@ -734,8 +733,7 @@ This makes text italic, unless a rule or a closer container sets `font-style`. *
 instead**, such as `.board`.
 
 **`:root` is also useful for CSS variables**, which are names you give to values, such as `--gold`. If you set one in a
-rule for `:root`, every element in your app can use it, because they're all inside the root element. [Use CSS variables
-to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows how.
+rule for `:root`, every element in your app can use it, because they're all inside the root element. [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Where the names come from
 
@@ -1473,6 +1471,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 The checkbox's words now change colour when players point at it or tick it, but its square is still CrystalGUI's dark
-grey. No rule you know can choose that square, because you didn't make it. The checkbox did. Next, [Use ::part() to
-style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows you how. Like every
+grey. No rule you know can choose that square, because you didn't make it. The checkbox did. Next, [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) shows you how. Like every
 core page, it starts fresh from the starter quest board.
