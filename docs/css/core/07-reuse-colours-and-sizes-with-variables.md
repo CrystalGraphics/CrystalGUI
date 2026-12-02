@@ -41,17 +41,8 @@ Here's a variable for your board's cream, and a rule that uses it. You'll add th
 }
 ```
 
-`:root` chooses **the element at the very top** of your app, which everything on your page is inside. So this example
-sets the variable at the top, then every panel uses it:
-
-| | In the example | What it does |
-|---|---|---|
-| **Set it** | `--quest-text: #f4e9d8;` | gives the name `--quest-text` the value `#f4e9d8`. You make up the name, and it always starts with two hyphens, `--` |
-| **Use it** | `var(--quest-text)` | is replaced by that value. Here, it's the same as writing `color: #f4e9d8;` |
-
-A line that sets a variable looks like a property and its value, but it doesn't change how anything looks. Nothing
-changes until a rule uses the variable. [The element at the
-top](06-style-hovered-pressed-and-disabled-states.md#the-element-at-the-top) has more about `:root`.
+There are three new pieces here: the name `--quest-text`, `var(...)` and `:root`. Before we take them one at a time,
+here's the idea behind all three.
 
 ### Labelled pots of paint
 
@@ -68,31 +59,72 @@ If you decide to have blue doors and window frames instead, you only change the 
 **A CSS variable is like the pot.** Its name is the label, and its value is the paint. `--quest-text: #f4e9d8;` fills
 the pot, and `var(--quest-text)` paints with it.
 
-### Which elements can use it
+### A name that starts with `--`
 
-`:root` only chooses the element at the top. So why can a panel, much further down, use a variable that's set there?
-**Because every CSS variable is inherited.** You've already seen `color` passed down from a container to its contents.
-Variables are passed down in the same way. These lines from `QuestBoard.java` put the amount inside the reward, and the
-reward inside the panel:
+`--quest-text: #f4e9d8;` is written like a property and its value, such as `color: gold;`. The difference is who made
+up the name. CSS made up `color`, and it already means something: the colour of the text. **You make up `--quest-text`
+yourself**, and it means nothing until a rule uses it. So this line doesn't change how anything looks. It only fills
+the pot.
+
+**The two hyphens are how CSS tells your names from its own.** CSS never starts a property's name with `--`, so your
+name can't clash with one of its properties, even one that's added later. Without them, CSS thinks you've written a
+property. If you wrote `quest-text: #f4e9d8;` <!-- wrong -->, CrystalGUI would look for a property called `quest-text`,
+find none, and skip the line. The game's log would have a message ending in `is no style property — skipping
+declaration`.
+
+### Using it with `var()`
+
+To paint with the pot, put its name inside `var(...)`. `var(--quest-text)` means *"find the value of `--quest-text`,
+and use it here"*. So the `.panel` rule above is the same as writing `color: #f4e9d8;`.
+
+Why not write `color: --quest-text;` <!-- wrong -->? Because then CSS would take `--quest-text` as the colour itself,
+the way it takes `gold`. It isn't a colour, so the line wouldn't work. **`var()` is what tells CSS that this is a name
+to look up, not a value.**
+
+Where does CSS look? First on the element that the rule chooses, then on the element that one is inside, and so on,
+all the way up. That's why the third piece, `:root`, matters.
+
+### The root element
+
+`:root` chooses the **root element**: the one element that isn't inside any other element. Everything else is inside
+it. If you know web pages, it's like their `<html>` element.
+
+In CrystalGUI, **each app has its own root element, called its `document`.** CrystalGUI makes it for your app, so it
+isn't in your Java. Each window your app opens goes inside it, as an element called `clientroot`, and your page goes
+inside the window. Here's where your board is. Your Java decides the bottom of the tree, such as these lines from
+`QuestBoard.java`, which put the amount inside the reward, and the reward inside the panel:
 
 ```java
 reward.append(amount, new UIText("emeralds"));
 panel.append(title, reward, accept);
 ```
 
-Everything on your board is somewhere inside the element at the top, so it all inherits `--quest-text`:
-
 ```text
-the element at the top     sets --quest-text: #f4e9d8
-└─ .board                  inherits it
-   └─ #quests              inherits it
-      └─ .panel            inherits it, and uses it for its color
-         └─ .reward        inherits it
-            └─ .amount     inherits it
+document                 the root element, which :root chooses. CrystalGUI makes it
+└─ clientroot            your board's window. CrystalGUI makes it, and the elements inside it that hold your page
+   └─ .board             your page, from QuestBoard.java
+      └─ #quests
+         └─ .panel
+            └─ .reward
+               └─ .amount
 ```
+
+### Why we set it on `:root`
+
+You've already seen `color` passed down from a container to its contents. **Every CSS variable is inherited in the same
+way.** So when `:root` sets `--quest-text` on the `document`, every element in the tree above inherits it, all the way
+down to `.amount`. `.panel` uses it for its `color`.
 
 **An element can use any variable that's set on it, or on any element it's inside.** It doesn't matter which rule uses
 the variable, or where the two rules are in your stylesheet. The only thing that matters is which elements they choose.
+
+That's why `:root` is the place for variables your whole app uses. Everything in your app is inside its root element,
+so **every element in your app can use a variable set there**: every page, every window, and the tooltips that open
+outside your page. If you set `--quest-text` on `.board` instead, only the board and its contents could use it.
+[Where to set a variable](#where-to-set-a-variable) compares the places you can set one.
+
+Another app has a root element of its own, so it can't use your app's variables. [The next
+lesson](08-make-and-use-themes-with-global-variables.md) shows variables that every app can use.
 
 ---
 
@@ -138,7 +170,9 @@ Let's keep the cream in one place. Add this rule at the **very top** of `quests.
 }
 ```
 
-It could go anywhere in the file. At the top, it's easy to find when you want to change a colour.
+`:root` puts the variable on your app's root element, so [every element in your app can use
+it](#why-we-set-it-on-root). The rule could go anywhere in the file. At the top, it's easy to find when you want to
+change a colour.
 
 Now use the variable in place of all three `#f4e9d8`s. They're in the **first** `.panel` rule, which starts with
 `flex-direction`, and in `textfield:blank` and `.board :focus-visible`:
@@ -293,8 +327,8 @@ else stays gold, including *Wolf quests* and *Feed the wolves*.
 **If you don't:** check that the new line is in `.panel.new`, not in `text.new`. Then check the spelling of the name,
 with both hyphens at the start.
 
-Everything in that panel now has two places it could get `--quest-highlight` from: the top, where it's gold, and the
-panel, where it's sky blue. **It uses the value from the closest one.** That's how inherited colours work too.
+Everything in that panel now has two places it could get `--quest-highlight` from: the root element, where it's gold,
+and the panel, where it's sky blue. **It uses the value from the closest one.** That's how inherited colours work too.
 
 It's as if each room can have its own pot with the same label:
 
@@ -306,8 +340,9 @@ The kitchen's doors are blue, including the doors on its cupboards. All the othe
 the closest pot with that label.**
 
 **Points don't matter between different elements.** Suppose you add `#quests { --quest-highlight: tomato; }`, which has
-100 points. The *Feed the wolves* title would turn red, because `#quests` is closer to it than the top is. But *Find the
-lost wolf* would **stay sky blue**. Its own panel is closer still, even though `.panel.new` only has 20 points.
+100 points. The *Feed the wolves* title would turn red, because `#quests` is closer to it than the root element is. But
+*Find the lost wolf* would **stay sky blue**. Its own panel is closer still, even though `.panel.new` only has 20
+points.
 
 While the mouse is over a panel, its title is still pale gold. The `.panel:hover .title` rule sets that colour without
 using the variable.
@@ -387,7 +422,7 @@ lost wolf* panel still makes `--quest-highlight` sky blue. **What colour will it
 save.
 
 ***Find the lost wolf* turns gold**, but its border and reward are still sky blue. CrystalGUI works out `var(...)` **on
-the element that the line is set on**. `:root` sets it on the element at the top, where `--quest-highlight` is gold, so
+the element that the line is set on**. `:root` sets it on the root element, where `--quest-highlight` is gold, so
 `--quest-title` becomes gold there. Every element inside inherits **gold**, not the instruction to use
 `--quest-highlight`.
 
@@ -534,7 +569,7 @@ set a variable decides which elements can use it:**
 
 | Where you set it | Try | Which elements can use it |
 |---|---|---|
-| at the top | `:root { --quest-highlight: gold; }` | everything in your app, from any of its stylesheets. That includes tooltips, which open outside your page |
+| on the root element | `:root { --quest-highlight: gold; }` | everything in your app, from any of its stylesheets. That includes tooltips, which open outside your page |
 | on a container | `.board { --quest-highlight: gold; }` | the container, its parts and everything inside it. A tooltip can't use it, even if it's for a button inside the container |
 | on one element | `.title { --quest-highlight: gold; }` | that element and everything inside it. Its **container** can't use it |
 | on an element with a state | `.panel:hover { --quest-highlight: #fff0a8; }` | the panel and everything inside it, but only while the mouse is over the panel |
@@ -544,7 +579,7 @@ set a variable decides which elements can use it:**
   `* { --quest-highlight: tomato; }` were on your board, *5* would turn red, even though its panel makes the variable
   sky blue.
 - **In a [scoped stylesheet](10-style-one-element-and-its-contents-with-scoped-styles.md), `:root` doesn't work,**
-  because the element at the top isn't in the scope. Set the variable on the scope itself, such as `.tip` .
+  because the root element isn't in the scope. Set the variable on the scope itself, such as `.tip`.
 
 ### Share variables between stylesheets
 
@@ -626,7 +661,7 @@ When an element uses a variable, CrystalGUI looks for its value in this order, a
    1. a rule with `!important`, such as `--quest-title: gold !important;`
    2. your Java, with `setVariable(...)`
    3. any other rule. If there's more than one, the cascade chooses, as in step 5
-2. **On the element it's directly inside,** then the one that's inside, and so on, up to the element at the top. The
+2. **On the element it's directly inside,** then the one that's inside, and so on, up to the root element. The
    closest value wins, as in step 4. A part looks at the element it belongs to.
 3. **In the fallback**, if there is one.
 
