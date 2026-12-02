@@ -7,17 +7,17 @@ kind: lesson
 
 # Use CSS variables to reuse colours and sizes
 
-Your quest board uses the same cream, `#f4e9d8`, in four rules: for the text in its panels, the hint in its text box,
-the outline around whatever players reach with **Tab** and the border of the slider's handle. Suppose you want a paler
-cream. You'd have to find all four and change each one. If you missed one, it wouldn't match the others. It's worse for
-gold, which is in eight rules.
+The [starter quest board](00-get-the-starter-quest-board.md) uses the same cream, `#f4e9d8`, in three rules: for the
+board's text, the text in its search box and the outline around an **Accept** button that players reach with **Tab**.
+Suppose you want a paler cream. You'd have to find all three and change each one. If you missed one, it wouldn't match
+the others. It's the same for its gold, `#ffd257`, which is in four rules.
 
 **A CSS variable is a name that you give to a value**, such as a colour or a size. Your rules use the name instead of
 the value. When you change the value, **everything that uses the name changes too**.
 
-In this lesson, you'll name your board's cream, its gold and one of its sizes. Then you'll use one line to turn a new
-quest's border, title and reward sky blue, and another to turn them yellow-green once it's accepted. At the end, Java
-will use a variable to fill the progress bar.
+In this lesson, you'll name the board's cream, its gold and one of its sizes. Then you'll use one line to light up the
+title of the quest players point at, and another to turn an accepted quest's title yellow-green. At the end, Java will
+use a variable to fill the progress bar.
 
 **Get ready to:**
 
@@ -30,14 +30,14 @@ will use a variable to fill the progress bar.
 
 ## What a CSS variable is
 
-Here's a variable for your board's cream, and a rule that uses it. You'll add them to your board in step 1:
+Here's a variable for the board's cream, and a rule that uses it. You'll add them to your board in step 1:
 
 ```css
 :root {
     --quest-text: #f4e9d8;
 }
 
-.panel {
+.board {
     color: var(--quest-text);
 }
 ```
@@ -76,7 +76,7 @@ declaration`.
 ### Using it with `var()`
 
 To paint with the pot, put its name inside `var(...)`. `var(--quest-text)` means *"find the value of `--quest-text`,
-and use it here"*. So the `.panel` rule above is the same as writing `color: #f4e9d8;`.
+and use it here"*. So the `.board` rule above is the same as writing `color: #f4e9d8;`.
 
 Why not write `color: --quest-text;` <!-- wrong -->? Because then CSS would take `--quest-text` as the colour itself,
 the way it takes `gold`. It isn't a colour, so the line wouldn't work. **`var()` is what tells CSS that this is a name
@@ -93,28 +93,31 @@ it. If you know web pages, it's like their `<html>` element.
 In CrystalGUI, **each app has its own root element, called its `document`.** CrystalGUI makes it for your app, so it
 isn't in your Java. Each window your app opens goes inside it, as an element called `clientroot`, and your page goes
 inside the window. Here's where your board is. Your Java decides the bottom of the tree, such as these lines from
-`QuestBoard.java`, which put the amount inside the reward, and the reward inside the panel:
+`QuestPage.java`, which put *Emeralds* inside `words`, `words` inside the bottom row, and the bottom row inside the
+panel:
 
 ```java
-reward.append(amount, new UIText("emeralds"));
-panel.append(title, reward, accept);
+words.append(rewardLabel, itemName);
+bottom.append(item, words, accept);
+panel.append(title, details, bottom);
 ```
 
 ```text
 document                 the root element, which :root chooses. CrystalGUI makes it
 └─ clientroot            your board's window. CrystalGUI makes it, and the elements inside it that hold your page
-   └─ .board             your page, from QuestBoard.java
+   └─ .board             your page, from QuestPage.java
       └─ #quests
          └─ .panel
-            └─ .reward
-               └─ .amount
+            └─ .bottom
+               └─ .words
+                  └─ .item-name     Emeralds
 ```
 
 ### Why we set it on `:root`
 
 You've already seen `color` passed down from a container to its contents. **Every CSS variable is inherited in the same
 way.** So when `:root` sets `--quest-text` on the `document`, every element in the tree above inherits it, all the way
-down to `.amount`. `.panel` uses it for its `color`.
+down to `.item-name`. `.board` uses it for its `color`.
 
 **An element can use any variable that's set on it, or on any element it's inside.** It doesn't matter which rule uses
 the variable, or where the two rules are in your stylesheet. The only thing that matters is which elements they choose.
@@ -124,8 +127,9 @@ so **every element in your app can use a variable set there**: every page, every
 outside your page. If you set `--quest-text` on `.board` instead, only the board and its contents could use it.
 [Where to set a variable](#where-to-set-a-variable) compares the places you can set one.
 
-Another app has a root element of its own, so it can't use your app's variables. [The next
-lesson](10-make-and-use-themes-with-global-variables.md) shows variables that every app can use.
+Another app has a root element of its own, so it can't use your app's variables. [Make and use themes, with global
+variables that work in every stylesheet](10-make-and-use-themes-with-global-variables.md) shows variables that every app
+can use.
 
 ---
 
@@ -146,14 +150,13 @@ work](#when-a-variable-doesnt-work).
 
 ## What you need
 
-- **The finished quest board from [the last
-  lesson](08-style-one-element-and-its-contents-with-scoped-styles.md),** open in the game. If yours is different, copy
-  [its finished files](08-style-one-element-and-its-contents-with-scoped-styles.md#the-finished-files), then restart
-  the game. If you've already
-  accepted a quest, close the board's window and open it again to start over.
-- **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. When a step asks you to guess, wait
-  until you've guessed before you save. Save all your other changes straight away.
-- **`QuestBoard.java`,** in `src/main/java/com/example/mymod/`. You'll only change it in step 9.
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use inheritance, which
+  [Use inheritance to pass styles from a container to its contents](05-pass-styles-down-with-inheritance.md) explains in
+  full.
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. When a step asks you to guess,
+  wait until you've guessed before you save. Save all your other changes straight away.
+- **`QuestPage.java`,** in `src/main/java/com/example/wolfquest/`. You'll only change it in step 9.
 
 ---
 
@@ -164,7 +167,8 @@ with one line.
 
 ### 1. Name the cream
 
-Let's keep the cream in one place. Add this rule at the **very top** of `quests.css`, above `.board`:
+Let's keep the cream in one place. Add this rule near the **very top** of `quest.css`, below the first comment and
+above `.board`:
 
 ```css
 :root {
@@ -176,73 +180,63 @@ Let's keep the cream in one place. Add this rule at the **very top** of `quests.
 it](#why-we-set-it-on-root). The rule could go anywhere in the file. At the top, it's easy to find when you want to
 change a colour.
 
-Now use the variable in place of all four `#f4e9d8`s. They're in the **first** `.panel` rule, which starts with
-`flex-direction`, and in `textfield:blank`, `.board :focus-visible` and `slider::part(thumb)`:
+Now use the variable in place of all three `#f4e9d8`s. They're in `.board`, `.accept:focus-visible` and `textfield`:
 
 ```css
-.panel {
-    flex-direction: row;
-    align-items: center;
+.board {
+    padding: 24px;
     gap: 12px;
-    padding: 10px;
-    background: #3d2e20;
+    background: #140f0a;
     color: var(--quest-text);
 }
 
-textfield:blank {
-    color: var(--quest-text);
-}
-
-.board :focus-visible {
+.accept:focus-visible {
     outline: 2px solid var(--quest-text);
     outline-offset: 2px;
 }
 
-slider::part(thumb) {
-    border-color: var(--quest-text);
-    background: #d9a93f;
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 8px;
+    background: #1b140e;
+    color: var(--quest-text);
 }
 ```
 
-In the `.board :focus-visible` rule, the variable is **only part of the value**. `var(--quest-text)` is replaced by the
+In the `.accept:focus-visible` rule, the variable is **only part of the value**. `var(--quest-text)` is replaced by the
 cream, so CrystalGUI uses `2px solid #f4e9d8`. Save the file.
 
 **You should see:** nothing changes. That's right, because the colours are the same. Only where they come from has
 changed.
 
-**If you don't:** if *10* and the *emeralds* beside it turn gold, check the name. It has to be **exactly** the same
-where you set the variable and where you use it. If it isn't, the panel has no colour of its own, so it inherits gold
-from the board.
+**If you don't:** if the details in the panels change colour, check the name. It has to be **exactly** the same where
+you set the variable and where you use it.
 
-Now see what one line can do. In the `:root` rule, change `#f4e9d8` to `lightblue`, and save. In *Feed the wolves*, *10*
-and *emeralds* turn light blue. *Name your wolf* turns a darker blue, because CrystalGUI makes a hint half as bright.
-The border of the slider's handle is light blue too. Click an empty part of the board, then press **Tab**, and the
-outline is light blue as well. **Change it back to `#f4e9d8`,
-and save again.**
+Now see what one line can do. In the `:root` rule, change `#f4e9d8` to `lightblue`, and save. Both quests' details turn
+light blue, and so do the checkbox's words, because they inherit the board's colour. *Search quests* turns a darker
+blue, because CrystalGUI makes a hint half as bright. Click an empty part of the board, then press **Tab** until you
+reach an **Accept** button, and its outline is light blue as well. **Change it back to `#f4e9d8`, and save again.**
 
 ### 2. Name the gold
 
-Gold is in eight rules, so let's name it too. Add another line to the `:root` rule:
+The board's gold, `#ffd257`, is in four rules, so let's name it too. Add another line to the `:root` rule:
 
 ```css
 :root {
     --quest-text: #f4e9d8;
-    --quest-highlight: gold;
+    --quest-highlight: #ffd257;
 }
 ```
 
-Now use it in these eight rules. Only change the line that's shown for each one:
+Now use it in these four rules. Only change the line that's shown for each one:
 
 | In this rule | Change this | To this |
 |---|---|---|
-| `.board` | `color: gold;` | `color: var(--quest-highlight);` |
-| `.panel.new` | `border: 2px solid gold;` | `border: 2px solid var(--quest-highlight);` |
-| `.panel.new > .reward` | `color: gold;` | `color: var(--quest-highlight);` |
-| `.panel .title` | `color: gold;` | `color: var(--quest-highlight);` |
-| `.progress` | `background: gold;` | `background: var(--quest-highlight);` |
-| `textfield` | `color: gold;` | `color: var(--quest-highlight);` |
-| `textfield:focus` | `border-color: gold;` | `border-color: var(--quest-highlight);` |
-| `slider::part(fill)` | `background: gold;` | `background: var(--quest-highlight);` |
+| `#heading` | `color: #ffd257;` | `color: var(--quest-highlight);` |
+| `.title` | `color: #ffd257;` | `color: var(--quest-highlight);` |
+| `.count` | `color: #ffd257;` | `color: var(--quest-highlight);` |
+| `.progress` | `background: #ffd257;` | `background: var(--quest-highlight);` |
 
 Save the file. The board looks exactly the same, as it did in step 1.
 
@@ -250,57 +244,47 @@ Why is it called `--quest-highlight`, and not `--gold`? Imagine that you change 
 which would be confusing. **Name a variable for its job, not its value.** Then the name is still right, whatever you
 change the value to.
 
-Let's check that it works. In the `:root` rule, change `gold` to `tomato`, which is a bright red. **Will only eight
-pieces of your board turn red, or more?** Decide before you save.
+Let's check that it works. In the `:root` rule, change `#ffd257` to `tomato`, which is a bright red, and save.
 
-**You should see:** much more than eight. These all turn red:
+**You should see:** *Wolf quests*, both titles and *0 of 2* turn red. If you've accepted a quest, so does the filled
+part of the progress bar. The **Accept** buttons and the gold frames and borders don't change, because they use other
+golds, such as `#d9a93f` and `#c9a15a`.
 
-- *Wolf quests*, *Come back tomorrow.* and *Hide accepted quests*
-- both titles
-- the border and reward in *Find the lost wolf*
-- the line around the progress bar, and its filled part if you've accepted a quest
-- anything you type in the text box, and its border while you're using it
-- the line to the left of the slider's handle
-
-The **Accept** buttons and the slider's handle are still gold, because they use a different gold, `#d9a93f`.
-
-**If you don't:** if part of the board is still gold, find its rule in the table, and check that it uses
+**If you don't:** if one of them is still gold, find its rule in the table, and check that it uses
 `var(--quest-highlight)`.
 
-Some of those elements don't use the variable themselves. For example, the board's `color` uses it, and *Wolf quests*
-inherits that colour from the board. **Variables and inheritance work together, so one line can change almost
-everything.** Change `tomato` back to `gold`, and save again.
+Four rules now share one colour, so you can change them all with one line. Change `tomato` back to `#ffd257`, and save
+again.
 
 ### 3. Name a size
 
-A variable can hold any value you could write in CSS, not only a colour. Your board leaves a `12px` gap between its
-rows, between the elements in each panel, between the text box and the checkbox, and between the pack's text and its
-slider. Let's give that size a name too:
+A variable can hold any value you could write in CSS, not only a colour. The board leaves a `12px` gap between its
+rows, between its two panels, and between the emeralds, the words and the button in each bottom row. Let's give that
+size a name too:
 
 ```css
 :root {
     --quest-text: #f4e9d8;
-    --quest-highlight: gold;
+    --quest-highlight: #ffd257;
     --quest-space: 12px;
 }
 ```
 
-`gap: 12px;` is in four rules: `.board`, the first `.panel` rule, `.options` and `.pack`. **Change all four of those
-lines** to this:
+`gap: 12px;` is in three rules: `.board`, `#quests` and `.bottom`. **Change all three of those lines** to this:
 
 ```css
     gap: var(--quest-space);
 ```
 
-Save the file. Then change `12px` to `6px` in the `:root` rule, and save again.
+Save the file. Then change `12px` to `4px` in the `:root` rule, and save again.
 
-**You should see:** nothing changes the first time you save. With `6px`, the board's rows move closer together. So do
-the reward and the button in each panel, the text box and the checkbox, and the pack's text and slider. The two panels
-are still as far apart as before, because `#quests` has its own `gap` of `8px`.
+**You should see:** nothing changes the first time you save. With `4px`, the board's rows move closer together. So do
+the two panels, and the emeralds, the words and the button in each bottom row. The search box and the checkbox stay
+as far apart as before, because `.options` has its own `gap` of `16px`.
 
 **If you don't:** look for any `gap: 12px;` lines that you missed.
 
-Change `6px` back to `12px`, and save again. Your board's cream, its gold and its main gap are now all at the top of
+Change `4px` back to `12px`, and save again. The board's cream, its gold and its main gap are now all at the top of
 your stylesheet, where you can change each one with a single line.
 
 ---
@@ -310,36 +294,34 @@ your stylesheet, where you can change each one with a single line.
 So far, each variable has had the same value on the whole board. But a variable can have a **different** value in one
 part of it. That's when variables really save you work.
 
-### 4. Give new quests their own colour
+### 4. Light up the quest players point at
 
-*Find the lost wolf* is a new quest, but the rest of the board is gold too, so it doesn't stand out much. Sky blue would
-be easier to notice. Three different rules colour its border, title and reward, so you could write three new ones.
-**But they all use `--quest-highlight`, so you only need one line.** Make it the first line in the `.panel.new` rule,
-but don't save yet:
+When players point at a quest, nothing on its panel changes. Let's light up its title, so they can tell which quest
+they're looking at. The title's colour comes from `--quest-highlight`, so **you only need to change that variable, on
+the panel**. Add this rule, but don't save yet:
 
 ```css
-.panel.new {
-    --quest-highlight: skyblue;
-    border: 2px solid var(--quest-highlight);
-    border-left-width: 8px;
+.panel:hover {
+    --quest-highlight: #fff0a8;
 }
 ```
 
-This says ***"Find every element with the classes panel and new. For each one and everything inside it, make
-quest-highlight sky blue."*** The second line then uses sky blue for its border.
+This says ***"Find every element with the class panel, but only while the mouse is over it. For it and everything
+inside it, make quest-highlight pale gold."***
 
-`:root` still makes `--quest-highlight` gold. **Which of these will turn sky blue: *Wolf quests*, the *Feed the wolves*
-title, the *Find the lost wolf* title, and the *5* beside it?** Once you've chosen, save the file. Keep the mouse away
-from the panels.
+`:root` still makes `--quest-highlight` gold. **When you point at *Find the lost wolf*, which of these will turn pale
+gold: *Wolf quests*, the *Feed the wolves* title, the *Find the lost wolf* title, or *0 of 2*?** Once you've chosen,
+save the file, and point at the details in *Find the lost wolf*.
 
-**You should see:** in *Find the lost wolf*, the border, the title, *5* and *emeralds* **all turn sky blue**. Everything
-else stays gold, including *Wolf quests* and *Feed the wolves*.
+**You should see:** the *Find the lost wolf* title turns pale gold. Everything else stays gold, including *Wolf quests*
+and *Feed the wolves*. When you point at *Feed the wolves* instead, its title lights up.
 
-**If you don't:** check that the new line is in `.panel.new`, not in `text.new`. Then check the spelling of the name,
-with both hyphens at the start.
+**If you don't:** check that there's no space in `.panel:hover`, and the spelling of the name, with both hyphens at the
+start.
 
 Everything in that panel now has two places it could get `--quest-highlight` from: the root element, where it's gold,
-and the panel, where it's sky blue. **It uses the value from the closest one.** That's how inherited colours work too.
+and the panel, where it's pale gold while you point at it. **It uses the value from the closest one.** That's how
+inherited colours work too.
 
 It's as if each room can have its own pot with the same label:
 
@@ -351,102 +333,95 @@ The kitchen's doors are blue, including the doors on its cupboards. All the othe
 the closest pot with that label.**
 
 **Points don't matter between different elements.** Suppose you add `#quests { --quest-highlight: tomato; }`, which has
-100 points. The *Feed the wolves* title would turn red, because `#quests` is closer to it than the root element is. But
-*Find the lost wolf* would **stay sky blue**. Its own panel is closer still, even though `.panel.new` only has 20
+100 points. Both titles would turn red, because `#quests` is closer to them than the root element is. But the title
+you point at would **still turn pale gold**. Its own panel is closer still, even though `.panel:hover` only has 20
 points.
-
-While the mouse is over a panel, its title is still pale gold. The `.panel:hover .title` rule sets that colour without
-using the variable.
 
 ### 5. Let an accepted quest change it
 
-When you accept a quest, its panel and border turn green. But the title in *Feed the wolves* stays gold, and the title
-and reward in *Find the lost wolf* stay sky blue. Let's make them yellow-green, to match the border. In the
-`.panel.accepted` rule, add a first line and change `border-color`:
+When players accept a quest, its panel doesn't change. Let's turn an accepted quest's panel dark olive green, and its
+title yellow-green. Add this rule below `.panel:hover`:
 
 ```css
 .panel.accepted {
     --quest-highlight: yellowgreen;
     background: darkolivegreen;
-    border-color: var(--quest-highlight);
-    font-style: italic;
-    color: #d5e8b0;
 }
 ```
 
-Once *Find the lost wolf* is accepted, its panel has the classes `panel`, `new` **and** `accepted`. Then `.panel.new`
-says that `--quest-highlight` is sky blue, and `.panel.accepted` says it's yellow-green. **Which one wins?** This time,
-both rules set the variable on the **same element**. When you've decided, save the file. Accept both quests, then move
-the mouse away from the panels.
+While players point at an accepted quest, `.panel:hover` says that `--quest-highlight` is pale gold, and
+`.panel.accepted` says it's yellow-green. **Which one wins?** This time, both rules set the variable on the **same
+element**. When you've decided, save the file. Accept *Feed the wolves*, and keep pointing at its panel.
 
-**You should see:** both titles turn yellow-green, and so do both borders. *5* and *emeralds* turn yellow-green too.
-*10* and the *emeralds* beside it are pale green, because they inherit the panel's `color`.
+**You should see:** the panel turns dark olive green, and its title turns yellow-green, even while you point at it. The
+progress bar's filled part stays gold, because the bar isn't inside a panel.
 
-**If you don't:** if *Find the lost wolf* is still sky blue, check that `.panel.accepted` is **below** `.panel.new` in
-the file.
+**If you don't:** if the title is pale gold while you point at it, check that `.panel.accepted` is **below**
+`.panel:hover` in the file.
 
 **When rules set the same variable on the same element, the cascade chooses one, as it does for any property.** Both
 selectors have 20 points, and `.panel.accepted` is lower down, so it wins. Everything in the panel then inherits
 yellow-green.
 
-So finding a variable's value takes two steps, as it did for colours in [the inheritance
-lesson](05-pass-styles-down-with-inheritance.md#4-move-a-colour-to-a-container-and-see-the-closest-one-win). **First, the cascade chooses a value for
-each element that sets the variable. Then each element uses the closest one.**
+So finding a variable's value takes two steps, as it did for colours in [Use inheritance to pass styles from a
+container to its contents](05-pass-styles-down-with-inheritance.md#4-move-a-colour-to-a-container-and-see-the-closest-one-win).
+**First, the cascade chooses a value for each element that sets the variable. Then each element uses the closest one.**
 
 ### 6. Make one variable from another
 
-The titles, borders and rewards share `--quest-highlight`, so you can't change only the titles. Let's give the titles a
-variable of their own. To start with, it'll have the same value as `--quest-highlight`. **You can use `var(...)` when
-you set another variable.** Make this the first line in the first `.panel` rule:
+The titles share `--quest-highlight` with *Wolf quests*, *0 of 2* and the bar, so you can't give the titles a colour of
+their own. Let's give them a variable of their own. To start with, it'll have the same value as `--quest-highlight`.
+**You can use `var(...)` when you set another variable.** Make this the first line in the `.panel` rule:
 
 ```css
 .panel {
     --quest-title: var(--quest-highlight);
-    flex-direction: row;
-    align-items: center;
-    gap: var(--quest-space);
-    padding: 10px;
-    background: #3d2e20;
-    color: var(--quest-text);
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
 }
 ```
 
-Now use it in the `.panel .title` rule:
+Now use it in the `.title` rule:
 
 ```css
-.panel .title {
+.title {
     color: var(--quest-title);
+    font-size: 22px;
+    font-weight: bold;
 }
 ```
 
 Save the file. Then close the board's window and open it again, so neither quest has been accepted.
 
-**You should see:** the same colours as at the end of step 4. *Feed the wolves* is gold, and *Find the lost wolf* is sky
-blue.
+**You should see:** the same colours as at the end of step 4. Both titles are gold, and the one you point at turns pale
+gold.
 
-**If you don't:** check that you added the new line to the first `.panel` rule, and spelled `--quest-title` the same way
-in both rules.
+**If you don't:** check that you added the new line to the `.panel` rule, and spelled `--quest-title` the same way in
+both rules.
 
 But why is the new line in the `.panel` rule, when your other variables are in `:root`? Let's try it in `:root`. Move
-the whole `--quest-title` line out of the `.panel` rule, and make it the last line in the `:root` rule. The *Find the
-lost wolf* panel still makes `--quest-highlight` sky blue. **What colour will its title be now?** Make your guess, then
-save.
+the whole `--quest-title` line out of the `.panel` rule, and make it the last line in the `:root` rule. A panel you
+point at still makes `--quest-highlight` pale gold. **What colour will its title be now?** Make your guess, then save,
+and point at a panel.
 
-***Find the lost wolf* turns gold**, but its border and reward are still sky blue. CrystalGUI works out `var(...)` **on
-the element that the line is set on**. `:root` sets it on the root element, where `--quest-highlight` is gold, so
-`--quest-title` becomes gold there. Every element inside inherits **gold**, not the instruction to use
-`--quest-highlight`.
+**The title stays gold.** CrystalGUI works out `var(...)` **on the element that the line is set on**. `:root` sets it
+on the root element, where `--quest-highlight` is gold, so `--quest-title` becomes gold there. Every element inside
+inherits **gold**, not the instruction to use `--quest-highlight`.
 
 Think of the pots again. Suppose the main pot of **trim** has white paint in it, and you use it to fill a pot labelled
 **titles**. Then the kitchen gets its own pot of **trim**, with blue paint. That doesn't change the **titles** pot,
 which still has white paint in it.
 
-**Move the `--quest-title` line back to the top of the first `.panel` rule, and save again.** *Find the lost wolf* turns
-sky blue again. The `.panel` rule chooses every panel, so **each panel works out its own title colour**. When you make a
-variable from another one, set it on an element that has the value you want to use.
+**Move the `--quest-title` line back to the top of the `.panel` rule, and save again.** The title you point at turns
+pale gold again. The `.panel` rule chooses every panel, so **each panel works out its own title colour**. When you make
+a variable from another one, set it on an element that has the value you want to use.
 
-One variable now colours a panel's border and reward, and another colours its title. They match until you decide to
-change one of them.
+One variable now colours the heading, the count and the bar, and another colours the titles. They match until you
+decide to change one of them.
 
 **A colour variable can also be a mix of another one.** `color-mix()` mixes two colours, as you'd mix paint from two
 pots. For example, `--quest-title: color-mix(in srgb, var(--quest-highlight) 70%, white);` would make each title 70% of
@@ -461,10 +436,11 @@ You've used variables to share values between rules. They can also pass a value 
 
 ### 7. Use a variable that has no value
 
-In [the cascade lesson](04-fix-conflicting-rules-with-the-cascade.md#6-see-javas-width-win), Java set the progress
-bar's width. It was like a bookcase that the builder had fixed into the wall, so no normal rule could change it.
-**There's a better way. Java can say how much of the bar should be filled, and your CSS can decide how to show it.** The
-builder only fills a pot, and your list decides where to use it.
+The starter's Java sets the progress bar's width, as [Use the cascade to fix CSS rules that
+disagree](04-fix-conflicting-rules-with-the-cascade.md#6-see-javas-width-win) shows. It's like a bookcase that the
+builder has fixed into the wall, so no normal rule can change it. **There's a better way. Java can say how much of the
+bar should be filled, and your CSS can decide how to show it.** The builder only fills a pot, and your list decides
+where to use it.
 
 Let's start with the CSS. In the `.progress` rule, replace `0%` with a variable called `--quest-done`:
 
@@ -474,6 +450,7 @@ Let's start with the CSS. In the `.progress` rule, replace `0%` with a variable 
 .progress {
     width: var(--quest-done);
     height: 100%;
+    border-radius: 5px;
     background: var(--quest-highlight);
     transition: width 0.5s ease-out;
 }
@@ -490,10 +467,10 @@ board's window and open it again.
 Now look at the game's log. There's a message like this one:
 
 ```text
-mymod:quests:121 '.progress { width }' uses '--quest-done', which nothing sets
+wolfquest:quest:154 '.progress { width }' uses '--quest-done', which nothing sets
 ```
 
-`121` is the line where the rule starts, so yours may be a different number.
+`154` is the line where the rule starts, so yours may be a different number.
 
 **A line that uses a variable with no value still wins in the cascade, but it doesn't give the property a value.** So
 CrystalGUI does the same as when no rule sets the property. If the property is inherited, the element inherits a value.
@@ -509,6 +486,7 @@ variable doesn't have one.** It goes after the name, with a comma in between:
 .progress {
     width: var(--quest-done, 0%);
     height: 100%;
+    border-radius: 5px;
     background: var(--quest-highlight);
     transition: width 0.5s ease-out;
 }
@@ -522,31 +500,31 @@ white."*
 
 **If you don't:** check the comma after `--quest-done`, and make sure both the name and `0%` are inside the brackets.
 
-You've seen fallbacks before. When you read the built-in rules for buttons, they had values like
+You might have seen fallbacks before, in the built-in rules for buttons, which have values like
 `var(--button-bg, #9A9A9A)`. **If `--button-bg` has no value, buttons are grey instead of see-through.**
 
 ### 9. Let Java set the variable
 
-Now Java can give `--quest-done` a value. In `QuestBoard.java`, find this line in `questPanel(...)`:
+Now Java can give `--quest-done` a value. In `QuestPage.java`, find this line in `questPanel(...)`:
 
 ```java
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
 ```
 
 Replace it with this one:
 
 ```java
-            progress.setVariable("--quest-done", accepted * 50 + "%");
+            progress.setVariable("--quest-done", accepted * 100 / QUESTS + "%");
 ```
 
 `setVariable(...)` sets a CSS variable on an element, for that element and everything inside it. Here, the element is
 `progress`, the gold part of the bar.
 
 - **The first part is the variable's name.** It has to start with `--`, as it does in CSS.
-- **The second part is its value**, written as text, the same way as in CSS. `accepted * 50` is a number, and `+ "%"`
-  puts a percent sign after it. With one accepted quest, the value is `50%`.
+- **The second part is its value**, written as text, the same way as in CSS. `accepted * 100 / QUESTS` is a number,
+  and `+ "%"` puts a percent sign after it. With one accepted quest, the value is `50%`.
 
-Save the file and restart the game. Open **Quest board**, then press **Accept** on one of the quests.
+Save the file and restart the game. Open **Wolf quest**, then press **Accept** on one of the quests.
 
 **You should see:** the gold part grows smoothly until it fills half the bar. When you accept the other quest, it fills
 the whole bar. This looks the same as before, but now your CSS decides how to use the value.
@@ -558,7 +536,7 @@ the whole bar. This looks the same as before, but now your CSS decides how to us
 - **The bar jumps instead of growing smoothly:** check that the fallback is `0%`, with the percent sign.
 
 Now check that CSS is in charge. Keep the window open, with at least one quest accepted. In the cascade lesson, this
-rule couldn't change a width that was set in Java. Add it at the end of `quests.css` again, and save:
+rule couldn't change a width that was set in Java. Add it at the end of `quest.css`, and save:
 
 ```css
 .board .bar .progress {
@@ -587,18 +565,18 @@ set a variable decides which elements can use it:**
 | in Java | `panel.setVariable("--quest-highlight", "gold");` | the panel and everything inside it |
 
 - **Don't set a variable on `*`.** `*` sets it on every element it chooses, so those elements don't inherit it. If
-  `* { --quest-highlight: tomato; }` were on your board, *5* would turn red, even though its panel makes the variable
-  sky blue.
+  `* { --quest-highlight: tomato; }` were on your board, the title of the quest you point at would turn red, even though
+  its panel makes the variable pale gold.
 - **In a [scoped stylesheet](08-style-one-element-and-its-contents-with-scoped-styles.md), `:root` doesn't work,**
   because the root element isn't in the scope. Set the variable on the scope itself, such as `.tip`.
 
 ### Share variables between stylesheets
 
 If you set a variable on `:root`, **all of your app's stylesheets can use it**. For example, you could keep your
-variables in `shared.css`, and use them in `quests.css`. You don't need to change your board:
+variables in `shared.css`, and use them in `quest.css`. You don't need to change your board:
 
 ```java
-            .sheet("mymod:shared", "mymod:quests")        // shared.css sets them, and quests.css uses them
+            .sheet("wolfquest:shared", "wolfquest:quest")        // shared.css sets them, and quest.css uses them
 ```
 
 It also works if the stylesheet that sets them comes last. If **both** files set the same variable on `:root`, they
@@ -689,8 +667,9 @@ When an element uses a variable, CrystalGUI looks for its value in this order, a
    closest value wins, as in step 4. A part looks at the element it belongs to.
 3. **In the fallback**, if there is one.
 
-If there's no value at all, the property isn't set, as in step 7. The player's theme can set variables too, and the
-[next lesson](10-make-and-use-themes-with-global-variables.md) shows where it fits in.
+If there's no value at all, the property isn't set, as in step 7. The player's theme can set variables too, and
+[Make and use themes, with global variables that work in every
+stylesheet](10-make-and-use-themes-with-global-variables.md) shows where it fits in.
 
 ---
 
@@ -720,7 +699,7 @@ String highlight = panel.variable("--quest-highlight");           // what it is 
 ## When a variable doesn't work
 
 Find what you see, then check what might be causing it. Each message starts with the stylesheet and the line where the
-rule starts, such as `mymod:quests:121`:
+rule starts, such as `wolfquest:quest:154`:
 
 | What you see | What to check |
 |---|---|
@@ -737,17 +716,16 @@ rule starts, such as `mymod:quests:121`:
 
 ## Try it yourself
 
-1. Three rules use the same dark brown, `#5c4526`, for a border. Put it in a variable called `--quest-edge`, set it with
-   your other variables, and use it in all three rules. Then change it to `goldenrod`. **Which borders will change?**
-   Make your guess before you save.
-2. Suppose you add this rule at the end of `quests.css`. **Which of these will turn plum, a light purple: what you type
-   in the text box, the text box's border while you're using it, and *Hide accepted quests*? Why doesn't the other one
-   change?** Make your guesses, then add the rule. After you've checked, make the last one plum too, with one more line
-   in the same rule:
+1. Four rules use the same dark brown, `#5c4526`, for a border: `.bottom`, `textfield`, `.status` and `.bar`. Put it in
+   a variable called `--quest-edge`, set it with your other variables, and use it in all four rules. Then change it to
+   `goldenrod`. **Which borders will change?** Make your guess before you save.
+2. Suppose you add this rule at the end of `quest.css`. **Which of these will turn plum, a light purple: what you type
+   in the search box, its hint, and *Hide accepted quests*? Why doesn't the other one change?** Make your guesses, then
+   add the rule. After you've checked, make the last one plum too, with one more line in the same rule:
 
 ```css
 .options {
-    --quest-highlight: plum;
+    --quest-text: plum;
 }
 ```
 
@@ -768,47 +746,29 @@ rule starts, such as `mymod:quests:121`:
 ```css
 :root {
     --quest-text: #f4e9d8;
-    --quest-highlight: gold;
+    --quest-highlight: #ffd257;
     --quest-space: 12px;
     --quest-edge: #5c4526;
 }
 ```
 
-Then use it in the **second** `.panel` rule, in the first line of the `textfield` rule, and in
-`checkbox::part(mark)`:
+Then, in each of the four rules, change the `border` line's `#5c4526` to `var(--quest-edge)`. In `.bottom`, `.status`
+and `.bar`, that line is `border: 1px solid var(--quest-edge);`, and it's the same in `textfield`.
 
-```css
-.panel {
-    border: 2px solid var(--quest-edge);
-}
+With `goldenrod`, the borders of both bottom rows, the search box, the status strip and the progress bar turn a deep
+yellow. The panels keep their own gold border, because `.panel` uses `#c9a15a`, not `#5c4526`.
 
-textfield {
-    border: 1px solid var(--quest-edge);
-    background: #1b140e;
-    color: var(--quest-highlight);
-}
+**2.** What you type and the hint both turn plum. The `textfield` rule uses `var(--quest-text)`, and the search box is
+inside `options`, where it's now plum. The hint is a darker plum, because a hint is half as bright.
 
-checkbox::part(mark) {
-    border: 2px solid var(--quest-edge);
-    background: #1b140e;
-}
-```
-
-With `goldenrod`, the borders of *Feed the wolves*, the text box and the checkbox's square turn a deep yellow. The
-square's border is pale gold while you point at the checkbox, because `checkbox:hover::part(mark)` has more points.
-*Find the lost wolf* keeps its sky blue border, because `.panel.new` has more points than `.panel`.
-
-**2.** What you type and the text box's border both turn plum. The `textfield` and `textfield:focus` rules use
-`var(--quest-highlight)`, and the text box is inside `options`, where it's now plum.
-
-***Hide accepted quests* stays gold, because it doesn't use the variable.** It inherits its colour from the board. The
-board's `color` uses the variable, but the board isn't inside `options`. So its colour is worked out as gold there, and
-the checkbox inherits gold. To change it, make `options` use the variable for its own `color`:
+***Hide accepted quests* stays cream, because it doesn't use the variable.** It inherits its colour from the board. The
+board's `color` uses the variable, but the board isn't inside `options`. So its colour is worked out as cream there,
+and the checkbox inherits cream. To change it, make `options` use the variable for its own `color`:
 
 ```css
 .options {
-    --quest-highlight: plum;
-    color: var(--quest-highlight);
+    --quest-text: plum;
+    color: var(--quest-text);
 }
 ```
 
@@ -817,16 +777,12 @@ Now `options` works out its own colour, which is plum, and the checkbox inherits
 **3.** It's **bright red**. `--quest-title` is only set on the panels, and the heading isn't inside one. So it has no
 value there, and the heading uses the fallback.
 
-**You should see:** for part 1, deep yellow borders around *Feed the wolves*, the text box and the checkbox's square.
-For part 2, type a name in the text box to see plum text and a plum border. Once you've added `color`, *Hide accepted
-quests* is plum too, if it isn't ticked and you aren't pointing at it. For part 3, *Wolf quests* is bright red.
+**You should see:** for part 1, deep yellow borders around both bottom rows, the search box, the status strip and the
+progress bar. For part 2, type in the search box to see plum text. Once you've added `color`, *Hide accepted quests* is
+plum too. For part 3, *Wolf quests* is bright red.
 
-**If you don't:** for part 1, check that you changed the second `.panel` rule, the one with only a `border`. For part 2,
-check the dot in `.options`. If you ticked the checkbox, untick it. For part 3, check the `#`, and the comma before
-`tomato`.
-
-Before you start the next lesson, delete the rules from parts 2 and 3. Then undo part 1: delete the `--quest-edge` line,
-and change all three borders back to `#5c4526`. Your board will then match the finished files below.
+**If you don't:** for part 1, check that each of the four `border` lines uses `var(--quest-edge)`. For part 2, check
+the dot in `.options`. For part 3, check the `#`, and the comma before `tomato`.
 
 </details>
 
@@ -834,417 +790,322 @@ and change all three borders back to `#5c4526`. Your board will then match the f
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson changed `quests.css` and
-`QuestBoard.java`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. They're the [starter quest
+board](00-get-the-starter-quest-board.md) with this lesson's changes: `quest.css` and `QuestPage.java` have changed.
+The other files are the same as the starter's. The answers to *Try it yourself* aren't in them.
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
 
 ```css
+/* The quest board's styles */
+
 :root {
     --quest-text: #f4e9d8;
-    --quest-highlight: gold;
+    --quest-highlight: #ffd257;
     --quest-space: 12px;
 }
 
 .board {
     padding: 24px;
     gap: var(--quest-space);
-    background: #2b2118;
+    background: #140f0a;
+    color: var(--quest-text);
+}
+
+#heading {
     color: var(--quest-highlight);
-    text-shadow: 1px 1px 0px black;
+    font-size: 32px;
+    font-weight: bold;
 }
 
 #quests {
-    gap: 8px;
+    flex-direction: row;
+    gap: var(--quest-space);
+}
+
+.title {
+    color: var(--quest-title);
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .panel {
     --quest-title: var(--quest-highlight);
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
     flex-direction: row;
     align-items: center;
     gap: var(--quest-space);
     padding: 10px;
-    background: #3d2e20;
-    color: var(--quest-text);
-}
-
-.title {
-    flex-grow: 1;
-}
-
-.reward {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-.title {
-    font-weight: bold;
-}
-
-#heading {
-    font-size: 32px;
-}
-
-.panel.new {
-    --quest-highlight: skyblue;
-    border: 2px solid var(--quest-highlight);
-    border-left-width: 8px;
-}
-
-text.new {
-    background: darkgreen;
-}
-
-.panel > text {
-    text-decoration-line: underline;
-}
-
-.reward * {
-    font-size: 16px;
-}
-
-.panel.new > .reward {
-    color: var(--quest-highlight);
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
-}
-
-.panel:hover {
-    background: #4a3827;
-}
-
-.panel.accepted {
-    --quest-highlight: yellowgreen;
-    background: darkolivegreen;
-    border-color: var(--quest-highlight);
-    font-style: italic;
-    color: #d5e8b0;
-}
-
-button {
-    padding-left: 16px;
-    padding-right: 16px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-style: normal;
-}
-
-button:hover {
-    background: #f0c865;
-}
-
-button:active {
-    background: #b8862b;
-}
-
-button:disabled {
-    background: #4a3d2a;
-    color: #b8a88f;
-}
-
-.panel .title {
-    color: var(--quest-title);
-}
-
-.panel {
-    border: 2px solid #5c4526;
-}
-
-.bar {
-    height: 10px;
-    border: 1px solid currentcolor;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
     background: #1b140e;
 }
 
-.progress {
-    width: var(--quest-done, 0%);
-    height: 100%;
-    background: var(--quest-highlight);
-    transition: width 0.5s ease-out;
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
 }
 
-.panel:hover .title {
-    color: #fff0a8;
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid var(--quest-text);
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
 }
 
 .options {
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
-    padding: 6px;
+    gap: 16px;
 }
 
-.name {
+.search {
     flex-grow: 1;
 }
 
 textfield {
+    padding: 6px;
     border: 1px solid #5c4526;
+    border-radius: 8px;
     background: #1b140e;
-    color: var(--quest-highlight);
-}
-
-textfield:blank {
     color: var(--quest-text);
 }
 
-textfield:focus {
-    border-color: var(--quest-highlight);
-}
-
-textfield:invalid {
-    border-color: tomato;
-    color: tomato;
-}
-
-checkbox:checked {
-    color: lightgreen;
-}
-
-checkbox:hover {
-    color: #fff0a8;
-}
-
-checkbox:checked:hover {
-    color: #d0ffd0;
-}
-
-.board:has(checkbox:checked) .panel.accepted {
-    display: none;
-}
-
-.board :focus-visible {
-    outline: 2px solid var(--quest-text);
-    outline-offset: 2px;
-}
-
-.options:focus-within {
-    background: #3d2e20;
-}
-
-checkbox::part(mark) {
-    border: 2px solid #5c4526;
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
     background: #1b140e;
 }
 
-checkbox:hover::part(mark) {
-    border-color: #fff0a8;
+.status-row {
+    flex-direction: row;
+    align-items: center;
 }
 
-checkbox:checked::part(mark) {
-    border-color: yellowgreen;
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: var(--quest-highlight);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: var(--quest-done, 0%);
+    height: 100%;
+    border-radius: 5px;
+    background: var(--quest-highlight);
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.panel:hover {
+    --quest-highlight: #fff0a8;
+}
+
+.panel.accepted {
+    --quest-highlight: yellowgreen;
     background: darkolivegreen;
 }
-
-.pack {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--quest-space);
-    padding: 0 6px;
-}
-
-.pack text {
-    flex-grow: 1;
-}
-
-slider {
-    width: 220px;
-    height: 26px;
-}
-
-slider::part(fill) {
-    background: var(--quest-highlight);
-}
-
-slider::part(spacer) {
-    background: #1b140e;
-}
-
-slider::part(thumb) {
-    border-color: var(--quest-text);
-    background: #d9a93f;
-}
-
-slider:hover::part(thumb) {
-    background: #f0c865;
-}
-
-slider:active::part(thumb) {
-    background: #b8862b;
-}
-
-button:active::part(label) {
-    transform: translate(0, 2px);
-}
-
-.panel.new button::part(label) {
-    border-bottom: 2px solid currentcolor;
-}
 ```
 
 </details>
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/tip.css</code></summary>
-
-```css
-.tip {
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    background: midnightblue;
-}
-
-.title {
-    color: skyblue;
-    font-size: 16px;
-}
-
-text {
-    color: white;
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
-import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
-public final class QuestBoard extends UIElement {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+public final class QuestPage extends UIElement {
+
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
-    public QuestBoard() {
+    public QuestPage() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
 
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
 
         progress.addClass("progress");
-
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        TextField name = new TextField();
-        name.addClass("name");
-        name.setPlaceholder("Name your wolf");
-        name.setPlaceholderShownUnfocused(true);
-        name.setPattern("[A-Za-z ]*");
-        name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
 
-        Checkbox hide = new Checkbox("Hide accepted quests");
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
 
-        UIElement options = new UIElement();
-        options.addClass("options");
-        options.append(name, hide);
-
-        UIText packSize = new UIText("Wolves in your pack: 1");
-
-        Slider wolves = new Slider();
-        wolves.setRange(1, 10);
-        wolves.setStep(1);
-        wolves.attachListener(count -> packSize.setText("Wolves in your pack: " + Math.round(count)));
-
-        UIElement pack = new UIElement();
-        pack.addClass("pack");
-        pack.append(packSize, wolves);
-
-        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
+        append(heading, options, quests, status, note);
     }
 
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private UIElement questPanel(String quest, UIText amount) {
+    // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
+    private UIElement questPanel(String quest, String task, int emeralds) {
         UIText title = new UIText(quest);
         title.addClass("title");
 
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
+        UIText details = new UIText(task);
+        details.addClass("details");
 
-        UIElement panel = new QuestPanel();
+        ItemView item = new ItemView(CgItemStack.of("minecraft:emerald", emeralds));
+        item.addClass("item");
+
+        UIText rewardLabel = new UIText("Reward");
+        rewardLabel.addClass("reward-label");
+
+        UIText itemName = new UIText("Emeralds");
+        itemName.addClass("item-name");
+
+        UIElement words = new UIElement();
+        words.addClass("words");
+        words.append(rewardLabel, itemName);
+
         Button accept = new Button("Accept");
+        accept.addClass("accept");        // a class, because each panel has its own button
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(item, words, accept);
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, details, bottom);
+
         accept.onPressed.connect(() -> {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.setVariable("--quest-done", accepted * 50 + "%");
+            count.setText(accepted + " of " + QUESTS);
+            progress.setVariable("--quest-done", accepted * 100 / QUESTS + "%");
+            showMatchingQuests();
         });
-        panel.append(title, reward, accept);
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
     }
-}
-```
 
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/Tip.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.style.StyleEngine;
-import com.crystalgui.style.sheet.StyleSheet;
-import com.crystalgui.style.sheet.StyleSheetRegistry;
-import com.crystalgui.ui.dom.ShadowRoot;
-import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.text.UIText;
-
-public final class Tip extends UIElement {
-
-    public Tip(String message) {
-        UIText title = new UIText("Tip");
-        title.addClass("title");
-
-        UIElement panel = new UIElement();
-        panel.addClass("tip");                              // the blue panel has this class now
-        panel.append(title, new UIText(message));
-
-        ShadowRoot shadow = attachShadow();
-        shadow.append(panel);                               // in the shadow tree
-
-        whileConnected(() -> {
-            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
-            StyleEngine styles = document().styles();
-            styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
-            return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
-        });
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -1252,42 +1113,24 @@ public final class Tip extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuest.java</code></summary>
 
 ```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("panel");
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
-
-```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class QuestBoardApp {
+public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
-            .title("Quest board")
-            .window(w -> w.size(560, 440))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(800, 480))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
 
-    private QuestBoardApp() {
+    private WolfQuest() {
     }
 }
 ```
@@ -1295,18 +1138,18 @@ public final class QuestBoardApp {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class QuestBoardPlugin implements CrystalGuiPlugin {
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(QuestBoardApp.APP);
+        add.application(WolfQuest.APP);
     }
 }
 ```
@@ -1317,7 +1160,7 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
-com.example.mymod.QuestBoardPlugin
+com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
@@ -1335,8 +1178,8 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-All of your board's main colours now come from its own variables. But look around it. The window's title bar still has
+The board's cream, its gold and its main gap now come from its own variables. But look around it. The window's title bar still has
 CrystalGUI's colours, and tooltips, menus and dialogs would too. Their colours come from variables as well, in the
 player's **theme**. Next, [Make and use themes, with global variables that work in every
 stylesheet](10-make-and-use-themes-with-global-variables.md) shows you how to make your own theme, so that they match
-your board.
+your board. Like every core page, it starts fresh from the starter quest board.
