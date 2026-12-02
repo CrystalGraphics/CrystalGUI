@@ -145,12 +145,13 @@ public final class UiThemeManager {
      *       none until it is.</li>
      *   <li>Their own values go over every theme, an element's own included. One for a variable no theme has yet is
      *       kept for one that will: VS Code's {@code workbench.colorCustomizations}.</li>
-     *   <li>Registers the built-in themes. Called from a document, it is built after this returns, on the services
+     *   <li>Registers the built-in themes, and those the plug-ins listed. Called from a document, it is built after this returns, on the services
      *       sequence; called from any other thread, before.</li>
      * </ul>
      */
     public void followPreferences() {
         ThemeRegistry.registerBuiltins();
+        ThemeRegistry.registerListed();
         synchronized (this) {
             if (following == null) {
                 following = Preferences.PUBLISHED.changes().subscribe(UiSequence.services(), () -> publish(false));

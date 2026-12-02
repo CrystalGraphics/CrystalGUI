@@ -94,7 +94,7 @@ com.crystalgui.desktop         CrystalOS: Desktop (found with Desktop.of(documen
                                window and never builds a frame)
 
 com.crystalgui (root)          CrystalGuiPlugin (the one class a jar lists what it adds in: applications, element
-                               tags, languages, surface and workbench extensions), CrystalGuiPlugins (every plug-in,
+                               tags, themes, languages, surface and workbench extensions), CrystalGuiPlugins (every plug-in,
                                run once at common pre-init; each registry reads its own slice)
 
 com.crystalgui.application     The application runtime, apart from where it is shown; names no desktop type

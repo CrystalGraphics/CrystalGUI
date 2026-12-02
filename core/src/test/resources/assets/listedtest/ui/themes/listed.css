@@ -1,0 +1,9 @@
+/* @theme  Listed
+ * @id     listedtest:listed
+ * @kind   dark
+ * @extends crystalgui:crystal-dark
+ */
+
+theme {
+    --fg: #123456;
+}

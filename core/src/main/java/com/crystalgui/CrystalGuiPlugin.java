@@ -9,14 +9,15 @@ import com.crystalgui.widget.surface.extension.SurfaceExtension;
 import com.crystalgui.workbench.extension.WorkbenchExtension;
 
 /**
- * The one class a jar lists what it adds to CrystalGUI in: its applications, its element tags, its languages and its
- * surface and workbench extensions. Found on a client and on a dedicated server alike.
+ * The one class a jar lists what it adds to CrystalGUI in: its applications, its element tags, its themes, its
+ * languages and its surface and workbench extensions. Found on a client and on a dedicated server alike.
  *
  * <pre>{@code
  * public final class MyModUi implements CrystalGuiPlugin {
  *     @Override public void register(Registrar add) {
  *         add.application(PetApp.APP);
  *         add.elements(MyWidgets::new);            // a NodeKinds group: your tags
+ *         add.theme("mymod:midnight");             // assets/mymod/ui/themes/midnight.css
  *         add.workbenchExtension(PetPanel::new);
  *     }
  * }
@@ -62,6 +63,34 @@ public interface CrystalGuiPlugin {
 
         /** Element tags: a group that registers its kinds with {@code UIElementRegistry} when first asked. */
         Registrar elements(Supplier<? extends NodeKinds> group);
+
+        /**
+         * A theme, from {@code assets/{namespace}/ui/themes/{path}.css}. It's read on the client, before the first
+         * document's first frame, and never on a dedicated server.
+         *
+         * <pre>{@code
+         * add.theme("mymod:wolf-den").theme("mymod:winter-den");
+         * ApplicationKind.define("mymod:quest_board").theme("mymod:wolf-den");   // the @id its file declares
+         * }</pre>
+         *
+         * <ul>
+         *   <li>Names the file, not the theme: an application or element names the file's {@code @id}, so keep the two
+         *       the same.</li>
+         *   <li>A file that is missing or doesn't parse is refused, and the log says why. The rest still register.</li>
+         *   <li>A theme made while the game runs, such as one a player writes, goes through
+         *       {@code ThemeRegistry.registerTheme} instead.</li>
+         * </ul>
+         */
+        Registrar theme(String namespacedPath);
+
+        /**
+         * An editor colour scheme, from {@code assets/{namespace}/ui/schemes/{path}.css}, read as {@link #theme} is.
+         *
+         * <pre>{@code
+         * add.scheme("mymod:midnight");
+         * }</pre>
+         */
+        Registrar scheme(String namespacedPath);
 
         /** Languages: a group that switches its grammars and engines on when a file is first classified. */
         Registrar languages(Supplier<? extends LanguageKinds> group);

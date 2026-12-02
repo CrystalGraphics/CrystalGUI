@@ -1,0 +1,8 @@
+/* @scheme Listed
+ * @id     listedtest:listed-scheme
+ * @kind   dark
+ */
+
+theme {
+    --editor-bg: #123456;
+}

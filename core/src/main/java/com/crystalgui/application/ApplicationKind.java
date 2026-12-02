@@ -813,7 +813,7 @@ public final class ApplicationKind {
          * else changes. Without one, it is in the player's theme.
          *
          * <pre>{@code
-         * ThemeRegistry.registerTheme("mymod:midnight");      // at client start: assets/mymod/ui/themes/midnight.css
+         * add.theme("mymod:midnight");                        // in your CrystalGuiPlugin: assets/mymod/ui/themes/midnight.css
          * ApplicationKind.define("mymod:quests").theme("mymod:midnight").launch(QuestApp::new).build();
          *
          * app.setTheme("crystalgui:crystal-light");           // its AppContext, while it runs

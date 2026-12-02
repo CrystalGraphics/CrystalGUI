@@ -16,7 +16,9 @@ com/crystalgui/CrystalGuiPlugin$Registrar
   method public,abstract elements (Ljava/util/function/Supplier;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
   method public,abstract languages (Ljava/util/function/Supplier;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
   method public,abstract primaryApplication (Lcom/crystalgui/application/ApplicationKind;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
+  method public,abstract scheme (Ljava/lang/String;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
   method public,abstract surfaceExtension (Ljava/util/function/Supplier;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
+  method public,abstract theme (Ljava/lang/String;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
   method public,abstract workbenchExtension (Ljava/util/function/Supplier;)Lcom/crystalgui/CrystalGuiPlugin$Registrar;
 com/crystalgui/CrystalGuiPlugins
   access public,final
@@ -28,8 +30,10 @@ com/crystalgui/CrystalGuiPlugins
   method public,static load ()V
   method public,static plugins ()Ljava/util/List;
   method public,static primary ()Lcom/crystalgui/application/ApplicationKind;
+  method public,static schemes ()Ljava/util/List;
   method public,static serveApplications ()V
   method public,static surfaceExtensions ()Ljava/util/List;
+  method public,static themes ()Ljava/util/List;
   method public,static workbenchExtensions ()Ljava/util/List;
 com/crystalgui/app/AppKinds
   access public,final
@@ -12096,6 +12100,7 @@ com/crystalgui/style/theme/ThemeRegistry
   field public,static,final CHANGES Lcom/crystalgui/core/async/Broadcast;
   method public,static get (Ljava/lang/String;)Lcom/crystalgui/style/theme/UiTheme;
   method public,static registerBuiltins ()V
+  method public,static registerListed ()V
   method public,static registerScheme (Ljava/lang/String;)Z
   method public,static registerSource (Ljava/lang/String;)Z
   method public,static registerTheme (Ljava/lang/String;)Z
