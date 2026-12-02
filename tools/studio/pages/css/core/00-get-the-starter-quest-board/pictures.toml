@@ -1,0 +1,27 @@
+# The pictures in docs/css/core/00-get-the-starter-quest-board.md.
+#   python tools/studio/studio.py take css/core/00-get-the-starter-quest-board
+#
+# The board is examples/wolfquestboard, which has exactly the starter's files (examples/css/core/starter).
+
+page = "docs/css/core/00-get-the-starter-quest-board.md"
+images = "docs/css/img/core/00-get-the-starter-quest-board"
+examples = ["wolfquestboard"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+section = ""
+window = [280, 160, 800, 440]
+# The board needs an 800 by 440 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[guide]
+whole = "The whole example"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+example = "wolfquestboard"
+
+[[picture]]
+name = "starter-board"

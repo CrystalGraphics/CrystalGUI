@@ -1,0 +1,195 @@
+# The pictures in docs/css/core/02-choose-elements-with-selectors.md, in the order the page teaches them.
+#   python tools/studio/studio.py take css/core/02-choose-elements-with-selectors
+#
+# The page starts from the starter board (examples/css/core/starter). `step = 4` is the starter's stylesheet with the
+# page's steps up to step 4 put in. The game runs examples/wolfquestselectors, which has the page's finished files.
+# The test rule's red lines are a panel's own `on`, so they never become part of a step's stylesheet.
+
+page = "docs/css/core/02-choose-elements-with-selectors.md"
+images = "docs/css/img/core/02-choose-elements-with-selectors"
+examples = ["wolfquestselectors"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 160, 800, 440]
+# The board needs an 800 by 440 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Each test rule is deleted at the end of its step, and step 3 changes `.new` to `.panel.new`
+remove = { 1 = ["*"], 3 = [".new"], 10 = [".panel .new"], 11 = ["#quests > :first-child"], 12 = [".panel > :nth-child(2)"], 14 = [".panel text:not(.title)"], 16 = [".panel.new :is(.title, .item-name)"] }
+
+# ── At the top: the board with every rule the page adds, and Feed the wolves accepted ─────────────────────────────────
+
+[[picture]]
+name = "finished"
+step = 19
+do = [["click", ".panel .accept"], ["point", "#heading"]]
+
+# ── Set up the board: the map, drawn on the board ─────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "board-map"
+step = 0
+numbered = true
+outline = [
+    { element = ".board", text = "element .board", note = "the whole page", badge = [0, 0] },
+    { element = "#heading", text = "text #heading", note = "Wolf quests", badge = [1, 0.5] },
+    { element = "#quests", text = "element #quests", note = "holds both panels", badge = [0.5, 0], outset = 4 },
+    { element = ".panel", text = "element .panel", note = "Feed the wolves", badge = [0, 0] },
+    { element = ".panel.new", text = "element .panel .new", note = "Find the lost wolf", badge = [1, 0] },
+    { element = ".title", text = "text .title", note = "Feed the wolves", badge = [1, 0.5] },
+    { element = ".details", text = "text .details", note = "its details", badge = [1, 0.5] },
+    { element = ".bottom", text = "element .bottom", note = "the row along the bottom", badge = [0.5, 1] },
+    { element = ".item", text = "itemview .item", note = "10 emeralds", badge = [0, 0] },
+    { element = ".words", text = "element .words", note = "holds Reward and Emeralds", badge = [1, 0.5], outset = 3 },
+    { element = ".reward-label", text = "text .reward-label", note = "Reward", badge = [0.72, 0.5] },
+    { element = ".item-name", text = "text .item-name .new", note = "Emeralds", badge = [0.72, 0.5] },
+    { element = ".accept", text = "button .accept", note = "Accept", badge = [1, 0] },
+    { element = ".bar", text = "element .bar", note = "the progress bar", badge = [1, 0.5] },
+    { element = ".options", text = "element .options", note = "a row", badge = [0, 0], outset = 3 },
+    { element = ".name", text = "textfield .name", note = "Name your wolf", badge = [1, 0.5] },
+    { element = "checkbox", text = "checkbox", note = "Hide accepted quests", badge = [1, 0] },
+    { element = ".board > text:last-child", text = "text", note = "Come back tomorrow.", badge = [1, 0.5] },
+]
+
+# ── Step 1: the test rule, then six selectors, each on its own copy of the board ──────────────────────────────────────
+
+[[picture]]
+name = "test-every-element"
+step = 1
+panel = [{ on = "*", css = "outline: 2px solid red;" }]
+
+[[picture]]
+name = "test-basic-selectors"
+step = 1
+columns = 3
+panel = [
+    { on = "text", css = "outline: 2px solid red;" },
+    { on = "button", css = "outline: 2px solid red;" },
+    { on = ".panel", css = "outline: 2px solid red;" },
+    { on = ".title", css = "outline: 2px solid red;" },
+    { on = "#quests", css = "outline: 2px solid red;" },
+    { on = "#heading", css = "outline: 2px solid red;" },
+]
+
+# ── Steps 2 to 9: each step's real change. A small change also has the panel it's in, up close ───────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+
+[[picture]]
+name = "step-3"
+step = 3
+
+[[picture]]
+name = "step-4"
+step = 4
+
+[[picture]]
+name = "step-4-close"
+step = 4
+crop = ".panel"
+around = 12
+
+[[picture]]
+name = "step-5"
+step = 5
+
+[[picture]]
+name = "step-6"
+step = 6
+
+[[picture]]
+name = "step-7"
+step = 7
+
+[[picture]]
+name = "step-7-close"
+step = 7
+crop = ".panel"
+around = 12
+
+[[picture]]
+name = "step-8"
+step = 8
+
+[[picture]]
+name = "step-9"
+step = 9
+
+# ── Step 10: four similar selectors, each on its own copy of the board ───────────────────────────────────────────────
+
+[[picture]]
+name = "step-10"
+step = 10
+columns = 2
+panel = [
+    { on = ".panel .new", css = "outline: 2px solid red;" },
+    { on = ".panel.new", css = "outline: 2px solid red;" },
+    { on = ".panel > .new", css = "outline: 2px solid red;" },
+    { on = ".panel, .new", css = "outline: 2px solid red;" },
+]
+
+# ── Steps 11 to 16 ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-11"
+step = 11
+panel = [{ on = "#quests > :first-child", css = "outline: 2px solid red;" }]
+
+[[picture]]
+name = "step-13"
+step = 13
+
+[[picture]]
+name = "step-13-close"
+step = 13
+crop = ".board > text:last-child"
+# Enough room for the whole text box above it
+around = 72
+
+[[picture]]
+name = "step-14"
+step = 14
+columns = 3
+panel = [
+    { on = ".panel text:not(.title)", css = "outline: 2px solid red;" },
+    { on = ".panel:not(.new)", css = "outline: 2px solid red;" },
+    { on = ".panel text:not(.title, .item-name)", css = "outline: 2px solid red;" },
+]
+
+[[picture]]
+name = "step-15"
+step = 15
+
+[[picture]]
+name = "step-15-close"
+step = 15
+crop = ".panel"
+around = 12
+
+[[picture]]
+name = "step-16"
+step = 16
+panel = [{ on = ".panel.new :is(.title, .item-name)", css = "outline: 2px solid red;" }]
+
+# ── Step 19: before and after pressing Accept on Find the lost wolf ──────────────────────────────────────────────────
+
+[[picture]]
+name = "step-19-before"
+step = 19
+# Steps 16 to 19 add nothing that shows until a quest is accepted, so it's the board as step 15 left it
+may_match = true
+
+[[picture]]
+name = "step-19-after"
+step = 19
+do = [["click", ".panel.new .accept"], ["point", "#heading"]]
