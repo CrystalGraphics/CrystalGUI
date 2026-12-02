@@ -9,7 +9,7 @@ kind: task
 
 <!-- remake: python tools/studio/studio.py take css/core/00-get-the-starter-quest-board -->
 
-<img src="../img/core/00-get-the-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Below it are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under them are an empty progress bar, a text box that says Name your wolf, a checkbox that says Hide accepted quests, and Come back tomorrow." width="636">
+<img src="../img/core/00-get-the-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Under it, a text box that says Search quests, and a checkbox that says Hide accepted quests. Below them are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under the panels, a dark strip says Quests accepted, 0 of 2, above an empty bar. At the bottom, in small letters: New quests arrive every morning." width="636">
 
 The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the
 quest panel you made in [Introduction to CSS](../introduction/1-introduction-to-css.md), grown into a whole board. Every
@@ -70,9 +70,20 @@ import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 public final class QuestPage extends UIElement {
 
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
     public QuestPage() {
@@ -81,32 +92,45 @@ public final class QuestPage extends UIElement {
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIElement feedPanel = questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10);
-        UIElement findPanel = questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
+
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
 
         progress.addClass("progress");
-
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        TextField name = new TextField();
-        name.addClass("name");
-        name.setPlaceholder("Name your wolf");
-        name.setPlaceholderShownUnfocused(true);
-        name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
 
-        Checkbox hide = new Checkbox("Hide accepted quests");
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
 
-        UIElement options = new UIElement();
-        options.addClass("options");
-        options.append(name, hide);
-
-        append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+        append(heading, options, quests, status, note);
     }
 
     // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
@@ -145,9 +169,23 @@ public final class QuestPage extends UIElement {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
+    }
+
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -166,7 +204,7 @@ public final class WolfQuest {
 
     public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
             .title("Wolf quest")
-            .window(w -> w.size(800, 440))
+            .window(w -> w.size(800, 480))
             .sheet("wolfquest:quest")        // this connects your CSS file
             .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
@@ -279,28 +317,13 @@ public final class WolfQuest {
     background: #5a4430;
 }
 
-.bar {
-    height: 12px;
-    border: 1px solid #5c4526;
-    border-radius: 6px;
-    background: #1b140e;
-}
-
-.progress {
-    width: 0%;
-    height: 100%;
-    border-radius: 6px;
-    background: #ffd257;
-    transition: width 0.5s ease-out;
-}
-
 .options {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
 }
 
-.name {
+.search {
     flex-grow: 1;
 }
 
@@ -310,6 +333,51 @@ textfield {
     border-radius: 8px;
     background: #1b140e;
     color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
 }
 ```
 
@@ -345,11 +413,14 @@ com.example.wolfquest.WolfQuestPlugin
 
 Start the game, and open **Wolf quest** from CrystalGUI's launcher, the list where players choose an app to open.
 
-**You should see:** a dark brown window with *Wolf quests* in large gold letters at the top. Below it are two quest
-panels side by side, with gold borders and round corners. Each one has a gold title, its details in cream, and a darker row with ten
-or five emeralds, the words *Reward* and *Emeralds*, and a gold **Accept** button. Under the panels are the empty
-progress bar, the text box with *Name your wolf* in it, the checkbox, and *Come back tomorrow.* When you press
-**Accept**, the bar fills up by half.
+**You should see:** a dark brown window with *Wolf quests* in large gold letters at the top. Under it are a text box
+with *Search quests* in it, and the checkbox *Hide accepted quests*. Below them are two quest panels side by side, with
+gold borders and round corners. Each one has a gold title, its details in cream, and a darker row with ten or five
+emeralds, the words *Reward* and *Emeralds*, and a gold **Accept** button. Under the panels, a dark strip says *Quests
+accepted* and *0 of 2*, above an empty bar. *New quests arrive every morning.* is at the bottom, in small letters.
+
+When you press **Accept**, the strip says *1 of 2* and the bar fills up by half. Click the text box and type *lost*, and only
+*Find the lost wolf* stays, grown to fill the row.
 
 **If you don't:**
 
@@ -357,8 +428,8 @@ progress bar, the text box with *Name your wolf* in it, the checkbox, and *Come 
   project has the starter's, then restart the game.
 - **The Accept buttons are grey:** your `quest.css` still says `#accept`. Use the starter's `quest.css`, which says
   `.accept`.
-- **You can't see *Come back tomorrow.*:** make the window taller by dragging its bottom edge. CrystalGUI may have
-  remembered the Introduction's smaller window.
+- **You can't see *New quests arrive every morning.*:** make the window taller by dragging its bottom edge. CrystalGUI
+  may have remembered the Introduction's smaller window.
 
 ---
 
@@ -370,13 +441,18 @@ Your quest panel from the Introduction had one quest. The board has two, side by
 them:
 
 - **A heading**, *Wolf quests*, at the top.
+- **A row of options** under the heading:
+  - **a text box** with the hint *Search quests*. As you type, the board shows only the quests whose titles have your
+    words in them;
+  - **a checkbox**, *Hide accepted quests*. Tick it, and the quests you've accepted disappear.
 - **Two quest panels**, *Feed the wolves* and *Find the lost wolf*. Each one is your panel from the Introduction: a
   title, its details, then a row with the emeralds you get, the word *Reward* and an **Accept** button.
-- **A progress bar.** Each time you accept a quest, it fills up by half.
-- **A text box** with the hint *Name your wolf*. When you type a name, the heading changes, such as to *Luna's quests*.
-- **A checkbox**, *Hide accepted quests*. Ticking it doesn't do anything yet. [Use states to style elements when they're
-  hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) makes it hide your accepted quests.
-- ***Come back tomorrow.*** at the bottom.
+- **A status strip** under the quests. It says how many quests you've accepted, such as *1 of 2*, and has a progress
+  bar that fills up by half each time.
+- **A note**, *New quests arrive every morning.*, at the bottom.
+
+The search and the checkbox work in Java, so your CSS doesn't have to do anything for them. When the board hides a
+quest, the other panel grows to fill the row.
 
 Here's how the board's Java puts its elements inside each other. Each name in the tree is the element's class or id,
 which is how your CSS finds it:
@@ -384,6 +460,9 @@ which is how your CSS finds it:
 ```text
 .board                      the whole page
 ├─ #heading                 Wolf quests
+├─ .options                 the row of options
+│  ├─ .search               the text box
+│  └─ checkbox              Hide accepted quests
 ├─ #quests                  holds both quests
 │  ├─ .panel                Feed the wolves
 │  │  ├─ .title
@@ -395,13 +474,19 @@ which is how your CSS finds it:
 │  │     │  └─ .item-name       Emeralds
 │  │     └─ .accept         the Accept button
 │  └─ .panel                Find the lost wolf, with the same elements inside
-├─ .bar                     the progress bar's background
-│  └─ .progress             the part that fills up
-├─ .options                 a row
-│  ├─ .name                 the text box
-│  └─ checkbox              Hide accepted quests
-└─ text                     Come back tomorrow.
+├─ .status                  the status strip
+│  ├─ .status-row           a row
+│  │  ├─ .status-label      Quests accepted
+│  │  └─ .count             0 of 2
+│  └─ .bar                  the progress bar's background
+│     └─ .progress          the part that fills up
+└─ .note                    New quests arrive every morning.
 ```
+
+Here are the same elements on the board itself. Each number marks one element, and the list beside the board gives its
+type and class or id, then what it is. `.progress` has no number, because it has no width until you accept a quest:
+
+<img src="../img/core/00-get-the-starter-quest-board/board-map.webp" alt="The starter board with a coloured outline around each of its elements, numbered 1 to 22, and a list beside it: the board, the heading, the row of options with its text box and checkbox, the two quests' container, the Feed the wolves panel and everything inside it, the Find the lost wolf panel, the status strip with its row, Quests accepted, 0 of 2 and the progress bar, and the note at the bottom" width="880">
 
 ### What's changed since the Introduction
 
@@ -414,10 +499,11 @@ the differences you'll notice:
 | the button had the id `accept`, and the rules for it started with `#accept` | it has the class `accept`, and its rules start with `.accept` | an id names only one element. Each panel has its own button, so they share a class instead |
 | the panel was `400px` wide, in the middle of the window | the two panels are side by side, and share the board's width | `#quests` is a row, and each panel has `flex-grow: 1`, so they grow to fill it |
 | the title was `28px` | it's `22px`, and the heading is `32px` | the heading is now the biggest text |
-| the window was `480px` by `360px` | it's `800px` by `440px` | the board needs more room |
+| the window was `480px` by `360px` | it's `800px` by `480px` | the board needs more room |
 
-**Pressing Accept also does three things that CSS can use.** It gives the quest's panel the class `accepted`, makes
-the button **disabled** so players can't press it again, and fills the progress bar by half. The starter's CSS doesn't
+**Pressing Accept also changes the board in ways that CSS can use.** It gives the quest's panel the class `accepted`,
+and makes the button **disabled** so players can't press it again. It also changes the count, such as to *1 of 2*, and
+fills the progress bar by half. The starter's CSS doesn't
 use the class `accepted` yet. [Use selectors to choose which elements your CSS
 changes](02-choose-elements-with-selectors.md) shows how to style an accepted quest.
 
