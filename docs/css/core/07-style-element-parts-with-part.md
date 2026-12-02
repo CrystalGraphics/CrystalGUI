@@ -7,6 +7,8 @@ kind: lesson
 
 # Use ::part() to style the parts of an element, such as a slider's handle
 
+<!-- remake: python tools/studio/studio.py take css/core/07-style-element-parts-with-part -->
+
 Here's how you'd make the small quest panel from [Introduction to CSS](../introduction/01-introduction-to-css.md):
 
 ```java
@@ -48,7 +50,7 @@ checkbox's square, add a slider with a gold handle, and make the word on a butto
 Here's the board at the end of this lesson. The checkbox's square is dark brown, the slider is gold, and the mouse is
 over *Find the lost wolf*, so its *Accept* is underlined:
 
-<!-- picture: finished -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/finished.webp" alt="The board at the end of the lesson. The checkbox is ticked, the slider's line and handle are gold, and the mouse is over Find the lost wolf, so the word Accept in that panel is underlined" width="636">
 
 **Get ready to:**
 
@@ -108,7 +110,7 @@ the word *Accept* turns gold.**
 Here's the small quest panel with each rule. On the left, `text` turns *Feed the wolves* gold, but not *Accept*. On the
 right, `button::part(label)` turns *Accept* gold:
 
-<!-- picture: accept-gold -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/accept-gold.webp" alt="A small panel with Feed the wolves and an Accept button, twice. With text and gold, Feed the wolves is gold but Accept isn't. With button::part(label) and gold, Accept is gold but Feed the wolves isn't" width="880">
 
 **Why two colons?** One colon starts a state, such as `:hover`, which is about the element you've already chosen: is the
 mouse over it? Two colons tell CSS that you're choosing a **different element**, a piece of the one before them. CSS
@@ -157,7 +159,7 @@ and the words stay the same. Some other elements have parts too, but not all of 
 
 Here's a button, a checkbox and a slider, with each part outlined and its name beside it:
 
-<!-- picture: parts-map -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/parts-map.webp" alt="A button, a checkbox and a slider, with six numbered outlines: the button's label, the checkbox's mark and label, and the slider's fill, thumb and spacer" width="880">
 
 - **You don't choose a part's name.** It comes from the Java class that makes the part. In [step
   5](#5-find-the-names-of-its-parts), you'll find the names of a slider's parts yourself.
@@ -325,9 +327,10 @@ Here's a rule that tries to change them both:
 | `.quest::part(title) { color: gold; }` | doesn't change. `::part()` only chooses elements in a shadow tree | **turns gold** |
 | `.quest { color: gold; }` | **turns gold**, because it inherits the colour | **turns gold**, because it inherits the colour too |
 
-Here are the two quests with the first rule. The title in the light tree is gold, and the one in the shadow tree isn't:
+Here are the two quests, first with no rule, then with the first rule. The top title is in the light tree, and the
+bottom one is in the shadow tree. Only the top one turns gold:
 
-<!-- picture: same-text -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/same-text.webp" alt="Two lines that both say Feed the wolves, twice. With no rule, both are white. With .quest text, only the top one, in the light tree, is gold" width="880">
 
 The last row might surprise you. **An ordinary rule can't choose an element in a shadow tree, but that element can still
 inherit.** The rule only chooses the two quests. They both pass their colour down to their titles, whichever tree each
@@ -496,7 +499,7 @@ name in the brackets has to match the part's name exactly. Save the file, then t
 the square stays dark brown. The words look the same as before. Here's the checkbox up close, first not ticked, then
 ticked:
 
-<!-- picture: step-2 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-2.webp" alt="The checkbox up close, not ticked and ticked. Its square is very dark brown with a brown border both times, with a tick in the second" width="754">
 
 **If you don't:** if the square hasn't changed, check both colons and the spelling of `mark`. If you misspell a part's
 name, the log won't mention it, because that isn't an error. There's no part with that name, so the rule doesn't choose
@@ -548,7 +551,7 @@ mark that has `:checked`, but only the checkbox ever has that state:
 Here's the checkbox up close in all four cases: not ticked, with the mouse over it, ticked, and ticked with the state
 after the part:
 
-<!-- picture: step-3 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-3.webp" alt="The checkbox up close four times. Not ticked, the square is dark brown. With the mouse over it, its border is pale gold. Ticked, it's dark olive green with a yellow-green border. With the state after the part, the ticked square stays dark brown" width="880">
 
 **Change the selector back to `checkbox:checked::part(mark)`, and save again.**
 
@@ -640,7 +643,7 @@ drag the bottom edge of the window down until you can. CrystalGUI has remembered
 round handle on a thick line. As you drag the handle to the right, the number goes up, and the line to the left of the
 handle is a different colour:
 
-<!-- picture: step-4 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-4.webp" alt="The board with its new row under the status strip: Wolves in your pack: 1 on the left, and a slider on the right" width="636">
 
 **If you don't:**
 
@@ -699,7 +702,7 @@ and save. Then change `thumb` to `spacer`, and save again.
 
 Here's the slider with each of the three outlines:
 
-<!-- picture: step-5 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-5.webp" alt="The slider row three times, each with a red outline: around the line left of the handle for fill, around the handle for thumb, and around the line right of the handle for spacer" width="880">
 
 **If you don't:** if there's no red outline, check both colons and the part's name. If you can't see one of the lines,
 move the handle closer to the middle.
@@ -734,7 +737,7 @@ The built-in styles still set the size, round corners and thickness of each part
 **You should see:** the line is bright gold on the left of the handle, and very dark brown on the right. The handle is
 gold, with a cream border:
 
-<!-- picture: step-6 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-6.webp" alt="The slider row with a bright gold line left of the handle, a very dark brown line right of it, and a gold handle with a cream border" width="880">
 
 **If you don't:** find the part with the wrong colour, then check its name in the rule. The table in step 5 shows which
 name goes with which part.
@@ -772,7 +775,7 @@ handle.
 darker while you drag it. When you let go and move the mouse away, it goes back to the first gold. Here's the slider up
 close: as it is, with the mouse over its line, and while you drag its handle:
 
-<!-- picture: step-7 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-7.webp" alt="The slider row three times: the handle gold as it is, lighter gold with the mouse over the line, and darker gold while it's dragged" width="880">
 
 **If you don't:** check that `:hover` and `:active` come straight after `slider`, and that the `:active` rule is below
 the `:hover` one.
@@ -813,7 +816,7 @@ change without accepting the quest, move the mouse off the button before you let
 word moves back when you let go. Here's a pressed **Accept** button, enlarged so you can see the 2 pixels. On the left,
 there's no rule. On the right, the word is lower:
 
-<!-- picture: step-8 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-8.webp" alt="A pressed Accept button, enlarged, twice. With the rule, the word sits 2 pixels lower inside the button" width="760">
 
 **If you don't:** if the whole button moves, check that `::part(label)` is in the selector.
 
@@ -858,7 +861,7 @@ label, in the same colour as the word."*** `border-bottom` is a border on only o
 **You should see:** a dark brown line under *Accept* in *Find the lost wolf*, but not in *Feed the wolves*. Move the
 mouse to *Feed the wolves*, and the line moves with it:
 
-<!-- picture: step-9 -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/step-9.webp" alt="The board with the mouse over Find the lost wolf. The word Accept in that panel is underlined, and the one in Feed the wolves isn't" width="636">
 
 **If you don't:** check that there's no space in `.panel:hover`, and that there's one before `button`.
 
@@ -922,9 +925,10 @@ To find a part that isn't listed here, such as in another mod's element, follow
 
 ### Buttons, checkboxes and other controls
 
-Here are these controls, with each part outlined and its name beside it:
+Here are these controls, with each part outlined and its name beside it. Parts that only appear when your Java asks
+for them, such as a button's icons, aren't in the picture. Nor is a switch's spacer, which you can't see:
 
-<!-- picture: parts-controls -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/parts-controls.webp" alt="A button, a checkbox, a switch, a slider, a dropdown and a search field, with twelve numbered outlines naming each part" width="880">
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -970,9 +974,10 @@ slider::part(thumb) {
 
 ### Tabs, menus and tooltips
 
-Here are a tab, a menu and a tooltip, with each part outlined and its name beside it:
+Here's a tab, with its part outlined and its name beside it. Menus and tooltips only appear when they open, so their
+parts aren't in the picture:
 
-<!-- picture: parts-tabs -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/parts-tabs.webp" alt="A tab named Quests, with its label outlined and numbered" width="840">
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -993,9 +998,10 @@ Here are a tab, a menu and a tooltip, with each part outlined and its name besid
 
 ### Progress, charts and messages
 
-Here are these elements, with each part outlined and its name beside it:
+Here are a progress bar and a radar chart, with the parts you can see outlined and named. A radar chart's web and fill
+are elements you can't see, so they aren't in the picture:
 
-<!-- picture: parts-progress -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/parts-progress.webp" alt="A progress bar with its fill outlined, and a radar chart with one of its points and one of its names outlined" width="880">
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -1012,9 +1018,10 @@ Here are these elements, with each part outlined and its name beside it:
 
 ### Minecraft items, entities and 3D views
 
-Here are these elements, with each part outlined and its name beside it:
+Here's an item view, with its parts outlined and their names beside them. The other parts only appear in a game, or
+when your Java asks for them:
 
-<!-- picture: parts-items -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/parts-items.webp" alt="An item view showing 10 emeralds, with its icon and its overlay outlined" width="880">
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -1039,9 +1046,9 @@ Here are these elements, with each part outlined and its name beside it:
 parts too. Use each element's own type, such as `listview::part(corner)`. Each scrollbar is an element of its own,
 called a `Scroller`. Its type is `scroller`.
 
-Here are these elements, with each part outlined and its name beside it:
+Here's a scroller view with more text than fits, with its scrollbar and the scrollbar's thumb outlined and named:
 
-<!-- picture: parts-scrolling -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/parts-scrolling.webp" alt="A scroller view with a list of quests that doesn't fit, with its scrollbar and the scrollbar's thumb outlined" width="880">
 
 | Element | Part | What it is | Try | What it does |
 |---|---|---|---|---|
@@ -1121,7 +1128,7 @@ dropdown
 
 Here's an open dropdown, with its list and the list's options outlined and named:
 
-<!-- picture: dropdown-menu -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/dropdown-menu.webp" alt="An open dropdown, with the list it opens and its first option outlined and numbered" width="817">
 
 **So your app's rules for `menuitem` can't choose these options.** At the moment, they don't get the built-in styles for
 a `menuitem` either, such as its padding. You can still style them in two ways:
@@ -1206,7 +1213,7 @@ element gets the states, such as `:hover`.
 
 Here's that element, with its part outlined and named:
 
-<!-- picture: own-parts -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/own-parts.webp" alt="Reward and Emeralds, from the Reward element. Emeralds is green, and outlined as its part called item" width="776">
 
 ---
 
@@ -1297,7 +1304,7 @@ works.
 isn't. In part 4, the handle is almost square, and its border turns gold while you drag it. Here's the board with the
 answers:
 
-<!-- picture: try-it-answer -->
+<img src="../../../images/css/core/07-style-element-parts-with-part/try-it-answer.webp" alt="The board with the Try it yourself answers. The ticked checkbox's words are underlined, and the slider's handle is almost square while it's dragged" width="636">
 
 **If you don't:** in part 2, check that `:checked` is before `::part(label)`. In part 4, check that `border-radius` is
 in the `slider::part(thumb)` rule, and not in `slider`.
