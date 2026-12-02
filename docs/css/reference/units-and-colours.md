@@ -41,6 +41,8 @@ To set several properties in one line, such as the padding on all four sides, se
 [Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
 [Use CSS variables to reuse colours and sizes](../core/07-reuse-colours-and-sizes-with-variables.md).
 
+---
+
 ## Lengths
 
 A **length** is a distance, such as how wide an element is or how much space is around it.
@@ -68,6 +70,8 @@ A **length** is a distance, such as how wide an element is or how much space is 
 
 Numbers can have a decimal point. They can also be negative, such as `-4px`, in properties that accept negative lengths.
 
+---
+
 ### How big a CSS pixel is
 
 **A CSS pixel can cover more than one of the screen's own pixels**, so a UI doesn't become tiny on a high-resolution
@@ -90,6 +94,8 @@ screen**, which opens like Minecraft's inventory:
   that the desktop still fits. This also makes its apps smaller.
 - **In your own CSS,** [`zoom`](size.md#zoom) changes the scale of an element and the elements inside it.
 
+---
+
 ### What a percentage measures
 
 In this table, the **space inside** an element doesn't include its padding or border.
@@ -108,6 +114,8 @@ In this table, the **space inside** an element doesn't include its padding or bo
 If an element is directly inside a [grid](grid.md), or has
 [`position: absolute`](position-and-stacking.md#position), percentages that usually measure its container can measure a
 different area. Those two links say which. For properties that aren't in this table, see their own entries.
+
+---
 
 ### Where em works
 
@@ -128,6 +136,8 @@ CSS rules do that. They're called [**built-in styles**](../core/03-change-the-bu
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in `font-size`,
 `border-radius`, `outline`, `transform`, `backdrop-filter` or grid columns and rows. You can't use it in `gap` either,
 even though you can in `row-gap` and `column-gap`.
+
+---
 
 ## Numbers, angles, times and shares
 
@@ -173,6 +183,8 @@ units. A plain **number** doesn't have a unit.
   [`cycle-period`](backgrounds-and-images.md#cycle-period), write a plain number of seconds, such as `0.2`.
 - **`fr`** only works in [grid](grid.md) columns and rows, in properties such as `grid-template-columns` and
   `grid-template-rows`.
+
+---
 
 ## Colours
 
@@ -222,6 +234,8 @@ The hue is where the colour is on a colour wheel, such as red, gold or blue.
   spaces in it at the moment.** Write it with commas, such as `rgb(217,169,63)` or `hsl(40,66%,55%)`, or use a hex
   colour instead.
 
+---
+
 ### Where currentcolor works
 
 `currentcolor` always means the `color` of the element that CrystalGUI is drawing. If an element inherits a value that
@@ -237,6 +251,8 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - `drop-shadow()` in [`filter`](filters-and-effects.md#filter)
 
 Other properties don't. For example, you can't use it in `color` or `background`.
+
+---
 
 ## Every colour name
 

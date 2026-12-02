@@ -33,6 +33,8 @@ In the examples, `.page` is a page that fills its window, and `.card` is an elem
 
 For lengths and colours, see [Units and colours](units-and-colours.md).
 
+---
+
 ## opacity
 
 Makes an element and all the elements inside it see-through.
@@ -98,6 +100,8 @@ child looks the same as an element with an `opacity` of `0.25`.
 **Used in:** [Use opacity and transforms to fade, move, turn and scale
 elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
+---
+
 ## filter
 
 Blurs an element, changes its colours or gives it a shadow. It changes the element and everything inside it together.
@@ -161,6 +165,8 @@ see-through. `filter` blurs the card and its word, but `backdrop-filter` only bl
 `none` turns the filter off. Otherwise, write one or more of these functions, with spaces between them. An amount can
 also be a percentage, so `140%` is the same as `1.4`.
 
+---
+
 ### Functions that blur, recolour or fade
 
 | Function | What it does | Try |
@@ -222,6 +228,8 @@ At `0.5`, every colour is halfway to its opposite. Halfway is always the same gr
 
 <p><img src="../img/filters-and-effects/filter-opacity.webp" alt="With opacity(1), the card is solid. With opacity(0.6) and opacity(0.3), the card, its picture and its word are more and more see-through" width="556"></p>
 
+---
+
 ### The drop-shadow function
 
 `drop-shadow()` draws the element's shape again behind it, all in one colour, like a shadow. Write these parts inside
@@ -270,6 +278,8 @@ The blue shadow is behind both the card and its red shadow.
 
 <p><img src="../img/filters-and-effects/drop-shadow-twice.webp" alt="Two cards. With one drop-shadow, the card has a red shadow to its right. With a second one, there's also a blue shadow below both the card and its red shadow" width="375"></p>
 
+---
+
 ### How the filter functions combine
 
 **How it combines:** CrystalGUI applies the functions from left to right. Each function changes the result of the one
@@ -315,6 +325,8 @@ CrystalGUI fills in the missing ones with values that don't change how the eleme
 | `blur(2px)` | `brightness(0.6)` | it switches all at once, halfway through, because the first functions don't match |
 
 **Used in:** no guides at the moment
+
+---
 
 ## backdrop-filter
 
@@ -445,6 +457,8 @@ backdrop-filter: blur(0.33333334px) saturate(1.2) bezel(16px) ior(1.9) specular(
 `none` turns the filter off. Otherwise, write one or more of these functions, with spaces between them. You can leave
 out any function you don't need. An amount can also be a percentage, so `140%` is the same as `1.4`.
 
+---
+
 ### Blur and colour functions
 
 These functions blur the backdrop, or change its brightness and colours.
@@ -509,6 +523,8 @@ At `0.5`, every colour is halfway to its opposite. Halfway is always the same gr
 #### `luminosity` moves the backdrop's brightness towards the tint's brightness
 
 <p><img src="../img/filters-and-effects/luminosity.webp" alt="With tint(#1f1f2366), luminosity(0) has light and dark areas, luminosity(0.5) is darker, and luminosity(1) is very dark, with little difference between areas. Without a tint, luminosity(0.5) is darker too" width="744"></p>
+
+---
 
 ### Bezel, light and grain functions
 
@@ -580,6 +596,8 @@ These panels add its functions, a few at a time:
 
 <img src="../img/filters-and-effects/backdrop-filter-build-up.webp" alt="Four cards. The first bends the dome along its top edge. The second adds a soft glow. The third adds an edge line, which isn't equally bright all the way round. In the fourth, it's more even" width="744">
 
+---
+
 ### The fallback colour
 
 `fallback(colour)` sets the flat colour that CrystalGUI uses where there's nothing for the glass to show. For an open
@@ -592,6 +610,8 @@ These are taskbar previews of the window in
 below the two title bars: the one with `fallback(#161a23)` is slightly darker and bluer.
 
 <img src="../img/frosted-glass/fallback.webp" alt="Two taskbar previews of a window. With fallback(#161a23), its page is slightly darker and bluer than without fallback()" width="456">
+
+---
 
 ### How the backdrop functions combine
 

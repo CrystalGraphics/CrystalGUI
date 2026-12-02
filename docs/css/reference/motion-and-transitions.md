@@ -30,6 +30,8 @@ In the examples, `.card` is an element inside a page.
 
 For lengths, see [Units and colours](units-and-colours.md).
 
+---
+
 ## transform
 
 Moves, resizes, turns or slants an element and all the elements inside it, without moving the elements around it.
@@ -131,6 +133,8 @@ or write as `0` with no unit, counts as `0px`.
 **Used in:** [Use opacity and transforms to fade, move, turn and scale
 elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
+---
+
 ## transform-origin
 
 Sets the point that [`transform`](#transform) turns, resizes and slants an element around.
@@ -179,6 +183,8 @@ through the change
 
 **Used in:** [Use opacity and transforms to fade, move, turn and scale
 elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
+
+---
 
 ## transition
 
@@ -301,6 +307,8 @@ And these have a different **delay**:
 **Default:** `none` · **Inherited:** no, so set it on the element that changes · **Animates:** no
 
 **Used in:** [Use transitions to make style changes smooth](../styling/smooth-style-changes-with-transitions.md)
+
+---
 
 ## will-change
 

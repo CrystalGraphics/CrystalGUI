@@ -73,6 +73,8 @@ and its contents.
 
 For lengths and colours, see [Units and colours](units-and-colours.md).
 
+---
+
 ## border
 
 Draws a border on all four sides, and sets its width, style and colour.
@@ -129,6 +131,8 @@ appear
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
+---
+
 ## border-top
 
 <a id="border-right"></a>
@@ -171,6 +175,8 @@ leave a part out, the width is `3px`, the style is `solid` and the colour is `cu
 width and colour do, but the style doesn't. [`border-width`](#border-width) says how widths change
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
+
+---
 
 ## border-width
 
@@ -255,6 +261,8 @@ Both cards have this CSS:
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
+---
+
 ## border-style
 
 <a id="border-top-style"></a>
@@ -298,6 +306,8 @@ values](shorthands.md#one-to-four-values) says which sides each one sets.
 **Default:** `solid` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
+
+---
 
 ## border-color
 
@@ -390,6 +400,8 @@ Both cards have this CSS, as well as the CSS in the label:
 **Animates:** yes
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
+
+---
 
 ## border-radius
 
@@ -497,6 +509,8 @@ Both cards have this CSS:
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
+---
+
 ## border-top-left-radius
 
 <a id="border-top-right-radius"></a>
@@ -538,6 +552,8 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 **Default:** `0` · **Inherited:** no · **Animates:** yes, in the same way as [`border-radius`](#border-radius)
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
+
+---
 
 ## outline
 
@@ -616,6 +632,8 @@ gradients have the same shape, their colours change smoothly instead
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
+---
+
 ## outline-width
 
 Sets how thick the outline is, on all four sides.
@@ -656,6 +674,8 @@ because the width is rounded. If the units are different, it changes all at once
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
+---
+
 ## outline-style
 
 Says whether there's an outline.
@@ -693,6 +713,8 @@ You can't use `hidden` here, even though `border-style` accepts it.
 **Default:** `solid` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
+
+---
 
 ## outline-color
 
@@ -732,6 +754,8 @@ When players point at the card, its gold outline gradually turns orange-red.
 **Animates:** yes
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
+
+---
 
 ## outline-offset
 
@@ -810,6 +834,8 @@ All three cards have this CSS:
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
+---
+
 ## stroke
 
 Sets the colour of the lines that a `SceneMarker` draws in a 3D view. To draw lines around text, use
@@ -856,6 +882,8 @@ You can't use `none`. To hide the lines, use `stroke: transparent`.
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 
 **Used in:** no guides at the moment
+
+---
 
 ## stroke-width
 

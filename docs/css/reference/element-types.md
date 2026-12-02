@@ -14,6 +14,8 @@ CSS to change how buttons look.
 **An element's type comes from `NAME` in its Java class.** This page shows you where to find it, then lists the elements
 you can use. For each one, it gives its Java class, its type, what it's for and its starting size.
 
+---
+
 ## What a type is
 
 You make elements with Java classes, such as `Button`. CSS doesn't use the names of Java classes. It uses types instead:
@@ -26,6 +28,8 @@ You make elements with Java classes, such as `Button`. CSS doesn't use the names
 A rule for a type changes **every** element of that type, in every page that uses your stylesheet. [Use selectors to
 choose which elements your CSS changes](../core/02-choose-elements-with-selectors.md) shows how to change only some of
 them.
+
+---
 
 ## Where a type comes from
 
@@ -81,6 +85,8 @@ better.
 
 Don't write `mymod:gauge` in CSS. CrystalGUI reads the colon as the start of a state, so it skips the rule.
 
+---
+
 ## Elements you can use
 
 These tables list each element's Java class and its type, which comes from [its `NAME`](#where-a-type-comes-from).
@@ -115,6 +121,8 @@ they don't set any for that type. Your own rules can change all of them.
 - **These tables leave out elements that CrystalGUI only uses for its desktop, its own apps, or inside other elements.**
   [Where a type comes from](#where-a-type-comes-from) shows how to find their types.
 
+---
+
 ### Containers, tabs and scrolling
 
 | Java class | Type | What it's for | Size and layout |
@@ -128,6 +136,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `ContextToolbar` | `contexttoolbar` | a toolbar that changes to suit what the player is doing | `width: 100%`. The theme can set its height. If it doesn't, the height is `44px` |
 | `CanvasView` | `canvasview` | a large area that holds other elements. Players can move around it, and zoom in or out | – |
 
+---
+
 ### Text
 
 | Java class | Type | What it's for | Size and layout |
@@ -135,6 +145,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `UIText` | `text` | a piece of text | – |
 | `MarkupView` | `markupview` | formatted text, such as headings, lists and code | `width: 100%`, with a `12px` gap |
 | `TextEditor` | `texteditor` | editing code or several lines of text | `line-height: 1.4`, in the JetBrains Mono font |
+
+---
 
 ### Buttons and other controls
 
@@ -151,6 +163,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `Dropdown` | `dropdown` | choosing one option from a list | the same as `button`, but with its text on the left and its arrow on the right |
 | `ColorSelector` | `colorselector` | choosing a colour | `376px` wide, with `6px` of padding |
 
+---
+
 ### Progress, messages and icons
 
 | Java class | Type | What it's for | Size and layout |
@@ -159,6 +173,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `RadarChart` | `radarchart` | comparing values that spread out from a centre | `320px` wide and tall |
 | `EmptyState` | `emptystate` | showing a message when a container is empty | covers its whole container, with the message in the middle. Its text is `18px` |
 | `SymbolIcon` | `symbolicon` | an icon for a part of some code, such as a Java class | – |
+
+---
 
 ### Popups
 
@@ -171,6 +187,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `Tooltip` | `tooltip` | a note that appears when players point at an element | `16px` text in lines up to `340px` wide, with padding around them |
 | `ItemTooltip` | `tooltip` | Minecraft's tooltip for an item | the same as `tooltip`, but with no padding when Minecraft draws it |
 | `Dialog` | `dialog` | a popup with a title bar, which opens over the page | at least `160px` wide and `80px` tall. Its contents have `12px` of padding around them |
+
+---
 
 ### Minecraft items, blocks and entities
 
@@ -187,6 +205,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `SceneMarker` | `scenemarker` | a note attached to a place in a `SceneView` | `12px` wide and tall |
 | `SceneToolButton` | `button` | a button that chooses a tool for a `SceneView` | the same as `button` |
 
+---
+
 ### Lists, trees and tables
 
 | Java class | Type | What it's for | Size and layout |
@@ -196,6 +216,8 @@ they don't set any for that type. Your own rules can change all of them.
 | `TableView` | `tableview` | a table with rows, and columns that players can sort | – |
 | `InsertionMarker` | `insertionmarker` | showing where a dragged row or tab will go | – |
 | `DragGhost` | `dragghost` | the label that follows the mouse while players drag something | – |
+
+---
 
 ### Forms
 
@@ -224,6 +246,8 @@ rules style the elements inside them.
 | `ColorControl` | `colorcontrol` | a colour |
 | `AssetControl` | `assetcontrol` | a file, such as an image |
 | `ArrayControl` | `arraycontrol` | a list of values that players can add to |
+
+---
 
 ### Graphs, timelines and frame rates
 
