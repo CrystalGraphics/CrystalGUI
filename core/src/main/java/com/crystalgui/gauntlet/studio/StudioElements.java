@@ -187,16 +187,30 @@ final class StudioElements {
         // A selector never matches a part on its own: find the host, then its part by name
         int part = selector.indexOf(PART);
         if (part < 0) return first(document, Selector.parse(selector), text);
-        UIElement host = first(document, Selector.parse(selector.substring(0, part)), text);
         String wanted = selector.substring(part + PART.length(), selector.indexOf(')', part)).trim();
-        return host == null ? null : part(host, host, wanted);
+        // Every host, not the first: the app's own containers can match too, such as its page's scroller view
+        return withPart(document, Selector.parse(selector.substring(0, part)), text, wanted);
+    }
+
+    @Nullable
+    private static UIElement withPart(UIElement in, Selector host, @Nullable String text, String wanted) {
+        if (host.matches(in) && in.box() != null && (text == null || text(in).contains(text))) {
+            UIElement found = part(in, in, wanted);
+            if (found != null) return found;
+        }
+        for (UIElement child : in.composedChildren()) {
+            UIElement found = withPart(child, host, text, wanted);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Nullable
     private static UIElement part(UIElement host, UIElement in, String wanted) {
         for (UIElement child : in.composedChildren()) {
             String names = child.partName();
-            if (names != null && child.shadowHost() == host && child.box() != null
+            Box box = child.box();
+            if (names != null && child.shadowHost() == host && box != null && box.width() > 0f && box.height() > 0f
                     && Arrays.asList(names.trim().split("\\s+")).contains(wanted)) return child;
             UIElement found = part(host, child, wanted);
             if (found != null) return found;
