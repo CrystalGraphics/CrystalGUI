@@ -503,8 +503,72 @@ With `0%` you only see the map, and with `100%` you only see the badge, each as 
 the `70%` card, the badge has no pixels around the bottom of the shield, so only the map's 30% is there: that part of
 the map is faint, and the dark background shows through.
 
-To use one colour as an image, write a hex colour or `rgb()`, not a colour name. You can also make one image fade
-gradually into another with a [transition](motion-and-transitions.md#transition), without using `cross-fade()`.
+To use one colour as an image, write a hex colour or `rgb()`, not a colour name.
+
+**A [transition](motion-and-transitions.md#transition) can fade one picture into another for you.** When
+`background-image` changes from one picture to another, CrystalGUI draws a cross-fade between them, and changes its
+percentage as the transition runs. In this clip, the card starts with the badge. While the mouse is over it, its
+`background-image` changes to the map, so the badge fades into the map. When the mouse leaves, the map fades back into
+the badge:
+
+<p><img src="../img/backgrounds-and-images/cross-fade-change.webp" alt="A clip of the mouse moving onto a square card that shows the blue badge. Over two seconds, the badge fades out as the treasure map fades in, with both showing at once halfway through. When the mouse moves away, the map fades back into the badge" width="236"></p>
+
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+Here's the card's CSS:
+
+```css
+.card {
+    width: 140px;
+    height: 140px;
+    background-image: image("mymod:textures/gui/badge.png");
+    transition: background-image 2s;
+}
+```
+
+While the mouse is over the card, it has this CSS:
+
+```css
+.card:hover {
+    background-image: image("mymod:textures/gui/scroll.png");
+}
+```
+
+</details>
+
+**Two gradients can fade into each other in the same way.** In this clip, the card starts with a gold and orange-red
+gradient that goes down. While the mouse is over it, its `background-image` changes to a gradient that goes across: dark
+blue on its left half, and blue-green on its right. They go in different directions, so CrystalGUI cross-fades them, as
+it does the badge and the map. Two gradients with the same direction and number of colours change gradually instead, as
+[`background-image`](#background-image) shows:
+
+<p><img src="../img/backgrounds-and-images/cross-fade-gradients.webp" alt="A clip of the mouse moving onto a card with a gold and orange-red gradient from top to bottom, then away. The gradient fades out as one that's dark blue on its left half and blue-green on its right fades in, then fades back when the mouse leaves" width="236"></p>
+
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+Here's the card's CSS:
+
+```css
+.card {
+    width: 100px;
+    height: 60px;
+    border-radius: 8px;
+    background-image: linear-gradient(gold, tomato);
+    transition: background-image 1s;
+}
+```
+
+While the mouse is over the card, it has this CSS:
+
+```css
+.card:hover {
+    background-image: linear-gradient(to right, navy 50%, teal 50%);
+}
+```
+
+</details>
 
 ### shape()
 
@@ -719,7 +783,7 @@ Here are the stripes in two colours. [`background-tint`](#background-tint) is th
 - **The top-left corner of the element is `0, 0`.** `width` and `height` are the element's size.
 - **`colour` is [`background-tint`](#background-tint) in a background.** In
   [`overlay`](overlays-masks-and-clipping.md#overlay), it's white.
-- **Register it once, in your mod's client code.** CrystalGUI can call it many times a second, so don't make new objects
+- **Register it once, in your mod's client code.** CrystalGUI can call it many times a frame, so don't make new objects
   in it.
 - **If nothing has registered that name,** CrystalGUI draws nothing, and the log doesn't mention it. If you register it
   later, it appears the next time CrystalGUI draws the element.

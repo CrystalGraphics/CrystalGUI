@@ -48,6 +48,16 @@
   "inputs": "9843cb3f12f8effb",
   "file": "1d7dfd52af12e5da"
  },
+ "cross-fade-change": {
+  "inputs": "653c143e42724ad9",
+  "file": "945e380ba93df895",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "cross-fade-gradients": {
+  "inputs": "8d11d507d1e09fc3",
+  "file": "8749a9e2d8422b54",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "cycle-period": {
   "inputs": "1b90d32bec33528a",
   "file": "2748039a49daed0d"
