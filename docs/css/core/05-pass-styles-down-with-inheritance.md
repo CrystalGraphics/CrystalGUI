@@ -7,16 +7,21 @@ kind: lesson
 
 # Use inheritance to pass styles from a container to its contents
 
-Look at the word *Accept* on one of your gold buttons. It's dark brown, but **none of your rules choose it**. So where
-does its colour come from?
+<!-- remake: python tools/studio/studio.py take css/core/05-pass-styles-down-with-inheritance -->
 
-It comes from the button. Your `button` rule makes the button's text colour dark brown, and nothing gives the word a
-colour of its own. So the word uses the button's colour instead. **When an element uses a value from the element it's
-inside, that's called inheritance.** We say that the word **inherits** its colour from the button.
+Look at the word *Accept* on one of the gold buttons of the [starter quest board](00-get-the-starter-quest-board.md).
+It's dark brown, but **no rule chooses the word itself**. So where does its colour come from?
 
-In the last lesson, you learned how CrystalGUI chooses between styles on the same element. Inheritance is about what
-happens when **none of them** sets a property. In this lesson, you'll use it to make an accepted quest's text italic
-with one line. You'll also move your colours from the text to its containers, so they're easier to change.
+It comes from the button. The starter's `.accept` rule makes the button's text colour dark brown, and nothing gives the
+word a colour of its own. So the word uses the button's colour instead. **When an element uses a value from the element
+it's inside, that's called inheritance.** We say that the word **inherits** its colour from the button.
+
+In [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md), CrystalGUI chooses
+between styles on the same element. Inheritance is about what happens when **none of them** sets a property. In this
+lesson, you'll use it to make an accepted quest's text italic with one line, and find out why some of its text won't
+take its colour. Here's the board at the end of the lesson, after a player has accepted *Feed the wolves*:
+
+<img src="../img/core/05-pass-styles-down-with-inheritance/finished.webp" alt="The starter quest board at the end of the lesson, after Feed the wolves has been accepted. Its panel is dark olive green, and all of its text is italic except the word Accept. Its details are pale green. All the text on the board has a thin shadow, and there's a thin cream line around the progress bar" width="636">
 
 **Get ready to:**
 
@@ -29,36 +34,41 @@ with one line. You'll also move your colours from the text to its containers, so
 
 ## What inheritance is
 
-These two lines are from `questPanel(...)`, in your `QuestBoard.java`:
+Look at the details in each panel, such as *Bring 5 bones to the pack.* They're cream, but the starter has no rule for
+`.details`, or for any text that it would choose. Here's where their colour comes from. These lines are from
+`QuestPage.java`, shortened:
 
 ```java
-reward.append(amount, new UIText("emeralds"));
-panel.append(title, reward, accept);
+append(heading, options, quests, status, note);      // in the constructor: the board holds #quests
+quests.append(...);                                   // #quests holds both panels
+panel.append(title, details, bottom);                 // in questPanel(...): each panel holds its details
 ```
 
-The title, the reward and the button are directly inside the panel. The amount and *emeralds* are directly inside the
-reward. Suppose the only colour in your whole stylesheet is in this rule. You don't need to add it to your board:
+And this is the starter's rule for the board:
 
 ```css
-.panel {
-    color: lightblue;
+.board {
+    padding: 24px;
+    gap: 12px;
+    background: #140f0a;
+    color: #f4e9d8;
 }
 ```
 
-The rule only chooses the panels, and a panel doesn't have any text of its own. But its title still turns light blue.
-**Nothing gives the title a colour, so it inherits the panel's.** The reward inherits light blue too, even though it has
-no text of its own either. That means it can pass light blue on to the amount and *emeralds*:
+The rule only chooses the board, and the board doesn't have any text of its own. But the details are still cream.
+**Nothing gives the details a colour, so they inherit their panel's.** Nothing gives the panel a colour either, so it
+inherits `#quests`'s, and `#quests` inherits the board's:
 
 ```text
-panel            light blue, from your rule
-├─ title         inherits light blue from the panel
-└─ reward        inherits light blue from the panel
-   ├─ amount     inherits light blue from the reward
-   └─ emeralds   inherits light blue from the reward
+.board          cream, from the .board rule
+└─ #quests      inherits cream from the board
+   └─ .panel    inherits cream from #quests
+      ├─ .title     gold, from the .title rule
+      └─ .details   inherits cream from the panel
 ```
 
-The button is different, because the built-in styles give every button a text colour. It uses that colour, not the
-panel's. The word on the button then inherits the button's colour.
+The title is different, because the starter's `.title` rule gives it a colour of its own. It uses that colour, not the
+panel's.
 
 ### What's inside matches what it's in
 
@@ -94,15 +104,13 @@ you need to look something up.
 
 ## What you need
 
-- **The finished quest board from [the last lesson](04-fix-conflicting-rules-with-the-cascade.md),** open in the game.
-  If yours is different, copy [its finished
-  files](04-fix-conflicting-rules-with-the-cascade.md#the-finished-files), then restart the game. If you've already
-  accepted a quest, close the board's window and open it again to start over.
-- **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. This lesson only changes CSS. Save
-  after each change, unless a step tells you to wait.
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.**
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. This lesson only changes CSS.
+  Save after each change, unless a step tells you to wait.
 
-**Keep the board's window open from step 1 to step 6.** You'll accept *Feed the wolves* in step 1, and the next steps
-need it to stay accepted.
+**Keep the board's window open from step 1 to step 4.** You'll accept *Feed the wolves* in step 1, and the next steps
+need it to stay accepted. Closing the window starts the board again.
 
 ---
 
@@ -113,258 +121,200 @@ text itself. You'll see both in this section.
 
 ### 1. Style a whole panel with one line
 
-When a quest is accepted, its panel turns green, but its text looks the same. Let's make the text italic, so the quest
-looks finished. You could write rules for the title, the amount and *emeralds*. But `font-style` is inherited, so you
-only need one line, on the panel. In `quests.css`, make it the last line in the `.panel.accepted` rule:
+When a quest is accepted, its panel doesn't change, so players can't tell which quests they've accepted. Let's make an
+accepted quest's panel dark olive green, and its text italic, so the quest looks finished. You could write rules for the
+title, the details, *Reward* and *Emeralds*. But `font-style` is inherited, so you only need one line, on the panel. Add
+this rule at the end of `quest.css`:
 
 ```css
 .panel.accepted {
     background: darkolivegreen;
-    border-color: yellowgreen;
     font-style: italic;
 }
 ```
 
-`font-style: italic` makes letters lean to the right. **The rule only chooses the panel.** None of your rules, or the
-built-in ones, set `font-style` on the elements inside it. So they all inherit `italic`. Save the file, then press
-**Accept** on *Feed the wolves*. **Will the word *Accept* on its button be italic too?** Make your guess before you
-press it.
+Pressing **Accept** gives the quest's panel the class `accepted`. `font-style: italic` makes letters lean to the right.
+**The rule only chooses the panel.** None of your rules, or the built-in ones, set `font-style` on the elements inside
+it. So they all inherit `italic`. Save the file, then press **Accept** on *Feed the wolves*. **Will the word *Accept* on
+its button be italic too?** Make your guess before you press it.
 
-**You should see:** *Feed the wolves*, *10*, *emeralds* **and** the word *Accept* on its button are all italic. *Find
-the lost wolf* hasn't changed, because it hasn't been accepted.
+**You should see:** the *Feed the wolves* panel turns dark olive green. Its title, its details, *Reward*, *Emeralds*
+**and** the word *Accept* on its button are all italic. *Find the lost wolf* hasn't changed, because it hasn't been
+accepted:
 
-**If you don't:** check that `font-style: italic` is inside the `.panel.accepted` rule, and that you pressed **Accept**
-on *Feed the wolves*.
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-1.webp" alt="The board after accepting Feed the wolves. Its panel is dark olive green, and its title, details, Reward, Emeralds and the word Accept are all italic. Find the lost wolf hasn't changed" width="636">
+
+**If you don't:** check that the selector is `.panel.accepted`, with no space, and that you pressed **Accept** on
+*Feed the wolves*.
 
 Here's how each word got its `italic`:
 
 | The words | Where they inherit `italic` from |
 |---|---|
-| *Feed the wolves* | the panel |
-| *10* and *emeralds* | the reward, which inherits it from the panel |
-| *Accept* | the button, which inherits it from the panel |
+| *Feed the wolves* and its details | the panel |
+| *Reward* and *Emeralds* | `.words`, which inherits it from the bottom row, which inherits it from the panel |
+| *Accept* | the button, which inherits it from the bottom row, which inherits it from the panel |
 
 The word *Accept* is one of its button's parts. An ordinary rule, such as `.panel text`, can't choose a part. **But a
 part can still inherit from the element it belongs to,** and that's how the word became italic.
 
-You changed four pieces of text with one line, on an element that has no text of its own.
+You changed five pieces of text with one line, on an element that has no text of its own.
 
 ### 2. Stop a style at the button
 
 The word on the button looks odd in italics, because it's the only button that leans. Let's stop `italic` at the button.
-**To stop an element from inheriting a property, set that property on the element.** Make this the last line in your
-`button` rule:
+**To stop an element from inheriting a property, set that property on the element.** In the `.accept` rule, make this
+the last line:
 
 ```css
-button {
-    padding-left: 16px;
-    padding-right: 16px;
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
     background: #d9a93f;
     color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
     font-style: normal;
 }
 ```
 
-`normal` means the letters don't lean. Your `button` rule now sets `font-style` on the button itself, so the button
-doesn't inherit `italic` from the panel. The word inherits from the button, so it gets `normal`.
+`normal` means the letters don't lean. Your `.accept` rule now sets `font-style` on the button itself, so the button
+doesn't inherit `italic` from the bottom row. The word inherits from the button, so it gets `normal`.
 
 It's like the white chairs. They're in the yellow kitchen, but your list gives them their own colour.
 
 **You should see:** the word *Accept* in *Feed the wolves* is upright again. The rest of that panel's text is still
 italic.
 
-**If you don't:** check that you added the line to the `button` rule, and not to `button:hover` or `button:disabled`.
+**If you don't:** check that you added the line to the `.accept` rule, and not to `.accept:hover` or another rule.
 
 ### 3. Try to pass down a colour
 
 Let's make the accepted quest's text pale green too, to match its panel. `color` is inherited, just like `font-style`.
-So let's put it in the same rule. **It won't work yet**, and you'll fix it in the next step. Add `color` at the end of
-the `.panel.accepted` rule, but don't save the file:
+So let's put it in the same rule. Add `color` at the end of the `.panel.accepted` rule, but don't save the file:
 
 ```css
 .panel.accepted {
     background: darkolivegreen;
-    border-color: yellowgreen;
     font-style: italic;
     color: #d5e8b0;
 }
 ```
 
-`#d5e8b0` is pale green. `font-style` worked from this rule, **so why won't `color`?** Look for rules that choose the
-text in the panel. Make your guess, then save.
+`#d5e8b0` is pale green. `font-style` worked from this rule. **Will all of the panel's text turn pale green?** Look for
+rules that choose text in the panel. Make your guess, then save.
 
-**You should see:** none of the text changes colour. *10* and *emeralds* are still cream, and *Feed the wolves* is still
-gold. They're all still italic.
+**You should see:** only the details turn pale green. *Feed the wolves* is still gold, *Reward* is still light brown
+and *Emeralds* is still green. They're all still italic:
 
-**If you don't:** if *10* and *emeralds* turned pale green, check that the `.panel text` rule is still in `quests.css`.
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-3.webp" alt="The board after step 3, with Feed the wolves accepted. Its details are pale green. Its title is still gold, Reward is still light brown and Emeralds is still green" width="636">
 
-The panel's own colour **is** pale green now. But these rules set colours on the text inside it:
+**If you don't:** if the details stay cream, check that `color` is inside the `.panel.accepted` rule, and that *Feed
+the wolves* is still accepted.
+
+The panel's own colour **is** pale green now. But these rules set colours on the other text inside it:
 
 | The words | The rule that sets their colour |
 |---|---|
-| *10* and *emeralds* | `.panel text`, which makes them cream |
-| *Feed the wolves* | `.panel .title`, which makes it gold |
+| *Feed the wolves* | `.title`, which makes it gold |
+| *Reward* | `.reward-label`, which makes it light brown |
+| *Emeralds* | `.item-name`, which makes it green |
 
 **An element only inherits a value if nothing sets that property on the element itself.** These pieces of text have
-their own colours, so they don't need the panel's. Neither of those rules sets `font-style`, so the text could
-still inherit `italic`.
+their own colours, so they don't need the panel's. None of those rules sets `font-style`, so the text could still
+inherit `italic`. The details have no colour of their own, so they inherit the panel's.
 
-**The points don't matter here.** `.panel.accepted` has 20 points, and `.panel text` only has 11. But the cascade only
-compares styles on the **same element**. One of these rules sets the panel's colour, and the other sets the text's, so
+**The points don't matter here.** `.panel.accepted` has 20 points, and `.title` only has 10. But the cascade only
+compares styles on the **same element**. One of these rules sets the panel's colour, and the other sets the title's, so
 they aren't competing.
 
-### 4. Move the colours to the containers
+### 4. Move a colour to a container, and see the closest one win
 
-The rules for `text` and `.panel text` set colours on the text, so the text can't inherit them. Let's set those colours
-on the containers instead. `text` made all the text gold, so gold can go on the board. `.panel text` made the text in
-the panels cream, so cream can go on the panels. **Make all these changes before you save:**
+*Reward* has its colour on the text itself, from `.reward-label`. Let's move it to the element that holds *Reward* and
+*Emeralds*, `.words`. Then any text you add there later gets the same light brown, without a rule of its own. **Make
+both changes before you save:**
 
-1. Delete the whole `text` rule, but keep `text.new`:
+1. In the `.reward-label` rule, delete the `color` line, so only `font-size` is left:
 
 ```css
-text {
-    color: gold;
+.reward-label {
+    font-size: 14px;
 }
 ```
 
-2. Delete the whole `.panel text` rule too:
+2. In the `.words` rule, add the same `color` below `flex-grow`:
 
 ```css
-.panel text {
-    color: #f4e9d8;
+.words {
+    flex-grow: 1;
+    color: #b8a88f;
 }
 ```
 
-3. Make `color: gold;` the last line in the `.board` rule:
+Now nothing sets a colour on *Reward*, so it inherits one. *Emeralds* keeps its green, because `.item-name` still sets
+it. Before you save, look at the accepted quest. `.panel.accepted` makes the **panel** pale green, and `.words` makes
+**`words`** light brown, and `words` is inside the panel. `.panel.accepted` has 20 points, and `.words` only has 10.
+**What colour will *Reward* be in *Feed the wolves*?** Make your guess, then save.
 
-```css
-.board {
-    padding: 24px;
-    gap: 12px;
-    background: #2b2118;
-    color: gold;
-}
-```
+**You should see:** *Reward* stays light brown in both panels, even in the accepted one. Nothing else changes. Here's
+the accepted quest's bottom row up close:
 
-4. There are two `.panel` rules. In the **first** one, which starts with `flex-direction`, make `color: #f4e9d8;` the
-   last line:
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-4.webp" alt="The accepted quest's bottom row up close. Reward is still light brown, and Emeralds is still green, both in italics" width="537">
 
-```css
-.panel {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    background: #3d2e20;
-    color: #f4e9d8;
-}
-```
+**If you don't:** if *Reward* turns cream in *Find the lost wolf*, check that the `color` line is in the `.words` rule.
+If it turns pale green in *Feed the wolves*, check the same thing.
 
-Nothing sets a colour on *Wolf quests* or *Come back tomorrow.* any more, so they inherit gold from the board. *10* and
-*emeralds* inherit their colour from the reward, and the reward inherits its colour from the panel.
+**An element always inherits from the container it's directly inside.** *Reward* is directly inside `words`. `words`
+has its own colour, so it doesn't need the panel's, and it passes light brown on to *Reward*. Nothing sets
+`font-style` on `words`. It inherits `italic` from the bottom row, and passes that on to *Reward* too.
 
-`.panel` makes every panel cream, and `.panel.accepted` makes an accepted one pale green. Both rules set the colour of
-the **same element**, so now the points do matter. `.panel.accepted` has 20, and `.panel` has 10. **So what colour will
-*10* and *emeralds* be?** Make your guess, then save.
+It's the same in the house. The kitchen is yellow. If your list also says *Paint the cupboard blue*, the shelves in the
+cupboard are **blue**. They match what they're in, and that's the cupboard, not the kitchen.
 
-**You should see:** in *Feed the wolves*, *10* and *emeralds* turn pale green. All the other text stays the same colour.
-That's right, because the colours haven't changed. Only where they come from has.
+**Points can't change which container is closest.** `.panel.accepted` has more points than `.words`, but they set the
+colour of different elements, so the cascade never compares them. **The cascade chooses each container's colour, then
+the text inherits from the closest one.**
 
-**If you don't:**
-
-- ***10* and *emeralds* are cream:** check that you deleted the `.panel text` rule.
-- **They're gold:** check that you deleted the `text` rule.
-- ***Wolf quests* is white:** check that `color: gold;` is in the `.board` rule. Text is white when it has no colour of
-  its own and none to inherit.
-
-Why is *Feed the wolves* still gold? `.panel .title` still sets its colour, so it doesn't inherit the panel's. We want
-that, because gold makes the titles stand out.
-
-Your containers now pass their colours down, so you don't need a rule for the text in each one.
+Your containers now pass their colours down, so the text inside them doesn't need rules of its own.
 
 ---
 
 ## Control what's passed down
 
-An element can be inside several containers, and each one can have its own value. You'll find out which value is passed
-down. You'll also see a built-in style stop one, then use an inherited colour for a border.
+An element can be inside several containers, and you've seen which value it gets. Now you'll see a built-in style stop
+one, then use an inherited colour for a border.
 
-### 5. See the closest colour win
+### 5. See a built-in style stop one
 
-One more rule sets a colour on the text in a panel. `.panel.new > .reward text` makes the new quest's reward gold. Let's
-put that colour on the reward's container instead. In its selector, delete the space and `text` at the end. Leave the
-rest of the rule as it is:
-
-```css
-.panel.new > .reward {
-    color: gold;
-}
-```
-
-This rule now chooses the **reward**, not its text. Nothing sets a colour on *5* and *emeralds*, so they'll inherit one.
-Save the file, but don't accept *Find the lost wolf* yet. Its reward is still gold.
-
-When you accept it, `.panel.accepted` makes its **panel** pale green. But this rule makes its **reward** gold, and the
-reward is inside the panel. **What colour will *5* and *emeralds* be?** Make your guess, then press **Accept** on *Find
-the lost wolf*.
-
-**You should see:** *5* and *emeralds* turn italic, but **stay gold**. *Find the lost wolf* turns italic and stays gold
-too, because of `.panel .title`.
-
-**If you don't:** if *5* and *emeralds* turn pale green, check the selector. It has to be `.panel.new > .reward`, with
-no space between `.panel` and `.new`.
-
-**An element always inherits from the container it's directly inside.** *5* is directly inside the reward. The reward
-has its own colour, so it doesn't need the panel's, and it passes gold on to *5*. Nothing sets `font-style` on the
-reward. It inherits `italic` from the panel, and passes that on to *5* too.
-
-It's the same in the house. The kitchen is yellow. If your list also says *Paint the cupboard blue*, the shelves in the
-cupboard are **blue**. They match what they're in, and that's the cupboard, not the kitchen.
-
-**Points can't change which container is closest.** Let's check with both quests still accepted. Add this rule at the
-end of `quests.css`, then save:
-
-```css
-.reward {
-    color: lightblue;
-}
-```
-
-In *Feed the wolves*, *10* and *emeralds* turn **light blue**. `.reward` only has 10 points, and `.panel.accepted` has
-20, but the reward is closer to the text than the panel is. In *Find the lost wolf*, *5* and *emeralds* **stay gold**.
-Both `.reward` and `.panel.new > .reward` set the colour of the same reward. `.panel.new > .reward` has 30 points, so it
-wins.
-
-So two steps decide the colour of the text. **The cascade chooses each container's colour, then the text inherits from
-the closest one.** Delete the `.reward` rule you added, and save again. Don't delete the one with `flex-direction`.
-
-### 6. See a built-in style stop one
-
-The heading and the titles have shadows, which make them easier to read. Let's give the rest of the text a smaller one.
-`text-shadow` is inherited, so it can go on the board. Make it the last line in the `.board` rule, but don't save yet:
+Let's give all the text on the board a small shadow, which makes it easier to read on the dark brown. `text-shadow` is
+inherited, so it can go on the board. Make it the last line in the `.board` rule, but don't save yet:
 
 ```css
 .board {
     padding: 24px;
     gap: 12px;
-    background: #2b2118;
-    color: gold;
+    background: #140f0a;
+    color: #f4e9d8;
     text-shadow: 1px 1px 0px black;
 }
 ```
 
-Everything on your page is inside the board, including both buttons. **Will the word *Accept* have a shadow?** Make your
-guess, then save.
+Everything on your page is inside the board, including both buttons and the checkbox. **Will the word *Accept* have a
+shadow?** Make your guess, then save.
 
-**You should see:** *Come back tomorrow.* and the text in both rewards get small shadows. *Wolf quests* and the titles
-keep their bigger ones. **The word *Accept* doesn't get one.**
+**You should see:** every piece of text you made with `UIText` gets a thin black shadow, below and to the right of its
+letters. **The word *Accept* doesn't get one**, and neither do the checkbox's words, *Hide accepted quests*. The
+shadows are thin, so here's the accepted panel up close:
 
-**If you don't:** if none of the text has a new shadow, check the spaces in `1px 1px 0px black`.
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-5.webp" alt="The accepted Feed the wolves panel up close. Its title, details, Reward and Emeralds each have a thin black shadow. The word Accept doesn't" width="591">
 
-*Wolf quests* and the titles keep their shadows because of your `#heading, .title` rule. But nothing in your stylesheet
-sets `text-shadow` for buttons. To find out what does, look for `button` in the built-in styles. You read its rule in
-[the built-in styles lesson](03-change-the-built-in-styles.md#1-find-the-rules-for-your-buttons). This is the line that
-matters:
+**If you don't:** if none of the text has a shadow, check the spaces in `1px 1px 0px black`.
+
+Nothing in your stylesheet sets `text-shadow` for buttons. To find out what does, look for `button` in the built-in
+styles. You can read its rule in [Use your own rules to change CrystalGUI's built-in
+styles](03-change-the-built-in-styles.md#1-find-the-rules-for-your-buttons). This is the line that matters:
 
 ```css
 button {
@@ -373,7 +323,7 @@ button {
 ```
 
 **So the built-in rule sets `text-shadow` on the button, and the button doesn't inherit the board's.** The word then
-inherits `none` from the button.
+inherits `none` from the button. The built-in rule for `checkbox` has the same line.
 
 You might expect your rule to win, because your rules beat the built-in ones. But that only happens when both rules set
 a property on the **same element**. Yours is on the board, and the built-in one is on the button. **Any style set on an
@@ -384,42 +334,45 @@ Even `!important` doesn't change that. In the `.board` rule, change the line to
 helps a style on the **board** beat other styles on the **board**. Delete `!important`, and save again.
 
 To give the words on the buttons a shadow, you'd need a rule that chooses the buttons, such as
-`button { text-shadow: 1px 1px 0px black; }`. They're easier to read without one, so we'll leave them as they are.
+`.accept { text-shadow: 1px 1px 0px black; }`. They're easier to read without one, so we'll leave them as they are.
 
-### 7. Use the text colour for a border
+### 6. Use the text colour for a border
 
-The progress bar is dark, so its empty part is hard to see against the board. Let's put a thin line around it, in the
-same gold as *Wolf quests*. You could write `gold` again. But if you changed the board's colour later, you'd have to
-remember to change the line too.
+The progress bar has a thin dark brown line around it, so its empty part is hard to see against the status strip. Let's
+make the line cream, like the board's text. You could write `#f4e9d8` again. But if you changed the board's colour later,
+you'd have to remember to change the line too.
 
-`currentcolor` is a value that means *this element's own text colour*. Add a border to the `.bar` rule, below its
-`height`:
+`currentcolor` is a value that means *this element's own text colour*. In the `.bar` rule, change the border's colour,
+`#5c4526`, to `currentcolor`:
 
 ```css
 .bar {
     height: 10px;
     border: 1px solid currentcolor;
-    background: #1b140e;
+    border-radius: 5px;
+    background: #2b2118;
 }
 ```
 
-The bar has no text, but it still inherits gold from the board. **So for the bar, `currentcolor` means gold.** `border`
-isn't inherited, but the colour it uses is.
+The bar has no text, but it still inherits cream from the status strip, which inherits it from the board. **So for the
+bar, `currentcolor` means cream.** `border` isn't inherited, but the colour it uses is.
 
-**You should see:** a thin gold line around the progress bar.
+**You should see:** a thin cream line around the progress bar. Here's the status strip up close:
+
+<img src="../img/core/05-pass-styles-down-with-inheritance/step-6.webp" alt="The status strip up close, with a thin cream line around the progress bar, which is half full" width="880">
 
 **If you don't:** check that `currentcolor` is one word, with no hyphen.
 
-Now see how far one colour can go. In the `.board` rule, change `color: gold;` to `color: lightblue;`, and save. *Wolf
-quests*, *Come back tomorrow.* and the line around the bar **all turn light blue**. The rest of
-the text doesn't. Your rules set its colour on the text itself, or on a container that's closer than the board.
-**Change it back to `gold`, and save again.**
+Now see how far one colour can go. In the `.board` rule, change `#f4e9d8` to `lightblue`, and save. The details in
+*Find the lost wolf*, the checkbox's words and the line around the bar **all turn light blue**. The rest of the text
+doesn't. Your rules
+set its colour on the text itself, or on a container that's closer than the board, such as the accepted panel. **Change
+it back to `#f4e9d8`, and save again.**
 
 Only some properties accept `currentcolor`. `background` doesn't, for example. [Where currentcolor
 works](../reference/units-and-colours.md#where-currentcolor-works) lists the ones that do.
 
-Now the colour for *Wolf quests*, *Come back tomorrow.* and the line around the bar is in one place. That's what
-inheritance is for!
+Now the colour for the details, the checkbox's words and the line around the bar is in one place. That's what inheritance is for!
 
 ---
 
@@ -436,9 +389,10 @@ inheritance is for!
 You've already seen why. In the built-in styles, `* { font-size: 20px; }` chooses **every** element, so each piece of
 text already has its own `font-size`. It has 0 points, but it still stops the text from inheriting the board's.
 
-- **To change the size of text, choose the text itself.** That's why your board has `.reward * { font-size: 16px; }`,
-  not `.reward { font-size: 16px; }`.
-- **To change the size of the word on a button, put `font-size` on the button,** such as `button { font-size: 16px; }`.
+- **To change the size of text, choose the text itself.** That's why [Use selectors to choose which elements your CSS
+  changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element) uses
+  `.words * { font-size: 15px; }`, not `.words { font-size: 15px; }`.
+- **To change the size of the word on a button, put `font-size` on the button,** such as `.accept { font-size: 16px; }`.
   The word is a part, so `*` doesn't choose it. It inherits the button's size instead.
 
 ---
@@ -460,13 +414,13 @@ Here are some examples from your finished quest board, before any quests are acc
 
 | Element | Property | Where its value comes from | Value |
 |---|---|---|---|
-| *Feed the wolves* | `color` | a rule that chooses it, `.panel .title` | gold |
-| *10* | `color` | the reward. The reward gets it from the panel, which gets it from the first `.panel` rule | `#f4e9d8`, which is cream |
-| *Come back tomorrow.* | `color` | the board, which gets it from the `.board` rule | gold |
-| the word *Accept* | `color` | the button, which gets it from your `button` rule | `#2b1d0c`, which is dark brown |
-| *Come back tomorrow.* | `font-size` | a built-in rule that chooses it, `*` | `20px` |
-| *Come back tomorrow.* | `font-style` | its default value. Nothing sets it on the text or any of its containers | `normal` |
-| *10* | `padding` | its default value. `padding` isn't inherited | `0` |
+| *Feed the wolves* | `color` | a rule that chooses it, `.title` | `#ffd257`, which is gold |
+| *Reward* | `color` | `words`, which gets it from the `.words` rule | `#b8a88f`, which is light brown |
+| *Bring 5 bones to the pack.* | `color` | the panel. The panel gets it from `#quests`, which gets it from the `.board` rule | `#f4e9d8`, which is cream |
+| the word *Accept* | `color` | the button, which gets it from the `.accept` rule | `#2b1d0c`, which is dark brown |
+| *Bring 5 bones to the pack.* | `font-size` | a built-in rule that chooses it, `*` | `20px` |
+| *Bring 5 bones to the pack.* | `font-style` | its default value. Nothing sets it on the text or any of its containers | `normal` |
+| *Reward* | `padding` | its default value. `padding` isn't inherited | `0` |
 
 ---
 
@@ -478,7 +432,7 @@ text inside it:
 | Property | Try | What it does |
 |---|---|---|
 | `color` | `color: gold;` | sets the text's colour. It's also the colour that `currentcolor` means |
-| `font-family` | `font-family: "mymod:ui/fonts/wolf.ttf";` | chooses the font. This one would be in your mod's `assets/mymod/ui/fonts` folder. [Use your own font](../styling/use-your-own-font.md) shows how |
+| `font-family` | `font-family: "wolfquest:ui/fonts/wolf.ttf";` | chooses the font. This one would be in your mod's `assets/wolfquest/ui/fonts` folder. [Use your own font](../styling/use-your-own-font.md) shows how |
 | `font-size` | `font-size: 16px;` | sets the text's size. The built-in styles set it on every element, so [it's normally only inherited by parts](#why-font-size-is-different) |
 | `font-weight` | `font-weight: bold;` | makes letters thicker, in a `UIText`. At the moment, text fields and editors don't use it |
 | `font-style` | `font-style: italic;` | makes letters lean, in a `UIText`. At the moment, text fields and editors don't use it |
@@ -543,10 +497,10 @@ the value you want on the element itself.**
 
 ## Try it yourself
 
-1. Accept *Find the lost wolf*, and its reward stays gold. Make *5* and *emeralds* pale green instead, with the same
-   `#d5e8b0` as before. **Put the colour on the reward, not its text.** Add your rule at the end of `quests.css`. Before
-   the quest is accepted, they should still be gold.
-2. Suppose you add this rule at the end of `quests.css`. **Which words on the board will change?** Use the map to help
+1. In an accepted quest, *Reward* stays light brown. Make it pale green instead, with the same `#d5e8b0` as before.
+   **Put the colour on `words`, not on the text.** Add your rule at the end of `quest.css`. Before the quest is
+   accepted, *Reward* should still be light brown.
+2. Suppose you add this rule at the end of `quest.css`. **Which words on the board will change?** Use the map to help
    you, make your guess, then add the rule and see if you're right:
 
 ```css
@@ -564,65 +518,70 @@ the value you want on the element itself.**
 }
 ```
 
-Here's the map of your finished board, to help with part 2:
+Here's the map of the board, to help with part 2. Each element's type comes first, then its id or classes:
 
 ```text
 element .board
-├─ text #heading                 Wolf quests
+├─ text #heading                         Wolf quests
+├─ element .options
+│  ├─ textfield .search                  Search quests
+│  └─ checkbox                           Hide accepted quests
 ├─ element #quests
-│  ├─ element .panel
-│  │  ├─ text .title             Feed the wolves
-│  │  ├─ element .reward
-│  │  │  ├─ text .amount .new    10
-│  │  │  └─ text                 emeralds
-│  │  └─ button                  Accept
-│  └─ element .panel .new
-│     ├─ text .title             Find the lost wolf
-│     ├─ element .reward
-│     │  ├─ text .amount         5
-│     │  └─ text                 emeralds
-│     └─ button                  Accept
-├─ element .bar
-│  └─ element .progress
-└─ text                          Come back tomorrow.
+│  ├─ element .panel                     Feed the wolves
+│  │  ├─ text .title                     Feed the wolves
+│  │  ├─ text .details                   Bring 5 bones to the pack.
+│  │  └─ element .bottom
+│  │     ├─ itemview .item               10 emeralds
+│  │     ├─ element .words
+│  │     │  ├─ text .reward-label        Reward
+│  │     │  └─ text .item-name           Emeralds
+│  │     └─ button .accept               Accept
+│  └─ element .panel                     Find the lost wolf, with the same elements inside
+├─ element .status
+│  ├─ element .status-row
+│  │  ├─ text .status-label              Quests accepted
+│  │  └─ text .count                     0 of 2
+│  └─ element .bar
+│     └─ element .progress
+└─ text .note                            New quests arrive every morning.
 ```
 
 <details>
 <summary>Answer</summary>
 
-**1.** The reward has to be directly inside an accepted panel, so use `.panel.accepted > .reward`:
+**1.** `words` has to be inside an accepted panel, so use `.panel.accepted .words`:
 
 ```css
-.panel.accepted > .reward {
+.panel.accepted .words {
     color: #d5e8b0;
 }
 ```
 
-It sets the colour of the same reward as `.panel.new > .reward`, and **both have 30 points**. Your new rule is lower
-down, so it wins. *5* and *emeralds* then inherit pale green from the reward.
+It sets the colour of the same `words` as `.words`. It has 20 points and `.words` has 10, so it wins. *Reward* then
+inherits pale green from `words`. *Emeralds* stays green, because `.item-name` still sets its colour.
 
-**2.** *10*, *5*, both *emeralds* and the words on **both buttons** turn bold. They all inherit it. For example, *10*
-inherits it from the reward, which inherits it from the panel, which inherits it from `#quests`. The words on the
-buttons inherit it from their buttons. The titles look the same, because your `.title` rule already makes them bold.
-*Wolf quests* and *Come back tomorrow.* aren't inside `#quests`, so they don't change.
+**2.** Both details, both *Reward*s and both *Emeralds* turn bold. They all inherit it. For example, *Reward* inherits it
+from `words`, which inherits it from the bottom row, which inherits it from the panel, which inherits it from `#quests`.
+The titles look the same, because the starter's `.title` rule already makes them bold, and so does `.accept` for the
+words on the buttons. *Wolf quests*, the status strip and the note aren't inside `#quests`, so they don't change.
 
-**3.** *Wolf quests*, *Come back tomorrow.*, *10*, *5* and both *emeralds* turn red. Before, they all inherited their
-colour. `*` chooses them, so now they have a colour of their own. It has 0 points, but that's enough to beat an
-inherited value. These don't turn red:
+**3.** Both details, both *Reward*s and the checkbox's words turn red, and so does the line around the progress bar.
+Before, they all inherited their colour. `*` chooses the details, `words`, the checkbox and the bar, so now they have a
+colour of their own. It has 0 points, but that's enough to beat an inherited value. The checkbox's words and the bar's
+`currentcolor` then use the red. These don't turn red:
 
-- **The titles:** `.panel .title` chooses them too. It has 20 points, so it beats `*`.
+- **The titles, *Emeralds*, *Wolf quests*, the status strip's words and the note:** a rule with a class or an id
+  chooses each of them, such as `.title` or `#heading`, so it beats `*`.
 - **The words on the buttons:** `*` doesn't choose them, because they're parts. They still inherit from their buttons,
-  and your `button` rule beats `*` there, because it has 1 point.
+  and the `.accept` rule beats `*` there.
 
-The line around the progress bar turns red too. `*` gives the bar its own colour, and that's what `currentcolor` uses.
+**You should see:** for part 1, *Reward* turns pale green when its quest is accepted. For parts 2 and 3, the words change
+as described above. Here's the board with part 1's answer, after accepting *Feed the wolves*:
 
-**You should see:** for part 1, *5* and *emeralds* turn pale green when you accept *Find the lost wolf*. For parts 2 and
-3, the words change as described above.
+<img src="../img/core/05-pass-styles-down-with-inheritance/try-it-answer.webp" alt="The board with part 1 of the Try it yourself answer, after accepting Feed the wolves. In that panel, Reward is pale green. In Find the lost wolf, it's still light brown" width="636">
 
-**If you don't:** for part 1, check that the rule is below `.panel.new > .reward`. For parts 2 and 3, check that you
-only have one of those two rules in the file at a time.
-
-Before you start the next lesson, delete all three rules. Then your board will match the finished files below.
+**If you don't:** for part 1, check that there's a space between `.panel.accepted` and `.words`. For parts 2 and 3,
+check that you only have one of those two rules in the file at a time.
 
 </details>
 
@@ -630,215 +589,314 @@ Before you start the next lesson, delete all three rules. Then your board will m
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson only changed
-`quests.css`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. They're the [starter quest
+board](00-get-the-starter-quest-board.md) with this lesson's changes, which are all in `quest.css`. The other files are
+the same as the starter's. The answers to *Try it yourself* aren't in them.
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
 
 ```css
+/* The quest board's styles */
+
 .board {
     padding: 24px;
     gap: 12px;
-    background: #2b2118;
-    color: gold;
+    background: #140f0a;
+    color: #f4e9d8;
     text-shadow: 1px 1px 0px black;
 }
 
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
+}
+
 #quests {
-    gap: 8px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
     flex-direction: row;
     align-items: center;
     gap: 12px;
     padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
     background: #3d2e20;
-    color: #f4e9d8;
 }
 
-.title {
+.words {
     flex-grow: 1;
-}
-
-.reward {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-.title {
-    font-weight: bold;
-}
-
-#heading {
-    font-size: 32px;
-}
-
-.panel.new {
-    border: 2px solid gold;
-    border-left-width: 8px;
-}
-
-text.new {
-    background: darkgreen;
-}
-
-.panel > text {
-    text-decoration-line: underline;
-}
-
-.reward * {
-    font-size: 16px;
-}
-
-.panel.new > .reward {
-    color: gold;
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
-}
-
-.panel.accepted {
-    background: darkolivegreen;
-    border-color: yellowgreen;
-    font-style: italic;
-    color: #d5e8b0;
-}
-
-button {
-    padding-left: 16px;
-    padding-right: 16px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-style: normal;
-}
-
-button:hover {
-    background: #f0c865;
-}
-
-button:active {
-    background: #b8862b;
-}
-
-button:disabled {
-    background: #4a3d2a;
     color: #b8a88f;
 }
 
-.panel .title {
-    color: gold;
+.reward-label {
+    font-size: 14px;
 }
 
-.panel {
-    border: 2px solid #5c4526;
+.item-name {
+    color: #7be08a;
+}
+
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+    font-style: normal;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+.options {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.search {
+    flex-grow: 1;
+}
+
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 8px;
+    background: #1b140e;
+    color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
 }
 
 .bar {
     height: 10px;
     border: 1px solid currentcolor;
-    background: #1b140e;
+    border-radius: 5px;
+    background: #2b2118;
 }
 
 .progress {
     width: 0%;
     height: 100%;
-    background: gold;
+    border-radius: 5px;
+    background: #ffd257;
     transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.panel.accepted {
+    background: darkolivegreen;
+    font-style: italic;
+    color: #d5e8b0;
 }
 ```
 
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
-public final class QuestBoard extends UIElement {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+public final class QuestPage extends UIElement {
+
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
-    public QuestBoard() {
+    public QuestPage() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
 
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
 
         progress.addClass("progress");
-
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        append(heading, quests, bar, new UIText("Come back tomorrow."));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
+
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
+
+        append(heading, options, quests, status, note);
     }
 
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private UIElement questPanel(String quest, UIText amount) {
+    // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
+    private UIElement questPanel(String quest, String task, int emeralds) {
         UIText title = new UIText(quest);
         title.addClass("title");
 
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
+        UIText details = new UIText(task);
+        details.addClass("details");
 
-        UIElement panel = new QuestPanel();
+        ItemView item = new ItemView(CgItemStack.of("minecraft:emerald", emeralds));
+        item.addClass("item");
+
+        UIText rewardLabel = new UIText("Reward");
+        rewardLabel.addClass("reward-label");
+
+        UIText itemName = new UIText("Emeralds");
+        itemName.addClass("item-name");
+
+        UIElement words = new UIElement();
+        words.addClass("words");
+        words.append(rewardLabel, itemName);
+
         Button accept = new Button("Accept");
+        accept.addClass("accept");        // a class, because each panel has its own button
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(item, words, accept);
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, details, bottom);
+
         accept.onPressed.connect(() -> {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
-        panel.append(title, reward, accept);
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
     }
-}
-```
 
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("panel");
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -846,24 +904,24 @@ public class QuestPanel extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuest.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class QuestBoardApp {
+public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
-            .title("Quest board")
-            .window(w -> w.size(560, 340))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(800, 480))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
 
-    private QuestBoardApp() {
+    private WolfQuest() {
     }
 }
 ```
@@ -871,18 +929,18 @@ public final class QuestBoardApp {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class QuestBoardPlugin implements CrystalGuiPlugin {
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(QuestBoardApp.APP);
+        add.application(WolfQuest.APP);
     }
 }
 ```
@@ -893,7 +951,7 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
-com.example.mymod.QuestBoardPlugin
+com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
@@ -911,7 +969,7 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-Your board only changes when players point at its buttons, press them or accept a quest. There are many more states,
+The board only changes when players point at its buttons, press them or accept a quest. There are many more states,
 such as one for when players type something a text box doesn't allow. Next, [Use states to style elements when they're
 hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) covers every state, and shows how to make
-your own.
+your own. Like every core page, it starts fresh from the starter quest board.
