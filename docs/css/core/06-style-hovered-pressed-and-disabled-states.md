@@ -60,6 +60,10 @@ button while it has the state `:hover`. An element has that state **while the mo
 | away from the button | `.accept` | gold |
 | over the button | `.accept` and `.accept:hover`. The second one has more points, so it wins | lighter gold |
 
+Here's an **Accept** button up close, first with the mouse away from it, then with the mouse over it:
+
+<!-- picture: hover -->
+
 Remember the line about the porch light on the decorator's list?
 
 > - While it's dark, switch on the porch light.
@@ -209,7 +213,11 @@ wolf* hasn't been accepted, so it still turns lighter brown:
 
 Let's see the other order. Leave the window open, so the quest stays accepted. Move the whole `.panel.accepted` rule
 **above** `.panel:hover`, and save. Now *Feed the wolves* turns lighter brown while you point at it, so it doesn't look
-accepted any more. **Move `.panel.accepted` back below `.panel:hover`, and save again.**
+accepted any more:
+
+<!-- picture: step-2-order -->
+
+**Move `.panel.accepted` back below `.panel:hover`, and save again.**
 
 So which rule should go last? **Ask which one players need to see when both could be used.** Here, knowing that a quest
 has been accepted matters more than knowing where the mouse is. It's the same for buttons: a rule for `:disabled` goes
@@ -301,9 +309,9 @@ save. Click the search box, and type `the`.
 **You should see:** while the search box is empty, the hint is a greyish cream. As soon as you type a letter, the hint
 disappears, and what you type is gold. Both quests stay, because both titles have *the* in them. When you delete every
 letter, the hint comes back. While you're using the search box, it also has the built-in blue line inside its edges.
-You'll change that in step 9:
+You'll change that in step 9. Here's the search box up close, first empty, then with `the` typed in it:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-4.webp" alt="The board after typing the in the search box. The word the is gold, and both quests are still there. The search box has a blue line inside its edges" width="636">
+<!-- picture: step-4 -->
 
 **If you don't:** if the hint is dark gold, check the spelling of `:blank`, and make sure there's no space before it.
 
@@ -354,9 +362,10 @@ before?** Make your guess before you type the 7.
 
 **You should see:** the text turns red **as soon as you type the 7**. The border turns red too, but you can't see it
 yet, because the built-in blue line inside the search box's edges covers it. In step 9, your own outline moves outside
-the edges, and then you'll see the red border. Delete the 7, and the text turns gold again:
+the edges, and then you'll see the red border. Delete the 7, and the text turns gold again. Here's the search box up
+close at `the 7`:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-5.webp" alt="The board while typing the 7 in the search box. The text is red. The search box still has the blue line inside its edges" width="636">
+<!-- picture: step-5 -->
 
 **If you don't:** if nothing turns red, check the line with `setPattern` in `QuestPage.java`, then restart the game.
 
@@ -381,9 +390,10 @@ green?** [Use inheritance to pass styles from a container to its
 contents](05-pass-styles-down-with-inheritance.md) has the answer. Make your guess, then save. Tick the checkbox, and
 move the mouse away from it.
 
-**You should see:** *Hide accepted quests* is cream while the checkbox isn't ticked, and light green while it is:
+**You should see:** *Hide accepted quests* is cream while the checkbox isn't ticked, and light green while it is. Here's
+the checkbox up close, first not ticked, then ticked:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-6.webp" alt="The board with the checkbox ticked. Its words, Hide accepted quests, are light green" width="636">
+<!-- picture: step-6 -->
 
 **If you don't:** check the spelling of `:checked`. If it's wrong, the game's log has a message with
 `Dropping the rule for` in it.
@@ -429,7 +439,10 @@ very pale green."*** **How many points does it have?** Work it out, then save. P
 few times without moving the mouse away.
 
 **You should see:** while you point at the checkbox, its words switch between pale gold and very pale green each time
-you click. When you move the mouse away, they're cream or light green.
+you click. When you move the mouse away, they're cream or light green. Here are all four, up close: not ticked, not
+ticked with the mouse over it, ticked, and ticked with the mouse over it:
+
+<!-- picture: step-7 -->
 
 **If you don't:** if the words turn pale gold while the checkbox is ticked, check that there's no space in
 `checkbox:checked:hover`.
@@ -557,7 +570,9 @@ the 7.
 
 **You should see:** the search box gets a gold border and your cream outline when you click it. At the 7, the border
 turns red. When you delete the 7, it turns gold again. When you click an empty part of the board, the border turns
-brown, and the outline disappears.
+brown, and the outline disappears. Here's the search box up close, first just after you click it, then at `the 7`:
+
+<!-- picture: step-10 -->
 
 **If you don't:** if the border stays gold when you type the 7, check that `textfield:focus` is above
 `textfield:invalid`.
