@@ -9,7 +9,7 @@ kind: task
 
 <!-- remake: python tools/studio/studio.py take css/core/00-get-the-starter-quest-board -->
 
-<img src="../img/core/00-get-the-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Under it, a text box that says Search quests, and a checkbox that says Hide accepted quests. Below them are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under the panels, a dark strip says Quests accepted, 0 of 2, above an empty bar. At the bottom, in small letters: New quests arrive every morning." width="636">
+<img src="../../../images/css/core/00-get-the-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Under it, a text box that says Search quests, and a checkbox that says Hide accepted quests. Below them are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under the panels, a dark strip says Quests accepted, 0 of 2, above an empty bar. At the bottom, in small letters: New quests arrive every morning." width="636">
 
 The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the
 quest panel you made in [Introduction to CSS](../introduction/01-introduction-to-css.md), grown into a whole board. Every
@@ -487,7 +487,7 @@ which is how your CSS finds it. The checkbox has neither, so it has its type, `c
 Here are the same elements on the board itself. Each number marks one element, and the list beside the board gives its
 type and class or id, then what it is. `.progress` has no number, because it has no width until you accept a quest:
 
-<img src="../img/core/00-get-the-starter-quest-board/board-map.webp" alt="The starter board with a coloured outline around each of its elements, numbered 1 to 22, and a list beside it: the board, the heading, the row of options with its text box and checkbox, the two quests' container, the Feed the wolves panel and everything inside it, the Find the lost wolf panel, the status strip with its row, Quests accepted, 0 of 2 and the progress bar, and the note at the bottom" width="880">
+<img src="../../../images/css/core/00-get-the-starter-quest-board/board-map.webp" alt="The starter board with a coloured outline around each of its elements, numbered 1 to 22, and a list beside it: the board, the heading, the row of options with its text box and checkbox, the two quests' container, the Feed the wolves panel and everything inside it, the Find the lost wolf panel, the status strip with its row, Quests accepted, 0 of 2 and the progress bar, and the note at the bottom" width="880">
 
 ### What's changed since the Introduction
 

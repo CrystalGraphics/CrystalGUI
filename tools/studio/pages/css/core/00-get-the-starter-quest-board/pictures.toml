@@ -4,7 +4,7 @@
 # The board is examples/wolfquestboard, which has exactly the starter's files (examples/css/core/starter).
 
 page = "docs/css/core/00-get-the-starter-quest-board.md"
-images = "docs/css/img/core/00-get-the-starter-quest-board"
+images = "images/css/core/00-get-the-starter-quest-board"
 examples = ["wolfquestboard"]
 scene = "default"
 

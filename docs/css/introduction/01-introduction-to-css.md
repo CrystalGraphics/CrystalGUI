@@ -74,7 +74,7 @@ example:
 
 | Before your CSS | After your CSS |
 |:---:|:---:|
-| <img src="../img/introduction/01-introduction-to-css/before-css.webp" alt="The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window" width="380"> | <img src="../img/introduction/01-introduction-to-css/after-css.webp" alt="The finished quest panel in the middle of the window. It has a bold gold title, a dark strip with a framed emerald marked 10, Reward above Emeralds, and a gold Accept button" width="380"> |
+| <img src="../../../images/css/introduction/01-introduction-to-css/before-css.webp" alt="The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window" width="380"> | <img src="../../../images/css/introduction/01-introduction-to-css/after-css.webp" alt="The finished quest panel in the middle of the window. It has a bold gold title, a dark strip with a framed emerald marked 10, Reward above Emeralds, and a gold Accept button" width="380"> |
 
 **It's the same house.** Java made exactly the same elements both times, including four pieces of text, an emerald, a
 button and the panel that holds them. The panel is there on the left too, but nobody has painted it yet, so you can't

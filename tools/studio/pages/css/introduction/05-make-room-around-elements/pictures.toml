@@ -5,7 +5,7 @@
 # Each step's CSS comes from the page itself: `step = 1` is the whole stylesheet, as it is after step 1.
 
 page = "docs/css/introduction/05-make-room-around-elements.md"
-images = "docs/css/img/introduction/05-make-room-around-elements"
+images = "images/css/introduction/05-make-room-around-elements"
 examples = ["wolfquest"]
 scene = "default"
 

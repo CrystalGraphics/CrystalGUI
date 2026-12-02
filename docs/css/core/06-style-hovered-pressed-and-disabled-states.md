@@ -20,7 +20,7 @@ stay green. The search box will turn red if players type something no quest titl
 colour when it's ticked. Players who use the keyboard will always be able to see where they are. Here's the board at the
 end of the lesson, while a player points at *Find the lost wolf*:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/finished.webp" alt="The starter quest board at the end of the lesson. Feed the wolves has been accepted, so its panel is dark olive green. The mouse is over Find the lost wolf, so its panel is a lighter brown and its title is pale gold" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/finished.webp" alt="The starter quest board at the end of the lesson. Feed the wolves has been accepted, so its panel is dark olive green. The mouse is over Find the lost wolf, so its panel is a lighter brown and its title is pale gold" width="636">
 
 **Get ready to:**
 
@@ -62,7 +62,7 @@ button while it has the state `:hover`. An element has that state **while the mo
 
 Here's an **Accept** button up close, first with the mouse away from it, then with the mouse over it:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/hover.webp" alt="An Accept button up close, twice. With the mouse away it's gold, and with the mouse over it it's a lighter gold" width="594">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/hover.webp" alt="An Accept button up close, twice. With the mouse away it's gold, and with the mouse over it it's a lighter gold" width="594">
 
 Remember the line about the porch light on the decorator's list?
 
@@ -166,7 +166,7 @@ panel stay lighter the whole time?** Make your guess before you try it.
 **You should see:** the panel is lighter brown **wherever you point on it**. When you move the mouse to the other panel,
 that one lights up instead:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-1.webp" alt="The board with the mouse over the details of Feed the wolves. That whole panel is a lighter brown than Find the lost wolf" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-1.webp" alt="The board with the mouse over the details of Feed the wolves. That whole panel is a lighter brown than Find the lost wolf" width="636">
 
 **If you don't:** check that there isn't a space in `.panel:hover`. With a space before the colon, the selector looks
 for elements *inside* a panel that the mouse is over.
@@ -206,7 +206,7 @@ the mouse over its panel.
 **You should see:** *Feed the wolves* turns dark olive green, and stays green while you point at it. *Find the lost
 wolf* hasn't been accepted, so it still turns lighter brown:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-2.webp" alt="The board after accepting Feed the wolves, with the mouse still over its panel. The panel is dark olive green, not lighter brown" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-2.webp" alt="The board after accepting Feed the wolves, with the mouse still over its panel. The panel is dark olive green, not lighter brown" width="636">
 
 **If you don't:** if *Feed the wolves* turns brown while you point at it, check that `.panel.accepted` is below
 `.panel:hover` in the file.
@@ -215,7 +215,7 @@ Let's see the other order. Leave the window open, so the quest stays accepted. M
 **above** `.panel:hover`, and save. Now *Feed the wolves* turns lighter brown while you point at it, so it doesn't look
 accepted any more:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-2-order.webp" alt="The accepted Feed the wolves panel with the mouse over it, with .panel.accepted above .panel:hover. The panel is lighter brown, not olive green" width="591">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-2-order.webp" alt="The accepted Feed the wolves panel with the mouse over it, with .panel.accepted above .panel:hover. The panel is lighter brown, not olive green" width="591">
 
 **Move `.panel.accepted` back below `.panel:hover`, and save again.**
 
@@ -246,7 +246,7 @@ details in *Find the lost wolf*, not at its title.
 **You should see:** *Find the lost wolf* turns pale gold, even though you're pointing at the details. Its panel lights up
 too:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-3.webp" alt="The board with the mouse over the details of Find the lost wolf. Its panel is lighter brown, and its title is pale gold" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-3.webp" alt="The board with the mouse over the details of Find the lost wolf. Its panel is lighter brown, and its title is pale gold" width="636">
 
 **If you don't:** check the spaces in `.panel:hover .title`. There has to be one before `.title`, but not before
 `:hover`.
@@ -311,7 +311,7 @@ disappears, and what you type is gold. Both quests stay, because both titles hav
 letter, the hint comes back. While you're using the search box, it also has the built-in blue line inside its edges.
 You'll change that in step 9. Here's the search box up close, first empty, then with `the` typed in it:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-4.webp" alt="The row with the search box, twice. Empty, it shows the hint Search quests in a greyish cream. With the typed in it, the word is gold, and a blue line is inside the box's edges" width="880">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-4.webp" alt="The row with the search box, twice. Empty, it shows the hint Search quests in a greyish cream. With the typed in it, the word is gold, and a blue line is inside the box's edges" width="880">
 
 **If you don't:** if the hint is dark gold, check the spelling of `:blank`, and make sure there's no space before it.
 
@@ -365,7 +365,7 @@ yet, because the built-in blue line inside the search box's edges covers it. In 
 the edges, and then you'll see the red border. Delete the 7, and the text turns gold again. Here's the search box up
 close at `the 7`:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-5.webp" alt="The row with the search box after typing the 7. The text is red, and the blue line inside the box's edges covers its border" width="880">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-5.webp" alt="The row with the search box after typing the 7. The text is red, and the blue line inside the box's edges covers its border" width="880">
 
 **If you don't:** if nothing turns red, check the line with `setPattern` in `QuestPage.java`, then restart the game.
 
@@ -392,7 +392,7 @@ move the mouse away from it.
 **You should see:** *Hide accepted quests* is cream while the checkbox isn't ticked, and light green while it is. Here's
 the checkbox up close, first not ticked, then ticked:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-6.webp" alt="The row with the checkbox, twice. Not ticked, Hide accepted quests is cream. Ticked, it's light green" width="880">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-6.webp" alt="The row with the checkbox, twice. Not ticked, Hide accepted quests is cream. Ticked, it's light green" width="880">
 
 **If you don't:** check the spelling of `:checked`. If it's wrong, the game's log has a message with
 `Dropping the rule for` in it.
@@ -441,7 +441,7 @@ few times without moving the mouse away.
 you click. When you move the mouse away, they're cream or light green. Here are all four, up close: not ticked, not
 ticked with the mouse over it, ticked, and ticked with the mouse over it:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-7.webp" alt="The row with the checkbox four times. Not ticked, its words are cream, and pale gold with the mouse over it. Ticked, they're light green, and very pale green with the mouse over it" width="880">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-7.webp" alt="The row with the checkbox four times. Not ticked, its words are cream, and pale gold with the mouse over it. Ticked, they're light green, and very pale green with the mouse over it" width="880">
 
 **If you don't:** if the words turn pale gold while the checkbox is ticked, check that there's no space in
 `checkbox:checked:hover`.
@@ -501,7 +501,7 @@ Accept *Feed the wolves*. Then click the search box, and type `the`.
 **You should see:** both quests stay, because both titles have *the* in them. *Feed the wolves* fades, and *Find the
 lost wolf* doesn't, because it hasn't been accepted. When you delete the letters, *Feed the wolves* is solid again:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-8.webp" alt="The board after accepting Feed the wolves and typing the in the search box. Feed the wolves is faded, half see-through, and Find the lost wolf isn't" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-8.webp" alt="The board after accepting Feed the wolves and typing the in the search box. Feed the wolves is faded, half see-through, and Find the lost wolf isn't" width="636">
 
 **If you don't:** check the spaces. There's only one, before `.panel`, and none inside
 `.board:has(.search:not(:blank))`.
@@ -541,7 +541,7 @@ the outline goes.
 **You should see:** the cream outline moves between the search box, the checkbox and the **Accept** buttons. **Tab**
 skips the button of any quest you've accepted, because players can't move focus to a disabled element:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-9.webp" alt="The board after pressing Tab twice. A cream line goes around the checkbox and its words, with a small gap outside them" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-9.webp" alt="The board after pressing Tab twice. A cream line goes around the checkbox and its words, with a small gap outside them" width="636">
 
 **If you don't:** if the line is inside the checkbox's edges, check for the space after `.board`. Without it, the rule
 looks for a board that has focus, not for an element inside it.
@@ -571,7 +571,7 @@ the 7.
 turns red. When you delete the 7, it turns gold again. When you click an empty part of the board, the border turns
 brown, and the outline disappears. Here's the search box up close, first just after you click it, then at `the 7`:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-10.webp" alt="The row with the search box, twice. Just after it's clicked, its border is gold, with a cream outline outside it. With the 7 typed, its border is red" width="880">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-10.webp" alt="The row with the search box, twice. Just after it's clicked, its border is gold, with a cream outline outside it. With the 7 typed, its border is red" width="880">
 
 **If you don't:** if the border stays gold when you type the 7, check that `textfield:focus` is above
 `textfield:invalid`.
@@ -619,7 +619,7 @@ window and open it again first.
 **You should see:** the row's background turns lighter brown when you click the search box or the checkbox. The lighter
 brown disappears when you click **Accept**:
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-11.webp" alt="The board after clicking the search box. It has a gold border and a cream outline, and the row behind the search box and the checkbox is a lighter brown" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/step-11.webp" alt="The board after clicking the search box. It has a gold border and a cream outline, and the row behind the search box and the checkbox is a lighter brown" width="636">
 
 **If you don't:** check the hyphen in `:focus-within`, and make sure there's a dot in front of `options`.
 
@@ -1039,7 +1039,7 @@ and it's lower in the file.
 part 2, a button turns a lighter gold when you reach it with **Tab**, and it still turns darker while you hold
 **Space**. For part 3, the title is the colours described above.
 
-<img src="../img/core/06-style-hovered-pressed-and-disabled-states/try-it-answer.webp" alt="The board with the Try it yourself answers, after accepting Feed the wolves. The mouse is over its panel, which has a pale green border" width="636">
+<img src="../../../images/css/core/06-style-hovered-pressed-and-disabled-states/try-it-answer.webp" alt="The board with the Try it yourself answers, after accepting Feed the wolves. The mouse is over its panel, which has a pale green border" width="636">
 
 **If you don't:** for part 1, check that there are no spaces in `.panel.accepted:hover`. For part 2, check for the comma
 after `.accept:hover`, and make sure the rule is still above `.accept:active`. For part 3, check that the new rule is at

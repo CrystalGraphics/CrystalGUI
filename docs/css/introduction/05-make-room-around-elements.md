@@ -14,7 +14,7 @@ By the end of this lesson, it'll look like this:
 
 <!-- remake: python tools/studio/studio.py take css/introduction/05-make-room-around-elements -->
 
-<img src="../img/introduction/05-make-room-around-elements/centred-panel.webp" alt="The panel is in the middle of the window, with the same space on its left and right, and the same space above and below it" width="520">
+<img src="../../../images/css/introduction/05-make-room-around-elements/centred-panel.webp" alt="The panel is in the middle of the window, with the same space on its left and right, and the same space above and below it" width="520">
 
 **Get ready to:**
 
@@ -62,7 +62,7 @@ it's still the same width.
 
 | Without padding | `padding: 20px` |
 |:---:|:---:|
-| <img src="../img/introduction/04-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="380"> | <img src="../img/introduction/05-make-room-around-elements/padding.webp" alt="Brown space between the panel's edges and everything in it" width="380"> |
+| <img src="../../../images/css/introduction/04-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="380"> | <img src="../../../images/css/introduction/05-make-room-around-elements/padding.webp" alt="Brown space between the panel's edges and everything in it" width="380"> |
 
 **If you don't:** make sure `padding` is in the `.panel` rule, between its two curly brackets.
 
@@ -99,7 +99,7 @@ outlines](../styling/add-borders-corners-and-outlines.md) shows how to give each
 
 | Without a border | `border: 2px solid #c9a15a` |
 |:---:|:---:|
-| <img src="../img/introduction/05-make-room-around-elements/padding.webp" alt="Brown space between the panel's edges and everything in it" width="380"> | <img src="../img/introduction/05-make-room-around-elements/gold-border.webp" alt="A thin gold line around the panel" width="380"> |
+| <img src="../../../images/css/introduction/05-make-room-around-elements/padding.webp" alt="Brown space between the panel's edges and everything in it" width="380"> | <img src="../../../images/css/introduction/05-make-room-around-elements/gold-border.webp" alt="A thin gold line around the panel" width="380"> |
 
 **If you don't:** check the spaces between the three parts. If there's no space between two parts, like `2pxsolid`,
 CrystalGUI can't use the value, so it doesn't draw the border.
@@ -137,7 +137,7 @@ margin       empty space outside the border
 
 Here are the same four parts on your panel, each in its own colour:
 
-![The quest panel with its four parts coloured and labelled. The contents, which are the text, the emerald and the button, are in the middle. Padding goes around them, then the thin border, then the margin outside the border](../img/introduction/05-make-room-around-elements/four-parts.webp)
+![The quest panel with its four parts coloured and labelled. The contents, which are the text, the emerald and the button, are in the middle. Padding goes around them, then the thin border, then the margin outside the border](../../../images/css/introduction/05-make-room-around-elements/four-parts.webp)
 
 Padding and margin both add space. If you mix them up, look for the border line between them. **Padding is inside the
 line, and margin is outside it.** [Use padding, margins and gaps to add
@@ -149,7 +149,7 @@ panel and the left edge of the window. You can see the window's background in th
 
 | Without a margin | `margin: 24px` |
 |:---:|:---:|
-| <img src="../img/introduction/05-make-room-around-elements/gold-border.webp" alt="A thin gold line around the panel" width="380"> | <img src="../img/introduction/05-make-room-around-elements/margin.webp" alt="The panel has moved away from the title bar and the window's left edge" width="380"> |
+| <img src="../../../images/css/introduction/05-make-room-around-elements/gold-border.webp" alt="A thin gold line around the panel" width="380"> | <img src="../../../images/css/introduction/05-make-room-around-elements/margin.webp" alt="The panel has moved away from the title bar and the window's left edge" width="380"> |
 
 **If you don't:** if the new space is inside the gold border, check that you added `margin`, not more `padding`.
 
@@ -181,7 +181,7 @@ moves to stay in the middle.
 
 | `margin: 24px` | `margin: auto` |
 |:---:|:---:|
-| <img src="../img/introduction/05-make-room-around-elements/margin.webp" alt="The panel has moved away from the title bar and the window's left edge" width="380"> | <img src="../img/introduction/05-make-room-around-elements/centred-panel.webp" alt="The panel is in the middle of the window, with the same space on its left and right, and the same space above and below it" width="380"> |
+| <img src="../../../images/css/introduction/05-make-room-around-elements/margin.webp" alt="The panel has moved away from the title bar and the window's left edge" width="380"> | <img src="../../../images/css/introduction/05-make-room-around-elements/centred-panel.webp" alt="The panel is in the middle of the window, with the same space on its left and right, and the same space above and below it" width="380"> |
 
 **If you don't:** make sure there's only one `margin` line in the `.panel` rule. If there's a second one below it that
 still says `24px`, CrystalGUI uses that one instead, so delete it.
@@ -221,7 +221,7 @@ panel is taller, but it's still `400px` wide.
 
 The space inside the new border is the padding, and the extra space outside it is the margin:
 
-<img src="../img/introduction/05-make-room-around-elements/answer-details-border.webp" alt="The quest panel with a thin gold border around Bring 5 bones to the pack. There's space inside the border and outside it" width="380">
+<img src="../../../images/css/introduction/05-make-room-around-elements/answer-details-border.webp" alt="The quest panel with a thin gold border around Bring 5 bones to the pack. There's space inside the border and outside it" width="380">
 
 When you've finished with your new border, delete the `.details` rule. Then your panel is ready for the next lesson.
 

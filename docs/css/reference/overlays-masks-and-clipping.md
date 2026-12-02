@@ -20,7 +20,7 @@ Here's the same picture of a fountain with each one. The overlay is a gradient t
 mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
 the heart shows. `clip-path` keeps a smaller rectangle in the middle:
 
-<p><img src="../img/overlays-masks-and-clipping/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="648"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="648"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -69,7 +69,7 @@ Draws one or more images in front of an element's contents.
 
 The same see-through colour is behind the words in the first card, and in front of them in the second:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay-or-background.webp" alt="Two dark red cards with the words Moon gate. With background, the words are bright white. With overlay, they're very hard to see, because the colour is in front of them" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-or-background.webp" alt="Two dark red cards with the words Moon gate. With background, the words are bright white. With overlay, they're very hard to see, because the colour is in front of them" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -95,7 +95,7 @@ third has a gradient that gets darker towards the bottom. The last has a grid in
 squares are [smaller than they should be](backgrounds-and-images.md#grid). Each overlay covers the picture and the
 words:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay.webp" alt="Four pictures of a moon gate with the words Moon gate. The first has its usual colours. The second is darker all over. The third gets darker towards the bottom. The last also has thin, pale lines in front of the darker part" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay.webp" alt="Four pictures of a moon gate with the words Moon gate. The first has its usual colours. The second is darker all over. The third gets darker towards the bottom. The last also has thin, pale lines in front of the darker part" width="480"></p>
 
 ```css
 .card {
@@ -128,7 +128,7 @@ So the overlay is in front of everything except the outline, and the elements in
   Here, the gold circle has `position: absolute`, so it's in front of the first overlay. The second card has
   `isolation: isolate`, so its overlay is in front of the circle too:
 
-  <p><img src="../img/overlays-masks-and-clipping/overlay-isolation.webp" alt="Two dark pictures of a moon gate. In the first, a gold circle in the corner is bright, because it's in front of the overlay. In the second, with isolation: isolate, the circle is dark, because it's behind the overlay" width="480"></p>
+  <p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-isolation.webp" alt="Two dark pictures of a moon gate. In the first, a gold circle in the corner is bright, because it's in front of the overlay. In the second, with isolation: isolate, the circle is dark, because it's behind the overlay" width="480"></p>
 
 - **Players can still use what's behind it.** If they click the overlay, the click goes to the element or its contents.
 - **An [icon()](backgrounds-and-images.md#icon) or [shape()](backgrounds-and-images.md#shape) uses the element's
@@ -137,14 +137,14 @@ So the overlay is in front of everything except the outline, and the elements in
   into another, those parts and shapes are white.
   The tick and the bin are gold, like `color`. The last bin has its own colour, so it's light blue:
 
-  <p><img src="../img/overlays-masks-and-clipping/overlay-colour.webp" alt="Three grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin" width="724"></p>
+  <p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-colour.webp" alt="Three grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin" width="724"></p>
 
 - **At the moment, round corners and [overflow](scrolling-and-resizing.md#overflow) don't cut off the overlay.** To
   make it match a `border-radius` of `8px`, use [clip-path: inset(0 round 8px)](#clip-path).
   Both cards have round corners. At the moment, the first overlay still has square corners. `clip-path` rounds the
   second one:
 
-  <p><img src="../img/overlays-masks-and-clipping/overlay-corners.webp" alt="Two pictures of a moon gate with a see-through blue overlay. In the first, the picture has round corners, but the overlay has square ones. In the second, both have round corners" width="480"></p>
+  <p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-corners.webp" alt="Two pictures of a moon gate with a see-through blue overlay. In the first, the picture has round corners, but the overlay has square ones. In the second, both have round corners" width="480"></p>
 
 - **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
   `which the property does not take — skipping declaration`.
@@ -184,7 +184,7 @@ In this clip, the cards are blue, and they start with the same see-through black
 the mouse is over the card. In the first, the black gradually turns orange. In the second, it fades out. When the mouse
 leaves, both gradually go back:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay-change.webp" alt="A clip of the mouse moving onto two dark blue cards, then away. The first card gradually turns orange-brown. The second gradually turns bright blue, and its words turn white. Both gradually go back when the mouse leaves" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-change.webp" alt="A clip of the mouse moving onto two dark blue cards, then away. The first card gradually turns orange-brown. The second gradually turns bright blue, and its words turn white. Both gradually go back when the mouse leaves" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -217,7 +217,7 @@ Chooses how much of the element the overlay can use.
 These overlays are blue at the top and red at the bottom. The first covers the brown border. The second only reaches the
 inside of the border. The last one also stays inside the padding:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay-origin.webp" alt="Three cards with a thick brown border and a see-through overlay that goes from blue to red. With border-box, the overlay covers the border too. With padding-box, it fills the space inside the border. With content-box, it's smaller, with a gap between it and the border" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-origin.webp" alt="Three cards with a thick brown border and a see-through overlay that goes from blue to red. With border-box, the overlay covers the border too. With padding-box, it fills the space inside the border. With content-box, it's smaller, with a gap between it and the border" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -270,12 +270,12 @@ Chooses whether the overlay stretches to fill its area, or keeps its shape.
 These cards use `badge.png`, a picture 32 pixels wide and 32 tall. Here it is, four times as big, with its pixels
 counted along the edges. Its corners are see-through, so you see the dark background there:
 
-<p><img src="../img/overlays-masks-and-clipping/badge-png.webp" alt="badge.png enlarged, with its pixels numbered 0, 8, 16, 24 and 32 along the top and left. It's a blue shield with a pale border and a gold star in the middle" width="196"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/badge-png.webp" alt="badge.png enlarged, with its pixels numbered 0, 8, 16, 24 and 32 along the top and left. It's a blue shield with a pale border and a gold star in the middle" width="196"></p>
 
 The card is wider than it is tall, so `fill` stretches the badge. `contain` fits all of it inside, and `cover` fills
 the card. `none` uses its own size, 32 by 32:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay-size.webp" alt="Four pictures of a moon gate with a blue badge in front. With fill, the badge is stretched wide. With contain, all of it fits. With cover, it's wide enough for the card, and its top and bottom are cut off. With none, it's small" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-size.webp" alt="Four pictures of a moon gate with a blue badge in front. With fill, the badge is stretched wide. With contain, all of it fits. With cover, it's wide enough for the card, and its top and bottom are cut off. With none, it's small" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -340,7 +340,7 @@ Chooses where the overlay goes in its area, if it isn't exactly the same size.
 
 Each small badge goes where its label says. Two of the corners use percentages instead of words:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay-position.webp" alt="Nine pictures of a moon gate, each with a small blue badge. The badges are in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-position.webp" alt="Nine pictures of a moon gate, each with a small blue badge. The badges are in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -403,7 +403,7 @@ Changes the colours of the pictures and icons in an overlay. It works like looki
 Grey makes the badge darker. Gold has no blue in it, so it removes all of the badge's blue. The see-through colour makes
 the badge see-through. The moon gate behind it stays the same:
 
-<p><img src="../img/overlays-masks-and-clipping/overlay-tint.webp" alt="Four pictures of a moon gate with a badge in front. The first badge has its usual colours. The second is darker. In the third, the blue parts are green, and the star is orange. You can see the moon gate through the last one" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/overlay-tint.webp" alt="Four pictures of a moon gate with a badge in front. The first badge has its usual colours. The second is darker. In the third, the blue parts are green, and the star is orange. You can see the moon gate through the last one" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -467,12 +467,12 @@ uses, twice as big. Each one is 48 pixels wide and 48 tall, and a thin grey line
 see-through, you see the dark background. `heart.png` is a white heart, and completely see-through around it.
 `spotlight.png` is a white circle that gets more see-through towards its edges:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-files.webp" alt="Two enlarged pictures on a dark background, each with a thin grey line around its edges. heart.png is a white heart. spotlight.png is a white circle that fades out towards its edges" width="284"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-files.webp" alt="Two enlarged pictures on a dark background, each with a thin grey line around its edges. heart.png is a white heart. spotlight.png is a white circle that fades out towards its edges" width="284"></p>
 
 Each card below has a picture of a fountain in an element inside it. With `heart.png`, only the part of the fountain
 inside the heart shows. The spotlight fades the fountain out towards its edges. The see-through colour fades all of it:
 
-<p><img src="../img/overlays-masks-and-clipping/mask.webp" alt="Four pictures of a fountain. The first shows all of it. The second is cut into a heart shape. The third fades out around an oval. The whole last one is see-through" width="648"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask.webp" alt="Four pictures of a fountain. The first shows all of it. The second is cut into a heart shape. The third fades out around an oval. The whole last one is see-through" width="648"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -546,7 +546,7 @@ Chooses how much of the element the [mask](#mask) can use.
 Here, the fountain covers the padding too. With `padding-box`, the heart fills all of the space inside the border. With
 `content-box`, it stays inside the padding. At the moment, `border-box` would look the same as `padding-box` here:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-origin.webp" alt="Two cards with a thick brown border, and a fountain cut into a heart shape. With padding-box, the heart fills the space inside the border. With content-box, the heart is smaller, with a gap around it" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-origin.webp" alt="Two cards with a thick brown border, and a fountain cut into a heart shape. With padding-box, the heart fills the space inside the border. With content-box, the heart is smaller, with a gap around it" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -608,7 +608,7 @@ element's own background, only the elements inside it. Each card is `150px` wide
 
 The fountain only shows inside the heart. Everywhere else, it's hidden, so you see the brown background:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-size.webp" alt="Three brown cards with a fountain cut into a heart shape. With 100% 100%, the heart is stretched as wide as the card. With contain, it's as tall as the card and isn't stretched, with brown on either side. With auto, it's a small heart in the middle of the brown card" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-size.webp" alt="Three brown cards with a fountain cut into a heart shape. With 100% 100%, the heart is stretched as wide as the card. With contain, it's as tall as the card and isn't stretched, with brown on either side. With auto, it's a small heart in the middle of the brown card" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -666,12 +666,12 @@ Chooses where a [mask](#mask) goes in its area, if it isn't exactly the same siz
 
 Here's the whole fountain in the same card, with no mask, so you can compare it with the pieces below:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-position-whole.webp" alt="A whole picture of a fountain filling a card" width="236"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-position-whole.webp" alt="A whole picture of a fountain filling a card" width="236"></p>
 
 With `mask-size: auto`, the heart is 48 by 48, much smaller than the card. Each heart goes where its label says, and
 only shows the piece of the fountain that's there. The rest of the card is brown:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-position.webp" alt="Nine brown cards, each with a small heart-shaped piece of the fountain. They're in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-position.webp" alt="Nine brown cards, each with a small heart-shaped piece of the fountain. They're in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -735,7 +735,7 @@ stretches to fill it. Each card is `150px` wide and `100px` tall:
 - **`-25%`** moves the left and right edges in by a quarter of the card's width, and the top and bottom edges by a
   quarter of its height. The area is `75px` by `50px`, half as wide and half as tall as the card.
 
-<p><img src="../img/overlays-masks-and-clipping/mask-offset.webp" alt="Three brown cards with a fountain cut into a heart shape. With 0, the heart is as big as the card. With -10px, it's a little smaller, with a brown strip around it. With -25%, it's half as wide and half as tall, in the middle of the card" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-offset.webp" alt="Three brown cards with a fountain cut into a heart shape. With 0, the heart is as big as the card. With -10px, it's a little smaller, with a brown strip around it. With -25%, it's half as wide and half as tall, in the middle of the card" width="724"></p>
 
 ```css
 .card {
@@ -772,7 +772,7 @@ once, halfway through. **Here, `0` counts as `0px`**, so use `0%` to change grad
 In this clip, `-50%` hides the whole fountain. While players point at `.scene`, the dark area around the card, both
 cards change to `mask-offset: 0%`. The first shows the fountain straight away. The second opens gradually:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-offset-change.webp" alt="A clip of two cards. While players point at the area around them, the first suddenly shows a fountain. In the second, the fountain appears in the middle, then spreads out to the edges. Both are hidden again afterwards" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/mask-offset-change.webp" alt="A clip of two cards. While players point at the area around them, the first suddenly shows a fountain. In the second, the fountain appears in the middle, then spreads out to the edges. Both are hidden again afterwards" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -809,7 +809,7 @@ and everything inside it. The rest isn't drawn, and players can't click it.
 `clip-path: inset(20px 40px 30px 60px)` on a card `240px` wide and `160px` tall. The faint picture is the whole card, so
 you can see what's cut off. The gold line goes around the rectangle that's kept, and each gap has its distance:
 
-<p><img src="../img/overlays-masks-and-clipping/clip-path-inset.webp" alt="A picture of a moon gate, faint except for a rectangle inside it, which has a gold line around it. The gap above the rectangle is labelled 20px, the gap on its right 40px, the gap below it 30px and the gap on its left 60px" width="272"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path-inset.webp" alt="A picture of a moon gate, faint except for a rectangle inside it, which has a gold line around it. The gap above the rectangle is labelled 20px, the gap on its right 40px, the gap below it 30px and the gap on its left 60px" width="272"></p>
 
 The distances go in the same order as [padding](spacing.md#padding): top, right, bottom, then left. So the
 rectangle starts `20px` below the card's top edge, `40px` in from its right edge, `30px` up from its bottom edge and
@@ -818,7 +818,7 @@ rectangle starts `20px` below the card's top edge, `40px` in from its right edge
 Here are some more, on a smaller card. The last three rectangles have round corners, because they use `round`. The
 fourth one also cuts off part of the words:
 
-<p><img src="../img/overlays-masks-and-clipping/clip-path.webp" alt="Six pictures of a moon gate. The first isn't cut. The second is cut on every side. The third is only narrower. The fourth is only the top half, with round corners. The fifth has very round corners. The last is an oval" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path.webp" alt="Six pictures of a moon gate. The first isn't cut. The second is cut on every side. The third is only narrower. The fourth is only the top half, with round corners. The fifth has very round corners. The last is an oval" width="724"></p>
 
 ```css
 .card {
@@ -841,7 +841,7 @@ sides. Write these parts inside the brackets, **with spaces between them, not co
 
 Here's each distance on its own: top, right, bottom, then left:
 
-<p><img src="../img/overlays-masks-and-clipping/clip-path-sides.webp" alt="Four pictures of a moon gate. The first is cut off at the top, the second on the right, the third at the bottom and the fourth on the left" width="480"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path-sides.webp" alt="Four pictures of a moon gate. The first is cut off at the top, the second on the right, the third at the bottom and the fourth on the left" width="480"></p>
 
 - **Use `px` or `%`,** but not `em`. `0` doesn't need a unit.
 - **A percentage distance** is part of the element's height for the top and bottom, and part of its width for the left
@@ -859,12 +859,12 @@ Here's each distance on its own: top, right, bottom, then left:
   round corners when you cut off part of it, use the same size after `round`. Both cards have the same
   `border-radius`. Only the second one also uses `round`:
 
-  <p><img src="../img/overlays-masks-and-clipping/clip-path-corners.webp" alt="Two top halves of a picture of a moon gate, with round top corners. In the first, the bottom corners are square. In the second, they're round too" width="480"></p>
+  <p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path-corners.webp" alt="Two top halves of a picture of a moon gate, with round top corners. In the first, the bottom corners are square. In the second, they're round too" width="480"></p>
 
 - **An [outline](borders-corners-and-outlines.md#outline) that's a line goes around the part that's left.** If the
   outline is an image, it's cut off instead. Here, the same gold outline moves in with the card's new edges:
 
-  <p><img src="../img/overlays-masks-and-clipping/clip-path-outline.webp" alt="Two pictures of a moon gate with gold outlines. The first outline goes around the whole card. In the second, the card is smaller, and the outline goes around the part that's left" width="480"></p>
+  <p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path-outline.webp" alt="Two pictures of a moon gate with gold outlines. The first outline goes around the whole card. In the second, the card is smaller, and the outline goes around the part that's left" width="480"></p>
 
 - **It cuts off a [filter](filters-and-effects.md#filter)'s blur or shadow too,** because the filter comes first. A
   negative distance can make room for it.
@@ -877,7 +877,7 @@ Here's each distance on its own: top, right, bottom, then left:
   Here, the gold circle has `position: absolute`. At the moment, the first `clip-path` doesn't cut it off. With
   `isolation: isolate`, the second one does:
 
-  <p><img src="../img/overlays-masks-and-clipping/clip-path-isolation.webp" alt="Two pictures of a moon gate, cut down to a smaller rectangle. In the first, there's a whole gold circle over its top right corner. In the second, with isolation: isolate, most of the circle is cut off" width="480"></p>
+  <p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path-isolation.webp" alt="Two pictures of a moon gate, cut down to a smaller rectangle. In the first, there's a whole gold circle over its top right corner. In the second, with isolation: isolate, most of the circle is cut off" width="480"></p>
 
 **Default:** `none` · **Inherited:** no, but it also cuts off the elements inside · **Animates:** yes
 
@@ -893,7 +893,7 @@ To change smoothly, both values need to use `inset()`. The same parts also need 
 This clip shows all three. Each label is what the card **starts** with. While players point at `.scene`, the dark area
 around the card, **all three change to `clip-path: inset(0 0 50%)`**:
 
-<p><img src="../img/overlays-masks-and-clipping/clip-path-change.webp" alt="A clip of three pictures of a moon gate. While players point at the area around them, they each change to show only their top half. The first changes smoothly. The second and third wait, then change all at once halfway through. Afterwards, they go back in the same way" width="724"></p>
+<p><img src="../../../images/css/reference/overlays-masks-and-clipping/clip-path-change.webp" alt="A clip of three pictures of a moon gate. While players point at the area around them, they each change to show only their top half. The first changes smoothly. The second and third wait, then change all at once halfway through. Afterwards, they go back in the same way" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>

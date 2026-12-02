@@ -6,7 +6,7 @@
 # show in them.
 
 page = "docs/css/core/07-style-element-parts-with-part.md"
-images = "docs/css/img/core/07-style-element-parts-with-part"
+images = "images/css/core/07-style-element-parts-with-part"
 examples = ["wolfquestparts"]
 scene = "default"
 

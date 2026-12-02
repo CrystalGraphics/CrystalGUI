@@ -15,7 +15,7 @@ Here's the panel you'll have at the end, with a title and a prize that stand out
 
 <!-- remake: python tools/studio/studio.py take css/introduction/07-make-your-rules-work-together -->
 
-<img src="../img/introduction/07-make-your-rules-work-together/reward-words.webp" alt="Reward is small and light brown, Emeralds is green, and the word Accept is bold" width="520">
+<img src="../../../images/css/introduction/07-make-your-rules-work-together/reward-words.webp" alt="Reward is small and light brown, Emeralds is green, and the word Accept is bold" width="520">
 
 **Get ready to:**
 
@@ -70,7 +70,7 @@ way? Make your guess, then save the file.
 
 | Before you save | After you save |
 |:---:|:---:|
-| <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/framed-reward.webp" alt="The bottom row is now a dark strip. The emerald is in a gold frame, and the Accept button has a thin, light gold line around it" width="380"> | <img src="../img/introduction/07-make-your-rules-work-together/gold-title.webp" alt="Feed the wolves is bright gold, and the rest of the text on the panel is still light brown" width="380"> |
+| <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/framed-reward.webp" alt="The bottom row is now a dark strip. The emerald is in a gold frame, and the Accept button has a thin, light gold line around it" width="380"> | <img src="../../../images/css/introduction/07-make-your-rules-work-together/gold-title.webp" alt="Feed the wolves is bright gold, and the rest of the text on the panel is still light brown" width="380"> |
 
 So why did the `.title` rule win, even though the `text` rule comes last? Think back to [the wolves in *Write your first
 rules*](03-write-your-first-rules.md#3-pick-out-the-accept-button). A rule for `text` is like an order for every wolf in
@@ -139,7 +139,7 @@ word *Accept* stays dark brown.
 
 | Coloured by the `text` rule | Inherited from the panel |
 |:---:|:---:|
-| <img src="../img/introduction/07-make-your-rules-work-together/gold-title.webp" alt="Feed the wolves is bright gold, and the rest of the text on the panel is still light brown" width="380"> | <img src="../img/introduction/07-make-your-rules-work-together/cream-text.webp" alt="Bring 5 bones to the pack, Reward and Emeralds are cream. The title is still gold" width="380"> |
+| <img src="../../../images/css/introduction/07-make-your-rules-work-together/gold-title.webp" alt="Feed the wolves is bright gold, and the rest of the text on the panel is still light brown" width="380"> | <img src="../../../images/css/introduction/07-make-your-rules-work-together/cream-text.webp" alt="Bring 5 bones to the pack, Reward and Emeralds are cream. The title is still gold" width="380"> |
 
 **If you don't:** if those three pieces of text are still light brown, make sure you deleted the whole `text` rule. That
 rule gives them their own colour, so they don't inherit the panel's colour.
@@ -200,7 +200,7 @@ hyphen between their two words.
 
 | Before you save | After you save |
 |:---:|:---:|
-| <img src="../img/introduction/07-make-your-rules-work-together/cream-text.webp" alt="Bring 5 bones to the pack, Reward and Emeralds are cream. The title is still gold" width="380"> | <img src="../img/introduction/07-make-your-rules-work-together/reward-words.webp" alt="Reward is small and light brown, Emeralds is green, and the word Accept is bold" width="380"> |
+| <img src="../../../images/css/introduction/07-make-your-rules-work-together/cream-text.webp" alt="Bring 5 bones to the pack, Reward and Emeralds are cream. The title is still gold" width="380"> | <img src="../../../images/css/introduction/07-make-your-rules-work-together/reward-words.webp" alt="Reward is small and light brown, Emeralds is green, and the word Accept is bold" width="380"> |
 
 *Emeralds* is green because it has a colour of its own now, so it doesn't inherit the panel's cream. The same is true of
 *Reward*. But the word *Accept* **did** inherit something: elements can inherit `font-weight`, so the button passed
@@ -250,7 +250,7 @@ its hash. If *Reward* and *Emeralds* aren't bold, check that `font-weight: bold`
 
 Here's the panel after both parts. *Reward* and *Emeralds* are bold, and the button is still gold:
 
-<img src="../img/introduction/07-make-your-rules-work-together/answer-bold-words.webp" alt="The quest panel. Reward and Emeralds are bold, the details above the strip aren't, and the Accept button is gold" width="380">
+<img src="../../../images/css/introduction/07-make-your-rules-work-together/answer-bold-words.webp" alt="The quest panel. Reward and Emeralds are bold, the details above the strip aren't, and the Accept button is gold" width="380">
 
 Now put everything back for the next lesson. Delete the `button` rule, and the `font-weight` line you added.
 

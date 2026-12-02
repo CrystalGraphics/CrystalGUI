@@ -16,7 +16,7 @@ it while the game is running, and your app's open window changes too. This is ca
 Here's the starter quest board with the game running. On the left, its heading is gold. On the right, the heading's
 colour has been changed to `lightgreen` in the stylesheet, and the file saved:
 
-<img src="../img/core/01-add-a-stylesheet/live-reload.webp" alt="Two copies of the starter quest board. On the left, labelled color: #ffd257, the heading Wolf quests is gold. On the right, labelled color: lightgreen, the same heading is light green, and nothing else has changed" width="880">
+<img src="../../../images/css/core/01-add-a-stylesheet/live-reload.webp" alt="Two copies of the starter quest board. On the left, labelled color: #ffd257, the heading Wolf quests is gold. On the right, labelled color: lightgreen, the same heading is light green, and nothing else has changed" width="880">
 
 Use a stylesheet when you want to choose your app's colours, sizes and layout. Live reload makes it quicker to find the
 ones that look right, because you don't have to restart the game to see each change.
@@ -188,7 +188,7 @@ background is still dark brown, not dark green.
 Here's the *Feed the wolves* panel up close. On the left, with only `quest.css`. On the right, with `shared.css` listed
 first: its details, *Reward* and *Emeralds* are bold, and the board around the panel is still dark brown:
 
-<img src="../img/core/01-add-a-stylesheet/two-stylesheets.webp" alt="The Feed the wolves panel twice. On the left, labelled quest.css, its details are in normal letters. On the right, labelled shared.css, then quest.css, the details, Reward and Emeralds are bold, and the board behind the panel is the same dark brown" width="880">
+<img src="../../../images/css/core/01-add-a-stylesheet/two-stylesheets.webp" alt="The Feed the wolves panel twice. On the left, labelled quest.css, its details are in normal letters. On the right, labelled shared.css, then quest.css, the details, Reward and Emeralds are bold, and the board behind the panel is the same dark brown" width="880">
 
 **If you don't:** if the details aren't bold, look in the game's log for
 `StyleSheetRegistry: no stylesheet found for 'wolfquest:shared'`. If it's there, check that `shared.css` is in the same

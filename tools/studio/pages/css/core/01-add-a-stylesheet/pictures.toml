@@ -5,7 +5,7 @@
 # starts from the starter's stylesheet, and the page's changes are a panel's own CSS.
 
 page = "docs/css/core/01-add-a-stylesheet.md"
-images = "docs/css/img/core/01-add-a-stylesheet"
+images = "images/css/core/01-add-a-stylesheet"
 examples = ["wolfquestboard"]
 scene = "default"
 

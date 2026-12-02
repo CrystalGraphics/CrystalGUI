@@ -15,7 +15,7 @@ Here's the row you'll make, at the bottom of the panel:
 
 <!-- remake: python tools/studio/studio.py take css/introduction/06-arrange-elements-in-rows-and-columns -->
 
-<img src="../img/introduction/06-arrange-elements-in-rows-and-columns/framed-reward.webp" alt="The bottom row is now a dark strip. The emerald is in a gold frame, and the Accept button has a thin, light gold line around it" width="520">
+<img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/framed-reward.webp" alt="The bottom row is now a dark strip. The emerald is in a gold frame, and the Accept button has a thin, light gold line around it" width="520">
 
 **Get ready to:**
 
@@ -71,7 +71,7 @@ The panel is a little taller, and still in the middle.
 
 | Without a gap | `gap: 12px` |
 |:---:|:---:|
-| <img src="../img/introduction/05-make-room-around-elements/centred-panel.webp" alt="The panel is in the middle of the window, with the same space on its left and right, and the same space above and below it" width="380"> | <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/gap.webp" alt="Space between the title, the details and the emerald. The emerald, the text below it and the button still touch" width="380"> |
+| <img src="../../../images/css/introduction/05-make-room-around-elements/centred-panel.webp" alt="The panel is in the middle of the window, with the same space on its left and right, and the same space above and below it" width="380"> | <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/gap.webp" alt="Space between the title, the details and the emerald. The emerald, the text below it and the button still touch" width="380"> |
 
 **If you don't:** check that `gap` is in the `.panel` rule, and that its value is `12px`, including the unit.
 
@@ -103,7 +103,7 @@ three still touch, and their tops are level.
 
 | In a column | In a row |
 |:---:|:---:|
-| <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/gap.webp" alt="Space between the title, the details and the emerald. The emerald, the text below it and the button still touch" width="380"> | <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/row.webp" alt="The emerald, Reward above Emeralds, and the Accept button side by side, touching, with their tops level" width="380"> |
+| <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/gap.webp" alt="Space between the title, the details and the emerald. The emerald, the text below it and the button still touch" width="380"> | <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/row.webp" alt="The emerald, Reward above Emeralds, and the Accept button side by side, touching, with their tops level" width="380"> |
 
 **If you don't:** check that the selector is `.bottom`, with a dot. Make sure the `.bottom` rule isn't inside another
 rule's curly brackets.
@@ -147,7 +147,7 @@ right, and stops where the panel's padding starts. There's space between all thr
 
 | Still untidy | Tidied up |
 |:---:|:---:|
-| <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/row.webp" alt="The emerald, Reward above Emeralds, and the Accept button side by side, touching, with their tops level" width="380"> | <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/tidy-row.webp" alt="The emerald on the left, Reward and Emeralds beside it, and the Accept button on the right, with their middles level and space between them" width="380"> |
+| <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/row.webp" alt="The emerald, Reward above Emeralds, and the Accept button side by side, touching, with their tops level" width="380"> | <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/tidy-row.webp" alt="The emerald on the left, Reward and Emeralds beside it, and the Accept button on the right, with their middles level and space between them" width="380"> |
 
 **If you don't:**
 
@@ -213,7 +213,7 @@ button, look at `#accept`.
 
 | Without frames | Framed |
 |:---:|:---:|
-| <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/tidy-row.webp" alt="The emerald on the left, Reward and Emeralds beside it, and the Accept button on the right, with their middles level and space between them" width="380"> | <img src="../img/introduction/06-arrange-elements-in-rows-and-columns/framed-reward.webp" alt="The bottom row is now a dark strip. The emerald is in a gold frame, and the Accept button has a thin, light gold line around it" width="380"> |
+| <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/tidy-row.webp" alt="The emerald on the left, Reward and Emeralds beside it, and the Accept button on the right, with their middles level and space between them" width="380"> | <img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/framed-reward.webp" alt="The bottom row is now a dark strip. The emerald is in a gold frame, and the Accept button has a thin, light gold line around it" width="380"> |
 
 So why is the emerald smaller? As you saw with the panel, padding and a border are part of an element's size. Across the
 48 pixels, the border takes up `1px` on each side, and the padding takes up another `7px` on each side. That leaves
@@ -270,7 +270,7 @@ them. The button stays on the right, inside the strip's padding, because `words`
 
 Here's the wider panel, with *Reward* and *Emeralds* in a row:
 
-<img src="../img/introduction/06-arrange-elements-in-rows-and-columns/answer-words-row.webp" alt="The quest panel, wider than before. From left to right, its strip has the framed emerald, Reward, Emeralds and the Accept button" width="380">
+<img src="../../../images/css/introduction/06-arrange-elements-in-rows-and-columns/answer-words-row.webp" alt="The quest panel, wider than before. From left to right, its strip has the framed emerald, Reward, Emeralds and the Accept button" width="380">
 
 Before you start the next lesson, delete those three lines from `.words`, but keep `flex-grow: 1`. Change the panel's
 `width` back to `400px` too.

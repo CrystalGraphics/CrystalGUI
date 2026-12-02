@@ -5,7 +5,7 @@
 # the page's finished files. Step 1 quotes widgets.css's rules for buttons; they aren't the reader's, so they're removed.
 
 page = "docs/css/core/03-change-the-built-in-styles.md"
-images = "docs/css/img/core/03-change-the-built-in-styles"
+images = "images/css/core/03-change-the-built-in-styles"
 examples = ["wolfquestbuiltin"]
 scene = "default"
 

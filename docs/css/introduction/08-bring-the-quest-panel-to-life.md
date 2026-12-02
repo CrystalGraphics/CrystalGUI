@@ -15,7 +15,7 @@ This is what **Accept** will look like when a player reaches it with the keyboar
 
 <!-- remake: python tools/studio/studio.py take css/introduction/08-bring-the-quest-panel-to-life -->
 
-<img src="../img/introduction/08-bring-the-quest-panel-to-life/button-outline.webp" alt="The same row. A cream outline goes around the Accept button, with a small gap between them" width="520">
+<img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-outline.webp" alt="The same row. A cream outline goes around the Accept button, with a small gap between them" width="520">
 
 **Get ready to:**
 
@@ -70,7 +70,7 @@ stops counting, and your `#accept` rule is still there.
 
 | Mouse away from the button | Mouse over the button |
 |:---:|:---:|
-| <img src="../img/introduction/08-bring-the-quest-panel-to-life/button-not-hovered.webp" alt="The bottom row, with a gold Accept button" width="380"> | <img src="../img/introduction/08-bring-the-quest-panel-to-life/button-hovered.webp" alt="The same row, with a lighter gold Accept button" width="380"> |
+| <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-not-hovered.webp" alt="The bottom row, with a gold Accept button" width="380"> | <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-hovered.webp" alt="The same row, with a lighter gold Accept button" width="380"> |
 
 **If you don't:**
 
@@ -127,7 +127,7 @@ mouse away, the gold takes one second to change back in the same way.
 In this clip, the mouse moves onto both **Accept** buttons at the same moment, stays there, then moves away. The top
 button has no transition. The bottom one has yours, with `1s`:
 
-<img src="../img/introduction/08-bring-the-quest-panel-to-life/button-transition.webp" alt="A clip of the bottom row, twice. Without a transition, the Accept button turns lighter gold as soon as the mouse reaches it, and changes back as soon as the mouse leaves. With transition: background 1s ease-out, it changes gradually both ways" width="380">
+<img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-transition.webp" alt="A clip of the bottom row, twice. Without a transition, the Accept button turns lighter gold as soon as the mouse reaches it, and changes back as soon as the mouse leaves. With transition: background 1s ease-out, it changes gradually both ways" width="380">
 
 So why is it gradual in both directions? When a style changes, CrystalGUI uses the `transition` that the element has
 **after** the change. The `#accept` rule chooses the button whether the mouse is over it or not, so the button always
@@ -171,7 +171,7 @@ another transition. The one on `#accept` works whenever the button's background 
 
 | Mouse over the button | While you press the button |
 |:---:|:---:|
-| <img src="../img/introduction/08-bring-the-quest-panel-to-life/button-hovered.webp" alt="The bottom row, with a lighter gold Accept button" width="380"> | <img src="../img/introduction/08-bring-the-quest-panel-to-life/button-pressed.webp" alt="The same row, with a darker gold Accept button" width="380"> |
+| <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-hovered.webp" alt="The bottom row, with a lighter gold Accept button" width="380"> | <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-pressed.webp" alt="The same row, with a darker gold Accept button" width="380"> |
 
 **If you don't:** check that `#accept:active` is below `#accept:hover` in `quest.css`. If it's above, the lighter gold
 wins while you press the button.
@@ -209,7 +209,7 @@ holding either key starts the button's `:active` state too. Let go, and the gold
 
 | The built-in outline | Your outline |
 |:---:|:---:|
-| <img src="../img/introduction/08-bring-the-quest-panel-to-life/button-built-in-outline.webp" alt="The bottom row, with a line inside the edges of the Accept button" width="380"> | <img src="../img/introduction/08-bring-the-quest-panel-to-life/button-outline.webp" alt="The same row. A cream outline goes around the Accept button, with a small gap between them" width="380"> |
+| <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-built-in-outline.webp" alt="The bottom row, with a line inside the edges of the Accept button" width="380"> | <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-outline.webp" alt="The same row. A cream outline goes around the Accept button, with a small gap between them" width="380"> |
 
 **If you don't:**
 
@@ -252,7 +252,7 @@ the strip. Both change all at once. Only the button has a `transition`, and elem
 
 | Mouse away from the strip | Mouse over the strip |
 |:---:|:---:|
-| <img src="../img/introduction/08-bring-the-quest-panel-to-life/strip-not-hovered.webp" alt="The bottom row, with a gold frame around the emerald" width="380"> | <img src="../img/introduction/08-bring-the-quest-panel-to-life/strip-hovered.webp" alt="The same row. The emerald's frame is brighter, and the brown inside it is lighter" width="380"> |
+| <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/strip-not-hovered.webp" alt="The bottom row, with a gold frame around the emerald" width="380"> | <img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/strip-hovered.webp" alt="The same row. The emerald's frame is brighter, and the brown inside it is lighter" width="380"> |
 
 **If you don't:** check the spaces in `.bottom:hover .item`. There has to be one before `.item`, but not before
 `:hover`.
@@ -273,8 +273,8 @@ that, in the same way that `#accept:hover` changed the button:
 
 | Selector | Without the state | With the state |
 |---|:---:|:---:|
-| `switch:checked` | ![A switch that's turned off, with its round handle on the left](../img/introduction/02-put-the-quest-panel-on-the-screen/switch.webp) | ![The same switch turned on, with its round handle on the right](../img/introduction/08-bring-the-quest-panel-to-life/switch-on.webp) |
-| `button:disabled` | ![A dark grey button that says Accept](../img/introduction/02-put-the-quest-panel-on-the-screen/button.webp) | ![The same button while players can't use it](../img/introduction/08-bring-the-quest-panel-to-life/button-disabled.webp) |
+| `switch:checked` | ![A switch that's turned off, with its round handle on the left](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/switch.webp) | ![The same switch turned on, with its round handle on the right](../../../images/css/introduction/08-bring-the-quest-panel-to-life/switch-on.webp) |
+| `button:disabled` | ![A dark grey button that says Accept](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/button.webp) | ![The same button while players can't use it](../../../images/css/introduction/08-bring-the-quest-panel-to-life/button-disabled.webp) |
 
 It's the same as the house. **Java decides when a button is disabled**, with a line such as `accept.setEnabled(false)`.
 **CSS decides how a disabled button looks.** [Use states to style elements when they're hovered, pressed or
@@ -329,7 +329,7 @@ rule.
 
 In this clip, the mouse moves onto the panel, stays there, then moves away:
 
-<img src="../img/introduction/08-bring-the-quest-panel-to-life/answer-title.webp" alt="A clip of the quest panel. When the mouse moves onto the panel, Feed the wolves gradually turns a lighter gold. When the mouse moves away, it gradually changes back" width="380">
+<img src="../../../images/css/introduction/08-bring-the-quest-panel-to-life/answer-title.webp" alt="A clip of the quest panel. When the mouse moves onto the panel, Feed the wolves gradually turns a lighter gold. When the mouse moves away, it gradually changes back" width="380">
 
 The next lesson starts without this change, so delete the `.panel:hover .title` rule, and the `transition` line in
 `.title`.

@@ -4,7 +4,7 @@
 # They're the panel before the first lesson's CSS, and after the last lesson's.
 
 page = "docs/css/introduction/01-introduction-to-css.md"
-images = "docs/css/img/introduction/01-introduction-to-css"
+images = "images/css/introduction/01-introduction-to-css"
 examples = ["wolfquest"]
 scene = "default"
 

@@ -14,7 +14,7 @@ This is your finished panel:
 
 <!-- remake: python tools/studio/studio.py take css/introduction/09-finish-the-quest-panel -->
 
-<img src="../img/introduction/01-introduction-to-css/after-css.webp" alt="The finished quest panel in the middle of the window. It has a bold gold title, a dark strip with a framed emerald marked 10, Reward above Emeralds, and a gold Accept button" width="520">
+<img src="../../../images/css/introduction/01-introduction-to-css/after-css.webp" alt="The finished quest panel in the middle of the window. It has a bold gold title, a dark strip with a framed emerald marked 10, Reward above Emeralds, and a gold Accept button" width="520">
 
 **Get ready to:**
 
@@ -64,7 +64,7 @@ The panel is the biggest rectangle, so we've given it the biggest number, `14px`
 
 | Square corners | `border-radius: 14px` |
 |:---:|:---:|
-| <img src="../img/introduction/07-make-your-rules-work-together/reward-words.webp" alt="Reward is small and light brown, Emeralds is green, and the word Accept is bold" width="380"> | <img src="../img/introduction/01-introduction-to-css/after-css.webp" alt="The finished quest panel in the middle of the window. It has a bold gold title, a dark strip with a framed emerald marked 10, Reward above Emeralds, and a gold Accept button" width="380"> |
+| <img src="../../../images/css/introduction/07-make-your-rules-work-together/reward-words.webp" alt="Reward is small and light brown, Emeralds is green, and the word Accept is bold" width="380"> | <img src="../../../images/css/introduction/01-introduction-to-css/after-css.webp" alt="The finished quest panel in the middle of the window. It has a bold gold title, a dark strip with a framed emerald marked 10, Reward above Emeralds, and a gold Accept button" width="380"> |
 
 **If you don't:** work through these checks, from top to bottom, until you find the problem. They work for any CSS
 change that doesn't show up, so come back to this table whenever you need it:
@@ -91,7 +91,7 @@ you can do that yourself. Here's your quest panel in three new designs:
 
 | Frozen | Cherry Grove | Blaze |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/09-finish-the-quest-panel/design-frozen.webp" alt="The quest panel in pale blue, with a thin blue line around the outside" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-cherry-grove.webp" alt="The quest panel in pale pink, with the title and details in the middle" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-blaze.webp" alt="A narrow, golden yellow quest panel, with everything in one column" width="250"> |
+| <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-frozen.webp" alt="The quest panel in pale blue, with a thin blue line around the outside" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-cherry-grove.webp" alt="The quest panel in pale pink, with the title and details in the middle" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-blaze.webp" alt="A narrow, golden yellow quest panel, with everything in one column" width="250"> |
 | New colours, sizes and shapes | The title and details move to the middle | Almost everything moves |
 
 **It's still the same house.** Each design uses the Java you already have and your finished `quest.css`, with new rules
@@ -194,7 +194,7 @@ element's **height**.
 
 Let's turn the wood to ice. The elements stay in the same order, but they get new colours, sizes and shapes.
 
-<img src="../img/introduction/09-finish-the-quest-panel/design-frozen.webp" alt="The Frozen design. The panel is pale blue, with very round corners, a thick, almost white border and a thin blue line around the outside. The strip is even paler, with round ends. It holds the emerald in a dark blue circle, and a blue Accept button with round ends" width="520">
+<img src="../../../images/css/introduction/09-finish-the-quest-panel/design-frozen.webp" alt="The Frozen design. The panel is pale blue, with very round corners, a thick, almost white border and a thin blue line around the outside. The strip is even paler, with round ends. It holds the emerald in a dark blue circle, and a blue Accept button with round ends" width="520">
 
 **Your goals:**
 
@@ -208,7 +208,7 @@ Let's turn the wood to ice. The elements stay in the same order, but they get ne
 
 | Pointing at Accept | Pressing Accept | After reaching Accept with Tab |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/09-finish-the-quest-panel/design-frozen-hovered.webp" alt="The strip with a lighter blue Accept button. The emerald's circle is a lighter blue too, and its border is almost white" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-frozen-pressed.webp" alt="The strip with a darker blue Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-frozen-focused.webp" alt="The strip with a dark blue line around the Accept button, and a small gap between them" width="250"> |
+| <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-frozen-hovered.webp" alt="The strip with a lighter blue Accept button. The emerald's circle is a lighter blue too, and its border is almost white" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-frozen-pressed.webp" alt="The strip with a darker blue Accept button. The emerald's circle is still lit up" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-frozen-focused.webp" alt="The strip with a dark blue line around the Accept button, and a small gap between them" width="250"> |
 
 You can't read a hex colour from a picture, so here are your pots of paint:
 
@@ -343,7 +343,7 @@ In Minecraft's cherry groves, pink petals fall from trees with dark wood. This d
 pink line inside the border. This time, you'll also move the title and the details to the middle. Watch what that does to
 the strip.
 
-<img src="../img/introduction/09-finish-the-quest-panel/design-cherry-grove.webp" alt="The Cherry Grove design. The panel is pale pink, with a darker pink border and a thinner line in the same pink inside it. The dark plum title and the lighter plum details are in the middle. Below them, a wide, almost white strip holds the emerald in a dark plum circle with a pink border, Emeralds in dark green, and a small, deep pink Accept button" width="520">
+<img src="../../../images/css/introduction/09-finish-the-quest-panel/design-cherry-grove.webp" alt="The Cherry Grove design. The panel is pale pink, with a darker pink border and a thinner line in the same pink inside it. The dark plum title and the lighter plum details are in the middle. Below them, a wide, almost white strip holds the emerald in a dark plum circle with a pink border, Emeralds in dark green, and a small, deep pink Accept button" width="520">
 
 **Your goals:**
 
@@ -359,7 +359,7 @@ the strip.
 
 | Pointing at Accept | Pressing Accept | After reaching Accept with Tab |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/09-finish-the-quest-panel/design-cherry-grove-hovered.webp" alt="The strip with a lighter pink Accept button. The emerald's circle is a lighter plum, with a deep pink border" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-cherry-grove-pressed.webp" alt="The strip with a darker pink Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-cherry-grove-focused.webp" alt="The strip with a thin, dark plum line around the Accept button, and a small gap between them" width="250"> |
+| <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-cherry-grove-hovered.webp" alt="The strip with a lighter pink Accept button. The emerald's circle is a lighter plum, with a deep pink border" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-cherry-grove-pressed.webp" alt="The strip with a darker pink Accept button. The emerald's circle is still lit up" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-cherry-grove-focused.webp" alt="The strip with a thin, dark plum line around the Accept button, and a small gap between them" width="250"> |
 
 Cherry Grove needs these colours:
 
@@ -515,7 +515,7 @@ Blazes are the fiery yellow mobs in Minecraft's Nether, so this design uses the 
 red. It's also the biggest change of the three. You'll arrange the elements in one column, from the title down to
 **Accept**. Watch how the strip changes shape to fit its contents.
 
-<img src="../img/introduction/09-finish-the-quest-panel/design-blaze.webp" alt="The Blaze design. The narrow panel is golden yellow, with very round corners, a thick, very pale yellow border and a thin orange line around the outside. The dark red title and the red-brown details are in the middle. Below them, a tall, pale yellow strip holds the emerald in a dark red circle with an orange border, then Reward, Emeralds in dark green, and a wide red Accept button with round ends" width="520">
+<img src="../../../images/css/introduction/09-finish-the-quest-panel/design-blaze.webp" alt="The Blaze design. The narrow panel is golden yellow, with very round corners, a thick, very pale yellow border and a thin orange line around the outside. The dark red title and the red-brown details are in the middle. Below them, a tall, pale yellow strip holds the emerald in a dark red circle with an orange border, then Reward, Emeralds in dark green, and a wide red Accept button with round ends" width="520">
 
 **Your goals:**
 
@@ -534,7 +534,7 @@ red. It's also the biggest change of the three. You'll arrange the elements in o
 
 | Pointing at Accept | Pressing Accept | After reaching Accept with Tab |
 |:---:|:---:|:---:|
-| <img src="../img/introduction/09-finish-the-quest-panel/design-blaze-hovered.webp" alt="The strip with a lighter red Accept button. The emerald's circle is a lighter red too, with a yellow-orange border" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-blaze-pressed.webp" alt="The strip with a darker red Accept button. The emerald's circle is still lit up" width="250"> | <img src="../img/introduction/09-finish-the-quest-panel/design-blaze-focused.webp" alt="The strip with a dark red line around the Accept button, and a small gap between them" width="250"> |
+| <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-blaze-hovered.webp" alt="The strip with a lighter red Accept button. The emerald's circle is a lighter red too, with a yellow-orange border" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-blaze-pressed.webp" alt="The strip with a darker red Accept button. The emerald's circle is still lit up" width="250"> | <img src="../../../images/css/introduction/09-finish-the-quest-panel/design-blaze-focused.webp" alt="The strip with a dark red line around the Accept button, and a small gap between them" width="250"> |
 
 Blaze needs these colours:
 

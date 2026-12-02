@@ -54,7 +54,7 @@ a window with two quests, each in its own panel, and you'll make the new quest s
 player accepts a quest, its panel will turn green. Here's the board at the end of the lesson, after a player has
 accepted *Feed the wolves*:
 
-<img src="../img/core/02-choose-elements-with-selectors/finished.webp" alt="The Wolf quest window at the end of the lesson. Wolf quests and both titles are underlined, and the titles and details are italic. Feed the wolves has been accepted, so its panel is olive green, with a thick gold line down its left side and a gold Emeralds. Find the lost wolf has a sky blue border, and its Reward and Emeralds are sky blue. The count under the panels says 1 of 2, the progress bar is half full, and the note at the bottom is italic" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/finished.webp" alt="The Wolf quest window at the end of the lesson. Wolf quests and both titles are underlined, and the titles and details are italic. Feed the wolves has been accepted, so its panel is olive green, with a thick gold line down its left side and a gold Emeralds. Find the lost wolf has a sky blue border, and its Reward and Emeralds are sky blue. The count under the panels says 1 of 2, the progress bar is half full, and the note at the bottom is italic" width="636">
 
 **Get ready to:**
 
@@ -100,7 +100,7 @@ This is the rule you saw at the top of the page: ***"Find all the text, and make
 text that you make with `UIText`. On the starter board, that's twelve pieces of text. Here they are with a red line
 around each one, so you can see exactly what `text` chooses:
 
-<img src="../img/core/02-choose-elements-with-selectors/basic-type.webp" alt="The starter board with a red line around each of its twelve pieces of text: Wolf quests, both titles, both details, both Reward, both Emeralds, Quests accepted, 0 of 2 and New quests arrive every morning. The words on the buttons, the checkbox's words and the text box's hint have no red line" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/basic-type.webp" alt="The starter board with a red line around each of its twelve pieces of text: Wolf quests, both titles, both details, both Reward, both Emeralds, Quests accepted, 0 of 2 and New quests arrive every morning. The words on the buttons, the checkbox's words and the text box's hint have no red line" width="636">
 
 Some words on the board have no red line: *Accept*, *Hide accepted quests* and *Search quests*. You wrote
 them in Java, but not with `UIText`. `new Button("Accept")` hands the word to the button, and the button makes its own
@@ -150,7 +150,7 @@ Both titles now have the class `title`. In CSS, write **a dot, then the name of 
 This says ***"Find every element with the class title, and make its text bold."*** Both titles are bold, because the
 starter's rule for `.title` says so. Here are the two elements with the class `title`, with a red line around each:
 
-<img src="../img/core/02-choose-elements-with-selectors/basic-class.webp" alt="The starter board with a red line around the two titles, Feed the wolves and Find the lost wolf. Each line goes right across its panel" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/basic-class.webp" alt="The starter board with a red line around the two titles, Feed the wolves and Find the lost wolf. Each line goes right across its panel" width="636">
 
 Other text isn't bold, even if you made it with `UIText`, because it doesn't have that class. **Java puts the stickers on, and CSS
 says what to do with every element that has one.**
@@ -194,7 +194,7 @@ This says ***"Find the element with the id heading, and make its text 32px."*** 
 the one element with the id `heading`, with a red line around it. The line goes right across the board, because the
 element is as wide as the board, not only its words:
 
-<img src="../img/core/02-choose-elements-with-selectors/basic-id.webp" alt="The starter board with a red line around Wolf quests, going right across the board" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/basic-id.webp" alt="The starter board with a red line around Wolf quests, going right across the board" width="636">
 
  The hash
 tells CSS that `heading` is an id. Like the dot, it's only for CSS: in Java, write `setId("heading")`, not
@@ -228,7 +228,7 @@ them, the status strip and everything inside it, and the note at the bottom. The
 and words, and the hint have no red line of their own, for the same reason as in the `text` section: they're parts, or
 not an element at all.
 
-<img src="../img/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, the row of options, the text box, the checkbox, both panels, every piece of text, both emerald pictures, both buttons, the status strip, its row and its progress bar. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, the row of options, the text box, the checkbox, both panels, every piece of text, both emerald pictures, both buttons, the status strip, its row and its progress bar. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
 
 You won't often want to change every element. But this rule will be very useful in step 1.
 
@@ -367,7 +367,7 @@ Each number is an element, and the list beside it says its type, id and classes.
 elements inside it as *Feed the wolves*. `.progress` isn't numbered, because it has no width until a player
 accepts a quest:
 
-<img src="../img/core/02-choose-elements-with-selectors/board-map.webp" alt="The starter board with each element outlined and numbered, from the board itself down to the words inside one panel. The list beside it gives each number's type, id and classes, as in the text map above" width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/board-map.webp" alt="The starter board with each element outlined and numbered, from the board itself down to the words inside one panel. The list beside it gives each number's type, id and classes, as in the text map above" width="880">
 
 Keep the map nearby, because every selector in this lesson chooses elements from it. **Leave the game and the Wolf
 quest window open too.**
@@ -398,7 +398,7 @@ the word *Accept* itself, or the checkbox's square and words, because they're **
 CrystalGUI makes those for you, and an ordinary selector can't choose them. The hint has no line of its own either,
 because the text box draws it:
 
-<img src="../img/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, the row of options, the text box, the checkbox, both panels, every piece of text, both emerald pictures, both buttons, the status strip, its row and its progress bar. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/test-every-element.webp" alt="The starter board with a red line around every element: the board, the heading, the row of options, the text box, the checkbox, both panels, every piece of text, both emerald pictures, both buttons, the status strip, its row and its progress bar. The word Accept, the checkbox's square and words, and the text box's hint have no red line of their own" width="636">
 
 **If you don't:** look in the game's log for `CrystalGUI hot reload: wolfquest:ui/styles/quest.css`. If it's there,
 compare your rule with the one above, and check that its selector is only `*`. If it isn't, check that you saved the
@@ -419,7 +419,7 @@ where the red lines will be:**
 
 Here are all six, each on its own copy of the board:
 
-<img src="../img/core/02-choose-elements-with-selectors/test-basic-selectors.webp" alt="Six copies of the board, each with the test rule's selector above it. text: red lines around all twelve pieces of text. button: around both Accept buttons. .panel: around both panels. .title: around both titles, right across their panels. #quests: around one container holding both panels. #heading: around Wolf quests, right across the board" width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/test-basic-selectors.webp" alt="Six copies of the board, each with the test rule's selector above it. text: red lines around all twelve pieces of text. button: around both Accept buttons. .panel: around both panels. .title: around both titles, right across their panels. #quests: around one container holding both panels. #heading: around Wolf quests, right across the board" width="880">
 
 **A red line goes around the whole element, which can be wider than its words.** *Wolf quests*, the note at the bottom,
 the titles and the details are elements in a column, so each one is as wide as the space inside its container.
@@ -451,7 +451,7 @@ Look for `.new` on the map before you save. **Which elements will get a sky blue
 **You should see:** the *Find the lost wolf* panel gets a sky blue border, as we wanted. But so does the word
 *Emeralds* in *Feed the wolves*, because it has the class `new` too:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-2.webp" alt="The board after step 2. The Find the lost wolf panel has a sky blue border, and so does the word Emeralds in Feed the wolves" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-2.webp" alt="The board after step 2. The Find the lost wolf panel has a sky blue border, and so does the word Emeralds in Feed the wolves" width="636">
 
 **If you don't:** check that the rule says `.new`, with a dot and all lowercase letters.
 
@@ -491,7 +491,7 @@ Three elements have at least one of those classes, but only one has both:
 
 **You should see:** only the *Find the lost wolf* panel has a sky blue border. The border around *Emeralds* is gone:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-3.webp" alt="The board after step 3. Only the Find the lost wolf panel has a sky blue border" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-3.webp" alt="The board after step 3. Only the Find the lost wolf panel has a sky blue border" width="636">
 
 **If you don't:** look for a space between `.panel` and `.new`, and delete it. With a space, the selector means
 something different, which you'll learn in step 5.
@@ -516,11 +516,11 @@ with `new UIText("Emeralds")`, so its type is `text`. Then the setup's `.addClas
 **You should see:** *Emeralds* in *Feed the wolves* turns from green to gold. *Emeralds* in *Find the lost wolf* stays
 green:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-4.webp" alt="The board after step 4. Emeralds in Feed the wolves is gold. Emeralds in Find the lost wolf is still green" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-4.webp" alt="The board after step 4. Emeralds in Feed the wolves is gold. Emeralds in Find the lost wolf is still green" width="636">
 
 It's a small change, so here's the *Feed the wolves* panel up close, with its gold *Emeralds*:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-4-close.webp" alt="The Feed the wolves panel up close, with a gold Emeralds below Reward" width="591">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-4-close.webp" alt="The Feed the wolves panel up close, with a gold Emeralds below Reward" width="591">
 
 **If you don't:** check that `text` comes first, with no space between it and the dot. In `.newtext`, CSS can't tell
 where the class ends and the type starts, so it looks for one class called `newtext`.
@@ -594,7 +594,7 @@ panel
 Here's the same panel on the board, with each element numbered. The list beside it uses the names from the Java, and
 says which element appended each one:
 
-<img src="../img/core/02-choose-elements-with-selectors/inside-panel.webp" alt="The Feed the wolves panel with each element outlined and numbered. The list beside it: the panel; title, details and bottom, directly inside panel; item, words and accept, directly inside bottom; rewardLabel and itemName, directly inside words" width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/inside-panel.webp" alt="The Feed the wolves panel with each element outlined and numbered. The list beside it: the panel; title, details and bottom, directly inside panel; item, words and accept, directly inside bottom; rewardLabel and itemName, directly inside words" width="880">
 
 Now find *Emeralds*. `words` appended it, and `panel` didn't. **So is *Emeralds* inside the panel?** Yes. It's inside
 `words`, which is inside the bottom row, which is inside the panel. Think of the house again. If a cupboard is in the
@@ -655,7 +655,7 @@ cupboard.
 *Reward* and *Emeralds*. *Wolf quests*, *Quests accepted*, *0 of 2* and the note don't have one. The words on the
 **Accept** buttons don't change either:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-5.webp" alt="The board after step 5. All the text in both panels has a thin black shadow. Wolf quests, the status strip's words and the note don't" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-5.webp" alt="The board after step 5. All the text in both panels has a thin black shadow. Wolf quests, the status strip's words and the note don't" width="636">
 
 **If you don't:** check the space between `.panel` and `text`, and the dot before `panel`. Without the space,
 `.paneltext` is one class.
@@ -678,7 +678,7 @@ cupboards*. **Before you save, look at the map. Which text will be italic?**
 
 **You should see:** only the titles and the details are italic, in both panels:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-6.webp" alt="The board after step 6. The titles and the details in both panels are italic. Reward and Emeralds are not" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-6.webp" alt="The board after step 6. The titles and the details in both panels are italic. Reward and Emeralds are not" width="636">
 
 Here's the same Java as in step 5, but this time with what `.panel > text` does:
 
@@ -731,11 +731,11 @@ this rule will choose that too.
 **You should see:** *Emeralds* gets smaller, and *Reward* gets very slightly bigger, so they're the same size in both
 panels. The titles, the details and the words on the buttons stay the same size:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-7.webp" alt="The board after step 7. Reward and Emeralds are the same small size in both panels" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-7.webp" alt="The board after step 7. Reward and Emeralds are the same small size in both panels" width="636">
 
 Here's the *Feed the wolves* panel up close. *Reward* and *Emeralds* are now the same size:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-7-close.webp" alt="The Feed the wolves panel up close. Reward and Emeralds are now the same size" width="582">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-7-close.webp" alt="The Feed the wolves panel up close. Reward and Emeralds are now the same size" width="582">
 
 **If you don't:** check the space before `*`. Without it, `.words*` chooses the containers with the class `words`, so
 the text inside them stays the same size.
@@ -771,7 +771,7 @@ it sky blue."*** You can keep adding selectors in this way for as long as you ne
 **You should see:** *Reward* and *Emeralds* turn sky blue in *Find the lost wolf*. In *Feed the wolves*, they keep their
 colours, because that panel doesn't have the class `new`:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-8.webp" alt="The board after step 8. Reward and Emeralds are sky blue in Find the lost wolf. In Feed the wolves, Reward is still light brown and Emeralds is still gold" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-8.webp" alt="The board after step 8. Reward and Emeralds are sky blue in Find the lost wolf. In Feed the wolves, Reward is still light brown and Emeralds is still gold" width="636">
 
 **If you don't:** check that there's no space in `.panel.new`, but there is one before `text`.
 
@@ -822,7 +822,7 @@ inside each other.
 
 **You should see:** a line under *Wolf quests*, *Feed the wolves* and *Find the lost wolf*. No other text has one:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-9.webp" alt="The board after step 9. Wolf quests, Feed the wolves and Find the lost wolf are underlined. No other text is" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-9.webp" alt="The board after step 9. Wolf quests, Feed the wolves and Find the lost wolf are underlined. No other text is" width="636">
 
 **If you don't:** check the comma. Without it, `#heading .title` looks for titles *inside* the heading, and there aren't
 any.
@@ -867,7 +867,7 @@ Save it, then change only its selector to the second one and save again. Do the 
 | `.panel > .new` | `>` | an element with the class `new` **directly inside** one with the class `panel` | nowhere. *Emeralds* is directly inside `.words`, not `.panel` |
 | `.panel, .new` | a comma | every element with the class `panel`, **and also** every element with the class `new` | around both panels, and around *Emeralds* in *Feed the wolves* |
 
-<img src="../img/core/02-choose-elements-with-selectors/step-10.webp" alt="Four copies of the board, each with a selector above it. .panel .new: a red line around Emeralds in Feed the wolves. .panel.new: around the Find the lost wolf panel. .panel &gt; .new: no red lines. .panel, .new: around both panels, and around Emeralds in Feed the wolves" width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-10.webp" alt="Four copies of the board, each with a selector above it. .panel .new: a red line around Emeralds in Feed the wolves. .panel.new: around the Find the lost wolf panel. .panel &gt; .new: no red lines. .panel, .new: around both panels, and around Emeralds in Feed the wolves" width="880">
 
 **If you don't:** check that you only changed the selector, and that it's exactly the same as the one in the list.
 Compare the spaces too.
@@ -904,7 +904,7 @@ first in it."*** Here, `:first-child` is on its own, so it means `*:first-child`
 
 **You should see:** a red line around the *Feed the wolves* panel:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-11.webp" alt="The board with a red line around the Feed the wolves panel, which comes first in #quests" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-11.webp" alt="The board with a red line around the Feed the wolves panel, which comes first in #quests" width="636">
 
 Now change `:first-child` to `:last-child` and save. The red line moves to *Find the lost wolf*.
 
@@ -917,7 +917,7 @@ its own container. **Look at the map, and guess what this one chooses:** `.board
 **You should see:** red lines around *Wolf quests*, both titles, both *Reward*s and *Quests accepted*. Each of them is
 the first element directly inside its own container: the board, a panel, `words` or the status strip's row:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-11-guess.webp" alt="The board with red lines around Wolf quests, both titles, both Reward and Quests accepted" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-11-guess.webp" alt="The board with red lines around Wolf quests, both titles, both Reward and Quests accepted" width="636">
 
 ### 12. Choose an element by its number in the order
 
@@ -936,7 +936,7 @@ details are second and the bottom row is third.
 **You should see:** red lines around both details, *Bring 5 bones to the pack.* and *Follow its tracks into the
 forest.*:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-12.webp" alt="The board with red lines around both details, Bring 5 bones to the pack. and Follow its tracks into the forest." width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-12.webp" alt="The board with red lines around both details, Bring 5 bones to the pack. and Follow its tracks into the forest." width="636">
 
 **If you don't:** check that the number is in brackets, with no space before them: `:nth-child(2)`.
 
@@ -980,11 +980,11 @@ they're all in the board's `append(heading, options, quests, status, note)`.
 **You should see:** the note turns italic. *Wolf quests* doesn't, because it doesn't come after itself. The text in the
 panels and in the status strip doesn't change either, because it isn't directly inside the board:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-13.webp" alt="The board after step 13. New quests arrive every morning. is italic. Wolf quests isn't" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-13.webp" alt="The board after step 13. New quests arrive every morning. is italic. Wolf quests isn't" width="636">
 
 Here's the bottom of the board up close, with the note in italics:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-13-close.webp" alt="The bottom of the board up close, with New quests arrive every morning. in italics below the status strip" width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-13-close.webp" alt="The bottom of the board up close, with New quests arrive every morning. in italics below the status strip" width="880">
 
 **If you don't:** check the `~`, and that `#heading` is spelled as it is in `heading.setId("heading")`.
 
@@ -1024,7 +1024,7 @@ brackets.** Put the test rule back with this selector:
 
 Here are all three, each on its own copy of the board:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-14.webp" alt="Three copies of the board, each with a selector above it. .panel text:not(.title): red lines around both details, both Reward and both Emeralds. .panel:not(.new): around the Feed the wolves panel. .panel text:not(.title, .item-name): around both details and both Reward" width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-14.webp" alt="Three copies of the board, each with a selector above it. .panel text:not(.title): red lines around both details, both Reward and both Emeralds. .panel:not(.new): around the Feed the wolves panel. .panel text:not(.title, .item-name): around both details and both Reward" width="880">
 
 **If you don't:** check that the colon comes straight after `text`, with no space. `.panel text :not(.title)` has a
 space, so it chooses elements **inside** the text, and there aren't any.
@@ -1048,11 +1048,11 @@ changes, not *Emeralds*.
 **You should see:** the left side of the *Feed the wolves* panel's border gets thicker and brighter. *Find the lost
 wolf* doesn't change, because its *Emeralds* isn't new:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-15.webp" alt="The board after step 15. The Feed the wolves panel has a thick gold line down its left side. Find the lost wolf doesn't" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-15.webp" alt="The board after step 15. The Feed the wolves panel has a thick gold line down its left side. Find the lost wolf doesn't" width="636">
 
 Here's the *Feed the wolves* panel up close, with its thicker gold left side:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-15-close.webp" alt="The Feed the wolves panel up close, with a thick gold line down its left side" width="585">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-15-close.webp" alt="The Feed the wolves panel up close, with a thick gold line down its left side" width="585">
 
 **If you don't:** check that `.item-name.new` has no space in it. With a space, `.item-name .new` looks for something
 inside *Emeralds*.
@@ -1086,7 +1086,7 @@ the two selectors from step 9, but `.panel.new` is only written once.
 
 **You should see:** red lines around *Find the lost wolf* and its *Emeralds*:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-16.webp" alt="The board with red lines around Find the lost wolf and its Emeralds" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-16.webp" alt="The board with red lines around Find the lost wolf and its Emeralds" width="636">
 
 **If you don't:** check the space before `:is`, and the comma in the brackets. Without the space, `.panel.new:is(...)`
 looks for one element that's a new panel **and** a title or an item name, and there isn't one.
@@ -1265,11 +1265,11 @@ need to do anything else. Save the file, then press **Accept** on *Find the lost
 turns dark olive green, the count says *1 of 2*, and the progress bar fills up by half. The other panel doesn't change. *Find the lost wolf*
 keeps its sky blue border, because its panel still has the class `new` too. Here's the board before you press anything:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-19-before.webp" alt="The board before any quest is accepted. Both panels are dark brown, the count says 0 of 2, and the progress bar is empty" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-19-before.webp" alt="The board before any quest is accepted. Both panels are dark brown, the count says 0 of 2, and the progress bar is empty" width="636">
 
 And here it is after you press **Accept** on *Find the lost wolf*:
 
-<img src="../img/core/02-choose-elements-with-selectors/step-19-after.webp" alt="The board after pressing Accept on Find the lost wolf. Its panel is olive green and still has its sky blue border. Feed the wolves is still brown, the count says 1 of 2, and the progress bar is half full"
+<img src="../../../images/css/core/02-choose-elements-with-selectors/step-19-after.webp" alt="The board after pressing Accept on Find the lost wolf. Its panel is olive green and still has its sky blue border. Feed the wolves is still brown, the count says 1 of 2, and the progress bar is half full"
  width="636">
 
 **If you don't:** check that CSS says `.panel.accepted`, with no space. If you've already pressed **Accept** before
@@ -1296,7 +1296,7 @@ Your quest board now shows players which quests they've accepted!
   **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. With
   `.panel text` in the test rule, there are red lines around *Reward* and *Emeralds*, but not around *Accept*:
 
-  <img src="../img/core/02-choose-elements-with-selectors/cant-choose.webp" alt="The bottom row of Feed the wolves up close. Reward and Emeralds each have a red line around them. The Accept button and its word have none" width="507">
+  <img src="../../../images/css/core/02-choose-elements-with-selectors/cant-choose.webp" alt="The bottom row of Feed the wolves up close. Reward and Emeralds each have a red line around them. The Accept button and its word have none" width="507">
 
   [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows
   how to change it.
@@ -1350,7 +1350,7 @@ the button stays sky blue when you point at it.
 `.words .new`, there's a red line around *Emeralds* in *Feed the wolves*. With `.words.new`, there aren't any red lines.
 Here's the board with all three answers, using `.words .new` in the test rule:
 
-<img src="../img/core/02-choose-elements-with-selectors/try-it-answer.webp" alt="The board with the Try it yourself answers. The Accept button in Find the lost wolf is sky blue, the details in both panels are smaller, and Emeralds in Feed the wolves has a red line around it" width="636">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/try-it-answer.webp" alt="The board with the Try it yourself answers. The Accept button in Find the lost wolf is sky blue, the details in both panels are smaller, and Emeralds in Feed the wolves has a red line around it" width="636">
 
 **If you don't:** compare the spaces, dots, `+` and `>` in your selectors with the ones above.
 
@@ -1806,7 +1806,7 @@ For a space or `>`, `panel` needs the class `panel` too, from `panel.addClass("p
 
 Here are the examples for a space, `>`, `+` and `~`, each in the test rule on the finished board:
 
-<img src="../img/core/02-choose-elements-with-selectors/between-selectors.webp" alt="Four copies of the finished board, each with a selector above it. .panel text: red lines around all the text in both panels. .panel &gt; text: around the titles and details only. #heading + .options: around the row of options. #heading ~ text: around New quests arrive every morning." width="880">
+<img src="../../../images/css/core/02-choose-elements-with-selectors/between-selectors.webp" alt="Four copies of the finished board, each with a selector above it. .panel text: red lines around all the text in both panels. .panel &gt; text: around the titles and details only. #heading + .options: around the row of options. #heading ~ text: around New quests arrive every morning." width="880">
 
 ### Every pair with a space or `>`
 

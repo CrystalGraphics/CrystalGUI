@@ -5,7 +5,7 @@
 # the page's finished files. Step 5 quotes the built-in rule for buttons; it isn't the reader's, so it's removed.
 
 page = "docs/css/core/05-pass-styles-down-with-inheritance.md"
-images = "docs/css/img/core/05-pass-styles-down-with-inheritance"
+images = "images/css/core/05-pass-styles-down-with-inheritance"
 examples = ["wolfquestinherit"]
 scene = "default"
 

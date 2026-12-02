@@ -5,7 +5,7 @@
 # The CSS comes from the page: `section = ""` is its whole example, and any other section is that with its CSS put in.
 
 page = "docs/css/styling/frosted-glass.md"
-images = "docs/css/img/frosted-glass"
+images = "images/css/styling/frosted-glass"
 examples = ["tips", "tipvariations"]
 scene = "rotunda"
 

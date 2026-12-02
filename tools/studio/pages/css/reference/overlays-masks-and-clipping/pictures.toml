@@ -8,7 +8,7 @@
 # The `mymod:` pictures are in tools/studio/assets/mymod.
 
 page = "docs/css/reference/overlays-masks-and-clipping.md"
-images = "docs/css/img/overlays-masks-and-clipping"
+images = "images/css/reference/overlays-masks-and-clipping"
 examples = []
 
 # A card with a picture of the moon gate scene, and a word on it

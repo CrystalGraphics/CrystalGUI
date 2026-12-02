@@ -9,7 +9,7 @@
 # `paint()`.
 
 page = "docs/css/reference/backgrounds-and-images.md"
-images = "docs/css/img/backgrounds-and-images"
+images = "images/css/reference/backgrounds-and-images"
 examples = ["stripes"]
 
 # A card in front of a picture of the bridge scene, so see-through colours show it

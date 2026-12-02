@@ -5,7 +5,7 @@
 # the page's finished files, including step 5's setPattern line.
 
 page = "docs/css/core/06-style-hovered-pressed-and-disabled-states.md"
-images = "docs/css/img/core/06-style-hovered-pressed-and-disabled-states"
+images = "images/css/core/06-style-hovered-pressed-and-disabled-states"
 examples = ["wolfqueststates"]
 scene = "default"
 

@@ -21,7 +21,7 @@ In this lesson, you'll find the built-in rules for buttons, and see which of the
 find out why your rule wins, and give an accepted quest's button colours that show it can't be pressed. Here's the board
 at the end of the lesson, after a player has accepted *Feed the wolves*:
 
-<img src="../img/core/03-change-the-built-in-styles/finished.webp" alt="The starter quest board at the end of the lesson, after Feed the wolves has been accepted. Its Accept button is dark brown with a light brown word. The Accept button in Find the lost wolf is still gold, the count says 1 of 2 and the progress bar is half full" width="636">
+<img src="../../../images/css/core/03-change-the-built-in-styles/finished.webp" alt="The starter quest board at the end of the lesson, after Feed the wolves has been accepted. Its Accept button is dark brown with a light brown word. The Accept button in Find the lost wolf is still gold, the count says 1 of 2 and the progress bar is half full" width="636">
 
 **Get ready to:**
 
@@ -188,12 +188,12 @@ it, because that would accept its quest.
 little padding. While you point at one, its grey changes a little. In *Crystal Dark*, which CrystalGUI uses unless the
 player chooses another theme, it gets slightly lighter. In *Crystal Light*, it gets slightly darker:
 
-<img src="../img/core/03-change-the-built-in-styles/step-1.webp" alt="The starter quest board with only the built-in styles for its buttons. Both Accept buttons are grey, with round corners, and only as big as their word and a little padding. The mouse is over the one in Feed the wolves" width="636">
+<img src="../../../images/css/core/03-change-the-built-in-styles/step-1.webp" alt="The starter quest board with only the built-in styles for its buttons. Both Accept buttons are grey, with round corners, and only as big as their word and a little padding. The mouse is over the one in Feed the wolves" width="636">
 
 Here's one of those buttons up close, in each of CrystalGUI's two themes. On the left, the mouse isn't over it. On the
 right, it is:
 
-<img src="../img/core/03-change-the-built-in-styles/step-1-themes.webp" alt="An Accept button with only the built-in styles, up close, four times. In Crystal Dark it's dark grey, and slightly lighter with the mouse over it. In Crystal Light it's light grey, and slightly darker with the mouse over it" width="844">
+<img src="../../../images/css/core/03-change-the-built-in-styles/step-1-themes.webp" alt="An Accept button with only the built-in styles, up close, four times. In Crystal Dark it's dark grey, and slightly lighter with the mouse over it. In Crystal Light it's light grey, and slightly darker with the mouse over it" width="844">
 
 **If you don't:** if a button is still gold, check that you cut all four rules, then save again.
 
@@ -234,7 +234,7 @@ It works the other way too. In the `.accept` rule, delete the line `color: #2b1d
 to read on the gold. In *Crystal Light*, it's almost black. Your rule doesn't set `color` any more, so **the built-in
 value comes back**. Here's an **Accept** button up close, in each theme:
 
-<img src="../img/core/03-change-the-built-in-styles/step-2.webp" alt="A gold Accept button up close, in each theme, with the color line deleted. In Crystal Dark the word is almost white, and in Crystal Light it's almost black" width="470">
+<img src="../../../images/css/core/03-change-the-built-in-styles/step-2.webp" alt="A gold Accept button up close, in each theme, with the color line deleted. In Crystal Dark the word is almost white, and in Crystal Light it's almost black" width="470">
 
 **If you don't:** if the word is still dark brown, check that you deleted the line from the `.accept` rule, not from
 `.accept:hover` or another rule, and that you saved.
@@ -283,7 +283,7 @@ accept a quest, will its button turn the theme's colour, or stay gold?** Make yo
 **You should see:** the count says *1 of 2*, and the progress bar fills up by half. The button **stays gold**, and it
 still gets lighter while you point at it. Pressing it again does nothing:
 
-<img src="../img/core/03-change-the-built-in-styles/step-3.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. The count says 1 of 2 and the progress bar is half full, but the button is still gold, and lighter than the one in Find the lost wolf" width="636">
+<img src="../../../images/css/core/03-change-the-built-in-styles/step-3.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. The count says 1 of 2 and the progress bar is half full, but the button is still gold, and lighter than the one in Find the lost wolf" width="636">
 
 **If you don't:** if the button turns grey, check that the four `.accept` rules from step 1 are back in `quest.css`.
 
@@ -336,12 +336,12 @@ disabled. If you haven't, press **Accept** on it now. Then point at that button,
 **You should see:** the accepted quest's button is dark brown, with a light brown word. It stays dark brown when you
 point at it or press it. The button in *Find the lost wolf* is still gold, and you can still press it:
 
-<img src="../img/core/03-change-the-built-in-styles/step-4.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. It's dark brown with a light brown word. The Accept button in Find the lost wolf is still gold" width="636">
+<img src="../../../images/css/core/03-change-the-built-in-styles/step-4.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. It's dark brown with a light brown word. The Accept button in Find the lost wolf is still gold" width="636">
 
 Here's that button up close, first as it is, then with the mouse over it. It's the same dark brown both times, because
 `.accept:disabled` is last. Pressing it doesn't change it either:
 
-<img src="../img/core/03-change-the-built-in-styles/step-4-states.webp" alt="The accepted quest's disabled Accept button up close, first as it is, then with the mouse over it. It's the same dark brown with a light brown word both times" width="424">
+<img src="../../../images/css/core/03-change-the-built-in-styles/step-4-states.webp" alt="The accepted quest's disabled Accept button up close, first as it is, then with the mouse over it. It's the same dark brown with a light brown word both times" width="424">
 
 **If you don't:**
 
@@ -377,7 +377,7 @@ difference on a button with smaller text. With `background: none`, the word is s
 hard to read on the board. Give it a lighter `color` when you remove its background. The last one is an **Accept**
 button reached with **Tab**:
 
-<img src="../img/core/03-change-the-built-in-styles/turn-off.webp" alt="Five buttons, each labelled with one rule. With border-radius 0, the gold button has square corners. With background none, only its gold border and a dark word are left. A plain grey button, then the same button with padding 0, which is a little narrower. With outline none, a gold button reached with Tab has no outline" width="880">
+<img src="../../../images/css/core/03-change-the-built-in-styles/turn-off.webp" alt="Five buttons, each labelled with one rule. With border-radius 0, the gold button has square corners. With background none, only its gold border and a dark word are left. A plain grey button, then the same button with padding 0, which is a little narrower. With outline none, a gold button reached with Tab has no outline" width="880">
 
 **You can do the same for any element:**
 
@@ -405,7 +405,7 @@ Most built-in rules choose elements by their type, such as `button`. A few of th
 Here are the last two rows at work, on the board's checkbox after you reach it with **Tab**. The starter has no outline
 rule for the checkbox, so the line is the built-in one, inside its edges:
 
-<img src="../img/core/03-change-the-built-in-styles/focus-line.webp" alt="The checkbox Hide accepted quests after pressing Tab, up close, with a blue line just inside its edges" width="375">
+<img src="../../../images/css/core/03-change-the-built-in-styles/focus-line.webp" alt="The checkbox Hide accepted quests after pressing Tab, up close, with a blue line just inside its edges" width="375">
 
 That's why, in [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
 wouldn't make *Reward* and *Emeralds* smaller. Each piece of text already has its own `font-size`, so that page uses
@@ -462,7 +462,7 @@ class `row`. The two buttons are still side by side, because your rule only repl
 
 Here are those two buttons, first with the built-in `16px` gap, then with your `8px`:
 
-<img src="../img/core/03-change-the-built-in-styles/row-gap.webp" alt="Two buttons, Accept and Decline, side by side, first 16 pixels apart, then 8 pixels apart" width="750">
+<img src="../../../images/css/core/03-change-the-built-in-styles/row-gap.webp" alt="Two buttons, Accept and Decline, side by side, first 16 pixels apart, then 8 pixels apart" width="750">
 
 If you don't want any of those styles, choose another name, such as `quest-row`. **The built-in styles also use these
 names**, so don't choose them either:
@@ -528,7 +528,7 @@ the built-in line. It's the same line that the starter's `.accept:focus-visible`
 `checkbox:focus-visible` rule, pressing **Tab** puts a cream line around the checkbox and its words, with a small gap
 between them.
 
-<img src="../img/core/03-change-the-built-in-styles/try-it-answer.webp" alt="The starter quest board after pressing Tab, with a cream line around the checkbox Hide accepted quests and its words, a small gap outside them" width="636">
+<img src="../../../images/css/core/03-change-the-built-in-styles/try-it-answer.webp" alt="The starter quest board after pressing Tab, with a cream line around the checkbox Hide accepted quests and its words, a small gap outside them" width="636">
 
 **If you don't:** if the corners turn square, check that the starter's `.accept` rule still has its `border-radius`
 line. If the line around the checkbox isn't cream, check the spelling of `:focus-visible`, and make sure there's no space

@@ -19,7 +19,7 @@ This is what you'll open. It looks plain, and that's right, because it doesn't h
 
 <!-- remake: python tools/studio/studio.py take css/introduction/02-put-the-quest-panel-on-the-screen -->
 
-<img src="../img/introduction/01-introduction-to-css/before-css.webp" alt="The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window" width="520">
+<img src="../../../images/css/introduction/01-introduction-to-css/before-css.webp" alt="The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window" width="520">
 
 **Get ready to:**
 
@@ -126,7 +126,7 @@ Here's the finished panel, with a numbered outline around each element that has 
 outlines or numbers in the game. They're only here so that you can find each element, even `words`, which stays
 invisible. In the list beside the panel, a dot in front of a name means it's a class, and a hash means it's an id:
 
-![The finished quest panel with nine numbered outlines, and a list of their names: 1 .panel, 2 .title, 3 .details, 4 .bottom, 5 .item, 6 .words, 7 .reward-label, 8 .item-name and 9 #accept. Outline 6 goes around Reward and Emeralds, and is listed as an invisible container](../img/introduction/02-put-the-quest-panel-on-the-screen/panel-map.webp)
+![The finished quest panel with nine numbered outlines, and a list of their names: 1 .panel, 2 .title, 3 .details, 4 .bottom, 5 .item, 6 .words, 7 .reward-label, 8 .item-name and 9 #accept. Outline 6 goes around Reward and Emeralds, and is listed as an invisible container](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/panel-map.webp)
 
 **Next, make an app to show the page.** Put this in `src/main/java/com/example/wolfquest/WolfQuest.java`:
 
@@ -205,7 +205,7 @@ Now you can open your window:
 3. On CrystalGUI's taskbar, press **Start**, the button with a *C* and a gem on it. That opens the launcher, where you
    can choose **Wolf quest**. The other apps in your launcher may be different.
 
-![CrystalGUI's desktop. The Start button is in the middle of the taskbar at the bottom of the screen. Above it, the launcher is open with Wolf quest highlighted](../img/introduction/02-put-the-quest-panel-on-the-screen/start-menu.webp)
+![CrystalGUI's desktop. The Start button is in the middle of the taskbar at the bottom of the screen. Above it, the launcher is open with Wolf quest highlighted](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/start-menu.webp)
 
 Find the game's **log** too. It's the list of messages the game writes as it runs, and it can show why a change didn't
 work. If you start the game from an editor such as IntelliJ, you'll find the log under *Run* in that editor.
@@ -216,7 +216,7 @@ button stretches across the window. The panel that holds all of these is there t
 yet, so you can't see it. Point at the emerald, and Minecraft's own tooltip appears. You can press **Accept**, but it
 won't start a quest, because the Java doesn't connect the button to one.
 
-![The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window](../img/introduction/01-introduction-to-css/before-css.webp)
+![The Wolf quest window with four pieces of plain white text, a tiny emerald between the second and third, and a grey Accept button that stretches across the window](../../../images/css/introduction/01-introduction-to-css/before-css.webp)
 
 **If you don't:**
 
@@ -246,11 +246,11 @@ On the decorator's list, the word *beds* meant every bed. CSS has a word like th
 
 | Java class | What it's for | What it looks like | Its type in CSS |
 |---|---|---|---|
-| `UIText` | showing a piece of text | ![White text that says Feed the wolves](../img/introduction/02-put-the-quest-panel-on-the-screen/uitext.webp) | `text` |
-| `Button` | a button players can press | ![A dark grey button that says Accept](../img/introduction/02-put-the-quest-panel-on-the-screen/button.webp) | `button` |
-| `ItemView` | showing a Minecraft item | ![An emerald with a small 10 in its bottom-right corner](../img/introduction/02-put-the-quest-panel-on-the-screen/itemview.webp) | `itemview` |
-| `Switch` | a switch players can turn on or off | ![A switch with its round handle on the left, turned off](../img/introduction/02-put-the-quest-panel-on-the-screen/switch.webp) | `switch` |
-| `Slider` | a handle players can drag to choose a number | ![A slider with its round handle halfway along, and green to the left of the handle](../img/introduction/02-put-the-quest-panel-on-the-screen/slider.webp) | `slider` |
+| `UIText` | showing a piece of text | ![White text that says Feed the wolves](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/uitext.webp) | `text` |
+| `Button` | a button players can press | ![A dark grey button that says Accept](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/button.webp) | `button` |
+| `ItemView` | showing a Minecraft item | ![An emerald with a small 10 in its bottom-right corner](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/itemview.webp) | `itemview` |
+| `Switch` | a switch players can turn on or off | ![A switch with its round handle on the left, turned off](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/switch.webp) | `switch` |
+| `Slider` | a handle players can drag to choose a number | ![A slider with its round handle halfway along, and green to the left of the handle](../../../images/css/introduction/02-put-the-quest-panel-on-the-screen/slider.webp) | `slider` |
 | `UIElement` | holding other elements | invisible, until CSS gives it a background or a border | `element` |
 
 So in CSS, `text` means every piece of text you make with `UIText`, and `slider` means every slider you make with

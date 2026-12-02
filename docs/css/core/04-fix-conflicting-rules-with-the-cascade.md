@@ -23,7 +23,7 @@ the titles will be gold again, a panel's border will light up when you point at 
 turn green, with a thick strip down its left side. You'll also see why the progress bar's width comes from Java, not
 from your CSS. Here's the board at the end of the lesson, after a player has accepted *Feed the wolves*:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/finished.webp" alt="The starter quest board at the end of the lesson. The titles are gold, and the rest of the text in the panels is cream. The emeralds have green frames. Feed the wolves has been accepted, so its panel is dark olive green, with a yellow-green border and a thick strip down its left side. The count says 1 of 2, and the progress bar is half full" width="636">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/finished.webp" alt="The starter quest board at the end of the lesson. The titles are gold, and the rest of the text in the panels is cream. The emeralds have green frames. Feed the wolves has been accepted, so its panel is dark olive green, with a yellow-green border and a thick strip down its left side. The count says 1 of 2, and the progress bar is half full" width="636">
 
 **Get ready to:**
 
@@ -116,7 +116,7 @@ gold, or turn cream?** Make your guess, then save.
 **You should see:** *Reward* and *Emeralds* turn cream, as we wanted. But **both titles turn cream too**. They're still
 big and bold:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-1.webp" alt="The board after step 1. All the text in both panels is cream, including the titles, which are still big and bold" width="636">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-1.webp" alt="The board after step 1. All the text in both panels is cream, including the titles, which are still big and bold" width="636">
 
 **If you don't:** if nothing changes, check that there's a space between `.panel` and `text`. `.paneltext` is one class,
 and no element has it.
@@ -166,7 +166,7 @@ It now has 10 points for `.panel` and 10 for `.title`. **That's 20**, so it beat
 
 **You should see:** both titles turn gold again. The details, *Reward* and *Emeralds* stay cream:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-2.webp" alt="The board after step 2. The titles are gold again, and the details, Reward and Emeralds are cream" width="636">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-2.webp" alt="The board after step 2. The titles are gold again, and the details, Reward and Emeralds are cream" width="636">
 
 **If you don't:** check that both names start with a dot, with a space between them. `.panel.title`, with no space,
 chooses one element with both classes, and no element has both.
@@ -201,7 +201,7 @@ guess, then save and point at one.
 **You should see:** both frames turn green. While you point at a bottom row, its frame is light gold again, and the
 emeralds' background gets lighter. Here's one bottom row up close, first as it is, then while you point at it:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-3.webp" alt="One bottom row up close, twice. As it is, the emeralds' frame is green. With the mouse over the row, the frame is light gold and the emeralds' background is lighter" width="880">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-3.webp" alt="One bottom row up close, twice. As it is, the emeralds' frame is green. With the mouse over the row, the frame is light gold and the emeralds' background is lighter" width="880">
 
 **If you don't:** if the frames don't turn green, check the space between `.bottom` and `.item`.
 
@@ -248,7 +248,7 @@ colour of the border, then save. Press **Accept** on *Feed the wolves*, and keep
 **You should see:** when you point at *Find the lost wolf*, its border turns light gold. *Feed the wolves* turns dark
 olive green when you accept it, and its border is yellow-green, even while you point at it:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-4.webp" alt="The board after accepting Feed the wolves, with the mouse over its panel. The panel is dark olive green, and its border is yellow-green. The count says 1 of 2" width="636">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-4.webp" alt="The board after accepting Feed the wolves, with the mouse over its panel. The panel is dark olive green, and its border is yellow-green. The count says 1 of 2" width="636">
 
 **If you don't:** if the accepted panel's border is light gold while you point at it, check that `.panel.accepted` is
 below `.panel:hover` in the file.
@@ -265,7 +265,7 @@ separately for each property.
 Here's the accepted panel up close while you point at it. On the left, `.panel.accepted` comes last. On the right, it
 comes first:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-4-order.webp" alt="The accepted Feed the wolves panel with the mouse over it, twice. With .panel.accepted last, its border is yellow-green. With .panel.accepted first, its border is light gold, but its background is still olive green" width="880">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-4-order.webp" alt="The accepted Feed the wolves panel with the mouse over it, twice. With .panel.accepted last, its border is yellow-green. With .panel.accepted first, its border is light gold, but its background is still olive green" width="880">
 
 **Put the `.panel.accepted` rule back below `.panel:hover`, and save again.** The border is yellow-green again.
 
@@ -291,7 +291,7 @@ decide, because it's one selector. The order decides instead: **the lower line w
 **You should see:** the border on the left of the accepted panel is now four times as thick. Its other three sides are
 the same as before. Here's that panel up close:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-5.webp" alt="The accepted Feed the wolves panel up close. Its yellow-green border is four times as thick down its left side" width="596">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-5.webp" alt="The accepted Feed the wolves panel up close. Its yellow-green border is four times as thick down its left side" width="596">
 
 **If you don't:** check that `border-left-width` is below `border`, and that its value is `8px`. If no quest is
 accepted, press **Accept** on one.
@@ -300,7 +300,7 @@ accepted, press **Accept** on one.
 `2px` again, because `border` now comes last. Here's the panel's left side both ways, with `border-left-width` below
 `border` on the left, and above it on the right:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-5-order.webp" alt="Both quests, twice. With border-left-width below border, the accepted panel has a thick yellow-green strip down its left side. With it above border, all four sides are thin" width="880">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-5-order.webp" alt="Both quests, twice. With border-left-width below border, the accepted panel has a thick yellow-green strip down its left side. With it above border, all four sides are thin" width="880">
 
 Put `border-left-width` back below `border`, and save again.
 
@@ -380,7 +380,7 @@ the quests.
 **You should see:** the left half of the bar fills with gold. When you accept the other quest, the whole bar is gold.
 Here's the status strip up close, with one quest accepted:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-6.webp" alt="The status strip up close, after one quest has been accepted. It says Quests accepted, 1 of 2, and the left half of the bar is gold" width="880">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-6.webp" alt="The status strip up close, after one quest has been accepted. It says Quests accepted, 1 of 2, and the left half of the bar is gold" width="880">
 
 **If you don't:** if the bar stays empty, check that the starter's `QuestPage.java` still has the
 `progress.layout(...)` line, then restart the game.
@@ -429,7 +429,7 @@ bar will be gold?** Make your guess, then save.
 
 **You should see:** the whole bar fills with gold, even though you've only accepted one quest:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-7.webp" alt="The status strip up close after one quest is accepted. The count says 1 of 2, but the whole bar is gold" width="880">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-7.webp" alt="The status strip up close after one quest is accepted. The count says 1 of 2, but the whole bar is gold" width="880">
 
 **If you don't:** check the exclamation mark, and make sure `!important` is before the semicolon.
 
@@ -466,7 +466,7 @@ then close the board's window and open it again to start over. Accept a quest, a
 to fill the bar. Here's the status strip after you accept the first quest: straight away, after one second, and after
 two seconds:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-8.webp" alt="The status strip three times after accepting a quest: empty straight away, a third full after one second, and half full after two seconds" width="880">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/step-8.webp" alt="The status strip three times after accepting a quest: empty straight away, a third full after one second, and half full after two seconds" width="880">
 
 **If you don't:** if the gold part jumps straight to its new width, check the `s` after `2`. Without it, CrystalGUI
 can't read the whole `transition` line, so it doesn't use it. The game's log has a message that starts with
@@ -639,7 +639,7 @@ even though it's higher up in the file. In the same way, `.accept:active` makes 
 **You should see:** an accepted quest's title turns light green, and the other title stays gold. The **Accept** buttons
 are red, and turn light gold while you point at them.
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/try-it-answer.webp" alt="The board with the Try it yourself answers, after accepting Feed the wolves. Its title is light green and its disabled Accept button is red. The mouse is over the Accept button in Find the lost wolf, which is light gold, and that panel's border is light gold too" width="636">
+<img src="../../../images/css/core/04-fix-conflicting-rules-with-the-cascade/try-it-answer.webp" alt="The board with the Try it yourself answers, after accepting Feed the wolves. Its title is light green and its disabled Accept button is red. The mouse is over the Accept button in Find the lost wolf, which is light gold, and that panel's border is light gold too" width="636">
 
 **If you don't:** for part 2, check that there's no space in `.panel.accepted`, but there is one before `.title`. If the
 title doesn't change, press **Accept** first. For part 3, check the space in `.bottom button`.
