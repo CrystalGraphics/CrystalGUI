@@ -4,10 +4,12 @@ import com.crystalgui.style.Styleable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Matches {@link Selector}s against elements. It reads the tree and writes nothing to it, so each thread can have one
@@ -61,6 +63,32 @@ public final class SelectorMatcher {
         Root had = this.scope;
         this.scope = scope;
         return had;
+    }
+
+    /** The element a {@code :has()} entry is matched from, while one is. */
+    @Nullable
+    private Styleable anchor;
+    /** While a subtree is searched once for everything above it: each element its entry matches from. */
+    @Nullable
+    private Set<Styleable> anchors;
+    /** How many elements {@code :has()} entries were matched against: see {@link #hasTried}. */
+    private int hasTried;
+    /** By {@code :has()} entry, what is known of it this pass. */
+    private final Map<Selector, HasAnswers> hasAnswers = new IdentityHashMap<>();
+
+    /** What one {@code :has()} entry found. */
+    private static final class HasAnswers {
+        private final HasReach reach;
+        /** Elements it matches from. */
+        private final Set<Styleable> matched = Collections.newSetFromMap(new IdentityHashMap<>());
+        /** Elements whose whole subtree was searched: from those, and everything below them, it is known. */
+        private final Set<Styleable> checked = Collections.newSetFromMap(new IdentityHashMap<>());
+        /** For an entry whose answers say nothing of each other's, each one asked. */
+        private final Map<Styleable, Boolean> each = new IdentityHashMap<>();
+
+        HasAnswers(Selector entry) {
+            reach = HasReach.of(entry);
+        }
     }
 
     /** With fewer siblings than this, looking through them costs less than keeping what was found. */
@@ -213,6 +241,8 @@ public final class SelectorMatcher {
             case SCOPE -> scope.is(element, false);
             // Only a host is, as its own tree sees it: allOfHost
             case HOST -> false;
+            case HAS -> has(test, element, false);
+            case ANCHOR -> isAnchor(element, false);
             // Never among an element's tests: a compound keeps its pseudo-element apart.
             case PART, SLOTTED, HIGHLIGHT -> false;
         };
@@ -233,6 +263,13 @@ public final class SelectorMatcher {
                 }
                 case SCOPE -> {
                     if (!scope.is(host, true)) return false;
+                    named = true;
+                }
+                case HAS -> {
+                    if (!has(test, host, true)) return false;
+                }
+                case ANCHOR -> {
+                    if (!isAnchor(host, true)) return false;
                     named = true;
                 }
                 case IS, WHERE -> {
@@ -366,6 +403,139 @@ public final class SelectorMatcher {
             if (matches(selectors.get(i), element)) return true;
         }
         return false;
+    }
+
+    // ── :has() ─────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * How many elements {@code :has()} entries were matched against, since this matcher was made: what they cost. What
+     * it keeps makes one search of a subtree answer every element in it, and an entry looks no further than its
+     * combinators can reach:
+     *
+     * <pre>{@code
+     * for (UIElement each : hundredNested) matcher.matches(Selector.parse(".a:has(.b)"), each);
+     * matcher.hasTried();   // the elements below the outermost, once
+     * matcher.matches(Selector.parse(".a:has(> .b)"), deep);
+     * matcher.hasTried();   // and its children only
+     * }</pre>
+     */
+    public int hasTried() {
+        return hasTried;
+    }
+
+    /**
+     * Whether {@code test}'s entries find something from {@code host} in its own shadow tree, as {@code :host:has()}
+     * does: what sharing asks of an element that can be a host.
+     */
+    public boolean hasInShadow(SimpleSelector test, Styleable host) {
+        return has(test, host, true);
+    }
+
+    /** Whether any of {@code test}'s entries finds something from {@code element}: in its own shadow tree, when it is a host. */
+    private boolean has(SimpleSelector test, Styleable element, boolean host) {
+        List<Selector> entries = test.list().selectors();
+        for (int i = 0; i < entries.size(); i++) {
+            if (hasOne(entries.get(i), element, host)) return true;
+        }
+        return false;
+    }
+
+    private boolean hasOne(Selector entry, Styleable from, boolean host) {
+        HasAnswers known = hasAnswers.get(entry);
+        if (known == null) {
+            known = new HasAnswers(entry);
+            hasAnswers.put(entry, known);
+        }
+        HasReach reach = known.reach;
+        if (host) return !reach.siblings() && search(entry, reach, from, true);
+        // What :scope is isn't in what is kept
+        if (entry.namesScope()) return search(entry, reach, from, false);
+        if (!reach.wholeSubtree()) {
+            Boolean answer = known.each.get(from);
+            if (answer == null) {
+                answer = search(entry, reach, from, false);
+                known.each.put(from, answer);
+            }
+            return answer;
+        }
+        // A match from an element is a match from all above it, and none is none from all below it
+        if (known.matched.contains(from)) return true;
+        for (Styleable at = from; at != null; at = at.getParent()) {
+            if (known.checked.contains(at)) return false;
+        }
+        searchAll(entry, from, known.matched);
+        known.checked.add(from);
+        return known.matched.contains(from);
+    }
+
+    /** Whether {@code entry} matches anything {@code reach} has from {@code from}. */
+    private boolean search(Selector entry, HasReach reach, Styleable from, boolean host) {
+        Styleable hadAnchor = anchor;
+        Set<Styleable> hadAnchors = anchors;
+        anchor = from;
+        anchors = null;
+        try {
+            if (!reach.siblings()) return below(entry, host ? from.shadowChildren() : from.styledChildren(), reach.depth());
+            List<? extends Styleable> siblings = from.siblings();
+            int start = indexIn(siblings, from) + 1;
+            int end = reach.distance() == HasReach.UNLIMITED ? siblings.size()
+                    : (int) Math.min(siblings.size(), (long) start + reach.distance());
+            for (int i = start; i < end; i++) {
+                Styleable each = siblings.get(i);
+                if (tries(entry, each)) return true;
+                if (reach.depth() > 0 && below(entry, each.styledChildren(), reach.depth())) return true;
+            }
+            return false;
+        } finally {
+            anchor = hadAnchor;
+            anchors = hadAnchors;
+        }
+    }
+
+    /**
+     * Matches {@code entry} on everything below {@code from}, with its anchor failing everywhere but recording where it
+     * was tried. Backtracking then tries every way it could match, so what is recorded is every element it matches from.
+     */
+    private void searchAll(Selector entry, Styleable from, Set<Styleable> into) {
+        Styleable hadAnchor = anchor;
+        Set<Styleable> hadAnchors = anchors;
+        anchor = null;
+        anchors = into;
+        try {
+            // Nothing matches while recording, so this looks at all of them
+            below(entry, from.styledChildren(), HasReach.UNLIMITED);
+        } finally {
+            anchor = hadAnchor;
+            anchors = hadAnchors;
+        }
+    }
+
+    /** Whether {@code entry} matches any of {@code elements}, or below them as far as {@code depth}. */
+    private boolean below(Selector entry, List<? extends Styleable> elements, int depth) {
+        for (int i = 0; i < elements.size(); i++) {
+            Styleable each = elements.get(i);
+            if (tries(entry, each)) return true;
+            int next = depth == HasReach.UNLIMITED ? depth : depth - 1;
+            if (next > 0 && below(entry, each.styledChildren(), next)) return true;
+        }
+        return false;
+    }
+
+    private boolean tries(Selector entry, Styleable element) {
+        hasTried++;
+        return matchesOriginating(entry, element);
+    }
+
+    /**
+     * Whether {@code element} is what the entry being matched is read from, or, while recording, notes it. A light
+     * search never records a host above its tree, whose own {@code :has()} searches another tree.
+     */
+    private boolean isAnchor(Styleable element, boolean host) {
+        if (anchors != null) {
+            if (!host) anchors.add(element);
+            return false;
+        }
+        return element == anchor;
     }
 
     // ── Positions ───────────────────────────────────────────────────────────────────────────────

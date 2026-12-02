@@ -194,6 +194,50 @@ public class SelectorMatchingTest {
         assertEquals(selector, wanted, out);
     }
 
+    /**
+     * One matcher for each round, asked about its elements in any order, so that what it keeps of one answer is tested
+     * by the next. Its entries are any of the selectors above, after any combinator.
+     */
+    @Test
+    public void everyHasMatchesWhatTryingEveryElementDoes() {
+        Random random = new Random(5);
+        int matched = 0;
+        for (int round = 0; round < 1200; round++) {
+            List<UIElement> all = new ArrayList<>();
+            family(random, round % 10 == 0 ? 40 : 4, round % 3 == 0 ? 4 : 3, all);
+            SelectorMatcher matcher = new SelectorMatcher();
+            for (int i = 0; i < 3; i++) {
+                Selector selector = Selector.parse(hasSelector(random));
+                for (int j = 0; j < 16; j++) {
+                    UIElement element = all.get(random.nextInt(all.size()));
+                    boolean expected = tryEvery(selector, selector.compounds().size() - 1, element);
+                    assertEquals(selector.toString(), expected, matcher.matches(selector, element));
+                    if (expected) matched++;
+                }
+            }
+        }
+        assertTrue("the rounds matched too little to prove anything: " + matched, matched > 3000);
+    }
+
+    private static String hasSelector(Random random) {
+        StringBuilder entries = new StringBuilder();
+        int count = 1 + random.nextInt(2);
+        for (int i = 0; i < count; i++) {
+            if (i > 0) entries.append(", ");
+            entries.append(new String[]{"", "", "> ", "+ ", "~ "}[random.nextInt(5)]);
+            entries.append(siblingSelector(random, 1 + random.nextInt(3), 1));
+        }
+        String has = ":has(" + entries + ")";
+        String cls = random.nextBoolean() ? "." + CLASSES[random.nextInt(CLASSES.length)] : "";
+        return switch (random.nextInt(5)) {
+            case 0 -> cls + has + " ." + CLASSES[random.nextInt(CLASSES.length)];
+            case 1 -> cls + ":not(" + has + ")";
+            case 2 -> ":is(" + cls + has + ", .c)";
+            case 3 -> cls + has + " + ." + CLASSES[random.nextInt(CLASSES.length)];
+            default -> cls + has;
+        };
+    }
+
     private static UIElement family(Random random, int most, int depth, List<UIElement> all) {
         UIElement element = depth == 0 && random.nextBoolean() ? new UIText(random.nextBoolean() ? "" : "text") : new UIElement();
         for (String each : CLASSES) if (random.nextInt(2) == 0) element.addClass(each);
@@ -312,6 +356,22 @@ public class SelectorMatchingTest {
         return false;
     }
 
+    /** What the {@code :has()} being tried is asked about. */
+    private static Styleable anchor;
+
+    private static Styleable top(Styleable element) {
+        Styleable at = element;
+        while (at.getParent() != null) at = at.getParent();
+        return at;
+    }
+
+    private static List<Styleable> everything(Styleable from) {
+        List<Styleable> out = new ArrayList<>();
+        out.add(from);
+        for (UIElement child : ((UIElement) from).children()) out.addAll(everything(child));
+        return out;
+    }
+
     private static boolean tryEvery(Selector selector, int index, Styleable element) {
         CompoundSelector compound = selector.compounds().get(index);
         for (SimpleSelector test : compound.simple()) {
@@ -321,6 +381,17 @@ public class SelectorMatchingTest {
             } else if (test.kind() == SimpleSelector.Kind.EMPTY) {
                 passes = ((UIElement) element).children().isEmpty()
                         && !(element instanceof UIText text && !text.getText().isEmpty());
+            } else if (test.kind() == SimpleSelector.Kind.ANCHOR) {
+                passes = element == anchor;
+            } else if (test.kind() == SimpleSelector.Kind.HAS) {
+                // Anywhere in the tree, assuming nothing of where a match can be
+                Styleable had = anchor;
+                anchor = element;
+                passes = false;
+                for (Styleable each : everything(top(element))) {
+                    for (Selector entry : test.list().selectors()) passes |= tryEvery(entry, entry.compounds().size() - 1, each);
+                }
+                anchor = had;
             } else if (test.kind() == SimpleSelector.Kind.NTH) {
                 Nth nth = test.nth();
                 passes = (nth.side() == Nth.Side.END || isAt(nth, element, false))

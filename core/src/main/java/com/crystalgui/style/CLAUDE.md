@@ -233,6 +233,15 @@ fails, `:not()` too. `@scope` rules carry a `ScopeRule`; `SelectorMatcher.distan
 naming `:scope` is never kept for long lists, and `SharingTests` asks it once per possible scope**: one rule can be
 tried from several roots.
 
+**`:has()` searches below or after the element, only as far as its entry's combinators reach** (`HasReach`, ported
+from Blink's BSD `check_pseudo_has_argument_context.cc`). Each entry starts with an `ANCHOR` compound, the element
+asked about. For an entry that starts with a space, one search of a subtree answers every element in it: the anchor
+fails everywhere while recording where it was tried, so the backtracking records every element the entry matches
+from. **Never read the anchor or those answers across passes, or across a change**: they're the matcher's, as the
+positions are. A change inside an argument goes **up** (`UpReaches`): from the element, to each container above it and
+the host at its tree's top, and back along siblings if any entry has `+` or `~`. Children coming, going or moving go up
+from their parent once a round. **A sheet with no `:has()` has no `UpReaches`, and nothing is walked.**
+
 **Workers never call `assignedSlot()`**, which can assign: `slottedInto()` reads the kept field, and only while the
 slot is still in the parent's shadow tree. **A slot outside a shadow tree holds nothing.** Marking a slot marks what is
 in it, through nested slots, if a sheet has `::slotted()` (`UISlot.markSlotted`).
@@ -251,8 +260,8 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
 
-**Not supported:** `:has()`, attribute selectors, `@media`, `@import`, and `:host-context()`. Either of the first two
-would have to be in `SharingTests`.
+**Not supported:** attribute selectors, `@media`, `@import`, and `:host-context()`. Attribute selectors would have to be
+in `SharingTests`.
 
 `PseudoClasses` — `ENABLED`, `DISABLED`, `CHECKED`, `BLANK`, `INVALID`, `HOVER`, `ACTIVE`, `FOCUS` —
 each bound to a real `UINode` getter. **A widget gets a pseudo-class for free by overriding the

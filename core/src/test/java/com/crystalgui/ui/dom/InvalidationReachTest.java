@@ -44,9 +44,9 @@ public class InvalidationReachTest {
 
     @Test
     public void everyChangeRestylesWhatRestylingEverythingWould() {
-        Random random = new Random(11);
+        Random random = new Random(Long.getLong("crystalgui.test.seed", 11L));
         int changed = 0;
-        for (int round = 0; round < 3000; round++) {
+        for (int round = 0; round < Integer.getInteger("crystalgui.test.rounds", 3000); round++) {
             List<UIElement> elements = new ArrayList<>();
             UIDocument document = new UIDocument();
             document.append(tree(random, 3, elements));
@@ -567,7 +567,8 @@ public class InvalidationReachTest {
     /** One for a sheet on a shadow tree: the host, what is in a slot, or anything in the tree. */
     private static String shadowSelector(Random random) {
         String host = random.nextBoolean() ? ":host(" + list(random) + ")" : ":host";
-        return switch (random.nextInt(6)) {
+        return switch (random.nextInt(7)) {
+            case 6 -> ":host" + has(random);
             case 0 -> host;
             case 1 -> host + " " + selector(random);
             case 2 -> host + " > ." + CLASSES[random.nextInt(CLASSES.length)];
@@ -595,6 +596,7 @@ public class InvalidationReachTest {
             if (random.nextInt(2) == 0) out.append(STATES[random.nextInt(STATES.length)]);
             if (random.nextInt(3) == 0) out.append(brackets(random, 2));
             if (random.nextInt(3) == 0) out.append(position(random, 2));
+            if (random.nextInt(5) == 0) out.append(has(random));
         }
         if (random.nextInt(4) == 0) {
             out.append("::part(label)");
@@ -602,6 +604,25 @@ public class InvalidationReachTest {
         }
         // With the '*' gone, a state can be all there is of it: ":hover .a"
         return out.toString().replace("*:", ":").replace("*.", ".");
+    }
+
+    /** A {@code :has()}, starting with any combinator, with states, positions and brackets in it. */
+    private static String has(Random random) {
+        StringBuilder out = new StringBuilder(":has(");
+        int entries = 1 + random.nextInt(2);
+        for (int i = 0; i < entries; i++) {
+            if (i > 0) out.append(", ");
+            out.append(new String[]{"", "", "> ", "+ ", "~ "}[random.nextInt(5)]);
+            int compounds = 1 + random.nextInt(2);
+            for (int j = 0; j < compounds; j++) {
+                if (j > 0) out.append(combinator(random));
+                out.append('.').append(CLASSES[random.nextInt(CLASSES.length)]);
+                if (random.nextInt(3) == 0) out.append(STATES[random.nextInt(STATES.length)]);
+                if (random.nextInt(4) == 0) out.append(brackets(random, 1));
+                if (random.nextInt(4) == 0) out.append(position(random, 1));
+            }
+        }
+        return out.append(')').toString();
     }
 
     private static String combinator(Random random) {

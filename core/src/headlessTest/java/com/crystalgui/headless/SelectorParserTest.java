@@ -7,6 +7,7 @@ import com.crystalgui.style.selector.SelectorList;
 import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.selector.SimpleSelector.Kind;
 import com.crystalgui.style.selector.Specificity;
+import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -211,6 +212,35 @@ public class SelectorParserTest {
             }
             fail(invalid);
         }
+    }
+
+    /** {@code parse-has.html} and {@code has-specificity.html}, in web-platform-tests' css/selectors/. */
+    @Test
+    public void hasTakesRelativeSelectorsAndNoOtherHas() {
+        for (String valid : new String[]{":has(text)", ":has(#a)", ":has(.a)", ":has(:hover)", "*:has(.a)", ".a:has(.b)",
+                ".a:has(> .b)", ".a:has(~ .b)", ".a:has(+ .b)", ".a:has(.b) .c", ".a .b:has(.c)", ".a .b:has(.c .d)",
+                ".a .b:has(.c .d) .e", ".a:has(.b:is(.c .d))", ".a:is(.b:has(.c) .d)", ".a:not(:has(.b))",
+                ".a:has(:not(.b))", ".a:has(.b):has(.c)", ":has(*)", ":host:has(.a)", ":host(:has(.a))",
+                ".a:has(> .b, + .c ~ .d)", ":has(:nth-child(2 of .a))"}) {
+            Selector.parse(valid);
+        }
+        for (String invalid : new String[]{":has", ".a:has", ".a:has b", ":has()", ":has(123)", ":has(.a, 123)",
+                ":has(:has(.a))", ":has(:not(:has(.a)))", ":has(:nth-child(1 of :has(.a)))",
+                ":has(::part(x))", ":has(> > .a)", ":has(.a >)", "::part(x):has(.a)", "::slotted(:has(.a))"}) {
+            refused(invalid, "");
+        }
+        refused(":has(.a, :has(.b))", "inside");
+        // :is() is forgiving, so it drops the one inside, and matches nothing
+        UIElement holder = new UIElement();
+        holder.append(new UIElement().addClass("a"));
+        assertFalse(Selector.parse(":has(:is(:has(.a)))").matches(holder));
+        assertEquals("the anchor adds nothing", Specificity.of(0, 1, 0), Selector.parse(":has(> .a)").specificity());
+        specificity(":has(#foo)", 1, 0, 0);
+        specificity(":has(span#foo)", 1, 0, 1);
+        specificity(":has(.bar, #foo)", 1, 0, 0);
+        specificity(":has(span + span)", 0, 0, 2);
+        specificity(".a:has(.b .c)", 0, 3, 0);
+        assertEquals(Selector.parse(":has(.a)").specificity(), Selector.parse(":has(> .a)").specificity());
     }
 
     // ── Positions ───────────────────────────────────────────────────────────────────────────────

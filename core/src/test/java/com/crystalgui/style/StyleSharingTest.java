@@ -55,16 +55,17 @@ public class StyleSharingTest extends UiDocumentTestBase {
     /** What sharing has to ask besides an element's own fields: positions, siblings, states of its own and contents. */
     @Test
     public void sharedStylesAreTheOnesEachElementWouldHave() {
-        Random random = new Random(21);
+        Random random = new Random(Long.getLong("crystalgui.test.seed", 21L));
         int reds = 0;
-        for (int round = 0; round < 400; round++) {
+        for (int round = 0; round < Integer.getInteger("crystalgui.test.rounds", 400); round++) {
             StringBuilder css = new StringBuilder();
             for (int i = 0; i < 4; i++) css.append(rule(random, selector(random, 2)));
             css.append("|");
             for (int i = 0; i < 4; i++) {
                 String selector = selector(random, 1);
                 css.append(rule(random, switch (random.nextInt(4)) {
-                    case 0 -> ":host(" + (random.nextBoolean() ? ".a" : ":first-child") + ")";
+                    case 0 -> random.nextBoolean() ? ":host(" + (random.nextBoolean() ? ".a" : ":first-child") + ")"
+                            : ":host:has(" + selector(random, 0) + ")";
                     case 1 -> ":host(" + (random.nextBoolean() ? ".b" : ":nth-child(odd)") + ") " + selector;
                     case 2 -> (random.nextBoolean() ? ":host(.a) " : ".b ") + "::slotted(:nth-child(odd))";
                     default -> selector;
@@ -147,7 +148,9 @@ public class StyleSharingTest extends UiDocumentTestBase {
             if (i > 0) out.append(new String[]{" ", " > ", " + ", " ~ "}[random.nextInt(4)]);
             if (random.nextBoolean()) out.append(random.nextBoolean() ? ".a" : ".b");
             String list = nesting == 0 ? ".a" : selector(random, nesting - 1);
-            out.append(switch (random.nextInt(9)) {
+            out.append(switch (random.nextInt(nesting == 2 ? 11 : 9)) {
+                case 9 -> ":has(" + new String[]{"", "> ", "+ ", "~ "}[random.nextInt(4)] + selector(random, 0) + ")";
+                case 10 -> ":not(:has(" + selector(random, 0) + "))";
                 case 0 -> ":first-child";
                 case 1 -> ":nth-child(odd)";
                 case 2 -> ":nth-last-of-type(2)";

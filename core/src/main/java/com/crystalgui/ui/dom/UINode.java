@@ -12,10 +12,13 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleScope;
 import com.crystalgui.style.invalidation.SiblingChanges;
 import com.crystalgui.style.invalidation.SiblingGroup;
+import com.crystalgui.style.invalidation.UpReach;
+import com.crystalgui.style.invalidation.UpReaches;
 import com.crystalgui.ui.input.keymap.KeymapScope;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -382,6 +385,7 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
         // With ambient children among them, these are not the positions CSS counts
         if (ambientChildren > 0) doc.styles().childrenMoved(this, 0, 0);
         else doc.styles().childrenMoved(this, index, children.size() - index - (came ? 1 : 0));
+        doc.styles().childrenChangedBelow(this, index);
         UIElement self = asElement();
         if (self != null && children.size() - ambientChildren == (came ? 1 : 0)) self.contentsChanged();
     }
@@ -396,6 +400,27 @@ public abstract class UINode implements KeymapScope, SettingsScope, StyleScope, 
             child.markReached(engine, engine.reachesSibling(changes, i, count, child),
                     engine.reachBelowSibling(changes, i, count, child));
         }
+    }
+
+    @Override
+    public final void childrenChangedUp(StyleEngine engine, Set<Object> walked, int first, int last) {
+        UpReaches reaches = engine.reachUp();
+        if (reaches == null || document == null || document.styles() != engine) return;
+        UpReach any = reaches.any();
+        UIElement self = asElement();
+        if (self != null) UIElement.markContainer(engine, any, self);
+        // At the top of a shadow tree, for :host:has()
+        if (this instanceof ShadowRoot root) UIElement.markContainer(engine, any, root.host());
+        // Removing .b changes .a:has(+ .b), and neither is above it: those before a change, as far as an entry starts back
+        int distance = reaches.siblings();
+        if (distance > 0) {
+            List<UIElement> children = countedChildren();
+            // With the engine's own handles among them, positions aren't the ones CSS counts
+            int from = ambientChildren > 0 ? 0 : Math.max(0, first - distance);
+            int to = ambientChildren > 0 ? children.size() : Math.min(children.size(), last);
+            for (int i = from; i < to; i++) UIElement.markContainer(engine, any, children.get(i));
+        }
+        UIElement.markUp(engine, reaches, any, this, walked);
     }
 
     public final int indexOf(UIElement child) {
