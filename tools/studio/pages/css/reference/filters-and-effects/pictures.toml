@@ -55,6 +55,17 @@ filtered = """
     background: #2b2118;
 }
 """
+overview = """
+.card {
+    width: 120px;
+    height: 70px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #2b1d0c;
+    background: #d9a93fbb;
+}
+"""
 half = """
 .card {
     width: 120px;
@@ -68,6 +79,21 @@ half = """
 """
 
 # ── backdrop-filter ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+# The introduction: the same see-through gold card in front of the rotunda, with each kind of filter it names
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+setup = "overview"
+panel = [
+    { css = "filter: none;" },
+    { css = "opacity: 0.4;" },
+    { css = "filter: blur(2px);" },
+    { css = "filter: grayscale(1);" },
+    { css = "filter: drop-shadow(\n  6px 6px 4px black);" },
+    { css = "backdrop-filter:\n  blur(4px);" },
+]
+columns = 3
 
 [[picture]]
 name = "backdrop-filter"

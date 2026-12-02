@@ -13,6 +13,30 @@ A **filter** changes how an element looks after CrystalGUI has drawn it, like a 
 makes an element see-through. Others can blur it, change its colours or give it a shadow. Filters can also change what's
 behind an element, like frosted glass does. They don't change the element's size, or move the elements around it.
 
+Here's the same see-through gold card in front of a picture of a rotunda, with one of each. The last one blurs the
+rotunda behind the card, but not the card:
+
+<p><img src="../img/filters-and-effects/overview.webp" alt="Six see-through gold cards with the word Card, in front of a rotunda. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the last, the rotunda behind the card is blurry, but the card is sharp" width="556"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Each label is the CSS that's different in that card. Each card has this CSS too:
+
+```css
+.card {
+    width: 120px;
+    height: 70px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #2b1d0c;
+    background: #d9a93fbb;
+}
+```
+
+</details>
+
 This page starts with the most basic one:
 
 | Property | What it does |

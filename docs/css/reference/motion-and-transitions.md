@@ -12,6 +12,56 @@ kind: reference
 These properties can move, resize, turn or slant elements, and make style changes happen gradually. One of them can also
 make moving an element less work for the game.
 
+Here's the same card moved, resized, turned and slanted. The white outline is where the card would be without its
+`transform`:
+
+<p><img src="../img/motion-and-transitions/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="480"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+Each label is the CSS that's different in that card. Each card has this CSS too:
+
+```css
+.card {
+    width: 76px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #2b1d0c;
+    background: #d9a93f;
+}
+```
+
+</details>
+
+A `transition` makes a change happen gradually. In this clip, the card moves to the right while players point at the
+dark strip. Without `transition`, it would jump there:
+
+<p><img src="../img/motion-and-transitions/overview-change.webp" alt="A clip of a small gold card sliding smoothly from the left end of a dark strip to the right end" width="300"></p>
+
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+The card is inside `.track`, the dark strip. It has this CSS, as well as the CSS in the label:
+
+```css
+.card {
+    width: 36px;
+    height: 24px;
+    border-radius: 6px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    transform: translateX(220px);
+}
+```
+
+</details>
+
 | Property | What it does |
 |---|---|
 | [`transform`](#transform) | moves, resizes, turns or slants an element without moving the elements around it |

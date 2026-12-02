@@ -66,6 +66,10 @@
   "file": "588bfd080e29fb3f",
   "cursor": "40b74ba2c589d5ac"
  },
+ "frame-png": {
+  "inputs": "50c9f02889c86083",
+  "file": "cdcab30d99a2513a"
+ },
  "outline": {
   "inputs": "750f12e704e8045d",
   "file": "9e2c3f39faa6e320"
@@ -98,6 +102,10 @@
  "outline-width": {
   "inputs": "0eb32b2da93e5bf4",
   "file": "80dbded9ccc98ca6"
+ },
+ "round-corners": {
+  "inputs": "3691134d5272a8d9",
+  "file": "b5efd76a689ffdf1"
  },
  "stroke": {
   "inputs": "969f78498670604d",

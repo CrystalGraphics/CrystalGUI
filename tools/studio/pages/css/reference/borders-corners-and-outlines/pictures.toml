@@ -99,6 +99,17 @@ panel = [
     { css = "outline: 10px solid gold;\noutline-offset: 0;" },
 ]
 
+# Round corners change the card's shape: the same cottage, with a 2px gold border, square, round and oval. overflow
+# cuts the cottage along the round corners, as border-radius-overflow shows later
+[[picture]]
+name = "round-corners"
+like = "border-or-outline"
+panel = [
+    { css = "border: 2px solid gold;" },
+    { css = "border: 2px solid gold;\nborder-radius: 20px;\noverflow: hidden;" },
+    { css = "border: 2px solid gold;\nborder-radius: 50%;\noverflow: hidden;" },
+]
+
 # ── border ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
@@ -261,6 +272,34 @@ panel = [
 columns = 2
 
 # Its corners keep their size, and its middle is see-through
+# frame.png eight times as big, its pixels counted, and white lines where sprite()'s "4 4 4 4" cuts it
+[[picture]]
+name = "frame-png"
+setup = ""
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "4", class = "tick across a1" }, { kind = "text", text = "12", class = "tick across a2" }, { kind = "text", text = "16", class = "tick across a3" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "4", class = "tick down d1" }, { kind = "text", text = "12", class = "tick down d2" }, { kind = "text", text = "16", class = "tick down d3" }, { class = "cut v1" }, { class = "cut v2" }, { class = "cut h1" }, { class = "cut h2" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 128px; height: 128px; background-image: image("mymod:textures/gui/frame.png"); }
+.cut { position: absolute; background: #ffffff; }
+.v1 { left: 62px; top: 22px; width: 1px; height: 128px; }
+.v2 { left: 126px; top: 22px; width: 1px; height: 128px; }
+.h1 { left: 30px; top: 54px; width: 128px; height: 1px; }
+.h2 { left: 30px; top: 118px; width: 128px; height: 1px; }
+.tick { position: absolute; font-size: 13px; color: #c8ccd4; }
+.across { top: 2px; width: 32px; text-align: center; }
+.down { left: 0px; width: 25px; text-align: right; }
+.a0 { left: 14px; }
+.a1 { left: 46px; }
+.a2 { left: 111px; }
+.a3 { left: 143px; }
+.d0 { top: 15px; }
+.d1 { top: 47px; }
+.d2 { top: 111px; }
+.d3 { top: 143px; }
+"""
+
 [[picture]]
 name = "outline-picture"
 css = """
