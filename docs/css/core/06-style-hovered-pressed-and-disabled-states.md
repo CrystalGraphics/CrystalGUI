@@ -746,11 +746,13 @@ can't find the method, look in the class it extends. `UIElement` has all six too
 | `:modal` | a `Dialog` that your Java opened with `showModal()`. Players can't use anything else until it closes | `dialog:modal { border: 2px solid gold; }` | gives a dialog a gold border while it blocks the rest |
 | `:occluded` | a `SceneMarker` is behind a block. It's a marker in a 3D view of the world | `scenemarker:occluded { opacity: 0.2; }` | makes a marker very faint while it's behind a block |
 
-### The element at the top
+### The root element
 
 `:root` is different from the others. It isn't about what's happening to an element, only about where the element is.
-**It chooses an element that isn't inside any other element.** Your page is always inside CrystalGUI's own elements, so
-`:root` doesn't choose it. It chooses the element at the very top, which passes inherited styles down to your page:
+**It chooses the root element: the one element that isn't inside any other element.** In CrystalGUI, each app has its
+own, called its `document`. CrystalGUI makes it for your app, and puts each of your app's windows inside it, with your
+page inside the window. So `:root` doesn't choose your page. It chooses the `document`, which passes inherited styles
+down to your page:
 
 ```css
 :root {
@@ -762,8 +764,8 @@ This makes text italic, unless a rule or a closer container sets `font-style`. *
 instead**, such as `.board`.
 
 **`:root` is also useful for CSS variables**, which are names you give to values, such as `--gold`. If you set one in a
-rule for `:root`, all of your app's stylesheets can use it. [Use CSS variables to reuse colours and
-sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
+rule for `:root`, every element in your app can use it, because they're all inside the root element. [Use CSS variables
+to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Where the names come from
 

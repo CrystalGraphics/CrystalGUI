@@ -1032,7 +1032,7 @@ The backgrounds and the window stay brown, because *Spring den* gets those from 
 After you turn the switch on, then off, the app is in ***Wolf den***. That's the theme in the switch's Java. To go back
 to the theme the app opens with, use `app.kind().theme()` in place of `"mymod:wolf-den"`.
 
-**3.** *Wolf quests* is **bright red in every theme**, so the switch doesn't change it. At the top of your app, your
+**3.** *Wolf quests* is **bright red in every theme**, so the switch doesn't change it. On your app's root element, your
 `:root` rule beats the theme. **The title bar doesn't change,** because it's outside your app. The switch still changes
 the colours that don't use `--accent`, such as the backgrounds.
 
