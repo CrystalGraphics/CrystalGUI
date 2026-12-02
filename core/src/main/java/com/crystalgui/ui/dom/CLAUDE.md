@@ -74,6 +74,10 @@ at all — no box, no paint, no promotion, and nothing anywhere reporting a prob
 `ShadowRoot.parent()` is null by design; `host()` is the way up, and `commandParent()` answers the host
 so a command invoked inside a composite can still resolve outward.
 
+**Whether a node is in a tree is `parent() != null`, never `getParent()`.** `getParent()` is the light parent, what a
+combinator walks, and is null at the top of a shadow tree. `Popover` asked it, so a dropdown's menu was moved out of
+its dropdown's shadow tree on its first open and lost every `::part(menu)` rule.
+
 ### `Name` and `UIElementRegistry`
 
 A kind's tag is a `Name` declared as a `NAME` constant **on the class it names**, and a subclass

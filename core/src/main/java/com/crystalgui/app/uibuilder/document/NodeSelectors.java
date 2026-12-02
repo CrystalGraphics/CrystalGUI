@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import com.crystalgui.ui.dom.ClassNames;
+import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIElement;
 
 /**
@@ -14,17 +15,18 @@ import com.crystalgui.ui.dom.UIElement;
  * <pre>{@code
  * NodeSelectors.cssPath(saveButton, document.root());   // "#header > button.primary"
  * NodeSelectors.cssPath(title, document.root());        // "#title"
+ * NodeSelectors.cssPath(secondRow, document.root());    // "#list > element:nth-child(2)", when classes can't tell
  * }</pre>
  *
- * <p>Chromium DevTools' {@code DOMPath.cssPath} (BSD-3-Clause), optimised form: steps from the node up, ending
- * at the first node with an id or at the document's root; each step is the kind, with class names added only
- * when a sibling of the same kind makes them needed. Chromium adds {@code :nth-child(n)} where classes cannot
- * tell siblings apart, and this engine's selectors cannot spell that — so such a step is the kind and its
- * classes, and the selector reaches the look-alike siblings too.</p>
+ * <p>Ported from Chromium DevTools' {@code DOMPath.ts} ({@code cssPathStep}, BSD-3-Clause), optimised form: steps
+ * from the node up, ending at the first node with an id or at {@code root}. A step is the type, with the node's classes
+ * when a sibling of the same type needs telling apart, or {@code :nth-child(n)} when classes can't do it.</p>
  *
  * <ul>
  *   <li>Engine state classes ({@code __selected__}, {@code __labelled__}) are left out: a sheet does not
  *       write them and they come and go.</li>
+ *   <li>A type of CrystalGUI's own is written bare ({@code button}). A mod's type has no CSS spelling, so its step is
+ *       {@code *}, and its classes or position pick it out.</li>
  *   <li>{@code root} is where the walk stops, never above it — the canvas is not part of the document.</li>
  * </ul>
  */
@@ -42,7 +44,7 @@ public final class NodeSelectors {
                 break;
             }
             if (at == root || at.parentElement() == null) {
-                steps.add(0, at.tagName());
+                steps.add(0, type(at));
                 break;
             }
             steps.add(0, step(at));
@@ -50,19 +52,47 @@ public final class NodeSelectors {
         return String.join(" > ", steps);
     }
 
-    /** The kind, and the node's own classes when a sibling of the same kind shares its name. */
+    /** The type as a sheet spells it. */
+    private static String type(UIElement node) {
+        Name name = node.name();
+        return name.namespace().equals(Name.DEFAULT_NAMESPACE) ? name.local() : "*";
+    }
+
     private static String step(UIElement node) {
-        String kind = node.tagName();
         Set<String> own = authoredClasses(node);
         boolean needsClasses = false;
-        for (UIElement sibling : node.parentElement().children()) {
-            if (sibling == node || !sibling.tagName().equals(kind)) continue;
+        boolean needsNthChild = false;
+        int ownIndex = -1;
+        // The children CSS counts, so the number is the one :nth-child() reads
+        List<UIElement> siblings = node.parentElement().styledChildren();
+        for (int i = 0; i < siblings.size() && (ownIndex == -1 || !needsNthChild); i++) {
+            UIElement sibling = siblings.get(i);
+            if (sibling == node) {
+                ownIndex = i;
+                continue;
+            }
+            if (needsNthChild || !sibling.tagName().equals(node.tagName())) continue;
             needsClasses = true;
-            break;
+            // Classes it shares with this sibling tell nothing apart
+            Set<String> left = new LinkedHashSet<>(own);
+            if (left.isEmpty()) {
+                needsNthChild = true;
+                continue;
+            }
+            for (String name : authoredClasses(sibling)) {
+                if (left.remove(name) && left.isEmpty()) {
+                    needsNthChild = true;
+                    break;
+                }
+            }
         }
-        if (!needsClasses || own.isEmpty()) return kind;
-        StringBuilder step = new StringBuilder(kind);
-        for (String name : own) step.append('.').append(name);
+        StringBuilder step = new StringBuilder(type(node));
+        // The engine's own nodes, such as resize handles, have no position CSS counts
+        if (needsNthChild && ownIndex >= 0) {
+            step.append(":nth-child(").append(ownIndex + 1).append(')');
+        } else if (needsClasses) {
+            for (String name : own) step.append('.').append(name);
+        }
         return step.toString();
     }
 

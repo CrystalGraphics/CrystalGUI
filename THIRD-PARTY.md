@@ -311,6 +311,11 @@ so.
 reaches. **Modified**: its eleven traversal scopes are four fields. The answers `SelectorMatcher` keeps for one pass take
 the idea of `check_pseudo_has_cache_scope.h` (BSD-3-Clause), and none of its code.
 
+`core/src/main/java/com/crystalgui/app/uibuilder/document/NodeSelectors.java` ports Chromium DevTools' `cssPathStep`
+(`front_end/panels/elements/DOMPath.ts`, in `devtools-frontend`) — Copyright The Chromium Authors, licensed
+BSD-3-Clause. **Modified**: engine state classes are left out, a type is written as a sheet spells it, and there is no
+`input[type=…]` step.
+
 `InvalidationSets` takes its design from `core/css/invalidation/`, and `SelectorMatcher` keeps the positions it counts as
 `core/dom/nth_index_cache.cc` does (both BSD-3-Clause). Neither has any of their code. **Many of
 Blink's other selector files are LGPL, such as `css_selector.cc`, `selector_checker.cc`, `rule_set.cc` and

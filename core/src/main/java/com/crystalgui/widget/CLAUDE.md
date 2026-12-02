@@ -78,7 +78,9 @@
   could not guarantee — a hidden window's ticker carried on invisibly. Anything that reads GEOMETRY
   uses `afterLayout` instead: an ordinary hook runs BEFORE this frame's layout. A hook started on demand
   is held in a field and registered with `everyIfAbsent`/`afterLayoutIfAbsent`, never behind a `ticking` flag.
-- **New pseudo-class = override a getter.** See `PseudoClasses` above.
+- **New pseudo-class = override a getter**, then call `invalidateStateMatch(state)` when its answer flips, once,
+  never per update. A look the widget needs is its own state, never `forceState`, which belongs to the player.
+  `docs/CGUI_WIDGETS.md` § *Pseudo-classes come from getters*.
 
 ### `UIText` — asked, not told
 
