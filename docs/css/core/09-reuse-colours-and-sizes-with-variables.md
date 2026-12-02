@@ -390,7 +390,7 @@ selectors have 20 points, and `.panel.accepted` is lower down, so it wins. Every
 yellow-green.
 
 So finding a variable's value takes two steps, as it did for colours in [the inheritance
-lesson](05-pass-styles-down-with-inheritance.md#5-see-the-closest-colour-win). **First, the cascade chooses a value for
+lesson](05-pass-styles-down-with-inheritance.md#4-move-a-colour-to-a-container-and-see-the-closest-one-win). **First, the cascade chooses a value for
 each element that sets the variable. Then each element uses the closest one.**
 
 ### 6. Make one variable from another
@@ -659,7 +659,7 @@ isn't a colour. Then the property isn't set, as in step 7.
 - **`em` is worked out on the element that uses it.** If you set `--quest-pad: 2em`, then `padding: var(--quest-pad)` is
   `40px` on an element with `20px` text, and `32px` on one with `16px` text.
 - **To use an element's own text colour, you don't need a variable.** Use
-  [`currentcolor`](05-pass-styles-down-with-inheritance.md#7-use-the-text-colour-for-a-border) instead.
+  [`currentcolor`](05-pass-styles-down-with-inheritance.md#6-use-the-text-colour-for-a-border) instead.
 - **To remove a variable's value from an element and everything inside it, use `initial`**, as in
   `--quest-title: initial;`. Any lines that use the variable there then use their fallbacks. An element further inside
   can still set it again.
