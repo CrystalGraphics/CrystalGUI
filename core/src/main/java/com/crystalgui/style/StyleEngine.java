@@ -9,6 +9,7 @@ import com.crystalgui.style.invalidation.InvalidationSet;
 import com.crystalgui.style.invalidation.InvalidationSets;
 import com.crystalgui.style.invalidation.SiblingChanges;
 import com.crystalgui.style.invalidation.SiblingGroup;
+import com.crystalgui.style.invalidation.UpReaches;
 import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.selector.SelectorMatcher;
 import com.crystalgui.style.selector.SharingTests;
@@ -160,10 +161,12 @@ public final class StyleEngine {
     private Set<Styleable> dirtyResolve = new HashSet<>();
     /** Parents whose children have to be looked through, once each, when the next round starts. */
     private Map<SiblingGroup, SiblingChanges> siblingChanges = new IdentityHashMap<>();
+    /** Parents whose children changed, for {@code :has()}, with the first and last position that did. */
+    private Map<SiblingGroup, int[]> upFrom = new IdentityHashMap<>();
 
     /** What every sheet's rules ask beyond an element and what is above it. The lists leave out sheets that don't. */
     private record Asked(List<InvalidationSets> siblings, List<InvalidationSets> empty, SharingTests sharing,
-                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts) {
+                         boolean host, boolean slotted, @Nullable InvalidationSet belowHosts, @Nullable UpReaches up) {
     }
 
     /** Null until it is needed after a sheet changes. */
@@ -335,6 +338,31 @@ public final class StyleEngine {
     /** Whether any rule here has {@code :empty}. If not, an element that gains its first child matches as it did. */
     public boolean readsEmpty() {
         return !asked().empty().isEmpty();
+    }
+
+    /**
+     * What changes inside {@code :has()} arguments reach, going up from where they are; null when no rule has one, and
+     * then nothing is walked.
+     */
+    @Nullable
+    public UpReaches reachUp() {
+        return asked().up();
+    }
+
+    /**
+     * Called when a child of {@code parent} comes to {@code index}, or goes from it, while a rule has {@code :has()}.
+     * The walk up from it waits for the next pass, and goes no further than one already walked then.
+     */
+    public void childrenChangedBelow(SiblingGroup parent, int index) {
+        if (asked().up() == null) return;
+        treeChanged = true;
+        int[] changed = upFrom.get(parent);
+        if (changed == null) {
+            upFrom.put(parent, new int[]{index, index});
+        } else {
+            changed[0] = Math.min(changed[0], index);
+            changed[1] = Math.max(changed[1], index);
+        }
     }
 
     /** Whether any rule here has {@code ::slotted()}. If not, what a slot's place changes is only what it inherits. */
@@ -547,6 +575,7 @@ public final class StyleEngine {
         boolean host = false;
         boolean slotted = false;
         InvalidationSet belowHosts = null;
+        UpReaches up = null;
         for (int i = 0; i < reachingSheets(); i++) {
             StyleSheet sheet = reachingSheet(i);
             if (sheet.invalidation().readsSiblings()) siblings.add(sheet.invalidation());
@@ -555,8 +584,12 @@ public final class StyleEngine {
             host |= !sheet.hostRules().isEmpty() || sheet.invalidation().readsHost();
             slotted |= sheet.invalidation().readsSlotted();
             belowHosts = InvalidationSet.join(belowHosts, sheet.invalidation().belowHosts());
+            if (!sheet.invalidation().up().isEmpty()) {
+                if (up == null) up = new UpReaches();
+                up.addAll(sheet.invalidation().up());
+            }
         }
-        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts);
+        asked = new Asked(siblings, empty, tests, host, slotted, belowHosts, up);
         return asked;
     }
 
@@ -583,7 +616,7 @@ public final class StyleEngine {
      * than acted on here because only the window knows that re-cascading means re-laying-out too.</p>
      */
     public boolean hasPendingMatches() {
-        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty();
+        return !dirtyMatch.isEmpty() || !dirtyResolve.isEmpty() || !siblingChanges.isEmpty() || !upFrom.isEmpty();
     }
 
     /** Exactly what the last {@link #resetRematchCountForTesting} onwards re-matched. Tests only. */
@@ -643,6 +676,12 @@ public final class StyleEngine {
         for (int round = 0; round < MAX_SETTLE_ROUNDS && hasPendingMatches(); round++) {
             UiSequence.checkpoint();
             keepThemeRules();
+            if (!upFrom.isEmpty()) {
+                Map<SiblingGroup, int[]> from = upFrom;
+                upFrom = new IdentityHashMap<>();
+                Set<Object> walked = Collections.newSetFromMap(new IdentityHashMap<>());
+                from.forEach((parent, changed) -> parent.childrenChangedUp(this, walked, changed[0], changed[1]));
+            }
             if (!siblingChanges.isEmpty()) {
                 Map<SiblingGroup, SiblingChanges> changes = siblingChanges;
                 siblingChanges = new IdentityHashMap<>();

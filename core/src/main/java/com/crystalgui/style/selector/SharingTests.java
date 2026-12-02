@@ -14,7 +14,7 @@ import java.util.Set;
 
 /**
  * The tests in some selectors that an element's own type, id, classes and states cannot decide, nor those of what is
- * above it: positions, {@code :empty} and the siblings before it, and those of what its slots and hosts are asked. A
+ * above it: positions, {@code :empty}, {@code :has()} and the siblings before it, and those of what its slots and hosts are asked. A
  * test with {@code :scope} in it has an answer for each scope the element can be in. Two elements that agree on all of those and on
  * {@link #answers} match the same selectors, so they can share one match.
  *
@@ -29,10 +29,15 @@ import java.util.Set;
  */
 public final class SharingTests {
 
-    /** {@code simple} on the element, or whether a sibling before it matches {@code before}. */
-    private record Test(@Nullable SimpleSelector simple, @Nullable Selector before, boolean next) {
+    /**
+     * {@code simple} on the element, or whether a sibling before it matches {@code before}.
+     *
+     * @param inShadow for a {@code :has()} that can be about a host: whether it finds something in the host's own tree
+     */
+    private record Test(@Nullable SimpleSelector simple, @Nullable Selector before, boolean next, boolean inShadow) {
 
         boolean passes(SelectorMatcher matcher, Styleable element) {
+            if (inShadow) return matcher.hasInShadow(simple, element);
             return simple != null ? matcher.passes(simple, element) : matcher.follows(before, next, element);
         }
     }
@@ -128,7 +133,12 @@ public final class SharingTests {
             for (SimpleSelector test : tests) {
                 switch (test.kind()) {
                     // With everything in its brackets: what those read of the siblings is in the answer
-                    case NTH, EMPTY -> add(new Test(test, null, false), keys);
+                    case NTH, EMPTY -> add(new Test(test, null, false, false), keys);
+                    // What is below the element, or after it
+                    case HAS -> {
+                        add(new Test(test, null, false, false), keys);
+                        if (compounds.get(i).canBeHost()) add(new Test(test, null, false, true), keys);
+                    }
                     case IS, WHERE, NOT -> {
                         for (Selector each : test.list().selectors()) collect(each, keys);
                     }
@@ -140,7 +150,7 @@ public final class SharingTests {
                 // The rest is about the sibling, and what is above both of them: all in the answer too
                 Selector before = new Selector(compounds.subList(0, i), selector.combinators().subList(0, i - 1));
                 boolean next = selector.combinators().get(i - 1) == Selector.Combinator.NEXT_SIBLING;
-                add(new Test(null, before, next), keys);
+                add(new Test(null, before, next, false), keys);
                 return;
             }
         }

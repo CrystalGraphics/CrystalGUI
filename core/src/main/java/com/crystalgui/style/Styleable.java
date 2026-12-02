@@ -94,6 +94,12 @@ public interface Styleable extends StyleScope {
     @Nullable
     Styleable shadowHost();
 
+    /** Its children, as CSS counts them: what {@code :has()} searches. */
+    List<? extends Styleable> styledChildren();
+
+    /** The top of its own shadow tree, as CSS counts it; empty when it hosts none. {@code :host:has()} searches it. */
+    List<? extends Styleable> shadowChildren();
+
     /** This element's own shadow tree, as what a sheet is installed for, or null when it hosts none. */
     @Nullable
     StyleScope ownShadow();

@@ -306,13 +306,19 @@ BSD-3-Clause.
 `::highlight()` name can have dots; escapes, namespaces, attributes and nesting are refused, with a message that says
 so.
 
+`core/src/main/java/com/crystalgui/style/selector/HasReach.java` ports Blink's `CheckPseudoHasArgumentContext`
+(`third_party/blink/renderer/core/css/check_pseudo_has_argument_context.cc`), which works out how far a `:has()` argument
+reaches. **Modified**: its eleven traversal scopes are four fields. The answers `SelectorMatcher` keeps for one pass take
+the idea of `check_pseudo_has_cache_scope.h` (BSD-3-Clause), and none of its code.
+
 `InvalidationSets` takes its design from `core/css/invalidation/`, and `SelectorMatcher` keeps the positions it counts as
 `core/dom/nth_index_cache.cc` does (both BSD-3-Clause). Neither has any of their code. **Many of
 Blink's other selector files are LGPL, such as `css_selector.cc`, `selector_checker.cc`, `rule_set.cc` and
-`style_engine.cc`.** No code here comes from them.
+`style_engine.cc`.** No code here comes from them: matching a `:has()` entry from its anchor, recording every element
+it matches from, and sending a change up to the containers, are only their ideas.
 
-`SelectorParserTest`, `SelectorMatchingTest`, `InvalidationReachTest`, `ScopeRuleTest` and `ShadowCascadeTest` port
-cases from the Web Platform Tests — Copyright © web-platform-tests contributors, licensed BSD-3-Clause.
+`SelectorParserTest`, `SelectorMatchingTest`, `InvalidationReachTest`, `ScopeRuleTest`, `ShadowCascadeTest` and
+`HasSelectorTest` port cases from the Web Platform Tests — Copyright © web-platform-tests contributors, licensed BSD-3-Clause.
 
 ## Chromium — `TableColumns` (BSD-3-Clause)
 

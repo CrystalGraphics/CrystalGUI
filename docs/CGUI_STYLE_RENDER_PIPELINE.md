@@ -168,6 +168,24 @@ cards.add(card.attachShadow());   // before its content is attached
 **Pseudo-class names resolve through `PseudoClasses.lookup(String)`** (case-folded, `-` to `_`). A selector
 with an unknown one is dropped with a warning; the rest of its list and of the sheet still apply.
 
+### `:has()` — chosen by what is below or after it
+
+```css
+.board:has(.quest:checked)  { border-color: gold; }   /* a checked quest anywhere inside */
+.row:has(> .error)          { background: #401010; }  /* a child with .error */
+.title:has(+ .badge)        { margin-right: 4px; }    /* the next sibling is a .badge */
+:host:has(.unread)          { outline: 1px solid; }   /* in the host's own shadow tree */
+```
+
+- **Each entry is read from the element asked about**, and can start with a space, `>`, `+` or `~`. It counts as its
+  most specific entry, as `:is()` does. One bad entry drops the selector. **No `:has()` can be inside another**, and
+  it can't follow `::part()` or be in `::slotted()`.
+- **It searches only its own tree**, and only as far as its combinators reach: children only for `>`, the next sibling
+  for `+`. `:host:has(...)` searches the host's shadow tree; `.card:has(...)` from outside, its light children.
+- **A hundred nested containers cost one search**: one search of the outermost answers every container in it.
+- **A change inside an argument restyles the containers above it**, and the siblings before them if an entry has `+`
+  or `~`. A page with no `:has()` pays nothing for it.
+
 ### `:focus` vs `:focus-visible`
 
 | | true when |
@@ -599,7 +617,7 @@ it rose out of.
 ## 9. Known Gaps vs. the Web
 
 - **No `@import` or media queries.** External sheets (`StyleSheetRegistry.of("ns:path")`) and custom properties exist.
-- **No `:has()` or attribute selectors.**
+- **No attribute selectors.**
 - **`transform` has no `matrix()`**, and mismatched function lists snap rather than decompose; matching lists
   interpolate component-wise. Axis variants collapse into the two-argument form.
 - **`filter` takes no `url()`**, since there are no SVG filters to name, and no `calc()`. `backdrop-filter` has its own

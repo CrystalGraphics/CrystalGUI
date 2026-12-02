@@ -10189,6 +10189,7 @@ com/crystalgui/style/StyleEngine
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)V
   method public addStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
   method public calculateStyle (F)V
+  method public childrenChangedBelow (Lcom/crystalgui/style/invalidation/SiblingGroup;I)V
   method public childrenMoved (Lcom/crystalgui/style/invalidation/SiblingGroup;II)V
   method public computedChanged (Lcom/crystalgui/style/Styleable;)V
   method public deviceScale ()F
@@ -10216,6 +10217,7 @@ com/crystalgui/style/StyleEngine
   method public reachOfEmpty (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationReach;
   method public reachOfId (Ljava/lang/String;)Lcom/crystalgui/style/invalidation/InvalidationReach;
   method public reachOfState (Lcom/crystalgui/style/PseudoClasses;Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/InvalidationReach;
+  method public reachUp ()Lcom/crystalgui/style/invalidation/UpReaches;
   method public reachesSibling (Lcom/crystalgui/style/invalidation/SiblingChanges;IILcom/crystalgui/style/Styleable;)Z
   method public readsEmpty ()Z
   method public readsSlotted ()Z
@@ -10336,10 +10338,12 @@ com/crystalgui/style/Styleable
   method public,abstract onStyleChanged ()V
   method public,abstract ownShadow ()Lcom/crystalgui/style/StyleScope;
   method public,abstract partName ()Ljava/lang/String;
+  method public,abstract shadowChildren ()Ljava/util/List;
   method public,abstract shadowHost ()Lcom/crystalgui/style/Styleable;
   method public,abstract siblings ()Ljava/util/List;
   method public,abstract slottedInto ()Lcom/crystalgui/style/Styleable;
   method public,abstract styleEngine ()Lcom/crystalgui/style/StyleEngine;
+  method public,abstract styledChildren ()Ljava/util/List;
   method public,abstract tagName ()Ljava/lang/String;
 com/crystalgui/style/TaffyBridge
   access public
@@ -10458,6 +10462,7 @@ com/crystalgui/style/invalidation/InvalidationSets
   method public readsHost ()Z
   method public readsSiblings ()Z
   method public readsSlotted ()Z
+  method public up ()Lcom/crystalgui/style/invalidation/UpReaches;
 com/crystalgui/style/invalidation/SiblingChanges
   access public,final
   extends java/lang/Object
@@ -10471,7 +10476,34 @@ com/crystalgui/style/invalidation/SiblingChanges
 com/crystalgui/style/invalidation/SiblingGroup
   access public,abstract,interface
   extends java/lang/Object
+  method public,abstract childrenChangedUp (Lcom/crystalgui/style/StyleEngine;Ljava/util/Set;II)V
   method public,abstract invalidateSiblings (Lcom/crystalgui/style/StyleEngine;Lcom/crystalgui/style/invalidation/SiblingChanges;)V
+com/crystalgui/style/invalidation/UpReach
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public of (Lcom/crystalgui/style/Styleable;)Lcom/crystalgui/style/invalidation/UpReach$Target;
+com/crystalgui/style/invalidation/UpReach$Target
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ZLcom/crystalgui/style/invalidation/InvalidationReach;)V
+  method public itself ()Z
+  method public reach ()Lcom/crystalgui/style/invalidation/InvalidationReach;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/invalidation/UpReaches
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public addAll (Lcom/crystalgui/style/invalidation/UpReaches;)V
+  method public any ()Lcom/crystalgui/style/invalidation/UpReach;
+  method public isEmpty ()Z
+  method public ofClass (Ljava/lang/String;)Lcom/crystalgui/style/invalidation/UpReach;
+  method public ofCustomState (Ljava/lang/String;)Lcom/crystalgui/style/invalidation/UpReach;
+  method public ofEmpty ()Lcom/crystalgui/style/invalidation/UpReach;
+  method public ofState (Lcom/crystalgui/style/PseudoClasses;)Lcom/crystalgui/style/invalidation/UpReach;
+  method public siblings ()I
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record
@@ -11628,6 +11660,19 @@ com/crystalgui/style/selector/CompoundSelector
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
   method public,static keysOf (Ljava/util/List;)Ljava/util/Set;
+com/crystalgui/style/selector/HasReach
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final UNLIMITED I
+  method public <init> (ZIIZ)V
+  method public depth ()I
+  method public distance ()I
+  method public siblings ()Z
+  method public wholeSubtree ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static of (Lcom/crystalgui/style/selector/Selector;)Lcom/crystalgui/style/selector/HasReach;
 com/crystalgui/style/selector/Nth
   access public,final,record
   extends java/lang/Record
@@ -11706,6 +11751,8 @@ com/crystalgui/style/selector/SelectorMatcher
   method public <init> (Lcom/crystalgui/style/selector/SelectorMatcher$Root;)V
   method public distance (Lcom/crystalgui/style/selector/ScopeRule;Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;ZLcom/crystalgui/style/selector/SelectorMatcher$Root;Lcom/crystalgui/style/selector/SelectorMatcher$Root;)I
   method public follows (Lcom/crystalgui/style/selector/Selector;ZLcom/crystalgui/style/Styleable;)Z
+  method public hasInShadow (Lcom/crystalgui/style/selector/SimpleSelector;Lcom/crystalgui/style/Styleable;)Z
+  method public hasTried ()I
   method public matches (Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;)Z
   method public matchesAfterPart (Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;)Z
   method public matchesHost (Lcom/crystalgui/style/selector/Selector;Lcom/crystalgui/style/Styleable;)Z
@@ -11750,8 +11797,10 @@ com/crystalgui/style/selector/SimpleSelector
 com/crystalgui/style/selector/SimpleSelector$Kind
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final ANCHOR Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final CLASS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final EMPTY Lcom/crystalgui/style/selector/SimpleSelector$Kind;
+  field public,static,final HAS Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final HIGHLIGHT Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final HOST Lcom/crystalgui/style/selector/SimpleSelector$Kind;
   field public,static,final ID Lcom/crystalgui/style/selector/SimpleSelector$Kind;
@@ -14901,11 +14950,13 @@ com/crystalgui/ui/dom/UIElement
   method public,final setOpener (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final setPressed (Z)V
   method public,final setScrollOffsets (FF)V
+  method public,final shadowChildren ()Ljava/util/List;
   method public,final shadowHost ()Lcom/crystalgui/style/Styleable;
   method public,final shadowRoot ()Lcom/crystalgui/ui/dom/ShadowRoot;
   method public,final siblings ()Ljava/util/List;
   method public,final slottedInto ()Lcom/crystalgui/style/Styleable;
   method public,final styleEngine ()Lcom/crystalgui/style/StyleEngine;
+  method public,final styledChildren ()Ljava/util/List;
   method public,final swapPrefixedClass (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
   method public,final tagName ()Ljava/lang/String;
   method public,final theme ()Lcom/crystalgui/style/theme/ResolvedTheme;
@@ -14991,6 +15042,7 @@ com/crystalgui/ui/dom/UINode
   method public,final childCount ()I
   method public,final childRevision ()I
   method public,final children ()Ljava/util/List;
+  method public,final childrenChangedUp (Lcom/crystalgui/style/StyleEngine;Ljava/util/Set;II)V
   method public,final containingShadowRoot ()Lcom/crystalgui/ui/dom/ShadowRoot;
   method public,final contains (Lcom/crystalgui/ui/dom/UINode;)Z
   method public,final depth ()I

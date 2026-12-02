@@ -14,8 +14,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param name        what it names, without its punctuation: the class, the part, the state in {@code :state()}
  * @param pseudoClass the built-in state, for {@link Kind#PSEUDO_CLASS} only
- * @param list        what is in the brackets, for {@link Kind#IS}, {@link Kind#WHERE}, {@link Kind#NOT} and
- *                    {@link Kind#SLOTTED}, and for a {@link Kind#HOST} that has them
+ * @param list        what is in the brackets, for {@link Kind#IS}, {@link Kind#WHERE}, {@link Kind#NOT},
+ *                    {@link Kind#HAS} and {@link Kind#SLOTTED}, and for a {@link Kind#HOST} that has them
  * @param nth         the positions, for {@link Kind#NTH} only
  */
 public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pseudoClass, @Nullable SelectorList list,
@@ -44,6 +44,10 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
         SCOPE,
         /** {@code :host} or {@code :host()}: the host of the shadow tree its sheet is on. */
         HOST,
+        /** {@code :has()}: something below it, or after it, matches. Each entry starts with an {@link #ANCHOR}. */
+        HAS,
+        /** The element a {@code :has()} entry is read from. Never written: {@code :has(> .a)} is it, then {@code > .a}. */
+        ANCHOR,
         /** {@code ::part()}, which is a real element in a shadow tree. */
         PART,
         /** {@code ::slotted()}, which is a real element in a slot. */
@@ -70,13 +74,13 @@ public record SimpleSelector(Kind kind, String name, @Nullable PseudoClasses pse
     /** What this adds to a selector's {@link Specificity}. */
     public int specificity() {
         return switch (kind) {
-            case UNIVERSAL, WHERE -> 0;
+            case UNIVERSAL, WHERE, ANCHOR -> 0;
             case TYPE, PART, HIGHLIGHT -> Specificity.of(0, 0, 1);
             case CLASS, PSEUDO_CLASS, STATE, EMPTY, SCOPE -> Specificity.of(0, 1, 0);
             case HOST -> Specificity.add(Specificity.of(0, 1, 0), list == null ? 0 : list.specificity());
             case SLOTTED -> Specificity.add(Specificity.of(0, 0, 1), list.specificity());
             case ID -> Specificity.of(1, 0, 0);
-            case IS, NOT -> list.specificity();
+            case IS, NOT, HAS -> list.specificity();
             case NTH -> Specificity.add(Specificity.of(0, 1, 0), nth.of() == null ? 0 : nth.of().specificity());
         };
     }

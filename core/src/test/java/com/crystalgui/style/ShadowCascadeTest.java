@@ -434,6 +434,25 @@ public class ShadowCascadeTest extends UiDocumentTestBase {
         assertColour("", GREEN, title);
     }
 
+    /** Its slots are assigned when the move ends, so one pass styles what the slot now holds. */
+    @Test
+    public void aSlotMovedInFromOutsideTheDocumentRestylesWhatItHolds() {
+        UIElement host = host();
+        ShadowRoot shadow = host.attachShadow();
+        UIElement frame = new UIElement();
+        shadow.append(frame);
+        UIElement title = new UIElement();
+        host.append(title);
+        page.styles().addStylesheet(StyleSheet.parse(rules("::slotted(*) GREEN")), shadow);
+        assertColour("no slot yet", 0, title);
+        UIElement outside = new UIElement();
+        UISlot slot = new UISlot();
+        outside.append(slot);
+        slot.moveTo(frame, 0);
+        assertEquals("assigned when the move ends, before any pass asks", slot, title.slottedInto());
+        assertColour("in one pass", GREEN, title);
+    }
+
     /** What is in a slot that is itself in a slot hears of changes to both. */
     @Test
     public void aChangeToASlotGoesThroughTheSlotsInIt() {

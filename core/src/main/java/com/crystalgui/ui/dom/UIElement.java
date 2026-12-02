@@ -16,6 +16,8 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.StyleScope;
 import com.crystalgui.style.invalidation.InvalidationReach;
 import com.crystalgui.style.invalidation.InvalidationSet;
+import com.crystalgui.style.invalidation.UpReach;
+import com.crystalgui.style.invalidation.UpReaches;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleProperty;
@@ -205,7 +207,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             return this;
         }
         newParent.refuseAsChild(this);
-        Mutation m = beginMutation("moving <" + name + ">");
+        // From a tree that isn't in a document, the new one has to settle it: its slots are assigned then
+        Mutation m = (document != null ? this : newParent).beginMutation("moving <" + name + ">");
         try {
             UINode old = parent;
             TreeObserver<UIElement> before = observer;
@@ -578,6 +581,16 @@ public class UIElement extends UINode implements EventTarget, Styleable {
 
     /** Whether this is the engine's own, such as a resize handle: its parent has it as a child, and CSS does not. */
     boolean ambient;
+
+    @Override
+    public final List<UIElement> styledChildren() {
+        return countedChildren();
+    }
+
+    @Override
+    public final List<UIElement> shadowChildren() {
+        return shadowRoot == null ? Collections.emptyList() : shadowRoot.countedChildren();
+    }
 
     @Override
     public final List<UIElement> siblings() {
@@ -1015,6 +1028,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (engine == null) return;
         if (!frozen) markSubtreeDirty(engine);
         markBeside(engine, engine.reachBeside(this));
+        UpReaches up = engine.reachUp();
+        if (up != null) markUp(engine, up, up.any());
     }
 
     /**
@@ -1062,13 +1077,19 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     private void invalidateStateMatch(PseudoClasses state) {
         StyleEngine engine = changedHere();
-        if (engine != null) markReach(engine, engine.reachOfState(state, this));
+        if (engine == null) return;
+        markReach(engine, engine.reachOfState(state, this));
+        UpReaches up = engine.reachUp();
+        if (up != null) markUp(engine, up, up.ofState(state));
     }
 
     /** As {@link #invalidateStateMatch}, for {@code changed} going on or off this. */
     private void invalidateClassMatch(String changed) {
         StyleEngine engine = changedHere();
-        if (engine != null) markReach(engine, engine.reachOfClass(changed));
+        if (engine == null) return;
+        markReach(engine, engine.reachOfClass(changed));
+        UpReaches up = engine.reachUp();
+        if (up != null) markUp(engine, up, up.ofClass(changed));
     }
 
     /** This became {@code :empty}, or stopped being. Nothing is marked when no rule asks. */
@@ -1077,6 +1098,8 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         if (engine == null || !engine.readsEmpty()) return;
         changedHere();
         markReach(engine, engine.reachOfEmpty(this));
+        UpReaches up = engine.reachUp();
+        if (up != null) markUp(engine, up, up.ofEmpty());
     }
 
     /** Marks this and what rules get to through it, unless it is frozen, and answers its engine; null when nothing styles it. */
@@ -1121,6 +1144,46 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             sibling.markReached(engine, reach.siblings() != null && reach.siblings().reaches(sibling),
                     reach.belowSiblings());
         }
+    }
+
+    /** A change on this to what a {@code :has()} reads: goes up to the containers it can change. */
+    private void markUp(StyleEngine engine, UpReaches reaches, @Nullable UpReach up) {
+        if (up != null) markUp(engine, reaches, up, this, null);
+    }
+
+    /**
+     * Marks what {@code up} has from each container a {@code :has()} could be on, for a change at {@code from}: each
+     * element above it, to the top of its tree, and that tree's host, for {@code :host:has()}; and as many before it, and
+     * before each above it, as {@link UpReaches#siblings} says. Stops at one in {@code walked}, which was walked already.
+     */
+    static void markUp(StyleEngine engine, UpReaches reaches, UpReach up, UINode from, @Nullable Set<Object> walked) {
+        for (UINode at = from; ; ) {
+            UINode parent = at.parent;
+            if (parent == null) return;
+            int distance = reaches.siblings();
+            if (distance > 0 && at instanceof UIElement element && !element.ambient) {
+                List<UIElement> siblings = parent.countedChildren();
+                int index = siblings.indexOf(at);
+                for (int i = Math.max(0, index - distance); i < index; i++) markContainer(engine, up, siblings.get(i));
+            }
+            if (parent instanceof ShadowRoot root) {
+                markContainer(engine, up, root.host());
+                return;
+            }
+            if (walked != null && !walked.add(parent)) return;
+            UIElement container = parent.asElement();
+            if (container == null) return;
+            markContainer(engine, up, container);
+            at = parent;
+        }
+    }
+
+    /** Marks what {@code up} has from {@code container}: itself, and what the rule reaches below and beside it. */
+    static void markContainer(StyleEngine engine, @Nullable UpReach up, UIElement container) {
+        UpReach.Target target = up == null ? null : up.of(container);
+        if (target == null || container.styleEngine() != engine) return;
+        container.markReached(engine, target.itself(), null);
+        container.markReach(engine, target.reach());
     }
 
     /** Marks this element, when {@code itself}, and what {@code below} reaches. */
@@ -1280,7 +1343,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
             else next.remove(name);
             customStates = next.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(next);
             StyleEngine engine = changedHere();
-            if (engine != null) markReach(engine, engine.reachOfCustomState(name, this));
+            if (engine != null) {
+                markReach(engine, engine.reachOfCustomState(name, this));
+                UpReaches up = engine.reachUp();
+                if (up != null) markUp(engine, up, up.ofCustomState(name));
+            }
         } finally {
             m.end();
         }

@@ -3,6 +3,7 @@ package com.crystalgui.style.invalidation;
 import com.crystalgui.style.PseudoClasses;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.selector.CompoundSelector;
+import com.crystalgui.style.selector.HasReach;
 import com.crystalgui.style.selector.Nth;
 import com.crystalgui.style.selector.ScopeRule;
 import com.crystalgui.style.selector.Selector;
@@ -32,6 +33,7 @@ import java.util.Set;
  * }</pre>
  *
  * <ul>
+ *   <li><b>A test in a {@code :has()}</b> goes up instead: see {@link UpReaches}.</li>
  *   <li><b>A state is kept with a key of the compound it is in.</b> With one set for the whole sheet, a hover anywhere
  *       matched every label in the window again, up to 13.5 ms in a frame.</li>
  *   <li><b>What is in brackets counts too.</b> In {@code .a:is(.b .c)}, {@code .b} is above what is chosen, and
@@ -154,6 +156,8 @@ public final class InvalidationSets {
     /** What a rule with {@code :host(...)} above it chooses. */
     @Nullable
     private InvalidationSet belowHosts;
+    /** What a change inside a {@code :has()} reaches, from the containers it goes up to. */
+    private final UpReaches up = new UpReaches();
 
     /** Adds what the tests in {@code selector}, and in the {@code @scope}s it is in, can reach. */
     public void add(Selector selector, @Nullable ScopeRule scope) {
@@ -225,6 +229,12 @@ public final class InvalidationSets {
         readsHost = false;
         readsSlotted = false;
         belowHosts = null;
+        up.clear();
+    }
+
+    /** What changes inside {@code :has()} arguments reach; {@link UpReaches#isEmpty} when there are none. */
+    public UpReaches up() {
+        return up;
     }
 
     /** What an element gaining or losing {@code cls} reaches, or null for nothing. */
@@ -375,6 +385,12 @@ public final class InvalidationSets {
                     collectOwn(test.list());
                 }
             }
+            case HAS -> {
+                UpReach.Target target = new UpReach.Target(path.span() == 0 && !path.below(), reach);
+                up.any = UpReaches.in(up.any);
+                up.any.add(keys, target);
+                for (Selector each : test.list().selectors()) collectUp(each, keys, target, false);
+            }
             case NTH -> {
                 moved(test.nth().side(), keys, path, chosen);
                 if (test.nth().of() != null) {
@@ -386,6 +402,50 @@ public final class InvalidationSets {
             }
             default -> { }
         }
+    }
+
+    /**
+     * Records each test in a {@code :has()} entry under its feature: a change to it goes up to the containers.
+     *
+     * @param keys   those of the compound with the {@code :has()}, which a container has one of
+     * @param nested whether it is in another's brackets, where a compound before the last can be above the container
+     */
+    private void collectUp(Selector entry, Set<String> keys, UpReach.Target target, boolean nested) {
+        List<CompoundSelector> compounds = entry.compounds();
+        // The container is a sibling before only when the entry starts with + or ~ (or its distance is 0), and no
+        // further back than that. In brackets, a selector has no anchor to start from.
+        if (!nested) up.siblings = Math.max(up.siblings, HasReach.of(entry).distance());
+        for (int i = 0; i < compounds.size(); i++) {
+            boolean mayBeAbove = nested && i < compounds.size() - 1;
+            for (SimpleSelector test : compounds.get(i).simple()) {
+                // From above, a change can reach any container below it
+                if (mayBeAbove) collect(test, Collections.emptySet(), Path.BELOW, InvalidationSet.EVERYTHING);
+                switch (test.kind()) {
+                    case CLASS -> into(up.classes, test.name(), keys, target);
+                    case PSEUDO_CLASS -> into(up.states, test.pseudoClass(), keys, target);
+                    case STATE -> into(up.customStates, test.name(), keys, target);
+                    case EMPTY -> {
+                        readsEmpty = true;
+                        up.empty = UpReaches.in(up.empty);
+                        up.empty.add(keys, target);
+                    }
+                    case IS, WHERE, NOT -> {
+                        for (Selector each : test.list().selectors()) collectUp(each, keys, target, true);
+                    }
+                    // A position is moved by children coming and going, which go up anyway
+                    case NTH -> {
+                        if (test.nth().of() != null) {
+                            for (Selector each : test.nth().of().selectors()) collectUp(each, keys, target, true);
+                        }
+                    }
+                    default -> { }
+                }
+            }
+        }
+    }
+
+    private static <K> void into(Map<K, UpReach> by, K feature, Set<String> keys, UpReach.Target target) {
+        by.computeIfAbsent(feature, k -> new UpReach()).add(keys, target);
     }
 
     private void moved(Nth.Side side, Set<String> keys, Path path, InvalidationSet chosen) {

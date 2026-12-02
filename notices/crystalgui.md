@@ -22,7 +22,7 @@ The repository-level index, with the full reasoning behind each entry, is
 | **Chromium (Blink)** shadow parsing and interpolation | `com/crystalgui/style/property/visual/shadow/{ShadowParser,ShadowList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** filter parsing and interpolation | `com/crystalgui/style/property/visual/filter/{FilterParser,FilterList}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** CSS tokenizer and variable resolution | `com/crystalgui/style/sheet/syntax/CssTokenizer`, `com/crystalgui/style/variable/{VariableResolver,VarText,DeferredValue}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
-| **Chromium (Blink)** CSS selector parsing | `com/crystalgui/style/selector/SelectorParser` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
+| **Chromium (Blink)** CSS selector parsing, and how far `:has()` reaches | `com/crystalgui/style/selector/{SelectorParser,HasReach}` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Chromium (Blink)** table column sizing | `com/crystalgui/widget/text/TableColumns` | BSD-3-Clause — © The Chromium Authors | **Ported source, modified.** Licence below |
 | **Skia** linear-sampled blur kernel | `com/crystalgui/render/LinearBlurKernel`, `assets/crystalgui/shaders/gui_blur.shader` | BSD-3-Clause — © Google LLC | **Ported source, modified.** Licence below |
 | **jvmDowngrader** runtime stubs | `com/crystalgui/shadow/xyz/wagyourtail/` | MIT — © wagyourtail | Emitted by the downgrade that makes one jar load on Java 8 and Java 17 alike |

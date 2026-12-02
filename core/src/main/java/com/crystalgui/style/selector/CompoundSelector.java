@@ -60,13 +60,15 @@ public record CompoundSelector(List<SimpleSelector> simple, @Nullable SimpleSele
     /**
      * Whether it could choose a shadow host from inside that host's own tree, where nothing but {@code :host} does, and
      * {@code :scope} when the host is the scope's root. Neither can be beside anything else but {@code :is()} and
-     * {@code :where()} of the same, and {@code :not()}.
+     * {@code :where()} of the same, {@code :not()} and {@code :has()}.
      */
     public boolean canBeHost() {
         boolean named = false;
         for (SimpleSelector test : simple) {
             switch (test.kind()) {
-                case HOST, SCOPE -> named = true;
+                case HOST, SCOPE, ANCHOR -> named = true;
+                // :host:has() searches the host's own shadow tree
+                case HAS -> { }
                 case IS, WHERE -> {
                     boolean any = false;
                     for (Selector each : test.list().selectors()) {
