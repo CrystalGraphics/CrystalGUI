@@ -123,7 +123,7 @@ class Page:
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
@@ -134,6 +134,11 @@ class Page:
             if "moment" in picture:
                 # A clip's second frame, which is always exactly this long after what starts it
                 shot["clip"] = {"seconds": 2 * picture["moment"], "fps": 1 / picture["moment"], "start": picture["start"]}
+            if "moments" in picture:
+                # One clip, its frames a step apart, of which the picture shows the moments it names
+                step = moment_step(picture)
+                last = max(at for at, _ in picture["moments"])
+                shot["clip"] = {"seconds": last + step, "fps": 1 / step, "start": picture["start"]}
             css = self.css(picture, panel)
             sheet = "studio:stage" if "stage" in shot else shot.pop("sheet", None)
             shot.pop("sheet", None)
@@ -141,6 +146,9 @@ class Page:
                 if not sheet:
                     raise Trouble(f"{picture['name']} has CSS but no sheet to put it in")
                 shot["sheets"] = {sheet: css}
+            elif "stage" in shot:
+                # Or the stage keeps the last shot's sheet
+                shot["sheets"] = {sheet: ""}
             if "stage" in shot:
                 shot["stage"] = stage(shot["stage"])
                 shot.pop("app", None)
@@ -165,7 +173,7 @@ class Page:
             css = picture["css"]
         if picture.get("setup"):
             css = (css or "") + "\n" + self.setups[picture["setup"]]
-        for old, new in picture.get("change", []):
+        for old, new in picture.get("change", []) + panel.get("change", []):
             if (css or "").count(old) != 1:
                 raise Trouble(f"{picture['name']} changes {old!r}, which is in its CSS {(css or '').count(old)} times, not once")
             css = css.replace(old, new)
@@ -219,7 +227,7 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments"}
 
 
 def measured(picture):
@@ -238,7 +246,7 @@ def stage(root):
 
     def node(of):
         out = {"kind": of.get("kind", "element")}
-        out.update({key: of[key] for key in ("id", "class") if key in of})
+        out.update({key: of[key] for key in ("id", "class", "style") if key in of})
         if "attrs" in of:
             # Saved as text, whatever their type
             out["attrs"] = {key: str(value).lower() if isinstance(value, bool) else str(value) for key, value in of["attrs"].items()}
@@ -570,6 +578,12 @@ def make(page, picture, shots, out, results):
     if "moment" in picture:
         compose.save(taken(shots[0], 1), file)
         return file, bool(drawn)
+    if "moments" in picture:
+        step = moment_step(picture)
+        frames = [taken(shots[0], round(at / step)) for at, _ in picture["moments"]]
+        compose.save(compose.comparison(frames, [label for _, label in picture["moments"]], picture.get("columns"),
+                                        picture.get("label_size", 13)), file)
+        return file, bool(drawn)
     if "frames" in results[shots[0]["id"]]:
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
         panels = [[taken(shot, i) for i in range(count)] for shot in shots]
@@ -596,9 +610,23 @@ def make(page, picture, shots, out, results):
     return file, bool(drawn)
 
 
+def moment_step(picture):
+    """The time between a `moments` picture's frames: the smallest gap between the moments it names, and the first."""
+    times = sorted({at for at, _ in picture["moments"]} | {0})
+    return min(b - a for a, b in zip(times, times[1:]))
+
+
 def labels(picture):
-    """What a panel's label says: its own selector or CSS, or the words it's given."""
-    return [panel.get("label", panel["on"] if "on" in panel else panel.get("css", "").strip()) for panel in picture["panel"]]
+    """What a panel's label says: its own selector or CSS, or the words it's given. With `label_rule`, a panel with its own
+    selector shows its whole rule, for panels that differ in both."""
+    def label(panel):
+        if "label" in panel:
+            return panel["label"]
+        css = panel.get("css", "").strip()
+        if "on" in panel and picture.get("label_rule") and css:
+            return f"{panel['on']} {{ {css} }}"
+        return panel["on"] if "on" in panel else css
+    return [label(panel) for panel in picture["panel"]]
 
 
 def scenery(out, shots, results):

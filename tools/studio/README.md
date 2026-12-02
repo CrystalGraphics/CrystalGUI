@@ -102,7 +102,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 |---|---|
 | `app = "wolfquest:quest"` | opens a real app, from one of the page's `examples`. `app = ""` is the desktop with nothing open |
 | `sheet = "wolfquest:quest"` | the app's stylesheet, which the picture's CSS replaces while the shot is taken. The example's own files never change |
-| `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
+| `stage = { … }` | the elements for a picture with no app: each one's `kind` (its CSS type, or `element`), `class`, `id`, `style` (its own properties, such as `{ width = "112px" }`, to frame it), `text`, `state`, `attrs` (such as `{ enabled = false }`) and `children`. It can also be the path of a UI document |
 | `class = "studio-shadow"`, on a stage element | puts that element's `children` in its shadow tree, not its light tree, so ordinary rules can't reach them and `::part()` can. Give a child `attrs = { part = "title" }` to name it |
 | `css = "…"` | the whole stylesheet, for an app or a stage. A stage can use the pictures in `assets/`, such as `image("studio:textures/rotunda.png")`, a smaller copy of part of the `rotunda` scene. `assets/mymod/` has the pictures, icons and sheet that the reference pages' examples name |
 | `setup = "card"` | adds that rule from the list's `[setups]`. It's the same in every panel, and readers need it, so **the page has to show it exactly** |
@@ -110,7 +110,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `presents = "screen"` | opens the app as a game screen, like Minecraft's inventory. There's no window, so use `crop = "screen"` or a part of the screen. Elements inside it can't be pointed at or measured |
 | `step = 8` | in a lesson, the whole stylesheet as it is after step 8, read from the page. `0` is before step 1 |
 | `css_file = "examples/…/quest.css"` | a whole stylesheet from the repository, such as another lesson's |
-| `change = [["0.2s", "2s"]]` | changes that text in the picture's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once |
+| `change = [["0.2s", "2s"]]` | changes that text in the picture's stylesheet, such as a value the page asks readers to try. Each one has to be there exactly once. A panel can have its own, such as two orders of the same rules |
 | `answer = true` | in a lesson, the finished stylesheet with the rules in *Try it yourself*'s answer. If it has more than one, use part of the right one's `<summary>`, such as `answer = "Frozen"` |
 | `window = [120, 80, 480, 360]` | the window's left, top, width and height, in CSS pixels |
 | `crop = ".card"` | what's in the picture: an element, `"window"` or `"screen"`. `around` adds that many CSS pixels on every side. `crop = [270, 80, 820, 770]` is a part of the screen: left, top, width and height, like `window` |
@@ -120,6 +120,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
+| `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
@@ -172,7 +173,8 @@ from another stylesheet listed before the picture's own, such as a shared one, s
 **A grid of whole windows** is shown much smaller than it was taken, so give it `columns = 2`, crop each panel to what it
 compares, such as `crop = ".board"`, and make its labels bigger with `label_size = 30`, in CSS pixels (13 unless you change
 it). A panel can also name its own `on`, to compare the same CSS on different selectors; its label is then that selector. For CSS that's too long
-for a label, use `quoted = "*Frosted* has"`: that's the first CSS block on the page after a line that starts with that text.
+for a label, use `quoted = "*Frosted* has"`. When panels differ in both their selector and their CSS, `label_rule = true`
+labels each with its whole rule, such as `button { padding: 0; }`: that's the first CSS block on the page after a line that starts with that text.
 
 **A labelled diagram** outlines elements where they really are. `four_parts` colours an element's margin, border,
 padding and contents:
