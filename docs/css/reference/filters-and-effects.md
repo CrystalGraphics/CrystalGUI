@@ -41,9 +41,9 @@ This page starts with the most basic one:
 
 | Property | What it does |
 |---|---|
-| [`opacity`](#opacity) | makes an element and the elements inside it see-through, with only one number |
-| [`filter`](#filter) | blurs an element, changes its colours or gives it a shadow, along with the elements inside it |
-| [`backdrop-filter`](#backdrop-filter) | blurs, recolours or bends what players see behind an element, like glass |
+| [opacity](#opacity) | makes an element and the elements inside it see-through, with only one number |
+| [filter](#filter) | blurs an element, changes its colours or gives it a shadow, along with the elements inside it |
+| [backdrop-filter](#backdrop-filter) | blurs, recolours or bends what players see behind an element, like glass |
 
 In the examples, `.page` is a page that fills its window, and `.card` is an element inside a page.
 
@@ -64,7 +64,7 @@ For lengths and colours, see [Units and colours](units-and-colours.md).
 Makes an element and all the elements inside it see-through.
 
 **This is the most basic filter,** because it does one job, with one number. It changes the element and everything
-inside it together, as one picture. [`filter`](#filter) changes that picture in more ways, and its `opacity()` function
+inside it together, as one picture. [filter](#filter) changes that picture in more ways, and its `opacity()` function
 does the same job as this property.
 
 <img src="../img/filters-and-effects/opacity.webp" alt="Three cards with the word Card on them. With opacity: 1, the card is solid. With 0.6 and 0.3, both the card and the word are more and more see-through" width="556">
@@ -103,14 +103,14 @@ panel, the card has this CSS, as well as the CSS in the label:
 
 At `0`, CrystalGUI doesn't draw the element, but **the element still takes up space, and players can still click it**.
 To hide an element so that it doesn't take up space and players can't click it, use
-[`display: none`](position-and-stacking.md#display).
+[display: none](position-and-stacking.md#display).
 
 **How it combines:** CrystalGUI multiplies an element's `opacity` by its parent's `opacity`. If both are `0.5`, the
 child looks the same as an element with an `opacity` of `0.25`.
 
 - **Where elements overlap, you can't see one through the other,** because they become see-through together, as one
   picture.
-- **If the element also has a [`filter`](#filter),** CrystalGUI applies the filter first. Then `opacity` makes the
+- **If the element also has a [filter](#filter),** CrystalGUI applies the filter first. Then `opacity` makes the
   result see-through, including any shadow.
 - **To make only the background see-through,** give `background` a see-through colour, such as `#2b211899`. This doesn't
   change the element's text.
@@ -152,7 +152,7 @@ this CSS, as well as the CSS in the label:
 ```
 
 In the picture that compares `filter` with `backdrop-filter`, the card only has the word inside it. It's in front of the
-screenshot, and its CSS is the same as in the [`opacity`](#opacity) pictures, but with a see-through background:
+screenshot, and its CSS is the same as in the [opacity](#opacity) pictures, but with a see-through background:
 
 ```css
 .card {
@@ -179,7 +179,7 @@ the card and its contents as one picture, then changes that picture. **So the fi
 text and images together.** The card stays the same size, the elements around it don't move, and players can still click
 it.
 
-**To change what's behind an element instead,** use [`backdrop-filter`](#backdrop-filter). Both of these cards are
+**To change what's behind an element instead,** use [backdrop-filter](#backdrop-filter). Both of these cards are
 see-through. `filter` blurs the card and its word, but `backdrop-filter` only blurs what's behind them:
 
 <img src="../img/filters-and-effects/filter-or-backdrop-filter.webp" alt="Two see-through cards with the word Card, in front of a rotunda. With filter: blur(1.5px), the card and its word are blurry, but the rotunda behind them is sharp. With backdrop-filter: blur(1.5px), the card and its word are sharp, but the rotunda behind them is blurry" width="375">
@@ -203,7 +203,7 @@ also be a percentage, so `140%` is the same as `1.4`.
 | `sepia(amount)` | makes the element's colours brownish, like an old photo, from `0` (unchanged) to `1` (the full effect) | `filter: sepia(0.6)` |
 | `invert(amount)` | swaps each of the element's colours for its opposite, from `0` (unchanged) to `1` (completely swapped). `0.5` makes every colour the same grey | `filter: invert(1)` |
 | `hue-rotate(angle)` | moves each of the element's colours around the colour wheel, so red can become green or blue. A negative angle goes the other way. **Unlike in `backdrop-filter`, every angle except `0` needs a unit** | `filter: hue-rotate(90deg)` |
-| `opacity(amount)` | makes the element see-through, like the [`opacity`](#opacity) property. `0` makes it invisible, and `1` doesn't make it see-through at all | `filter: opacity(0.6)` |
+| `opacity(amount)` | makes the element see-through, like the [opacity](#opacity) property. `0` makes it invisible, and `1` doesn't make it see-through at all | `filter: opacity(0.6)` |
 
 - **If you use a negative length or amount, CrystalGUI skips the whole filter.** Only angles can be negative. For
   `grayscale`, `sepia`, `invert` and `opacity`, any amount above `1` counts as `1`.
@@ -264,7 +264,7 @@ its brackets, **with spaces between them, not commas**:
 | **Across** | moves the shadow to the right. A negative length moves it to the left | `filter: drop-shadow(8px 0)` |
 | **Down** | moves the shadow down. A negative length moves it up | `filter: drop-shadow(0 8px)` |
 | **Blur** (optional) | softens the shadow, like `blur()` does. A bigger length makes it softer and spreads it further. It can't be negative. If you leave it out, it's `0`, so the shadow has sharp edges | `filter: drop-shadow(0 4px 6px)` |
-| **Colour** (optional) | sets the shadow's colour. If you leave it out, it's the element's [`color`](text-and-fonts.md#color), the same as `currentcolor` | `filter: drop-shadow(0 4px 6px #00000080)` |
+| **Colour** (optional) | sets the shadow's colour. If you leave it out, it's the element's [color](text-and-fonts.md#color), the same as `currentcolor` | `filter: drop-shadow(0 4px 6px #00000080)` |
 
 - **Always write both across and down,** even if one of them is `0`.
 - **Always keep the lengths in this order:** across, down, then the blur if you want one. The colour can go before or
@@ -290,7 +290,7 @@ word have their own shadows.
 
 #### `text-shadow` only gives the text a shadow
 
-[`text-shadow`](text-effects.md#text-shadow) only adds a shadow behind the text. `drop-shadow()` adds one behind the
+[text-shadow](text-effects.md#text-shadow) only adds a shadow behind the text. `drop-shadow()` adds one behind the
 whole card. **The same blur length is also twice as soft in `drop-shadow()`.** For example, `4px` there is as soft as
 `8px` in `text-shadow`.
 
@@ -318,13 +318,13 @@ before it.
   another. `brightness(2)` can turn pale colours white, and adding `brightness(0.5)` then turns them all into the same
   grey.
 - **The filter comes before the element's `clip-path` and `opacity` .**
-  [`clip-path`](overlays-masks-and-clipping.md#clip-path) can cut off its blur or shadow, and [`opacity`](#opacity)
+  [clip-path](overlays-masks-and-clipping.md#clip-path) can cut off its blur or shadow, and [opacity](#opacity)
   makes the shadow see-through too.
-- **An element's own [`overflow`](scrolling-and-resizing.md#overflow) can't cut off its blur or shadow,** because it's
+- **An element's own [overflow](scrolling-and-resizing.md#overflow) can't cut off its blur or shadow,** because it's
   used before the filter. A parent's `overflow` can.
-- **If you turn, resize or slant the element with [`transform`](motion-and-transitions.md#transform),** its blur and
+- **If you turn, resize or slant the element with [transform](motion-and-transitions.md#transform),** its blur and
   shadow change too. For example, if you turn it upside down, a shadow that was below it is now above it.
-- **The filter doesn't change the element's own [`backdrop-filter`](#backdrop-filter).** If an element inside it has a
+- **The filter doesn't change the element's own [backdrop-filter](#backdrop-filter).** If an element inside it has a
   `backdrop-filter`, that glass only shows what's behind it inside the filtered element.
 - **A rule replaces the whole value.** If `.card` uses a `drop-shadow()` and `.card:hover` uses `brightness(1.2)`, the
   card loses its shadow while you point at it. To keep the shadow, use both functions in the `.card:hover` rule.
@@ -355,7 +355,7 @@ CrystalGUI fills in the missing ones with values that don't change how the eleme
 ## backdrop-filter
 
 Changes how an element's backdrop looks, without changing the element itself. The **backdrop** is whatever is behind the
-element, such as the game, other windows or other elements. To change the element instead, use [`filter`](#filter).
+element, such as the game, other windows or other elements. To change the element instead, use [filter](#filter).
 
 <img src="../img/filters-and-effects/backdrop-filter.webp" alt="Two cards in front of a rotunda on a pond. With none, the card is invisible. With blur(8px) saturate(1.25), the part of the rotunda and pond behind the card is blurred, with stronger colours" width="375">
 
@@ -403,7 +403,7 @@ see-through background is drawn on top of the glass, then the elements on the pa
   background, the page's glass or the game through the element, and any `tint()` is drawn over them.
 - **An element in a popup,** which opens in front of the page, like a menu: the filter changes whatever the app's popups
   have drawn behind that element. Where they've drawn nothing, you get the [fallback colour](#the-fallback-colour).
-- **An element inside another element that has a [`filter`](#filter):** `backdrop-filter` only changes what's behind
+- **An element inside another element that has a [filter](#filter):** `backdrop-filter` only changes what's behind
   this element inside the one with the `filter`. It can't change anything outside. Where there's nothing behind this
   element, there's nothing to blur or recolour, but any `tint()` is still drawn.
 

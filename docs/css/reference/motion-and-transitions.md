@@ -64,10 +64,10 @@ The card is inside `.track`, the dark strip. It has this CSS, as well as the CSS
 
 | Property | What it does |
 |---|---|
-| [`transform`](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
-| [`transform-origin`](#transform-origin) | sets the point that an element turns, resizes and slants around |
-| [`transition`](#transition) | makes a change to an element's style happen gradually |
-| [`will-change`](#will-change) | makes moving an element less work for the game |
+| [transform](#transform) | moves, resizes, turns or slants an element without moving the elements around it |
+| [transform-origin](#transform-origin) | sets the point that an element turns, resizes and slants around |
+| [transition](#transition) | makes a change to an element's style happen gradually |
+| [will-change](#will-change) | makes moving an element less work for the game |
 
 In the examples, `.card` is an element inside a page.
 
@@ -187,7 +187,7 @@ elements](../styling/fade-move-and-turn-with-opacity-and-transforms.md)
 
 ## transform-origin
 
-Sets the point that [`transform`](#transform) turns, resizes and slants an element around.
+Sets the point that [transform](#transform) turns, resizes and slants an element around.
 
 <img src="../img/motion-and-transitions/transform-origin.webp" alt="Three turned cards. The first turns around its middle. The second turns around its top-left corner, which stays still. The third turns around a point 20 pixels along its bottom edge" width="724">
 
@@ -396,10 +396,10 @@ same.
   inside it does. So `will-change: transform` helps most with an element that moves a lot but always looks the same.
 - **Each saved picture uses graphics memory,** so only use `will-change: transform` on elements that move a lot.
 - **CrystalGUI can't move a saved picture of an element if it, or an element inside it, has
-  [`backdrop-filter`](filters-and-effects.md#backdrop-filter).** CrystalGUI has to draw the glass and its backdrop
+  [backdrop-filter](filters-and-effects.md#backdrop-filter).** CrystalGUI has to draw the glass and its backdrop
   together. There are two exceptions:
   - **A page that fills its window,** because the window draws that page's glass.
-  - **Glass inside an element with a [`filter`](filters-and-effects.md#filter),** if that element is the one being moved
+  - **Glass inside an element with a [filter](filters-and-effects.md#filter),** if that element is the one being moved
     or is inside it. The glass can't show anything outside the element with the `filter`.
 
 **Default:** `auto` · **Inherited:** no · **Animates:** no

@@ -15,7 +15,7 @@ ends. There are two kinds of line, and an element can have both:
 - **A border** goes along the inside of an element's edges. It takes up some of the element's own space, so a thicker
   border leaves less room for the **contents**, which are the element's text, or the elements inside it.
 - **An outline** is a line around an element's edges, like a frame around a picture. It isn't part of the element, so
-  it doesn't take up any of its space, and nothing moves when it appears. [`outline-offset`](#outline-offset) chooses
+  it doesn't take up any of its space, and nothing moves when it appears. [outline-offset](#outline-offset) chooses
   where the outline starts, and a thicker outline reaches further out from there. **CrystalGUI's default CSS rules,
   called built-in styles, start every outline `2px` inside the element's edges,** so a `2px` outline fits just inside
   them. With `outline-offset: 0`, it goes just outside them, as in the picture below. Outlines are good for showing
@@ -56,20 +56,20 @@ The last two properties only change the lines that markers draw in a 3D view, su
 
 | Property | What it does |
 |---|---|
-| [`border`](#border) | draws a border on all four sides |
-| [`border-top`, `border-right`, `border-bottom`, `border-left`](#border-top) | draw a border on one side |
-| [`border-width`](#border-width) | sets how thick the border is. Each side also has its own property, such as `border-top-width` |
-| [`border-style`](#border-style) | says whether there's a border. Each side also has its own property, such as `border-top-style` |
-| [`border-color`](#border-color) | sets the border's colour. Each side also has its own property, such as `border-top-color` |
-| [`border-radius`](#border-radius) | rounds all four corners |
-| [`border-top-left-radius`](#border-top-left-radius), and the same for the other three corners | round one corner |
-| [`outline`](#outline) | draws an outline, or uses a picture as one |
-| [`outline-width`](#outline-width) | sets how thick the outline is |
-| [`outline-style`](#outline-style) | says whether there's an outline |
-| [`outline-color`](#outline-color) | sets the outline's colour |
-| [`outline-offset`](#outline-offset) | moves the outline away from the element's edges, or inside them |
-| [`stroke`](#stroke) | sets the colour of a marker's lines in a 3D view |
-| [`stroke-width`](#stroke-width) | sets how thick those lines are |
+| [border](#border) | draws a border on all four sides |
+| [border-top, border-right, border-bottom, border-left](#border-top) | draw a border on one side |
+| [border-width](#border-width) | sets how thick the border is. Each side also has its own property, such as `border-top-width` |
+| [border-style](#border-style) | says whether there's a border. Each side also has its own property, such as `border-top-style` |
+| [border-color](#border-color) | sets the border's colour. Each side also has its own property, such as `border-top-color` |
+| [border-radius](#border-radius) | rounds all four corners |
+| [border-top-left-radius](#border-top-left-radius), and the same for the other three corners | round one corner |
+| [outline](#outline) | draws an outline, or uses a picture as one |
+| [outline-width](#outline-width) | sets how thick the outline is |
+| [outline-style](#outline-style) | says whether there's an outline |
+| [outline-color](#outline-color) | sets the outline's colour |
+| [outline-offset](#outline-offset) | moves the outline away from the element's edges, or inside them |
+| [stroke](#stroke) | sets the colour of a marker's lines in a 3D view |
+| [stroke-width](#stroke-width) | sets how thick those lines are |
 
 In the examples, `.card` is an element with other elements inside it. Its **padding** is the space between its border
 and its contents.
@@ -78,7 +78,7 @@ and its contents.
   see through at all. A **see-through** colour is one you can see at least partly through.
 - **One of the screen's own pixels** can be smaller than `1px`. [How big a CSS pixel
   is](units-and-colours.md#how-big-a-css-pixel-is) explains the difference.
-- **`currentcolor`** means the element's own [`color`](text-and-fonts.md#color).
+- **`currentcolor`** means the element's own [color](text-and-fonts.md#color).
 
 For lengths and colours, see [Units and colours](units-and-colours.md).
 
@@ -108,9 +108,9 @@ Write one, two or three of these parts, **in any order**, with spaces between th
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Width** | sets how thick the border is. You can use any length or percentage from [`border-width`](#border-width), or `thin` (`1px`), `medium` (`3px`) or `thick` (`5px`) | it's `3px` | `border: thin solid gold` |
-| **Style** | says whether there's a border. Use any value from [`border-style`](#border-style) | it's `solid` | `border: 2px solid` |
-| **Colour** | sets the border's colour. Use any value from [`border-color`](#border-color) | it's `currentcolor` | `border: 2px gold` |
+| **Width** | sets how thick the border is. You can use any length or percentage from [border-width](#border-width), or `thin` (`1px`), `medium` (`3px`) or `thick` (`5px`) | it's `3px` | `border: thin solid gold` |
+| **Style** | says whether there's a border. Use any value from [border-style](#border-style) | it's `solid` | `border: 2px solid` |
+| **Colour** | sets the border's colour. Use any value from [border-color](#border-color) | it's `currentcolor` | `border: 2px gold` |
 
 To remove the border, write `border: none` or `border: 0`.
 
@@ -119,8 +119,8 @@ all four sides. **It always sets all three**, even if you leave some of them out
 
 - **To make one side different,** put that side's property **below** `border`. If it's above, `border` replaces it.
 - **The border is part of the element's `width` and `height`.** If the borders and padding are too big to fit, the
-  element gets bigger. To add them on top of its `width` and `height` instead, use [`box-sizing:
-  content-box`](size.md#box-sizing).
+  element gets bigger. To add them on top of its `width` and `height` instead, use [box-sizing:
+  content-box](size.md#box-sizing).
 - **CrystalGUI draws the border in front of the background, but behind the contents.**
 - **Where two sides meet, they share the corner.** A straight line from the corner's outer point to its inner one
   divides them. You can see it when the two sides have different colours.
@@ -131,11 +131,11 @@ all four sides. **It always sets all three**, even if you leave some of them out
 - **At the moment, a see-through border doesn't show the element's own background.** If the background is only a colour,
   a gradient or a picture, players see whatever is behind the element through the border. If the element has a gradient
   or a picture as well as a `background-color`, they see that colour.
-- **You can't use a picture as a border.** Use one as the [`background`](backgrounds-and-images.md#background), or as an
-  [`outline`](#outline).
+- **You can't use a picture as a border.** Use one as the [background](backgrounds-and-images.md#background), or as an
+  [outline](#outline).
 
 **Default:** there's no border, because the width is `auto`, which counts as `0` · **Inherited:** no · **Animates:** the
-widths and colours do, but the styles don't. [`border-color`](#border-color) shows the smoothest way to make a border
+widths and colours do, but the styles don't. [border-color](#border-color) shows the smoothest way to make a border
 appear
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
@@ -165,7 +165,7 @@ This draws a gold strip down the left side of the card, `6px` thick. The other s
 
 **Values**
 
-Use the same parts as in [`border`](#border), in any order. They only change that property's side:
+Use the same parts as in [border](#border), in any order. They only change that property's side:
 
 | Property | Example | What the example does |
 |---|---|---|
@@ -181,7 +181,7 @@ leave a part out, the width is `3px`, the style is `solid` and the colour is `cu
 - **Put it below `border`.** If it's above, `border` replaces it.
 
 **Default:** there's no border, because the width is `auto`, which counts as `0` · **Inherited:** no · **Animates:** the
-width and colour do, but the style doesn't. [`border-width`](#border-width) says how widths change
+width and colour do, but the style doesn't. [border-width](#border-width) says how widths change
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
@@ -374,7 +374,7 @@ values](shorthands.md#one-to-four-values) says which sides each one sets.
   ```
 
   If the element has no background, start with `transparent` instead. **At the moment, `transparent` can leave a gap
-  around a background,** because the background doesn't always show through the border. The [`border`](#border) entry
+  around a background,** because the background doesn't always show through the border. The [border](#border) entry
   says when.
 
 This clip shows that way of making a border appear. Each border starts brown, like the card, then turns gold. It's
@@ -464,7 +464,7 @@ half a circle:
 <p><img src="../img/borders-corners-and-outlines/border-radius-curves.webp" alt="Four cards. The first has wide, shallow curves. The second has narrow, tall curves. The third has wide curves in only its top left and bottom right corners. The last has completely round left and right ends" width="480"></p>
 
 **How it combines:** `border-radius` is a [shorthand](shorthands.md) for the four corners, such as
-[`border-top-left-radius`](#border-top-left-radius). **To make one corner different, put its property below
+[border-top-left-radius](#border-top-left-radius). **To make one corner different, put its property below
 `border-radius`.**
 
 - **If the curves are too big to fit, CrystalGUI scales them all down together,** so each one keeps its shape. If an
@@ -475,8 +475,8 @@ half a circle:
 
   <p><img src="../img/borders-corners-and-outlines/border-radius-border.webp" alt="Three cards with round outer corners and gold borders. As the border gets thicker, its inner corners get less round. The thickest one's inner corners are square" width="724"></p>
 
-- **Text and elements inside the element can still stick out past its round corners.** To cut them off, use [`overflow:
-  hidden`](scrolling-and-resizing.md#overflow). They're cut off along the border's inner corners. The element's own
+- **Text and elements inside the element can still stick out past its round corners.** To cut them off, use [overflow:
+  hidden](scrolling-and-resizing.md#overflow). They're cut off along the border's inner corners. The element's own
   background colours, gradients and pictures always follow its round corners.
   The cottage is an element inside the card, so only `overflow: hidden` cuts off its corners:
 
@@ -484,8 +484,8 @@ half a circle:
 
 - **Players can't point at or click the element outside its round corners.** They can still click an element inside it
   that sticks out there, unless `overflow` cuts that element off.
-- **An [`outline`](#outline) follows round corners,** unless it's a picture or a gradient. The element's own
-  [`backdrop-filter`](filters-and-effects.md#backdrop-filter) follows them too, except on an open page that fills its
+- **An [outline](#outline) follows round corners,** unless it's a picture or a gradient. The element's own
+  [backdrop-filter](filters-and-effects.md#backdrop-filter) follows them too, except on an open page that fills its
   window.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes. A curve changes smoothly if both values use `px`, or both use
@@ -545,7 +545,7 @@ This rounds three of the card's corners, and keeps the bottom right one square.
 
 **Values**
 
-Use one or two lengths or percentages. They work in the same way as in [`border-radius`](#border-radius), but **with a
+Use one or two lengths or percentages. They work in the same way as in [border-radius](#border-radius), but **with a
 space between them, not a `/`**:
 
 | Value | What it does | Try |
@@ -558,7 +558,7 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 
 - **Put it below `border-radius`.** If it's above, `border-radius` replaces it.
 
-**Default:** `0` · **Inherited:** no · **Animates:** yes, in the same way as [`border-radius`](#border-radius)
+**Default:** `0` · **Inherited:** no · **Animates:** yes, in the same way as [border-radius](#border-radius)
 
 **Used in:** [Add borders, round corners and outlines](../styling/add-borders-corners-and-outlines.md)
 
@@ -569,7 +569,7 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 Draws a line around an element's edges, without taking up any of its space, or uses a picture or gradient as the
 outline.
 
-Without your own [`outline-offset`](#outline-offset), a `2px` outline is just inside the card's edges, and a thicker
+Without your own [outline-offset](#outline-offset), a `2px` outline is just inside the card's edges, and a thicker
 one goes past them too. The last card only has a width, so its outline is the same colour as its text:
 
 <p><img src="../img/borders-corners-and-outlines/outline.webp" alt="Four brown cards. The first has no outline. The second has a thin gold outline just inside its edges. The third has a thicker orange-red outline that also goes outside them. The last has a thin cream outline, the same colour as its text" width="480"></p>
@@ -591,9 +591,9 @@ Write one, two or three of these parts, **in any order**, with spaces between th
 
 | Part | What it does | If you leave it out | Try |
 |---|---|---|---|
-| **Width** | sets how thick the outline is. You can use any value from [`outline-width`](#outline-width), or `thin` (`1px`), `medium` (`3px`) or `thick` (`5px`) | it's `3px` | `outline: thin solid gold` |
-| **Style** | says whether there's an outline. Use any value from [`outline-style`](#outline-style) | it's `solid` | `outline: 2px solid` |
-| **Colour** | sets the outline's colour. Use any value from [`outline-color`](#outline-color) | it's `currentcolor` | `outline: 2px gold` |
+| **Width** | sets how thick the outline is. You can use any value from [outline-width](#outline-width), or `thin` (`1px`), `medium` (`3px`) or `thick` (`5px`) | it's `3px` | `outline: thin solid gold` |
+| **Style** | says whether there's an outline. Use any value from [outline-style](#outline-style) | it's `solid` | `outline: 2px solid` |
+| **Colour** | sets the outline's colour. Use any value from [outline-color](#outline-color) | it's `currentcolor` | `outline: 2px gold` |
 
 To remove the outline, write `outline: none` or `outline: 0`.
 
@@ -606,14 +606,14 @@ there:
 
 | Value | What it does | Try |
 |---|---|---|
-| A picture of a frame | uses your own picture with [`sprite()`](backgrounds-and-images.md#sprite). After the path come two parts in quotes. `"0 0 16 16"` is the area to use, written `"x y width height"`, so here it's all of `frame.png`. `"4 4 4 4"` is the sides, written `"left top right bottom"`: each one is how many pixels in from that edge the white line goes. The four corners keep their size, the sides stretch along the element's edges, and the middle stretches to fill it | `outline: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4")` |
+| A picture of a frame | uses your own picture with [sprite()](backgrounds-and-images.md#sprite). After the path come two parts in quotes. `"0 0 16 16"` is the area to use, written `"x y width height"`, so here it's all of `frame.png`. `"4 4 4 4"` is the sides, written `"left top right bottom"`: each one is how many pixels in from that edge the white line goes. The four corners keep their size, the sides stretch along the element's edges, and the middle stretches to fill it | `outline: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4")` |
 | A ready-made picture | uses a picture that already has a name. This thin white frame comes with Ore, CrystalGUI's Minecraft look. You can use it without Ore's stylesheet | `outline: asset("crystalgui:ore", "focus-ring")` |
 | A gradient | blends from one colour into another. Here, the middle is see-through, and it blends into gold at the corners | `outline: radial-gradient(transparent 60%, gold)` |
 
 **A picture or gradient covers the whole element, in front of its contents.** It doesn't only go around the edges, so
 use one with a see-through middle. Otherwise, it hides the contents. It doesn't use the outline's width, style or
 colour, and it doesn't follow the element's round corners.
-[`background-image`](backgrounds-and-images.md#background-image) explains every kind of picture and gradient in full.
+[background-image](backgrounds-and-images.md#background-image) explains every kind of picture and gradient in full.
 
 Here's one of each. With `outline-offset: 0`, they cover the whole card. The frame's red corners stay the same size,
 and its gold sides stretch to fit:
@@ -622,20 +622,20 @@ and its gold sides stretch to fit:
 
 **How it combines:** `outline` is a [shorthand](shorthands.md) that always sets the picture, width, style and colour. A
 width, style or colour removes the picture. A picture sets the other three back to their default values. It doesn't
-change [`outline-offset`](#outline-offset).
+change [outline-offset](#outline-offset).
 
-- **Without your own [`outline-offset`](#outline-offset), a `2px` outline is just inside the element's edges.** That's
+- **Without your own [outline-offset](#outline-offset), a `2px` outline is just inside the element's edges.** That's
   because the built-in styles give every element `outline-offset: -2px`. A thicker outline goes past the edges too. To
   draw the whole outline outside the element, set `outline-offset` to `0` or more.
 - **The built-in styles draw an outline when players reach most elements with Tab.** If you remove it, show players
   which element they've reached in another way. [Every
   element](../core/03-change-the-built-in-styles.md#every-element) says which elements don't have it.
 - **CrystalGUI draws the outline last,** in front of the element's background, contents and
-  [`overlay`](overlays-masks-and-clipping.md#overlay). An element that's drawn later, such as the next one in a row, can
+  [overlay](overlays-masks-and-clipping.md#overlay). An element that's drawn later, such as the next one in a row, can
   still cover it.
 - **The element's own `overflow` doesn't cut off its outline,** but a container's can.
-- **[`opacity`](filters-and-effects.md#opacity) and [`filter`](filters-and-effects.md#filter) change the outline too.**
-- **If the element has [`clip-path`](overlays-masks-and-clipping.md#clip-path),** the outline goes around the area that
+- **[opacity](filters-and-effects.md#opacity) and [filter](filters-and-effects.md#filter) change the outline too.**
+- **If the element has [clip-path](overlays-masks-and-clipping.md#clip-path),** the outline goes around the area that
   `clip-path` shows. A picture or gradient doesn't. It still fills the element's whole area, and `clip-path` can cut it
   off.
 - **The outline isn't part of the element's size.** Clicking it outside the element's edges doesn't click the element.
@@ -680,7 +680,7 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 **How it combines:** a width is enough to draw an outline. The style starts as `solid`, and the colour as
 `currentcolor`.
 
-- **It has no effect if [`outline-style`](#outline-style) is `none`,** or if the outline is a picture or a gradient.
+- **It has no effect if [outline-style](#outline-style) is `none`,** or if the outline is a picture or a gradient.
 - **`outline` sets the width too**, so put `outline-width` below it.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes, if both widths use `px`, or both use `%`. It changes in steps,
@@ -853,7 +853,7 @@ All three cards have this CSS:
 ## stroke
 
 Sets the colour of the lines that a `SceneMarker` draws in a 3D view. To draw lines around text, use
-[`text-stroke`](text-effects.md#text-stroke) instead.
+[text-stroke](text-effects.md#text-stroke) instead.
 
 Here, a marker draws lines around a block at the top of a tower. The last marker has its own `color`, and
 `currentcolor` uses it:
@@ -870,7 +870,7 @@ scenemarker:occluded {
 }
 ```
 
-A [`SceneView`](element-types.md#minecraft-items-blocks-and-entities) is an element that shows a 3D view of blocks and
+A [SceneView](element-types.md#minecraft-items-blocks-and-entities) is an element that shows a 3D view of blocks and
 other objects. A `SceneMarker` goes inside it, and marks a place there. It can draw lines around a block or an area, or
 one line between two points. These rules make its lines gold, or orange-red while the marker is behind a block. The
 built-in styles also make the marker see-through while it's behind a block.
@@ -884,7 +884,7 @@ built-in styles also make the marker see-through while it's behind a block.
 
 You can't use `none`. To hide the lines, use `stroke: transparent`.
 
-**How it combines:** the marker's [`opacity`](filters-and-effects.md#opacity) makes its lines see-through too.
+**How it combines:** the marker's [opacity](filters-and-effects.md#opacity) makes its lines see-through too.
 
 - **A marker for a single point doesn't have any lines,** so `stroke` doesn't change it.
 - **Only a `SceneMarker` uses `stroke`.** It has no effect on other elements, but they can still pass it down to a

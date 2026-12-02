@@ -256,7 +256,7 @@ stays still, and use that container's `:hover`.
 
 **Their order matters,** because each function can change what the next ones do. If you put `rotate` before
 `translateY`, *down* would be turned too, so the card would move slightly sideways. The
-[`transform`](../reference/motion-and-transitions.md#transform) entry has all the functions, and more about their order.
+[transform](../reference/motion-and-transitions.md#transform) entry has all the functions, and more about their order.
 
 ### Smooth changes need the same functions
 
@@ -288,7 +288,7 @@ background, give `background` a see-through colour instead, such as `#e6cf8b66`.
 
 > [!WARNING]
 > **`opacity` doesn't turn off an element.** Even at `0`, players can still click it, and it still takes up space. To
-> remove it completely, use [`display: none`](../reference/position-and-stacking.md#display). To stop players using a
+> remove it completely, use [display: none](../reference/position-and-stacking.md#display). To stop players using a
 > button, disable it in Java with `setEnabled(false)`.
 
 ---
@@ -400,14 +400,14 @@ If an element moves a lot but always looks the same, you can ask CrystalGUI to s
 
 When a card moves, CrystalGUI can move its saved picture, instead of drawing its background, item and name again. The
 cards look the same as before. **Only use this where an element moves a lot,** because each saved picture uses graphics
-memory. The [`will-change`](../reference/motion-and-transitions.md#will-change) entry says when it helps.
+memory. The [will-change](../reference/motion-and-transitions.md#will-change) entry says when it helps.
 
 ---
 
 ## Related guides
 
 - [Motion and transitions](../reference/motion-and-transitions.md) explains every value for transforms.
-- [The `opacity` entry](../reference/filters-and-effects.md#opacity) explains how it works with other effects.
+- [The opacity entry](../reference/filters-and-effects.md#opacity) explains how it works with other effects.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to choose how
   quickly a change happens, and when it starts.
 - [Use states to style elements when they're hovered, pressed or

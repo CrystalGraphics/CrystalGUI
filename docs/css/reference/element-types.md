@@ -89,7 +89,7 @@ Don't write `mymod:gauge` in CSS. CrystalGUI reads the colon as the start of a s
 
 ## Elements you can use
 
-These tables list each element's Java class and its type, which comes from [its `NAME`](#where-a-type-comes-from).
+These tables list each element's Java class and its type, which comes from [its NAME](#where-a-type-comes-from).
 
 **To use one of these Java classes, start with its name.** For example, to use `ColorSelector`:
 

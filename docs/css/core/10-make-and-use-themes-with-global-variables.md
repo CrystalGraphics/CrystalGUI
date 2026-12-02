@@ -9,7 +9,7 @@ kind: lesson
 
 The [starter quest board](00-get-the-starter-quest-board.md) is brown and gold, but the window around it isn't. Look at
 the title bar above the board. It's dark, see-through glass, and its title is almost white, like every other window's.
-**No rule in `quest.css` can change it, not even one for `:root`.** [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md#the-root-element) shows that your app has its own root element, its
+**No rule in `quest.css` can change it, not even one for `:root`.** [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md#the-root-element) shows that your app has its own root element, its
 `document`, with everything your app shows inside it. Your stylesheets only change the elements inside that `document`, and the title
 bar isn't one of them. It belongs to CrystalGUI's desktop, which has a root element of its own.
 
@@ -37,7 +37,7 @@ Here's the board at the end of this lesson, first in *Wolf den*, then with its s
 
 ## What a theme is
 
-In [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md), you can read
+In [Lesson 3: Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md), you can read
 CrystalGUI's own rule for buttons. Here's
 the line that sets their background:
 
@@ -84,7 +84,7 @@ bar, the button, the checkbox and the switch all change:
 
 ### A whole set of pots
 
-In [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md), you fill your own
+In [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md), you fill your own
 pots of paint and put labels on them. **A theme is a whole set of pots that are
 already filled.** Every set has pots with the same labels, but the paint can be different. Suppose the decorator's own
 list says:
@@ -195,7 +195,7 @@ when a theme doesn't work](#when-a-theme-doesnt-work).
 ## What you need
 
 - **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use CSS variables and
-  `var(...)`, which [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md)
+  `var(...)`, which [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md)
   explains.
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Each step tells you when to save
@@ -347,14 +347,14 @@ And here's the switch up close, first off, then on:
 The window matches now, but the switch's background is still *Crystal Dark*'s dark grey, and so is the checkbox's
 square. Which variable sets their colour? You can follow a colour back to its variable, starting from the built-in rule.
 
-Start with [`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css), where the
+Start with [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css), where the
 built-in rules for buttons are. Search for `switch {`. For now, you only need this line from its rule:
 
 ```css
     background: var(--switch-bg, #6E6E6E);
 ```
 
-Now search for `--switch-bg` in [`base.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css).
+Now search for `--switch-bg` in [base.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css).
 **`base.css` has variables that every theme starts with.** There, you'll find that this one is made from
 `--surface-raised`:
 
@@ -622,7 +622,7 @@ Players can now change their quest board's colours while they're using it!
 Point at the switch again. The tooltip's text has your theme's colour, but **its background is still *Crystal Dark*'s
 dark grey**. Why didn't it change? You can find out in the same way as in step 3. Tooltips use a variable called
 `--tooltip-bg`, but `base.css` doesn't set it. This time, search for it in
-[`crystal-dark.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css):
+[crystal-dark.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css):
 
 ```css
     --tooltip-bg: #2B2D30;
@@ -762,7 +762,7 @@ Why didn't the details change? Compare how the title and the details get their c
 | the title | `color: var(--accent);`, in the `.title` rule, which chooses the title | on the title, in *Winter den* | light blue |
 | the details | no rule chooses them. They inherit their colour from the board, whose rule says `color: var(--fg);` | **on the board**, in *Wolf den* | cream |
 
-You saw this in [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **`var(...)` is worked out on the
+You saw this in [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **`var(...)` is worked out on the
 element whose rule uses it.** The board works out `var(--fg)` in its own theme, *Wolf den*, and the details inherit the
 finished cream. Changing the panel's theme is too late to change it.
 
@@ -911,9 +911,9 @@ whose app needs the player. The taskbar always uses the **player's** theme, so y
 still use these colours in your own rules, as in `background: var(--attention);`.
 
 CrystalGUI also has hundreds of **specific** variables, such as `--tooltip-bg`. Step 2 shows how to find the one you
-need. Most are in [`base.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css),
-and [`crystal-dark.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css) and
-[`crystal-light.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-light.css) set the rest.
+need. Most are in [base.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css),
+and [crystal-dark.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css) and
+[crystal-light.css](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-light.css) set the rest.
 
 **Text you make doesn't use `--fg` by itself.** Until you give it a colour, it's white, even in a light theme. To use
 the theme's colour for all of your page's text, set it on your page's main container. The text inside inherits it:
@@ -981,14 +981,14 @@ String accent = panel.variable("--accent");            // any variable's value h
 
 These methods are only up to date once the page has been styled. If you use them in the element's constructor, or
 straight after `setTheme(...)`, they can give you the wrong answers. **For colours, use `var(...)` or
-[`light-dark()`](#9-add-a-variable-of-your-own) in your CSS instead,** because they update by themselves when the theme
+[light-dark()](#9-add-a-variable-of-your-own) in your CSS instead,** because they update by themselves when the theme
 changes. `light-dark()` decides the same way as `isLight()`.
 
 ---
 
 ## Which value an element uses
 
-Here's the whole order from [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md#which-value-an-element-uses), with themes added. CrystalGUI starts with the element, then checks each
+Here's the whole order from [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md#which-value-an-element-uses), with themes added. CrystalGUI starts with the element, then checks each
 container around it. **It uses the first value it finds:**
 
 1. **On the element**, whichever of these sets the variable first:
@@ -1053,7 +1053,7 @@ styles, and if they have the same number of points as one of your app's rules, y
 extends this one gets its rules too.
 
 **A theme's variables only come from `theme` blocks outside
-[`@scope`](08-style-one-element-and-its-contents-with-scoped-styles.md).** Inside an `@scope` block, a `theme` block is
+[@scope](08-style-one-element-and-its-contents-with-scoped-styles.md).** Inside an `@scope` block, a `theme` block is
 an ordinary rule, so its variables aren't the theme's.
 
 So there are three ways to change how built-in elements look. **Start with the first, and only go further if you need
@@ -1070,7 +1070,7 @@ to:**
 A theme doesn't set the colours of words in code editors, such as Java's keywords. Those come from a separate **colour
 scheme**. Its file is in `ui/schemes/`, starts with `@scheme` instead of `@theme`, and your plugin lists it with
 `add.scheme(...)`, as it lists a theme with `add.theme(...)`.
-[`islands-dark.css`](../../../core/src/main/resources/assets/crystalgui/ui/schemes/islands-dark.css) is the one that
+[islands-dark.css](../../../core/src/main/resources/assets/crystalgui/ui/schemes/islands-dark.css) is the one that
 *Crystal Dark* suggests, so you can use it as an example. The player chooses their own scheme, but `@editor-scheme` can
 choose one for an app or an element with your theme.
 

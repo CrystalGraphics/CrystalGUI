@@ -18,7 +18,7 @@ the number is measured. Colours can be names, such as `gold`, codes, such as `#d
 | [A number, an angle, a time or a share of space](#numbers-angles-times-and-shares) | `0.5`, `45deg`, `200ms`, `1fr` |
 | [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)`, `hsl(40 66% 55%)`, `oklch(75% 0.12 80)`, `color-mix(in srgb, red, blue)` |
 
-Each property has its own section on one of the reference pages, such as [`width`](size.md#width). That section is
+Each property has its own section on one of the reference pages, such as [width](size.md#width). That section is
 called its **entry**. It says which of these values the property accepts, and lists any words you can use, such as
 `center`. In the examples, `.panel` is an element that holds other elements, and `.title` is some text.
 
@@ -93,7 +93,7 @@ screen**, which opens like Minecraft's inventory:
 - **On Minecraft 1.12.2 and older,** CrystalGUI doesn't know the computer's display scale, so it counts as 100%.
 - **If the game window is small,** CrystalGUI can use a smaller scale for its desktop than the one the player chose, so
   that the desktop still fits. This also makes its apps smaller.
-- **In your own CSS,** [`zoom`](size.md#zoom) changes the scale of an element and the elements inside it.
+- **In your own CSS,** [zoom](size.md#zoom) changes the scale of an element and the elements inside it.
 
 ---
 
@@ -104,16 +104,16 @@ In this table, the **space inside** an element doesn't include its padding or bo
 | Property | `100%` is |
 |---|---|
 | `width`, `min-width`, `max-width` | the width of the space inside the element's container |
-| `height`, `min-height`, `max-height` | the height of the space inside the element's container. The [`height`](size.md#height) entry says when the container has no height to measure |
+| `height`, `min-height`, `max-height` | the height of the space inside the element's container. The [height](size.md#height) entry says when the container has no height to measure |
 | `margin` and `padding`, **on all four sides** | the **width** of the space inside the element's container, even for the top and bottom |
-| `top`, `right`, `bottom` and `left` | explained in the [`position`](position-and-stacking.md#position) entry, because it depends on the element's `position` |
+| `top`, `right`, `bottom` and `left` | explained in the [position](position-and-stacking.md#position) entry, because it depends on the element's `position` |
 | `row-gap`, and the space between rows in `gap` | the height of the space inside the element that has the property |
 | `column-gap`, and the space between columns in `gap` | the width of the space inside the element that has the property |
 | `border-radius`, `transform-origin`, and `translate()` in `transform` | the element's own width going across, and its own height going down |
 | `text-stroke-width` | the element's own `font-size` |
 
 If an element is directly inside a [grid](grid.md), or has
-[`position: absolute`](position-and-stacking.md#position), percentages that usually measure its container can measure a
+[position: absolute](position-and-stacking.md#position), percentages that usually measure its container can measure a
 different area. Those two links say which. For properties that aren't in this table, see their own entries.
 
 ---
@@ -132,7 +132,7 @@ CSS rules do that. They're called [**built-in styles**](../core/03-change-the-bu
 - `top`, `right`, `bottom` and `left`
 - `row-gap` and `column-gap`
 - `text-shadow`, and the width of a `text-stroke`
-- `blur()` and `drop-shadow()` in [`filter`](filters-and-effects.md#filter)
+- `blur()` and `drop-shadow()` in [filter](filters-and-effects.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in `font-size`,
 `border-radius`, `outline`, `transform`, `backdrop-filter` or grid columns and rows. You can't use it in `gap` either,
@@ -155,13 +155,13 @@ units. A plain **number** doesn't have a unit.
 ```
 
 `ease-out` isn't a number or a unit. It makes a transition start fast, then slow down. The
-[`transition`](motion-and-transitions.md#transition) entry explains it and lists the others.
+[transition](motion-and-transitions.md#transition) entry explains it and lists the others.
 
 **Values**
 
 | Value | What it means | Try |
 |---|---|---|
-| A number | depends on the property. For example, in [`opacity`](filters-and-effects.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
+| A number | depends on the property. For example, in [opacity](filters-and-effects.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
 | `deg` | an angle in degrees. There are 360 in a full turn | `45deg` |
 | `turn` | an angle in full turns | `0.25turn` |
 | `rad` | an angle in radians. There are about 6.28 in a full turn | `1rad` |
@@ -170,18 +170,18 @@ units. A plain **number** doesn't have a unit.
 | `s` | a time in seconds | `0.3s` |
 | `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `grid-template-columns: 1fr 2fr`, on an element with `display: grid` |
 
-- **Angles** are used in [`transform`](motion-and-transitions.md#transform),
+- **Angles** are used in [transform](motion-and-transitions.md#transform),
   [gradients](backgrounds-and-images.md#background-image), and `hue-rotate()` in
-  [`filter`](filters-and-effects.md#filter) and [`backdrop-filter`](filters-and-effects.md#backdrop-filter). In
+  [filter](filters-and-effects.md#filter) and [backdrop-filter](filters-and-effects.md#backdrop-filter). In
   `rotate()`, a positive angle turns the element clockwise, and a negative angle turns it anticlockwise. **Every angle
   except `0` needs a unit.** The only exception is `hue-rotate()` in `backdrop-filter`, where an angle without a unit is
   in degrees.
-- **Times** are used in [`transition`](motion-and-transitions.md#transition). **There, they always need a unit, even for
+- **Times** are used in [transition](motion-and-transitions.md#transition). **There, they always need a unit, even for
   `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
 - **Three properties set a time without using these units.** In
-  [`scroll-duration`](scrolling-and-resizing.md#scroll-duration),
-  [`tooltip-delay`](scrolling-and-resizing.md#tooltip-delay) and
-  [`cycle-period`](backgrounds-and-images.md#cycle-period), write a plain number of seconds, such as `0.2`.
+  [scroll-duration](scrolling-and-resizing.md#scroll-duration),
+  [tooltip-delay](scrolling-and-resizing.md#tooltip-delay) and
+  [cycle-period](backgrounds-and-images.md#cycle-period), write a plain number of seconds, such as `0.2`.
 - **`fr`** only works in [grid](grid.md) columns and rows, in properties such as `grid-template-columns` and
   `grid-template-rows`.
 
@@ -220,7 +220,7 @@ a mix of two colours. The hue is where the colour is on a colour wheel, such as 
 | `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
 | `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
-| `currentcolor` | the element's own [`color`](text-and-fonts.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
+| `currentcolor` | the element's own [color](text-and-fonts.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
 - **You can put commas between the parts of `rgb()` and `hsl()` instead,** such as `rgb(217, 169, 63)` or
   `hsl(40, 66%, 55%, 0.5)`. `rgba()` and `hsla()` work in exactly the same way as `rgb()` and `hsl()`.
@@ -331,7 +331,7 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - `outline` and `outline-color`
 - `text-shadow`, `text-stroke` and `text-stroke-color`
 - `text-decoration-color`, `text-fill-color`, `caret-color` and `stroke`
-- `drop-shadow()` in [`filter`](filters-and-effects.md#filter)
+- `drop-shadow()` in [filter](filters-and-effects.md#filter)
 
 Other properties don't. For example, you can't use it in `color` or `background`.
 

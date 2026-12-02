@@ -200,7 +200,7 @@ between the line and the button, and nothing else moves.
 ### The border takes up some of the card's space
 
 `border: 2px solid #c9a15a` has three parts: how thick the line is, what kind of line it is and its colour. Here,
-`solid` means one unbroken line. The [`border`](../reference/borders-corners-and-outlines.md#border) entry says what
+`solid` means one unbroken line. The [border](../reference/borders-corners-and-outlines.md#border) entry says what
 happens if you leave a part out.
 
 The card is `300px` wide, **including its border**. The border takes up `2px` on the left and `2px` on the right, and
@@ -348,7 +348,7 @@ inside the circle, because the space outside the round corners doesn't count as 
 > [!WARNING]
 > **At the moment, don't hide a border with `transparent` if the element has a background.** The background doesn't
 > always show through the border, so there can be a gap around it. The
-> [`border`](../reference/borders-corners-and-outlines.md#border) entry says when. If the element has no background,
+> [border](../reference/borders-corners-and-outlines.md#border) entry says when. If the element has no background,
 > `transparent` works well.
 
 ### Mark the card when players press Claim
@@ -448,7 +448,7 @@ thick:
 }
 ```
 
-The [`outline`](../reference/borders-corners-and-outlines.md#outline) entry explains each part.
+The [outline](../reference/borders-corners-and-outlines.md#outline) entry explains each part.
 
 ---
 
@@ -458,7 +458,7 @@ The [`outline`](../reference/borders-corners-and-outlines.md#outline) entry expl
   and outlines.
 - [Add backgrounds and gradients](backgrounds-and-gradients.md) shows how to fill an element inside its border.
 - [Use images and Minecraft's sprites](images-and-sprites.md) has more about using pictures of your own.
-- [`drop-shadow()`](../reference/filters-and-effects.md#the-drop-shadow-function) adds a shadow in the same shape as an
+- [drop-shadow()](../reference/filters-and-effects.md#the-drop-shadow-function) adds a shadow in the same shape as an
   element, including its round corners.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to make other
   changes gradual.

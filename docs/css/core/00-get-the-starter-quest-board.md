@@ -23,16 +23,16 @@ the one we suggest, because the earlier ideas come up most often:
 
 | Page | What it teaches |
 |---|---|
-| [`Page 1: Add a stylesheet and see changes live`](01-add-a-stylesheet.md) | how a stylesheet gets onto your app, and how to see your changes without restarting |
-| [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md) | every way a rule can choose elements |
-| [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md) | the rules CrystalGUI gives every element, and how to change them |
-| [`Lesson 4: Use the cascade to fix CSS rules that disagree`](04-fix-conflicting-rules-with-the-cascade.md) | which rule wins when two set the same property |
-| [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) | which styles pass from an element to the elements inside it |
-| [`Lesson 6: Use states to style elements when they're hovered, pressed or disabled`](06-style-hovered-pressed-and-disabled-states.md) | how an element changes while something is happening to it |
-| [`Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle`](07-style-element-parts-with-part.md) | how to style the smaller elements an element is made from |
-| [`Lesson 8: Use scoped styles to change only one element and its contents`](08-style-one-element-and-its-contents-with-scoped-styles.md) | how to make rules change only one part of your page |
-| [`Lesson 9: Use CSS variables to reuse colours and sizes`](09-reuse-colours-and-sizes-with-variables.md) | how to keep a colour or size in one place |
-| [`Lesson 10: Make and use themes, with global variables that work in every stylesheet`](10-make-and-use-themes-with-global-variables.md) | how to change your app's colours, its window's and CrystalGUI's own elements' together |
+| [Page 1: Add a stylesheet and see changes live](01-add-a-stylesheet.md) | how a stylesheet gets onto your app, and how to see your changes without restarting |
+| [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md) | every way a rule can choose elements |
+| [Lesson 3: Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) | the rules CrystalGUI gives every element, and how to change them |
+| [Lesson 4: Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) | which rule wins when two set the same property |
+| [Lesson 5: Use inheritance to pass styles from a container to its contents](05-pass-styles-down-with-inheritance.md) | which styles pass from an element to the elements inside it |
+| [Lesson 6: Use states to style elements when they're hovered, pressed or disabled](06-style-hovered-pressed-and-disabled-states.md) | how an element changes while something is happening to it |
+| [Lesson 7: Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) | how to style the smaller elements an element is made from |
+| [Lesson 8: Use scoped styles to change only one element and its contents](08-style-one-element-and-its-contents-with-scoped-styles.md) | how to make rules change only one part of your page |
+| [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) | how to keep a colour or size in one place |
+| [Lesson 10: Make and use themes, with global variables that work in every stylesheet](10-make-and-use-themes-with-global-variables.md) | how to change your app's colours, its window's and CrystalGUI's own elements' together |
 
 This page shows what's on the board, how it's different from your quest panel, and how to get a copy.
 
@@ -49,7 +49,7 @@ This page shows what's on the board, how it's different from your quest panel, a
 
 ## The whole example
 
-The starter is in its own folder: [`starter`](../../../examples/css/core/starter/). **Copy the whole folder to a new
+The starter is in its own folder: [starter](../../../examples/css/core/starter/). **Copy the whole folder to a new
 place before you start a page**, such as `wolfquest-selectors`, so each page starts from a copy with nothing else in it.
 Its README says how to start the game, and what hasn't been tested.
 
@@ -506,7 +506,7 @@ more. These are the differences you'll notice:
 **Pressing Accept also changes the board in ways that CSS can use.** It gives the quest's panel the class `accepted`,
 and makes the button **disabled** so players can't press it again. It also changes the count, such as to *1 of 2*, and
 fills the progress bar by half. The starter's CSS doesn't
-use the class `accepted` yet. [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md) shows how to style an accepted quest.
+use the class `accepted` yet. [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md) shows how to style an accepted quest.
 
 The starter's CSS only uses what you learned in the Introduction. It doesn't use anything from these pages, so each
 page can teach its own idea from the start.
@@ -527,6 +527,6 @@ page, put those three files back to the starter's, so the page starts from the s
 
 - [Finish the quest panel, then make it yours](../introduction/9-finish-the-quest-panel.md) is where the quest panel
   that the board grows from was finished.
-- [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md) is the suggested first
+- [Lesson 2: Use selectors to choose which elements your CSS changes](02-choose-elements-with-selectors.md) is the suggested first
   idea to learn with the board.
 - [Element types](../reference/element-types.md) lists the type of every element on the board, such as `checkbox`.

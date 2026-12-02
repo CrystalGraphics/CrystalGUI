@@ -28,7 +28,7 @@ Here's the panel you'll have at the end, with a title and a prize that stand out
 ## What you need
 
 - **Your quest panel, with its dark strip and framed emerald.** If you've lost your place, start from [the last lesson's
-  `quest.css`](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css).
+  quest.css](../../../examples/css/introduction/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Some steps ask you to guess what
   will happen **before** you save. Save all your other changes straight away.
 
@@ -100,7 +100,7 @@ Sheets.** Now you know what all three words mean.
 
 When a rule loses, CrystalGUI only ignores the losing rule's value for the property they disagree about. That rule's
 other properties still work, and you'll see an example in
-[`Lesson 8: Bring the quest panel to life`](8-bring-the-quest-panel-to-life.md#1-make-the-button-react-to-the-mouse).
+[Lesson 8: Bring the quest panel to life](8-bring-the-quest-panel-to-life.md#1-make-the-button-react-to-the-mouse).
 
 These three questions settle every disagreement in this quest panel. Some stylesheets need more questions than these.
 [Use the cascade to fix CSS rules that disagree](../core/04-fix-conflicting-rules-with-the-cascade.md) explains all of
@@ -261,33 +261,33 @@ Now put everything back for the next lesson. Delete the `button` rule, and the `
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
-[`7-make-your-rules-work-together`](../../../examples/css/introduction/7-make-your-rules-work-together/).
+[7-make-your-rules-work-together](../../../examples/css/introduction/7-make-your-rules-work-together/).
 If your quest panel looks different, compare your files with these. The mod's
 [README](../../../examples/css/introduction/7-make-your-rules-work-together/README.md)
 says how to run it, and what hasn't been tested.
 
 | File | What it does | Since the last lesson |
 |---|---|---|
-| [`quest.css`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
-| [`QuestPage.java`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
-| [`WolfQuest.java`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
-| [`WolfQuestPlugin.java`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
-| [`com.crystalgui.CrystalGuiPlugin`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
-| [`mods.toml`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
-| [`pack.mcmeta`](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
+| [quest.css](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css) | is your stylesheet | **changed** |
+| [QuestPage.java](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/java/com/example/wolfquest/QuestPage.java) | makes the quest panel | the same |
+| [WolfQuest.java](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/java/com/example/wolfquest/WolfQuest.java) | sets up the app | the same |
+| [WolfQuestPlugin.java](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/java/com/example/wolfquest/WolfQuestPlugin.java) | adds the app to the launcher | the same |
+| [com.crystalgui.CrystalGuiPlugin](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin) | tells CrystalGUI to use `WolfQuestPlugin` | the same |
+| [mods.toml](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/META-INF/mods.toml) | tells Forge about the mod | the same |
+| [pack.mcmeta](../../../examples/css/introduction/7-make-your-rules-work-together/src/main/resources/pack.mcmeta) | lets Minecraft load the mod's `assets` folder | the same |
 
 The files that set up the project are the same as in the last lesson:
-[`build.gradle.kts`](../../../examples/css/introduction/7-make-your-rules-work-together/build.gradle.kts),
-[`settings.gradle.kts`](../../../examples/css/introduction/7-make-your-rules-work-together/settings.gradle.kts),
-[`gradle.properties`](../../../examples/css/introduction/7-make-your-rules-work-together/gradle.properties),
-[`gradlew`](../../../examples/css/introduction/7-make-your-rules-work-together/gradlew),
-[`gradlew.bat`](../../../examples/css/introduction/7-make-your-rules-work-together/gradlew.bat),
-[`gradle-wrapper.jar`](../../../examples/css/introduction/7-make-your-rules-work-together/gradle/wrapper/gradle-wrapper.jar),
-[`gradle-wrapper.properties`](../../../examples/css/introduction/7-make-your-rules-work-together/gradle/wrapper/gradle-wrapper.properties),
-[`.gitignore`](../../../examples/css/introduction/7-make-your-rules-work-together/.gitignore).
+[build.gradle.kts](../../../examples/css/introduction/7-make-your-rules-work-together/build.gradle.kts),
+[settings.gradle.kts](../../../examples/css/introduction/7-make-your-rules-work-together/settings.gradle.kts),
+[gradle.properties](../../../examples/css/introduction/7-make-your-rules-work-together/gradle.properties),
+[gradlew](../../../examples/css/introduction/7-make-your-rules-work-together/gradlew),
+[gradlew.bat](../../../examples/css/introduction/7-make-your-rules-work-together/gradlew.bat),
+[gradle-wrapper.jar](../../../examples/css/introduction/7-make-your-rules-work-together/gradle/wrapper/gradle-wrapper.jar),
+[gradle-wrapper.properties](../../../examples/css/introduction/7-make-your-rules-work-together/gradle/wrapper/gradle-wrapper.properties),
+[.gitignore](../../../examples/css/introduction/7-make-your-rules-work-together/.gitignore).
 
 The *Try it yourself* answer is in its own
-[`quest.css`](../../../examples/css/introduction/try-it-yourself/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css),
+[quest.css](../../../examples/css/introduction/try-it-yourself/7-make-your-rules-work-together/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
 ---
@@ -302,5 +302,5 @@ outside the mod.
 
 ## Next
 
-Your panel looks great, but it never changes. In [`Lesson 8: Bring the quest panel to life`](8-bring-the-quest-panel-to-life.md),
+Your panel looks great, but it never changes. In [Lesson 8: Bring the quest panel to life](8-bring-the-quest-panel-to-life.md),
 you'll make it react when players point at it, press its button or use the keyboard.

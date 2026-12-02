@@ -62,7 +62,7 @@ CrystalGUI, and the cascade is its way. A *cascade* is a waterfall that drops fr
 picture a disagreement falling from one question to the next, until a question has a winner. These are the three
 questions you know from the Introduction:
 
-1. **Is only one of the rules yours?** If so, yours wins. In [`Lesson 3: Use your own rules to change CrystalGUI's built-in styles`](03-change-the-built-in-styles.md), the starter's gold `.accept` rule beats the built-in rule for disabled
+1. **Is only one of the rules yours?** If so, yours wins. In [Lesson 3: Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md), the starter's gold `.accept` rule beats the built-in rule for disabled
    buttons, even though the built-in selector is more specific.
 2. **Which selector is more specific?** `.panel text` is more specific than `.title`, so the titles will be cream.
 3. **Which rule comes last?** If the selectors are equally specific, the rule lower down in the file wins.
@@ -329,7 +329,7 @@ rule in the last stylesheet wins, and here that's `quest.css`:
 | `.panel { gap: 20px; }`, with 10 points | `.panel { gap: 10px; }`, with 10 points | the one in `quest.css`. The points are the same, and it's in the last stylesheet |
 | `.panel.accepted { gap: 20px; }`, with 20 points | `.panel { gap: 10px; }`, with 10 points | on an accepted quest's panel, the one in `shared.css`, because it has more points. The other panel only has the one in `quest.css` |
 
-[`Page 1: Add a stylesheet and see changes live`](01-add-a-stylesheet.md#use-more-than-one-stylesheet) shows how to add more than
+[Page 1: Add a stylesheet and see changes live](01-add-a-stylesheet.md#use-more-than-one-stylesheet) shows how to add more than
 one.
 
 If you can count the points and check the order, you can work out which of your own rules will win.
@@ -490,7 +490,7 @@ on the same element. **It asks these questions in order, and stops at the first 
 | | Question | What wins |
 |---|---|---|
 | **1** | Where does the style come from? | the one that's highest in the next table |
-| **2** | Does one rule reach the element from another tree, with [`::part()`](07-style-element-parts-with-part.md), or with [`::slotted()` or `:host`](08-style-one-element-and-its-contents-with-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
+| **2** | Does one rule reach the element from another tree, with [::part()](07-style-element-parts-with-part.md), or with [::slotted() or :host](08-style-one-element-and-its-contents-with-scoped-styles.md)? | the rule from further out, such as an app's `::part()` rule. If both use `!important`, the one from further in wins instead |
 | **3** | How many points does its selector have? | the one with the most |
 | **4** | Are the rules in [scoped styles](08-style-one-element-and-its-contents-with-scoped-styles.md), which only change part of an app? | the rule whose scope starts closest to the element. A rule in a scope beats one that isn't in a scope |
 | **5** | Are the rules in different stylesheets? | the one in the last stylesheet |
@@ -519,7 +519,7 @@ For the first question, a style can come from any of these places. **Each one be
 elements sets a style as important in its own Java, an app's `::part()` rule can't beat it, even with `!important`.
 
 **These styles are all set on the element itself.** If none of them sets a property, the element might **inherit** its
-value from its container instead. [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) is all about that.
+value from its container instead. [Lesson 5: Use inheritance to pass styles from a container to its contents](05-pass-styles-down-with-inheritance.md) is all about that.
 
 ---
 
@@ -1041,5 +1041,5 @@ com.example.wolfquest.WolfQuestPlugin
 ## Next
 
 The cascade chooses between styles that are set on the **same element**. But look at the word *Accept*. It's dark brown,
-and no rule chooses the word itself. Next, [`Lesson 5: Use inheritance to pass styles from a container to its contents`](05-pass-styles-down-with-inheritance.md) shows where its colour comes from, and how one rule can style a whole
+and no rule chooses the word itself. Next, [Lesson 5: Use inheritance to pass styles from a container to its contents](05-pass-styles-down-with-inheritance.md) shows where its colour comes from, and how one rule can style a whole
 group of elements. Like every core page, it starts fresh from the starter quest board.

@@ -187,7 +187,7 @@ This filter has two functions, and each one changes the backdrop:
 
 <img src="../img/frosted-glass/blur.webp" alt="Three windows. With blur(4px), the edges of the rotunda's columns are clear. With blur(8px), they're soft. With blur(16px), it's hard to tell the columns apart" width="756">
 
-The [`backdrop-filter`](../reference/filters-and-effects.md#backdrop-filter) entry explains every function you can use,
+The [backdrop-filter](../reference/filters-and-effects.md#backdrop-filter) entry explains every function you can use,
 and when their order matters.
 
 ### The background is see-through
