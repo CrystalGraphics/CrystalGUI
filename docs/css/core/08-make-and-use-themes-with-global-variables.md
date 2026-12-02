@@ -567,8 +567,9 @@ to write each line once.
 
 Turn the switch on, and look at *Find the lost wolf*. Its border, title and reward are sky blue, and they're now almost
 the same colour as the rest of the board's light blue. **It's hard to see which quest is new.** It should be a different
-colour in each theme, but none of CrystalGUI's variables are for new quests. **So add one of your own.** In
-`wolf-den.css`, add this line to the end of the `theme` block:
+colour in each theme, but none of CrystalGUI's variables are for new quests. CSS has `light-dark()`, which chooses
+between two colours by itself, but only by whether a theme is light or dark, and both of yours are `@kind dark`. **So
+add a variable of your own.** In `wolf-den.css`, add this line to the end of the `theme` block:
 
 ```css
     --den-new-quest: skyblue;
@@ -601,6 +602,22 @@ controls easier to see. If a player chooses one, every app uses it, even yours. 
 is spelled the same way in all three files.
 
 Your themes can now change colours that CrystalGUI knows nothing about.
+
+**When light or dark is all that matters, use `light-dark()` instead.** If your app had no theme of its own, it would
+use the player's, which can be light. Then *Find the lost wolf*'s sky blue border would be hard to see on *Crystal
+Light*'s light grey panels. Write two colours in the brackets: the first for an element in a light theme, and the second
+for an element in any other theme, including a high-contrast one. For that app, you could write:
+
+```css
+.panel.new {
+    --quest-highlight: light-dark(steelblue, skyblue);
+}
+```
+
+In *Crystal Light*, the new quest's border, title and reward would be steel blue, which is darker. In *Crystal Dark*
+they'd still be sky blue. Like `var(...)`, it changes by itself when the theme does, and either colour can be a
+`var(...)`. Keep your own variable in `quests.css`, though. Both of your themes are dark, so `light-dark()` would make
+*Find the lost wolf* sky blue in *Winter den* too.
 
 ---
 
@@ -837,22 +854,9 @@ String accent = panel.variable("--accent");            // any variable's value h
 ```
 
 These methods are only up to date once the page has been styled. If you use them in the element's constructor, or
-straight after `setTheme(...)`, they can give you the wrong answers. **For colours, use `var(...)` in your CSS
-instead,** because it updates by itself when the theme changes.
-
-**For a colour of your own that has to suit light and dark themes, use `light-dark()`.** If your app had no theme of its
-own, it would use the player's, which can be light. Then *Find the lost wolf*'s sky blue border is hard to see on
-*Crystal Light*'s light grey panels. Write two colours in the brackets: the first for an element in a light theme, and
-the second for an element in any other theme. It decides the same way as `isLight()`:
-
-```css
-.panel.new {
-    --quest-highlight: light-dark(steelblue, skyblue);
-}
-```
-
-In *Crystal Light*, the border is steel blue, which is darker. In *Crystal Dark* it's still sky blue. Like `var(...)`,
-it changes by itself when the theme does, and either colour can be a `var(...)`.
+straight after `setTheme(...)`, they can give you the wrong answers. **For colours, use `var(...)` or
+[`light-dark()`](#8-add-a-variable-of-your-own) in your CSS instead,** because they update by themselves when the theme
+changes. `light-dark()` decides the same way as `isLight()`.
 
 ---
 
@@ -890,7 +894,7 @@ CrystalGUI reads the next `@` line as part of the first one's value:
 |---|---|---|
 | `@theme   Wolf den` | any name | says that this file is a theme, and names it. If two themes have the same name, lists of themes show their ids too |
 | `@id      mymod:wolf-den` | your mod's id, a colon and a name. Use lowercase letters, numbers, `_`, `.` and `-`. After the colon, you can use `/` too | its unique name. A second theme with the same id replaces the first one |
-| `@kind    dark` | `dark`, `light` or `high-contrast` | icons use it to choose their light or dark version. If the player chooses a `high-contrast` theme, it's used everywhere |
+| `@kind    dark` | `dark`, `light` or `high-contrast` | icons use it to choose their light or dark version, and `light-dark()` uses it to choose a colour. If the player chooses a `high-contrast` theme, it's used everywhere |
 | `@extends crystalgui:crystal-dark` | the id of another theme. `crystalgui:crystal-dark` and `crystalgui:crystal-light` are CrystalGUI's own | starts from that theme's variables and rules |
 | `@editor-scheme crystalgui:islands-dark` | the id of a colour scheme for code | if you give an app or an element this theme, its code editors use these colours |
 | `@author  Luna` | any name | says who made it |
