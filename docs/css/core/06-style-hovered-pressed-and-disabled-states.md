@@ -62,7 +62,7 @@ button while it has the state `:hover`. An element has that state **while the mo
 
 Here's an **Accept** button up close, first with the mouse away from it, then with the mouse over it:
 
-<!-- picture: hover -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/hover.webp" alt="An Accept button up close, twice. With the mouse away it's gold, and with the mouse over it it's a lighter gold" width="594">
 
 Remember the line about the porch light on the decorator's list?
 
@@ -215,7 +215,7 @@ Let's see the other order. Leave the window open, so the quest stays accepted. M
 **above** `.panel:hover`, and save. Now *Feed the wolves* turns lighter brown while you point at it, so it doesn't look
 accepted any more:
 
-<!-- picture: step-2-order -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-2-order.webp" alt="The accepted Feed the wolves panel with the mouse over it, with .panel.accepted above .panel:hover. The panel is lighter brown, not olive green" width="591">
 
 **Move `.panel.accepted` back below `.panel:hover`, and save again.**
 
@@ -311,7 +311,7 @@ disappears, and what you type is gold. Both quests stay, because both titles hav
 letter, the hint comes back. While you're using the search box, it also has the built-in blue line inside its edges.
 You'll change that in step 9. Here's the search box up close, first empty, then with `the` typed in it:
 
-<!-- picture: step-4 -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-4.webp" alt="The row with the search box, twice. Empty, it shows the hint Search quests in a greyish cream. With the typed in it, the word is gold, and a blue line is inside the box's edges" width="880">
 
 **If you don't:** if the hint is dark gold, check the spelling of `:blank`, and make sure there's no space before it.
 
@@ -365,7 +365,7 @@ yet, because the built-in blue line inside the search box's edges covers it. In 
 the edges, and then you'll see the red border. Delete the 7, and the text turns gold again. Here's the search box up
 close at `the 7`:
 
-<!-- picture: step-5 -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-5.webp" alt="The row with the search box after typing the 7. The text is red, and the blue line inside the box's edges covers its border" width="880">
 
 **If you don't:** if nothing turns red, check the line with `setPattern` in `QuestPage.java`, then restart the game.
 
@@ -392,7 +392,7 @@ move the mouse away from it.
 **You should see:** *Hide accepted quests* is cream while the checkbox isn't ticked, and light green while it is. Here's
 the checkbox up close, first not ticked, then ticked:
 
-<!-- picture: step-6 -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-6.webp" alt="The row with the checkbox, twice. Not ticked, Hide accepted quests is cream. Ticked, it's light green" width="880">
 
 **If you don't:** check the spelling of `:checked`. If it's wrong, the game's log has a message with
 `Dropping the rule for` in it.
@@ -441,7 +441,7 @@ few times without moving the mouse away.
 you click. When you move the mouse away, they're cream or light green. Here are all four, up close: not ticked, not
 ticked with the mouse over it, ticked, and ticked with the mouse over it:
 
-<!-- picture: step-7 -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-7.webp" alt="The row with the checkbox four times. Not ticked, its words are cream, and pale gold with the mouse over it. Ticked, they're light green, and very pale green with the mouse over it" width="880">
 
 **If you don't:** if the words turn pale gold while the checkbox is ticked, check that there's no space in
 `checkbox:checked:hover`.
@@ -571,7 +571,7 @@ the 7.
 turns red. When you delete the 7, it turns gold again. When you click an empty part of the board, the border turns
 brown, and the outline disappears. Here's the search box up close, first just after you click it, then at `the 7`:
 
-<!-- picture: step-10 -->
+<img src="../img/core/06-style-hovered-pressed-and-disabled-states/step-10.webp" alt="The row with the search box, twice. Just after it's clicked, its border is gold, with a cream outline outside it. With the 7 typed, its border is red" width="880">
 
 **If you don't:** if the border stays gold when you type the 7, check that `textfield:focus` is above
 `textfield:invalid`.

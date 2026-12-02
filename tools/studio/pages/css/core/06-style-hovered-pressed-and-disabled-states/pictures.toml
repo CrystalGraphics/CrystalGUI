@@ -32,6 +32,15 @@ name = "finished"
 step = 11
 do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .details"]]
 
+# ── What a state is: an Accept button, not pointed at and pointed at ───────────────────────────────────────────────
+
+[[picture]]
+name = "hover"
+step = 1
+crop = ".panel .accept"
+around = 12
+panel = [{ label = "the mouse away", do = [["away"]] }, { label = "the mouse over it", do = [["point", ".panel .accept"]] }]
+
 # ── React to the mouse ───────────────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
@@ -44,6 +53,16 @@ name = "step-2"
 step = 2
 do = [["click", ".panel .accept"], ["point", ".panel .details"]]
 
+# The same with .panel.accepted above .panel:hover: lighter brown while pointed at
+
+[[picture]]
+name = "step-2-order"
+step = 2
+crop = ".panel"
+around = 12
+do = [["click", ".panel .accept"], ["point", ".panel .details"]]
+change = [[".panel:hover {\n    background: #3a2c1f;\n}\n\n.panel.accepted {\n    background: darkolivegreen;\n}\n", ".panel.accepted {\n    background: darkolivegreen;\n}\n\n.panel:hover {\n    background: #3a2c1f;\n}\n"]]
+
 [[picture]]
 name = "step-3"
 step = 3
@@ -51,20 +70,41 @@ do = [["point", "#quests > .panel:last-child .details"]]
 
 # ── React to what players type and tick ──────────────────────────────────────────────────────────────────────────────
 
+# Close-ups of the row with the search box and the checkbox, so the change sits where readers know it
+
 [[picture]]
 name = "step-4"
 step = 4
-do = [["click", ".search"], ["type", "the"], ["away"]]
+crop = ".options"
+around = 12
+panel = [{ label = "empty", do = [["away"]] }, { label = "the typed", do = [["click", ".search"], ["type", "the"], ["away"]] }]
 
 [[picture]]
 name = "step-5"
 step = 5
+crop = ".options"
+around = 12
 do = [["click", ".search"], ["type", "the 7"], ["away"]]
 
 [[picture]]
 name = "step-6"
 step = 6
-do = [["click", "checkbox"], ["away"]]
+crop = ".options"
+around = 12
+panel = [{ label = "not ticked", do = [["away"]] }, { label = "ticked", do = [["click", "checkbox"], ["away"]] }]
+
+[[picture]]
+name = "step-7"
+step = 7
+columns = 2
+crop = ".options"
+around = 12
+panel = [
+    { label = "not ticked", do = [["away"]] },
+    { label = "not ticked, pointed at", do = [["point", "checkbox"]] },
+    { label = "ticked", do = [["click", "checkbox"], ["away"]] },
+    { label = "ticked, pointed at", do = [["click", "checkbox"], ["point", "checkbox"]] },
+]
 
 [[picture]]
 name = "step-8"
@@ -78,6 +118,16 @@ name = "step-9"
 step = 9
 do = [["click", "window", 400, 470], ["key", "tab"], ["key", "tab"]]
 cursor = false
+
+[[picture]]
+name = "step-10"
+step = 10
+crop = ".options"
+around = 12
+panel = [
+    { label = "just clicked", do = [["click", ".search"], ["away"]] },
+    { label = "the 7 typed", do = [["click", ".search"], ["type", "the 7"], ["away"]] },
+]
 
 [[picture]]
 name = "step-11"
