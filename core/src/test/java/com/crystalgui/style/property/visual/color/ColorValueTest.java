@@ -12,6 +12,18 @@ import static org.junit.Assert.assertNull;
  */
 public class ColorValueTest {
 
+    /** CrystalGraphics' CgColor reads every CSS colour function, so a stylesheet can use them all. */
+    @Test
+    public void hslOklabAndOklchParse() {
+        assertEquals(0xFFFF0000, ColorValue.parseCssColor("hsl(0 100% 50%)").intValue());
+        assertEquals(0x80FF0000, ColorValue.parseCssColor("hsla(0, 100%, 50%, 0.5)").intValue());
+        assertEquals(0xFFFFFFFF, ColorValue.parseCssColor("oklab(1 0 0)").intValue());
+        assertEquals(0xFF000000, ColorValue.parseCssColor("oklch(0% 0 0)").intValue());
+        assertEquals("a vivid oklch() is clamped into sRGB, not refused", 0xFF, ColorValue.parseCssColor("oklch(70% 0.4 30)") >>> 24);
+        assertNull(ColorValue.parseCssColor("hsl(0 100%)"));
+        assertNull(ColorValue.parseCssColor("oklch(nope)"));
+    }
+
     @Test
     public void everyNamedColourParsesCaseInsensitively() {
         assertEquals(0xFFFFD700, ColorValue.parseColor("gold").intValue());

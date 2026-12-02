@@ -11280,10 +11280,6 @@ com/crystalgui/style/property/visual/color/ColorValue
   method public,static isColor (Ljava/lang/String;)Z
   method public,static parseColor (Ljava/lang/String;)Ljava/lang/Integer;
   method public,static parseCssColor (Ljava/lang/String;)Ljava/lang/Integer;
-com/crystalgui/style/property/visual/color/NamedColors
-  access public,final
-  extends java/lang/Object
-  method public,static argb (Ljava/lang/String;)Ljava/lang/Integer;
 com/crystalgui/style/property/visual/color/StyleColor
   access public,final,record
   extends java/lang/Record
