@@ -2,7 +2,10 @@ package com.crystalgui.gauntlet.studio;
 
 import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.template.UiTemplates;
+import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
+
+import java.util.ArrayList;
 
 /**
  * The application a picture with no application of its own is taken in: its page is the UI document the shot sends, and
@@ -12,10 +15,13 @@ import com.crystalgui.ui.dom.UIElement;
  * StudioStage.document(json);      // before it opens: each launch shows the newest
  * StudioStage.KIND.open().show();
  * }</pre>
+ *
+ * <p>An element with the class {@value #SHADOW} keeps its children in its shadow tree, not its light tree: a document
+ * can't say that itself.</p>
  */
 final class StudioStage {
 
-    static final String ID = "crystalgui:studio-stage", SHEET = "studio:stage";
+    static final String ID = "crystalgui:studio-stage", SHEET = "studio:stage", SHADOW = "studio-shadow";
 
     private static volatile String document = "";
     /** The document the page on screen was made from. */
@@ -46,8 +52,17 @@ final class StudioStage {
     private static final class Page extends UIElement {
         Page() {
             String made = document;
-            append(UiTemplates.parse(made, "the studio's stage").inflate());
+            UIElement root = UiTemplates.parse(made, "the studio's stage").inflate();
+            shadow(root);
+            append(root);
             shown = made;
+        }
+
+        private static void shadow(UIElement element) {
+            for (UIElement child : new ArrayList<>(element.children())) shadow(child);
+            if (!element.hasClass(SHADOW)) return;
+            ShadowRoot root = element.attachShadow();
+            for (UIElement child : new ArrayList<>(element.children())) root.append(child);
         }
     }
 }
