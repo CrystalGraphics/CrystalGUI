@@ -173,7 +173,7 @@ options. Your board only has buttons, so let's look at what each rule does to th
 | `button` | all the time | the button's smallest height, padding, colours and round corners. `justify-content` and `align-items` put the word in the middle, and `text-shadow: none` means it has no shadow |
 | `button:hover` | while the mouse is over the button | a different background |
 | `button:active` | while a player presses the button | a different background |
-| `button:disabled` | while the button is **disabled**, which means players can't use it | different colours for the background and the word |
+| `button:disabled` | while the button is **disabled**, which means players can't use it | a dimmer colour for the word. It sets the background too, but in CrystalGUI's own themes, that's the same colour as an ordinary button's |
 
 In the file, there's another rule between the first two. It's for words that don't fit on a button, so you don't need it
 here.

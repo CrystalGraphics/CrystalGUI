@@ -442,8 +442,9 @@ them:
 
 - **A heading**, *Wolf quests*, at the top.
 - **A row of options** under the heading:
-  - **a text box** with the hint *Search quests*. As you type, the board shows only the quests whose titles have your
-    words in them;
+  - **a text box** with the hint *Search quests*. As you type, the board shows only the quests whose titles have
+    exactly what you've typed in them. *lost wolf* finds *Find the lost wolf*, but *wolf lost* doesn't, because the
+    words aren't in that order in the title;
   - **a checkbox**, *Hide accepted quests*. Tick it, and the quests you've accepted disappear.
 - **Two quest panels**, *Feed the wolves* and *Find the lost wolf*. Each one is your panel from the Introduction: a
   title, its details, then a row with the emeralds you get, the word *Reward* and an **Accept** button.
@@ -455,7 +456,7 @@ The search and the checkbox work in Java, so your CSS doesn't have to do anythin
 quest, the other panel grows to fill the row.
 
 Here's how the board's Java puts its elements inside each other. Each name in the tree is the element's class or id,
-which is how your CSS finds it:
+which is how your CSS finds it. The checkbox has neither, so it has its type, `checkbox`, which CSS can use too:
 
 ```text
 .board                      the whole page
@@ -490,8 +491,9 @@ type and class or id, then what it is. `.progress` has no number, because it has
 
 ### What's changed since the Introduction
 
-Most of the board is new, but your panel's names are all still there, so the rules you wrote still work. These are
-the differences you'll notice:
+Most of the board is new, but your panel's classes are all still there, so most of the rules you wrote still work.
+The button is different: it has a class instead of an id, so your rules that start with `#accept` don't choose it any
+more. These are the differences you'll notice:
 
 | In the Introduction | On the board | Why |
 |---|---|---|

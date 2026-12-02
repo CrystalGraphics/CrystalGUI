@@ -454,8 +454,9 @@ then close the board's window and open it again to start over. Accept a quest, a
 **You should see:** the gold part grows slowly from nothing to half of the bar. When you accept the other quest, it grows
 to fill the bar.
 
-**If you don't:** if the gold part still grows quickly, check the `s` after `2`. The log won't mention a mistake in a
-`transition`.
+**If you don't:** if the gold part jumps straight to its new width, check the `s` after `2`. Without it, CrystalGUI
+can't read the whole `transition` line, so it doesn't use it. The game's log has a message that starts with
+`Failed to parse style value 'width 2 ease-out'`.
 
 Which style sets the width while the bar is growing? It's between your rule's `0%` and Java's `50%`, so it can't be
 either of those. **The transition sets it.** While a transition is running, its value beats every other style, even one

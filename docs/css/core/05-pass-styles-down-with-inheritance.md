@@ -109,7 +109,7 @@ you need to look something up.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. This lesson only changes CSS.
   Save after each change, unless a step tells you to wait.
 
-**Keep the board's window open from step 1 to step 4.** You'll accept *Feed the wolves* in step 1, and the next steps
+**Keep the board's window open from step 1 to step 6.** You'll accept *Feed the wolves* in step 1, and the next steps
 need it to stay accepted. Closing the window starts the board again.
 
 ---
