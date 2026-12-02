@@ -200,9 +200,9 @@ rule comes last. **While you point at a bottom row, will its frame be green or l
 guess, then save and point at one.
 
 **You should see:** both frames turn green. While you point at a bottom row, its frame is light gold again, and the
-emeralds' background gets lighter:
+emeralds' background gets lighter. Here's one bottom row up close, first as it is, then while you point at it:
 
-<img src="../img/core/04-fix-conflicting-rules-with-the-cascade/step-3.webp" alt="The board after step 3. The emeralds' frame in Find the lost wolf is green. The mouse is over the bottom row of Feed the wolves, so its frame is light gold and its emeralds' background is lighter" width="636">
+<!-- picture: step-3 -->
 
 **If you don't:** if the frames don't turn green, check the space between `.bottom` and `.item`.
 
@@ -263,6 +263,11 @@ is still green**. The two rules only disagree about the border's colour, because
 background. The other rule that does is `.panel`, and `.panel.accepted` has more points. Remember, CrystalGUI chooses
 separately for each property.
 
+Here's the accepted panel up close while you point at it. On the left, `.panel.accepted` comes last. On the right, it
+comes first:
+
+<!-- picture: step-4-order -->
+
 **Put the `.panel.accepted` rule back below `.panel:hover`, and save again.** The border is yellow-green again.
 
 **Closing the window starts the board again.** The next time you open it, neither quest has been accepted.
@@ -293,7 +298,12 @@ the same as before. Here's that panel up close:
 accepted, press **Accept** on one.
 
 **What do you think will happen if you put `border-left-width` above `border`?** Move it, then save. All four sides are
-`2px` again, because `border` now comes last. Put `border-left-width` back below `border`, and save again.
+`2px` again, because `border` now comes last. Here's the panel's left side both ways, with `border-left-width` below
+`border` on the left, and above it on the right:
+
+<!-- picture: step-5-order -->
+
+Put `border-left-width` back below `border`, and save again.
 
 `border` is a **shorthand**, which is one property that sets several others. **Put a shorthand first, then put the
 exceptions below it.** [Shorthands: set several properties at once](../reference/shorthands.md) lists what each one
@@ -418,7 +428,9 @@ In the `.progress` rule, change `width: 0%;` to `width: 100% !important;`:
 lines. It's like adding ***"whatever happens"*** to a line on your list. Java says the width is `50%`. **How much of the
 bar will be gold?** Make your guess, then save.
 
-**You should see:** the whole bar fills with gold, even though you've only accepted one quest.
+**You should see:** the whole bar fills with gold, even though you've only accepted one quest:
+
+<!-- picture: step-7 -->
 
 **If you don't:** check the exclamation mark, and make sure `!important` is before the semicolon.
 
@@ -452,7 +464,10 @@ It says ***"When the width changes, change it gradually. Take two seconds, and s
 then close the board's window and open it again to start over. Accept a quest, and watch the bar.
 
 **You should see:** the gold part grows slowly from nothing to half of the bar. When you accept the other quest, it grows
-to fill the bar.
+to fill the bar. Here's the status strip after you accept the first quest: straight away, after one second, and after
+two seconds:
+
+<!-- picture: step-8 -->
 
 **If you don't:** if the gold part jumps straight to its new width, check the `s` after `2`. Without it, CrystalGUI
 can't read the whole `transition` line, so it doesn't use it. The game's log has a message that starts with
