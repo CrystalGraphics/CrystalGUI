@@ -7,21 +7,27 @@ kind: lesson
 
 # Use your own rules to change CrystalGUI's built-in styles
 
-Look at the two **Accept** buttons on your quest board. They're grey, with round corners, and their colour changes when
-you point at them. But `quests.css` doesn't have a single rule for buttons. **So who decided how they look?**
+<!-- remake: python tools/studio/studio.py take css/core/03-change-the-built-in-styles -->
 
-CrystalGUI did. It comes with **default CSS rules**, called **built-in styles**. They decide how elements look unless
-your own rules change them.
+On the [starter quest board](00-get-the-starter-quest-board.md), press **Accept** on *Feed the wolves*. The quest is
+accepted, and its button is **disabled**, so pressing it again does nothing. But the button still looks exactly like
+the one you can press: it's gold, and it gets lighter when you point at it. Players can't tell that they've already
+accepted that quest.
 
-The rest of your board is brown and gold, so its grey buttons look out of place. In this lesson, you'll find the rules
-that make them grey, then write your own rules to make them gold. When a player accepts a quest, its button will turn
-dark brown, and players won't be able to press it again.
+CrystalGUI has rules that make a disabled button look different. They're part of its **default CSS rules**, called
+**built-in styles**, which decide how elements look unless your own rules change them. **So why don't you see them?**
+
+In this lesson, you'll find the built-in rules for buttons, and see which of them your own rules replace. Then you'll
+find out why your rule wins, and give an accepted quest's button colours that show it can't be pressed. Here's the board
+at the end of the lesson, after a player has accepted *Feed the wolves*:
+
+<img src="../img/core/03-change-the-built-in-styles/finished.webp" alt="The starter quest board at the end of the lesson, after Feed the wolves has been accepted. Its Accept button is dark brown with a light brown word. The Accept button in Find the lost wolf is still gold, the count says 1 of 2 and the progress bar is half full" width="636">
 
 **Get ready to:**
 
 - find the built-in rules for any element
-- change the built-in styles you don't like, and keep the rest
-- choose how your buttons look when players point at them, press them or can't use them
+- see which built-in styles your rules replace, and which they keep
+- choose how a button looks when players can't use it
 
 First, let's look at what built-in styles are. Then you'll use your own rules to change them.
 
@@ -29,7 +35,7 @@ First, let's look at what built-in styles are. Then you'll use your own rules to
 
 ## What built-in styles are
 
-Here's how your `QuestBoard.java` makes each **Accept** button:
+Here's how the starter's `QuestPage.java` makes each **Accept** button:
 
 ```java
 Button accept = new Button("Accept");
@@ -98,8 +104,8 @@ called `ua`, which is short for *user agent*. In these pages, we always call the
 This lesson's steps are in two sections. Each section ends with something that works, so you can stop there and come
 back later:
 
-1. [Find and change a built-in style](#find-and-change-a-built-in-style)
-2. [Choose your own colours](#choose-your-own-colours)
+1. [Find a built-in style, and see what your rules keep](#find-a-built-in-style-and-see-what-your-rules-keep)
+2. [Make an accepted quest's button look disabled](#make-an-accepted-quests-button-look-disabled)
 
 After the steps, you'll learn [how to turn a built-in style off](#turn-off-a-built-in-style), then see the built-in
 styles that [every element](#every-element) and [some classes](#classes-that-already-have-styles) have. At the end,
@@ -110,25 +116,23 @@ you need to look something up.
 
 ## What you need
 
-- **The finished quest board from [the last lesson](02-choose-elements-with-selectors.md),** open in the game. If yours
-  is different, copy [its finished files](02-choose-elements-with-selectors.md#the-finished-files), then restart the
-  game.
-- **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. Save it after each change, unless a
-  step tells you to wait.
-- **The basics of states and outlines.** [Bring the quest panel to
-  life](../introduction/8-bring-the-quest-panel-to-life.md) introduces both.
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use states, such as `:hover`,
+  and [Bring the quest panel to life](../introduction/8-bring-the-quest-panel-to-life.md) introduces them.
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Save it after each change, unless
+  a step tells you to wait. The window changes without restarting the game.
 
 ---
 
-## Find and change a built-in style
+## Find a built-in style, and see what your rules keep
 
-Let's find the rules behind your grey buttons. Then you'll change one part of how the buttons look, without changing the
-rest.
+Let's find the rules that CrystalGUI gives every button, and see them on your board. Then you'll see which of them your
+own rules replace.
 
 ### 1. Find the rules for your buttons
 
-Before you change the buttons, it helps to know what the built-in styles already do to them. They're ordinary CSS, so
-you can read them yourself. Most of the rules for buttons are in
+Before you change how a disabled button looks, it helps to know what the built-in styles already do to buttons. They're
+ordinary CSS, so you can read them yourself. Most of the rules for buttons are in
 [`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css). Open it, and search for
 `button`. **You don't need to copy or change anything in this file.** Near the top, you'll find these four rules:
 
@@ -174,96 +178,111 @@ options. Your board only has buttons, so let's look at what each rule does to th
 In the file, there's another rule between the first two. It's for words that don't fit on a button, so you don't need it
 here.
 
-Now see these rules at work. On your board, point at one of the **Accept** buttons. Don't press the button yet, because
-that would accept its quest.
+Your **Accept** buttons are gold, because the starter's own rules for `.accept` say so. To see the built-in rules on
+their own, take those away for a moment. In `quest.css`, find the four rules whose selectors start with `.accept`:
+`.accept`, `.accept:hover`, `.accept:active` and `.accept:focus-visible`. **Cut** them, with **Ctrl+X** (**⌘+X** on a
+Mac), so you can paste them back afterwards. Save the file, then point at one of the **Accept** buttons. Don't press
+it, because that would accept its quest.
 
-**You should see:** the button's grey changes a little while you point at it. In *Crystal Dark*, which CrystalGUI uses
-unless the player chooses another theme, it gets slightly lighter. In *Crystal Light*, it gets slightly darker. When you
-move the mouse away, it changes back.
+**You should see:** both **Accept** buttons are grey, with round corners, and only as big as their word and a
+little padding. While you point at one, its grey changes a little. In *Crystal Dark*, which CrystalGUI uses unless the
+player chooses another theme, it gets slightly lighter. In *Crystal Light*, it gets slightly darker:
 
-**If you don't:** if the button is gold, or its colour doesn't change, look in `quests.css` for a rule whose selector
-ends in `button`. You might still have one from the last lesson's *Try it yourself*. Delete it, then save.
+<img src="../img/core/03-change-the-built-in-styles/step-1.webp" alt="The starter quest board with only the built-in styles for its buttons. Both Accept buttons are grey, with round corners, and only as big as their word and a little padding. The mouse is over the one in Feed the wolves" width="636">
+
+**If you don't:** if a button is still gold, check that you cut all four rules, then save again.
+
+That's how every button looks with only the built-in styles. Now paste the four rules back where they were, with
+**Ctrl+V** (**⌘+V** on a Mac), and save. The buttons are gold again.
 
 You can find the rules for any other element in the same way. [Read the built-in rules](#read-the-built-in-rules) says
 which file to open, and you then search for the element's type. **An element can have rules in more than one file.** For
 example, `config-kit.css` also has a rule for `button`. It sets `cursor`, which changes the mouse pointer while it's
 over a button.
 
-### 2. Change the padding and keep the rest
+### 2. See which built-in styles your rule keeps
 
-You've seen most of what the built-in styles do to your buttons. Some of it is useful, such as putting the word in the
-middle, so you don't want to write it all again. But there's only `4px` on each side of the word, which looks cramped.
-Let's change only that.
-
-Add this rule at the end of `quests.css`:
+Your buttons now have the starter's `.accept` rule **and** the built-in `button` rule. Here's the starter's rule:
 
 ```css
-button {
-    padding-left: 16px;
-    padding-right: 16px;
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
 }
 ```
 
-This says ***"Find every button, and put 16 pixels of padding on its left and right."*** You now have a rule for
-`button`, and so do the built-in styles. They disagree about the padding on the left and right, and **your rule wins**.
+Some properties are in both rules, such as `background`, `color` and `border-radius`. For those, the starter's rule
+wins, so the buttons are gold. Others are only in the built-in rule. `.accept` doesn't say where the word goes, but the
+word is in the middle of each button. That's the built-in `justify-content` and `align-items` at work.
 
-**You should see:** both **Accept** buttons get wider, with more space on each side of the word. They still have the
-same height, grey background and round corners. They also still change colour when you point at them.
+**Your rule only replaces the properties you write in it.** The built-in rule still sets all the others.
 
-**If you don't:** check that the selector is `button`, with no dot. Make sure both values have `px`.
+It works the other way too. In the `.accept` rule, delete the line `color: #2b1d0c;`, then save.
 
-Why didn't anything else change? **Your rule only replaces the properties you write in it.** The built-in rule still
-sets all the others, such as `border-radius` and the padding above and below the word.
+**You should see:** the word *Accept* changes colour on both buttons. In *Crystal Dark*, it's almost white, so it's hard
+to read on the gold. In *Crystal Light*, it's almost black. Your rule doesn't set `color` any more, so **the built-in
+value comes back**:
 
-It works the other way too. Delete the `padding-left` line and save, and the word moves closer to the button's left
-edge. Your rule doesn't set that property any more, so **the built-in value comes back**. Put the line back and save
-again.
+<img src="../img/core/03-change-the-built-in-styles/step-2.webp" alt="The starter quest board with the color line deleted from the .accept rule. Both Accept buttons are still gold, but the word Accept is almost white" width="636">
+
+**If you don't:** if the word is still dark brown, check that you deleted the line from the `.accept` rule, not from
+`.accept:hover` or another rule, and that you saved.
+
+Put the line back, and save again. **When you change an element's background, choose its text colour too.** The
+built-in colour for the word comes from the player's theme, so it might be hard to read on your background.
 
 You can now change one built-in style without losing the others.
 
 ---
 
-## Choose your own colours
+## Make an accepted quest's button look disabled
 
-The buttons are a better size, but they're still grey. This time, changing one property will affect more than you might
-expect.
+Now let's come back to the button from the start of this lesson. First, you'll find out why the built-in colours for a
+disabled button don't show. Then you'll give it colours of your own.
 
-### 3. Make the buttons gold
+### 3. Find out why a disabled button stays gold
 
-Your board's gold text would look good with gold buttons. Add these two lines to your `button` rule, but **don't save
-the file yet:**
+The starter's Java disables a button when its quest is accepted. These lines are in `questPanel(...)`, in
+`QuestPage.java`. You don't need to change them:
 
-```css
-button {
-    padding-left: 16px;
-    padding-right: 16px;
-    background: #d9a93f;
-    color: #2b1d0c;
-}
+```java
+        accept.onPressed.connect(() -> {
+            panel.addClass("accepted");
+            accept.setEnabled(false);
+            ...
+        });
 ```
 
-`background` makes the buttons gold, and `color` makes the word dark brown. You need both, because the word's built-in
-colour comes from the player's theme. In *Crystal Dark*, the word is almost white, so it would be hard to read on gold.
-In *Crystal Light*, it's almost black. **When you change an element's background, choose its text colour too.** Then
-players can read it, whichever theme they use.
+`accept.onPressed.connect(...)` runs the lines between `{` and `}` each time a player presses that button. The `...`
+stands for the lines that change the count and fill the progress bar. **`accept.setEnabled(false)`** disables the
+button, so pressing it doesn't do anything, and starts the button's `:disabled` state. To let players use it again,
+Java would call `accept.setEnabled(true)`.
 
-**This rule won't do everything we want yet**, and you'll fix that in the next step. Before you save, look at these two
-rules:
+So once a quest is accepted, two rules choose its button, and they disagree about its background and its word's colour:
 
 | Whose rule is it? | Its selector | Its background |
 |---|---|---|
-| yours | `button` | gold |
-| CrystalGUI's | `button:hover` | a colour from the player's theme |
+| yours | `.accept` | gold |
+| CrystalGUI's | `button:disabled` | a colour from the player's theme |
 
-While the mouse is over a button, both rules choose it. `button:hover` has a type **and** a state, so it's more specific
-than `button`. **While you point at the button, will it be gold, or the theme's colour?** Make your guess, save the
-file, then point at a button.
+`button:disabled` has a type **and** a state, so it's more specific than `.accept`, which has one class. **When you
+accept a quest, will its button turn the theme's colour, or stay gold?** Make your guess, then press **Accept** on
+*Feed the wolves*. Point at that button, and try to press it again.
 
-**You should see:** both buttons are gold, with a dark brown word. While you point at one, **it stays gold**. Its colour
-doesn't change at all.
+**You should see:** the count says *1 of 2*, and the progress bar fills up by half. The button **stays gold**, and it
+still gets lighter while you point at it. Pressing it again does nothing:
 
-**If you don't:** if the buttons are still grey, check the line with `background`. It needs the `#` and all six
-characters after it. If the word is hard to read, check the `color` line in the same way.
+<img src="../img/core/03-change-the-built-in-styles/step-3.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. The count says 1 of 2 and the progress bar is half full, but the button is still gold, and lighter than the one in Find the lost wolf" width="636">
+
+**If you don't:** if the button turns grey, check that the four `.accept` rules from step 1 are back in `quest.css`.
+
+**Closing the window starts the board again.** The next time you open it, neither quest has been accepted.
 
 Your less specific rule won! To see why, go back to the decorator. This time, both lists mention the front door:
 
@@ -275,135 +294,71 @@ If both lines were on your list, *the front door* would win, because it's more e
 house, so your list beats the decorator's, even when theirs is more exact.** Every door is red, including the front
 door.
 
-`button:hover` is on CrystalGUI's list, and `button` is on yours. They disagree about `background`, so yours wins.
-**CrystalGUI only checks which selector is more specific when both rules are on the same list.** That's why the first of
-[the three questions](../introduction/7-make-your-rules-work-together.md#1-find-out-which-rule-wins) is *Is only one of
-the rules yours?*
+`button:disabled` is on CrystalGUI's list, and `.accept` is on yours. They disagree about `background` and `color`, so
+yours wins. **CrystalGUI only checks which selector is more specific when both rules are on the same list.** That's why
+the first of [the three questions](../introduction/7-make-your-rules-work-together.md#1-find-out-which-rule-wins) is
+*Is only one of the rules yours?*
 
-**Your rule beats the built-in backgrounds for `:active` and `:disabled` too.** So your gold buttons don't react when
-players point at them or press them. Let's fix that next.
+The same goes for the built-in `button:hover` and `button:active`. That's why the starter needs its own `.accept:hover`
+and `.accept:active`, which the Introduction showed you how to write.
 
-### 4. Make the buttons react again
+### 4. Give disabled buttons your own colours
 
-Players need to see when they're pointing at a button, and when they're pressing it. The built-in rules can't show that
-any more, so your stylesheet needs its own. Add these two rules at the end of `quests.css`:
-
-```css
-button:hover {
-    background: #f0c865;
-}
-
-button:active {
-    background: #b8862b;
-}
-```
-
-The first rule says ***"Find every button, but only while the mouse is over it, and make its background a lighter
-gold."*** Can you read the second one? It says ***"Find every button, but only while it's being pressed, and make its
-background a darker gold."***
-
-Your `button`, `button:hover` and `button:active` rules are now **all on your list**. So this time, the more specific
-selector does win. `button:hover` and `button:active` each have a state as well as a type, so they both beat `button`.
-
-When you press a button with the mouse, you're pointing at it too, so it has both states at once. `button:hover` and
-`button:active` are equally specific, so the one lower down in the file wins. **That's why `button:active` goes below
-`button:hover`.** It's the same order as in `widgets.css`.
-
-Point at one of the buttons. Then press and hold the left mouse button. **To see the darker gold without accepting the
-quest, move the mouse off the button before you let go.**
-
-**You should see:** the button gets lighter while you point at it, and darker while you hold the mouse button down on
-it. When the mouse is off the button and you've let go, it's the first gold again. The quest's panel stays brown,
-because you didn't accept the quest.
-
-**If you don't:**
-
-- **The button doesn't get darker:** check that `button:active` is below `button:hover`.
-- **Its colour doesn't change at all:** check for a space before `:hover` or `:active`, and delete it. With a space, the
-  selector looks for elements *inside* the button.
-- **The panel turned green:** you let go while the mouse was still over the button, so you accepted the quest. Close the
-  board's window and open it again to start over.
-
-Your buttons have their own colours now, and players can see when they're using them.
-
-### 5. Disable a button after its quest is accepted
-
-Press **Accept**, and the quest's panel turns green. But its button is still gold, so it looks as if players can accept
-the quest again. Once they've accepted it, the button should be disabled, and look different too. **Java will disable
-the button, and CSS will choose how it looks.**
-
-In `QuestBoard.java`, find this line in `questPanel(...)`:
-
-```java
-        accept.onPressed.connect(() -> panel.addClass("accepted"));
-```
-
-Replace it with these lines:
-
-```java
-        accept.onPressed.connect(() -> {
-            panel.addClass("accepted");
-            accept.setEnabled(false);
-        });
-```
-
-- **The `{` and `}` after `->`** let the button run more than one line of code when it's pressed.
-- **`accept.setEnabled(false)`** disables the button, so pressing it doesn't do anything. It also starts the button's
-  `:disabled` state. To let players use it again, you'd write `accept.setEnabled(true)`.
-
-The built-in styles have colours for a disabled button, but you won't see them. They're on CrystalGUI's list, and your
-`button` rule beats them, as it did in step 3. So add your own rule at the **very end** of `quests.css`:
+The built-in colours for a disabled button can't show any more, so your stylesheet needs its own. Add this rule at the
+**very end** of `quest.css`:
 
 ```css
-button:disabled {
+.accept:disabled {
     background: #4a3d2a;
     color: #b8a88f;
 }
 ```
 
-This says ***"Find every button, but only while it's disabled. Make its background dark brown, and make its text light
-brown."***
+This says ***"Find every element with the class accept, but only while it's disabled. Make its background dark brown,
+and make its text light brown."***
+
+`.accept` and `.accept:disabled` are both on your list, so this time, the more specific selector does win.
+`.accept:disabled` has a class **and** a state, so it beats `.accept`.
 
 **This rule has to go last.** If players point at a disabled button, it still has the `:hover` state, and if they press
-it with the mouse, it still has `:active`. All three rules with states are equally specific, so the lowest one wins. At
-the end of the file, `button:disabled` beats the other two.
+it with the mouse, it still has `:active`. `.accept:hover`, `.accept:active` and `.accept:disabled` each have a class
+and a state, so they're equally specific, and the one lowest in the file wins. At the end of the file,
+`.accept:disabled` beats the other two.
 
-Save both files and restart the game, because you've changed some Java. Open **Quest board**, then press **Accept** on
-*Feed the wolves*. Point at that button, and try to press it again.
+Save the file. If you've already accepted *Feed the wolves*, its button changes straight away, because it's already
+disabled. If you haven't, press **Accept** on it now. Then point at that button, and try to press it again.
 
-**You should see:** the panel turns dark olive green, and its button turns dark brown with a light brown word. The
-button stays dark brown when you point at it or press it. The button in *Find the lost wolf* is still gold, and you can
-still press it.
+**You should see:** the accepted quest's button is dark brown, with a light brown word. It stays dark brown when you
+point at it or press it. The button in *Find the lost wolf* is still gold, and you can still press it:
+
+<img src="../img/core/03-change-the-built-in-styles/step-4.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. It's dark brown with a light brown word. The Accept button in Find the lost wolf is still gold" width="636">
 
 **If you don't:**
 
-- **The accepted quest's button turns gold when you point at it or press it:** move the `button:disabled` rule to the
-  end of `quests.css`.
-- **The panel turns green, but its button stays gold:** check the spelling of `:disabled`. If it's right, check that
-  Java says `accept.setEnabled(false)`, then restart the game.
+- **The accepted quest's button turns gold when you point at it or press it:** move the `.accept:disabled` rule to the
+  end of `quest.css`.
+- **It stays gold all the time:** check the spelling of `:disabled`, and make sure there's no space before it.
 
-**Closing the window starts the board again.** The next time you open it, neither quest has been accepted.
-
-Your buttons now match the board, react to players, and show which quests they've already accepted!
+Your buttons now show players which quests they've already accepted!
 
 ---
 
 ## Turn off a built-in style
 
-So far, you've changed built-in styles by choosing a different size or colour. Sometimes, you may want to remove one
+So far, you've changed built-in styles by choosing a different colour. Sometimes, you may want to remove one
 completely, such as the round corners. You can't delete a built-in rule, but you can **give the property a value that
 turns it off.**
 
-Here's how to do that for a button. **You don't need to change your board.** To use one of these lines, put it in your
-`button` rule. If the rule already sets that property, replace its line:
+Here's how to do that for the **Accept** buttons. **You don't need to change your board.** To use one of these lines,
+put it in the rule the table names. If the rule already sets that property, replace its line:
 
-| What to remove | The line for your `button` rule | What you get |
+| What to remove | The line, and its rule | What you get |
 |---|---|---|
-| its round corners | `border-radius: 0;` | square corners |
-| its background | `background: none;` | a button with only a word, so you can see what's behind it. This also removes the built-in backgrounds for `:hover`, `:active` and `:disabled`, but not the ones in your own rules |
-| its padding | `padding: 0;`, in place of your `padding-left` and `padding-right` lines | no space between the word and the sides of the button. It's still at least `28px` tall |
-| its smallest height | `min-height: 0;` | a button that's only as tall as its word and padding need it to be |
-| the outline that shows players which button they've reached with the keyboard | `outline: none;` | no outline. **Only remove it if you show which button they've reached in another way** |
+| its round corners | `border-radius: 0;`, in `.accept` | square corners |
+| its background | `background: none;`, in `.accept` | a button with only a word, so you can see what's behind it. This also removes the built-in backgrounds for `:hover`, `:active` and `:disabled`, but not the ones in your own rules, such as `.accept:hover` |
+| its padding | `padding: 0;`, in `.accept` | no space between the word and the sides of the button. `.accept` sets the button's width and height, so you'll only see the difference on a button without them |
+| its smallest height | `min-height: 0;`, in `.accept` | a button that's only as tall as its word and padding need it to be, unless a rule sets its `height`, as `.accept` does |
+| the outline that shows players which button they've reached with the keyboard | `outline: none;`, in `.accept:focus-visible` | no outline. **Only remove it if you show which button they've reached in another way** |
 
 **You can do the same for any element:**
 
@@ -428,9 +383,10 @@ Most built-in rules choose elements by their type, such as `button`. A few of th
 | `outline-offset: -2px` | puts an outline inside the element's edges |
 | a `2px` outline, during `:focus-visible` | shows which element players have reached with the keyboard. Its colour comes from the theme |
 
-You've already met the first one. In the last lesson, `.reward { font-size: 16px; }` wouldn't have made the reward's
-text smaller, because each piece of text already has its own `font-size`. That's why [step
-7](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element) used `.reward *`.
+That's why, in [Use selectors to choose which elements your CSS
+changes](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
+wouldn't make *Reward* and *Emeralds* smaller. Each piece of text already has its own `font-size`, so that page uses
+`.words *`.
 
 **These types don't have the `:focus-visible` outline:** `canvasview`, `configuratorpanel`, `dialog`, `graphview`,
 `listview`, `menuitem`, `sceneview`, `scrollerview`, `surface`, `tableview`, `texteditor` and `treeview`. `menu` always
@@ -493,26 +449,27 @@ names**, so don't choose them either:
 
 ## Try it yourself
 
-1. In the last lesson, you learned that `*` doesn't make a selector more specific. Suppose you add this rule at the end
-   of `quests.css`. **Will your buttons still have round corners?** Make your guess, then add the rule and save:
+1. Suppose you add this rule at the end of `quest.css`. **Will your Accept buttons have square corners?** Make your
+   guess, then add the rule and save:
 
 ```css
-* {
+button {
     border-radius: 0;
 }
 ```
 
-2. Delete that rule, then click an empty part of the board. Press **Tab** until you see a line inside the edges of an
-   **Accept** button that isn't disabled. **Which two built-in rules draw that line and put it inside the button's
+2. Delete that rule, then click an empty part of the board. Press **Tab** until you see a line inside the edges of the
+   checkbox, *Hide accepted quests*. **Which two built-in rules draw that line and put it inside the checkbox's
    edges?** Find them in [`core.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css). Now
-   give only your buttons a cream line, `#f4e9d8`. Make it `2px` thick, and leave a `2px` gap around the **outside** of
-   each button.
+   give only your checkbox a cream line, `#f4e9d8`. Make it `2px` thick, and leave a `2px` gap around the **outside**
+   of the checkbox.
 
 <details>
 <summary>Answer</summary>
 
-**1.** No, they'll have **square corners**. The round corners come from CrystalGUI's `button` rule. It's more specific
-than your `*` rule, but it's on CrystalGUI's list. Your rule is on your own list, so it wins.
+**1.** No, they **keep their round corners**. This time, both rules are on your list, so CrystalGUI checks which one is
+more specific. `.accept` has a class, and `button` only has a type, so `.accept`'s `border-radius: 8px` wins. In step 3,
+your rule beat a more specific one only because that one was on CrystalGUI's list.
 
 **2.** These are the two built-in rules. The first one sets other properties too, but this is the one that matters here:
 
@@ -528,28 +485,27 @@ than your `*` rule, but it's on CrystalGUI's list. Your rule is on your own list
 
 The second rule draws the line around whichever element players have reached with the keyboard. It doesn't name a type,
 so it can choose an element of any type. The first rule puts the line inside the element's edges. To change the line for
-your buttons, add this rule at the end of `quests.css`:
+your checkbox, add this rule at the end of `quest.css`:
 
 ```css
-button:focus-visible {
+checkbox:focus-visible {
     outline: 2px solid #f4e9d8;
     outline-offset: 2px;
 }
 ```
 
-Your rule beats both of the built-in ones, because it's on your list. It only chooses buttons, so other elements keep
-the built-in line.
+Your rule beats both of the built-in ones, because it's on your list. It only chooses checkboxes, so other elements keep
+the built-in line. It's the same line that the starter's `.accept:focus-visible` rule gives the **Accept** buttons.
 
-**You should see:** square corners on your buttons while you have the `*` rule. After you delete it, the round corners
-come back. With the `button:focus-visible` rule, pressing **Tab** puts a cream line around an **Accept** button, with a
-small gap between them.
+**You should see:** the **Accept** buttons keep their round corners while you have the `button` rule. With the
+`checkbox:focus-visible` rule, pressing **Tab** puts a cream line around the checkbox and its words, with a small gap
+between them.
 
-**If you don't:** if the corners stay square after part 1, check that you deleted the `*` rule and saved the file. If
-the line around the button isn't cream, check the spelling of `:focus-visible`, and make sure there's no space before
-it.
+<img src="../img/core/03-change-the-built-in-styles/try-it-answer.webp" alt="The starter quest board after pressing Tab, with a cream line around the checkbox Hide accepted quests and its words, a small gap outside them" width="636">
 
-Before you start the next lesson, delete the `button:focus-visible` rule. Then your board will match the finished files
-below.
+**If you don't:** if the corners turn square, check that the starter's `.accept` rule still has its `border-radius`
+line. If the line around the checkbox isn't cream, check the spelling of `:focus-visible`, and make sure there's no space
+before it.
 
 </details>
 
@@ -557,102 +513,174 @@ below.
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson changed `quests.css` and
-`QuestBoard.java`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. They're the [starter quest
+board](00-get-the-starter-quest-board.md) with this lesson's change: `quest.css` has the `.accept:disabled` rule at the
+end. The other files are the same as the starter's. The answers to *Try it yourself* aren't in them.
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
 
 ```css
+/* The quest board's styles */
+
 .board {
     padding: 24px;
     gap: 12px;
-    background: #2b2118;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
 }
 
 #quests {
-    gap: 8px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
     flex-direction: row;
     align-items: center;
     gap: 12px;
     padding: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
     background: #3d2e20;
 }
 
-.title {
+.words {
     flex-grow: 1;
 }
 
-.reward {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
 }
 
-text {
-    color: gold;
+.item-name {
+    color: #7be08a;
 }
 
-.title {
-    font-weight: bold;
-}
-
-#heading {
-    font-size: 32px;
-}
-
-.panel.new {
-    border: 2px solid gold;
-}
-
-text.new {
-    background: darkgreen;
-}
-
-.panel text {
-    color: #f4e9d8;
-}
-
-.panel > text {
-    text-decoration-line: underline;
-}
-
-.reward * {
-    font-size: 16px;
-}
-
-.panel.new > .reward text {
-    color: gold;
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
-}
-
-.panel.accepted {
-    background: darkolivegreen;
-}
-
-button {
-    padding-left: 16px;
-    padding-right: 16px;
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
     background: #d9a93f;
     color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
 }
 
-button:hover {
+.accept:hover {
     background: #f0c865;
 }
 
-button:active {
+.accept:active {
     background: #b8862b;
 }
 
-button:disabled {
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
+}
+
+.options {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.search {
+    flex-grow: 1;
+}
+
+textfield {
+    padding: 6px;
+    border: 1px solid #5c4526;
+    border-radius: 8px;
+    background: #1b140e;
+    color: #f4e9d8;
+}
+
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
+}
+
+.status-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
+}
+
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
+}
+
+.note {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.accept:disabled {
     background: #4a3d2a;
     color: #b8a88f;
 }
@@ -661,79 +689,135 @@ button:disabled {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
-public final class QuestBoard extends UIElement {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
-    public QuestBoard() {
+public final class QuestPage extends UIElement {
+
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
+    private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
+    private int accepted = 0;
+
+    public QuestPage() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
 
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
 
-        append(heading, quests, new UIText("Come back tomorrow."));
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
+
+        progress.addClass("progress");
+        UIElement bar = new UIElement();
+        bar.addClass("bar");
+        bar.append(progress);
+
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
+
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
+
+        append(heading, options, quests, status, note);
     }
 
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private static UIElement questPanel(String quest, UIText amount) {
+    // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
+    private UIElement questPanel(String quest, String task, int emeralds) {
         UIText title = new UIText(quest);
         title.addClass("title");
 
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
+        UIText details = new UIText(task);
+        details.addClass("details");
 
-        UIElement panel = new QuestPanel();
+        ItemView item = new ItemView(CgItemStack.of("minecraft:emerald", emeralds));
+        item.addClass("item");
+
+        UIText rewardLabel = new UIText("Reward");
+        rewardLabel.addClass("reward-label");
+
+        UIText itemName = new UIText("Emeralds");
+        itemName.addClass("item-name");
+
+        UIElement words = new UIElement();
+        words.addClass("words");
+        words.append(rewardLabel, itemName);
+
         Button accept = new Button("Accept");
+        accept.addClass("accept");        // a class, because each panel has its own button
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(item, words, accept);
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, details, bottom);
+
         accept.onPressed.connect(() -> {
             panel.addClass("accepted");
             accept.setEnabled(false);
+            accepted++;
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
-        panel.append(title, reward, accept);
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
     }
-}
-```
 
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("panel");
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -741,24 +825,24 @@ public class QuestPanel extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuest.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class QuestBoardApp {
+public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
-            .title("Quest board")
-            .window(w -> w.size(560, 340))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(800, 480))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
 
-    private QuestBoardApp() {
+    private WolfQuest() {
     }
 }
 ```
@@ -766,18 +850,18 @@ public final class QuestBoardApp {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class QuestBoardPlugin implements CrystalGuiPlugin {
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(QuestBoardApp.APP);
+        add.application(WolfQuest.APP);
     }
 }
 ```
@@ -788,7 +872,7 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
-com.example.mymod.QuestBoardPlugin
+com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
@@ -806,11 +890,11 @@ app only uses them if you add them:**
 | `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
 
 To add one, put its name in your app's `.sheet(...)`, **before your own stylesheet**. For example, this line in
-`QuestBoardApp.java` would add Ore to your quest board. Later lessons don't use Ore, so if you try it, change the line
-back afterwards. Restart the game each time you change it:
+`WolfQuest.java` would add Ore to your quest board. The other core pages don't use Ore, so if you try it, change the
+line back afterwards. Restart the game each time you change it:
 
 ```java
-            .sheet("crystalgui:ore", "mymod:quests")        // your own stylesheet goes last
+            .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
 ```
 
 **An optional stylesheet's rules are on your list, not CrystalGUI's, so your own rules don't always win.** CrystalGUI
@@ -887,7 +971,7 @@ variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.
 - find the built-in rules for any element
 - change only the built-in styles you want to, or turn one off
 - explain why your rule beats a built-in one, even when it's less specific
-- give an element its own colours for each state, with the rules in the right order
+- give a button its own colours while it's disabled, with the rules in the right order
 
 ---
 
@@ -895,4 +979,4 @@ variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.
 
 Your rules always beat the built-in ones. But what happens when **your own** rules disagree, and the wrong one wins?
 Next, [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) shows you how to
-find out why, and how to fix it.
+find out why, and how to fix it. Like every core page, it starts fresh from the starter quest board.
