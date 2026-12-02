@@ -40,6 +40,8 @@ In the examples, `.card` is an element with other elements inside it.
 
 For lengths and colours, see [Units and colours](units-and-colours.md).
 
+---
+
 ## overlay
 
 Draws one or more images in front of an element's contents.
@@ -185,6 +187,8 @@ Both cards have this CSS:
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) and [Add icons](../styling/icons.md)
 
+---
+
 ## overlay-origin
 
 Chooses how much of the element the overlay can use.
@@ -235,6 +239,8 @@ no effect without an [`overlay`](#overlay).
 **Default:** `border-box` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Add icons](../styling/icons.md)
+
+---
 
 ## overlay-size
 
@@ -300,6 +306,8 @@ of images.
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) and [Add icons](../styling/icons.md)
 
+---
+
 ## overlay-position
 
 Chooses where the overlay goes in its area, if it isn't exactly the same size.
@@ -360,6 +368,8 @@ area. It also has no effect on images that always fill their area, such as gradi
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) and [Add icons](../styling/icons.md)
 
+---
+
 ## overlay-tint
 
 Changes the colours of the pictures and icons in an overlay. It works like looking at them through coloured glass.
@@ -419,6 +429,8 @@ A tint can't make an overlay brighter. You can use any colour except `currentcol
 **Default:** white (`#ffffff`) · **Inherited:** no · **Animates:** yes
 
 **Used in:** no guides at the moment
+
+---
 
 ## mask
 
@@ -493,6 +505,8 @@ see-through it is matters:**
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
+---
+
 ## mask-origin
 
 Chooses how much of the element the [`mask`](#mask) can use.
@@ -545,6 +559,8 @@ The heart fills the space inside the card's padding, instead of the whole card.
 **Default:** `border-box` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
 
 ## mask-size
 
@@ -601,6 +617,8 @@ elements inside are also hidden anywhere that the picture doesn't reach.**
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
+---
+
 ## mask-position
 
 Chooses where a [`mask`](#mask) goes in its area, if it isn't exactly the same size.
@@ -654,6 +672,8 @@ It has no effect on colours either.
 **Default:** `center` · **Inherited:** no · **Animates:** no
 
 **Used in:** no guides at the moment
+
+---
 
 ## mask-offset
 
@@ -722,6 +742,8 @@ Both cards have this CSS, as well as the CSS in the label:
 
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
+
+---
 
 ## clip-path
 

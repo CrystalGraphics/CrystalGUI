@@ -54,6 +54,8 @@ In the examples, `.card` is an element with other elements inside it.
 
 For lengths and colours, see [Units and colours](units-and-colours.md).
 
+---
+
 ## background
 
 Sets an element's background colour, its background images, or both.
@@ -127,6 +129,8 @@ if an element has no background, you see its container's background behind it ·
 
 **Used in:** [Add backgrounds and gradients](../styling/backgrounds-and-gradients.md)
 
+---
+
 ## background-color
 
 Fills an element with one colour, behind its images.
@@ -164,6 +168,8 @@ contents are in front of all three.
 
 **Used in:** [Add backgrounds and gradients](../styling/backgrounds-and-gradients.md)
 
+---
+
 ## background-image
 
 Draws one or more images behind an element's contents, such as a gradient, a picture or an icon.
@@ -189,6 +195,8 @@ proportions. Every other image fills the whole element.
 
 You can also use one colour, as a hex colour or with `rgb()`, but not a colour name. To fill an element with a colour,
 use [`background-color`](#background-color) instead.
+
+---
 
 ### image()
 
@@ -272,6 +280,8 @@ doubles every number. It uses the gold area, which is the same part of the map a
 
 If the file is the same size as your picture size, nothing changes. So you can add a picture size before anyone makes a
 bigger version.
+
+---
 
 ### sprite()
 
@@ -385,6 +395,8 @@ their real size** too:
 
 <p><img src="../img/backgrounds-and-images/sprite-repeat.webp" alt="Six panels with gold corners and striped sides. stretch makes the stripes and the marks in the middle longer. repeat makes lots of copies at their own size, and cuts some off. round makes a whole number of copies that fit. space leaves gaps between whole copies. With repeat stretch, all four sides repeat, and the marks in the middle repeat across and stretch up and down. With stretch repeat, the sides look the same, but the marks stretch across and repeat up and down" width="608"></p>
 
+---
+
 ### asset()
 
 Draws one picture from a **sprite sheet**, a JSON file that gives names to several pictures. Use one if you'd need the
@@ -447,6 +459,8 @@ fields in their labels. The cards are **shown at twice their real size**:
   picture size like the one in [`image()`](#image). If a resource pack replaces the picture with a bigger version, the
   sheet uses the wrong part of it.
 
+---
+
 ### icon()
 
 Draws an icon from an SVG file, which stays sharp at any size. **It never stretches.** It's as big as it can be, and
@@ -476,6 +490,8 @@ bottle. `monochrome` changes the whole icon:
   [`overlay`](overlays-masks-and-clipping.md#overlay), an icon with no colour of its own does use the element's `color`.
 - **If CrystalGUI can't find the file, or can't draw it,** it skips the whole line. The log has the same message as for
   any other value it can't use, which is explained at the end of [`background-image`](#background-image).
+
+---
 
 ### cross-fade()
 
@@ -570,6 +586,8 @@ While the mouse is over the card, it has this CSS:
 
 </details>
 
+---
+
 ### shape()
 
 Draws a simple shape. **It never stretches.** It goes in the middle of the element, and fits inside a square that's 78%
@@ -594,6 +612,8 @@ to draw one in Java.
 **At the moment, shapes don't use the element's [`color`](text-and-fonts.md#color) in a background.** They're white,
 unless you change [`background-tint`](#background-tint). In [`overlay`](overlays-masks-and-clipping.md#overlay), they do
 use the element's `color` .
+
+---
 
 ### linear-gradient()
 
@@ -642,6 +662,8 @@ both colours are at 50%, so there's a sharp line between them. The last one fade
 right side:
 
 <p><img src="../img/backgrounds-and-images/linear-gradient-colours.webp" alt="Four cards. The first goes from gold to orange-red, then dark blue. The second has plain strips of gold and orange-red at its sides, and blends between them. The third is gold on its left half and orange-red on its right half, with a sharp line between them. The last is gold on the left, and fades out until you can see the bridge on the right" width="744"></p>
+
+---
 
 ### radial-gradient()
 
@@ -698,6 +720,8 @@ Each gradient is gold where it starts:
 
 <p><img src="../img/backgrounds-and-images/radial-gradient-position.webp" alt="Four cards with a gold circle that blends into dark blue. The first starts at the middle of the left side, and the second at the middle of the bottom. The third starts in the top right corner. The last starts above and to the left of the middle" width="744"></p>
 
+---
+
 ### conic-gradient()
 
 Blends colours into each other around a point, like the hands of a clock. You can change where it starts and the point
@@ -733,6 +757,8 @@ gold, so there isn't one. The last two have sharp lines between all their colour
 
 <p><img src="../img/backgrounds-and-images/conic-gradient-colours.webp" alt="Four cards with colours that go around the middle. The first goes from gold to dark blue, with a sharp line straight up from the middle. The second goes from gold to dark blue and back, with no sharp line. The third is a gold quarter at the top right, and the rest is dark brown. The last has a gold quarter, then an orange-red quarter, then dark blue for the other half" width="744"></p>
 
+---
+
 ### grid()
 
 Draws a pattern of lines, like squared paper. You can see through the spaces between the lines. Write these parts inside
@@ -751,6 +777,8 @@ lines. You can see the bridge through all the gaps:
 
 Write all the lengths in `px`. You can leave out the unit. They can't use `%` or `em`. Each spacing has to be more
 than `0`, and the line width can't be negative. With a line width of `0`, there are no lines.
+
+---
 
 ### paint()
 
@@ -787,6 +815,8 @@ Here are the stripes in two colours. [`background-tint`](#background-tint) is th
   in it.
 - **If nothing has registered that name,** CrystalGUI draws nothing, and the log doesn't mention it. If you register it
   later, it appears the next time CrystalGUI draws the element.
+
+---
 
 ### How the images combine, and how they change
 
@@ -844,6 +874,8 @@ All three cards have this CSS:
 **Used in:** [Add backgrounds and gradients](../styling/backgrounds-and-gradients.md), [Use images and Minecraft's
 sprites](../styling/images-and-sprites.md) and [Add icons](../styling/icons.md)
 
+---
+
 ## background-tint
 
 Changes the colours of an element's background images. It works like looking at them through coloured glass.
@@ -894,6 +926,8 @@ to remove a tint.
 **Default:** white (`#ffffff`) · **Inherited:** no · **Animates:** yes
 
 **Used in:** [Use images and Minecraft's sprites](../styling/images-and-sprites.md)
+
+---
 
 ## object-fit
 
@@ -946,6 +980,8 @@ or on a background image. The entity is always cut off at the element's edges.
 **Default:** `fill` · **Inherited:** no · **Animates:** no
 
 **Used in:** [Use images and Minecraft's sprites](../styling/images-and-sprites.md)
+
+---
 
 ## cycle-period
 

@@ -37,6 +37,8 @@ shows all the other ways to write them.
 | What each value changes in `padding: 4px 8px` | [One to four values](#one-to-four-values) |
 | What `flex: 1` and `border: none` mean | [Other ways to write them](#other-ways-to-write-them) |
 
+---
+
 ## Change one side or value
 
 This shorthand sets the width, style and colour of the panel's border on all four sides. Here, `solid` means one
@@ -62,10 +64,14 @@ property below the shorthand**:
 The left border is `6px` wide, and the others are `2px`. If `border-left-width` came first, `border` would replace it,
 and all four would be `2px`.
 
+---
+
 ## Every shorthand
 
 Use the values in the order shown, unless the table says they can go **in any order**. Each shorthand's link has all the
 values it accepts. `currentcolor` means the element's own text colour.
+
+---
 
 ### Margins and padding
 
@@ -79,6 +85,8 @@ A **margin** is the space around an element. **Padding** is the space between an
 | [`padding`](spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` | `padding: 10px 20px 14px` | adds `10px` of padding at the top, `20px` on the left and right, and `14px` at the bottom | it uses the value for the [opposite side](#one-to-four-values) |
 | [`padding-inline`](spacing.md#padding-inline) | `padding-left`, then `padding-right` | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
 | [`padding-block`](spacing.md#padding-block) | `padding-top`, then `padding-bottom` | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
+
+---
 
 ### Borders
 
@@ -97,6 +105,8 @@ A **margin** is the space around an element. **Padding** is the space between an
 - **At the moment, every style looks like `solid`,** even `dashed` and `dotted`. The only exceptions are `none` and
   `hidden`, which remove the border.
 
+---
+
 ### Round corners
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
@@ -106,6 +116,8 @@ A **margin** is the space around an element. **Padding** is the space between an
 | [`border-top-right-radius`](borders-corners-and-outlines.md#border-top-right-radius) | how far the top right corner's curve goes across, then down | `border-top-right-radius: 16px` | makes an even curve that goes `16px` across and `16px` down | both use the same value |
 | [`border-bottom-right-radius`](borders-corners-and-outlines.md#border-bottom-right-radius) | how far the bottom right corner's curve goes across, then up | `border-bottom-right-radius: 0` | makes the corner square. The other corners don't change | both use the same value |
 | [`border-bottom-left-radius`](borders-corners-and-outlines.md#border-bottom-left-radius) | how far the bottom left corner's curve goes across, then up | `border-bottom-left-radius: 8px 24px` | makes a tall curve that goes `8px` across and `24px` up | both use the same value |
+
+---
 
 ### Outlines and backgrounds
 
@@ -121,6 +133,8 @@ yourself, a `2px` outline is just inside the element's edges.
 
 **`background` always sets `background-tint` back to white,** which doesn't change the image. If you want a tint, put
 `background-tint` below `background`.
+
+---
 
 ### Layout and scrolling
 
@@ -145,6 +159,8 @@ yourself, a `2px` outline is just inside the element's edges.
   `column-gap`. If an element has `row-gap` as well as `gap`, its `row-gap` sets the space between rows, whichever one
   you write first. `column-gap` does the same for the space between columns.
 
+---
+
 ### Transforms and text
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
@@ -155,6 +171,8 @@ yourself, a `2px` outline is just inside the element's edges.
 
 You can also use a shorthand's name in [`transition`](motion-and-transitions.md#transition). It includes all the
 properties that the shorthand sets.
+
+---
 
 ## One to four values
 
@@ -187,6 +205,8 @@ you leave out uses the value of the opposite corner:
 
 To make the corners' curves wider than they are tall, or taller than they are wide, see the
 [`border-radius`](borders-corners-and-outlines.md#border-radius) entry.
+
+---
 
 ## Other ways to write them
 
