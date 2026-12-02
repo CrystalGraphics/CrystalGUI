@@ -14,10 +14,12 @@ ends. There are two kinds of line, and an element can have both:
 
 - **A border** goes along the inside of an element's edges. It takes up some of the element's own space, so a thicker
   border leaves less room for the **contents**, which are the element's text, or the elements inside it.
-- **An outline** goes around the outside of an element's edges, like a frame around a picture. A thicker outline
-  reaches further out. It isn't part of the element, so it doesn't take up any of its space, and nothing moves when it
-  appears. That makes it good for showing which element the player has reached with the keyboard.
-  [`outline-offset`](#outline-offset) can move it further out, with a gap, or inside the edges.
+- **An outline** is a line around an element's edges, like a frame around a picture. It isn't part of the element, so
+  it doesn't take up any of its space, and nothing moves when it appears. [`outline-offset`](#outline-offset) chooses
+  where the outline starts, and a thicker outline reaches further out from there. **CrystalGUI's default CSS rules,
+  called built-in styles, start every outline `2px` inside the element's edges,** so a `2px` outline fits just inside
+  them. With `outline-offset: 0`, it goes just outside them, as in the picture below. Outlines are good for showing
+  which element the player has reached with the keyboard.
 
 Each of these cards has a picture of a cottage inside it, which fills the space that's left. The first card has no
 lines. **The border takes up space, so the picture gets smaller. The outline doesn't, so the picture stays the same
@@ -564,11 +566,11 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 
 ## outline
 
-Draws a line around the outside of an element's edges, without taking up any of its space, or uses a picture or
-gradient as the outline.
+Draws a line around an element's edges, without taking up any of its space, or uses a picture or gradient as the
+outline.
 
-Without your own [`outline-offset`](#outline-offset), part of a thicker outline can go past the card's edges. The last
-card only has a width, so its outline is the same colour as its text:
+Without your own [`outline-offset`](#outline-offset), a `2px` outline is just inside the card's edges, and a thicker
+one goes past them too. The last card only has a width, so its outline is the same colour as its text:
 
 <p><img src="../img/borders-corners-and-outlines/outline.webp" alt="Four brown cards. The first has no outline. The second has a thin gold outline just inside its edges. The third has a thicker orange-red outline that also goes outside them. The last has a thin cream outline, the same colour as its text" width="480"></p>
 
@@ -623,9 +625,8 @@ width, style or colour removes the picture. A picture sets the other three back 
 change [`outline-offset`](#outline-offset).
 
 - **Without your own [`outline-offset`](#outline-offset), a `2px` outline is just inside the element's edges.** That's
-  because CrystalGUI's default CSS rules, called **built-in styles**, give every element `outline-offset: -2px`. A
-  thicker outline goes past the edges too. To draw the whole outline outside the element, set `outline-offset` to `0` or
-  more.
+  because the built-in styles give every element `outline-offset: -2px`. A thicker outline goes past the edges too. To
+  draw the whole outline outside the element, set `outline-offset` to `0` or more.
 - **The built-in styles draw an outline when players reach most elements with Tab.** If you remove it, show players
   which element they've reached in another way. [Every
   element](../core/03-change-the-built-in-styles.md#every-element) says which elements don't have it.
