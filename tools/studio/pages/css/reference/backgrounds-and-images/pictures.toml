@@ -47,6 +47,14 @@ button = """
     height: 44px;
 }
 """
+badge-fading = """
+.card {
+    width: 140px;
+    height: 140px;
+    background-image: image("mymod:textures/gui/badge.png");
+    transition: background-image 2s;
+}
+"""
 fading = """
 .card {
     width: 100px;
@@ -459,6 +467,42 @@ panel = [
     { css = "background-image: cross-fade(\n  image(\"mymod:textures/gui/badge.png\")\n  100%,\n  image(\"mymod:textures/gui/scroll.png\"));" },
 ]
 columns = 2
+
+# The badge fades into the map while the mouse is over the card, then back
+[[picture]]
+name = "cross-fade-change"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "badge-fading"
+on = ".card:hover"
+panel = [
+    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");" },
+]
+clip = { seconds = 7.0, fps = 20, start = [["point", ".scene", 118, 176]], later = [
+    [0.2, ["glide", ".card", 70, 70, 0.4]],
+    [3.6, ["glide", ".scene", 118, 176, 0.4]],
+] }
+
+# Two gradients with different directions fade into each other, because they can't slide
+[[picture]]
+name = "cross-fade-gradients"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "fading"
+on = ".card:hover"
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later = [
+    [0.2, ["glide", ".card", 50, 46, 0.4]],
+    [2.4, ["glide", ".scene", 118, 106, 0.4]],
+] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "background-image:\n  linear-gradient(to right,\n    navy 50%, teal 50%);" },
+]
 
 # Every shape, with its name under it
 [[picture]]
