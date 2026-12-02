@@ -16,7 +16,7 @@ the number is measured. Colours can be names, such as `gold`, codes, such as `#d
 |---|---|
 | [A length](#lengths) | `20px`, `50%`, `1.5em` |
 | [A number, an angle, a time or a share of space](#numbers-angles-times-and-shares) | `0.5`, `45deg`, `200ms`, `1fr` |
-| [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)`, `hsl(40 66% 55%)`, `oklch(75% 0.12 80)` |
+| [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)`, `hsl(40 66% 55%)`, `oklch(75% 0.12 80)`, `color-mix(in srgb, red, blue)` |
 
 Each property has its own section on one of the reference pages, such as [`width`](size.md#width). That section is
 called its **entry**. It says which of these values the property accepts, and lists any words you can use, such as
@@ -25,7 +25,8 @@ called its **entry**. It says which of these values the property accepts, and li
 - **Don't put a space between a number and its unit.** For example, `width: 20 px` doesn't work. <!-- wrong -->
 - **Units, colour names and hex colours can use capital letters,** so `20PX` is the same as `20px`. The only exception
   is `fr`, which has to be lowercase.
-- **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`.
+- **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`, except in [a colour made from
+  another one](#make-a-colour-from-another-one).
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](shorthands.md#one-to-four-values). For most properties,
   the game's log has a message like this one, for a `width` with no unit:
@@ -188,8 +189,8 @@ units. A plain **number** doesn't have a unit.
 
 ## Colours
 
-A colour can be a name, a hex colour, amounts of red, green and blue, or a **hue** with how strong and how light it is.
-The hue is where the colour is on a colour wheel, such as red, gold or blue.
+A colour can be a name, a hex colour, amounts of red, green and blue, a **hue** with how strong and how light it is, or
+a mix of two colours. The hue is where the colour is on a colour wheel, such as red, gold or blue.
 
 ```css
 .panel {
@@ -214,25 +215,107 @@ The hue is where the colour is on a colour wheel, such as red, gold or blue.
 | `hsl(hue saturation lightness / solidness)` | the same, but the last part says how solid the colour is, as in `rgb()` | `hsl(40 66% 55% / 50%)` |
 | `oklch(lightness chroma hue)` | like `hsl()`, but measured the way people see colour, so **colours with the same lightness look equally bright**. In `hsl()`, a yellow looks much brighter than a blue with the same lightness. **Lightness** goes from `0%`, black, to `100%`, white. **Chroma** is how strong the colour is, from `0`, which is grey, to about `0.4`. The hue is an angle, as in `hsl()`, but its colours are in slightly different places | `oklch(75% 0.12 80)` is a gold, `#d6a54d`. `oklch(75% 0.12 200)` is a turquoise, `#2ac4cc`, that looks just as bright |
 | `oklab(lightness a b)` | the same lightness as `oklch()`, then two amounts instead of chroma and hue. **`a`** goes from green, below `0`, to red, above it. **`b`** goes from blue, below `0`, to yellow, above it. Each one goes up to about `0.4` either way | `oklab(0.75 0.02 0.11)` is a gold, `#d3a656` |
+| `hwb(hue whiteness blackness)` | a hue, then how much white and how much black are mixed into it. The hue is the same as in `hsl()`. With `0%` of each, you get the purest colour. More whiteness makes it paler, and more blackness makes it darker. If the two add up to `100%` or more, you get a grey | `hwb(40 0% 0%)` is a pure orange-gold, `#ffaa00`. `hwb(40 20% 10%)` mixes in some white and a little black: `#e6aa33` |
+| `lab(lightness a b)`, `lch(lightness chroma hue)` | older versions of `oklab()` and `oklch()`, called CIE Lab and LCh, which other design tools often use. **Lightness** goes from `0`, black, to `100`, white, or from `0%` to `100%`. `a` and `b` go up to about `125` either way, and chroma from `0` to about `150`. Colours with the same lightness don't look as evenly bright as they do in `oklch()` | `lab(72 10 50)` is a gold, `#d5a952`. `lch(72% 50 80)` is almost the same gold, `#d3a954` |
+| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../core/08-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
+| `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
 | `currentcolor` | the element's own [`color`](text-and-fonts.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
 - **You can put commas between the parts of `rgb()` and `hsl()` instead,** such as `rgb(217, 169, 63)` or
   `hsl(40, 66%, 55%, 0.5)`. `rgba()` and `hsla()` work in exactly the same way as `rgb()` and `hsl()`.
-- **`oklch()` and `oklab()` can end with `/` and how solid the colour is too,** as in `oklch(75% 0.12 80 / 50%)`.
-  Their lightness can also be a number from `0` to `1`, so `0.75` is the same as `75%`.
+- **`hwb()`, `lab()`, `lch()`, `oklch()` and `oklab()` can end with `/` and how solid the colour is too,** as in
+  `oklch(75% 0.12 80 / 50%)`. In `oklch()` and `oklab()`, the lightness can also be a number from `0` to `1`, so `0.75`
+  is the same as `75%`.
+- **Any amount in a colour function, such as `hsl()` or `oklch()`, can be `none`,** which counts as `0`. For example, `hsl(none 0% 50%)` is grey. In
+  `color-mix()`, a `none` takes the other colour's amount instead, when the colour is written in the space you mix in.
 - **A hue is in degrees.** You can also put `deg`, `turn`, `rad` or `grad` straight after it. A `turn` is the whole
   wheel, so `0.11turn` is about `40`.
 - **If a colour is stronger than a screen can show, CrystalGUI uses the nearest amounts of red, green and blue it
-  can,** one at a time. This can change a very strong `oklch()` or `oklab()` colour a lot: `oklch(75% 0.4 30)` comes out
-  as plain red, `#ff0000`. The lower the chroma, the closer the colour comes out to what you wrote.
+  can,** one at a time. This can change a very strong colour from `oklch()`, `oklab()`, `lch()` or `lab()` a lot:
+  `oklch(75% 0.4 30)` comes out as plain red, `#ff0000`. The lower the chroma, the closer the colour comes out to what
+  you wrote.
 - **If an amount in `rgb()` is too high or too low, CrystalGUI uses the nearest amount it can.** For example, as an
   amount of red, `300` counts as `255`, and `-5` counts as `0`.
 - **Some properties, such as `color` and `background-color`, also accept a whole number.** Java stores each colour as
   one number, so `color: -1` is white. It's hard to tell which colour a number is, so use one of the ways above instead.
-- **`tint()` and `fallback()`, in [`backdrop-filter`](filters-and-effects.md#backdrop-filter), can't use a colour with
-  spaces in it at the moment.** Write it with commas, such as `rgb(217,169,63)` or `hsl(40,66%,55%)`, or use a hex
-  colour instead.
+
+---
+
+### Mix two colours
+
+`color-mix()` mixes two colours, as you'd mix two pots of paint. This background is half gold and half black, so it's a
+dark gold, `#6d551f`:
+
+```css
+.panel {
+    background: color-mix(in srgb, #d9a93f, black);
+}
+```
+
+Write `color-mix(in space, first colour, second colour)`:
+
+- **`in space`** says how to mix them. `srgb` mixes their red, green and blue, as most paint programs do. `oklab` mixes
+  them the way people see colour, so the colours in between look evenly spaced. `oklch` and `hsl` go round the colour
+  wheel from one hue to the other, so the middle can be a third colour. You can also use `srgb-linear`, `hwb`, `lab`,
+  `lch`, `xyz`, `xyz-d50` and `xyz-d65`.
+- **Each colour can have a share,** a percentage before or after it, such as `#d9a93f 30%`. If you leave both out,
+  each colour gets `50%`. If you give one, the other colour gets the rest.
+- **If the shares add up to less than `100%`, the result is see-through by the same amount.** If they add up to more,
+  CrystalGUI scales them down to `100%`.
+
+| Value | What you get |
+|---|---|
+| `color-mix(in srgb, red, blue)` | half red and half blue: purple, `#800080` |
+| `color-mix(in oklab, #d9a93f 30%, white)` | 30% gold and 70% white: a cream, `#f4e6ca` |
+| `color-mix(in srgb, #d9a93f 50%, transparent)` | the gold, half see-through: `#d9a93f80` |
+| `color-mix(in srgb, #d9a93f 30%, white 20%)` | 60% gold and 40% white, `#e8cb8c`, but the shares only add up to `50%`, so it's half see-through: `#e8cb8c80` |
+| `color-mix(in oklch, #d9a93f, #2b6cd9)` | halfway round the colour wheel from gold to blue: a green, `#00ae86` |
+| `color-mix(in oklch longer hue, #d9a93f, #2b6cd9)` | halfway round the other way: a pink, `#d6639b` |
+
+- **In `hsl`, `hwb`, `lch` and `oklch`, the hue goes the shorter way round the colour wheel.** Write `longer hue` after
+  the space to go the long way round, as in the last example. `increasing hue` always goes up from the first hue, and
+  `decreasing hue` always goes down.
+- **A CSS variable works in either colour,** so you can make shades of a colour you set once. For example,
+  `color-mix(in oklab, var(--gold) 80%, black)` is a darker `--gold`.
+- **`color-mix()` can't use `currentcolor`.**
+
+---
+
+### Make a colour from another one
+
+Write `from` and a colour at the start of `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()`. Then
+you can use that colour's own amounts, by their letters, and change only the ones you want:
+
+```css
+.title {
+    color: oklch(from #d9a93f l c 200);
+}
+```
+
+In `oklch()`, the letters `l`, `c` and `h` are the colour's lightness, chroma and hue. So this keeps the gold's
+lightness and chroma, and changes its hue to `200`. You get a turquoise that looks just as bright, `#00cad2`.
+
+| Function | Its letters |
+|---|---|
+| `rgb()` | `r`, `g` and `b`, each `0` to `255` |
+| `hsl()` | `h`, then `s` and `l`, each `0` to `100` |
+| `hwb()` | `h`, then `w` and `b`, each `0` to `100` |
+| `lab()` | `l`, `0` to `100`, then `a` and `b`, about `-125` to `125` |
+| `oklab()` | `l`, `0` to `1`, then `a` and `b`, about `-0.4` to `0.4` |
+| `lch()` | `l`, `0` to `100`, `c`, `0` to about `150`, and `h` |
+| `oklch()` | `l`, `0` to `1`, `c`, `0` to about `0.4`, and `h` |
+
+Each `h` is a hue in degrees, from `0` to `360`.
+
+- **Every function also has `alpha`,** from `0` to `1`. If you leave out the `/` part, the new colour is as solid as
+  the one you started from. `rgb(from #d9a93f r g b / 50%)` is the same gold, half see-through: `#d9a93f80`.
+- **You can put the letters in any order.** `rgb(from red b g r)` swaps red and blue, so it's blue, `#0000ff`.
+- **To change an amount, use `calc()`** with `+`, `-`, `*`, `/`, brackets, numbers and the letters.
+  `hsl(from #d9a93f h s calc(l - 20))` takes `20` off the gold's lightness, so it's a darker gold, `#956f1d`. This is
+  the only place where CrystalGUI can do sums.
+- **The colour after `from` can be a CSS variable,** such as `oklch(from var(--gold) calc(l + 0.1) c h)`, a lighter
+  `--gold`.
 
 ---
 

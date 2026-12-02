@@ -58,7 +58,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         Integer tint = null, fallback = null;
         float luminosity = -1f;
         boolean any = false;
-        for (String function : CssParsingUtil.splitFunctionList(value)) {
+        for (String function : CssParsingUtil.splitTopLevelSpaces(value)) {
             int open = function.indexOf('(');
             if (open < 0 || !function.endsWith(")")) continue;
             String name = function.substring(0, open).trim().toLowerCase(Locale.ROOT);

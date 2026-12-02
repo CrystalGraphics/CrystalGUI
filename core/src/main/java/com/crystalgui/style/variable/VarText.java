@@ -20,6 +20,9 @@ import java.util.Set;
  * text.substitute(name -> null);                       // "1px solid #444"
  * text.substitute(Map.of("--line", "gold")::get);      // "1px solid gold"
  * VarText.parse("var(line)");                          // null: no such reference
+ *
+ * VarText pick = VarText.parse("light-dark(#222, #eee)");
+ * pick.substitute(Map.of(VarText.SCHEME, "dark")::get);    // "#eee": the element's theme is dark
  * }</pre>
  *
  * <ul>
@@ -27,6 +30,8 @@ import java.util.Set;
  *   <li>A fallback is everything after the first comma, commas and nothing at all included, and may hold a
  *       {@code var()}. It is substituted only when it is used.</li>
  *   <li>What is substituted never joins the text beside it: {@code var(--n)px} is never {@code 10px}.</li>
+ *   <li>{@code light-dark(a, b)} is {@code a} when {@link #SCHEME} is {@code light}, or has no value, and {@code b}
+ *       otherwise. Either half may hold a {@code var()}.</li>
  * </ul>
  *
  * <p>Substitution is ported from Blink's {@code StyleCascade::ResolveTokensInto} and {@code AppendDataWithFallback}
@@ -36,6 +41,9 @@ public final class VarText {
 
     /** The longest a substituted value gets, Blink's {@code kMaxVariableBytes}: a chain can double at every link. */
     static final int MAX_LENGTH = 2_097_152;
+
+    /** The name {@code light-dark()} looks up: {@code light} or {@code dark}. Not a custom property, so no rule sets it. */
+    public static final String SCHEME = "color-scheme";
 
     /** Fallbacks nested deeper than this make the value malformed. */
     private static final int MAX_NESTING = 64;
@@ -56,8 +64,11 @@ public final class VarText {
     private record Reference(String name, @Nullable VarText fallback) {
     }
 
+    private record Choice(VarText light, VarText dark) {
+    }
+
     private final String text;
-    /** The text between references, and one {@link Reference} each; a {@code String} or a {@code Reference}. */
+    /** The text between references, and each {@link Reference} or {@link Choice}. */
     private final Object[] parts;
     private final String[] names;
 
@@ -72,6 +83,7 @@ public final class VarText {
         int at = value.indexOf('(');
         while (at >= 0) {
             if (at >= 3 && value.regionMatches(true, at - 3, "var", 0, 3)) return true;
+            if (at >= 10 && value.regionMatches(true, at - 10, "light-dark", 0, 10)) return true;
             at = value.indexOf('(', at + 1);
         }
         return false;
@@ -95,7 +107,19 @@ public final class VarText {
         CssTokenizer tokens = new CssTokenizer(value, false);
         int from = 0;
         while (tokens.next() != CssToken.EOF) {
-            if (tokens.type() != CssToken.FUNCTION || !tokens.text().toLowerCase(Locale.ROOT).equals("var(")) continue;
+            String function = tokens.type() == CssToken.FUNCTION ? tokens.text().toLowerCase(Locale.ROOT) : "";
+            if (function.equals("light-dark(")) {
+                if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
+                Choice choice = choice(value, tokens, nesting);
+                if (choice == null) return null;
+                names.add(SCHEME);
+                for (String each : choice.light().names) names.add(each);
+                for (String each : choice.dark().names) names.add(each);
+                parts.add(choice);
+                from = tokens.end();
+                continue;
+            }
+            if (!function.equals("var(")) continue;
             if (tokens.start() > from) parts.add(value.substring(from, tokens.start()));
             do tokens.next(); while (tokens.type().blank());
             String name = tokens.text();
@@ -124,6 +148,30 @@ public final class VarText {
         }
         if (from < value.length()) parts.add(value.substring(from));
         return new VarText(value, parts, names);
+    }
+
+    /** {@code light-dark(}'s two halves, {@code tokens} left on its {@code )}; null when there aren't exactly two. */
+    @Nullable
+    private static Choice choice(String value, CssTokenizer tokens, int nesting) {
+        int start = tokens.end();
+        int comma = -1;
+        int depth = 0;
+        while (true) {
+            tokens.next();
+            if (tokens.type() == CssToken.EOF) return null;
+            if (tokens.type() == CssToken.RIGHT_PARENTHESIS && depth == 0) break;
+            if (tokens.type() == CssToken.COMMA && depth == 0) {
+                if (comma >= 0) return null;
+                comma = tokens.start();
+            }
+            if (tokens.type().opens()) depth++;
+            else if (tokens.type().closes()) depth--;
+        }
+        if (comma < 0) return null;
+        VarText light = parse(value.substring(start, comma).trim(), nesting + 1);
+        VarText dark = parse(value.substring(comma + 1, tokens.start()).trim(), nesting + 1);
+        if (light == null || dark == null || light.text.isEmpty() || dark.text.isEmpty()) return null;
+        return new Choice(light, dark);
     }
 
     /** The text as written. */
@@ -162,6 +210,12 @@ public final class VarText {
         for (Object part : parts) {
             if (part instanceof String literal) {
                 whole &= join(out, literal);
+                continue;
+            }
+            if (part instanceof Choice choice) {
+                VarText chosen = "dark".equals(lookup.get(SCHEME)) ? choice.dark() : choice.light();
+                StringBuilder half = new StringBuilder();
+                whole &= chosen.append(half, lookup) && join(out, half);
                 continue;
             }
             Reference reference = (Reference) part;

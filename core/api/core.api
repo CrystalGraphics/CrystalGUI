@@ -12226,6 +12226,7 @@ com/crystalgui/style/variable/StyleEnvironment
 com/crystalgui/style/variable/VarText
   access public,final
   extends java/lang/Object
+  field public,static,final SCHEME Ljava/lang/String;
   method public equals (Ljava/lang/Object;)Z
   method public hasReferences ()Z
   method public hashCode ()I
