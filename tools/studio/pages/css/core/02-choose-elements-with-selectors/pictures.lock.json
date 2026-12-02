@@ -1,0 +1,100 @@
+{
+ "board-map": {
+  "inputs": "261cb5f8ceb5a6bd",
+  "file": "d151db7b5714f31a"
+ },
+ "finished": {
+  "inputs": "e55870160040645f",
+  "file": "75aff8a220bead8e",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-10": {
+  "inputs": "f5a1cdf1302b397f",
+  "file": "c96270452b1609d0"
+ },
+ "step-11": {
+  "inputs": "a1256b70b85e8eed",
+  "file": "1161f8800493e88b"
+ },
+ "step-13": {
+  "inputs": "7dcdb470e82b0223",
+  "file": "4e2f517e865a22c0"
+ },
+ "step-13-close": {
+  "inputs": "0c2f30edf356df9a",
+  "file": "9c8f452d801e0272"
+ },
+ "step-14": {
+  "inputs": "b3a394ce7cf9b9ea",
+  "file": "e94a5ef90693dcb7"
+ },
+ "step-15": {
+  "inputs": "c9b82e0d7b3558d5",
+  "file": "d6e0805b6df97a2e"
+ },
+ "step-15-close": {
+  "inputs": "57e159cab0e6de76",
+  "file": "fcda0d6204a28a57"
+ },
+ "step-16": {
+  "inputs": "7613452abc426a73",
+  "file": "8b0da08c5ab36bb5"
+ },
+ "step-19-after": {
+  "inputs": "6353c38118534918",
+  "file": "3ac916daad4c736c",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-19-before": {
+  "inputs": "548e4e4bd5a1a1a2",
+  "file": "d6e0805b6df97a2e"
+ },
+ "step-2": {
+  "inputs": "9bdf543652cf2674",
+  "file": "2069fca5381f8435"
+ },
+ "step-3": {
+  "inputs": "5a7c74910e13a74b",
+  "file": "60ca20577d598aab"
+ },
+ "step-4": {
+  "inputs": "fe0a85de85758961",
+  "file": "0ce78226cc4222ac"
+ },
+ "step-4-close": {
+  "inputs": "d5b9a66675334df1",
+  "file": "944dc15d8c580178"
+ },
+ "step-5": {
+  "inputs": "da5e8f19e1c44a46",
+  "file": "98b3af70ebf4a3a4"
+ },
+ "step-6": {
+  "inputs": "ce0b1ff9e2f9642c",
+  "file": "016b08650c965526"
+ },
+ "step-7": {
+  "inputs": "7e685c31bb085eda",
+  "file": "9f954ce5f8bff9af"
+ },
+ "step-7-close": {
+  "inputs": "6eba061c982ee56e",
+  "file": "36a57a6ff0e25ff7"
+ },
+ "step-8": {
+  "inputs": "ac9ce89cef91fa86",
+  "file": "8a94bee91c409458"
+ },
+ "step-9": {
+  "inputs": "daf3add0af056a26",
+  "file": "13eb786298f3d895"
+ },
+ "test-basic-selectors": {
+  "inputs": "09be130539f55695",
+  "file": "14d1bd5dfc960b4c"
+ },
+ "test-every-element": {
+  "inputs": "3cc1d37f4cf1b71a",
+  "file": "45ad679a2ba87177"
+ }
+}

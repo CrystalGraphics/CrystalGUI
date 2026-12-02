@@ -53,7 +53,7 @@ The line that connects it is in `src/main/java/com/example/wolfquest/WolfQuest.j
 ```java
     public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
             .title("Wolf quest")
-            .window(w -> w.size(560, 640))
+            .window(w -> w.size(800, 440))
             .sheet("wolfquest:quest")        // this connects your CSS file
             .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")

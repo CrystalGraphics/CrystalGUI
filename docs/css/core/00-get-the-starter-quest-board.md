@@ -7,6 +7,10 @@ kind: task
 
 # Get the starter quest board that every core page starts from
 
+<!-- remake: python tools/studio/studio.py take css/core/00-get-the-starter-quest-board -->
+
+<img src="../img/core/00-get-the-starter-quest-board/starter-board.webp" alt="The Wolf quest window. At the top is Wolf quests in large gold letters. Below it are two quest panels side by side, with gold borders and round corners: Feed the wolves and Find the lost wolf. Each has its details, then a dark row with emeralds, the words Reward and Emeralds, and a gold Accept button. Under them are an empty progress bar, a text box that says Name your wolf, a checkbox that says Hide accepted quests, and Come back tomorrow." width="636">
+
 The **starter quest board** is a small Minecraft mod with one app in it: a board of quests for a wolf pack. It's the
 quest panel you made in [Introduction to CSS](../introduction/1-introduction-to-css.md), grown into a whole board. Every
 page in this part of the guide starts from a fresh copy of it.
@@ -49,8 +53,8 @@ The starter is in its own folder: [`starter`](../../../examples/css/core/starter
 place before you start a page**, such as `wolfquest-selectors`, so each page starts from a copy with nothing else in it.
 Its README says how to start the game, and what hasn't been tested.
 
-It's different from the Introduction's mod in three files. The rest, such as `WolfQuestPlugin.java`, which adds the app
-to the launcher, are the same:
+These are its files. Three of them are different from the Introduction's mod: `QuestPage.java`, `WolfQuest.java` and
+`quest.css`. The other two are the same:
 
 <details>
 <summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
@@ -162,7 +166,7 @@ public final class WolfQuest {
 
     public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
             .title("Wolf quest")
-            .window(w -> w.size(560, 640))
+            .window(w -> w.size(800, 440))
             .sheet("wolfquest:quest")        // this connects your CSS file
             .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
@@ -195,6 +199,7 @@ public final class WolfQuest {
 }
 
 #quests {
+    flex-direction: row;
     gap: 12px;
 }
 
@@ -205,6 +210,7 @@ public final class WolfQuest {
 }
 
 .panel {
+    flex-grow: 1;
     padding: 16px;
     border: 2px solid #c9a15a;
     border-radius: 14px;
@@ -309,10 +315,38 @@ textfield {
 
 </details>
 
+<details>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
+
+```java
+package com.example.wolfquest;
+
+import com.crystalgui.CrystalGuiPlugin;
+
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
+
+    @Override
+    public void register(Registrar add) {
+        add.application(WolfQuest.APP);
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
+
+```text
+com.example.wolfquest.WolfQuestPlugin
+```
+
+</details>
+
 Start the game, and open **Wolf quest** from CrystalGUI's launcher, the list where players choose an app to open.
 
 **You should see:** a dark brown window with *Wolf quests* in large gold letters at the top. Below it are two quest
-panels with gold borders and round corners. Each one has a gold title, its details in cream, and a darker row with ten
+panels side by side, with gold borders and round corners. Each one has a gold title, its details in cream, and a darker row with ten
 or five emeralds, the words *Reward* and *Emeralds*, and a gold **Accept** button. Under the panels are the empty
 progress bar, the text box with *Name your wolf* in it, the checkbox, and *Come back tomorrow.* When you press
 **Accept**, the bar fills up by half.
@@ -332,8 +366,8 @@ progress bar, the text box with *Name your wolf* in it, the checkbox, and *Come 
 
 ### What's on the board
 
-Your quest panel from the Introduction had one quest. The board has two, one above the other, with a few more elements
-around them:
+Your quest panel from the Introduction had one quest. The board has two, side by side, with a few more elements around
+them:
 
 - **A heading**, *Wolf quests*, at the top.
 - **Two quest panels**, *Feed the wolves* and *Find the lost wolf*. Each one is your panel from the Introduction: a
@@ -378,9 +412,9 @@ the differences you'll notice:
 |---|---|---|
 | `QuestPage` made one panel | a method called `questPanel(...)` makes each panel, so both quests have the same elements | the board needs two panels that work the same way |
 | the button had the id `accept`, and the rules for it started with `#accept` | it has the class `accept`, and its rules start with `.accept` | an id names only one element. Each panel has its own button, so they share a class instead |
-| the panel was `400px` wide, in the middle of the window | each panel is as wide as the board | the panels are one above the other, inside the board |
+| the panel was `400px` wide, in the middle of the window | the two panels are side by side, and share the board's width | `#quests` is a row, and each panel has `flex-grow: 1`, so they grow to fill it |
 | the title was `28px` | it's `22px`, and the heading is `32px` | the heading is now the biggest text |
-| the window was `480px` by `360px` | it's `560px` by `640px` | the board needs more room |
+| the window was `480px` by `360px` | it's `800px` by `440px` | the board needs more room |
 
 **Pressing Accept also does three things that CSS can use.** It gives the quest's panel the class `accepted`, makes
 the button **disabled** so players can't press it again, and fills the progress bar by half. The starter's CSS doesn't

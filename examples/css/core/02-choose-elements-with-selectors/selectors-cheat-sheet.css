@@ -8,36 +8,51 @@
  * CrystalGUI puts around the page.
  *
  * Every rule here draws a red line around what it chooses. To try one, copy it to the end of
- * quests.css and save. Delete it before you try another.
+ * quest.css and save. Delete it before you try another.
  *
  * Don't add this whole file to your app, or you'll see every rule's red lines at once.
  *
- * The quest board:
+ * The quest board, from "Get the starter quest board", with the class new added as that page's
+ * setup says:
  *
  *   element .board
- *   ├─ text #heading                 Wolf quests
+ *   ├─ text #heading                         Wolf quests
  *   ├─ element #quests
  *   │  ├─ element .panel
- *   │  │  ├─ text .title             Feed the wolves
- *   │  │  ├─ element .reward
- *   │  │  │  ├─ text .amount .new    10
- *   │  │  │  └─ text                 emeralds
- *   │  │  └─ button                  Accept
+ *   │  │  ├─ text .title                     Feed the wolves
+ *   │  │  ├─ text .details                   Bring 5 bones to the pack.
+ *   │  │  └─ element .bottom
+ *   │  │     ├─ itemview .item               10 emeralds
+ *   │  │     ├─ element .words
+ *   │  │     │  ├─ text .reward-label        Reward
+ *   │  │     │  └─ text .item-name .new      Emeralds
+ *   │  │     └─ button .accept               Accept
  *   │  └─ element .panel .new
- *   │     ├─ text .title             Find the lost wolf
- *   │     ├─ element .reward
- *   │     │  ├─ text .amount         5
- *   │     │  └─ text                 emeralds
- *   │     └─ button                  Accept
- *   └─ text                          Come back tomorrow.
+ *   │     ├─ text .title                     Find the lost wolf
+ *   │     ├─ text .details                   Follow its tracks into the forest.
+ *   │     └─ element .bottom
+ *   │        ├─ itemview .item               5 emeralds
+ *   │        ├─ element .words
+ *   │        │  ├─ text .reward-label        Reward
+ *   │        │  └─ text .item-name           Emeralds
+ *   │        └─ button .accept               Accept
+ *   ├─ element .bar
+ *   │  └─ element .progress
+ *   ├─ element .options
+ *   │  ├─ textfield .name                    Name your wolf
+ *   │  └─ checkbox                           Hide accepted quests
+ *   └─ text                                  Come back tomorrow.
  *
  * The Java that puts these elements inside each other. The element that you call append(...)
  * on is the one that directly holds the others. In the first line, it's the board itself:
  *
- *   append(heading, quests, new UIText("Come back tomorrow."));
+ *   append(heading, quests, bar, options, new UIText("Come back tomorrow."));
  *   quests.append(feedPanel, findPanel);
- *   panel.append(title, reward, accept);                     (for each panel)
- *   reward.append(amount, new UIText("emeralds"));           (for each reward)
+ *   bar.append(progress);
+ *   options.append(name, hide);
+ *   panel.append(title, details, bottom);                    (for each panel)
+ *   bottom.append(item, words, accept);                      (for each panel)
+ *   words.append(rewardLabel, itemName);                     (for each panel)
  *
  * Contents:
  *   1. The four basic selectors
@@ -61,7 +76,8 @@
 
 /* Type: every element of one kind. You don't need to add anything else to your Java.
    Java:  new UIText("Feed the wolves")
-   Board: all eight pieces of text */
+   Board: all ten pieces of text. The words on the buttons and the checkbox are parts, which
+          ordinary selectors can't choose */
 text { outline: 2px solid red; }
 
 /* Type: every button.
@@ -71,8 +87,14 @@ button { outline: 2px solid red; }
 
 /* Type: every container that you make with UIElement.
    Java:  new UIElement(), or a Java class that extends it and has no type of its own
-   Board: the board, #quests, both panels and both rewards */
+   Board: the board, #quests, both panels, both .bottom rows, both .words, the progress bar,
+          .progress and .options */
 element { outline: 2px solid red; }
+
+/* Type: the elements that show a Minecraft item.
+   Java:  new ItemView(CgItemStack.of("minecraft:emerald", emeralds))
+   Board: both emerald pictures */
+itemview { outline: 2px solid red; }
 
 /* Class: every element with this class. In CSS, put a dot before its name.
    Java:  title.addClass("title")
@@ -83,21 +105,22 @@ element { outline: 2px solid red; }
    Board: both panels */
 .panel { outline: 2px solid red; }
 
-/* Java:  addClass("board") in QuestBoard's constructor
+/* Java:  addClass("board") in QuestPage's constructor
    Board: the board itself, which holds everything else */
 .board { outline: 2px solid red; }
 
-/* Java:  reward.addClass("reward")
-   Board: the containers that hold each amount and its emeralds */
-.reward { outline: 2px solid red; }
+/* Java:  words.addClass("words")
+   Board: the containers that hold Reward and Emeralds in each panel */
+.words { outline: 2px solid red; }
 
-/* Java:  amount.addClass("amount")
-   Board: 10 and 5 */
-.amount { outline: 2px solid red; }
+/* Java:  itemName.addClass("item-name")
+   Board: both pieces of text that say Emeralds */
+.item-name { outline: 2px solid red; }
 
 /* Elements of different types can share a class.
-   Java:  feedAmount.addClass("new") and findPanel.addClass("new")
-   Board: 10, which is text, and the Find the lost wolf panel, which is a container */
+   Java:  feedPanel.querySelector(".item-name").addClass("new") and findPanel.addClass("new")
+   Board: Emeralds in Feed the wolves, which is text, and the Find the lost wolf panel, which is
+          a container */
 .new { outline: 2px solid red; }
 
 /* Id: the one element with this id. In CSS, put a hash before it.
@@ -118,15 +141,15 @@ element { outline: 2px solid red; }
    With nothing between them, not even a space, they all describe one element.
    Put the type first. Classes and ids can go in any order.
 
-   Java:  UIText amount = new UIText("10");      its type is text
-          amount.addClass("amount");             so text.amount chooses it */
+   Java:  UIText itemName = new UIText("Emeralds");     its type is text
+          itemName.addClass("item-name");               so text.item-name chooses it */
 
-/* A type and a class: text with the class amount.
-   Board: 10 and 5 */
-text.amount { outline: 2px solid red; }
+/* A type and a class: text with the class item-name.
+   Board: both Emeralds */
+text.item-name { outline: 2px solid red; }
 
 /* Another type and class: text with the class new.
-   Board: 10 */
+   Board: Emeralds in Feed the wolves */
 text.new { outline: 2px solid red; }
 
 /* A type and an id: the text with the id heading.
@@ -134,12 +157,12 @@ text.new { outline: 2px solid red; }
 text#heading { outline: 2px solid red; }
 
 /* Two classes: elements with both classes.
-   Board: 10 */
-.amount.new { outline: 2px solid red; }
+   Board: Emeralds in Feed the wolves */
+.item-name.new { outline: 2px solid red; }
 
-/* The same two classes in the other order. This means the same as .amount.new.
-   Board: 10 */
-.new.amount { outline: 2px solid red; }
+/* The same two classes in the other order. This means the same as .item-name.new.
+   Board: Emeralds in Feed the wolves */
+.new.item-name { outline: 2px solid red; }
 
 /* A class and an id: the element with the id heading, when it also has the class new.
    Board: nothing, unless Java adds the class new to Wolf quests */
@@ -150,8 +173,8 @@ text#heading { outline: 2px solid red; }
 .new#heading { outline: 2px solid red; }
 
 /* A type and two classes: text with both classes.
-   Board: 10 */
-text.amount.new { outline: 2px solid red; }
+   Board: Emeralds in Feed the wolves */
+text.item-name.new { outline: 2px solid red; }
 
 /* A type, an id and a class: the text with the id heading, when it also has the class new.
    Board: nothing, unless Java adds the class new to Wolf quests */
@@ -166,9 +189,9 @@ text#heading.new { outline: 2px solid red; }
    Board: nothing, because no element has the class popular */
 .panel.new.popular { outline: 2px solid red; }
 
-/* You don't need * here. This means the same as .amount.
-   Board: 10 and 5 */
-*.amount { outline: 2px solid red; }
+/* You don't need * here. This means the same as .item-name.
+   Board: both Emeralds */
+*.item-name { outline: 2px solid red; }
 
 
 /* ==== 3. A SPACE: ANYWHERE INSIDE =======================================================
@@ -176,21 +199,22 @@ text#heading.new { outline: 2px solid red; }
    left, or inside another element that's inside it. It doesn't matter how many elements are
    in between.
 
-   Java:  panel.append(title, reward);
-          reward.append(amount);
+   Java:  panel.append(title, details, bottom);
+          bottom.append(item, words, accept);
+          words.append(rewardLabel, itemName);
 
-   .panel text chooses title AND amount. The amount is inside the reward, and the reward is
-   inside the panel, so the amount is inside the panel too. */
+   .panel text chooses title AND itemName. itemName is inside words, words is inside the
+   bottom row, and the bottom row is inside the panel, so itemName is inside the panel too. */
 
 /* ---- The container is chosen by its type ---- */
 
 /* Text anywhere inside an element with the type element.
-   Board: all eight pieces of text */
+   Board: all ten pieces of text */
 element text { outline: 2px solid red; }
 
-/* Elements with the class amount, anywhere inside an element with the type element.
-   Board: 10 and 5 */
-element .amount { outline: 2px solid red; }
+/* Elements with the class item-name, anywhere inside an element with the type element.
+   Board: both Emeralds */
+element .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, anywhere inside an element with the type element.
    Board: Wolf quests */
@@ -203,12 +227,12 @@ element * { outline: 2px solid red; }
 /* ---- The container is chosen by its class ---- */
 
 /* Text anywhere inside a panel.
-   Board: the six pieces of text in the panels */
+   Board: the eight pieces of text in the panels */
 .panel text { outline: 2px solid red; }
 
-/* Elements with the class amount, anywhere inside a panel.
-   Board: 10 and 5 */
-.panel .amount { outline: 2px solid red; }
+/* Elements with the class item-name, anywhere inside a panel.
+   Board: both Emeralds */
+.panel .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, anywhere inside the board.
    Board: Wolf quests */
@@ -218,19 +242,19 @@ element * { outline: 2px solid red; }
    Board: everything inside both panels */
 .panel * { outline: 2px solid red; }
 
-/* Everything inside a reward, but not the reward itself.
-   Board: 10, 5 and both pieces of text that say emeralds */
-.reward * { outline: 2px solid red; }
+/* Everything inside .words, but not .words itself.
+   Board: both Reward and both Emeralds */
+.words * { outline: 2px solid red; }
 
 /* ---- The container is chosen by its id ---- */
 
 /* Text anywhere inside the element with the id quests.
-   Board: the six pieces of text in the panels */
+   Board: the eight pieces of text in the panels */
 #quests text { outline: 2px solid red; }
 
-/* Elements with the class amount, anywhere inside #quests.
-   Board: 10 and 5 */
-#quests .amount { outline: 2px solid red; }
+/* Elements with the class item-name, anywhere inside #quests.
+   Board: both Emeralds */
+#quests .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, anywhere inside #quests.
    Board: nothing, because the heading isn't inside #quests */
@@ -243,12 +267,12 @@ element * { outline: 2px solid red; }
 /* ---- The container can be any element ---- */
 
 /* Text inside any other element.
-   Board: all eight pieces of text */
+   Board: all ten pieces of text */
 * text { outline: 2px solid red; }
 
-/* Elements with the class amount, inside any other element.
-   Board: 10 and 5 */
-* .amount { outline: 2px solid red; }
+/* Elements with the class item-name, inside any other element.
+   Board: both Emeralds */
+* .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, inside any other element.
    Board: Wolf quests */
@@ -264,21 +288,21 @@ element * { outline: 2px solid red; }
    itself, so there's no other element in between. Spaces around > don't matter: .panel>text
    means the same as .panel > text.
 
-   Java:  panel.append(title, reward);
-          reward.append(amount);
+   Java:  panel.append(title, details, bottom);
+          words.append(rewardLabel, itemName);
 
-   .panel > text ONLY chooses title, because the panel appended it. It doesn't choose amount,
-   because the reward appended that. */
+   .panel > text ONLY chooses title and details, because the panel appended them. It doesn't
+   choose itemName, because words appended that. */
 
 /* ---- The container is chosen by its type ---- */
 
 /* Text directly inside an element with the type element.
-   Board: all eight pieces of text */
+   Board: all ten pieces of text. Each one is directly inside the board, a panel or .words */
 element > text { outline: 2px solid red; }
 
-/* Elements with the class amount, directly inside an element with the type element.
-   Board: 10 and 5 */
-element > .amount { outline: 2px solid red; }
+/* Elements with the class item-name, directly inside an element with the type element.
+   Board: both Emeralds */
+element > .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, directly inside an element with the type element.
    Board: Wolf quests */
@@ -291,23 +315,23 @@ element > * { outline: 2px solid red; }
 /* ---- The container is chosen by its class ---- */
 
 /* Text directly inside a panel.
-   Board: both titles */
+   Board: both titles and both details */
 .panel > text { outline: 2px solid red; }
 
 /* Text directly inside the board.
    Board: Wolf quests and Come back tomorrow. */
 .board > text { outline: 2px solid red; }
 
-/* Elements with the class amount, directly inside a panel.
-   Board: nothing, because the amounts are directly inside .reward */
-.panel > .amount { outline: 2px solid red; }
+/* Elements with the class item-name, directly inside a panel.
+   Board: nothing, because each Emeralds is directly inside .words */
+.panel > .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, directly inside the board.
    Board: Wolf quests */
 .board > #heading { outline: 2px solid red; }
 
 /* Everything directly inside a panel.
-   Board: both titles, both .reward containers and both buttons */
+   Board: both titles, both details and both .bottom rows */
 .panel > * { outline: 2px solid red; }
 
 /* ---- The container is chosen by its id ---- */
@@ -316,9 +340,9 @@ element > * { outline: 2px solid red; }
    Board: nothing, because no text is directly inside #quests */
 #quests > text { outline: 2px solid red; }
 
-/* Elements with the class amount, directly inside #quests.
-   Board: nothing, because the amounts are directly inside .reward */
-#quests > .amount { outline: 2px solid red; }
+/* Elements with the class item-name, directly inside #quests.
+   Board: nothing, because each Emeralds is directly inside .words */
+#quests > .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, directly inside #quests.
    Board: nothing, because the heading isn't inside #quests */
@@ -331,12 +355,12 @@ element > * { outline: 2px solid red; }
 /* ---- The container can be any element ---- */
 
 /* Text directly inside any other element.
-   Board: all eight pieces of text */
+   Board: all ten pieces of text */
 * > text { outline: 2px solid red; }
 
-/* Elements with the class amount, directly inside any other element.
-   Board: 10 and 5 */
-* > .amount { outline: 2px solid red; }
+/* Elements with the class item-name, directly inside any other element.
+   Board: both Emeralds */
+* > .item-name { outline: 2px solid red; }
 
 /* The element with the id heading, directly inside any other element.
    Board: Wolf quests */
@@ -352,11 +376,11 @@ element > * { outline: 2px solid red; }
    describes the two selectors beside it. */
 
 /* Text anywhere inside a panel that's anywhere inside the board.
-   Board: the six pieces of text in the panels */
+   Board: the eight pieces of text in the panels */
 .board .panel text { outline: 2px solid red; }
 
 /* Text directly inside a panel that's anywhere inside the board.
-   Board: both titles */
+   Board: both titles and both details */
 .board .panel > text { outline: 2px solid red; }
 
 /* Text anywhere inside a panel that's directly inside the board.
@@ -368,7 +392,7 @@ element > * { outline: 2px solid red; }
 .board > .panel > text { outline: 2px solid red; }
 
 /* Text anywhere inside #quests, which is directly inside the board.
-   Board: the six pieces of text in the panels */
+   Board: the eight pieces of text in the panels */
 .board > #quests text { outline: 2px solid red; }
 
 
@@ -382,13 +406,13 @@ element > * { outline: 2px solid red; }
 #heading,
 .title { outline: 2px solid red; }
 
-/* Titles inside a new panel, and also EVERY amount.
-   Board: Find the lost wolf, 10 and 5 */
-.panel.new .title, .amount { outline: 2px solid red; }
+/* Titles inside a new panel, and also EVERY item name.
+   Board: Find the lost wolf, and both Emeralds */
+.panel.new .title, .item-name { outline: 2px solid red; }
 
-/* Titles and amounts inside a new panel. The container is in both selectors.
-   Board: Find the lost wolf and 5 */
-.panel.new .title, .panel.new .amount { outline: 2px solid red; }
+/* Titles and item names inside a new panel. The container is in both selectors.
+   Board: Find the lost wolf, and its Emeralds */
+.panel.new .title, .panel.new .item-name { outline: 2px solid red; }
 
 /* Every button, and also every dropdown. In Java, Dropdown extends Button, but its type is
    only dropdown, so button doesn't choose it.
@@ -404,27 +428,29 @@ button, dropdown { outline: 2px solid red; }
 .panel.new { outline: 2px solid red; }
 
 /* A space: an element with the class new, anywhere inside a panel.
-   Java:  panel.append(title, reward, ...) and reward.append(amount, ...)
-   Board: 10, because it's inside the reward, and the reward is inside the panel */
+   Java:  panel.append(..., bottom), bottom.append(..., words, ...) and
+          words.append(..., itemName)
+   Board: Emeralds in Feed the wolves, because it's inside words, which is inside the
+          panel's bottom row */
 .panel .new { outline: 2px solid red; }
 
 /* >: an element with the class new, directly inside a panel.
-   Java:  it would need panel.append(amount), but reward.append(amount, ...) puts 10 in the
-          reward instead
-   Board: nothing, because 10 is directly inside .reward */
+   Java:  it would need panel.append(itemName), but words.append(..., itemName) puts it in
+          words instead
+   Board: nothing, because Emeralds is directly inside .words */
 .panel > .new { outline: 2px solid red; }
 
 /* A comma: every panel, and also every element with the class new.
-   Board: both panels, and 10 */
+   Board: both panels, and Emeralds in Feed the wolves */
 .panel, .new { outline: 2px solid red; }
 
 /* One element with both classes.
    Board: nothing, because no element has both */
-.reward.new { outline: 2px solid red; }
+.words.new { outline: 2px solid red; }
 
-/* An element with the class new, anywhere inside a reward.
-   Board: 10 */
-.reward .new { outline: 2px solid red; }
+/* An element with the class new, anywhere inside .words.
+   Board: Emeralds in Feed the wolves */
+.words .new { outline: 2px solid red; }
 
 
 /* ==== 8. STATES: ONLY AT CERTAIN MOMENTS ================================================
@@ -466,6 +492,11 @@ button:hover { outline: 2px solid red; }
    Board: Find the lost wolf */
 .panel + .panel { outline: 2px solid red; }
 
+/* +: text straight after a title.
+   Java:  panel.append(title, details, bottom)
+   Board: both details */
+.title + text { outline: 2px solid red; }
+
 /* ~: anywhere after. Text after the heading, directly inside the same container.
    Board: Come back tomorrow. */
 #heading ~ text { outline: 2px solid red; }
@@ -488,11 +519,11 @@ button:hover { outline: 2px solid red; }
 #quests > :last-child { outline: 2px solid red; }
 
 /* Text that comes first in its own container.
-   Board: Wolf quests, both titles, 10 and 5 */
+   Board: Wolf quests, both titles and both Reward */
 .board text:first-child { outline: 2px solid red; }
 
 /* The second element directly inside each panel.
-   Board: both rewards */
+   Board: both details */
 .panel > :nth-child(2) { outline: 2px solid red; }
 
 /* The 1st, 3rd, 5th and so on. even is the 2nd, 4th, 6th, and 3n + 1 is the 1st, 4th, 7th.
@@ -509,12 +540,12 @@ button:hover { outline: 2px solid red; }
 .board > text:nth-child(2) { outline: 2px solid red; }
 
 /* An element that's alone in its container.
-   Board: nothing, because each reward holds two pieces of text */
-.reward > :only-child { outline: 2px solid red; }
+   Board: .progress, the only element in the progress bar */
+.bar > :only-child { outline: 2px solid red; }
 
 /* An element with nothing directly inside it and no text of its own.
-   Board: nothing, because every title and button has words */
-.panel > :empty { outline: 2px solid red; }
+   Board: .progress, even while it fills up */
+.bar > :empty { outline: 2px solid red; }
 
 
 /* ==== 11. BRACKETS: NOT, IS, WHERE AND HAS ==============================================
@@ -524,22 +555,22 @@ button:hover { outline: 2px solid red; }
    Board: Feed the wolves */
 .panel:not(.new) { outline: 2px solid red; }
 
-/* :not() with a list: text inside a panel that's neither a title nor an amount.
-   Board: both emeralds */
-.panel text:not(.title, .amount) { outline: 2px solid red; }
+/* :not() with a list: text inside a panel that's neither a title nor an item name.
+   Board: both details and both Reward */
+.panel text:not(.title, .item-name) { outline: 2px solid red; }
 
 /* :is(): anything that matches one of these, inside a new panel. The same as
-   .panel.new .title, .panel.new .amount
-   Board: Find the lost wolf and 5 */
-.panel.new :is(.title, .amount) { outline: 2px solid red; }
+   .panel.new .title, .panel.new .item-name
+   Board: Find the lost wolf, and its Emeralds */
+.panel.new :is(.title, .item-name) { outline: 2px solid red; }
 
 /* :where(): it chooses the same as :is(), but it adds no points in the cascade.
-   Board: Find the lost wolf and 5 */
-.panel.new :where(.title, .amount) { outline: 2px solid red; }
+   Board: Find the lost wolf, and its Emeralds */
+.panel.new :where(.title, .item-name) { outline: 2px solid red; }
 
-/* :has(): a panel with a new amount anywhere inside it. The panel changes, not the amount.
+/* :has(): a panel with a new item name anywhere inside it. The panel changes, not the name.
    Board: Feed the wolves */
-.panel:has(.amount.new) { outline: 2px solid red; }
+.panel:has(.item-name.new) { outline: 2px solid red; }
 
 /* :has() with >: a panel with a title directly inside it.
    Board: both panels */
@@ -558,23 +589,23 @@ button:hover { outline: 2px solid red; }
    Board: the Accept button in Find the lost wolf */
 .panel.new button { outline: 2px solid red; }
 
-/* Text anywhere inside a reward that's directly inside a new panel.
-   Board: 5, and the emeralds beside it */
-.panel.new > .reward text { outline: 2px solid red; }
+/* Text anywhere inside a bottom row that's directly inside a new panel.
+   Board: Reward and Emeralds in Find the lost wolf */
+.panel.new > .bottom text { outline: 2px solid red; }
 
 /* New panels directly inside the element with the id quests.
    Board: the Find the lost wolf panel */
 #quests > .panel.new { outline: 2px solid red; }
 
-/* Text with the class amount, directly inside a reward. The reward is directly inside a new
-   panel, and the panel is anywhere inside #quests.
-   Board: 5 */
-#quests .panel.new > .reward > text.amount { outline: 2px solid red; }
+/* Text with the class item-name, directly inside .words. That's directly inside a bottom row,
+   which is directly inside a new panel, which is anywhere inside #quests.
+   Board: Emeralds in Find the lost wolf */
+#quests .panel.new > .bottom > .words > text.item-name { outline: 2px solid red; }
 
-/* Text with the class amount, anywhere inside a new panel, and also the element with the id
-   heading.
-   Board: 5 and Wolf quests */
-.panel.new text.amount, #heading { outline: 2px solid red; }
+/* Text with the class item-name, anywhere inside a new panel, and also the element with the
+   id heading.
+   Board: Emeralds in Find the lost wolf, and Wolf quests */
+.panel.new text.item-name, #heading { outline: 2px solid red; }
 
 
 /* ==== 13. YOUR OWN KINDS OF ELEMENTS ====================================================
@@ -588,10 +619,10 @@ button:hover { outline: 2px solid red; }
 
 /* A type of its own for your Java class: your mod's id, then the type's own name, with | between
    them in CSS. If QuestPanel had this type, element wouldn't choose the panels any more.
-   Java:  public static final Name NAME = Name.of("mymod", "quest-panel");
+   Java:  public static final Name NAME = Name.of("wolfquest", "quest-panel");
           then super(NAME) in the constructor
    Board: nothing, because QuestPanel doesn't have its own type */
-mymod|quest-panel { outline: 2px solid red; }
+wolfquest|quest-panel { outline: 2px solid red; }
 
 
 /* ==== 14. COMMON MISTAKES, AND WHAT CSS CAN'T CHOOSE ====================================
@@ -604,8 +635,8 @@ mymod|quest-panel { outline: 2px solid red; }
    .paneltext        is one class called paneltext. For text inside a panel, put a space
                      between them: .panel text
    .newtext          is one class called newtext. Put the type first: text.new
-   .reward*          means the same as .reward. For everything inside it, put a space
-                     before the *: .reward *
+   .words*           means the same as .words. For everything inside it, put a space
+                     before the *: .words *
    #heading .title   looks for titles inside the heading. For the heading and also the titles,
                      use a comma: #heading, .title
    addClass(".title")
@@ -613,8 +644,9 @@ mymod|quest-panel { outline: 2px solid red; }
    addClass("title new")
                      makes one class with a space in its name, and CSS can't choose it. Add each
                      class separately.
-   mymod:quest-panel is the type mymod and the state :quest-panel, so CrystalGUI skips the rule.
-                     For a type from a mod, put | between its names: mymod|quest-panel
+   wolfquest:quest-panel
+                     is the type wolfquest and the state :quest-panel, so CrystalGUI skips the
+                     rule. For a type from a mod, put | between its names: wolfquest|quest-panel
    .panel :first-child
                      has a space, so it chooses the first element in every container INSIDE a
                      panel. For the first panel itself, leave out the space: .panel:first-child
