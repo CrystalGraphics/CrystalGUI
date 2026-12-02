@@ -36,6 +36,15 @@ step = 6
 name = "step-1"
 step = 1
 
+# ── Step 2: the word Accept upright again, the rest of the accepted panel still italic ──────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+crop = ".panel .bottom"
+# Less than the panel's 10px gap, so the details above stay out
+around = 6
+
 # ── Step 3: pale green only reaches the details ──────────────────────────────────────────────────────────────────────
 
 [[picture]]
@@ -67,8 +76,25 @@ step = 6
 crop = ".status"
 around = 12
 
-# ── Try it yourself: part 1's pale green Reward in the accepted quest ───────────────────────────────────────────────
+# ── Step 6: the board's colour changed to lightblue reaches only what inherits it ─────────────────────────────────────
+
+[[picture]]
+name = "step-6-lightblue"
+step = 6
+change = [["    background: #140f0a;\n    color: #f4e9d8;\n", "    background: #140f0a;\n    color: lightblue;\n"]]
+
+# ── Try it yourself: each part's answer on its own board ─────────────────────────────────────────────────────────────
 
 [[picture]]
 name = "try-it-answer"
-answer = true
+step = 6
+columns = 2
+label_rule = true
+crop = ".board"
+around = 0
+label_size = 18
+panel = [
+    { on = ".panel.accepted .words", css = "color: #d5e8b0;" },
+    { on = "#quests", css = "font-weight: bold;" },
+    { on = "*", css = "color: red;" },
+]

@@ -7,6 +7,10 @@
   "inputs": "e37d0c3e49d5a58e",
   "file": "e80f31127426bf9f"
  },
+ "step-2": {
+  "inputs": "c366d62320e7c358",
+  "file": "29440757a4467948"
+ },
  "step-3": {
   "inputs": "64e0d919aa96e0d1",
   "file": "0565ac677b68d01f"
@@ -23,8 +27,12 @@
   "inputs": "e4c0ee9bd9930f16",
   "file": "3ccc94abf025b710"
  },
+ "step-6-lightblue": {
+  "inputs": "500b7cfd0f5f5f93",
+  "file": "bd88fb69328387d0"
+ },
  "try-it-answer": {
-  "inputs": "84674cc1ef6fb7c6",
-  "file": "afad7cb9caaf6904"
+  "inputs": "9d67d1844cff1677",
+  "file": "20a901ea994b47d3"
  }
 }
