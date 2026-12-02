@@ -37,12 +37,33 @@ name = "step-1"
 css_file = "tools/studio/pages/css/core/03-change-the-built-in-styles/without-accept-rules.css"
 do = [["point", ".panel .accept"]]
 
+# ── Step 1: one built-in button up close, not pointed at and pointed at, in each of CrystalGUI's themes ───────────────
+
+[[picture]]
+name = "step-1-themes"
+css_file = "tools/studio/pages/css/core/03-change-the-built-in-styles/without-accept-rules.css"
+columns = 2
+crop = ".panel .accept"
+around = 12
+panel = [
+    { label = "Crystal Dark", theme = "crystalgui:crystal-dark" },
+    { label = "Crystal Dark, pointed at", theme = "crystalgui:crystal-dark", do = [["point", ".panel .accept"]] },
+    { label = "Crystal Light", theme = "crystalgui:crystal-light" },
+    { label = "Crystal Light, pointed at", theme = "crystalgui:crystal-light", do = [["point", ".panel .accept"]] },
+]
+
 # ── Step 2: .accept without its color line, so the word has the built-in colour ──────────────────────────────────────
 
 [[picture]]
 name = "step-2"
 step = 2
 change = [["    color: #2b1d0c;\n", ""]]
+crop = ".panel .accept"
+around = 12
+panel = [
+    { label = "Crystal Dark", theme = "crystalgui:crystal-dark" },
+    { label = "Crystal Light", theme = "crystalgui:crystal-light" },
+]
 
 # ── Step 3: Feed the wolves accepted, its disabled button still gold, and lighter while pointed at ───────────────────
 
@@ -57,6 +78,58 @@ do = [["click", ".panel .accept"], ["point", ".panel .accept"]]
 name = "step-4"
 step = 4
 do = [["click", ".panel .accept"], ["point", ".panel .accept"]]
+
+# ── Step 4: the disabled button up close, as it is and pointed at: the same dark brown. Pressed looks the same too ───
+
+[[picture]]
+name = "step-4-states"
+step = 4
+crop = ".panel .accept"
+around = 12
+panel = [
+    { label = "as it is", do = [["click", ".panel .accept"], ["away"]] },
+    { label = "pointed at", do = [["click", ".panel .accept"], ["point", ".panel .accept"]] },
+]
+
+# ── Turn off a built-in style: each row of the table. padding and min-height need a button with no size of its own ─
+
+[[picture]]
+name = "turn-off"
+label_rule = true
+step = 4
+columns = 2
+around = 12
+cursor = false
+panel = [
+    { on = ".accept", css = "border-radius: 0;", crop = ".panel .accept" },
+    { on = ".accept", css = "background: none;", crop = ".panel .accept" },
+    # A plain button in a frame as big as an Accept button, so every panel is the same size
+    { label = "a plain button, as it is", crop = ".frame", stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
+    { on = "button", css = "padding: 0;", crop = ".frame", stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "112px", height = "40px", "align-items" = "center", "justify-content" = "center" }, children = [{ kind = "button", text = "Accept" }] } },
+    { on = ".accept:focus-visible", css = "outline: none;", crop = ".panel .accept", do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"], ["key", "tab"]] },
+]
+
+# ── Every element: the built-in focus line on the checkbox, inside its edges ─────────────────────────────────────────
+
+[[picture]]
+name = "focus-line"
+step = 4
+crop = "checkbox"
+around = 12
+cursor = false
+do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"]]
+
+# ── Classes that already have styles: two buttons in a .row, with the built-in gap, then 8px ────────────────────────
+
+[[picture]]
+name = "row-gap"
+label_rule = true
+# A frame of a fixed size, so both panels are the same size whatever the gap
+stage = { class = "frame", style = { "margin-left" = "24px", "margin-top" = "24px", width = "200px", height = "48px", "justify-content" = "center" }, children = [{ class = "row", children = [{ kind = "button", text = "Accept" }, { kind = "button", text = "Decline" }] }] }
+crop = ".frame"
+around = 12
+cursor = false
+panel = [{ label = "the built-in gap: 16px" }, { on = ".row", css = "gap: 8px;" }]
 
 # ── Try it yourself: the checkbox reached with Tab, with its own cream line outside it ──────────────────────────────
 
