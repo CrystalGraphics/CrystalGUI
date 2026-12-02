@@ -121,12 +121,20 @@
   "file": "7a0c237d9527a6a2"
  },
  "sprite-cuts": {
-  "inputs": "3c08c4d7f5158329",
-  "file": "00b1afbd9c0c9065"
+  "inputs": "d9127ea9f530ef30",
+  "file": "5886b1a958d78ef0"
+ },
+ "sprite-file": {
+  "inputs": "fcdbb4b168742c2d",
+  "file": "96f8eacfbbbf2088"
  },
  "sprite-nine": {
   "inputs": "502dd06d7b601143",
   "file": "6d1b7c8124722500"
+ },
+ "sprite-png": {
+  "inputs": "0c55de89e8156010",
+  "file": "e18d2b096a552876"
  },
  "sprite-repeat": {
   "inputs": "f377f153f75fd85a",

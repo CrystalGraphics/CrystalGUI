@@ -276,9 +276,17 @@ bigger version.
 ### sprite()
 
 Draws a picture that can fit an element of any size, **without stretching its corners**. Use it for buttons, panels and
-frames. CrystalGUI cuts the picture into nine pieces, like a noughts-and-crosses board, then puts each piece in the
-element. Here are the nine pieces of a small panel, numbered, in its file and in an element `36px` wide and `22px` tall.
-Both are eight times as big as they really are, and the orange-red lines are the cuts:
+frames.
+
+The examples here all use `panel.png`, a file 32 pixels wide and 16 pixels tall. It holds two pictures side by side: a
+panel on the left, and a button on the right. Here it is as it is, eight times as big, with its pixels counted along the
+top and the left:
+
+<p><img src="../img/backgrounds-and-images/sprite-png.webp" alt="panel.png enlarged. Its left half is a dark square panel with a gold corner in each corner and brown stripes along its sides. Its right half is a gold button with a dark strip along its bottom. The numbers 0, 8, 16, 24 and 32 run along its top, and 0, 8 and 16 down its left" width="324"></p>
+
+CrystalGUI cuts a picture into nine pieces, like a noughts-and-crosses board, then puts each piece in the element.
+Here are the nine pieces of the panel, numbered, in `panel.png` and in an element `36px` wide and `22px` tall. Both are
+eight times as big as they really are, and the orange-red lines are the cuts:
 
 <p><img src="../img/backgrounds-and-images/sprite-nine.webp" alt="On the left, a small square panel with gold corners, cut by two lines across and two lines down into nine numbered pieces. On the right, the same nine pieces in a wider and taller element. Corners 1, 3, 7 and 9 are the same size as on the left. Sides 2 and 8 are stretched wider, sides 4 and 6 are stretched taller, and the middle, 5, is stretched both ways" width="528"></p>
 
@@ -287,7 +295,7 @@ Both are eight times as big as they really are, and the orange-red lines are the
   down.
 - **The middle, 5,** stretches in both directions to fill the rest.
 
-Both cards use the same small picture. `image()` stretches all of it, so the corners look squashed. With `sprite()`,
+Both cards use the panel from `panel.png`. `image()` stretches all of it, so the corners look squashed. With `sprite()`,
 **the corners keep their shape**, and only the sides and middle stretch. Both cards are **shown at twice their real
 size**:
 
@@ -316,58 +324,64 @@ The cards in all the `sprite()` and `asset()` pictures have this CSS too:
 ```
 
 1. **The path** to the picture, as in [`image()`](#image).
-2. **The area** that holds the sprite: `"x y width height"`, as in [`image()`](#image). `panel.png` has two sprites
-   side by side, a panel and a button, so `"0 0 16 16"` chooses the panel on its left. If your picture is only one
-   sprite, the area is the whole picture, such as `"0 0 16 16"` for a picture 16 pixels wide and 16 tall.
-3. **The sides**: `"left top right bottom"`, in the picture's pixels. Each number is how many pixels in from that edge
-   of the area the cut is. `"4 4 4 4"` cuts 4 pixels in from every edge.
+2. **The area** to cut into nine pieces: `"x y width height"`, as in [`image()`](#use-part-of-a-picture).
+3. **The sides**: `"left top right bottom"`. Each number is how many pixels in from that edge of the area the cut goes.
 
-Here are both sprites in `panel.png`, eight times as big as the file, with a faint line around every pixel. The
-orange-red lines are where their sides cut them:
+Here's `panel.png` again, with a faint line around every pixel. Each of its two pictures is outlined in the colour of
+its area:
 
-<p><img src="../img/backgrounds-and-images/sprite-cuts.webp" alt="Two enlarged sprites, each 16 pixels square, with orange-red lines across them. The panel on the left is cut 4 pixels in from every edge, so each corner is a gold square. The button on the right is cut 4 pixels in from the left and right, 2 from the top and 6 from the bottom, so its whole dark strip is below the bottom line" width="340"></p>
+<p><img src="../img/backgrounds-and-images/sprite-file.webp" alt="panel.png enlarged: a dark panel with gold corners fills its left half, and a gold button with a dark strip along its bottom fills its right half. An orange-red outline goes around the panel, labelled The panel: 0 0 16 16. A gold outline goes around the button, labelled The button: 16 0 16 16" width="304"></p>
 
-- **In the element, each pixel of a side or a corner is `1px`,** so the panel's corners are always `4px` wide and `4px`
-  tall.
-- **The button's sides are `"4 2 4 6"`.** Its bottom side is 6 pixels tall, so the whole dark strip is in it, and never
-  stretches.
-- **The order isn't the one `margin` and `padding` use,** which start at the top. The sides start at the left.
+So the CSS above uses the panel: `"0 0 16 16"` starts at the file's top-left corner, and is 16 pixels wide and 16 tall.
+Then `"4 4 4 4"` cuts 4 pixels in from each of the panel's edges. Those are the orange-red lines in the picture of the
+nine pieces.
 
-After those three parts, you can add either or both of these, **in either order**, each in quotes:
-
-| Part | What it does | If you leave it out | Try |
-|---|---|---|---|
-| **Picture size** (optional) | `"width height"`: the size of the picture you measured your area and sides on, as in [`image()`](#keep-the-right-area-in-a-bigger-picture). In a bigger version of the picture, the corners stay the same size in the element. `"32 16"` is `panel.png`'s own size, so it changes nothing until a resource pack replaces the file | the numbers count the pixels of the file it finds | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "32 16")` |
-| **Repeat** (optional) | repeats the sides and middle instead of stretching them | they stretch | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "round")` |
-
-**Repeat** can be any of these. Put it in quotes, like `"round"` in the example above:
-
-| Repeat | What happens to the sides and the middle |
-|---|---|
-| `stretch` | they stretch to fit |
-| `repeat` | they repeat at their own size. The last copy can be cut off |
-| `round` | they repeat a whole number of times. Each copy gets a little bigger or smaller, so they fit exactly |
-| `space` | they repeat a whole number of times at their own size. Any space that's left goes between the copies |
-| `repeat stretch` | the middle repeats across the element, and stretches up and down. **At the moment, all four sides repeat** |
-| `stretch repeat` | the middle stretches across the element, and repeats up and down. **At the moment, all four sides repeat** |
-
-- **At the moment, `repeat stretch` and `stretch repeat` are the only pairs that do two different things, and only to
-  the middle.** They don't change how the sides are drawn, because all four repeat. If you write any other pair, such as
-  `round space`, CrystalGUI uses the first value for both directions.
+- **In the element, each pixel of a side or a corner is `1px`.** So the panel's corners are always `4px` wide and `4px`
+  tall, whatever the element's size.
+- **The sides start at the left:** left, top, right, bottom. That isn't the order `margin` and `padding` use, which
+  start at the top.
+- **If your file holds only one picture,** the area is the whole file, such as `"0 0 16 16"` for a file 16 pixels wide
+  and 16 tall.
 - **You can't add a tint inside `sprite()`.** Use [`background-tint`](#background-tint) instead.
 
-#### The sides have to match the picture
+#### Choose sides that fit your picture
 
-These cards use the button from the picture above. In the first, its sides are `"4 4 4 4"`, so its bottom side is only 4
-pixels tall. The top of the dark strip is in the middle, which stretches. In the second, `"4 2 4 6"` puts the whole
-strip in the bottom side, so it stays the same height. Both cards are **shown at twice their real size**:
+**Put each cut just past the part of the picture that mustn't stretch.** The button's top 2 rows of pixels are a dark
+edge and a light line, and its bottom 6 rows are its dark strip and the dark edge below it. Here's the button with two
+sets of sides, eight times as big as the file:
+
+<p><img src="../img/backgrounds-and-images/sprite-cuts.webp" alt="The button enlarged twice, each with orange-red lines 4 pixels in from its left and right. In the first, with sides 4 4 4 4, the bottom line is 4 pixels up, so it cuts through the dark strip. In the second, with sides 4 2 4 6, the top line is 2 pixels down and the bottom line is 6 pixels up, so the whole dark strip is below it" width="340"></p>
+
+With `"4 4 4 4"`, the bottom cut goes through the strip, so the strip's top two rows are in the middle. With
+`"4 2 4 6"`, the top side is 2 pixels tall and the bottom side is 6, so the edge, the line and the whole strip are in
+the sides. Here are both in a wide card. In the first, the middle stretches the top of the strip, so the strip is too
+tall. In the second, it stays the same height. Both cards are **shown at twice their real size**:
 
 <p><img src="../img/backgrounds-and-images/sprite-sides.webp" alt="Two gold buttons with a dark strip along the bottom. In the first, part of the strip is stretched, so it's too tall. In the second, the strip is the right height" width="608"></p>
 
-#### A repeat fills the sides and the middle in different ways
+#### Add a picture size or a repeat
 
-Look at the brown stripes along each side, and the small marks in the middle. At the moment, all four sides repeat in
-the last two cards, so only the middle follows the pair. These cards are **shown at twice their real size** too:
+After the sides, you can add either or both of these, **in either order**, each in quotes:
+
+| Part | What it does | If you leave it out | Try |
+|---|---|---|---|
+| **Picture size** (optional) | `"width height"`: the size of the picture you measured your area and sides on, as in [`image()`](#keep-the-right-area-in-a-bigger-picture). You only need it if a resource pack might replace your picture with a bigger one. The corners stay the same size in the element: a bigger file gives them more detail, not more size. `"32 16"` is `panel.png`'s own size | the numbers count the pixels of the file it finds | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "32 16")` |
+| **Repeat** (optional) | says what the sides and the middle do instead of stretching. The next table has the four words you can use | they stretch | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4", "round")` |
+
+| Repeat | What happens to the sides and the middle |
+|---|---|
+| `"stretch"` | they stretch to fit |
+| `"repeat"` | they repeat at their own size. The last copy can be cut off |
+| `"round"` | they repeat a whole number of times. Each copy gets a little bigger or smaller, so they fit exactly |
+| `"space"` | they repeat a whole number of times at their own size. Any space that's left goes between the copies |
+
+**You can also give two words,** such as `"repeat stretch"`: the first for across, and the second for up and down.
+**At the moment, only `"repeat stretch"` and `"stretch repeat"` do that, and only for the middle.** The middle repeats
+one way and stretches the other, but all four sides repeat. Any other pair, such as `"round space"`, uses its first
+word both ways.
+
+In these cards, look at the brown stripes along each side, and the small marks in the middle. They're **shown at twice
+their real size** too:
 
 <p><img src="../img/backgrounds-and-images/sprite-repeat.webp" alt="Six panels with gold corners and striped sides. stretch makes the stripes and the marks in the middle longer. repeat makes lots of copies at their own size, and cuts some off. round makes a whole number of copies that fit. space leaves gaps between whole copies. With repeat stretch, all four sides repeat, and the marks in the middle repeat across and stretch up and down. With stretch repeat, the sides look the same, but the marks stretch across and repeat up and down" width="608"></p>
 

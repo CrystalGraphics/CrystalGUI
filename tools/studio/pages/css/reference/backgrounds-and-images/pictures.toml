@@ -192,6 +192,28 @@ panel = [
     { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\", \"64 64\");" },
 ]
 
+# panel.png as it is, eight times as big, with its pixels counted along the top and the left
+[[picture]]
+name = "sprite-png"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "8", class = "tick across a1" }, { kind = "text", text = "16", class = "tick across a2" }, { kind = "text", text = "24", class = "tick across a3" }, { kind = "text", text = "32", class = "tick across a4" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "8", class = "tick down d1" }, { kind = "text", text = "16", class = "tick down d2" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 256px; height: 128px; background-image: image("mymod:textures/gui/panel.png"); }
+.tick { position: absolute; font-size: 12px; color: #c8ccd4; }
+.across { top: 2px; width: 30px; text-align: center; }
+.down { left: 0px; width: 25px; text-align: right; }
+.a0 { left: 15px; }
+.a1 { left: 79px; }
+.a2 { left: 143px; }
+.a3 { left: 207px; }
+.a4 { left: 271px; }
+.d0 { top: 15px; }
+.d1 { top: 79px; }
+.d2 { top: 143px; }
+"""
+
 # The nine pieces sprite() cuts panel.png's panel into, numbered, then the same pieces in an element 36px by 22px. Both are
 # eight times as big: the file through image(), and the element through a picture size eight times the file's, which
 # draws its sides and corners eight times as big too
@@ -256,11 +278,33 @@ panel = [
     { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\");" },
 ]
 
-# Both sprites in panel.png eight times as big, a faint line around every pixel, and orange lines where their sides cut
+# panel.png eight times as big, a faint line around every pixel, and each sprite's area outlined in the colour of its CSS
+[[picture]]
+name = "sprite-file"
+stage = { class = "stage", children = [{ class = "scene", children = [
+    { class = "pixels", children = [{ class = "outline panel" }, { class = "outline button" }] },
+    { kind = "text", text = "The panel: \"0 0 16 16\"", class = "caption for-panel" },
+    { kind = "text", text = "The button: \"16 0 16 16\"", class = "caption for-button" },
+] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; gap: 6px; padding: 16px 24px; background: #22262d; }
+.pixels { position: relative; width: 256px; height: 128px; margin-bottom: 6px;
+    background-image: image("mymod:textures/gui/panel.png"); overlay: grid(8px, #ffffff2e); }
+.outline { position: absolute; top: 0px; width: 128px; height: 128px; border: 3px solid #ff6347; }
+.panel { left: 0px; }
+.button { left: 128px; border-color: #ffd700; }
+.caption { font-size: 12px; }
+.for-panel { color: #ff6347; }
+.for-button { color: #ffd700; }
+"""
+
+# The button in panel.png eight times as big, a faint line around every pixel, and orange-red lines where two sets of
+# sides cut it
 [[picture]]
 name = "sprite-cuts"
 stage = { class = "stage", children = [{ class = "scene", children = [
-    { class = "sprite", children = [{ class = "pixels panel", children = [{ class = "cut v4" }, { class = "cut v12" }, { class = "cut h4" }, { class = "cut h12" }] }, { kind = "text", text = "\"0 0 16 16\", \"4 4 4 4\"", class = "caption" }] },
+    { class = "sprite", children = [{ class = "pixels button", children = [{ class = "cut v4" }, { class = "cut v12" }, { class = "cut h4" }, { class = "cut h12" }] }, { kind = "text", text = "\"16 0 16 16\", \"4 4 4 4\"", class = "caption" }] },
     { class = "sprite", children = [{ class = "pixels button", children = [{ class = "cut v4" }, { class = "cut v12" }, { class = "cut h2" }, { class = "cut h10" }] }, { kind = "text", text = "\"16 0 16 16\", \"4 2 4 6\"", class = "caption" }] },
 ] }] }
 css = """
@@ -268,7 +312,6 @@ css = """
 .scene { flex-direction: row; gap: 36px; padding: 18px 24px; background: #22262d; }
 .sprite { align-items: center; gap: 10px; }
 .pixels { position: relative; width: 128px; height: 128px; overlay: grid(8px, #ffffff2e); }
-.panel { background-image: image("mymod:textures/gui/panel.png", "0 0 16 16"); }
 .button { background-image: image("mymod:textures/gui/panel.png", "16 0 16 16"); }
 .cut { position: absolute; background: #ff6347; }
 .v4, .v12 { top: 0px; width: 2px; height: 128px; }
