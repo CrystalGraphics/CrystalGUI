@@ -193,7 +193,7 @@ player chooses another theme, it gets slightly lighter. In *Crystal Light*, it g
 Here's one of those buttons up close, in each of CrystalGUI's two themes. On the left, the mouse isn't over it. On the
 right, it is:
 
-<!-- picture: step-1-themes -->
+<img src="../img/core/03-change-the-built-in-styles/step-1-themes.webp" alt="An Accept button with only the built-in styles, up close, four times. In Crystal Dark it's dark grey, and slightly lighter with the mouse over it. In Crystal Light it's light grey, and slightly darker with the mouse over it" width="844">
 
 **If you don't:** if a button is still gold, check that you cut all four rules, then save again.
 
@@ -234,7 +234,7 @@ It works the other way too. In the `.accept` rule, delete the line `color: #2b1d
 to read on the gold. In *Crystal Light*, it's almost black. Your rule doesn't set `color` any more, so **the built-in
 value comes back**. Here's an **Accept** button up close, in each theme:
 
-<!-- picture: step-2 -->
+<img src="../img/core/03-change-the-built-in-styles/step-2.webp" alt="A gold Accept button up close, in each theme, with the color line deleted. In Crystal Dark the word is almost white, and in Crystal Light it's almost black" width="470">
 
 **If you don't:** if the word is still dark brown, check that you deleted the line from the `.accept` rule, not from
 `.accept:hover` or another rule, and that you saved.
@@ -338,10 +338,10 @@ point at it or press it. The button in *Find the lost wolf* is still gold, and y
 
 <img src="../img/core/03-change-the-built-in-styles/step-4.webp" alt="The board after pressing Accept on Feed the wolves, with the mouse over that button. It's dark brown with a light brown word. The Accept button in Find the lost wolf is still gold" width="636">
 
-Here's that button up close: as it is, while the mouse is over it, and while you press it. It's the same dark brown
-each time, because `.accept:disabled` is last:
+Here's that button up close, first as it is, then with the mouse over it. It's the same dark brown both times, because
+`.accept:disabled` is last. Pressing it doesn't change it either:
 
-<!-- picture: step-4-states -->
+<img src="../img/core/03-change-the-built-in-styles/step-4-states.webp" alt="The accepted quest's disabled Accept button up close, first as it is, then with the mouse over it. It's the same dark brown with a light brown word both times" width="424">
 
 **If you don't:**
 
@@ -370,10 +370,14 @@ put it in the rule the table names. If the rule already sets that property, repl
 | its smallest height | `min-height: 0;`, in `.accept` | a button that's only as tall as its word and padding need it to be, unless a rule sets its `height`, as `.accept` does |
 | the outline that shows players which button they've reached with the keyboard | `outline: none;`, in `.accept:focus-visible` | no outline. **Only remove it if you show which button they've reached in another way** |
 
-Here's each line at work. The rows for `padding` and `min-height` use a plain button, with no class, because
-`.accept`'s width and height would hide the difference. The last one is an **Accept** button reached with **Tab**:
+Here's each line at work, apart from `min-height`. The row for `padding` uses a plain button, with no class, because
+`.accept`'s width and height would hide the difference, and a plain button with no change is beside it. The built-in
+`min-height` is `28px`, and a button with a `20px` word is already taller than that, so `min-height: 0` only makes a
+difference on a button with smaller text. With `background: none`, the word is still dark brown, so it's
+hard to read on the board. Give it a lighter `color` when you remove its background. The last one is an **Accept**
+button reached with **Tab**:
 
-<!-- picture: turn-off -->
+<img src="../img/core/03-change-the-built-in-styles/turn-off.webp" alt="Five buttons, each labelled with one rule. With border-radius 0, the gold button has square corners. With background none, only its gold border and a dark word are left. A plain grey button, then the same button with padding 0, which is a little narrower. With outline none, a gold button reached with Tab has no outline" width="880">
 
 **You can do the same for any element:**
 
@@ -401,7 +405,7 @@ Most built-in rules choose elements by their type, such as `button`. A few of th
 Here are the last two rows at work, on the board's checkbox after you reach it with **Tab**. The starter has no outline
 rule for the checkbox, so the line is the built-in one, inside its edges:
 
-<!-- picture: focus-line -->
+<img src="../img/core/03-change-the-built-in-styles/focus-line.webp" alt="The checkbox Hide accepted quests after pressing Tab, up close, with a blue line just inside its edges" width="375">
 
 That's why, in [`Lesson 2: Use selectors to choose which elements your CSS changes`](02-choose-elements-with-selectors.md#7-choose-everything-inside-an-element), `.words { font-size: 15px; }`
 wouldn't make *Reward* and *Emeralds* smaller. Each piece of text already has its own `font-size`, so that page uses
@@ -458,7 +462,7 @@ class `row`. The two buttons are still side by side, because your rule only repl
 
 Here are those two buttons, first with the built-in `16px` gap, then with your `8px`:
 
-<!-- picture: row-gap -->
+<img src="../img/core/03-change-the-built-in-styles/row-gap.webp" alt="Two buttons, Accept and Decline, side by side, first 16 pixels apart, then 8 pixels apart" width="750">
 
 If you don't want any of those styles, choose another name, such as `quest-row`. **The built-in styles also use these
 names**, so don't choose them either:
