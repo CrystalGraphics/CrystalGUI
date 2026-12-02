@@ -156,6 +156,45 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return stops == null ? null : Gradient.radial(radial, stops);
     }
 
+    /** {@code conic-gradient([from <angle>] [at <position>], <stop>...)}, a stop's position a percentage or an angle. */
+    @Nullable
+    static CgUiImage parseConicGradient(String args) {
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        if (parts.isEmpty()) return null;
+        Gradient.Conic conic = Gradient.Conic.DEFAULT;
+        int first = 0;
+        if (stops(parts.subList(0, 1), 0, 1, true) == null) {
+            conic = conicShape(parts.get(0).trim().toLowerCase(Locale.ROOT));
+            if (conic == null) return null;
+            first = 1;
+        }
+        List<Gradient.Stop> stops = stops(parts, first, parts.size(), true);
+        return stops == null || stops.size() < 2 ? null : Gradient.conic(conic, stops);
+    }
+
+    @Nullable
+    private static Gradient.Conic conicShape(String head) {
+        String[] tokens = head.split("\\s+");
+        int i = 0;
+        float from = 0f;
+        if (tokens[0].equals("from")) {
+            if (tokens.length < 2) return null;
+            Float degrees = CssAngle.parseDegrees(tokens[1]);
+            if (degrees == null) return null;
+            from = degrees;
+            i = 2;
+        }
+        Gradient.Length[] centre = {Gradient.Length.CENTRE, Gradient.Length.CENTRE};
+        if (i < tokens.length) {
+            if (!tokens[i].equals("at")) return null;
+            centre = centre(tokens, i);
+            if (centre == null) return null;
+        } else if (i == 0) {
+            return null;
+        }
+        return new Gradient.Conic(from, centre[0], centre[1]);
+    }
+
     @Nullable
     private static Gradient.Radial radialShape(String head) {
         String[] tokens = head.split("\\s+");
@@ -191,23 +230,29 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (circle == null) circle = sizes.size() == 1;
         if (circle && (sizes.size() == 2 || (sizes.size() == 1 && sizes.get(0).percent()))) return null;
         if (!circle && sizes.size() == 1) return null;
-        Gradient.Length centreX = Gradient.Length.CENTRE, centreY = Gradient.Length.CENTRE;
+        Gradient.Length[] centre = {Gradient.Length.CENTRE, Gradient.Length.CENTRE};
         if (at >= 0) {
-            int count = tokens.length - at - 1;
-            if (count < 1 || count > 2) return null;
-            String a = tokens[at + 1], b = count == 2 ? tokens[at + 2] : "center";
-            // `top left` and `top` alone name the vertical first; CSS reads either order of keywords
-            if (a.equals("top") || a.equals("bottom") || b.equals("left") || b.equals("right")) {
-                String swap = a;
-                a = b;
-                b = swap;
-            }
-            centreX = position(a, "left", "right");
-            centreY = position(b, "top", "bottom");
-            if (centreX == null || centreY == null) return null;
+            centre = centre(tokens, at);
+            if (centre == null) return null;
         }
         return new Gradient.Radial(circle, extent != null ? extent : Gradient.Extent.FARTHEST_CORNER,
-                sizes.isEmpty() ? null : sizes.get(0), sizes.size() == 2 ? sizes.get(1) : null, centreX, centreY);
+                sizes.isEmpty() ? null : sizes.get(0), sizes.size() == 2 ? sizes.get(1) : null, centre[0], centre[1]);
+    }
+
+    /** {@code at <position>} from {@code tokens[at]}, the last tokens: its x and y, or null. */
+    @Nullable
+    private static Gradient.Length[] centre(String[] tokens, int at) {
+        int count = tokens.length - at - 1;
+        if (count < 1 || count > 2) return null;
+        String a = tokens[at + 1], b = count == 2 ? tokens[at + 2] : "center";
+        // `top left` and `top` alone name the vertical first; CSS reads either order of keywords
+        if (a.equals("top") || a.equals("bottom") || b.equals("left") || b.equals("right")) {
+            String swap = a;
+            a = b;
+            b = swap;
+        }
+        Gradient.Length x = position(a, "left", "right"), y = position(b, "top", "bottom");
+        return x == null || y == null ? null : new Gradient.Length[]{x, y};
     }
 
     @Nullable
@@ -230,13 +275,21 @@ public class ImageValue extends StyleValue<CgUiImage> {
     /** The stops from {@code parts[first]} on: at least two, or null. */
     @Nullable
     private static List<Gradient.Stop> stops(List<String> parts, int first) {
-        List<Gradient.Stop> stops = stops(parts, first, parts.size());
+        List<Gradient.Stop> stops = stops(parts, first, parts.size(), false);
         return stops == null || stops.size() < 2 ? null : stops;
     }
 
-    /** Each a colour with an optional {@code <n>%}, read off the end: an {@code rgba(...)} has spaces of its own. */
     @Nullable
     private static List<Gradient.Stop> stops(List<String> parts, int first, int end) {
+        return stops(parts, first, end, false);
+    }
+
+    /**
+     * Each a colour with an optional {@code <n>%}, or for a conic gradient an angle as a fraction of a turn, read off
+     * the end: an {@code rgba(...)} has spaces of its own.
+     */
+    @Nullable
+    private static List<Gradient.Stop> stops(List<String> parts, int first, int end, boolean angles) {
         List<Gradient.Stop> stops = new ArrayList<>();
         for (int i = first; i < end; i++) {
             String stop = parts.get(i).trim();
@@ -247,6 +300,12 @@ public class ImageValue extends StyleValue<CgUiImage> {
                 if (percent == null) return null;
                 position = percent / 100f;
                 stop = stop.substring(0, lastSpace).trim();
+            } else if (lastSpace > 0 && angles) {
+                Float degrees = CssAngle.parseDegrees(stop.substring(lastSpace + 1));
+                if (degrees != null) {
+                    position = degrees / 360f;
+                    stop = stop.substring(0, lastSpace).trim();
+                }
             }
             Integer color = ColorValue.parseColor(stop);
             if (color == null) return null;

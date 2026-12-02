@@ -94,10 +94,22 @@ public final class FileIconTheme {
         return CACHE.computeIfAbsent(themePath, FileIconTheme::load);
     }
 
+    /** Moves with each {@link #invalidateCache}: a holder of a variant's path asks {@link #withVariant} again. */
+    private static volatile int generation;
+
     /** Drops every cached theme and variant lookup — what a resource reload calls. */
     public static void invalidateCache() {
         CACHE.clear();
         DARK_VARIANTS.clear();
+        generation++;
+    }
+
+    /**
+     * A counter that moves whenever the variant lookups are dropped, so a holder can tell a {@code _dark} file may have
+     * come or gone. Threads: any.
+     */
+    public static int generation() {
+        return generation;
     }
 
     // ── Light and dark drawings ─────────────────────────────────────────────────────────────────────

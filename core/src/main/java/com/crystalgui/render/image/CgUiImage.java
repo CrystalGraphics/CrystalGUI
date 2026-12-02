@@ -142,8 +142,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     }
 
     /**
-     * CSS's {@code linear-gradient} or {@code radial-gradient}. A corner direction and a radial's extents depend on the
-     * box, so the paint is resolved for each box size it is drawn at ({@link #paint}).
+     * CSS's {@code linear-gradient}, {@code radial-gradient} or {@code conic-gradient}. A corner direction, a radial's
+     * extents and a centre in pixels depend on the box, so the paint is resolved for each box size it is drawn at
+     * ({@link #paint}).
      */
     final class Gradient implements CgUiImage {
 
@@ -173,11 +174,18 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                     new Radial(false, Extent.FARTHEST_CORNER, null, null, Length.CENTRE, Length.CENTRE);
         }
 
+        /** A conic gradient's start, in degrees clockwise from up, and its centre. */
+        public record Conic(float fromDegrees, Length centreX, Length centreY) {
+            public static final Conic DEFAULT = new Conic(0f, Length.CENTRE, Length.CENTRE);
+        }
+
         private final float angle;
         @Nullable
         private final Corner corner;
         @Nullable
         private final Radial radial;
+        @Nullable
+        private final Conic conic;
         /** As written, positions {@code NaN} where CSS spreads them: what {@link #css} writes and equality compares. */
         private final List<Stop> declared;
         private final float[] positions;
@@ -189,11 +197,13 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         private record Resolved(float width, float height, CgGradient paint) {
         }
 
-        private Gradient(float angle, @Nullable Corner corner, @Nullable Radial radial, List<Stop> stops) {
+        private Gradient(float angle, @Nullable Corner corner, @Nullable Radial radial, @Nullable Conic conic,
+                         List<Stop> stops) {
             if (stops.size() < 2) throw new IllegalArgumentException("a gradient needs at least two stops");
             this.angle = Float.isNaN(angle) ? angle : ((angle % 360f) + 360f) % 360f;
             this.corner = corner;
             this.radial = radial;
+            this.conic = conic;
             this.declared = List.copyOf(stops);
             this.positions = spread(stops);
             this.colours = new int[stops.size()];
@@ -202,17 +212,22 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         /** {@code linear-gradient(<angle>deg, ...)}: 0 to top, clockwise. */
         public static Gradient linear(float degrees, List<Stop> stops) {
-            return new Gradient(degrees, null, null, stops);
+            return new Gradient(degrees, null, null, null, stops);
         }
 
         /** {@code linear-gradient(to <corner>, ...)}. */
         public static Gradient linear(Corner corner, List<Stop> stops) {
-            return new Gradient(Float.NaN, corner, null, stops);
+            return new Gradient(Float.NaN, corner, null, null, stops);
         }
 
         /** {@code radial-gradient(...)}: the stops run from the centre out to the ending shape. */
         public static Gradient radial(Radial radial, List<Stop> stops) {
-            return new Gradient(Float.NaN, null, radial, stops);
+            return new Gradient(Float.NaN, null, radial, null, stops);
+        }
+
+        /** {@code conic-gradient(...)}: the stops run one clockwise turn round the centre, from its start. */
+        public static Gradient conic(Conic conic, List<Stop> stops) {
+            return new Gradient(Float.NaN, null, null, conic, stops);
         }
 
         public List<Stop> stops() {
@@ -222,7 +237,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         /** The gradient for a {@code width x height} box, remade only when the box changes what it is. */
         public CgGradient paint(float width, float height) {
             Resolved r = resolved;
-            boolean anyBox = radial == null && corner == null;
+            boolean anyBox = radial == null && corner == null
+                    && (conic == null || conic.centreX().percent() && conic.centreY().percent());
             if (r != null && (anyBox || r.width == width && r.height == height)) return r.paint;
             CgGradient shape;
             if (radial != null) {
@@ -231,6 +247,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 // A zero radius draws the last colour everywhere, as CSS does; the paint takes only positive radii
                 shape = CgGradient.radial(cx / width, cy / height, Math.max(radii[0], 1e-3f) / width,
                         Math.max(radii[1], 1e-3f) / height);
+            } else if (conic != null) {
+                shape = CgGradient.conic(conic.centreX().resolve(width) / width, conic.centreY().resolve(height) / height,
+                        conic.fromDegrees());
             } else {
                 shape = CgGradient.linear(angleFor(width, height));
             }
@@ -276,7 +295,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         boolean sameShape(Gradient other) {
             return Float.compare(angle, other.angle) == 0 && corner == other.corner
-                    && Objects.equals(radial, other.radial) && declared.size() == other.declared.size();
+                    && Objects.equals(radial, other.radial) && Objects.equals(conic, other.conic)
+                    && declared.size() == other.declared.size();
         }
 
         /** Each stop mixed with {@code other}'s at {@code t}: one ramp sliding into another. */
@@ -286,7 +306,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 stops.add(new Stop(positions[i] + (other.positions[i] - positions[i]) * t,
                         CgColor.lerpArgbPremultiplied(colours[i], other.colours[i], t)));
             }
-            return new Gradient(angle, corner, radial, stops);
+            return new Gradient(angle, corner, radial, conic, stops);
         }
 
         /** CSS's rule for missing positions: first 0, last 1, the rest evenly between neighbours; never backwards. */
@@ -313,9 +333,13 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         @Override
         public String css() {
-            StringBuilder out = new StringBuilder(radial != null ? "radial-gradient(" : "linear-gradient(");
+            StringBuilder out = new StringBuilder(radial != null ? "radial-gradient("
+                    : conic != null ? "conic-gradient(" : "linear-gradient(");
             if (radial != null) {
                 String head = radialCss(radial);
+                if (!head.isEmpty()) out.append(head).append(", ");
+            } else if (conic != null) {
+                String head = conicCss(conic);
                 if (!head.isEmpty()) out.append(head).append(", ");
             } else if (corner != null) {
                 out.append("to ").append(corner.name().toLowerCase(Locale.ROOT).replace('_', ' ')).append(", ");
@@ -326,7 +350,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 if (i > 0) out.append(", ");
                 Stop s = declared.get(i);
                 out.append(CgColor.toHex(s.argb()));
-                if (!Float.isNaN(s.position())) out.append(' ').append(number(s.position() * 100f)).append('%');
+                if (!Float.isNaN(s.position())) out.append(' ').append(percent(s.position())).append('%');
             }
             return out.append(')').toString();
         }
@@ -347,19 +371,28 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             return String.join(" ", words);
         }
 
+        private static String conicCss(Conic c) {
+            List<String> words = new ArrayList<>();
+            if (c.fromDegrees() != 0f) words.add("from " + number(c.fromDegrees()) + "deg");
+            if (!c.centreX().equals(Length.CENTRE) || !c.centreY().equals(Length.CENTRE)) {
+                words.add("at " + length(c.centreX()) + " " + length(c.centreY()));
+            }
+            return String.join(" ", words);
+        }
+
         private static String length(Length l) {
-            return l.percent() ? number(l.value() * 100f) + "%" : number(l.value()) + "px";
+            return l.percent() ? percent(l.value()) + "%" : number(l.value()) + "px";
         }
 
         @Override
         public boolean equals(Object o) {
             return o instanceof Gradient g && Float.compare(angle, g.angle) == 0 && corner == g.corner
-                    && Objects.equals(radial, g.radial) && declared.equals(g.declared);
+                    && Objects.equals(radial, g.radial) && Objects.equals(conic, g.conic) && declared.equals(g.declared);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(angle, corner, radial, declared);
+            return Objects.hash(angle, corner, radial, conic, declared);
         }
 
         @Override
@@ -625,6 +658,11 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         if (value == (int) value) return Integer.toString((int) value);
         String s = Float.toString(value);
         return s.contains("E") ? String.format(Locale.ROOT, "%.4f", value) : s;
+    }
+
+    /** A fraction as a percentage, without the float's last digits: 0.3 is 30, not 30.000002. */
+    static String percent(float fraction) {
+        return number(Math.round(fraction * 1e6f) / 1e4f);
     }
 
     static String quote(String s) {

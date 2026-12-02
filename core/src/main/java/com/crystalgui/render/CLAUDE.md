@@ -156,13 +156,13 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 
 | Kind | CSS | Draws as |
 |---|---|---|
-| `Color`, `Paint`, `Gradient`, `Grid` | a colour, `linear-`/`radial-gradient(...)`, `grid(...)` | one canvas box filled with the paint, the element's radii and border on it |
+| `Color`, `Paint`, `Gradient`, `Grid` | a colour, `linear-`/`radial-`/`conic-gradient(...)`, `grid(...)` | one canvas box filled with the paint, the element's radii and border on it |
 | `Picture` | `image(...)`, `sprite(...)` | a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`); its texture loaded nearest |
 | `Sheet` | `asset("sheet", "element")` | `CgSpriteSheet`'s brush, re-read when a reload moves `CgSpriteSheet.generation()` |
 | `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `CgSvg.generation()` change; snapped where a hinted icon is |
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
-| `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, the border once; each layer, the first on top |
+| `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
 
 - **Everything resolved is cached by value, shared by every painter**: a picture's texture and brush, a sheet's
   brush, an icon's document. A frame allocates nothing.

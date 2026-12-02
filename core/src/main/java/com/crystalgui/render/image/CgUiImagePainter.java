@@ -279,7 +279,7 @@ public final class CgUiImagePainter {
             try (CgCanvasLayer from = canvas.layer(x, y, width, height).opacity(1f - f.t())) {
                 paint(ctx, f.from(), x, y, width, height, color, pictureTint, radii, null);
             }
-            try (CgCanvasLayer to = canvas.layer(x, y, width, height).opacity(f.t()).blend(CgBlendMode.ADDITIVE)) {
+            try (CgCanvasLayer to = canvas.layer(x, y, width, height).opacity(f.t()).blend(CgBlendMode.PLUS)) {
                 paint(ctx, f.to(), x, y, width, height, color, pictureTint, radii, null);
             }
         }
@@ -409,9 +409,9 @@ public final class CgUiImagePainter {
 
     // ── Icons ─────────────────────────────────────────────────────────────────
 
-    /** An icon's document for the generation it was read at, and its brushes by colour. */
+    /** An icon's document for the generations it was read at, and its brushes by colour. */
     private static final class Icon {
-        int generation = -1;
+        int generation = -1, variants = -1;
         @Nullable
         CgSvg svg;
         /**
@@ -449,19 +449,25 @@ public final class CgUiImagePainter {
     /** Brushes kept per icon. */
     private static final int BRUSHES_PER_ICON = 8;
 
-    /** The icon's document now: read again when the resources changed. */
+    /**
+     * The icon's document now: read again when a document changed, or when a reload may have added or removed its
+     * {@code _dark} file, which changes no document.
+     */
     @Nullable
     private CgSvg document(CgUiImage.Icon i, Icon state) {
-        if (state.generation != CgSvg.generation()) {
+        if (state.generation != CgSvg.generation() || state.variants != FileIconTheme.generation()) {
             state.generation = CgSvg.generation();
-            state.clearBrushes();
+            state.variants = FileIconTheme.generation();
             String path = i.path(variant);
+            CgSvg svg;
             try {
-                state.svg = CgSvg.of(path);
+                svg = CgSvg.of(path);
             } catch (IllegalArgumentException refused) {
-                state.svg = null;
+                svg = null;
                 CrystalGuiCore.LOGGER.warn("[svg] {} cannot be drawn: {}", path, refused.getMessage());
             }
+            if (svg != state.svg) state.clearBrushes();
+            state.svg = svg;
         }
         return state.svg;
     }

@@ -506,19 +506,30 @@ public final class ElementStyle {
 
         var engine = host.styleEngine();
         if (wasResolved && p.isAllowTransition() && engine != null) {
-            // "No candidate left at all" (e.g. a :focus-only rule's candidate removed, with no base
-            // rule beneath it) resolves to the property's own initial value once actually displayed
-            // — see StyleGroup.getValueSave's identical fallback. Substitute it here so reverting to
-            // "unset" has a real target to animate toward, instead of TransitionEngine's null-guard
-            // (there to prevent NPEs on a genuine first-ever resolution) declining and snapping
-            // straight to the unset display value.
-            T transitionFrom = oldValue != null ? oldValue : p.initialValue;
-            T transitionTo = newValue != null ? newValue : p.initialValue;
+            // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
+            // inherits, else the initial value: the ends a transition runs between, never null
+            T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false);
+            T transitionTo = newValue != null ? newValue : inheritedOrInitial(p, true);
             if (engine.getTransitionEngine().tryStart(host, p, transitionFrom, transitionTo)) {
                 return;
             }
         }
         host.computedChanged(p, oldValue, newValue);
+    }
+
+    /**
+     * What {@code p} shows with no candidate here: the parent's for an inheritable property, as displayed now or as it
+     * settles, else the initial value.
+     */
+    private <T> T inheritedOrInitial(StyleProperty<T> p, boolean settled) {
+        if (p.isInheritable()) {
+            var parent = host.inheritsFrom();
+            if (parent != null) {
+                T v = settled ? parent.getStyle().getSettled(p) : parent.getStyle().getComputed(p);
+                if (v != null) return v;
+            }
+        }
+        return p.initialValue;
     }
 
     // ── Transition-engine-internal write path (style/transition/) ─────────────────────────────
