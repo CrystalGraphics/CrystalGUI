@@ -1,15 +1,16 @@
 ---
 title: Use CSS variables to reuse colours and sizes
 description: Give your quest board's colours and sizes names, so you can change each one everywhere, in one panel or from Java.
-sidebar_position: 7
+sidebar_position: 9
 kind: lesson
 ---
 
 # Use CSS variables to reuse colours and sizes
 
-Your quest board uses the same cream, `#f4e9d8`, in three rules: for the text in its panels, the hint in its text box
-and the outline around whatever players reach with **Tab**. Suppose you want a paler cream. You'd have to find all three
-and change each one. If you missed one, it wouldn't match the others. It's worse for gold, which is in seven rules.
+Your quest board uses the same cream, `#f4e9d8`, in four rules: for the text in its panels, the hint in its text box,
+the outline around whatever players reach with **Tab** and the border of the slider's handle. Suppose you want a paler
+cream. You'd have to find all four and change each one. If you missed one, it wouldn't match the others. It's worse for
+gold, which is in eight rules.
 
 **A CSS variable is a name that you give to a value**, such as a colour or a size. Your rules use the name instead of
 the value. When you change the value, **everything that uses the name changes too**.
@@ -124,7 +125,7 @@ outside your page. If you set `--quest-text` on `.board` instead, only the board
 [Where to set a variable](#where-to-set-a-variable) compares the places you can set one.
 
 Another app has a root element of its own, so it can't use your app's variables. [The next
-lesson](08-make-and-use-themes-with-global-variables.md) shows variables that every app can use.
+lesson](10-make-and-use-themes-with-global-variables.md) shows variables that every app can use.
 
 ---
 
@@ -145,9 +146,10 @@ work](#when-a-variable-doesnt-work).
 
 ## What you need
 
-- **The finished quest board from [the last lesson](06-style-hovered-pressed-and-disabled-states.md),** open in the
-  game. If yours is different, copy [its finished
-  files](06-style-hovered-pressed-and-disabled-states.md#the-finished-files), then restart the game. If you've already
+- **The finished quest board from [the last
+  lesson](08-style-one-element-and-its-contents-with-scoped-styles.md),** open in the game. If yours is different, copy
+  [its finished files](08-style-one-element-and-its-contents-with-scoped-styles.md#the-finished-files), then restart
+  the game. If you've already
   accepted a quest, close the board's window and open it again to start over.
 - **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. When a step asks you to guess, wait
   until you've guessed before you save. Save all your other changes straight away.
@@ -174,8 +176,8 @@ Let's keep the cream in one place. Add this rule at the **very top** of `quests.
 it](#why-we-set-it-on-root). The rule could go anywhere in the file. At the top, it's easy to find when you want to
 change a colour.
 
-Now use the variable in place of all three `#f4e9d8`s. They're in the **first** `.panel` rule, which starts with
-`flex-direction`, and in `textfield:blank` and `.board :focus-visible`:
+Now use the variable in place of all four `#f4e9d8`s. They're in the **first** `.panel` rule, which starts with
+`flex-direction`, and in `textfield:blank`, `.board :focus-visible` and `slider::part(thumb)`:
 
 ```css
 .panel {
@@ -195,10 +197,15 @@ textfield:blank {
     outline: 2px solid var(--quest-text);
     outline-offset: 2px;
 }
+
+slider::part(thumb) {
+    border-color: var(--quest-text);
+    background: #d9a93f;
+}
 ```
 
-In the last rule, the variable is **only part of the value**. `var(--quest-text)` is replaced by the cream, so
-CrystalGUI uses `2px solid #f4e9d8`. Save the file.
+In the `.board :focus-visible` rule, the variable is **only part of the value**. `var(--quest-text)` is replaced by the
+cream, so CrystalGUI uses `2px solid #f4e9d8`. Save the file.
 
 **You should see:** nothing changes. That's right, because the colours are the same. Only where they come from has
 changed.
@@ -209,12 +216,13 @@ from the board.
 
 Now see what one line can do. In the `:root` rule, change `#f4e9d8` to `lightblue`, and save. In *Feed the wolves*, *10*
 and *emeralds* turn light blue. *Name your wolf* turns a darker blue, because CrystalGUI makes a hint half as bright.
-Click an empty part of the board, then press **Tab**, and the outline is light blue too. **Change it back to `#f4e9d8`,
+The border of the slider's handle is light blue too. Click an empty part of the board, then press **Tab**, and the
+outline is light blue as well. **Change it back to `#f4e9d8`,
 and save again.**
 
 ### 2. Name the gold
 
-Gold is in seven rules, so let's name it too. Add another line to the `:root` rule:
+Gold is in eight rules, so let's name it too. Add another line to the `:root` rule:
 
 ```css
 :root {
@@ -223,7 +231,7 @@ Gold is in seven rules, so let's name it too. Add another line to the `:root` ru
 }
 ```
 
-Now use it in these seven rules. Only change the line that's shown for each one:
+Now use it in these eight rules. Only change the line that's shown for each one:
 
 | In this rule | Change this | To this |
 |---|---|---|
@@ -234,6 +242,7 @@ Now use it in these seven rules. Only change the line that's shown for each one:
 | `.progress` | `background: gold;` | `background: var(--quest-highlight);` |
 | `textfield` | `color: gold;` | `color: var(--quest-highlight);` |
 | `textfield:focus` | `border-color: gold;` | `border-color: var(--quest-highlight);` |
+| `slider::part(fill)` | `background: gold;` | `background: var(--quest-highlight);` |
 
 Save the file. The board looks exactly the same, as it did in step 1.
 
@@ -241,18 +250,19 @@ Why is it called `--quest-highlight`, and not `--gold`? Imagine that you change 
 which would be confusing. **Name a variable for its job, not its value.** Then the name is still right, whatever you
 change the value to.
 
-Let's check that it works. In the `:root` rule, change `gold` to `tomato`, which is a bright red. **Will only seven
+Let's check that it works. In the `:root` rule, change `gold` to `tomato`, which is a bright red. **Will only eight
 pieces of your board turn red, or more?** Decide before you save.
 
-**You should see:** much more than seven. These all turn red:
+**You should see:** much more than eight. These all turn red:
 
 - *Wolf quests*, *Come back tomorrow.* and *Hide accepted quests*
 - both titles
 - the border and reward in *Find the lost wolf*
 - the line around the progress bar, and its filled part if you've accepted a quest
 - anything you type in the text box, and its border while you're using it
+- the line to the left of the slider's handle
 
-The **Accept** buttons are still gold, because they use different golds, such as `#d9a93f`.
+The **Accept** buttons and the slider's handle are still gold, because they use a different gold, `#d9a93f`.
 
 **If you don't:** if part of the board is still gold, find its rule in the table, and check that it uses
 `var(--quest-highlight)`.
@@ -264,7 +274,8 @@ everything.** Change `tomato` back to `gold`, and save again.
 ### 3. Name a size
 
 A variable can hold any value you could write in CSS, not only a colour. Your board leaves a `12px` gap between its
-rows, between the elements in each panel, and between the text box and the checkbox. Let's give that size a name too:
+rows, between the elements in each panel, between the text box and the checkbox, and between the pack's text and its
+slider. Let's give that size a name too:
 
 ```css
 :root {
@@ -274,8 +285,8 @@ rows, between the elements in each panel, and between the text box and the check
 }
 ```
 
-`gap: 12px;` is in three rules: `.board`, the first `.panel` rule and `.options`. **Change all three of those lines** to
-this:
+`gap: 12px;` is in four rules: `.board`, the first `.panel` rule, `.options` and `.pack`. **Change all four of those
+lines** to this:
 
 ```css
     gap: var(--quest-space);
@@ -284,8 +295,8 @@ this:
 Save the file. Then change `12px` to `6px` in the `:root` rule, and save again.
 
 **You should see:** nothing changes the first time you save. With `6px`, the board's rows move closer together. So do
-the reward and the button in each panel, and so do the text box and the checkbox. The two panels are still as far apart
-as before, because `#quests` has its own `gap` of `8px`.
+the reward and the button in each panel, the text box and the checkbox, and the pack's text and slider. The two panels
+are still as far apart as before, because `#quests` has its own `gap` of `8px`.
 
 **If you don't:** look for any `gap: 12px;` lines that you missed.
 
@@ -578,7 +589,7 @@ set a variable decides which elements can use it:**
 - **Don't set a variable on `*`.** `*` sets it on every element it chooses, so those elements don't inherit it. If
   `* { --quest-highlight: tomato; }` were on your board, *5* would turn red, even though its panel makes the variable
   sky blue.
-- **In a [scoped stylesheet](10-style-one-element-and-its-contents-with-scoped-styles.md), `:root` doesn't work,**
+- **In a [scoped stylesheet](08-style-one-element-and-its-contents-with-scoped-styles.md), `:root` doesn't work,**
   because the root element isn't in the scope. Set the variable on the scope itself, such as `.tip`.
 
 ### Share variables between stylesheets
@@ -594,8 +605,8 @@ It also works if the stylesheet that sets them comes last. If **both** files set
 disagree, so the cascade chooses one. The selectors are the same, so the one in the last stylesheet wins.
 
 **If `shared.css` is turning into a set of colours for your whole look, make a theme instead.** [The next
-lesson](08-make-and-use-themes-with-global-variables.md) shows how. A theme is made for this job, and it can do much more
-than `shared.css`:
+lesson](10-make-and-use-themes-with-global-variables.md) shows how. A theme is made for this job, and it can do much
+more than `shared.css`:
 
 - **It reaches your window's title bar,** which no rule in your stylesheets can change.
 - **CrystalGUI's own elements use its variables,** such as buttons, tooltips, menus and dialogs, so they match your
@@ -612,7 +623,7 @@ Keep `shared.css` for values that only your own rules use, such as the gaps on y
 - **Use letters, numbers, `-` and `_`** after the two hyphens, but no spaces.
 - **Start your names with a word of your own, such as `--quest-`.** CrystalGUI has variables too, such as `--accent` and
   `--button-bg`. If you set one of those, you can also change CrystalGUI's own elements. [The next
-  lesson](08-make-and-use-themes-with-global-variables.md) explains where they come from, and how to change them on
+  lesson](10-make-and-use-themes-with-global-variables.md) explains where they come from, and how to change them on
   purpose.
 
 ---
@@ -679,7 +690,7 @@ When an element uses a variable, CrystalGUI looks for its value in this order, a
 3. **In the fallback**, if there is one.
 
 If there's no value at all, the property isn't set, as in step 7. The player's theme can set variables too, and the
-[next lesson](08-make-and-use-themes-with-global-variables.md) shows where it fits in.
+[next lesson](10-make-and-use-themes-with-global-variables.md) shows where it fits in.
 
 ---
 
@@ -726,9 +737,9 @@ rule starts, such as `mymod:quests:121`:
 
 ## Try it yourself
 
-1. Two rules use the same dark brown, `#5c4526`, for a border. Put it in a variable called `--quest-edge`, set it with
-   your other variables, and use it in both rules. Then change it to `goldenrod`. **Which borders will change?** Make
-   your guess before you save.
+1. Three rules use the same dark brown, `#5c4526`, for a border. Put it in a variable called `--quest-edge`, set it with
+   your other variables, and use it in all three rules. Then change it to `goldenrod`. **Which borders will change?**
+   Make your guess before you save.
 2. Suppose you add this rule at the end of `quests.css`. **Which of these will turn plum, a light purple: what you type
    in the text box, the text box's border while you're using it, and *Hide accepted quests*? Why doesn't the other one
    change?** Make your guesses, then add the rule. After you've checked, make the last one plum too, with one more line
@@ -763,7 +774,8 @@ rule starts, such as `mymod:quests:121`:
 }
 ```
 
-Then use it in the **second** `.panel` rule, and in the first line of the `textfield` rule:
+Then use it in the **second** `.panel` rule, in the first line of the `textfield` rule, and in
+`checkbox::part(mark)`:
 
 ```css
 .panel {
@@ -775,10 +787,16 @@ textfield {
     background: #1b140e;
     color: var(--quest-highlight);
 }
+
+checkbox::part(mark) {
+    border: 2px solid var(--quest-edge);
+    background: #1b140e;
+}
 ```
 
-With `goldenrod`, the borders of *Feed the wolves* and the text box turn a deep yellow. *Find the lost wolf* keeps its
-sky blue border, because `.panel.new` has more points than `.panel`.
+With `goldenrod`, the borders of *Feed the wolves*, the text box and the checkbox's square turn a deep yellow. The
+square's border is pale gold while you point at the checkbox, because `checkbox:hover::part(mark)` has more points.
+*Find the lost wolf* keeps its sky blue border, because `.panel.new` has more points than `.panel`.
 
 **2.** What you type and the text box's border both turn plum. The `textfield` and `textfield:focus` rules use
 `var(--quest-highlight)`, and the text box is inside `options`, where it's now plum.
@@ -799,16 +817,16 @@ Now `options` works out its own colour, which is plum, and the checkbox inherits
 **3.** It's **bright red**. `--quest-title` is only set on the panels, and the heading isn't inside one. So it has no
 value there, and the heading uses the fallback.
 
-**You should see:** for part 1, deep yellow borders around *Feed the wolves* and the text box. For part 2, type a name
-in the text box to see plum text and a plum border. Once you've added `color`, *Hide accepted quests* is plum too, if
-it isn't ticked and you aren't pointing at it. For part 3, *Wolf quests* is bright red.
+**You should see:** for part 1, deep yellow borders around *Feed the wolves*, the text box and the checkbox's square.
+For part 2, type a name in the text box to see plum text and a plum border. Once you've added `color`, *Hide accepted
+quests* is plum too, if it isn't ticked and you aren't pointing at it. For part 3, *Wolf quests* is bright red.
 
 **If you don't:** for part 1, check that you changed the second `.panel` rule, the one with only a `border`. For part 2,
 check the dot in `.options`. If you ticked the checkbox, untick it. For part 3, check the `#`, and the comma before
 `tomato`.
 
 Before you start the next lesson, delete the rules from parts 2 and 3. Then undo part 1: delete the `--quest-edge` line,
-and change both borders back to `#5c4526`. Your board will then match the finished files below.
+and change all three borders back to `#5c4526`. Your board will then match the finished files below.
 
 </details>
 
@@ -1008,6 +1026,89 @@ checkbox:checked:hover {
 .options:focus-within {
     background: #3d2e20;
 }
+
+checkbox::part(mark) {
+    border: 2px solid #5c4526;
+    background: #1b140e;
+}
+
+checkbox:hover::part(mark) {
+    border-color: #fff0a8;
+}
+
+checkbox:checked::part(mark) {
+    border-color: yellowgreen;
+    background: darkolivegreen;
+}
+
+.pack {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--quest-space);
+    padding: 0 6px;
+}
+
+.pack text {
+    flex-grow: 1;
+}
+
+slider {
+    width: 220px;
+    height: 26px;
+}
+
+slider::part(fill) {
+    background: var(--quest-highlight);
+}
+
+slider::part(spacer) {
+    background: #1b140e;
+}
+
+slider::part(thumb) {
+    border-color: var(--quest-text);
+    background: #d9a93f;
+}
+
+slider:hover::part(thumb) {
+    background: #f0c865;
+}
+
+slider:active::part(thumb) {
+    background: #b8862b;
+}
+
+button:active::part(label) {
+    transform: translate(0, 2px);
+}
+
+.panel.new button::part(label) {
+    border-bottom: 2px solid currentcolor;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/assets/mymod/ui/styles/tip.css</code></summary>
+
+```css
+.tip {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: midnightblue;
+}
+
+.title {
+    color: skyblue;
+    font-size: 16px;
+}
+
+text {
+    color: white;
+}
 ```
 
 </details>
@@ -1021,6 +1122,7 @@ package com.example.mymod;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.text.UIText;
 
@@ -1065,7 +1167,18 @@ public final class QuestBoard extends UIElement {
         options.addClass("options");
         options.append(name, hide);
 
-        append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+        UIText packSize = new UIText("Wolves in your pack: 1");
+
+        Slider wolves = new Slider();
+        wolves.setRange(1, 10);
+        wolves.setStep(1);
+        wolves.attachListener(count -> packSize.setText("Wolves in your pack: " + Math.round(count)));
+
+        UIElement pack = new UIElement();
+        pack.addClass("pack");
+        pack.append(packSize, wolves);
+
+        append(heading, quests, bar, options, pack, new Tip("Come back tomorrow."));
     }
 
     // The number of emeralds in a quest's reward
@@ -1094,6 +1207,44 @@ public final class QuestBoard extends UIElement {
         });
         panel.append(title, reward, accept);
         return panel;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/Tip.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
+
+public final class Tip extends UIElement {
+
+    public Tip(String message) {
+        UIText title = new UIText("Tip");
+        title.addClass("title");
+
+        UIElement panel = new UIElement();
+        panel.addClass("tip");                              // the blue panel has this class now
+        panel.append(title, new UIText(message));
+
+        ShadowRoot shadow = attachShadow();
+        shadow.append(panel);                               // in the shadow tree
+
+        whileConnected(() -> {
+            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleEngine styles = document().styles();
+            styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
+            return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
+        });
     }
 }
 ```
@@ -1130,7 +1281,7 @@ public final class QuestBoardApp {
 
     public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
             .title("Quest board")
-            .window(w -> w.size(560, 400))
+            .window(w -> w.size(560, 440))
             .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
             .routes(r -> r.page("main", app -> new QuestBoard()))
             .start("main")
@@ -1187,5 +1338,5 @@ com.example.mymod.QuestBoardPlugin
 All of your board's main colours now come from its own variables. But look around it. The window's title bar still has
 CrystalGUI's colours, and tooltips, menus and dialogs would too. Their colours come from variables as well, in the
 player's **theme**. Next, [Make and use themes, with global variables that work in every
-stylesheet](08-make-and-use-themes-with-global-variables.md) shows you how to make your own theme, so that they match
+stylesheet](10-make-and-use-themes-with-global-variables.md) shows you how to make your own theme, so that they match
 your board.

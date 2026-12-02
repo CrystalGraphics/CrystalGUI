@@ -1,7 +1,7 @@
 ---
 title: Make and use themes, with global variables that work in every stylesheet
 description: Make a theme that matches your quest board's window to the board, then a winter one that players can switch to.
-sidebar_position: 8
+sidebar_position: 10
 kind: lesson
 ---
 
@@ -45,9 +45,9 @@ button {
 You now know how to read it: *"Make the background button-bg. If that has no value, make it grey."* Where does
 `--button-bg` get its value? Your stylesheet doesn't set it. **It comes from the theme.**
 
-CrystalGUI comes with two themes, called *Crystal Dark* and *Crystal Light*. Players have *Crystal Dark* unless they
-choose another one. **Each theme is a file of CSS.** These lines from two of CrystalGUI's files decide a button's
-background in *Crystal Dark*:
+CrystalGUI comes with two themes, called *Crystal Dark* and *Crystal Light*. Players have *Crystal Dark* by default
+unless they choose another one. **Each theme is a file of CSS.** These lines from two of CrystalGUI's files decide a
+button's background in *Crystal Dark*:
 
 ```css
 /* base.css, which every theme starts from */
@@ -182,9 +182,9 @@ when a theme doesn't work](#when-a-theme-doesnt-work).
 
 ## What you need
 
-- **The finished quest board from [the last lesson](07-reuse-colours-and-sizes-with-variables.md),** open in the game.
+- **The finished quest board from [the last lesson](09-reuse-colours-and-sizes-with-variables.md),** open in the game.
   If yours is different, copy [its finished
-  files](07-reuse-colours-and-sizes-with-variables.md#the-finished-files), then restart the game.
+  files](09-reuse-colours-and-sizes-with-variables.md#the-finished-files), then restart the game.
 - **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. Each step tells you when to save your
   changes.
 - **`QuestBoard.java` and `QuestBoardApp.java`,** in `src/main/java/com/example/mymod/`. If you need to restart the
@@ -194,12 +194,13 @@ when a theme doesn't work](#when-a-theme-doesnt-work).
 
 ## Make your own theme
 
-First, you'll make a theme for your window. Then you'll learn how to find the variable behind a built-in colour.
+First, you'll make a theme for your window. Then you'll add a switch, and learn how to find the variable behind its
+colour.
 
 ### 1. Make Wolf den
 
-**This step has four small parts, because you won't see anything until they're all there.** First, let's make the theme.
-Create `src/main/resources/assets/mymod/ui/themes/wolf-den.css`:
+**This step has three small parts, because you won't see anything until they're all there.** First, let's make the
+theme. Create `src/main/resources/assets/mymod/ui/themes/wolf-den.css`:
 
 ```css
 /*
@@ -231,36 +232,21 @@ such as a window's title. In these names, `fg` is short for *foreground*, which 
 window's glass. The last two letters, `e6`, make that brown only slightly see-through. Your board covers the rest of the
 window, so you'll only see it in the title bar.
 
-Next, CrystalGUI needs to know about the file. Create `QuestBoardClient.java`, next to your other Java files:
+Next, CrystalGUI needs to know about the file. Your mod already tells CrystalGUI about your app in
+`QuestBoardPlugin.java`. Add a line for the theme in the same place:
 
 ```java
-package com.example.mymod;
-
-import com.crystalgraphics.lifecycle.CgLifecycleListener;
-import com.crystalgui.style.theme.ThemeRegistry;
-
-public final class QuestBoardClient implements CgLifecycleListener {
-
     @Override
-    public void onPreInit() {
-        ThemeRegistry.registerTheme("mymod:wolf-den");
+    public void register(Registrar add) {
+        add.application(QuestBoardApp.APP);
+        add.theme("mymod:wolf-den");
     }
-}
 ```
 
-`onPreInit()` runs while the game is starting. `registerTheme("mymod:wolf-den")` reads
-`assets/mymod/ui/themes/wolf-den.css`, so this name is the file's. The theme's own unique name comes from `@id`. **Keep
-the two names the same,** so you never have to remember which is which.
-
-Now create `src/main/resources/META-INF/crystalgraphics/listeners`. It has no ending such as `.txt`. It has one line,
-which tells the game about your new class:
-
-```text
-client com.example.mymod.QuestBoardClient
-```
-
-`client` means that the class is only used in a player's game. A dedicated server never loads it, because only players
-see themes. If your mod already has this file, add the line to it.
+`add.theme("mymod:wolf-den")` reads `assets/mymod/ui/themes/wolf-den.css`, so this name is the file's. The theme's own
+unique name comes from `@id`. **Keep the two names the same,** so you never have to remember which is which. CrystalGUI
+reads the themes your plugin lists once, before it first draws anything, and only in a player's game. A dedicated server
+never reads them, because only players see themes.
 
 Finally, choose the theme for your app. In `QuestBoardApp.java`, add this line above `.sheet("mymod:quests")`:
 
@@ -268,7 +254,7 @@ Finally, choose the theme for your app. In `QuestBoardApp.java`, add this line a
             .theme("mymod:wolf-den")
 ```
 
-Save all four files, restart the game and open **Quest board**.
+Save all three files, restart the game and open **Quest board**.
 
 **You should see:** your window's title bar is brown, and *Quest board* is the same cream as the text on your board. The
 board itself looks the same as before.
@@ -279,38 +265,87 @@ board itself looks the same as before.
   folder.
 - **`refusing 'mymod:ui/themes/wolf-den.css'`** means there's a mistake in the comment at the top. The rest of the
   message says what it is.
-- **If there's no message with `ThemeRegistry` in it,** search for `QuestBoardClient`. When the game has found your
-  class, the log says `[crystalgraphics] listeners: client com.example.mymod.QuestBoardClient`. If it doesn't, check the
-  `listeners` file's name, folder and line. If it does, check that `.theme(...)` uses the same name as `@id`.
+- **If there's no message with `ThemeRegistry` in it,** check that the `add.theme(...)` line is inside `register(...)`
+  in `QuestBoardPlugin.java`. Then check that `.theme(...)` uses the same name as `@id`.
 
 Your stylesheet couldn't change the title bar, but now your theme has. That's your first theme!
 
-### 2. Find the variable behind a colour
+### 2. Add a switch
 
-The window matches now, but the checkbox's square is still *Crystal Dark*'s dark grey. Which variable sets its colour?
+Later in this lesson, players will use a switch to choose between two themes. Let's put it on the board now. CrystalGUI
+colours it from the theme, so in the next step it'll show you where a built-in colour comes from. **This step is setup,
+so it's mostly Java.**
+
+A `Switch` has a handle that slides from side to side, so it's good for turning something on or off. In
+`QuestBoard.java`, add this line below the `import` for `Slider`:
+
+```java
+import com.crystalgui.widget.control.Switch;
+```
+
+Below `heading.setId("heading");`, add the switch. It shares a row with the heading:
+
+```java
+        Switch winter = new Switch();
+
+        UIElement top = new UIElement();
+        top.addClass("top");
+        top.append(heading, winter);
+```
+
+On the last line of the constructor, change `heading` to `top`:
+
+```java
+        append(top, quests, bar, options, pack, new Tip("Come back tomorrow."));
+```
+
+Last, add this rule at the end of `quests.css`. It puts the heading on the left and the switch on the right:
+
+```css
+.top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+```
+
+Save both files, restart the game and open **Quest board**. Click the switch.
+
+**You should see:** a switch on the right, level with *Wolf quests*. Its background is dark grey, and its round handle
+is cream. When you click it, the handle slides across and the background turns green. Nothing else changes yet, and
+that's right: you'll make it change the theme in step 7.
+
+**If you don't:**
+
+- **The game doesn't start, or your code won't build:** check the new `import`.
+- **The switch is under the heading:** check that the `.top` rule is in `quests.css`, and that `top.addClass("top")` is
+  in your Java.
+
+### 3. Find the variable behind a colour
+
+The window matches now, but the switch's background is still *Crystal Dark*'s dark grey. Which variable sets its colour?
 You can follow the colour back to its variable, starting from the built-in rule.
 
 Start with [`widgets.css`](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css), where you found
-the rules for buttons. Search for `checkbox::part(mark)`. The part called `mark` is the checkbox's square, and [the next
-lesson](09-style-element-parts-with-part.md) explains `::part()`. For now, you only need this line from its rule:
+the rules for buttons. Search for `switch {`. For now, you only need this line from its rule:
 
 ```css
-    background: var(--checkbox-mark-bg, #9A9A9A);
+    background: var(--switch-bg, #6E6E6E);
 ```
 
-Now search for `--checkbox-mark-bg` in
-[`base.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css). **`base.css` has variables that
-every theme starts with.** There, you'll find that this one is made from `--surface-raised`:
+Now search for `--switch-bg` in [`base.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/base.css).
+**`base.css` has variables that every theme starts with.** There, you'll find that this one is made from
+`--surface-raised`:
 
 ```css
-    --checkbox-mark-bg: var(--surface-raised);
+    --switch-bg: var(--surface-raised);
 ```
 
 You could change either variable, but they change different elements:
 
 | If you set | What changes |
 |---|---|
-| `--checkbox-mark-bg` | only the squares of checkboxes. It's a **specific** variable |
+| `--switch-bg` | only the backgrounds of switches. It's a **specific** variable |
 | `--surface-raised` | every colour that's made from it, such as checkbox squares, buttons, switches and the lines of sliders. It's a **general** variable |
 
 We want every built-in control to match, so let's use the general one. In `wolf-den.css`, add this line below `--fg`:
@@ -324,10 +359,10 @@ theme {
 ```
 
 **You don't have to restart the game this time.** When you run your mod from your project, saving a theme updates
-everything that uses it, as with a stylesheet. Save the file. Don't point at the checkbox yet.
+everything that uses it, as with a stylesheet. Save the file, and make sure the switch is off.
 
-**You should see:** the checkbox's square turns the same brown as the quest panels. The **Accept** buttons don't change,
-because your `button` rules give them colours of their own.
+**You should see:** the switch's background turns the same brown as the quest panels. The **Accept** buttons, the
+checkbox's square and the slider don't change, because your own rules give them colours of their own.
 
 **If you don't:** search the log for `refusing 'mymod:ui/themes/wolf-den.css'`. While there's a mistake at the top of
 the file, CrystalGUI keeps using the last version that worked. If there's no message, check the spelling of
@@ -343,7 +378,7 @@ matches. Use the specific one when only that kind of element should change.**
 *Wolf den* has some of your board's colours, but `quests.css` still has its own copies. If they come from the theme
 instead, you can change the board and its window together.
 
-### 3. Use the theme's main colour
+### 4. Use the theme's main colour
 
 Your cream and gold are already in variables on `:root`. Let's make both of those from theme variables. The cream is the
 same as *Wolf den*'s `--fg`. For the gold, we'll use `--accent`. That's a theme's main colour, and CrystalGUI uses it to
@@ -382,7 +417,7 @@ and the board's other highlights turn red.** *Find the lost wolf* stays sky blue
 closer. The buttons have golds of their own, so they don't change either. Change `tomato` back to `gold`, and save
 again.
 
-### 4. Use the theme for the rest
+### 5. Use the theme for the rest
 
 Your board's backgrounds and borders can come from the theme too. Five more general variables fit them. Add these lines
 to `wolf-den.css`, with the rest of its colours:
@@ -405,7 +440,7 @@ Each name says what the colour is for. *Panel* surfaces are large backgrounds, a
 like a text box. `--hover-bg` is for a background that players point at, and `--border-base` is for ordinary borders.
 `--accent-hover` is another shade of the main colour, for when players point at something.
 
-Now change these ten lines in `quests.css`:
+Now change these fourteen lines in `quests.css`:
 
 | In this rule | Change this | To this |
 |---|---|---|
@@ -419,6 +454,10 @@ Now change these ten lines in `quests.css`:
 | `textfield` | `background: #1b140e;` | `background: var(--surface-recessed);` |
 | `checkbox:hover` | `color: #fff0a8;` | `color: var(--accent-hover);` |
 | `.options:focus-within` | `background: #3d2e20;` | `background: var(--surface-raised);` |
+| `checkbox::part(mark)` | `border: 2px solid #5c4526;` | `border: 2px solid var(--border-base);` |
+| `checkbox::part(mark)` | `background: #1b140e;` | `background: var(--surface-recessed);` |
+| `checkbox:hover::part(mark)` | `border-color: #fff0a8;` | `border-color: var(--accent-hover);` |
+| `slider::part(spacer)` | `background: #1b140e;` | `background: var(--surface-recessed);` |
 
 Save `wolf-den.css` first, then `quests.css`.
 
@@ -441,7 +480,7 @@ change too.
 
 Now let's use that. You'll make a theme for winter, then let players switch to it.
 
-### 5. Start from Wolf den
+### 6. Start from Wolf den
 
 *Winter den* can start from *Wolf den*, so you only have to set the colours that are different. Create `winter-den.css`
 in the same folder as `wolf-den.css`:
@@ -471,11 +510,11 @@ theme {
 every variable from both. If both of them set the same one, *Wolf den*'s value is used, unless *Winter den* sets it
 too.
 
-As before, CrystalGUI needs to know about the new file. In `QuestBoardClient.java`, add this line below the one for
+As before, CrystalGUI needs to know about the new file. In `QuestBoardPlugin.java`, add this line below the one for
 *Wolf den*:
 
 ```java
-        ThemeRegistry.registerTheme("mymod:winter-den");
+        add.theme("mymod:winter-den");
 ```
 
 Players will be able to choose it in the next step. For now, let's see how it looks. In `QuestBoardApp.java`, change the
@@ -489,18 +528,17 @@ theme's name:
 guess, then save all three files and restart the game. Open **Quest board**, but don't accept a quest yet.
 
 **You should see:** the board and its title bar are dark blue. The board's highlights are light blue, and its ordinary
-text is very pale blue. **The Accept buttons are still gold, and *10* is still on dark green.** Those colours are in
-your `button` and `text.new` rules, which don't use the theme.
+text is very pale blue. **The Accept buttons and the slider's handle are still gold, and *10* is still on dark
+green.** Those colours are in your `button`, `slider::part(thumb)` and `text.new` rules, which don't use the theme.
 
 **If you don't:** search the log for `ThemeRegistry`, as in step 1. If the board is still brown, check that the new name
-is the same in `@id`, `registerTheme(...)` and `.theme(...)`.
+is the same in `@id`, `add.theme(...)` and `.theme(...)`.
 
 You didn't change `quests.css` at all. **The same stylesheet works with both themes.**
 
-### 6. Let players switch
+### 7. Let players switch
 
-Let's put *Wolf den* back as the theme that the app starts with, then add a switch for *Winter den*. A `Switch` has a
-handle that slides from side to side, so it's good for turning something on or off.
+Let's put *Wolf den* back as the theme that the app starts with, then make the switch turn *Winter den* on and off.
 
 The board needs to tell its app to change theme, so first we'll give it the app. In `QuestBoardApp.java`, change the
 `.theme(...)` and `.routes(...)` lines to match these. The `.sheet(...)` line between them stays the same:
@@ -514,11 +552,10 @@ The board needs to tell its app to change theme, so first we'll give it the app.
 `.page("main", ...)` already gives your code `app`, which is the app that's opening. Its type is `AppContext`. Until
 now, the board didn't need it. `new QuestBoard(app)` passes it to the board.
 
-Now open `QuestBoard.java`. Add these three imports with the others:
+Now open `QuestBoard.java`. Add these two imports with the others:
 
 ```java
 import com.crystalgui.application.AppContext;
-import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.overlay.Tooltip;
 ```
 
@@ -528,60 +565,35 @@ Then let the constructor take the app:
     public QuestBoard(AppContext app) {
 ```
 
-Below `heading.setId("heading");`, add the switch. It shares a row with the heading:
+Below `Switch winter = new Switch();`, add these two lines:
 
 ```java
-        Switch winter = new Switch();
         winter.onCheckedChanged.connect(on -> app.setTheme(on ? "mymod:winter-den" : "mymod:wolf-den"));
         Tooltip.attach(winter, "Winter colours");
-
-        UIElement top = new UIElement();
-        top.addClass("top");
-        top.append(heading, winter);
 ```
 
-- **`onCheckedChanged` runs whenever a player turns the switch on or off**, as it does for your checkbox. `on` is true
-  when it's on.
+- **`onCheckedChanged` runs whenever a player turns the switch on or off.** `on` is true when it's on.
 - **`app.setTheme(...)` changes the theme for the whole app, while it's running.** `on ? "mymod:winter-den" :
   "mymod:wolf-den"` means *"Winter den if it's on, or Wolf den if it's off."*
 - **`Tooltip.attach(...)` shows *Winter colours* when players point at the switch.** A switch has no words of its own,
   so it needs something that says what it's for.
 
-On the last line of the constructor, change `heading` to `top`:
+Save both files, then restart the game. Open **Quest board**, and turn the switch on and off.
 
-```java
-        append(top, quests, bar, options, new UIText("Come back tomorrow."));
-```
-
-Last, add this rule at the end of `quests.css`. It puts the heading on the left and the switch on the right:
-
-```css
-.top {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-}
-```
-
-Save all three files, then restart the game. Open **Quest board**, and turn the switch on and off.
-
-**You should see:** the switch is level with *Wolf quests*, on the right. When it's on, **the board, its window and its
-title bar all turn blue**. When it's off, they're brown again. The switch is green while it's on. When you point at it,
-its tooltip says *Winter colours*.
+**You should see:** when the switch is on, **the board, its window and its title bar all turn blue**. When it's off,
+they're brown again. The switch is green while it's on. When you point at it, its tooltip says *Winter colours*.
 
 **If you don't:**
 
-- **The game doesn't start, or your code won't build:** check all three imports, and the new `app` in both Java files.
-- **The switch is under the heading:** check that the `.top` rule is in `quests.css`, and that `top.addClass("top")` is
-  in your Java.
+- **The game doesn't start, or your code won't build:** check both imports, and the new `app` in both Java files.
 - **Nothing changes when you use the switch:** check that both theme names match their `@id`s.
 
 Players can now change their quest board's colours while they're using it!
 
-### 7. Match the tooltip
+### 8. Match the tooltip
 
 Point at the switch again. The tooltip's text has your theme's colour, but **its background is still *Crystal Dark*'s
-dark grey**. Why didn't it change? You can find out in the same way as in step 2. Tooltips use a variable called
+dark grey**. Why didn't it change? You can find out in the same way as in step 3. Tooltips use a variable called
 `--tooltip-bg`, but `base.css` doesn't set it. This time, search for it in
 [`crystal-dark.css`](../../../core/src/main/resources/assets/crystalgui/ui/themes/crystal-dark.css):
 
@@ -612,7 +624,7 @@ point at it again.
 then works out the ones that use `var(...)`.** So in *Winter den*, `--tooltip-bg` uses *Winter den*'s blue. You only had
 to write each line once.
 
-### 8. Add a variable of your own
+### 9. Add a variable of your own
 
 Turn the switch on, and look at *Find the lost wolf*. Its border, title and reward are sky blue, and they're now almost
 the same colour as the rest of the board's light blue. **It's hard to see which quest is new.** It should be a different
@@ -675,7 +687,7 @@ they'd still be sky blue. Like `var(...)`, it changes by itself when the theme d
 So far, the whole app has changed theme together. You can also give **one element** its own theme, and everything
 inside it will use that theme too.
 
-### 9. Put one quest in the snow
+### 10. Put one quest in the snow
 
 Suppose the wolves in *Feed the wolves* live in the snow. Its panel could use *Winter den*, while the rest of the board
 stays brown. In `QuestBoard.java`, add a line below the one that makes `feedPanel`:
@@ -695,7 +707,7 @@ of the panel's colours will change, and you'll fix the rest in the next step. Sa
 **If you don't:** if nothing changes, check the theme's name, and that the new line is below the one that makes
 `feedPanel`.
 
-### 10. Use the panel's theme for its text
+### 11. Use the panel's theme for its text
 
 Why did only its background and border change? Compare how they get their colours:
 
@@ -704,7 +716,7 @@ Why did only its background and border change? Compare how they get their colour
 | its background | `background: var(--surface-raised);` | on the panel, in *Winter den* | blue |
 | its title | `--quest-highlight: var(--accent);` is set on `:root`, and the panel inherits it | **on the root element**, in *Wolf den* | gold |
 
-You saw this in [the last lesson](07-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **a
+You saw this in [the last lesson](09-reuse-colours-and-sizes-with-variables.md#6-make-one-variable-from-another): **a
 variable is worked out on the element that sets it.** `:root` sets `--quest-text` and `--quest-highlight` on the root
 element, where the theme is *Wolf den*. The panel inherits the finished cream and gold, so changing its theme is too
 late to change them.
@@ -886,8 +898,8 @@ panel.setTheme(null);                                  // back to the theme arou
 - **`panel.setTheme(...)` is saved and sent with the element**, because it's one of the element's attributes.
 - **Only the player can choose the theme for every app.** Their theme is also always used for the taskbar, the launcher,
   notifications and the window that says an app has failed.
-- **If a theme hasn't been registered, that choice doesn't count.** The element uses the next theme around it, such as
-  its app's. If the theme's registered later, the element starts using it.
+- **If no plugin lists a theme and nothing registers it, that choice doesn't count.** The element uses the next theme
+  around it, such as its app's. If the theme's registered later, the element starts using it.
 - **If a player chooses a high-contrast theme, it's used everywhere**, even if your app has its own theme. CrystalGUI
   doesn't come with one at the moment, but mods can add them.
 
@@ -904,7 +916,7 @@ String accent = panel.variable("--accent");            // any variable's value h
 
 These methods are only up to date once the page has been styled. If you use them in the element's constructor, or
 straight after `setTheme(...)`, they can give you the wrong answers. **For colours, use `var(...)` or
-[`light-dark()`](#8-add-a-variable-of-your-own) in your CSS instead,** because they update by themselves when the theme
+[`light-dark()`](#9-add-a-variable-of-your-own) in your CSS instead,** because they update by themselves when the theme
 changes. `light-dark()` decides the same way as `isLight()`.
 
 ---
@@ -953,7 +965,7 @@ CrystalGUI reads the next `@` line as part of the first one's value:
   fallbacks, such as grey buttons.
 - **Use `@kind light` and `@extends crystalgui:crystal-light` for a light theme.** Then its other colours start light
   too.
-- **You can register your themes in any order**, even if one extends another.
+- **Your plugin can list your themes in any order**, even if one extends another.
 
 ### Rules in a theme
 
@@ -975,6 +987,10 @@ themes don't change. A theme's rules work as if they were in the first of your a
 styles, and if they have the same number of points as one of your app's rules, your app's rule wins. A theme that
 extends this one gets its rules too.
 
+**A theme's variables only come from `theme` blocks outside
+[`@scope`](08-style-one-element-and-its-contents-with-scoped-styles.md).** Inside an `@scope` block, a `theme` block is
+an ordinary rule, so its variables aren't the theme's.
+
 So there are three ways to change how built-in elements look. **Start with the first, and only go further if you need
 to:**
 
@@ -987,8 +1003,8 @@ to:**
 ### Colours for code
 
 A theme doesn't set the colours of words in code editors, such as Java's keywords. Those come from a separate **colour
-scheme**. Its file is in `ui/schemes/`, starts with `@scheme` instead of `@theme`, and is registered with
-`ThemeRegistry.registerScheme(...)`.
+scheme**. Its file is in `ui/schemes/`, starts with `@scheme` instead of `@theme`, and your plugin lists it with
+`add.scheme(...)`, as it lists a theme with `add.theme(...)`.
 [`islands-dark.css`](../../../core/src/main/resources/assets/crystalgui/ui/schemes/islands-dark.css) is the one that
 *Crystal Dark* suggests, so you can use it as an example. The player chooses their own scheme, but `@editor-scheme` can
 choose one for an app or an element with your theme.
@@ -1002,12 +1018,12 @@ Find what you see, then check what might be causing it. Each message about a the
 
 | What you see | What to check |
 |---|---|
-| **The log says `ThemeRegistry: no file at 'mymod:ui/themes/wolf-den.css'`** | the file's name and folder. `registerTheme("mymod:wolf-den")` looks for `assets/mymod/ui/themes/wolf-den.css` |
+| **The log says `ThemeRegistry: no file at 'mymod:ui/themes/wolf-den.css'`** | the file's name and folder. `add.theme("mymod:wolf-den")` looks for `assets/mymod/ui/themes/wolf-den.css` |
 | **The log says `missing '@kind' — expected dark, light, or high-contrast`** | the `@kind` line. The same kind of message tells you if `@theme` or `@id` is missing. Each one needs a line of its own |
 | **The log says `unknown '@kind …' — expected dark, light, or high-contrast`** | the word after `@kind`. If the message includes another `@` line, move that to a line of its own |
-| **The log says `'mymod:winter-den' extends unregistered 'mymod:wolf-den' — treating it as a root`** | whether you registered both themes, and whether the id after `@extends` is spelled correctly |
+| **The log says `'mymod:winter-den' extends unregistered 'mymod:wolf-den' — treating it as a root`** | whether your plugin lists both themes, and whether the id after `@extends` is spelled correctly |
 | **The log says `'@extends' cycle at 'mymod:wolf-den' — stopping the chain there`** | every theme that's connected by `@extends`. Two of them start from each other, or one starts from itself |
-| **Your app's theme doesn't change anything** | whether it's registered, and whether `.theme(...)` uses its `@id`. The player may have chosen a high-contrast theme, which is used everywhere |
+| **Your app's theme doesn't change anything** | whether your plugin lists it, and whether `.theme(...)` uses its `@id`. The player may have chosen a high-contrast theme, which is used everywhere |
 | **You saved a change, but the colours didn't change** | the log, for a message with `refusing` in it. Until you fix the mistake and save, the last version that worked is used. When players use your finished mod, changes don't appear by themselves |
 | **You changed a general variable, but one element kept its old colour** | whether its specific variable is set in `crystal-dark.css` or `crystal-light.css`, as `--tooltip-bg` is. If so, set that in your theme too. For your own elements, check whether your stylesheet sets the colour directly |
 | **You gave one element a theme, but only some of it changed** | any variables that are made from the theme's. If they're set on `:root`, set them on that element too, as in step 10 |
@@ -1019,9 +1035,9 @@ Find what you see, then check what might be causing it. Each message about a the
 
 ## Try it yourself
 
-1. Tick *Hide accepted quests*, and its square turns green. Find the **general** variable behind that colour, in the
-   same way as in step 2, then make it `yellowgreen` in *Wolf den*. **What else on the board will change, and will it
-   change in *Winter den* too?** Make your guess, then save and turn the Winter switch on.
+1. Turn the Winter switch on, and its background turns green. Find the **general** variable behind that colour, in the
+   same way as in step 3, then make it `yellowgreen` in *Wolf den*. **What else on the board will change, and will the
+   switch be yellow-green in *Winter den* too?** Make your guess, then save and turn the switch on.
 2. Make a third theme called *Spring den*. Start from *Wolf den*, but make its main colour `pink` and new quests
    `palegreen`. Make your app open with it. **Now turn the Winter switch on, then off. Which theme will the app be in?**
 3. Suppose you add this rule at the end of `quests.css`. **What colour will *Wolf quests* be, and will the Winter switch
@@ -1036,16 +1052,16 @@ Find what you see, then check what might be causing it. Each message about a the
 <details>
 <summary>Answer</summary>
 
-**1.** In `widgets.css`, the rule for `checkbox:checked::part(mark)` uses `--checkbox-checked-bg`. In `base.css`, that's
-made from `--success`. Add this line to the `theme` block in `wolf-den.css`:
+**1.** In `widgets.css`, the rule for `switch:checked` uses `--switch-checked-bg`. In `base.css`, that's made from
+`--success`. Add this line to the `theme` block in `wolf-den.css`:
 
 ```css
     --success: yellowgreen;
 ```
 
-The ticked square turns yellow-green. **So does the Winter switch while it's on**, because it uses `--success` too. When
-the switch is on, the app is in *Winter den*, which starts from *Wolf den* and doesn't set `--success` itself. So both
-themes use yellow-green.
+**Nothing else on the board changes.** A ticked checkbox's square and the slider's line are made from `--success` too,
+but your own rules give them colours of their own. The switch is yellow-green while it's on. When it's on, the app is in
+*Winter den*, which starts from *Wolf den* and doesn't set `--success` itself. So both themes use yellow-green.
 
 **2.** Create `spring-den.css` in `ui/themes/`:
 
@@ -1063,10 +1079,10 @@ theme {
 }
 ```
 
-In `QuestBoardClient.java`, add this line below the other two:
+In `QuestBoardPlugin.java`, add this line below the other two:
 
 ```java
-        ThemeRegistry.registerTheme("mymod:spring-den");
+        add.theme("mymod:spring-den");
 ```
 
 Then use it in `QuestBoardApp.java`:
@@ -1085,7 +1101,7 @@ to the theme the app opens with, use `app.kind().theme()` in place of `"mymod:wo
 `:root` rule beats the theme. **The title bar doesn't change,** because it's outside your app. The switch still changes
 the colours that don't use `--accent`, such as the backgrounds.
 
-**You should see:** for part 1, the ticked square is yellow-green, and so is the switch while it's on. For part 2, the
+**You should see:** for part 1, the switch is yellow-green while it's on, and nothing else changes. For part 2, the
 board starts with pink highlights. After you use the switch, they're gold. For part 3, *Wolf quests* is red whether
 the switch is on or off, and the title bar doesn't turn red.
 
@@ -1095,7 +1111,7 @@ the switch is on or off, and the title bar doesn't turn red.
 Before you start the next lesson, put everything back:
 
 1. Delete the `--success` line from `wolf-den.css`.
-2. Delete `spring-den.css` and its line in `QuestBoardClient.java`, and change `.theme(...)` back to
+2. Delete `spring-den.css` and its line in `QuestBoardPlugin.java`, and change `.theme(...)` back to
    `"mymod:wolf-den"`. If you used `app.kind().theme()` for the switch, change it back to `"mymod:wolf-den"`.
 3. Delete the last `:root` rule, with `tomato`, from `quests.css`. Keep the first one.
 
@@ -1107,9 +1123,9 @@ Then restart the game. Your board will match the finished files below.
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson added `wolf-den.css`, `winter-den.css`,
-`QuestBoardClient.java` and `listeners`. It changed `quests.css`, `QuestBoard.java` and `QuestBoardApp.java`. The other
-files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. This lesson added `wolf-den.css` and
+`winter-den.css`. It changed `quests.css`, `QuestBoard.java`, `QuestBoardApp.java` and `QuestBoardPlugin.java`. The
+other files are the same as in the last lesson.
 
 <details>
 <summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
@@ -1302,10 +1318,93 @@ checkbox:checked:hover {
     background: var(--surface-raised);
 }
 
+checkbox::part(mark) {
+    border: 2px solid var(--border-base);
+    background: var(--surface-recessed);
+}
+
+checkbox:hover::part(mark) {
+    border-color: var(--accent-hover);
+}
+
+checkbox:checked::part(mark) {
+    border-color: yellowgreen;
+    background: darkolivegreen;
+}
+
+.pack {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--quest-space);
+    padding: 0 6px;
+}
+
+.pack text {
+    flex-grow: 1;
+}
+
+slider {
+    width: 220px;
+    height: 26px;
+}
+
+slider::part(fill) {
+    background: var(--quest-highlight);
+}
+
+slider::part(spacer) {
+    background: var(--surface-recessed);
+}
+
+slider::part(thumb) {
+    border-color: var(--quest-text);
+    background: #d9a93f;
+}
+
+slider:hover::part(thumb) {
+    background: #f0c865;
+}
+
+slider:active::part(thumb) {
+    background: #b8862b;
+}
+
+button:active::part(label) {
+    transform: translate(0, 2px);
+}
+
+.panel.new button::part(label) {
+    border-bottom: 2px solid currentcolor;
+}
+
 .top {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/resources/assets/mymod/ui/styles/tip.css</code></summary>
+
+```css
+.tip {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: midnightblue;
+}
+
+.title {
+    color: skyblue;
+    font-size: 16px;
+}
+
+text {
+    color: white;
 }
 ```
 
@@ -1377,6 +1476,7 @@ import com.crystalgui.application.AppContext;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
+import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.Tooltip;
@@ -1431,7 +1531,18 @@ public final class QuestBoard extends UIElement {
         options.addClass("options");
         options.append(name, hide);
 
-        append(top, quests, bar, options, new UIText("Come back tomorrow."));
+        UIText packSize = new UIText("Wolves in your pack: 1");
+
+        Slider wolves = new Slider();
+        wolves.setRange(1, 10);
+        wolves.setStep(1);
+        wolves.attachListener(count -> packSize.setText("Wolves in your pack: " + Math.round(count)));
+
+        UIElement pack = new UIElement();
+        pack.addClass("pack");
+        pack.append(packSize, wolves);
+
+        append(top, quests, bar, options, pack, new Tip("Come back tomorrow."));
     }
 
     // The number of emeralds in a quest's reward
@@ -1460,6 +1571,44 @@ public final class QuestBoard extends UIElement {
         });
         panel.append(title, reward, accept);
         return panel;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><code>src/main/java/com/example/mymod/Tip.java</code></summary>
+
+```java
+package com.example.mymod;
+
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.ui.dom.ShadowRoot;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.text.UIText;
+
+public final class Tip extends UIElement {
+
+    public Tip(String message) {
+        UIText title = new UIText("Tip");
+        title.addClass("title");
+
+        UIElement panel = new UIElement();
+        panel.addClass("tip");                              // the blue panel has this class now
+        panel.append(title, new UIText(message));
+
+        ShadowRoot shadow = attachShadow();
+        shadow.append(panel);                               // in the shadow tree
+
+        whileConnected(() -> {
+            StyleSheet sheet = StyleSheetRegistry.of("mymod:tip");
+            StyleEngine styles = document().styles();
+            styles.addStylesheet(sheet, shadow);                       // when the tip is added to the app
+            return () -> styles.removeStylesheet(sheet, shadow);       // when it's removed
+        });
     }
 }
 ```
@@ -1496,7 +1645,7 @@ public final class QuestBoardApp {
 
     public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
             .title("Quest board")
-            .window(w -> w.size(560, 400))
+            .window(w -> w.size(560, 440))
             .theme("mymod:wolf-den")
             .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
             .routes(r -> r.page("main", app -> new QuestBoard(app)))
@@ -1504,27 +1653,6 @@ public final class QuestBoardApp {
             .build();
 
     private QuestBoardApp() {
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardClient.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgraphics.lifecycle.CgLifecycleListener;
-import com.crystalgui.style.theme.ThemeRegistry;
-
-public final class QuestBoardClient implements CgLifecycleListener {
-
-    @Override
-    public void onPreInit() {
-        ThemeRegistry.registerTheme("mymod:wolf-den");
-        ThemeRegistry.registerTheme("mymod:winter-den");
     }
 }
 ```
@@ -1544,17 +1672,10 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
     @Override
     public void register(Registrar add) {
         add.application(QuestBoardApp.APP);
+        add.theme("mymod:wolf-den");
+        add.theme("mymod:winter-den");
     }
 }
-```
-
-</details>
-
-<details>
-<summary><code>src/main/resources/META-INF/crystalgraphics/listeners</code></summary>
-
-```text
-client com.example.mymod.QuestBoardClient
 ```
 
 </details>
@@ -1581,6 +1702,6 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-Your theme changed the colour of your checkbox's square. But what if you want to give it round corners or a thicker
-border? No rule you know can choose the square, because you didn't make it. The checkbox made it. Next, [Use ::part() to
-style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) shows you how.
+Your app, its window and one of its panels now take their colours from themes. Java can also change the styles of one
+element, with no stylesheet at all. [Use Java to set and read an element's
+styles](../styling/set-and-read-styles-in-java.md) shows you how, and when to use CSS instead.

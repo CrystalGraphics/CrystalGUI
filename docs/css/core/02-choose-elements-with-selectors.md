@@ -1292,7 +1292,7 @@ Your quest board is finished, and it shows players which quests they've accepted
 
 - **The parts of an element.** CrystalGUI makes some elements, such as buttons and sliders, from smaller elements called
   **parts**. For example, the word *Accept* is a part of its button, so `.panel text` doesn't choose it. [Use ::part()
-  to style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) shows how to change
+  to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows how to change
   it.
 - **An element by an attribute.** In a web browser, `[...]` chooses elements by what's written in their HTML, such as
   `[disabled]`. CrystalGUI doesn't support it, and the log says

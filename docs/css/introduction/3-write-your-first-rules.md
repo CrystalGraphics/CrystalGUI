@@ -64,7 +64,7 @@ Here, the selector is the type `text`, so this rule changes every piece of text 
 
 **You should see:** *Feed the wolves*, *Bring 5 bones to the pack.*, *Reward* and *Emeralds* turn gold, without
 restarting the game. The word *Accept* doesn't turn gold, because the button made that text, not your Java. [Use
-::part() to style the parts of an element, such as a slider's handle](../core/09-style-element-parts-with-part.md) shows
+::part() to style the parts of an element, such as a slider's handle](../core/07-style-element-parts-with-part.md) shows
 how to change text like that.
 
 | Without your rule | `color: gold` |

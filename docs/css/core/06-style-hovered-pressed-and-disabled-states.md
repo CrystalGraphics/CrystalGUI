@@ -765,7 +765,7 @@ instead**, such as `.board`.
 
 **`:root` is also useful for CSS variables**, which are names you give to values, such as `--gold`. If you set one in a
 rule for `:root`, every element in your app can use it, because they're all inside the root element. [Use CSS variables
-to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
+to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Where the names come from
 
@@ -853,7 +853,7 @@ append(heading, quests, bar, options, new UIText("Come back tomorrow."));     //
 | inside `:has()` | `.board:has(checkbox:checked)` | the board, while a checkbox anywhere inside it is ticked | 21 |
 | inside `:not()` | `button:not(:hover)` | every button that the mouse **isn't** over | 11 |
 
-[Use ::part() to style the parts of an element, such as a slider's handle](09-style-element-parts-with-part.md) explains
+[Use ::part() to style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) explains
 parts.
 
 ---
@@ -1442,6 +1442,6 @@ com.example.mymod.QuestBoardPlugin
 
 ## Next
 
-Your stylesheet now uses the cream `#f4e9d8` in three rules: for the panels' text, the text box's hint and the outline.
-To change that cream, you'd have to find all three. Next, [Use CSS variables to reuse colours and
-sizes](07-reuse-colours-and-sizes-with-variables.md) shows you how to change it in only one place.
+Your checkbox's words now change colour when players point at it or tick it, but its square is still CrystalGUI's dark
+grey. No rule you know can choose that square, because you didn't make it. The checkbox did. Next, [Use ::part() to
+style the parts of an element, such as a slider's handle](07-style-element-parts-with-part.md) shows you how.

@@ -245,7 +245,7 @@ To use the same rules in several apps, add the same stylesheet to each app.
 > [!TIP]
 > **Your stylesheets can share CSS variables.** A **CSS variable** is a name you give to a value, such as `--gold` for a
 > colour. If you set it in a rule for `:root`, all of your app's stylesheets can use it. [Use CSS variables to reuse
-> colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
+> colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows how.
 
 ### Add a stylesheet in Java
 
@@ -280,7 +280,7 @@ reload still works.
 - **`StyleSheetRegistry.of(...)`** finds the file in the same way as `.sheet(...)`, with the same kind of name.
 - **`document()`** is the app's own document, which holds every element in the app. Its stylesheets can style all of
   them, even though this page added one. To style only this page, see [Use scoped styles to change only one element and
-  its contents](10-style-one-element-and-its-contents-with-scoped-styles.md).
+  its contents](08-style-one-element-and-its-contents-with-scoped-styles.md).
 
 > [!WARNING]
 > **Only add a stylesheet from one place at a time.** `removeStylesheet(sheet)` removes it from the whole app, even if
@@ -305,10 +305,10 @@ pack. To test a resource pack, use your mod's jar in a normal game.
   exactly the elements you want.
 - [Use the cascade to fix CSS rules that disagree](04-fix-conflicting-rules-with-the-cascade.md) explains which rule
   wins, including when the rules are in different stylesheets.
-- [Use CSS variables to reuse colours and sizes](07-reuse-colours-and-sizes-with-variables.md) shows how to use the same
+- [Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) shows how to use the same
   values in many rules.
 - [Use scoped styles to change only one element and its
-  contents](10-style-one-element-and-its-contents-with-scoped-styles.md) shows how to stop a stylesheet from changing
+  contents](08-style-one-element-and-its-contents-with-scoped-styles.md) shows how to stop a stylesheet from changing
   other elements.
 - [When styles go wrong](../styling/when-it-goes-wrong.md) helps when a change doesn't show up.
 - [Use your own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md) explains why elements

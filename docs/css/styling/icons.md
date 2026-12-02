@@ -375,7 +375,7 @@ for `stop`. Then change the CSS:
 `overlay: none` removes the big icon from the middle of the button. `::part(label)` chooses the button's word, and its
 `padding-left` makes space for the icon. `overlay-size: contain` makes the icon as tall as the word, and
 `overlay-position: left` puts it on the left. The icon and the word stay in the middle of the button together. [Use
-::part() to style the parts of an element, such as a slider's handle](../core/09-style-element-parts-with-part.md)
+::part() to style the parts of an element, such as a slider's handle](../core/07-style-element-parts-with-part.md)
 explains `::part()`.
 
 ### Use a ready-made shape

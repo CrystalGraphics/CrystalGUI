@@ -391,7 +391,7 @@ These are taskbar previews of the window. Compare the pages below the two title 
 
 - [Add backgrounds and gradients](backgrounds-and-gradients.md) shows how to make a see-through gradient, so you can put
   it over your glass.
-- [Use CSS variables to reuse colours and sizes](../core/07-reuse-colours-and-sizes-with-variables.md) shows how to use
+- [Use CSS variables to reuse colours and sizes](../core/09-reuse-colours-and-sizes-with-variables.md) shows how to use
   the same glass colours on several pages.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to make the panels on your
   page stand out from the glass.

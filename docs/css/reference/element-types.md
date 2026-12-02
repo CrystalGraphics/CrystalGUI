@@ -117,7 +117,7 @@ they don't set any for that type. Your own rules can change all of them.
   `Button`, and `ItemTooltip` uses the one in `Tooltip`.
 - **CrystalGUI makes some elements from smaller ones, called parts,** such as a slider's handle. To change those, see
   [Use ::part() to style the parts of an element, such as a slider's
-  handle](../core/09-style-element-parts-with-part.md).
+  handle](../core/07-style-element-parts-with-part.md).
 - **These tables leave out elements that CrystalGUI only uses for its desktop, its own apps, or inside other elements.**
   [Where a type comes from](#where-a-type-comes-from) shows how to find their types.
 

@@ -1,7 +1,7 @@
 ---
 title: Use ::part() to style the parts of an element, such as a slider's handle
 description: Learn what parts, light trees and shadow trees are, then find and style the parts of checkboxes, sliders and buttons.
-sidebar_position: 9
+sidebar_position: 7
 kind: lesson
 ---
 
@@ -99,6 +99,11 @@ button::part(label) {
 
 There are no spaces in `button::part(label)`. The rule says ***"Find every button, and make its label gold."*** **Now
 the word *Accept* turns gold.**
+
+**Why two colons?** One colon starts a state, such as `:hover`, which is about the element you've already chosen: is the
+mouse over it? Two colons tell CSS that you're choosing a **different element**, a piece of the one before them. CSS
+calls a piece like that a **pseudo-element**, and writes it with two colons, so you can tell the two kinds apart at a
+glance.
 
 Here are both of your rules, beside the decorator's list:
 
@@ -363,7 +368,7 @@ but not the word. They're both a `UIText`, so **only their trees are different.*
 | | Light tree | Shadow tree |
 |---|---|---|
 | **What's in it** | the elements you put inside another element | the elements that an element is made from |
-| **On your board** | each panel's title, reward and button | each button's word, the switch's handle, and the checkbox's square and words |
+| **On your board** | each panel's title, reward and button | each button's word, and the checkbox's square and words |
 | **How Java adds to it** | `panel.append(title)` | `attachShadow()` once, then `append(...)` on the shadow root, as in `shadow.append(label)` |
 | **What to use it for in your own elements** | elements that other Java adds, such as a panel's title | elements that every copy is made from, such as a checkbox's square |
 | **How Java looks inside it** | `panel.children()` | `accept.shadowRoot().children()` |
@@ -383,8 +388,8 @@ when you choose it with `::part()`, or when it inherits a style.**
 
 ### What other guides call them
 
-CSS calls `::part()` a **pseudo-element**. Other guides and tools may say **light DOM** for a light tree, and **shadow
-DOM** for a shadow tree. The element that a shadow tree belongs to is called its **host**. For example, the button is
+You've already met **pseudo-element**, CSS's name for what `::part()` chooses. Other guides and tools may also say
+**light DOM** for a light tree, and **shadow DOM** for a shadow tree. The element that a shadow tree belongs to is called its **host**. For example, the button is
 the host of the shadow tree with the word *Accept* in it. In these pages, we always say **light tree** and **shadow
 tree**.
 
@@ -405,9 +410,9 @@ other parts](#parts-inside-other-parts), and how to [give your own element parts
 
 ## What you need
 
-- **The finished quest board from [the last lesson](08-make-and-use-themes-with-global-variables.md),** open in the
+- **The finished quest board from [the last lesson](06-style-hovered-pressed-and-disabled-states.md),** open in the
   game. If yours is different, copy [its finished
-  files](08-make-and-use-themes-with-global-variables.md#the-finished-files), then restart the game. If you've already
+  files](06-style-hovered-pressed-and-disabled-states.md#the-finished-files), then restart the game. If you've already
   accepted a quest, close the board's window and open it again to start over.
 - **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. **Put each new rule at the end of the
   file**, unless a step gives you another place. When a step asks you to guess, wait until you've guessed before you
@@ -424,16 +429,15 @@ checkbox is ticked.
 
 ### 1. Try an ordinary rule
 
-Your theme made the checkbox's square brown, but it doesn't have a border. Let's give it one, and make it darker, like
-the text box beside it. The new colours will come from your theme, so the square will also match in *Winter den*. You
-know that takes `::part()`. But first, let's try an ordinary rule on your own board, so you'll recognise what happens if
+The checkbox's square is still CrystalGUI's dark grey, so it doesn't match your brown board. Let's give it the same
+border and very dark brown background as the text box beside it. You know that takes `::part()`. But first, let's try an ordinary rule on your own board, so you'll recognise what happens if
 you ever forget. The square's type is `element`. **This rule won't work**, and you'll fix it in the next step. Add it,
 but don't save the file:
 
 ```css
 checkbox element {
-    border: 2px solid var(--border-base);
-    background: var(--surface-recessed);
+    border: 2px solid #5c4526;
+    background: #1b140e;
 }
 ```
 
@@ -463,8 +467,8 @@ The square is the part called `mark`. In the rule you added, change the selector
 
 ```css
 checkbox::part(mark) {
-    border: 2px solid var(--border-base);
-    background: var(--surface-recessed);
+    border: 2px solid #5c4526;
+    background: #1b140e;
 }
 ```
 
@@ -491,7 +495,7 @@ Let's give the square its own colours for both states. **When players tick the c
 
 ```css
 checkbox:hover::part(mark) {
-    border-color: var(--accent-hover);
+    border-color: #fff0a8;
 }
 
 checkbox:checked::part(mark) {
@@ -546,7 +550,7 @@ import com.crystalgui.widget.control.Slider;
 Second, find this line in the constructor:
 
 ```java
-        append(top, quests, bar, options, new UIText("Come back tomorrow."));
+        append(heading, quests, bar, options, new UIText("Come back tomorrow."));
 ```
 
 Replace it with these lines:
@@ -563,7 +567,7 @@ Replace it with these lines:
         pack.addClass("pack");
         pack.append(packSize, wolves);
 
-        append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
 ```
 
 - **`setRange(1, 10)`** lets players choose any number from 1 to 10. **`setStep(1)`** makes the slider move one whole
@@ -592,7 +596,7 @@ and make the slider narrower and shorter:
 .pack {
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 0 6px;
 }
 
@@ -676,27 +680,26 @@ tables in [The parts of each element](#the-parts-of-each-element) save you from 
 
 ### 6. Make the slider gold
 
-Now you can choose each part, so let's give all three your board's colours. Most of them can come from your theme, or
-from your own variables:
+Now you can choose each part, so let's give all three colours that are already on your board:
 
 ```css
 slider::part(fill) {
-    background: var(--quest-highlight);
+    background: gold;
 }
 
 slider::part(spacer) {
-    background: var(--surface-recessed);
+    background: #1b140e;
 }
 
 slider::part(thumb) {
-    border-color: var(--quest-text);
+    border-color: #f4e9d8;
     background: #d9a93f;
 }
 ```
 
 Can you read all three as sentences? The last one says ***"Find every slider. Give its thumb a border in the board's
-text colour, and a gold background."*** In *Wolf den*, the text colour is cream. The gold is the same as your **Accept**
-buttons'.
+text colour, and a gold background."*** That's the cream of the text in your panels, and the same gold as your
+**Accept** buttons.
 
 The built-in styles still set the size, round corners and thickness of each part, because your rules only set colours.
 
@@ -1040,7 +1043,7 @@ This makes the handle of **every** scrollbar in your app gold. A selector can't 
 `ScrollerView` . For example, `#quests scroller::part(thumb)` doesn't work. The space only looks through light trees,
 but the `Scroller` is in a shadow tree. **You can do it with a scoped stylesheet**, which only works in one part of your
 app. [Use scoped styles to change only one element and its
-contents](10-style-one-element-and-its-contents-with-scoped-styles.md) explains how.
+contents](08-style-one-element-and-its-contents-with-scoped-styles.md) explains how.
 
 ### A dropdown's list
 
@@ -1078,7 +1081,7 @@ menuitem:checked::part(label) {
   every other menu in your app. A state can go before `::part(label)`, such as `:checked` or `:hover`.
 
 To style the options themselves, such as their backgrounds, you need [a scoped
-stylesheet](10-style-one-element-and-its-contents-with-scoped-styles.md).
+stylesheet](08-style-one-element-and-its-contents-with-scoped-styles.md).
 
 ---
 
@@ -1171,8 +1174,8 @@ Find what you see, then check what might be causing it:
    options.append(new UIText("Saved"));
    ```
 
-4. Make the slider's handle almost square, with corners of `4px`. While players drag it, make its border use
-   `--quest-highlight`, which is gold in *Wolf den*. **You only need one new rule, and one new line in another rule.**
+4. Make the slider's handle almost square, with corners of `4px`. While players drag it, make its border gold. **You
+   only need one new rule, and one new line in another rule.**
 
 <details>
 <summary>Answer</summary>
@@ -1204,7 +1207,7 @@ checkbox:checked::part(label) {
 
 ```css
 slider::part(thumb) {
-    border-color: var(--quest-text);
+    border-color: #f4e9d8;
     background: #d9a93f;
     border-radius: 4px;
 }
@@ -1214,7 +1217,7 @@ Then put this rule at the end of `quests.css`:
 
 ```css
 slider:active::part(thumb) {
-    border-color: var(--quest-highlight);
+    border-color: gold;
 }
 ```
 
@@ -1243,18 +1246,11 @@ If your quest board looks different, compare your files with these. This lesson 
 <summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
 
 ```css
-:root,
-.panel {
-    --quest-text: var(--fg);
-    --quest-highlight: var(--accent);
-    --quest-space: 12px;
-}
-
 .board {
     padding: 24px;
-    gap: var(--quest-space);
-    background: var(--surface-panel);
-    color: var(--quest-highlight);
+    gap: 12px;
+    background: #2b2118;
+    color: gold;
     text-shadow: 1px 1px 0px black;
 }
 
@@ -1263,13 +1259,12 @@ If your quest board looks different, compare your files with these. This lesson 
 }
 
 .panel {
-    --quest-title: var(--quest-highlight);
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 10px;
-    background: var(--surface-raised);
-    color: var(--quest-text);
+    background: #3d2e20;
+    color: #f4e9d8;
 }
 
 .title {
@@ -1291,8 +1286,7 @@ If your quest board looks different, compare your files with these. This lesson 
 }
 
 .panel.new {
-    --quest-highlight: var(--den-new-quest, skyblue);
-    border: 2px solid var(--quest-highlight);
+    border: 2px solid gold;
     border-left-width: 8px;
 }
 
@@ -1309,7 +1303,7 @@ text.new {
 }
 
 .panel.new > .reward {
-    color: var(--quest-highlight);
+    color: gold;
 }
 
 #heading,
@@ -1318,13 +1312,12 @@ text.new {
 }
 
 .panel:hover {
-    background: var(--hover-bg);
+    background: #4a3827;
 }
 
 .panel.accepted {
-    --quest-highlight: yellowgreen;
     background: darkolivegreen;
-    border-color: var(--quest-highlight);
+    border-color: yellowgreen;
     font-style: italic;
     color: #d5e8b0;
 }
@@ -1351,34 +1344,34 @@ button:disabled {
 }
 
 .panel .title {
-    color: var(--quest-title);
+    color: gold;
 }
 
 .panel {
-    border: 2px solid var(--border-base);
+    border: 2px solid #5c4526;
 }
 
 .bar {
     height: 10px;
     border: 1px solid currentcolor;
-    background: var(--surface-recessed);
+    background: #1b140e;
 }
 
 .progress {
-    width: var(--quest-done, 0%);
+    width: 0%;
     height: 100%;
-    background: var(--quest-highlight);
+    background: gold;
     transition: width 0.5s ease-out;
 }
 
 .panel:hover .title {
-    color: var(--accent-hover);
+    color: #fff0a8;
 }
 
 .options {
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 6px;
 }
 
@@ -1387,17 +1380,17 @@ button:disabled {
 }
 
 textfield {
-    border: 1px solid var(--border-base);
-    background: var(--surface-recessed);
-    color: var(--quest-highlight);
+    border: 1px solid #5c4526;
+    background: #1b140e;
+    color: gold;
 }
 
 textfield:blank {
-    color: var(--quest-text);
+    color: #f4e9d8;
 }
 
 textfield:focus {
-    border-color: var(--quest-highlight);
+    border-color: gold;
 }
 
 textfield:invalid {
@@ -1410,7 +1403,7 @@ checkbox:checked {
 }
 
 checkbox:hover {
-    color: var(--accent-hover);
+    color: #fff0a8;
 }
 
 checkbox:checked:hover {
@@ -1422,27 +1415,21 @@ checkbox:checked:hover {
 }
 
 .board :focus-visible {
-    outline: 2px solid var(--quest-text);
+    outline: 2px solid #f4e9d8;
     outline-offset: 2px;
 }
 
 .options:focus-within {
-    background: var(--surface-raised);
-}
-
-.top {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    background: #3d2e20;
 }
 
 checkbox::part(mark) {
-    border: 2px solid var(--border-base);
-    background: var(--surface-recessed);
+    border: 2px solid #5c4526;
+    background: #1b140e;
 }
 
 checkbox:hover::part(mark) {
-    border-color: var(--accent-hover);
+    border-color: #fff0a8;
 }
 
 checkbox:checked::part(mark) {
@@ -1453,7 +1440,7 @@ checkbox:checked::part(mark) {
 .pack {
     flex-direction: row;
     align-items: center;
-    gap: var(--quest-space);
+    gap: 12px;
     padding: 0 6px;
 }
 
@@ -1467,15 +1454,15 @@ slider {
 }
 
 slider::part(fill) {
-    background: var(--quest-highlight);
+    background: gold;
 }
 
 slider::part(spacer) {
-    background: var(--surface-recessed);
+    background: #1b140e;
 }
 
 slider::part(thumb) {
-    border-color: var(--quest-text);
+    border-color: #f4e9d8;
     background: #d9a93f;
 }
 
@@ -1499,75 +1486,16 @@ button:active::part(label) {
 </details>
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/themes/wolf-den.css</code></summary>
-
-```css
-/*
- * @theme   Wolf den
- * @id      mymod:wolf-den
- * @kind    dark
- * @extends crystalgui:crystal-dark
- */
-
-theme {
-    --fg: #f4e9d8;
-    --surface-raised: #3d2e20;
-    --surface-panel: #2b2118;
-    --surface-recessed: #1b140e;
-    --hover-bg: #4a3827;
-    --border-base: #5c4526;
-    --accent: gold;
-    --accent-hover: #fff0a8;
-    --window-glass-tint: #2b2118e6;
-    --tooltip-bg: var(--surface-panel);
-    --tooltip-border: var(--border-base);
-    --den-new-quest: skyblue;
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/resources/assets/mymod/ui/themes/winter-den.css</code></summary>
-
-```css
-/*
- * @theme   Winter den
- * @id      mymod:winter-den
- * @kind    dark
- * @extends mymod:wolf-den
- */
-
-theme {
-    --fg: #e6f3fb;
-    --surface-raised: #213446;
-    --surface-panel: #16222e;
-    --surface-recessed: #0d151d;
-    --hover-bg: #2b4359;
-    --border-base: #3a5a75;
-    --accent: lightskyblue;
-    --accent-hover: white;
-    --window-glass-tint: #16222ee6;
-    --den-new-quest: orange;
-}
-```
-
-</details>
-
-<details>
 <summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
 
 ```java
 package com.example.mymod;
 
-import com.crystalgui.application.AppContext;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.Slider;
-import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.control.TextField;
-import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 public final class QuestBoard extends UIElement {
@@ -1575,19 +1503,11 @@ public final class QuestBoard extends UIElement {
     private final UIElement progress = new UIElement();
     private int accepted = 0;
 
-    public QuestBoard(AppContext app) {
+    public QuestBoard() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
-
-        Switch winter = new Switch();
-        winter.onCheckedChanged.connect(on -> app.setTheme(on ? "mymod:winter-den" : "mymod:wolf-den"));
-        Tooltip.attach(winter, "Winter colours");
-
-        UIElement top = new UIElement();
-        top.addClass("top");
-        top.append(heading, winter);
 
         UIText feedAmount = amount("10");
         feedAmount.addClass("new");           // this quest isn't new, but its reward is
@@ -1630,7 +1550,7 @@ public final class QuestBoard extends UIElement {
         pack.addClass("pack");
         pack.append(packSize, wolves);
 
-        append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
     }
 
     // The number of emeralds in a quest's reward
@@ -1655,7 +1575,7 @@ public final class QuestBoard extends UIElement {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.setVariable("--quest-done", accepted * 50 + "%");
+            progress.layout(l -> l.widthPercent(accepted * 50));
         });
         panel.append(title, reward, accept);
         return panel;
@@ -1696,34 +1616,12 @@ public final class QuestBoardApp {
     public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
             .title("Quest board")
             .window(w -> w.size(560, 440))
-            .theme("mymod:wolf-den")
             .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard(app)))
+            .routes(r -> r.page("main", app -> new QuestBoard()))
             .start("main")
             .build();
 
     private QuestBoardApp() {
-    }
-}
-```
-
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardClient.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgraphics.lifecycle.CgLifecycleListener;
-import com.crystalgui.style.theme.ThemeRegistry;
-
-public final class QuestBoardClient implements CgLifecycleListener {
-
-    @Override
-    public void onPreInit() {
-        ThemeRegistry.registerTheme("mymod:wolf-den");
-        ThemeRegistry.registerTheme("mymod:winter-den");
     }
 }
 ```
@@ -1745,15 +1643,6 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
         add.application(QuestBoardApp.APP);
     }
 }
-```
-
-</details>
-
-<details>
-<summary><code>src/main/resources/META-INF/crystalgraphics/listeners</code></summary>
-
-```text
-client com.example.mymod.QuestBoardClient
 ```
 
 </details>
@@ -1781,5 +1670,5 @@ com.example.mymod.QuestBoardPlugin
 ## Next
 
 Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Use scoped styles
-to change only one element and its contents](10-style-one-element-and-its-contents-with-scoped-styles.md) shows how to
+to change only one element and its contents](08-style-one-element-and-its-contents-with-scoped-styles.md) shows how to
 make a whole stylesheet change only one element and everything inside it.
