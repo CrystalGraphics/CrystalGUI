@@ -111,10 +111,26 @@ StyleGroup.importantPipeline(getStyle().getGeneralGroup(), g -> g.display(NONE))
 | `:active` | `isPressed()` |
 | `:focus` | `isFocused()` |
 | `:focus-visible` | `isFocusVisible()` |
+| `:focus-within` | `isFocusWithin()` |
+| `:read-write` / `:read-only` | `isReadWrite()`: `TextField` while enabled, `TextEditor` while enabled and not read-only. Every other element is `:read-only` |
+| `:placeholder-shown` | `isPlaceholderShown()`: an empty `TextField` with a hint, with or without focus |
+| `:indeterminate` | `isIndeterminate()`: a `ProgressBar` with no known progress |
+| `:valid` | `checksInput() && !isInvalid()`: only `TextField` and `TextControl` check what's entered |
+| `:open` | `matchesOpen()`, which is `isOpen()` unless the element shows its open look later, as a `Popover` does |
+| `:popover-open` | `isPopoverOpen()`: a `Popover`, menu or dropdown menu, from its first frame with a box |
+| `:modal` | `isModal()`: a `Dialog` opened with `showModal()` |
+| `:root` | `isRoot()`: the top of a tree |
+| `:state(name)` | `setState(name, on)`, protected: a state of the widget's own, such as `:state(loading)` |
 
 Override the getter to get the pseudo-class (`Tab.isChecked()` is all of `tab:checked`). `:focus-visible` is true for
 keyboard and programmatic focus, false after a click, except on text inputs (`consumesTextInput()`). Names resolve
 through `PseudoClasses.lookup`.
+
+**When the answer changes, say so once**: `invalidateStateMatch(PseudoClasses.X)` re-matches what a rule reaches through
+that state, and nothing else. Call it when the value flips, never on every update: a `ProgressBar` re-matched on every
+change of progress until it signalled only entering and leaving `:indeterminate`. **Never `forceState` for a look the
+widget needs**, which is the player's, for a devtools panel: a `Popover` that forced `:open` lost its preview look
+whenever a player cleared it. Give the widget its own state, as `Popover.matchesOpen()` does.
 
 ### A surface that owns a caret says so — `setRetainsFocus`
 

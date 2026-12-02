@@ -32,6 +32,7 @@ import com.crystalgui.core.undo.UndoStack;
 import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.widget.overlay.Menu;
 import com.crystalgui.widget.overlay.MenuItem;
+import com.crystalgui.style.selector.Selector;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.GlyphRole;
@@ -190,11 +191,20 @@ public class HierarchyEditingTest extends UiDocumentTestBase {
         UIElement second = new UIElement();
         second.addClass("primary");
         group.append(first, second);
-        String kind = second.tagName();
         assertEquals("#title", NodeSelectors.cssPath(title, root));
-        assertEquals("#group > " + kind + ".primary", NodeSelectors.cssPath(second, root));
-        assertEquals("an engine state class is no part of a selector", "#group > " + kind,
+        assertEquals("a type of CrystalGUI's own is written bare", "#group > element.primary",
+                NodeSelectors.cssPath(second, root));
+        int position = group.styledChildren().indexOf(first) + 1;
+        assertEquals("with no class of its own, its position", "#group > element:nth-child(" + position + ")",
                 NodeSelectors.cssPath(first.addClass("__selected__"), root));
+
+        UIElement third = new UIElement().addClass("primary");
+        group.append(third);
+        assertEquals("classes it shares tell nothing apart",
+                "#group > element:nth-child(" + (group.styledChildren().indexOf(third) + 1) + ")",
+                NodeSelectors.cssPath(third, root));
+        // Each one is a selector a sheet can read
+        for (UIElement each : List.of(title, first, second, third)) Selector.parse(NodeSelectors.cssPath(each, root));
     }
 
     @Test
