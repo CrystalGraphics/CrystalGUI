@@ -19,6 +19,11 @@ In this lesson, you'll name the board's cream, its gold and one of its sizes. Th
 title of the quest players point at, and another to turn an accepted quest's title yellow-green. At the end, Java will
 use a variable to fill the progress bar.
 
+Here's the board at the end of this lesson. *Feed the wolves* has been accepted, so it's dark olive green with a
+yellow-green title. The mouse is over *Find the lost wolf*, so its title is pale gold:
+
+<!-- picture: finished -->
+
 **Get ready to:**
 
 - keep a colour or a size in one place, and use it in many rules
@@ -112,6 +117,14 @@ document                 the root element, which :root chooses. CrystalGUI makes
                └─ .words
                   └─ .item-name     Emeralds
 ```
+
+Here's the same thing on the screen, with each element outlined and numbered:
+
+<!-- picture: root-map -->
+
+1. **`document`**, the root element, which `:root` chooses
+2. **`clientroot`**, the part of the window that shows your page
+3. **`.board`**, your page
 
 ### Why we set it on `:root`
 
@@ -216,7 +229,11 @@ you set the variable and where you use it.
 Now see what one line can do. In the `:root` rule, change `#f4e9d8` to `lightblue`, and save. Both quests' details turn
 light blue, and so do the checkbox's words, because they inherit the board's colour. *Search quests* turns a darker
 blue, because CrystalGUI makes a hint half as bright. Click an empty part of the board, then press **Tab** until you
-reach an **Accept** button, and its outline is light blue as well. **Change it back to `#f4e9d8`, and save again.**
+reach an **Accept** button, and its outline is light blue as well:
+
+<!-- picture: step-1 -->
+
+**Change it back to `#f4e9d8`, and save again.**
 
 ### 2. Name the gold
 
@@ -248,7 +265,9 @@ Let's check that it works. In the `:root` rule, change `#ffd257` to `tomato`, wh
 
 **You should see:** *Wolf quests*, both titles and *0 of 2* turn red. If you've accepted a quest, so does the filled
 part of the progress bar. The **Accept** buttons and the gold frames and borders don't change, because they use other
-golds, such as `#d9a93f` and `#c9a15a`.
+golds, such as `#d9a93f` and `#c9a15a`. Here's the board after accepting *Feed the wolves*:
+
+<!-- picture: step-2 -->
 
 **If you don't:** if one of them is still gold, find its rule in the table, and check that it uses
 `var(--quest-highlight)`.
@@ -280,7 +299,9 @@ Save the file. Then change `12px` to `4px` in the `:root` rule, and save again.
 
 **You should see:** nothing changes the first time you save. With `4px`, the board's rows move closer together. So do
 the two panels, and the emeralds, the words and the button in each bottom row. The search box and the checkbox stay
-as far apart as before, because `.options` has its own `gap` of `16px`.
+as far apart as before, because `.options` has its own `gap` of `16px`. Here's the board with `12px`, then with `4px`:
+
+<!-- picture: step-3 -->
 
 **If you don't:** look for any `gap: 12px;` lines that you missed.
 
@@ -314,7 +335,9 @@ gold: *Wolf quests*, the *Feed the wolves* title, the *Find the lost wolf* title
 save the file, and point at the details in *Find the lost wolf*.
 
 **You should see:** the *Find the lost wolf* title turns pale gold. Everything else stays gold, including *Wolf quests*
-and *Feed the wolves*. When you point at *Feed the wolves* instead, its title lights up.
+and *Feed the wolves*. When you point at *Feed the wolves* instead, its title lights up:
+
+<!-- picture: step-4 -->
 
 **If you don't:** check that there's no space in `.panel:hover`, and the spelling of the name, with both hyphens at the
 start.
@@ -354,7 +377,9 @@ While players point at an accepted quest, `.panel:hover` says that `--quest-high
 element**. When you've decided, save the file. Accept *Feed the wolves*, and keep pointing at its panel.
 
 **You should see:** the panel turns dark olive green, and its title turns yellow-green, even while you point at it. The
-progress bar's filled part stays gold, because the bar isn't inside a panel.
+progress bar's filled part stays gold, because the bar isn't inside a panel:
+
+<!-- picture: step-5 -->
 
 **If you don't:** if the title is pale gold while you point at it, check that `.panel.accepted` is **below**
 `.panel:hover` in the file.
@@ -416,6 +441,10 @@ Think of the pots again. Suppose the main pot of **trim** has white paint in it,
 **titles**. Then the kitchen gets its own pot of **trim**, with blue paint. That doesn't change the **titles** pot,
 which still has white paint in it.
 
+Here's the title of the panel you point at, first with `--quest-title` in the `.panel` rule, then in the `:root` rule:
+
+<!-- picture: step-6 -->
+
 **Move the `--quest-title` line back to the top of the `.panel` rule, and save again.** The title you point at turns
 pale gold again. The `.panel` rule chooses every panel, so **each panel works out its own title colour**. When you make
 a variable from another one, set it on an element that has the value you want to use.
@@ -426,7 +455,11 @@ decide to change one of them.
 **A colour variable can also be a mix of another one.** `color-mix()` mixes two colours, as you'd mix paint from two
 pots. For example, `--quest-title: color-mix(in srgb, var(--quest-highlight) 70%, white);` would make each title 70% of
 its panel's highlight and 30% white, so a paler version of it. `in srgb` says how to mix them: by their red, green and
-blue. [Mix two colours](../reference/units-and-colours.md#mix-two-colours) has the other ways, and more examples.
+blue. Here are the titles with that line, with the mouse over *Find the lost wolf*:
+
+<!-- picture: color-mix -->
+
+[Mix two colours](../reference/units-and-colours.md#mix-two-colours) has the other ways, and more examples.
 
 ---
 
@@ -459,7 +492,9 @@ Let's start with the CSS. In the `.progress` rule, replace `0%` with a variable 
 **This won't work yet**, because nothing gives `--quest-done` a value. You'll fix that in the next step. Neither quest
 has been accepted, so the bar should be empty. **How much of it do you think will be gold?** Make your guess, then save.
 
-**You should see:** the **whole** bar turns gold, as if players had finished every quest.
+**You should see:** the **whole** bar turns gold, as if players had finished every quest:
+
+<!-- picture: step-7 -->
 
 **If you don't:** if only part of the bar is gold, you've already accepted a quest, so Java has set its width. Close the
 board's window and open it again.
@@ -496,7 +531,9 @@ variable doesn't have one.** It goes after the name, with a comma in between:
 0%."*** On your own list, it could say *"Paint the doors with **trim**. If there isn't a pot with that label, use
 white."*
 
-**You should see:** the bar is empty again.
+**You should see:** the bar is empty again:
+
+<!-- picture: step-8 -->
 
 **If you don't:** check the comma after `--quest-done`, and make sure both the name and `0%` are inside the brackets.
 
@@ -543,6 +580,10 @@ rule couldn't change a width that was set in Java. Add it at the end of `quest.c
     width: 10%;
 }
 ```
+
+Here's the status strip after accepting one quest, first without the rule, then with it:
+
+<!-- picture: step-9 -->
 
 **This time, the gold part shrinks to `10%`.** Java doesn't set the width any more. It only gives a value to a variable,
 and this rule doesn't use that variable. Delete the rule, and save again.
@@ -778,8 +819,18 @@ Now `options` works out its own colour, which is plum, and the checkbox inherits
 value there, and the heading uses the fallback.
 
 **You should see:** for part 1, deep yellow borders around both bottom rows, the search box, the status strip and the
-progress bar. For part 2, type in the search box to see plum text. Once you've added `color`, *Hide accepted quests* is
-plum too. For part 3, *Wolf quests* is bright red.
+progress bar:
+
+<!-- picture: try-it-1 -->
+
+For part 2, type in the search box to see plum text. Once you've added `color`, *Hide accepted quests* is plum too.
+Here's the row with the search box, first with the first rule, then with `color` added:
+
+<!-- picture: try-it-2 -->
+
+For part 3, *Wolf quests* is bright red:
+
+<!-- picture: try-it-3 -->
 
 **If you don't:** for part 1, check that each of the four `border` lines uses `var(--quest-edge)`. For part 2, check
 the dot in `.options`. For part 3, check the `#`, and the comma before `tomato`.
