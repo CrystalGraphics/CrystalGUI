@@ -9,13 +9,14 @@ kind: reference
 
 In a line of CSS, the **value** comes after the colon. For example, the value in `width: 20px` is `20px`. Many values
 are numbers or colours. A number can have a **unit** straight after it, such as the `px` in `20px`. The unit says how
-the number is measured. Colours can be names, such as `gold`, or codes, such as `#d9a93f`.
+the number is measured. Colours can be names, such as `gold`, codes, such as `#d9a93f`, or amounts, such as
+`hsl(40 66% 55%)`.
 
 | What you want to write | Examples |
 |---|---|
 | [A length](#lengths) | `20px`, `50%`, `1.5em` |
 | [A number, an angle, a time or a share of space](#numbers-angles-times-and-shares) | `0.5`, `45deg`, `200ms`, `1fr` |
-| [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)` |
+| [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)`, `hsl(40 66% 55%)`, `oklch(75% 0.12 80)` |
 
 Each property has its own section on one of the reference pages, such as [`width`](size.md#width). That section is
 called its **entry**. It says which of these values the property accepts, and lists any words you can use, such as
@@ -175,13 +176,15 @@ units. A plain **number** doesn't have a unit.
 
 ## Colours
 
-A colour can be a name, a hex colour, or amounts of red, green and blue.
+A colour can be a name, a hex colour, amounts of red, green and blue, or a **hue** with how strong and how light it is.
+The hue is where the colour is on a colour wheel, such as red, gold or blue.
 
 ```css
 .panel {
     color: gold;
     background: #2b2118;
     border: 2px solid rgb(201 161 90);
+    outline: 1px solid hsl(40 66% 55%);
 }
 ```
 
@@ -195,17 +198,29 @@ A colour can be a name, a hex colour, or amounts of red, green and blue.
 | `#rgb`, `#rgba` | a shorter hex colour. CrystalGUI uses each character twice, so `#fd5` is `#ffdd55`, and `#fd58` is `#ffdd5588` | `#fd5` |
 | `rgb(red green blue)` | amounts of red, green and blue. Each one can be a number from `0` to `255`, or a percentage from `0%` to `100%` | `rgb(217 169 63)` |
 | `rgb(red green blue / solidness)` | the same, but the last part says how solid the colour is. It can be a number from `0` (invisible) to `1` (solid), or a percentage from `0%` to `100%` | `rgb(217 169 63 / 50%)` |
+| `hsl(hue saturation lightness)` | a hue, then how strong and how light the colour is. The hue is an angle around the colour wheel: `0` is red, `40` is gold, `120` is green and `240` is blue. **Saturation** goes from `0%`, which is grey, to `100%`, the strongest colour. **Lightness** goes from `0%`, which is black, to `100%`, which is white. `50%` is the colour at its purest | `hsl(40 66% 55%)` is a gold, `#d8a541`. Change only the hue to get the same strength in another colour: `hsl(200 66% 55%)` is a blue, `#41a5d8` |
+| `hsl(hue saturation lightness / solidness)` | the same, but the last part says how solid the colour is, as in `rgb()` | `hsl(40 66% 55% / 50%)` |
+| `oklch(lightness chroma hue)` | like `hsl()`, but measured the way people see colour, so **colours with the same lightness look equally bright**. In `hsl()`, a yellow looks much brighter than a blue with the same lightness. **Lightness** goes from `0%`, black, to `100%`, white. **Chroma** is how strong the colour is, from `0`, which is grey, to about `0.4`. The hue is an angle, as in `hsl()`, but its colours are in slightly different places | `oklch(75% 0.12 80)` is a gold, `#d6a54d`. `oklch(75% 0.12 200)` is a turquoise, `#2ac4cc`, that looks just as bright |
+| `oklab(lightness a b)` | the same lightness as `oklch()`, then two amounts instead of chroma and hue. **`a`** goes from green, below `0`, to red, above it. **`b`** goes from blue, below `0`, to yellow, above it. Each one goes up to about `0.4` either way | `oklab(0.75 0.02 0.11)` is a gold, `#d3a656` |
 | `transparent` | a colour that's completely invisible | `transparent` |
 | `currentcolor` | the element's own [`color`](text-and-fonts.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
-- **You can put commas between the parts of `rgb()` instead,** such as `rgb(217, 169, 63)` or `rgb(217, 169, 63, 0.5)`.
-  `rgba()` works in exactly the same way as `rgb()`.
+- **You can put commas between the parts of `rgb()` and `hsl()` instead,** such as `rgb(217, 169, 63)` or
+  `hsl(40, 66%, 55%, 0.5)`. `rgba()` and `hsla()` work in exactly the same way as `rgb()` and `hsl()`.
+- **`oklch()` and `oklab()` can end with `/` and how solid the colour is too,** as in `oklch(75% 0.12 80 / 50%)`.
+  Their lightness can also be a number from `0` to `1`, so `0.75` is the same as `75%`.
+- **A hue is in degrees.** You can also put `deg`, `turn`, `rad` or `grad` straight after it. A `turn` is the whole
+  wheel, so `0.11turn` is about `40`.
+- **If a colour is stronger than a screen can show, CrystalGUI uses the nearest amounts of red, green and blue it
+  can,** one at a time. This can change a very strong `oklch()` or `oklab()` colour a lot: `oklch(75% 0.4 30)` comes out
+  as plain red, `#ff0000`. The lower the chroma, the closer the colour comes out to what you wrote.
 - **If an amount in `rgb()` is too high or too low, CrystalGUI uses the nearest amount it can.** For example, as an
   amount of red, `300` counts as `255`, and `-5` counts as `0`.
 - **Some properties, such as `color` and `background-color`, also accept a whole number.** Java stores each colour as
   one number, so `color: -1` is white. It's hard to tell which colour a number is, so use one of the ways above instead.
 - **`tint()` and `fallback()`, in [`backdrop-filter`](filters-and-effects.md#backdrop-filter), can't use a colour with
-  spaces in it at the moment.** Write `rgb(217,169,63)` or use a hex colour instead.
+  spaces in it at the moment.** Write it with commas, such as `rgb(217,169,63)` or `hsl(40,66%,55%)`, or use a hex
+  colour instead.
 
 ### Where currentcolor works
 
