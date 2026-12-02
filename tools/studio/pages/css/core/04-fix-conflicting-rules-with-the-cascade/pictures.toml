@@ -1,0 +1,88 @@
+# The pictures in docs/css/core/04-fix-conflicting-rules-with-the-cascade.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/04-fix-conflicting-rules-with-the-cascade
+#
+# The page starts from the starter board (examples/css/core/starter). The game runs examples/wolfquestcascade, which has
+# the page's finished files. Step 2 renames the starter's .title rule to .panel .title, where it was.
+
+page = "docs/css/core/04-fix-conflicting-rules-with-the-cascade.md"
+images = "docs/css/img/core/04-fix-conflicting-rules-with-the-cascade"
+examples = ["wolfquestcascade"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+place = { ".panel .title" = ".title" }
+# Step 2's selector replaces .title, and step 6's test rule is deleted at the end of its step
+remove = { 2 = [".title"], 6 = [".board .bar .progress"] }
+# Try it yourself's third part adds this rule before its answer
+tried = [".bottom button"]
+
+# ── At the top: the finished board, with Feed the wolves accepted and the bar half full ──────────────────────────────
+
+[[picture]]
+name = "finished"
+step = 8
+do = [["click", ".panel .accept"], ["away"], ["wait", 2.5]]
+
+# ── Step 1: .panel text makes the titles cream too ───────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+step = 1
+
+# ── Step 2: .panel .title makes them gold again ──────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-2"
+step = 2
+
+# ── Step 3: green frames, and the one in Feed the wolves light gold while its bottom row is pointed at ──────────────
+
+[[picture]]
+name = "step-3"
+step = 3
+do = [["point", ".bottom"]]
+
+# ── Step 4: Feed the wolves accepted and pointed at: its border stays yellow-green ───────────────────────────────────
+
+[[picture]]
+name = "step-4"
+step = 4
+do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+
+# ── Step 5: the accepted panel's thick left strip, up close ────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-5"
+step = 5
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+# The whole board would look the same as the finished one, so this is the accepted panel up close
+crop = ".panel"
+around = 12
+
+# ── Step 6: Java's width wins: half the bar after one quest is accepted, up close ──────────────────────────────────────────────
+
+[[picture]]
+name = "step-6"
+step = 6
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+# The whole board would look the same as the finished one, so this is the status strip up close
+crop = ".status"
+around = 12
+
+# ── Try it yourself: an accepted quest's light green title, and red buttons, one of them pointed at ─────────────────
+
+[[picture]]
+name = "try-it-answer"
+answer = true
+do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .accept"], ["wait", 2.5]]
