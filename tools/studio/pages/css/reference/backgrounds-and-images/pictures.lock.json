@@ -7,6 +7,10 @@
   "inputs": "796fb1486fef5bd8",
   "file": "938bab4c31da3e5e"
  },
+ "asset-sheet": {
+  "inputs": "f3959cc5435b6b44",
+  "file": "d402dd2927ca807c"
+ },
  "background": {
   "inputs": "0c8b09a434bf46fb",
   "file": "a42ef27fc11e87d9"
@@ -64,9 +68,17 @@
   "inputs": "04de32128b13b6de",
   "file": "ab6fcf322a23ca2b"
  },
+ "image-area": {
+  "inputs": "9213165e7f19dc0f",
+  "file": "72036e739655682f"
+ },
  "image-size": {
   "inputs": "df6c2a86ad4767c6",
   "file": "63e2f8c9f3ed4638"
+ },
+ "image-size-map": {
+  "inputs": "b62a1111d5645b4b",
+  "file": "535b905afdb006f2"
  },
  "linear-gradient-angle": {
   "inputs": "42a2a5a94fffb690",
@@ -107,6 +119,14 @@
  "sprite": {
   "inputs": "234e8cdeba3f76d6",
   "file": "7a0c237d9527a6a2"
+ },
+ "sprite-cuts": {
+  "inputs": "3c08c4d7f5158329",
+  "file": "00b1afbd9c0c9065"
+ },
+ "sprite-nine": {
+  "inputs": "502dd06d7b601143",
+  "file": "6d1b7c8124722500"
  },
  "sprite-repeat": {
   "inputs": "f377f153f75fd85a",

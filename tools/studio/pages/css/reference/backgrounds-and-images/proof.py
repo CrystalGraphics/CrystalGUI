@@ -39,6 +39,8 @@ SAME = {
     "any order": (f'background-image: {SCROLL}, #c9a15a, "0 16 32 16");', f'background-image: {SCROLL}, "0 16 32 16", #c9a15a);',
                   "the tint can come first"),
     "stretch": (f"background-image: {PANEL});", f'background-image: {PANEL}, "stretch");', "a sprite stretches by default"),
+    "sprite's own size": (f"background-image: {PANEL});", f'background-image: {PANEL}, "32 16");',
+                          "a picture size that's the file's own changes nothing"),
     "a pair": (f'background-image: {PANEL}, "round space");', f'background-image: {PANEL}, "round");',
                "any other pair uses its first value both ways"),
     "shape's colour": ('color: gold; background-image: shape("plus");', 'background-image: shape("plus");',
