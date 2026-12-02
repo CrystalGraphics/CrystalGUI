@@ -607,7 +607,7 @@ isn't a colour. Then the property isn't set, as in step 7.
 | use a variable as a property or a selector | `var(--quest-property): gold;` | write the property or the selector itself |
 | add a unit to a number | `--quest-size: 4;` then `padding: var(--quest-size)px;`. That makes `4 px`, with a space | put the unit in the variable: `--quest-size: 4px;` <!-- wrong --> |
 | use a name without `var(...)` | `color: --quest-title;` | `color: var(--quest-title);` <!-- wrong --> |
-| do sums with a variable. CrystalGUI doesn't have `calc()` at the moment | `gap: calc(var(--quest-space) * 2);` | set a second variable, such as `--quest-wide-space: 24px;` <!-- wrong --> |
+| do sums with a variable. At the moment, CrystalGUI only has `calc()` inside [a colour made from another one](../reference/units-and-colours.md#make-a-colour-from-another-one) | `gap: calc(var(--quest-space) * 2);` | set a second variable, such as `--quest-wide-space: 24px;`. For a darker or lighter colour, mix the variable with black or white: `color-mix(in oklab, var(--quest-highlight) 80%, black)` is a darker `--quest-highlight` <!-- wrong --> |
 | give a variable its own transition | `transition: --quest-title 0.3s;` | put the transition on the property that uses it, such as `transition: color 0.3s;`. Then the colour changes smoothly when the variable changes |
 | make variables from each other in a circle | `--quest-a: var(--quest-b);` and `--quest-b: var(--quest-a);` on the same element | give one of them a real value. Until you do, neither has one, even if you add fallbacks to those two lines. A property that uses one of them can still use its own fallback |
 

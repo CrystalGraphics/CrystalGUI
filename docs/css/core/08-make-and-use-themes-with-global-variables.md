@@ -840,6 +840,20 @@ These methods are only up to date once the page has been styled. If you use them
 straight after `setTheme(...)`, they can give you the wrong answers. **For colours, use `var(...)` in your CSS
 instead,** because it updates by itself when the theme changes.
 
+**For a colour of your own that has to suit light and dark themes, use `light-dark()`.** If your app had no theme of its
+own, it would use the player's, which can be light. Then *Find the lost wolf*'s sky blue border is hard to see on
+*Crystal Light*'s light grey panels. Write two colours in the brackets: the first for an element in a light theme, and
+the second for an element in any other theme. It decides the same way as `isLight()`:
+
+```css
+.panel.new {
+    --quest-highlight: light-dark(steelblue, skyblue);
+}
+```
+
+In *Crystal Light*, the border is steel blue, which is darker. In *Crystal Dark* it's still sky blue. Like `var(...)`,
+it changes by itself when the theme does, and either colour can be a `var(...)`.
+
 ---
 
 ## Which value an element uses
