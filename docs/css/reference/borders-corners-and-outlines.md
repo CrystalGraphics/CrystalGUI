@@ -14,8 +14,10 @@ ends. There are two kinds of line, and an element can have both:
 
 - **A border** goes along the inside of an element's edges. It takes up some of the element's own space, so a thicker
   border leaves less room for the **contents**, which are the element's text, or the elements inside it.
-- **An outline** doesn't take up any space. Nothing moves when it appears, so it's good for showing which element the
-  player has reached with the keyboard. It can be inside an element's edges, or outside them with a gap.
+- **An outline** goes around the outside of an element's edges, like a frame around a picture. A thicker outline
+  reaches further out. It isn't part of the element, so it doesn't take up any of its space, and nothing moves when it
+  appears. That makes it good for showing which element the player has reached with the keyboard.
+  [`outline-offset`](#outline-offset) can move it further out, with a gap, or inside the edges.
 
 Each of these cards has a picture of a cottage inside it, which fills the space that's left. The first card has no
 lines. **The border takes up space, so the picture gets smaller. The outline doesn't, so the picture stays the same
@@ -42,8 +44,13 @@ panel. Except in the clips and the marker pictures, the card has this CSS too:
 
 </details>
 
-Round corners change the shape of the border and the background. They can turn an element into an oval or a circle. The
-last two properties only change the lines that markers draw in a 3D view, such as the ones around a block.
+**Round corners change the element's shape.** The border and the background follow the curve, and they can turn an
+element into an oval or a circle. Here's the same card with a `2px` gold border, first with square corners, then round
+ones, then as an oval. `overflow: hidden` cuts the cottage along the curve too:
+
+<p><img src="../img/borders-corners-and-outlines/round-corners.webp" alt="Three cards with a picture of a cottage and a thin gold border. The first has square corners. The second has round corners, and the cottage is round there too. The third is an oval, with the cottage cut into an oval" width="724"></p>
+
+The last two properties only change the lines that markers draw in a 3D view, such as the ones around a block.
 
 | Property | What it does |
 |---|---|
@@ -557,7 +564,8 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 
 ## outline
 
-Draws a line around an element without taking up any space, or uses a picture or gradient as the outline.
+Draws a line around the outside of an element's edges, without taking up any of its space, or uses a picture or
+gradient as the outline.
 
 Without your own [`outline-offset`](#outline-offset), part of a thicker outline can go past the card's edges. The last
 card only has a width, so its outline is the same colour as its text:
@@ -587,11 +595,16 @@ Write one, two or three of these parts, **in any order**, with spaces between th
 
 To remove the outline, write `outline: none` or `outline: 0`.
 
-**You can use one picture or gradient instead of those three parts:**
+**You can use one picture or gradient instead of those three parts.** The first row below uses `frame.png`, a picture
+16 pixels wide and 16 tall. Here it is, eight times as big, with its pixels counted along the edges. Its corners are red
+squares, 4 pixels across. Its sides are gold strips, and its middle is see-through, so you see the dark background
+there:
+
+<p><img src="../img/borders-corners-and-outlines/frame-png.webp" alt="frame.png enlarged, with its pixels numbered 0, 4, 12 and 16 along the top and left. It has a red square in each corner, gold strips along its sides and an empty middle. White lines cross it 4 pixels in from each edge, along the inner sides of the red corners" width="196"></p>
 
 | Value | What it does | Try |
 |---|---|---|
-| A picture of a frame | uses your own picture. The first part is the picture: here, `assets/mymod/textures/gui/frame.png`. The second is the area to use: `0 0` is its top-left corner, and `16 16` is its width and height. The third says how many of the picture's pixels make up the frame's left, top, right and bottom sides. Its sides and middle stretch to fit the element, but its corners don't | `outline: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4")` |
+| A picture of a frame | uses your own picture with [`sprite()`](backgrounds-and-images.md#sprite). After the path come two parts in quotes. `"0 0 16 16"` is the area to use, written `"x y width height"`, so here it's all of `frame.png`. `"4 4 4 4"` is the sides, written `"left top right bottom"`: each one is how many pixels in from that edge the white line goes. The four corners keep their size, the sides stretch along the element's edges, and the middle stretches to fill it | `outline: sprite("mymod:textures/gui/frame.png", "0 0 16 16", "4 4 4 4")` |
 | A ready-made picture | uses a picture that already has a name. This thin white frame comes with Ore, CrystalGUI's Minecraft look. You can use it without Ore's stylesheet | `outline: asset("crystalgui:ore", "focus-ring")` |
 | A gradient | blends from one colour into another. Here, the middle is see-through, and it blends into gold at the corners | `outline: radial-gradient(transparent 60%, gold)` |
 

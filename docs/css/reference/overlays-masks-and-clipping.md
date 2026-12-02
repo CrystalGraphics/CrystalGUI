@@ -16,6 +16,27 @@ Two other features hide part of an element or its contents, like cutting a shape
 to choose what to hide. **`clip-path`** cuts off everything outside a rectangle, which can have round corners. Neither
 of them changes an element's size, or moves the elements around it.
 
+Here's the same picture of a fountain with each one. The overlay is a gradient that darkens it towards the bottom. The
+mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
+the heart shows. `clip-path` keeps a smaller rectangle in the middle:
+
+<p><img src="../img/overlays-masks-and-clipping/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="648"></p>
+
+<details>
+<summary>The rest of the CSS in this picture</summary>
+
+The fountain is an element inside each card, because a mask only hides what's inside. Each card has this CSS:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    overflow: hidden;
+}
+```
+
+</details>
+
 | Property | What it does |
 |---|---|
 | [`overlay`](#overlay) | draws one or more images in front of an element's contents |
@@ -246,8 +267,13 @@ no effect without an [`overlay`](#overlay).
 
 Chooses whether the overlay stretches to fill its area, or keeps its shape.
 
-The badge is 32 pixels wide and 32 pixels tall, and the card is wider than it is tall. So `fill` stretches it. `contain`
-fits all of it inside, and `cover` fills the card. `none` uses its own size:
+These cards use `badge.png`, a picture 32 pixels wide and 32 tall. Here it is, four times as big, with its pixels
+counted along the edges. Its corners are see-through, so you see the dark background there:
+
+<p><img src="../img/overlays-masks-and-clipping/badge-png.webp" alt="badge.png enlarged, with its pixels numbered 0, 8, 16, 24 and 32 along the top and left. It's a blue shield with a pale border and a gold star in the middle" width="196"></p>
+
+The card is wider than it is tall, so `fill` stretches the badge. `contain` fits all of it inside, and `cover` fills
+the card. `none` uses its own size, 32 by 32:
 
 <p><img src="../img/overlays-masks-and-clipping/overlay-size.webp" alt="Four pictures of a moon gate with a blue badge in front. With fill, the badge is stretched wide. With contain, all of it fits. With cover, it's wide enough for the card, and its top and bottom are cut off. With none, it's small" width="480"></p>
 
@@ -436,8 +462,15 @@ A tint can't make an overlay brighter. You can use any colour except `currentcol
 
 Uses an image to hide or fade the elements inside an element.
 
-Each card has a picture of a fountain in an element inside it. The heart only shows the part of the fountain that's
-inside it. The spotlight fades the fountain out towards its edges. The see-through colour fades all of it:
+A mask is usually a picture that's solid in some places and see-through in others. These are the two that this page
+uses, twice as big. Each one is 48 pixels wide and 48 tall, and a thin grey line shows the edges of the file. Where it's
+see-through, you see the dark background. `heart.png` is a white heart, and completely see-through around it.
+`spotlight.png` is a white circle that gets more see-through towards its edges:
+
+<p><img src="../img/overlays-masks-and-clipping/mask-files.webp" alt="Two enlarged pictures on a dark background, each with a thin grey line around its edges. heart.png is a white heart. spotlight.png is a white circle that fades out towards its edges" width="284"></p>
+
+Each card below has a picture of a fountain in an element inside it. With `heart.png`, only the part of the fountain
+inside the heart shows. The spotlight fades the fountain out towards its edges. The see-through colour fades all of it:
 
 <p><img src="../img/overlays-masks-and-clipping/mask.webp" alt="Four pictures of a fountain. The first shows all of it. The second is cut into a heart shape. The third fades out around an oval. The whole last one is see-through" width="648"></p>
 
@@ -464,9 +497,8 @@ card has this CSS:
 }
 ```
 
-Imagine that `heart.png` has a solid heart in the middle, and is completely see-through around it. You can only see the
-elements inside the card where the heart is. The picture itself isn't drawn, so its colours don't matter. **Only how
-see-through it is matters:**
+You can only see the elements inside the card where the heart is. The picture itself isn't drawn, so its white doesn't
+matter. **Only how see-through it is matters:**
 
 | Where the picture is | The elements inside the card are |
 |---|---|
@@ -564,12 +596,19 @@ The heart fills the space inside the card's padding, instead of the whole card.
 
 ## mask-size
 
-Chooses whether a [`mask`](#mask) stretches to fill its area, or keeps its shape.
+Sets how big the [`mask`](#mask)'s picture is inside the **mask's area**. Normally, that area is the whole element.
 
-`heart.png` is 48 pixels wide and 48 pixels tall. `100% 100%` stretches it, and `contain` makes it as big as it can be
-without stretching it. `auto` uses its own size:
+In these cards, you can see the mask's area, because it's the brown background. At the moment, a mask doesn't hide the
+element's own background, only the elements inside it. Each card is `150px` wide and `100px` tall, and `heart.png` is
+48 pixels wide and 48 tall:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-size.webp" alt="Three pictures of a fountain, cut into a heart shape. With 100% 100%, the heart is stretched wide. With contain, it's as tall as the card, and isn't stretched. With auto, it's small" width="724"></p>
+- **`100% 100%`** stretches the heart to fill the area, so it's `150px` wide and `100px` tall.
+- **`contain`** makes it as big as it can be without stretching it: `100px` wide and `100px` tall, as tall as the card.
+- **`auto`** keeps it at its own size, `48px` wide and `48px` tall.
+
+The fountain only shows inside the heart. Everywhere else, it's hidden, so you see the brown background:
+
+<p><img src="../img/overlays-masks-and-clipping/mask-size.webp" alt="Three brown cards with a fountain cut into a heart shape. With 100% 100%, the heart is stretched as wide as the card. With contain, it's as tall as the card and isn't stretched, with brown on either side. With auto, it's a small heart in the middle of the brown card" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -580,6 +619,7 @@ In these pictures and the `mask-offset` ones below, each card has this CSS:
 .card {
     width: 150px;
     height: 100px;
+    background: #5c4526;
     overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
 }
@@ -595,7 +635,8 @@ In these pictures and the `mask-offset` ones below, each card has this CSS:
 }
 ```
 
-The heart is as big as it can be inside the card, but it isn't stretched.
+The heart is as big as it can be inside the card, but it isn't stretched. [`mask-position`](#mask-position) chooses
+where it goes.
 
 **Values**
 
@@ -610,7 +651,7 @@ These are different names from the ones in [`overlay-size`](#overlay-size). You 
 or `50% 50%`.
 
 **How it combines:** it only changes a picture. A colour always fills the mask's area. **With `contain` or `auto`, the
-elements inside are also hidden anywhere that the picture doesn't reach.**
+elements inside are hidden anywhere that the picture doesn't reach,** as the brown parts of the cards show.
 
 **Default:** `100% 100%` · **Inherited:** no · **Animates:** no
 
@@ -623,12 +664,17 @@ shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 Chooses where a [`mask`](#mask) goes in its area, if it isn't exactly the same size.
 
-Each heart goes where its label says, and only shows that part of the fountain:
+Here's the whole fountain in the same card, with no mask, so you can compare it with the pieces below:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-position.webp" alt="Nine small heart-shaped pieces of a fountain. They're in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
+<p><img src="../img/overlays-masks-and-clipping/mask-position-whole.webp" alt="A whole picture of a fountain filling a card" width="236"></p>
+
+With `mask-size: auto`, the heart is 48 by 48, much smaller than the card. Each heart goes where its label says, and
+only shows the piece of the fountain that's there. The rest of the card is brown:
+
+<p><img src="../img/overlays-masks-and-clipping/mask-position.webp" alt="Nine brown cards, each with a small heart-shaped piece of the fountain. They're in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
 
 <details>
-<summary>The rest of the CSS in this picture</summary>
+<summary>The rest of the CSS in these pictures</summary>
 
 Each card has this CSS:
 
@@ -636,6 +682,7 @@ Each card has this CSS:
 .card {
     width: 150px;
     height: 100px;
+    background: #5c4526;
     overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: auto;
@@ -677,24 +724,32 @@ It has no effect on colours either.
 
 ## mask-offset
 
-Makes the area of a [`mask`](#mask) bigger or smaller, by the same distance on all four sides.
+Moves all four edges of the [`mask`](#mask)'s area in or out, by the same distance. A negative offset moves them in, so
+the area is a smaller rectangle. The mask's picture fits that rectangle, and everything outside it is hidden.
 
-A negative offset makes the heart smaller. `-25%` takes a quarter of the card's width off the left and right, and a
-quarter of its height off the top and bottom. A positive offset isn't shown, because at the moment it wouldn't change
-this heart:
+These cards are the same as in [`mask-size`](#mask-size): the brown background is the mask's area, and the heart
+stretches to fill it. Each card is `150px` wide and `100px` tall:
 
-<p><img src="../img/overlays-masks-and-clipping/mask-offset.webp" alt="Three pictures of a fountain, cut into a heart shape. With 0, the heart is as wide as the card. With -10px, it's a little smaller. With -25%, it's half as wide and half as tall" width="724"></p>
+- **With `0`,** the area is the whole card, so the heart is `150px` by `100px`.
+- **`-10px`** moves each edge `10px` in. The area is `130px` by `80px`, and so is the heart.
+- **`-25%`** moves the left and right edges in by a quarter of the card's width, and the top and bottom edges by a
+  quarter of its height. The area is `75px` by `50px`, half as wide and half as tall as the card.
+
+<p><img src="../img/overlays-masks-and-clipping/mask-offset.webp" alt="Three brown cards with a fountain cut into a heart shape. With 0, the heart is as big as the card. With -10px, it's a little smaller, with a brown strip around it. With -25%, it's half as wide and half as tall, in the middle of the card" width="724"></p>
 
 ```css
 .card {
     overflow: hidden;
-    mask: #ffffff;
+    mask: image("mymod:textures/gui/heart.png");
     mask-offset: -10px;
 }
 ```
 
-This hides a `10px` strip of the card's contents along each side. The white mask doesn't change the rest, because it's
-solid.
+This fits the heart into a rectangle that's `10px` in from each of the card's edges. The card's contents outside that
+rectangle are hidden.
+
+A positive offset moves the edges out, past the element. **At the moment, that doesn't change a picture that fills the
+area,** such as this heart, because the picture only fits the part of the area that shows.
 
 **Values**
 
@@ -747,10 +802,21 @@ shapes](../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 ## clip-path
 
-Cuts off everything outside a rectangle. It cuts off both the element and its contents.
+Cuts an element down to a rectangle, like cropping a photo. Only the part inside the rectangle is drawn, for the element
+and everything inside it. The rest isn't drawn, and players can't click it.
 
-Each card only shows what's inside its rectangle. The last three rectangles have round corners, because they use
-`round`. The fourth one also cuts off part of the words:
+**`inset()` says where the rectangle is: how far each of its sides is from the element's own sides.** Here's
+`clip-path: inset(20px 40px 30px 60px)` on a card `240px` wide and `160px` tall. The faint picture is the whole card, so
+you can see what's cut off. The gold line goes around the rectangle that's kept, and each gap has its distance:
+
+<p><img src="../img/overlays-masks-and-clipping/clip-path-inset.webp" alt="A picture of a moon gate, faint except for a rectangle inside it, which has a gold line around it. The gap above the rectangle is labelled 20px, the gap on its right 40px, the gap below it 30px and the gap on its left 60px" width="272"></p>
+
+The distances go in the same order as [`padding`](spacing.md#padding): top, right, bottom, then left. So the
+rectangle starts `20px` below the card's top edge, `40px` in from its right edge, `30px` up from its bottom edge and
+`60px` in from its left edge. That leaves a rectangle `140px` wide and `110px` tall.
+
+Here are some more, on a smaller card. The last three rectangles have round corners, because they use `round`. The
+fourth one also cuts off part of the words:
 
 <p><img src="../img/overlays-masks-and-clipping/clip-path.webp" alt="Six pictures of a moon gate. The first isn't cut. The second is cut on every side. The third is only narrower. The fourth is only the top half, with round corners. The fifth has very round corners. The last is an oval" width="724"></p>
 
@@ -790,8 +856,8 @@ Here's each distance on its own: top, right, bottom, then left:
 - **Players can't click the parts that are cut off.** A click there goes to whatever is behind them.
 - **It also cuts off an [`overlay`](#overlay),** even where `border-radius` and `overflow` don't.
 - **[`border-radius`](borders-corners-and-outlines.md#border-radius) doesn't round the rectangle.** To keep an element's
-  round corners when you cut off part of it, use the same size after `round` . Both cards have the same `border-radius`
-  . Only the second one also uses `round` :
+  round corners when you cut off part of it, use the same size after `round`. Both cards have the same
+  `border-radius`. Only the second one also uses `round`:
 
   <p><img src="../img/overlays-masks-and-clipping/clip-path-corners.webp" alt="Two top halves of a picture of a moon gate, with round top corners. In the first, the bottom corners are square. In the second, they're round too" width="480"></p>
 

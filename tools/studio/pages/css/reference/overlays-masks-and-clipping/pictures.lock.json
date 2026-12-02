@@ -1,4 +1,8 @@
 {
+ "badge-png": {
+  "inputs": "fa94a09be6b529d0",
+  "file": "4ca1ec4c75a6730a"
+ },
  "clip-path": {
   "inputs": "a0039ba3299e63a2",
   "file": "8140d124078e77c1"
@@ -11,6 +15,10 @@
  "clip-path-corners": {
   "inputs": "77b40d98a03d0409",
   "file": "7370e1257512109f"
+ },
+ "clip-path-inset": {
+  "inputs": "be9d8b8325f6624a",
+  "file": "a1e3c4ffdeeb04e4"
  },
  "clip-path-isolation": {
   "inputs": "e6dd98b7460a292a",
@@ -28,9 +36,13 @@
   "inputs": "9757a7b6a0cc21ef",
   "file": "62b18f9957184ea2"
  },
+ "mask-files": {
+  "inputs": "918fd158e656775b",
+  "file": "e04be3b0df577bbc"
+ },
  "mask-offset": {
-  "inputs": "14bcc048cd72cc8c",
-  "file": "bf512cfb2cfa87fc"
+  "inputs": "abf917336cd60ac9",
+  "file": "ecbbbea086fadc10"
  },
  "mask-offset-change": {
   "inputs": "855d4490aad81a67",
@@ -42,12 +54,16 @@
   "file": "d869e40ec8a1fd95"
  },
  "mask-position": {
-  "inputs": "2475646925922a5d",
-  "file": "0ae9574031dfedec"
+  "inputs": "7ba24f81d5a1444c",
+  "file": "7ea4eb3b6547b80d"
+ },
+ "mask-position-whole": {
+  "inputs": "ec6faf29cb88dad0",
+  "file": "047fc145a4e3dcc5"
  },
  "mask-size": {
-  "inputs": "013335f9cd207219",
-  "file": "91e15e191ff7162e"
+  "inputs": "9997ba1f371fb2cc",
+  "file": "87e8eca3d0d7b0cd"
  },
  "overlay": {
   "inputs": "4bf5ec23c984a59d",
@@ -89,5 +105,9 @@
  "overlay-tint": {
   "inputs": "91096f6435285bd1",
   "file": "25195b48f747ab90"
+ },
+ "overview": {
+  "inputs": "975aff0aebceae5b",
+  "file": "1e2f82c601410f1b"
  }
 }
