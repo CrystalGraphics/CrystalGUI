@@ -30,7 +30,24 @@ remove = { 1 = ["*"], 3 = [".new"], 10 = [".panel .new"], 11 = ["#quests > :firs
 [[picture]]
 name = "finished"
 step = 19
-do = [["click", ".panel .accept"], ["point", "#heading"]]
+do = [["click", ".panel .accept"], ["away"]]
+
+# ── The four basic selectors: what each one chooses on the starter, before the lesson's setup ─────────────────────────
+
+[[picture]]
+name = "basic-type"
+step = 0
+panel = [{ on = "text", css = "outline: 2px solid red;" }]
+
+[[picture]]
+name = "basic-class"
+step = 0
+panel = [{ on = ".title", css = "outline: 2px solid red;" }]
+
+[[picture]]
+name = "basic-id"
+step = 0
+panel = [{ on = "#heading", css = "outline: 2px solid red;" }]
 
 # ── Set up the board: the map, drawn on the board ─────────────────────────────────────────────────────────────────────
 
@@ -38,6 +55,8 @@ do = [["click", ".panel .accept"], ["point", "#heading"]]
 name = "board-map"
 step = 0
 numbered = true
+# Two columns, so the list is no taller than the picture
+list_columns = 2
 outline = [
     { element = ".board", text = "element .board", note = "the whole page", badge = [0, 0] },
     { element = "#heading", text = "text #heading", note = "Wolf quests", badge = [1, 0.5] },
@@ -46,17 +65,39 @@ outline = [
     { element = ".panel.new", text = "element .panel .new", note = "Find the lost wolf", badge = [1, 0] },
     { element = ".title", text = "text .title", note = "Feed the wolves", badge = [1, 0.5] },
     { element = ".details", text = "text .details", note = "its details", badge = [1, 0.5] },
-    { element = ".bottom", text = "element .bottom", note = "the row along the bottom", badge = [0.5, 1] },
+    { element = ".bottom", text = "element .bottom", note = "the row along the bottom", badge = [0, 1] },
     { element = ".item", text = "itemview .item", note = "10 emeralds", badge = [0, 0] },
-    { element = ".words", text = "element .words", note = "holds Reward and Emeralds", badge = [1, 0.5], outset = 3 },
-    { element = ".reward-label", text = "text .reward-label", note = "Reward", badge = [0.72, 0.5] },
-    { element = ".item-name", text = "text .item-name .new", note = "Emeralds", badge = [0.72, 0.5] },
+    { element = ".words", text = "element .words", note = "holds Reward and Emeralds", badge = [0.62, 0], outset = 3 },
+    { element = ".reward-label", text = "text .reward-label", note = "Reward", badge = [1, 0] },
+    { element = ".item-name", text = "text .item-name .new", note = "Emeralds", badge = [1, 1] },
     { element = ".accept", text = "button .accept", note = "Accept", badge = [1, 0] },
     { element = ".bar", text = "element .bar", note = "the progress bar", badge = [1, 0.5] },
     { element = ".options", text = "element .options", note = "a row", badge = [0, 0], outset = 3 },
     { element = ".name", text = "textfield .name", note = "Name your wolf", badge = [1, 0.5] },
     { element = "checkbox", text = "checkbox", note = "Hide accepted quests", badge = [1, 0] },
     { element = ".board > text:last-child", text = "text", note = "Come back tomorrow.", badge = [1, 0.5] },
+]
+
+# ── What inside means in Java: the Feed the wolves panel, each element named as the Java names it ──────────────────────
+
+[[picture]]
+name = "inside-panel"
+step = 0
+crop = ".panel"
+around = 12
+numbered = true
+# Two columns, so the list is no taller than the picture
+list_columns = 2
+outline = [
+    { element = ".panel", text = "panel", note = "the panel", badge = [0, 0] },
+    { element = ".title", text = "title", note = "directly inside panel", badge = [1, 0.5] },
+    { element = ".details", text = "details", note = "directly inside panel", badge = [1, 0.5] },
+    { element = ".bottom", text = "bottom", note = "directly inside panel", badge = [0, 1] },
+    { element = ".item", text = "item", note = "directly inside bottom", badge = [0, 0] },
+    { element = ".words", text = "words", note = "directly inside bottom", badge = [0.62, 0], outset = 3 },
+    { element = ".reward-label", text = "rewardLabel", note = "directly inside words", badge = [1, 0] },
+    { element = ".item-name", text = "itemName", note = "directly inside words", badge = [1, 1] },
+    { element = ".accept", text = "accept", note = "directly inside bottom", badge = [1, 0] },
 ]
 
 # ── Step 1: the test rule, then six selectors, each on its own copy of the board ──────────────────────────────────────
@@ -69,7 +110,11 @@ panel = [{ on = "*", css = "outline: 2px solid red;" }]
 [[picture]]
 name = "test-basic-selectors"
 step = 1
-columns = 3
+columns = 2
+# Each copy is cropped to the board, and its label made bigger, so the grid stays readable at the page's width
+crop = ".board"
+around = 0
+label_size = 26
 panel = [
     { on = "text", css = "outline: 2px solid red;" },
     { on = "button", css = "outline: 2px solid red;" },
@@ -131,6 +176,10 @@ step = 9
 name = "step-10"
 step = 10
 columns = 2
+# Each copy is cropped to the board, and its label made bigger, so the grid stays readable at the page's width
+crop = ".board"
+around = 0
+label_size = 26
 panel = [
     { on = ".panel .new", css = "outline: 2px solid red;" },
     { on = ".panel.new", css = "outline: 2px solid red;" },
@@ -146,6 +195,16 @@ step = 11
 panel = [{ on = "#quests > :first-child", css = "outline: 2px solid red;" }]
 
 [[picture]]
+name = "step-11-guess"
+step = 11
+panel = [{ on = ".board text:first-child", css = "outline: 2px solid red;" }]
+
+[[picture]]
+name = "step-12"
+step = 12
+panel = [{ on = ".panel > :nth-child(2)", css = "outline: 2px solid red;" }]
+
+[[picture]]
 name = "step-13"
 step = 13
 
@@ -159,7 +218,11 @@ around = 72
 [[picture]]
 name = "step-14"
 step = 14
-columns = 3
+columns = 2
+# Each copy is cropped to the board, and its label made bigger, so the grid stays readable at the page's width
+crop = ".board"
+around = 0
+label_size = 26
 panel = [
     { on = ".panel text:not(.title)", css = "outline: 2px solid red;" },
     { on = ".panel:not(.new)", css = "outline: 2px solid red;" },
@@ -192,4 +255,33 @@ may_match = true
 [[picture]]
 name = "step-19-after"
 step = 19
-do = [["click", ".panel.new .accept"], ["point", "#heading"]]
+do = [["click", ".panel.new .accept"], ["away"]]
+
+# ── After the steps ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "cant-choose"
+step = 19
+crop = ".bottom"
+# Not so far that the red line around the details above shows
+around = 6
+panel = [{ on = ".panel text", css = "outline: 2px solid red;" }]
+
+[[picture]]
+name = "try-it-answer"
+answer = true
+
+[[picture]]
+name = "between-selectors"
+step = 19
+columns = 2
+# Each copy is cropped to the board, and its label made bigger, so the grid stays readable at the page's width
+crop = ".board"
+around = 0
+label_size = 26
+panel = [
+    { on = ".panel text", css = "outline: 2px solid red;" },
+    { on = ".panel > text", css = "outline: 2px solid red;" },
+    { on = "#heading + #quests", css = "outline: 2px solid red;" },
+    { on = "#heading ~ text", css = "outline: 2px solid red;" },
+]
