@@ -237,7 +237,13 @@ final class StudioElements {
         float scale = box.zoom();
         return new Place(originX + from.x, originY + from.y, to.x - from.x, to.y - from.y,
                 edges(box.margin(), scale), edges(box.border(), scale), edges(box.padding(), scale),
-                element.isHovered());
+                hovered(element));
+    }
+
+    // A part the mouse ignores, such as a slider's handle, is pointed at whenever its host is
+    private static boolean hovered(UIElement element) {
+        return element.isHovered()
+                || !element.isHitTest() && element.shadowHost() instanceof UIElement host && host.isHovered();
     }
 
     private static float[] edges(FloatRect of, float scale) {
