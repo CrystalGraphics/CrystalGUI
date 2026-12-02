@@ -19,6 +19,8 @@ adding one can move other elements. An outline never moves anything.**
 In CSS, the property called **`border`** draws a border, **`border-radius`** makes round corners, and **`outline`**
 draws an outline.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -26,6 +28,8 @@ draws an outline.
   pages need.
 - **The basics of CSS.** You'll use classes, ids, padding, hex colours and states. If any of those are new,
   [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+
+---
 
 ## The whole example
 
@@ -189,6 +193,8 @@ between the line and the button, and nothing else moves.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### The border takes up some of the card's space
@@ -253,6 +259,8 @@ they've reached.
 | **When to use it** | to frame a panel or a picture, or to draw a line on one side | to mark an element without moving anything, or to add a second line |
 
 You can use both on the same element.
+
+---
 
 ## Variations
 
@@ -441,6 +449,8 @@ thick:
 ```
 
 The [`outline`](../reference/borders-corners-and-outlines.md#outline) entry explains each part.
+
+---
 
 ## Related guides
 

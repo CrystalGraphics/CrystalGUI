@@ -19,6 +19,8 @@ life](../introduction/8-bring-the-quest-panel-to-life.md#2-make-the-change-smoot
 change smoothly, and this guide starts from there. You'll make several properties change at their own speeds, start some
 changes later than others, and make a menu close faster than it opens.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -27,6 +29,8 @@ changes later than others, and make a menu close faster than it opens.
 - **The basics of CSS.** You'll use classes, rows, states and a transition, and choose elements inside other elements.
   If any of those are new, [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
 - **Icons.** The example uses three that come with CrystalGUI. [Add icons](icons.md) explains how they work.
+
+---
 
 ## The whole example
 
@@ -212,6 +216,8 @@ the menu closes in less than half the time.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### Each transition item has up to four parts
@@ -283,6 +289,8 @@ As the menu's `width` changes, CrystalGUI works out the layout again and again u
 `transform`, which don't affect the layout. If an element doesn't need to push other elements, change its
 [`transform`](../reference/motion-and-transitions.md#transform) instead. [Use opacity and transforms to fade, move, turn
 and scale elements](fade-move-and-turn-with-opacity-and-transforms.md) shows how.
+
+---
 
 ## Variations
 
@@ -403,6 +411,8 @@ To make a change happen all at once, use `transition: none`:
 
 The menu still opens smoothly, but the choices change colour straight away. This is useful when another rule has already
 given an element a transition, such as one of CrystalGUI's own.
+
+---
 
 ## Related guides
 

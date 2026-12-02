@@ -21,6 +21,8 @@ needs to move, turn or grow without moving anything else, such as a card that li
 Each one has a CSS property with the same name: **`opacity`** and **`transform`**. A transform uses functions, such as
 `rotate(...)` to turn an element and `scale(...)` to change its size.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -28,6 +30,8 @@ Each one has a CSS property with the same name: **`opacity`** and **`transform`*
   pages need.
 - **The basics of CSS.** You'll use classes, rows, `:hover` and transitions, and choose elements inside other elements.
   If any of those are new, [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+
+---
 
 ## The whole example
 
@@ -209,6 +213,8 @@ smoothly goes back.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### Each card is inside a holder that doesn't move
@@ -284,6 +290,8 @@ background, give `background` a see-through colour instead, such as `#e6cf8b66`.
 > **`opacity` doesn't turn off an element.** Even at `0`, players can still click it, and it still takes up space. To
 > remove it completely, use [`display: none`](../reference/position-and-stacking.md#display). To stop players using a
 > button, disable it in Java with `setEnabled(false)`.
+
+---
 
 ## Variations
 
@@ -393,6 +401,8 @@ If an element moves a lot but always looks the same, you can ask CrystalGUI to s
 When a card moves, CrystalGUI can move its saved picture, instead of drawing its background, item and name again. The
 cards look the same as before. **Only use this where an element moves a lot,** because each saved picture uses graphics
 memory. The [`will-change`](../reference/motion-and-transitions.md#will-change) entry says when it helps.
+
+---
 
 ## Related guides
 

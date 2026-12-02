@@ -25,6 +25,8 @@ with one line. You'll also move your colours from the text to its containers, so
 - stop an element from inheriting a style, and find out why it hasn't inherited one
 - use an element's text colour for its border too
 
+---
+
 ## What inheritance is
 
 These two lines are from `questPanel(...)`, in your `QuestBoard.java`:
@@ -88,6 +90,8 @@ This lesson has two sections. Each one ends with something that works, so you ca
 After the steps, you'll learn [why font-size is different](#why-font-size-is-different). Then there are tables for when
 you need to look something up.
 
+---
+
 ## What you need
 
 - **The finished quest board from [the last lesson](04-fix-conflicting-rules-with-the-cascade.md),** open in the game.
@@ -99,6 +103,8 @@ you need to look something up.
 
 **Keep the board's window open from step 1 to step 6.** You'll accept *Feed the wolves* in step 1, and the next steps
 need it to stay accepted.
+
+---
 
 ## Pass styles down
 
@@ -276,6 +282,8 @@ that, because gold makes the titles stand out.
 
 Your containers now pass their colours down, so you don't need a rule for the text in each one.
 
+---
+
 ## Control what's passed down
 
 An element can be inside several containers, and each one can have its own value. You'll find out which value is passed
@@ -413,6 +421,8 @@ works](../reference/units-and-colours.md#where-currentcolor-works) lists the one
 Now the colour for *Wolf quests*, *Come back tomorrow.* and the line around the bar is in one place. That's what
 inheritance is for!
 
+---
+
 ## Why font-size is different
 
 `font-size` can be inherited too. But if you put it on your board, none of the text changes size:
@@ -430,6 +440,8 @@ text already has its own `font-size`. It has 0 points, but it still stops the te
   not `.reward { font-size: 16px; }`.
 - **To change the size of the word on a button, put `font-size` on the button,** such as `button { font-size: 16px; }`.
   The word is a part, so `*` doesn't choose it. It inherits the button's size instead.
+
+---
 
 ## How an element gets a value
 
@@ -455,6 +467,8 @@ Here are some examples from your finished quest board, before any quests are acc
 | *Come back tomorrow.* | `font-size` | a built-in rule that chooses it, `*` | `20px` |
 | *Come back tomorrow.* | `font-style` | its default value. Nothing sets it on the text or any of its containers | `normal` |
 | *10* | `padding` | its default value. `padding` isn't inherited | `0` |
+
+---
 
 ## Properties that are inherited
 
@@ -495,6 +509,8 @@ inherit them. For any property, its entry on a reference page says if it's inher
 container, all the elements inside can use it. [Use CSS variables to reuse colours and
 sizes](07-reuse-colours-and-sizes-with-variables.md) shows how.
 
+---
+
 ## When a style isn't inherited
 
 If an element doesn't inherit the value you expected, check these in order. Stop when you find the problem:
@@ -522,6 +538,8 @@ the value you want on the element itself.**
 | `Dialog` | `color` and `cursor` |
 | `Popover` and `Menu` | `color` |
 | `MenuItem` | `cursor`, and also `color` while it's disabled |
+
+---
 
 ## Try it yourself
 
@@ -607,6 +625,8 @@ only have one of those two rules in the file at a time.
 Before you start the next lesson, delete all three rules. Then your board will match the finished files below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -878,12 +898,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - use one line on a container to style all the text inside it
 - work out where any element's value comes from: the element itself, its container or the property's default value
 - stop an element from inheriting a style, and find out why it hasn't inherited one
 - use `currentcolor` to give a border the same colour as an element's text
+
+---
 
 ## Next
 

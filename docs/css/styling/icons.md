@@ -18,6 +18,8 @@ own.
 In CSS, `icon(...)` chooses an icon by its name. In this guide, you'll use it with a property called **`overlay`**,
 which draws an image in front of an element's contents.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -25,6 +27,8 @@ which draws an image in front of an element's contents.
   pages need.
 - **The basics of CSS.** You'll use classes, ids, padding, states and a transition. If any of those are new,
   [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+
+---
 
 ## The whole example
 
@@ -209,6 +213,8 @@ triangle comes back.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### An icon's name comes from its file
@@ -302,6 +308,8 @@ Each of these goes in `icon(...)` in the same way, such as `overlay: icon("cryst
 `crystalgui:`, then its folders inside `icons`, then its file's name without `.svg`. For example,
 `icons/general/show.svg` is `crystalgui:general/show`. If there are two files with the same name and one ends in
 `_dark`, leave out `_dark`. CrystalGUI chooses between them.
+
+---
 
 ## Variations
 
@@ -422,6 +430,8 @@ use it in your mod. Then open the file in a text editor, and check these:
 - **What it can't draw:** at the moment, CrystalGUI doesn't draw text, masks, patterns or dashed lines, and it ignores
   clipping. The only filter it can draw is a drop shadow. Turn text into shapes before you save the file. Most drawing
   apps call this *convert to paths* or *outline text*.
+
+---
 
 ## Related guides
 

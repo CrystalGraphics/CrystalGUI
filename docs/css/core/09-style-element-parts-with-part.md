@@ -55,6 +55,8 @@ and make the word on a button move when players press it.
 We'll start with the word *Accept*. You don't need to copy any code until step 1, where you'll go back to your quest
 board.
 
+---
+
 ## Parts: the elements you didn't make
 
 Suppose the builder brings a wardrobe into the house. It's one piece of furniture, but it has doors and handles. **The
@@ -149,6 +151,8 @@ and the words stay the same. Some other elements have parts too, but not all of 
 You can style parts now, but there's still one question left. The word *Accept* is a `UIText`, and so is *Feed the
 wolves*. **So how can CSS tell them apart?** It doesn't know who made each one. It only looks at which **tree** they're
 in.
+
+---
 
 ## The light tree and the shadow tree
 
@@ -384,6 +388,8 @@ DOM** for a shadow tree. The element that a shadow tree belongs to is called its
 the host of the shadow tree with the word *Accept* in it. In these pages, we always say **light tree** and **shadow
 tree**.
 
+---
+
 ## What you'll do
 
 The steps are in three sections. Each section ends with something that works, so you can stop there and come back later:
@@ -394,6 +400,8 @@ The steps are in three sections. Each section ends with something that works, so
 
 After the steps, you can look up [every part of each element](#the-parts-of-each-element), how to reach [parts inside
 other parts](#parts-inside-other-parts), and how to [give your own element parts](#give-your-own-element-parts).
+
+---
 
 ## What you need
 
@@ -406,6 +414,8 @@ other parts](#parts-inside-other-parts), and how to [give your own element parts
   save. Save all your other changes straight away.
 - **`QuestBoard.java` and `QuestBoardApp.java`,** in `src/main/java/com/example/mymod/`. You'll only change them in step
   4.
+
+---
 
 ## Style the checkbox's square
 
@@ -514,6 +524,8 @@ mark that has `:checked`, but only the checkbox ever has that state:
 **Change the selector back to `checkbox:checked::part(mark)`, and save again.**
 
 The whole checkbox now matches your board, whether it's ticked or not.
+
+---
 
 ## Find and style a slider's parts
 
@@ -735,6 +747,8 @@ its own. To change it when players point at that button, put the state **after**
 
 You've now styled every part of a slider, and you found their names yourself!
 
+---
+
 ## Choose exactly which parts change
 
 So far, your rules have changed the parts of every checkbox or slider. You can also choose only some of them. First,
@@ -810,6 +824,8 @@ classes, ids, states, spaces and `>` before `::part()`. **After it, only use sta
 
 Your whole board now matches, right down to the parts inside its checkbox, slider and buttons!
 
+---
+
 ## Every way to use ::part()
 
 You don't have to read the rest of these sections now. They're here for when you need to look something up. These
@@ -848,6 +864,8 @@ append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
 | `.panel > button::part(label):last-child` | a part's order in its tree is private, so nothing that counts the order can follow `::part()`, and neither can `:has()`. The log says `':last-child' can't follow '::part()'` | put the order on the element instead. `.panel > button:last-child::part(label)` chooses the word on a button that's last in its panel |
 | `.options::part(mark)` | the container doesn't have that part. The checkbox does | put the element before `::part()`, as in `.options checkbox::part(mark)` |
 | `dropdown::part(menu)::part(items)` | a selector can only have one `::part()`. CrystalGUI skips it, and the log says `it can only have one pseudo-element` | see [Parts inside other parts](#parts-inside-other-parts) |
+
+---
 
 ## The parts of each element
 
@@ -994,6 +1012,8 @@ like that, put it after the part:**
 - **Players can't point at the other parts on their own.** To change them when players point at their element or press
   it, put the state before `::part()`, as in step 7.
 
+---
+
 ## Parts inside other parts
 
 Some parts have parts of their own, so there's a shadow tree inside another shadow tree. A `ScrollerView` has a
@@ -1060,6 +1080,8 @@ menuitem:checked::part(label) {
 To style the options themselves, such as their backgrounds, you need [a scoped
 stylesheet](10-style-one-element-and-its-contents-with-scoped-styles.md).
 
+---
+
 ## Give your own element parts
 
 If you make an element of your own, it can have a shadow tree and parts too. Then ordinary rules can't change its parts
@@ -1114,6 +1136,8 @@ tree doesn't appear. `UISlot` is in the package `com.crystalgui.ui.dom`.
 **If players shouldn't press or point at a part on its own,** use `setHitTest(false)` on it, as `Slider` does. Then your
 element gets the states, such as `:hover`.
 
+---
+
 ## When a part doesn't change
 
 Find what you see, then check what might be causing it:
@@ -1126,6 +1150,8 @@ Find what you see, then check what might be causing it:
 | **The part's built-in colour for a state has gone** | your rule without the state. It beats the built-in rules with states, so write your own rule for each state, as in step 3 |
 | **The part ignores a style you put on its element** | whether that property is inherited. If it is, look for a rule that sets it on the part itself. If not, use `::part()` |
 | **A rule changes parts of too many elements** | what's before `::part()`. Add a class, or a container that only the right elements are inside. This doesn't work for [parts inside other parts](#parts-inside-other-parts) |
+
+---
 
 ## Try it yourself
 
@@ -1205,6 +1231,8 @@ Before you start the next lesson, delete both new rules and the `border-radius` 
 finished files below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -1739,12 +1767,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - find the name of any part, then style it without changing the rest of its element
 - tell an element's light tree from its shadow tree, so you know which selector to use
 - choose exactly which parts change, and whether a state goes before or after a part
 - give your own element a shadow tree and parts
+
+---
 
 ## Next
 

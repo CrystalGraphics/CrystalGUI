@@ -22,6 +22,8 @@ By the end of this lesson, it'll look like this:
 - draw a border around it
 - move it into the middle of the window, and keep it there
 
+---
+
 ## What you need
 
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor, and the *Wolf quest* window open
@@ -30,6 +32,8 @@ By the end of this lesson, it'll look like this:
   copy [its finished
   `quest.css`](../../../examples/css/introduction/4-choose-colours-and-sizes/src/main/resources/assets/wolfquest/ui/styles/quest.css)
   over your own.
+
+---
 
 ## 1. Add space inside the panel
 
@@ -61,6 +65,8 @@ it's still the same width.
 | <img src="../img/introduction/4-choose-colours-and-sizes/own-sizes.webp" alt="The panel no longer reaches the right side of the window. The emerald is much bigger, with a clear 10 on it, and the Accept button is small, on the panel's left" width="380"> | <img src="../img/introduction/5-make-room-around-elements/padding.webp" alt="Brown space between the panel's edges and everything in it" width="380"> |
 
 **If you don't:** make sure `padding` is in the `.panel` rule, between its two curly brackets.
+
+---
 
 ## 2. Draw a gold border
 
@@ -97,6 +103,8 @@ outlines](../styling/add-borders-corners-and-outlines.md) shows how to give each
 
 **If you don't:** check the spaces between the three parts. If there's no space between two parts, like `2pxsolid`,
 CrystalGUI can't use the value, so it doesn't draw the border.
+
+---
 
 ## 3. Move the panel out of the corner
 
@@ -145,6 +153,8 @@ panel and the left edge of the window. You can see the window's background in th
 
 **If you don't:** if the new space is inside the gold border, check that you added `margin`, not more `padding`.
 
+---
+
 ## 4. Put the panel in the middle
 
 The panel is out of the corner, but a quest would look better in the middle of its window. How much margin would that
@@ -177,6 +187,8 @@ moves to stay in the middle.
 still says `24px`, CrystalGUI uses that one instead, so delete it.
 
 Now the panel has room inside it, a border around it, and its own place in the middle of the window.
+
+---
 
 ## Try it yourself
 
@@ -215,6 +227,8 @@ When you've finished with your new border, delete the `.details` rule. Then your
 
 </details>
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
@@ -247,11 +261,15 @@ The *Try it yourself* answer is in its own
 [`quest.css`](../../../examples/css/introduction/try-it-yourself/5-make-room-around-elements/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
+---
+
 ## You can now
 
 - **tell padding, border and margin apart**, and use each of them
 - **work out how much space is left** for an element's contents
 - **put an element in the middle of its container**
+
+---
 
 ## Next
 

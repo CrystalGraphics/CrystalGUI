@@ -24,6 +24,8 @@ This is what **Accept** will look like when a player reaches it with the keyboar
 - show when players reach the button with the keyboard
 - make one element change when players point at another
 
+---
+
 ## What you need
 
 - **Your quest panel, with its gold title and green *Emeralds*,** open in its window. You can also start from [the last
@@ -32,6 +34,8 @@ This is what **Accept** will look like when a player reaches it with the keyboar
 - **A mouse and a keyboard,** to try every change.
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. In step 3, decide where the new
   rule goes before you add it. Save every other change straight away.
+
+---
 
 ## 1. Make the button react to the mouse
 
@@ -74,6 +78,8 @@ stops counting, and your `#accept` rule is still there.
   CrystalGUI doesn't know the state you typed, so it ignores that rule. Your other rules still work.
 - **There's no message like that:** check that there isn't a space in `#accept:hover`. With a space before `:hover`, the
   selector looks for elements *inside* the button that the mouse is over.
+
+---
 
 ## 2. Make the change smooth
 
@@ -134,6 +140,8 @@ change is quicker now, but it's still smooth. That's all we need to know about t
 [Use transitions to make style changes smooth](../styling/smooth-style-changes-with-transitions.md) has more about
 using transitions.
 
+---
+
 ## 3. Show when the button is pressed
 
 When you press a real button, you can feel it move. Players can't feel **Accept** move, so let's make its gold darker
@@ -167,6 +175,8 @@ another transition. The one on `#accept` works whenever the button's background 
 
 **If you don't:** check that `#accept:active` is below `#accept:hover` in `quest.css`. If it's above, the lighter gold
 wins while you press the button.
+
+---
 
 ## 4. Help players who use the keyboard
 
@@ -207,6 +217,8 @@ holding either key starts the button's `:active` state too. Let go, and the gold
   **Tab**.
 - **You still see the built-in line:** check the spelling of `:focus-visible`, including its hyphen. If it's wrong, the
   log has a message with `Dropping the rule for '#accept` in it.
+
+---
 
 ## 5. Point at one element, change another
 
@@ -271,6 +283,8 @@ disabled](../core/06-style-hovered-pressed-and-disabled-states.md) covers all th
 Point at your panel, press its button, and try it with the keyboard. It reacts every time, and you didn't change any
 Java.
 
+---
+
 ## Try it yourself
 
 While the mouse is anywhere over the panel, make *Feed the wolves* a lighter gold, `#fff0a8`. Make the change smooth
@@ -322,6 +336,8 @@ The next lesson starts without this change, so delete the `.panel:hover .title` 
 
 </details>
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
@@ -354,11 +370,15 @@ The *Try it yourself* answer is in its own
 [`quest.css`](../../../examples/css/introduction/try-it-yourself/8-bring-the-quest-panel-to-life/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
+---
+
 ## You can now
 
 - **make an element react** when players point at it, press it or reach it with the keyboard
 - **make a change smooth**, in both directions
 - **change one element** when players point at another
+
+---
 
 ## Next
 

@@ -22,6 +22,8 @@ In CSS, you can use three functions in a property called **`background`**:
 - **`sprite(...)`** stretches a picture without stretching its corners.
 - **`asset(...)`** draws a picture that already has a name. It can keep the corners the same too.
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -31,6 +33,8 @@ In CSS, you can use three functions in a property called **`background`**:
   [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
 
 You don't need to draw anything. The example uses Minecraft's pictures, and some that come with CrystalGUI.
+
+---
 
 ## The whole example
 
@@ -178,6 +182,8 @@ different.
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### The map is a whole picture
@@ -281,6 +287,8 @@ slot in this example, although other parts of `inventory.png` have changed. Befo
 check it in each version your mod supports. **To find its path,** open that version's Minecraft jar as a ZIP file, then
 look in `assets/minecraft/textures`. Minecraft's own launcher keeps these jars in `.minecraft/versions`, in a folder for
 each version.
+
+---
 
 ## Variations
 
@@ -447,6 +455,8 @@ It's only `49px` wide and `70px` tall until you choose a size. In `treasure-map.
 The player is in the middle of that space, and nine tenths as tall as it. Minecraft's inventory puts the player in a
 slightly different position. To copy that, add `object-fit: none`, and change the size back to `width: 49px` and
 `height: 70px`. The [`object-fit`](../reference/backgrounds-and-images.md#object-fit) entry explains the difference.
+
+---
 
 ## Related guides
 

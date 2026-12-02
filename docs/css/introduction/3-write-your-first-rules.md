@@ -22,12 +22,16 @@ see:
 - write your first CSS rule, and see what each part of it does
 - choose elements by their type, class or id
 
+---
+
 ## What you need
 
 - **Your quest panel, open in its window.** If you don't have it yet, do
   [the last lesson](2-put-the-quest-panel-on-the-screen.md) first, because you'll need its Java.
 - **Your stylesheet, open in your editor.** It's `src/main/resources/assets/wolfquest/ui/styles/quest.css`, and we'll
   keep calling it `quest.css`.
+
+---
 
 ## 1. Turn the text gold
 
@@ -76,6 +80,8 @@ how to change text like that.
 
 That's your first CSS rule! You wrote one instruction, and a running game followed it.
 
+---
+
 ## 2. Bring the panel into view
 
 The text is gold now, but the panel that holds it is still invisible. We can't use a type to choose only the panel,
@@ -105,6 +111,8 @@ The panel is as wide as the window, because we haven't chosen a width for it yet
 
 **If you don't:** check for a dot before `panel`, with no space after it. Without the dot, CSS looks for a *type* called
 `panel`, and no element has that type.
+
+---
 
 ## 3. Pick out the Accept button
 
@@ -143,6 +151,8 @@ clearer in the next lesson. For now, the button stays the same yellow when you p
 
 **If you don't:** check that the rule says `#accept`, with a hash and a lowercase `a`. The ids and classes in your CSS
 have to match the ones in the Java exactly, including capital letters.
+
+---
 
 ## Try it yourself
 
@@ -188,6 +198,8 @@ will match the pictures again.
 
 </details>
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
@@ -220,11 +232,15 @@ The *Try it yourself* answer is in its own
 [`quest.css`](../../../examples/css/introduction/try-it-yourself/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
+---
+
 ## You can now
 
 - **write a CSS rule**, and name its selector, property and value
 - **choose elements by their type, class or id**
 - **check the game's log** to see if CrystalGUI has read your change
+
+---
 
 ## Next
 

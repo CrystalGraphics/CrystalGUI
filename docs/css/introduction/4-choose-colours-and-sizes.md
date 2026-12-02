@@ -22,12 +22,16 @@ This is what you'll make:
 - make text bigger and bolder
 - choose how wide and how tall an element is
 
+---
+
 ## What you need
 
 - **The quest panel with your three rules,** open in its window. If yours looks different from the picture at the top of
   [the last lesson](3-write-your-first-rules.md), replace what's in your `quest.css` with [that lesson's finished
   one](../../../examples/css/introduction/3-write-your-first-rules/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. Save it after each change.
+
+---
 
 ## 1. Mix your own colours
 
@@ -84,6 +88,8 @@ it's much easier to read.
 **If you don't:** find the colour that's wrong, then check its `#` and the six characters after the `#`. Those
 characters can only be `0` to `9` or `a` to `f`. CrystalGUI can't use a hex colour with any other character in it.
 
+---
+
 ## 2. Help players find the title
 
 What would a player read first? All the text looks the same, so the title doesn't stand out. Bigger, thicker letters
@@ -123,6 +129,8 @@ how text looks.
   log says `wolfquest:quest:3 '.title { font-size }' is '28', which the property does not take — skipping declaration`.
   The `3` is the line in `quest.css` where the rule starts, so yours could be a different number.
 - **Its letters aren't thicker:** check the spelling of `font-weight` and `bold`.
+
+---
 
 ## 3. Give elements their own sizes
 
@@ -172,6 +180,8 @@ button all stay the same size.
 **If you don't:** check that each new line ends with a semicolon. If one is missing, CrystalGUI reads that line and the
 next line as a single value. It can't use that value, so it skips both changes.
 
+---
+
 ## Try it yourself
 
 1. Make *Bring 5 bones to the pack.* smaller than *Emeralds*, and make it bold.
@@ -218,6 +228,8 @@ Before you start the next lesson, delete the `.details` rule, and change the pan
 
 </details>
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
@@ -250,11 +262,15 @@ The *Try it yourself* answer is in its own
 [`quest.css`](../../../examples/css/introduction/try-it-yourself/4-choose-colours-and-sizes/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
+---
+
 ## You can now
 
 - **mix any colour**, and write it as a hex colour
 - **change the size and thickness of text**
 - **set how wide and tall an element is**, in pixels, or set its width as a percentage
+
+---
 
 ## Next
 

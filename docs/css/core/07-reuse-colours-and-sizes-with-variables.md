@@ -25,6 +25,8 @@ will use a variable to fill the progress bar.
 - make one variable from another
 - let Java choose a value, while CSS decides how to use it
 
+---
+
 ## What a CSS variable is
 
 Here's a variable for your board's cream, and a rule that uses it. You'll add them to your board in step 1:
@@ -92,6 +94,8 @@ the element at the top     sets --quest-text: #f4e9d8
 **An element can use any variable that's set on it, or on any element it's inside.** It doesn't matter which rule uses
 the variable, or where the two rules are in your stylesheet. The only thing that matters is which elements they choose.
 
+---
+
 ## What you'll do
 
 This lesson's steps are in three sections. Each one ends with something that works, so you can stop there and come back
@@ -105,6 +109,8 @@ After the steps, there's everything else you might need to look up, such as [whe
 variable](#where-to-set-a-variable), [ways to use one](#ways-to-use-a-variable) and [what to check when one doesn't
 work](#when-a-variable-doesnt-work).
 
+---
+
 ## What you need
 
 - **The finished quest board from [the last lesson](06-style-hovered-pressed-and-disabled-states.md),** open in the
@@ -114,6 +120,8 @@ work](#when-a-variable-doesnt-work).
 - **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. When a step asks you to guess, wait
   until you've guessed before you save. Save all your other changes straight away.
 - **`QuestBoard.java`,** in `src/main/java/com/example/mymod/`. You'll only change it in step 9.
+
+---
 
 ## Keep each value in one place
 
@@ -249,6 +257,8 @@ as before, because `#quests` has its own `gap` of `8px`.
 
 Change `6px` back to `12px`, and save again. Your board's cream, its gold and its main gap are now all at the top of
 your stylesheet, where you can change each one with a single line.
+
+---
 
 ## Change a variable in part of your board
 
@@ -392,6 +402,8 @@ variable from another one, set it on an element that has the value you want to u
 One variable now colours a panel's border and reward, and another colours its title. They match until you decide to
 change one of them.
 
+---
+
 ## Let Java choose a value
 
 You've used variables to share values between rules. They can also pass a value **from Java to your rules**.
@@ -508,6 +520,8 @@ and this rule doesn't use that variable. Delete the rule, and save again.
 
 Java now says how many quests have been accepted, and your CSS decides how to show it!
 
+---
+
 ## Where to set a variable
 
 You don't have to read the rest of these sections now. They're here for when you need to look something up. **Where you
@@ -547,6 +561,8 @@ disagree, so the cascade chooses one. The selectors are the same, so the one in 
   `--button-bg`. If you set one of those, you can also change CrystalGUI's own elements. [The next
   lesson](08-make-and-use-themes-with-global-variables.md) explains where they come from, and how to change them on
   purpose.
+
+---
 
 ## Ways to use a variable
 
@@ -595,6 +611,8 @@ isn't a colour. Then the property isn't set, as in step 7.
 | give a variable its own transition | `transition: --quest-title 0.3s;` | put the transition on the property that uses it, such as `transition: color 0.3s;`. Then the colour changes smoothly when the variable changes |
 | make variables from each other in a circle | `--quest-a: var(--quest-b);` and `--quest-b: var(--quest-a);` on the same element | give one of them a real value. Until you do, neither has one, even if you add fallbacks to those two lines. A property that uses one of them can still use its own fallback |
 
+---
+
 ## Which value an element uses
 
 When an element uses a variable, CrystalGUI looks for its value in this order, and stops when it finds one:
@@ -609,6 +627,8 @@ When an element uses a variable, CrystalGUI looks for its value in this order, a
 
 If there's no value at all, the property isn't set, as in step 7. The player's theme can set variables too, and the
 [next lesson](08-make-and-use-themes-with-global-variables.md) shows where it fits in.
+
+---
 
 ## Set and read variables in Java
 
@@ -631,6 +651,8 @@ String highlight = panel.variable("--quest-highlight");           // what it is 
 - **`setVariable(...)` throws an `IllegalArgumentException`** if the name doesn't start with `--` or is only `--`, or if
   there's a mistake in a `var(...)`, such as `var(quest-title)`.
 
+---
+
 ## When a variable doesn't work
 
 Find what you see, then check what might be causing it. Each message starts with the stylesheet and the line where the
@@ -646,6 +668,8 @@ rule starts, such as `mymod:quests:121`:
 | **A variable made from another one doesn't change** | which element sets it. It's worked out there, so it can't use a value that's set further in. Set it on the element that has that value, as in step 6 |
 | **You changed a variable, but an element's colour didn't change** | whether the element uses the variable, or inherits a colour. An inherited colour has already been worked out on the container |
 | **A change isn't smooth** | which line has the `transition`. It has to name the property that uses the variable, such as `color` |
+
+---
 
 ## Try it yourself
 
@@ -734,6 +758,8 @@ Before you start the next lesson, delete the rules from parts 2 and 3. Then undo
 and change both borders back to `#5c4526`. Your board will then match the finished files below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -1092,12 +1118,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - keep a colour or a size in one place, and change it everywhere with one line
 - give one element and everything inside it their own value, and work out which value each element uses
 - make one variable from another, and choose where to set it
 - add a fallback, and let Java set a value that CSS uses
+
+---
 
 ## Next
 

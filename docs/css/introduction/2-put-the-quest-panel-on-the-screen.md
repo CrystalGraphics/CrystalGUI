@@ -27,12 +27,16 @@ This is what you'll open. It looks plain, and that's right, because it doesn't h
 - open the quest panel in its own window
 - find the name that CSS uses for any kind of element
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
   You only need the *One version* section. [The CSS home page](../README.md) says which version of CrystalGUI these
   pages need.
 - **Enough Java to add a class to your mod.** You don't need to know any CSS.
+
+---
 
 ## 1. Copy the files and open the window
 
@@ -226,6 +230,8 @@ won't start a quest, because the Java doesn't connect the button to one.
 
 The house is built, but it isn't decorated yet. Leave the *Wolf quest* window open, because you'll soon see it change.
 
+---
+
 ## What is a UIElement?
 
 Before we decorate, CSS needs to know which elements you mean. So let's take a closer look at the ones Java made.
@@ -269,6 +275,8 @@ If a class has no `NAME` of its own, it normally uses the one from the class it 
 `UIElement`, so its type is `element`. You can also find types in [Element
 types](../reference/element-types.md), which lists the elements you can use.
 
+---
+
 ## Try it yourself
 
 What type does CSS use for each of these three Java classes? **Write down your three types before you open the answer:**
@@ -304,6 +312,8 @@ When you're done, delete those three imports.
 
 </details>
 
+---
+
 ## The files
 
 Here's the whole mod as it should be now:
@@ -332,11 +342,15 @@ These files set up the project, and they're all new:
 [`gradle-wrapper.properties`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/gradle/wrapper/gradle-wrapper.properties),
 [`.gitignore`](../../../examples/css/introduction/2-put-the-quest-panel-on-the-screen/.gitignore).
 
+---
+
 ## You can now
 
 - **add a UI to your mod**, and open it in its own window
 - **use the map** to see which elements are inside which, and to find their classes and ids
 - **find the type of any element**
+
+---
 
 ## Next
 

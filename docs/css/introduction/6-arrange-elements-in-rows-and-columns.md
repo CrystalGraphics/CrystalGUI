@@ -24,6 +24,8 @@ Here's the row you'll make, at the bottom of the panel:
 - make one element fill the empty space
 - put a frame around the reward
 
+---
+
 ## What you need
 
 - **Your quest panel, in the middle of its window.** Not sure yours is right? Compare your `quest.css` with [the one
@@ -31,6 +33,8 @@ Here's the row you'll make, at the bottom of the panel:
   lesson](../../../examples/css/introduction/5-make-room-around-elements/src/main/resources/assets/wolfquest/ui/styles/quest.css).
 - **Your stylesheet, open in your editor:** `src/main/resources/assets/wolfquest/ui/styles/quest.css`. In step 4, you'll
   make all the changes before you save. For every other change, save it straight away.
+
+---
 
 ## 1. Add space between elements
 
@@ -71,6 +75,8 @@ The panel is a little taller, and still in the middle.
 
 **If you don't:** check that `gap` is in the `.panel` rule, and that its value is `12px`, including the unit.
 
+---
+
 ## 2. Put the reward beside the button
 
 The reward is what players get for accepting the quest, so let's put it beside the **Accept** button. The emerald,
@@ -101,6 +107,8 @@ three still touch, and their tops are level.
 
 **If you don't:** check that the selector is `.bottom`, with a dot. Make sure the `.bottom` rule isn't inside another
 rule's curly brackets.
+
+---
 
 ## 3. Tidy up the row
 
@@ -148,6 +156,8 @@ right, and stops where the panel's padding starts. There's space between all thr
 
 Look at the whole panel: the title comes first, the details are below it, and the reward and button share a tidy row.
 That's your first full layout.
+
+---
 
 ## 4. Frame the reward
 
@@ -209,6 +219,8 @@ So why is the emerald smaller? As you saw with the panel, padding and a border a
 48 pixels, the border takes up `1px` on each side, and the padding takes up another `7px` on each side. That leaves
 `32px` for the emerald. The same happens from top to bottom.
 
+---
+
 ## Try it yourself
 
 Put *Reward* and *Emeralds* side by side, with `8px` of space between them. Line up their middles too.
@@ -265,6 +277,8 @@ Before you start the next lesson, delete those three lines from `.words`, but ke
 
 </details>
 
+---
+
 ## The files
 
 This is the whole mod as it should be now, without the change from *Try it yourself*:
@@ -297,12 +311,16 @@ The *Try it yourself* answer is in its own
 [`quest.css`](../../../examples/css/introduction/try-it-yourself/6-arrange-elements-in-rows-and-columns/src/main/resources/assets/wolfquest/ui/styles/quest.css),
 outside the mod.
 
+---
+
 ## You can now
 
 - **arrange elements in rows and columns**, by putting containers inside other containers
 - **add space between an element's children**, and line them up
 - **make one element fill the empty space**
 - **round an element's corners**
+
+---
 
 ## Next
 

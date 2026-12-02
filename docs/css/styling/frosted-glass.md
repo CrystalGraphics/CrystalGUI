@@ -26,6 +26,8 @@ In this guide, you'll put `backdrop-filter` on your app's **page**, which is wha
 page fills the whole window, so its backdrop is the game, and any other windows behind yours. An app can also open like
 Minecraft's inventory instead of in a window, and [glass works there too](#put-the-glass-on-a-game-screen).
 
+---
+
 ## What you need
 
 - **A Minecraft mod that uses CrystalGUI.** [Add it to your mod](../../CGUI_SETUP.md#one-version) if you haven't yet.
@@ -33,6 +35,8 @@ Minecraft's inventory instead of in a window, and [glass works there too](#put-t
   pages need.
 - **The basics of CSS.** You'll use rules, classes, hex colours and padding. If any of those are new,
   [Introduction to CSS](../introduction/1-introduction-to-css.md) covers them.
+
+---
 
 ## The whole example
 
@@ -146,6 +150,8 @@ backdrop. If another CrystalGUI window is behind this one, that window is blurre
 - **The app isn't in the launcher:** check the file in `META-INF/services`. The file's name and the line you added have
   to match the ones above exactly. Then restart the game.
 
+---
+
 ## How it works
 
 ### The page fills the window
@@ -210,6 +216,8 @@ doesn't blur them either.
 `gap` adds space between the title and the tip. `.tip-page .title` means *every element with the class `title` inside
 `.tip-page`*, so that rule only makes this page's title bigger. [Use selectors to choose which elements your CSS
 changes](../core/02-choose-elements-with-selectors.md) has more ways to combine selectors.
+
+---
 
 ## Variations
 
@@ -376,6 +384,8 @@ These are taskbar previews of the window. Compare the pages below the two title 
 > behind your page. To choose your own filter, use `backdrop-filter`, as in the whole example above.
 
 <img src="../img/frosted-glass/built-in-glass.webp" alt="The Tip of the day window with CrystalGUI's built-in glass. Through the page, the rotunda is blurred, and darker than in the whole example" width="500">
+
+---
 
 ## Related guides
 

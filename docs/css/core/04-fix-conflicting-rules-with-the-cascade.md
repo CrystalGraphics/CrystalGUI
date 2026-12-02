@@ -25,6 +25,8 @@ will also fill up as players accept quests.
 - find out when Java, `!important` or a transition beats your rules
 - work out why the wrong rule won, and fix it
 
+---
+
 ## What the cascade is
 
 Here are two rules that are already in your `quests.css`:
@@ -73,12 +75,16 @@ When you need to look something up later, go to [The whole cascade](#the-whole-c
 selector](#points-for-any-selector) or [When the wrong rule wins](#when-the-wrong-rule-wins). They're near the end of
 the lesson.
 
+---
+
 ## What you need
 
 - **The finished quest board from [the last lesson](03-change-the-built-in-styles.md),** open in the game. If yours is
   different, copy [its finished files](03-change-the-built-in-styles.md#the-finished-files), then restart the game.
 - **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. When a step asks you to guess, wait
   until you've guessed before you save. Save all your other changes straight away.
+
+---
 
 ## Count a selector's points
 
@@ -183,6 +189,8 @@ order when the points are the same.** A rule with fewer points can't win by comi
 
 You can now use counting to work out which rule wins before you save.
 
+---
+
 ## Choose a winner when the points are the same
 
 What if neither selector has more points? Then the order decides. That's useful when an element changes, because you can
@@ -276,6 +284,8 @@ rule in the last stylesheet wins, and here that's `quests.css`:
 one.
 
 If you can count the points and check the order, you can work out which of your own rules will win.
+
+---
 
 ## Use styles that don't come from your rules
 
@@ -473,6 +483,8 @@ takes over again. Here, that's Java's `50%`.
 
 Your board now shows players how far they've got, and you know why each of its styles wins!
 
+---
+
 ## The whole cascade
 
 You don't have to read this section now. It has everything CrystalGUI compares when several styles set the same property
@@ -512,6 +524,8 @@ elements sets a style as important in its own Java, an app's `::part()` rule can
 **These styles are all set on the element itself.** If none of them sets a property, the element might **inherit** its
 value from its container instead. [The next lesson](05-pass-styles-down-with-inheritance.md) is all about that.
 
+---
+
 ## Points for any selector
 
 Use these examples to count the points in your own selectors:
@@ -550,6 +564,8 @@ Use these examples to count the points in your own selectors:
   1 give the right answer while a selector has fewer than ten of each. Eleven classes add up to 110, but they still
   lose to one id.
 
+---
+
 ## When the wrong rule wins
 
 If a change doesn't show up, check these in order. Stop when you find the problem:
@@ -575,6 +591,8 @@ If a change doesn't show up, check these in order. Stop when you find the proble
 
 Each of these only works if it's true for **every** element you want to change. For example, `text.title` only chooses
 titles that are text.
+
+---
 
 ## Try it yourself
 
@@ -648,6 +666,8 @@ Before you start the next lesson, delete the rules for parts 2 and 3. Then your 
 below.
 
 </details>
+
+---
 
 ## The finished files
 
@@ -920,12 +940,16 @@ com.example.mymod.QuestBoardPlugin
 
 </details>
 
+---
+
 ## You can now
 
 - count the points in any selector, and work out which of your rules will win
 - choose the winner of a tie by changing the order of your rules, lines or stylesheets
 - say when Java, `!important` or a transition beats your rules
 - find out why the wrong rule won, and fix it
+
+---
 
 ## Next
 

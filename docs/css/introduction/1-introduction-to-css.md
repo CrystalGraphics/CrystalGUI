@@ -7,6 +7,8 @@ kind: overview
 
 # Introduction to CSS
 
+---
+
 ## What is CSS?
 
 Open your inventory in Minecraft, and you're looking at a **UI**, which is short for *user interface*. A UI is what
@@ -160,6 +162,8 @@ of those states.** When the state stops, that instruction stops counting, and yo
 button looks. You'll try it in
 [Bring the quest panel to life](8-bring-the-quest-panel-to-life.md).
 
+---
+
 ## What we'll make
 
 You've already seen it: we're going to turn the plain quest panel on the left into the decorated one on the right. It's
@@ -169,6 +173,8 @@ can't show, such as the button getting lighter when you point at it.
 You'll copy the Java once, at the start. After that you'll only write CSS, and **you'll see each change while the game
 is running**. At the end, you can turn the same panel into three new designs by yourself.
 
+---
+
 ## Why you'd want it
 
 With CSS, your UI can look like it belongs in your mod. It could look like carved wood, ice or fire. You
@@ -177,6 +183,8 @@ build on what you learn here.
 
 If you already know how CSS rules, padding, margins, states and transitions work, you can skip these lessons and start
 with [Style a card](../styling/first-steps.md).
+
+---
 
 ## Start here
 
