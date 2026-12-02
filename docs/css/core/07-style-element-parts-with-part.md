@@ -42,8 +42,8 @@ The word *Accept* is one of the button's **parts**. **Parts are the smaller elem
 checkbox has parts too: the square that players tick, and the words beside it.
 
 To style a part, you need a kind of selector you haven't used yet, called **`::part()`**. **In this lesson, you'll learn
-how it works, then use it on your quest board.** You'll change the checkbox's square, add a slider with a gold handle,
-and make the word on a button move when players press it.
+how it works, then use it on the [starter quest board](00-get-the-starter-quest-board.md).** You'll change the
+checkbox's square, add a slider with a gold handle, and make the word on a button move when players press it.
 
 **Get ready to:**
 
@@ -52,7 +52,7 @@ and make the word on a button move when players press it.
 - change a part when players point at its element, press it or tick it
 - choose exactly which elements' parts you change
 
-We'll start with the word *Accept*. You don't need to copy any code until step 1, where you'll go back to your quest
+We'll start with the word *Accept*. You don't need to copy any code until step 1, where you'll go back to the quest
 board.
 
 ---
@@ -313,7 +313,7 @@ Here's a rule that tries to change them both:
 
 The last row might surprise you. **An ordinary rule can't choose an element in a shadow tree, but that element can still
 inherit.** The rule only chooses the two quests. They both pass their colour down to their titles, whichever tree each
-title is in. In the same way, your quest board's `button` rule makes the word *Accept* dark brown.
+title is in. In the same way, the starter's `.accept` rule makes the word *Accept* dark brown.
 
 ### One element can use both
 
@@ -368,7 +368,7 @@ but not the word. They're both a `UIText`, so **only their trees are different.*
 | | Light tree | Shadow tree |
 |---|---|---|
 | **What's in it** | the elements you put inside another element | the elements that an element is made from |
-| **On your board** | each panel's title, reward and button | each button's word, and the checkbox's square and words |
+| **On your board** | each panel's title, details and bottom row | each button's word, and the checkbox's square and words |
 | **How Java adds to it** | `panel.append(title)` | `attachShadow()` once, then `append(...)` on the shadow root, as in `shadow.append(label)` |
 | **What to use it for in your own elements** | elements that other Java adds, such as a panel's title | elements that every copy is made from, such as a checkbox's square |
 | **How Java looks inside it** | `panel.children()` | `accept.shadowRoot().children()` |
@@ -410,14 +410,14 @@ other parts](#parts-inside-other-parts), and how to [give your own element parts
 
 ## What you need
 
-- **The finished quest board from [the last lesson](06-style-hovered-pressed-and-disabled-states.md),** open in the
-  game. If yours is different, copy [its finished
-  files](06-style-hovered-pressed-and-disabled-states.md#the-finished-files), then restart the game. If you've already
-  accepted a quest, close the board's window and open it again to start over.
-- **`src/main/resources/assets/mymod/ui/styles/quests.css`,** open in your editor. **Put each new rule at the end of the
-  file**, unless a step gives you another place. When a step asks you to guess, wait until you've guessed before you
+- **[Introduction to CSS](../introduction/1-introduction-to-css.md), finished.** You'll use states, such as `:hover`
+  and `:checked`, which [Use states to style elements when they're hovered, pressed or
+  disabled](06-style-hovered-pressed-and-disabled-states.md) explains in full.
+- **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
+- **`src/main/resources/assets/wolfquest/ui/styles/quest.css`,** open in your editor. **Put each new rule at the end of
+  the file**, unless a step gives you another place. When a step asks you to guess, wait until you've guessed before you
   save. Save all your other changes straight away.
-- **`QuestBoard.java` and `QuestBoardApp.java`,** in `src/main/java/com/example/mymod/`. You'll only change them in step
+- **`QuestPage.java` and `WolfQuest.java`,** in `src/main/java/com/example/wolfquest/`. You'll only change them in step
   4.
 
 ---
@@ -429,14 +429,14 @@ checkbox is ticked.
 
 ### 1. Try an ordinary rule
 
-The checkbox's square is still CrystalGUI's dark grey, so it doesn't match your brown board. Let's give it the same
-border and very dark brown background as the text box beside it. You know that takes `::part()`. But first, let's try an ordinary rule on your own board, so you'll recognise what happens if
+The checkbox's square is still CrystalGUI's dark grey, so it doesn't match the brown board. Let's give it the same
+border and very dark brown background as the search box beside it. You know that takes `::part()`. But first, let's try an ordinary rule on your own board, so you'll recognise what happens if
 you ever forget. The square's type is `element`. **This rule won't work**, and you'll fix it in the next step. Add it,
 but don't save the file:
 
 ```css
 checkbox element {
-    border: 2px solid #5c4526;
+    border: 1px solid #5c4526;
     background: #1b140e;
 }
 ```
@@ -451,13 +451,13 @@ in its **shadow tree**.
 **If you don't:** if the checkbox or the row around it changed, check that the selector is `checkbox element`, with only
 a space between the two words.
 
-Your Java put the checkbox in the **light tree** of `options`, so `.options checkbox` would choose it:
+The starter's Java put the checkbox in the **light tree** of `options`, so `.options checkbox` would choose it:
 
 ```java
-options.append(name, hide);
+options.append(search, hide);
 ```
 
-But your Java never runs `hide.append(...)`, so the checkbox's own light tree is empty. `Checkbox` used its shadow root
+But the Java never runs `hide.append(...)`, so the checkbox's own light tree is empty. `Checkbox` used its shadow root
 to add the square, so it's in the shadow tree.
 
 ### 2. Choose the square by its name
@@ -467,7 +467,7 @@ The square is the part called `mark`. In the rule you added, change the selector
 
 ```css
 checkbox::part(mark) {
-    border: 2px solid #5c4526;
+    border: 1px solid #5c4526;
     background: #1b140e;
 }
 ```
@@ -485,7 +485,8 @@ anything.
 You changed one part, and left the rest of the checkbox alone. But before this step, the square changed colour when you
 ticked it or pointed at it, and now it doesn't. The built-in rules for that are `checkbox:checked::part(mark)` and
 `checkbox:hover::part(mark)`. They both set `background`, so **your rule beats them**, even though they have more
-points. You've seen this happen before, when you made your buttons gold. The tick still appears because it comes from
+points. It's the same reason the starter's gold `.accept` rule beats the built-in rule for disabled buttons, in [Use your
+own rules to change CrystalGUI's built-in styles](03-change-the-built-in-styles.md). The tick still appears because it comes from
 `overlay`, which draws a picture in front of an element. Your rule doesn't set it, so the built-in one still works.
 
 ### 3. Change the square when it's ticked
@@ -512,7 +513,7 @@ has 2. If players point at a ticked checkbox, both rules choose its square, and 
 **So the rule for `:checked` goes last.**
 
 **You should see:** while the checkbox isn't ticked, the square's border turns pale gold when you point at the square or
-its words. When you tick it, the square turns the same dark green as an accepted quest, with a yellow-green border.
+its words. When you tick it, the square turns dark olive green, with a yellow-green border.
 
 **If you don't:** check that each state is **before** `::part(mark)`, and that there are no spaces.
 
@@ -541,7 +542,7 @@ then find the names of its parts yourself.
 **This step is setup, so it's mostly Java.** A slider has more parts than a checkbox, so it's good for learning how to
 find them. Players will use it to choose how many wolves are in their pack.
 
-Make these four changes. First, in `QuestBoard.java`, add this line below the `import` for `Checkbox`:
+Make these four changes. First, in `QuestPage.java`, add this line below the `import` for `Checkbox`:
 
 ```java
 import com.crystalgui.widget.control.Slider;
@@ -550,7 +551,7 @@ import com.crystalgui.widget.control.Slider;
 Second, find this line in the constructor:
 
 ```java
-        append(heading, quests, bar, options, new UIText("Come back tomorrow."));
+        append(heading, options, quests, status, note);
 ```
 
 Replace it with these lines:
@@ -567,29 +568,28 @@ Replace it with these lines:
         pack.addClass("pack");
         pack.append(packSize, wolves);
 
-        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        append(heading, options, quests, status, pack, note);
 ```
 
 - **`setRange(1, 10)`** lets players choose any number from 1 to 10. **`setStep(1)`** makes the slider move one whole
   number at a time.
 - **`attachListener(...)`** runs its code each time the number changes, and puts the new number in the text. A slider's
   number has a decimal point, so **`Math.round(count)`** turns `3.0` into `3`.
-- **`pack`** is a container for the text and the slider. The last line puts it between the options and *Come back
-  tomorrow.*
+- **`pack`** is a container for the text and the slider. The last line puts it between the status strip and the note.
 
-Third, the new row needs a taller window. In `QuestBoardApp.java`, find this line:
-
-```java
-            .window(w -> w.size(560, 400))
-```
-
-Change `400` to `440`:
+Third, the new row needs a taller window. In `WolfQuest.java`, find this line:
 
 ```java
-            .window(w -> w.size(560, 440))
+            .window(w -> w.size(800, 480))
 ```
 
-Fourth, add three rules to `quests.css`. They put the text and the slider in a row, make the text fill the empty space,
+Change `480` to `520`:
+
+```java
+            .window(w -> w.size(800, 520))
+```
+
+Fourth, add three rules to `quest.css`. They put the text and the slider in a row, make the text fill the empty space,
 and make the slider narrower and shorter:
 
 ```css
@@ -597,7 +597,6 @@ and make the slider narrower and shorter:
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    padding: 0 6px;
 }
 
 .pack text {
@@ -610,8 +609,8 @@ slider {
 }
 ```
 
-Save all three files, restart the game, and open **Quest board**. If you can't see *Come back tomorrow.*, drag the
-bottom edge of the window down until you can. CrystalGUI has remembered its old size. Then drag the slider's handle.
+Save all three files, restart the game, and open **Wolf quest**. If you can't see *New quests arrive every morning.*,
+drag the bottom edge of the window down until you can. CrystalGUI has remembered its old size. Then drag the slider's handle.
 
 **You should see:** a new row with *Wolves in your pack: 1* on the left, and a slider on the right. The slider has a
 round handle on a thick line. As you drag the handle to the right, the number goes up, and the line to the left of the
@@ -625,7 +624,7 @@ handle is a different colour.
 ### 5. Find the names of its parts
 
 To style the handle, you need its name. **The names come from the element's Java class.** Open `Slider` as you do to
-find its type: hold **Ctrl** (**⌘** on a Mac), and click `Slider` in `QuestBoard.java`. Then look for names that end in
+find its type: hold **Ctrl** (**⌘** on a Mac), and click `Slider` in `QuestPage.java`. Then look for names that end in
 `_PART`:
 
 ```java
@@ -698,8 +697,7 @@ slider::part(thumb) {
 ```
 
 Can you read all three as sentences? The last one says ***"Find every slider. Give its thumb a border in the board's
-text colour, and a gold background."*** That's the cream of the text in your panels, and the same gold as your
-**Accept** buttons.
+text colour, and a gold background."*** That's the board's cream, and the same gold as the **Accept** buttons.
 
 The built-in styles still set the size, round corners and thickness of each part, because your rules only set colours.
 
@@ -711,7 +709,7 @@ name goes with which part.
 
 ### 7. Make the handle react to the mouse
 
-Your buttons get lighter when players point at them, and darker when they press them. Let's make the slider's handle do
+The **Accept** buttons get lighter when players point at them, and darker when they press them. Let's make the slider's handle do
 the same. **Where does each state go: after `slider`, or after `::part(thumb)`?** Think about what happens if you point
 at the line, not the handle. Make your guess, then add these rules:
 
@@ -735,7 +733,7 @@ part.setHitTest(false);
 either line, CrystalGUI counts that as pointing at the **slider**. So the slider gets the states, and its parts never
 do.
 
-Both rules have 12 points, so `:active` goes last, as it does for your buttons. Point at the slider, then drag its
+Both rules have 12 points, so `:active` goes last, as it does for the starter's buttons. Point at the slider, then drag its
 handle.
 
 **You should see:** the handle turns a lighter gold when you point anywhere on the slider, even at the line. It turns
@@ -772,7 +770,7 @@ This says ***"Find every button, but only while it's being pressed. Move its lab
 move an element, and `translate(0, 2px)` moves it `0` to the right and `2px` down. The [`transform`
 entry](../reference/motion-and-transitions.md#transform) explains its other values.
 
-Your `button` rule already sets the word's **colour**, without using `::part()`. **So why does moving the word need
+The starter's `.accept` rule already sets the word's **colour**, without using `::part()`. **So why does moving the word need
 `::part()`?** Make your guess, then save. Press and hold the left mouse button on an **Accept** button. **To see the
 change without accepting the quest, move the mouse off the button before you let go.**
 
@@ -786,7 +784,7 @@ button would move.** That's how you know when you need `::part()`:
 
 | What you want to change on a part | Where to put it | An example |
 |---|---|---|
-| a property that's inherited, such as `color` or `font-style`, for the **whole** element | on the element | `button { color: #2b1d0c; }` |
+| a property that's inherited, such as `color` or `font-style`, for the **whole** element | on the element | `.accept { color: #2b1d0c; }` |
 | a property that's inherited, but only on **one** part | on the part | `checkbox::part(label) { color: gold; }` leaves its square's `color` alone |
 | a property that isn't inherited, such as `background`, `border`, `width` or `transform` | on the part | `slider::part(thumb) { background: #d9a93f; }` |
 | a property that the built-in styles already set on the part | on the part | `tooltip::part(label) { color: gold; }`. If you put `color` on the tooltip instead, its label would still use the built-in colour |
@@ -794,35 +792,37 @@ button would move.** That's how you know when you need `::part()`:
 [Properties that are inherited](05-pass-styles-down-with-inheritance.md#properties-that-are-inherited) lists them all.
 Any style set on the part itself beats one that it would inherit, as you saw in that lesson.
 
-### 9. Choose only the new quest's button
+### 9. Choose which buttons' words change
 
-Your quest board has two **Accept** buttons, and `button::part(label)` chooses the words on both. Let's draw a line
-under the word in the new quest only, so it stands out. The new quest's panel has the class `new`, and this line in
-`QuestBoard.java` puts each button inside its panel:
+The board has two **Accept** buttons, and `button::part(label)` chooses the words on both. Let's draw a line under the
+word only in the quest that players are pointing at, so they can see which button belongs to it. These lines in
+`QuestPage.java` put each button in its bottom row, and the bottom row in its panel:
 
 ```java
-panel.append(title, reward, accept);
+        bottom.append(item, words, accept);
+        panel.append(title, details, bottom);
 ```
 
-So you can start the selector with the panel, in the same way as with an ordinary element:
+So you can start the selector with the panel, in the same way as with an ordinary element, and give the panel a state:
 
 ```css
-.panel.new button::part(label) {
+.panel:hover button::part(label) {
     border-bottom: 2px solid currentcolor;
 }
 ```
 
 **Everything before `::part()` chooses the element, as in any other rule. Then `::part()` chooses a part of it.** So
-this says ***"Find every button anywhere inside a new panel. Draw a line along the bottom of its label, in the same
-colour as the word."*** `border-bottom` is a border on only one side.
+this says ***"While the mouse is over a panel, find every button anywhere inside it. Draw a line along the bottom of its
+label, in the same colour as the word."*** `border-bottom` is a border on only one side.
 
-**How many points does this selector have?** Work it out, then save.
+**How many points does this selector have?** Work it out, then save. Point at the details in *Find the lost wolf*.
 
-**You should see:** a dark brown line under *Accept* in *Find the lost wolf*, but not in *Feed the wolves*.
+**You should see:** a dark brown line under *Accept* in *Find the lost wolf*, but not in *Feed the wolves*. Move the
+mouse to *Feed the wolves*, and the line moves with it.
 
-**If you don't:** check that there's no space in `.panel.new`, and that there's one before `button`.
+**If you don't:** check that there's no space in `.panel:hover`, and that there's one before `button`.
 
-`.panel` and `.new` are 10 points each. `button` and `::part(label)` are 1 each, so that's **22**. You can use types,
+`.panel` and `:hover` are 10 points each. `button` and `::part(label)` are 1 each, so that's **22**. You can use types,
 classes, ids, states, spaces and `>` before `::part()`. **After it, only use states.**
 
 Your whole board now matches, right down to the parts inside its checkbox, slider and buttons!
@@ -835,20 +835,21 @@ You don't have to read the rest of these sections now. They're here for when you
 examples use your board, where these lines decide which elements are inside which:
 
 ```java
-panel.append(title, reward, accept);                                          // each quest's panel
-options.append(name, hide);                                                   // the text box and the checkbox
-append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
+panel.append(title, details, bottom);                  // each quest's panel
+bottom.append(item, words, accept);                    // its bottom row, with its button
+options.append(search, hide);                          // the search box and the checkbox
+append(heading, options, quests, status, pack, note);  // the whole board, with the slider's row
 ```
 
 | How you use it | Example | What it chooses | Points |
 |---|---|---|---|
 | after a type | `button::part(label)` | the word on every button | 2 |
-| after a class | `.new::part(label)` | the part called `label` in every element with the class `new`. On your board, nothing with that class has one | 11 |
+| after a class | `.accept::part(label)` | the part called `label` in every element with the class `accept`. On your board, that's the words on both **Accept** buttons | 11 |
 | after an id | `#hide::part(mark)` | the part called `mark` in the element with the id `hide`. Your checkbox would need `hide.setId("hide")` | 101 |
 | after several names | `button.big::part(label)` | the word on every button with the class `big` | 12 |
 | on its own, or after `*` | `::part(label)` or `*::part(label)` | the part called `label` in **any** element. On your board, that's the words on both buttons and the checkbox | 1 |
 | after a container and a space | `.options checkbox::part(mark)` | the square of any checkbox anywhere inside the options | 12 |
-| after a container and `>` | `.panel > button::part(label)` | the word on any button directly inside a panel | 12 |
+| after a container and `>` | `.bottom > button::part(label)` | the word on any button directly inside a bottom row | 12 |
 | on its own, after a container and a space | `#quests ::part(label)` | the part called `label` in any element anywhere inside `#quests`. On your board, that's the words on both buttons, but not the checkbox's | 101 |
 | after a state | `checkbox:checked::part(mark)` | the square of a checkbox, while the **checkbox** is ticked | 12 |
 | with a state on a container | `.panel:hover button::part(label)` | the word on a button, while the mouse is anywhere over its **panel** | 22 |
@@ -864,7 +865,7 @@ append(top, quests, bar, options, pack, new UIText("Come back tomorrow."));
 | `checkbox:part(mark)` | `::part()` needs two colons. The log has a message with `Dropping the rule for` in it | add the second colon |
 | `checkbox::part()` | it needs a name. The log has a message with `Dropping the rule for` in it | put one name in the brackets |
 | `button::part(label) text` | after a part, a selector can only have its states, classes and ids, with no space, `>`, `+` or `~`. CrystalGUI skips it, and the log says `nothing can be chosen from a pseudo-element` | choose a part with its own name, if there is one |
-| `.panel > button::part(label):last-child` | a part's order in its tree is private, so nothing that counts the order can follow `::part()`, and neither can `:has()`. The log says `':last-child' can't follow '::part()'` | put the order on the element instead. `.panel > button:last-child::part(label)` chooses the word on a button that's last in its panel |
+| `.bottom > button::part(label):last-child` | a part's order in its tree is private, so nothing that counts the order can follow `::part()`, and neither can `:has()`. The log says `':last-child' can't follow '::part()'` | put the order on the element instead. `.bottom > button:last-child::part(label)` chooses the word on a button that's last in its bottom row |
 | `.options::part(mark)` | the container doesn't have that part. The checkbox does | put the element before `::part()`, as in `.options checkbox::part(mark)` |
 | `dropdown::part(menu)::part(items)` | a selector can only have one `::part()`. CrystalGUI skips it, and the log says `it can only have one pseudo-element` | see [Parts inside other parts](#parts-inside-other-parts) |
 
@@ -1090,11 +1091,12 @@ stylesheet](08-style-one-element-and-its-contents-with-scoped-styles.md).
 If you make an element of your own, it can have a shadow tree and parts too. Then ordinary rules can't change its parts
 by accident, and you choose which ones can be styled.
 
-For example, each reward on your board is a container with two pieces of text. This class makes one element that has
-both of them as parts. **You don't need to add it to your board.** Here's the class:
+For example, each quest's `words` is a container with two pieces of text, *Reward* and the item's name. This class
+makes one element that has both of them in its shadow tree, and gives the item's name a part name. **You don't need to
+add it to your board.** Here's the class:
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.ShadowRoot;
@@ -1103,16 +1105,16 @@ import com.crystalgui.widget.text.UIText;
 
 public class Reward extends UIElement {
 
-    public static final String AMOUNT_PART = "amount";        // its name in CSS
+    public static final String ITEM_PART = "item";            // its name in CSS
 
-    public Reward(String emeralds) {
+    public Reward(String item) {
         addClass("reward");
 
-        UIText amount = new UIText(emeralds);
-        amount.set(Attribute.PART, AMOUNT_PART);              // gives it that name
+        UIText name = new UIText(item);
+        name.set(Attribute.PART, ITEM_PART);                  // gives it that name
 
         ShadowRoot shadow = attachShadow();                   // gives it a shadow tree
-        shadow.append(amount, new UIText("emeralds"));        // puts both pieces of text in it
+        shadow.append(new UIText("Reward"), name);            // puts both pieces of text in it
     }
 }
 ```
@@ -1120,21 +1122,21 @@ public class Reward extends UIElement {
 - **`attachShadow()`** gives the element a shadow tree. Add your parts with `shadow.append(...)`, not with `append(...)`
   on its own, which would put them in the light tree. Only run `attachShadow()` once for each element, because running
   it again stops with an error.
-- **`set(Attribute.PART, ...)`** gives one of them a name, so `::part()` can choose it. *emeralds* doesn't have a name,
+- **`set(Attribute.PART, ...)`** gives one of them a name, so `::part()` can choose it. *Reward* doesn't have a name,
   so CSS can't choose it. It can still inherit styles, such as `color`.
-- **`AMOUNT_PART`** keeps the name in one place, where people who use your class can find it.
+- **`ITEM_PART`** keeps the name in one place, where people who use your class can find it.
 
-You'd make one with `new Reward("10")`. This rule would then change only its number:
+You'd make one with `new Reward("Emeralds")`. This rule would then change only the item's name:
 
 ```css
-.reward::part(amount) {
-    color: gold;
+.reward::part(item) {
+    color: #7be08a;
 }
 ```
 
 **If your element also needs to hold other elements, add a slot** to its shadow tree, where they should appear. For
-example, `shadow.append(amount, new UISlot())` shows them after the number. Without a slot, anything added to its light
-tree doesn't appear. `UISlot` is in the package `com.crystalgui.ui.dom`.
+example, `shadow.append(new UIText("Reward"), name, new UISlot())` shows them after the item's name. Without a slot,
+anything added to its light tree doesn't appear. `UISlot` is in the package `com.crystalgui.ui.dom`.
 
 **If players shouldn't press or point at a part on its own,** use `setHitTest(false)` on it, as `Slider` does. Then your
 element gets the states, such as `:hover`.
@@ -1160,13 +1162,13 @@ Find what you see, then check what might be causing it:
 
 1. **What does each selector choose on your finished board?** One of them doesn't choose anything. Use what you know
    about the Java, and write down your answers before you check them:
-   - `.panel > button::part(label)`
+   - `.bottom > button::part(label)`
    - `.options text`
    - `.options ::part(label)`
    - `slider:hover::part(fill)`
 2. Underline the checkbox's words while the checkbox is ticked. Its square shouldn't have a line. **Would this work
    without `::part()`?** Decide before you write your rule.
-3. Suppose you add these two lines to your Java, at the end of `QuestBoard`'s constructor. **Which tree does each piece
+3. Suppose you add these two lines to your Java, at the end of `QuestPage`'s constructor. **Which tree does each piece
    of text go into, and which one will players see?** You don't need to change your files for this one.
 
    ```java
@@ -1184,8 +1186,8 @@ Find what you see, then check what might be causing it:
 
 | Selector | What it chooses |
 |---|---|
-| `.panel > button::part(label)` | the word *Accept* on both buttons. Each button is directly inside its panel |
-| `.options text` | **nothing**. A space only looks through light trees, and there's no text in this one. The checkbox's words are in its shadow tree, and a text box draws its own text without using a `UIText` |
+| `.bottom > button::part(label)` | the word *Accept* on both buttons. Each button is directly inside its bottom row |
+| `.options text` | **nothing**. A space only looks through light trees, and there's no text in this one. The checkbox's words are in its shadow tree, and the search box draws its own text without using a `UIText` |
 | `.options ::part(label)` | *Hide accepted quests*. The space means it looks at the parts of every element anywhere inside the options, and only the checkbox has one called `label` |
 | `slider:hover::part(fill)` | the line to the left of the handle, while the mouse is anywhere over the slider |
 
@@ -1213,7 +1215,7 @@ slider::part(thumb) {
 }
 ```
 
-Then put this rule at the end of `quests.css`:
+Then put this rule at the end of `quest.css`:
 
 ```css
 slider:active::part(thumb) {
@@ -1230,201 +1232,181 @@ isn't. In part 4, the handle is almost square, and its border turns gold while y
 **If you don't:** in part 2, check that `:checked` is before `::part(label)`. In part 4, check that `border-radius` is
 in the `slider::part(thumb)` rule, and not in `slider`.
 
-Before you start the next lesson, delete both new rules and the `border-radius` line. Then your board will match the
-finished files below.
-
 </details>
 
 ---
 
 ## The finished files
 
-If your quest board looks different, compare your files with these. This lesson changed `quests.css`,
-`QuestBoard.java` and `QuestBoardApp.java`. The other files are the same as in the last lesson.
+If your quest board looks different, compare your files with these. They're the [starter quest
+board](00-get-the-starter-quest-board.md) with this lesson's changes: `quest.css`, `QuestPage.java` and `WolfQuest.java`
+have changed. The other files are the same as the starter's. The answers to *Try it yourself* aren't in them.
 
 <details>
-<summary><code>src/main/resources/assets/mymod/ui/styles/quests.css</code></summary>
+<summary><code>src/main/resources/assets/wolfquest/ui/styles/quest.css</code></summary>
 
 ```css
+/* The quest board's styles */
+
 .board {
     padding: 24px;
     gap: 12px;
-    background: #2b2118;
-    color: gold;
-    text-shadow: 1px 1px 0px black;
+    background: #140f0a;
+    color: #f4e9d8;
+}
+
+#heading {
+    color: #ffd257;
+    font-size: 32px;
+    font-weight: bold;
 }
 
 #quests {
-    gap: 8px;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.title {
+    color: #ffd257;
+    font-size: 22px;
+    font-weight: bold;
 }
 
 .panel {
+    flex-grow: 1;
+    padding: 16px;
+    border: 2px solid #c9a15a;
+    border-radius: 14px;
+    gap: 10px;
+    background: #2b2118;
+}
+
+.bottom {
     flex-direction: row;
     align-items: center;
     gap: 12px;
     padding: 10px;
-    background: #3d2e20;
-    color: #f4e9d8;
-}
-
-.title {
-    flex-grow: 1;
-}
-
-.reward {
-    flex-direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-.title {
-    font-weight: bold;
-}
-
-#heading {
-    font-size: 32px;
-}
-
-.panel.new {
-    border: 2px solid gold;
-    border-left-width: 8px;
-}
-
-text.new {
-    background: darkgreen;
-}
-
-.panel > text {
-    text-decoration-line: underline;
-}
-
-.reward * {
-    font-size: 16px;
-}
-
-.panel.new > .reward {
-    color: gold;
-}
-
-#heading,
-.title {
-    text-shadow: 2px 2px 0px black;
-}
-
-.panel:hover {
-    background: #4a3827;
-}
-
-.panel.accepted {
-    background: darkolivegreen;
-    border-color: yellowgreen;
-    font-style: italic;
-    color: #d5e8b0;
-}
-
-button {
-    padding-left: 16px;
-    padding-right: 16px;
-    background: #d9a93f;
-    color: #2b1d0c;
-    font-style: normal;
-}
-
-button:hover {
-    background: #f0c865;
-}
-
-button:active {
-    background: #b8862b;
-}
-
-button:disabled {
-    background: #4a3d2a;
-    color: #b8a88f;
-}
-
-.panel .title {
-    color: gold;
-}
-
-.panel {
-    border: 2px solid #5c4526;
-}
-
-.bar {
-    height: 10px;
-    border: 1px solid currentcolor;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
     background: #1b140e;
 }
 
-.progress {
-    width: 0%;
-    height: 100%;
-    background: gold;
-    transition: width 0.5s ease-out;
+.item {
+    width: 48px;
+    height: 48px;
+    padding: 7px;
+    border: 1px solid #c9a15a;
+    border-radius: 8px;
+    background: #3d2e20;
 }
 
-.panel:hover .title {
-    color: #fff0a8;
+.words {
+    flex-grow: 1;
+}
+
+.reward-label {
+    color: #b8a88f;
+    font-size: 14px;
+}
+
+.item-name {
+    color: #7be08a;
+}
+
+.accept {
+    width: 112px;
+    height: 40px;
+    border: 1px solid #ffe08a;
+    border-radius: 8px;
+    background: #d9a93f;
+    color: #2b1d0c;
+    font-weight: bold;
+    transition: background 0.2s ease-out;
+}
+
+.accept:hover {
+    background: #f0c865;
+}
+
+.accept:active {
+    background: #b8862b;
+}
+
+.accept:focus-visible {
+    outline: 2px solid #f4e9d8;
+    outline-offset: 2px;
+}
+
+.bottom:hover .item {
+    border: 1px solid #ffe08a;
+    background: #5a4430;
 }
 
 .options {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
-    padding: 6px;
+    gap: 16px;
 }
 
-.name {
+.search {
     flex-grow: 1;
 }
 
 textfield {
+    padding: 6px;
     border: 1px solid #5c4526;
+    border-radius: 8px;
     background: #1b140e;
-    color: gold;
-}
-
-textfield:blank {
     color: #f4e9d8;
 }
 
-textfield:focus {
-    border-color: gold;
+.status {
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid #5c4526;
+    border-radius: 10px;
+    background: #1b140e;
 }
 
-textfield:invalid {
-    border-color: tomato;
-    color: tomato;
+.status-row {
+    flex-direction: row;
+    align-items: center;
 }
 
-checkbox:checked {
-    color: lightgreen;
+.status-label {
+    flex-grow: 1;
+    color: #b8a88f;
+    font-size: 14px;
 }
 
-checkbox:hover {
-    color: #fff0a8;
+.count {
+    color: #ffd257;
+    font-size: 14px;
+    font-weight: bold;
 }
 
-checkbox:checked:hover {
-    color: #d0ffd0;
+.bar {
+    height: 10px;
+    border: 1px solid #5c4526;
+    border-radius: 5px;
+    background: #2b2118;
 }
 
-.board:has(checkbox:checked) .panel.accepted {
-    display: none;
+.progress {
+    width: 0%;
+    height: 100%;
+    border-radius: 5px;
+    background: #ffd257;
+    transition: width 0.5s ease-out;
 }
 
-.board :focus-visible {
-    outline: 2px solid #f4e9d8;
-    outline-offset: 2px;
-}
-
-.options:focus-within {
-    background: #3d2e20;
+.note {
+    color: #b8a88f;
+    font-size: 14px;
 }
 
 checkbox::part(mark) {
-    border: 2px solid #5c4526;
+    border: 1px solid #5c4526;
     background: #1b140e;
 }
 
@@ -1441,7 +1423,6 @@ checkbox:checked::part(mark) {
     flex-direction: row;
     align-items: center;
     gap: 12px;
-    padding: 0 6px;
 }
 
 .pack text {
@@ -1478,7 +1459,7 @@ button:active::part(label) {
     transform: translate(0, 2px);
 }
 
-.panel.new button::part(label) {
+.panel:hover button::part(label) {
     border-bottom: 2px solid currentcolor;
 }
 ```
@@ -1486,58 +1467,79 @@ button:active::part(label) {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoard.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/QuestPage.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
+import com.crystalgraphics.mc.item.CgItemStack;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.Checkbox;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.text.UIText;
 
-public final class QuestBoard extends UIElement {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+public final class QuestPage extends UIElement {
+
+    private static final int QUESTS = 2;
+
+    private final List<UIElement> panels = new ArrayList<>();
+    private final List<String> titles = new ArrayList<>();
     private final UIElement progress = new UIElement();
+    private final UIText count = new UIText("0 of " + QUESTS);
+    private final TextField search = new TextField();
+    private final Checkbox hide = new Checkbox("Hide accepted quests");
     private int accepted = 0;
 
-    public QuestBoard() {
+    public QuestPage() {
         addClass("board");
 
         UIText heading = new UIText("Wolf quests");
         heading.setId("heading");
 
-        UIText feedAmount = amount("10");
-        feedAmount.addClass("new");           // this quest isn't new, but its reward is
-        UIElement feedPanel = questPanel("Feed the wolves", feedAmount);
+        // The toolbar: search the quests, or hide the ones you've accepted
+        search.addClass("search");
+        search.setPlaceholder("Search quests");
+        search.setPlaceholderShownUnfocused(true);
+        search.setUpdateMode(TextField.UpdateMode.IMMEDIATE);      // filter as the player types
+        search.attachListener(text -> showMatchingQuests());
+        hide.attachListener(on -> showMatchingQuests());
 
-        UIElement findPanel = questPanel("Find the lost wolf", amount("5"));
-        findPanel.addClass("new");            // this whole quest is new
+        UIElement options = new UIElement();
+        options.addClass("options");
+        options.append(search, hide);
 
         UIElement quests = new UIElement();
         quests.setId("quests");
-        quests.append(feedPanel, findPanel);
+        quests.append(questPanel("Feed the wolves", "Bring 5 bones to the pack.", 10),
+                questPanel("Find the lost wolf", "Follow its tracks into the forest.", 5));
+
+        // How many quests you've accepted: in words, then as a bar
+        UIText statusLabel = new UIText("Quests accepted");
+        statusLabel.addClass("status-label");
+        count.addClass("count");
+
+        UIElement statusRow = new UIElement();
+        statusRow.addClass("status-row");
+        statusRow.append(statusLabel, count);
 
         progress.addClass("progress");
-
         UIElement bar = new UIElement();
         bar.addClass("bar");
         bar.append(progress);
 
-        TextField name = new TextField();
-        name.addClass("name");
-        name.setPlaceholder("Name your wolf");
-        name.setPlaceholderShownUnfocused(true);
-        name.setPattern("[A-Za-z ]*");
-        name.attachListener(wolf -> heading.setText(wolf.isEmpty() ? "Wolf quests" : wolf + "'s quests"));
+        UIElement status = new UIElement();
+        status.addClass("status");
+        status.append(statusRow, bar);
 
-        Checkbox hide = new Checkbox("Hide accepted quests");
-
-        UIElement options = new UIElement();
-        options.addClass("options");
-        options.append(name, hide);
+        UIText note = new UIText("New quests arrive every morning.");
+        note.addClass("note");
 
         UIText packSize = new UIText("Wolves in your pack: 1");
 
@@ -1550,53 +1552,62 @@ public final class QuestBoard extends UIElement {
         pack.addClass("pack");
         pack.append(packSize, wolves);
 
-        append(heading, quests, bar, options, pack, new UIText("Come back tomorrow."));
+        append(heading, options, quests, status, pack, note);
     }
 
-    // The number of emeralds in a quest's reward
-    private static UIText amount(String emeralds) {
-        UIText amount = new UIText(emeralds);
-        amount.addClass("amount");
-        return amount;
-    }
-
-    // One quest's panel: its title, its reward and an Accept button
-    private UIElement questPanel(String quest, UIText amount) {
+    // One quest's panel, like the Introduction's: its title, its details, and a row with the reward and Accept
+    private UIElement questPanel(String quest, String task, int emeralds) {
         UIText title = new UIText(quest);
         title.addClass("title");
 
-        UIElement reward = new UIElement();
-        reward.addClass("reward");
-        reward.append(amount, new UIText("emeralds"));
+        UIText details = new UIText(task);
+        details.addClass("details");
 
-        UIElement panel = new QuestPanel();
+        ItemView item = new ItemView(CgItemStack.of("minecraft:emerald", emeralds));
+        item.addClass("item");
+
+        UIText rewardLabel = new UIText("Reward");
+        rewardLabel.addClass("reward-label");
+
+        UIText itemName = new UIText("Emeralds");
+        itemName.addClass("item-name");
+
+        UIElement words = new UIElement();
+        words.addClass("words");
+        words.append(rewardLabel, itemName);
+
         Button accept = new Button("Accept");
+        accept.addClass("accept");        // a class, because each panel has its own button
+
+        UIElement bottom = new UIElement();
+        bottom.addClass("bottom");
+        bottom.append(item, words, accept);
+
+        UIElement panel = new UIElement();
+        panel.addClass("panel");
+        panel.append(title, details, bottom);
+
         accept.onPressed.connect(() -> {
             panel.addClass("accepted");
             accept.setEnabled(false);
             accepted++;
-            progress.layout(l -> l.widthPercent(accepted * 50));
+            count.setText(accepted + " of " + QUESTS);
+            progress.layout(l -> l.widthPercent(accepted * 100 / QUESTS));
+            showMatchingQuests();
         });
-        panel.append(title, reward, accept);
+        panels.add(panel);
+        titles.add(quest.toLowerCase(Locale.ROOT));
         return panel;
     }
-}
-```
 
-</details>
-
-<details>
-<summary><code>src/main/java/com/example/mymod/QuestPanel.java</code></summary>
-
-```java
-package com.example.mymod;
-
-import com.crystalgui.ui.dom.UIElement;
-
-public class QuestPanel extends UIElement {
-
-    public QuestPanel() {
-        addClass("panel");
+    // Shows each quest whose title has the searched words, unless it's accepted and those are hidden
+    private void showMatchingQuests() {
+        String wanted = search.getText().trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < panels.size(); i++) {
+            UIElement panel = panels.get(i);
+            boolean hidden = hide.isChecked() && panel.hasClass("accepted");
+            panel.setDisplayed(titles.get(i).contains(wanted) && !hidden);
+        }
     }
 }
 ```
@@ -1604,24 +1615,24 @@ public class QuestPanel extends UIElement {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardApp.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuest.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.application.ApplicationKind;
 
-public final class QuestBoardApp {
+public final class WolfQuest {
 
-    public static final ApplicationKind APP = ApplicationKind.define("mymod:quest_board")
-            .title("Quest board")
-            .window(w -> w.size(560, 440))
-            .sheet("mymod:quests")        // assets/mymod/ui/styles/quests.css
-            .routes(r -> r.page("main", app -> new QuestBoard()))
+    public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
+            .title("Wolf quest")
+            .window(w -> w.size(800, 520))
+            .sheet("wolfquest:quest")        // this connects your CSS file
+            .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
             .build();
 
-    private QuestBoardApp() {
+    private WolfQuest() {
     }
 }
 ```
@@ -1629,18 +1640,18 @@ public final class QuestBoardApp {
 </details>
 
 <details>
-<summary><code>src/main/java/com/example/mymod/QuestBoardPlugin.java</code></summary>
+<summary><code>src/main/java/com/example/wolfquest/WolfQuestPlugin.java</code></summary>
 
 ```java
-package com.example.mymod;
+package com.example.wolfquest;
 
 import com.crystalgui.CrystalGuiPlugin;
 
-public final class QuestBoardPlugin implements CrystalGuiPlugin {
+public final class WolfQuestPlugin implements CrystalGuiPlugin {
 
     @Override
     public void register(Registrar add) {
-        add.application(QuestBoardApp.APP);
+        add.application(WolfQuest.APP);
     }
 }
 ```
@@ -1651,7 +1662,7 @@ public final class QuestBoardPlugin implements CrystalGuiPlugin {
 <summary><code>src/main/resources/META-INF/services/com.crystalgui.CrystalGuiPlugin</code></summary>
 
 ```text
-com.example.mymod.QuestBoardPlugin
+com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
@@ -1671,4 +1682,5 @@ com.example.mymod.QuestBoardPlugin
 
 Your stylesheet works on your whole app, so a rule for `slider` changes every slider in it. Next, [Use scoped styles
 to change only one element and its contents](08-style-one-element-and-its-contents-with-scoped-styles.md) shows how to
-make a whole stylesheet change only one element and everything inside it.
+make a whole stylesheet change only one element and everything inside it. Like every core page, it starts fresh from
+the starter quest board.
