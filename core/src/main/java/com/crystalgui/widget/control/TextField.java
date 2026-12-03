@@ -1259,8 +1259,8 @@ public class TextField extends UIElement implements Measurable {
     /**
      * Nearest caret index to a local x — click-to-caret.
      *
-     * <p>Snaps to whichever boundary is closer, and only ever considers code-point boundaries, so a
-     * click in the middle of an emoji lands on one side of it rather than between its surrogates.</p>
+     * <p>Snaps to whichever boundary is closer, and only ever considers grapheme boundaries ({@link #step}), so a
+     * click in the middle of an emoji, or of a family of them, lands on one side of it.</p>
      */
     public int indexAt(float localX) {
         ensureMeasured();

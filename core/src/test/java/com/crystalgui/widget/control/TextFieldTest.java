@@ -315,6 +315,17 @@ public class TextFieldTest extends UiDocumentTestBase {
         assertEquals("backspace split a surrogate pair", "a", field.getText());
     }
 
+    /** A click anywhere along the field lands at an emoji's edge, never among a family's members. */
+    @Test
+    public void aClickNeverLandsInsideAJoinedEmoji() {
+        String family = new String(new int[] {0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467}, 0, 5);  // man, woman, girl
+        field.setText("a" + family + "b");
+        java.util.Set<Integer> landed = new java.util.TreeSet<>();
+        for (float x = -20f; x < 400f; x += 0.5f) landed.add(field.indexAt(x));
+        java.util.Set<Integer> edges = java.util.Set.of(0, 1, 1 + family.length(), 2 + family.length());
+        assertTrue("landed at " + landed, edges.containsAll(landed));
+    }
+
     /** A family emoji is one step for the arrows, and Backspace takes its last member and joiner, as VS Code does. */
     @Test
     public void aJoinedEmojiIsOneStepAndBackspaceTakesItsLastMember() {
