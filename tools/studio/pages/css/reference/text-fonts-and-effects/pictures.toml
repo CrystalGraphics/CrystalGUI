@@ -389,17 +389,17 @@ panel = [
 name = "stroke-align"
 like = "text-stroke-width"
 panel = [
-    { css = "text-stroke: 6px tomato;\nstroke-align: outset;" },
-    { css = "text-stroke: 6px tomato;\nstroke-align: center;" },
-    { css = "text-stroke: 6px tomato;\nstroke-align: inset;" },
+    { css = "text-stroke: 4px tomato;\nstroke-align: outset;" },
+    { css = "text-stroke: 4px tomato;\nstroke-align: center;" },
+    { css = "text-stroke: 4px tomato;\nstroke-align: inset;" },
 ]
 
 [[picture]]
 name = "paint-order"
 like = "text-stroke-width"
 panel = [
-    { css = "text-stroke: 6px tomato;\nstroke-align: center;\npaint-order: normal;" },
-    { css = "text-stroke: 6px tomato;\nstroke-align: center;\npaint-order: stroke;" },
+    { css = "text-stroke: 4px tomato;\nstroke-align: center;\npaint-order: normal;" },
+    { css = "text-stroke: 4px tomato;\nstroke-align: center;\npaint-order: stroke;" },
     { look = "game title", css = "font-family: \"Minecraft\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
 ]
 

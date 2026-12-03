@@ -1057,11 +1057,12 @@ A `3px` outline in `currentcolor`, which is the letters' own white, so they look
 
 Chooses where the outline goes: outside the letters' edges, on them, or inside them.
 
-*Wolves* at `96px`, with a `6px` orange-red outline. With `outset`, it's all around the white letters, which look
-bigger. With `center`, it covers their edges, so only a thin white line is left down the middle of each stroke. With
-`inset`, it fills the letters from their edges inwards, so they're orange-red and stay their usual size:
+*Wolves* at `96px`, with a `4px` orange-red outline. With `outset`, it's all around the white letters, which look
+bigger. With `center`, it covers their edges, so a white line is left down the middle of each stroke. With `inset`, it
+fills the letters from their edges inwards, so they stay their usual size and turn orange-red. Only a hairline of white
+is left in the middle of the widest strokes, where the outline from each edge doesn't quite meet:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and an orange-red outline. In the first, the outline goes around the white letters, which look bigger. In the second, it covers their edges, leaving a thin white line down the middle of each stroke. In the third, the letters are solid orange-red at their usual size" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and an orange-red outline. In the first, the outline goes around the white letters, which look bigger. In the second, it covers their edges, leaving a white line down the middle of each stroke. In the third, the letters are orange-red at their usual size, with only a hairline of white in the middle of the widest strokes" width="880"></p>
 
 ```css
 .title {
@@ -1096,12 +1097,12 @@ The orange-red outline is centred on each letter's edge: half of it is outside t
 Puts the outline in front of the letters, or behind them. CrystalGUI **paints**, or draws, each letter's fill and its
 outline one after the other, and this chooses their order: whichever is painted last is on top.
 
-*Wolves* at `96px`, with a `6px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
-covering the edges of each letter, so only a thin white line is left down the middle of each stroke. With `stroke`,
+*Wolves* at `96px`, with a `4px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
+covering the edges of each letter, so a white line is left down the middle of each stroke. With `stroke`,
 it's behind them, so the white letters keep their full shape. The *game
 title* look's thick outline is `outset` and its letters are solid, so the outline is behind them:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, so only a thin white line is left down the middle of each stroke, then behind them, so the white letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, so a white line is left down the middle of each stroke, then behind them, so the white letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
 
 ```css
 .title {
