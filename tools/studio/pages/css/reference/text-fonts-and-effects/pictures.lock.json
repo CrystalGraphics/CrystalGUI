@@ -1,0 +1,122 @@
+{
+ "caret-color": {
+  "inputs": "12dcbe14a83e6890",
+  "file": "c938ef3c1a3edcbb"
+ },
+ "caret-width": {
+  "inputs": "b7c5df57dc7c6153",
+  "file": "0d8892b68b92000c"
+ },
+ "color": {
+  "inputs": "6bc862f037d1810a",
+  "file": "259b09ca0472dc58"
+ },
+ "colour-and-font": {
+  "inputs": "4228ff047bea0131",
+  "file": "beaabbc843c22462"
+ },
+ "effects": {
+  "inputs": "39e8bd97445db8c6",
+  "file": "519c7f4ce6d98452"
+ },
+ "font-family": {
+  "inputs": "46379b016df8e0a4",
+  "file": "1d9e9fe32d5d5606"
+ },
+ "font-size": {
+  "inputs": "cc402dce8e4641d3",
+  "file": "a41fed5c141162e6"
+ },
+ "font-style": {
+  "inputs": "060a9a95b7ab355a",
+  "file": "6ae1cdf0d52597d3"
+ },
+ "font-weight": {
+  "inputs": "f10a0b94def1858a",
+  "file": "95ff67e429553b87"
+ },
+ "line-height": {
+  "inputs": "59017373df32ed17",
+  "file": "2e0b487f305cb24f"
+ },
+ "lines-and-wrapping": {
+  "inputs": "14d52bef23c991ac",
+  "file": "fdbd6750b6f00cf7"
+ },
+ "lines-on-the-text": {
+  "inputs": "ddba94df7a225603",
+  "file": "860897a5097c5caa"
+ },
+ "paint-order": {
+  "inputs": "d3da0a55e10cba56",
+  "file": "b09824bbc67e56c0"
+ },
+ "selection-color": {
+  "inputs": "59bab0e52a3c9611",
+  "file": "77689c183f93a9f0"
+ },
+ "stroke-align": {
+  "inputs": "13a548beb820c89e",
+  "file": "71055f546a921ba7"
+ },
+ "text-align": {
+  "inputs": "79b1dd8d2e7432e8",
+  "file": "c575dc71ec5981f6"
+ },
+ "text-align-wrapped": {
+  "inputs": "f3741cd785d040e0",
+  "file": "e3d9a0d1ac4072ba"
+ },
+ "text-at-a-glance": {
+  "inputs": "f202c450cc8838af",
+  "file": "a93eb71640902e55"
+ },
+ "text-decoration-color": {
+  "inputs": "42325761209e7db1",
+  "file": "650b62178e5a612b"
+ },
+ "text-decoration-line": {
+  "inputs": "45e62f7c6bb95f07",
+  "file": "04dc48d12255f214"
+ },
+ "text-fill-color": {
+  "inputs": "bf572a4411e28821",
+  "file": "94030ede45be265d"
+ },
+ "text-offset": {
+  "inputs": "122f48b8d15cd698",
+  "file": "92e59dfbf8e0fe74"
+ },
+ "text-overflow": {
+  "inputs": "039e6e50060b9301",
+  "file": "3d90f7aa0e7314b1"
+ },
+ "text-shadow": {
+  "inputs": "3ac1df9b5801888f",
+  "file": "b033d817b5a0183c"
+ },
+ "text-shadow-spread-inset": {
+  "inputs": "5ef2a6888ec7bccd",
+  "file": "fd4bf84396387df1"
+ },
+ "text-stroke": {
+  "inputs": "881c7c5dc92a8195",
+  "file": "e02c3b91965a0c3d"
+ },
+ "text-stroke-color": {
+  "inputs": "f1505bf290872a05",
+  "file": "79b60be11fc4b080"
+ },
+ "text-stroke-width": {
+  "inputs": "db223ec1ff5db0c5",
+  "file": "57bed8c9dd8338f5"
+ },
+ "where-players-type": {
+  "inputs": "a26bb0954a876d0a",
+  "file": "69263441d45b8bdc"
+ },
+ "white-space": {
+  "inputs": "8fcb402d61f52da6",
+  "file": "1b0e2d29700f37ef"
+ }
+}
