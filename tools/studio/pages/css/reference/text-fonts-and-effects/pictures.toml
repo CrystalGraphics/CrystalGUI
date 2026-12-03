@@ -170,7 +170,7 @@ stage = { class = "stage", children = [{ class = "scene", children = [{ class = 
 columns = 2
 panel = [
     { css = "font-family: \"Twemoji\";\nfont-size: 64px;" },
-    { css = "font-family: emoji, \"Twemoji\";\nfont-size: 64px;" },
+    { css = "font-family: emoji;\nfont-size: 64px;" },
 ]
 
 # Mathematical symbols in the computer's math font, Cambria Math on Windows, on one wide card

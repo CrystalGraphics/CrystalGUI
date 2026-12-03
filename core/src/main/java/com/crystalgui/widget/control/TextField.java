@@ -582,7 +582,12 @@ public class TextField extends UIElement implements Measurable {
      */
     String truncateToMaxLength(@Nullable String text) {
         if (text == null) return "";
-        return maxLength >= 0 && text.length() > maxLength ? text.substring(0, maxLength) : text;
+        return maxLength >= 0 && text.length() > maxLength ? cut(text, maxLength) : text;
+    }
+
+    /** {@code s}'s first {@code length} chars, one fewer where that would split an emoji's surrogate pair. */
+    private static String cut(String s, int length) {
+        return s.substring(0, length > 0 && Character.isHighSurrogate(s.charAt(length - 1)) ? length - 1 : length);
     }
 
     public TextField setMaxLength(int maxLength) {
@@ -960,7 +965,8 @@ public class TextField extends UIElement implements Measurable {
             // measuring against the current length instead would wedge the field permanently once full.
             int room = maxLength - (text.length() - (end - start));
             if (room <= 0) return;
-            if (s.length() > room) s = s.substring(0, room);
+            if (s.length() > room) s = cut(s, room);
+            if (s.isEmpty()) return;
         }
         editText(text.substring(0, start) + s + text.substring(end), start + s.length());
     }
