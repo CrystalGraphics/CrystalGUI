@@ -485,7 +485,7 @@ bottle. `monochrome` changes the whole icon:
 
   <p><img src="../../../images/css/reference/backgrounds-and-images/icon-theme.webp" alt="The same sword icon twice. In a light theme, its blade is dark grey on a white background. In a dark theme, its blade is very pale blue on a dark background" width="368"></p>
 
-- **At the moment, icons don't use the element's [color](text-and-fonts.md#color) in a background.** Parts that use
+- **At the moment, icons don't use the element's [color](text-fonts-and-effects.md#color) in a background.** Parts that use
   `currentColor` are white, unless you choose a colour in `icon()` or with [background-tint](#background-tint). In
   [overlay](overlays-masks-and-clipping.md#overlay), an icon with no colour of its own does use the element's `color`.
 - **If CrystalGUI can't find the file, or can't draw it,** it skips the whole line. The log has the same message as for
@@ -609,7 +609,7 @@ Here's every shape in white, on a grey square. Its name is below it:
 You can't add a shape of your own to this list. Use [icon()](#icon) for a picture of your own, or [paint()](#paint)
 to draw one in Java.
 
-**At the moment, shapes don't use the element's [color](text-and-fonts.md#color) in a background.** They're white,
+**At the moment, shapes don't use the element's [color](text-fonts-and-effects.md#color) in a background.** They're white,
 unless you change [background-tint](#background-tint). In [overlay](overlays-masks-and-clipping.md#overlay), they do
 use the element's `color` .
 
