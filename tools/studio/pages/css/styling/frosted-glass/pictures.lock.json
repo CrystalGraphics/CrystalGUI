@@ -1,42 +1,42 @@
 {
  "background": {
-  "inputs": "963e25b0967c737e",
+  "inputs": "f479acf25eeb5ed8",
   "file": "28f380557bfc4249"
  },
  "bezel": {
-  "inputs": "173a7a8332962aa2",
+  "inputs": "0d1cd50ad3698a44",
   "file": "efd128559697a850"
  },
  "blur": {
-  "inputs": "f67cea994d7f6f4a",
+  "inputs": "fcd5b87265e3c004",
   "file": "f286a848fc132f26"
  },
  "built-in-glass": {
-  "inputs": "3ae5d1847788dcfd",
+  "inputs": "55321499c48752d0",
   "file": "a6c47a92e91a5c44"
  },
  "fallback": {
-  "inputs": "9c3db39b23ffd2b8",
+  "inputs": "4a1e962636a8f394",
   "file": "1b23654ee62b2570"
  },
  "frosted-glass": {
-  "inputs": "0a4673b38e694397",
+  "inputs": "b96cba2437d06087",
   "file": "28f5f7d2f2b8e872"
  },
  "frosted-preset": {
-  "inputs": "6f90b17b2f4b7a63",
+  "inputs": "fc6403dd5668951f",
   "file": "5270adc30932eaf5"
  },
  "game-screen": {
-  "inputs": "a96031b96e482c4f",
+  "inputs": "812fc3a1ef0cd819",
   "file": "cb9924ef2572f921"
  },
  "page-size": {
-  "inputs": "e2d255ced8606196",
+  "inputs": "bc78b344b60a57da",
   "file": "e0a62f6e1f87882c"
  },
  "panel": {
-  "inputs": "83982c9e1904e0c7",
+  "inputs": "bc9cd23813834213",
   "file": "b0661d6291176a97"
  }
 }
