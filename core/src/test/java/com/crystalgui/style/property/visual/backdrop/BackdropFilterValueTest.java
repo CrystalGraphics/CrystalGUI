@@ -30,6 +30,23 @@ public class BackdropFilterValueTest {
     }
 
     @Test
+    public void halfwayIsTheFilterWrittenHalfway() {
+        CgBackdropFilter from = BackdropFilterValue.parse("blur(2px)");
+        CgBackdropFilter to = BackdropFilterValue.parse("blur(12px) saturate(1.4) bezel(16px) ior(1.6)");
+        assertEquals(BackdropFilterValue.parse("blur(7px) saturate(1.2) bezel(8px) ior(1.3)"),
+                BackdropFilterValue.interpolate(from, to, 0.5f));
+        assertEquals(BackdropFilterValue.parse("blur(4px)"),
+                BackdropFilterValue.interpolate(CgBackdropFilter.NONE, BackdropFilterValue.parse("blur(8px)"), 0.5f));
+    }
+
+    @Test
+    public void stepsOfTwoKindsInOnePlaceJump() {
+        CgBackdropFilter from = BackdropFilterValue.parse("blur(2px)"), to = BackdropFilterValue.parse("grayscale(1)");
+        assertSame(from, BackdropFilterValue.interpolate(from, to, 0.4f));
+        assertSame(to, BackdropFilterValue.interpolate(from, to, 0.6f));
+    }
+
+    @Test
     public void noneAndNothing() {
         assertSame(CgBackdropFilter.NONE, BackdropFilterValue.parse("none"));
         assertNull(BackdropFilterValue.parse("wobble(3)"));

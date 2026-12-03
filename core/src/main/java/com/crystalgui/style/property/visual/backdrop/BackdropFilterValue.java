@@ -64,33 +64,33 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             String name = function.substring(0, open).trim().toLowerCase(Locale.ROOT);
             String argument = function.substring(open + 1, function.length() - 1).trim();
             Float n = number(argument);
-            CgFilter step = switch (name) {
-                case "blur" -> n == null ? null : CgFilter.blur(Math.max(0f, n));
-                case "brightness" -> n == null ? null : CgFilter.brightness(n);
-                case "contrast" -> n == null ? null : CgFilter.contrast(n);
-                case "grayscale" -> n == null ? null : CgFilter.grayscale(n);
-                case "invert" -> n == null ? null : CgFilter.invert(n);
-                case "opacity" -> n == null ? null : CgFilter.opacity(n);
-                case "saturate" -> n == null ? null : CgFilter.saturate(n);
-                case "sepia" -> n == null ? null : CgFilter.sepia(n);
+            CgFilter.Step step = switch (name) {
+                case "blur" -> n == null ? null : step(CgFilter.Fn.BLUR, Math.max(0f, n), 0);
+                case "brightness" -> n == null ? null : step(CgFilter.Fn.BRIGHTNESS, n, 0);
+                case "contrast" -> n == null ? null : step(CgFilter.Fn.CONTRAST, n, 0);
+                case "grayscale" -> n == null ? null : step(CgFilter.Fn.GRAYSCALE, n, 0);
+                case "invert" -> n == null ? null : step(CgFilter.Fn.INVERT, n, 0);
+                case "opacity" -> n == null ? null : step(CgFilter.Fn.OPACITY, n, 0);
+                case "saturate" -> n == null ? null : step(CgFilter.Fn.SATURATE, n, 0);
+                case "sepia" -> n == null ? null : step(CgFilter.Fn.SEPIA, n, 0);
                 case "hue-rotate" -> {
                     Float deg = degrees(argument);
-                    yield deg == null ? null : CgFilter.hueRotate(deg);
+                    yield deg == null ? null : step(CgFilter.Fn.HUE_ROTATE, deg, 0);
                 }
                 case "tint" -> {
                     Integer colour = ColorValue.parseColor(argument);
                     if (colour != null) tint = colour;
-                    yield colour == null ? null : CgFilter.tint(colour);
+                    yield colour == null ? null : step(CgFilter.Fn.TINT, 0f, colour);
                 }
                 // Its colour is the tint's, known once the whole list is read
                 case "luminosity" -> {
                     if (n != null) luminosity = Math.max(0f, Math.min(1f, n));
-                    yield n == null ? null : CgFilter.luminosity(0, luminosity);
+                    yield n == null ? null : step(CgFilter.Fn.LUMINOSITY, luminosity, 0);
                 }
                 default -> null;
             };
             if (step != null) {
-                steps.add(step.steps().get(0));
+                steps.add(step);
                 any = true;
             } else if (lens.apply(name, n)) {
                 any = true;
@@ -104,10 +104,83 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         if (!any) return null;
         if (luminosity >= 0f) {
             int at = indexOf(steps, CgFilter.Fn.LUMINOSITY);
-            steps.set(at, CgFilter.luminosity(tint == null ? 0 : tint, luminosity).steps().get(0));
+            steps.set(at, step(CgFilter.Fn.LUMINOSITY, luminosity, tint == null ? 0 : tint));
         }
         CgBackdropFilter f = CgBackdropFilter.of(CgFilter.of(steps)).lens(lens.build());
         return fallback == null ? f : f.fallback(fallback);
+    }
+
+    /**
+     * Between two backdrop filters, as {@code filter} transitions: steps paired by place, a missing step taken as one
+     * that changes nothing, and the whole value discrete where a pair is of two kinds. The lens's numbers and the
+     * fallback colour blend too, so a pane can grow its bezel or clear its blur.
+     *
+     * <pre>{@code
+     * .pane       { backdrop-filter: blur(2px);               transition: backdrop-filter 0.3s; }
+     * .pane:hover { backdrop-filter: blur(12px) saturate(1.4) bezel(16px) ior(1.6); }
+     * }</pre>
+     */
+    public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
+        if (t <= 0f || from.equals(to)) return from;
+        if (t >= 1f) return to;
+        List<CgFilter.Step> a = from.filter().steps(), b = to.filter().steps();
+        int length = Math.max(a.size(), b.size());
+        List<CgFilter.Step> steps = new ArrayList<>(length);
+        for (int i = 0; i < length; i++) {
+            CgFilter.Step x = i < a.size() ? a.get(i) : neutral(b.get(i));
+            CgFilter.Step y = i < b.size() ? b.get(i) : neutral(x);
+            if (x.function() != y.function()) return t < 0.5f ? from : to;
+            steps.add(step(x.function(), x.value() + (y.value() - x.value()) * t,
+                    CgColor.lerpArgbPremultiplied(x.color(), y.color(), t)));
+        }
+        CgBackdropFilter.Lens l = from.lens(), m = to.lens();
+        float lightX = lerp(l.lightX(), m.lightX(), t), lightY = lerp(l.lightY(), m.lightY(), t);
+        if (lightX == 0f && lightY == 0f) {
+            lightX = m.lightX();
+            lightY = m.lightY();
+        }
+        CgBackdropFilter.Lens lens = new CgBackdropFilter.Lens(lerp(l.bezel(), m.bezel(), t), lerp(l.ior(), m.ior(), t),
+                lerp(l.chromatic(), m.chromatic(), t), lerp(l.specular(), m.specular(), t), lerp(l.glow(), m.glow(), t),
+                lerp(l.rim(), m.rim(), t), lerp(l.rimWidth(), m.rimWidth(), t), lerp(l.rimAmbient(), m.rimAmbient(), t),
+                lerp(l.grain(), m.grain(), t), lightX, lightY);
+        // `none` has no fallback of its own to blend from: it takes the other side's
+        int fromFallback = from == CgBackdropFilter.NONE ? to.fallback() : from.fallback();
+        int toFallback = to == CgBackdropFilter.NONE ? from.fallback() : to.fallback();
+        return CgBackdropFilter.of(CgFilter.of(steps)).lens(lens)
+                .fallback(CgColor.lerpArgbPremultiplied(fromFallback, toFallback, t));
+    }
+
+    /** One step of the chain, as the parser makes it: {@code color} is a tint's or a luminosity's, else unused. */
+    private static CgFilter.Step step(CgFilter.Fn function, float value, int color) {
+        CgFilter filter = switch (function) {
+            case BLUR -> CgFilter.blur(Math.max(0f, value));
+            case BRIGHTNESS -> CgFilter.brightness(value);
+            case CONTRAST -> CgFilter.contrast(value);
+            case GRAYSCALE -> CgFilter.grayscale(value);
+            case INVERT -> CgFilter.invert(value);
+            case OPACITY -> CgFilter.opacity(value);
+            case SATURATE -> CgFilter.saturate(value);
+            case SEPIA -> CgFilter.sepia(value);
+            case HUE_ROTATE -> CgFilter.hueRotate(value);
+            case TINT -> CgFilter.tint(color);
+            case LUMINOSITY -> CgFilter.luminosity(color, value);
+            default -> throw new IllegalArgumentException("backdrop-filter has no step " + function);
+        };
+        return filter.steps().get(0);
+    }
+
+    /** The step of {@code like}'s kind that changes nothing: a tint with no alpha, a luminosity of 0, blur(0). */
+    private static CgFilter.Step neutral(CgFilter.Step like) {
+        return switch (like.function()) {
+            case BRIGHTNESS, CONTRAST, OPACITY, SATURATE -> step(like.function(), 1f, 0);
+            case TINT -> step(CgFilter.Fn.TINT, 0f, like.color() & 0x00FFFFFF);
+            case LUMINOSITY -> step(CgFilter.Fn.LUMINOSITY, 0f, like.color());
+            default -> step(like.function(), 0f, 0);
+        };
+    }
+
+    private static float lerp(float from, float to, float t) {
+        return from + (to - from) * t;
     }
 
     /** The declaration that reads back as {@code filter}: its steps in order, its lens, {@code none} for none. */

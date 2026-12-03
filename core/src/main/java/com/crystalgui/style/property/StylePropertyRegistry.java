@@ -97,7 +97,8 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<CgBackdropFilter> BACKDROP_FILTER = create(
             new StyleProperty<>("backdrop-filter", CgBackdropFilter.class, CgBackdropFilter.NONE, BackdropFilterValue::new)
-                    .setWriter(BackdropFilterValue::write));
+                    .setWriter(BackdropFilterValue::write)
+                    .setAllowTransition(true).setInterpolator(BackdropFilterValue::interpolate));
 
     /**
      * CSS {@code filter}: what is done to the element itself, everything in it drawn as one picture first. Its own
