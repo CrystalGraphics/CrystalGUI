@@ -1005,6 +1005,7 @@ public final class StyleEngine {
         // IN ONE STEP: taking the old away first would leave a moment with neither, and a transition would start
         // from that.
         style.replaceApplied(before == null ? Collections.emptyList() : before.resolved().slots(), resolved.slots());
+        style.cascaded = true;
     }
 
     private Resolved resolutionOf(Match match, StyleEnvironment environment, float fontSize) {

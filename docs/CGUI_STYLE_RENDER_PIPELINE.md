@@ -233,6 +233,9 @@ shadows the value with an `ANIMATION` slot, ticked in `StyleEngine.calculateStyl
 
 - **Interrupt and retarget**: a new target starts from where the transition currently is.
 - **Null guard**: `tryStart` declines, and cancels a stale transition, when an endpoint is `null`.
+- **An element's first style applies at once** (CSS's before-change style): nothing transitions until the cascade
+  has styled the element once (`ElementStyle.cascaded`). After that a property transitions even from its initial
+  value, as a `:hover` rule that is the first to set `backdrop-filter` does.
 
 ## 4. Frame Lifecycle
 

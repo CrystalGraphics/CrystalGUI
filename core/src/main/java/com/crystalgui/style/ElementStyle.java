@@ -493,8 +493,8 @@ public final class ElementStyle {
 
     /**
      * Diffs one already-resolved property against its REAL (non-animated) prior value. If it
-     * actually changed and the property allows transitions and this isn't the element's first-ever
-     * resolution of it, the transition engine gets first refusal (it may shadow the value with an
+     * actually changed and the property allows transitions and the element was styled before (by the
+     * cascade, or this property by anything), the transition engine gets first refusal (it may shadow the value with an
      * ANIMATION-origin slot instead of applying it instantly, or retarget an in-flight one);
      * otherwise listeners are notified with the real old/new pair.
      */
@@ -505,7 +505,7 @@ public final class ElementStyle {
         if (Objects.equals(oldValue, newValue)) return;
 
         var engine = host.styleEngine();
-        if (wasResolved && p.isAllowTransition() && engine != null) {
+        if ((wasResolved || cascaded) && p.isAllowTransition() && engine != null) {
             // No candidate left (a :hover-only rule's removed, with none beneath it) displays what the element
             // inherits, else the initial value: the ends a transition runs between, never null
             T transitionFrom = oldValue != null ? oldValue : inheritedOrInitial(p, false);
@@ -667,6 +667,13 @@ public final class ElementStyle {
      */
     @Nullable
     StyleEngine.Applied applied;
+
+    /**
+     * Whether the cascade has styled this element before: CSS's before-change style. Its first match applies at once;
+     * after that, a property changing transitions even from its initial value, as a {@code :hover} rule setting
+     * {@code backdrop-filter} for the first time does.
+     */
+    boolean cascaded;
 
     @Nullable
     private StyleEnvironment environment;
