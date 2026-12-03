@@ -3,12 +3,19 @@ package com.crystalgui.harness.scene;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgraphics.api.canvas.CgPictureFields;
+import com.crystalgraphics.render.draw.CgInstanceKind;
+import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.gpu.resource.CgTextureManager;
 import com.crystalgraphics.gpu.resource.CgTextureSettings;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgraphics.api.font.CgDefaultFont;
+import com.crystalgraphics.api.font.CgFont;
+import com.crystalgraphics.api.material.CgMaterialDefinition;
+import com.crystalgraphics.api.paint.effect.CgEffectPaint;
+import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.style.StyleEngine;
@@ -19,7 +26,9 @@ import com.crystalgui.widget.text.UIText;
 /**
  * A picture's outline, glows and shadows from its silhouette (CrystalGraphics' {@code CgCanvas.pictureEffects}): an
  * anti-aliased star with a transparent background, plain, outlined, glowing, cast as a drop shadow, with an inner
- * shadow, and all of those at once.
+ * shadow, and all of those at once. Under them, effect materials that draw their own edge from the shape's distance
+ * (a stencil step, {@code demo/shape_fire.shader}): flames off a glow, a fill burning in, a stroke flickering, each on a
+ * word and on the star.
  *
  * <p>Captures {@code pictures} once the star's field is built.</p>
  */
@@ -49,8 +58,36 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             CgEffect.fill("picture"),
             CgEffect.innerShadow("inner").offset(-3f, -3f).blur(1.5f).paint(0x90FFFFFF));
 
+    private static final CgMaterialDefinition FLAMES = fire("flames", 0, 0.12f), BURNING = fire("burning", 1, 0.06f),
+            FLICKER = fire("flicker", 2, 0f);
+    private static final CgEffect FLAMES_TEXT = CgEffect.of(
+            CgEffect.outerGlow("flames").paint(CgEffectPaint.material(FLAMES)).stencil(true).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.fill("fill").paint(0xFFFFE6B0));
+    private static final CgEffect BURNING_TEXT = CgEffect.of(
+            CgEffect.fill("fill").paint(CgEffectPaint.material(BURNING)).stencil(true));
+    private static final CgEffect FLICKER_TEXT = CgEffect.of(
+            CgEffect.stroke("edge").width(3f).paint(CgEffectPaint.material(FLICKER)).stencil(true),
+            CgEffect.fill("fill").paint(0xFF101828));
+    private static final CgEffect FLAMES_STAR = CgEffect.of(
+            CgEffect.outerGlow("flames").paint(CgEffectPaint.material(FLAMES)).stencil(true).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.fill("picture"));
+    private static final CgEffect BURNING_STAR = CgEffect.of(CgEffect.fill("picture"),
+            CgEffect.fill("burn").paint(CgEffectPaint.material(BURNING)).stencil(true));
+    private static final CgEffect FLICKER_STAR = CgEffect.of(
+            CgEffect.stroke("edge").width(4f).paint(CgEffectPaint.material(FLICKER)).stencil(true),
+            CgEffect.fill("picture"));
+    private static final CgFont WORD_FONT = CgDefaultFont.bold(56);
+
+    /** {@code demo/shape_fire.shader} as effect {@code effect}, reaching {@code reach} of an em (a picture's height). */
+    private static CgMaterialDefinition fire(String name, int effect, float reach) {
+        return CgMaterialDefinition.of("cgui_harness:materials/shape_" + name, "crystalgraphics:shaders/demo/shape_fire.shader")
+                .value("_Effect", effect).value("_Reach", reach).build();
+    }
+
     private static final String STYLES = """
+            .page { gap: 8px; }
             .row { flex-direction: row; gap: 20px; padding: 24px; }
+            .word { width: 200px; height: 128px; }
             .cell { gap: 8px; }
             .cell text { color: #E0E0E0; }
             .star { width: 128px; height: 128px; }
@@ -67,7 +104,28 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             css.append(".").append(names[i]).append(" { background-image: paint(cgui_harness:star-").append(names[i])
                     .append("); }\n");
         }
+        // The effect materials' pipelines, built before their first draw: both of the Text primitive's field forms
+        CgPipelinePrecache.request(pipelines -> pipelines.addPass("crystalgraphics:shaders/demo/shape_fire.shader",
+                CgInstanceKind.QUAD));
+        String[] materials = {"flames", "burning", "flicker"};
+        CgEffect[] words = {FLAMES_TEXT, BURNING_TEXT, FLICKER_TEXT};
+        CgEffect[] stars = {FLAMES_STAR, BURNING_STAR, FLICKER_STAR};
+        for (int i = 0; i < materials.length; i++) {
+            CgTextStyle word = CgTextStyle.builder(null).effect(words[i]).build();
+            CgEffect star = stars[i];
+            CgUiPainter.register("cgui_harness:word-" + materials[i], (canvas, w, h, color) -> word(canvas, word));
+            CgUiPainter.register("cgui_harness:star-" + materials[i], (canvas, w, h, color) -> star(canvas, w, h, star));
+            css.append(".word-").append(materials[i]).append(" { background-image: paint(cgui_harness:word-")
+                    .append(materials[i]).append("); }\n");
+            css.append(".").append(materials[i]).append(" { background-image: paint(cgui_harness:star-")
+                    .append(materials[i]).append("); }\n");
+        }
         styles.addStylesheet(StyleSheet.parse(css.toString(), "the picture effects scene"));
+    }
+
+    /** A word in {@code style}: an effect material's edge on text. */
+    private static void word(CgCanvas canvas, CgTextStyle style) {
+        canvas.textDraw().style(style).font(WORD_FONT).text("FIRE").at(16f, 24f).submit();
     }
 
     /** The star with {@code look}'s steps around it: those under, the picture, those over. */
@@ -82,7 +140,9 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
 
     @Override
     protected UIElement build(HarnessContext ctx) {
+        UIElement page = new UIElement().addClass("page");
         UIElement row = new UIElement().addClass("row");
+        page.append(row);
         String[][] cells = {{"Plain", "plain"}, {"Outlined", "outline"}, {"Glowing", "glow"}, {"Drop shadow", "drop"},
                 {"Inner shadow", "inner"}, {"All of them", "all"}};
         for (String[] c : cells) {
@@ -91,7 +151,17 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             cell.append(new UIElement().addClass("star").addClass(c[1]));
             row.append(cell);
         }
-        return row;
+        UIElement materials = new UIElement().addClass("row");
+        String[][] fire = {{"Flames off a glow", "flames"}, {"A burning fill", "burning"}, {"A flickering stroke", "flicker"}};
+        for (String[] c : fire) {
+            UIElement cell = new UIElement().addClass("cell");
+            cell.append(new UIText(c[0]));
+            cell.append(new UIElement().addClass("word").addClass("word-" + c[1]));
+            cell.append(new UIElement().addClass("star").addClass(c[1]));
+            materials.append(cell);
+        }
+        page.append(materials);
+        return page;
     }
 
     @Override
