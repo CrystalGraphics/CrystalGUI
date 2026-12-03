@@ -9564,6 +9564,7 @@ com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
   method public,static assetPath (Ljava/lang/String;)Ljava/lang/String;
+  method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
   method public,static generation ()I
   method public,static installedFamilies ()Ljava/util/List;
   method public,static isResourcePath (Ljava/lang/String;)Z
