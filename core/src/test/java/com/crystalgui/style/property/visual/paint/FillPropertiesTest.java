@@ -1,8 +1,8 @@
 package com.crystalgui.style.property.visual.paint;
 
 import com.crystalgraphics.api.font.CgFontFamily;
-import com.crystalgraphics.text.style.CgTextLayer;
-import com.crystalgraphics.text.style.CgTextPaint;
+import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.text.CssTextStyle;
@@ -61,25 +61,25 @@ public class FillPropertiesTest extends UiDocumentTestBase {
 
     @Test
     public void theColourGoesUnderTheImagesAndTheFirstImageOnTop() {
-        List<CgTextLayer> layers = style("fill-image: material(mymod:fire),"
-                + " linear-gradient(to bottom, #FFFFFF, #000000); fill-blend-mode: plus-lighter, normal;").layers();
+        List<CgEffect.Step> layers = style("fill-image: material(mymod:fire),"
+                + " linear-gradient(to bottom, #FFFFFF, #000000); fill-blend-mode: plus-lighter, normal;").effect().steps();
         assertEquals(3, layers.size());
-        assertEquals(CgTextPaint.colour(0xFF102030), layers.get(0).paint());
-        CgTextPaint gradient = layers.get(1).paint();
-        assertEquals(CgTextPaint.Kind.GRADIENT, gradient.kind());
+        assertEquals(CgEffectPaint.colour(0xFF102030), layers.get(0).paint());
+        CgEffectPaint gradient = layers.get(1).paint();
+        assertEquals(CgEffectPaint.Kind.GRADIENT, gradient.kind());
         assertEquals("to bottom is a text gradient's 90", 90f, gradient.angle(), 0f);
-        assertEquals("fill-break's initial spans the whole text", CgTextPaint.Space.RUN, gradient.space());
-        assertEquals(CgTextLayer.Blend.ALPHA, layers.get(1).blend());
-        assertEquals(CgTextPaint.material("mymod:fire"), layers.get(2).paint());
-        assertEquals("the first blend is the first image's", CgTextLayer.Blend.ADDITIVE, layers.get(2).blend());
+        assertEquals("fill-break's initial spans the whole text", CgEffectPaint.Space.RUN, gradient.space());
+        assertEquals(CgEffect.Blend.ALPHA, layers.get(1).blend());
+        assertEquals(CgEffectPaint.material("mymod:fire"), layers.get(2).paint());
+        assertEquals("the first blend is the first image's", CgEffect.Blend.ADDITIVE, layers.get(2).blend());
     }
 
     @Test
     public void transparentDrawsNoColourLayer() {
-        List<CgTextLayer> layers = style("fill-color: transparent; fill-image: linear-gradient(90deg, red, blue);"
-                + " fill-break: glyph; fill-opacity: 0.5;").layers();
+        List<CgEffect.Step> layers = style("fill-color: transparent; fill-image: linear-gradient(90deg, red, blue);"
+                + " fill-break: glyph; fill-opacity: 0.5;").effect().steps();
         assertEquals(1, layers.size());
-        assertEquals(CgTextPaint.Space.GLYPH, layers.get(0).paint().space());
+        assertEquals(CgEffectPaint.Space.GLYPH, layers.get(0).paint().space());
         assertEquals("90deg points right: a text gradient's 0", 0f, layers.get(0).paint().angle(), 0f);
         assertEquals(0.5f, layers.get(0).opacity(), 0f);
     }
@@ -98,7 +98,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         assertEquals(new CgUiImage.Material("a:b"), both.get(1).value().compute());
 
         // An empty style would draw CrystalGraphics' default white fill: CSS's nothing is one transparent layer
-        assertEquals(List.of(CgTextPaint.colour(0)), style("fill: none;").layers().stream().map(CgTextLayer::paint).toList());
+        assertEquals(List.of(CgEffectPaint.colour(0)), style("fill: none;").effect().steps().stream().map(CgEffect.Step::paint).toList());
     }
 
     @Test

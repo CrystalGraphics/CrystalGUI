@@ -1,8 +1,8 @@
 package com.crystalgui.style.property.visual.paint;
 
 import com.crystalgraphics.api.font.CgFontFamily;
-import com.crystalgraphics.text.style.CgTextLayer;
-import com.crystalgraphics.text.style.CgTextPaint;
+import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.FontFamilyCache;
@@ -42,7 +42,7 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
     }
 
     private static List<String> ids(CgTextStyle style) {
-        return style.layers().stream().map(CgTextLayer::id).toList();
+        return style.effect().steps().stream().map(CgEffect.Step::id).toList();
     }
 
     @Test
@@ -71,14 +71,14 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
 
     @Test
     public void theWordsReachTheLayers() {
-        List<CgTextLayer> layers = style("stroke-color: #000; stroke-width: 3px;"
-                + " text-shadow: 0 0 6px red plus-lighter fill, 4px 4px material(a:aura);").layers();
-        CgTextLayer top = layers.get(1), bottom = layers.get(0);
-        assertEquals(CgTextLayer.Blend.ADDITIVE, top.blend());
+        List<CgEffect.Step> layers = style("stroke-color: #000; stroke-width: 3px;"
+                + " text-shadow: 0 0 6px red plus-lighter fill, 4px 4px material(a:aura);").effect().steps();
+        CgEffect.Step top = layers.get(1), bottom = layers.get(0);
+        assertEquals(CgEffect.Blend.ADDITIVE, top.blend());
         assertFalse("fill casts from the glyph, not its stroke", top.outlined());
-        assertEquals(CgTextPaint.material("a:aura"), bottom.paint());
+        assertEquals(CgEffectPaint.material("a:aura"), bottom.paint());
         assertTrue("without fill a shadow includes the stroke", bottom.outlined());
-        assertEquals(CgTextLayer.Blend.ALPHA, bottom.blend());
+        assertEquals(CgEffect.Blend.ALPHA, bottom.blend());
     }
 
     @Test

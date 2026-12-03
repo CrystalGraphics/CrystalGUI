@@ -1,16 +1,15 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.canvas.CgPictureField;
+import com.crystalgraphics.api.canvas.CgPictureFields;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.gpu.resource.CgTextureManager;
 import com.crystalgraphics.gpu.resource.CgTextureSettings;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
-import com.crystalgraphics.text.cache.CgPictureField;
-import com.crystalgraphics.text.cache.CgPictureFields;
-import com.crystalgraphics.text.style.CgTextLayer;
-import com.crystalgraphics.text.style.CgTextStyle;
+import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -28,27 +27,27 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
 
     private static final String STAR = "cgui_harness:textures/star.png";
 
-    private static final CgTextStyle PLAIN = CgTextStyle.builder(null).layer(CgTextLayer.fill("picture")).build();
-    private static final CgTextStyle OUTLINE = CgTextStyle.builder(null)
-            .layer(CgTextLayer.outline("stroke").width(4f).paint(0xFF2A1060).join(CgTextLayer.Join.ROUND)
-                    .align(CgTextLayer.Align.OUTSIDE))
-            .layer(CgTextLayer.fill("picture")).build();
-    private static final CgTextStyle GLOW = CgTextStyle.builder(null)
-            .layer(CgTextLayer.shadow("glow").blur(5f).spread(2f).paint(0xFF30C0FF).blend(CgTextLayer.Blend.ADDITIVE))
-            .layer(CgTextLayer.fill("picture")).build();
-    private static final CgTextStyle DROP = CgTextStyle.builder(null)
-            .layer(CgTextLayer.shadow("shadow").offset(6f, 7f).blur(3f).paint(0xA0000000))
-            .layer(CgTextLayer.fill("picture")).build();
-    private static final CgTextStyle INNER = CgTextStyle.builder(null)
-            .layer(CgTextLayer.fill("picture"))
-            .layer(CgTextLayer.shadow("inner").inset(true).offset(4f, 4f).blur(2f).paint(0xC0401000)).build();
-    private static final CgTextStyle ALL = CgTextStyle.builder(null)
-            .layer(CgTextLayer.shadow("glow").blur(6f).spread(1f).paint(0xFFFF60C0).blend(CgTextLayer.Blend.ADDITIVE))
-            .layer(CgTextLayer.shadow("shadow").offset(5f, 6f).blur(2f).paint(0x90000000).outlined(true))
-            .layer(CgTextLayer.outline("stroke").width(3f).paint(0xFFFFFFFF).join(CgTextLayer.Join.ROUND)
-                    .align(CgTextLayer.Align.OUTSIDE))
-            .layer(CgTextLayer.fill("picture"))
-            .layer(CgTextLayer.shadow("inner").inset(true).offset(-3f, -3f).blur(1.5f).paint(0x90FFFFFF)).build();
+    private static final CgEffect PLAIN = CgEffect.of(CgEffect.fill("picture"));
+    private static final CgEffect OUTLINE = CgEffect.of(
+            CgEffect.stroke("stroke").width(4f).paint(0xFF2A1060).join(CgEffect.Join.ROUND)
+                    .align(CgEffect.Align.OUTSIDE),
+            CgEffect.fill("picture"));
+    private static final CgEffect GLOW = CgEffect.of(
+            CgEffect.outerGlow("glow").blur(5f).spread(2f).paint(0xFF30C0FF).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.fill("picture"));
+    private static final CgEffect DROP = CgEffect.of(
+            CgEffect.dropShadow("shadow").offset(6f, 7f).blur(3f).paint(0xA0000000),
+            CgEffect.fill("picture"));
+    private static final CgEffect INNER = CgEffect.of(
+            CgEffect.fill("picture"),
+            CgEffect.innerShadow("inner").offset(4f, 4f).blur(2f).paint(0xC0401000));
+    private static final CgEffect ALL = CgEffect.of(
+            CgEffect.outerGlow("glow").blur(6f).spread(1f).paint(0xFFFF60C0).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.dropShadow("shadow").offset(5f, 6f).blur(2f).paint(0x90000000).outlined(true),
+            CgEffect.stroke("stroke").width(3f).paint(0xFFFFFFFF).join(CgEffect.Join.ROUND)
+                    .align(CgEffect.Align.OUTSIDE),
+            CgEffect.fill("picture"),
+            CgEffect.innerShadow("inner").offset(-3f, -3f).blur(1.5f).paint(0x90FFFFFF));
 
     private static final String STYLES = """
             .row { flex-direction: row; gap: 20px; padding: 24px; }
@@ -60,10 +59,10 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
     @Override
     protected void style(StyleEngine styles) {
         String[] names = {"plain", "outline", "glow", "drop", "inner", "all"};
-        CgTextStyle[] looks = {PLAIN, OUTLINE, GLOW, DROP, INNER, ALL};
+        CgEffect[] looks = {PLAIN, OUTLINE, GLOW, DROP, INNER, ALL};
         StringBuilder css = new StringBuilder(STYLES);
         for (int i = 0; i < names.length; i++) {
-            CgTextStyle look = looks[i];
+            CgEffect look = looks[i];
             CgUiPainter.register("cgui_harness:star-" + names[i], (canvas, w, h, color) -> star(canvas, w, h, look));
             css.append(".").append(names[i]).append(" { background-image: paint(cgui_harness:star-").append(names[i])
                     .append("); }\n");
@@ -71,8 +70,8 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
         styles.addStylesheet(StyleSheet.parse(css.toString(), "the picture effects scene"));
     }
 
-    /** The star with {@code look}'s layers around it: those under, the picture, those over. */
-    private static void star(CgCanvas canvas, float w, float h, CgTextStyle look) {
+    /** The star with {@code look}'s steps around it: those under, the picture, those over. */
+    private static void star(CgCanvas canvas, float w, float h, CgEffect look) {
         CgPictureField field = CgPictureFields.of(STAR);
         if (field == null) canvas.loading();
         else canvas.pictureEffects(field, 0f, 0f, w, h, look, 0xFFFFFFFF, false);
