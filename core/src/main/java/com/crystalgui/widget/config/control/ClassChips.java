@@ -24,6 +24,7 @@ import com.crystalgui.widget.config.Refillable;
 import com.crystalgui.widget.config.ValueControl;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.overlay.Popover;
+import com.crystalgui.widget.overlay.SuggestionList;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -58,7 +59,7 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
     public static final String PROMPT_CLASS = "__chip-prompt__";
     public static final String SUGGESTIONS_CLASS = "__chip-suggestions__";
     public static final String SUGGESTION_CLASS = "__chip-suggestion__";
-    public static final String ACTIVE_CLASS = "__active__";
+    public static final String ACTIVE_CLASS = SuggestionList.ACTIVE_CLASS;
     public static final String HINT_CLASS = "__chip-hint__";
 
     /** How many suggestions are listed at once. */
@@ -73,11 +74,9 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
 
     private final UIElement chips = new UIElement();
     private final TextField prompt = new TextField();
-    private final Popover suggestions = new Popover();
+    private final SuggestionList<String> suggestions;
     /** What an empty well says. A field's own placeholder draws only while it has focus, which is too late to invite typing. */
     private final UIText hint = new UIText("Add class…");
-    private final List<String> listed = new ArrayList<>();
-    private int active = -1;
 
     private Supplier<? extends Collection<String>> suggestionSource = List::of;
     private Predicate<String> flagged = name -> false;
@@ -95,7 +94,16 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
         prompt.addClass(PROMPT_CLASS);
         prompt.setPlaceholder("Add class");
         prompt.setUpdateMode(TextField.UpdateMode.IMMEDIATE);
+        prompt.setEmojiShortcodes(false);   // class names, with a list of their own
         prompt.attachListener(text -> refreshSuggestions());
+        Popover popover = new Popover();
+        popover.setMode(Popover.Mode.MANUAL);
+        popover.addClass(SUGGESTIONS_CLASS);
+        suggestions = new SuggestionList<String>(prompt, popover, name -> {
+            UIText row = new UIText(name);
+            row.addClass(SUGGESTION_CLASS);
+            return row;
+        }, this::accept).firstActive(true).tabAccepts(true);
         prompt.claimKeys((key, typed, modifiers) -> claimsPromptKey(key));
         prompt.onKeyDown.attachListener((element, event) -> {
             if (handleKey(event)) {
@@ -111,13 +119,10 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
         hint.addClass(HINT_CLASS);
         hint.set(Attribute.HIT_TEST, false);
 
-        suggestions.setMode(Popover.Mode.MANUAL);
-        suggestions.addClass(SUGGESTIONS_CLASS);
-
         chips.append(prompt);
         chips.append(hint);
         append(chips);
-        append(suggestions);
+        append(suggestions.popover());
         writeToWidgets(getValue());
     }
 
@@ -176,12 +181,9 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
 
     /** The keys {@link #handleKey} takes from the prompt. */
     private boolean claimsPromptKey(int key) {
-        boolean open = suggestions.isOpen() && !listed.isEmpty();
+        if (suggestions.claims(key)) return true;
         return switch (key) {
-            case CgKeyCodes.KEY_DOWN, CgKeyCodes.KEY_UP -> open;
-            case CgKeyCodes.KEY_ESCAPE -> suggestions.isOpen();
-            case CgKeyCodes.KEY_RETURN -> open && active >= 0 || !prompt.getText().isBlank();
-            case CgKeyCodes.KEY_TAB -> open && active >= 0;
+            case CgKeyCodes.KEY_RETURN -> !prompt.getText().isBlank();
             case CgKeyCodes.KEY_BACK -> prompt.getText().isEmpty() && !current().isEmpty();
             default -> false;
         };
@@ -189,29 +191,11 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
 
     private boolean handleKey(KeyboardEvent event) {
         int key = event.getKeyCode();
-        boolean open = suggestions.isOpen() && !listed.isEmpty();
-        if (key == CgKeyCodes.KEY_DOWN && open) {
-            setActive((active + 1) % listed.size());
-            return true;
-        }
-        if (key == CgKeyCodes.KEY_UP && open) {
-            setActive(active <= 0 ? listed.size() - 1 : active - 1);
-            return true;
-        }
-        if (key == CgKeyCodes.KEY_ESCAPE && suggestions.isOpen()) {
+        if (suggestions.handle(key)) return true;
+        if (key == CgKeyCodes.KEY_RETURN && !prompt.getText().isBlank()) {
+            add(prompt.getText());
+            prompt.setText("");
             suggestions.hide();
-            return true;
-        }
-        if (key == CgKeyCodes.KEY_RETURN || (key == CgKeyCodes.KEY_TAB && open && active >= 0)) {
-            if (open && active >= 0) {
-                accept(listed.get(active));
-            } else if (!prompt.getText().isBlank()) {
-                add(prompt.getText());
-                prompt.setText("");
-                suggestions.hide();
-            } else {
-                return false;
-            }
             return true;
         }
         if (key == CgKeyCodes.KEY_BACK && prompt.getText().isEmpty() && !current().isEmpty()) {
@@ -254,35 +238,7 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
     }
 
     private void refreshSuggestions() {
-        listed.clear();
-        listed.addAll(suggestionsFor(prompt.getText()));
-        suggestions.removeAll();
-        active = listed.isEmpty() ? -1 : 0;
-        for (int i = 0; i < listed.size(); i++) {
-            String name = listed.get(i);
-            UIText row = new UIText(name);
-            row.addClass(SUGGESTION_CLASS);
-            if (i == active) row.addClass(ACTIVE_CLASS);
-            row.onMouseDown.attachListener((element, event) -> {
-                accept(name);
-                event.preventDefault();
-            }, false, true);
-            suggestions.append(row);
-        }
-        if (listed.isEmpty()) {
-            suggestions.hide();
-        } else if (!suggestions.isOpen() && document() != null) {
-            suggestions.showFor(prompt, prompt);
-        }
-    }
-
-    private void setActive(int index) {
-        active = index;
-        List<UIElement> rows = suggestions.children();
-        for (int i = 0; i < rows.size(); i++) {
-            if (i == active) rows.get(i).addClass(ACTIVE_CLASS);
-            else rows.get(i).removeClass(ACTIVE_CLASS);
-        }
+        suggestions.show(suggestionsFor(prompt.getText()));
     }
 
     // ── Display ─────────────────────────────────────────────────────────────
@@ -358,7 +314,7 @@ public class ClassChips extends ValueControl<List<String>> implements Refillable
 
     /** The suggestion list. */
     public Popover suggestionList() {
-        return suggestions;
+        return suggestions.popover();
     }
 
     /** The chips' names in order, as drawn. */
