@@ -115,7 +115,10 @@ public final class ShortcodeTyping {
         }
         SuggestionList<CgEmojiShortcodes.Match> shown = list();
         heading.setText("Emoji matching :" + query);
-        shown.at(host.pointFor(start));
+        float[] point = host.pointFor(start);
+        shown.at(point);
+        // Under a field: the field's width, as Discord's. At a point in an editor: the sheet's
+        shown.popover().matchesAnchorWidth(point == null);
         shown.show(matches);
     }
 

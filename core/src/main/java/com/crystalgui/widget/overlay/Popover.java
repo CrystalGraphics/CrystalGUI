@@ -132,6 +132,23 @@ public class Popover extends UIElement {
         return this;
     }
 
+    /** Whether placement writes this popover's width as its anchor's. @see #matchesAnchorWidth */
+    private boolean matchesAnchorWidth;
+
+    /**
+     * Exactly as wide as its anchor, as CSS's {@code width: anchor-size(width)}: a list under a text field, as Discord's
+     * emoji list. Content wider than that scrolls sideways in a scroller; narrower content fills it. Its width, minimum and
+     * maximum are written together, so a sheet's {@code min-width} cannot widen it. No effect when opened at a point.
+     *
+     * <pre>{@code
+     * new Popover().matchesAnchorWidth(true);
+     * }</pre>
+     */
+    public Popover matchesAnchorWidth(boolean matches) {
+        this.matchesAnchorWidth = matches;
+        return this;
+    }
+
     /** Gap between anchor and popup, in logical px. */
     @Getter
     @Setter
@@ -764,6 +781,10 @@ public class Popover extends UIElement {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null
                     : AnchoredPlacement.anchorRectInRoot(anchor, document);
+            if (rect != null && matchesAnchorWidth) {
+                float width = rect.width();
+                StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width).minWidth(width).maxWidth(width));
+            }
             if (rect != null) AnchoredPlacement.placeInRect(this, rect, preferredSide, offset, crossAlign, fitsRoom);
         } else {
             return;

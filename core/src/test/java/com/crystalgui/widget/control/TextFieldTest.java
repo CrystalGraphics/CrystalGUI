@@ -380,6 +380,18 @@ public class TextFieldTest extends UiDocumentTestBase {
         assertEquals("Emoji matching :soo", heading.getText());
     }
 
+    @Test
+    public void theListIsTheFieldsWidthAndScrollsSidewaysPastIt() {
+        withDefaultStyles();
+        frame();
+        type(":face_with_sym");
+        frame();
+        frame();
+        com.crystalgui.ui.dom.UIElement list = field.document().querySelector(".__emoji-shortcodes__");
+        assertEquals("as wide as the field, not the sheet's 320px", field.box().width(), list.box().width(), 0.5f);
+        assertTrue("a name wider than that scrolls sideways", scrollerOfOpenList().box().maxScrollLeft() > 0f);
+    }
+
     private com.crystalgui.widget.scroll.ScrollerView scrollerOfOpenList() {
         com.crystalgui.ui.dom.UIElement at = field.document().querySelector(".__suggestion-scroller__");
         assertTrue("the list is open", at instanceof com.crystalgui.widget.scroll.ScrollerView && at.box() != null);
