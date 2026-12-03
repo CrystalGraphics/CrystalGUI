@@ -455,6 +455,10 @@ converts, never a paste. A field with a suggestion list of its own turns it off,
 search.setEmojiShortcodes(false);   // where :hover is a query, not an emoji
 ```
 
+`TextEditor` takes them too: anywhere in plain text, and in a code language only inside a comment, as its grammar
+reports one, so `:root` and `a ? b : c` stay code. Its list opens under the shortcode, and
+`editor.setEmojiShortcodes(false)` turns them off. Another text widget gets them by handing `ShortcodeTyping` a `Host`.
+
 - Tag `textfield` · pseudo `:blank :invalid :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (TextField page)
 
@@ -745,7 +749,11 @@ palette.showFor(button, button);
   through `AnchoredPlacement`: **never set `left`/`top` on one**.
 - **A list under a text field is a `SuggestionList`** (`widget.overlay`): rows in the popover you hand it, Up and Down
   choosing while the caret stays in the field, Enter (and Tab, where asked) taking the choice. `TextControl`, `ClassChips`
-  and the emoji shortcodes share it; a new one wires `claims` and `handle` into its field's keys.
+  and the emoji shortcodes share it; a new one wires `claims` and `handle` into its field's keys. `at(point)` opens it at
+  a point instead, as the editor's under a word. A wheel over it never scrolls the page.
+- **`fitsRoom(true)` keeps a popover off its anchor**: it opens on the side with room, or the roomier one, with its
+  `max-height` written as that room, so a list taller than the window shrinks and scrolls rather than covering its field.
+  Every `SuggestionList` sets it; its content must be able to shrink (`flex-shrink: 1; min-height: 0`).
 - **Pass an invoker only for a toggle**: it is excluded from light dismiss, right for a dropdown button and wrong for a
   context menu's surface. A popover opened during a press is already protected from it.
 - The fade-in hangs off the `__open__` class (closed at `opacity: 0`, open at `1` in the sheet), giving the transition

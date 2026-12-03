@@ -361,6 +361,29 @@ public class TextFieldTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void theListOpensAtTheTopEveryTime() {
+        withDefaultStyles();   // the list's height and its scroller's shrink are the sheet's
+        frame();
+        type(":so");
+        frame();
+        com.crystalgui.widget.scroll.ScrollerView list = scrollerOfOpenList();
+        list.setScroll(0f, 200f);
+        frame();
+        assertTrue("scrolled down first: " + list.box().scrollTop(), list.box().scrollTop() > 0f);
+        key(CgKeyCodes.KEY_ESCAPE);
+        frame();
+        type("o");
+        frame();
+        assertEquals("reopened at the top", 0f, scrollerOfOpenList().box().scrollTop(), 0.01f);
+    }
+
+    private com.crystalgui.widget.scroll.ScrollerView scrollerOfOpenList() {
+        com.crystalgui.ui.dom.UIElement at = field.document().querySelector(".__suggestion-scroller__");
+        assertTrue("the list is open", at instanceof com.crystalgui.widget.scroll.ScrollerView && at.box() != null);
+        return (com.crystalgui.widget.scroll.ScrollerView) at;
+    }
+
+    @Test
     public void shortcodesCanBeTurnedOff() {
         field.setEmojiShortcodes(false);
         type(":sob:");

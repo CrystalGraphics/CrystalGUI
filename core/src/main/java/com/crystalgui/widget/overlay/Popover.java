@@ -116,6 +116,22 @@ public class Popover extends UIElement {
         this.crossAlign = align == null ? AnchoredPlacement.CrossAlign.START : align;
     }
 
+    /** Whether placement fits this to the room beside its anchor rather than letting it cover the anchor. @see #fitsRoom */
+    private boolean fitsRoom;
+
+    /**
+     * Never covers its anchor: opens on the side with room, or the roomier one, its {@code max-height} that room. For a
+     * popover whose content scrolls, such as a list; one that cannot shrink is cut off instead.
+     *
+     * <pre>{@code
+     * new Popover().fitsRoom(true);
+     * }</pre>
+     */
+    public Popover fitsRoom(boolean fits) {
+        this.fitsRoom = fits;
+        return this;
+    }
+
     /** Gap between anchor and popup, in logical px. */
     @Getter
     @Setter
@@ -319,7 +335,7 @@ public class Popover extends UIElement {
      * the nearest ancestor that accepts children, so the popover lands beside the thing it belongs to and
      * inherits its cascade — which is where a caller doing this by hand should have put it anyway.</p>
      */
-    private void attachIfNeeded(@Nullable UIElement near) {
+    void attachIfNeeded(@Nullable UIElement near) {
         // parent(), not getParent(): at the top of a shadow tree, such as a dropdown's menu, the parent is its root
         if (parent() != null || near == null) return;
         UIDocument window = near.document();
@@ -743,9 +759,12 @@ public class Popover extends UIElement {
     public void reposition() {
         if (!open || freelyPositioned) return;
         if (anchoredToPoint) {
-            AnchoredPlacement.placeAtPoint(this, pointX, pointY, preferredSide, offset);
+            AnchoredPlacement.placeAtPoint(this, pointX, pointY, preferredSide, offset, fitsRoom);
         } else if (anchor != null) {
-            AnchoredPlacement.place(this, anchor, preferredSide, offset, crossAlign);
+            UIDocument document = document();
+            AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null
+                    : AnchoredPlacement.anchorRectInRoot(anchor, document);
+            if (rect != null) AnchoredPlacement.placeInRect(this, rect, preferredSide, offset, crossAlign, fitsRoom);
         } else {
             return;
         }

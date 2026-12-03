@@ -147,4 +147,38 @@ public class AnchoredPlacementTest {
         assertEquals(34f, at.x(), 0.01f);
         assertEquals("the anchor's own top", 40f, at.y(), 0.01f);
     }
+
+    // ── Fitting the room: a list never covers its field ─────────────────────
+
+    private static float[] fit(AnchoredPlacement.Rect a, float selfH) {
+        return AnchoredPlacement.resolveFitting(a, 40f, selfH, W, H, Side.BOTTOM, 1f, AnchoredPlacement.CrossAlign.START);
+    }
+
+    @Test
+    public void aListThatFitsOpensBelowUntouched() {
+        float[] at = fit(anchor(20f, 30f, 50f, 10f), 20f);
+        assertEquals("a pixel under the field", 41f, at[1], 0.01f);
+        assertEquals("its room below", 59f, at[2], 0.01f);
+    }
+
+    /** The bug: taller than both sides, it flipped up and was clamped to the top, over its own field. */
+    @Test
+    public void aListTallerThanBothSidesShrinksIntoTheRoomierOneAndNeverCoversTheField() {
+        float[] up = fit(anchor(20f, 60f, 50f, 10f), 300f);
+        assertEquals("the room above, less the gap", 59f, up[2], 0.01f);
+        assertEquals("from the top, ending a pixel above the field", 0f, up[1], 0.01f);
+        assertTrue("never over the field", up[1] + Math.min(300f, up[2]) <= 60f - 1f + 0.01f);
+
+        float[] down = fit(anchor(20f, 20f, 50f, 10f), 300f);
+        assertEquals("below is roomier: it stays there", 31f, down[1], 0.01f);
+        assertEquals(69f, down[2], 0.01f);
+    }
+
+    @Test
+    public void onceShrunkItStaysOnItsSide() {
+        AnchoredPlacement.Rect field = anchor(20f, 60f, 50f, 10f);
+        float[] first = fit(field, 300f);
+        float[] settled = fit(field, first[2]);
+        assertEquals("laid out at its new max-height, it does not flip back", first[1], settled[1], 0.01f);
+    }
 }

@@ -118,6 +118,11 @@ public final class AnchoredPlacement {
         placeInRect(popup, new Rect(rootX, rootY, 0f, 0f), preferred, gap);
     }
 
+    /** As {@link #placeAtPoint}, fitting the popup to the room it opens into. @see #placeInRect(UIElement, Rect, Side, float, CrossAlign, boolean) */
+    public static void placeAtPoint(UIElement popup, float rootX, float rootY, Side preferred, float gap, boolean fit) {
+        placeInRect(popup, new Rect(rootX, rootY, 0f, 0f), preferred, gap, CrossAlign.START, fit);
+    }
+
     /** Places {@code popup} against an explicit rect. The other two entry points funnel into this. */
     public static void placeInRect(UIElement popup, Rect anchor, Side preferred, float gap) {
         placeInRect(popup, anchor, preferred, gap, CrossAlign.START);
@@ -126,17 +131,48 @@ public final class AnchoredPlacement {
     /** As {@link #placeInRect(UIElement, Rect, Side, float)}, choosing how the cross axis lines up. */
     public static void placeInRect(UIElement popup, Rect anchor, Side preferred, float gap,
                                    CrossAlign cross) {
+        placeInRect(popup, anchor, preferred, gap, cross, false);
+    }
+
+    /**
+     * As above; with {@code fit}, the popup never covers its anchor. It opens on the side with room, or the roomier one,
+     * and its {@code max-height} ({@code max-width} beside) is written as that room, so content that scrolls fits it,
+     * as a browser's {@code position-try} with {@code max-height: anchor-size()} or Floating UI's {@code size}.
+     *
+     * <pre>{@code
+     * AnchoredPlacement.placeInRect(list, rect, Side.BOTTOM, 1f, CrossAlign.START, true);   // a suggestion list
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Only for a popup whose content can shrink and scroll: one that cannot is cut off instead of moved.</li>
+     *   <li>The written maximum outranks the sheet's on the popup itself: put a sheet's cap on its content.</li>
+     * </ul>
+     */
+    public static void placeInRect(UIElement popup, Rect anchor, Side preferred, float gap,
+                                   CrossAlign cross, boolean fit) {
         UIDocument document = popup.document();
         if (document == null) return;
         Box self = popup.box();
         Box root = document.box();
         if (self == null || root == null) return;
 
-        Vector2f resolved = resolve(anchor, self.width(), self.height(),
-                root.width(), root.height(), preferred, gap, cross);
+        Vector2f resolved;
+        float room = -1f;
+        if (fit) {
+            float[] fitted = resolveFitting(anchor, self.width(), self.height(), root.width(), root.height(), preferred, gap, cross);
+            resolved = new Vector2f(fitted[0], fitted[1]);
+            room = fitted[2];
+        } else {
+            resolved = resolve(anchor, self.width(), self.height(), root.width(), root.height(), preferred, gap, cross);
+        }
 
         final float left = resolved.x();
         final float top = resolved.y();
+        if (room >= 0f) {
+            final float max = room;
+            if (preferred.isVertical()) StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxHeight(max));
+            else StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxWidth(max));
+        }
         // INLINE, not IMPORTANT. This is the ONE writer of a hosted popup's left/top -- anything else
         // writing them fights placement every frame -- so it needs only to outrank the sheet, which
         // INLINE does. The engine may not write at IMPORTANT at all: it sits above every author origin
@@ -200,6 +236,34 @@ public final class AnchoredPlacement {
         if (x < 0f) x = 0f;
         if (y < 0f) y = 0f;
         return new Vector2f(x, y);
+    }
+
+    /**
+     * {@link #resolve} for a popup that fits the room it opens into: {@code {x, y, room}}, where {@code room} is its most on
+     * the main axis. On the main axis it starts off the anchor's edge and never overlaps it; the cross axis is clamped as
+     * {@link #resolve}'s.
+     */
+    public static float[] resolveFitting(Rect anchor, float selfW, float selfH, float availableW, float availableH,
+                                         Side preferred, float gap, CrossAlign cross) {
+        Vector2f plain = resolve(anchor, selfW, selfH, availableW, availableH, preferred, gap, cross);
+        if (preferred.isVertical()) {
+            float below = availableH - (anchor.y() + anchor.height()) - gap;
+            float above = anchor.y() - gap;
+            boolean preferBottom = preferred == Side.BOTTOM;
+            Side side = chooseSide(preferred, selfH, preferBottom ? below : above, preferBottom ? above : below);
+            float room = Math.max(0f, side == Side.BOTTOM ? below : above);
+            float height = Math.min(selfH, room);
+            float y = side == Side.BOTTOM ? anchor.y() + anchor.height() + gap : anchor.y() - height - gap;
+            return new float[] {plain.x(), y, room};
+        }
+        float right = availableW - (anchor.x() + anchor.width()) - gap;
+        float left = anchor.x() - gap;
+        boolean preferRight = preferred == Side.RIGHT;
+        Side side = chooseSide(preferred, selfW, preferRight ? right : left, preferRight ? left : right);
+        float room = Math.max(0f, side == Side.RIGHT ? right : left);
+        float width = Math.min(selfW, room);
+        float x = side == Side.RIGHT ? anchor.x() + anchor.width() + gap : anchor.x() - width - gap;
+        return new float[] {x, plain.y(), room};
     }
 
     /**

@@ -3,7 +3,6 @@ package com.crystalgui.widget.overlay;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.ui.dom.ChildList;
 import com.crystalgui.ui.dom.UIElement;
-import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.scroll.ScrollerView;
 
 import javax.annotation.Nullable;
@@ -50,16 +49,22 @@ public final class SuggestionList<T> {
     /** On the divider between two groups. */
     public static final String SEPARATOR_CLASS = "__suggestion-separator__";
 
+    /** On the popover's scroller, which shrinks when the popover is fitted to the room beside its field. */
+    public static final String SCROLLER_CLASS = "__suggestion-scroller__";
+
     /** On the column the rows are in, inside the popover's scroller: where a sheet spaces them. */
     public static final String ROWS_CLASS = "__suggestion-rows__";
 
     private record Divider(int afterGroup) {
     }
 
-    private final TextField field;
+    private final UIElement anchor;
+    @Nullable
+    private float[] point;
     private final Popover popover;
     private final Function<T, UIElement> rowFor;
     private final Consumer<T> accept;
+    private final ScrollerView scroller;
     private final ChildList.Keyed<Object, UIElement> rows;
     private final List<T> listed = new ArrayList<>();
     private int active = -1;
@@ -67,17 +72,21 @@ public final class SuggestionList<T> {
     private boolean tabAccepts;
 
     /**
-     * @param popover appended by the caller where it wants it, or attached to the field when first shown
+     * @param anchor  what the list opens under and is invoked by: a text field, or an editor with {@link #at}
+     * @param popover appended by the caller where it wants it, or attached beside the anchor when first shown
      * @param rowFor  makes the row for an item; the list adds the press that takes it
      * @param accept  takes an item: called by Enter, Tab where asked, and a press on its row. The list closes first
      */
-    public SuggestionList(TextField field, Popover popover, Function<T, UIElement> rowFor, Consumer<T> accept) {
-        this.field = field;
+    public SuggestionList(UIElement anchor, Popover popover, Function<T, UIElement> rowFor, Consumer<T> accept) {
+        this.anchor = anchor;
         this.popover = popover;
         this.rowFor = rowFor;
         this.accept = accept;
         // THE LIST SCROLLS, however long the offer: a machine's installed families run to hundreds.
-        ScrollerView scroller = new ScrollerView();
+        scroller = new ScrollerView();
+        scroller.addClass(SCROLLER_CLASS);
+        // NEVER OVER ITS FIELD: a list taller than the room either side shrinks to the roomier one and scrolls.
+        popover.fitsRoom(true);
         UIElement container = new UIElement();
         container.addClass(ROWS_CLASS);
         scroller.append(container);
@@ -103,6 +112,15 @@ public final class SuggestionList<T> {
         return this;
     }
 
+    /**
+     * Opens at {@code point}, {@code {x, y}} in window space, instead of under the anchor: under the word being completed in
+     * an editor. Null goes back to the anchor. Read when the list opens.
+     */
+    public SuggestionList<T> at(@Nullable float[] point) {
+        this.point = point;
+        return this;
+    }
+
     public Popover popover() {
         return popover;
     }
@@ -124,6 +142,7 @@ public final class SuggestionList<T> {
 
     public void hide() {
         popover.hide();
+        toTop();
     }
 
     /** Lists {@code items}, opening under the field; nothing to list closes it. */
@@ -146,8 +165,15 @@ public final class SuggestionList<T> {
         setActive(firstActive && !listed.isEmpty() ? 0 : -1);
         if (listed.isEmpty()) {
             popover.hide();
-        } else if (!popover.isOpen() && field.document() != null) {
-            popover.showFor(field, field);
+        } else if (!popover.isOpen() && anchor.document() != null) {
+            // EVERY OPEN STARTS AT THE TOP, never where the last list was left
+            toTop();
+            if (point == null) {
+                popover.showFor(anchor, anchor);
+            } else {
+                popover.attachIfNeeded(anchor);
+                popover.showAt(point[0], point[1], anchor);
+            }
         }
     }
 
@@ -195,6 +221,12 @@ public final class SuggestionList<T> {
             event.preventDefault();
         }, false, true);
         return row;
+    }
+
+    /** Jumps, never eases: the box first, so a smooth scroll-behavior has nothing left to animate. */
+    private void toTop() {
+        if (scroller.box() != null) scroller.box().setScroll(0f, 0f);
+        scroller.setScroll(0f, 0f);
     }
 
     private void setActive(int index) {
