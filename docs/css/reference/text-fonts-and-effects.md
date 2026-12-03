@@ -386,8 +386,9 @@ them. CrystalGUI finds them in the computer's usual font folders:
 - **A font the computer doesn't have is skipped,** with no warning, and CrystalGUI tries the next one. Players'
   computers have different fonts, so end the list with a general name, such as `"Cascadia Code", monospace`: every
   player then gets a font of the same kind.
-- **Emoji are drawn in the text's colour,** from a font that has their outlines, such as Segoe UI Emoji. A font whose
-  emoji are only pictures, such as Apple Color Emoji, can't be used.
+- **At the moment, CrystalGUI draws emoji in one colour, the text's,** from an emoji font's outlines, such as Segoe UI
+  Emoji's. It can't draw an emoji font's own colours yet, and a font whose emoji are only pictures, such as Apple Color
+  Emoji, can't be used.
 
 **What the general names choose.** A general name is the computer's own font for one kind of text. CrystalGUI uses the
 first font in its row that the computer has:
@@ -414,6 +415,11 @@ installed font that can draw the letter *a*.
 Impact and Segoe UI. A player on a Mac or on Linux sees the fonts in that computer's column:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Six slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; and in Segoe UI, the font of Windows' own menus" width="880"></p>
+
+A wolf, a fire, a star and a tree in `emoji`, which is Segoe UI Emoji on Windows. They're line drawings in the text's
+colour, so `color` changes them as it changes letters: white, then gold, then tomato:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Three slate cards with four emoji, a wolf, a fire, a star and a tree, as line drawings in one colour each: white, gold and tomato red" width="880"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
