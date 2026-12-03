@@ -1,0 +1,22 @@
+modLoader = "lowcodefml"
+loaderVersion = "[47,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "wolfqueststeps"
+version = "1.0.0"
+displayName = "Wolf quest"
+
+[[dependencies.wolfqueststeps]]
+modId = "crystalgui"
+mandatory = true
+versionRange = "[0.0.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.wolfqueststeps]]
+modId = "crystalgraphics"
+mandatory = true
+versionRange = "[0.0.1,)"
+ordering = "AFTER"
+side = "BOTH"

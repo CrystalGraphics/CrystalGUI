@@ -7,6 +7,8 @@ kind: lesson
 
 # Use CSS variables to reuse colours and sizes
 
+<!-- remake: python tools/studio/studio.py take css/core/09-reuse-colours-and-sizes-with-variables -->
+
 The [starter quest board](00-get-the-starter-quest-board.md) uses the same cream, `#f4e9d8`, in three rules: for the
 board's text, the text in its search box and the outline around an **Accept** button that players reach with **Tab**.
 Suppose you want a paler cream. You'd have to find all three and change each one. If you missed one, it wouldn't match
@@ -22,7 +24,7 @@ use a variable to fill the progress bar.
 Here's the board at the end of this lesson. *Feed the wolves* has been accepted, so it's dark olive green with a
 yellow-green title. The mouse is over *Find the lost wolf*, so its title is pale gold:
 
-<!-- picture: finished -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/finished.webp" alt="The board at the end of the lesson. Feed the wolves has been accepted, so it's dark olive green with a yellow-green title. The mouse is over Find the lost wolf, so its title is pale gold" width="636">
 
 **Get ready to:**
 
@@ -118,9 +120,10 @@ document                 the root element, which :root chooses. CrystalGUI makes
                   └─ .item-name     Emeralds
 ```
 
-Here's the same thing on the screen, with each element outlined and numbered:
+Here's the same thing on the screen. All three fill the window below its title bar, so their outlines are drawn a little
+apart, to show that they're three different elements, one inside another:
 
-<!-- picture: root-map -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/root-map.webp" alt="The board's window with three numbered outlines, one just inside another: the document, clientroot and the board, which all fill the window below its title bar" width="880">
 
 1. **`document`**, the root element, which `:root` chooses
 2. **`clientroot`**, the part of the window that shows your page
@@ -230,7 +233,7 @@ light blue, and so do the checkbox's words, because they inherit the board's col
 blue, because CrystalGUI makes a hint half as bright. Click an empty part of the board, then press **Tab** until you
 reach an **Accept** button, and its outline is light blue as well:
 
-<!-- picture: step-1 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-1.webp" alt="The board with --quest-text set to lightblue. The details and the checkbox's words are light blue, the hint is a darker blue, and the outline around the Accept button reached with Tab is light blue" width="636">
 
 **Change it back to `#f4e9d8`, and save again.**
 
@@ -266,7 +269,7 @@ Let's check that it works. In the `:root` rule, change `#ffd257` to `tomato`, wh
 part of the progress bar. The **Accept** buttons and the gold frames and borders don't change, because they use other
 golds, such as `#d9a93f` and `#c9a15a`. Here's the board after accepting *Feed the wolves*:
 
-<!-- picture: step-2 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-2.webp" alt="The board with --quest-highlight set to tomato, after accepting Feed the wolves. Wolf quests, both titles, 1 of 2 and the filled part of the bar are red. The Accept buttons are still gold" width="636">
 
 **If you don't:** if one of them is still gold, find its rule in the table, and check that it uses
 `var(--quest-highlight)`.
@@ -300,7 +303,7 @@ Save the file. Then change `12px` to `4px` in the `:root` rule, and save again.
 the two panels, and the emeralds, the words and the button in each bottom row. The search box and the checkbox stay
 as far apart as before, because `.options` has its own `gap` of `16px`. Here's the board with `12px`, then with `4px`:
 
-<!-- picture: step-3 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-3.webp" alt="The board twice. With --quest-space at 12px, the rows, the panels and the bottom rows' contents are 12 pixels apart. With 4px, they're closer together" width="880">
 
 **If you don't:** look for any `gap: 12px;` lines that you missed.
 
@@ -336,7 +339,7 @@ save the file, and point at the details in *Find the lost wolf*.
 **You should see:** the *Find the lost wolf* title turns pale gold. Everything else stays gold, including *Wolf quests*
 and *Feed the wolves*. When you point at *Feed the wolves* instead, its title lights up:
 
-<!-- picture: step-4 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-4.webp" alt="The board with the mouse over Find the lost wolf. Its title is pale gold, and everything else that was gold still is" width="636">
 
 **If you don't:** check that there's no space in `.panel:hover`, and the spelling of the name, with both hyphens at the
 start.
@@ -378,7 +381,7 @@ element**. When you've decided, save the file. Accept *Feed the wolves*, and kee
 **You should see:** the panel turns dark olive green, and its title turns yellow-green, even while you point at it. The
 progress bar's filled part stays gold, because the bar isn't inside a panel:
 
-<!-- picture: step-5 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-5.webp" alt="The board after accepting Feed the wolves, with the mouse over it. Its panel is dark olive green, and its title is yellow-green" width="636">
 
 **If you don't:** if the title is pale gold while you point at it, check that `.panel.accepted` is **below**
 `.panel:hover` in the file.
@@ -441,7 +444,7 @@ which still has white paint in it.
 
 Here's the title of the panel you point at, first with `--quest-title` in the `.panel` rule, then in the `:root` rule:
 
-<!-- picture: step-6 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-6.webp" alt="Find the lost wolf with the mouse over it, twice. With --quest-title on .panel, its title is pale gold. With it on :root, its title is gold" width="880">
 
 **Move the `--quest-title` line back to the top of the `.panel` rule, and save again.** The title you point at turns
 pale gold again. The `.panel` rule chooses every panel, so **each panel works out its own title colour**. When you make
@@ -455,7 +458,7 @@ pots. For example, `--quest-title: color-mix(in srgb, var(--quest-highlight) 70%
 its panel's highlight and 30% white, so a paler version of it. `in srgb` says how to mix them: by their red, green and
 blue. Here are the titles with that line, with the mouse over *Find the lost wolf*:
 
-<!-- picture: color-mix -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/color-mix.webp" alt="Both quests with each title a mix of its highlight and white. The titles are paler, and Find the lost wolf's, with the mouse over it, is palest" width="880">
 
 [Mix two colours](../reference/units-and-colours.md#mix-two-colours) has the other ways, and more examples.
 
@@ -491,7 +494,7 @@ has been accepted, so the bar should be empty. **How much of it do you think wil
 
 **You should see:** the **whole** bar turns gold, as if players had finished every quest:
 
-<!-- picture: step-7 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-7.webp" alt="The status strip with 0 of 2, but the whole bar is gold" width="880">
 
 **If you don't:** if only part of the bar is gold, you've already accepted a quest, so Java has set its width. Close the
 board's window and open it again.
@@ -530,7 +533,7 @@ white."*
 
 **You should see:** the bar is empty again:
 
-<!-- picture: step-8 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-8.webp" alt="The status strip with 0 of 2, and the bar is empty" width="880">
 
 **If you don't:** check the comma after `--quest-done`, and make sure both the name and `0%` are inside the brackets.
 
@@ -580,7 +583,7 @@ rule couldn't change a width that was set in Java. Add it at the end of `quest.c
 
 Here's the status strip after accepting one quest, first without the rule, then with it:
 
-<!-- picture: step-9 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/step-9.webp" alt="The status strip after one quest is accepted, twice. On its own, half the bar is gold. With the extra rule, only a tenth of it is" width="880">
 
 **This time, the gold part shrinks to `10%`.** Java doesn't set the width any more. It only gives a value to a variable,
 and this rule doesn't use that variable. Delete the rule, and save again.
@@ -817,16 +820,16 @@ value there, and the heading uses the fallback.
 **You should see:** for part 1, deep yellow borders around both bottom rows, the search box, the status strip and the
 progress bar:
 
-<!-- picture: try-it-1 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/try-it-1.webp" alt="The board with --quest-edge set to goldenrod. Both bottom rows, the search box, the status strip and the bar have deep yellow borders. The panels' borders don't change" width="636">
 
 For part 2, type in the search box to see plum text. Once you've added `color`, *Hide accepted quests* is plum too.
 Here's the row with the search box, first with the first rule, then with `color` added:
 
-<!-- picture: try-it-2 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/try-it-2.webp" alt="The row with the search box, with wolf typed in it, twice. With the first rule, the typed text is plum. With color added, Hide accepted quests is plum too" width="880">
 
 For part 3, *Wolf quests* is bright red:
 
-<!-- picture: try-it-3 -->
+<img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/try-it-3.webp" alt="Wolf quests in bright red" width="880">
 
 **If you don't:** for part 1, check that each of the four `border` lines uses `var(--quest-edge)`. For part 2, check
 the dot in `.options`. For part 3, check the `#`, and the comma before `tomato`.
