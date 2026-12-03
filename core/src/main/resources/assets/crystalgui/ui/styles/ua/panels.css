@@ -674,8 +674,8 @@ runpanel .__run-input__ {
     flex-shrink: 0;
     height: 40px;
     min-height: 0;
-    font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf",
-                 "crystalgui:ui/fonts/IBMPlexSans.ttf";
+    font-family: "crystalgui:JetBrainsMono-Regular.ttf",
+                 "crystalgui:IBMPlexSans.ttf";
     font-size: 20px;
     background-color: var(--field-bg, #131416);
     color: var(--field-fg, #DFE1E5);

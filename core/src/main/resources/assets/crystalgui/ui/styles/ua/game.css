@@ -28,7 +28,7 @@ entityview::part(name) {
     top: 0px;
     align-self: center;
     padding: 0em 0.125em;
-    font-family: "crystalgraphics:fonts/Minecraft.otf";
+    font-family: "crystalgraphics:Minecraft.otf";
     font-size: 8px;
     line-height: 1.125;
     white-space: nowrap;

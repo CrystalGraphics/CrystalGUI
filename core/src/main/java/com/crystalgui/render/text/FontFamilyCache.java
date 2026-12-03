@@ -24,13 +24,14 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 /**
  * Resolves a {@code font-family} stack and a pixel size into a {@link CgFontFamily}, cached.
  *
  * <p>An entry is one of three things, as in a browser:</p>
  * <pre>{@code
- * font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf",   // a resource path: has ':' or '/', or a font extension
+ * font-family: "crystalgui:JetBrainsMono-Regular.ttf",   // a resource path: has ':' or '/', or a font extension
  *              "Cascadia Code",                                    // an installed family, by name
  *              monospace;                                          // a generic family: what this platform means by it
  * }</pre>
@@ -245,7 +246,7 @@ public final class FontFamilyCache {
         }
     }
 
-    /** A path to a font file rather than a family name: {@code crystalgui:ui/fonts/x.ttf}, {@code C:/x.ttf}, {@code x.otf}. */
+    /** A path to a font file rather than a family name: {@code crystalgui:IBMPlexSans.ttf}, {@code C:/x.ttf}, {@code x.otf}. */
     static boolean isResourcePath(String entry) {
         String lower = entry.toLowerCase(Locale.ROOT);
         return entry.indexOf(':') >= 0 || entry.indexOf('/') >= 0 || entry.indexOf('\\') >= 0
@@ -263,8 +264,28 @@ public final class FontFamilyCache {
                 ignored -> Optional.ofNullable(readResource(path, targetPx, weight))).orElse(null);
     }
 
+    /**
+     * The asset a {@code font-family} entry names: {@code mymod:Title.ttf} is {@code assets/mymod/ui/fonts/Title.ttf},
+     * as a theme's id names a file under {@code ui/themes/} and a sheet's under {@code ui/styles/}. Anything else, such
+     * as a path on disk, is itself.
+     *
+     * <pre>{@code
+     * FontFamilyCache.assetPath("crystalgui:IBMPlexSans.ttf");        // "crystalgui:ui/fonts/IBMPlexSans.ttf"
+     * FontFamilyCache.assetPath("mymod:brand/Title.otf");             // "mymod:ui/fonts/brand/Title.otf"
+     * FontFamilyCache.assetPath("C:/Windows/Fonts/arial.ttf");        // unchanged: a drive letter is no namespace
+     * }</pre>
+     */
+    public static String assetPath(String entry) {
+        int colon = entry.indexOf(':');
+        if (colon < 2 || !NAMESPACE.matcher(entry.substring(0, colon)).matches()) return entry;
+        return entry.substring(0, colon) + ":ui/fonts/" + entry.substring(colon + 1);
+    }
+
+    /** A namespace as Minecraft spells one; two characters at least, so a Windows drive letter is not one. */
+    private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]{2,}");
+
     private static CgFont readResource(String path, int targetPx, int weight) {
-        InputStream in = CgIO.openStream(path);
+        InputStream in = CgIO.openStream(assetPath(path));
         if (in == null) {
             CrystalGuiCore.LOGGER.warn("FontFamilyCache: font asset not found: {}", path);
             return null;

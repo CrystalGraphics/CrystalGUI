@@ -364,7 +364,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /** The two specimens, styled identically so an outline can be judged on both grounds. */
     private final List<UIText> textLabSpecimens = new ArrayList<>();
 
-    private String textLabFamily = "crystalgui:ui/fonts/IBMPlexSans.ttf";
+    private String textLabFamily = "crystalgui:IBMPlexSans.ttf";
     /** -Dcrystalgui.gallery.textLabSize=N opens the lab at that size, for an unattended capture. */
     private float textLabSize = Float.parseFloat(System.getProperty("crystalgui.gallery.textLabSize", "128"));
     private FontWeight textLabWeight = FontWeight.NORMAL;
@@ -458,11 +458,11 @@ public class CgUiGalleryScene extends UiDocumentScene {
         family.addOptions("IBM Plex Sans", "JetBrains Mono", "Minecraft", "monospace", "system-ui");
         family.onSelectionChanged.connect(i -> {
             textLabFamily = switch (i) {
-                case 1 -> "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf";
-                case 2 -> "crystalgraphics:fonts/Minecraft.otf";
+                case 1 -> "crystalgui:JetBrainsMono-Regular.ttf";
+                case 2 -> "crystalgraphics:Minecraft.otf";
                 case 3 -> "monospace";
                 case 4 -> "system-ui";
-                default -> "crystalgui:ui/fonts/IBMPlexSans.ttf";
+                default -> "crystalgui:IBMPlexSans.ttf";
             };
             applyTextLab();
         });

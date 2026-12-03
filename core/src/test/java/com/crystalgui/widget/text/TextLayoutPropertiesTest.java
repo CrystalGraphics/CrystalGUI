@@ -150,7 +150,7 @@ public class TextLayoutPropertiesTest extends UiDocumentTestBase {
         UIText text = build(t -> t.generalStyle(g -> g
                 .whiteSpace(WhiteSpace.NOWRAP)
                 .textOverflow(TextOverflow.ELLIPSIS)
-                .fontFamily(java.util.List.of("crystalgraphics:fonts/Minecraft.otf"))));
+                .fontFamily(java.util.List.of("crystalgraphics:Minecraft.otf"))));
 
         assertTrue("Minecraft.otf has no U+2026, so the three-period fallback must be used, was '"
                         + text.displayedText() + "'",

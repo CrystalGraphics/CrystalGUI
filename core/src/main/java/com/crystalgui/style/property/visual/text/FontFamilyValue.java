@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Parses a {@code font-family} value: a comma-separated preference stack whose entries are resource
  * paths, installed family names or generic families, quoted or not —
- * {@code font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf", "Cascadia Code", monospace;}.
+ * {@code font-family: "crystalgui:JetBrainsMono-Regular.ttf", "Cascadia Code", monospace;}.
  * {@code FontFamilyCache} turns the list into a {@code CgFontFamily}; this class only splits and unquotes.
  *
  * <p>Uses {@link CssParsingUtil#splitTopLevelCommas} — the same comma-splitting helper
