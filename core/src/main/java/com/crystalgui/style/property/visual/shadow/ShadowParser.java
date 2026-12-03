@@ -4,9 +4,13 @@ import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.paint.PaintBlend;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Reads and writes CSS shadow values for every {@link ShadowGrammar}.
@@ -33,6 +37,10 @@ final class ShadowParser {
         private final int[] argb;
         private final boolean[] currentColor;
         private final boolean[] inset;
+        private final boolean[] fromFill;
+        private final boolean[] additive;
+        private final String[] material;
+        private final boolean[] colourGiven;
 
         private Parsed(int count) {
             lengths = new float[count][4];
@@ -40,6 +48,10 @@ final class ShadowParser {
             argb = new int[count];
             currentColor = new boolean[count];
             inset = new boolean[count];
+            fromFill = new boolean[count];
+            additive = new boolean[count];
+            material = new String[count];
+            colourGiven = new boolean[count];
         }
 
         boolean isFontRelative() {
@@ -54,9 +66,9 @@ final class ShadowParser {
             for (int i = 0; i < count; i++) {
                 float x = px(i, X, fontSize), y = px(i, Y, fontSize);
                 float blur = px(i, BLUR, fontSize), spread = px(i, SPREAD, fontSize);
-                out[i] = currentColor[i]
-                        ? Shadow.currentColor(x, y, blur, spread, inset[i])
-                        : Shadow.of(x, y, blur, spread, argb[i], inset[i]);
+                StyleColor color = currentColor[i] ? StyleColor.CURRENT : StyleColor.of(argb[i]);
+                out[i] = new Shadow(x, y, blur, spread, color, inset[i], fromFill[i],
+                        additive[i] ? PaintBlend.PLUS_LIGHTER : PaintBlend.NORMAL, material[i]);
             }
             return ShadowList.of(out);
         }
@@ -82,10 +94,38 @@ final class ShadowParser {
 
         Parsed parsed = new Parsed(items.size());
         for (int i = 0; i < items.size(); i++) {
-            List<String> tokens = CssParsingUtil.splitComponents(items.get(i));
+            List<String> tokens = new ArrayList<>(CssParsingUtil.splitComponents(items.get(i)));
+            if (!takeTextPaint(tokens, grammar, parsed, i)) return null;
             if (tokens.isEmpty() || !parseSingle(tokens, grammar, parsed, i)) return null;
+            if (parsed.material[i] != null && parsed.colourGiven[i]) return null;   // a material is the colour
         }
         return parsed;
+    }
+
+    /**
+     * Takes text's own words out of a shadow's tokens, wherever they stand, before Blink's grammar reads the rest:
+     * {@code fill}, {@code plus-lighter} and {@code material(<id>)}, each at most once and only where the grammar is
+     * text's.
+     */
+    private static boolean takeTextPaint(List<String> tokens, ShadowGrammar grammar, Parsed out, int index) {
+        for (int t = tokens.size() - 1; t >= 0; t--) {
+            String token = tokens.get(t), lower = token.toLowerCase(Locale.ROOT);
+            if (lower.equals("fill")) {
+                if (!grammar.textPaint || out.fromFill[index]) return false;
+                out.fromFill[index] = true;
+            } else if (lower.equals("plus-lighter")) {
+                if (!grammar.textPaint || out.additive[index]) return false;
+                out.additive[index] = true;
+            } else if (lower.startsWith("material(") && token.endsWith(")")) {
+                String id = token.substring("material(".length(), token.length() - 1).trim();
+                if (!grammar.textPaint || out.material[index] != null || id.indexOf(':') < 0) return false;
+                out.material[index] = id;
+            } else {
+                continue;
+            }
+            tokens.remove(t);
+        }
+        return true;
     }
 
     /** {@code ParseSingleShadow}, token for token. */
@@ -122,6 +162,7 @@ final class ShadowParser {
         if (!cursor.atEnd()) return false;
 
         out.inset[index] = inset;
+        out.colourGiven[index] = color != null;
         if (color == null || color.current) {
             out.currentColor[index] = true;
         } else {
@@ -205,10 +246,13 @@ final class ShadowParser {
         for (int i = 0; i < list.size(); i++) {
             Shadow s = list.get(i);
             if (i > 0) out.append(", ");
-            out.append(s.color().isCurrentColor() ? "currentcolor" : CgColor.toHex(s.color().literalArgb()));
+            out.append(s.material() != null ? "material(" + s.material() + ")"
+                    : s.color().isCurrentColor() ? "currentcolor" : CgColor.toHex(s.color().literalArgb()));
             out.append(' ').append(px(s.x())).append(' ').append(px(s.y())).append(' ').append(px(s.blur()));
             if (s.spread() != 0f) out.append(' ').append(px(s.spread()));
             if (s.inset()) out.append(" inset");
+            if (s.fromFill()) out.append(" fill");
+            if (s.blend() == PaintBlend.PLUS_LIGHTER) out.append(" plus-lighter");
         }
         return out.toString();
     }

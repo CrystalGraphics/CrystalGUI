@@ -485,7 +485,7 @@ public class StylePropertyRegistry {
             create("fill-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
                     .setInheritable(true).setWriter(PaintBlendList::css);
     /**
-     * CSS {@code paint-order}, the single-keyword forms. Inherited. @see PaintOrder
+     * CSS {@code paint-order}: SVG's keywords, and ours for the shadows and single layers. Inherited. @see PaintOrder
      *
      * <p><b>Initially {@code normal}, as CSS has it.</b> Defaulting to {@code stroke} was tried, to
      * hide the median's junction errors under the fill -- and it DELETES {@code stroke-align: inset},
@@ -494,7 +494,8 @@ public class StylePropertyRegistry {
      * artifact is in the generated field itself, and no paint order hides it honestly.</p>
      */
     public static final StyleProperty<PaintOrder> PAINT_ORDER =
-            create("paint-order", PaintOrder.class, PaintOrder.NORMAL).setInheritable(true);
+            create("paint-order", PaintOrder.class, PaintOrder.NORMAL, PaintOrder.Value::new)
+                    .setInheritable(true).setWriter(PaintOrder::css);
     /** Which side of the outline a stroke's width is spent on. Inherited. @see StrokeAlign */
     public static final StyleProperty<StrokeAlign> STROKE_ALIGN =
             create("stroke-align", StrokeAlign.class, StrokeAlign.OUTSET).setInheritable(true);

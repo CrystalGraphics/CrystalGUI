@@ -1,9 +1,14 @@
 package com.crystalgui.style.property.visual.shadow;
 
 import com.crystalgui.style.property.visual.color.StyleColor;
+import com.crystalgui.style.property.visual.paint.PaintBlend;
+
+import javax.annotation.Nullable;
 
 /**
- * One computed CSS shadow: offsets, blur radius and spread in pixels, a colour, and {@code inset}.
+ * One computed CSS shadow: offsets, blur radius and spread in pixels, a colour, and {@code inset}; on text, also
+ * whether it casts from the glyph alone ({@code fill}), adds light ({@code plus-lighter}), and a material in the
+ * colour's place ({@code material(<id>)}).
  *
  * <pre>{@code
  * Shadow s = Shadow.of(2f, 3f, 4f, 0f, 0xFF000000, false);     // black 2px 3px 4px
@@ -13,8 +18,24 @@ import com.crystalgui.style.property.visual.color.StyleColor;
  *
  * <p>Easy to get wrong: {@code blur} is the CSS blur <b>radius</b>. What a renderer blurs with is
  * {@link #sigma()}, half of it. Only in {@code drop-shadow()} is it the sigma already.</p>
+ *
+ * <pre>{@code
+ * text-shadow: 0 0 24px 3px #FF2AA0C0 plus-lighter;        // a neon haze that adds light
+ * text-shadow: -10px 0 #50A0FF99 fill;                     // cast from the glyph, not from its stroke
+ * text-shadow: 0 0 12px material(mymod:materials/aura);    // painted by a material
+ * }</pre>
+ *
+ * @param fromFill  {@code fill}: cast from the glyph's fill area alone, even where a stroke grows it
+ * @param blend     {@code plus-lighter} adds the shadow to what is under it
+ * @param material  {@code material(<id>)} paints it in place of {@link #color}; null for none
  */
-public record Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset) {
+public record Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset, boolean fromFill,
+                     PaintBlend blend, @Nullable String material) {
+
+    /** A shadow as box-shadow and drop-shadow() write it: from the whole shape, blended normally, in a colour. */
+    public Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset) {
+        this(x, y, blur, spread, color, inset, false, PaintBlend.NORMAL, null);
+    }
 
     /** A shadow in a literal colour, straight ARGB. */
     public static Shadow of(float x, float y, float blur, float spread, int argb, boolean inset) {
@@ -31,7 +52,8 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
      * {@code inset} so the pair can still interpolate. Blink's {@code InterpolableShadow::RawCloneAndZero}.
      */
     public static Shadow neutralLike(Shadow counterpart) {
-        return new Shadow(0f, 0f, 0f, 0f, StyleColor.TRANSPARENT, counterpart.inset());
+        return new Shadow(0f, 0f, 0f, 0f, StyleColor.TRANSPARENT, counterpart.inset(), counterpart.fromFill(),
+                counterpart.blend(), null);
     }
 
     /**
@@ -43,7 +65,10 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
         return blur * 0.5f;
     }
 
-    /** Pairwise linear, colour included; the caller has already checked {@code inset} matches. */
+    /**
+     * Pairwise linear, colour included; the caller has already checked {@code inset} matches. {@code fill}, the blend
+     * and a material can't be mixed, so they swap at halfway.
+     */
     public static Shadow lerp(Shadow from, Shadow to, float t) {
         return new Shadow(
                 lerp(from.x, to.x, t),
@@ -52,7 +77,10 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
                 Math.max(0f, lerp(from.blur, to.blur, t)),
                 lerp(from.spread, to.spread, t),
                 StyleColor.lerp(from.color, to.color, t),
-                from.inset);
+                from.inset,
+                t < 0.5f ? from.fromFill : to.fromFill,
+                t < 0.5f ? from.blend : to.blend,
+                t < 0.5f ? from.material : to.material);
     }
 
     private static float lerp(float from, float to, float t) {

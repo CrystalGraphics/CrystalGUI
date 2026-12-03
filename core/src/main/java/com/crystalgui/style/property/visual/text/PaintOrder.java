@@ -1,30 +1,147 @@
 package com.crystalgui.style.property.visual.text;
 
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.StyleValue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
 /**
- * CSS {@code paint-order}, restricted to the single-keyword forms this engine can express.
+ * CSS {@code paint-order}: which of a text's layers paint first, bottom to top. SVG's {@code fill}, {@code stroke} and
+ * {@code markers}, and, ours, the shadows and one layer by its place in its list.
  *
- * <p>The spec's grammar is {@code normal | [ fill || stroke || markers ]}, and a keyword left out
- * follows in its default position — so {@code paint-order: stroke} already means "stroke, then
- * fill", which is the whole of what anyone writes it for on text. {@code markers} is SVG-only and
- * has no meaning here.</p>
+ * <pre>{@code
+ * .a { paint-order: stroke; }                                     // the stroke under the fill
+ * .b { paint-order: shadow stroke fill(2) inset-shadow fill(1); }  // fill-image's first layer over the inset shadows
+ * }</pre>
  *
- * <p>The multi-keyword forms are not accepted. They are all either a synonym for one of these or a
- * reordering of {@code markers}, and a parser that silently accepted {@code fill stroke markers}
- * while ignoring a third of it would be worse than one that says no.</p>
+ * <ul>
+ *   <li>{@code shadow} is the outer {@code text-shadow}s, {@code inset-shadow} the inset ones. {@code fill(n)} is the
+ *       n-th fill layer from the top ({@code fill-image}'s in order, then {@code fill-color}'s); {@code stroke(n)} the
+ *       n-th layer of the stroke list. {@code fill} and {@code stroke} alone are whatever of theirs is left.</li>
+ *   <li>What isn't named keeps its place: outer shadows at the bottom, inset ones over the fills and strokes, and any
+ *       fill or stroke left after what is written, fills first, as SVG puts an omitted keyword after the ones given.</li>
+ *   <li>{@code normal} and the single keywords {@code fill} and {@code stroke} paint as they always have: an
+ *       {@code outset} stroke still goes under an opaque fill.</li>
+ *   <li>{@code markers} is SVG's and names nothing on text; each step may be written once.</li>
+ * </ul>
  */
-public enum PaintOrder {
-    /** Fill, then stroke. The initial value, and what SVG has always done. */
-    NORMAL,
-    /** Same as {@link #NORMAL}; spelled out because {@code paint-order: fill} is legal CSS. */
-    FILL,
+public final class PaintOrder {
+
+    /** What a step names. */
+    public enum Step { SHADOW, FILL, STROKE, INSET_SHADOW }
+
     /**
-     * Stroke first, so the fill covers its inner half.
+     * One step: a whole group, or one layer of it.
      *
-     * <p>This is the one authors actually reach for. A centred stroke eats into the letterform, and
-     * painting it underneath hides exactly the half that was doing the damage — which is why the web
-     * pairs it with {@code -webkit-text-stroke} almost every time. With
-     * {@code stroke-align: outset} available there is nothing left to hide, so this becomes a real
-     * ordering choice rather than a workaround.</p>
+     * @param layer 0 for what is left of the group, or the layer's place from the top, from 1
      */
-    STROKE
+    public record Item(Step step, int layer) {
+    }
+
+    /** Fill, then stroke. The initial value, and what SVG has always done. */
+    public static final PaintOrder NORMAL = new PaintOrder("normal", List.of());
+    /** Same as {@link #NORMAL}; spelled out because {@code paint-order: fill} is legal CSS. */
+    public static final PaintOrder FILL = new PaintOrder("fill", List.of(new Item(Step.FILL, 0)));
+    /**
+     * Stroke first, so the fill covers its inner half: what the web pairs with {@code -webkit-text-stroke}. With
+     * {@code stroke-align: outset} there is nothing to hide, so it is an ordering choice rather than a workaround.
+     */
+    public static final PaintOrder STROKE = new PaintOrder("stroke", List.of(new Item(Step.STROKE, 0)));
+
+    private final String css;
+    private final List<Item> items;
+
+    private PaintOrder(String css, List<Item> items) {
+        this.css = css;
+        this.items = List.copyOf(items);
+    }
+
+    /** The steps as written, bottom first; empty for {@code normal}. */
+    public List<Item> items() {
+        return items;
+    }
+
+    /** Whether it is {@code normal} or a single {@code fill} or {@code stroke}: today's order, outset under an opaque fill. */
+    public boolean classic() {
+        return this == NORMAL || this == FILL || this == STROKE;
+    }
+
+    public String css() {
+        return css;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return o instanceof PaintOrder p && items.equals(p.items) && css.equals(p.css);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(css, items);
+    }
+
+    @Override
+    public String toString() {
+        return css;
+    }
+
+    /** {@code css} as an order, or null when it isn't one. */
+    public static PaintOrder parse(String css) {
+        String value = css.trim().toLowerCase(Locale.ROOT);
+        if (value.equals("normal")) return NORMAL;
+        List<Item> items = new ArrayList<>();
+        for (String token : CssParsingUtil.splitTopLevelSpaces(value)) {
+            Item item = item(token);
+            if (item == null) {
+                if (token.equals("markers")) continue;
+                return null;
+            }
+            if (items.contains(item)) return null;
+            items.add(item);
+        }
+        if (items.isEmpty()) return NORMAL;
+        if (items.equals(FILL.items)) return FILL;
+        if (items.equals(STROKE.items)) return STROKE;
+        return new PaintOrder(String.join(" ", CssParsingUtil.splitTopLevelSpaces(value)), items);
+    }
+
+    private static Item item(String token) {
+        switch (token) {
+            case "shadow": return new Item(Step.SHADOW, 0);
+            case "inset-shadow": return new Item(Step.INSET_SHADOW, 0);
+            case "fill": return new Item(Step.FILL, 0);
+            case "stroke": return new Item(Step.STROKE, 0);
+            default: break;
+        }
+        for (Step step : new Step[]{Step.FILL, Step.STROKE}) {
+            String open = step.name().toLowerCase(Locale.ROOT) + "(";
+            if (token.startsWith(open) && token.endsWith(")")) {
+                try {
+                    int n = Integer.parseInt(token.substring(open.length(), token.length() - 1).trim());
+                    return n >= 1 ? new Item(step, n) : null;
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Parses {@code paint-order}; anything else is refused, so the declaration is skipped. */
+    public static final class Value extends StyleValue<PaintOrder> {
+
+        public Value(String raw) {
+            super(raw);
+        }
+
+        @Override
+        protected PaintOrder doCompute(String raw) {
+            PaintOrder order = parse(raw);
+            if (order == null) throw new IllegalArgumentException("not a paint-order: " + raw);
+            return order;
+        }
+    }
 }

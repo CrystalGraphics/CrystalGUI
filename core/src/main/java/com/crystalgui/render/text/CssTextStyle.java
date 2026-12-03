@@ -164,7 +164,7 @@ public final class CssTextStyle {
         // Objects.equals tests identity first: a computed value that held is the same instance, so nothing allocates
         if (px != builtPx || fontSize != builtFontSize || color != builtColor || currentColor != builtCurrentColor
                 || webkitPx != builtWebkitPx || webkitColor != builtWebkitColor
-                || general.strokeAlign() != builtAlign || general.paintOrder() != builtOrder
+                || general.strokeAlign() != builtAlign || !Objects.equals(general.paintOrder(), builtOrder)
                 || !Objects.equals(shadows, builtShadows) || !sameHighlights(highlights, color)
                 || !Objects.equals(fillImage, builtFillImage) || fillBreak != builtFillBreak
                 || fillOpacity != builtFillOpacity || !Objects.equals(fillBlend, builtFillBlend)
@@ -193,9 +193,9 @@ public final class CssTextStyle {
     }
 
     /**
-     * Bottom to top: the highlights' outer shadows (the last highlight lowest), the element's outer shadows, the fill
-     * and outline in paint order, then every inset shadow. CSS paints a list's first shadow on top, so each list goes
-     * in reversed.
+     * Bottom to top, as {@code paint-order} names it; by default the highlights' outer shadows (the last highlight
+     * lowest), the element's outer shadows, the fill and outline, then every inset shadow. CSS paints a list's first
+     * shadow on top, so each list goes in reversed.
      */
     private void build(int px, int color, StrokeAlign align, PaintOrder order, ShadowList shadows,
                        List<HighlightStyle> highlights) {
@@ -211,48 +211,39 @@ public final class CssTextStyle {
             builtHighlightColors[h] = highlights.get(h).color(color);
         }
 
-        List<CgTextLayer.Builder> strokes = strokes(align);
+        List<Part> strokes = strokes(align);
         boolean stroked = !strokes.isEmpty();
-        CgTextStyle.Builder b = CgTextStyle.builder(null).size(px * 72f / 96f);
-        List<Integer> scopes = new ArrayList<>();
+        List<Part> outer = new ArrayList<>(), inner = new ArrayList<>();
         for (int h = highlights.size() - 1; h >= 0; h--) {
-            addShadows(b, scopes, "highlight" + h + ".", builtHighlightShadows.get(h), builtHighlightColors[h], false, stroked, h);
+            addShadows(outer, "highlight" + h + ".", builtHighlightShadows.get(h), builtHighlightColors[h], false, stroked, h);
         }
-        addShadows(b, scopes, "shadow", shadows, color, false, stroked, -1);
+        addShadows(outer, "shadow", shadows, color, false, stroked, -1);
+        addShadows(inner, "inset", shadows, color, true, stroked, -1);
+        for (int h = highlights.size() - 1; h >= 0; h--) {
+            addShadows(inner, "highlight" + h + ".inset", builtHighlightShadows.get(h), builtHighlightColors[h], true,
+                    stroked, h);
+        }
+        List<Part> fills = fills(color);
 
-        List<CgTextLayer.Builder> fills = fills(color);
-        if (!stroked) {
-            for (CgTextLayer.Builder fill : fills) {
-                b.layer(fill);
-                scopes.add(-1);
-            }
-        } else {
+        List<Part> stack = new ArrayList<>(outer);
+        if (order.classic()) {
             // `paint-order: stroke` puts the stroke under the fill; `normal` and `fill` paint it over. An outset stroke
             // goes under an opaque fill too: it never covers its own letter, so over the fill it could only cover a
             // neighbour's. Under the fill it is the grown glyph, so a fill that can be seen through keeps the ring over.
             boolean under = order == PaintOrder.STROKE || (align == StrokeAlign.OUTSET && (color >>> 24) == 0xFF);
-            if (under) {
-                for (CgTextLayer.Builder outline : strokes) {
-                    b.layer(outline);
-                    scopes.add(-1);
-                }
-            }
-            for (CgTextLayer.Builder fill : fills) {
-                b.layer(fill);
-                scopes.add(-1);
-            }
-            if (!under) {
-                for (CgTextLayer.Builder outline : strokes) {
-                    b.layer(outline);
-                    scopes.add(-1);
-                }
-            }
+            if (under) stack.addAll(strokes);
+            stack.addAll(fills);
+            if (!under) stack.addAll(strokes);
+            stack.addAll(inner);
+        } else {
+            stack = ordered(order, outer, fills, strokes, inner);
         }
 
-        addShadows(b, scopes, "inset", shadows, color, true, stroked, -1);
-        for (int h = highlights.size() - 1; h >= 0; h--) {
-            addShadows(b, scopes, "highlight" + h + ".inset", builtHighlightShadows.get(h), builtHighlightColors[h], true,
-                    stroked, h);
+        CgTextStyle.Builder b = CgTextStyle.builder(null).size(px * 72f / 96f);
+        List<Integer> scopes = new ArrayList<>();
+        for (Part part : stack) {
+            b.layer(part.layer());
+            scopes.add(part.scope());
         }
 
         if (scopes.isEmpty()) {
@@ -266,18 +257,66 @@ public final class CssTextStyle {
     }
 
     /**
+     * One layer on its way into the style: which highlight it belongs to (-1 for the element's own), and its place in
+     * its list from the top, from 1, for {@code fill(n)} and {@code stroke(n)}; 0 for one {@code paint-order} can only
+     * reach as part of its group.
+     */
+    private record Part(CgTextLayer.Builder layer, int scope, int n) {
+    }
+
+    /**
+     * A {@code paint-order} that names a shadow or a layer: each step in turn, bottom first. Outer shadows that aren't
+     * named stay at the bottom, inset ones at the top, and any fill or stroke not named goes after what is written,
+     * fills first, as SVG puts an omitted keyword after the ones given.
+     */
+    private static List<Part> ordered(PaintOrder order, List<Part> outer, List<Part> fills, List<Part> strokes,
+                                      List<Part> inner) {
+        List<Part> out = new ArrayList<>();
+        boolean outerNamed = false, innerNamed = false;
+        for (PaintOrder.Item item : order.items()) {
+            if (item.step() == PaintOrder.Step.SHADOW) outerNamed = true;
+            if (item.step() == PaintOrder.Step.INSET_SHADOW) innerNamed = true;
+        }
+        if (!outerNamed) out.addAll(outer);
+        List<Part> fillsLeft = new ArrayList<>(fills), strokesLeft = new ArrayList<>(strokes);
+        for (PaintOrder.Item item : order.items()) {
+            switch (item.step()) {
+                case SHADOW -> out.addAll(outer);
+                case INSET_SHADOW -> out.addAll(inner);
+                case FILL -> take(out, fillsLeft, item.layer());
+                case STROKE -> take(out, strokesLeft, item.layer());
+            }
+        }
+        out.addAll(fillsLeft);
+        out.addAll(strokesLeft);
+        if (!innerNamed) out.addAll(inner);
+        return out;
+    }
+
+    /** Moves layer {@code n} of {@code left} to {@code out}, or all that is left for 0, keeping their order. */
+    private static void take(List<Part> out, List<Part> left, int n) {
+        for (int i = 0; i < left.size(); ) {
+            if (n == 0 || left.get(i).n() == n) {
+                out.add(left.remove(i));
+            } else {
+                i++;
+            }
+        }
+    }
+
+    /**
      * The stroke layers, bottom to top: the spec's list (the first on top), then {@code -webkit-text-stroke}'s one
      * stroke over them. Each list layer's colour, then its image over it at the same width; colours and images line up
      * from the end, as background layers do, and the widths and blends repeat.
      */
-    private List<CgTextLayer.Builder> strokes(StrokeAlign align) {
+    private List<Part> strokes(StrokeAlign align) {
         CgTextLayer.Align edge = align == StrokeAlign.CENTER ? CgTextLayer.Align.CENTRE
                 : align == StrokeAlign.INSET ? CgTextLayer.Align.INSIDE : CgTextLayer.Align.OUTSIDE;
         CgTextLayer.Join join = builtJoin == StrokeLinejoin.ROUND ? CgTextLayer.Join.ROUND : CgTextLayer.Join.MITRE;
         List<StyleColor> colors = builtStrokeColors.colors();
         List<CgUiImage> images = builtStrokeImage instanceof CgUiImage.Layers l ? l.layers() : List.of(builtStrokeImage);
         int n = Math.max(colors.size(), images.size());
-        List<CgTextLayer.Builder> out = new ArrayList<>();
+        List<Part> out = new ArrayList<>();
         for (int i = n - 1; i >= 0; i--) {
             float width = builtStrokeWidths.at(i).resolve(builtFontSize);
             if (width <= 0f) continue;
@@ -286,35 +325,39 @@ public final class CssTextStyle {
             int c = i - (n - colors.size()), m = i - (n - images.size());
             int argb = c >= 0 ? colors.get(c).resolve(builtCurrentColor) : 0;
             if ((argb >>> 24) != 0) {
-                out.add(CgTextLayer.outline("stroke" + (i + 1)).width(width).paint(argb).join(join).align(edge)
-                        .opacity(builtStrokeOpacity).blend(blend));
+                out.add(new Part(CgTextLayer.outline("stroke" + (i + 1)).width(width).paint(argb).join(join).align(edge)
+                        .opacity(builtStrokeOpacity).blend(blend), -1, i + 1));
             }
             CgTextPaint paint = m >= 0 ? paint(images.get(m), builtStrokeBreak) : null;
             if (paint != null) {
-                out.add(CgTextLayer.outline("stroke" + (i + 1) + "image").width(width).paint(paint).join(join).align(edge)
-                        .opacity(builtStrokeOpacity).blend(blend));
+                out.add(new Part(CgTextLayer.outline("stroke" + (i + 1) + "image").width(width).paint(paint).join(join)
+                        .align(edge).opacity(builtStrokeOpacity).blend(blend), -1, i + 1));
             }
         }
         if (builtWebkitPx > 0f) {
-            out.add(CgTextLayer.outline("stroke").width(builtWebkitPx).paint(builtWebkitColor).join(join).align(edge));
+            out.add(new Part(CgTextLayer.outline("stroke").width(builtWebkitPx).paint(builtWebkitColor).join(join)
+                    .align(edge), -1, 0));
         }
         return out;
     }
 
     /**
      * The fill layers, bottom to top: {@code fill-color} unless transparent, then each {@code fill-image} layer, the
-     * first on top, each at {@code fill-opacity} and blended as {@code fill-blend-mode} says.
+     * first on top, each at {@code fill-opacity} and blended as {@code fill-blend-mode} says. {@code fill(n)} counts
+     * the images from the top, then the colour.
      */
-    private List<CgTextLayer.Builder> fills(int color) {
-        List<CgTextLayer.Builder> out = new ArrayList<>();
-        if ((color >>> 24) != 0) out.add(CgTextLayer.fill("fill").paint(color).opacity(builtFillOpacity));
+    private List<Part> fills(int color) {
+        List<Part> out = new ArrayList<>();
         List<CgUiImage> images = PaintImageProperty.layers(builtFillImage);
+        if ((color >>> 24) != 0) {
+            out.add(new Part(CgTextLayer.fill("fill").paint(color).opacity(builtFillOpacity), -1, images.size() + 1));
+        }
         for (int i = images.size() - 1; i >= 0; i--) {
             CgTextPaint paint = paint(images.get(i), builtFillBreak);
             if (paint == null) continue;
-            out.add(CgTextLayer.fill("fill" + (i + 1)).paint(paint).opacity(builtFillOpacity)
+            out.add(new Part(CgTextLayer.fill("fill" + (i + 1)).paint(paint).opacity(builtFillOpacity)
                     .blend(builtFillBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE
-                            : CgTextLayer.Blend.ALPHA));
+                            : CgTextLayer.Blend.ALPHA), -1, i + 1));
         }
         return out;
     }
@@ -337,14 +380,17 @@ public final class CssTextStyle {
         };
     }
 
-    private static void addShadows(CgTextStyle.Builder b, List<Integer> scopes, String prefix, ShadowList shadows,
-                                   int currentColor, boolean inset, boolean stroked, int scope) {
+    private static void addShadows(List<Part> out, String prefix, ShadowList shadows, int currentColor, boolean inset,
+                                   boolean stroked, int scope) {
         for (int i = shadows.size() - 1; i >= 0; i--) {
             Shadow s = shadows.get(i);
             if (s.inset() != inset) continue;
-            b.layer(CgTextLayer.shadow(prefix + i).offset(s.x(), s.y()).blur(s.sigma()).spread(s.spread())
-                    .inset(inset).outlined(stroked).paint(s.color().resolve(currentColor)));
-            scopes.add(scope);
+            // `fill` casts from the glyph alone; without it a shadow includes the stroke, as browsers draw it
+            CgTextLayer.Builder layer = CgTextLayer.shadow(prefix + i).offset(s.x(), s.y()).blur(s.sigma())
+                    .spread(s.spread()).inset(inset).outlined(stroked && !s.fromFill())
+                    .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE : CgTextLayer.Blend.ALPHA);
+            out.add(new Part(s.material() != null ? layer.paint(CgTextPaint.material(s.material()))
+                    : layer.paint(s.color().resolve(currentColor)), scope, 0));
         }
     }
 

@@ -40,19 +40,6 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
     private static final Map<String, String> PENDING = new LinkedHashMap<>();
 
     static {
-        PENDING.put("neon", "FS4: plus-lighter in text-shadow");
-        PENDING.put("hollow", "FS4: plus-lighter, fill");
-        PENDING.put("galaxy", "FS4: plus-lighter, fill");
-        PENDING.put("inferno", "FS4: plus-lighter, fill");
-        PENDING.put("rainbow", "FS4: fill");
-        PENDING.put("electric", "FS4: plus-lighter, fill");
-        PENDING.put("plasma", "FS4: fill");
-        PENDING.put("hologram", "FS4: plus-lighter");
-        PENDING.put("level-up", "FS4: plus-lighter, fill");
-        PENDING.put("speed", "FS4: fill");
-        PENDING.put("glitch", "FS4: plus-lighter");
-        PENDING.put("extrude", "FS4: fill");
-        PENDING.put("critical", "FS4: paint-order, fill");
     }
 
     private static final String MAT = "crystalgraphics:materials/demo_text_";
