@@ -359,7 +359,7 @@ public class StylePropertyRegistry {
      *
      * <p><b>This one actually inherits</b>, which {@code font-size} beside it does not — and the
      * difference is worth stating because it looks like an inconsistency. Inheritance applies only where
-     * there is no candidate at any origin, and {@code ua/core.css} opens with {@code * { font-size: 10 }},
+     * there is no candidate at any origin, and {@code ua/core.css} opens with {@code * { font-size: 20px }},
      * which puts a candidate on every element in the tree. Nothing writes a universal {@code font-weight},
      * so a rule on a wrapper does reach the label inside it.</p>
      *
@@ -456,8 +456,8 @@ public class StylePropertyRegistry {
      * <p>The longhand rather than the {@code text-decoration} shorthand — see
      * {@link TextDecorationLine} for why the other three components are deliberately not offered.</p>
      *
-     * <p>Consumed today only through {@code ::highlight()}, which is the CSS Custom Highlight API's
-     * whole point: decorating a range without putting an element around it.</p>
+     * <p>Drawn by {@code UIText}, on its own text and through {@code ::highlight()} on a range of it.
+     * Text fields and the code editor don't draw it.</p>
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static final StyleProperty<Set<TextDecorationLine>> TEXT_DECORATION_LINE =
