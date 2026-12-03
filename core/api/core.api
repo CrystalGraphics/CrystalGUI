@@ -6029,6 +6029,7 @@ com/crystalgui/desktop/app/AppDocument
   implements com/crystalgui/application/ApplicationDocument
   method public <init> (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/desktop/app/AppDocument$Backend;)V
   method public answers ()Z
+  method public applyPopupArea ()V
   method public ask (Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public callShell (Lcom/crystalgui/ui/dom/UIDocument;Ljava/util/function/Supplier;)Ljava/lang/Object;
   method public close ()V
@@ -6207,6 +6208,7 @@ com/crystalgui/desktop/app/PopupLayer
   method public occupied ()[F
   method public onChanged (Ljava/lang/Runnable;)V
   method public picture ()Lcom/crystalgui/render/Surface;
+  method public picturesInk ()Z
   method public rectangles ()[[F
   method public shownAsPicture ()Z
   method public surface (Lcom/crystalgui/render/Surface;)V
@@ -9196,14 +9198,18 @@ com/crystalgui/render/Surface
   method public pictureDeviceHeight ()F
   method public pictureDeviceWidth ()F
   method public pictureHeight ()F
+  method public pictureLeft ()F
+  method public pictureTop ()F
   method public pictureWidth ()F
   method public pictured (FFFFFF)V
+  method public picturedFrom (FF)V
   method public thumbnailStale ()Z
   method public walk (Lcom/crystalgui/render/CgUiPaintContext;Ljava/lang/Object;JJJFFFF)Lcom/crystalgraphics/api/canvas/CgKeptLayer$Walk;
   method public walkAgain ()V
 com/crystalgui/render/Surface$Owner
   access public,abstract,interface
   extends java/lang/Object
+  method public picturesInk ()Z
   method public reserveHeight ()I
   method public reserveWidth ()I
   method public seeThrough ()Z
@@ -15018,6 +15024,7 @@ com/crystalgui/ui/dom/UIDocument
   method public overlayHost (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
   method public own (Lcom/crystalgui/ui/dom/UIDocument$Owner;)Lcom/crystalgui/ui/dom/UIDocument$Ownership;
   method public paint (Lcom/crystalgui/render/CgUiPaintContext;)V
+  method public popupBounds ()Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;
   method public post (Ljava/lang/Runnable;)V
   method public promote (Lcom/crystalgui/ui/dom/UIElement;)V
   method public promote (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)V
@@ -15027,6 +15034,7 @@ com/crystalgui/ui/dom/UIDocument
   method public require (Ljava/lang/String;)V
   method public scopeProviders ()Ljava/util/List;
   method public sessionState ()Lcom/crystalgui/ui/dom/SessionState;
+  method public setPopupBounds (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;)V
   method public setSessionState (Lcom/crystalgui/ui/dom/SessionState;)V
   method public setWorkArea (Lcom/crystalgui/ui/dom/UIElement;)V
   method public styles ()Lcom/crystalgui/style/StyleEngine;
@@ -19017,6 +19025,7 @@ com/crystalgui/widget/overlay/Menu
   method public itemsContainer ()Lcom/crystalgui/ui/dom/UIElement;
   method public removeItem (Lcom/crystalgui/widget/overlay/MenuItem;)Z
   method public removeLastSeparator ()Z
+  method public reposition ()V
   method public setSubmenuDelay (F)V
   method public typingGoesTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
 com/crystalgui/widget/overlay/MenuBuilder

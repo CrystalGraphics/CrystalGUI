@@ -74,6 +74,15 @@ public final class Surface {
         }
 
         /**
+         * Whether its picture is everything it painted, what lies outside its border box included, rather than the
+         * border box alone: an application's popups, which may reach past the application's window.
+         * {@link Surface#pictureLeft} then says where the picture starts.
+         */
+        default boolean picturesInk() {
+            return false;
+        }
+
+        /**
          * The largest width in device pixels its surface will need, or 0 for no promise. A new surface is made this
          * wide at once, so growing toward it never remakes the texture mid-animation.
          */
@@ -175,6 +184,25 @@ public final class Surface {
     /** Whether it holds a picture to draw: drawn at least once, and not freed. */
     public boolean hasPicture() {
         return layer.hasPicture() && pictureX1 > pictureX0 && pictureY1 > pictureY0;
+    }
+
+    /** Where the picture's corner is from the box's, in device pixels: 0 unless {@link Owner#picturesInk}. */
+    private float pictureLeft, pictureTop;
+
+    /** Set with each walk that draws, beside {@link #pictured}. */
+    public void picturedFrom(float left, float top) {
+        pictureLeft = left;
+        pictureTop = top;
+    }
+
+    /** @see #pictureLeft */
+    public float pictureLeft() {
+        return pictureLeft;
+    }
+
+    /** @see #pictureLeft */
+    public float pictureTop() {
+        return pictureTop;
     }
 
     /** The box's width when its picture was drawn, in its own units: what a thumbnail fits to. */

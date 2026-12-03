@@ -1,5 +1,7 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.application.ApplicationKind;
 
 import static org.junit.Assert.assertEquals;
@@ -123,5 +125,45 @@ public class PopupLayerTest {
         AppWindows.open(desktop, KIND, document, WindowSpec.titled("Two"));
         long portals = desktop.document().promotedNodes().stream().filter(n -> n instanceof PopupPortal).count();
         assertEquals(1L, portals);
+    }
+
+    @Test
+    public void aPopoverGoesPastTheWindowAsFarAsThePopupBounds() {
+        applicationDocument.styles().addStylesheet(StyleSheet.DEFAULT);   // a popover's own size
+        applicationDocument.setPopupBounds(new AnchoredPlacement.Rect(-100f, -50f, 1100f, 700f));
+        Popover popover = new Popover();
+        popover.append(new UIText("A menu with a reasonably long row of text in it"));
+        applicationDocument.append(popover);
+        popover.showAt(390f, 290f, null);
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 400, 300);
+        Box box = popover.box();
+        assertEquals("opens at the point, past the window's corner", 390f, box.worldX(), 1f);
+        assertEquals(290f, box.worldY(), 1f);
+        float wide = box.width();
+        assertTrue("it spills: " + wide, wide > 20f && box.worldX() + wide > 400f);
+        popover.showAt(10f, 10f, null);
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 400, 300);
+        assertEquals("not squeezed by the window's edge", popover.box().width(), wide, 0.5f);
+        popover.showAt(390f, 290f, null);
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 400, 300);
+        Box hit = applicationDocument.box().hitTest(popover.box().worldX() + wide - 2f, popover.box().worldY() + 2f);
+        assertNotNull("a press past the window lands on it", hit);
+        UIElement at = (UIElement) hit.node();
+        while (at != null && at != popover) at = at.parentElement();
+        assertSame(popover, at);
+        layer.committed();
+        assertTrue("and the layer says so", layer.occupied()[2] > 400f);
+    }
+
+    @Test
+    public void theShellsAreaBecomesThePopupBoundsInTheApplicationsUnits() {
+        applicationDocument.styles().setZoom(1f, 2f);
+        document.popupArea(-200f, -100f, 1600f, 900f);
+        document.applyPopupArea();
+        AnchoredPlacement.Rect bounds = applicationDocument.popupBounds();
+        assertEquals(-100f, bounds.x(), 0.01f);
+        assertEquals(-50f, bounds.y(), 0.01f);
+        assertEquals(800f, bounds.width(), 0.01f);
+        assertEquals(450f, bounds.height(), 0.01f);
     }
 }

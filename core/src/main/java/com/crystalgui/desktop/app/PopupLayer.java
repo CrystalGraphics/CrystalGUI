@@ -21,8 +21,9 @@ import com.crystalgui.ui.dom.UIElement;
  * }</pre>
  *
  * <p>A popup is laid out against the application's document, which is as large as the window it last took input in
- * ({@code AppDocument.windowWidth}), so it centres and flips within that window; the shell's {@link PopupPortal} shows
- * it where it was laid out. Nothing is surfaced while nothing is shown.</p>
+ * ({@code AppDocument.windowWidth}), so what centres does so in that window, while an anchored popup flips and clamps
+ * within the document's {@link UIDocument#popupBounds()} and may reach past it. The picture holds all of it, and the
+ * shell's {@link PopupPortal} shows it where it was laid out. Nothing is surfaced while nothing is shown.</p>
  */
 public final class PopupLayer extends UIElement implements Surface.Owner {
 
@@ -140,6 +141,12 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
     @Override
     public boolean keepsSurface() {
         return false;
+    }
+
+    /** A popup may reach past the application's window: its picture is wherever the popups are. */
+    @Override
+    public boolean picturesInk() {
+        return true;
     }
 
     /** The shell shows nothing but this picture. */

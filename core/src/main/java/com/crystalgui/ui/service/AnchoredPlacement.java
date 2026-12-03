@@ -161,18 +161,36 @@ public final class AnchoredPlacement {
         float scale = self.zoom() / root.zoom();
         float selfW = self.width() * scale, selfH = self.height() * scale;
 
+        // WITHIN THE POPUP BOUNDS, the document's own box unless its host shows popups past it
+        Rect bounds = document.popupBounds();
+        float x0 = 0f, y0 = 0f, availableW = root.width(), availableH = root.height();
+        if (bounds != null) {
+            x0 = bounds.x();
+            y0 = bounds.y();
+            availableW = bounds.width();
+            availableH = bounds.height();
+        }
+        Rect within = x0 == 0f && y0 == 0f ? anchor
+                : new Rect(anchor.x() - x0, anchor.y() - y0, anchor.width(), anchor.height());
+
         Vector2f resolved;
         float room = -1f;
         if (fit) {
-            float[] fitted = resolveFitting(anchor, selfW, selfH, root.width(), root.height(), preferred, gap, cross);
+            float[] fitted = resolveFitting(within, selfW, selfH, availableW, availableH, preferred, gap, cross);
             resolved = new Vector2f(fitted[0], fitted[1]);
             room = fitted[2];
         } else {
-            resolved = resolve(anchor, selfW, selfH, root.width(), root.height(), preferred, gap, cross);
+            resolved = resolve(within, selfW, selfH, availableW, availableH, preferred, gap, cross);
         }
 
-        final float left = resolved.x() / scale;
-        final float top = resolved.y() / scale;
+        if (bounds != null) {
+            // AN AUTO WIDTH SHRINKS TO WHAT IS LEFT OF THE DOCUMENT past `left`, which past its edge is nothing: this
+            // gives that room back, and moves nothing, `right` being auto
+            final float give = -availableW / scale;
+            StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.marginRight(give));
+        }
+        final float left = (resolved.x() + x0) / scale;
+        final float top = (resolved.y() + y0) / scale;
         if (room >= 0f) {
             final float max = room / scale;
             if (preferred.isVertical()) StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxHeight(max));

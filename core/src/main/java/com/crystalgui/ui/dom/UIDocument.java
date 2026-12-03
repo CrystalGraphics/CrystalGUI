@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.async.Published;
 import com.crystalgui.core.async.JobScheduler;
@@ -467,6 +468,34 @@ public final class UIDocument extends UIElement {
     }
 
     // ── The top layer ────────────────────────────────────────────────────────
+
+    /** Where anchored popups may go, when that is more than the document. @see #setPopupBounds */
+    @Nullable
+    private AnchoredPlacement.Rect popupBounds;
+
+    /**
+     * Lets anchored popups (menus, tooltips, lists, pickers) go past the document's own box: they flip, clamp and fit
+     * against {@code bounds}, in the document's CSS pixels from its top-left, which may start left of or above it. Null,
+     * the default, is the document itself. For a host that shows the top layer over more than the document is, such as a
+     * desktop showing an application's popups past its window. Document thread.
+     *
+     * <pre>{@code
+     * // the window at (200, 100) of a 1920 x 1040 work area
+     * document.setPopupBounds(new AnchoredPlacement.Rect(-200, -100, 1920, 1040));
+     * }</pre>
+     *
+     * <p>The host must draw and hit-test what lands outside. Dialogs and whatever else centres in the document keep to
+     * it.</p>
+     */
+    public void setPopupBounds(@Nullable AnchoredPlacement.Rect bounds) {
+        popupBounds = bounds;
+    }
+
+    /** @see #setPopupBounds */
+    @Nullable
+    public AnchoredPlacement.Rect popupBounds() {
+        return popupBounds;
+    }
 
     /** @see #topLayer() */
     public static final Name TOP_LAYER = Name.of("top-layer");
