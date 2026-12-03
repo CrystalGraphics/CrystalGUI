@@ -797,7 +797,7 @@ public final class UIText extends UIElement implements Measurable {
             int glyph = 0;
             for (List<CgShapedRun> line : layout.lines()) {
                 for (CgShapedRun run : line) {
-                    int count = run.glyphIds() == null ? 0 : run.glyphIds().length;
+                    int count = run.bakedGlyphCount();
                     int at = run.sourceStart();
                     HighlightStyle style = at >= 0 && at < perChar.length ? perChar[at] : null;
                     if (style != null && !style.textShadow().isEmpty()) {

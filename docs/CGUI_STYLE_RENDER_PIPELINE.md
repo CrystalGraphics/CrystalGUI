@@ -575,8 +575,10 @@ draws; the rest supply what it lacks.
 - **`src`** takes `url(...)` with an optional `format()`/`tech()`, and `local(...)`, an installed family. A format
   FreeType cannot read skips its source; a descriptor this engine does not read (`unicode-range`) warns and is ignored.
 - `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
-  CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. The
-  default `font-family` is `"IBM Plex Sans", "crystalgui:IBMPlexSans.ttf"`: the path draws text measured before the
+  CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. It also declares
+  **Twemoji**, Mozilla's COLR font of Twitter's art, which the default `font-family` puts after IBM Plex Sans, so every
+  emoji draws in Twemoji's own colours on every computer. The
+  default `font-family` is `"IBM Plex Sans", "Twemoji", "crystalgui:IBMPlexSans.ttf"`: the path draws text measured before the
   user-agent sheet is parsed.
 
 ## 8d. Text outlines — `text-stroke` and friends
