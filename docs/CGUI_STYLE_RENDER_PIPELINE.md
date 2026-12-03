@@ -648,11 +648,31 @@ narrow band. The shader keeps a texel of headroom and is told the field's real r
 
 ### An outset stroke is under an opaque fill
 
-**An `outset` stroke is drawn under an opaque fill, whatever `paint-order` says** (`CssTextStyle`): CrystalGraphics
+**An `outset` stroke is drawn under an opaque fill, whatever a one-word `paint-order` says** (`CssTextStyle`): CrystalGraphics
 draws it as the grown glyph and the fill covers its inside, so there is no seam at the letter's edge. Over the fill it
 would be a ring, and a wide one would cover the next letter's fill wherever two letters come close (`v` into `l`).
 **A fill that can be seen through keeps the ring over it**: under, the grown glyph would show through, and hollow text
-(`fill-color: transparent`) would come out solid. `paint-order` therefore only matters for `center` and `inset`.
+(`fill-color: transparent`) would come out solid. A one-word `paint-order` therefore only matters for `center` and
+`inset`; a longer one is followed exactly.
+
+### `paint-order` names layers, and shadows take three more words
+
+**`paint-order` takes SVG's keywords, and ours for the rest of text's layers**, bottom first:
+
+```css
+paint-order: shadow stroke fill(2) inset-shadow fill(1);  /* Critical!: fill-image's first layer over the inset glow */
+text-shadow: 0 0 24px 3px #FF2AA0C0 plus-lighter;         /* adds light, as a neon haze does */
+text-shadow: -10px 0 #50A0FF99 fill;                      /* cast from the glyph alone, not from its stroke */
+text-shadow: 0 0 12px material(mymod:materials/aura);     /* a material paints it, in place of the colour */
+```
+
+- `shadow` is the outer shadows, `inset-shadow` the inset ones. `fill(n)` is the n-th fill layer from the top,
+  `fill-image`'s in order and then `fill-color`'s; `stroke(n)` the n-th of the stroke list. `fill` and `stroke` alone
+  are whatever of theirs is left.
+- **What isn't named keeps its place**: outer shadows at the bottom, inset ones at the top, and any fill or stroke not
+  named goes after what is written, fills first.
+- A shadow's words stand anywhere in it, each once; `box-shadow` and `drop-shadow()` take none of them. A transition
+  between shadows swaps them at halfway.
 
 ### Fills: a colour, then images and materials
 

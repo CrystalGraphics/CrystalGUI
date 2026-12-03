@@ -11564,9 +11564,13 @@ com/crystalgui/style/property/visual/shadow/Shadow
   access public,final,record
   extends java/lang/Record
   method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;Z)V
+  method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Ljava/lang/String;)V
+  method public blend ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public blur ()F
   method public color ()Lcom/crystalgui/style/property/visual/color/StyleColor;
+  method public fromFill ()Z
   method public inset ()Z
+  method public material ()Ljava/lang/String;
   method public sigma ()F
   method public spread ()F
   method public x ()F
@@ -11585,6 +11589,7 @@ com/crystalgui/style/property/visual/shadow/ShadowGrammar
   field public,final insetAndSpread Z
   field public,final list Z
   field public,final spreadNonNegative Z
+  field public,final textPaint Z
   field public,static,final BOX Lcom/crystalgui/style/property/visual/shadow/ShadowGrammar;
   field public,static,final DROP_SHADOW Lcom/crystalgui/style/property/visual/shadow/ShadowGrammar;
   field public,static,final TEXT_LEVEL_3 Lcom/crystalgui/style/property/visual/shadow/ShadowGrammar;
@@ -11720,13 +11725,40 @@ com/crystalgui/style/property/visual/text/LineHeightValue
   method public <init> (Ljava/lang/String;)V
   method public,static isNormal (F)Z
 com/crystalgui/style/property/visual/text/PaintOrder
-  access public,final,enum
-  extends java/lang/Enum
+  access public,final
+  extends java/lang/Object
   field public,static,final FILL Lcom/crystalgui/style/property/visual/text/PaintOrder;
   field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/PaintOrder;
   field public,static,final STROKE Lcom/crystalgui/style/property/visual/text/PaintOrder;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/PaintOrder;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/text/PaintOrder;
+  method public classic ()Z
+  method public css ()Ljava/lang/String;
+  method public equals (Ljava/lang/Object;)Z
+  method public hashCode ()I
+  method public items ()Ljava/util/List;
+  method public toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/PaintOrder;
+com/crystalgui/style/property/visual/text/PaintOrder$Item
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;I)V
+  method public layer ()I
+  method public step ()Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/text/PaintOrder$Step
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FILL Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+  field public,static,final INSET_SHADOW Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+  field public,static,final SHADOW Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+  field public,static,final STROKE Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/text/PaintOrder$Step;
+com/crystalgui/style/property/visual/text/PaintOrder$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/text/StrokeAlign
   access public,final,enum
   extends java/lang/Enum
