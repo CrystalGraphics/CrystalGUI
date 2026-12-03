@@ -612,6 +612,11 @@ framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
 
 /* Discord's emoji shortcodes under a text field (:so lists :sob: and the rest): a menu's look, each row the emoji
    then its :name:, the chosen one lit as a focused menu item */
+/* A suggestion list fitted to the room beside its field shrinks its scroller to it, rather than spilling. */
+.__suggestion-scroller__ {
+    flex-shrink: 1;
+    min-height: 0;
+}
 popover.__emoji-shortcodes__ {
     min-width: 200px;
     padding: 5px;

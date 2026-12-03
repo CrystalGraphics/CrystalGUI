@@ -10,47 +10,84 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 /**
- * Discord's emoji shortcodes in a {@link TextField}: {@code :so} lists 😭 {@code :sob:} and the rest under the caret,
+ * Discord's emoji shortcodes wherever text is typed: {@code :so} lists 😭 {@code :sob:} and the rest under the caret,
  * Enter or Tab takes the first (or the one the arrows chose), and typing the closing colon of a whole name, {@code :sob:},
- * turns it into the emoji. The names are Discord's ({@link CgEmojiShortcodes}).
+ * turns it into the emoji. The names and their order are Discord's ({@link CgEmojiShortcodes}).
+ *
+ * <p>A text widget owns one over itself, as a {@link Host}, and forwards its keys and its typing:</p>
+ *
+ * <pre>{@code
+ * ShortcodeTyping shortcodes = new ShortcodeTyping(host);
+ * // the key listener, before the widget's own keys:   if (shortcodes.handle(key)) { stop the event }
+ * // claimsKey:                                       shortcodes.claims(key) || ...
+ * // after a typed character lands:                    shortcodes.typed(character);
+ * // after a key moved or deleted:                     shortcodes.refresh();
+ * // on blur and on a press:                           shortcodes.hide();
+ * }</pre>
  *
  * <ul>
  *   <li>A shortcode starts at the start of the text or after anything but a letter, digit, {@code _} or {@code :}, so
  *       {@code 12:30}, {@code a:hover} and {@code ::part} open nothing. After an emoji is fine:
  *       {@code :thumbsup::skin-tone-3:} is a thumbs up in that tone.</li>
- *   <li>The list opens from two letters, as Discord's does.</li>
+ *   <li>The list opens from two letters, as Discord's does, and lists every match.</li>
  *   <li>Only typing converts: a pasted {@code :sob:} stays as written.</li>
  * </ul>
  */
-final class ShortcodeTyping {
+public final class ShortcodeTyping {
+
+    /** What a widget tells its shortcodes about itself. */
+    public interface Host {
+
+        /** The anchor the list hangs from, and its invoker. */
+        UIElement element();
+
+        CharSequence text();
+
+        /** The one caret; meaningful only while {@link #typesShortcodes} says yes. */
+        int caret();
+
+        /** Whether a shortcode may be typed at {@code offset}: no selection, one caret, and wherever the widget allows. */
+        boolean typesShortcodes(int offset);
+
+        /** Replaces {@code [start, end)} with {@code emoji}, the caret after it, as one undo step. */
+        void replace(int start, int end, String emoji);
+
+        /** Where the list goes for a shortcode starting at {@code start}, in window space; null hangs it from the element. */
+        @Nullable
+        default float[] pointFor(int start) {
+            return null;
+        }
+    }
 
     /** On the list's popover. */
-    static final String LIST_CLASS = "__emoji-shortcodes__";
+    public static final String LIST_CLASS = "__emoji-shortcodes__";
     /** On each row: the emoji, then its {@code :name:}. */
-    static final String ROW_CLASS = "__emoji-shortcode__";
+    public static final String ROW_CLASS = "__emoji-shortcode__";
 
     private static final int SHOWN_FROM = 2;
     /** Every match, as Discord's autocomplete lists them: the list scrolls. */
     private static final int LIMIT = 0;
 
-    private final TextField field;
+    private final Host host;
     @Nullable
     private SuggestionList<CgEmojiShortcodes.Match> list;
 
-    ShortcodeTyping(TextField field) {
-        this.field = field;
+    public ShortcodeTyping(Host host) {
+        this.host = host;
     }
 
-    boolean claims(int key) {
+    /** Whether the open list takes {@code key}. */
+    public boolean claims(int key) {
         return list != null && list.claims(key);
     }
 
-    boolean handle(int key) {
+    /** Acts on {@code key} if the open list takes it. */
+    public boolean handle(int key) {
         return list != null && list.handle(key);
     }
 
-    /** After {@code typed} went into the field: a closing colon converts a whole name, anything else refreshes the list. */
-    void typed(char typed) {
+    /** After {@code typed} went in: a closing colon converts a whole name, anything else refreshes the list. */
+    public void typed(char typed) {
         if (typed == ':' && convertClosed()) {
             hide();
             return;
@@ -59,9 +96,10 @@ final class ShortcodeTyping {
     }
 
     /** The list follows the caret: after a delete, a move or a click. */
-    void refresh() {
-        int start = start(field.getCaret());
-        String query = start < 0 ? null : field.getText().substring(start + 1, field.getCaret());
+    public void refresh() {
+        int caret = host.caret();
+        int start = start(caret);
+        String query = start < 0 ? null : host.text().subSequence(start + 1, caret).toString();
         if (query == null || query.length() < SHOWN_FROM) {
             hide();
             return;
@@ -71,34 +109,37 @@ final class ShortcodeTyping {
             hide();
             return;
         }
-        list().show(matches);
+        SuggestionList<CgEmojiShortcodes.Match> shown = list();
+        shown.at(host.pointFor(start));
+        shown.show(matches);
     }
 
-    void hide() {
+    public void hide() {
         if (list != null) list.hide();
     }
 
     /** {@code :sob:} just typed, its closing colon before the caret: the name between the two, if Discord has it. */
     private boolean convertClosed() {
-        int caret = field.getCaret();
-        if (caret < 1 || field.hasSelection()) return false;
+        int caret = host.caret();
+        if (caret < 1) return false;
         int start = start(caret - 1);
         if (start < 0) return false;
-        String emoji = CgEmojiShortcodes.emoji(field.getText().substring(start + 1, caret - 1));
+        String emoji = CgEmojiShortcodes.emoji(host.text().subSequence(start + 1, caret - 1).toString());
         if (emoji == null) return false;
-        field.replaceRange(start, caret, emoji);
+        host.replace(start, caret, emoji);
         return true;
     }
 
     private void accept(CgEmojiShortcodes.Match match) {
-        int start = start(field.getCaret());
-        if (start >= 0) field.replaceRange(start, field.getCaret(), match.emoji());
+        int caret = host.caret();
+        int start = start(caret);
+        if (start >= 0) host.replace(start, caret, match.emoji());
     }
 
-    /** The opening colon of the shortcode ending at {@code end}, or -1 when there is none. */
+    /** The opening colon of the shortcode ending at {@code end}, or -1 when there is none or none may be typed there. */
     private int start(int end) {
-        String text = field.getText();
-        if (field.hasSelection() || end > text.length()) return -1;
+        CharSequence text = host.text();
+        if (end > text.length() || !host.typesShortcodes(end)) return -1;
         int at = end;
         while (at > 0 && isNameChar(text.charAt(at - 1))) at--;
         if (at == 0 || text.charAt(at - 1) != ':') return -1;
@@ -116,12 +157,12 @@ final class ShortcodeTyping {
 
     private SuggestionList<CgEmojiShortcodes.Match> list() {
         if (list == null) {
-            // AUTO and never taking focus, as TextControl's list: the caret stays in the field, a press away closes it
+            // AUTO and never taking focus, as TextControl's list: the caret stays where it is, a press away closes it
             Popover popover = new Popover().restoresFocus(false);
             popover.setMode(Popover.Mode.AUTO);
             popover.addClass(LIST_CLASS);
             popover.setOffset(1f);   // a pixel clear of the field, never touching it
-            list = new SuggestionList<CgEmojiShortcodes.Match>(field, popover, match -> {
+            list = new SuggestionList<CgEmojiShortcodes.Match>(host.element(), popover, match -> {
                 UIElement row = new UIElement();
                 row.addClass(ROW_CLASS);
                 row.append(new UIText(match.emoji()));

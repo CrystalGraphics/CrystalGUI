@@ -15555,11 +15555,14 @@ com/crystalgui/ui/service/AnchoredPlacement
   method public,static place (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
   method public,static place (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)V
   method public,static placeAtPoint (Lcom/crystalgui/ui/dom/UIElement;FFLcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
+  method public,static placeAtPoint (Lcom/crystalgui/ui/dom/UIElement;FFLcom/crystalgui/ui/service/AnchoredPlacement$Side;FZ)V
   method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
   method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)V
+  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;Z)V
   method public,static pointerToRoot (Lcom/crystalgui/ui/dom/UIDocument;FF)Lorg/joml/Vector2f;
   method public,static resolve (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;FFFFLcom/crystalgui/ui/service/AnchoredPlacement$Side;F)Lorg/joml/Vector2f;
   method public,static resolve (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;FFFFLcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)Lorg/joml/Vector2f;
+  method public,static resolveFitting (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;FFFFLcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)[F
 com/crystalgui/ui/service/AnchoredPlacement$CrossAlign
   access public,final,enum
   extends java/lang/Enum
@@ -17349,6 +17352,26 @@ com/crystalgui/widget/control/CheckboxGroup
   method public getMembers ()Ljava/util/List;
   method public register (Lcom/crystalgui/widget/control/Checkbox;)V
   method public unregister (Lcom/crystalgui/widget/control/Checkbox;)V
+com/crystalgui/widget/control/ShortcodeTyping
+  access public,final
+  extends java/lang/Object
+  field public,static,final LIST_CLASS Ljava/lang/String;
+  field public,static,final ROW_CLASS Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/widget/control/ShortcodeTyping$Host;)V
+  method public claims (I)Z
+  method public handle (I)Z
+  method public hide ()V
+  method public refresh ()V
+  method public typed (C)V
+com/crystalgui/widget/control/ShortcodeTyping$Host
+  access public,abstract,interface
+  extends java/lang/Object
+  method public pointFor (I)[F
+  method public,abstract caret ()I
+  method public,abstract element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,abstract replace (IILjava/lang/String;)V
+  method public,abstract text ()Ljava/lang/CharSequence;
+  method public,abstract typesShortcodes (I)Z
 com/crystalgui/widget/control/Slider
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -18834,6 +18857,7 @@ com/crystalgui/widget/overlay/Popover
   method public <init> ()V
   method public applyResizeOrigin (FF)V
   method public canMoveResizeOrigin ()Z
+  method public fitsRoom (Z)Lcom/crystalgui/widget/overlay/Popover;
   method public getLastShownSeq ()I
   method public getMode ()Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public getOffset ()F
@@ -18869,9 +18893,11 @@ com/crystalgui/widget/overlay/SuggestionList
   extends java/lang/Object
   field public,static,final ACTIVE_CLASS Ljava/lang/String;
   field public,static,final ROWS_CLASS Ljava/lang/String;
+  field public,static,final SCROLLER_CLASS Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
-  method public <init> (Lcom/crystalgui/widget/control/TextField;Lcom/crystalgui/widget/overlay/Popover;Ljava/util/function/Function;Ljava/util/function/Consumer;)V
+  method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/overlay/Popover;Ljava/util/function/Function;Ljava/util/function/Consumer;)V
   method public active ()Ljava/lang/Object;
+  method public at ([F)Lcom/crystalgui/widget/overlay/SuggestionList;
   method public claims (I)Z
   method public firstActive (Z)Lcom/crystalgui/widget/overlay/SuggestionList;
   method public handle (I)Z
@@ -20276,6 +20302,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public gutterNumbersWidth ()F
   method public gutterPadLeft ()F
   method public gutterWidth ()F
+  method public hasEmojiShortcodes ()Z
   method public hasSelection ()Z
   method public hiddenRowRanges ()Ljava/util/List;
   method public hoverPointerForTest (I)V
@@ -20288,6 +20315,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public isGutterOnRight ()Z
   method public isGutterVisible ()Z
   method public isHoverDocumentationEnabled ()Z
+  method public isInComment (I)Z
   method public isInCommentOrString (I)Z
   method public isIndentGuidesVisible ()Z
   method public isInsertSpaces ()Z
@@ -20355,6 +20383,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public setCollapsedRows ([I)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setDiffDecorations (Lcom/crystalgui/widget/texteditor/diff/DiffDecorations;)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setDiffRevertHandler (Ljava/util/function/IntConsumer;)Lcom/crystalgui/widget/texteditor/TextEditor;
+  method public setEmojiShortcodes (Z)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setFoldingEnabled (Z)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setFoldingProvider (Lcom/crystalgui/text/fold/FoldingRangeProvider;)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setFontSize (F)Lcom/crystalgui/widget/texteditor/TextEditor;

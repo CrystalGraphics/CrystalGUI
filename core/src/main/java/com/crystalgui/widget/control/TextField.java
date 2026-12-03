@@ -242,7 +242,7 @@ public class TextField extends UIElement implements Measurable {
     private int maxLength = -1;
     /** Discord's {@code :sob:} shortcodes; null where {@link #setEmojiShortcodes} turned them off. */
     @Nullable
-    private ShortcodeTyping shortcodes = new ShortcodeTyping(this);
+    private ShortcodeTyping shortcodes = new ShortcodeTyping(shortcodeHost());
 
     // Derived from mode + range by applyModeConstraints(). Never written by a setter.
     private Predicate<Character> modeCharFilter = c -> true;
@@ -978,7 +978,7 @@ public class TextField extends UIElement implements Measurable {
      */
     public TextField setEmojiShortcodes(boolean on) {
         if (!on && shortcodes != null) shortcodes.hide();
-        shortcodes = on ? (shortcodes != null ? shortcodes : new ShortcodeTyping(this)) : null;
+        shortcodes = on ? (shortcodes != null ? shortcodes : new ShortcodeTyping(shortcodeHost())) : null;
         return this;
     }
 
@@ -986,9 +986,17 @@ public class TextField extends UIElement implements Measurable {
         return shortcodes != null;
     }
 
-    /** Replaces {@code [start, end)} with {@code s}, the caret after it: a shortcode becoming its emoji. */
-    void replaceRange(int start, int end, String s) {
-        editText(text.substring(0, start) + s + text.substring(end), start + s.length());
+    /** This field to its shortcodes: its text and caret, a selection stopping them, the list under the field. */
+    private ShortcodeTyping.Host shortcodeHost() {
+        return new ShortcodeTyping.Host() {
+            @Override public UIElement element() { return TextField.this; }
+            @Override public CharSequence text() { return text; }
+            @Override public int caret() { return caret; }
+            @Override public boolean typesShortcodes(int offset) { return !hasSelection(); }
+            @Override public void replace(int start, int end, String emoji) {
+                editText(text.substring(0, start) + emoji + text.substring(end), start + emoji.length());
+            }
+        };
     }
 
     public void insert(String s) {

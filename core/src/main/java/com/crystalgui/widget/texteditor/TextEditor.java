@@ -71,6 +71,7 @@ import com.crystalgui.widget.texteditor.find.SearchReplaceBar;
 import com.crystalgui.widget.texteditor.fold.EditorFolding;
 import com.crystalgui.widget.texteditor.lang.EditorDiagnostics;
 import com.crystalgui.widget.texteditor.lang.EditorLanguageFeatures;
+import com.crystalgui.widget.control.ShortcodeTyping;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
@@ -500,6 +501,10 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * tree-sitter grammar has no query that says {@code //} starts a comment.
      */
     private Language language = Language.PLAIN;
+
+    /** Discord's {@code :sob:} shortcodes: in plain text anywhere, in a language only inside comments. Null when off. */
+    @Nullable
+    private ShortcodeTyping shortcodes = new ShortcodeTyping(shortcodeHost());
 
     /** Read-only refuses every mutation while leaving navigation, selection and copying alone. */
     private boolean readOnly;
@@ -1407,7 +1412,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 event.stopPropagation();
                 return;
             }
+            if (shortcodes != null && shortcodes.handle(event.getKeyCode())) {
+                event.stopPropagation();
+                return;
+            }
             if (handleKey(event.getKeyCode(), event.getModifiers())) {
+                if (shortcodes != null) shortcodes.refresh();
                 event.stopPropagation();
                 return;
             }
@@ -1434,6 +1444,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 // A COMMIT: the run in progress gives way to the characters that finish it.
                 dropCompositionRun();
                 typeCharacter(typed);
+                if (shortcodes != null) shortcodes.typed(typed);
                 event.stopPropagation();
             }
         }, false, false);
@@ -1452,6 +1463,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // INSIDE the editor that wants its own press still takes it first and this never sees it.
         events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
+            if (shortcodes != null) shortcodes.hide();
             // ONLY A PRESS ON THE TEXT, and this listener hears far more than that.
             //
             // It is attached to the BUBBLE phase because on this engine a press in the text lands on the
@@ -1576,7 +1588,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** @return true when the key was a command rather than a character */
     @Override
     public boolean claimsKey(int key, char typed, int modifiers) {
-        return isEnabled() && (suggest.claimsKey(key) || editingKey(key, modifiers)) || super.claimsKey(key, typed, modifiers);
+        return isEnabled() && (suggest.claimsKey(key) || (shortcodes != null && shortcodes.claims(key))
+                || editingKey(key, modifiers)) || super.claimsKey(key, typed, modifiers);
     }
 
     /** The keys {@link #handleKey} takes; everything else is typed or left to the keymap. */
@@ -2606,6 +2619,60 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         float localY = screenTopOfViewLine(viewLine);
         if (!Float.isFinite(localX) || !Float.isFinite(localY)) return null;
         return new float[] { localX, localY };
+    }
+
+    /**
+     * Whether {@code offset} is inside a comment, per the grammar: where a code language takes emoji shortcodes. A language
+     * with no tokenizer answers false.
+     */
+    public boolean isInComment(int offset) {
+        int from = Math.max(0, offset - 1);
+        for (SyntaxToken token : tokenizer.tokenize(buffer.document(), from, offset + 1)) {
+            if (token.start() > offset || token.end() < offset) continue;
+            String capture = token.name();
+            if (capture != null && (capture.equals("comment") || capture.startsWith("comment."))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether typing Discord's emoji shortcodes works here: {@code :so} lists matching emoji at the caret and a typed
+     * {@code :sob:} becomes 😭. On by default, in plain text anywhere and in a language only inside its comments, where
+     * {@code :root} and {@code a ? b : c} are code.
+     *
+     * <pre>{@code
+     * editor.setEmojiShortcodes(false);
+     * }</pre>
+     */
+    public TextEditor setEmojiShortcodes(boolean on) {
+        if (!on && shortcodes != null) shortcodes.hide();
+        shortcodes = on ? (shortcodes != null ? shortcodes : new ShortcodeTyping(shortcodeHost())) : null;
+        return this;
+    }
+
+    public boolean hasEmojiShortcodes() {
+        return shortcodes != null;
+    }
+
+    /** This editor to its shortcodes: one caret, no selection, plain text or a comment, the list under the shortcode. */
+    private ShortcodeTyping.Host shortcodeHost() {
+        return new ShortcodeTyping.Host() {
+            @Override public UIElement element() { return TextEditor.this; }
+            @Override public CharSequence text() { return buffer.document(); }
+            @Override public int caret() { return getCaret(); }
+            @Override public boolean typesShortcodes(int offset) {
+                return !readOnly && caretCount() == 1 && !hasSelection()
+                        && (language == Language.PLAIN || isInComment(offset));
+            }
+            @Override public void replace(int start, int end, String emoji) {
+                applyChanges(List.of(new Change(start, end, emoji)));
+                setCaret(start + emoji.length());
+            }
+            @Override public float[] pointFor(int start) {
+                float[] at = anchorInWindow(start);
+                return at == null ? null : new float[] {at[0], at[1] + at[2]};
+            }
+        };
     }
 
     /**
@@ -5598,27 +5665,30 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * <p>Shaping the line once and accumulating per-glyph advances gives the positions the renderer
      * actually used, so the caret sits exactly on a glyph boundary by construction.</p>
      *
-     * <p><b>Clusters are UTF-8 byte offsets</b> — HarfBuzz's convention, and documented as such on
-     * {@code CgShapedRun} — while every offset in this widget is a UTF-16 code unit. They coincide for
+     * <p><b>Clusters are UTF-8 byte offsets into their own run's text</b> — HarfBuzz's convention, and documented as
+     * such on {@code CgShapedRun} — while every offset in this widget is a UTF-16 code unit. They coincide for
      * ASCII, which is exactly why a conversion is easy to skip and then wrong only for the text that
      * needed it most.</p>
      */
-    private static float[] caretOffsets(String text, CgFontFamily family) {
+    static float[] caretOffsets(String text, CgFontFamily family) {
         float[] xs = new float[text.length() + 1];
         java.util.Arrays.fill(xs, -1f);
         xs[0] = 0f;
         if (text.isEmpty()) return xs;
 
-        int[] utf16ForByte = utf16IndexByUtf8Byte(text);
         float x = 0f;
         for (java.util.List<CgShapedRun> lineRuns : CgTextLayout.of(text, family).build().lines()) {
             for (CgShapedRun run : lineRuns) {
+                // EACH RUN'S CLUSTERS COUNT FROM ITS OWN START. Read as offsets into the whole row, a fallback run's (the
+                // emoji, in Twemoji) restarted at the row's start, and the caret drew several emoji from where it was.
+                int runStart = run.sourceStart();
+                int[] utf16ForByte = utf16IndexByUtf8Byte(text.substring(runStart, run.sourceEnd()));
                 float[] advances = run.advancesX();
                 int[] clusters = run.clusterIds();
                 for (int glyph = 0; glyph < advances.length; glyph++) {
                     int cluster = glyph < clusters.length ? clusters[glyph] : -1;
-                    if (cluster >= 0 && cluster < utf16ForByte.length) {
-                        int index = utf16ForByte[cluster];
+                    if (cluster >= 0 && cluster < utf16ForByte.length && utf16ForByte[cluster] >= 0) {
+                        int index = runStart + utf16ForByte[cluster];
                         // First glyph of a cluster wins: a ligature covers several source characters and
                         // the caret belongs at its leading edge, not partway through one glyph.
                         if (index >= 0 && index < xs.length && xs[index] < 0f) xs[index] = x;
