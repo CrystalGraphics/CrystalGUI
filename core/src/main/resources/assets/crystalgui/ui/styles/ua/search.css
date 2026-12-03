@@ -191,7 +191,7 @@ problemspanel > .__find-bar__ {
     outline-color: var(--searchfield-border, #3C3C3C);
 }
 
-.__search-field__.__focused__ {
+.__search-field__:focus-within {
     outline-color: var(--searchfield-focus-border, #4A88C7);
 }
 

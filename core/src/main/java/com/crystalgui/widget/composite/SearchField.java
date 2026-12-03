@@ -98,16 +98,6 @@ public class SearchField extends UIElement {
     /** On the whole field while its query finds nothing — IntelliJ reds the text. */
     public static final String NOT_FOUND_CLASS = "__not-found__";
 
-    /**
-     * On the box while the caret is in it — the focus ring for the whole control.
-     *
-     * <p>Maintained here rather than written as {@code :focus-within}, which this engine does not have.
-     * An unknown pseudo-class is not ignored: it <b>poisons the sheet</b>, and one such rule broke six
-     * unrelated layout tests in panels that had never heard of a search box. The supported set is on
-     * {@code PseudoClasses}; anything outside it has to be a class somebody maintains.</p>
-     */
-    public static final String FOCUSED_CLASS = "__focused__";
-
     private final ShadowRoot shadow;
 
     private final UIElement icon = new UIElement();
@@ -166,10 +156,6 @@ public class SearchField extends UIElement {
             refreshClear();
             onQueryChanged.emit();
         });
-
-        // THE RING BELONGS TO THE BOX, and only the inner field can take focus -- so the box watches it.
-        field.onFocus.attachListener((element, event) -> addClass(FOCUSED_CLASS), false, true);
-        field.onBlur.attachListener((element, event) -> removeClass(FOCUSED_CLASS), false, true);
 
         clear.set(Attribute.PART, CLEAR_PART);
         clear.onMouseDown.attachListener((element, event) -> {
