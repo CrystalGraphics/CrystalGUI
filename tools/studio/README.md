@@ -95,9 +95,8 @@ pictures once took 70 minutes, mostly in failed takes and retakes. Each mistake 
   `studio.py`). If a change still marks pictures it can't alter, fix that rule instead.
 - **Before retaking, name the pictures your change can alter**, and take only those, with `--only`.
 - **Group what needs a game restart.** Change all of a page's Java first, then run `stop` once.
-- **Mods that clash can't share a game.** Pages whose mods have the same mod id each need their own game. Until the
-  studio gives clashing mods their own names, take those pages one after another, each with all its pictures at once.
-  A mod for a page's early steps, such as core/08's `-steps-1-to-4`, has its own names and shares its page's game.
+- **Take a whole series in one run**, such as `take css/core`, rather than a page at a time. Each page's mods get
+  their own names in that game, so pages whose mods clash can still share it.
 
 ## Add a page's pictures
 
