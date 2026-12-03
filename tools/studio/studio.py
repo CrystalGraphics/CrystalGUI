@@ -123,7 +123,7 @@ class Page:
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
@@ -149,6 +149,9 @@ class Page:
             elif "stage" in shot:
                 # Or the stage keeps the last shot's sheet
                 shot["sheets"] = {sheet: ""}
+            for other, given in {**picture.get("also", {}), **panel.get("also", {})}.items():
+                # Another stylesheet, such as one a class brings, or a stage's scoped one
+                shot.setdefault("sheets", {})[other] = also_css(picture["name"], given)
             if "stage" in shot:
                 shot["stage"] = stage(shot["stage"])
                 shot.pop("app", None)
@@ -227,7 +230,7 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also"}
 
 
 def measured(picture):
@@ -608,6 +611,16 @@ def make(page, picture, shots, out, results):
         done = panels[0]
     compose.save(done, file)
     return file, bool(drawn)
+
+
+def also_css(name, given):
+    """An `also` stylesheet: its `css`, or its `file` from the repository, with its own `change`s."""
+    css = given["css"] if "css" in given else read(ROOT / given["file"])
+    for old, new in given.get("change", []):
+        if css.count(old) != 1:
+            raise Trouble(f"{name} changes {old!r}, which is in its other stylesheet {css.count(old)} times, not once")
+        css = css.replace(old, new)
+    return css
 
 
 def moment_step(picture):
