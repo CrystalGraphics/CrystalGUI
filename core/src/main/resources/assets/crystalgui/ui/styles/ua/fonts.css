@@ -40,3 +40,10 @@
     font-weight: 100 800;
     font-style: italic;
 }
+
+/* Twitter's Twemoji, as Discord shows it, in colour: Mozilla's COLR font of its art. The default font-family puts it
+ * after IBM Plex Sans, so an emoji in any text is a Twemoji on every computer */
+@font-face {
+    font-family: "Twemoji";
+    src: url("crystalgui:Twemoji.ttf");
+}

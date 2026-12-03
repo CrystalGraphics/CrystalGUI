@@ -152,16 +152,17 @@ panel = [
     { css = "font-family: system-ui;" },
 ]
 
-# Emoji from the computer's emoji font, Segoe UI Emoji on Windows: drawn from its outlines, in the text's colour
+# The six emoji in Twemoji's colours, in the computer's emoji font, Segoe UI Emoji on Windows, in its own colours, and
+# in Twemoji with color: gold, which doesn't change them (not beside the first, which it matches)
 [[picture]]
 name = "emoji"
 like = "general-names"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "😀😂😍😎" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "😀😥😂😭💔✌" }] }] }] }
 columns = 3
 panel = [
-    { css = "font-family: emoji;\nfont-size: 64px;" },
-    { css = "font-family: emoji;\nfont-size: 64px;\ncolor: gold;" },
-    { css = "font-family: emoji;\nfont-size: 64px;\ncolor: tomato;" },
+    { css = "font-family: \"Twemoji\";\nfont-size: 44px;" },
+    { css = "font-family: emoji;\nfont-size: 44px;" },
+    { css = "font-family: \"Twemoji\";\nfont-size: 44px;\ncolor: gold;" },
 ]
 
 # Why @font-face: a path is one file, so its italic is the upright letters slanted; the family ua/fonts.css declares

@@ -361,6 +361,7 @@ letters that one doesn't have. Each one is one of these:
 | IBM Plex Sans, the font every element starts with | `"IBM Plex Sans"` | every weight from `100` to `700`, upright and italic |
 | JetBrains Mono, the code editor's font | `"JetBrains Mono"` | every weight from `100` to `800`, upright and italic |
 | Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"Minecraft"` | a regular and a bold. Its italic is its upright letters slanted, as Minecraft slants them |
+| Twemoji, Twitter's emoji, which Discord shows too. Every element's emoji are drawn in it | `"Twemoji"` | one, in its own colours |
 
 Each family's files can also be named by their paths, such as `"crystalgui:IBMPlexSans.ttf"`. But a path is one file,
 so its italic is the upright letters slanted. Write the family's name.
@@ -386,9 +387,9 @@ them. CrystalGUI finds them in the computer's usual font folders:
 - **A font the computer doesn't have is skipped,** with no warning, and CrystalGUI tries the next one. Players'
   computers have different fonts, so end the list with a general name, such as `"Cascadia Code", monospace`: every
   player then gets a font of the same kind.
-- **At the moment, CrystalGUI draws emoji in one colour, the text's,** from an emoji font's outlines, such as Segoe UI
-  Emoji's. It can't draw an emoji font's own colours yet, and a font whose emoji are only pictures, such as Apple Color
-  Emoji, can't be used.
+- **Emoji are drawn in their own colours** from a font that builds each one from coloured shapes, as Segoe UI Emoji
+  and Twemoji do. A font whose emoji are only pictures, such as Apple Color Emoji, can't be used. Every element's emoji
+  come from Twemoji, which comes with CrystalGUI, unless you name another font for them, such as `emoji`.
 
 **What the general names choose.** A general name is the computer's own font for one kind of text. CrystalGUI uses the
 first font in its row that the computer has:
@@ -416,11 +417,11 @@ Impact and Segoe UI. A player on a Mac or on Linux sees the fonts in that comput
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Six slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; and in Segoe UI, the font of Windows' own menus" width="880"></p>
 
-Four faces in `emoji`, which is Segoe UI Emoji on Windows: grinning, laughing with tears, with heart eyes and with
-sunglasses. They're line drawings in the text's colour, so `color` changes them as it changes letters: white, then
-gold, then tomato:
+Six emoji: grinning, sad but relieved, laughing with tears, crying loudly, a broken heart and a victory hand. First in
+Twemoji, then in `emoji`, which is Segoe UI Emoji on Windows, then in Twemoji again with `color: gold`. Each font draws
+its own colours, and `color` doesn't change them:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Three slate cards with four emoji faces, grinning, laughing with tears, with heart eyes and with sunglasses, as line drawings in one colour each: white, gold and tomato red" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Three slate cards with six emoji, a grinning face, a sad but relieved face, a face laughing with tears, a face crying loudly, a broken heart and a victory hand: in Twemoji's flat colours, in Windows' Segoe UI Emoji with its black outlines, and in Twemoji again, unchanged by gold text" width="880"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
@@ -435,7 +436,7 @@ gold, then tomato:
   `FontFamilyCache: font asset not found:` and the path in the log when a font file isn't where the path says.
 - **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
 
-**Default:** `"IBM Plex Sans", "crystalgui:IBMPlexSans.ttf"` · **Inherited:** yes · **Animates:** no
+**Default:** `"IBM Plex Sans", "Twemoji", "crystalgui:IBMPlexSans.ttf"` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
@@ -969,6 +970,8 @@ To remove the outline, write `text-stroke: none`.
 - [stroke-align](#stroke-align) chooses whether the outline goes outside the letters' edges, on them or inside them, and
   [paint-order](#paint-order) whether it's in front of the letters or behind them.
 - **To draw only the outline,** with hollow letters, add `text-fill-color: transparent`.
+- **Emoji in their own colours get no outline.** Each is made of coloured shapes, and outlining every shape would draw
+  lines across the picture. Their [text-shadow](#text-shadow) is drawn as usual.
 
 **Default:** no outline · **Inherited:** yes · **Animates:** yes
 
