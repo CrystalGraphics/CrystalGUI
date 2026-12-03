@@ -632,7 +632,28 @@ narrow band. The shader keeps a texel of headroom and is told the field's real r
 draws it as the grown glyph and the fill covers its inside, so there is no seam at the letter's edge. Over the fill it
 would be a ring, and a wide one would cover the next letter's fill wherever two letters come close (`v` into `l`).
 **A fill that can be seen through keeps the ring over it**: under, the grown glyph would show through, and hollow text
-(`text-fill-color: transparent`) would come out solid. `paint-order` therefore only matters for `center` and `inset`.
+(`fill-color: transparent`) would come out solid. `paint-order` therefore only matters for `center` and `inset`.
+
+### Fills: a colour, then images and materials
+
+**Text's fill is CSS Fill and Stroke 3's**, built by `CssTextStyle` into `FILL` layers, bottom to top: `fill-color`
+unless it is transparent, then each `fill-image` layer with the first on top, as `background-color` and
+`background-image` stack on a box. `text-fill-color` is a shorthand of `fill-color` alone; `fill` sets both.
+
+- **A layer is a `linear-gradient` at an angle or toward a side, or `material(<id>)`**: anything else is refused at
+  parse (`PaintImageProperty`), since `CgTextPaint` draws neither pictures nor radial, conic or corner gradients.
+- **`fill-break` picks what a gradient spans**: `bounding-box` the whole text, `clone` each line, `glyph` (ours) each
+  letter, `CgTextPaint.Space`'s `RUN`, `LINE` and `GLYPH`. CSS's angle is turned to a text gradient's: 0 up becomes
+  -90, 90 right becomes 0.
+- **`material(<id>)` loads where it draws**: the style holds the id, and `CgTextPaint.drawnMaterial()` answers it once
+  loaded; until then the layer is skipped and the draw is incomplete, so the canvas paints it again. It must be a UI
+  material on `Primitive Text`.
+- **`fill-opacity` fades each layer, and `fill-blend-mode` (ours) blends each `fill-image` layer**, `normal` or
+  `plus-lighter`, the list repeating.
+- **A style with no layer at all gets one transparent fill**: an empty `CgTextStyle` would draw CrystalGraphics' default
+  white fill.
+- **A transition slides two gradients of one shape; any other change swaps at the halfway point**, as CSS does for
+  images it can't interpolate.
 
 ## 8e. Stacking order — what paints over what
 

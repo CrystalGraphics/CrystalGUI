@@ -5,6 +5,8 @@ import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
 import com.crystalgui.style.property.visual.text.StrokeAlign;
+import com.crystalgui.style.property.visual.paint.PaintBlendList;
+import com.crystalgui.style.property.visual.paint.PaintBreak;
 import com.crystalgui.style.property.visual.text.PaintOrder;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -239,6 +241,52 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup strokeAlign(StrokeAlign align) {
         set(StylePropertyRegistry.STROKE_ALIGN, align);
+        return this;
+    }
+
+    public StyleColor fillColor() {
+        return getValueSave(StylePropertyRegistry.FILL_COLOR);
+    }
+
+    public GeneralGroup fillColor(StyleColor color) {
+        set(StylePropertyRegistry.FILL_COLOR, color);
+        return this;
+    }
+
+    /** {@code fill-image}'s layers, the first on top: a {@link CgUiImage.Layers} for more than one. */
+    public CgUiImage fillImage() {
+        return getValueSave(StylePropertyRegistry.FILL_IMAGE);
+    }
+
+    public GeneralGroup fillImage(CgUiImage image) {
+        set(StylePropertyRegistry.FILL_IMAGE, image);
+        return this;
+    }
+
+    public PaintBreak fillBreak() {
+        return getValueSave(StylePropertyRegistry.FILL_BREAK);
+    }
+
+    public GeneralGroup fillBreak(PaintBreak span) {
+        set(StylePropertyRegistry.FILL_BREAK, span);
+        return this;
+    }
+
+    public float fillOpacity() {
+        return getValueSave(StylePropertyRegistry.FILL_OPACITY);
+    }
+
+    public GeneralGroup fillOpacity(float opacity) {
+        set(StylePropertyRegistry.FILL_OPACITY, opacity);
+        return this;
+    }
+
+    public PaintBlendList fillBlendMode() {
+        return getValueSave(StylePropertyRegistry.FILL_BLEND_MODE);
+    }
+
+    public GeneralGroup fillBlendMode(PaintBlendList blends) {
+        set(StylePropertyRegistry.FILL_BLEND_MODE, blends);
         return this;
     }
 
