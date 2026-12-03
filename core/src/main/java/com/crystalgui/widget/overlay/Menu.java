@@ -128,6 +128,7 @@ public class Menu extends Popover {
 
     public Menu() {
         super(NAME);
+        StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.maxHeightPercent(100f));
         this.items = new UIElement();
         
         this.items.set(Attribute.PART, ITEMS_PART);
@@ -717,4 +718,23 @@ public class Menu extends Popover {
         }
         return -1;
     }
+
+    /**
+     * A menu is no taller than where popups may go: the document, or its {@link UIDocument#popupBounds()}. Written at the
+     * default origin, so a stylesheet's {@code max-height} wins.
+     */
+    @Override
+    public void reposition() {
+        UIDocument document = document();
+        AnchoredPlacement.Rect bounds = document == null ? null : document.popupBounds();
+        Box self = box(), root = document == null ? null : document.box();
+        if (isOpen() && bounds != null && self != null && root != null) {
+            float max = bounds.height() * root.zoom() / self.zoom();
+            StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.maxHeight(max));
+        } else {
+            StyleGroup.defaultPipeline(getStyle().getLayoutGroup(), l -> l.maxHeightPercent(100f));
+        }
+        super.reposition();
+    }
+
 }

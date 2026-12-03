@@ -789,6 +789,10 @@ palette.showFor(button, button);
   ```java
   new Popover().ignoresPageZoom(true);
   ```
+- **An application window's popups may reach past the window**, to the edges of the desktop's work area (the whole
+  screen for a game screen): placement flips, clamps and fits against `UIDocument.popupBounds()`, which the shell sets and
+  is the document itself anywhere else. A `menu` is capped at that height, which a stylesheet's `max-height` overrides.
+  Dialogs, and whatever centres in a window, stay inside it.
 - **Pass an invoker only for a toggle**: it is excluded from light dismiss, right for a dropdown button and wrong for a
   context menu's surface. A popover opened during a press is already protected from it.
 - **A right-click menu keeps the popover it was opened in open**: `ContextMenu.attach` opens its menu *within* the

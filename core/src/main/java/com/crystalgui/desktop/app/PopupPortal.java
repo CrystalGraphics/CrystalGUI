@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.desktop.window.WindowFrame;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +27,8 @@ import dev.vfyjxf.taffy.style.TaffyPosition;
 /**
  * Where the shell shows an application's popups: in its top layer, above every window, exactly where the application
  * laid them out relative to the window it last took input in. Drawn and hit-tested where the application has them, so
- * nothing here moves them; the application keeps them inside its own window.
+ * nothing here moves them. It also tells the application how far they may go ({@link UIDocument#setPopupBounds}): past its
+ * window, to the edges of the work area, or of the screen where there is no desktop.
  *
  * <pre>{@code
  * appDocument.showPopupsIn(shell);    // by AppWindows, with the application's first window
@@ -134,6 +136,8 @@ final class PopupPortal extends UIElement {
         ClientPortal window = appDocument.active();
         Box windowBox = window == null ? null : window.box();
         UIDocument shell = document();
+        // Only the shell the window is in can say where it is
+        if (windowBox != null && shell != null && window.document() == shell) boundPopups(window, windowBox, shell);
         if (occupied == null || windowBox == null || shell == null) {
             setPlace(left, top, 0f, 0f);
             slotsFor(new float[0][]);
@@ -148,6 +152,20 @@ final class PopupPortal extends UIElement {
         setPlace(windowBox.worldX() / scale + originX, windowBox.worldY() / scale + originY, occupied[2] / units - originX,
                 occupied[3] / units - originY);
         slotsFor(layer.rectangles());
+    }
+
+    /**
+     * Tells the application how far its popups may go: the work area its window is in, or the whole shell where there is
+     * none (a game screen), from the window's corner. Every frame, open popups or not, so the first placement has it.
+     */
+    private void boundPopups(UIElement window, Box windowBox, UIDocument shell) {
+        UIElement frame = window;
+        while (frame != null && !(frame instanceof WindowFrame)) frame = frame.parentElement();
+        UIElement area = frame == null ? null : frame.parentElement();
+        Box within = area != null && area.box() != null ? area.box() : shell.box();
+        if (within == null) return;
+        appDocument.popupArea(within.worldX() - windowBox.worldX(), within.worldY() - windowBox.worldY(),
+                within.width() * within.zoom(), within.height() * within.zoom());
     }
 
     private void setPlace(float x, float y, float w, float h) {
@@ -180,7 +198,8 @@ final class PopupPortal extends UIElement {
         if (picture == null || width <= 0f) return;
         // The whole picture, shifted so the popups' corner is this box's: what is not a popup in it is transparent.
         float s = units * appDocument.scale();   // the shell's scale
-        picture.drawPicture(ctx, -originX, -originY, picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
+        picture.drawPicture(ctx, picture.pictureLeft() / s - originX, picture.pictureTop() / s - originY,
+                picture.pictureDeviceWidth() / s, picture.pictureDeviceHeight() / s);
     }
 
     private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {

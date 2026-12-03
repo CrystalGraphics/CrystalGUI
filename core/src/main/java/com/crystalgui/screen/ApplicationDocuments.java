@@ -168,9 +168,10 @@ final class ApplicationDocuments implements AppDocuments {
             public boolean frame(float deltaSeconds, int width, int height) {
                 long began = inline ? System.nanoTime() : 0L;
                 try {
-                    // At the active window's size, so a popup flips and centres within the window it belongs to.
+                    // At the active window's size, so what centres does so in the window; popups may go past it
                     AppDocument app = made[0];
                     if (app == null || app.windowDeviceWidth() <= 0f) return whole.frame(deltaSeconds, width, height);
+                    app.applyPopupArea();
                     document.frame(deltaSeconds, app.windowDeviceWidth(), app.windowDeviceHeight());
                     return true;
                 } finally {

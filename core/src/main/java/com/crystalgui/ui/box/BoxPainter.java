@@ -207,8 +207,15 @@ public final class BoxPainter {
                     }
                     // ITS PICTURE: the border box in the kept picture, whose corner is the walk's.
                     boundsThrough(0f, 0f, box.width(), box.height(), surfaceScratch.set(base).mul(box.localToWorld()));
-                    surface.pictured(ink[0] - walk.x(), ink[1] - walk.y(), ink[2] - walk.x(), ink[3] - walk.y(),
-                            box.width(), box.height());
+                    // ...or all it painted, for an owner shown past that box
+                    if (box.node() instanceof Surface.Owner shown && shown.picturesInk()) {
+                        surface.picturedFrom(x0 - ink[0], y0 - ink[1]);
+                        surface.pictured(x0 - walk.x(), y0 - walk.y(), x1 - walk.x(), y1 - walk.y(), box.width(), box.height());
+                    } else {
+                        surface.picturedFrom(0f, 0f);
+                        surface.pictured(ink[0] - walk.x(), ink[1] - walk.y(), ink[2] - walk.x(), ink[3] - walk.y(),
+                                box.width(), box.height());
+                    }
                 }
             }
             if (composite && turn != null) {

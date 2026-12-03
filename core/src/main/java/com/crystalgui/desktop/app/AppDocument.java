@@ -1,5 +1,6 @@
 package com.crystalgui.desktop.app;
 
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.application.Application;
 
 import com.crystalgui.application.ApplicationDocument;
@@ -195,6 +196,28 @@ public final class AppDocument implements ApplicationDocument {
         if (portal != sizing) return;
         windowWidth = width;
         windowHeight = height;
+    }
+
+    /** Where its popups may go, in device pixels from the followed window's corner; null before the shell says. */
+    @Nullable
+    private volatile float[] popupArea;
+
+    /** The shell's thread: popups may cover this, device pixels from the followed window's corner. */
+    void popupArea(float x, float y, float width, float height) {
+        float[] now = popupArea;
+        if (now != null && now[0] == x && now[1] == y && now[2] == width && now[3] == height) return;
+        popupArea = new float[] {x, y, width, height};
+    }
+
+    /** The application's thread, before a frame: hands the document how far past its window its popups may go. */
+    public void applyPopupArea() {
+        float[] area = popupArea;
+        if (area == null) return;
+        float zoom = document.styles().layoutZoom();
+        float x = area[0] / zoom, y = area[1] / zoom, width = area[2] / zoom, height = area[3] / zoom;
+        AnchoredPlacement.Rect now = document.popupBounds();
+        if (now != null && now.x() == x && now.y() == y && now.width() == width && now.height() == height) return;
+        document.setPopupBounds(new AnchoredPlacement.Rect(x, y, width, height));
     }
 
     /**
