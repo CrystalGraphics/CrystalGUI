@@ -150,8 +150,9 @@ public final class CssTextStyle {
                     .join(CgTextLayer.Join.MITRE)
                     .align(align == StrokeAlign.CENTER ? CgTextLayer.Align.CENTRE
                             : align == StrokeAlign.INSET ? CgTextLayer.Align.INSIDE : CgTextLayer.Align.OUTSIDE);
-            // `paint-order: stroke` alone puts the stroke under the fill; `normal` and `fill` paint it over.
-            boolean under = order == PaintOrder.STROKE;
+            // `paint-order: stroke` puts the stroke under the fill; `normal` and `fill` paint it over. An outset stroke
+            // always goes under: it never covers its own letter, so over the fill it could only cover a neighbour's.
+            boolean under = order == PaintOrder.STROKE || align == StrokeAlign.OUTSET;
             b.layer(under ? outline : fill).layer(under ? fill : outline);
             scopes.add(-1);
             scopes.add(-1);
