@@ -1,7 +1,7 @@
 # The pictures in docs/css/reference/text-fonts-and-effects.md, in order.
 #   python tools/studio/studio.py take css/reference/text-fonts-and-effects
 #
-# Three kinds. Close-ups show one word on a slate card: 44px, or 80px where a few pixels have to show. Layout pictures
+# Three kinds. Close-ups show one word on a slate card: 44px, or 96px where a few pixels have to show. Layout pictures
 # show a sentence at its usual size, left-aligned in the card, with the UIText's own edges dashed. A panel's label is its
 # exact CSS, on the title or the text box, except the named looks: their CSS is in the page's block under the picture.
 
@@ -46,7 +46,7 @@ large = """
 
 .title {
     color: #f8fafc;
-    font-size: 80px;
+    font-size: 96px;
 }
 """
 sentence = """
@@ -269,7 +269,7 @@ panel = [
     { look = "hollow", first = ".scene .card { background: #0f172a; }", css = "text-fill-color: transparent;\ntext-stroke: 2px #22d3ee;\ntext-shadow: 0 0 8px #22d3ee;" },
 ]
 
-# An 80px word, so even the thinnest outline shows. At 96px, an outline loses its outer half
+# A 96px word, so even the thinnest outline shows. The widest a 96px font carries is 12.6px
 [[picture]]
 name = "text-stroke-width"
 like = "text-offset"
@@ -278,27 +278,27 @@ panel = [
     { css = "text-stroke-width: 1px;\ntext-stroke-color: black;" },
     { css = "text-stroke-width: 3px;\ntext-stroke-color: black;" },
     { css = "text-stroke-width: 6px;\ntext-stroke-color: black;" },
-    { css = "text-stroke-width: 10px;\ntext-stroke-color: black;" },
+    { css = "text-stroke-width: 12px;\ntext-stroke-color: black;" },
 ]
 
-# Pointing at the card's corner grows the outline. px is the same thickness on both sizes; em grows with the text
+# The same outline while the text grows from 18px to 96px, then shrinks back: pointing at the card's corner starts it,
+# leaving the card reverses it. A px outline stays 2px (the widest 18px text carries is 2.36px); em grows with the text
 [[picture]]
 name = "text-stroke-width-px"
 like = "text-stroke-width"
+columns = 1
 cursor = false
 fresh = true
-clip = { seconds = 2.0, fps = 30, start = [["point", ".card", 4, 4]] }
+clip = { seconds = 4.0, fps = 30, start = [["point", ".card", 4, 4]], later = [[2.0, ["glide", ".stage", 4, 4, 0.2]]] }
 panel = [
-    { look = "48px text: 0px to 6px", first = ".card:hover .title { text-stroke-width: 6px; }", css = "font-size: 48px;\ntext-stroke: 0px black;\ntransition: text-stroke-width 1.5s;" },
-    { look = "80px text: 0px to 6px", first = ".card:hover .title { text-stroke-width: 6px; }", css = "text-stroke: 0px black;\ntransition: text-stroke-width 1.5s;" },
+    { look = "text-stroke: 2px black, while the text grows from 18px to 96px", first = ".card:hover .title { font-size: 96px; }", css = "font-size: 18px;\ntext-stroke: 2px black;\ntransition: font-size 1.5s;" },
 ]
 
 [[picture]]
 name = "text-stroke-width-em"
 like = "text-stroke-width-px"
 panel = [
-    { look = "48px text: 0em to 0.12em", first = ".card:hover .title { text-stroke-width: 0.12em; }", css = "font-size: 48px;\ntext-stroke: 0em black;\ntransition: text-stroke-width 1.5s;" },
-    { look = "80px text: 0em to 0.12em", first = ".card:hover .title { text-stroke-width: 0.12em; }", css = "text-stroke: 0em black;\ntransition: text-stroke-width 1.5s;" },
+    { look = "text-stroke: 0.1em black, while the text grows from 18px to 96px", first = ".card:hover .title { font-size: 96px; }", css = "font-size: 18px;\ntext-stroke: 0.1em black;\ntransition: font-size 1.5s;" },
 ]
 
 [[picture]]
