@@ -11,6 +11,16 @@ A step's CSS block shows each rule it adds or changes, whole. A rule that's alre
 new one goes at the end, unless the shot list says where the page puts it. A rule the page deletes is listed too. So the
 shot list never holds a copy of the page's CSS, and a mistake in it can't go unnoticed: the steps have to add up to the
 finished file, exactly.
+
+A step can also change a stylesheet in these ways, each from the page's own text:
+
+    a table headed In this rule | Change this | To this     each row changes that line in the first rule it names
+    an indented rule, such as `    .title { ... }`           replaces the rule with that selector inside an @scope block
+    indented declarations, such as `    gap: 1px;`          replace that property in the rules `in` names for the step
+
+The shot list can say a step's rule is new even if its selector is there (`append`), remove the second of two
+(`".title#2"`), and leave out a step's blocks that are another file's, such as a class's own stylesheet (`not_sheet`,
+by their place among the step's CSS blocks, from 0). A theme's `theme { ... }` block is always another file's.
 """
 import re
 from pathlib import Path
@@ -19,6 +29,14 @@ FENCE = re.compile(r"^```(\w*)\n(.*?)^```[ \t]*$", re.S | re.M)
 # A reader's mod describes itself to Forge in these. No page shows them, and the build makes its own for a dev run.
 DESCRIPTORS = {"src/main/resources/META-INF/mods.toml", "src/main/resources/pack.mcmeta"}
 RULE = re.compile(r"^([^\s{}/][^{}]*?)\s*\{\n(.*?)^\}", re.S | re.M)
+# A rule inside an at-rule, shown on its own, indented as it is there
+INNER = re.compile(r"^    ([^\s{}/][^{}]*?)\s*\{\n(.*?)^    \}", re.S | re.M)
+# One declaration, indented as it is in its rule
+DECLARATION = re.compile(r"^    ([\w-]+):.*;$", re.M)
+# A table of line changes: In this rule | Change this | To this
+CHANGES = re.compile(r"^\|[^\n]*Change this[^\n]*\|\n\|[-| ]+\|\n((?:\|[^\n]*\|\n?)+)", re.M)
+# Another file's blocks, such as a theme's, which a lesson's stylesheet never holds
+OTHER = {"theme"}
 
 
 class PageError(Exception):
@@ -72,12 +90,13 @@ class Lesson:
         return self.settings["start"], []
 
     def _steps(self):
-        steps = {}
+        steps, self.texts = {}, {}
         for m in re.finditer(r"^#{2,3} (\d+)\. .*?\n(.*?)(?=^#{2,3} |\Z)", self.page, re.S | re.M):
             number = int(m[1])
             if number in steps:
                 raise PageError(f"there are two steps {number}")
             steps[number] = [body for kind, body in FENCE.findall(m[2]) if kind == "css"]
+            self.texts[number] = m[2]
         if not steps or sorted(steps) != list(range(1, len(steps) + 1)):
             raise PageError(f"the steps aren't numbered from 1: {sorted(steps)}")
         for number in self.remove:
@@ -88,11 +107,20 @@ class Lesson:
     def _build(self):
         comment, sheet = self.beginning()
         after, placed = {0: joined(comment, sheet)}, set()
+        self._kept = {}
         for number, blocks in self.steps.items():
-            for block in blocks:
-                for selector, text in rules(block):
+            other = set(self.settings.get("not_sheet", {}).get(str(number), []))
+            new = set(self.settings.get("append", {}).get(str(number), []))
+            for i, block in enumerate(blocks):
+                found = [(selector, text) for selector, text in rules(block) if selector not in OTHER]
+                if i in other or (not found and rules(block)):
+                    continue
+                if not found:
+                    sheet = self._inside(sheet, block, number)
+                    continue
+                for selector, text in found:
                     names = [name for name, _ in sheet]
-                    if selector in names:
+                    if selector in names and selector not in new:
                         sheet[names.index(selector)] = (selector, text)
                         continue
                     at = len(sheet)
@@ -103,20 +131,71 @@ class Lesson:
                             raise PageError(f"step {number} adds {selector} before {before}, which isn't there yet")
                         at = names.index(before)
                     sheet.insert(at, (selector, text))
+            sheet = self._tables(sheet, number)
+            self._kept[number] = joined(comment, sheet)
             for selector in self.remove.get(number, []):
-                if selector not in [name for name, _ in sheet]:
+                # ".title#2" is the second rule for .title
+                counted = re.fullmatch(r"(.*)#(\d+)", selector)
+                name, which = (counted[1], int(counted[2])) if counted else (selector, 1)
+                places = [i for i, rule in enumerate(sheet) if rule[0] == name]
+                if len(places) < which:
                     raise PageError(f"step {number} removes {selector}, which isn't there")
-                sheet = [rule for rule in sheet if rule[0] != selector]
+                del sheet[places[which - 1]]
             after[number] = joined(comment, sheet)
         unused = set(self.place) - placed
         if unused:
             raise PageError(f"no step adds {', '.join(sorted(unused))}, which the shot list places")
         return after
 
-    def css(self, step):
+    def _inside(self, sheet, block, number):
+        """A block of indented rules or declarations: what each changes inside rules that are already there."""
+        inner = [(m[1].strip(), m[0]) for m in INNER.finditer(block)]
+        for selector, text in inner:
+            pattern = re.compile(rf"^    {re.escape(selector)}\s*\{{\n.*?^    \}}", re.S | re.M)
+            holders = [i for i, (name, rule) in enumerate(sheet) if name.startswith("@") and pattern.search(rule)]
+            if len(holders) != 1:
+                raise PageError(f"step {number} changes {selector} inside {len(holders)} at-rules, not one")
+            name, rule = sheet[holders[0]]
+            sheet[holders[0]] = (name, pattern.sub(lambda _: text, rule, count=1))
+        if inner:
+            return sheet
+        within = self.settings.get("in", {}).get(str(number), [])
+        for line in block.strip("\n").split("\n"):
+            declared = DECLARATION.match(line)
+            if not declared or not within:
+                continue
+            for selector in within:
+                names = [name for name, _ in sheet]
+                if selector not in names:
+                    raise PageError(f"step {number} changes {declared[1]} in {selector}, which isn't there")
+                i = names.index(selector)
+                old = re.compile(rf"^    {re.escape(declared[1])}:.*;$", re.M)
+                if len(old.findall(sheet[i][1])) != 1:
+                    raise PageError(f"step {number}'s {selector} hasn't exactly one {declared[1]}")
+                sheet[i] = (selector, old.sub(lambda _: line, sheet[i][1]))
+        return sheet
+
+    def _tables(self, sheet, number):
+        """Each row of the step's tables of line changes, made in the first rule it names that has the line."""
+        for table in CHANGES.finditer(self.texts[number]):
+            for row in table[1].strip("\n").split("\n"):
+                cells = [cell.strip() for cell in row.strip("|").split("|")]
+                named = re.search(r"`([^`]+)`", cells[0])
+                if len(cells) != 3 or not named:
+                    raise PageError(f"step {number} has a row of changes that isn't a rule, a line and a line: {row}")
+                old, new = (cell.strip("`").replace("\\|", "|") for cell in cells[1:])
+                places = [i for i, (name, rule) in enumerate(sheet) if name == named[1] and f"    {old}\n" in rule]
+                if not places:
+                    raise PageError(f"step {number} changes {old!r} in {named[1]}, which doesn't have it")
+                name, rule = sheet[places[0]]
+                sheet[places[0]] = (name, rule.replace(f"    {old}\n", f"    {new}\n", 1))
+        return sheet
+
+    def css(self, step, before_deleting=False):
+        """The stylesheet after a step; with before_deleting, before the rules it deletes at its end, such as a test rule."""
         if step not in self._css:
             raise PageError(f"the page has no step {step}")
-        return self._css[step]
+        return self._kept[step] if before_deleting and step in self._kept else self._css[step]
 
     def practice(self):
         """Try it yourself, up to its first answer or hint, then each answer as (its summary, its CSS). A hint has no CSS."""
