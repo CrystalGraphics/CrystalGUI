@@ -503,8 +503,10 @@ slot.append(new UIText("label"));
   text { text-stroke: 2px #FFF; color: transparent; }   /* hollow: the stroke names its own colour */
   ```
 
-  The width caps at **0.131em** for most faces and **0.056em** for a dense-script face, clamped silently
-  (`UIText.maxStrokeWidthEm()` says which). A stroked label stays on the distance-field tier down to 7 px (wide band)
+  A round, outside colour stroke under a fill draws at any width; any other caps at **0.131em** for most faces and
+  **0.056em** for a dense-script face, clamped silently (`UIText.maxStrokeWidthEm()` says which). CSS Fill and
+  Stroke 3's `stroke-*` list draws under it, the first on top (`CGUI_STYLE_RENDER_PIPELINE.md` §8d). A stroked label
+  stays on the distance-field tier down to 7 px (wide band)
   or 15 px (narrow), below which the outline is dropped. An `inset` or `center` stroke closes thin joints: geometry.
 - **`font-size` on a wrapper does not reach a widget's label**: the user-agent `* { font-size: 10 }` is a candidate on
   every element. Put it on the element that draws, or the `::part()`.

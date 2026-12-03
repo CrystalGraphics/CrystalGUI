@@ -9973,8 +9973,22 @@ com/crystalgui/style/GeneralGroup
   method public stroke (I)Lcom/crystalgui/style/GeneralGroup;
   method public strokeAlign ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public strokeAlign (Lcom/crystalgui/style/property/visual/text/StrokeAlign;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeBlendMode ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
+  method public strokeBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlendList;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeBreak ()Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  method public strokeBreak (Lcom/crystalgui/style/property/visual/paint/PaintBreak;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeColor ()Lcom/crystalgui/style/property/visual/paint/StrokeColorList;
+  method public strokeColor (Lcom/crystalgui/style/property/visual/paint/StrokeColorList;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeImage ()Lcom/crystalgui/render/image/CgUiImage;
+  method public strokeImage (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeLinejoin ()Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  method public strokeLinejoin (Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeOpacity ()F
+  method public strokeOpacity (F)Lcom/crystalgui/style/GeneralGroup;
   method public strokeWidth ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public strokeWidth (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
+  method public strokeWidths ()Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;
+  method public strokeWidths (Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;)Lcom/crystalgui/style/GeneralGroup;
   method public textAlign ()Lcom/crystalgui/style/property/visual/text/TextAlign;
   method public textAlign (Lcom/crystalgui/style/property/visual/text/TextAlign;)Lcom/crystalgui/style/GeneralGroup;
   method public textOffsetX ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
@@ -10717,8 +10731,13 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SELECTION_COLOR Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final STROKE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_ALIGN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_BREAK Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_IMAGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_LINEJOIN Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final STROKE_OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final STROKE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -11490,6 +11509,54 @@ com/crystalgui/style/property/visual/paint/PaintImageProperty
   method public write (Lcom/crystalgui/render/image/CgUiImage;)Ljava/lang/String;
   method public,static layers (Lcom/crystalgui/render/image/CgUiImage;)Ljava/util/List;
 com/crystalgui/style/property/visual/paint/PaintImageProperty$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/paint/StrokeColorList
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final TRANSPARENT Lcom/crystalgui/style/property/visual/paint/StrokeColorList;
+  method public <init> (Ljava/util/List;)V
+  method public colors ()Ljava/util/List;
+  method public css ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;F)Lcom/crystalgui/style/property/visual/paint/StrokeColorList;
+  method public,static of (Lcom/crystalgui/style/property/visual/color/StyleColor;)Lcom/crystalgui/style/property/visual/paint/StrokeColorList;
+com/crystalgui/style/property/visual/paint/StrokeColorList$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/paint/StrokeLinejoin
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final MITER Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  field public,static,final ROUND Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+com/crystalgui/style/property/visual/paint/StrokeShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/paint/StrokeWidthList
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final ONE Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;
+  method public <init> (Ljava/util/List;)V
+  method public at (I)Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public css ()Ljava/lang/String;
+  method public widths ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;F)Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;
+  method public,static of (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;
+com/crystalgui/style/property/visual/paint/StrokeWidthList$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V

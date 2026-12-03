@@ -1,12 +1,10 @@
 package com.crystalgui.render.text;
 
 import com.crystalgraphics.api.font.CgFontFamily;
-import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgraphics.text.style.CgTextLayer;
 import com.crystalgraphics.text.style.CgTextPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
-import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.ComputedStyle;
@@ -14,10 +12,14 @@ import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
 import com.crystalgui.style.property.visual.paint.PaintImageProperty;
+import com.crystalgui.style.property.visual.paint.StrokeColorList;
+import com.crystalgui.style.property.visual.paint.StrokeLinejoin;
+import com.crystalgui.style.property.visual.paint.StrokeWidthList;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.text.PaintOrder;
@@ -26,13 +28,13 @@ import com.crystalgui.style.property.visual.text.StrokeAlign;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The cascade's {@code color}, the fills ({@code fill-color}, {@code fill-image}, {@code fill-break},
- * {@code fill-opacity}, {@code fill-blend-mode}), {@code text-stroke}, {@code stroke-align}, {@code paint-order} and
- * {@code text-shadow} as one CrystalGraphics {@link CgTextStyle}, put on a text draw. A widget holds one and calls it between building a
+ * {@code fill-opacity}, {@code fill-blend-mode}), the strokes ({@code stroke-color}, {@code stroke-image},
+ * {@code stroke-width}, {@code stroke-linejoin}, {@code stroke-break}, {@code stroke-opacity}, {@code stroke-blend-mode},
+ * and the web's {@code text-stroke}), {@code stroke-align}, {@code paint-order} and {@code text-shadow} as one
+ * CrystalGraphics {@link CgTextStyle}, put on a text draw. A widget holds one and calls it between building a
  * draw and submitting it:
  *
  * <pre>{@code
@@ -61,7 +63,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>Pass the colour actually drawn: an unset stroke colour and a {@code currentcolor} shadow take it, so a dimmed
  *       placeholder outlines in its dimmed colour.</li>
  *   <li>The text's colour is the fill's paint and the draw's tint stays white, so a span's colour replaces it alone.</li>
- *   <li>A stroke wider than the face's field can carry is clamped and reported once, never thrown.</li>
+ *   <li>Stroke widths go to CrystalGraphics as written: it decides what each outline can draw (a round, outside colour
+ *       outline under a fill at any width; others no wider than the glyph's distance field carries).</li>
  *   <li>One instance per widget: it keeps the style it last built, and rebuilds only when an input changes.</li>
  * </ul>
  */
@@ -73,8 +76,20 @@ public final class CssTextStyle {
 
     private int builtPx = -1;
     private int builtColor;
-    private float builtStrokePx;
-    private int builtStrokeColor;
+    /** The computed style and colour the last call was asked with: the same again, with no highlight, is the same style. */
+    private ComputedStyle askedComputed;
+    private int askedColor;
+    private float builtFontSize = -1f;
+    private int builtCurrentColor;
+    private float builtWebkitPx;
+    private int builtWebkitColor;
+    private StrokeColorList builtStrokeColors;
+    private CgUiImage builtStrokeImage;
+    private StrokeWidthList builtStrokeWidths;
+    private StrokeLinejoin builtJoin;
+    private PaintBreak builtStrokeBreak;
+    private float builtStrokeOpacity;
+    private PaintBlendList builtStrokeBlend;
     private StrokeAlign builtAlign;
     private PaintOrder builtOrder;
     private ShadowList builtShadows;
@@ -116,30 +131,63 @@ public final class CssTextStyle {
      */
     public CgTextStyle styleFor(CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
                                 List<HighlightStyle> highlights) {
+        // A ComputedStyle is immutable and remade on any change, so the same one asks for the same style: skip the
+        // fifteen reads a full comparison costs per label per frame
+        if (computed == askedComputed && color == askedColor && highlights.isEmpty() && builtHighlightShadows.isEmpty()) {
+            return style;
+        }
+        askedComputed = computed;
+        askedColor = color;
         float fontSize = general.fontSize();
         int px = Math.max(1, Math.round(fontSize));
-        float strokePx = strokePx(family, general, fontSize);
-        // Both start as `currentcolor`: a width on its own outlines in the text's colour.
-        int strokeColor = computed.get(StylePropertyRegistry.TEXT_STROKE_COLOR).resolve(color);
-        if ((strokeColor >>> 24) == 0) strokePx = 0f;
+        int currentColor = color;
+        // -webkit-text-stroke's width and colour start at 0 and `currentcolor`: a width alone outlines in the text's
+        // colour. The spec's stroke-color starts transparent, so the two stay separate properties.
+        LengthPercent webkit = general.textStrokeWidth();
+        float webkitPx = webkit == null || fontSize <= 0f ? 0f : Math.max(0f, webkit.resolve(fontSize));
+        int webkitColor = computed.get(StylePropertyRegistry.TEXT_STROKE_COLOR).resolve(currentColor);
+        if ((webkitColor >>> 24) == 0) webkitPx = 0f;
         color = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
         ShadowList shadows = general.textShadow() == null ? ShadowList.NONE : general.textShadow();
         CgUiImage fillImage = computed.get(StylePropertyRegistry.FILL_IMAGE);
         PaintBreak fillBreak = computed.get(StylePropertyRegistry.FILL_BREAK);
         float fillOpacity = computed.get(StylePropertyRegistry.FILL_OPACITY);
         PaintBlendList fillBlend = computed.get(StylePropertyRegistry.FILL_BLEND_MODE);
+        StrokeColorList strokeColors = computed.get(StylePropertyRegistry.STROKE_COLOR);
+        CgUiImage strokeImage = computed.get(StylePropertyRegistry.STROKE_IMAGE);
+        StrokeWidthList strokeWidths = computed.get(StylePropertyRegistry.STROKE_WIDTH);
+        StrokeLinejoin join = computed.get(StylePropertyRegistry.STROKE_LINEJOIN);
+        PaintBreak strokeBreak = computed.get(StylePropertyRegistry.STROKE_BREAK);
+        float strokeOpacity = computed.get(StylePropertyRegistry.STROKE_OPACITY);
+        PaintBlendList strokeBlend = computed.get(StylePropertyRegistry.STROKE_BLEND_MODE);
 
-        if (px != builtPx || color != builtColor || strokePx != builtStrokePx
-                || (strokePx > 0f && (strokeColor != builtStrokeColor || general.strokeAlign() != builtAlign
-                || general.paintOrder() != builtOrder))
-                || !shadows.equals(builtShadows) || !sameHighlights(highlights, color)
+        // Objects.equals tests identity first: a computed value that held is the same instance, so nothing allocates
+        if (px != builtPx || fontSize != builtFontSize || color != builtColor || currentColor != builtCurrentColor
+                || webkitPx != builtWebkitPx || webkitColor != builtWebkitColor
+                || general.strokeAlign() != builtAlign || general.paintOrder() != builtOrder
+                || !Objects.equals(shadows, builtShadows) || !sameHighlights(highlights, color)
                 || !Objects.equals(fillImage, builtFillImage) || fillBreak != builtFillBreak
-                || fillOpacity != builtFillOpacity || !fillBlend.equals(builtFillBlend)) {
+                || fillOpacity != builtFillOpacity || !Objects.equals(fillBlend, builtFillBlend)
+                || !Objects.equals(strokeColors, builtStrokeColors) || !Objects.equals(strokeImage, builtStrokeImage)
+                || !Objects.equals(strokeWidths, builtStrokeWidths) || join != builtJoin
+                || strokeBreak != builtStrokeBreak || strokeOpacity != builtStrokeOpacity
+                || !Objects.equals(strokeBlend, builtStrokeBlend)) {
+            builtFontSize = fontSize;
+            builtCurrentColor = currentColor;
+            builtWebkitPx = webkitPx;
+            builtWebkitColor = webkitColor;
             builtFillImage = fillImage;
             builtFillBreak = fillBreak;
             builtFillOpacity = fillOpacity;
             builtFillBlend = fillBlend;
-            build(px, color, strokePx, strokeColor, general.strokeAlign(), general.paintOrder(), shadows, highlights);
+            builtStrokeColors = strokeColors;
+            builtStrokeImage = strokeImage;
+            builtStrokeWidths = strokeWidths;
+            builtJoin = join;
+            builtStrokeBreak = strokeBreak;
+            builtStrokeOpacity = strokeOpacity;
+            builtStrokeBlend = strokeBlend;
+            build(px, color, general.strokeAlign(), general.paintOrder(), shadows, highlights);
         }
         return style;
     }
@@ -149,12 +197,10 @@ public final class CssTextStyle {
      * and outline in paint order, then every inset shadow. CSS paints a list's first shadow on top, so each list goes
      * in reversed.
      */
-    private void build(int px, int color, float strokePx, int strokeColor, StrokeAlign align, PaintOrder order,
-                       ShadowList shadows, List<HighlightStyle> highlights) {
+    private void build(int px, int color, StrokeAlign align, PaintOrder order, ShadowList shadows,
+                       List<HighlightStyle> highlights) {
         builtPx = px;
         builtColor = color;
-        builtStrokePx = strokePx;
-        builtStrokeColor = strokeColor;
         builtAlign = align;
         builtOrder = order;
         builtShadows = shadows;
@@ -165,7 +211,8 @@ public final class CssTextStyle {
             builtHighlightColors[h] = highlights.get(h).color(color);
         }
 
-        boolean stroked = strokePx > 0f;
+        List<CgTextLayer.Builder> strokes = strokes(align);
+        boolean stroked = !strokes.isEmpty();
         CgTextStyle.Builder b = CgTextStyle.builder(null).size(px * 72f / 96f);
         List<Integer> scopes = new ArrayList<>();
         for (int h = highlights.size() - 1; h >= 0; h--) {
@@ -180,26 +227,25 @@ public final class CssTextStyle {
                 scopes.add(-1);
             }
         } else {
-            CgTextLayer.Builder outline = CgTextLayer.outline("stroke").width(strokePx).paint(strokeColor)
-                    // CSS's stroke: a path stroke's mitre
-                    .join(CgTextLayer.Join.MITRE)
-                    .align(align == StrokeAlign.CENTER ? CgTextLayer.Align.CENTRE
-                            : align == StrokeAlign.INSET ? CgTextLayer.Align.INSIDE : CgTextLayer.Align.OUTSIDE);
             // `paint-order: stroke` puts the stroke under the fill; `normal` and `fill` paint it over. An outset stroke
             // goes under an opaque fill too: it never covers its own letter, so over the fill it could only cover a
             // neighbour's. Under the fill it is the grown glyph, so a fill that can be seen through keeps the ring over.
             boolean under = order == PaintOrder.STROKE || (align == StrokeAlign.OUTSET && (color >>> 24) == 0xFF);
             if (under) {
-                b.layer(outline);
-                scopes.add(-1);
+                for (CgTextLayer.Builder outline : strokes) {
+                    b.layer(outline);
+                    scopes.add(-1);
+                }
             }
             for (CgTextLayer.Builder fill : fills) {
                 b.layer(fill);
                 scopes.add(-1);
             }
             if (!under) {
-                b.layer(outline);
-                scopes.add(-1);
+                for (CgTextLayer.Builder outline : strokes) {
+                    b.layer(outline);
+                    scopes.add(-1);
+                }
             }
         }
 
@@ -217,6 +263,42 @@ public final class CssTextStyle {
         style = b.build();
         layerScopes = new int[scopes.size()];
         for (int i = 0; i < layerScopes.length; i++) layerScopes[i] = scopes.get(i);
+    }
+
+    /**
+     * The stroke layers, bottom to top: the spec's list (the first on top), then {@code -webkit-text-stroke}'s one
+     * stroke over them. Each list layer's colour, then its image over it at the same width; colours and images line up
+     * from the end, as background layers do, and the widths and blends repeat.
+     */
+    private List<CgTextLayer.Builder> strokes(StrokeAlign align) {
+        CgTextLayer.Align edge = align == StrokeAlign.CENTER ? CgTextLayer.Align.CENTRE
+                : align == StrokeAlign.INSET ? CgTextLayer.Align.INSIDE : CgTextLayer.Align.OUTSIDE;
+        CgTextLayer.Join join = builtJoin == StrokeLinejoin.ROUND ? CgTextLayer.Join.ROUND : CgTextLayer.Join.MITRE;
+        List<StyleColor> colors = builtStrokeColors.colors();
+        List<CgUiImage> images = builtStrokeImage instanceof CgUiImage.Layers l ? l.layers() : List.of(builtStrokeImage);
+        int n = Math.max(colors.size(), images.size());
+        List<CgTextLayer.Builder> out = new ArrayList<>();
+        for (int i = n - 1; i >= 0; i--) {
+            float width = builtStrokeWidths.at(i).resolve(builtFontSize);
+            if (width <= 0f) continue;
+            CgTextLayer.Blend blend = builtStrokeBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE
+                    : CgTextLayer.Blend.ALPHA;
+            int c = i - (n - colors.size()), m = i - (n - images.size());
+            int argb = c >= 0 ? colors.get(c).resolve(builtCurrentColor) : 0;
+            if ((argb >>> 24) != 0) {
+                out.add(CgTextLayer.outline("stroke" + (i + 1)).width(width).paint(argb).join(join).align(edge)
+                        .opacity(builtStrokeOpacity).blend(blend));
+            }
+            CgTextPaint paint = m >= 0 ? paint(images.get(m), builtStrokeBreak) : null;
+            if (paint != null) {
+                out.add(CgTextLayer.outline("stroke" + (i + 1) + "image").width(width).paint(paint).join(join).align(edge)
+                        .opacity(builtStrokeOpacity).blend(blend));
+            }
+        }
+        if (builtWebkitPx > 0f) {
+            out.add(CgTextLayer.outline("stroke").width(builtWebkitPx).paint(builtWebkitColor).join(join).align(edge));
+        }
+        return out;
     }
 
     /**
@@ -276,32 +358,27 @@ public final class CssTextStyle {
         return true;
     }
 
-    /** The declared stroke in local pixels, clamped to what the family's field carries; 0 for none. */
-    private static float strokePx(CgFontFamily family, GeneralGroup general, float fontSize) {
-        LengthPercent width = general.textStrokeWidth();
-        if (width == null || fontSize <= 0f) return 0f;
-        float widthEm = width.resolve(fontSize) / fontSize;
-        if (widthEm <= 0f) return 0f;
-        // Clamped here as well as in the shader, so what a caller reads back is what draws. Asked of the family: a
-        // face with no dense script is banded wider than CgTextLayer.MAX_FIELD_WIDTH_EM.
-        float ceilingEm = CgFontRegistry.get().maxStrokeWidthEm(family);
-        if (widthEm > ceilingEm) {
-            warnStrokeClamped(widthEm, fontSize, ceilingEm);
-            widthEm = ceilingEm;
-        }
-        return widthEm * fontSize;
-    }
-
     /**
      * How far the stroke reaches outside the glyph outline, in local pixels: all of an outset stroke, half of a
      * centred one, none of an inset one. For a widget's {@code inkOverflow}, and the reach of a shadow, which includes
      * the stroke.
      */
     public static float outwardPx(GeneralGroup general) {
-        LengthPercent width = general.textStrokeWidth();
         float fontSize = general.fontSize();
-        if (width == null || fontSize <= 0f) return 0f;
-        float px = Math.max(0f, width.resolve(fontSize));
+        if (fontSize <= 0f) return 0f;
+        LengthPercent webkit = general.textStrokeWidth();
+        float px = webkit == null ? 0f : Math.max(0f, webkit.resolve(fontSize));
+        List<StyleColor> colors = general.strokeColor().colors();
+        CgUiImage image = general.strokeImage();
+        int images = image instanceof CgUiImage.Layers l ? l.layers().size() : 1;
+        int n = Math.max(colors.size(), images);
+        // The widest list layer that can draw: one with a colour, or with an image
+        boolean anyImage = !(image instanceof CgUiImage.None);
+        for (int i = 0; i < n; i++) {
+            int c = i - (n - colors.size());
+            boolean visible = anyImage || c >= 0 && (colors.get(c).literalArgb() >>> 24 != 0 || colors.get(c).isCurrentColor());
+            if (visible) px = Math.max(px, general.strokeWidths().at(i).resolve(fontSize));
+        }
         StrokeAlign align = general.strokeAlign();
         return align == StrokeAlign.INSET ? 0f : align == StrokeAlign.CENTER ? px * 0.5f : px;
     }
@@ -329,20 +406,4 @@ public final class CssTextStyle {
         return left == 0f && top == 0f && right == 0f && bottom == 0f
                 ? InkOverflow.NONE : new InkOverflow(left, top, right, bottom);
     }
-
-    /** Once per distinct (width, size, ceiling): a paint method runs every frame. */
-    private static void warnStrokeClamped(float widthEm, float fontSize, float ceilingEm) {
-        // The size check first, so a full table builds no key string per label per frame.
-        if (REPORTED_CLAMPS.size() >= MAX_REPORTED_CLAMPS) return;
-        if (!REPORTED_CLAMPS.add(Math.round(widthEm * 1000f) + "@" + Math.round(fontSize)
-                + "/" + Math.round(ceilingEm * 1000f))) return;
-        CrystalGuiCore.LOGGER.warn(String.format(
-                "[cgui] text-stroke %.2fpx on %.0fpx text is %.4fem, wider than the %.4fem the glyph "
-                        + "atlas can describe; drawing %.2fpx. A stroke is bounded by the stored "
-                        + "distance field, so the widest outline is a fraction of the em at every size.",
-                widthEm * fontSize, fontSize, widthEm, ceilingEm, ceilingEm * fontSize));
-    }
-
-    private static final int MAX_REPORTED_CLAMPS = 32;
-    private static final Set<String> REPORTED_CLAMPS = ConcurrentHashMap.newKeySet();
 }

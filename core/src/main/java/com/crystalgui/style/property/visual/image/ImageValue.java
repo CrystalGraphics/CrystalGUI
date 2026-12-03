@@ -267,9 +267,9 @@ public class ImageValue extends StyleValue<CgUiImage> {
     @Nullable
     private static Gradient.Length length(String token) {
         boolean percent = token.endsWith("%");
-        Float value = number(percent ? token.substring(0, token.length() - 1) : token);
+        Float value = percent ? fraction(token.substring(0, token.length() - 1)) : number(token);
         if (value == null || value < 0f) return null;
-        return new Gradient.Length(percent ? value / 100f : value, percent);
+        return new Gradient.Length(value, percent);
     }
 
     /** The stops from {@code parts[first]} on: at least two, or null. */
@@ -296,9 +296,9 @@ public class ImageValue extends StyleValue<CgUiImage> {
             float position = Float.NaN;
             int lastSpace = stop.lastIndexOf(' ');
             if (lastSpace > 0 && stop.endsWith("%")) {
-                Float percent = number(stop.substring(lastSpace + 1, stop.length() - 1).trim());
-                if (percent == null) return null;
-                position = percent / 100f;
+                Float fraction = fraction(stop.substring(lastSpace + 1, stop.length() - 1).trim());
+                if (fraction == null) return null;
+                position = fraction;
                 stop = stop.substring(0, lastSpace).trim();
             } else if (lastSpace > 0 && angles) {
                 Float degrees = CssAngle.parseDegrees(stop.substring(lastSpace + 1));
@@ -440,6 +440,19 @@ public class ImageValue extends StyleValue<CgUiImage> {
     }
 
     // ── Tokens ────────────────────────────────────────────────────────────────
+
+    /**
+     * {@code <n>} percent as the float nearest {@code n / 100}. Divided as floats, a third of the stops land a step
+     * off: 78.9% would be 0.78900003, not 0.789.
+     */
+    @Nullable
+    private static Float fraction(String digits) {
+        try {
+            return (float) (Double.parseDouble(digits) / 100.0);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 
     @Nullable
     private static Float number(String raw) {

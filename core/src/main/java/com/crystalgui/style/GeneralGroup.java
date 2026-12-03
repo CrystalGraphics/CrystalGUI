@@ -7,6 +7,9 @@ import com.crystalgui.style.property.visual.stacking.ZIndex;
 import com.crystalgui.style.property.visual.text.StrokeAlign;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
+import com.crystalgui.style.property.visual.paint.StrokeColorList;
+import com.crystalgui.style.property.visual.paint.StrokeLinejoin;
+import com.crystalgui.style.property.visual.paint.StrokeWidthList;
 import com.crystalgui.style.property.visual.text.PaintOrder;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -207,22 +210,90 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
-    /** SVG's {@code stroke}, as drawn: {@code currentcolor} resolved against {@link #color()}. */
+    /**
+     * The first stroke layer's colour as drawn, {@code currentcolor} resolved against {@link #color()}: what an element
+     * that draws one line (a scene marker) strokes it with.
+     */
     public int stroke() {
-        return this.<StyleColor>getValueSave(StylePropertyRegistry.STROKE).resolve(color());
+        return strokeColor().colors().get(0).resolve(color());
     }
 
+    /** One stroke layer of {@code argb}. */
     public GeneralGroup stroke(int argb) {
-        set(StylePropertyRegistry.STROKE, StyleColor.of(argb));
+        return strokeColor(StrokeColorList.of(StyleColor.of(argb)));
+    }
+
+    public StrokeColorList strokeColor() {
+        return getValueSave(StylePropertyRegistry.STROKE_COLOR);
+    }
+
+    public GeneralGroup strokeColor(StrokeColorList colors) {
+        set(StylePropertyRegistry.STROKE_COLOR, colors);
         return this;
     }
 
+    /** {@code stroke-image}'s layers, the first on top: a {@link CgUiImage.Layers} for more than one. */
+    public CgUiImage strokeImage() {
+        return getValueSave(StylePropertyRegistry.STROKE_IMAGE);
+    }
+
+    public GeneralGroup strokeImage(CgUiImage image) {
+        set(StylePropertyRegistry.STROKE_IMAGE, image);
+        return this;
+    }
+
+    /** The first stroke layer's width: an element that draws one line (a scene marker) takes it. */
     public LengthPercent strokeWidth() {
+        return strokeWidths().at(0);
+    }
+
+    /** One stroke layer's width. */
+    public GeneralGroup strokeWidth(LengthPercent width) {
+        return strokeWidths(StrokeWidthList.of(width));
+    }
+
+    public StrokeWidthList strokeWidths() {
         return getValueSave(StylePropertyRegistry.STROKE_WIDTH);
     }
 
-    public GeneralGroup strokeWidth(LengthPercent width) {
-        set(StylePropertyRegistry.STROKE_WIDTH, width);
+    public GeneralGroup strokeWidths(StrokeWidthList widths) {
+        set(StylePropertyRegistry.STROKE_WIDTH, widths);
+        return this;
+    }
+
+    public StrokeLinejoin strokeLinejoin() {
+        return getValueSave(StylePropertyRegistry.STROKE_LINEJOIN);
+    }
+
+    public GeneralGroup strokeLinejoin(StrokeLinejoin join) {
+        set(StylePropertyRegistry.STROKE_LINEJOIN, join);
+        return this;
+    }
+
+    public PaintBreak strokeBreak() {
+        return getValueSave(StylePropertyRegistry.STROKE_BREAK);
+    }
+
+    public GeneralGroup strokeBreak(PaintBreak span) {
+        set(StylePropertyRegistry.STROKE_BREAK, span);
+        return this;
+    }
+
+    public float strokeOpacity() {
+        return getValueSave(StylePropertyRegistry.STROKE_OPACITY);
+    }
+
+    public GeneralGroup strokeOpacity(float opacity) {
+        set(StylePropertyRegistry.STROKE_OPACITY, opacity);
+        return this;
+    }
+
+    public PaintBlendList strokeBlendMode() {
+        return getValueSave(StylePropertyRegistry.STROKE_BLEND_MODE);
+    }
+
+    public GeneralGroup strokeBlendMode(PaintBlendList blends) {
+        set(StylePropertyRegistry.STROKE_BLEND_MODE, blends);
         return this;
     }
 
