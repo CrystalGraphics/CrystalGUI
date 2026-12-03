@@ -194,6 +194,19 @@ public class CursorOperationsTest {
         assertEquals("then the other", 0, TypeOperations.backspaceFrom(document, 1, 4));
     }
 
+    /** A family emoji is one step, and Backspace takes its last member with its joiner. */
+    @Test
+    public void aJoinedEmojiIsOneStepAndBackspaceTakesItsLastMember() {
+        String family = new String(new int[] {0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467}, 0, 5);  // man, woman, girl
+        Rope document = Rope.of("a" + family + "b");
+        int end = 1 + family.length();
+        assertEquals(Selection.caret(end), MoveOperations.horizontal(
+                document, List.of(Selection.caret(1)), 1, false, false, WORDS).get(0));
+        assertEquals(Selection.caret(1), MoveOperations.horizontal(
+                document, List.of(Selection.caret(end)), -1, false, false, WORDS).get(0));
+        assertEquals("the girl and the joiner before her", end - 3, TypeOperations.backspaceFrom(document, end, 4));
+    }
+
     /** An indent that is not on a stop goes to the stop below it, not a whole level from where it is. */
     @Test
     public void backspaceFromAnUnalignedIndentGoesToTheStop() {

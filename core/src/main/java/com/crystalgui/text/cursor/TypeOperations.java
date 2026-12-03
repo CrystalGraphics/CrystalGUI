@@ -1,5 +1,6 @@
 package com.crystalgui.text.cursor;
 
+import com.crystalgui.text.Graphemes;
 import com.crystalgui.text.Change;
 import com.crystalgui.text.Rope;
 
@@ -136,7 +137,7 @@ public final class TypeOperations {
         int row = document.offsetToPoint(head).row();
         int lineStart = document.lineStartOffset(row);
         int column = head - lineStart;
-        if (column == 0) return Math.max(0, head - 1);
+        if (column == 0) return Graphemes.previous(document, head);
 
         String text = document.line(row);
         int stops = Math.max(1, indentWidth);
@@ -154,7 +155,7 @@ public final class TypeOperations {
             }
             return document.lineEndOffset(row - 1);
         }
-        if (!text.substring(0, column).isBlank()) return head - 1;
+        if (!text.substring(0, column).isBlank()) return Graphemes.leftDeleteOffset(document, head);
 
         CursorColumns.Line drawn = CursorColumns.expand(text, stops);
         int visible = drawn.displayIndexOf(column);

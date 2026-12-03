@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
@@ -1686,7 +1687,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 return true;
             case CgKeyCodes.KEY_DELETE:
                 deleteEach(head -> new int[] {
-                        head, ctrl ? nextWordBoundary(head) : Math.min(buffer.length(), head + 1) });
+                        head, ctrl ? nextWordBoundary(head) : Graphemes.next(buffer.document(), head) });
                 return true;
             case CgKeyCodes.KEY_RETURN:
                 insertNewlineWithIndent();

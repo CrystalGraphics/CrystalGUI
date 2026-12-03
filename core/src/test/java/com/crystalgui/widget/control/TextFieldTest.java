@@ -315,6 +315,19 @@ public class TextFieldTest extends UiDocumentTestBase {
         assertEquals("backspace split a surrogate pair", "a", field.getText());
     }
 
+    /** A family emoji is one step for the arrows, and Backspace takes its last member and joiner, as VS Code does. */
+    @Test
+    public void aJoinedEmojiIsOneStepAndBackspaceTakesItsLastMember() {
+        String family = new String(new int[] {0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467}, 0, 5);  // man, woman, girl
+        field.setText("a" + family);
+        key(CgKeyCodes.KEY_HOME);
+        key(CgKeyCodes.KEY_RIGHT);
+        key(CgKeyCodes.KEY_RIGHT);
+        assertEquals("the caret stopped inside the family", 1 + family.length(), field.getCaret());
+        key(CgKeyCodes.KEY_BACK);
+        assertEquals("a" + new String(new int[] {0x1F468, 0x200D, 0x1F469}, 0, 3), field.getText());
+    }
+
     // ── Validation ──────────────────────────────────────────────────────────
 
     @Test
