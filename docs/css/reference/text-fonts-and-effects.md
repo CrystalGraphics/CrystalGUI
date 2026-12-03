@@ -364,7 +364,8 @@ doesn't change the text inside it: that text already has its own size. **Put the
 
 - **The parts of an element are the exception.** A button's word *Accept* gets its size from the button, so
   `button { font-size: 16px; }` changes it.
-- **`em` in other properties counts in this size.** For example, `text-stroke-width: 0.1em` is a tenth of it.
+- **`em` in other properties is a share of this size:** `1em` is the whole `font-size`, and `0.1em` is a tenth of it.
+  For example, on `20px` text, `text-stroke-width: 0.1em` is `2px`.
 
 **Default:** `20px`, from the built-in styles. Without them, it's `16px` · **Inherited:** yes, but the built-in styles
 set it on every element · **Animates:** yes
@@ -807,21 +808,19 @@ Sets how thick the outline around the letters is.
 | Value | What it does | Try |
 |---|---|---|
 | A length | sets the thickness. `0` means no outline | `text-stroke-width: 1px` |
-| A length in `em` | counts in the text's own `font-size`. `0.1em` is a tenth of it | `text-stroke-width: 0.08em` |
-| A percentage | is also of the text's `font-size`, not the element's size. `10%` is a tenth of it | `text-stroke-width: 10%` |
+| A length in `em` | is a share of the text's own `font-size`: `1em` is the whole `font-size`, and `0.1em` is a tenth of it. On `20px` text, `0.1em` is `2px`, and on `40px` text it's `4px` | `text-stroke-width: 0.1em` |
+| A percentage | is also a share of the text's `font-size`, not the element's size: `100%` is the whole `font-size`, so `10%` is the same as `0.1em` | `text-stroke-width: 10%` |
 
 **How it combines:** `em` and percentages give text of every size an outline that looks the same. `2px` is thick on
 small text and thin on big text.
 
-In these clips, the word grows from `18px` to `96px`, then shrinks back. **With `text-stroke: 2px black`, the outline
-stays `2px` the whole time,** so it's heavy while the word is small and becomes a thin line as it grows:
+In this clip, both words grow from `8px` to `96px` at the same time, then shrink back. **On the left, with
+`text-stroke: 1px black`, the outline stays `1px` the whole time,** so it's heavy while the word is small and becomes a
+thin line as it grows. **On the right, with `text-stroke: 0.1em black`, the outline is always a tenth of the text's
+size,** from under `1px` to about `10px`, so it grows and shrinks with the word, and the word looks the same at every
+size:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-px.webp" alt="A clip of a slate card. The word Wolves grows from small to very big, then shrinks back, and its black outline stays the same thickness: heavy on the small word, a thin line on the big one" width="440"></p>
-
-**With `text-stroke: 0.1em black`, the outline is always a tenth of the text's size,** so it grows and shrinks with the
-word, from about `2px` to about `10px`, and the word looks the same at every size:
-
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-em.webp" alt="A clip of a slate card. The word Wolves grows from small to very big, then shrinks back, and its black outline grows and shrinks with it, so the word keeps the same look" width="440"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-change.webp" alt="A clip of two slate cards side by side. In both, the word Wolves grows from tiny to very big, then shrinks back. On the left, its black outline stays the same thickness, heavy on the tiny word and a thin line on the big one. On the right, the outline grows and shrinks with the word, so it keeps the same look" width="880"></p>
 
 - **A font can only carry an outline up to about `0.13em`,** which is about `2.3px` on `18px` text and about `12.6px`
   on `96px` text. If you ask for more, CrystalGUI draws the thickest outline it can, and writes a warning in the log.

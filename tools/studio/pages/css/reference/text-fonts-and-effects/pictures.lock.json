@@ -111,13 +111,10 @@
   "inputs": "cb4c6c4f5707e0bb",
   "file": "3f1ae47d3708a5c5"
  },
- "text-stroke-width-em": {
-  "inputs": "7fcd01d6311c043e",
-  "file": "d8f1b798f71e1c74"
- },
- "text-stroke-width-px": {
-  "inputs": "e631a868fef081d7",
-  "file": "badaf32ab88cbc4b"
+ "text-stroke-width-change": {
+  "inputs": "e6cb3c2940b80245",
+  "file": "137ae306e6297e14",
+  "cursor": "40b74ba2c589d5ac"
  },
  "where-players-type": {
   "inputs": "4ef98347ba5c127a",
