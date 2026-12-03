@@ -620,7 +620,7 @@ framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
 /* Sized as Discord's autocomplete: a 32px emoji and a 20px name, about ten rows in view. */
 popover.__emoji-shortcodes__ {
     min-width: 320px;
-    padding: 5px;
+    padding: 6px;
     border-radius: 8px;
 }
 popover.__emoji-shortcodes__ scrollerview {
