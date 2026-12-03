@@ -19143,6 +19143,7 @@ com/crystalgui/widget/overlay/Popover$Mode
   field public,static,final MANUAL Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public,static values ()[Lcom/crystalgui/widget/overlay/Popover$Mode;
+  method public showAt (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
 com/crystalgui/widget/overlay/SuggestionList
   access public,final
   extends java/lang/Object
@@ -19152,7 +19153,7 @@ com/crystalgui/widget/overlay/SuggestionList
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/widget/overlay/Popover;Ljava/util/function/Function;Ljava/util/function/Consumer;)V
   method public active ()Ljava/lang/Object;
-  method public at ([F)Lcom/crystalgui/widget/overlay/SuggestionList;
+  method public at (Ljava/util/function/Supplier;)Lcom/crystalgui/widget/overlay/SuggestionList;
   method public claims (I)Z
   method public firstActive (Z)Lcom/crystalgui/widget/overlay/SuggestionList;
   method public handle (I)Z
@@ -20705,6 +20706,7 @@ com/crystalgui/widget/texteditor/TextEditor$CaretStyle
   extends java/lang/Enum
   field public,static,final BLOCK Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   field public,static,final LINE Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
+  method public visibleAnchorInWindow (I)[F
   field public,static,final UNDERLINE Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   method public,static values ()[Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
@@ -21077,6 +21079,7 @@ com/crystalgui/widget/texteditor/suggest/CompletionPopup
   method public visibleRows ()Ljava/util/List;
 com/crystalgui/widget/texteditor/suggest/CompletionPopup$AcceptKey
   access public,final,record
+  method public beforePlacement (Ljava/lang/Runnable;)V
   extends java/lang/Record
   method public <init> (ILjava/lang/String;Ljava/lang/String;Z)V
   method public keyCode ()I

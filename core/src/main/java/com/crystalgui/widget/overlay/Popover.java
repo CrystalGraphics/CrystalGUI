@@ -1,5 +1,6 @@
 package com.crystalgui.widget.overlay;
 
+import java.util.function.Supplier;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.StyleOrigin;
@@ -234,6 +235,11 @@ public class Popover extends UIElement {
     private UIElement anchor;
     private float pointX, pointY;
     private boolean anchoredToPoint;
+    /** Asked for the point at each placement; null for a fixed one. */
+    @Nullable
+    private Supplier<float[]> pointSource;
+    /** The page's zoom the point was given at, so a fixed one keeps its place on screen; 0 until first placed. */
+    private float pointZoom;
 
     /** True once {@link #moveTo} has been called — the popup is where the user put it, not where its
      * anchor says. Cleared by every show, so this survives a drag but not a reopen. */
@@ -393,11 +399,36 @@ public class Popover extends UIElement {
     public Popover showAt(float rootX, float rootY, @Nullable UIElement invoker) {
         this.pointX = rootX;
         this.pointY = rootY;
+        this.pointSource = null;
+        this.pointZoom = 0f;
         this.anchoredToPoint = true;
         this.anchor = null;
         this.freelyPositioned = false;
         setOpener(invoker);
         return open();
+    }
+
+    /**
+     * As {@link #showAt(float, float, UIElement)}, at a point that moves: {@code point} is asked at every placement, so
+     * the popover follows what it was opened on through a scroll or a zoom. A caret's list or picker.
+     *
+     * <pre>{@code
+     * popover.showAt(() -> {
+     *     float[] at = editor.visibleAnchorInWindow(offset);   // {x, y, line height}, or null out of view
+     *     return at == null ? null : new float[] {at[0], at[1] + at[2]};
+     * }, editor);
+     * }</pre>
+     *
+     * <ul>
+     *   <li>{@code point} gives {@code {x, y}} in the document's pixels, and must give one now.</li>
+     *   <li>While it gives null the popover stays where it last was.</li>
+     * </ul>
+     */
+    public Popover showAt(Supplier<float[]> point, @Nullable UIElement invoker) {
+        float[] now = point.get();
+        showAt(now[0], now[1], invoker);
+        pointSource = point;
+        return this;
     }
 
     /**
@@ -841,7 +872,19 @@ public class Popover extends UIElement {
         applyPageZoom();
         if (freelyPositioned) return;
         if (anchoredToPoint) {
-            AnchoredPlacement.placeAtPoint(this, pointX, pointY, preferredSide, offset, fitsRoom);
+            UIDocument document = document();
+            if (document == null) return;
+            float zoom = document.styles().layoutZoom();
+            float[] now = pointSource == null ? null : pointSource.get();
+            if (now != null) {
+                pointX = now[0];
+                pointY = now[1];
+                pointZoom = zoom;
+            } else if (pointZoom == 0f) {
+                pointZoom = zoom;
+            }
+            float kept = pointZoom / zoom;
+            AnchoredPlacement.placeAtPoint(this, pointX * kept, pointY * kept, preferredSide, offset, fitsRoom);
         } else if (anchor != null) {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null

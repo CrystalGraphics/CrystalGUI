@@ -1,5 +1,6 @@
 package com.crystalgui.widget.texteditor.suggest;
 
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.core.property.ObservableList;
@@ -436,6 +437,14 @@ public final class CompletionPopup extends Popover {
         clearUserSizing();
     }
 
+    @Nullable
+    private Runnable beforePlacement;
+
+    /** Run before each placement, to {@link #setAnchor} where the word is now. */
+    public void beforePlacement(Runnable refresh) {
+        this.beforePlacement = refresh;
+    }
+
     /** Told where the completed word is on screen, in the window's coordinates. */
     public void setAnchor(float x, float y, float lineHeight) {
         this.anchorX = x;
@@ -673,6 +682,7 @@ public final class CompletionPopup extends Popover {
         if (!isOpen()) return;
         UIDocument window = document();
         if (window == null) return;
+        if (beforePlacement != null) beforePlacement.run();
 
         // The probe's natural width, read a frame after it was bound. One frame late is invisible; a
         // synchronous read would be of the PREVIOUS content, which is worse and looks the same.
@@ -689,11 +699,16 @@ public final class CompletionPopup extends Popover {
         // the gesture the pointer is still making.
         if (isUserSized() || userMoved) return;
         float wanted = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, measuredWidth));
-        float width = Math.max(0f, Math.min(wanted, documentWidth(window) - 2f * MARGIN));
+        // The document, or where popups may go past it
+        AnchoredPlacement.Rect bounds = window.popupBounds();
+        float x0 = bounds == null ? 0f : bounds.x(), y0 = bounds == null ? 0f : bounds.y();
+        float x1 = bounds == null ? documentWidth(window) : x0 + bounds.width();
+        float y1 = bounds == null ? documentHeight(window) : y0 + bounds.height();
+        float width = Math.max(0f, Math.min(wanted, x1 - x0 - 2f * MARGIN));
         float height = Math.min(Math.max(rows.size(), 1), MAX_VISIBLE_ROWS) * ROW_HEIGHT + HINT_HEIGHT
                 + VERTICAL_PADDING;
 
-        float left = Math.max(MARGIN, Math.min(anchorX, documentWidth(window) - width - MARGIN));
+        float left = Math.max(x0 + MARGIN, Math.min(anchorX, x1 - width - MARGIN));
         // FIT, then flip, then SHRINK — and the third step is the one that was missing.
         //
         // Flip-or-clamp was fine at eleven rows and wrong at nineteen: a 320px popup near the bottom of the
@@ -705,8 +720,8 @@ public final class CompletionPopup extends Popover {
         // property that actually matters: a shorter list is a small cost, and an unanchored one is not a
         // completion popup at all.
         float below = anchorY + anchorLineHeight;
-        float roomBelow = documentHeight(window) - below - MARGIN;
-        float roomAbove = anchorY - MARGIN;
+        float roomBelow = y1 - below - MARGIN;
+        float roomAbove = anchorY - y0 - MARGIN;
 
         final float top;
         final float fitted;
@@ -721,7 +736,7 @@ public final class CompletionPopup extends Popover {
             fitted = Math.max(MIN_HEIGHT, roomBelow);
         } else {
             fitted = Math.max(MIN_HEIGHT, roomAbove);
-            top = Math.max(MARGIN, anchorY - fitted);
+            top = Math.max(y0 + MARGIN, anchorY - fitted);
         }
 
         placedLeft = left;

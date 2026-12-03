@@ -115,8 +115,9 @@ public final class EmojiShortcodeTyping {
         }
         SuggestionList<CgEmojiShortcodes.Match> shown = list();
         heading.setText("Emoji matching :" + query);
-        float[] point = host.pointFor(start);
-        shown.at(point);
+        int from = start;
+        float[] point = host.pointFor(from);
+        shown.at(() -> host.pointFor(from));
         // Under a field: the field's width, as Discord's. At a point in an editor: the sheet's
         shown.popover().matchesAnchorWidth(point == null);
         shown.show(matches);

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * A list of suggestions under a text field, driven from the field's keys while the caret stays in it: Up and Down
@@ -60,7 +61,7 @@ public final class SuggestionList<T> {
 
     private final UIElement anchor;
     @Nullable
-    private float[] point;
+    private Supplier<float[]> point;
     private final Popover popover;
     private final Function<T, UIElement> rowFor;
     private final Consumer<T> accept;
@@ -113,10 +114,15 @@ public final class SuggestionList<T> {
     }
 
     /**
-     * Opens at {@code point}, {@code {x, y}} in window space, instead of under the anchor: under the word being completed in
-     * an editor. Null goes back to the anchor. Read when the list opens.
+     * Opens at a point instead of under the anchor, such as under the word being completed in an editor, and follows it:
+     * {@code point} gives {@code {x, y}} in the document's pixels. A null supplier, or one with nothing to give when the
+     * list opens, goes back to the anchor. Read when the list opens.
+     *
+     * <pre>{@code
+     * list.at(() -> host.pointFor(start)).show(matches);
+     * }</pre>
      */
-    public SuggestionList<T> at(@Nullable float[] point) {
+    public SuggestionList<T> at(@Nullable Supplier<float[]> point) {
         this.point = point;
         return this;
     }
@@ -168,11 +174,11 @@ public final class SuggestionList<T> {
         } else if (!popover.isOpen() && anchor.document() != null) {
             // EVERY OPEN STARTS AT THE TOP, never where the last list was left
             toTop();
-            if (point == null) {
+            if (point == null || point.get() == null) {
                 popover.showFor(anchor, anchor);
             } else {
                 popover.attachIfNeeded(anchor);
-                popover.showAt(point[0], point[1], anchor);
+                popover.showAt(point, anchor);
             }
         }
     }

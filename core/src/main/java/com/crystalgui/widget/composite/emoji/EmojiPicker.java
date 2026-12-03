@@ -223,14 +223,14 @@ public final class EmojiPicker extends Popover {
         shownQuery = null;
         refilter();
         toneButton.setText(handIn(tone));
-        float[] point = host.pointFor(host.caret());
+        int caret = host.caret();
         // OPENED FOR THE WIDGET, so a popover the widget is in stays open under it. A press back in the widget is
         // spared by light dismiss for that reason, so the widget closes its picker itself, as Discord's does.
-        if (point == null) {
+        if (host.pointFor(caret) == null) {
             showFor(anchor, anchor);
         } else {
             attachIfNeeded(anchor);
-            showAt(point[0], point[1], anchor);
+            showAt(() -> host.pointFor(caret), anchor);
         }
         jumpTo(0f);
         anchor.document().focus().requestFocus(search.field());

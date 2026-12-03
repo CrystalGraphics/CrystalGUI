@@ -2615,6 +2615,16 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return new float[] { inRoot.x, inRoot.y, lineHeight() };
     }
 
+    /** {@link #anchorInWindow}, or null while {@code at} is scrolled out of the editor: what a popup follows. */
+    @Nullable
+    public float[] visibleAnchorInWindow(int at) {
+        float[] local = caretLocalPoint(at);
+        Box self = box();
+        if (local == null || self != null && (local[0] < 0f || local[0] > self.width()
+                || local[1] + lineHeight() <= 0f || local[1] >= self.height())) return null;
+        return anchorInWindow(at);
+    }
+
     /** The top of the line box at {@code at}, in this editor's own space, or null while unmeasurable. */
     @Nullable
     private float[] caretLocalPoint(int at) {
@@ -2695,7 +2705,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
                 setCaret(start + emoji.length());
             }
             @Override public float[] pointFor(int start) {
-                float[] at = anchorInWindow(start);
+                float[] at = visibleAnchorInWindow(start);
                 return at == null ? null : new float[] {at[0], at[1] + at[2]};
             }
         };
