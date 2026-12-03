@@ -315,6 +315,58 @@ public class TextFieldTest extends UiDocumentTestBase {
         assertEquals("backspace split a surrogate pair", "a", field.getText());
     }
 
+    // ── Discord's emoji shortcodes ──────────────────────────────────────────
+
+    private static String emoji(int... codePoints) {
+        return new String(codePoints, 0, codePoints.length);
+    }
+
+    @Test
+    public void typingAWholeShortcodeTurnsItIntoItsEmoji() {
+        type("so sad :sob:");
+        assertEquals("so sad " + emoji(0x1F62D), field.getText());
+        assertEquals("the caret after the emoji", field.getText().length(), field.getCaret());
+    }
+
+    @Test
+    public void aNameDiscordDoesNotHaveStaysAsTyped() {
+        type(":not_an_emoji:");
+        assertEquals(":not_an_emoji:", field.getText());
+    }
+
+    @Test
+    public void aColonInsideAWordOrATimeOpensNothing() {
+        type("12:30 a:v:");
+        assertEquals("12:30 a:v:", field.getText());
+    }
+
+    @Test
+    public void tabTakesTheFirstMatchAndTheArrowsChooseAnother() {
+        type(":pregnant_m");
+        key(CgKeyCodes.KEY_TAB);
+        assertEquals(emoji(0x1FAC3), field.getText());
+
+        field.setText("");
+        type(":joy");
+        key(CgKeyCodes.KEY_DOWN);
+        key(CgKeyCodes.KEY_RETURN);
+        assertTrue("the second match, not joy itself: " + field.getText(),
+                !field.getText().isEmpty() && !field.getText().equals(emoji(0x1F602)) && !field.getText().contains(":"));
+    }
+
+    @Test
+    public void aSkinToneShortcodeJoinsTheEmojiBeforeIt() {
+        type(":thumbsup::skin-tone-3:");
+        assertEquals(emoji(0x1F44D, 0x1F3FD), field.getText());
+    }
+
+    @Test
+    public void shortcodesCanBeTurnedOff() {
+        field.setEmojiShortcodes(false);
+        type(":sob:");
+        assertEquals(":sob:", field.getText());
+    }
+
     /** A click anywhere along the field lands at an emoji's edge, never among a family's members. */
     @Test
     public void aClickNeverLandsInsideAJoinedEmoji() {

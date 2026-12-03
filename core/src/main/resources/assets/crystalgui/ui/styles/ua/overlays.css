@@ -609,3 +609,31 @@ framestats .__spark__ {
 framestats .__good__ { color: var(--framestats-good, #7FD08C); }
 framestats .__warn__ { color: var(--framestats-warn, #E8C061); }
 framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
+
+/* Discord's emoji shortcodes under a text field (:so lists :sob: and the rest): a menu's look, each row the emoji
+   then its :name:, the chosen one lit as a focused menu item */
+popover.__emoji-shortcodes__ {
+    min-width: 200px;
+}
+popover.__emoji-shortcodes__ scrollerview {
+    max-height: 320px;
+}
+.__emoji-shortcodes__ .__emoji-shortcode__ {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+    padding-left: 8px;
+    padding-right: 12px;
+    border-radius: 6px;
+}
+.__emoji-shortcodes__ .__emoji-shortcode__ text {
+    font-size: 14px;
+}
+.__emoji-shortcodes__ .__emoji-shortcode__ text:first-child {
+    font-size: 20px;
+}
+.__emoji-shortcodes__ .__emoji-shortcode__:hover,
+.__emoji-shortcodes__ .__emoji-shortcode__.__active__ {
+    background: var(--menu-item-focus-bg, #606060);
+}

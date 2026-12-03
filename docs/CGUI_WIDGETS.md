@@ -445,6 +445,16 @@ document.input().consumeComposition(preedit.fullText(), preedit.caretPosition())
 float[] caret = document.input().textInputArea();   // {x, y, w, h}, or null
 ```
 
+**Discord's emoji shortcodes**, on by default (`ShortcodeTyping`, names from `CgEmojiShortcodes`): `:so` lists matching
+emoji under the caret, the first chosen, and Enter or Tab takes it; the arrows choose another, Escape closes. A typed
+`:sob:` becomes 😭 as its closing colon goes in, and `:thumbsup::skin-tone-3:` a thumbs up in that tone. A shortcode starts
+at the text's start or after anything but a letter, digit, `_` or `:`, so `12:30` and `a:hover` open nothing; only typing
+converts, never a paste. A field with a suggestion list of its own turns it off, as `TextControl` and `ClassChips` do:
+
+```java
+search.setEmojiShortcodes(false);   // where :hover is a query, not an emoji
+```
+
 - Tag `textfield` · pseudo `:blank :invalid :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (TextField page)
 
@@ -733,6 +743,9 @@ palette.showFor(button, button);
 
 - `Popover.Mode.AUTO` gets light dismiss and Escape; `MANUAL` neither. Placement is `setPreferredSide` + `setOffset`
   through `AnchoredPlacement`: **never set `left`/`top` on one**.
+- **A list under a text field is a `SuggestionList`** (`widget.overlay`): rows in the popover you hand it, Up and Down
+  choosing while the caret stays in the field, Enter (and Tab, where asked) taking the choice. `TextControl`, `ClassChips`
+  and the emoji shortcodes share it; a new one wires `claims` and `handle` into its field's keys.
 - **Pass an invoker only for a toggle**: it is excluded from light dismiss, right for a dropdown button and wrong for a
   context menu's surface. A popover opened during a press is already protected from it.
 - The fade-in hangs off the `__open__` class (closed at `opacity: 0`, open at `1` in the sheet), giving the transition

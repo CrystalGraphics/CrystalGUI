@@ -19,7 +19,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
-import com.crystalgui.ui.dom.ChildList;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
@@ -27,7 +26,7 @@ import com.crystalgui.ui.input.DragScrub;
 import com.crystalgui.ui.service.Drag;
 import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.widget.overlay.Popover;
-import com.crystalgui.widget.scroll.ScrollerView;
+import com.crystalgui.widget.overlay.SuggestionList;
 import com.crystalgui.widget.text.UIText;
 
 /**
@@ -80,26 +79,11 @@ public class TextControl extends ValueControl<String> {
     public static final String SUGGEST_ARROW_CLASS = "__suggest-arrow__";
 
     /** On the divider between two suggestion groups. */
-    public static final String SUGGESTION_SEPARATOR_CLASS = "__suggestion-separator__";
-
-    /** A divider's key in the list, by the group it ends. */
-    private record Divider(int afterGroup) {
-    }
+    public static final String SUGGESTION_SEPARATOR_CLASS = SuggestionList.SEPARATOR_CLASS;
 
     /** Built only for a field that suggests. */
     @Nullable
-    private final Popover suggestions;
-
-    /** THE LIST SCROLLS, however long the offer: a machine's installed families run to hundreds. */
-    @Nullable
-    private final ScrollerView suggestionScroller;
-
-    /** Rows kept by name, so a keystroke that narrows the list rebuilds nothing it still shows. */
-    @Nullable
-    private final ChildList.Keyed<Object, UIElement> suggestionRows;
-
-    private final List<String> listed = new ArrayList<>();
-    private int active = -1;
+    private final SuggestionList<String> suggestions;
 
     /**
      * The label beside the field scrubs the number it holds — {@code 72px}, {@code 1.5}, {@code 50%} — keeping the
@@ -185,8 +169,6 @@ public class TextControl extends ValueControl<String> {
 
         if (descriptor.suggestions() == null) {
             suggestions = null;
-            suggestionScroller = null;
-            suggestionRows = null;
             return;
         }
         // THE CHIP PROMPT'S LIST, and its look: one way to be offered names in the kit. @see ClassChips
@@ -194,15 +176,15 @@ public class TextControl extends ValueControl<String> {
         // blur alone left the list open. The field is its invoker, so a press on the field keeps it.
         // NO FOCUS RESTORE: the list never takes focus, so closing it on blur handed focus straight back to the
         // field, whose focus reopened the list -- the first click away did nothing.
-        suggestions = new Popover().restoresFocus(false);
-        suggestions.setMode(Popover.Mode.AUTO);
-        suggestions.addClass(ClassChips.SUGGESTIONS_CLASS);
-        suggestionScroller = new ScrollerView();
-        UIElement rows = new UIElement();
-        suggestionScroller.append(rows);
-        suggestions.append(suggestionScroller);
-        suggestionRows = new ChildList.Keyed<>(rows, this::suggestionRow);
-        append(suggestions);
+        Popover popover = new Popover().restoresFocus(false);
+        popover.setMode(Popover.Mode.AUTO);
+        popover.addClass(ClassChips.SUGGESTIONS_CLASS);
+        append(popover);
+        suggestions = new SuggestionList<String>(field, popover, name -> {
+            UIText row = new UIText(name);
+            row.addClass(ClassChips.SUGGESTION_CLASS);
+            return row;
+        }, this::accept);
         addClass("__suggests__");
         UIElement arrow = new UIElement();
         arrow.addClass(SUGGEST_ARROW_CLASS);
@@ -220,11 +202,12 @@ public class TextControl extends ValueControl<String> {
         }, false, true);
         append(arrow);
         field.setUpdateMode(TextField.UpdateMode.IMMEDIATE);
+        field.setEmojiShortcodes(false);   // its own list takes the field's keys
         field.onFocus.attachListener((element, event) -> refreshSuggestions(""), false, true);
         field.onBlur.attachListener((element, event) -> suggestions.hide(), false, true);
-        field.claimKeys(this::claimsSuggestionKey);
+        field.claimKeys((key, typed, modifiers) -> suggestions.claims(key));
         field.onKeyDown.attachListener((element, event) -> {
-            if (handleSuggestionKey(event)) {
+            if (suggestions.handle(event.getKeyCode())) {
                 event.stopPropagation();
                 event.preventDefault();
             } else if (event instanceof KeyboardEvent.Down down && isTyping(down.getKeyCode())) {
@@ -240,30 +223,6 @@ public class TextControl extends ValueControl<String> {
     private static boolean isTyping(int key) {
         return key != CgKeyCodes.KEY_UP && key != CgKeyCodes.KEY_DOWN && key != CgKeyCodes.KEY_ESCAPE
                 && key != CgKeyCodes.KEY_RETURN && key != CgKeyCodes.KEY_TAB;
-    }
-
-    private boolean handleSuggestionKey(KeyboardEvent event) {
-        int key = event.getKeyCode();
-        if (!claimsSuggestionKey(key, event.getCharacter(), event.getModifiers())) return false;
-        switch (key) {
-            case CgKeyCodes.KEY_DOWN -> setActive((active + 1) % listed.size());
-            case CgKeyCodes.KEY_UP -> setActive(active <= 0 ? listed.size() - 1 : active - 1);
-            case CgKeyCodes.KEY_ESCAPE -> suggestions.hide();
-            default -> accept(listed.get(active));
-        }
-        return true;
-    }
-
-    /** The keys the suggestion list takes from the field: arrows and Enter while it lists, Escape while open. */
-    private boolean claimsSuggestionKey(int key, char typed, int modifiers) {
-        if (suggestions == null) return false;
-        boolean open = suggestions.isOpen() && !listed.isEmpty();
-        return switch (key) {
-            case CgKeyCodes.KEY_DOWN, CgKeyCodes.KEY_UP -> open;
-            case CgKeyCodes.KEY_ESCAPE -> suggestions.isOpen();
-            case CgKeyCodes.KEY_RETURN -> open && active >= 0;
-            default -> false;
-        };
     }
 
     /** Takes a suggestion as the value, as typing it and pressing Enter would. */
@@ -299,60 +258,13 @@ public class TextControl extends ValueControl<String> {
     }
 
     private void refreshSuggestions(String typed) {
-        if (suggestions == null || suggestionRows == null) return;
-        listed.clear();
-        List<Object> keys = new ArrayList<>();
-        List<List<String>> groups = suggestionsFor(typed);
-        for (int g = 0; g < groups.size(); g++) {
-            if (groups.get(g).isEmpty()) continue;
-            // A DIVIDER BETWEEN TWO GROUPS THAT BOTH SHOW, never above the first or after the last.
-            if (!listed.isEmpty()) keys.add(new Divider(g));
-            keys.addAll(groups.get(g));
-            listed.addAll(groups.get(g));
-        }
-        suggestionRows.show(keys);
-        setActive(-1);
-        if (listed.isEmpty()) {
-            suggestions.hide();
-        } else if (!suggestions.isOpen() && document() != null) {
-            suggestions.showFor(field, field);
-        }
-    }
-
-    private UIElement suggestionRow(Object key) {
-        if (key instanceof Divider) {
-            UIElement divider = new UIElement();
-            divider.addClass(SUGGESTION_SEPARATOR_CLASS);
-            return divider;
-        }
-        String name = (String) key;
-        UIText row = new UIText(name);
-        row.addClass(ClassChips.SUGGESTION_CLASS);
-        row.setHitTest(true);
-        row.onMouseDown.attachListener((element, event) -> {
-            accept(name);
-            event.preventDefault();
-        }, false, true);
-        return row;
-    }
-
-    private void setActive(int index) {
-        if (suggestions == null || suggestionRows == null) return;
-        String was = active >= 0 && active < listed.size() ? listed.get(active) : null;
-        active = index;
-        String now = active >= 0 && active < listed.size() ? listed.get(active) : null;
-        if (was != null && suggestionRows.get(was) != null) suggestionRows.get(was).removeClass(ClassChips.ACTIVE_CLASS);
-        UIElement row = now == null ? null : suggestionRows.get(now);
-        if (row == null) return;
-        row.addClass(ClassChips.ACTIVE_CLASS);
-        // THE ARROWS KEEP THE CHOICE IN VIEW, as any list scrolls to its focused row.
-        if (row.box() != null) row.box().scrollIntoView();
+        if (suggestions != null) suggestions.showGroups(suggestionsFor(typed));
     }
 
     /** The list under a field that suggests, or null for one that does not. */
     @Nullable
     public Popover suggestionList() {
-        return suggestions;
+        return suggestions == null ? null : suggestions.popover();
     }
 
     public TextField field() {

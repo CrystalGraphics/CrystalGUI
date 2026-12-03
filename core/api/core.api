@@ -17429,6 +17429,7 @@ com/crystalgui/widget/control/TextField
   method public getText ()Ljava/lang/String;
   method public getUpdateMode ()Lcom/crystalgui/widget/control/TextField$UpdateMode;
   method public getValue ()Ljava/lang/String;
+  method public hasEmojiShortcodes ()Z
   method public hasPendingEdit ()Z
   method public hasSelection ()Z
   method public indexAt (F)I
@@ -17449,6 +17450,7 @@ com/crystalgui/widget/control/TextField
   method public setCharFilter (Ljava/util/function/Predicate;)Lcom/crystalgui/widget/control/TextField;
   method public setCharPattern (Ljava/lang/String;)Lcom/crystalgui/widget/control/TextField;
   method public setConflicting (Z)Lcom/crystalgui/widget/control/TextField;
+  method public setEmojiShortcodes (Z)Lcom/crystalgui/widget/control/TextField;
   method public setMaxLength (I)Lcom/crystalgui/widget/control/TextField;
   method public setMode (Lcom/crystalgui/widget/control/TextField$Mode;)Lcom/crystalgui/widget/control/TextField;
   method public setPattern (Ljava/lang/String;)Lcom/crystalgui/widget/control/TextField;
@@ -18862,6 +18864,23 @@ com/crystalgui/widget/overlay/Popover$Mode
   field public,static,final MANUAL Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public,static values ()[Lcom/crystalgui/widget/overlay/Popover$Mode;
+com/crystalgui/widget/overlay/SuggestionList
+  access public,final
+  extends java/lang/Object
+  field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final SEPARATOR_CLASS Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/widget/control/TextField;Lcom/crystalgui/widget/overlay/Popover;Ljava/util/function/Function;Ljava/util/function/Consumer;)V
+  method public active ()Ljava/lang/Object;
+  method public claims (I)Z
+  method public firstActive (Z)Lcom/crystalgui/widget/overlay/SuggestionList;
+  method public handle (I)Z
+  method public hide ()V
+  method public isOpen ()Z
+  method public items ()Ljava/util/List;
+  method public popover ()Lcom/crystalgui/widget/overlay/Popover;
+  method public show (Ljava/util/List;)V
+  method public showGroups (Ljava/util/List;)V
+  method public tabAccepts (Z)Lcom/crystalgui/widget/overlay/SuggestionList;
 com/crystalgui/widget/overlay/Tooltip
   access public
   extends com/crystalgui/ui/dom/UIElement

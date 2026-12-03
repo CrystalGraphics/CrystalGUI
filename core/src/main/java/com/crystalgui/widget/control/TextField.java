@@ -240,6 +240,9 @@ public class TextField extends UIElement implements Measurable {
     private Pattern userPattern = null;
     /** HTML's {@code maxlength}. Negative means unlimited, which is the default. */
     private int maxLength = -1;
+    /** Discord's {@code :sob:} shortcodes; null where {@link #setEmojiShortcodes} turned them off. */
+    @Nullable
+    private ShortcodeTyping shortcodes = new ShortcodeTyping(this);
 
     // Derived from mode + range by applyModeConstraints(). Never written by a setter.
     private Predicate<Character> modeCharFilter = c -> true;
@@ -275,6 +278,7 @@ public class TextField extends UIElement implements Measurable {
 
         this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
+            if (shortcodes != null) shortcodes.hide();
             int index = indexAt(toLocal(event.getPosition().x(), event.getPosition().y()).x());
             if (event.getDetail() >= 2) {
                 selectWordAt(index);
@@ -297,7 +301,12 @@ public class TextField extends UIElement implements Measurable {
             // Control keys first; anything they don't claim is treated as a typed character. Without
             // this second half the field is completely unwritable — handleKey returns false for every
             // printable key and nothing else was consuming the character.
+            if (shortcodes != null && shortcodes.handle(event.getKeyCode())) {
+                event.stopPropagation();
+                return;
+            }
             if (handleKey(event.getKeyCode(), event.getModifiers())) {
+                if (shortcodes != null) shortcodes.refresh();
                 event.stopPropagation();
                 return;
             }
@@ -314,6 +323,7 @@ public class TextField extends UIElement implements Measurable {
                 // A COMMIT: the run in progress gives way to the characters that finish it.
                 dropCompositionRun();
                 insertChar(typed);
+                if (shortcodes != null) shortcodes.typed(typed);
                 event.stopPropagation();
             }
         }, false, false);
@@ -357,6 +367,7 @@ public class TextField extends UIElement implements Measurable {
             // Do not gate this on focus state.
             commit();
             resetBlink();
+            if (shortcodes != null) shortcodes.hide();
         }, false, false);
     }
 
@@ -957,6 +968,29 @@ public class TextField extends UIElement implements Measurable {
         insert(String.valueOf(c));
     }
 
+    /**
+     * Whether typing Discord's emoji shortcodes works here: {@code :so} lists matching emoji under the caret, and a typed
+     * {@code :sob:} becomes 😭. On by default; a field with suggestions of its own turns it off.
+     *
+     * <pre>{@code
+     * new TextField().setEmojiShortcodes(false);   // a search box, where :hover is a query
+     * }</pre>
+     */
+    public TextField setEmojiShortcodes(boolean on) {
+        if (!on && shortcodes != null) shortcodes.hide();
+        shortcodes = on ? (shortcodes != null ? shortcodes : new ShortcodeTyping(this)) : null;
+        return this;
+    }
+
+    public boolean hasEmojiShortcodes() {
+        return shortcodes != null;
+    }
+
+    /** Replaces {@code [start, end)} with {@code s}, the caret after it: a shortcode becoming its emoji. */
+    void replaceRange(int start, int end, String s) {
+        editText(text.substring(0, start) + s + text.substring(end), start + s.length());
+    }
+
     public void insert(String s) {
         if (!isEnabled() || s.isEmpty()) return;
         int start = getSelectionStart(), end = getSelectionEnd();
@@ -1100,6 +1134,7 @@ public class TextField extends UIElement implements Measurable {
     /** The keys {@link #handleKey} consumes beyond typing and caret movement, which {@code KeyClaims} covers. */
     @Override
     public boolean claimsKey(int key, char typed, int modifiers) {
+        if (shortcodes != null && shortcodes.claims(key)) return true;
         if (CgModifiers.hasCtrl(modifiers)) {
             switch (key) {
                 case CgKeyCodes.KEY_A, CgKeyCodes.KEY_C, CgKeyCodes.KEY_X, CgKeyCodes.KEY_V, CgKeyCodes.KEY_BACK,
