@@ -177,6 +177,20 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aRightClickInItsSearchKeepsThePickerOpen() {
+        ctrlE();
+        TextField search = (TextField) document.focus().focused();
+        float[] centre = surfaceCentreOf(search);
+        int px = Math.round(centre[0]), py = Math.round(centre[1]);
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(px, py, 0, 0, -1, false, 0f, 0L));
+        frame();
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(px, py, 0, 0, CgMouseCodes.RIGHT_BUTTON, true, 0f, 1L));
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(px, py, 0, 0, CgMouseCodes.RIGHT_BUTTON, false, 0f, 2L));
+        frame();
+        assertTrue("the picker stayed open under its search's menu", field.emojiPicker().isOpen());
+    }
+
+    @Test
     public void theButtonOpensThePicker() {
         field.setEmojiButton(true);
         frame();

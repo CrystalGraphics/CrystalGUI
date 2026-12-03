@@ -280,6 +280,9 @@ public final class ContextMenu {
             // could never close the tree's own menu.
             var local = window.toLocal(
                     event.getPosition().x(), event.getPosition().y());
+            // WITHIN the site, though: opening it then closes only what the site is not in, never a launcher or a
+            // picker the right-clicked field sits in
+            menu.openedWithin(on);
             menu.showAt(local.x(), local.y(), null);
             // CONSUMED, so a right-click does not also fall through to whatever the left button does --
             // selecting a row, starting a marquee, panning a canvas.

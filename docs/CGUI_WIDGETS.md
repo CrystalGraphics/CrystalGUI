@@ -774,6 +774,9 @@ palette.showFor(button, button);
   editor it keeps the sheet's width.
 - **Pass an invoker only for a toggle**: it is excluded from light dismiss, right for a dropdown button and wrong for a
   context menu's surface. A popover opened during a press is already protected from it.
+- **A right-click menu keeps the popover it was opened in open**: `ContextMenu.attach` opens its menu *within* the
+  right-clicked element, so opening it closes only popovers that element is not inside. A field in the launcher or
+  the emoji picker keeps them open under its menu, while a press on the element still closes the menu.
 - The fade-in hangs off the `__open__` class (closed at `opacity: 0`, open at `1` in the sheet), giving the transition
   a from-value out of `display: none`.
 - `Menu` takes items only, focuses its first on open, and handles Up/Down (wrapping), Home/End; Enter/Space come from
