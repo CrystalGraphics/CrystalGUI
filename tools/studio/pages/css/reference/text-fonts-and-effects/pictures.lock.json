@@ -28,12 +28,22 @@
   "file": "adc215728d9b9efa"
  },
  "font-style": {
-  "inputs": "3a41e5b232768c23",
-  "file": "21395749142de949"
+  "inputs": "8f2a3b0f6ea9eb96",
+  "file": "54b53d875e5065f1"
+ },
+ "font-style-change": {
+  "inputs": "caa33e03b1ca2397",
+  "file": "61635eb89abd632d",
+  "cursor": "40b74ba2c589d5ac"
  },
  "font-weight": {
-  "inputs": "d4188570c577d1b0",
-  "file": "8aeb3270ebbc5601"
+  "inputs": "8d6852ecfc96d409",
+  "file": "a1da6d115945df57"
+ },
+ "font-weight-change": {
+  "inputs": "a6f3597be3a5fd8d",
+  "file": "4dfae77ce6cc1dc8",
+  "cursor": "40b74ba2c589d5ac"
  },
  "line-height": {
   "inputs": "65917d4a9dc73692",
