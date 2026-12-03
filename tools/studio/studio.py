@@ -149,7 +149,7 @@ class Page:
             elif "stage" in shot:
                 # Or the stage keeps the last shot's sheet
                 shot["sheets"] = {sheet: ""}
-            for other, given in {**picture.get("also", {}), **panel.get("also", {})}.items():
+            for other, given in {**self.defaults.get("also", {}), **picture.get("also", {}), **panel.get("also", {})}.items():
                 # Another stylesheet, such as one a class brings, or a stage's scoped one
                 shot.setdefault("sheets", {})[other] = also_css(picture["name"], given)
             if "stage" in shot:
