@@ -6,6 +6,7 @@ import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
+import com.crystalgraphics.api.font.CgFontMetrics;
 import com.crystalgraphics.api.text.CgShapedParagraph;
 import com.crystalgraphics.api.text.CgShapedRun;
 import com.crystalgraphics.api.text.CgStyleSpan;
@@ -744,7 +745,12 @@ public final class UIText extends UIElement implements Measurable {
 
         int color = general.color();
         ComputedStyle computed = computedStyle();
-        CgTextDraw draw = ctx.canvas().textDraw().layout(layout).family(family).at(contentX, contentY);
+        // HALF-LEADING, CSS 2.1 §10.8.1: a line box's room beyond the font's ascent and descent goes half above the
+        // text and half below. The layout hangs its baseline one ascent below the line's top, so a font with a line
+        // gap (Minecraft's) drew high in its box. The highlight bands above keep the whole line box, as CSS's do.
+        CgFontMetrics metrics = layout.metrics();
+        float halfLeading = (metrics.getLineHeight() - metrics.getAscender() - metrics.getDescender()) / 2f;
+        CgTextDraw draw = ctx.canvas().textDraw().layout(layout).family(family).at(contentX, contentY + halfLeading);
         applyTextStyle(draw, family, general, computed, layout, color);
         // OVERFLOW CLIPS THE ELEMENT'S OWN TEXT, as CSS's does -- the painter's clip covers only its children, and a
         // squeezed tab's label ran on under the next tab. Only when the line is wider than the box.
