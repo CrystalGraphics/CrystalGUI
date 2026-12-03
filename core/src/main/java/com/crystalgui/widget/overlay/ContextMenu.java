@@ -240,6 +240,12 @@ public final class ContextMenu {
             if (spec == null) return;
 
             Menu menu = spec.build(registry, target);
+            // THE RIGHT-CLICKED ELEMENT KEEPS ITS FOCUSED LOOK while the menu holds the focus, as a Windows or Qt text
+            // box does: the focused element if it is inside the site, else the site, which takes the focus back after.
+            UIElement focusedNow = window.focus().focused();
+            UIElement looksFocused = focusedNow != null && isWithin(focusedNow, on) ? focusedNow
+                    : window.focus().focusable(on) ? on : null;
+            boolean ringed = looksFocused != null && looksFocused.isFocusVisible();
             // Attached from the ATTACHMENT SITE, not the clicked element: `on` is always in the tree,
             // while a target can be anything the pointer happened to be over. @see MenuBuilder#present
             live.addAll(MenuBuilder.present(menu, on, window));
@@ -247,6 +253,7 @@ public final class ContextMenu {
             // choosing an item. Left in place they are invisible display:none elements accumulating one
             // set per press.
             menu.onClosed.connect(() -> {
+                if (looksFocused != null) looksFocused.holdFocusLook(false, false);
                 MenuBuilder.discard(live);
                 // FOCUS GOES BACK TO WHAT WAS RIGHT-CLICKED, and this is not cosmetic.
                 //
@@ -284,6 +291,7 @@ public final class ContextMenu {
             // picker the right-clicked field sits in
             menu.openedWithin(on);
             menu.showAt(local.x(), local.y(), null);
+            if (looksFocused != null && menu.isOpen()) looksFocused.holdFocusLook(true, ringed);
             // CONSUMED, so a right-click does not also fall through to whatever the left button does --
             // selecting a row, starting a marquee, panning a canvas.
             event.stopPropagation();
@@ -291,4 +299,11 @@ public final class ContextMenu {
         return on;
     }
 
+
+    private static boolean isWithin(UIElement node, UIElement container) {
+        for (UIElement at = node; at != null; at = at.composedParent()) {
+            if (at == container) return true;
+        }
+        return false;
+    }
 }

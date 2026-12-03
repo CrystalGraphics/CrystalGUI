@@ -798,14 +798,40 @@ public class UIElement extends UINode implements EventTarget, Styleable {
         return pressed;
     }
 
+    /** Whether this element is focused, or keeps looking it while a right-click menu opened over it holds the focus. */
     @Override
     public final boolean isFocused() {
-        return focused;
+        return focused || focusLookHeld;
     }
 
     @Override
     public final boolean isFocusVisible() {
-        return focusVisible;
+        return focusVisible || (focusLookHeld && focusLookVisible);
+    }
+
+    /** @see #holdFocusLook */
+    private boolean focusLookHeld;
+    private boolean focusLookVisible;
+
+    /**
+     * Keeps {@code :focus}, and {@code :focus-visible} where {@code ringed}, on this element while focus is lent to a
+     * menu opened over it, as a Windows or Qt text box keeps its look under its right-click menu. Released with
+     * {@code false}. The focus itself is the menu's: keys go there, and {@code Focus.focused()} answers the menu.
+     *
+     * <pre>{@code
+     * field.holdFocusLook(true, field.isFocusVisible());   // as the menu opens
+     * field.holdFocusLook(false, false);                   // as it closes
+     * }</pre>
+     */
+    public final void holdFocusLook(boolean hold, boolean ringed) {
+        boolean wasFocused = isFocused(), wasVisible = isFocusVisible();
+        focusLookHeld = hold;
+        focusLookVisible = hold && ringed;
+        if (wasFocused != isFocused()) {
+            invalidateStateMatch(PseudoClasses.FOCUS);
+            invalidateStateMatch(PseudoClasses.FOCUS_WITHIN);
+        }
+        if (wasVisible != isFocusVisible()) invalidateStateMatch(PseudoClasses.FOCUS_VISIBLE);
     }
 
     /**

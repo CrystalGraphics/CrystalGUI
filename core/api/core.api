@@ -14986,6 +14986,7 @@ com/crystalgui/ui/dom/UIElement
   method public,final hasClass (Ljava/lang/String;)Z
   method public,final hasContents ()Z
   method public,final hasState (Ljava/lang/String;)Z
+  method public,final holdFocusLook (ZZ)V
   method public,final id ()Ljava/lang/String;
   method public,final invalidateStyleMatch ()V
   method public,final isBackdropBehind ()Z
