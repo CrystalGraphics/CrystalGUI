@@ -614,9 +614,15 @@ framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
    then its :name:, the chosen one lit as a focused menu item */
 popover.__emoji-shortcodes__ {
     min-width: 200px;
+    padding: 5px;
+    border-radius: 8px;
 }
 popover.__emoji-shortcodes__ scrollerview {
     max-height: 320px;
+    overscroll-behavior: contain;   /* a wheel at the list's end stays in it, never scrolling the page */
+}
+popover.__emoji-shortcodes__ .__suggestion-rows__ {
+    gap: 2px;   /* each row's highlight its own */
 }
 .__emoji-shortcodes__ .__emoji-shortcode__ {
     flex-direction: row;

@@ -30,7 +30,8 @@ final class ShortcodeTyping {
     static final String ROW_CLASS = "__emoji-shortcode__";
 
     private static final int SHOWN_FROM = 2;
-    private static final int LIMIT = 8;
+    /** Every match, as Discord's autocomplete lists them: the list scrolls. */
+    private static final int LIMIT = 0;
 
     private final TextField field;
     @Nullable
@@ -119,6 +120,7 @@ final class ShortcodeTyping {
             Popover popover = new Popover().restoresFocus(false);
             popover.setMode(Popover.Mode.AUTO);
             popover.addClass(LIST_CLASS);
+            popover.setOffset(1f);   // a pixel clear of the field, never touching it
             list = new SuggestionList<CgEmojiShortcodes.Match>(field, popover, match -> {
                 UIElement row = new UIElement();
                 row.addClass(ROW_CLASS);
