@@ -491,11 +491,26 @@ from `100` to `700` over `1s`, because it has `transition: font-weight 1s`, and 
 
 ### font-style
 
-Makes the letters lean. Letters drawn to lean, with their own shapes, are called *italic*. Upright letters slanted to
-lean are called *oblique*.
+Makes the letters lean. There are two kinds of leaning letters, and they're made in different ways.
 
-*Wolves* in IBM Plex Sans: upright, then `italic`, which draws IBM Plex Sans's own italic letters. Then `oblique`,
-`oblique 30deg`, `oblique 60deg` and `oblique -10deg`, which lean its upright letters by each angle:
+**Italic and oblique.** When you write quickly by hand, your letters lean, and some of them change shape as your pen
+runs on to the next one. **Italic** letters copy that: the font's designer draws a second set of letters that lean,
+and some of them have different shapes from the upright ones. **Oblique** letters are the ordinary upright letters,
+tipped over to the right, as if you pushed the top of a printed word sideways. Every letter keeps its shape.
+
+*fangs* in IBM Plex Sans: upright, `italic`, then `oblique`. Both lean by about the same amount, so look at the
+letters' shapes. In `italic`, the *a* is one round bowl, and the *f* reaches below the line. In `oblique`, they're
+the upright *a*, with two storeys (a small bowl under a curved top), and the upright *f*, which stops at the line, only
+tipped over:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/italic-or-oblique.webp" alt="Three slate cards with the word fangs. Upright, the a has two storeys and the f stops at the line. In italic, the a is one round bowl and the f reaches below the line. In oblique, the letters are the upright ones, tipped over to the right" width="880"></p>
+
+**Which to use:** `italic` gives the font's own leaning letters, as a book does for a title. `oblique` keeps the
+upright letters, and it can lean them by any angle you choose, so it's the one to use for an exact lean or a lean that
+changes smoothly.
+
+`oblique` can take an angle. *Wolves*: upright, `italic`, then `oblique`, `oblique 30deg`, `oblique 60deg` and
+`oblique -10deg`. Each one leans the upright letters by its angle, and `oblique` on its own is `14deg`:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Six slate cards with a big word Wolves: upright; italic, whose letters have their own leaning shapes; oblique, the upright letters leaning a little to the right; oblique 30deg, leaning further; oblique 60deg, leaning so far the letters are long thin diagonals reaching the card's right edge; and oblique -10deg, leaning a little to the left" width="880"></p>
 
@@ -510,21 +525,21 @@ lean are called *oblique*.
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | upright letters | `font-style: normal` |
-| `italic` | the font's italic letters. If it has none, the upright letters lean `14deg` to the right | `font-style: italic` |
-| `oblique` | the upright letters lean `14deg` to the right | `font-style: oblique` |
+| `italic` | the font's italic letters: its second set, drawn to lean, where some letters have other shapes. If the font has none, its upright letters lean `14deg` to the right instead | `font-style: italic` |
+| `oblique` | the font's upright letters, leaning `14deg` to the right. Every letter keeps its shape | `font-style: oblique` |
 | `oblique` and an angle | the upright letters lean by that angle, from `-90deg` to `90deg`. A positive angle leans right, and a negative one leans left | `font-style: oblique -10deg` |
 
 **An angle** is a number and a unit: `deg` for degrees, or `rad`, `grad` or `turn`. A whole turn is `360deg`, so
 `0.05turn` is `18deg`. `0` needs no unit.
 
-**How it combines:** `italic` and `oblique` are different looks in a family with italic letters.
+**How it combines:** `italic` and `oblique` only look different in a font that has italic letters.
 
-- **IBM Plex Sans and JetBrains Mono have italic letters,** so `italic` draws those, and `oblique` leans the upright
-  letters.
+- **IBM Plex Sans and JetBrains Mono have italic letters,** so `italic` and `oblique` look different in both.
 - **An oblique angle is always exact.** CrystalGUI leans the upright letters by the angle you write, even in a family
   with italic letters. A web browser draws a family's italic letters for an angle of `14deg` or more instead, so the
   same CSS can lean differently there.
-- **Minecraft has no italic letters.** Its `italic` is its upright letters leaned, as Minecraft leans them.
+- **Minecraft has no italic letters.** Its `italic` is its upright letters leaned, as Minecraft leans them, so there
+  `italic` and `oblique` look the same.
 - **A lean doesn't make the text's element any wider,** so at a steep angle the letters reach past its edges. The
   `60deg` word above starts at its card's left edge to stay on the card.
 - **An outline and a shadow lean with the letters.**
@@ -553,12 +568,12 @@ in the stylesheet, not a property.
 
 **Why it matters:** a font file named by its path is one member of its family. Here *fangs* is italic twice, at `96px`.
 On the left, `font-family` names IBM Plex Sans's upright file, so CrystalGUI slants its upright letters, and the *a*
-and *g* keep their two storeys. On the right, it names the IBM Plex Sans family, which CrystalGUI declares with
+keeps its two storeys. On the right, it names the IBM Plex Sans family, which CrystalGUI declares with
 `@font-face` from both its files in [fonts.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css),
-so it draws the italic file's own letters: an *a* and a *g* with one round bowl each,
+so it draws the italic file's own letters: an *a* that's one round bowl,
 and an *f* that reaches below the line:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-face.webp" alt="Two slate cards with the word fangs in italic. On the left, the upright letters are slanted, so the a and g have two storeys and the f stops at the line. On the right, IBM Plex Sans Italic's own letters: the a and g have one round bowl each, and the f reaches below the line" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-face.webp" alt="Two slate cards with the word fangs in italic. On the left, the upright letters are slanted, so the a has two storeys and the f stops at the line. On the right, IBM Plex Sans Italic's own letters: the a is one round bowl, and the f reaches below the line" width="880"></p>
 
 ```css
 @font-face {

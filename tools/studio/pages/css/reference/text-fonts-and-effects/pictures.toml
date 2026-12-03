@@ -170,7 +170,7 @@ panel = [
 [[picture]]
 name = "font-face"
 like = "font-family"
-# fangs: Plex Sans Italic's own a and g have one bowl, and its f reaches below the line, so the two are easy to tell apart
+# fangs: Plex Sans Italic's own a has one bowl, and its f reaches below the line, so the two are easy to tell apart
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "fangs" }] }] }] }
 panel = [
     { css = "font-family:\n  \"crystalgui:IBMPlexSans.ttf\";\nfont-style: italic;" },
@@ -204,6 +204,17 @@ panel = [
 name = "font-style"
 like = "font-size"
 # IBM Plex Sans's real italic, then oblique angles, which lean its upright letters by exactly that angle. The 60deg word is
+# Italic against oblique on fangs: the italic a has one bowl and its f reaches below the line, while oblique keeps
+# every upright letter's shape and only tips it over
+[[picture]]
+name = "italic-or-oblique"
+like = "font-face"
+panel = [
+    { css = "font-style: normal;" },
+    { css = "font-style: italic;" },
+    { css = "font-style: oblique;" },
+]
+
 # wider than the card once it leans, so it starts at the card's left edge
 panel = [
     { css = "font-style: normal;" },
