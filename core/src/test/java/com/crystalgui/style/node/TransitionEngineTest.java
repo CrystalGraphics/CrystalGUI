@@ -189,6 +189,37 @@ public class TransitionEngineTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aPropertyNoRuleSetBeforeTransitionsFromItsInitialValue() {
+        long[] now = {0L};
+        TransitionEngine.timeSource(() -> now[0]);
+        try {
+            document.styles().addStylesheet(StyleSheet.parse(".card { transition: opacity 1s linear; }"
+                    + " .card.hot { opacity: 0.2; }"));
+            UIElement card = new UIElement().addClass("card");
+            document.append(card);
+            document.calculateStyle(0f);
+
+            card.addClass("hot");
+            document.calculateStyle(0f);
+            now[0] = 500_000_000L;
+            document.calculateStyle(0.5f);
+            assertEquals("halfway from the initial 1, not already at 0.2", 0.6f,
+                    card.getStyle().getComputed(StylePropertyRegistry.OPACITY), 0.01f);
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
+    }
+
+    @Test
+    public void anElementsFirstStyleDoesNotTransition() {
+        document.styles().addStylesheet(StyleSheet.parse(".card { transition: opacity 1s linear; opacity: 0.2; }"));
+        UIElement card = new UIElement().addClass("card");
+        document.append(card);
+        document.calculateStyle(0f);
+        assertEquals(0.2f, card.getStyle().getComputed(StylePropertyRegistry.OPACITY), 0f);
+    }
+
+    @Test
     public void decliningANullTargetCancelsAnyStaleInFlightTransition() {
         var property = new FloatProperty("test-float-g", 0f);
         var element = new UIElement();
