@@ -34,7 +34,7 @@ public class FontFamilyCacheTest {
 
     @Test
     public void anEntryIsAPathOrAName() {
-        assertTrue(FontFamilyCache.isResourcePath("crystalgui:ui/fonts/JetBrainsMono-Regular.ttf"));
+        assertTrue(FontFamilyCache.isResourcePath("crystalgui:JetBrainsMono-Regular.ttf"));
         assertTrue(FontFamilyCache.isResourcePath("C:/Windows/Fonts/arial.ttf"));
         assertTrue(FontFamilyCache.isResourcePath("Minecraft.otf"));
         assertFalse(FontFamilyCache.isResourcePath("Segoe UI"));
@@ -53,7 +53,7 @@ public class FontFamilyCacheTest {
     @Test
     public void whatTheStackLacksComesFromTheInstalledFonts() {
         FontFamilyCache.useSystemFonts(CgSystemFonts.of(List.of(BUNDLED)));
-        CgFontFamily family = FontFamilyCache.resolve(List.of("crystalgraphics:fonts/Minecraft.otf"), 16);
+        CgFontFamily family = FontFamilyCache.resolve(List.of("crystalgraphics:Minecraft.otf"), 16);
         assertFalse(family.getPrimarySource().canDisplayCodePoint(ELLIPSIS));
         assertTrue(family.resolveSourceForCodePoint(ELLIPSIS).canDisplayCodePoint(ELLIPSIS));
     }
@@ -61,9 +61,19 @@ public class FontFamilyCacheTest {
     @Test
     public void withSystemFontsOffOnlyPathsResolve() {
         CgFontFamily family = FontFamilyCache.resolve(
-                List.of("JetBrains Mono", "crystalgui:ui/fonts/IBMPlexSans.ttf"), 12);
+                List.of("JetBrains Mono", "crystalgui:IBMPlexSans.ttf"), 12);
         assertTrue(family.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
         assertNull(family.getFallback());
+    }
+
+    /** A namespaced font is read from its namespace's ui/fonts/, as a theme from ui/themes/; a path on disk is itself. */
+    @Test
+    public void aFontIdNamesAFileUnderUiFonts() {
+        assertEquals("crystalgui:ui/fonts/IBMPlexSans.ttf", FontFamilyCache.assetPath("crystalgui:IBMPlexSans.ttf"));
+        assertEquals("mymod:ui/fonts/brand/Title.otf", FontFamilyCache.assetPath("mymod:brand/Title.otf"));
+        assertEquals("a drive letter is no namespace", "C:/Windows/Fonts/arial.ttf",
+                FontFamilyCache.assetPath("C:/Windows/Fonts/arial.ttf"));
+        assertEquals("fonts/x.ttf", FontFamilyCache.assetPath("fonts/x.ttf"));
     }
 
     /** A family with only a static regular face gets no bold family: the layout synthesises bold from regular. */
@@ -79,7 +89,7 @@ public class FontFamilyCacheTest {
     /** The shipped IBM Plex Sans is variable: its bold is the 700 instance of its weight axis, nothing synthesised. */
     @Test
     public void aVariableFamilysBoldIsAnInstance() {
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgui:ui/fonts/IBMPlexSans.ttf"), 12);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgui:IBMPlexSans.ttf"), 12);
         CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
         assertFalse(bold.syntheticBold());
         assertEquals(700f, bold.family().getPrimaryFont().getVariations().get(0).getValue(), 0f);

@@ -126,7 +126,8 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
   thread for the loading screen (`UiPaintWarmup.preload`).
 - **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. Reference
   equality on the result is therefore meaningful and is relied on by `UIText`. An entry is a resource
-  path (`crystalgui:ui/fonts/x.ttf` — it holds a `:` or `/`, or ends in a font extension), an installed
+  path (`crystalgui:x.ttf`, read from `assets/crystalgui/ui/fonts/x.ttf` by `FontFamilyCache.assetPath`, as a theme
+  id is read from `ui/themes/`; it holds a `:` or `/`, or ends in a font extension), an installed
   family name, or a generic family (`monospace`, `system-ui`); whatever the stack cannot draw comes from
   the installed fonts, per script, through CrystalGraphics' `CgSystemFonts` — as in a browser.
   **The tests run with `-Dcrystalgui.font.systemFonts=false`** (`core/build.gradle.kts`), so no result

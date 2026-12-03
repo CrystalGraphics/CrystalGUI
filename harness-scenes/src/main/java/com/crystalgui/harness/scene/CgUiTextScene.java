@@ -72,7 +72,7 @@ public class CgUiTextScene extends UiDocumentScene {
                 width: 140px;
             }
             .fallback-text {
-                font-family: "crystalgui:ui/fonts/IBMPlexSans.ttf";
+                font-family: "crystalgui:IBMPlexSans.ttf";
                 font-size: 14;
             }
             """;

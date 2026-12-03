@@ -526,7 +526,7 @@ markupview .__markup-code__ {
 markupview .__markup-code__ > text {
     white-space: nowrap;
     color: var(--markup-pre-fg, #C9D1D9);
-    font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
 }
 
 markupview .__markup-list__ {

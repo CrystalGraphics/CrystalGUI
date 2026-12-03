@@ -193,7 +193,7 @@ public class StylePropertyRegistry {
      * made naming a font you had not shipped yet a crash at first paint.</p>
      */
     public static final StyleProperty<List<String>> FONT_FAMILY = create(
-            "font-family", List.of("crystalgui:ui/fonts/IBMPlexSans.ttf"), FontFamilyValue::new
+            "font-family", List.of("crystalgui:IBMPlexSans.ttf"), FontFamilyValue::new
     ).setInheritable(true)
             // A STACK IS COMMA-SEPARATED, which is what its parser splits on. Written unquoted, which
             // round-trips: the parser unquotes, and neither a resource path nor a family name holds a comma.
