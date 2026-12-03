@@ -422,11 +422,15 @@ descriptions use these words:
   colours apart.
 - **Edge line:** a bright line along the outer edge of the glass.
 
-Here's the same card with each preset. Each card starts with no backdrop filter. When the pointer reaches it, it changes
-into its preset, then changes back when the pointer leaves, because the card has `transition: backdrop-filter 0.6s`
-and the preset on `.card:hover`:
+Here's the same card with each preset:
 
-<img src="../../../images/css/reference/filters-and-effects/backdrop-filter-presets.webp" alt="A clip of seven cards in front of the rotunda, each changing from clear see-through to its preset and back. Default becomes slightly blurred and dark, with a faint edge line. Clear stays sharp, with a faint edge line. Frosted becomes blurred and lighter. Liquid gets strong colours and the brightest edges. Acrylic becomes blurred and darker. Mica becomes so dark that you can barely see the rotunda. Prism bends the trees and dome, with coloured fringes along the edges" width="744">
+<img src="../../../images/css/reference/filters-and-effects/backdrop-filter-presets.webp" alt="The seven presets. Default is slightly blurred and dark, with a faint edge line. Clear isn't blurred, and has a faint edge line. Frosted is blurred and lighter. Liquid has strong colours and the brightest edges. Acrylic is blurred and darker. Mica is so dark that you can barely see the rotunda. Prism bends the trees and dome, with coloured fringes along the edges" width="744">
+
+**Each preset can change in and out smoothly.** Here, each card starts with no backdrop filter. When the pointer
+reaches it, it changes into its preset, then changes back when the pointer leaves, because the card has
+`transition: backdrop-filter 0.6s` and the preset on `.card:hover`:
+
+<img src="../../../images/css/reference/filters-and-effects/backdrop-filter-presets-change.webp" alt="A clip of the same seven cards. The pointer moves onto each card, and its clear glass changes into its preset: Default slightly blurred and dark, Clear still sharp, Frosted blurred and lighter, Liquid with strong colours and bright edges, Acrylic blurred and darker, Mica so dark you can barely see the rotunda, and Prism bending the trees and dome. When the pointer leaves, each card changes back" width="744">
 
 *Default* has a small blur, stronger colours, a dark tint and grain. Its bezel bends the backdrop, with faint coloured
 fringes and a soft glow. It also has an edge line.
