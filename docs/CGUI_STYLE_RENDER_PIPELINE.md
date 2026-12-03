@@ -555,7 +555,7 @@ text-stroke: 4%;               /* the same width: a percentage is of the font si
 text-stroke: #0B5D8F;          /* colour only -- the width is left alone */
 text-stroke: none;             /* width 0; the colour is untouched */
 stroke-align: outset | center | inset;   /* initial: outset */
-paint-order: normal | stroke;  /* initial: normal -- the fill paints over the stroke; outset is always under */
+paint-order: normal | stroke;  /* initial: normal -- the fill paints over the stroke; outset goes under an opaque fill */
 ```
 
 - `text-stroke` is `-webkit-text-stroke` without the prefix; `stroke-align` and `paint-order` are separate.
@@ -589,12 +589,13 @@ narrow band. The shader keeps a texel of headroom and is told the field's real r
 
 **Bitmap-tier glyphs (below about 8px) take no stroke**; the declaration is inert.
 
-### An outset stroke is always under the fill
+### An outset stroke is under an opaque fill
 
-**An `outset` stroke is always drawn under the fill, whatever `paint-order` says** (`CssTextStyle`): CrystalGraphics
+**An `outset` stroke is drawn under an opaque fill, whatever `paint-order` says** (`CssTextStyle`): CrystalGraphics
 draws it as the grown glyph and the fill covers its inside, so there is no seam at the letter's edge. Over the fill it
 would be a ring, and a wide one would cover the next letter's fill wherever two letters come close (`v` into `l`).
-`paint-order` therefore only matters for `center` and `inset`, where stroke and fill overlap.
+**A fill that can be seen through keeps the ring over it**: under, the grown glyph would show through, and hollow text
+(`text-fill-color: transparent`) would come out solid. `paint-order` therefore only matters for `center` and `inset`.
 
 ## 8e. Stacking order — what paints over what
 
