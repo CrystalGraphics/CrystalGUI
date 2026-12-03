@@ -89,6 +89,22 @@ public final class CssTextStyle {
      */
     public void applyTo(CgTextDraw draw, CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
                         List<HighlightStyle> highlights, int[] scopeByGlyph) {
+        draw.style(styleFor(family, general, computed, color, highlights)).color(0xFFFFFFFF).contained(false);
+        if (scopeByGlyph == null || highlights.isEmpty()) return;
+        draw.scopes(scopeByGlyph);
+        for (int i = 0; i < layerScopes.length; i++) if (layerScopes[i] >= 0) draw.layerScope(i, layerScopes[i]);
+    }
+
+    /**
+     * The style {@link #applyTo} puts on a draw, without a draw: rebuilt only when an input changed, as there.
+     *
+     * <pre>{@code
+     * CgTextStyle style = textStyle.styleFor(family, general, computedStyle(), color, List.of());
+     * style.layers();                                   // bottom to top: shadows, fill and stroke, inset shadows
+     * }</pre>
+     */
+    public CgTextStyle styleFor(CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
+                                List<HighlightStyle> highlights) {
         float fontSize = general.fontSize();
         int px = Math.max(1, Math.round(fontSize));
         float strokePx = strokePx(family, general, fontSize);
@@ -104,11 +120,7 @@ public final class CssTextStyle {
                 || !shadows.equals(builtShadows) || !sameHighlights(highlights, color)) {
             build(px, color, strokePx, strokeColor, general.strokeAlign(), general.paintOrder(), shadows, highlights);
         }
-
-        draw.style(style).color(0xFFFFFFFF).contained(false);
-        if (scopeByGlyph == null || highlights.isEmpty()) return;
-        draw.scopes(scopeByGlyph);
-        for (int i = 0; i < layerScopes.length; i++) if (layerScopes[i] >= 0) draw.layerScope(i, layerScopes[i]);
+        return style;
     }
 
     /**
