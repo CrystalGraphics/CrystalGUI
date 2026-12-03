@@ -1,0 +1,16 @@
+.tip {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: midnightblue;
+}
+
+.title {
+    color: skyblue;
+    font-size: 16px;
+}
+
+text {
+    color: white;
+}

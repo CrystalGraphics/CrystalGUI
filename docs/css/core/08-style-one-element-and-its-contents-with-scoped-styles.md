@@ -7,6 +7,8 @@ kind: lesson
 
 # Use scoped styles to change only one element and its contents
 
+<!-- remake: python tools/studio/studio.py take css/core/08-style-one-element-and-its-contents-with-scoped-styles -->
+
 At the bottom of the [starter quest board](00-get-the-starter-quest-board.md), the note *New quests arrive every
 morning.* looks like any other text. Suppose you turn it into a tip, with a title of its own. In Java, the tip is a container with two pieces of text inside it:
 
@@ -33,7 +35,7 @@ the tip's title?**
 
 Here's the board with that rule. The tip's title and both quests' titles are all `16px`:
 
-<!-- picture: no-scope -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/no-scope.webp" alt="The board with .title set to 16px and no scope. The tip's title and both quests' titles are all small" width="636">
 
 You could write `.tip .title`. But the tip needs other rules too, and they'd all need `.tip` in front. If you forgot it
 in one of them, that rule could change the whole board.
@@ -46,7 +48,7 @@ be dark blue, and the rest of the board will stay the same.
 
 Here's the board at the end of this lesson, with the tip at the bottom:
 
-<!-- picture: finished -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/finished.webp" alt="The board at the end of the lesson, with a dark blue tip at the bottom: a small light blue Tip, then New quests arrive every morning in white" width="636">
 
 **Get ready to:**
 
@@ -106,7 +108,7 @@ Here's what the rule for `.title` does, with and without the scope:
 Here's the board with the same rule inside `@scope (.tip)`. Only the tip's title is `16px`, and the quests' titles are
 their usual size:
 
-<!-- picture: with-scope -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/with-scope.webp" alt="The board with the same rule inside @scope (.tip). Only the tip's title is small, and the quests' titles are their usual size" width="636">
 
 The rule is exactly the same both times. **Only the scope is different.**
 
@@ -133,10 +135,10 @@ board                  not in the scope
    └─ message          in the scope
 ```
 
-Here's the same thing on the board. The tip and its two pieces of text are outlined, and everything outside the scope is
-dimmed:
+Here's the same thing on the board. The tip and its two pieces of text are outlined. Everything else is outside the
+scope:
 
-<!-- picture: scope-map -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/scope-map.webp" alt="The board with the tip and its two pieces of text outlined and numbered: the tip, its title and its message" width="880">
 
 **A rule inside `@scope` is read from the tip, and looks inside it.** Here's what some rules would change inside
 `@scope (.tip)`:
@@ -180,7 +182,8 @@ stylesheet](#share-a-scoped-stylesheet).
 
 - **[Introduction to CSS](../introduction/01-introduction-to-css.md), finished.**
 - **A fresh copy of [the starter quest board](00-get-the-starter-quest-board.md),** open in the game.
-- **Your mod open in your editor.** You'll change `QuestPage.java` in `src/main/java/com/example/wolfquest/`, and
+- **Your mod open in your editor.** You'll change `QuestPage.java` and `WolfQuest.java` in
+  `src/main/java/com/example/wolfquest/`, and
   `quest.css` in `src/main/resources/assets/wolfquest/ui/styles/`. You'll also make a new stylesheet and a new Java
   class. When a step asks you to guess, wait until you've guessed before you save the file. Save all your other changes
   straight away.
@@ -220,6 +223,19 @@ where the note was:
 
 The starter's `.note` rule doesn't choose anything now, so you can leave it in `quest.css`.
 
+The tip will be a little taller than the note was, so the board needs a taller window. In `WolfQuest.java`, find this
+line:
+
+```java
+            .window(w -> w.size(800, 480))
+```
+
+Change `480` to `500`:
+
+```java
+            .window(w -> w.size(800, 500))
+```
+
 Now give it some CSS. **These rules don't have a scope yet, so they'll change the rest of your board too.** You'll fix
 that in the next step. Add them at the end of `quest.css`:
 
@@ -246,13 +262,14 @@ The first rule puts the tip's contents in a row, on a dark blue background. The 
 text, and make its title smaller.
 
 **Before you restart the game, look at the last two rules. Which elements on the board will each one choose?** Make
-your guesses, then restart the game and open **Wolf quest**.
+your guesses, then restart the game and open **Wolf quest**. If you can't see the bottom of the tip, drag the bottom edge
+of the window down until you can. CrystalGUI has remembered its old size.
 
 **You should see:** a dark blue tip at the bottom, with a small light blue *Tip* on the left, and *New quests arrive
 every morning.* in white beside it. The rest of the board has changed too. Both quests' titles are smaller and light
 blue, and their details have turned white. The next step fixes that:
 
-<!-- picture: step-1 -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-1.webp" alt="The board after step 1. The tip is dark blue, and the quests' titles are small and light blue, with white details" width="636">
 
 **If you don't:** if there's no blue tip, check that the last `append(...)` in the constructor has `tip` in it, and that
 `tip.addClass("tip")` is there. Then restart the game, because live reload doesn't work for Java.
@@ -295,7 +312,7 @@ would look for another tip inside the tip. `:scope` chooses the tip itself.
 **You should see:** the tip looks the same as before, because all three rules still change it. Everything else is back
 to normal. The quests' titles are gold and the size they were before, and the details are cream again:
 
-<!-- picture: step-2 -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-2.webp" alt="The board after step 2. The quests look as they usually do, and the tip is still dark blue" width="636">
 
 **If you don't:**
 
@@ -345,7 +362,7 @@ the file.
 **You should see:** *Tip* isn't bold any more. The quests' titles are still bold. Here's the tip up close, first
 before you add the line, then after:
 
-<!-- picture: step-3 -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-3.webp" alt="The tip, enlarged, twice. Before the line, Tip is bold. With font-weight normal, it isn't" width="880">
 
 **If you don't:** check that you added the line to the `.title` rule inside `@scope (.tip)`, not the one higher up.
 
@@ -377,7 +394,7 @@ guesses, then save the file.
 **You should see:** both pieces of text in the tip turn bright red. So does every other piece of text on the board,
 except *Wolf quests*:
 
-<!-- picture: step-4 -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-4.webp" alt="The board after step 4. Every piece of text is bright red except Wolf quests, including both pieces of text in the tip" width="636">
 
 **If you don't:** check that the new rule is outside `@scope (.tip)`, after its last `}`, and that there's a space
 before `text`.
@@ -544,7 +561,7 @@ class tip, and leave out everything inside it. Find the text anywhere inside the
 **You should see:** every piece of text on the board turns bright red, except *Wolf quests*, **and the tip doesn't
 change**. Its title is still light blue, and its message is still white:
 
-<!-- picture: step-6 -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-6.webp" alt="The board after step 6. Every piece of text is bright red except Wolf quests and the tip, which keeps its colours" width="636">
 
 **If you don't:** check for `to (.tip)` after `@scope (.board)`, with its own brackets. If nothing turns red, check
 `:scope text`.
@@ -771,7 +788,7 @@ These rules give the options your board's browns, cream and gold, and they don't
 your app. Here are two dropdowns, open. The first has `pet-options.css` as its scoped stylesheet, with *Wolf* chosen.
 The second doesn't, so its options have the built-in colours:
 
-<!-- picture: dropdown -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/dropdown.webp" alt="Two open dropdowns, each with Wolf, Cat and Parrot. With pet-options.css, the list is brown, the options are cream and Wolf is gold. Without it, the list has the built-in colours" width="796">
 
 ### Style one scrollbar
 
@@ -793,7 +810,7 @@ This only changes the scrollbars in `list`. **With `list` as the scope, this wou
 in its shadow tree, not its light tree. Here are two scrolling lists. The first is `list`, with a gold scrollbar. The
 second has the built-in scrollbar:
 
-<!-- picture: scrollbar -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/scrollbar.webp" alt="Two scrolling lists of quests side by side. The first list's scrollbar is gold, and the second's is grey" width="612">
 
 ---
 
@@ -933,9 +950,10 @@ doesn't change.** The starter's `.title` has 10 points, and points come before s
 the board isn't, so no other text changes. You could add the line to the `text` rule instead.
 
 **You should see:** in part 3, *Tip* and *New quests arrive every morning.* are italic. No other text on the board
-changes. Here are part 2's *Feed the wolves*, with light blue details and its gold title, then part 3's italic tip:
+changes. Here's the board with both answers. In part 2, *Feed the wolves* has light blue details and its gold title. In
+part 3, the tip is italic:
 
-<!-- picture: try-it-answer -->
+<img src="../../../images/css/core/08-style-one-element-and-its-contents-with-scoped-styles/try-it-answer.webp" alt="The board with both answers. The quests' details are light blue, their titles are still gold, and the tip's text is italic" width="636">
 
 **If you don't:** check that the new line is in `tip.css`, between the curly brackets of the `.tip` rule.
 
@@ -1323,7 +1341,7 @@ public final class WolfQuest {
 
     public static final ApplicationKind APP = ApplicationKind.define("wolfquest:quest")
             .title("Wolf quest")
-            .window(w -> w.size(800, 480))
+            .window(w -> w.size(800, 500))
             .sheet("wolfquest:quest")        // this connects your CSS file
             .routes(r -> r.page("main", app -> new QuestPage()))
             .start("main")
