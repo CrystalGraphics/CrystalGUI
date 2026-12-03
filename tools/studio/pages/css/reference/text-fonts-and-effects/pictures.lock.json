@@ -17,14 +17,14 @@
  },
  "effects": {
   "inputs": "e4b16ee93bd3f1bc",
-  "file": "417bde1715ff1038"
+  "file": "106a42ce5b868bb7"
  },
  "font-family": {
   "inputs": "e504f05077e899e7",
   "file": "66d1e962b3151a69"
  },
  "font-size": {
-  "inputs": "df9ee14d4709f51a",
+  "inputs": "58bc9a0db61b4416",
   "file": "adc215728d9b9efa"
  },
  "font-style": {
@@ -48,16 +48,16 @@
   "file": "bbeb3fb9f535cb3c"
  },
  "paint-order": {
-  "inputs": "162abc8c90958939",
-  "file": "42480ca50aa53093"
+  "inputs": "c892706c7a2c1cfb",
+  "file": "b807ece7c514b8a6"
  },
  "selection-color": {
   "inputs": "1531cf942b62d05e",
   "file": "dcb69e18bdf4cbd0"
  },
  "stroke-align": {
-  "inputs": "d09792bd08470f0d",
-  "file": "b7561617e1ff9b8e"
+  "inputs": "b867c768cb7a2df9",
+  "file": "73c8f87fe239d150"
  },
  "text-align": {
   "inputs": "15c631a907524957",
@@ -69,7 +69,7 @@
  },
  "text-at-a-glance": {
   "inputs": "681c9612a59ff185",
-  "file": "16769c4e18365f33"
+  "file": "344fce7e20e22fa3"
  },
  "text-decoration-color": {
   "inputs": "9d560fecbc6ed203",
@@ -81,11 +81,11 @@
  },
  "text-fill-color": {
   "inputs": "0d4f8a095242a568",
-  "file": "a87dc1e8c9f6cfe3"
+  "file": "08241514e003ea4c"
  },
  "text-offset": {
-  "inputs": "347d3961a6c54125",
-  "file": "5a10538c932c8806"
+  "inputs": "919fba77ebeaa5d6",
+  "file": "57116f67d0b6158d"
  },
  "text-overflow": {
   "inputs": "86ecc3aa1c805ad3",
@@ -101,23 +101,23 @@
  },
  "text-stroke": {
   "inputs": "9eca798bccffc56a",
-  "file": "7575a1da281dbe14"
+  "file": "c609d107ab71b89f"
  },
  "text-stroke-color": {
   "inputs": "71b69fc78b8fb9d6",
-  "file": "fcbea30bd153e0a1"
+  "file": "f62d995f20d036e1"
  },
  "text-stroke-width": {
-  "inputs": "330689677ef4f5ed",
-  "file": "fb5710bc8021f350"
+  "inputs": "cb4c6c4f5707e0bb",
+  "file": "3f1ae47d3708a5c5"
  },
  "text-stroke-width-em": {
-  "inputs": "203edaf1c2a30a9f",
-  "file": "782ac58fee608c24"
+  "inputs": "7fcd01d6311c043e",
+  "file": "d8f1b798f71e1c74"
  },
  "text-stroke-width-px": {
-  "inputs": "90e1fd04add76ccd",
-  "file": "78d16ff5c710e777"
+  "inputs": "e631a868fef081d7",
+  "file": "badaf32ab88cbc4b"
  },
  "where-players-type": {
   "inputs": "4ef98347ba5c127a",

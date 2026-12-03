@@ -134,7 +134,7 @@ Each label is the CSS that's different in that panel, on the title or the text b
 
 .title {
     color: #f8fafc;
-    font-size: 80px;
+    font-size: 96px;
 }
 ```
 
@@ -367,7 +367,7 @@ doesn't change the text inside it: that text already has its own size. **Put the
 - **`em` in other properties counts in this size.** For example, `text-stroke-width: 0.1em` is a tenth of it.
 
 **Default:** `20px`, from the built-in styles. Without them, it's `16px` · **Inherited:** yes, but the built-in styles
-set it on every element · **Animates:** no
+set it on every element · **Animates:** yes
 
 **Used in:** [Choose colours and sizes](../introduction/04-choose-colours-and-sizes.md) · [Use inheritance to pass
 styles from a container to its contents](../core/05-pass-styles-down-with-inheritance.md)
@@ -628,7 +628,7 @@ after it.
 
 Moves the letters without moving their element.
 
-*Wolves* at `80px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
+*Wolves* at `96px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
 it, and `8px 0` further right. The last card has Minecraft's font with the `0 2px` that `crystalgui:ore` uses:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/text-offset.webp" alt="Four slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line. In the third, they're further right, past its edge. In the last, the word is in Minecraft's blocky font" width="880"></p>
@@ -791,7 +791,7 @@ To remove the outline, write `text-stroke: none`.
 
 Sets how thick the outline around the letters is.
 
-*Wolves* at `80px`, with a black outline `1px`, `3px`, `6px` and `10px` thick:
+*Wolves* at `96px`, with a black outline `1px`, `3px`, `6px` and `12px` thick:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width.webp" alt="Four slate cards with a big word Wolves and a black outline that gets thicker from one card to the next, until the last is very heavy" width="880"></p>
 
@@ -813,19 +813,18 @@ Sets how thick the outline around the letters is.
 **How it combines:** `em` and percentages give text of every size an outline that looks the same. `2px` is thick on
 small text and thin on big text.
 
-When the pointer reaches each card, its outline grows from nothing. **In `px`, it's the same thickness on both sizes,**
-so it looks heavy on the small word and light on the big one:
+In these clips, the word grows from `18px` to `96px`, then shrinks back. **With `text-stroke: 2px black`, the outline
+stays `2px` the whole time,** so it's heavy while the word is small and becomes a thin line as it grows:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-px.webp" alt="Two slate cards, one with the word Wolves at 48px and one at 80px. A black outline grows around both to the same thickness, which looks heavy on the small word and light on the big one" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-px.webp" alt="A clip of a slate card. The word Wolves grows from small to very big, then shrinks back, and its black outline stays the same thickness: heavy on the small word, a thin line on the big one" width="440"></p>
 
-**In `em`, it grows with the text,** so both words end up looking alike:
+**With `text-stroke: 0.1em black`, the outline is always a tenth of the text's size,** so it grows and shrinks with the
+word, from about `2px` to about `10px`, and the word looks the same at every size:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-em.webp" alt="Two slate cards, one with the word Wolves at 48px and one at 80px. A black outline grows around both, thicker on the big word, so the two end up looking alike" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-em.webp" alt="A clip of a slate card. The word Wolves grows from small to very big, then shrinks back, and its black outline grows and shrinks with it, so the word keeps the same look" width="440"></p>
 
-- **A font can only carry an outline up to a certain thickness.** If you ask for more, CrystalGUI draws the thickest
-  outline it can.
-- **At the moment, on very big text, such as `96px`, an outline loses its outer half.** Only the part inside the
-  letters is drawn. Up to `80px`, it's whole.
+- **A font can only carry an outline up to about `0.13em`,** which is about `2.3px` on `18px` text and about `12.6px`
+  on `96px` text. If you ask for more, CrystalGUI draws the thickest outline it can, and writes a warning in the log.
 - **[text-stroke](#text-stroke) sets this too**, so put `text-stroke-width` below it.
 
 **Default:** `0` · **Inherited:** yes · **Animates:** yes
@@ -871,7 +870,7 @@ A `3px` outline in `currentcolor`, which is the letters' own white, so they look
 
 Chooses where the outline goes: outside the letters' edges, on them, or inside them.
 
-*Wolves* at `80px`, with an `8px` orange-red outline. With `outset`, it's all around the white letters. With `center`,
+*Wolves* at `96px`, with an `8px` orange-red outline. With `outset`, it's all around the white letters. With `center`,
 it covers their edges. With `inset`, it's all inside them:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and a thick orange-red outline. In the first, the outline goes around the white letters. In the second, it covers their edges, so less white shows. In the third, it's inside the letters, which stay their usual size" width="880"></p>
@@ -909,9 +908,9 @@ The orange-red outline is centred on each letter's edge: half of it is outside t
 Puts the outline in front of the letters, or behind them. CrystalGUI **paints**, or draws, each letter's fill and its
 outline one after the other, and this chooses their order: whichever is painted last is on top.
 
-*Wolves* at `80px`, with an `8px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
+*Wolves* at `96px`, with an `8px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
 covering the edge of each letter. With `stroke`, it's behind them, so the letters keep their full shape. The *game
-title* look uses `stroke` the same way, so its thick outline never covers its letters:
+title* look's thick outline is `outset` and its letters are solid, so the outline is behind them:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, then behind them, so the letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
 
@@ -930,12 +929,16 @@ the letters keep their full shape.
 
 | Value | What it does | Try |
 |---|---|---|
-| `normal` | draws the outline in front of the letters | `paint-order: normal` |
+| `normal` | draws the outline in front of the letters, except an `outset` outline on solid letters | `paint-order: normal` |
 | `fill` | the same as `normal` | `paint-order: fill` |
 | `stroke` | draws the outline behind the letters | `paint-order: stroke` |
 
-**How it combines:** you only see a difference where the outline and the letters overlap, which is with
-`stroke-align: center` or `inset`. An `outset` outline is all outside the letters, so it looks the same either way.
+**How it combines:** you see a difference where the outline and the letters overlap, which is with `center` or
+`inset`. **An `outset` outline is drawn behind solid letters,** whatever `paint-order` says, so one letter's outline
+never covers the next letter.
+
+- **Letters you can see through keep their outline in front,** so hollow letters, with `text-fill-color: transparent`,
+  still show it.
 
 - **With `inset`, `stroke` hides the whole outline.** See [stroke-align](#stroke-align).
 
