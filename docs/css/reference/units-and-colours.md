@@ -220,7 +220,7 @@ a mix of two colours. The hue is where the colour is on a colour wheel, such as 
 | `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
 | `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
-| `currentcolor` | the element's own [color](text-and-fonts.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
+| `currentcolor` | the element's own [color](text-fonts-and-effects.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
 - **You can put commas between the parts of `rgb()` and `hsl()` instead,** such as `rgb(217, 169, 63)` or
   `hsl(40, 66%, 55%, 0.5)`. `rgba()` and `hsla()` work in exactly the same way as `rgb()` and `hsl()`.

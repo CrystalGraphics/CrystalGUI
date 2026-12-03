@@ -78,7 +78,7 @@ and its contents.
   see through at all. A **see-through** colour is one you can see at least partly through.
 - **One of the screen's own pixels** can be smaller than `1px`. [How big a CSS pixel
   is](units-and-colours.md#how-big-a-css-pixel-is) explains the difference.
-- **`currentcolor`** means the element's own [color](text-and-fonts.md#color).
+- **`currentcolor`** means the element's own [color](text-fonts-and-effects.md#color).
 
 For lengths and colours, see [Units and colours](units-and-colours.md).
 
@@ -853,7 +853,7 @@ All three cards have this CSS:
 ## stroke
 
 Sets the colour of the lines that a `SceneMarker` draws in a 3D view. To draw lines around text, use
-[text-stroke](text-effects.md#text-stroke) instead.
+[text-stroke](text-fonts-and-effects.md#text-stroke) instead.
 
 Here, a marker draws lines around a block at the top of a tower. The last marker has its own `color`, and
 `currentcolor` uses it:

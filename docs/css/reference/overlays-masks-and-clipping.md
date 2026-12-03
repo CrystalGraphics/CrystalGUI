@@ -132,7 +132,7 @@ So the overlay is in front of everything except the outline, and the elements in
 
 - **Players can still use what's behind it.** If they click the overlay, the click goes to the element or its contents.
 - **An [icon()](backgrounds-and-images.md#icon) or [shape()](backgrounds-and-images.md#shape) uses the element's
-  [color](text-and-fonts.md#color),** unless you choose a colour in `icon()`. In an icon, that's only the parts that
+  [color](text-fonts-and-effects.md#color),** unless you choose a colour in `icon()`. In an icon, that's only the parts that
   use `currentColor`. **At the moment, this only works if it's the only image.** In a list, or while one overlay fades
   into another, those parts and shapes are white.
   The tick and the bin are gold, like `color`. The last bin has its own colour, so it's light blue:
