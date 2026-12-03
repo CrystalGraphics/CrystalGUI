@@ -16740,7 +16740,6 @@ com/crystalgui/widget/composite/SearchField
   field public,static,final CLEAR_PART Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final FIELD_PART Ljava/lang/String;
-  field public,static,final FOCUSED_CLASS Ljava/lang/String;
   field public,static,final ICON_PART Ljava/lang/String;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final NOT_FOUND Lcom/crystalgui/ui/contract/State;

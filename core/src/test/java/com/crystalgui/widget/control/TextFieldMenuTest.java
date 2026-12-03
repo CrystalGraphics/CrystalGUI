@@ -147,10 +147,17 @@ public class TextFieldMenuTest extends UiDocumentTestBase {
         TextField search = launcher.searchField().field();
         document.focus().requestFocus(search);
         frame();
+        Object ringOn = launcher.searchField().computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_COLOR);
+        com.crystalgui.widget.composite.SearchField idle = new com.crystalgui.widget.composite.SearchField();
+        document.children().get(0).append(idle);
+        frame();
+        assertNotEquals("focused, its outline is the focus colour", idle.computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_COLOR), ringOn);
         rightClick(search);
         assertNotNull("the menu is open", openMenu());
         assertTrue("the launcher stayed open", launcher.isOpen());
         assertTrue("the search box keeps its ring under the menu", launcher.searchField().isFocusWithin());
+        assertEquals("its outline is still the focus colour", ringOn,
+                launcher.searchField().computedStyle().get(com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_COLOR));
         escape();
         assertNull("Escape closed the menu", openMenu());
         assertTrue("and only the menu", launcher.isOpen());

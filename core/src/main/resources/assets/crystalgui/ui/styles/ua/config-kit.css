@@ -337,7 +337,7 @@ searchfield::part(clear) {
     background: var(--insertmenu-field-bg, #131416);
     outline-color: var(--insertmenu-field-border, #393B40);
 }
-.__quick-input__ .__search__.__focused__ {
+.__quick-input__ .__search__:focus-within {
     outline-color: var(--insertmenu-field-focus-border, #3574F0);
 }
 /* No height or padding-left: ListView and TreeView write a virtualised row's geometry, and a sheet would beat them. */
