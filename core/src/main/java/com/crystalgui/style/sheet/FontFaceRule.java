@@ -39,9 +39,12 @@ import java.util.Optional;
  * @param family       the family name, as {@code font-family} names it
  * @param sources      the files to try, in order
  * @param capabilities the weights and slants this face draws
+ * @param italic       {@code font-style: italic}: an italic design, which an {@code oblique} uses only when the family
+ *                     has no other face. {@code oblique} declares a face that answers obliques
  * @param place        where it is written
  */
-public record FontFaceRule(String family, List<Source> sources, CgFontCapabilities capabilities, SourcePlace place) {
+public record FontFaceRule(String family, List<Source> sources, CgFontCapabilities capabilities, boolean italic,
+                           SourcePlace place) {
 
     /**
      * One entry of {@code src}.
@@ -61,6 +64,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
         String family = null;
         List<Source> sources = null;
         float minWeight = 400, maxWeight = 400, minSlope = 0, maxSlope = 0;
+        boolean italic = false;
         for (CssSyntax.Declaration each : descriptors) {
             String name = each.name().toLowerCase(Locale.ROOT);
             String value = each.value().trim();
@@ -74,6 +78,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
                         maxWeight = range[1];
                     }
                     case "font-style" -> {
+                        italic = value.equalsIgnoreCase("italic");
                         float[] range = slopes(value);
                         minSlope = range[0];
                         maxSlope = range[1];
@@ -93,7 +98,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
             return Optional.empty();
         }
         return Optional.of(new FontFaceRule(family, List.copyOf(sources),
-                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), place));
+                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), italic, place));
     }
 
     /** A {@code <family-name>}: one string, or identifiers joined by single spaces. */

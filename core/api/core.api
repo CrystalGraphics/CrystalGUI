@@ -11869,9 +11869,10 @@ com/crystalgui/style/sheet/DeclarationParser
 com/crystalgui/style/sheet/FontFaceRule
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/util/List;Lcom/crystalgraphics/api/font/CgFontCapabilities;Lcom/crystalgui/style/sheet/SourcePlace;)V
+  method public <init> (Ljava/lang/String;Ljava/util/List;Lcom/crystalgraphics/api/font/CgFontCapabilities;ZLcom/crystalgui/style/sheet/SourcePlace;)V
   method public capabilities ()Lcom/crystalgraphics/api/font/CgFontCapabilities;
   method public family ()Ljava/lang/String;
+  method public italic ()Z
   method public place ()Lcom/crystalgui/style/sheet/SourcePlace;
   method public sources ()Ljava/util/List;
   method public,final equals (Ljava/lang/Object;)Z

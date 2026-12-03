@@ -82,6 +82,9 @@ public class FontFaceResolutionTest {
             assertTrue(primary(bold).endsWith(family[1] + ".ttf"));
             assertFalse(bold.syntheticBold());
             assertEquals(700f, bold.family().getPrimaryFont().getVariations().get(0).getValue(), 0f);
+            CgFontFamilyGroup.Resolved oblique = group.resolve(400f, false, 30f);
+            assertTrue("an oblique leans the upright file, not the italic", primary(oblique).endsWith(family[1] + ".ttf"));
+            assertEquals("at exactly its angle", (float) Math.tan(Math.toRadians(30)), oblique.syntheticSkew(), 1e-6f);
         }
     }
 
