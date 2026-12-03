@@ -162,6 +162,9 @@ On the page, give each picture alt text, and say once how to remake them all:
 
 `[defaults]` holds keys that every picture shares.
 
+**A text box's caret doesn't blink in a shot**, so it's always there, and the shot can hold still. Click a text box to
+show its caret where you clicked, or drag across its words (`press`, `point`, `release`, each at a spot) to select them.
+
 **What's behind the windows** is a scene from `scenes.toml`. Name it once, at the top of the list, such as
 `scene = "rotunda"`. The default is flat grass. **The others are detailed gardens, for pictures that need something
 behind the window, such as glass:** [`scenes/README.md`](scenes/README.md) has a picture of each. Their names are
