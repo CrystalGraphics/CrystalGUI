@@ -34,7 +34,7 @@ Each look is on the `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a c
 
 /* game title */
 .title {
-    font-family: "crystalgraphics:fonts/Minecraft.otf";
+    font-family: "crystalgraphics:Minecraft.otf";
     color: #ffd257;
     text-stroke: 4px #2b1d0c;
     paint-order: stroke;
@@ -62,7 +62,7 @@ Each look is on the `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a c
 
 /* terminal */
 .title {
-    font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
     color: #86efac;
     text-shadow: 0 0 6px #4ade80;
 }
@@ -288,7 +288,7 @@ member draws the letters, like the **B** and *I* buttons: `font-weight: bold` as
 
 ```css
 .title {
-    font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf", monospace;
+    font-family: "crystalgui:JetBrainsMono-Regular.ttf", monospace;
 }
 ```
 
@@ -302,7 +302,7 @@ letters that one doesn't have. Each one is one of these:
 
 | Kind | What it chooses | Try |
 |---|---|---|
-| **A font file** | a `.ttf` or `.otf` file in a mod. Write the mod's id, a colon, then the file's path inside the mod's `assets/<mod id>/` folder. Put it in quotes | `font-family: "wolfquest:ui/fonts/wolf.ttf"` |
+| **A font file** | a `.ttf` or `.otf` file in a mod's `assets/<mod id>/ui/fonts/` folder. Write the mod's id, a colon, then the file's name, in quotes: `"mymod:Title.ttf"` is `assets/mymod/ui/fonts/Title.ttf`. A file in a folder inside `ui/fonts/` works too: `"mymod:brand/Title.ttf"` | `font-family: "wolfquest:wolf.ttf"` |
 | **An installed font's name** | a font installed on the player's computer, by its name. Put it in quotes if it has a space | `font-family: "Cascadia Code"` |
 | **A general name** | whichever font the player's computer uses for that kind of text: `serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded`, `emoji` or `math` | `font-family: serif` |
 
@@ -310,9 +310,9 @@ letters that one doesn't have. Each one is one of these:
 
 | Font | Write |
 |---|---|
-| IBM Plex Sans, the font every element starts with | `"crystalgui:ui/fonts/IBMPlexSans.ttf"` |
-| JetBrains Mono, the code editor's font | `"crystalgui:ui/fonts/JetBrainsMono-Regular.ttf"` |
-| Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"crystalgraphics:fonts/Minecraft.otf"` |
+| IBM Plex Sans, the font every element starts with | `"crystalgui:IBMPlexSans.ttf"` |
+| JetBrains Mono, the code editor's font | `"crystalgui:JetBrainsMono-Regular.ttf"` |
+| Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"crystalgraphics:Minecraft.otf"` |
 
 [Use your own font](../styling/use-your-own-font.md) shows how to add a font file to your mod.
 
@@ -327,7 +327,7 @@ letters that one doesn't have. Each one is one of these:
   path in the log when a font file isn't where the path says.
 - **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
 
-**Default:** `crystalgui:ui/fonts/IBMPlexSans.ttf` · **Inherited:** yes · **Animates:** no
+**Default:** `crystalgui:IBMPlexSans.ttf` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 

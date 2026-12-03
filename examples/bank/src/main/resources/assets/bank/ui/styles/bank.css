@@ -8,7 +8,7 @@
     background: #161a23c7;                          /* a dark tint over the glass */
     backdrop-filter: blur(8px) saturate(1.25);     /* frosted glass: the game behind the window */
     color: #f3f5fa;
-    font-family: "bank:ui/fonts/IBMPlexSans-Regular.ttf";
+    font-family: "bank:IBMPlexSans-Regular.ttf";
 }
 .page text {
     font-size: 20px;
@@ -29,7 +29,7 @@
     height: 32px;
 }
 .page .number {
-    font-family: "crystalgraphics:fonts/Minecraft.otf";
+    font-family: "crystalgraphics:Minecraft.otf";
     height: 32px;
     font-size: 32px;
     color: #ffffff;
@@ -72,7 +72,7 @@
     height: 48px;
     padding: 0 16px;
     border-radius: 12px;
-    font-family: "crystalgraphics:fonts/Minecraft.otf";
+    font-family: "crystalgraphics:Minecraft.otf";
     font-size: 24px;
     color: #ffffff;
     background: #00000052;
