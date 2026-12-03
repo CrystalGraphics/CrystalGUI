@@ -1,86 +1,86 @@
 {
  "accept-gold": {
-  "inputs": "6e3fd2c9b754e296",
+  "inputs": "ef9ca890af480298",
   "file": "798510ea4c7f8ba5"
  },
  "dropdown-menu": {
-  "inputs": "018ee8ee691c5045",
-  "file": "74c672b141676f93"
+  "inputs": "ee37153806836d95",
+  "file": "2045808d5a341ae2"
  },
  "finished": {
-  "inputs": "f7ab58dfc960e757",
+  "inputs": "086f198df260b5a4",
   "file": "1e83a72bd6081729",
   "cursor": "40b74ba2c589d5ac"
  },
  "own-parts": {
-  "inputs": "fa70f1405fefa87e",
-  "file": "a3be5ef95d46e7b7"
+  "inputs": "a1db99ad2bad6e6a",
+  "file": "d5cd173103f16ebe"
  },
  "parts-controls": {
-  "inputs": "70d142df05b72782",
-  "file": "4e9a87f777929cdb"
+  "inputs": "2a68ba62d945481c",
+  "file": "2a7c9b64a2e4a1a5"
  },
  "parts-items": {
-  "inputs": "27ec41171604043f",
-  "file": "3e79434d107cbc13"
+  "inputs": "a570da520856b1ce",
+  "file": "d29ca00e3a7fc884"
  },
  "parts-map": {
-  "inputs": "cce567118046a53f",
-  "file": "6aaf78eedfd4dcaf"
+  "inputs": "f4f48d89975fe3bf",
+  "file": "0d8c1607618f4387"
  },
  "parts-progress": {
-  "inputs": "b0721742dc488bcb",
-  "file": "9d1cc2e7dbb624dd"
+  "inputs": "2e114a917998a74d",
+  "file": "8f017f646a682d70"
  },
  "parts-scrolling": {
-  "inputs": "989a274f2b4f2d10",
-  "file": "f173286f11763dd5"
+  "inputs": "be241b750477c9c6",
+  "file": "92b4914435d4bc65"
  },
  "parts-tabs": {
-  "inputs": "dc46104e6dac7587",
-  "file": "8df93896cd473595"
+  "inputs": "4094df8469c16811",
+  "file": "8f26a521cd60b0dd"
  },
  "same-text": {
-  "inputs": "90247092f9aa7aec",
+  "inputs": "737d273e45e71f12",
   "file": "2fbb35556e310b45"
  },
  "step-2": {
-  "inputs": "8d8495a786038b3e",
+  "inputs": "df5df735ade636ce",
   "file": "dcfc7bc289da3292"
  },
  "step-3": {
-  "inputs": "847fb9ef9e8d06a7",
+  "inputs": "92d506399003873d",
   "file": "c25f1395ad21c938",
   "cursor": "40b74ba2c589d5ac"
  },
  "step-4": {
-  "inputs": "fb03ea383987269b",
+  "inputs": "5ddb423710953cd4",
   "file": "83051fbdb3c9a676"
  },
  "step-5": {
-  "inputs": "47e3e95ce9763a8c",
+  "inputs": "61e0306987e350ea",
   "file": "720a00fcf0660afb"
  },
  "step-6": {
-  "inputs": "528e8061e1195319",
+  "inputs": "77396c253b001868",
   "file": "56e60a7f2bd3fa83"
  },
  "step-7": {
-  "inputs": "635d3e103fc25915",
+  "inputs": "592b46a62ced4766",
   "file": "b5d825ee95418a45",
   "cursor": "40b74ba2c589d5ac"
  },
  "step-8": {
-  "inputs": "e987aa5e5811f295",
+  "inputs": "21d28cec7b49d1ba",
   "file": "5aa9d743be5928ef"
  },
  "step-9": {
-  "inputs": "125328b2017850b2",
+  "inputs": "ce9b6a4e4a6a4928",
   "file": "b6876375d1c6330f",
   "cursor": "40b74ba2c589d5ac"
  },
  "try-it-answer": {
-  "inputs": "5ee2d9e02821edbe",
+  "inputs": "3b7eb59a4a0f9f45",
   "file": "92cd12f517bb1991",
   "cursor": "40b74ba2c589d5ac"
  }

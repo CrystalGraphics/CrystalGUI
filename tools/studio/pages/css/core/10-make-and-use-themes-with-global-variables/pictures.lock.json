@@ -1,82 +1,82 @@
 {
  "crystal-themes": {
-  "inputs": "fcd0c0d846672dc5",
+  "inputs": "adee6352d7be23e8",
   "file": "2bd82814c8a24a4d"
  },
  "finished": {
-  "inputs": "1e2943c0f1b97b89",
+  "inputs": "06067257e904d47b",
   "file": "0d9a86ff7feb7644"
  },
  "general-map": {
-  "inputs": "bacd2f40537c8215",
-  "file": "82399f74ebbd7fb2"
+  "inputs": "b7c951d6df84daa9",
+  "file": "d3b322719e8caf15"
  },
  "light-dark": {
-  "inputs": "937e4bf17438ff04",
+  "inputs": "dcca421c20da570b",
   "file": "64195152db184398"
  },
  "step-1": {
-  "inputs": "7945ccfbda7e4240",
+  "inputs": "010154ac2bc4c2e8",
   "file": "5a72a2f213909efb"
  },
  "step-10": {
-  "inputs": "e378e70f0dd32346",
+  "inputs": "6368224974b77fe8",
   "file": "5a7663afd37f9382"
  },
  "step-11": {
-  "inputs": "c8c462519bae5b8f",
+  "inputs": "9a18d3d7409a3a86",
   "file": "902f7f182af8d0c3"
  },
  "step-2": {
-  "inputs": "b87e6ac5def29d99",
+  "inputs": "61d952a4ecbee8a4",
   "file": "ec94cc6aa7cf0d54"
  },
  "step-2-switch": {
-  "inputs": "3e1fb592cc68d972",
+  "inputs": "bcfbab019ec5a7c0",
   "file": "0946dfe0db460f2d"
  },
  "step-3": {
-  "inputs": "3d00ad5c990bfbbd",
+  "inputs": "07cba828dfb07dd1",
   "file": "956afad2eead3f25"
  },
  "step-3-square": {
-  "inputs": "e85214526a651157",
+  "inputs": "4f703ae0c061a981",
   "file": "17fd7b0299e6a005"
  },
  "step-4": {
-  "inputs": "71e7bbf9f7340ab1",
+  "inputs": "1de981b7ea0e3d03",
   "file": "bcad6d5f18af2511"
  },
  "step-5": {
-  "inputs": "336f6a2f77f42545",
+  "inputs": "402cb4d7a5820080",
   "file": "ccfa385fae59909b"
  },
  "step-6": {
-  "inputs": "3f3037df80544d7f",
+  "inputs": "ec879885dc5a6e8b",
   "file": "949f685acb61e9cb"
  },
  "step-7": {
-  "inputs": "ae3a346fbc9105c9",
+  "inputs": "a489825bea87e4f0",
   "file": "b9d6f8699f943682"
  },
  "step-8": {
-  "inputs": "8883a091d7a7aceb",
+  "inputs": "b948214cce9609d8",
   "file": "86bb90a7046a6d2d"
  },
  "step-9": {
-  "inputs": "6989d3865d21ddd8",
+  "inputs": "9c904e3f282b9157",
   "file": "eb20b70602ec30f5"
  },
  "try-it-1": {
-  "inputs": "237a38948e91331a",
+  "inputs": "7fc64fa40e3311a5",
   "file": "6d29866dff035029"
  },
  "try-it-2": {
-  "inputs": "4ed030708eadc02d",
+  "inputs": "1fec1ce583d7f250",
   "file": "43972294ae6b5db8"
  },
  "try-it-3": {
-  "inputs": "62480ac263bcc4b6",
+  "inputs": "cf338ef659a4ddba",
   "file": "9c46959f4811ef79"
  }
 }
