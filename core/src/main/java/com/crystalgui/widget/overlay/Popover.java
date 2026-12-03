@@ -1,5 +1,8 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.ui.dom.*;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.PseudoClasses;
@@ -159,6 +162,52 @@ public class Popover extends UIElement {
     public Popover matchesAnchorWidth(boolean matches) {
         this.matchesAnchorWidth = matches;
         return this;
+    }
+
+    /** Whether this draws at the screen's and desktop's scale whatever the app's zoom. @see #ignoresPageZoom */
+    private boolean ignoresPageZoom;
+
+    /**
+     * Draws at one size whatever the application is zoomed to, as a browser's context menus and autofill lists do. For a
+     * picker or a list too large to grow with the page.
+     *
+     * <pre>{@code
+     * Popover palette = new Popover().ignoresPageZoom(true);
+     * palette.showFor(button, button);      // the same size at 100 % and at 200 %
+     * }</pre>
+     *
+     * <p>A document's zoom has two parts, {@code StyleEngine.setZoom(device, page)}: the device's (the screen's scale
+     * times the desktop's) and the page's (the application's own). While open, this gives itself a CSS
+     * {@code zoom: 1 / page}; zoom multiplies down the tree, so the two cancel and everything inside, lengths and fonts
+     * alike, is laid out at the device scale. It still follows:</p>
+     * <ul>
+     *   <li>the screen's and the desktop's scale, so it is not tiny on a 175 % screen;</li>
+     *   <li>a {@code zoom} an author sets on an element it is inside.</li>
+     * </ul>
+     *
+     * <p>Easy to get wrong:</p>
+     * <ul>
+     *   <li>The {@code zoom} is written inline, so one set on this popover by a sheet or by Java is overridden.</li>
+     *   <li>Set it on the outermost popover only: those inside it are already at the device scale.</li>
+     *   <li>Its {@code width}, {@code max-height} and other lengths are in its own pixels, not the page's: an anchor's
+     *       size read in Java is converted by {@code box.zoom()}, as {@link AnchoredPlacement#anchorRectInRoot} does.</li>
+     *   <li>No stylesheet can say this: CSS has no value for the page's zoom.</li>
+     * </ul>
+     */
+    public Popover ignoresPageZoom(boolean ignores) {
+        this.ignoresPageZoom = ignores;
+        return this;
+    }
+
+    private void applyPageZoom() {
+        UIDocument document = document();
+        if (!ignoresPageZoom || document == null) return;
+        float zoom = 1f / document.styles().pageZoom();
+        // Once: inside a popover that already undid it, there is nothing left to undo
+        for (UIElement above = parentElement(); above != null; above = above.parentElement()) {
+            if (above instanceof Popover popover && popover.ignoresPageZoom) zoom = 1f;
+        }
+        getStyle().getGeneralGroup().set(StyleOrigin.INLINE, StylePropertyRegistry.ZOOM, zoom);
     }
 
     /** Gap between anchor and popup, in logical px. */
@@ -788,15 +837,18 @@ public class Popover extends UIElement {
     }
     /** Re-runs placement against the current anchor. */
     public void reposition() {
-        if (!open || freelyPositioned) return;
+        if (!open) return;
+        applyPageZoom();
+        if (freelyPositioned) return;
         if (anchoredToPoint) {
             AnchoredPlacement.placeAtPoint(this, pointX, pointY, preferredSide, offset, fitsRoom);
         } else if (anchor != null) {
             UIDocument document = document();
             AnchoredPlacement.Rect rect = document == null || anchor.document() != document ? null
                     : AnchoredPlacement.anchorRectInRoot(anchor, document);
-            if (rect != null && matchesAnchorWidth) {
-                float width = rect.width();
+            Box self = box(), root = document == null ? null : document.box();
+            if (rect != null && matchesAnchorWidth && self != null && root != null) {
+                float width = rect.width() * root.zoom() / self.zoom();
                 StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width).minWidth(width).maxWidth(width));
             }
             if (rect != null) AnchoredPlacement.placeInRect(this, rect, preferredSide, offset, crossAlign, fitsRoom);

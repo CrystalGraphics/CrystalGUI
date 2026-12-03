@@ -169,6 +169,7 @@ public final class EmojiShortcodeTyping {
             Popover popover = new Popover().restoresFocus(false);
             popover.setMode(Popover.Mode.AUTO);
             popover.addClass(LIST_CLASS);
+            popover.ignoresPageZoom(true);   // one size, as the picker
             popover.setOffset(1f);   // a pixel clear of the field, never touching it
             // Before the list's scroller, so the heading stays put while the rows scroll
             heading = new UIText("");

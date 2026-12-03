@@ -17013,16 +17013,32 @@ com/crystalgui/widget/composite/emoji/EmojiCommands
 com/crystalgui/widget/composite/emoji/EmojiPicker
   access public,final
   extends com/crystalgui/widget/overlay/Popover
+  field public,static,final BODY_CLASS Ljava/lang/String;
   field public,static,final CELL_CLASS Ljava/lang/String;
+  field public,static,final CHEVRON_CLASS Ljava/lang/String;
   field public,static,final COLUMNS I
+  field public,static,final FOLDED_CLASS Ljava/lang/String;
   field public,static,final GRID_CLASS Ljava/lang/String;
+  field public,static,final HEADER_CLASS Ljava/lang/String;
+  field public,static,final HEADING_BAR_CLASS Ljava/lang/String;
   field public,static,final HEADING_CLASS Ljava/lang/String;
   field public,static,final HEADING_ROW_CLASS Ljava/lang/String;
+  field public,static,final ICON_CLASS Ljava/lang/String;
+  field public,static,final MAIN_CLASS Ljava/lang/String;
   field public,static,final PICKER_CLASS Ljava/lang/String;
+  field public,static,final PINNED_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
+  field public,static,final PREVIEW_EMOJI_CLASS Ljava/lang/String;
+  field public,static,final PREVIEW_NAME_CLASS Ljava/lang/String;
+  field public,static,final RAIL_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  field public,static,final TABS_CLASS Ljava/lang/String;
+  field public,static,final SCROLL_CLASS Ljava/lang/String;
+  field public,static,final SELECTED_CLASS Ljava/lang/String;
   field public,static,final TAB_CLASS Ljava/lang/String;
+  field public,static,final TAB_MARK_CLASS Ljava/lang/String;
+  field public,static,final TONES_CLASS Ljava/lang/String;
+  field public,static,final TONE_CHOICE_CLASS Ljava/lang/String;
+  field public,static,final TONE_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host;)V
   method public listed ()Ljava/util/List;
   method public openPicker ()V
@@ -19086,6 +19102,7 @@ com/crystalgui/widget/overlay/Popover
   method public getPreferredSide ()Lcom/crystalgui/ui/service/AnchoredPlacement$Side;
   method public hide ()Lcom/crystalgui/widget/overlay/Popover;
   method public hideChain ()V
+  method public ignoresPageZoom (Z)Lcom/crystalgui/widget/overlay/Popover;
   method public isFreelyPositioned ()Z
   method public isOpen ()Z
   method public isPopoverOpen ()Z

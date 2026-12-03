@@ -471,8 +471,15 @@ at the caret. It opens three ways, wherever emoji may be typed (in the editor, a
 new TextField().setEmojiButton(true);   // the button toggles the picker; Mod+E and the menu work without it
 ```
 
-A press back in the field, Escape or a press outside closes it, and focus returns to the field. Its look is not yet
-designed: `overlays.css` gives it working structure only.
+A press back in the field, Escape or a press outside closes it, and focus returns to the field.
+
+It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's colours (`overlays.css`; the class constants are on
+`EmojiPicker`): a search box and skin tone button, a category rail whose mark follows the category in view, a grid whose
+headings fold their category and stick to the top, and a footer naming the emoji under the pointer. The rail's marks are
+`ui/icons/emoji/`, chosen by `__category-<id>__`. The skin tone chosen is every picker's until the application closes.
+There are no server or recently used categories.
+
+The picker and the shortcode list are one size whatever the application is zoomed to (`Popover.ignoresPageZoom`, §11b).
 
 - Tag `textfield` · pseudo `:blank :invalid :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (TextField page)
@@ -774,6 +781,14 @@ palette.showFor(button, button);
 - **`matchesAnchorWidth(true)` makes a popover exactly its anchor's width**, as `anchor-size(width)`: wider content
   scrolls sideways, narrower fills it. The emoji list uses it under a text field, as Discord's does; under a word in the
   editor it keeps the sheet's width.
+- **`ignoresPageZoom(true)` keeps a popover one size at any application zoom**, as a browser's menus and autofill lists:
+  while open it writes a CSS `zoom` of 1 / the page zoom on itself, which cancels the page zoom for its whole subtree.
+  The screen's and desktop's scale still apply. Anchored placement and `matchesAnchorWidth` convert between its pixels
+  and the document's. The emoji picker and shortcode list use it; every other popover grows with the page.
+
+  ```java
+  new Popover().ignoresPageZoom(true);
+  ```
 - **Pass an invoker only for a toggle**: it is excluded from light dismiss, right for a dropdown button and wrong for a
   context menu's surface. A popover opened during a press is already protected from it.
 - **A right-click menu keeps the popover it was opened in open**: `ContextMenu.attach` opens its menu *within* the

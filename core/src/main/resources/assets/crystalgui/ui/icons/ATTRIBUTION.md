@@ -170,6 +170,11 @@ no primitive shapes. Line drawings with one or two seams each (an equator, a rim
 shape reads as a solid rather than as its outline, and the custom mesh is a faceted gem. Single-tone
 `currentColor`, round caps and joins, no `_dark` companion.
 
+## `emoji/` — this project's own
+
+The emoji picker's category marks (one per category) and its heading chevrons, drawn for CrystalGUI: 24-unit view box,
+single-tone in `currentColor`.
+
 ## Trademarks
 
 Neither licence grants trademark rights — Apache 2.0 § 6 says so outright. The file-type icons above are

@@ -1,11 +1,14 @@
 package com.crystalgui.widget.composite.emoji;
 
-import com.crystalgui.ui.event.KeyboardEvent;
-import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
+import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.core.collection.list.ItemSizeStrategy;
 import com.crystalgui.core.property.ObservableList;
+import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.ui.event.KeyboardEvent;
 import com.crystalgui.widget.collection.list.ListRenderer;
 import com.crystalgui.widget.collection.list.ListView;
 import com.crystalgui.widget.composite.SearchField;
@@ -14,12 +17,16 @@ import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Every emoji, browsed as in Discord's picker: a search box, a tab per category, and a grid of Discord's emoji in its
- * order, category by category. A press on one types it where the caret is, and closes the picker.
+ * Every emoji, browsed as in Discord's picker: a search box and skin tone button on top, a rail of categories on the
+ * left, a grid of Discord's emoji in its order under collapsible headings, and a footer naming the one under the pointer.
+ * A press on an emoji types it where the caret is, and closes the picker.
  *
  * <p>A text widget owns one over itself and opens it from {@code Mod+E}, its right-click menu's <b>Emoji…</b> or a button.
  * Its {@link EmojiShortcodeTyping.Host} says where the emoji goes:</p>
@@ -30,55 +37,101 @@ import java.util.Map;
  * }</pre>
  *
  * <ul>
- *   <li>Typing in its search box ranks matches as the shortcode list does; Enter takes the first.</li>
+ *   <li>The rail marks the category in view; a press jumps to one, unfolding it. A heading press folds its category.</li>
+ *   <li>The heading of the category in view stays at the top of the grid.</li>
+ *   <li>Typing in the search box ranks matches as the shortcode list does; Enter takes the first.</li>
+ *   <li>The skin tone chosen applies to every picker, for as long as the application runs.</li>
+ *   <li>It is one size at any application zoom, as the shortcode list is.</li>
  *   <li>Focus moves into the search box, and goes back to the widget when the picker closes.</li>
- *   <li>Only the rows in view exist: about two hundred rows of nine, recycled as the grid scrolls.</li>
+ *   <li>Only the rows in view exist, recycled as the grid scrolls.</li>
  * </ul>
  */
 public final class EmojiPicker extends Popover {
 
     /** On the picker. */
     public static final String PICKER_CLASS = "__emoji-picker__";
-    /** On the row of category tabs, and on each tab: its category's first emoji. */
-    public static final String TABS_CLASS = "__emoji-picker-tabs__";
+    /** On the top bar, holding the search box and {@link #TONE_CLASS}. */
+    public static final String HEADER_CLASS = "__emoji-picker-header__";
+    /** On the skin tone button, on the popover of tones it opens and on each tone in it. */
+    public static final String TONE_CLASS = "__emoji-picker-tone__";
+    public static final String TONES_CLASS = "__emoji-picker-tones__";
+    public static final String TONE_CHOICE_CLASS = "__emoji-picker-tone-choice__";
+    /** On everything under the header: the rail, then {@link #MAIN_CLASS}. */
+    public static final String BODY_CLASS = "__emoji-picker-body__";
+    public static final String MAIN_CLASS = "__emoji-picker-main__";
+    /**
+     * On the category rail, each category's button, the button's mark at the rail's left edge and its icon.
+     * {@link #SELECTED_CLASS} is on the category in view; each button also carries {@code __category-<id>__}.
+     */
+    public static final String RAIL_CLASS = "__emoji-picker-rail__";
     public static final String TAB_CLASS = "__emoji-picker-tab__";
-    /** On the grid, each of its rows, a category's heading row ({@link #HEADING_ROW_CLASS} beside the row class) and each cell. */
+    public static final String TAB_MARK_CLASS = "__emoji-picker-tab-mark__";
+    public static final String ICON_CLASS = "__emoji-picker-icon__";
+    public static final String SELECTED_CLASS = "__selected__";
+    /** On the area holding the grid and the heading pinned over its top. */
+    public static final String SCROLL_CLASS = "__emoji-picker-scroll__";
+    public static final String PINNED_CLASS = "__emoji-picker-pinned__";
+    /** On the grid, each of its rows, a heading row ({@link #HEADING_ROW_CLASS} beside the row class) and each cell. */
     public static final String GRID_CLASS = "__emoji-picker-grid__";
     public static final String ROW_CLASS = "__emoji-picker-row__";
     public static final String HEADING_ROW_CLASS = "__emoji-picker-heading-row__";
+    /** On a heading, in the grid or pinned: its icon, its name ({@link #HEADING_CLASS}) and its chevron. */
+    public static final String HEADING_BAR_CLASS = "__emoji-picker-heading-bar__";
     public static final String HEADING_CLASS = "__emoji-picker-heading__";
+    public static final String CHEVRON_CLASS = "__emoji-picker-chevron__";
+    /** On a heading whose category is folded. */
+    public static final String FOLDED_CLASS = "__folded__";
     public static final String CELL_CLASS = "__emoji-picker-cell__";
-    /** On the footer naming the emoji under the pointer. */
+    /** On the footer, the emoji under the pointer and its {@code :name:}. */
     public static final String PREVIEW_CLASS = "__emoji-picker-preview__";
+    public static final String PREVIEW_EMOJI_CLASS = "__emoji-picker-preview-emoji__";
+    public static final String PREVIEW_NAME_CLASS = "__emoji-picker-preview-name__";
 
     /** Emoji in a grid row. */
     public static final int COLUMNS = 9;
 
-    /** One grid row's height: a heading's and a row of emoji's alike, so the grid can recycle either as the other. */
-    private static final float ROW_HEIGHT = 40f;
+    /** The grid's two row heights, Discord's a quarter larger. Here as well as in the sheet because the grid scrolls by them. */
+    private static final float HEADING_HEIGHT = 40f, EMOJI_HEIGHT = 60f;
 
     /** Discord's labels for its category ids. */
     private static final Map<String, String> LABELS = Map.of(
             "people", "People", "nature", "Nature", "food", "Food", "activity", "Activities",
             "travel", "Travel", "objects", "Objects", "symbols", "Symbols", "flags", "Flags");
 
-    /** A grid row: a category's heading, or up to {@link #COLUMNS} emoji. */
-    private record Row(@Nullable String heading, List<CgEmojiShortcodes.Match> cells) {
+    /** The skin tone every picker types: 0 for none, else Discord's {@code _tone1} to {@code _tone5}. */
+    private static int tone;
+
+    /** A grid row: a category's heading ({@code category} set, no cells), or up to {@link #COLUMNS} emoji. */
+    private record Row(int category, List<CgEmojiShortcodes.Match> cells) {
+        boolean heading() {
+            return category >= 0;
+        }
     }
 
     private final EmojiShortcodeTyping.Host host;
+    private final List<CgEmojiShortcodes.Category> categories = CgEmojiShortcodes.categories();
     private final SearchField search = new SearchField();
     private final ObservableList<Row> rows = new ObservableList<>();
     private final ListView<Row> grid = new ListView<>(rows);
-    private final UIText preview = new UIText("");
+    private final UIText toneButton = new UIText("");
+    private final List<UIElement> tabs = new ArrayList<>();
+    private final HeadingBar pinned = new HeadingBar();
+    private final UIElement footer = new UIElement();
+    private final UIText previewEmoji = new UIText("");
+    private final UIText previewName = new UIText("");
+    private final Set<Integer> folded = new HashSet<>();
     /** The grid row each category's heading is at, while no search narrows it. */
-    private final List<Integer> headingRows = new ArrayList<>();
+    private final int[] headingRows = new int[categories.size()];
+    /** Each row's top, and the end of the last: {@code rows.size() + 1} long. */
+    private float[] tops = {0f};
     /** The query the grid shows, so the search box's late signal for an unchanged query leaves the scroll alone. */
     @Nullable
     private String shownQuery;
-    /** The browsing rows, built once: the categories never change. */
     @Nullable
-    private List<Row> browsing;
+    private Popover tones;
+    /** What the pinned heading and the rail show now, so a frame that moved nothing writes nothing. */
+    private int shownCategory = -1;
+    private float pinnedTop = Float.NaN;
 
     public EmojiPicker(EmojiShortcodeTyping.Host host) {
         this.host = host;
@@ -86,47 +139,75 @@ public final class EmojiPicker extends Popover {
         setMode(Mode.AUTO);
         setOffset(1f);
         fitsRoom(true);
+        ignoresPageZoom(true);   // one size, or at 150% it does not fit the window
 
+        UIElement header = part(HEADER_CLASS);
         search.setPlaceholder("Find the perfect emoji");
+        search.field().setPlaceholderShownUnfocused(true);
         search.field().setEmojiShortcodes(false);
         search.onQueryChanged.connect(this::refilter);
         search.field().onSubmit.connect(query -> {
-            Row first = rows.size() == 0 ? null : firstEmojiRow();
-            if (first != null) pick(first.cells().get(0));
+            for (Row row : rows) {
+                if (row.cells().isEmpty()) continue;
+                pick(toned(row.cells().get(0)));
+                return;
+            }
         });
-        appendStructural(search);
+        header.append(search);
+        toneButton.addClass(TONE_CLASS);
+        toneButton.setText(handIn(tone));
+        press(toneButton, this::toggleTones);
+        header.append(toneButton);
+        appendStructural(header);
 
-        UIElement tabs = new UIElement();
-        tabs.addClass(TABS_CLASS);
-        List<CgEmojiShortcodes.Category> categories = CgEmojiShortcodes.categories();
+        UIElement body = part(BODY_CLASS);
+        UIElement rail = part(RAIL_CLASS);
         for (int i = 0; i < categories.size(); i++) {
-            CgEmojiShortcodes.Category category = categories.get(i);
-            if (category.emoji().isEmpty()) continue;
             int index = i;
-            UIText tab = new UIText(category.emoji().get(0).emoji());
-            tab.addClass(TAB_CLASS);
-            tab.setHitTest(true);
-            tab.onMouseDown.attachListener((element, event) -> {
-                if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
-                event.preventDefault();
-                showCategory(index);
-            }, false, true);
-            tabs.append(tab);
+            UIElement tab = part(TAB_CLASS);
+            tab.addClass(categoryClass(i));
+            UIElement mark = part(TAB_MARK_CLASS);
+            mark.setHitTest(false);
+            mark.append(new UIElement());
+            UIElement icon = part(ICON_CLASS);
+            icon.setHitTest(false);
+            tab.append(mark);
+            tab.append(icon);
+            press(tab, () -> showCategory(index));
+            tabs.add(tab);
+            rail.append(tab);
         }
-        appendStructural(tabs);
+        body.append(rail);
 
+        UIElement main = part(MAIN_CLASS);
+        UIElement scroll = part(SCROLL_CLASS);
         grid.addClass(GRID_CLASS);
-        grid.setItemHeight(ROW_HEIGHT);
+        grid.setSizeStrategy(new RowSizes());
         grid.setRenderer(new RowRenderer());
-        appendStructural(grid);
+        scroll.append(grid);
+        pinned.addClass(PINNED_CLASS);
+        press(pinned, () -> {
+            int category = shownCategory;
+            toggleCategory(category);
+            if (category >= 0) jumpTo(tops[headingRows[category]]);
+        });
+        scroll.append(pinned);
+        main.append(scroll);
 
-        preview.addClass(PREVIEW_CLASS);
-        appendStructural(preview);
+        footer.addClass(PREVIEW_CLASS);
+        previewEmoji.addClass(PREVIEW_EMOJI_CLASS);
+        previewName.addClass(PREVIEW_NAME_CLASS);
+        footer.append(previewEmoji);
+        footer.append(previewName);
+        main.append(footer);
+        body.append(main);
+        appendStructural(body);
 
         // ESCAPE CLOSES IT HERE, before it bubbles on: attached beside an editor, the editor's own keys took it first
         events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
             if (event.getKeyCode() != CgKeyCodes.KEY_ESCAPE || !isOpen()) return;
-            hide();
+            if (tones != null && tones.isOpen()) tones.hide();
+            else hide();
             event.preventDefault();
             event.stopPropagation();
         }, false, true);
@@ -138,7 +219,10 @@ public final class EmojiPicker extends Popover {
         UIElement anchor = host.element();
         if (anchor.document() == null) return;
         search.field().setText("");
+        folded.clear();
+        shownQuery = null;
         refilter();
+        toneButton.setText(handIn(tone));
         float[] point = host.pointFor(host.caret());
         // OPENED FOR THE WIDGET, so a popover the widget is in stays open under it. A press back in the widget is
         // spared by light dismiss for that reason, so the widget closes its picker itself, as Discord's does.
@@ -152,6 +236,16 @@ public final class EmojiPicker extends Popover {
         anchor.document().focus().requestFocus(search.field());
     }
 
+    @Override
+    protected void connected() {
+        super.connected();
+        UIDocument document = document();
+        if (document != null) document.animation().afterLayout(this, delta -> {
+            if (isOpen()) follow();
+            return true;
+        });
+    }
+
     /** Types {@code emoji} at the widget's caret and closes. */
     void pick(CgEmojiShortcodes.Match emoji) {
         int caret = host.caret();
@@ -159,14 +253,91 @@ public final class EmojiPicker extends Popover {
         host.replace(caret, caret, emoji.emoji());
     }
 
-    /** Scrolls the grid to category {@code index}'s heading, clearing a search first. */
+    /** Scrolls the grid to category {@code index}'s heading, unfolding it and clearing a search first. */
     void showCategory(int index) {
+        if (index < 0 || index >= categories.size()) return;
         if (!search.field().getText().isEmpty()) {
             search.field().setText("");
             refilter();
         }
-        // ITS HEADING AT THE TOP, AT ONCE, as Discord's tabs jump: scrollToIndex scrolls only as far as it must
-        if (index >= 0 && index < headingRows.size()) jumpTo(headingRows.get(index) * ROW_HEIGHT);
+        if (folded.remove(index)) rebuild();
+        // ITS HEADING AT THE TOP, AT ONCE, as Discord's jumps: scrollToIndex scrolls only as far as it must
+        jumpTo(tops[headingRows[index]]);
+    }
+
+    /** Folds category {@code index}, or unfolds it. */
+    void toggleCategory(int index) {
+        if (index < 0 || index >= categories.size()) return;
+        if (!folded.remove(index)) folded.add(index);
+        rebuild();
+    }
+
+    /** The skin tone every picker types from now on: 0 for none, 1 (light) to 5 (dark). */
+    void setTone(int chosen) {
+        tone = Math.max(0, Math.min(5, chosen));
+        toneButton.setText(handIn(tone));
+        rebuild();
+    }
+
+    /** The emoji listed, in order and in their default tone: what a search found, or every unfolded category's. */
+    public List<CgEmojiShortcodes.Match> listed() {
+        List<CgEmojiShortcodes.Match> out = new ArrayList<>();
+        for (Row row : rows) out.addAll(row.cells());
+        return out;
+    }
+
+    /** {@code emoji} in the chosen tone, or as it is where Discord has no such variant. */
+    private static CgEmojiShortcodes.Match toned(CgEmojiShortcodes.Match emoji) {
+        if (tone == 0) return emoji;
+        String name = emoji.name() + "_tone" + tone;
+        String variant = CgEmojiShortcodes.emoji(name);
+        return variant == null ? emoji : new CgEmojiShortcodes.Match(name, variant);
+    }
+
+    private static String handIn(int tone) {
+        String hand = CgEmojiShortcodes.emoji(tone == 0 ? "clap" : "clap_tone" + tone);
+        return hand == null ? "" : hand;
+    }
+
+    private String categoryClass(int index) {
+        return "__category-" + categories.get(index).name() + "__";
+    }
+
+    private static UIElement part(String className) {
+        UIElement element = new UIElement();
+        element.addClass(className);
+        return element;
+    }
+
+    /** A left press runs {@code action} and takes nothing else: focus stays in the search box. */
+    private static void press(UIElement element, Runnable action) {
+        element.setHitTest(true);
+        element.onMouseDown.attachListener((target, event) -> {
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            event.preventDefault();
+            action.run();
+        }, false, true);
+    }
+
+    private void toggleTones() {
+        if (tones == null) {
+            tones = new Popover().restoresFocus(false);
+            tones.setMode(Mode.AUTO);
+            tones.addClass(TONES_CLASS);
+            tones.setOffset(4f);
+            for (int i = 0; i <= 5; i++) {
+                int choice = i;
+                UIText hand = new UIText(handIn(i));
+                hand.addClass(TONE_CHOICE_CLASS);
+                press(hand, () -> {
+                    tones.hide();
+                    setTone(choice);
+                });
+                tones.append(hand);
+            }
+        }
+        if (tones.isOpen()) tones.hide();
+        else tones.showFor(toneButton, toneButton);
     }
 
     /** Jumps, never eases: the box first, so a smooth scroll-behavior has nothing left to animate. */
@@ -175,59 +346,151 @@ public final class EmojiPicker extends Popover {
         grid.setScroll(0f, top);
     }
 
-    /** The emoji listed, in order: what a search found, or every category's. For tests and keyboard work. */
-    public List<CgEmojiShortcodes.Match> listed() {
-        List<CgEmojiShortcodes.Match> out = new ArrayList<>();
-        for (Row row : rows) out.addAll(row.cells());
-        return out;
-    }
-
     private void refilter() {
         String query = search.field().getText().trim();
         if (query.startsWith(":")) query = query.substring(1);
         if (query.endsWith(":")) query = query.substring(0, query.length() - 1);
         if (query.equals(shownQuery)) return;
         shownQuery = query;
-        if (query.isEmpty()) {
-            rows.setAll(browsing());
-        } else {
-            List<Row> found = new ArrayList<>();
-            chunk(CgEmojiShortcodes.matching(query, 0), found);
-            rows.setAll(found);
-        }
-        preview.setText("");
+        rebuild();
+        jumpTo(0f);
     }
 
-    private List<Row> browsing() {
-        if (browsing == null) {
-            List<Row> built = new ArrayList<>();
-            for (CgEmojiShortcodes.Category category : CgEmojiShortcodes.categories()) {
-                headingRows.add(built.size());
-                built.add(new Row(LABELS.getOrDefault(category.name(), category.name()), List.of()));
-                chunk(category.emoji(), built);
+    /** The rows for the query shown and the categories folded, and what hangs off them. */
+    private void rebuild() {
+        boolean browsing = shownQuery == null || shownQuery.isEmpty();
+        List<Row> built = new ArrayList<>();
+        if (browsing) {
+            for (int i = 0; i < categories.size(); i++) {
+                headingRows[i] = built.size();
+                built.add(new Row(i, List.of()));
+                if (!folded.contains(i)) chunk(categories.get(i).emoji(), built);
             }
-            browsing = List.copyOf(built);
+        } else {
+            chunk(CgEmojiShortcodes.matching(shownQuery, 0), built);
         }
-        return browsing;
+        // BEFORE the model changes: the grid asks for sizes as soon as it hears
+        tops = new float[built.size() + 1];
+        for (int i = 0; i < built.size(); i++) {
+            tops[i + 1] = tops[i] + (built.get(i).heading() ? HEADING_HEIGHT : EMOJI_HEIGHT);
+        }
+        rows.setAll(built);
+
+        shownCategory = -1;
+        pinnedTop = Float.NaN;
+        pinned.setDisplayed(browsing);
+        CgEmojiShortcodes.Match first = null;
+        for (Row row : built) {
+            if (row.cells().isEmpty()) continue;
+            first = toned(row.cells().get(0));
+            break;
+        }
+        preview(first);
     }
 
     private static void chunk(List<CgEmojiShortcodes.Match> emoji, List<Row> into) {
         for (int at = 0; at < emoji.size(); at += COLUMNS) {
-            into.add(new Row(null, emoji.subList(at, Math.min(at + COLUMNS, emoji.size()))));
+            into.add(new Row(-1, emoji.subList(at, Math.min(at + COLUMNS, emoji.size()))));
         }
     }
 
-    @Nullable
-    private Row firstEmojiRow() {
-        for (Row row : rows) {
-            if (!row.cells().isEmpty()) return row;
-        }
-        return null;
+    private void preview(@Nullable CgEmojiShortcodes.Match emoji) {
+        footer.setDisplayed(emoji != null);
+        previewEmoji.setText(emoji == null ? "" : emoji.emoji());
+        previewName.setText(emoji == null ? "" : ":" + emoji.name() + ":");
     }
 
-    /** A grid row's element: its heading and its cells, each cell remembering the emoji it shows now. */
-    private static final class RowElement extends UIElement {
+    /** The pinned heading and the rail's mark, from where the grid is scrolled to. */
+    private void follow() {
+        if (grid.box() == null || shownQuery == null || !shownQuery.isEmpty()) return;
+        float top = grid.box().scrollTop();
+        int current = 0;
+        while (current + 1 < categories.size() && tops[headingRows[current + 1]] <= top + 0.5f) current++;
+        if (current != shownCategory) {
+            shownCategory = current;
+            pinned.show(current);
+            for (int i = 0; i < tabs.size(); i++) {
+                if (i == current) tabs.get(i).addClass(SELECTED_CLASS);
+                else tabs.get(i).removeClass(SELECTED_CLASS);
+            }
+            reveal(tabs.get(current));
+        }
+        // The next heading pushes the pinned one out, as a sticky heading's does
+        float next = current + 1 < categories.size() ? tops[headingRows[current + 1]] - top : Float.MAX_VALUE;
+        float offset = Math.min(0f, next - HEADING_HEIGHT);
+        if (offset != pinnedTop) {
+            pinnedTop = offset;
+            pinned.layout(l -> l.top(offset));
+        }
+    }
+
+    /** Scrolls the rail, which a squeezed picker leaves too short for every category, so {@code tab} shows. */
+    private static void reveal(UIElement tab) {
+        UIElement rail = tab.parentElement();
+        Box view = rail == null ? null : rail.box(), box = tab.box();
+        if (view == null || box == null) return;
+        float top = box.y(), bottom = top + box.height(), scrolled = view.scrollTop();
+        if (top < scrolled) rail.scrollTo(view.scrollLeft(), top);
+        else if (bottom > scrolled + view.height()) rail.scrollTo(view.scrollLeft(), bottom - view.height());
+    }
+
+    /** A category's heading: its rail icon, its name and a chevron saying whether it is folded. */
+    private final class HeadingBar extends UIElement {
+        private final UIElement icon = part(ICON_CLASS);
+        private final UIText name = new UIText("");
+        private final UIElement chevron = part(CHEVRON_CLASS);
+        private int category = -1;
+
+        HeadingBar() {
+            addClass(HEADING_BAR_CLASS);
+            name.addClass(HEADING_CLASS);
+            append(icon);
+            append(name);
+            append(chevron);
+        }
+
+        void show(int shown) {
+            if (category >= 0) removeClass(categoryClass(category));
+            category = shown;
+            addClass(categoryClass(shown));
+            String id = categories.get(shown).name();
+            name.setText(LABELS.getOrDefault(id, id));
+            if (folded.contains(shown)) addClass(FOLDED_CLASS);
+            else removeClass(FOLDED_CLASS);
+        }
+    }
+
+    /** Rows of two heights, from {@link #tops}. */
+    private final class RowSizes implements ItemSizeStrategy {
+        @Override
+        public float sizeOf(int index) {
+            return index >= 0 && index + 1 < tops.length ? tops[index + 1] - tops[index] : EMOJI_HEIGHT;
+        }
+
+        @Override
+        public float totalSize(int count) {
+            return offsetOf(count);
+        }
+
+        @Override
+        public float offsetOf(int index) {
+            return tops[Math.max(0, Math.min(tops.length - 1, index))];
+        }
+
+        @Override
+        public int indexAt(float offset, int count) {
+            int found = Arrays.binarySearch(tops, offset);
+            int index = found >= 0 ? found : -found - 2;
+            return Math.max(0, Math.min(count - 1, index));
+        }
+    }
+
+    /** A grid row's element: its heading and its cells, remembering what they show now. */
+    private final class RowElement extends UIElement {
+        final HeadingBar heading = new HeadingBar();
+        final UIText[] cells = new UIText[COLUMNS];
         final CgEmojiShortcodes.Match[] shown = new CgEmojiShortcodes.Match[COLUMNS];
+        int category = -1;
     }
 
     private final class RowRenderer implements ListRenderer<Row> {
@@ -236,23 +499,20 @@ public final class EmojiPicker extends Popover {
         public UIElement createTemplate() {
             RowElement row = new RowElement();
             row.addClass(ROW_CLASS);
-            UIText heading = new UIText("");
-            heading.addClass(HEADING_CLASS);
-            row.append(heading);
+            // ONCE, reading the row's current contents at press time: a template shows a different row each bind
+            press(row.heading, () -> toggleCategory(row.category));
+            row.append(row.heading);
             for (int column = 0; column < COLUMNS; column++) {
                 int at = column;
                 UIText cell = new UIText("");
                 cell.addClass(CELL_CLASS);
-                cell.setHitTest(true);
-                // ONCE, reading the row's current emoji at press time: a template shows a different row each bind
-                cell.onMouseDown.attachListener((element, event) -> {
-                    if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON || row.shown[at] == null) return;
-                    event.preventDefault();
-                    pick(row.shown[at]);
-                }, false, true);
+                press(cell, () -> {
+                    if (row.shown[at] != null) pick(row.shown[at]);
+                });
                 cell.onMouseEnter.attachListener((element, event) -> {
-                    if (row.shown[at] != null) preview.setText(":" + row.shown[at].name() + ":");
+                    if (row.shown[at] != null) preview(row.shown[at]);
                 }, false, true);
+                row.cells[column] = cell;
                 row.append(cell);
             }
             return row;
@@ -261,21 +521,23 @@ public final class EmojiPicker extends Popover {
         @Override
         public void bind(Row item, int index, UIElement template) {
             RowElement row = (RowElement) template;
-            List<UIElement> parts = row.children();
-            boolean heading = item.heading() != null;
-            if (heading) row.addClass(HEADING_ROW_CLASS);
-            else row.removeClass(HEADING_ROW_CLASS);
-            ((UIText) parts.get(0)).setText(heading ? item.heading() : "");
+            row.category = item.category();
+            if (item.heading()) {
+                row.addClass(HEADING_ROW_CLASS);
+                row.heading.show(item.category());
+            } else {
+                row.removeClass(HEADING_ROW_CLASS);
+            }
             for (int column = 0; column < COLUMNS; column++) {
-                CgEmojiShortcodes.Match emoji = column < item.cells().size() ? item.cells().get(column) : null;
+                CgEmojiShortcodes.Match emoji = column < item.cells().size() ? toned(item.cells().get(column)) : null;
                 row.shown[column] = emoji;
-                ((UIText) parts.get(column + 1)).setText(emoji == null ? "" : emoji.emoji());
+                row.cells[column].setText(emoji == null ? "" : emoji.emoji());
             }
         }
 
         @Override
         public void unbind(UIElement template) {
-            java.util.Arrays.fill(((RowElement) template).shown, null);
+            Arrays.fill(((RowElement) template).shown, null);
         }
     }
 }
