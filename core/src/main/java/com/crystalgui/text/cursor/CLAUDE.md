@@ -23,6 +23,9 @@ where a left or right arrow steps a whole indent unit through leading whitespace
 (`TypeOperations.backspaceFrom` counts visual columns), which is the half that was reported; the arrows
 still move by one character.
 
+**A caret steps by grapheme** (`text.Graphemes`, VS Code's `strings.ts`): Left, Right and Delete cross a whole emoji
+sequence, and Backspace takes its last emoji (`getLeftDeleteOffset`). `TextField` steps the same way.
+
 > **Every column question in this package is a VISUAL one**, and that is the single most portable thing
 > about it. A box selection computed from character offsets is not a box — two rows whose indentation
 > differs in tabs have the same character column at different places, so the "rectangle" comes out as a

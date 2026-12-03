@@ -1,5 +1,6 @@
 package com.crystalgui.text.cursor;
 
+import com.crystalgui.text.Graphemes;
 import com.crystalgui.text.Rope;
 import com.crystalgui.text.Selection;
 import com.crystalgui.text.TextPoint;
@@ -50,7 +51,9 @@ public final class MoveOperations {
             } else if (!extend && !selection.isEmpty()) {
                 head = direction < 0 ? selection.start() : selection.end();
             } else {
-                head = selection.head() + direction;
+                // A grapheme, as VS Code's cursorMoveOperations.ts: never inside an emoji or between a letter and its accent
+                head = direction < 0 ? Graphemes.previous(document, selection.head())
+                        : Graphemes.next(document, selection.head());
             }
             head = Math.max(0, Math.min(head, document.length()));
             moved.add(extend ? selection.withHead(head) : Selection.caret(head));

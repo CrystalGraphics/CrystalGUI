@@ -12521,6 +12521,12 @@ com/crystalgui/text/DerivedNames
   method public,static free (Ljava/util/Set;[Ljava/lang/String;)Ljava/lang/String;
   method public,static fromAccessor (Ljava/lang/String;)Ljava/lang/String;
   method public,static lower (Ljava/lang/String;)Ljava/lang/String;
+com/crystalgui/text/Graphemes
+  access public,final
+  extends java/lang/Object
+  method public,static leftDeleteOffset (Ljava/lang/CharSequence;I)I
+  method public,static next (Ljava/lang/CharSequence;I)I
+  method public,static previous (Ljava/lang/CharSequence;I)I
 com/crystalgui/text/LineEnding
   access public,final,enum
   extends java/lang/Enum

@@ -1,5 +1,6 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
@@ -851,13 +852,13 @@ public class TextField extends UIElement implements Measurable {
     }
 
     /**
-     * Steps one caret position, by CODE POINT rather than by {@code char}, so an astral character
-     * (emoji) is crossed in a single press instead of leaving the caret between its surrogates.
+     * Steps one caret position, by GRAPHEME ({@link Graphemes}): an emoji, a family of them joined by ZWJs or a letter
+     * and its accent is crossed in a single press, never leaving the caret inside it.
      */
     private int step(int index, int direction) {
         if (direction < 0 && index <= 0) return 0;
         if (direction > 0 && index >= text.length()) return text.length();
-        return text.offsetByCodePoints(index, direction);
+        return direction < 0 ? Graphemes.previous(text, index) : Graphemes.next(text, index);
     }
 
     private void selectWordAt(int index) {
@@ -1010,7 +1011,8 @@ public class TextField extends UIElement implements Measurable {
         if (!isEnabled()) return;
         int start = getSelectionStart(), end = getSelectionEnd();
         if (start == end) {
-            if (direction < 0) start = step(start, -1);
+            // Backspace takes an emoji sequence's last emoji, and an accent before its letter: VS Code's rule
+            if (direction < 0) start = Graphemes.leftDeleteOffset(text, start);
             else end = step(end, 1);
             if (start == end) return; // at the edge, nothing to remove
         }
