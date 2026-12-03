@@ -116,6 +116,18 @@ public class Popover extends UIElement {
         this.crossAlign = align == null ? AnchoredPlacement.CrossAlign.START : align;
     }
 
+    /**
+     * What this was opened from without being its invoker: a context menu's site. Opening closes only the popovers it is
+     * not inside, so a menu over a field in a launcher leaves the launcher open; a press on it still closes the menu.
+     */
+    @Nullable
+    private UIElement openedWithin;
+
+    /** @see #openedWithin */
+    void openedWithin(@Nullable UIElement within) {
+        this.openedWithin = within;
+    }
+
     /** Whether placement fits this to the room beside its anchor rather than letting it cover the anchor. @see #fitsRoom */
     private boolean fitsRoom;
 
@@ -402,7 +414,9 @@ public class Popover extends UIElement {
 
         // Anything unrelated that is already open goes first. Nesting survives because a popover opened
         // from inside another has that one as its popover ancestor.
-        if (mode == Mode.AUTO) window.dismiss().lightDismiss(opener() != null ? opener() : this);
+        if (mode == Mode.AUTO) {
+            window.dismiss().lightDismiss(opener() != null ? opener() : openedWithin != null ? openedWithin : this);
+        }
 
         open = true;
         if (hitTestOffForClose) {
