@@ -1,4 +1,5 @@
-IBMPlexSans.ttf is IBM's variable IBM Plex Sans, "IBM Plex Sans Var-Roman.ttf" in IBM's release,
+IBMPlexSans.ttf and IBMPlexSans-Italic.ttf are IBM's variable IBM Plex Sans and its italic, "IBM Plex Sans
+Var-Roman.ttf" and "IBM Plex Sans Var-Italic.ttf" in IBM's release,
 renamed and otherwise unchanged: one file with every weight from 100 to 700 on its wght axis.
 
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"

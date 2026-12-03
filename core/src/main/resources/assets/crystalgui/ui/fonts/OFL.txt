@@ -1,4 +1,5 @@
-JetBrainsMono.ttf is JetBrains' variable JetBrains Mono, "JetBrainsMono[wght].ttf" in its release,
+JetBrainsMono.ttf and JetBrainsMono-Italic.ttf are JetBrains' variable JetBrains Mono and its italic,
+"JetBrainsMono[wght].ttf" and "JetBrainsMono-Italic[wght].ttf" in its release,
 renamed and otherwise unchanged: one file with every weight from 100 to 800 on its wght axis.
 
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)

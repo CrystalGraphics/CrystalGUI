@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.List;
 
+import com.crystalgui.style.sheet.syntax.CssSyntax;
 import org.junit.Test;
 
 import com.crystalgraphics.util.io.CgIO;
@@ -43,7 +44,7 @@ public class CssSourceModelTest {
             String source = sourceOf(part);
             assertNotNull("the shipped part loads: " + part, source);
             CssSourceModel model = CssSourceModel.parse(source);
-            assertFalse("a shipped part has rules: " + part, model.rules().isEmpty());
+            assertFalse("a shipped part has rules: " + part, CssSyntax.rules(source).isEmpty());
 
             for (CssSourceModel.Rule rule : model.rules()) {
                 assertEquals(part + ": the rule's own text",

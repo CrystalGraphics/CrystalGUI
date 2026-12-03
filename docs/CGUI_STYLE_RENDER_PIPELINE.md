@@ -547,6 +547,34 @@ float z = element.computedStyle().effectiveZoom();
   so the gap would only overhang. `line-height` places the line box vertically.
 - **The selection paints only while focused**; blur keeps the range, as browsers do.
 
+## 8c′. Fonts — `font-family`, weights, slants and `@font-face`
+
+A `font-family` entry is a family a sheet declares with `@font-face`, a font file's path (`mymod:Title.ttf`, read from
+`assets/mymod/ui/fonts/` by `FontFamilyCache.assetPath`), an installed family, or a generic one. The first that loads
+draws; the rest supply what it lacks.
+
+```css
+@font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Regular.ttf"); }
+@font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Bold.ttf"); font-weight: bold; }
+@font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Italic.ttf"); font-style: italic; }
+.title { font-family: "Quest Serif", "IBM Plex Sans"; font-weight: bold; }
+```
+
+- **A family is a set of faces** (`CgFontFamilyGroup`), and each span's `font-weight` and `font-style` choose one by
+  CSS's matching (`CgFontSelection`, Blink's algorithm): slant first, then weight, with 400 to 500 looking up to 500
+  first, lighter below, heavier above. A variable face gets `wght` and `slnt` set within its range. Bold is
+  synthesised only on a face whose heaviest weight is under 600, and italic only on one that cannot lean 14 degrees.
+- **Declared faces are global**, as installed fonts are, and win over an installed family of the same name
+  (`FontFaces`). A sheet parsed again under the same name replaces its faces, and `FontFamilyCache` empties its caches
+  when `FontFaces.version()` moves.
+- **A variable font needs its range declared** (`font-weight: 100 900`): an `@font-face` with no `font-weight` is
+  normal, so its other weights are synthesised, as in Blink.
+- **`src`** takes `url(...)` with an optional `format()`/`tech()`, and `local(...)`, an installed family. A format
+  FreeType cannot read skips its source; a descriptor this engine does not read (`unicode-range`) warns and is ignored.
+- `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic. The
+  default `font-family` is `"IBM Plex Sans", "crystalgui:IBMPlexSans.ttf"`: the path draws text measured before the
+  user-agent sheet is parsed.
+
 ## 8d. Text outlines — `text-stroke` and friends
 
 Four authorable properties, all inheritable:

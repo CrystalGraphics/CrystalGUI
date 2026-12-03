@@ -201,8 +201,11 @@ public final class StyleSheet {
      * }</pre>
      */
     public static StyleSheet parse(String source) {
-        return parse(source, "a stylesheet");
+        return parse(source, UNNAMED);
     }
+
+    /** What a warning calls a sheet parsed with no name. */
+    private static final String UNNAMED = "a stylesheet";
 
     /** As {@link #parse(String)}, called {@code name} in a warning. */
     public static StyleSheet parse(String source, String name) {
@@ -246,6 +249,7 @@ public final class StyleSheet {
 
     private static List<StyleRule> rulesOf(Source source, boolean theme) {
         List<StyleRule> out = new ArrayList<>();
+        List<FontFaceRule> faces = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
@@ -254,10 +258,14 @@ public final class StyleSheet {
             for (; counted < rule.start(); counted++) {
                 if (source.text().charAt(counted) == '\n') line++;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-face")) {
+                FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face")).ifPresent(faces::add);
+                continue;
+            }
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
-                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the only at-rule that's"
-                        + " supported is '@scope'", at.sheet(), at.line(), rule.atRule());
+                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
+                        + " supported are '@scope' and '@font-face'", at.sheet(), at.line(), rule.atRule());
                 continue;
             }
             if (rule.isStray()) {
@@ -301,6 +309,9 @@ public final class StyleSheet {
                 }
             }
         }
+        String name = source.names().firstEntry().getValue();
+        // A named sheet parsed again replaces its faces; each unnamed one keeps its own
+        FontFaces.declare(name.equals(UNNAMED) ? new Object() : name, faces);
         return out;
     }
 

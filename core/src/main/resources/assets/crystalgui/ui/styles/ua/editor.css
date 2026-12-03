@@ -10,8 +10,8 @@
 
 texteditor,
 .__syntax__ {
-    font-family: "crystalgui:JetBrainsMono.ttf",
-                 "crystalgui:IBMPlexSans.ttf";
+    font-family: "JetBrains Mono",
+                 "IBM Plex Sans";
 
     color: var(--editor-fg, #FFFFFF);
 }

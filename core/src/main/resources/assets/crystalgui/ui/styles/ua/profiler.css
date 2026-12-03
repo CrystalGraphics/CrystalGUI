@@ -12,7 +12,7 @@ frameprofiler {
     padding: 16px;
     background-color: var(--profiler-timeline-bg);
     color: var(--profiler-metric-fg);
-    font-family: "crystalgui:IBMPlexSans.ttf";
+    font-family: "IBM Plex Sans";
     font-size: 22px;
 }
 
@@ -86,7 +86,7 @@ frameprofiler .__stats__ {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -99,7 +99,7 @@ framestrip {
     border-radius: var(--radius-panel, 16px);
     color: var(--profiler-bar-good);
     border-color: var(--profiler-playhead);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 18px;
 }
 
@@ -136,7 +136,7 @@ frameprofiler .__caption__ {
 
 frameprofiler .__figure__ {
     color: var(--profiler-heading-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 22px;
 }
 
@@ -144,7 +144,7 @@ frameprofiler .__headline__ {
     margin-left: 12px;
     margin-right: 12px;
     color: var(--profiler-metric-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 36px;
 }
 
@@ -155,7 +155,7 @@ frameprofiler .__figure__.__mostly__ {
 /* Absent is not zero: a GPU timer resolves one to three frames late. */
 frameprofiler .__absent__ {
     color: var(--profiler-pending);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 22px;
     font-style: italic;
 }
@@ -168,7 +168,7 @@ frameprofiler .__badge__ {
     border-radius: var(--radius-control, 8px);
     background-color: var(--profiler-badge-bg);
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 18px;
 }
 
@@ -194,7 +194,7 @@ flamechart .__detail__ {
     flex-shrink: 0;
     padding-left: 128px;
     color: var(--profiler-metric-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -202,7 +202,7 @@ flamechart .__detail__ {
 
 flamechart .__detail__.__hint__ {
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:IBMPlexSans.ttf";
+    font-family: "IBM Plex Sans";
     font-size: 20px;
 }
 
@@ -219,7 +219,7 @@ flamechart .__thread-label__ {
     flex-shrink: 0;
     padding-top: 6px;
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -229,7 +229,7 @@ timelineruler {
     width: 0px;
     flex-grow: 1;
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 18px;
 }
 
@@ -238,7 +238,7 @@ spantrack {
     flex-grow: 1;
     color: var(--profiler-zone-text);
     border-color: var(--profiler-zone-ring);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -329,7 +329,7 @@ frameprofiler .__frame-preview__ frameimage {
 frameprofiler .__frame-preview__ .__caption__ {
     flex-shrink: 0;
     margin-left: 0px;
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -413,7 +413,7 @@ calltreetab treeview .__row__.__selected__:hover {
 
 zonestab tableview .__cell__,
 bufferstab tableview .__cell__ {
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -461,7 +461,7 @@ calltreetab .__call-row__ {
     width: 100%;
     padding-right: 8px;
     gap: 16px;
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -470,7 +470,7 @@ calltreetab .__call-cost__ {
     text-align: right;
     color: var(--profiler-caption-fg);
     flex-shrink: 0;
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -494,7 +494,7 @@ countertrack {
     border-radius: var(--radius-control, 8px);
     color: var(--profiler-bar-good);
     border-color: var(--profiler-playhead);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 18px;
 }
 
@@ -575,7 +575,7 @@ profilersettings .__settings-title__ {
 
 profilersettings .__settings-summary__ {
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -638,7 +638,7 @@ hintstab .__hint-head__ {
 
 hintstab .__hint-code__ {
     color: var(--profiler-hint-code-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 22px;
 }
 
@@ -676,7 +676,7 @@ hintstab .__hint-link__:hover {
 
 hintstab .__hint-ref__ {
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -707,7 +707,7 @@ comparetab .__compare-bar__ button {
 
 comparetab .__compare-side__ {
     color: var(--profiler-metric-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
     margin-right: 16px;
 }
@@ -716,7 +716,7 @@ comparetab .__compare-summary__ {
     flex-shrink: 0;
     padding-left: 8px;
     color: var(--profiler-heading-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 22px;
 }
 
@@ -731,7 +731,7 @@ comparetab tableview .__row__:hover {
 }
 
 comparetab tableview .__cell__ {
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -768,7 +768,7 @@ frameprofiler .__footer__ .__caption__ {
     flex-grow: 1;
     min-width: 0px;
     margin-left: 0px;
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 18px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -819,7 +819,7 @@ chainstab .__chain-row__ {
     width: 100%;
     padding-right: 8px;
     gap: 16px;
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 
@@ -836,7 +836,7 @@ chainstab .__chain-figure__ {
     text-align: right;
     flex-shrink: 0;
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 20px;
 }
 

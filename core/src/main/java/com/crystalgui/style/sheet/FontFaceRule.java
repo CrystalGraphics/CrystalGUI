@@ -1,0 +1,211 @@
+package com.crystalgui.style.sheet;
+
+import com.crystalgraphics.api.font.CgFontCapabilities;
+import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.property.visual.text.FontStyleValue;
+import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.CssParsingUtil;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * One {@code @font-face} rule: a font file declared as one face of a family, with the weights and slants it draws.
+ * Every face declared under one name makes that name a family {@code font-family} can use, matched as a browser
+ * matches.
+ *
+ * <pre>{@code
+ * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Regular.ttf"); }
+ * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Bold.ttf"); font-weight: bold; }
+ * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Italic.ttf"); font-style: italic; }
+ * @font-face { font-family: "Quest Sans"; src: url("mymod:QuestSans-Variable.ttf"); font-weight: 100 900; }
+ * .title { font-family: "Quest Serif"; font-weight: bold; }   // the Bold file, nothing synthesised
+ * }</pre>
+ *
+ * <ul>
+ *   <li>{@code src} is a list tried in order: {@code url("mymod:File.ttf")}, read from {@code assets/mymod/ui/fonts/}
+ *       as {@code font-family} reads a path, or {@code local("Arial")}, an installed family. A {@code format()} other
+ *       than TrueType, OpenType or a collection skips its source.</li>
+ *   <li>{@code font-weight} is one weight or a range; {@code font-style} {@code normal}, {@code italic}, or
+ *       {@code oblique} with an angle or a range. Left out, each is normal: a variable font needs its range written,
+ *       {@code font-weight: 100 900}, or its other weights are synthesised.</li>
+ *   <li>A rule with no {@code font-family} or no usable {@code src} is skipped with a warning, and so is a descriptor
+ *       CrystalGUI does not read, such as {@code unicode-range}.</li>
+ * </ul>
+ *
+ * @param family       the family name, as {@code font-family} names it
+ * @param sources      the files to try, in order
+ * @param capabilities the weights and slants this face draws
+ * @param place        where it is written
+ */
+public record FontFaceRule(String family, List<Source> sources, CgFontCapabilities capabilities, SourcePlace place) {
+
+    /**
+     * One entry of {@code src}.
+     *
+     * @param local {@code local(...)}: an installed family; else a font file's path
+     * @param name  the family or the path
+     */
+    public record Source(boolean local, String name) {
+    }
+
+    private static final List<String> FORMATS = List.of("truetype", "opentype", "collection",
+            "truetype-variations", "opentype-variations");
+    private static final List<String> TECHS = List.of("variations", "features-opentype");
+
+    /** The rule the descriptors make, or empty with a warning naming what is wrong. */
+    static Optional<FontFaceRule> parse(List<CssSyntax.Declaration> descriptors, SourcePlace place) {
+        String family = null;
+        List<Source> sources = null;
+        float minWeight = 400, maxWeight = 400, minSlope = 0, maxSlope = 0;
+        for (CssSyntax.Declaration each : descriptors) {
+            String name = each.name().toLowerCase(Locale.ROOT);
+            String value = each.value().trim();
+            try {
+                switch (name) {
+                    case "font-family" -> family = familyName(value);
+                    case "src" -> sources = sources(value);
+                    case "font-weight" -> {
+                        float[] range = weights(value);
+                        minWeight = range[0];
+                        maxWeight = range[1];
+                    }
+                    case "font-style" -> {
+                        float[] range = slopes(value);
+                        minSlope = range[0];
+                        maxSlope = range[1];
+                    }
+                    default -> CrystalGuiCore.LOGGER.warn("{} is not an @font-face descriptor CrystalGUI reads — ignoring it",
+                            place.of(name));
+                }
+            } catch (IllegalArgumentException wrong) {
+                CrystalGuiCore.LOGGER.warn("{} is '{}', which @font-face does not take ({}) — skipping the rule",
+                        place.of(name), value, wrong.getMessage());
+                return Optional.empty();
+            }
+        }
+        if (family == null || sources == null || sources.isEmpty()) {
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping an @font-face with no {}", place.sheet(), place.line(),
+                    family == null ? "font-family" : "src it can load");
+            return Optional.empty();
+        }
+        return Optional.of(new FontFaceRule(family, List.copyOf(sources),
+                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), place));
+    }
+
+    /** A {@code <family-name>}: one string, or identifiers joined by single spaces. */
+    static String familyName(String value) {
+        String unquoted = unquote(value);
+        if (unquoted != null) return unquoted;
+        String[] words = value.trim().split("\\s+");
+        for (String word : words) {
+            if (word.isEmpty() || !Character.isLetter(word.charAt(0)) && word.charAt(0) != '-' && word.charAt(0) != '_') {
+                throw new IllegalArgumentException("a family name is a string, or words");
+            }
+        }
+        return String.join(" ", words);
+    }
+
+    private static List<Source> sources(String value) {
+        List<Source> out = new ArrayList<>();
+        for (String part : CssParsingUtil.splitTopLevelCommas(value)) {
+            Source source = source(part.trim());
+            if (source != null) out.add(source);
+        }
+        return out;
+    }
+
+    /** One {@code src} entry, or null for one whose format or technology cannot be read. */
+    @Nullable
+    private static Source source(String entry) {
+        String lower = entry.toLowerCase(Locale.ROOT);
+        boolean local = lower.startsWith("local(");
+        if (!local && !lower.startsWith("url(")) {
+            throw new IllegalArgumentException("each source is url(\"mymod:File.ttf\") or local(\"Family\")");
+        }
+        int close = closing(entry, entry.indexOf('('));
+        String inside = entry.substring(entry.indexOf('(') + 1, close).trim();
+        String rest = entry.substring(close + 1).trim().toLowerCase(Locale.ROOT);
+        if (local) {
+            if (!rest.isEmpty()) throw new IllegalArgumentException("local() takes nothing after it");
+            return new Source(true, familyName(inside));
+        }
+        while (!rest.isEmpty()) {
+            boolean format = rest.startsWith("format(");
+            if (!format && !rest.startsWith("tech(")) throw new IllegalArgumentException("after url() comes format() or tech()");
+            int end = closing(rest, rest.indexOf('('));
+            List<String> allowed = format ? FORMATS : TECHS;
+            for (String word : CssParsingUtil.splitTopLevelCommas(rest.substring(rest.indexOf('(') + 1, end))) {
+                String plain = unquote(word.trim());
+                if (!allowed.contains(plain != null ? plain : word.trim())) return null;
+            }
+            rest = rest.substring(end + 1).trim();
+        }
+        String path = unquote(inside);
+        return new Source(false, path != null ? path : inside);
+    }
+
+    private static int closing(String text, int open) {
+        int depth = 0;
+        char quote = 0;
+        for (int i = open; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (quote != 0) {
+                if (c == quote) quote = 0;
+            } else if (c == '"' || c == '\'') {
+                quote = c;
+            } else if (c == '(') {
+                depth++;
+            } else if (c == ')' && --depth == 0) {
+                return i;
+            }
+        }
+        throw new IllegalArgumentException("a bracket is never closed");
+    }
+
+    private static float[] weights(String value) {
+        String[] words = value.toLowerCase(Locale.ROOT).trim().split("\\s+");
+        if (words.length > 2) throw new IllegalArgumentException("one weight, or a range of two");
+        float low = weight(words[0]);
+        float high = words.length == 2 ? weight(words[1]) : low;
+        return new float[]{Math.min(low, high), Math.max(low, high)};
+    }
+
+    private static float weight(String word) {
+        if (word.equals("normal")) return 400;
+        if (word.equals("bold")) return 700;
+        float weight = Float.parseFloat(word);
+        if (!(weight >= 1 && weight <= 1000)) throw new IllegalArgumentException("a weight is from 1 to 1000");
+        return weight;
+    }
+
+    private static float[] slopes(String value) {
+        String lower = value.toLowerCase(Locale.ROOT).trim();
+        if (lower.equals("normal")) return new float[]{0, 0};
+        if (lower.equals("italic")) return new float[]{CgFontCapabilities.ITALIC_SLOPE, CgFontCapabilities.ITALIC_SLOPE};
+        if (lower.equals("oblique")) return new float[]{CgFontCapabilities.ITALIC_SLOPE, CgFontCapabilities.ITALIC_SLOPE};
+        if (!lower.startsWith("oblique ")) throw new IllegalArgumentException("normal, italic or oblique");
+        String[] angles = lower.substring("oblique ".length()).trim().split("\\s+");
+        if (angles.length > 2) throw new IllegalArgumentException("one angle, or a range of two");
+        float low = angle(angles[0]);
+        float high = angles.length == 2 ? angle(angles[1]) : low;
+        return new float[]{Math.min(low, high), Math.max(low, high)};
+    }
+
+    private static float angle(String text) {
+        float degrees = FontStyleValue.degrees(text);
+        if (degrees < -90 || degrees > 90) throw new IllegalArgumentException("an angle is from -90deg to 90deg");
+        return degrees;
+    }
+
+    @Nullable
+    private static String unquote(String s) {
+        if (s.length() >= 2 && (s.charAt(0) == '"' || s.charAt(0) == '\'') && s.charAt(s.length() - 1) == s.charAt(0)) {
+            return s.substring(1, s.length() - 1);
+        }
+        return null;
+    }
+}

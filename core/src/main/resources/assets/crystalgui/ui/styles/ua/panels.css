@@ -674,8 +674,8 @@ runpanel .__run-input__ {
     flex-shrink: 0;
     height: 40px;
     min-height: 0;
-    font-family: "crystalgui:JetBrainsMono.ttf",
-                 "crystalgui:IBMPlexSans.ttf";
+    font-family: "JetBrains Mono",
+                 "IBM Plex Sans";
     font-size: 20px;
     background-color: var(--field-bg, #131416);
     color: var(--field-fg, #DFE1E5);

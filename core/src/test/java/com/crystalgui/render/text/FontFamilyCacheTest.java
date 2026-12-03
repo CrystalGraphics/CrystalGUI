@@ -10,7 +10,6 @@ import org.junit.Test;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
-import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -61,7 +60,7 @@ public class FontFamilyCacheTest {
     @Test
     public void withSystemFontsOffOnlyPathsResolve() {
         CgFontFamily family = FontFamilyCache.resolve(
-                List.of("JetBrains Mono", "crystalgui:IBMPlexSans.ttf"), 12);
+                List.of("Cascadia Code", "crystalgui:IBMPlexSans.ttf"), 12);
         assertTrue(family.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
         assertNull(family.getFallback());
     }
@@ -81,7 +80,7 @@ public class FontFamilyCacheTest {
     public void boldIsSynthesisedWhenTheFamilyHasNoBoldFace() {
         CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgraphics:Minecraft.otf"), 12);
         assertSame(group.resolve(CgFontStyle.REGULAR), group.resolve(CgFontStyle.BOLD));
-        assertEquals(Set.of(CgFontStyle.REGULAR), group.byStyle().keySet());
+        assertEquals(1, group.faces().size());
         assertTrue(group.resolve(700f, false, 0f).syntheticBold());
     }
 
