@@ -1,0 +1,160 @@
+# The pictures in docs/css/core/09-reuse-colours-and-sizes-with-variables.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/09-reuse-colours-and-sizes-with-variables
+#
+# Steps 1 to 8 use the -steps-1-to-8 mod, the starter under its own names: step 9 changes the Java, and before it an
+# accepted quest's bar is filled by Java's width. The rest use the page's finished mod.
+# No [lesson]: steps 2, 3 and 6 change single lines through tables. step-N.css are the starter with each step's
+# changes; step 8's equals the finished quest.css, which is the page's.
+
+page = "docs/css/core/09-reuse-colours-and-sizes-with-variables.md"
+images = "images/css/core/09-reuse-colours-and-sizes-with-variables"
+examples = ["css/core/09-reuse-colours-and-sizes-with-variables", "css/core/09-reuse-colours-and-sizes-with-variables-steps-1-to-8"]
+scene = "default"
+
+[defaults]
+app = "wolfqueststeps:quest"
+sheet = "wolfqueststeps:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+# ── At the top: the finished board, Feed the wolves accepted, the mouse over Find the lost wolf ─────────────────────
+
+[[picture]]
+name = "finished"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+do = [["click", ".panel .accept"], ["point", "#quests > .panel:last-child .details"]]
+
+# ── The root element: the app's document, its window's page and the board ──────────────────────────────────────────
+
+[[picture]]
+name = "root-map"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+numbered = true
+outline = [
+    { element = ":root", text = "document", note = "the root element, which :root chooses", badge = [0, 0], outset = 6 },
+    { element = "clientroot", text = "clientroot", note = "the part of the window that shows your page", badge = [0.5, 0], outset = 3 },
+    { element = ".board", text = ".board", note = "your page", badge = [1, 0] },
+]
+
+# ── Steps 1 to 8 ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-1.css"
+change = [["    --quest-text: #f4e9d8;", "    --quest-text: lightblue;"]]
+do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"], ["key", "tab"]]
+cursor = false
+
+[[picture]]
+name = "step-2"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-2.css"
+change = [["    --quest-highlight: #ffd257;", "    --quest-highlight: tomato;"]]
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+
+[[picture]]
+name = "step-3"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-3.css"
+columns = 2
+crop = ".board"
+around = 0
+label_size = 26
+panel = [{ label = "--quest-space: 12px" }, { label = "--quest-space: 4px", change = [["    --quest-space: 12px;", "    --quest-space: 4px;"]] }]
+
+[[picture]]
+name = "step-4"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-4.css"
+do = [["point", "#quests > .panel:last-child .details"]]
+
+[[picture]]
+name = "step-5"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-5.css"
+do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
+
+[[picture]]
+name = "step-6"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-6.css"
+crop = "#quests > .panel:last-child"
+around = 12
+do = [["point", "#quests > .panel:last-child .details"]]
+panel = [
+    { label = "--quest-title on .panel" },
+    { label = "--quest-title on :root", change = [["    --quest-title: var(--quest-highlight);\n    flex-grow: 1;", "    flex-grow: 1;"], ["    --quest-space: 12px;\n}", "    --quest-space: 12px;\n    --quest-title: var(--quest-highlight);\n}"]] },
+]
+
+[[picture]]
+name = "color-mix"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-6.css"
+change = [["    --quest-title: var(--quest-highlight);", "    --quest-title: color-mix(in srgb, var(--quest-highlight) 70%, white);"]]
+crop = "#quests"
+around = 12
+do = [["point", "#quests > .panel:last-child .details"]]
+
+[[picture]]
+name = "step-7"
+# The page quotes this warning: the variable has no value yet
+expects = "'.progress { width }' uses '--quest-done', which nothing sets"
+css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-7.css"
+crop = ".status"
+around = 12
+
+[[picture]]
+name = "step-8"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".status"
+around = 12
+
+# ── Step 9 and after, on the finished mod ────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-9"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".status"
+around = 12
+do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
+panel = [{ label = "one quest accepted" }, { label = "with .board .bar .progress { width: 10%; }", change = [[".panel.accepted {", ".board .bar .progress {\n    width: 10%;\n}\n\n.panel.accepted {"]] }]
+
+[[picture]]
+name = "try-it-1"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [
+    ["    --quest-space: 12px;\n}", "    --quest-space: 12px;\n    --quest-edge: goldenrod;\n}"],
+    ["    gap: var(--quest-space);\n    padding: 10px;\n    border: 1px solid #5c4526;", "    gap: var(--quest-space);\n    padding: 10px;\n    border: 1px solid var(--quest-edge);"],
+    ["    padding: 6px;\n    border: 1px solid #5c4526;", "    padding: 6px;\n    border: 1px solid var(--quest-edge);"],
+    ["    padding: 12px;\n    border: 1px solid #5c4526;", "    padding: 12px;\n    border: 1px solid var(--quest-edge);"],
+    ["    height: 10px;\n    border: 1px solid #5c4526;", "    height: 10px;\n    border: 1px solid var(--quest-edge);"],
+]
+
+[[picture]]
+name = "try-it-2"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+crop = ".options"
+around = 12
+do = [["click", ".search"], ["type", "wolf"], ["away"]]
+panel = [
+    { label = "--quest-text: plum", change = [[".panel.accepted {", ".options {\n    --quest-text: plum;\n}\n\n.panel.accepted {"]] },
+    { label = "and color: var(--quest-text)", change = [[".panel.accepted {", ".options {\n    --quest-text: plum;\n    color: var(--quest-text);\n}\n\n.panel.accepted {"]] },
+]
+
+[[picture]]
+name = "try-it-3"
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+css_file = "examples/css/core/09-reuse-colours-and-sizes-with-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".panel.accepted {", "#heading {\n    color: var(--quest-title, tomato);\n}\n\n.panel.accepted {"]]
+crop = "#heading"
+around = 12

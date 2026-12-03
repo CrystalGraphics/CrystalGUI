@@ -1,0 +1,67 @@
+{
+ "color-mix": {
+  "inputs": "cc22c8827bbbbd1e",
+  "file": "29a66488a6ec46af",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "finished": {
+  "inputs": "9dbbe04c875b631d",
+  "file": "06322dcc8edbfb2d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "root-map": {
+  "inputs": "64b219316c290ad8",
+  "file": "15eecc9989070247"
+ },
+ "step-1": {
+  "inputs": "1d1fe049093b22f6",
+  "file": "b028e9c2702cfadd"
+ },
+ "step-2": {
+  "inputs": "3b745ed520cdf7cc",
+  "file": "19dfe26bc1284217"
+ },
+ "step-3": {
+  "inputs": "23238411c77887ba",
+  "file": "6c0c4030f0e214be"
+ },
+ "step-4": {
+  "inputs": "1d9c86abfe47bdc2",
+  "file": "35f3260fe7a3cb2b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-5": {
+  "inputs": "f650fe996d8555bb",
+  "file": "5e7baed67377ccfa",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-6": {
+  "inputs": "38c351a2e6254053",
+  "file": "015810fd92e5385d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "step-7": {
+  "inputs": "fa84579afe9b110c",
+  "file": "24ea7a794e0ce989"
+ },
+ "step-8": {
+  "inputs": "d8382d43c407cfda",
+  "file": "4b38e94c2e37f928"
+ },
+ "step-9": {
+  "inputs": "ff73af7df8e61af7",
+  "file": "7ea535fdd1e8b894"
+ },
+ "try-it-1": {
+  "inputs": "5fafe6ba8fd32d86",
+  "file": "ad889d2d7682f300"
+ },
+ "try-it-2": {
+  "inputs": "e23ed998783133ec",
+  "file": "674c281285a09c1c"
+ },
+ "try-it-3": {
+  "inputs": "b565e9c577388353",
+  "file": "c53a6411b35058ee"
+ }
+}
