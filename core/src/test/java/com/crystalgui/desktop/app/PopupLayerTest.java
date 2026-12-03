@@ -166,4 +166,37 @@ public class PopupLayerTest {
         assertEquals(800f, bounds.width(), 0.01f);
         assertEquals(450f, bounds.height(), 0.01f);
     }
+
+    @Test
+    public void aPopupOpenedAtAPointKeepsItsPlaceOnScreenWhenTheZoomChanges() {
+        applicationDocument.styles().addStylesheet(StyleSheet.DEFAULT);
+        Popover popover = new Popover();
+        popover.append(new UIText("A menu"));
+        applicationDocument.append(popover);
+        popover.showAt(100f, 60f, null);
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 800, 600);
+        assertEquals(100f, popover.box().worldX(), 1f);
+        applicationDocument.styles().setZoom(1f, 1.5f);
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 800, 600);
+        assertEquals(100f, popover.box().worldX(), 1f);
+        assertEquals(60f, popover.box().worldY(), 1f);
+    }
+
+    @Test
+    public void aPopupFollowsAMovingPoint() {
+        applicationDocument.styles().addStylesheet(StyleSheet.DEFAULT);
+        Popover popover = new Popover();
+        popover.append(new UIText("A list"));
+        applicationDocument.append(popover);
+        float[][] at = {{100f, 60f}};
+        popover.showAt(() -> at[0], null);
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 800, 600);
+        at[0] = new float[] {140f, 90f};
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 800, 600);
+        assertEquals(140f, popover.box().worldX(), 1f);
+        assertEquals(90f, popover.box().worldY(), 1f);
+        at[0] = null;   // out of view: stays
+        for (int i = 0; i < 3; i++) applicationDocument.frame(0.016f, 800, 600);
+        assertEquals(140f, popover.box().worldX(), 1f);
+    }
 }

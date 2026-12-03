@@ -101,6 +101,7 @@ public final class EditorSuggest {
         if (window != null) {
             if (popup == null) {
                 popup = new CompletionPopup();
+                popup.beforePlacement(this::followWord);
                 popup.onRowClicked.connect(index -> {
                     if (completion == null) return;
                     completion.setSelectedIndex(index);
@@ -267,5 +268,12 @@ public final class EditorSuggest {
         float[] anchor = editor.anchorInWindow(completion.replacementStart());
         if (anchor == null) return;
         popup.setAnchor(anchor[0], anchor[1], anchor[2]);
+    }
+
+    /** Before each placement: the word moves under a scroll or a zoom. Out of view, the list stays where it was. */
+    private void followWord() {
+        if (completion == null) return;
+        float[] anchor = editor.visibleAnchorInWindow(completion.replacementStart());
+        if (anchor != null) popup.setAnchor(anchor[0], anchor[1], anchor[2]);
     }
 }
