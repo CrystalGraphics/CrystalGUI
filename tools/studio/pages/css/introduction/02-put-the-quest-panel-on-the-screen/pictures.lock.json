@@ -1,31 +1,31 @@
 {
  "button": {
-  "inputs": "453fed9ba352f9d4",
+  "inputs": "b8f85a9371a608c8",
   "file": "83527815144a73e9"
  },
  "itemview": {
-  "inputs": "b1c349aef12ba40d",
+  "inputs": "d21c211f2ad49ff9",
   "file": "c343ce0b1f366e27"
  },
  "panel-map": {
-  "inputs": "57e9f4dd0daea56f",
+  "inputs": "21eef09bbde5392b",
   "file": "cfe4ff9389c31eb8"
  },
  "slider": {
-  "inputs": "14a01baabe0e2cc6",
+  "inputs": "04aa77780cae4a69",
   "file": "2282ade31f68a421"
  },
  "start-menu": {
-  "inputs": "5c988b7b0fe0772b",
+  "inputs": "d2752556203b790d",
   "file": "c5b87c901c6cda60",
   "cursor": "40b74ba2c589d5ac"
  },
  "switch": {
-  "inputs": "86cb387ccc28b899",
+  "inputs": "cf499c51f8267127",
   "file": "3c03d752159d5ba9"
  },
  "uitext": {
-  "inputs": "4722cca1bfe9fe46",
+  "inputs": "84dca2adecdea9bb",
   "file": "4ded8f13476843c4"
  }
 }

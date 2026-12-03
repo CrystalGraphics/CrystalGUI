@@ -1,82 +1,82 @@
 {
  "crystal-themes": {
-  "inputs": "db898d40031d2de8",
+  "inputs": "b4d494b3102d8b8b",
   "file": "2bd82814c8a24a4d"
  },
  "finished": {
-  "inputs": "0f839bc51ddd26eb",
+  "inputs": "60a49d859af2f7a9",
   "file": "0d9a86ff7feb7644"
  },
  "general-map": {
-  "inputs": "c37291ac09bb29f1",
+  "inputs": "42ce373aad0aab79",
   "file": "d3b322719e8caf15"
  },
  "light-dark": {
-  "inputs": "4abc5dd85bb6fd37",
+  "inputs": "f35056a5d9379872",
   "file": "64195152db184398"
  },
  "step-1": {
-  "inputs": "1802ec59a4aab2b4",
+  "inputs": "db9f4cbc4e0caeb6",
   "file": "5a72a2f213909efb"
  },
  "step-10": {
-  "inputs": "526be95011d4e0ce",
+  "inputs": "72dde0116e06e577",
   "file": "5a7663afd37f9382"
  },
  "step-11": {
-  "inputs": "fac435aa1899269d",
+  "inputs": "fd9a353940e7da24",
   "file": "902f7f182af8d0c3"
  },
  "step-2": {
-  "inputs": "dc86f2222094d5f7",
+  "inputs": "68aec69716428487",
   "file": "ec94cc6aa7cf0d54"
  },
  "step-2-switch": {
-  "inputs": "86f28c19364875b2",
+  "inputs": "1b5417ff43a774c9",
   "file": "0946dfe0db460f2d"
  },
  "step-3": {
-  "inputs": "dab6f987d1260663",
+  "inputs": "98386667a721e9fb",
   "file": "956afad2eead3f25"
  },
  "step-3-square": {
-  "inputs": "805334c2d81e862d",
+  "inputs": "1e707291c026ba45",
   "file": "17fd7b0299e6a005"
  },
  "step-4": {
-  "inputs": "8ec5c74fa96bb52c",
+  "inputs": "8ccc50254f1a4177",
   "file": "bcad6d5f18af2511"
  },
  "step-5": {
-  "inputs": "4acbc462890beb53",
+  "inputs": "69bc7a67d2924ba8",
   "file": "ccfa385fae59909b"
  },
  "step-6": {
-  "inputs": "2964e11457da0630",
+  "inputs": "2b1c19d6503b9b95",
   "file": "949f685acb61e9cb"
  },
  "step-7": {
-  "inputs": "f041aba768bc4e6a",
+  "inputs": "ee1ef83ca73695bb",
   "file": "b9d6f8699f943682"
  },
  "step-8": {
-  "inputs": "d8a3e56dc43612ce",
+  "inputs": "238c1c6ffc18fd48",
   "file": "86bb90a7046a6d2d"
  },
  "step-9": {
-  "inputs": "24cdda5dd0c025a2",
+  "inputs": "d3f45f8c5e9e9d0f",
   "file": "eb20b70602ec30f5"
  },
  "try-it-1": {
-  "inputs": "3fda99d153592447",
+  "inputs": "8993cac0f50873c7",
   "file": "6d29866dff035029"
  },
  "try-it-2": {
-  "inputs": "1582e844f0b662f5",
+  "inputs": "6c8d09f4a41f0738",
   "file": "43972294ae6b5db8"
  },
  "try-it-3": {
-  "inputs": "1e7d2c9d7504a3e1",
+  "inputs": "c08a87d0367876df",
   "file": "9c46959f4811ef79"
  }
 }
