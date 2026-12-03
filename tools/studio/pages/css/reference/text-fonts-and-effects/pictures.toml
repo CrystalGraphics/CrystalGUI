@@ -156,7 +156,7 @@ panel = [
 [[picture]]
 name = "emoji"
 like = "general-names"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "🐺🔥⭐🌲" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "😀😂😍😎" }] }] }] }
 columns = 3
 panel = [
     { css = "font-family: emoji;\nfont-size: 64px;" },

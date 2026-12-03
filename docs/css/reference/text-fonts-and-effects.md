@@ -416,10 +416,11 @@ Impact and Segoe UI. A player on a Mac or on Linux sees the fonts in that comput
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Six slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; and in Segoe UI, the font of Windows' own menus" width="880"></p>
 
-A wolf, a fire, a star and a tree in `emoji`, which is Segoe UI Emoji on Windows. They're line drawings in the text's
-colour, so `color` changes them as it changes letters: white, then gold, then tomato:
+Four faces in `emoji`, which is Segoe UI Emoji on Windows: grinning, laughing with tears, with heart eyes and with
+sunglasses. They're line drawings in the text's colour, so `color` changes them as it changes letters: white, then
+gold, then tomato:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Three slate cards with four emoji, a wolf, a fire, a star and a tree, as line drawings in one colour each: white, gold and tomato red" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Three slate cards with four emoji faces, grinning, laughing with tears, with heart eyes and with sunglasses, as line drawings in one colour each: white, gold and tomato red" width="880"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
