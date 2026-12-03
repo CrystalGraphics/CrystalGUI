@@ -121,7 +121,7 @@ Each label is the CSS that's different in that panel, on the title or the text b
 }
 ```
 
-**Where a few pixels have to show, such as an outline's width, the word is bigger,** on a bigger card:
+**Where the word has to be big, such as to show sizes or an outline's width, it's on a bigger card:**
 
 ```css
 .card {
@@ -336,9 +336,9 @@ letters that one doesn't have. Each one is one of these:
 
 Sets how big the letters are.
 
-*Wolves* at three sizes:
+*Wolves* at four sizes, on the bigger card:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-size.webp" alt="Three slate cards with the word Wolves, small, medium and big" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-size.webp" alt="Four slate cards with the word Wolves, from small to very big, where it nearly fills the card" width="880"></p>
 
 ```css
 .title {
@@ -525,10 +525,11 @@ nothing moves.** Give it a `width`, or let its container stretch it. In a column
 containers stretch each element to their own width unless `align-items` says otherwise.
 
 - **At the moment, text that wraps onto several lines moves as one block.** Each line starts where the widest line
-  starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps, with `center`,
-  then `right`:
+  starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps in a card `400px`
+  wide, with `center`, then `right`. The two lines move across together, and the short first line always starts where
+  the long second one does:
 
-  <p><img src="../../../images/css/reference/text-fonts-and-effects/text-align-wrapped.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake on two lines, inside a dashed line as wide as the card. In both, the shorter second line starts right under the first line's start, instead of being centred or against the right edge" width="400"></p>
+  <p><img src="../../../images/css/reference/text-fonts-and-effects/text-align-wrapped.webp" alt="Two wide slate cards with a two-line title inside a dashed line as wide as the card. With center, both lines sit a little right of the left edge, and with right, they sit further right. In both, the short first line starts right above the start of the long second line, instead of being centred or against the right edge on its own" width="460"></p>
 
 - **To move the whole `UIText` instead,** use its container's [align-items](flexbox.md#align-items) or
   [justify-content](flexbox.md#justify-content).
