@@ -1,5 +1,7 @@
 package com.crystalgui.style.node;
 
+import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.selector.Specificity;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
@@ -193,11 +195,11 @@ public class HighlightTest extends UiDocumentTestBase {
                         + "text::highlight(kw) { font-weight: bold; }");
 
         var comment = document.styleEngine().highlightStyle(text, "comment");
-        assertTrue("italic must survive the highlight filter", comment.isItalic(false));
-        assertFalse("and must not drag bold along with it", comment.isBold(false));
+        assertTrue("italic must survive the highlight filter", comment.fontStyle(FontStyle.NORMAL).italic());
+        assertFalse("and must not drag bold along with it", comment.weight(FontWeight.NORMAL).isBold());
 
         var keyword = document.styleEngine().highlightStyle(text, "kw");
-        assertTrue(keyword.isBold(false));
+        assertTrue(keyword.weight(FontWeight.NORMAL).isBold());
     }
 
     /**
@@ -209,8 +211,9 @@ public class HighlightTest extends UiDocumentTestBase {
         UIText text = build(SENTENCE, "text::highlight(hit) { color: #FF0000; }");
         var style = document.styleEngine().highlightStyle(text, "hit");
 
-        assertTrue("bold carries through a highlight that does not mention it", style.isBold(true));
-        assertTrue("and so does italic", style.isItalic(true));
+        assertEquals("the weight carries through a highlight that does not mention it", FontWeight.of(550),
+                style.weight(FontWeight.of(550)));
+        assertEquals("and so does the style", FontStyle.oblique(20f), style.fontStyle(FontStyle.oblique(20f)));
     }
 
     @Test

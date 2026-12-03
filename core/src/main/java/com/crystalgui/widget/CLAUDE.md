@@ -102,7 +102,7 @@ unbroken line pins a text leaf's minimum at its whole line — `Measurable.Fit` 
 the minimum wraps at 1px.
 
 What replaces the old engine's four static property listeners is one `computedChanged` hook, and it
-must watch `font-weight` and `font-style` as well as size and family: synthesis is per SPAN, so a bold
+must watch `font-weight` and `font-style` as well as size and family: weight and slant go on the SPANS, so a bold
 label resolves the same `CgFontFamily` instance a regular one does and the paragraph's own "has the
 family changed" check answers no.
 

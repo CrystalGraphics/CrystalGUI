@@ -11,7 +11,7 @@
 texteditor,
 .__syntax__ {
     font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf",
-                 "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";
+                 "crystalgui:ui/fonts/IBMPlexSans.ttf";
 
     color: var(--editor-fg, #FFFFFF);
 }

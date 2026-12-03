@@ -1,30 +1,65 @@
 package com.crystalgui.style.property.visual.text;
 
 /**
- * CSS-facing {@code font-style} — upright or slanted.
+ * CSS {@code font-style}: upright, {@code italic}, or {@code oblique} at an angle.
  *
- * <h3>{@code oblique} is kept as its own constant and resolves identically</h3>
+ * <pre>{@code
+ * .note  { font-style: italic; }            // the family's italic face, else the upright one leaned 14 degrees
+ * .wind  { font-style: oblique 20deg; }      // the upright face leaned 20 degrees to the right
+ * .back  { font-style: oblique -10deg; }     // to the left
+ * }</pre>
  *
- * <p>CSS distinguishes them by where the slant comes from: {@code italic} asks for a separately drawn
- * cursive face, {@code oblique} asks for the upright face sheared. This engine synthesises both by
- * shearing, because {@code font-family} is a list of asset paths with no grammar for "and this one is
- * the italic face" — so today the two are the same picture.</p>
+ * <p>{@code italic} asks for the family's italic face, a separately drawn design. {@code oblique} asks for the upright
+ * one leaned: a variable font with a {@code slnt} axis leans it itself, and any other face is sheared at that angle.
+ * A face with no italic is sheared too, by Chromium's 14 degrees.</p>
  *
- * <p>Kept apart anyway, rather than aliasing {@code oblique} onto {@link #ITALIC} at parse time,
- * because the distinction is real in the source and will matter the moment that grammar exists: at
- * that point {@code italic} should start selecting a loaded face and {@code oblique} should keep
- * shearing. Collapsing them now would silently lose which one the author asked for, and no amount of
- * later work recovers it. {@link #isItalic()} is what callers ask, so nothing downstream has to know
- * there are two.</p>
+ * <ul>
+ *   <li>Angles go from -90 to 90 degrees, positive leaning right; {@code oblique} alone is 14.</li>
+ *   <li>It animates as Blink does: between {@code normal} and angles the lean changes smoothly, {@code normal}
+ *       being 0 degrees, and {@code italic} changes halfway.</li>
+ * </ul>
+ *
+ * @param italic whether this is {@code italic}
+ * @param angle  {@code oblique}'s angle in degrees; 0 for {@code normal} and {@code italic}
  */
-public enum FontStyle {
+public record FontStyle(boolean italic, float angle) {
 
-    NORMAL,
-    ITALIC,
-    OBLIQUE;
+    /** {@code oblique} with no angle: 14 degrees. */
+    public static final float DEFAULT_OBLIQUE = 14f;
 
-    /** Whether the text is slanted at all — the only question the shaper can currently answer. */
-    public boolean isItalic() {
-        return this != NORMAL;
+    public static final FontStyle NORMAL = new FontStyle(false, 0f);
+    public static final FontStyle ITALIC = new FontStyle(true, 0f);
+    public static final FontStyle OBLIQUE = new FontStyle(false, DEFAULT_OBLIQUE);
+
+    public FontStyle {
+        if (!(angle >= -90f && angle <= 90f)) throw new IllegalArgumentException("an oblique angle is -90 to 90: " + angle);
+        if (italic && angle != 0f) throw new IllegalArgumentException("italic has no angle");
+    }
+
+    /** {@code oblique angle}; 0 is {@link #NORMAL}. */
+    public static FontStyle oblique(float angle) {
+        return angle == 0f ? NORMAL : angle == DEFAULT_OBLIQUE ? OBLIQUE : new FontStyle(false, angle);
+    }
+
+    /** Whether the text leans at all. */
+    public boolean isSlanted() {
+        return italic || angle != 0f;
+    }
+
+    /** As CSS writes it: {@code normal}, {@code italic}, {@code oblique} or {@code oblique <angle>deg}. */
+    public String css() {
+        if (italic) return "italic";
+        if (angle == 0f) return "normal";
+        if (angle == DEFAULT_OBLIQUE) return "oblique";
+        return "oblique " + (angle == Math.rint(angle) ? String.valueOf((int) angle) : String.valueOf(angle)) + "deg";
+    }
+
+    /**
+     * Between two styles, as Blink animates them ({@code CSSFontStyleInterpolationType}, BSD-3-Clause): angles, and
+     * {@code normal} as 0 degrees, change smoothly; anything with {@code italic} changes halfway.
+     */
+    public static FontStyle interpolate(FontStyle from, FontStyle to, float t) {
+        if (from.italic || to.italic) return t < 0.5f ? from : to;
+        return oblique(from.angle + (to.angle - from.angle) * t);
     }
 }

@@ -61,17 +61,27 @@ public class FontFamilyCacheTest {
     @Test
     public void withSystemFontsOffOnlyPathsResolve() {
         CgFontFamily family = FontFamilyCache.resolve(
-                List.of("JetBrains Mono", "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf"), 12);
-        assertTrue(family.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans-Regular.ttf"));
+                List.of("JetBrains Mono", "crystalgui:ui/fonts/IBMPlexSans.ttf"), 12);
+        assertTrue(family.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
         assertNull(family.getFallback());
     }
 
-    /** A family with only a regular face gets no bold family: the layout synthesises bold from regular. */
+    /** A family with only a static regular face gets no bold family: the layout synthesises bold from regular. */
     @Test
     public void boldIsSynthesisedWhenTheFamilyHasNoBoldFace() {
         FontFamilyCache.useSystemFonts(CgSystemFonts.of(List.of(BUNDLED)));
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("IBM Plex Sans"), 12);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("JetBrains Mono"), 12);
         assertSame(group.resolve(CgFontStyle.REGULAR), group.resolve(CgFontStyle.BOLD));
         assertEquals(Set.of(CgFontStyle.REGULAR), group.byStyle().keySet());
+        assertTrue(group.resolve(700f, false, 0f).syntheticBold());
+    }
+
+    /** The shipped IBM Plex Sans is variable: its bold is the 700 instance of its weight axis, nothing synthesised. */
+    @Test
+    public void aVariableFamilysBoldIsAnInstance() {
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgui:ui/fonts/IBMPlexSans.ttf"), 12);
+        CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
+        assertFalse(bold.syntheticBold());
+        assertEquals(700f, bold.family().getPrimaryFont().getVariations().get(0).getValue(), 0f);
     }
 }

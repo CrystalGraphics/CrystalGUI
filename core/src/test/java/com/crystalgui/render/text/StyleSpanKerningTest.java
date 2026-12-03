@@ -34,7 +34,7 @@ import static org.junit.Assert.assertNotNull;
  */
 public class StyleSpanKerningTest {
 
-    private static final String FONT = "/assets/crystalgui/ui/fonts/IBMPlexSans-Regular.ttf";
+    private static final String FONT = "/assets/crystalgui/ui/fonts/IBMPlexSans.ttf";
 
     @Test
     public void decorationOnlySpanDoesNotReshape() throws Exception {

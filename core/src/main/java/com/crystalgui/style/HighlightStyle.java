@@ -244,21 +244,21 @@ public final class HighlightStyle {
     }
 
     /**
-     * Whether this range is bold, falling back to the originating element's weight.
+     * This range's weight, falling back to the originating element's.
      *
      * <p>The fallback is what keeps a bold label bold across the three characters a search happened to
      * match: a highlight that says nothing about weight must not silently make its range lighter than
      * the text around it.</p>
      */
-    public boolean isBold(boolean inherited) {
+    public FontWeight weight(FontWeight inherited) {
         FontWeight weight = get(StylePropertyRegistry.FONT_WEIGHT, null);
-        return weight == null ? inherited : weight.isBold();
+        return weight == null ? inherited : weight;
     }
 
-    /** Whether this range is italic, falling back to the originating element's style. See {@link #isBold}. */
-    public boolean isItalic(boolean inherited) {
+    /** This range's {@code font-style}, falling back to the originating element's. See {@link #weight}. */
+    public FontStyle fontStyle(FontStyle inherited) {
         FontStyle style = get(StylePropertyRegistry.FONT_STYLE, null);
-        return style == null ? inherited : style.isItalic();
+        return style == null ? inherited : style;
     }
 
     @Override
