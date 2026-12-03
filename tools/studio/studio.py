@@ -458,11 +458,18 @@ def play(scene_, shots, last=False):
     with log.open("rb") as f:
         f.seek(before)
         said = f.read().decode("utf-8", errors="replace").splitlines()
-    for shot, lines in warnings(said).items():
-        if shot in results and lines:
-            why = [] if results[shot]["ok"] else [results[shot]["error"]]
-            results[shot] = {**results[shot], "ok": False,
-                             "error": "; ".join(why + ["the log has a warning: " + " | ".join(lines[:6])])}
+    found = warnings(said)
+    for shot in shots:
+        lines, wanted = found.get(shot["id"], []), shot.get("expects")
+        if wanted:
+            # A warning the page quotes, such as a variable with no value: it has to be there, and nothing else may be
+            if not any(wanted in line for line in lines):
+                results[shot["id"]] = {**results[shot["id"]], "ok": False, "error": f"the log doesn't say {wanted!r}"}
+            lines = [line for line in lines if wanted not in line]
+        if shot["id"] in results and lines:
+            why = [] if results[shot["id"]]["ok"] else [results[shot["id"]]["error"]]
+            results[shot["id"]] = {**results[shot["id"]], "ok": False,
+                                   "error": "; ".join(why + ["the log has a warning: " + " | ".join(lines[:6])])}
     return out, results
 
 

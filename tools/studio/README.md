@@ -117,6 +117,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `crop = "slider::part(thumb)"` | a part, found by its host's selector, then its part name. It works anywhere an element's name does, such as a map's labels |
 | `scale = 1` | the desktop's scale. It's 2 unless the shot needs another, such as 1 for a small picture in a table, or less than 2 to fit more of the desktop in |
 | `theme = "crystalgui:crystal-light"` | the theme the shot's app is in, or a stage's. Without it, the app is in its kind's theme, so a shot never keeps the last one's. It can be a panel's, to show the same thing in two themes |
+| `expects = "uses '--quest-done', which nothing sets"` | a warning the page quotes, which the game's log has to have while the shot is taken. Any other warning still fails it |
 | `also = { "wolfquest:tip" = { file = "examples/…/tip.css", change = [["a", "b"]] } }` | another stylesheet for the shot, from a `file` or its own `css`, such as one a class brings with it. A panel can have its own |
 | `class = "studio-scoped"`, on a stage element | gives that element's shadow root the sheet `studio:scoped`, as Java gives a widget a scoped stylesheet. Fill it with `also = { "studio:scoped" = { css = "…" } }` |
 | `do = [["point", "#accept"]]` | what happens before the picture is taken |
