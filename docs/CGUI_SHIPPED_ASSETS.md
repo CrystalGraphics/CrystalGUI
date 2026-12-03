@@ -26,7 +26,7 @@
 | `textures/gui/gdp_styles.png`, `Spritesheet_UI_Flat.png` | Referenced by nothing today. |
 | (Minecraft's font) | **Not here**: CrystalGraphics ships it, `crystalgraphics:Minecraft.otf` and `Minecraft-Bold.otf` (SIL OFL 1.1). They are Minecraft's own letters and spacing, sharp at multiples of 10 px; `ua/fonts.css` declares them as the family `Minecraft`. |
 | `ui/fonts/IBMPlexSans.ttf`, `IBMPlexSans-Italic.ttf`, `JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf` | The UI face and the code face, each with its italic, SIL OFL 1.1, each licence beside it. All four are variable, so `font-weight` draws real weights on their `wght` axes: 100 to 700 for the UI face, 100 to 800 for the code face. `ua/fonts.css` declares them as the families `IBM Plex Sans` and `JetBrains Mono`. A glyph neither covers comes from the installed fonts (`CgSystemFonts`). |
-| `ui/fonts/Twemoji.ttf` | Twitter's Twemoji art as Mozilla's COLR font (CC BY 4.0, Apache 2.0), its licence beside it. `ua/fonts.css` declares the family `Twemoji`, and the default `font-family` puts it after IBM Plex Sans, so every emoji draws in Twemoji's colours on every computer. |
+| (Twemoji) | **Not here**: CrystalGraphics ships it, `crystalgraphics:emoji/Twemoji.ttf` (CC BY 4.0), Twemoji 17 as a COLR font. `ua/fonts.css` declares the family `Twemoji`, and the default `font-family` puts it after IBM Plex Sans, so every emoji draws in Twemoji's colours on every computer. |
 | (boxes, curves, gradients, grids, glass, the blur) | **Not here**: CrystalGraphics' canvas (`CgCanvas`, `crystalgraphics:shaders/ui/`, `UI.md`) and its blur (`CgGpuOps.blurScaled`). Every element antialiases its own edges when rotated or sheared, with no MSAA; `cgui-gallery`'s `edges` page shows each kind. |
 
 ## Icons
