@@ -548,7 +548,7 @@ public final class FrameStats {
      * The bars, lightest first.
      *
      * <p>A short bar rather than a space for the fastest frames: a gap reads as a frame that did not
-     * happen. Every one of these is in {@code JetBrainsMono-Regular.ttf}, checked against the font's
+     * happen. Every one of these is in {@code JetBrainsMono.ttf}, checked against the font's
      * own character map rather than assumed.</p>
      */
     private static final char[] BARS = {'▁', '▂', '▃', '▄',

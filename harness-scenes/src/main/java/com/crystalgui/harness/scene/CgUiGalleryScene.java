@@ -458,7 +458,7 @@ public class CgUiGalleryScene extends UiDocumentScene {
         family.addOptions("IBM Plex Sans", "JetBrains Mono", "Minecraft", "monospace", "system-ui");
         family.onSelectionChanged.connect(i -> {
             textLabFamily = switch (i) {
-                case 1 -> "crystalgui:JetBrainsMono-Regular.ttf";
+                case 1 -> "crystalgui:JetBrainsMono.ttf";
                 case 2 -> "crystalgraphics:Minecraft.otf";
                 case 3 -> "monospace";
                 case 4 -> "system-ui";

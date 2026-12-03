@@ -34,7 +34,7 @@ public class FontFamilyCacheTest {
 
     @Test
     public void anEntryIsAPathOrAName() {
-        assertTrue(FontFamilyCache.isResourcePath("crystalgui:JetBrainsMono-Regular.ttf"));
+        assertTrue(FontFamilyCache.isResourcePath("crystalgui:JetBrainsMono.ttf"));
         assertTrue(FontFamilyCache.isResourcePath("C:/Windows/Fonts/arial.ttf"));
         assertTrue(FontFamilyCache.isResourcePath("Minecraft.otf"));
         assertFalse(FontFamilyCache.isResourcePath("Segoe UI"));
@@ -46,7 +46,7 @@ public class FontFamilyCacheTest {
         FontFamilyCache.useSystemFonts(CgSystemFonts.of(List.of(BUNDLED)));
         CgFontFamily family = FontFamilyCache.resolve(List.of("No Such Family", "jetbrains mono"), 14);
         assertTrue(family.getPrimaryFont().getLogicalName(),
-                family.getPrimaryFont().getLogicalName().endsWith("JetBrainsMono-Regular.ttf"));
+                family.getPrimaryFont().getLogicalName().endsWith("JetBrainsMono.ttf"));
     }
 
     /** Minecraft.otf has no U+2026; with installed fonts to ask, the family still draws one. */
@@ -76,11 +76,10 @@ public class FontFamilyCacheTest {
         assertEquals("fonts/x.ttf", FontFamilyCache.assetPath("fonts/x.ttf"));
     }
 
-    /** A family with only a static regular face gets no bold family: the layout synthesises bold from regular. */
+    /** A static font with no bold face gets no bold family: the layout synthesises bold from regular. */
     @Test
     public void boldIsSynthesisedWhenTheFamilyHasNoBoldFace() {
-        FontFamilyCache.useSystemFonts(CgSystemFonts.of(List.of(BUNDLED)));
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("JetBrains Mono"), 12);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgraphics:Minecraft.otf"), 12);
         assertSame(group.resolve(CgFontStyle.REGULAR), group.resolve(CgFontStyle.BOLD));
         assertEquals(Set.of(CgFontStyle.REGULAR), group.byStyle().keySet());
         assertTrue(group.resolve(700f, false, 0f).syntheticBold());

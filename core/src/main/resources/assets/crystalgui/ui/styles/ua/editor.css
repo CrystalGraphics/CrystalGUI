@@ -10,7 +10,7 @@
 
 texteditor,
 .__syntax__ {
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf",
+    font-family: "crystalgui:JetBrainsMono.ttf",
                  "crystalgui:IBMPlexSans.ttf";
 
     color: var(--editor-fg, #FFFFFF);

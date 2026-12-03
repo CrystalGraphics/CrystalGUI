@@ -256,7 +256,7 @@ gamegallery .gg-chip {
 }
 
 gamegallery .gg-chip-code {
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono.ttf";
     font-size: 13px;
     color: var(--gg-code-fg, #B8C9F5);
     background-color: var(--gg-chip-code-bg, #3574F02E);
@@ -447,7 +447,7 @@ gamegallery slider.gg-layers {
 gamegallery .gg-status-line {
     font-size: 14px;
     color: var(--fg-secondary, #9DA0A8);
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono.ttf";
 }
 
 /* ── Items: slots ──────────────────────────────────────────────────────────────────────── */
@@ -686,7 +686,7 @@ gamegallery .gg-check-words {
 }
 
 gamegallery .gg-check-id {
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono.ttf";
     font-size: 15px;
 }
 

@@ -579,7 +579,7 @@ framestats {
     background-color: var(--framestats-bg, #0C0C0C96);
     border-radius: 6px;
     max-width: 600px;
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono.ttf";
     color: var(--framestats-fg, #C3CCD4);
 }
 

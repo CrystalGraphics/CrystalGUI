@@ -1,3 +1,6 @@
+JetBrainsMono.ttf is JetBrains' variable JetBrains Mono, "JetBrainsMono[wght].ttf" in its release,
+renamed and otherwise unchanged: one file with every weight from 100 to 800 on its wght axis.
+
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -680,7 +680,7 @@ public final class JavaSignatures {
         // interface's `extends` -- so it is derived rather than a magic number.
         //
         // Exact only in a monospace font. `.__syntax__`, which the popup's signature carries, declares
-        // JetBrainsMono-Regular.ttf; it under-indents where that fails to resolve and a proportional
+        // JetBrainsMono.ttf; it under-indents where that fails to resolve and a proportional
         // fallback draws instead.
         boolean perLine = broken && interfaces.length > 1;
         String pad = spaces(keyword.length() + 1);

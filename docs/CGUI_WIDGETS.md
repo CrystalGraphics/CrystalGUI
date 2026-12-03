@@ -1136,7 +1136,7 @@ slowest 13.1ms cpu: phases 12.9ms
 - **`FrameStats` is a view over `CgTrace`'s frame ring**; phase rows are zones on `UiTrace.FRAME`, cross-frame chains
   spans on `UiTrace.FLOW`. `-Dcrystalgui.frameprofile=true` adds per-slow-frame logging only.
 - **A share is of the phases' own total**, not the frame's.
-- Monospaced so rewrites do not shift the line; the bars are U+2581–U+2588, which `JetBrainsMono-Regular.ttf` carries.
+- Monospaced so rewrites do not shift the line; the bars are U+2581–U+2588, which `JetBrainsMono.ttf` carries.
 
 ### Reading the counts
 
