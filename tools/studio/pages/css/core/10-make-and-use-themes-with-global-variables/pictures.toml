@@ -1,0 +1,220 @@
+# The pictures in docs/css/core/10-make-and-use-themes-with-global-variables.md, in the order the page shows them.
+#   python tools/studio/studio.py take css/core/10-make-and-use-themes-with-global-variables
+#
+# The game runs the page's finished mod. A step's quest.css and themes are its own versions, built from the page's
+# changes: step-N.css, wolf-den-N.css and winter-den-6.css. The last of each equals the finished file.
+# [defaults] puts the finished themes back for every shot. No [lesson]: the steps change single lines through tables.
+
+page = "docs/css/core/10-make-and-use-themes-with-global-variables.md"
+images = "images/css/core/10-make-and-use-themes-with-global-variables"
+examples = ["css/core/10-make-and-use-themes-with-global-variables"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 480]
+# The board needs an 800 by 480 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css" }, "theme/wolfquest:winter-den" = { file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/themes/winter-den.css" } }
+
+# ── At the top: the finished board in Wolf den, then with the switch on, in Winter den ─────────────────────────────
+
+[[picture]]
+name = "finished"
+css_file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+columns = 2
+crop = "window"
+label_size = 26
+panel = [{ label = "Wolf den", do = [["away"]] }, { label = "Winter den", do = [["click", "switch"], ["away"]] }]
+
+# ── Step 1: the window's title bar, before Wolf den and with it ─────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } }
+crop = "desktop .__title-bar__"
+around = 0
+cursor = false
+panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark" }, { label = "with Wolf den" }]
+
+# ── Step 2: the switch beside the heading, then the switch up close, off and on ───────────────────────────────────
+
+[[picture]]
+name = "step-2"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } }
+
+[[picture]]
+name = "step-2-switch"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } }
+crop = "switch"
+around = 10
+cursor = false
+# The finished Java's switch changes the theme, which step 2's doesn't yet: the row is put back in Wolf den
+panel = [{ label = "off", do = [["away"]] }, { label = "on", do = [["click", "switch"], ["theme", ".top", "wolfquest:wolf-den"], ["away"]] }]
+
+# ── Step 3: the switch and the checkbox's square, in Crystal Dark's grey, then with --surface-raised ────────────────
+
+[[picture]]
+name = "step-3"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+crop = ".top"
+around = 8
+cursor = false
+panel = [
+    { label = "Wolf den, step 1", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } } },
+    { label = "with --surface-raised", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-3.css" } } },
+]
+
+[[picture]]
+name = "step-3-square"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+crop = ".options"
+around = 8
+cursor = false
+panel = [
+    { label = "Wolf den, step 1", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } } },
+    { label = "with --surface-raised", also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-3.css" } } },
+]
+
+# ── Steps 4 and 5: changing one of the theme's values ─────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-4"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-4.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-4.css", change = [["    --accent: #ffd257;", "    --accent: tomato;"]] } }
+
+[[picture]]
+name = "step-5"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-5.css", change = [["    --surface-panel: #140f0a;", "    --surface-panel: midnightblue;"]] } }
+
+# ── Step 6: the board in Winter den ───────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-6"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+theme = "wolfquest:winter-den"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-5.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/winter-den-6.css" } }
+
+# ── Steps 7 and 8: the switch's tooltip ───────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-7"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-5.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/winter-den-6.css" } }
+do = [["point", "switch"], ["wait", 2]]
+crop = "tooltip"
+around = 0
+
+[[picture]]
+name = "step-8"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-8.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/winter-den-6.css" } }
+crop = "tooltip"
+around = 0
+panel = [
+    { label = "Wolf den", do = [["point", "switch"], ["wait", 2]] },
+    { label = "Winter den", theme = "wolfquest:winter-den", do = [["point", "switch"], ["wait", 2]] },
+]
+
+# ── Step 9: one bottom row in each theme, then light-dark() in CrystalGUI's two ────────────────────────────────────
+
+[[picture]]
+name = "step-9"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-9.css"
+crop = ".panel .bottom"
+around = 6
+cursor = false
+panel = [{ label = "Wolf den" }, { label = "Winter den", theme = "wolfquest:winter-den" }]
+
+[[picture]]
+name = "light-dark"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-9.css"
+change = [["    color: var(--den-reward, #7be08a);", "    color: light-dark(seagreen, #7be08a);"]]
+crop = ".panel .bottom"
+around = 6
+cursor = false
+panel = [{ label = "Crystal Light", theme = "crystalgui:crystal-light" }, { label = "Crystal Dark", theme = "crystalgui:crystal-dark" }]
+
+# ── Steps 10 and 11: Feed the wolves in Winter den, as feedPanel.setTheme(...) puts it ────────────────────────────
+
+[[picture]]
+name = "step-10"
+css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-9.css"
+do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
+
+[[picture]]
+name = "step-11"
+css_file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
+crop = ".panel"
+around = 8
+
+# ── Try it yourself ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "try-it-1"
+css_file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --den-reward: #7be08a;\n", "    --den-reward: #7be08a;\n    --success: yellowgreen;\n"]] } }
+do = [["click", "checkbox"], ["click", "switch"], ["away"]]
+
+[[picture]]
+name = "try-it-2"
+css_file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Spring den starts from Wolf den and sets two values; the studio can't register a new theme, so Wolf den takes them
+also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css", change = [["    --accent: #ffd257;", "    --accent: pink;"], ["    --den-reward: #7be08a;", "    --den-reward: palegreen;"]] } }
+
+[[picture]]
+name = "try-it-3"
+css_file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".top {", ":root {\n    --accent: tomato;\n}\n\n.top {"]]
+# With the switch on: still red, in Winter den, and the title bar isn't
+do = [["click", "switch"], ["away"]]
+
+# ── Stage pictures last, so the app isn't closed and opened again between its own pictures ──────────────────────
+
+# ── What a theme is: CrystalGUI's own controls, with no stylesheet of the app's, in each theme ──────────────────────
+
+[[picture]]
+name = "crystal-themes"
+stage = { class = "controls", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "align-items" = "flex-start", gap = "12px" }, children = [
+    { kind = "button", text = "Accept" },
+    { kind = "checkbox", state = { checked = true } },
+    { kind = "switch" },
+] }
+window = [280, 140, 300, 200]
+crop = "window"
+around = 0
+cursor = false
+panel = [{ label = "Crystal Dark", theme = "crystalgui:crystal-dark" }, { label = "Crystal Light", theme = "crystalgui:crystal-light" }]
+
+# ── The general theme variables: CrystalGUI's own elements in Crystal Dark, numbered ──────────────────────────────
+
+[[picture]]
+name = "general-map"
+stage = { class = "page", style = { "padding-left" = "16px", "padding-top" = "16px", "padding-right" = "16px", "padding-bottom" = "16px", gap = "12px", width = "100%", height = "100%" }, children = [
+    { kind = "textfield", state = { placeholder = "Name your wolf" } },
+    { kind = "button", text = "Accept" },
+    { kind = "progressbar", style = { width = "240px" }, state = { fraction = 0.5 } },
+] }
+css = ".page { background: var(--surface-panel); }"
+window = [280, 140, 340, 240]
+theme = "crystalgui:crystal-dark"
+crop = "window"
+around = 0
+cursor = false
+numbered = true
+outline = [
+    { element = "desktop .__title-bar__", text = "--window-glass-tint", note = "the title bar's glass", badge = [1, 0.5] },
+    { element = "desktop .__title-bar__ text", text = "--fg", note = "the window's title", badge = [1, 0.5] },
+    { element = ".page", text = "--surface-panel", note = "the page's background, from its own rule", badge = [1, 1] },
+    { element = "textfield", text = "--surface-recessed", note = "the text box's background", badge = [1, 0.5] },
+    { element = "button", text = "--surface-raised", note = "the button's background", badge = [1, 0.5] },
+    { element = "progressbar::part(fill)", text = "--accent", note = "the filled part of the progress bar", badge = [1, 0.5] },
+]

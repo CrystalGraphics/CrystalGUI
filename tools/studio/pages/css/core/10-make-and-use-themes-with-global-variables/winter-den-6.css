@@ -1,0 +1,16 @@
+/*
+ * @theme   Winter den
+ * @id      wolfquest:winter-den
+ * @kind    dark
+ * @extends wolfquest:wolf-den
+ */
+
+theme {
+    --fg: #e6f3fb;
+    --surface-raised: #213446;
+    --surface-panel: #0d151d;
+    --surface-recessed: #16222e;
+    --border-base: #3a5a75;
+    --accent: lightskyblue;
+    --window-glass-tint: #0d151de6;
+}
