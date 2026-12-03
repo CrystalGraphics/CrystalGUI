@@ -59,6 +59,7 @@ import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.visual.text.LineHeightProperty;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.property.visual.image.ImageProperty;
+import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.style.property.visual.transform.TransformOriginShorthand;
 import com.crystalgui.style.property.visual.transform.TransformProperty;
 import com.crystalgui.render.image.CgUiImage;
@@ -581,7 +582,7 @@ public class StylePropertyRegistry {
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
-    public static final StyleProperty<CgUiImage> MASK = image("mask");
+    public static final StyleProperty<CgUiImage> MASK = create(new ImageProperty("mask", ImageValue.Mask::new));
     /** What of a box and its subtree is drawn: {@code none} or {@code inset(...)}. @see ClipPath */
     public static final StyleProperty<ClipPath> CLIP_PATH = create(new ClipPathProperty("clip-path"));
     // Geometry longhands for the `mask` layer, exactly mirroring the `overlay-*` trio above (same

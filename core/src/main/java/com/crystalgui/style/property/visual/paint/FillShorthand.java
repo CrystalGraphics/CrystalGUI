@@ -18,7 +18,7 @@ import static com.crystalgui.style.property.StylePropertyRegistry.FILL_IMAGE;
  *   fill: gold;                                           a colour, and no image
  *   fill: none;                                           nothing: no colour, no image
  *   fill: linear-gradient(to bottom, gold, orange);       an image over currentcolor
- *   fill: material(mymod:materials/fire), transparent;    an image, and nothing under it
+ *   fill: material(mymod:fire), transparent;    an image, and nothing under it
  * </pre>
  *
  * <p>Like every shorthand it resets what it omits. {@code fill-break}, {@code fill-opacity} and

@@ -16,8 +16,8 @@ import java.util.Locale;
  *
  * <pre>{@code
  * .title   { fill-color: transparent; fill-image: linear-gradient(to bottom, #FFF8D0, #FFC840 50%, #D08A10 52%); }
- * .inferno { fill-color: transparent; fill-image: material(mymod:materials/fire); }
- * .sheen   { fill-image: material(mymod:materials/sheen), linear-gradient(90deg, gold, orange); }
+ * .inferno { fill-color: transparent; fill-image: material(mymod:fire); }
+ * .sheen   { fill-image: material(mymod:sheen), linear-gradient(90deg, gold, orange); }
  * }</pre>
  *
  * <ul>
@@ -74,13 +74,10 @@ public final class PaintImageProperty extends StyleProperty<CgUiImage> {
         private static CgUiImage layer(String css) {
             String lower = css.toLowerCase(Locale.ROOT);
             if (lower.equals("none")) return CgUiImage.NONE;
-            if (lower.startsWith("material(") && css.endsWith(")")) {
-                String id = css.substring("material(".length(), css.length() - 1).trim();
-                if (id.isEmpty() || id.indexOf(':') < 0) throw new IllegalArgumentException("not a material id: " + css);
-                return new CgUiImage.Material(id);
-            }
             CgUiImage image = ImageValue.parse(css);
-            if (image instanceof CgUiImage.Gradient g && g.linearAtAnAngle()) return g;
+            if (image instanceof CgUiImage.Material || image instanceof CgUiImage.Gradient g && g.linearAtAnAngle()) {
+                return image;
+            }
             throw new IllegalArgumentException("text draws a linear gradient at an angle or toward a side, or a"
                     + " material(), not " + css);
         }

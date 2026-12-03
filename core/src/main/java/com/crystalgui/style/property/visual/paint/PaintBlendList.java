@@ -10,8 +10,8 @@ import java.util.List;
  * as {@code background-blend-mode} gives each background layer its own. Ours: CSS has neither property.
  *
  * <pre>{@code
- * .hologram { fill-image: material(mymod:materials/scanlines); fill-blend-mode: plus-lighter; }
- * .two      { fill-image: linear-gradient(...), material(mymod:materials/sparkle); fill-blend-mode: normal, plus-lighter; }
+ * .hologram { fill-image: material(mymod:scanlines); fill-blend-mode: plus-lighter; }
+ * .two      { fill-image: linear-gradient(...), material(mymod:sparkle); fill-blend-mode: normal, plus-lighter; }
  * }</pre>
  *
  * <ul>

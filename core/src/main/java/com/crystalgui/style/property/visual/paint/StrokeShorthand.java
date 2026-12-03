@@ -19,7 +19,7 @@ import static com.crystalgui.style.property.StylePropertyRegistry.STROKE_IMAGE;
  *   stroke: gold;                                            one gold stroke (and a scene marker's line colour)
  *   stroke: none;                                            no stroke
  *   stroke: linear-gradient(to bottom, gold, orange);        a gradient stroke
- *   stroke: material(mymod:materials/sparks), transparent;   a material stroke and nothing under it
+ *   stroke: material(mymod:sparks), transparent;   a material stroke and nothing under it
  * </pre>
  *
  * <p>Like every shorthand it resets what it omits.</p>

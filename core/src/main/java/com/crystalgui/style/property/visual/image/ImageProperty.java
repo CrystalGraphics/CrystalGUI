@@ -10,7 +10,12 @@ import com.crystalgui.style.property.StyleProperty;
 public class ImageProperty extends StyleProperty<CgUiImage> {
 
     public ImageProperty(String name) {
-        super(name, CgUiImage.class, CgUiImage.NONE, ImageValue::new);
+        this(name, ImageValue::new);
+    }
+
+    /** One whose values {@code parser} reads: {@code mask}'s refuses a material. */
+    public ImageProperty(String name, StyleProperty.ValueParser<CgUiImage> parser) {
+        super(name, CgUiImage.class, CgUiImage.NONE, parser);
         setAllowTransition(true);
         setInterpolator(CgUiImage::interpolate);
     }

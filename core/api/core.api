@@ -11461,13 +11461,19 @@ com/crystalgui/style/property/visual/image/ImageProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)V
   method public write (Lcom/crystalgui/render/image/CgUiImage;)Ljava/lang/String;
 com/crystalgui/style/property/visual/image/ImageValue
   access public
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public <init> (Ljava/lang/String;)V
+  method public,static hasMaterial (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
+com/crystalgui/style/property/visual/image/ImageValue$Mask
+  access public,final
+  extends com/crystalgui/style/property/visual/image/ImageValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/paint/FillShorthand
   access public,final
   extends java/lang/Object
