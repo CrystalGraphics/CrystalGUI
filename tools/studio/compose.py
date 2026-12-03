@@ -21,7 +21,7 @@ OUTLINES = ["#ff8a65", "#ffd54f", "#81c784", "#4fc3f7", "#ba68c8", "#f06292", "#
 
 
 def font(size, code=False):
-    return ImageFont.truetype(str(FONTS / ("JetBrainsMono-Regular.ttf" if code else "IBMPlexSans.ttf")), size * SCALE)
+    return ImageFont.truetype(str(FONTS / ("JetBrainsMono.ttf" if code else "IBMPlexSans.ttf")), size * SCALE)
 
 
 # JetBrains Mono joins some characters, such as -> into an arrow, and a label has to be exactly the code
