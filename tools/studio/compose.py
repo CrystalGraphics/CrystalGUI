@@ -219,6 +219,9 @@ def numbered(picture, places, labels, lists=1):
         at, more = places[label["element"]], label.get("outset", 0) * SCALE
         boxes.append((round(at["x"] - more), round(at["y"] - more) + shift,
                       round(at["x"] + at["width"] + more) - 1, round(at["y"] + at["height"] + more) - 1 + shift))
+    # Where each badge goes on its own element, so a badge moved outside can keep off the ones still to come
+    spots = [(round(box[0] + (box[2] - box[0]) * label.get("badge", [1, 0])[0]),
+              round(box[1] + (box[3] - box[1]) * label.get("badge", [1, 0])[1])) for box, label in zip(boxes, labels)]
     for i, label in enumerate(labels):
         at, colour, more = places[label["element"]], OUTLINES[i % len(OUTLINES)], label.get("outset", 0) * SCALE
         left, top = round(at["x"] - more), round(at["y"] - more) + shift
@@ -237,7 +240,9 @@ def numbered(picture, places, labels, lists=1):
             y = min(max(y, size // 2 + shift), picture.height + shift - size // 2)
             # Outside, it mustn't cover another element on the map, unless that one holds this one, such as its row
             own = (left, top, right, bottom)
-            if any(covers((x, y), size, box) and not holds(box, own) for j, box in enumerate(boxes) if j != i):
+            if (any(covers((x, y), size, box) and not holds(box, own) for j, box in enumerate(boxes) if j != i)
+                    or any(abs(x - bx) < size and abs(y - by) < size for bx, by, _, _ in marks)
+                    or any(abs(x - bx) < size and abs(y - by) < size for j, (bx, by) in enumerate(spots) if j > i)):
                 x, y = inside
         marks.append((x, y, i, colour))
     # After every outline, so none is drawn over a number
