@@ -433,7 +433,7 @@ computer that took this picture has no pregnant man, so that one comes from Twem
 a sum and a product, a square root, infinity, *approximately equal*, *not equal*, *less or equal* and *greater or
 equal*; then plus or minus, times, divided by, a partial derivative, nabla, pi, *is in*, *for all* and *there is*:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/math.webp" alt="A slate card with eighteen mathematical symbols in Cambria Math, in two rows: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal; plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="480"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/math.webp" alt="A wide slate card with eighteen mathematical symbols in Cambria Math, in one row: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal, plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="880"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
