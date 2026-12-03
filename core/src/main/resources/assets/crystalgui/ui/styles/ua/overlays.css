@@ -617,13 +617,14 @@ framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
     flex-shrink: 1;
     min-height: 0;
 }
+/* Sized as Discord's autocomplete: a 32px emoji and a 20px name, about ten rows in view. */
 popover.__emoji-shortcodes__ {
-    min-width: 200px;
+    min-width: 320px;
     padding: 5px;
     border-radius: 8px;
 }
 popover.__emoji-shortcodes__ scrollerview {
-    max-height: 320px;
+    max-height: 540px;
     overscroll-behavior: contain;   /* a wheel at the list's end stays in it, never scrolling the page */
 }
 popover.__emoji-shortcodes__ .__suggestion-rows__ {
@@ -632,17 +633,17 @@ popover.__emoji-shortcodes__ .__suggestion-rows__ {
 .__emoji-shortcodes__ .__emoji-shortcode__ {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    min-height: 26px;
-    padding-left: 8px;
-    padding-right: 12px;
+    gap: 12px;
+    min-height: 50px;
+    padding-left: 12px;
+    padding-right: 16px;
     border-radius: 6px;
 }
 .__emoji-shortcodes__ .__emoji-shortcode__ text {
-    font-size: 14px;
+    font-size: 20px;
 }
 .__emoji-shortcodes__ .__emoji-shortcode__ text:first-child {
-    font-size: 20px;
+    font-size: 32px;
 }
 .__emoji-shortcodes__ .__emoji-shortcode__:hover,
 .__emoji-shortcodes__ .__emoji-shortcode__.__active__ {
