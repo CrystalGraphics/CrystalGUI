@@ -12,16 +12,16 @@
   "file": "ef90b06af33eb6df"
  },
  "colour-and-font": {
-  "inputs": "fc712a4390cc7527",
-  "file": "be329aacedcc22ed"
+  "inputs": "44ff83b86c0e5fbb",
+  "file": "7560cddd124c3ee6"
  },
  "effects": {
-  "inputs": "738bf2c8b8c0f7d3",
-  "file": "106a42ce5b868bb7"
+  "inputs": "1d5a13ed467dc0e0",
+  "file": "e6a13ba3d10c62a8"
  },
  "font-family": {
-  "inputs": "51a3185d53bcdbb3",
-  "file": "66d1e962b3151a69"
+  "inputs": "bc964dadf72f6fad",
+  "file": "9f0c8329ac0e7f64"
  },
  "font-size": {
   "inputs": "c5877104325aefc3",
@@ -58,8 +58,8 @@
   "file": "bbeb3fb9f535cb3c"
  },
  "paint-order": {
-  "inputs": "42c14a5f9083d73e",
-  "file": "b807ece7c514b8a6"
+  "inputs": "74941be4539e0d06",
+  "file": "3e75869225b55e54"
  },
  "selection-color": {
   "inputs": "6c161e697ca452f8",
@@ -78,8 +78,8 @@
   "file": "f8078230da220626"
  },
  "text-at-a-glance": {
-  "inputs": "ba808d38a33c6246",
-  "file": "344fce7e20e22fa3"
+  "inputs": "e598571b6897d835",
+  "file": "29559b38461d5c8c"
  },
  "text-decoration-color": {
   "inputs": "0ab4f877ad2d859c",
@@ -94,8 +94,8 @@
   "file": "08241514e003ea4c"
  },
  "text-offset": {
-  "inputs": "d9e5c5dc9072d29d",
-  "file": "57116f67d0b6158d"
+  "inputs": "b0b015ed7e5f5484",
+  "file": "8e3d4200773bb431"
  },
  "text-overflow": {
   "inputs": "84d78d97e9b38383",
@@ -110,8 +110,8 @@
   "file": "9c6bf356f156d6bc"
  },
  "text-stroke": {
-  "inputs": "e189f5998a3a24e3",
-  "file": "c609d107ab71b89f"
+  "inputs": "961b317728f2c9d6",
+  "file": "1d93911366eef7b0"
  },
  "text-stroke-color": {
   "inputs": "ad73e723ff1008ef",
