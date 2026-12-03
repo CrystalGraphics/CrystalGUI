@@ -18868,6 +18868,7 @@ com/crystalgui/widget/overlay/SuggestionList
   access public,final
   extends java/lang/Object
   field public,static,final ACTIVE_CLASS Ljava/lang/String;
+  field public,static,final ROWS_CLASS Ljava/lang/String;
   field public,static,final SEPARATOR_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/control/TextField;Lcom/crystalgui/widget/overlay/Popover;Ljava/util/function/Function;Ljava/util/function/Consumer;)V
   method public active ()Ljava/lang/Object;

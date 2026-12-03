@@ -50,6 +50,9 @@ public final class SuggestionList<T> {
     /** On the divider between two groups. */
     public static final String SEPARATOR_CLASS = "__suggestion-separator__";
 
+    /** On the column the rows are in, inside the popover's scroller: where a sheet spaces them. */
+    public static final String ROWS_CLASS = "__suggestion-rows__";
+
     private record Divider(int afterGroup) {
     }
 
@@ -76,9 +79,16 @@ public final class SuggestionList<T> {
         // THE LIST SCROLLS, however long the offer: a machine's installed families run to hundreds.
         ScrollerView scroller = new ScrollerView();
         UIElement container = new UIElement();
+        container.addClass(ROWS_CLASS);
         scroller.append(container);
         popover.append(scroller);
         rows = new ChildList.Keyed<>(container, this::row);
+        // A WHEEL OVER THE LIST NEVER SCROLLS WHAT IS UNDER IT. The scroller's overscroll-behavior keeps one at a long
+        // list's end, but a list too short to scroll passes it on, as CSS has it: the popover takes what is left.
+        popover.onMouseScroll.attachListener((element, event) -> {
+            event.preventDefault();
+            event.stopPropagation();
+        }, false, true);
     }
 
     /** The first row starts active, so Enter takes it without an arrow first. */
