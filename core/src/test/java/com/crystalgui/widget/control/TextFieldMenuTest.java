@@ -75,6 +75,25 @@ public class TextFieldMenuTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void typingWithTheMenuOpenTypesIntoTheField() {
+        UIElement root = new UIElement().layout(l -> l.width(600).height(600));
+        root.append(field);
+        document.append(root);
+        frame();
+        document.focus().requestFocus(field);
+        frame();
+        rightClick(field);
+        assertNotNull(openMenu());
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event('c', com.crystalgraphics.platform.input.CgKeyCodes.KEY_C, true, false, 0L));
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event('c', com.crystalgraphics.platform.input.CgKeyCodes.KEY_C, false, false, 0L));
+        frame();
+        frame();
+        assertNull("typing closed the menu", openMenu());
+        assertEquals("and typed into the field, not choosing Copy", "c", field.getText());
+        assertSame(field, document.focus().focused());
+    }
+
+    @Test
     public void aRightClickInsideAPopoverKeepsThePopoverOpen() {
         UIElement root = new UIElement().layout(l -> l.width(600).height(600));
         UIElement button = new UIElement().layout(l -> l.width(50).height(20));
@@ -131,6 +150,7 @@ public class TextFieldMenuTest extends UiDocumentTestBase {
         rightClick(search);
         assertNotNull("the menu is open", openMenu());
         assertTrue("the launcher stayed open", launcher.isOpen());
+        assertTrue("the search box keeps its ring under the menu", launcher.searchField().isFocusWithin());
         escape();
         assertNull("Escape closed the menu", openMenu());
         assertTrue("and only the menu", launcher.isOpen());

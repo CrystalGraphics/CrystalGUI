@@ -18813,6 +18813,7 @@ com/crystalgui/widget/overlay/Menu
   method public removeItem (Lcom/crystalgui/widget/overlay/MenuItem;)Z
   method public removeLastSeparator ()Z
   method public setSubmenuDelay (F)V
+  method public typingGoesTo (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Menu;
 com/crystalgui/widget/overlay/MenuBuilder
   access public,final
   extends java/lang/Object

@@ -290,6 +290,8 @@ public final class ContextMenu {
             // WITHIN the site, though: opening it then closes only what the site is not in, never a launcher or a
             // picker the right-clicked field sits in
             menu.openedWithin(on);
+            // TYPING GOES ON INTO THE FIELD, closing the menu, as it would with no menu over it
+            menu.typingGoesTo(looksFocused);
             menu.showAt(local.x(), local.y(), null);
             if (looksFocused != null && menu.isOpen()) looksFocused.holdFocusLook(true, ringed);
             // CONSUMED, so a right-click does not also fall through to whatever the left button does --

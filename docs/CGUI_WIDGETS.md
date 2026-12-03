@@ -779,7 +779,9 @@ palette.showFor(button, button);
   the emoji picker keeps them open under its menu, while a press on the element still closes the menu.
 - **The right-clicked element keeps its focused look** while its menu holds the focus: `:focus`, and `:focus-visible`
   if it had it, stay on it (`UIElement.holdFocusLook`), as a Windows or Qt text box under its menu. Keys still go to the
-  menu, and the element is focused for real again when the menu closes.
+  menu, and the element is focused for real again when the menu closes. Its ancestors keep `:focus-within` too, so a
+  search box's ring stays. Typing a plain character closes the menu and types it into the element (`Menu.typingGoesTo`),
+  rather than choosing a row by its letter.
 - The fade-in hangs off the `__open__` class (closed at `opacity: 0`, open at `1` in the sheet), giving the transition
   a from-value out of `display: none`.
 - `Menu` takes items only, focuses its first on open, and handles Up/Down (wrapping), Home/End; Enter/Space come from
