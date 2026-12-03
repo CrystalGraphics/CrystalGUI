@@ -1,15 +1,16 @@
 ---
 title: Text, fonts and effects
-description: Every value for text's colour, font and size, how it lines up and wraps, the lines and effects on its letters, and how a text box shows where players type.
+description: Every value for text's colour, font and size, how it lines up and wraps, the effects and lines on its letters, and how a text box shows where players type.
 sidebar_position: 12
 kind: reference
 ---
 
 # Text, fonts and effects
 
-These properties choose how text looks: its colour, its font and size, how it lines up and wraps, and lines and
-effects on its letters, such as shadows and outlines. Three more, [caret-color](#caret-color), [caret-width](#caret-width) and
-[selection-color](#selection-color), choose how a text box shows where players are typing.
+These properties choose how text looks: its colour, its font and size, how it lines up and wraps, and effects and lines
+on its letters, such as shadows, outlines and underlines. Three more, [caret-color](#caret-color),
+[caret-width](#caret-width) and [selection-color](#selection-color), choose how a text box shows where players are
+typing.
 
 <!-- picture: the card with "Feed the wolves" five times: plain; a gold colour and a bigger size; bold and italic; underlined; a dark outline and a soft shadow -->
 
@@ -68,22 +69,19 @@ CSS too:
 
 | Property | What it does |
 |---|---|
-| **The text's colour and font** | |
+| **[The text's colour and font](#the-texts-colour-and-font)** | |
 | [color](#color) | sets the text's colour |
 | [font-family](#font-family) | chooses the font |
 | [font-size](#font-size) | sets how big the letters are |
 | [font-weight](#font-weight) | makes the letters bold |
 | [font-style](#font-style) | makes the letters lean |
-| **Lines and wrapping** | |
+| **[Lines and wrapping](#lines-and-wrapping)** | |
 | [line-height](#line-height) | sets how tall each line of text is |
 | [text-align](#text-align) | puts the text on the left, in the centre or on the right |
 | [white-space](#white-space) | says whether the text can go onto more than one line |
 | [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
 | [text-offset](#text-offset) | moves the letters without moving their element |
-| **Lines on the text** | |
-| [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
-| [text-decoration-color](#text-decoration-color) | sets that line's colour |
-| **Effects** | |
+| **[Effects](#effects)** | |
 | [text-shadow](#text-shadow) | adds shadows behind the letters, or inside them |
 | [text-stroke](#text-stroke) | draws an outline around the letters, and sets its width and colour |
 | [text-stroke-width](#text-stroke-width) | sets how thick the outline is |
@@ -91,7 +89,10 @@ CSS too:
 | [stroke-align](#stroke-align) | puts the outline outside the letters' edges, on them, or inside them |
 | [paint-order](#paint-order) | puts the outline in front of the letters or behind them |
 | [text-fill-color](#text-fill-color) | fills the letters with a colour other than `color` |
-| **Where players type** | |
+| **[Lines on the text](#lines-on-the-text)** | |
+| [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
+| [text-decoration-color](#text-decoration-color) | sets that line's colour |
+| **[Where players type](#where-players-type)** | |
 | [caret-color](#caret-color) | sets the colour of the line that shows where players are typing |
 | [caret-width](#caret-width) | sets how thick that line is |
 | [selection-color](#selection-color) | sets the colour behind the text players select |
@@ -103,7 +104,16 @@ For lengths and colours, see [Units and colours](units-and-colours.md).
 
 ---
 
-## color
+## The text's colour and font
+
+These choose what the letters themselves look like: their colour, the font that draws them, how big they are, and
+whether they're bold or lean. Most text only needs these.
+
+<!-- picture: the card four times: plain; gold; JetBrains Mono; bold, italic and bigger -->
+
+---
+
+### color
 
 Sets the text's colour.
 
@@ -141,7 +151,7 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 ---
 
-## font-family
+### font-family
 
 Chooses the font.
 
@@ -194,7 +204,7 @@ it any letters that font doesn't have. Each font is one of these:
 
 ---
 
-## font-size
+### font-size
 
 Sets how big the letters are.
 
@@ -234,7 +244,7 @@ styles from a container to its contents](../core/05-pass-styles-down-with-inheri
 
 ---
 
-## font-weight
+### font-weight
 
 Makes the letters bold, which means thicker.
 
@@ -267,7 +277,7 @@ every thickness, uses its own bold letters. So does an installed font that has t
 
 ---
 
-## font-style
+### font-style
 
 Makes the letters lean to the right, which is called *italic*.
 
@@ -299,7 +309,16 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 ---
 
-## line-height
+## Lines and wrapping
+
+These choose where the text sits in its element: how tall its lines are, which side it lines up on, whether a long text
+goes onto another line or ends with *…*, and where its letters are drawn.
+
+<!-- picture: a narrow card with a long quest title three times: wrapped onto two lines and centred; on one line, ending with …; on one line, going past the card's edge -->
+
+---
+
+### line-height
 
 Sets how tall each line of text is, compared with the letters' size.
 
@@ -335,7 +354,7 @@ This makes each line in the code editor 1.6 times as tall as its `font-size`, so
 
 ---
 
-## text-align
+### text-align
 
 Puts the text on the left of its element, in the centre or on the right.
 
@@ -372,7 +391,7 @@ containers stretch each element to their own width unless `align-items` says oth
 
 ---
 
-## white-space
+### white-space
 
 Says whether text can go onto more than one line.
 
@@ -407,7 +426,7 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 
 ---
 
-## text-overflow
+### text-overflow
 
 Ends text that doesn't fit with *…*.
 
@@ -448,7 +467,7 @@ after it.
 
 ---
 
-## text-offset
+### text-offset
 
 Moves the letters without moving their element.
 
@@ -491,77 +510,17 @@ too high.
 
 ---
 
-## text-decoration-line
+## Effects
 
-Draws a line under the text, over it, or through it.
+These draw on and around the letters: a shadow behind them or inside them, an outline around them, and a fill that's a
+different colour from `color`. Use them to make text stand out from a busy background, or to make a title look like a
+game's logo.
 
-<!-- picture: the card four times, with underline, overline, line-through, and underline overline together -->
-
-```css
-.title {
-    text-decoration-line: underline;
-}
-```
-
-This draws a line under *Feed the wolves*, in the same colour as its letters.
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| `none` | no lines | `text-decoration-line: none` |
-| `underline` | a line under the text | `text-decoration-line: underline` |
-| `overline` | a line over the text | `text-decoration-line: overline` |
-| `line-through` | a line through the middle of the text | `text-decoration-line: line-through` |
-
-**You can use several of them,** with spaces between them: `text-decoration-line: underline overline` draws a line under
-the text and one over it.
-
-**How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
-chooses its colour.
-
-- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and `text-decoration-color` on their own.
-- **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
-
-**Default:** `none` · **Inherited:** yes · **Animates:** no
-
-**Used in:** no guides at the moment
+<!-- picture: the card four times: a soft shadow; a dark outline; hollow letters with a gold outline; a gold glow -->
 
 ---
 
-## text-decoration-color
-
-Sets the colour of the lines that [text-decoration-line](#text-decoration-line) draws.
-
-<!-- picture: the card twice, underlined: once in the text's cream, once in orange-red -->
-
-```css
-.title {
-    text-decoration-line: underline;
-    text-decoration-color: tomato;
-}
-```
-
-The letters stay cream, and the line under them is orange-red.
-
-**Values**
-
-| Value | What it does | Try |
-|---|---|---|
-| A colour | colours the lines | `text-decoration-color: #d9a93f` |
-| `currentcolor` | uses the text's own `color` | `text-decoration-color: currentcolor` |
-
-**How it combines:** a colour on its own draws nothing. Set `text-decoration-line` too.
-
-- **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
-
-**Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
-
-**Used in:** no guides at the moment
-
----
-
-## text-shadow
+### text-shadow
 
 Adds shadows behind the letters, or inside them.
 
@@ -618,7 +577,7 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 ---
 
-## text-stroke
+### text-stroke
 
 Draws an outline around the letters, and sets how thick it is and its colour.
 
@@ -656,7 +615,7 @@ To remove the outline, write `text-stroke: none`.
 
 ---
 
-## text-stroke-width
+### text-stroke-width
 
 Sets how thick the outline around the letters is.
 
@@ -690,7 +649,7 @@ small text and thin on big text.
 
 ---
 
-## text-stroke-color
+### text-stroke-color
 
 Sets the colour of the outline around the letters.
 
@@ -721,7 +680,7 @@ Sets the colour of the outline around the letters.
 
 ---
 
-## stroke-align
+### stroke-align
 
 Chooses where the outline goes: outside the letters' edges, on them, or inside them.
 
@@ -755,7 +714,7 @@ The gold outline is centred on each letter's edge: half of it is outside the let
 
 ---
 
-## paint-order
+### paint-order
 
 Puts the outline in front of the letters, or behind them.
 
@@ -791,7 +750,7 @@ the letters keep their full shape.
 
 ---
 
-## text-fill-color
+### text-fill-color
 
 Fills the letters with a colour other than their [color](#color).
 
@@ -826,7 +785,94 @@ The letters are gold. The outline has no colour of its own, so it uses `currentc
 
 ---
 
-## caret-color
+## Lines on the text
+
+These draw a line under the text, over it or through it, such as a line through a quest that's finished.
+
+<!-- picture: two quest titles, one underlined and one with a line through it -->
+
+---
+
+### text-decoration-line
+
+Draws a line under the text, over it, or through it.
+
+<!-- picture: the card four times, with underline, overline, line-through, and underline overline together -->
+
+```css
+.title {
+    text-decoration-line: underline;
+}
+```
+
+This draws a line under *Feed the wolves*, in the same colour as its letters.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | no lines | `text-decoration-line: none` |
+| `underline` | a line under the text | `text-decoration-line: underline` |
+| `overline` | a line over the text | `text-decoration-line: overline` |
+| `line-through` | a line through the middle of the text | `text-decoration-line: line-through` |
+
+**You can use several of them,** with spaces between them: `text-decoration-line: underline overline` draws a line under
+the text and one over it.
+
+**How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
+chooses its colour.
+
+- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and `text-decoration-color` on their own.
+- **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
+
+**Default:** `none` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-decoration-color
+
+Sets the colour of the lines that [text-decoration-line](#text-decoration-line) draws.
+
+<!-- picture: the card twice, underlined: once in the text's cream, once in orange-red -->
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-decoration-color: tomato;
+}
+```
+
+The letters stay cream, and the line under them is orange-red.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A colour | colours the lines | `text-decoration-color: #d9a93f` |
+| `currentcolor` | uses the text's own `color` | `text-decoration-color: currentcolor` |
+
+**How it combines:** a colour on its own draws nothing. Set `text-decoration-line` too.
+
+- **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
+
+**Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## Where players type
+
+These only change text boxes. The **caret** is the thin line that shows where the next letter players type will go, and
+the **selection** is the text players have marked, such as by dragging across it.
+
+<!-- picture: a text box with focus: a gold caret after some words, and another word selected in see-through gold -->
+
+---
+
+### caret-color
 
 Sets the colour of the **caret**, the thin line in a text box that shows where the next letter players type will go.
 
@@ -859,7 +905,7 @@ presses. It doesn't show while some of the text is selected.
 
 ---
 
-## caret-width
+### caret-width
 
 Sets how thick the caret is.
 
@@ -885,7 +931,7 @@ textfield {
 
 ---
 
-## selection-color
+### selection-color
 
 Sets the colour behind the text that players select in a text box.
 
