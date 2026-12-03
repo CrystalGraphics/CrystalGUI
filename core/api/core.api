@@ -10003,13 +10003,13 @@ com/crystalgui/style/GeneralGroup
   method public textOffsetY (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public textOverflow ()Lcom/crystalgui/style/property/visual/text/TextOverflow;
   method public textOverflow (Lcom/crystalgui/style/property/visual/text/TextOverflow;)Lcom/crystalgui/style/GeneralGroup;
+  method public textRaster ()Lcom/crystalgraphics/text/style/CgTextStyle$Raster;
+  method public textRaster (Lcom/crystalgraphics/text/style/CgTextStyle$Raster;)Lcom/crystalgui/style/GeneralGroup;
   method public textShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public textShadow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/GeneralGroup;
   method public textStrokeColor ()I
   method public textStrokeColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public textStrokeWidth ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
-  method public textRaster ()Lcom/crystalgraphics/text/style/CgTextStyle$Raster;
-  method public textRaster (Lcom/crystalgraphics/text/style/CgTextStyle$Raster;)Lcom/crystalgui/style/GeneralGroup;
   method public textStrokeWidth (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public tooltipDelay ()F
   method public tooltipDelay (F)Lcom/crystalgui/style/GeneralGroup;
@@ -10753,13 +10753,13 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_OFFSET_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OVERFLOW Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_STROKE_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_STROKE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TOOLTIP_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;
@@ -19137,6 +19137,7 @@ com/crystalgui/widget/overlay/Popover
   method public setOffset (F)V
   method public setPreferredSide (Lcom/crystalgui/ui/service/AnchoredPlacement$Side;)V
   method public showAt (FFLcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
+  method public showAt (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public showFor (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
   method public,static hostFor (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
 com/crystalgui/widget/overlay/Popover$Mode
@@ -19146,7 +19147,6 @@ com/crystalgui/widget/overlay/Popover$Mode
   field public,static,final MANUAL Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Popover$Mode;
   method public,static values ()[Lcom/crystalgui/widget/overlay/Popover$Mode;
-  method public showAt (Ljava/util/function/Supplier;Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Popover;
 com/crystalgui/widget/overlay/SuggestionList
   access public,final
   extends java/lang/Object
@@ -20700,6 +20700,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public viewLineOf (ILcom/crystalgui/text/wrap/LineProjection$Affinity;)I
   method public viewLineStartOffset (I)I
   method public viewportHeight ()F
+  method public visibleAnchorInWindow (I)[F
   method public widthOf (II)F
   method public wordClassifier ()Lcom/crystalgui/text/WordClassifier;
   method public xOfView (II)F
@@ -20709,7 +20710,6 @@ com/crystalgui/widget/texteditor/TextEditor$CaretStyle
   extends java/lang/Enum
   field public,static,final BLOCK Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   field public,static,final LINE Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
-  method public visibleAnchorInWindow (I)[F
   field public,static,final UNDERLINE Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
   method public,static values ()[Lcom/crystalgui/widget/texteditor/TextEditor$CaretStyle;
@@ -21073,6 +21073,7 @@ com/crystalgui/widget/texteditor/suggest/CompletionPopup
   method public anchorX ()F
   method public anchorY ()F
   method public attach (Lcom/crystalgui/ui/dom/UIDocument;Lcom/crystalgui/widget/texteditor/suggest/CompletionSession;)V
+  method public beforePlacement (Ljava/lang/Runnable;)V
   method public detach ()V
   method public isShowingRows ()Z
   method public reposition ()V
@@ -21082,7 +21083,6 @@ com/crystalgui/widget/texteditor/suggest/CompletionPopup
   method public visibleRows ()Ljava/util/List;
 com/crystalgui/widget/texteditor/suggest/CompletionPopup$AcceptKey
   access public,final,record
-  method public beforePlacement (Ljava/lang/Runnable;)V
   extends java/lang/Record
   method public <init> (ILjava/lang/String;Ljava/lang/String;Z)V
   method public keyCode ()I
