@@ -626,21 +626,21 @@ def warnings(log):
 # ── Taking pictures ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 def take(names, only, keep_open=False):
-    """Every picture on these pages, or only some on one page. Pages that can share a game do (`runs`), so a folder such as
-    css/core is one game, with no restart between its pages."""
+    """Every picture on these pages, or only the ones `only` names, from any of them. Pages that can share a game do
+    (`runs`), so a folder such as css/core is one game, with no restart between its pages."""
     pages = [Page(name) for name in pages_named(names)]
-    if only and len(pages) > 1:
-        raise Trouble("--only names pictures on one page, and these are several")
+    unknown = set(only) - {picture["name"] for page in pages for picture in page.pictures}
+    if unknown:
+        raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
     planned = []
     for page in pages:
         troubles = page.problems()
         if troubles:
             raise Trouble(chr(10).join(f"{page.name}: {each}" if len(pages) > 1 else each for each in troubles))
-        unknown = set(only) - {picture["name"] for picture in page.pictures}
-        if unknown:
-            raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
-        planned.append((page, [(picture, page.shots(picture)) for picture in page.pictures
-                               if "same_as" not in picture and (not only or picture["name"] in only)]))
+        wanted = [(picture, page.shots(picture)) for picture in page.pictures
+                  if "same_as" not in picture and (not only or picture["name"] in only)]
+        if wanted:
+            planned.append((page, wanted))
     failed = []
     games_ = runs([(page, [shot for _, mine in wanted for shot in mine]) for page, wanted in planned])
     wanted_by = {page.name: wanted for page, wanted in planned}

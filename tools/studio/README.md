@@ -47,7 +47,7 @@ leaves that game alone. Each page has its own contact sheet too, `build/studio/s
 
 ```bash
 python tools/studio/studio.py take css/styling/frosted-glass     # every picture on that page
-python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some of them
+python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some of them, from one page or several
 python tools/studio/studio.py take css/core                      # every page in a folder, in one game
 python tools/studio/studio.py check                              # what's missing, out of date or damaged; opens no game
 python tools/studio/studio.py prove css/styling/frosted-glass    # checks what a page says, in the game
