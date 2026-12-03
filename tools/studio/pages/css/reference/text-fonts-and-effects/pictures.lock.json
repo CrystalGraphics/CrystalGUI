@@ -17,7 +17,7 @@
  },
  "effects": {
   "inputs": "78276f4fc0942e8d",
-  "file": "c28cd4d582ad7536"
+  "file": "d22a8f8fb5e19e9e"
  },
  "emoji": {
   "inputs": "cdc3efbb851f1f3a",
@@ -29,7 +29,7 @@
  },
  "font-family": {
   "inputs": "f61ea2d96b5d9be0",
-  "file": "247ac4c0040430b1"
+  "file": "c7aac946dd00abab"
  },
  "font-size": {
   "inputs": "90a48ab2bcfbb124",
@@ -75,7 +75,7 @@
  },
  "paint-order": {
   "inputs": "9bbcbe6875f990f3",
-  "file": "3bae0ca1138f3511"
+  "file": "a995b4fc173324f1"
  },
  "selection-color": {
   "inputs": "53f41f09f841031b",
@@ -95,7 +95,7 @@
  },
  "text-at-a-glance": {
   "inputs": "781a71212ea015ab",
-  "file": "620afedb4e87892f"
+  "file": "ede99cc709a26b81"
  },
  "text-decoration-color": {
   "inputs": "d040416d9b422f3d",
@@ -111,7 +111,7 @@
  },
  "text-offset": {
   "inputs": "66a7f5102a3d5430",
-  "file": "5aa6cb29114da743"
+  "file": "91a600b80f9f1576"
  },
  "text-overflow": {
   "inputs": "7c69b4814cd6346d",
@@ -127,7 +127,7 @@
  },
  "text-stroke": {
   "inputs": "03a381fb85461946",
-  "file": "e538aded980c4fa1"
+  "file": "a384a38a4e1939f4"
  },
  "text-stroke-color": {
   "inputs": "fcd8b4885876b786",
