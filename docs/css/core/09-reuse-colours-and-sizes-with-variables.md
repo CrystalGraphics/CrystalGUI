@@ -98,8 +98,8 @@ all the way up. That's why the third piece, `:root`, matters.
 it. If you know web pages, it's like their `<html>` element.
 
 In CrystalGUI, **each app has its own root element, called its `document`.** CrystalGUI makes it for your app, so it
-isn't in your Java. Each window your app opens goes inside it, as an element called `clientroot`, and your page goes
-inside the window. Here's where your board is. Your Java decides the bottom of the tree, such as these lines from
+isn't in your Java. For each window your app opens, the part below its title bar goes inside it, as an element called
+`clientroot`, and your page goes inside that. Here's where your board is. Your Java decides the bottom of the tree, such as these lines from
 `QuestPage.java`, which put *Emeralds* inside `words`, `words` inside the bottom row, and the bottom row inside the
 panel:
 
@@ -111,7 +111,7 @@ panel.append(title, details, bottom);
 
 ```text
 document                 the root element, which :root chooses. CrystalGUI makes it
-└─ clientroot            your board's window. CrystalGUI makes it, and the elements inside it that hold your page
+└─ clientroot            the part of the window that shows your page. CrystalGUI makes it
    └─ .board             your page, from QuestPage.java
       └─ #quests
          └─ .panel
