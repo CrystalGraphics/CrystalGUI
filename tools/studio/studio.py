@@ -911,6 +911,31 @@ def damaged(files):
     return [file for file, a, b in zip(files, stored, real) if a != b]
 
 
+def relock(names, why):
+    """Marks pictures up to date without retaking them, after a change that can't alter what a reader sees, such as the
+    labels' font file renamed with the same letters. Only a picture whose file is the one it was made as moves: one
+    changed by hand, or never taken, stays out of date. `why` is the measurement that shows nothing visible changed."""
+    if len(why.split()) < 6:
+        raise Trouble("say why nothing a reader sees changed, as a measurement, in --why")
+    moved, kept = 0, []
+    for page in (Page(name) for name in names):
+        lock = read_lock(page)
+        for picture in page.pictures:
+            final, was = page.images / f"{picture['name']}.webp", lock.get(picture["name"])
+            if not was or not final.is_file() or was["file"] != hashlib.sha256(final.read_bytes()).hexdigest()[:16]:
+                kept.append(f"{page.name}: {picture['name']}")
+                continue
+            inputs = page.inputs(picture)
+            if was["inputs"] != inputs:
+                was["inputs"] = inputs
+                moved += 1
+        page.lock.write_text(json.dumps(lock, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(f"{moved} pictures marked up to date, because {why}")
+    if kept:
+        print(f"{len(kept)} left as they were, because they were changed after they were made or never taken:",
+              *kept, sep="\n  ")
+
+
 def check(names):
     found = [f"{file.relative_to(ROOT).as_posix()} would be damaged in Git: it isn't binary in .gitattributes"
              for file in damaged(sorted(p for p in (HERE / "world").rglob("*") if p.is_file()))]
@@ -975,6 +1000,9 @@ def main():
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
     one.add_argument("--keep-open", action="store_true", help="leave the game open for more pictures")
     commands.add_parser("check").add_argument("pages", nargs="*")
+    again = commands.add_parser("relock", help="mark pictures up to date without retaking them")
+    again.add_argument("pages", nargs="*")
+    again.add_argument("--why", required=True, help="the measurement that shows nothing a reader sees changed")
     proof = commands.add_parser("prove")
     proof.add_argument("page", help="a page, or `studio` for the studio itself")
     proof.add_argument("--keep-open", action="store_true", help="leave the game open")
@@ -1005,6 +1033,8 @@ def main():
                     closed()
         elif args.command == "check":
             return check(args.pages or page_names())
+        elif args.command == "relock":
+            relock(pages_named(args.pages) if args.pages else page_names(), args.why)
         elif args.command == "start":
             start(Page(args.page))
         elif args.command == "preview":
