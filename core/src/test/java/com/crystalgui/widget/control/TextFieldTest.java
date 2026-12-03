@@ -375,6 +375,9 @@ public class TextFieldTest extends UiDocumentTestBase {
         type("o");
         frame();
         assertEquals("reopened at the top", 0f, scrollerOfOpenList().box().scrollTop(), 0.01f);
+        com.crystalgui.widget.text.UIText heading = (com.crystalgui.widget.text.UIText)
+                field.document().querySelector(".__emoji-shortcodes-heading__");
+        assertEquals("Emoji matching :soo", heading.getText());
     }
 
     private com.crystalgui.widget.scroll.ScrollerView scrollerOfOpenList() {

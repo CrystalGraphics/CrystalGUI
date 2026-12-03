@@ -17355,6 +17355,7 @@ com/crystalgui/widget/control/CheckboxGroup
 com/crystalgui/widget/control/ShortcodeTyping
   access public,final
   extends java/lang/Object
+  field public,static,final HEADING_CLASS Ljava/lang/String;
   field public,static,final LIST_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/control/ShortcodeTyping$Host;)V

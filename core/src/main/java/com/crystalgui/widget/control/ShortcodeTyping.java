@@ -63,6 +63,8 @@ public final class ShortcodeTyping {
     public static final String LIST_CLASS = "__emoji-shortcodes__";
     /** On each row: the emoji, then its {@code :name:}. */
     public static final String ROW_CLASS = "__emoji-shortcode__";
+    /** On the heading above the rows, Discord's "Emoji matching :so". */
+    public static final String HEADING_CLASS = "__emoji-shortcodes-heading__";
 
     private static final int SHOWN_FROM = 2;
     /** Every match, as Discord's autocomplete lists them: the list scrolls. */
@@ -71,6 +73,8 @@ public final class ShortcodeTyping {
     private final Host host;
     @Nullable
     private SuggestionList<CgEmojiShortcodes.Match> list;
+    @Nullable
+    private UIText heading;
 
     public ShortcodeTyping(Host host) {
         this.host = host;
@@ -110,6 +114,7 @@ public final class ShortcodeTyping {
             return;
         }
         SuggestionList<CgEmojiShortcodes.Match> shown = list();
+        heading.setText("Emoji matching :" + query);
         shown.at(host.pointFor(start));
         shown.show(matches);
     }
@@ -162,6 +167,10 @@ public final class ShortcodeTyping {
             popover.setMode(Popover.Mode.AUTO);
             popover.addClass(LIST_CLASS);
             popover.setOffset(1f);   // a pixel clear of the field, never touching it
+            // Before the list's scroller, so the heading stays put while the rows scroll
+            heading = new UIText("");
+            heading.addClass(HEADING_CLASS);
+            popover.append(heading);
             list = new SuggestionList<CgEmojiShortcodes.Match>(host.element(), popover, match -> {
                 UIElement row = new UIElement();
                 row.addClass(ROW_CLASS);
