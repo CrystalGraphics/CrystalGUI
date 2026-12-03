@@ -1,5 +1,17 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
+import com.crystalgui.widget.composite.emoji.EmojiPicker;
+import com.crystalgui.widget.composite.emoji.EmojiCommands;
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.core.data.DataProvider;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.ui.data.UiDataKeys;
+import com.crystalgui.core.data.ClipboardActions;
+import com.crystalgui.core.command.ClipboardCommands;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.widget.overlay.ContextMenu;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.job.CgHostThread;
@@ -82,9 +94,18 @@ import java.util.regex.Pattern;
  * {@code setMode(INTEGER).setPattern("[a-z]+")} — is simply unsatisfiable; a caller who wants
  * complete control uses {@link Mode#STRING}.</p>
  */
-public class TextField extends UIElement implements Measurable {
+public class TextField extends UIElement implements Measurable, DataProvider {
 
     public static final Name NAME = Name.of("textfield");
+
+    /** Right-click: the clipboard, then the emoji picker. */
+    private static final ContextMenu MENU = ContextMenu.builder()
+            .item(ClipboardCommands.CUT).item(ClipboardCommands.COPY).item(ClipboardCommands.PASTE)
+            .separator()
+            .item(EmojiCommands.EMOJI);
+
+    /** On a field with {@link #setEmojiButton} on: its right padding holds the button. */
+    public static final String EMOJI_BUTTON_CLASS = "__has-emoji-button__";
 
     public static final State<TextField, Mode> MODE =
             State.of("mode", StateTypes.enumOf(Mode.class), TextField::getMode, TextField::setMode, Mode.STRING)
@@ -243,6 +264,10 @@ public class TextField extends UIElement implements Measurable {
     /** Discord's {@code :sob:} shortcodes; null where {@link #setEmojiShortcodes} turned them off. */
     @Nullable
     private EmojiShortcodeTyping shortcodes = new EmojiShortcodeTyping(shortcodeHost());
+    /** Built on first open. */
+    @Nullable
+    private EmojiPicker emojiPicker;
+    private boolean emojiButton;
 
     // Derived from mode + range by applyModeConstraints(). Never written by a setter.
     private Predicate<Character> modeCharFilter = c -> true;
@@ -257,9 +282,17 @@ public class TextField extends UIElement implements Measurable {
     private int blinkGeneration;
     private boolean caretVisible = true;
 
+    /** Its right-click menu names these, and Mod+E finds its picker through them. */
+    @Override
+    protected void registerCommands(Commands registry) {
+        ClipboardCommands.register();
+        EmojiCommands.register();
+    }
+
     public TextField() {
         super(NAME);
         setFocusPolicy(FocusPolicy.CLICK);
+        ContextMenu.attach(this, Commands.process(), pressed -> MENU);
 
         // An external change to the bound value has to reach the visible box. commit() sets
         // pushingToText around its own write so this doesn't fight it; the pattern (and the flag)
@@ -279,7 +312,19 @@ public class TextField extends UIElement implements Measurable {
         this.events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
-            int index = indexAt(toLocal(event.getPosition().x(), event.getPosition().y()).x());
+            // A RIGHT PRESS KEEPS THE SELECTION, as a browser's does, so the menu it opens can copy it
+            if (event.getButtonId() != CgMouseCodes.LEFT_BUTTON) return;
+            float localX = toLocal(event.getPosition().x(), event.getPosition().y()).x();
+            if (emojiButton && hasEmojiShortcodes() && onEmojiButton(localX)) {
+                event.preventDefault();
+                // A TOGGLE: open, a press on it closes, and light dismiss spares a picker opened by this same press
+                if (emojiPicker().isOpen()) emojiPicker().hide();
+                else emojiPicker().openPicker();
+                return;
+            }
+            // A PRESS BACK IN THE FIELD CLOSES ITS PICKER: light dismiss spares the widget it was opened for
+            if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
+            int index = indexAt(localX);
             if (event.getDetail() >= 2) {
                 selectWordAt(index);
                 return;
@@ -986,6 +1031,75 @@ public class TextField extends UIElement implements Measurable {
         return shortcodes != null;
     }
 
+    /**
+     * Shows a 😀 button inside the field's right edge that opens the emoji picker, as Discord's message box has. Off by
+     * default: {@code Mod+E} and the right-click menu's Emoji… open the picker from any field. For a chat box:
+     *
+     * <pre>{@code
+     * new TextField().setEmojiButton(true);
+     * }</pre>
+     *
+     * <p>The button sits in the right padding, which {@link #EMOJI_BUTTON_CLASS} widens; a field with emoji turned off
+     * ({@link #setEmojiShortcodes}) shows none.</p>
+     */
+    public TextField setEmojiButton(boolean on) {
+        emojiButton = on;
+        if (on) addClass(EMOJI_BUTTON_CLASS);
+        else removeClass(EMOJI_BUTTON_CLASS);
+        return this;
+    }
+
+    public boolean hasEmojiButton() {
+        return emojiButton;
+    }
+
+    /** This field's emoji picker, built on first use: what {@code Mod+E}, Emoji… and the button open. */
+    public EmojiPicker emojiPicker() {
+        if (emojiPicker == null) emojiPicker = new EmojiPicker(shortcodeHost());
+        return emojiPicker;
+    }
+
+    /** Whether {@code localX} is on the emoji button: the right padding, where it is drawn. */
+    private boolean onEmojiButton(float localX) {
+        Box box = box();
+        return box != null && localX >= box.width() - box.padding().right;
+    }
+
+    @Override
+    public Object getData(DataKey<?> key) {
+        if (key == UiDataKeys.CLIPBOARD) return clipboardActions;
+        if (key == UiDataKeys.EMOJI_PICKER) return isEnabled() && hasEmojiShortcodes() ? emojiPicker() : null;
+        return null;
+    }
+
+    /** Cut, copy and paste, for the keys and the menu alike. Paste goes through the keystroke filters too. */
+    private final ClipboardActions clipboardActions = new ClipboardActions() {
+        @Override public boolean canCut() { return isEnabled() && hasSelection(); }
+        @Override public void cut() {
+            if (!hasSelection()) return;
+            String copied = getSelectedText();
+            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+            deleteSelectionOr(0);
+        }
+        @Override public boolean canCopy() { return hasSelection(); }
+        @Override public void copy() {
+            if (!hasSelection()) return;
+            String copied = getSelectedText();
+            CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
+        }
+        @Override public boolean canPaste() { return isEnabled(); }
+        @Override public void paste() {
+            CgHostThread.CLIENT.call(CgClipboard::get).then(pasted -> {
+                StringBuilder kept = new StringBuilder(pasted.length());
+                for (int i = 0; i < pasted.length(); i++) {
+                    char c = pasted.charAt(i);
+                    if (!Character.isISOControl(c) && acceptsChar(c)) kept.append(c);
+                }
+                insert(kept.toString());
+            });
+        }
+    };
+
     /** This field to its shortcodes: its text and caret, a selection stopping them, the list under the field. */
     private EmojiShortcodeTyping.Host shortcodeHost() {
         return new EmojiShortcodeTyping.Host() {
@@ -1171,31 +1285,15 @@ public class TextField extends UIElement implements Measurable {
                     return true;
                 }
                 case CgKeyCodes.KEY_C -> {
-                    if (hasSelection()) {
-                        String copied = getSelectedText();
-                        CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-                    }
+                    clipboardActions.copy();
                     return true;
                 }
                 case CgKeyCodes.KEY_X -> {
-                    if (hasSelection()) {
-                        String copied = getSelectedText();
-                        CgHostThread.CLIENT.run(() -> CgClipboard.set(copied));
-                        deleteSelectionOr(0);
-                    }
+                    clipboardActions.cut();
                     return true;
                 }
                 case CgKeyCodes.KEY_V -> {
-                    // Paste goes through the keystroke filters too, so a filtered field can't be
-                    // bypassed by pasting what it refuses to accept typed.
-                    CgHostThread.CLIENT.call(CgClipboard::get).then(pasted -> {
-                        StringBuilder kept = new StringBuilder(pasted.length());
-                        for (int i = 0; i < pasted.length(); i++) {
-                            char c = pasted.charAt(i);
-                            if (!Character.isISOControl(c) && acceptsChar(c)) kept.append(c);
-                        }
-                        insert(kept.toString());
-                    });
+                    clipboardActions.paste();
                     return true;
                 }
                 // Word-wise editing. Ported rather than hand-rolled: `WordOperations` is the same
@@ -1535,5 +1633,19 @@ public class TextField extends UIElement implements Measurable {
         }
 
         ctx.canvas().restore();
+
+        // The emoji button, centred in the right padding: the field draws itself, so its button is drawn here too
+        if (emojiButton && hasEmojiShortcodes()) {
+            float right = box.padding().right;
+            CgFontFamily family = resolveFamily();
+            String face = "\uD83D\uDE00";
+            float width = CgTextLayout.of(face, family).build().totalWidth();
+            CgTextDraw button = ctx.canvas().textDraw()
+                    .at(box.width() - right + (right - width) / 2f, originY)
+                    .text(face)
+                    .family(family);
+            textStyle.applyTo(button, family, styleGen, computedStyle(), styleGen.color());
+            button.submit();
+        }
     }
 }

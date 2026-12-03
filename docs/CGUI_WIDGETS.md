@@ -459,6 +459,21 @@ search.setEmojiShortcodes(false);   // where :hover is a query, not an emoji
 reports one, so `:root` and `a ? b : c` stay code. Its list opens under the shortcode, and
 `editor.setEmojiShortcodes(false)` turns them off. Another text widget gets them by handing `EmojiShortcodeTyping` a `Host`.
 
+**The emoji picker** (`EmojiPicker`, in `widget.composite.emoji` beside the shortcodes) browses every emoji in Discord's
+categories and order, with a search ranked as the shortcodes are. A press on an emoji, or Enter on a search, types it
+at the caret. It opens three ways, wherever emoji may be typed (in the editor, as for shortcodes):
+
+- `Mod+E`, the command `edit.emoji` (`EmojiCommands`), which finds the picker through `UiDataKeys.EMOJI_PICKER`;
+- **Emoji…** in the right-click menu the field and the editor now have, after Cut, Copy and Paste;
+- a 😀 button inside a field's right edge, off by default, for a chat box:
+
+```java
+new TextField().setEmojiButton(true);   // the button toggles the picker; Mod+E and the menu work without it
+```
+
+A press back in the field, Escape or a press outside closes it, and focus returns to the field. Its look is not yet
+designed: `overlays.css` gives it working structure only.
+
 - Tag `textfield` · pseudo `:blank :invalid :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (TextField page)
 

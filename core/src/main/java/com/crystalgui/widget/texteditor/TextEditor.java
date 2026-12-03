@@ -1,5 +1,10 @@
 package com.crystalgui.widget.texteditor;
 
+import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.widget.composite.emoji.EmojiCommands;
+import com.crystalgui.widget.composite.emoji.EmojiPicker;
+import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.core.command.ClipboardCommands;
 import com.crystalgui.text.Graphemes;
 import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.job.CgHostThread;
@@ -71,7 +76,7 @@ import com.crystalgui.widget.texteditor.find.SearchReplaceBar;
 import com.crystalgui.widget.texteditor.fold.EditorFolding;
 import com.crystalgui.widget.texteditor.lang.EditorDiagnostics;
 import com.crystalgui.widget.texteditor.lang.EditorLanguageFeatures;
-import com.crystalgui.widget.control.EmojiShortcodeTyping;
+import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
@@ -155,7 +160,14 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     @Override
     protected void registerCommands(Commands registry) {
         EditorCommands.register();
+        EmojiCommands.register();
     }
+
+    /** Right-click: the clipboard, then the emoji picker. */
+    private static final ContextMenu MENU = ContextMenu.builder()
+            .item(ClipboardCommands.CUT).item(ClipboardCommands.COPY).item(ClipboardCommands.PASTE)
+            .separator()
+            .item(EmojiCommands.EMOJI);
 
     /**
      * The editor's chords, on the editor.
@@ -505,6 +517,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** Discord's {@code :sob:} shortcodes: in plain text anywhere, in a language only inside comments. Null when off. */
     @Nullable
     private EmojiShortcodeTyping shortcodes = new EmojiShortcodeTyping(shortcodeHost());
+    /** Built on first open. */
+    @Nullable
+    private EmojiPicker emojiPicker;
 
     /** Read-only refuses every mutation while leaving navigation, selection and copying alone. */
     private boolean readOnly;
@@ -803,7 +818,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // (the lines, the caret, the selection bands below), never to the widget itself. ListView made
         // exactly this mistake once already.
         setFocusPolicy(FocusPolicy.CLICK);
-
+        ContextMenu.attach(this, Commands.process(), pressed -> MENU);
 
         currentLine.addClass(CURRENT_LINE_CLASS);
         currentLine.setHitTest(false);
@@ -1464,6 +1479,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         events.getGroup(MouseEvent.Down.class).attachListener((el, event) -> {
             if (!isEnabled()) return;
             if (shortcodes != null) shortcodes.hide();
+            // and its picker, which light dismiss spares as it was opened for this editor
+            if (emojiPicker != null && emojiPicker.isOpen()) emojiPicker.hide();
             // ONLY A PRESS ON THE TEXT, and this listener hears far more than that.
             //
             // It is attached to the BUBBLE phase because on this engine a press in the text lands on the
@@ -2652,6 +2669,15 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     public boolean hasEmojiShortcodes() {
         return shortcodes != null;
+    }
+
+    /**
+     * This editor's emoji picker, built on first use: what {@code Mod+E} and the right-click menu's Emoji… open, where emoji
+     * may be typed (as {@link #setEmojiShortcodes} says). It opens under the caret.
+     */
+    public EmojiPicker emojiPicker() {
+        if (emojiPicker == null) emojiPicker = new EmojiPicker(shortcodeHost());
+        return emojiPicker;
     }
 
     /** This editor to its shortcodes: one caret, no selection, plain text or a comment, the list under the shortcode. */
@@ -6653,6 +6679,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     @Override
     public Object getData(DataKey<?> key) {
         if (key == UiDataKeys.CLIPBOARD) return clipboardActions;
+        if (key == UiDataKeys.EMOJI_PICKER) {
+            return isEnabled() && shortcodes != null && shortcodeHost().typesShortcodes(getCaret()) ? emojiPicker() : null;
+        }
         Object undo = undoScopeData(key);
         return undo != null ? undo : null;
     }

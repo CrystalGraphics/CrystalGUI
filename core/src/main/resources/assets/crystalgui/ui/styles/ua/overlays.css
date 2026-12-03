@@ -11,6 +11,10 @@ textfield {
     color: var(--field-fg, #EEEEEE);
     border-radius: var(--radius-control, 4px);
 }
+/* Room for the emoji button, which the field draws in its right padding */
+textfield.__has-emoji-button__ {
+    padding-right: 30px;
+}
 textfield:blank {
     color: var(--field-placeholder, #7A7A7A);
 }
@@ -612,6 +616,61 @@ framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
 
 /* Discord's emoji shortcodes under a text field (:so lists :sob: and the rest): a menu's look, each row the emoji
    then its :name:, the chosen one lit as a focused menu item */
+/* The emoji picker: its working structure. Its look is still to be designed. */
+popover.__emoji-picker__ {
+    width: 420px;
+    padding: 8px;
+    gap: 8px;
+    border-radius: 8px;
+}
+.__emoji-picker__ .__emoji-picker-tabs__ {
+    flex-direction: row;
+    gap: 4px;
+}
+.__emoji-picker__ .__emoji-picker-tab__ {
+    font-size: 22px;
+    padding: 4px;
+    border-radius: 4px;
+}
+.__emoji-picker__ .__emoji-picker-tab__:hover {
+    background: var(--menu-item-focus-bg, #606060);
+}
+.__emoji-picker__ .__emoji-picker-grid__ {
+    height: 360px;
+    flex-shrink: 1;
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+.__emoji-picker__ .__emoji-picker-row__ {
+    flex-direction: row;
+    align-items: center;
+    height: 40px;
+}
+.__emoji-picker__ .__emoji-picker-heading__ {
+    font-size: 14px;
+    color: var(--fg-secondary, #9DA0A8);
+}
+.__emoji-picker__ .__emoji-picker-row__:not(.__emoji-picker-heading-row__) .__emoji-picker-heading__,
+.__emoji-picker__ .__emoji-picker-heading-row__ .__emoji-picker-cell__ {
+    display: none;
+}
+.__emoji-picker__ .__emoji-picker-cell__ {
+    width: 40px;
+    height: 40px;
+    font-size: 28px;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border-radius: 4px;
+}
+.__emoji-picker__ .__emoji-picker-cell__:hover {
+    background: var(--menu-item-focus-bg, #606060);
+}
+.__emoji-picker__ .__emoji-picker-preview__ {
+    font-size: 16px;
+    min-height: 24px;
+}
+
 /* A suggestion list fitted to the room beside its field shrinks its scroller to it, rather than spilling. */
 .__suggestion-scroller__ {
     flex-shrink: 1;

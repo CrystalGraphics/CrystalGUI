@@ -1,5 +1,6 @@
 package com.crystalgui.ui.data;
 
+import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.core.notify.StatusBar;
 import com.crystalgui.core.data.ClipboardActions;
 import com.crystalgui.core.data.DataKey;
@@ -72,6 +73,10 @@ public final class UiDataKeys {
      */
     public static final DataKey<ClipboardActions> CLIPBOARD =
             DataKey.create("clipboard", ClipboardActions.class);
+
+    /** The emoji picker for the text at this position, where emoji may be typed: what {@code Mod+E} and Emoji… open. */
+    public static final DataKey<EmojiPicker> EMOJI_PICKER =
+            DataKey.create("emojiPicker", EmojiPicker.class);
 
 
 
