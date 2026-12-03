@@ -616,6 +616,12 @@ framestats .__bad__  { color: var(--framestats-bad,  #E86A5C); }
    then its :name:, the chosen one lit as a focused menu item */
 /* The emoji picker, laid out as Discord's: search and skin tone, a category rail, a grid under collapsible headings
    with the current one pinned, and a footer naming the emoji under the pointer. Sizes are Discord's, a quarter larger. */
+/* What the picker's emoji are drawn from: bitmap or msdf. Bitmap suits them: they never change size, and a scroll
+   shows more of them than distance fields can be made for. */
+popover.__emoji-picker__,
+popover.__emoji-picker-tones__ {
+    --emoji-picker-raster: bitmap;
+}
 popover.__emoji-picker__ {
     width: 623px;
     padding: 0;
@@ -649,6 +655,7 @@ popover.__emoji-picker__ {
     font-size: 20px;
 }
 .__emoji-picker__ .__emoji-picker-tone__ {
+    text-raster: var(--emoji-picker-raster, bitmap);
     width: 50px;
     height: 50px;
     font-size: 35px;
@@ -666,6 +673,7 @@ popover.__emoji-picker-tones__ {
     border-radius: 10px;
 }
 .__emoji-picker-tones__ .__emoji-picker-tone-choice__ {
+    text-raster: var(--emoji-picker-raster, bitmap);
     width: 45px;
     height: 45px;
     font-size: 35px;
@@ -797,6 +805,7 @@ popover.__emoji-picker-tones__ {
     display: none;
 }
 .__emoji-picker__ .__emoji-picker-cell__ {
+    text-raster: var(--emoji-picker-raster, bitmap);
     width: 60px;
     height: 60px;
     font-size: 50px;
@@ -819,6 +828,7 @@ popover.__emoji-picker-tones__ {
     background: var(--surface-panel, #191A1C);
 }
 .__emoji-picker__ .__emoji-picker-preview-emoji__ {
+    text-raster: var(--emoji-picker-raster, bitmap);
     font-size: 35px;
 }
 .__emoji-picker__ .__emoji-picker-preview-name__ {

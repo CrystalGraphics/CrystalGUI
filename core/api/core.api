@@ -10008,6 +10008,8 @@ com/crystalgui/style/GeneralGroup
   method public textStrokeColor ()I
   method public textStrokeColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public textStrokeWidth ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
+  method public textRaster ()Lcom/crystalgraphics/text/style/CgTextStyle$Raster;
+  method public textRaster (Lcom/crystalgraphics/text/style/CgTextStyle$Raster;)Lcom/crystalgui/style/GeneralGroup;
   method public textStrokeWidth (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public tooltipDelay ()F
   method public tooltipDelay (F)Lcom/crystalgui/style/GeneralGroup;
@@ -10757,6 +10759,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TOOLTIP_DELAY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_X Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final TEXT_RASTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSFORM_ORIGIN_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TRANSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final WHITE_SPACE Lcom/crystalgui/style/property/StyleProperty;

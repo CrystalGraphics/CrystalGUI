@@ -91,6 +91,7 @@ public final class CssTextStyle {
     private float builtStrokeOpacity;
     private PaintBlendList builtStrokeBlend;
     private StrokeAlign builtAlign;
+    private CgTextStyle.Raster builtRaster;
     private PaintOrder builtOrder;
     private ShadowList builtShadows;
     private CgUiImage builtFillImage;
@@ -164,6 +165,7 @@ public final class CssTextStyle {
         // Objects.equals tests identity first: a computed value that held is the same instance, so nothing allocates
         if (px != builtPx || fontSize != builtFontSize || color != builtColor || currentColor != builtCurrentColor
                 || webkitPx != builtWebkitPx || webkitColor != builtWebkitColor
+                || general.textRaster() != builtRaster
                 || general.strokeAlign() != builtAlign || !Objects.equals(general.paintOrder(), builtOrder)
                 || !Objects.equals(shadows, builtShadows) || !sameHighlights(highlights, color)
                 || !Objects.equals(fillImage, builtFillImage) || fillBreak != builtFillBreak
@@ -173,6 +175,7 @@ public final class CssTextStyle {
                 || strokeBreak != builtStrokeBreak || strokeOpacity != builtStrokeOpacity
                 || !Objects.equals(strokeBlend, builtStrokeBlend)) {
             builtFontSize = fontSize;
+            builtRaster = general.textRaster();
             builtCurrentColor = currentColor;
             builtWebkitPx = webkitPx;
             builtWebkitColor = webkitColor;
@@ -239,7 +242,7 @@ public final class CssTextStyle {
             stack = ordered(order, outer, fills, strokes, inner);
         }
 
-        CgTextStyle.Builder b = CgTextStyle.builder(null).size(px * 72f / 96f);
+        CgTextStyle.Builder b = CgTextStyle.builder(null).size(px * 72f / 96f).raster(builtRaster);
         List<Integer> scopes = new ArrayList<>();
         for (Part part : stack) {
             b.effect(part.layer());

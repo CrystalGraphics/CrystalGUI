@@ -136,7 +136,7 @@ public final class StyleFamilies {
                 "text-align", "text-overflow", "white-space", "caret-color", "caret-width", "selection-color",
                 // A SHADOW ON TEXT IS PART OF THE TYPE TREATMENT, judged with the weight and the stroke
                 // rather than with a blur on a panel.
-                "text-shadow", "paint-order", "stroke-align")) {
+                "text-shadow", "paint-order", "stroke-align", "text-raster")) {
             names.put(name, Family.TEXT);
         }
         for (String name : List.of("background-image", "background-color", "background-tint", "opacity", "overlay", "mask")) {
@@ -194,7 +194,7 @@ public final class StyleFamilies {
             "color", "font-size",
             "font-family", "font-weight", "font-style", "text-stroke", "text-decoration-line",
             "text-shadow", "paint-order",
-            "stroke-align", "text-align", "white-space", "text-overflow", "text-offset-x", "text-offset-y",
+            "stroke-align", "text-raster", "text-align", "white-space", "text-overflow", "text-offset-x", "text-offset-y",
             "text-decoration-color",
             "line-height", "caret-color", "caret-width", "selection-color",
             "background-image", "background-color", "background-tint", "opacity", "overlay", "mask",

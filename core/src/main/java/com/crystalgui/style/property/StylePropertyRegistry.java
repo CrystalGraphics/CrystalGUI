@@ -1,6 +1,7 @@
 package com.crystalgui.style.property;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.text.style.CgTextStyle;
 import java.util.Objects;
 
 import com.crystalgui.style.property.general.bools.BoolValue;
@@ -500,6 +501,19 @@ public class StylePropertyRegistry {
     /** Which side of the outline a stroke's width is spent on. Inherited. @see StrokeAlign */
     public static final StyleProperty<StrokeAlign> STROKE_ALIGN =
             create("stroke-align", StrokeAlign.class, StrokeAlign.OUTSET).setInheritable(true);
+    /**
+     * Whether glyphs are drawn from a bitmap rastered at their size or from a distance field; {@code auto} picks by
+     * size. Inherited.
+     *
+     * <pre>{@code
+     * .emoji-cell { font-size: 50px; text-raster: bitmap; }   // many glyphs, one size
+     * .score:hover { transform: scale(2); text-raster: msdf; }  // text that grows
+     * }</pre>
+     *
+     * <p>{@code bitmap} is a request: a stroke, a skew or a rotation still draws from the field.</p>
+     */
+    public static final StyleProperty<CgTextStyle.Raster> TEXT_RASTER =
+            create("text-raster", CgTextStyle.Raster.class, CgTextStyle.Raster.AUTO).setInheritable(true);
     /** CSS {@code text-overflow} (CSS UI 4). <b>Not</b> inherited, per spec -- truncation belongs to the
      * box that clips, not to the text flowing through it. @see TextOverflow */
     public static final StyleProperty<TextOverflow> TEXT_OVERFLOW =

@@ -1,6 +1,7 @@
 package com.crystalgui.style;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
@@ -312,6 +313,15 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup strokeAlign(StrokeAlign align) {
         set(StylePropertyRegistry.STROKE_ALIGN, align);
+        return this;
+    }
+
+    public CgTextStyle.Raster textRaster() {
+        return getValueSave(StylePropertyRegistry.TEXT_RASTER);
+    }
+
+    public GeneralGroup textRaster(CgTextStyle.Raster raster) {
+        set(StylePropertyRegistry.TEXT_RASTER, raster);
         return this;
     }
 
