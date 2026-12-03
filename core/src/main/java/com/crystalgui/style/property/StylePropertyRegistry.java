@@ -223,6 +223,18 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<ShadowList> TEXT_SHADOW =
             create(new ShadowListProperty("text-shadow", ShadowGrammar.TEXT_LEVEL_4)).setInheritable(true);
+    /**
+     * Ours: the shadows of the picture an element shows (its {@code overlay}), cast from the picture's silhouette, in
+     * {@code text-shadow}'s grammar. Not inherited, as an icon's glow isn't its children's.
+     * <pre>
+     *   picture-shadow: 0 0 6px 2px #30C0FF plus-lighter;   a glow round the icon
+     *   picture-shadow: 3px 4px 4px #00000090;              a drop shadow in its shape
+     *   picture-shadow: inset 2px 2px 2px #0008;            an inner shadow, over the picture
+     * </pre>
+     * {@code filter: drop-shadow()} is the web's, over everything the element draws, as a layer.
+     */
+    public static final StyleProperty<ShadowList> PICTURE_SHADOW =
+            create(new ShadowListProperty("picture-shadow", ShadowGrammar.TEXT_LEVEL_4));
     // `normal | <number>`, matching CSS — the font's own line box, or a unitless multiple of
     // font-size. Inheritable alongside the other text properties, so a theme sets it once on a root.
     //

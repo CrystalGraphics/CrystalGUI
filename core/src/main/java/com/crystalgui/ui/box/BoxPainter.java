@@ -10,6 +10,10 @@ import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.api.vector.CgCornerRadii;
+import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.api.canvas.CgPictureField;
+import com.crystalgui.style.property.visual.shadow.ShadowList;
+import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.InkOverflow;
@@ -954,8 +958,14 @@ public final class BoxPainter {
         // A mark takes the box's `color`; a picture keeps its own palette, multiplied by `overlay-tint`
         int color = overlay.followsColor() ? style.get(StylePropertyRegistry.COLOR) : WHITE;
         long loading = ctx.canvas().incompleteDraws();
+        // A picture's strokes and picture-shadow, from its silhouette: those under it, the picture, those over it
+        CgEffect effect = pictureEffect(box, style, color);
+        CgPictureField field = effect == null ? null : images.pictureField(overlay);
+        if (effect != null && field == null && images.pictureFieldBuilding(overlay)) ctx.canvas().loading();
+        if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, false);
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
                 .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).draw();
+        if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
         paintAgainIfLoading(box, ctx, loading);
     }
 
@@ -1008,6 +1018,21 @@ public final class BoxPainter {
     /** @see #paintOutline -- the clip it rings, apart from {@link #clipPathRect}, which a child overwrites. */
     private final float[] outlineClip = new float[6];
 
+    /** {@code box}'s overlay picture's effect, or null when it draws the picture alone. */
+    @Nullable
+    private static CgEffect pictureEffect(Box box, ComputedStyle style, int color) {
+        if (!hasPictureEffects(style)) return null;
+        if (box.pictureStyle == null) box.pictureStyle = CssTextStyle.forPictures();
+        CgEffect effect = box.pictureStyle.pictureEffectFor(box.node().getStyle().getGeneralGroup(), style, color);
+        return CssTextStyle.isPlain(effect) ? null : effect;
+    }
+
+    /** Whether any stroke or picture shadow is set: most boxes have neither, and skip building an effect. */
+    private static boolean hasPictureEffects(ComputedStyle style) {
+        ShadowList shadows = style.get(StylePropertyRegistry.PICTURE_SHADOW);
+        return shadows != null && shadows.size() > 0 || CssTextStyle.strokes(style);
+    }
+
     private static float resolve(@Nullable LengthPercent lp, float against) {
         return lp == null ? 0f : lp.resolve(against);
     }
@@ -1036,6 +1061,20 @@ public final class BoxPainter {
             right = Math.max(right, width + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + grow);
             top = Math.min(top, -(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height) + grow));
             bottom = Math.max(bottom, height + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height) + grow);
+        }
+
+        // The overlay picture's strokes and shadows reach past the box by the effect's reach
+        CgUiImage overlay = style.get(StylePropertyRegistry.OVERLAY);
+        if (overlay != CgUiImage.NONE) {
+            CgEffect effect = pictureEffect(box, style,
+                    overlay.followsColor() ? style.get(StylePropertyRegistry.COLOR) : WHITE);
+            if (effect != null) {
+                float reach = effect.reach();
+                left = Math.min(left, -reach);
+                top = Math.min(top, -reach);
+                right = Math.max(right, width + reach);
+                bottom = Math.max(bottom, height + reach);
+            }
         }
 
         InkOverflow declared = box.node().inkOverflow();

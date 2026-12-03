@@ -9518,6 +9518,8 @@ com/crystalgui/render/image/CgUiImagePainter
   method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
+  method public pictureField (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgraphics/api/canvas/CgPictureField;
+  method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
   method public,static forgetResources ()V
@@ -9578,9 +9580,13 @@ com/crystalgui/render/text/CssTextStyle
   method public <init> ()V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;[I)V
+  method public pictureEffectFor (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgraphics/api/paint/effect/CgEffect;
   method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
+  method public,static forPictures ()Lcom/crystalgui/render/text/CssTextStyle;
   method public,static inkOverflow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;F)Lcom/crystalgui/render/InkOverflow;
+  method public,static isPlain (Lcom/crystalgraphics/api/paint/effect/CgEffect;)Z
   method public,static outwardPx (Lcom/crystalgui/style/GeneralGroup;)F
+  method public,static strokes (Lcom/crystalgui/style/ComputedStyle;)Z
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
@@ -9967,6 +9973,8 @@ com/crystalgui/style/GeneralGroup
   method public overlayTint (I)Lcom/crystalgui/style/GeneralGroup;
   method public paintOrder ()Lcom/crystalgui/style/property/visual/text/PaintOrder;
   method public paintOrder (Lcom/crystalgui/style/property/visual/text/PaintOrder;)Lcom/crystalgui/style/GeneralGroup;
+  method public pictureShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
+  method public pictureShadow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/GeneralGroup;
   method public resize ()Lcom/crystalgui/style/property/visual/Resize;
   method public resize (Lcom/crystalgui/style/property/visual/Resize;)Lcom/crystalgui/style/GeneralGroup;
   method public scrollBehavior ()Lcom/crystalgui/style/property/visual/ScrollBehavior;
@@ -10735,6 +10743,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final OVERLAY_TINT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OVERSCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;

@@ -78,7 +78,7 @@ entry is visible rather than merely absent: `backdrop-filter`, `background-color
 `font-family`, `font-size`, `font-style`, `font-weight`, `isolation`, `line-height`, `mask`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `object-fit`, `opacity`, `outline`, `outline-color`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `resize`, `scroll-behavior`, `scroll-duration`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `scroll-behavior`, `scroll-duration`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-stroke-color`, `text-stroke-width`, `tooltip-delay`,

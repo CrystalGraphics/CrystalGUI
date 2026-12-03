@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
@@ -11,6 +12,8 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
+import com.crystalgraphics.api.canvas.CgPictureField;
+import com.crystalgraphics.api.canvas.CgPictureFields;
 import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.paint.brush.CgBrush;
@@ -341,6 +344,8 @@ public final class CgUiImagePainter {
         final float width, height;
         final CgBrush brush;
         final boolean sliced;
+        /** The region in the file's own pixels: what its silhouette's field is cut from. */
+        final int fileX, fileY, fileW, fileH;
 
         Picture(CgUiImage.Picture p, CgTexture2D texture) {
             this.texture = texture;
@@ -364,9 +369,12 @@ public final class CgUiImagePainter {
                     s == null ? 0 : Math.round(s.top() * ky), s == null ? 0 : Math.round(s.right() * kx),
                     s == null ? 0 : Math.round(s.bottom() * ky), !p.hollow(), p.sliceScale() / kx);
             CgTiling tiling = tiling(p.repeatX(), p.repeatY());
+            this.fileX = Math.round(rx * kx);
+            this.fileY = Math.round(ry * ky);
+            this.fileW = Math.max(1, Math.round(rw * kx));
+            this.fileH = Math.max(1, Math.round(rh * ky));
             this.brush = CgBrush.texture(texture)
-                    .region(Math.round(rx * kx), Math.round(ry * ky), Math.max(1, Math.round(rw * kx)),
-                            Math.max(1, Math.round(rh * ky)))
+                    .region(fileX, fileY, fileW, fileH)
                     .nineSlice(slice).tiling(tiling).edges(tiling).sampler(texture.sampler());
         }
     }
@@ -582,6 +590,69 @@ public final class CgUiImagePainter {
     }
 
     // ── Sizing ────────────────────────────────────────────────────────────────
+
+    /**
+     * The field of the picture {@code image} draws, its silhouette for {@code CgCanvas.pictureEffects} (strokes,
+     * {@code picture-shadow}): a file picture's region, a sheet entry. Null while it builds, and for a picture with no
+     * single silhouette, logged once: a nine-slice or a tiled one, which stretch or repeat their alpha, a missing file,
+     * or a kind whose field is not built here (an icon, a stack).
+     *
+     * <pre>{@code
+     * CgPictureField field = images.pictureField(overlay);
+     * if (field != null) canvas.pictureEffects(field, x, y, w, h, effect, tint, false);
+     * }</pre>
+     */
+    @Nullable
+    public CgPictureField pictureField(CgUiImage image) {
+        FieldSource src = fieldSource(image);
+        return src == null ? null : CgPictureFields.of(src.path, src.x, src.y, src.w, src.h);
+    }
+
+    /** Whether {@link #pictureField}'s null for {@code image} means "still building": its element paints again. */
+    public boolean pictureFieldBuilding(CgUiImage image) {
+        FieldSource src = fieldSource(image);
+        return src != null && CgPictureFields.building(CgPictureFields.key(src.path, src.x, src.y, src.w, src.h));
+    }
+
+    /** A picture's silhouette's file and region, in its own pixels. */
+    private record FieldSource(String path, int x, int y, int w, int h) {
+    }
+
+    @Nullable
+    private FieldSource fieldSource(CgUiImage image) {
+        switch (image) {
+            case CgUiImage.Picture p -> {
+                Picture r = resolve(p);
+                if (r.texture.isMissing()) return null;
+                if (r.sliced || p.repeatX() != CgUiImage.Repeat.STRETCH || p.repeatY() != CgUiImage.Repeat.STRETCH) {
+                    noSilhouette(image, "a sliced or tiled picture stretches or repeats its alpha");
+                    return null;
+                }
+                return new FieldSource(p.path(), r.fileX, r.fileY, r.fileW, r.fileH);
+            }
+            case CgUiImage.Sheet s -> {
+                CgBrush b = sheet(s);
+                if (b == null || b.texturePath() == null) return null;
+                CgNineSlice n = b.nineSlice();
+                if (n.left() > 0 || n.top() > 0 || n.right() > 0 || n.bottom() > 0 || b.tiling() != CgTiling.STRETCH) {
+                    noSilhouette(image, "a sliced or tiled sheet entry stretches or repeats its alpha");
+                    return null;
+                }
+                return new FieldSource(b.texturePath(), b.regionX(), b.regionY(), b.regionWidth(), b.regionHeight());
+            }
+            default -> {
+                return null;   // an icon, a mark, a stack: no field of its own here
+            }
+        }
+    }
+
+    private static final Set<String> NO_SILHOUETTE = ConcurrentHashMap.newKeySet();
+
+    private static void noSilhouette(CgUiImage image, String why) {
+        if (NO_SILHOUETTE.size() < 64 && NO_SILHOUETTE.add(image.css())) {
+            CrystalGuiCore.LOGGER.warn("[cgui] {} draws no stroke or picture-shadow: {}", image.css(), why);
+        }
+    }
 
     /** The image's natural width in logical pixels, or -1 when it has none (a colour, a gradient, a stack). */
     public float intrinsicWidth(CgUiImage image) {

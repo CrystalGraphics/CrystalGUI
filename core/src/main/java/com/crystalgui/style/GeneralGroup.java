@@ -558,6 +558,16 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
+    /** The shadows of the picture this element shows: {@code picture-shadow}. */
+    public ShadowList pictureShadow() {
+        return getValueSave(StylePropertyRegistry.PICTURE_SHADOW);
+    }
+
+    public GeneralGroup pictureShadow(ShadowList shadows) {
+        set(StylePropertyRegistry.PICTURE_SHADOW, shadows);
+        return this;
+    }
+
     /** CSS `text-align` -- inherited. @see TextAlign */
     public TextAlign textAlign() {
         return getValueSave(StylePropertyRegistry.TEXT_ALIGN);

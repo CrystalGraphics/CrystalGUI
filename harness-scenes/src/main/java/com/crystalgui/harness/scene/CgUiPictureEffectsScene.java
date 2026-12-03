@@ -28,7 +28,8 @@ import com.crystalgui.widget.text.UIText;
  * anti-aliased star with a transparent background, plain, outlined, glowing, cast as a drop shadow, with an inner
  * shadow, and all of those at once. Under them, effect materials that draw their own edge from the shape's distance
  * (a stencil step, {@code demo/shape_fire.shader}): flames off a glow, a fill burning in, a stroke flickering, each on a
- * word and on the star.
+ * word and on the star. And under those, the same from CSS on an element's {@code overlay}: {@code stroke-*} and
+ * {@code picture-shadow}, a stroke inherited from a parent.
  *
  * <p>Captures {@code pictures} once the star's field is built.</p>
  */
@@ -88,6 +89,10 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             .page { gap: 8px; }
             .row { flex-direction: row; gap: 20px; padding: 24px; }
             .word { width: 200px; height: 128px; }
+            .css { width: 128px; height: 128px; overlay: image("cgui_harness:textures/star.png"); }
+            .css-stroke { stroke-color: #2A1060; stroke-width: 4px; }
+            .css-glow { picture-shadow: 0 0 5px 2px #30C0FF plus-lighter, inset 3px 3px 2px #401000C0; }
+            .inherits { stroke-color: #FFD040; stroke-width: 3px; }
             .cell { gap: 8px; }
             .cell text { color: #E0E0E0; }
             .star { width: 128px; height: 128px; }
@@ -161,6 +166,19 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             materials.append(cell);
         }
         page.append(materials);
+        UIElement css = new UIElement().addClass("row");
+        String[][] fromCss = {{"CSS: stroke-*", "css-stroke"}, {"CSS: picture-shadow", "css-glow"},
+                {"CSS: a parent's stroke", null}};
+        for (String[] c : fromCss) {
+            UIElement cell = new UIElement().addClass("cell");
+            cell.append(new UIText(c[0]));
+            UIElement star = new UIElement().addClass("css");
+            if (c[1] != null) star.addClass(c[1]);
+            else cell.addClass("inherits");
+            cell.append(star);
+            css.append(cell);
+        }
+        page.append(css);
         return page;
     }
 
