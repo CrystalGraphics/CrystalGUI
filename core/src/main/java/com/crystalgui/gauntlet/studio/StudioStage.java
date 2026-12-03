@@ -35,7 +35,8 @@ final class StudioStage {
     // Routes, not content(): a page shown with content() doesn't get its kind's sheet
     static final ApplicationKind KIND = ApplicationKind.define(ID)
             .title("Studio")
-            .window(w -> w.size(480f, 360f))
+            // Larger than any shot's window: every shot sizes it, and a first layout in less room warns that it overflows
+            .window(w -> w.size(960f, 720f))
             .sheet(SHEET)
             .routes(r -> r.page("main", app -> new Page()))
             .start("main")
