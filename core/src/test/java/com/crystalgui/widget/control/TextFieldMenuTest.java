@@ -63,8 +63,15 @@ public class TextFieldMenuTest extends UiDocumentTestBase {
         frame();
         document.focus().requestFocus(field);
         frame();
+        boolean ringed = field.isFocusVisible();
         rightClick(field);
         assertNotNull("the menu is open after the release", openMenu());
+        assertNotSame("the menu holds the real focus", field, document.focus().focused());
+        assertTrue("the field still looks focused under its menu", field.isFocused());
+        assertEquals("and keeps its ring as it was", ringed, field.isFocusVisible());
+        escape();
+        assertSame("focused for real once the menu closes", field, document.focus().focused());
+        assertTrue(field.isFocused());
     }
 
     @Test
