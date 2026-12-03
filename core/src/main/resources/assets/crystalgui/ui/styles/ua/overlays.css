@@ -630,6 +630,11 @@ popover.__emoji-shortcodes__ scrollerview {
 popover.__emoji-shortcodes__ .__suggestion-rows__ {
     gap: 2px;   /* each row's highlight its own */
 }
+.__emoji-shortcodes__ .__emoji-shortcodes-heading__ {
+    font-size: 18px;
+    color: var(--fg-secondary, #9DA0A8);
+    padding: 6px 12px 12px 12px;
+}
 .__emoji-shortcodes__ .__emoji-shortcode__ {
     flex-direction: row;
     align-items: center;
