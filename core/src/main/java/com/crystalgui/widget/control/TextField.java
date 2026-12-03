@@ -242,7 +242,7 @@ public class TextField extends UIElement implements Measurable {
     private int maxLength = -1;
     /** Discord's {@code :sob:} shortcodes; null where {@link #setEmojiShortcodes} turned them off. */
     @Nullable
-    private ShortcodeTyping shortcodes = new ShortcodeTyping(shortcodeHost());
+    private EmojiShortcodeTyping shortcodes = new EmojiShortcodeTyping(shortcodeHost());
 
     // Derived from mode + range by applyModeConstraints(). Never written by a setter.
     private Predicate<Character> modeCharFilter = c -> true;
@@ -978,7 +978,7 @@ public class TextField extends UIElement implements Measurable {
      */
     public TextField setEmojiShortcodes(boolean on) {
         if (!on && shortcodes != null) shortcodes.hide();
-        shortcodes = on ? (shortcodes != null ? shortcodes : new ShortcodeTyping(shortcodeHost())) : null;
+        shortcodes = on ? (shortcodes != null ? shortcodes : new EmojiShortcodeTyping(shortcodeHost())) : null;
         return this;
     }
 
@@ -987,8 +987,8 @@ public class TextField extends UIElement implements Measurable {
     }
 
     /** This field to its shortcodes: its text and caret, a selection stopping them, the list under the field. */
-    private ShortcodeTyping.Host shortcodeHost() {
-        return new ShortcodeTyping.Host() {
+    private EmojiShortcodeTyping.Host shortcodeHost() {
+        return new EmojiShortcodeTyping.Host() {
             @Override public UIElement element() { return TextField.this; }
             @Override public CharSequence text() { return text; }
             @Override public int caret() { return caret; }

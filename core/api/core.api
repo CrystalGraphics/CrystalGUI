@@ -17352,19 +17352,19 @@ com/crystalgui/widget/control/CheckboxGroup
   method public getMembers ()Ljava/util/List;
   method public register (Lcom/crystalgui/widget/control/Checkbox;)V
   method public unregister (Lcom/crystalgui/widget/control/Checkbox;)V
-com/crystalgui/widget/control/ShortcodeTyping
+com/crystalgui/widget/control/EmojiShortcodeTyping
   access public,final
   extends java/lang/Object
   field public,static,final HEADING_CLASS Ljava/lang/String;
   field public,static,final LIST_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
-  method public <init> (Lcom/crystalgui/widget/control/ShortcodeTyping$Host;)V
+  method public <init> (Lcom/crystalgui/widget/control/EmojiShortcodeTyping$Host;)V
   method public claims (I)Z
   method public handle (I)Z
   method public hide ()V
   method public refresh ()V
   method public typed (C)V
-com/crystalgui/widget/control/ShortcodeTyping$Host
+com/crystalgui/widget/control/EmojiShortcodeTyping$Host
   access public,abstract,interface
   extends java/lang/Object
   method public pointFor (I)[F

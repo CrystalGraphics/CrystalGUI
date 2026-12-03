@@ -17,7 +17,7 @@ import java.util.List;
  * <p>A text widget owns one over itself, as a {@link Host}, and forwards its keys and its typing:</p>
  *
  * <pre>{@code
- * ShortcodeTyping shortcodes = new ShortcodeTyping(host);
+ * EmojiShortcodeTyping shortcodes = new EmojiShortcodeTyping(host);
  * // the key listener, before the widget's own keys:   if (shortcodes.handle(key)) { stop the event }
  * // claimsKey:                                       shortcodes.claims(key) || ...
  * // after a typed character lands:                    shortcodes.typed(character);
@@ -33,7 +33,7 @@ import java.util.List;
  *   <li>Only typing converts: a pasted {@code :sob:} stays as written.</li>
  * </ul>
  */
-public final class ShortcodeTyping {
+public final class EmojiShortcodeTyping {
 
     /** What a widget tells its shortcodes about itself. */
     public interface Host {
@@ -76,7 +76,7 @@ public final class ShortcodeTyping {
     @Nullable
     private UIText heading;
 
-    public ShortcodeTyping(Host host) {
+    public EmojiShortcodeTyping(Host host) {
         this.host = host;
     }
 
