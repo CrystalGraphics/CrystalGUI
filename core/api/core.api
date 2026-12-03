@@ -9263,11 +9263,15 @@ com/crystalgui/render/image/CgUiImage$Gradient
   access public,final
   extends java/lang/Object
   implements com/crystalgui/render/image/CgUiImage
+  method public angle ()F
   method public angleFor (FF)F
+  method public colours ()[I
   method public css ()Ljava/lang/String;
   method public equals (Ljava/lang/Object;)Z
   method public hashCode ()I
+  method public linearAtAnAngle ()Z
   method public paint (FF)Lcom/crystalgraphics/api/paint/gradient/CgGradient;
+  method public positions ()[F
   method public stops ()Ljava/util/List;
   method public toString ()Ljava/lang/String;
   method public,static conic (Lcom/crystalgui/render/image/CgUiImage$Gradient$Conic;Ljava/util/List;)Lcom/crystalgui/render/image/CgUiImage$Gradient;
@@ -9392,6 +9396,16 @@ com/crystalgui/render/image/CgUiImage$Mark
   method public followsColor ()Z
   method public mark ()Lcom/crystalgui/render/image/CgUiMark;
   method public onePrimitive ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/render/image/CgUiImage$Material
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/render/image/CgUiImage
+  method public <init> (Ljava/lang/String;)V
+  method public css ()Ljava/lang/String;
+  method public id ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -9558,13 +9572,13 @@ com/crystalgui/render/text/CssTextStyle
   method public <init> ()V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;[I)V
+  method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
   method public,static inkOverflow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;F)Lcom/crystalgui/render/InkOverflow;
   method public,static outwardPx (Lcom/crystalgui/style/GeneralGroup;)F
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
   method public,static assetPath (Ljava/lang/String;)Ljava/lang/String;
-  method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
   method public,static generation ()I
   method public,static installedFamilies ()Ljava/util/List;
   method public,static isResourcePath (Ljava/lang/String;)Z
@@ -9884,6 +9898,16 @@ com/crystalgui/style/GeneralGroup
   method public color (I)Lcom/crystalgui/style/GeneralGroup;
   method public cursor ()Lcom/crystalgui/core/cursor/Cursor;
   method public cursor (Lcom/crystalgui/core/cursor/Cursor;)Lcom/crystalgui/style/GeneralGroup;
+  method public fillBlendMode ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
+  method public fillBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlendList;)Lcom/crystalgui/style/GeneralGroup;
+  method public fillBreak ()Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  method public fillBreak (Lcom/crystalgui/style/property/visual/paint/PaintBreak;)Lcom/crystalgui/style/GeneralGroup;
+  method public fillColor ()Lcom/crystalgui/style/property/visual/color/StyleColor;
+  method public fillColor (Lcom/crystalgui/style/property/visual/color/StyleColor;)Lcom/crystalgui/style/GeneralGroup;
+  method public fillImage ()Lcom/crystalgui/render/image/CgUiImage;
+  method public fillImage (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
+  method public fillOpacity ()F
+  method public fillOpacity (F)Lcom/crystalgui/style/GeneralGroup;
   method public filter ()Lcom/crystalgui/style/property/visual/filter/FilterList;
   method public filter (Lcom/crystalgui/style/property/visual/filter/FilterList;)Lcom/crystalgui/style/GeneralGroup;
   method public fontFamily ()Ljava/util/List;
@@ -10526,6 +10550,18 @@ com/crystalgui/style/invalidation/UpReaches
   method public ofEmpty ()Lcom/crystalgui/style/invalidation/UpReach;
   method public ofState (Lcom/crystalgui/style/PseudoClasses;)Lcom/crystalgui/style/invalidation/UpReach;
   method public siblings ()I
+com/crystalgui/style/property/AliasShorthand
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/StyleProperty;)V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhand ()Lcom/crystalgui/style/property/StyleProperty;
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/EdgeShorthand
   access public,final,record
   extends java/lang/Record
@@ -10641,6 +10677,11 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILL_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILL_BREAK Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILL_COLOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILL_IMAGE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FILL_OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_FAMILY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_SIZE Lcom/crystalgui/style/property/StyleProperty;
@@ -10682,7 +10723,6 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final TEXT_ALIGN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_DECORATION_LINE Lcom/crystalgui/style/property/StyleProperty;
-  field public,static,final TEXT_FILL_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_X Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OFFSET_Y Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final TEXT_OVERFLOW Lcom/crystalgui/style/property/StyleProperty;
@@ -11403,6 +11443,56 @@ com/crystalgui/style/property/visual/image/ImageValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
+com/crystalgui/style/property/visual/paint/FillShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/paint/PaintBlend
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final PLUS_LIGHTER Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public css ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+com/crystalgui/style/property/visual/paint/PaintBlendList
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NORMAL Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
+  method public <init> (Ljava/util/List;)V
+  method public at (I)Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public blends ()Ljava/util/List;
+  method public css ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/paint/PaintBlendList$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/paint/PaintBreak
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final BOUNDING_BOX Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  field public,static,final CLONE Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  field public,static,final GLYPH Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+com/crystalgui/style/property/visual/paint/PaintImageProperty
+  access public,final
+  extends com/crystalgui/style/property/StyleProperty
+  method public <init> (Ljava/lang/String;)V
+  method public write (Lcom/crystalgui/render/image/CgUiImage;)Ljava/lang/String;
+  method public,static layers (Lcom/crystalgui/render/image/CgUiImage;)Ljava/util/List;
+com/crystalgui/style/property/visual/paint/PaintImageProperty$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/shadow/Shadow
   access public,final,record
   extends java/lang/Record

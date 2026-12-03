@@ -165,6 +165,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
+| `Material` | `material(<id>)` in `fill-image` | on text, a `Primitive Text` UI material loaded at its first draw (`CssTextStyle`); a box draws none and throws, naming it |
 
 - **Everything resolved is cached by value, shared by every painter**: a picture's texture and brush, a sheet's
   brush, an icon's document. A frame allocates nothing.

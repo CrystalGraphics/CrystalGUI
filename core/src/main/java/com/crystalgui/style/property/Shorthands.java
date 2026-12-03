@@ -7,6 +7,7 @@ import com.crystalgui.style.property.visual.OutlineShorthand;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.BorderRadiusShorthand;
 import com.crystalgui.style.property.visual.border.BorderShorthand;
+import com.crystalgui.style.property.visual.paint.FillShorthand;
 import com.crystalgui.style.property.visual.text.TextStrokeShorthand;
 import com.crystalgui.style.property.visual.transform.TransformOriginShorthand;
 import org.jetbrains.annotations.Nullable;
@@ -65,7 +66,9 @@ public final class Shorthands {
             new FlexShorthand(),
             new TransformOriginShorthand(),
             new PairShorthand("text-offset", TEXT_OFFSET_X, TEXT_OFFSET_Y, "0"),
-            new TextStrokeShorthand());
+            new TextStrokeShorthand(),
+            new AliasShorthand("text-fill-color", FILL_COLOR),
+            new FillShorthand());
 
     private static final Map<String, Shorthand> BY_NAME = new HashMap<>();
     static {

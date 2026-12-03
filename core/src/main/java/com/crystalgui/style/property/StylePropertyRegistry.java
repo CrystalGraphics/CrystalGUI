@@ -25,6 +25,9 @@ import com.crystalgui.style.property.visual.OverscrollBehavior;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.text.PaintOrder;
+import com.crystalgui.style.property.visual.paint.PaintBlendList;
+import com.crystalgui.style.property.visual.paint.PaintBreak;
+import com.crystalgui.style.property.visual.paint.PaintImageProperty;
 import com.crystalgui.style.property.visual.text.StrokeAlign;
 import com.crystalgui.style.property.visual.border.LengthPercentProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -435,11 +438,25 @@ public class StylePropertyRegistry {
     public static final StyleProperty<LengthPercent> STROKE_WIDTH =
             create(new LengthPercentProperty("stroke-width", LengthPercent.px(1f))).setInheritable(true);
     /**
-     * The glyphs' own fill, the web's {@code -webkit-text-fill-color}: inherited, initially
-     * {@code currentcolor}. {@code transparent} with a {@code text-stroke} is hollow text.
+     * CSS Fill and Stroke 3's {@code fill-color}: the glyphs' own colour, under any {@code fill-image}. Inherited,
+     * initially {@code currentcolor}; {@code transparent} draws no colour layer at all, so with a stroke it is hollow
+     * text. {@code text-fill-color}, the web's {@code -webkit-text-fill-color}, is a shorthand of it alone.
      */
-    public static final StyleProperty<StyleColor> TEXT_FILL_COLOR =
-             create(new StyleColorProperty("text-fill-color", StyleColor.CURRENT)).setInheritable(true);
+    public static final StyleProperty<StyleColor> FILL_COLOR =
+             create(new StyleColorProperty("fill-color", StyleColor.CURRENT)).setInheritable(true);
+    /** CSS Fill and Stroke 3's {@code fill-image}, layers over {@code fill-color}. Inherited. @see PaintImageProperty */
+    public static final StyleProperty<CgUiImage> FILL_IMAGE =
+            create(new PaintImageProperty("fill-image")).setInheritable(true);
+    /** CSS Fill and Stroke 3's {@code fill-break}: what a fill's gradient spans. Inherited. @see PaintBreak */
+    public static final StyleProperty<PaintBreak> FILL_BREAK =
+            create("fill-break", PaintBreak.class, PaintBreak.BOUNDING_BOX).setInheritable(true);
+    /** CSS Fill and Stroke 3's {@code fill-opacity}: every fill layer's own opacity, 0 to 1. Inherited. */
+    public static final StyleProperty<Float> FILL_OPACITY = create("fill-opacity", 1f).setRange(0f, 1f)
+            .setInheritable(true);
+    /** {@code fill-blend-mode}, ours: a blend for each {@code fill-image} layer. Inherited. @see PaintBlendList */
+    public static final StyleProperty<PaintBlendList> FILL_BLEND_MODE =
+            create("fill-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
+                    .setInheritable(true).setWriter(PaintBlendList::css);
     /**
      * CSS {@code paint-order}, the single-keyword forms. Inherited. @see PaintOrder
      *

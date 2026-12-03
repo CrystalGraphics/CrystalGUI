@@ -4,14 +4,20 @@ import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgraphics.text.style.CgTextLayer;
+import com.crystalgraphics.text.style.CgTextPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.InkOverflow;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.ComputedStyle;
 import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.paint.PaintBlend;
+import com.crystalgui.style.property.visual.paint.PaintBlendList;
+import com.crystalgui.style.property.visual.paint.PaintBreak;
+import com.crystalgui.style.property.visual.paint.PaintImageProperty;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.text.PaintOrder;
@@ -24,8 +30,9 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The cascade's {@code color}, {@code text-stroke}, {@code stroke-align}, {@code paint-order} and {@code text-shadow}
- * as one CrystalGraphics {@link CgTextStyle}, put on a text draw. A widget holds one and calls it between building a
+ * The cascade's {@code color}, the fills ({@code fill-color}, {@code fill-image}, {@code fill-break},
+ * {@code fill-opacity}, {@code fill-blend-mode}), {@code text-stroke}, {@code stroke-align}, {@code paint-order} and
+ * {@code text-shadow} as one CrystalGraphics {@link CgTextStyle}, put on a text draw. A widget holds one and calls it between building a
  * draw and submitting it:
  *
  * <pre>{@code
@@ -71,6 +78,10 @@ public final class CssTextStyle {
     private StrokeAlign builtAlign;
     private PaintOrder builtOrder;
     private ShadowList builtShadows;
+    private CgUiImage builtFillImage;
+    private PaintBreak builtFillBreak;
+    private float builtFillOpacity;
+    private PaintBlendList builtFillBlend;
     private final List<ShadowList> builtHighlightShadows = new ArrayList<>();
     private int[] builtHighlightColors = new int[0];
 
@@ -111,13 +122,23 @@ public final class CssTextStyle {
         // Both start as `currentcolor`: a width on its own outlines in the text's colour.
         int strokeColor = computed.get(StylePropertyRegistry.TEXT_STROKE_COLOR).resolve(color);
         if ((strokeColor >>> 24) == 0) strokePx = 0f;
-        color = computed.get(StylePropertyRegistry.TEXT_FILL_COLOR).resolve(color);
+        color = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
         ShadowList shadows = general.textShadow() == null ? ShadowList.NONE : general.textShadow();
+        CgUiImage fillImage = computed.get(StylePropertyRegistry.FILL_IMAGE);
+        PaintBreak fillBreak = computed.get(StylePropertyRegistry.FILL_BREAK);
+        float fillOpacity = computed.get(StylePropertyRegistry.FILL_OPACITY);
+        PaintBlendList fillBlend = computed.get(StylePropertyRegistry.FILL_BLEND_MODE);
 
         if (px != builtPx || color != builtColor || strokePx != builtStrokePx
                 || (strokePx > 0f && (strokeColor != builtStrokeColor || general.strokeAlign() != builtAlign
                 || general.paintOrder() != builtOrder))
-                || !shadows.equals(builtShadows) || !sameHighlights(highlights, color)) {
+                || !shadows.equals(builtShadows) || !sameHighlights(highlights, color)
+                || !Objects.equals(fillImage, builtFillImage) || fillBreak != builtFillBreak
+                || fillOpacity != builtFillOpacity || !fillBlend.equals(builtFillBlend)) {
+            builtFillImage = fillImage;
+            builtFillBreak = fillBreak;
+            builtFillOpacity = fillOpacity;
+            builtFillBlend = fillBlend;
             build(px, color, strokePx, strokeColor, general.strokeAlign(), general.paintOrder(), shadows, highlights);
         }
         return style;
@@ -152,10 +173,12 @@ public final class CssTextStyle {
         }
         addShadows(b, scopes, "shadow", shadows, color, false, stroked, -1);
 
-        CgTextLayer.Builder fill = CgTextLayer.fill("fill").paint(color);
+        List<CgTextLayer.Builder> fills = fills(color);
         if (!stroked) {
-            b.layer(fill);
-            scopes.add(-1);
+            for (CgTextLayer.Builder fill : fills) {
+                b.layer(fill);
+                scopes.add(-1);
+            }
         } else {
             CgTextLayer.Builder outline = CgTextLayer.outline("stroke").width(strokePx).paint(strokeColor)
                     // CSS's stroke: a path stroke's mitre
@@ -166,9 +189,18 @@ public final class CssTextStyle {
             // goes under an opaque fill too: it never covers its own letter, so over the fill it could only cover a
             // neighbour's. Under the fill it is the grown glyph, so a fill that can be seen through keeps the ring over.
             boolean under = order == PaintOrder.STROKE || (align == StrokeAlign.OUTSET && (color >>> 24) == 0xFF);
-            b.layer(under ? outline : fill).layer(under ? fill : outline);
-            scopes.add(-1);
-            scopes.add(-1);
+            if (under) {
+                b.layer(outline);
+                scopes.add(-1);
+            }
+            for (CgTextLayer.Builder fill : fills) {
+                b.layer(fill);
+                scopes.add(-1);
+            }
+            if (!under) {
+                b.layer(outline);
+                scopes.add(-1);
+            }
         }
 
         addShadows(b, scopes, "inset", shadows, color, true, stroked, -1);
@@ -177,9 +209,50 @@ public final class CssTextStyle {
                     stroked, h);
         }
 
+        if (scopes.isEmpty()) {
+            // A style with no layers draws CrystalGraphics' default white fill; CSS asked for nothing
+            b.layer(CgTextLayer.fill("fill").paint(0));
+            scopes.add(-1);
+        }
         style = b.build();
         layerScopes = new int[scopes.size()];
         for (int i = 0; i < layerScopes.length; i++) layerScopes[i] = scopes.get(i);
+    }
+
+    /**
+     * The fill layers, bottom to top: {@code fill-color} unless transparent, then each {@code fill-image} layer, the
+     * first on top, each at {@code fill-opacity} and blended as {@code fill-blend-mode} says.
+     */
+    private List<CgTextLayer.Builder> fills(int color) {
+        List<CgTextLayer.Builder> out = new ArrayList<>();
+        if ((color >>> 24) != 0) out.add(CgTextLayer.fill("fill").paint(color).opacity(builtFillOpacity));
+        List<CgUiImage> images = PaintImageProperty.layers(builtFillImage);
+        for (int i = images.size() - 1; i >= 0; i--) {
+            CgTextPaint paint = paint(images.get(i), builtFillBreak);
+            if (paint == null) continue;
+            out.add(CgTextLayer.fill("fill" + (i + 1)).paint(paint).opacity(builtFillOpacity)
+                    .blend(builtFillBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE
+                            : CgTextLayer.Blend.ALPHA));
+        }
+        return out;
+    }
+
+    /** A {@code <paint>} layer as text paints it; null for {@code none}. */
+    private static CgTextPaint paint(CgUiImage image, PaintBreak span) {
+        return switch (image) {
+            // CSS's 0deg points up and 90deg right; a text gradient's 0 runs left to right and 90 down
+            case CgUiImage.Gradient g -> CgTextPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
+            case CgUiImage.Material m -> CgTextPaint.material(m.id());
+            default -> null;
+        };
+    }
+
+    private static CgTextPaint.Space space(PaintBreak span) {
+        return switch (span) {
+            case BOUNDING_BOX -> CgTextPaint.Space.RUN;
+            case CLONE -> CgTextPaint.Space.LINE;
+            case GLYPH -> CgTextPaint.Space.GLYPH;
+        };
     }
 
     private static void addShadows(CgTextStyle.Builder b, List<Integer> scopes, String prefix, ShadowList shadows,

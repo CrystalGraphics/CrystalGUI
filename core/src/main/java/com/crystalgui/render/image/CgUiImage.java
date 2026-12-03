@@ -36,7 +36,7 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
  */
 public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiImage.Gradient, CgUiImage.Grid,
         CgUiImage.Picture, CgUiImage.Sheet, CgUiImage.Icon, CgUiImage.Mark, CgUiImage.Painted, CgUiImage.Paint,
-        CgUiImage.CrossFade, CgUiImage.Layers {
+        CgUiImage.CrossFade, CgUiImage.Layers, CgUiImage.Material {
 
     /** CSS's {@code none}. */
     None NONE = None.NONE;
@@ -142,6 +142,25 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     }
 
     /**
+     * {@code material(<id>)}: a UI material paints it, its id as an asset names it. On text ({@code fill-image}) a
+     * {@code Primitive Text} material, loaded at its first draw.
+     *
+     * <pre>{@code
+     * .inferno { fill-color: transparent; fill-image: material(mymod:materials/fire); }
+     * }</pre>
+     */
+    record Material(String id) implements CgUiImage {
+        public Material {
+            Objects.requireNonNull(id, "id");
+        }
+
+        @Override
+        public String css() {
+            return "material(" + id + ")";
+        }
+    }
+
+    /**
      * CSS's {@code linear-gradient}, {@code radial-gradient} or {@code conic-gradient}. A corner direction, a radial's
      * extents and a centre in pixels depend on the box, so the paint is resolved for each box size it is drawn at
      * ({@link #paint}).
@@ -232,6 +251,26 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         public List<Stop> stops() {
             return declared;
+        }
+
+        /** Whether it is a {@code linear-gradient} at an angle or toward a side: one direction whatever the box. */
+        public boolean linearAtAnAngle() {
+            return radial == null && conic == null && corner == null;
+        }
+
+        /** A linear gradient's angle in CSS degrees: 0 toward the top, 90 toward the right. NaN for any other. */
+        public float angle() {
+            return angle;
+        }
+
+        /** Each stop's position, 0 to 1, as CSS resolves them (unset ones spread evenly): a copy. */
+        public float[] positions() {
+            return positions.clone();
+        }
+
+        /** Each stop's colour, straight {@code 0xAARRGGBB}: a copy. */
+        public int[] colours() {
+            return colours.clone();
         }
 
         /** The gradient for a {@code width x height} box, remade only when the box changes what it is. */
