@@ -1,0 +1,141 @@
+# The pictures in docs/css/core/08-style-one-element-and-its-contents-with-scoped-styles.md, in the order the page
+# shows them.
+#   python tools/studio/studio.py take css/core/08-style-one-element-and-its-contents-with-scoped-styles
+#
+# The page starts from the starter board. Steps 1 to 4 build the tip in QuestPage, in the light tree, so quest.css's
+# @scope (.tip) reaches it: their pictures use the -steps-1-to-4 mod, which is the starter with step 1's Java under its
+# own names. The rest use the page's finished mod, whose Tip keeps its text in a shadow tree with tip.css.
+
+page = "docs/css/core/08-style-one-element-and-its-contents-with-scoped-styles.md"
+images = "images/css/core/08-style-one-element-and-its-contents-with-scoped-styles"
+examples = ["css/core/08-style-one-element-and-its-contents-with-scoped-styles", "css/core/08-style-one-element-and-its-contents-with-scoped-styles-steps-1-to-4"]
+scene = "default"
+
+[defaults]
+app = "wolfquest:quest"
+sheet = "wolfquest:quest"
+window = [280, 140, 800, 500]
+# The board needs an 800 by 500 window, which only fits on the screen with some room around it below scale 2
+scale = 1.5
+crop = "window"
+around = 24
+
+# No [lesson]: step 1 adds a second .title rule, and later steps edit inside @scope blocks, which a lesson's rules,
+# one for each selector, can't follow. step-N.css are built from the page's CSS blocks for each step instead.
+
+# ── At the top: the finished board with its blue tip ──────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "finished"
+css_file = "examples/css/core/08-style-one-element-and-its-contents-with-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+
+# ── The opening: .title { font-size: 16px } with no scope, then inside @scope (.tip), on step 1's Java ─────────────
+
+[[picture]]
+name = "no-scope"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n\n.title {\n    font-size: 16px;\n}\n"]]
+
+[[picture]]
+name = "with-scope"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n\n@scope (.tip) {\n    .title {\n        font-size: 16px;\n    }\n}\n"]]
+
+# ── What's in the scope: the tip and its two pieces of text, outlined ──────────────────────────────────────────────
+
+[[picture]]
+name = "scope-map"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-2.css"
+numbered = true
+outline = [
+    { element = ".tip", text = ".tip", note = "the element that starts the scope", badge = [1, 0.5] },
+    { element = ".tip .title", text = "title", note = "in the scope", badge = [0, 0] },
+    { element = ".tip text:last-child", text = "message", note = "in the scope", badge = [1, 0] },
+]
+
+# ── Steps 1 to 4, on step 1's Java ────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-1"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-1.css"
+
+[[picture]]
+name = "step-2"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-2.css"
+
+[[picture]]
+name = "step-3"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-3.css"
+crop = ".tip"
+around = 12
+# A bold 16px title barely differs from a normal one at the board's size
+zoom = 2
+panel = [{ label = "before", change = [["        font-weight: normal;\n", ""]] }, { label = "with font-weight: normal" }]
+
+[[picture]]
+name = "step-4"
+app = "wolfquestscope:quest"
+sheet = "wolfquestscope:quest"
+css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-4.css"
+
+# ── Step 6, on the finished mod: the tip keeps its colours ─────────────────────────────────────────────────────────
+
+[[picture]]
+name = "step-6"
+css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-6.css"
+
+# ── Style one scrollbar: two scrolling lists, the first with a gold thumb from its scoped stylesheet ───────────────
+
+[[picture]]
+name = "scrollbar"
+stage = { class = "lists", style = { "margin-left" = "16px", "margin-top" = "16px", "align-self" = "flex-start", "flex-direction" = "row", gap = "24px" }, children = [
+    { kind = "scrollerview", class = "studio-scoped", style = { width = "180px", height = "120px" }, children = [
+        { kind = "text", text = "Feed the wolves" }, { kind = "text", text = "Find the lost wolf" }, { kind = "text", text = "Build a den" },
+        { kind = "text", text = "Hunt for food" }, { kind = "text", text = "Find a mate" }, { kind = "text", text = "Howl at the moon" },
+    ] },
+    { kind = "scrollerview", style = { width = "180px", height = "120px" }, children = [
+        { kind = "text", text = "Feed the wolves" }, { kind = "text", text = "Find the lost wolf" }, { kind = "text", text = "Build a den" },
+        { kind = "text", text = "Hunt for food" }, { kind = "text", text = "Find a mate" }, { kind = "text", text = "Howl at the moon" },
+    ] },
+] }
+also = { "studio:scoped" = { css = "scroller::part(thumb) { background: gold; }" } }
+window = [280, 140, 480, 240]
+crop = ".lists"
+around = 12
+cursor = false
+
+# ── Try it yourself: part 2's light blue details and gold title, and part 3's italic tip, on one board ─────────────
+
+[[picture]]
+name = "try-it-answer"
+css_file = "examples/css/core/08-style-one-element-and-its-contents-with-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/quest.css"
+change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n\n@scope (.panel) {\n    text {\n        color: skyblue;\n    }\n}\n\n@scope (#quests) {\n    text {\n        color: tomato;\n    }\n}\n"]]
+also = { "wolfquest:tip" = { file = "examples/css/core/08-style-one-element-and-its-contents-with-scoped-styles/src/main/resources/assets/wolfquest/ui/styles/tip.css", change = [["    background: midnightblue;\n}\n", "    background: midnightblue;\n    font-style: italic;\n}\n"]] } }
+
+# The dropdown last: its small window would be the next stage's first size
+# ── Style a dropdown's options: two open dropdowns, the first with pet-options.css in its shadow root ────────────
+
+[[picture]]
+name = "dropdown"
+stage = { class = "studio-scoped", kind = "dropdown", style = { "margin-left" = "16px", "margin-top" = "16px", width = "200px" }, state = { options = [{ label = "Wolf" }, { label = "Cat" }, { label = "Parrot" }], selected = 0 } }
+window = [280, 140, 260, 200]
+crop = "window"
+around = 0
+do = [["click", "dropdown"], ["away"]]
+cursor = false
+panel = [
+    { label = "with pet-options.css", also = { "studio:scoped" = { file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/pet-options.css" } } },
+    { label = "without it", also = { "studio:scoped" = { css = "" } } },
+]

@@ -1,0 +1,16 @@
+menu {
+    background: #2b2118;
+}
+
+menuitem {
+    padding-left: 12px;
+    color: #f4e9d8;
+}
+
+menuitem:hover {
+    background: #4a3827;
+}
+
+menuitem:checked {
+    color: gold;    /* the option that players have chosen */
+}
