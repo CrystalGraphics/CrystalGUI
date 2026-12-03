@@ -1,6 +1,9 @@
 package com.crystalgui.gauntlet.studio;
 
 import com.crystalgui.application.ApplicationKind;
+import com.crystalgui.style.StyleEngine;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.template.UiTemplates;
 import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
@@ -16,12 +19,14 @@ import java.util.ArrayList;
  * StudioStage.KIND.open().show();
  * }</pre>
  *
- * <p>An element with the class {@value #SHADOW} keeps its children in its shadow tree, not its light tree: a document
- * can't say that itself.</p>
+ * <p>An element with the class {@value #SHADOW} keeps its children in its shadow tree, not its light tree, and one with
+ * {@value #SCOPED} has the sheet {@value #SCOPED_SHEET} in its shadow root, as Java gives a widget a scoped stylesheet:
+ * a document can say neither itself.</p>
  */
 final class StudioStage {
 
-    static final String ID = "crystalgui:studio-stage", SHEET = "studio:stage", SHADOW = "studio-shadow";
+    static final String ID = "crystalgui:studio-stage", SHEET = "studio:stage", SHADOW = "studio-shadow",
+            SCOPED = "studio-scoped", SCOPED_SHEET = "studio:scoped";
 
     private static volatile String document = "";
     /** The document the page on screen was made from. */
@@ -60,6 +65,14 @@ final class StudioStage {
 
         private static void shadow(UIElement element) {
             for (UIElement child : new ArrayList<>(element.children())) shadow(child);
+            if (element.hasClass(SCOPED)) {
+                element.whileConnected(() -> {
+                    StyleSheet sheet = StyleSheetRegistry.of(SCOPED_SHEET);
+                    StyleEngine styles = element.document().styles();
+                    styles.addStylesheet(sheet, element.shadowRoot());
+                    return () -> styles.removeStylesheet(sheet, element.shadowRoot());
+                });
+            }
             if (!element.hasClass(SHADOW)) return;
             ShadowRoot root = element.attachShadow();
             for (UIElement child : new ArrayList<>(element.children())) root.append(child);
