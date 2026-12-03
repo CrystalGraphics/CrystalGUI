@@ -180,6 +180,17 @@ def outlines(picture, places, labels):
     return labelled(out, pointed)
 
 
+def covers(centre, size, box):
+    """Whether a badge this size, centred there, overlaps the box."""
+    x, y = centre
+    return x + size // 2 >= box[0] and x - size // 2 <= box[2] and y + size // 2 >= box[1] and y - size // 2 <= box[3]
+
+
+def holds(outer, inner):
+    """Whether one box holds the other."""
+    return outer[0] <= inner[0] and outer[1] <= inner[1] and outer[2] >= inner[2] and outer[3] >= inner[3]
+
+
 def numbered(picture, places, labels, lists=1):
     """Each element outlined, with a numbered badge on it and a numbered list beside the picture: for a crowded one, where
     lines would cross. `badge` is where on the element it goes, across then down from 0 to 1, its top-right unless said.
@@ -203,13 +214,18 @@ def numbered(picture, places, labels, lists=1):
         draw.text((x, y), str(i + 1), fill="#111111", font=number, anchor="mm")
 
     marks = []
+    boxes = []
+    for label in labels:
+        at, more = places[label["element"]], label.get("outset", 0) * SCALE
+        boxes.append((round(at["x"] - more), round(at["y"] - more) + shift,
+                      round(at["x"] + at["width"] + more) - 1, round(at["y"] + at["height"] + more) - 1 + shift))
     for i, label in enumerate(labels):
         at, colour, more = places[label["element"]], OUTLINES[i % len(OUTLINES)], label.get("outset", 0) * SCALE
         left, top = round(at["x"] - more), round(at["y"] - more) + shift
         right, bottom = round(at["x"] + at["width"] + more) - 1, round(at["y"] + at["height"] + more) - 1 + shift
         draw.rectangle([left, top, right, bottom], outline=colour, width=SCALE)
         across, down = label.get("badge", [1, 0])
-        x, y = round(left + (right - left) * across), round(top + (bottom - top) * down)
+        x, y = inside = round(left + (right - left) * across), round(top + (bottom - top) * down)
         if right - left < 2 * size or bottom - top < 2 * size:
             # A badge would hide an element this small, such as a word: put it just outside, on the side it was going to
             reach = size // 2 + 2 * SCALE
@@ -219,6 +235,10 @@ def numbered(picture, places, labels, lists=1):
                 y = top - reach if down < 0.5 else bottom + reach
             x = min(max(x, size // 2), picture.width - size // 2)
             y = min(max(y, size // 2 + shift), picture.height + shift - size // 2)
+            # Outside, it mustn't cover another element on the map, unless that one holds this one, such as its row
+            own = (left, top, right, bottom)
+            if any(covers((x, y), size, box) and not holds(box, own) for j, box in enumerate(boxes) if j != i):
+                x, y = inside
         marks.append((x, y, i, colour))
     # After every outline, so none is drawn over a number
     for mark in marks:
