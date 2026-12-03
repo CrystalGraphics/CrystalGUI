@@ -2,8 +2,8 @@
 #   python tools/studio/studio.py take css/core/10-make-and-use-themes-with-global-variables
 #
 # The game runs the page's finished mod. A step's quest.css and themes are its own versions, built from the page's
-# changes: step-N.css, wolf-den-N.css and winter-den-6.css. The last of each equals the finished file.
-# [defaults] puts the finished themes back for every shot. No [lesson]: the steps change single lines through tables.
+# changes: wolf-den-N.css and winter-den-6.css. The last of each equals the finished file.
+# [defaults] puts the finished themes back for every shot.
 
 page = "docs/css/core/10-make-and-use-themes-with-global-variables.md"
 images = "images/css/core/10-make-and-use-themes-with-global-variables"
@@ -20,6 +20,13 @@ crop = "window"
 around = 24
 also = { "theme/wolfquest:wolf-den" = { file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/themes/wolf-den.css" }, "theme/wolfquest:winter-den" = { file = "examples/css/core/10-make-and-use-themes-with-global-variables/src/main/resources/assets/wolfquest/ui/themes/winter-den.css" } }
 
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Step 9's second .item-name block is light-dark()'s example, which the page doesn't keep
+not_sheet = { 9 = [3] }
+
 # ── At the top: the finished board in Wolf den, then with the switch on, in Winter den ─────────────────────────────
 
 [[picture]]
@@ -34,23 +41,25 @@ panel = [{ label = "Wolf den", do = [["away"]] }, { label = "Winter den", do = [
 
 [[picture]]
 name = "step-1"
+# The finished mod's switch row has no .top rule yet at this step, so the board is taller than its window while the
+# first panel opens. Readers don't have the switch yet, and the picture is only the title bar
 css_file = "examples/css/core/starter/src/main/resources/assets/wolfquest/ui/styles/quest.css"
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } }
 crop = "desktop .__title-bar__"
 around = 0
 cursor = false
-panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark" }, { label = "with Wolf den" }]
+panel = [{ label = "before Wolf den", theme = "crystalgui:crystal-dark", expects = "reaches past its window's content" }, { label = "with Wolf den" }]
 
 # ── Step 2: the switch beside the heading, then the switch up close, off and on ───────────────────────────────────
 
 [[picture]]
 name = "step-2"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+step = 2
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } }
 
 [[picture]]
 name = "step-2-switch"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+step = 2
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-1.css" } }
 crop = "switch"
 around = 10
@@ -62,7 +71,7 @@ panel = [{ label = "off", do = [["away"]] }, { label = "on", do = [["click", "sw
 
 [[picture]]
 name = "step-3"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+step = 2
 crop = ".top"
 around = 8
 cursor = false
@@ -73,7 +82,7 @@ panel = [
 
 [[picture]]
 name = "step-3-square"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-2.css"
+step = 2
 crop = ".options"
 around = 8
 cursor = false
@@ -86,19 +95,19 @@ panel = [
 
 [[picture]]
 name = "step-4"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-4.css"
+step = 4
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-4.css", change = [["    --accent: #ffd257;", "    --accent: tomato;"]] } }
 
 [[picture]]
 name = "step-5"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+step = 5
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-5.css", change = [["    --surface-panel: #140f0a;", "    --surface-panel: midnightblue;"]] } }
 
 # ── Step 6: the board in Winter den ───────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
 name = "step-6"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+step = 5
 theme = "wolfquest:winter-den"
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-5.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/winter-den-6.css" } }
 
@@ -106,7 +115,7 @@ also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-m
 
 [[picture]]
 name = "step-7"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+step = 5
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-5.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/winter-den-6.css" } }
 do = [["point", "switch"], ["wait", 2]]
 crop = "tooltip"
@@ -114,7 +123,7 @@ around = 0
 
 [[picture]]
 name = "step-8"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-5.css"
+step = 5
 also = { "theme/wolfquest:wolf-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/wolf-den-8.css" }, "theme/wolfquest:winter-den" = { file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/winter-den-6.css" } }
 crop = "tooltip"
 around = 0
@@ -127,7 +136,7 @@ panel = [
 
 [[picture]]
 name = "step-9"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-9.css"
+step = 9
 crop = ".panel .bottom"
 around = 6
 cursor = false
@@ -135,7 +144,7 @@ panel = [{ label = "Wolf den" }, { label = "Winter den", theme = "wolfquest:wint
 
 [[picture]]
 name = "light-dark"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-9.css"
+step = 9
 change = [["    color: var(--den-reward, #7be08a);", "    color: light-dark(seagreen, #7be08a);"]]
 crop = ".panel .bottom"
 around = 6
@@ -146,7 +155,7 @@ panel = [{ label = "Crystal Light", theme = "crystalgui:crystal-light" }, { labe
 
 [[picture]]
 name = "step-10"
-css_file = "tools/studio/pages/css/core/10-make-and-use-themes-with-global-variables/step-9.css"
+step = 9
 do = [["theme", ".panel", "wolfquest:winter-den"], ["away"]]
 
 [[picture]]

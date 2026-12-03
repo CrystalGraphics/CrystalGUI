@@ -20,8 +20,15 @@ scale = 1.5
 crop = "window"
 around = 24
 
-# No [lesson]: step 1 adds a second .title rule, and later steps edit inside @scope blocks, which a lesson's rules,
-# one for each selector, can't follow. step-N.css are built from the page's CSS blocks for each step instead.
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Step 1 adds a second .title rule, below the starter's
+append = { 1 = [".title"] }
+# Step 3's first block quotes the starter's .title, and step 5's is tip.css
+not_sheet = { 3 = [0], 5 = [0] }
+# Step 2 puts step 1's rules inside @scope (.tip); the test rules and the scopes that tip.css replaces are deleted
+remove = { 2 = [".tip", ".title#2", "text"], 4 = [".board text"], 5 = ["@scope (.tip)"], 6 = ["@scope (.board) to (.tip)"], 7 = [".board text"] }
 
 # ── At the top: the finished board with its blue tip ──────────────────────────────────────────────────────────────
 
@@ -51,7 +58,7 @@ change = [[".note {\n    color: #b8a88f;\n    font-size: 14px;\n}\n", ".note {\n
 name = "scope-map"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-2.css"
+step = 2
 numbered = true
 outline = [
     { element = ".tip", text = ".tip", note = "the element that starts the scope", badge = [1, 0.5] },
@@ -65,19 +72,19 @@ outline = [
 name = "step-1"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-1.css"
+step = 1
 
 [[picture]]
 name = "step-2"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-2.css"
+step = 2
 
 [[picture]]
 name = "step-3"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-3.css"
+step = 3
 crop = ".tip"
 around = 12
 # A bold 16px title barely differs from a normal one at the board's size
@@ -88,13 +95,15 @@ panel = [{ label = "before", change = [["        font-weight: normal;\n", ""]] }
 name = "step-4"
 app = "wolfquestscope:quest"
 sheet = "wolfquestscope:quest"
-css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-4.css"
+step = 4
+before_deleting = true
 
 # ── Step 6, on the finished mod: the tip keeps its colours ─────────────────────────────────────────────────────────
 
 [[picture]]
 name = "step-6"
-css_file = "tools/studio/pages/css/core/08-style-one-element-and-its-contents-with-scoped-styles/step-6.css"
+step = 6
+before_deleting = true
 
 # ── Style one scrollbar: two scrolling lists, the first with a gold thumb from its scoped stylesheet ───────────────
 

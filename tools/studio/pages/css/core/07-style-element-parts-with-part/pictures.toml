@@ -36,11 +36,13 @@ do = [["click", "checkbox"], ["click", "slider"], ["point", "#quests > .panel:la
 
 [[picture]]
 name = "step-2"
+# The finished mod's slider row has no rules yet at this step, so the board is taller than its window while the first
+# panel opens. Readers don't have the row yet, and the picture is only the checkbox
 step = 2
 crop = "checkbox"
 around = 10
 cursor = false
-panel = [{ label = "not ticked" }, { label = "ticked", do = [["click", "checkbox"], ["away"]] }]
+panel = [{ label = "not ticked", expects = "reaches past its window's content" }, { label = "ticked", do = [["click", "checkbox"], ["away"]] }]
 
 [[picture]]
 name = "step-3"

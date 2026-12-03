@@ -3,9 +3,6 @@
 #
 # Steps 1 to 8 use the -steps-1-to-8 mod, the starter under its own names: step 9 changes the Java, and before it an
 # accepted quest's bar is filled by Java's width. The rest use the page's finished mod.
-# No [lesson]: steps 2, 3 and 6 change single lines through tables. step-N.css are the starter with each step's
-# changes; step 8's equals the finished quest.css, which is the page's.
-
 page = "docs/css/core/09-reuse-colours-and-sizes-with-variables.md"
 images = "images/css/core/09-reuse-colours-and-sizes-with-variables"
 examples = ["css/core/09-reuse-colours-and-sizes-with-variables", "css/core/09-reuse-colours-and-sizes-with-variables-steps-1-to-8"]
@@ -19,6 +16,15 @@ window = [280, 140, 800, 480]
 scale = 1.5
 crop = "window"
 around = 24
+
+
+[lesson]
+starter = "examples/css/core/starter"
+sheet = "src/main/resources/assets/wolfquest/ui/styles/quest.css"
+# Step 1 puts :root near the top, above .board; step 3's gap line goes in three rules; step 9's test rule is deleted
+place = { ":root" = ".board" }
+in = { 3 = [".board", "#quests", ".bottom"] }
+remove = { 9 = [".board .bar .progress"] }
 
 # ── At the top: the finished board, Feed the wolves accepted, the mouse over Find the lost wolf ─────────────────────
 
@@ -47,20 +53,20 @@ outline = [
 
 [[picture]]
 name = "step-1"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-1.css"
+step = 1
 change = [["    --quest-text: #f4e9d8;", "    --quest-text: lightblue;"]]
 do = [["click", "window", 400, 460], ["key", "tab"], ["key", "tab"], ["key", "tab"]]
 cursor = false
 
 [[picture]]
 name = "step-2"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-2.css"
+step = 2
 change = [["    --quest-highlight: #ffd257;", "    --quest-highlight: tomato;"]]
 do = [["click", ".panel .accept"], ["away"], ["wait", 1]]
 
 [[picture]]
 name = "step-3"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-3.css"
+step = 3
 columns = 2
 crop = ".board"
 around = 0
@@ -69,17 +75,17 @@ panel = [{ label = "--quest-space: 12px" }, { label = "--quest-space: 4px", chan
 
 [[picture]]
 name = "step-4"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-4.css"
+step = 4
 do = [["point", "#quests > .panel:last-child .details"]]
 
 [[picture]]
 name = "step-5"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-5.css"
+step = 5
 do = [["click", ".panel .accept"], ["point", ".panel .details"], ["wait", 1]]
 
 [[picture]]
 name = "step-6"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-6.css"
+step = 6
 crop = "#quests > .panel:last-child"
 around = 12
 do = [["point", "#quests > .panel:last-child .details"]]
@@ -90,7 +96,7 @@ panel = [
 
 [[picture]]
 name = "color-mix"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-6.css"
+step = 6
 change = [["    --quest-title: var(--quest-highlight);", "    --quest-title: color-mix(in srgb, var(--quest-highlight) 70%, white);"]]
 crop = "#quests"
 around = 12
@@ -100,7 +106,7 @@ do = [["point", "#quests > .panel:last-child .details"]]
 name = "step-7"
 # The page quotes this warning: the variable has no value yet
 expects = "'.progress { width }' uses '--quest-done', which nothing sets"
-css_file = "tools/studio/pages/css/core/09-reuse-colours-and-sizes-with-variables/step-7.css"
+step = 7
 crop = ".status"
 around = 12
 
