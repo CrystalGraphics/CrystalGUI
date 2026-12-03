@@ -92,7 +92,10 @@ pictures once took 70 minutes, mostly in failed takes and retakes. Each mistake 
   covered every page.
 - **Never retake to make `check` quiet.** A change to how badges are drawn marked every picture out of date, and 26
   pages were retaken for nothing. A lock now depends only on the code that draws its kind of picture (`DRAWS` in
-  `studio.py`). If a change still marks pictures it can't alter, fix that rule instead.
+  `studio.py`). If a change still marks pictures it can't alter, fix that rule instead. If no rule can tell, such as
+  the labels' font file renamed with the same letters, measure that nothing visible changed, then run
+  `relock --why "<the measurement>"`. It only moves pictures whose file is the one they were made as. Never use it for
+  a change a reader could see.
 - **Before retaking, name the pictures your change can alter**, and take only those, with `--only`.
 - **Group what needs a game restart.** Change all of a page's Java first, then run `stop` once.
 - **Take a whole series in one run**, such as `take css/core`, rather than a page at a time. Each page's mods get
