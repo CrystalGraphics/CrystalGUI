@@ -85,6 +85,9 @@ import com.crystalgui.app.shadergraph.ShaderGraphDocument;
 import com.crystalgui.document.Document;
 import com.crystalgui.graph.NodeData;
 import com.crystalgui.harness.DesktopBaselineProbe;
+import com.crystalgui.harness.EmojiScrollProbe;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.composite.emoji.EmojiPicker;
 import com.crystalgui.harness.HoverSweepProbe;
 import com.crystalgui.harness.ShaderGraphCostProbe;
 import com.crystalgui.harness.TraceCostProbe;
@@ -374,6 +377,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         if (editor == null) return;
         if (GRAPH_COST) graphCost = graphCostProbe();
         if (HOVER_SWEEP) hoverSweep = hoverSweepProbe();
+        if (EMOJI_SCROLL) emojiScroll = emojiScrollProbe();
         // The Frame Profiler open for the whole run, live: what its own refresh costs a frame being profiled.
         if (GRAPH_COST && Boolean.getBoolean("crystalgui.harness.desktop.graphCost.viewer")) FrameProfiler.openOn(desktop);
         // The bank, an application from a server's files, on its fixture: no server behind it
@@ -600,13 +604,14 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     }
 
     private boolean probing() {
-        return traceCost != null || hoverSweep != null || closeWhenClean || graphCost != null || PROFILER_SHOT
+        return traceCost != null || hoverSweep != null || emojiScroll != null || closeWhenClean || graphCost != null || PROFILER_SHOT
                 || MINIMISE_SHOT || THEMED || bankCanvas != null;
     }
 
     private void afterFrame(HarnessContext ctx, FrameInfo frame, long workStart) {
         if (traceCost != null && traceCost.frame(System.nanoTime() - workStart)) traceCostDone = true;
         if (hoverSweep != null && hoverSweep.frame(System.nanoTime() - workStart)) hoverSweepDone = true;
+        if (emojiScroll != null && emojiScroll.frame()) emojiScrollDone = true;
         if (closeWhenClean) {
             Document graph = graphDocument();
             if (graph == null || !graph.isDirty()) {
@@ -1022,6 +1027,60 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
     @Nullable
     private HoverSweepProbe hoverSweep;
     private boolean hoverSweepDone;
+
+    /**
+     * -Dcrystalgui.harness.desktop.emojiScroll=true: the emoji picker wheeled to the bottom, cold and again warm, at
+     * {@code .emojiScroll.rate} notches a second (36). Prints {@code [emoji-scroll]} lines and exits.
+     * @see EmojiScrollProbe
+     */
+    private static final boolean EMOJI_SCROLL = Boolean.getBoolean("crystalgui.harness.desktop.emojiScroll");
+
+    @Nullable
+    private EmojiScrollProbe emojiScroll;
+    private boolean emojiScrollDone;
+
+    private EmojiScrollProbe emojiScrollProbe() {
+        WindowFrame window = desktop.addWindow(new WindowFrame("Emoji"));
+        window.moveTo(40, 40).resizeTo(500, 120);
+        TextField field = new TextField();
+        // WRAPPED: a popover from a widget directly in a shell window's content has nowhere to attach
+        UIElement holder = new UIElement();
+        holder.append(field);
+        window.content().append(holder);
+        double rate = Double.parseDouble(System.getProperty("crystalgui.harness.desktop.emojiScroll.rate", "36"));
+        return new EmojiScrollProbe(GRAPH_COST_WARMUP, rate, new EmojiScrollProbe.Target() {
+            @Override
+            public void open() {
+                field.emojiPicker().openPicker();
+            }
+
+            @Override
+            public void wheel(float notches) {
+                UIElement grid = grid();
+                if (grid != null) CgUiDesktopScene.this.wheel(grid, 0.5f, 0.5f, notches);
+            }
+
+            @Override
+            public float[] scroll() {
+                UIElement grid = grid();
+                Box box = grid == null ? null : grid.box();
+                return box == null ? null : new float[]{box.scrollTop(), box.maxScrollTop()};
+            }
+
+            @Override
+            public void rewind() {
+                UIElement grid = grid();
+                if (grid != null && grid.box() != null) {
+                    grid.box().setScroll(0f, 0f);
+                    grid.scrollTo(0f, 0f);
+                }
+            }
+
+            private UIElement grid() {
+                return document.querySelector("." + EmojiPicker.GRID_CLASS);
+            }
+        });
+    }
 
     private HoverSweepProbe hoverSweepProbe() {
         return new HoverSweepProbe(GRAPH_COST_WARMUP, new HoverSweepProbe.Target() {
@@ -2205,7 +2264,7 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     @Override
     public boolean isRunning() {
-        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !baselineDone && !themedDone;
+        return !profilerShotDone && !traceCostDone && !graphCostDone && !hoverSweepDone && !emojiScrollDone && !baselineDone && !themedDone;
     }
 
     @Override
