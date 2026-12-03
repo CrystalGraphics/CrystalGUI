@@ -62,7 +62,7 @@ Each look is on the `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a c
 
 /* terminal */
 .title {
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf";
+    font-family: "crystalgui:JetBrainsMono.ttf";
     color: #86efac;
     text-shadow: 0 0 6px #4ade80;
 }
@@ -261,9 +261,9 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 Chooses the font family that draws the text.
 
-*Wolves* in the three fonts that come with CrystalGUI:
+*Wolves* at `96px` in the three fonts that come with CrystalGUI, big enough to compare their letters:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-family.webp" alt="Three slate cards with the word Wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="402"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-family.webp" alt="Three slate cards with the word Wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="880"></p>
 
 **What a font family is.** In a word processor, the list of fonts has names such as *Arial*, and the **B** and *I*
 buttons make the letters bold or italic. *Arial* isn't one font. It's a set of fonts with the same design: one with
@@ -283,12 +283,13 @@ member draws the letters, like the **B** and *I* buttons: `font-weight: bold` as
   members, if the computer has them.
 - **A font file** usually holds only one member, the regular one. So CrystalGUI makes bold and italic letters from it
   itself, by thickening and slanting them.
-- **A variable font file** holds every weight in one file. The IBM Plex Sans that comes with CrystalGUI is one: it has
-  every weight from `100` to `700`, so its bold is real. It has no italic, so CrystalGUI slants it for italic.
+- **A variable font file** holds every weight in one file. IBM Plex Sans and JetBrains Mono, which come with
+  CrystalGUI, are both variable: IBM Plex Sans has every weight from `100` to `700`, and JetBrains Mono every weight
+  from `100` to `800`, so their bold is real. Neither has italic letters, so CrystalGUI slants them for italic.
 
 ```css
 .title {
-    font-family: "crystalgui:JetBrainsMono-Regular.ttf", monospace;
+    font-family: "crystalgui:JetBrainsMono.ttf", monospace;
 }
 ```
 
@@ -311,7 +312,7 @@ letters that one doesn't have. Each one is one of these:
 | Font | Write |
 |---|---|
 | IBM Plex Sans, the font every element starts with | `"crystalgui:IBMPlexSans.ttf"` |
-| JetBrains Mono, the code editor's font | `"crystalgui:JetBrainsMono-Regular.ttf"` |
+| JetBrains Mono, the code editor's font | `"crystalgui:JetBrainsMono.ttf"` |
 | Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"crystalgraphics:Minecraft.otf"` |
 
 [Use your own font](../styling/use-your-own-font.md) shows how to add a font file to your mod.
@@ -404,9 +405,9 @@ bold:
 
 - **IBM Plex Sans, the font every element starts with, holds every weight from `100` to `700`** in one file, called a
   *variable* font. So every number in that range draws its own weight. `800` and `900` draw as `700`, its thickest.
+- **JetBrains Mono, the code font, is variable too, from `100` to `800`.** `900` draws as `800`.
 - **A font with only one weight, or only a regular and a bold one, draws `600` and up bold**, and anything lower at its
-  usual thickness. If it has no bold letters, CrystalGUI makes them thicker itself. JetBrains Mono and Minecraft's font
-  have one weight each.
+  usual thickness. If it has no bold letters, CrystalGUI makes them thicker itself. Minecraft's font has one weight.
 - **At the moment, text boxes and the code editor don't use `font-weight`.**
 - **`bolder` and `lighter` don't work.** Write a number, `normal` or `bold`.
 

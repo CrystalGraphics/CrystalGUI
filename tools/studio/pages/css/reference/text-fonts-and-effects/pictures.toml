@@ -81,7 +81,7 @@ panel = [
     { look = "retro 3D", first = ".scene .card { background: #0f172a; }", css = "color: #f8fafc;\ntext-shadow: 1px 1px 0 crimson, 2px 2px 0 tomato, 3px 3px 0 orange, 4px 4px 0 gold;" },
     { look = "fire", first = ".scene .card { background: #0f172a; }", css = "color: #fef3c7;\ntext-shadow: 0 0 4px #fde047, 0 -4px 10px #f97316, 0 -8px 18px #dc2626;" },
     { look = "hollow", first = ".scene .card { background: #0f172a; }", css = "text-fill-color: transparent;\ntext-stroke: 2px #22d3ee;\ntext-shadow: 0 0 8px #22d3ee;" },
-    { look = "terminal", first = ".scene .card { background: #020617; }", css = "font-family: \"crystalgui:JetBrainsMono-Regular.ttf\";\ncolor: #86efac;\ntext-shadow: 0 0 6px #4ade80;" },
+    { look = "terminal", first = ".scene .card { background: #020617; }", css = "font-family: \"crystalgui:JetBrainsMono.ttf\";\ncolor: #86efac;\ntext-shadow: 0 0 6px #4ade80;" },
 ]
 
 # ── The text's colour and font ───────────────────────────────────────────────────────────────────────────────────────
@@ -92,7 +92,7 @@ columns = 2
 panel = [
     { css = "color: #f8fafc;" },
     { css = "color: gold;" },
-    { css = "font-family:\n  \"crystalgui:JetBrainsMono-Regular.ttf\";" },
+    { css = "font-family:\n  \"crystalgui:JetBrainsMono.ttf\";" },
     { css = "font-weight: bold;\nfont-style: italic;" },
 ]
 
@@ -106,9 +106,16 @@ panel = [
 
 [[picture]]
 name = "font-family"
+# The 96px word, so each font's letter shapes are easy to compare
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 440px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
+"""
+setup = "large"
+columns = 2
 panel = [
     { css = "font-family:\n  \"crystalgui:IBMPlexSans.ttf\";" },
-    { css = "font-family:\n  \"crystalgui:JetBrainsMono-Regular.ttf\";" },
+    { css = "font-family:\n  \"crystalgui:JetBrainsMono.ttf\";" },
     { css = "font-family:\n  \"crystalgraphics:Minecraft.otf\";" },
 ]
 

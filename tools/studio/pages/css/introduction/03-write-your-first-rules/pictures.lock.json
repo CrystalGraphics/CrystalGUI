@@ -1,18 +1,18 @@
 {
  "answer-red-strip": {
-  "inputs": "381b122ac4bed45a",
+  "inputs": "f18032a00c2df408",
   "file": "f6279018a1370b2f"
  },
  "gold-text": {
-  "inputs": "b9482a35bcfbd9c6",
+  "inputs": "a8da8af1421c1d54",
   "file": "d7654a4d6117b77d"
  },
  "golden-button": {
-  "inputs": "37cbf11df8e74be1",
+  "inputs": "6520a051adccdde8",
   "file": "c6138ccd9eaac400"
  },
  "panel-background": {
-  "inputs": "3e79052e1c6bfae9",
+  "inputs": "e0e3689a572d173b",
   "file": "9d273ee66c42cda3"
  }
 }
