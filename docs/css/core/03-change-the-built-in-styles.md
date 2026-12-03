@@ -108,7 +108,7 @@ back later:
 2. [Make an accepted quest's button look disabled](#make-an-accepted-quests-button-look-disabled)
 
 After the steps, you'll learn [how to turn a built-in style off](#turn-off-a-built-in-style), then see the built-in
-styles that [every element](#every-element) and [some classes](#classes-that-already-have-styles) have. At the end,
+styles that [every element](#every-element) and [some classes](#classes-that-already-have-styles) have. Last,
 [Optional stylesheets](#optional-stylesheets) and [Read the built-in rules](#read-the-built-in-rules) are there for when
 you need to look something up.
 
@@ -471,6 +471,92 @@ names**, so don't choose them either:
 - names that start with `app-inspector`, `completion-kind-`, `cue-selector` or `noderole-`
 - `decoration-library`, and `decoration-error` on a `Tab`
 - `scene-tool` on a button, and `pinned` on a `SceneMarker`. `SceneToolButton` already has the class `scene-tool`
+
+---
+
+## Optional stylesheets
+
+You don't have to read this section now. CrystalGUI also comes with two stylesheets that aren't built-in styles. **Your
+app only uses them if you add them:**
+
+| Stylesheet | What it does |
+|---|---|
+| [crystalgui:ore](#ore) | uses pictures and Minecraft's font to change how buttons, text fields, tabs and other controls look |
+| `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
+
+To add one, put its name in your app's `.sheet(...)`, **before your own stylesheet**. For example, this line in
+`WolfQuest.java` would add Ore to your quest board. The other core pages don't use Ore, so if you try it, change the
+line back afterwards. Restart the game each time you change it:
+
+```java
+            .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
+```
+
+**An optional stylesheet's rules are on your list, not CrystalGUI's, so your own rules don't always win.** CrystalGUI
+treats its rules in the same way as yours: the more specific selector wins. If both selectors are equally specific, the
+rule in the last stylesheet wins. That's why yours goes last.
+
+`.sheet(...)` works for pages that you show with `.routes(...)`. At the moment, it doesn't work if you use
+`.content(...)` to show a page that's a Java class.
+
+### Ore
+
+Ore uses pictures instead of flat colours for buttons, dropdowns, text fields, checkboxes, switches, sliders, tabs,
+scrollbars and the dividers in a `SplitView`. It also makes these changes:
+
+- **Every element uses the Minecraft font that comes with CrystalGraphics,** the mod that CrystalGUI uses to draw
+  everything. Its `font-size` is `20px`. All text is `2px` lower than usual. Ore gives every element its own
+  `font-family`, so elements don't inherit one from their container. To use another font, give it to the text itself.
+- **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
+  part of their pictures.
+- **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
+- **Some parts of a `GraphView` don't follow the rules above.** Node titles are `18px`. Text fields and dropdowns
+  beside a port are `22px` tall, with `14px` text and `4px` round corners. They have a flat background instead of a
+  picture.
+- **The class `panel` has styles too:** a picture for its background, a `gap` of `8px`, and `10px` of padding, except
+  for `14px` at the bottom. Any of your own elements with the class `panel` get these styles too, except for properties
+  you set in your own `.panel` rule. Your quest board's `.panel` rule already sets its `gap`, `padding` and
+  `background`, so its panels keep your own.
+
+**Ore has its own rules for states,** such as `button:hover`. They're more specific than a rule for `button` or for one
+class, such as `.accept`. If you change an element's `background`, add rules for its states as well, such as
+`.accept:hover`. Put your stylesheet after Ore, as in the example above.
+
+### Decorations
+
+In apps with an editor and a list of files, CrystalGUI can give a file or its tab a class, such as when the file has an
+error. This stylesheet gives each of these classes a text colour:
+
+`decoration-modified`, `decoration-added`, `decoration-deleted`, `decoration-renamed`, `decoration-untracked`,
+`decoration-conflict`, `decoration-ignored`, `decoration-error`, `decoration-warning`, `decoration-info`,
+`decoration-dirty`, `decoration-readonly` and `decoration-running`.
+
+It also draws a line through text with the class `decoration-deleted`. **You don't need to add these classes yourself.**
+CrystalGUI adds them, and this stylesheet only chooses how they look.
+
+---
+
+## Read the built-in rules
+
+Use this table when you want to see exactly what the built-in styles do to an element. Open the stylesheet, then search
+for the element's type or class. [Element types](../reference/element-types.md#elements-you-can-use) lists the types.
+An element can have rules in more than one stylesheet, so if you don't find the property you're looking for, check the
+others too:
+
+| Stylesheet | What it styles |
+|---|---|
+| [core.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline that shows which element players have reached with the keyboard, and your app's pages |
+| [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
+| [overlays.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
+| [editor.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
+| [panels.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
+| [config-kit.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, the sizes and layout of graph nodes and ports, and the mouse pointer for buttons and other controls |
+| [graph.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/graph.css) | how a `GraphView` looks, including its nodes and ports. It also styles the panels in the shader graph editor |
+| [game.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
+| [scene.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
+| [profiler.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
+
+[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
 
 ---
 
@@ -903,92 +989,6 @@ com.example.wolfquest.WolfQuestPlugin
 ```
 
 </details>
-
----
-
-## Optional stylesheets
-
-You don't have to read this section now. CrystalGUI also comes with two stylesheets that aren't built-in styles. **Your
-app only uses them if you add them:**
-
-| Stylesheet | What it does |
-|---|---|
-| [crystalgui:ore](#ore) | uses pictures and Minecraft's font to change how buttons, text fields, tabs and other controls look |
-| `crystalgui:decorations` | adds colours to [classes for files](#decorations), such as files that have changed |
-
-To add one, put its name in your app's `.sheet(...)`, **before your own stylesheet**. For example, this line in
-`WolfQuest.java` would add Ore to your quest board. The other core pages don't use Ore, so if you try it, change the
-line back afterwards. Restart the game each time you change it:
-
-```java
-            .sheet("crystalgui:ore", "wolfquest:quest")        // your own stylesheet goes last
-```
-
-**An optional stylesheet's rules are on your list, not CrystalGUI's, so your own rules don't always win.** CrystalGUI
-treats its rules in the same way as yours: the more specific selector wins. If both selectors are equally specific, the
-rule in the last stylesheet wins. That's why yours goes last.
-
-`.sheet(...)` works for pages that you show with `.routes(...)`. At the moment, it doesn't work if you use
-`.content(...)` to show a page that's a Java class.
-
-### Ore
-
-Ore uses pictures instead of flat colours for buttons, dropdowns, text fields, checkboxes, switches, sliders, tabs,
-scrollbars and the dividers in a `SplitView`. It also makes these changes:
-
-- **Every element uses the Minecraft font that comes with CrystalGraphics,** the mod that CrystalGUI uses to draw
-  everything. Its `font-size` is `20px`. All text is `2px` lower than usual. Ore gives every element its own
-  `font-family`, so elements don't inherit one from their container. To use another font, give it to the text itself.
-- **Buttons, dropdowns, text fields, switches, sliders and tabs have square corners,** because any round corners are
-  part of their pictures.
-- **Some sizes are different:** text fields and switches are `28px` tall, and tabs are `36px` tall.
-- **Some parts of a `GraphView` don't follow the rules above.** Node titles are `18px`. Text fields and dropdowns
-  beside a port are `22px` tall, with `14px` text and `4px` round corners. They have a flat background instead of a
-  picture.
-- **The class `panel` has styles too:** a picture for its background, a `gap` of `8px`, and `10px` of padding, except
-  for `14px` at the bottom. Any of your own elements with the class `panel` get these styles too, except for properties
-  you set in your own `.panel` rule. Your quest board's `.panel` rule already sets its `gap`, `padding` and
-  `background`, so its panels keep your own.
-
-**Ore has its own rules for states,** such as `button:hover`. They're more specific than a rule for `button` or for one
-class, such as `.accept`. If you change an element's `background`, add rules for its states as well, such as
-`.accept:hover`. Put your stylesheet after Ore, as in the example above.
-
-### Decorations
-
-In apps with an editor and a list of files, CrystalGUI can give a file or its tab a class, such as when the file has an
-error. This stylesheet gives each of these classes a text colour:
-
-`decoration-modified`, `decoration-added`, `decoration-deleted`, `decoration-renamed`, `decoration-untracked`,
-`decoration-conflict`, `decoration-ignored`, `decoration-error`, `decoration-warning`, `decoration-info`,
-`decoration-dirty`, `decoration-readonly` and `decoration-running`.
-
-It also draws a line through text with the class `decoration-deleted`. **You don't need to add these classes yourself.**
-CrystalGUI adds them, and this stylesheet only chooses how they look.
-
----
-
-## Read the built-in rules
-
-Use this table when you want to see exactly what the built-in styles do to an element. Open the stylesheet, then search
-for the element's type or class. [Element types](../reference/element-types.md#elements-you-can-use) lists the types.
-An element can have rules in more than one stylesheet, so if you don't find the property you're looking for, check the
-others too:
-
-| Stylesheet | What it styles |
-|---|---|
-| [core.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/core.css) | every element, the outline that shows which element players have reached with the keyboard, and your app's pages |
-| [widgets.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/widgets.css) | buttons, checkboxes, switches, sliders, `SplitView`, `ContextToolbar`, tabs and `MarkupView` |
-| [overlays.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/overlays.css) | text fields, popups, `FrameStatsOverlay`, and the classes `row`, `column`, `spacer` and `label` |
-| [editor.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/editor.css) | `TextEditor` and scrollbars |
-| [panels.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/panels.css) | `ProgressBar`, `RadarChart` and `EmptyState` |
-| [config-kit.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/config-kit.css) | forms, search fields, `ColorSelector`, the sizes and layout of graph nodes and ports, and the mouse pointer for buttons and other controls |
-| [graph.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/graph.css) | how a `GraphView` looks, including its nodes and ports. It also styles the panels in the shader graph editor |
-| [game.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/game.css) | Minecraft items, blocks, fluids and entities |
-| [scene.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/scene.css) | `SceneView` and `SceneMarker` |
-| [profiler.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/profiler.css) | timelines and frames |
-
-[What built-in styles are](#what-built-in-styles-are) explains values like `var(--button-bg, #9A9A9A)`. [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md) has more about `var()`.
 
 ---
 
