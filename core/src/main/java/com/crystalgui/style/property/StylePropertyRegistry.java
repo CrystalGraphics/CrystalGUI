@@ -28,6 +28,9 @@ import com.crystalgui.style.property.visual.text.PaintOrder;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
 import com.crystalgui.style.property.visual.paint.PaintImageProperty;
+import com.crystalgui.style.property.visual.paint.StrokeColorList;
+import com.crystalgui.style.property.visual.paint.StrokeLinejoin;
+import com.crystalgui.style.property.visual.paint.StrokeWidthList;
 import com.crystalgui.style.property.visual.text.StrokeAlign;
 import com.crystalgui.style.property.visual.border.LengthPercentProperty;
 import com.crystalgui.style.property.layout.LayoutProperties;
@@ -429,14 +432,38 @@ public class StylePropertyRegistry {
     public static final StyleProperty<StyleColor> TEXT_STROKE_COLOR =
              create(new StyleColorProperty("text-stroke-color", StyleColor.CURRENT)).setInheritable(true);
     /**
-     * A drawn line's colour, SVG's {@code stroke}: what an element that draws lines (a scene marker) strokes them with.
-     * Inherited, initially {@code currentcolor}.
+     * CSS Fill and Stroke 3's {@code stroke-color}: a colour per stroke layer, the first on top. Inherited, initially
+     * {@code transparent}. Text strokes its glyphs with them; an element that draws lines (a scene marker) takes the
+     * first. {@code stroke} is the shorthand. @see StrokeColorList
      */
-    public static final StyleProperty<StyleColor> STROKE =
-            create(new StyleColorProperty("stroke", StyleColor.CURRENT)).setInheritable(true);
-    /** A drawn line's width in pixels on screen, SVG's {@code stroke-width}: inherited, initially 1px. */
-    public static final StyleProperty<LengthPercent> STROKE_WIDTH =
-            create(new LengthPercentProperty("stroke-width", LengthPercent.px(1f))).setInheritable(true);
+    public static final StyleProperty<StrokeColorList> STROKE_COLOR =
+            create("stroke-color", StrokeColorList.class, StrokeColorList.TRANSPARENT, StrokeColorList.Value::new)
+                    .setInheritable(true).setWriter(StrokeColorList::css)
+                    .setAllowTransition(true).setInterpolator(StrokeColorList::interpolate);
+    /** CSS Fill and Stroke 3's {@code stroke-image}: a stroke layer's image, over its colour. Inherited. */
+    public static final StyleProperty<CgUiImage> STROKE_IMAGE =
+            create(new PaintImageProperty("stroke-image")).setInheritable(true);
+    /**
+     * CSS Fill and Stroke 3's {@code stroke-width}: a width per stroke layer, repeated; a scene marker's line takes the
+     * first. Inherited, initially 1px; a percentage is of the font size. @see StrokeWidthList
+     */
+    public static final StyleProperty<StrokeWidthList> STROKE_WIDTH =
+            create("stroke-width", StrokeWidthList.class, StrokeWidthList.ONE, StrokeWidthList.Value::new)
+                    .setInheritable(true).setWriter(StrokeWidthList::css)
+                    .setAllowTransition(true).setInterpolator(StrokeWidthList::interpolate);
+    /** CSS Fill and Stroke 3's {@code stroke-linejoin}, for text's strokes. Inherited. @see StrokeLinejoin */
+    public static final StyleProperty<StrokeLinejoin> STROKE_LINEJOIN =
+            create("stroke-linejoin", StrokeLinejoin.class, StrokeLinejoin.MITER).setInheritable(true);
+    /** CSS Fill and Stroke 3's {@code stroke-break}: what a stroke's gradient spans. Inherited. @see PaintBreak */
+    public static final StyleProperty<PaintBreak> STROKE_BREAK =
+            create("stroke-break", PaintBreak.class, PaintBreak.BOUNDING_BOX).setInheritable(true);
+    /** CSS Fill and Stroke 3's {@code stroke-opacity}: every stroke layer's own opacity, 0 to 1. Inherited. */
+    public static final StyleProperty<Float> STROKE_OPACITY = create("stroke-opacity", 1f).setRange(0f, 1f)
+            .setInheritable(true);
+    /** {@code stroke-blend-mode}, ours: a blend for each stroke layer. Inherited. @see PaintBlendList */
+    public static final StyleProperty<PaintBlendList> STROKE_BLEND_MODE =
+            create("stroke-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
+                    .setInheritable(true).setWriter(PaintBlendList::css);
     /**
      * CSS Fill and Stroke 3's {@code fill-color}: the glyphs' own colour, under any {@code fill-image}. Inherited,
      * initially {@code currentcolor}; {@code transparent} draws no colour layer at all, so with a stroke it is hollow

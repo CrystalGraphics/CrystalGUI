@@ -581,9 +581,26 @@ draws; the rest supply what it lacks.
   default `font-family` is `"IBM Plex Sans", "Twemoji", "crystalgui:IBMPlexSans.ttf"`: the path draws text measured before the
   user-agent sheet is parsed.
 
-## 8d. Text outlines — `text-stroke` and friends
+## 8d. Text outlines — `stroke-*` and `text-stroke`
 
-Four authorable properties, all inheritable:
+**Text has two sources of strokes, both drawn by `CssTextStyle`.** CSS Fill and Stroke 3's list, the first on top:
+
+```css
+stroke-width: 4px, 8px, 12px, 16px;              /* a width per layer, repeated; % and em of the font size */
+stroke-color: white, #20D0F0, #2060E0, #5020A0;  /* initially transparent: no stroke until one is given */
+stroke-image: material(mymod:materials/sparks);  /* over its layer's colour; lists line up from the end */
+stroke-linejoin: miter | round;                  /* initial: miter */
+stroke-break: bounding-box | clone | glyph;      /* what a stroke's gradient spans */
+stroke-opacity: 0.5;  stroke-blend-mode: plus-lighter;
+stroke: gold;                                    /* the shorthand: colour and images, not the width */
+```
+
+And the web's one `-webkit-text-stroke`, drawn over the list. It stays its own properties because its colour starts at
+`currentcolor`, where the list's starts transparent: `text-stroke-width: 2px` alone outlines in the text's colour.
+An element that draws one line (a scene marker) takes the list's first layer: `GeneralGroup.stroke()`,
+`strokeWidth()`.
+
+`text-stroke`'s own properties, all inheritable:
 
 ```css
 text-stroke: 2px #0B5D8F;      /* width and/or colour, order-independent */
@@ -607,7 +624,10 @@ paint-order: normal | stroke;  /* initial: normal -- the fill paints over the st
 
 ### Four things that are easy to get wrong
 
-**The distance field caps the width, and clamps rather than complaining.** The range is per face:
+**CSS hands every width to CrystalGraphics as written, and CrystalGraphics decides what draws**
+(`CgTextLayer.MAX_FIELD_WIDTH_EM`): a round, outside colour outline under a fill draws at any width, as a shadow's
+spread; any other outline is no wider than the glyph's distance field carries, clamped in the shader. That range is
+per face:
 
 | band | who gets it | ceiling | at text size 64 | field tier down to |
 |---|---|---|---|---|

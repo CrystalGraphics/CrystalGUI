@@ -264,8 +264,8 @@ public final class CgUiImagePainter {
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
-            case CgUiImage.Material m -> throw new IllegalStateException(m.css() + " paints text alone (fill-image): a box"
-                    + " draws no material");
+            case CgUiImage.Material m -> throw new IllegalStateException(m.css() + " paints text alone (fill-image,"
+                    + " stroke-image): a box draws no material");
         }
     }
 

@@ -18,6 +18,7 @@ import org.junit.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.RecordComponent;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,22 +40,19 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
     private static final Map<String, String> PENDING = new LinkedHashMap<>();
 
     static {
-        PENDING.put("damage", "FS2: fill-image, fill-break; FS3: stroke-* on text");
         PENDING.put("neon", "FS4: plus-lighter in text-shadow");
-        PENDING.put("hollow", "FS2: fill-color transparent; FS4: plus-lighter, fill");
-        PENDING.put("galaxy", "FS2: fill-image material(); FS4: plus-lighter");
-        PENDING.put("inferno", "FS2: material(); FS4: plus-lighter");
-        PENDING.put("rainbow", "FS2: material(); FS3: stroke-* on text");
-        PENDING.put("electric", "FS2: material(); FS4: plus-lighter");
-        PENDING.put("comic", "FS3: stroke-* on text, and wider than the field");
-        PENDING.put("stacked", "FS3: stroke-* on text, as lists");
-        PENDING.put("plasma", "FS2: material(); FS3: stroke-* on text");
-        PENDING.put("hologram", "FS2: material(), fill-blend-mode; FS4: plus-lighter");
-        PENDING.put("level-up", "FS2: fill-image; FS4: plus-lighter");
-        PENDING.put("speed", "FS3: stroke-* on text; FS4: fill");
-        PENDING.put("glitch", "FS2: material(); FS4: plus-lighter");
-        PENDING.put("extrude", "FS2: fill-image, fill-break: glyph; FS3: stroke-* on text; FS4: fill");
-        PENDING.put("critical", "FS1: premultiplied gradients; FS2: fill-image; FS3: stroke-* on text; FS4: paint-order, fill");
+        PENDING.put("hollow", "FS4: plus-lighter, fill");
+        PENDING.put("galaxy", "FS4: plus-lighter, fill");
+        PENDING.put("inferno", "FS4: plus-lighter, fill");
+        PENDING.put("rainbow", "FS4: fill");
+        PENDING.put("electric", "FS4: plus-lighter, fill");
+        PENDING.put("plasma", "FS4: fill");
+        PENDING.put("hologram", "FS4: plus-lighter");
+        PENDING.put("level-up", "FS4: plus-lighter, fill");
+        PENDING.put("speed", "FS4: fill");
+        PENDING.put("glitch", "FS4: plus-lighter");
+        PENDING.put("extrude", "FS4: fill");
+        PENDING.put("critical", "FS4: paint-order, fill");
     }
 
     private static final String MAT = "crystalgraphics:materials/demo_text_";
@@ -156,6 +154,23 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
         return out;
     }
 
+    /** Only what differs, layer by layer, as "layer 2 width 3.6 (demo 6.0)"; or both stacks when their sizes differ. */
+    private static String differences(List<Look> css, List<Look> demo) {
+        if (css.size() != demo.size()) return css.size() + " layers, the demo " + demo.size() + ": " + css + " / " + demo;
+        List<String> out = new ArrayList<>();
+        try {
+            for (int i = 0; i < css.size(); i++) {
+                for (RecordComponent field : Look.class.getRecordComponents()) {
+                    Object a = field.getAccessor().invoke(css.get(i)), b = field.getAccessor().invoke(demo.get(i));
+                    if (!a.equals(b)) out.add("layer " + i + " " + field.getName() + " " + a + " (demo " + b + ")");
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+        return String.join("; ", out);
+    }
+
     private static CgTextStyle critical() throws IOException {
         String path = "/assets/crystalgraphics/text_styles/demo/critical.yaml";
         try (InputStream in = CgTextDemo.class.getResourceAsStream(path)) {
@@ -196,9 +211,7 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
             boolean same = looks(built).equals(looks(demo.get(i)));
             String pending = PENDING.get(name);
             if (same && pending != null) wrong.add(name + " matches now: take it off PENDING (" + pending + ")");
-            if (!same && pending == null) {
-                wrong.add(name + ":\n  css  " + looks(built) + "\n  demo " + looks(demo.get(i)));
-            }
+            if (!same && pending == null) wrong.add(name + ": " + differences(looks(built), looks(demo.get(i))));
         }
         assertTrue(String.join("\n", wrong), wrong.isEmpty());
     }

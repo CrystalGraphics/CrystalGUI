@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * CSS Fill and Stroke 3's {@code fill-image}: {@code <paint>#}, layers painted on text, the
+ * CSS Fill and Stroke 3's {@code fill-image} and {@code stroke-image}: {@code <paint>#}, layers painted on text, the
  * first on top, as {@code background-image} layers a box.
  *
  * <pre>{@code

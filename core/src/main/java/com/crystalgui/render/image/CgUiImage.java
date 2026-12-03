@@ -142,8 +142,8 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     }
 
     /**
-     * {@code material(<id>)}: a UI material paints it, its id as an asset names it. On text ({@code fill-image}) a
-     * {@code Primitive Text} material, loaded at its first draw.
+     * {@code material(<id>)}: a UI material paints it, its id as an asset names it. On text ({@code fill-image},
+     * {@code stroke-image}) a {@code Primitive Text} material, loaded at its first draw.
      *
      * <pre>{@code
      * .inferno { fill-color: transparent; fill-image: material(mymod:materials/fire); }
