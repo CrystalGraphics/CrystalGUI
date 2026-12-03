@@ -209,7 +209,17 @@ def numbered(picture, places, labels, lists=1):
         right, bottom = round(at["x"] + at["width"] + more) - 1, round(at["y"] + at["height"] + more) - 1 + shift
         draw.rectangle([left, top, right, bottom], outline=colour, width=SCALE)
         across, down = label.get("badge", [1, 0])
-        marks.append((round(left + (right - left) * across), round(top + (bottom - top) * down), i, colour))
+        x, y = round(left + (right - left) * across), round(top + (bottom - top) * down)
+        if right - left < 2 * size or bottom - top < 2 * size:
+            # A badge would hide an element this small, such as a word: put it just outside, on the side it was going to
+            reach = size // 2 + 2 * SCALE
+            if across in (0, 1):
+                x = left - reach if across == 0 else right + reach
+            else:
+                y = top - reach if down < 0.5 else bottom + reach
+            x = min(max(x, size // 2), picture.width - size // 2)
+            y = min(max(y, size // 2 + shift), picture.height + shift - size // 2)
+        marks.append((x, y, i, colour))
     # After every outline, so none is drawn over a number
     for mark in marks:
         badge(*mark)

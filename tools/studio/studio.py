@@ -164,7 +164,7 @@ class Page:
         picture = {**self.defaults, **picture}
         css = None
         if "step" in picture:
-            css = self.lesson.css(picture["step"])
+            css = self.lesson.css(picture["step"], picture.get("before_deleting", False))
         if "css_file" in picture:
             css = read(ROOT / picture["css_file"])
         section = {**picture, **panel}.get("section")
@@ -230,7 +230,7 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting"}
 
 
 def measured(picture):
