@@ -107,7 +107,7 @@ panel = [
 [[picture]]
 name = "font-family"
 panel = [
-    { css = "font-family:\n  \"crystalgui:ui/fonts/IBMPlexSans-Regular.ttf\";" },
+    { css = "font-family:\n  \"crystalgui:ui/fonts/IBMPlexSans.ttf\";" },
     { css = "font-family:\n  \"crystalgui:ui/fonts/JetBrainsMono-Regular.ttf\";" },
     { css = "font-family:\n  \"crystalgraphics:fonts/Minecraft.otf\";" },
 ]

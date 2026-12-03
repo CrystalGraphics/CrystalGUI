@@ -309,7 +309,7 @@ letters that one doesn't have. Each one is one of these:
 
 | Font | Write |
 |---|---|
-| IBM Plex Sans, the font every element starts with | `"crystalgui:ui/fonts/IBMPlexSans-Regular.ttf"` |
+| IBM Plex Sans, the font every element starts with | `"crystalgui:ui/fonts/IBMPlexSans.ttf"` |
 | JetBrains Mono, the code editor's font | `"crystalgui:ui/fonts/JetBrainsMono-Regular.ttf"` |
 | Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"crystalgraphics:fonts/Minecraft.otf"` |
 
@@ -326,7 +326,7 @@ letters that one doesn't have. Each one is one of these:
   path in the log when a font file isn't where the path says.
 - **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
 
-**Default:** `crystalgui:ui/fonts/IBMPlexSans-Regular.ttf` · **Inherited:** yes · **Animates:** no
+**Default:** `crystalgui:ui/fonts/IBMPlexSans.ttf` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 

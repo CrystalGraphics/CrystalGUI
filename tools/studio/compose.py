@@ -21,7 +21,7 @@ OUTLINES = ["#ff8a65", "#ffd54f", "#81c784", "#4fc3f7", "#ba68c8", "#f06292", "#
 
 
 def font(size, code=False):
-    return ImageFont.truetype(str(FONTS / ("JetBrainsMono-Regular.ttf" if code else "IBMPlexSans-Regular.ttf")), size * SCALE)
+    return ImageFont.truetype(str(FONTS / ("JetBrainsMono-Regular.ttf" if code else "IBMPlexSans.ttf")), size * SCALE)
 
 
 # JetBrains Mono joins some characters, such as -> into an arrow, and a label has to be exactly the code
@@ -326,7 +326,7 @@ def outer_level(outer, index):
 
 def contact_sheet(pictures, path, across=4, cell=640):
     """Every finished picture, small and named, in one picture to look over. `pictures`: (name, path)."""
-    face = ImageFont.truetype(str(FONTS / "IBMPlexSans-Regular.ttf"), 20)
+    face = ImageFont.truetype(str(FONTS / "IBMPlexSans.ttf"), 20)
     thumbs = []
     for name, file in pictures:
         with Image.open(file) as opened:
