@@ -12,7 +12,7 @@ frameprofiler {
     padding: 16px;
     background-color: var(--profiler-timeline-bg);
     color: var(--profiler-metric-fg);
-    font-family: "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";
+    font-family: "crystalgui:ui/fonts/IBMPlexSans.ttf";
     font-size: 22px;
 }
 
@@ -202,7 +202,7 @@ flamechart .__detail__ {
 
 flamechart .__detail__.__hint__ {
     color: var(--profiler-caption-fg);
-    font-family: "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf";
+    font-family: "crystalgui:ui/fonts/IBMPlexSans.ttf";
     font-size: 20px;
 }
 

@@ -160,9 +160,9 @@ public final class FontFamilyCache {
 
     /**
      * The same stack as a {@link CgFontFamilyGroup}, for styled text. Bold and italic use a real face
-     * when the primary is an installed family that has one — loaded the first time a span is bold or
-     * italic — and are synthesised otherwise: a resource path names one face, and the grammar has no
-     * way to name its bold.
+     * when the primary is an installed family that has one, loaded the first time a span is bold or
+     * italic. A resource path names one face: a variable one, as the shipped IBM Plex Sans is, draws
+     * every weight on its {@code wght} axis, and a static one has its bold and italic synthesised.
      *
      * <p>Cached under {@link #resolve}'s key — {@code UIText} memoises its shaped paragraph on reference
      * equality, so a group rebuilt per call would re-shape every frame.</p>

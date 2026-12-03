@@ -1,45 +1,56 @@
 package com.crystalgui.style.property.visual.text;
 
 /**
- * CSS-facing {@code font-weight} — how heavy the text is drawn.
+ * CSS {@code font-weight}: how heavy the text is drawn, a number from 1 to 1000. {@code normal} is 400 and
+ * {@code bold} 700.
  *
- * <h3>Two values, because the backend has two faces</h3>
+ * <pre>{@code
+ * label.getStyle().getGeneralGroup().fontWeight(FontWeight.BOLD);
+ * label.getStyle().getGeneralGroup().fontWeight(FontWeight.of(550));   // between regular and bold
+ * }</pre>
  *
- * <p>CSS models weight as a 100–900 scale plus keywords. This engine resolves that scale onto
- * {@code CgFontStyle}, which offers exactly {@code REGULAR} and {@code BOLD} — so a nine-step enum
- * would be nine names for two outcomes, and every one of the seven that could not be told apart
- * would be a property that resolves, cascades, and paints identically to its neighbour. That is the
- * failure this codebase keeps paying for, so it is not repeated here.</p>
+ * <p>A variable font draws every weight, on its {@code wght} axis: the IBM Plex Sans that ships does, from 100 to
+ * 700. A family with only regular and bold faces draws 600 and above bold and the rest regular, as CSS's matching
+ * does, and a family with no bold face is emboldened from 600 up.</p>
  *
- * <p>The numeric scale is still <b>accepted</b> — see {@code FontWeightValue} — because authors write
- * {@code font-weight: 600} and refusing it would be a parse warning for a value with an obvious
- * meaning. It maps by the same rule a browser uses when a family ships only two faces: 600 and above
- * take the bold face, everything below takes the regular one.</p>
+ * <ul>
+ *   <li>It animates as a number, so a {@code transition: font-weight} goes through every weight between.</li>
+ *   <li>{@code bolder} and {@code lighter} are not accepted: they are relative to the parent's weight, which the
+ *       cascade does not have when it reads the value.</li>
+ * </ul>
  *
- * <h3>No {@code bolder} / {@code lighter}</h3>
- *
- * <p>Both are defined relative to the <em>parent's computed weight</em>, which needs the inherited
- * value at compute time rather than at cascade time. With two faces they would also collapse to
- * "bold" and "normal" in almost every tree. Omitted rather than aliased, so they fail to parse
- * instead of quietly meaning something else.</p>
+ * @param value from 1 to 1000
  */
-public enum FontWeight {
+public record FontWeight(float value) {
 
-    NORMAL,
-    BOLD;
+    public static final FontWeight NORMAL = new FontWeight(400f);
+    public static final FontWeight BOLD = new FontWeight(700f);
 
-    /** Whether this weight selects the bold face — the only question the shaper can answer. */
-    public boolean isBold() {
-        return this == BOLD;
+    public FontWeight {
+        if (!(value >= 1f && value <= 1000f)) {
+            throw new IllegalArgumentException("font-weight is from 1 to 1000: " + value);
+        }
     }
 
-    /**
-     * The CSS numeric scale, resolved the way a two-face family resolves it.
-     *
-     * <p>600 is the boundary CSS Fonts 4 uses for "the bold face" when a family has no weight between
-     * 400 and 700, which is every family this engine loads today.</p>
-     */
-    public static FontWeight ofNumeric(int value) {
-        return value >= 600 ? BOLD : NORMAL;
+    /** The weight {@code value}, 1 to 1000. */
+    public static FontWeight of(float value) {
+        return value == 400f ? NORMAL : value == 700f ? BOLD : new FontWeight(value);
+    }
+
+    /** Whether a family with only regular and bold faces draws this weight bold: 600 and above. */
+    public boolean isBold() {
+        return value >= 600f;
+    }
+
+    /** As CSS writes it: {@code normal}, {@code bold}, else the number. */
+    public String css() {
+        if (value == 400f) return "normal";
+        if (value == 700f) return "bold";
+        return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value);
+    }
+
+    /** Between two weights, as CSS animates one: by number. */
+    public static FontWeight interpolate(FontWeight from, FontWeight to, float t) {
+        return of(from.value + (to.value - from.value) * t);
     }
 }

@@ -42,6 +42,7 @@ import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.shadow.ShadowListProperty;
 import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontStyleValue;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.FontWeightValue;
 import com.crystalgui.style.property.visual.text.TextAlign;
@@ -192,7 +193,7 @@ public class StylePropertyRegistry {
      * made naming a font you had not shipped yet a crash at first paint.</p>
      */
     public static final StyleProperty<List<String>> FONT_FAMILY = create(
-            "font-family", List.of("crystalgui:ui/fonts/IBMPlexSans-Regular.ttf"), FontFamilyValue::new
+            "font-family", List.of("crystalgui:ui/fonts/IBMPlexSans.ttf"), FontFamilyValue::new
     ).setInheritable(true)
             // A STACK IS COMMA-SEPARATED, which is what its parser splits on. Written unquoted, which
             // round-trips: the parser unquotes, and neither a resource path nor a family name holds a comma.
@@ -378,7 +379,8 @@ public class StylePropertyRegistry {
                     // EnumProperty, so it had that class's default writer -- String.valueOf -- and
                     // answered BOLD. The parser reads it back, so nothing failed; what it produced was a
                     // row reading "BOLD" and a dropdown of lowercase options that matched none of them.
-                    .setWriter(weight -> weight.name().toLowerCase(Locale.ROOT));
+                    .setWriter(FontWeight::css)
+                    .setAllowTransition(true).setInterpolator(FontWeight::interpolate);
     /**
      * CSS {@code font-style}. Inherited, initial {@code normal}. @see FontStyle
      *
@@ -386,7 +388,9 @@ public class StylePropertyRegistry {
      * widgets do not.</p>
      */
     public static final StyleProperty<FontStyle> FONT_STYLE =
-            create("font-style", FontStyle.class, FontStyle.NORMAL).setInheritable(true);
+            create("font-style", FontStyle.class, FontStyle.NORMAL, FontStyleValue::new).setInheritable(true)
+                    .setWriter(FontStyle::css)
+                    .setAllowTransition(true).setInterpolator(FontStyle::interpolate);
 
     /** CSS {@code text-align} (CSS Text 3). Inherited, initial {@code left}. @see TextAlign */
     public static final StyleProperty<TextAlign> TEXT_ALIGN =

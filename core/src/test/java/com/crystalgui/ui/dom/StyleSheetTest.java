@@ -222,7 +222,7 @@ public class StyleSheetTest extends UiDocumentTestBase {
         // PROPORTIONAL. The monospace face is applied by ua/editor.css to the editor and to `.__syntax__`
         // rather than being the default for every widget — mono chrome was tried and is not what either
         // reference does. @see FontFamilyCacheTest for what an entry may be.
-        assertEquals(java.util.List.of("crystalgui:ui/fonts/IBMPlexSans-Regular.ttf"),
+        assertEquals(java.util.List.of("crystalgui:ui/fonts/IBMPlexSans.ttf"),
                 StylePropertyRegistry.FONT_FAMILY.initialValue);
     }
 

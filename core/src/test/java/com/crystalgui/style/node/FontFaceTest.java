@@ -57,19 +57,16 @@ public class FontFaceTest extends UiDocumentTestBase {
         assertEquals(1, sheet.getRules().size());
     }
 
-    /**
-     * The numeric scale is accepted and mapped, because authors write it. 600 is CSS Fonts 4's own
-     * boundary for "the bold face" in a family with nothing between 400 and 700 — which is every family
-     * this engine loads.
-     */
+    /** A number keeps its value, so a variable face draws it; 600 and up is what a two-face family draws bold. */
     @Test
-    public void theNumericScaleMapsOntoTheTwoAvailableFaces() {
-        assertEquals(FontWeight.NORMAL, FontWeight.ofNumeric(100));
-        assertEquals(FontWeight.NORMAL, FontWeight.ofNumeric(400));
-        assertEquals(FontWeight.NORMAL, FontWeight.ofNumeric(500));
-        assertEquals(FontWeight.BOLD, FontWeight.ofNumeric(600));
-        assertEquals(FontWeight.BOLD, FontWeight.ofNumeric(700));
-        assertEquals(FontWeight.BOLD, FontWeight.ofNumeric(900));
+    public void aNumericWeightKeepsItsValue() {
+        assertEquals(FontWeight.NORMAL, new com.crystalgui.style.property.visual.text.FontWeightValue("400").compute());
+        assertEquals(550.5f, new com.crystalgui.style.property.visual.text.FontWeightValue("550.5").compute().value(), 0f);
+        assertEquals(FontWeight.BOLD, new com.crystalgui.style.property.visual.text.FontWeightValue("bold").compute());
+        assertTrue(!FontWeight.of(599).isBold());
+        assertTrue(FontWeight.of(600).isBold());
+        assertEquals("550", FontWeight.of(550).css());
+        assertEquals("halfway by number", 550f, FontWeight.interpolate(FontWeight.NORMAL, FontWeight.BOLD, 0.5f).value(), 0f);
     }
 
     /**
@@ -83,13 +80,24 @@ public class FontFaceTest extends UiDocumentTestBase {
         assertNull(new com.crystalgui.style.property.visual.text.FontWeightValue("nonsense").compute());
     }
 
-    /** {@code oblique} is kept distinct from {@code italic} in the enum and resolves the same today. */
+    /** {@code oblique} takes an angle, 14 degrees when it has none, and animates by it; {@code italic} does not. */
     @Test
-    public void obliqueIsItsOwnValueAndStillSlants() {
-        assertNotEquals(FontStyle.ITALIC, FontStyle.OBLIQUE);
-        assertTrue(FontStyle.OBLIQUE.isItalic());
-        assertTrue(FontStyle.ITALIC.isItalic());
-        assertTrue(!FontStyle.NORMAL.isItalic());
+    public void obliqueTakesAnAngle() {
+        assertEquals(FontStyle.OBLIQUE, style("oblique"));
+        assertEquals(14f, style("oblique").angle(), 0f);
+        assertEquals(20f, style("oblique 20deg").angle(), 0f);
+        assertEquals(-10f, style("oblique -10deg").angle(), 0f);
+        assertEquals(90f, style("oblique 0.25turn").angle(), 1e-4f);
+        assertEquals(FontStyle.ITALIC, style("italic"));
+        assertNull("past 90 degrees", style("oblique 91deg"));
+        assertNull("an angle needs its unit", style("oblique 20"));
+        assertEquals("oblique 20deg", style("oblique 20deg").css());
+        assertEquals("normal is 0 degrees", 7f, FontStyle.interpolate(FontStyle.NORMAL, FontStyle.oblique(14f), 0.5f).angle(), 0f);
+        assertEquals("italic changes halfway", FontStyle.NORMAL, FontStyle.interpolate(FontStyle.NORMAL, FontStyle.ITALIC, 0.4f));
+    }
+
+    private static FontStyle style(String css) {
+        return new com.crystalgui.style.property.visual.text.FontStyleValue(css).compute();
     }
 
     // ── it reaches the shaper ───────────────────────────────────────────────

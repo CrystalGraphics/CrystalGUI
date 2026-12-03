@@ -9836,6 +9836,7 @@ com/crystalgui/style/ElementStyle
   method public inlineText (Lcom/crystalgui/style/property/StyleProperty;)Ljava/lang/String;
   method public inlineTextProperties ()Ljava/util/List;
   method public inlineVariables ()Ljava/util/Map;
+  method public isAnimated (Lcom/crystalgui/style/property/StyleProperty;)Z
   method public layout (Ljava/util/function/Consumer;)Lcom/crystalgui/style/ElementStyle;
   method public markTaffyStyleDirty ()V
   method public moveInlineAsDefault ()V
@@ -9991,13 +9992,13 @@ com/crystalgui/style/HighlightStyle
   method public decorationColor ()I
   method public decorations ()Ljava/util/Set;
   method public equals (Ljava/lang/Object;)Z
+  method public fontStyle (Lcom/crystalgui/style/property/visual/text/FontStyle;)Lcom/crystalgui/style/property/visual/text/FontStyle;
   method public get (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;)Ljava/lang/Object;
   method public hashCode ()I
-  method public isBold (Z)Z
   method public isEmpty ()Z
-  method public isItalic (Z)Z
   method public textShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public toString ()Ljava/lang/String;
+  method public weight (Lcom/crystalgui/style/property/visual/text/FontWeight;)Lcom/crystalgui/style/property/visual/text/FontWeight;
   method public,static decorationArgb (Lcom/crystalgui/style/property/visual/color/StyleColor;)I
 com/crystalgui/style/LayoutGroup
   access public
@@ -10938,6 +10939,7 @@ com/crystalgui/style/property/layout/grid/GridTemplate
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/layout/grid/GridTemplate;Lcom/crystalgui/style/property/layout/grid/GridTemplate;F)Lcom/crystalgui/style/property/layout/grid/GridTemplate;
 com/crystalgui/style/property/layout/grid/GridTemplateAreas
   access public,final,record
   extends java/lang/Record
@@ -11185,6 +11187,7 @@ com/crystalgui/style/property/visual/backdrop/BackdropFilterValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public <init> (Ljava/lang/String;)V
+  method public,static interpolate (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;F)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;
   method public,static write (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;)Ljava/lang/String;
 com/crystalgui/style/property/visual/border/BorderRadiusProperties
@@ -11506,23 +11509,40 @@ com/crystalgui/style/property/visual/text/FontSizeValue
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/text/FontStyle
-  access public,final,enum
-  extends java/lang/Enum
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final DEFAULT_OBLIQUE F
   field public,static,final ITALIC Lcom/crystalgui/style/property/visual/text/FontStyle;
   field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/FontStyle;
   field public,static,final OBLIQUE Lcom/crystalgui/style/property/visual/text/FontStyle;
-  method public isItalic ()Z
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/FontStyle;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/text/FontStyle;
+  method public <init> (ZF)V
+  method public angle ()F
+  method public css ()Ljava/lang/String;
+  method public isSlanted ()Z
+  method public italic ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/FontStyle;Lcom/crystalgui/style/property/visual/text/FontStyle;F)Lcom/crystalgui/style/property/visual/text/FontStyle;
+  method public,static oblique (F)Lcom/crystalgui/style/property/visual/text/FontStyle;
+com/crystalgui/style/property/visual/text/FontStyleValue
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/text/FontWeight
-  access public,final,enum
-  extends java/lang/Enum
+  access public,final,record
+  extends java/lang/Record
   field public,static,final BOLD Lcom/crystalgui/style/property/visual/text/FontWeight;
   field public,static,final NORMAL Lcom/crystalgui/style/property/visual/text/FontWeight;
+  method public <init> (F)V
+  method public css ()Ljava/lang/String;
   method public isBold ()Z
-  method public,static ofNumeric (I)Lcom/crystalgui/style/property/visual/text/FontWeight;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/text/FontWeight;
-  method public,static values ()[Lcom/crystalgui/style/property/visual/text/FontWeight;
+  method public value ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static interpolate (Lcom/crystalgui/style/property/visual/text/FontWeight;Lcom/crystalgui/style/property/visual/text/FontWeight;F)Lcom/crystalgui/style/property/visual/text/FontWeight;
+  method public,static of (F)Lcom/crystalgui/style/property/visual/text/FontWeight;
 com/crystalgui/style/property/visual/text/FontWeightValue
   access public,final
   extends com/crystalgui/style/property/StyleValue

@@ -457,6 +457,12 @@ public final class ElementStyle {
         resolveTouched(touched);
     }
 
+    /** Whether {@code p} is showing a transition's value here this frame, rather than the cascade's. */
+    public boolean isAnimated(StyleProperty<?> p) {
+        StyleSlot<?> shown = computedSlots.get(p);
+        return shown != null && shown.origin() == StyleOrigin.ANIMATION;
+    }
+
     /**
      * The single write path for every cascade mutation above. Phase 1 recomputes {@link #computedSlots}
      * for every touched property before anything is diffed, so a batch that sets both {@code transition}

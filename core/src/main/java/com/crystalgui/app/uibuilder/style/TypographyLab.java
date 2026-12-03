@@ -49,7 +49,7 @@ public final class TypographyLab {
 
     /** The faces that ship: a stack the cache cannot load throws where it is measured, not where it is set. */
     static final List<String> FACES = List.of(
-            "crystalgui:ui/fonts/IBMPlexSans-Regular.ttf",
+            "crystalgui:ui/fonts/IBMPlexSans.ttf",
             "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf",
             "crystalgraphics:fonts/Minecraft.otf");
 
@@ -247,8 +247,8 @@ public final class TypographyLab {
         String trimmed = css.trim();
         if (!trimmed.isEmpty() && Character.isDigit(trimmed.charAt(0))) {
             try {
-                return FontWeight.ofNumeric(Integer.parseInt(trimmed)).isBold() ? "bold" : "normal";
-            } catch (NumberFormatException ignored) {
+                return FontWeight.of(Float.parseFloat(trimmed)).isBold() ? "bold" : "normal";
+            } catch (IllegalArgumentException ignored) {
                 return "normal";
             }
         }

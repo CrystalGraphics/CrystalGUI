@@ -1,5 +1,8 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.ui.dom.UINode;
+import com.crystalgui.style.property.visual.text.FontStyle;
+import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
@@ -159,8 +162,8 @@ public final class UIText extends UIElement implements Measurable {
 
     /** The decoration colour the retained paragraph's spans were built with. */
     private int shapedDecorationColor;
-    private boolean shapedBold;
-    private boolean shapedItalic;
+    private FontWeight shapedWeight;
+    private FontStyle shapedFontStyle;
 
     /**
      * The highlight that won each character, or null.
@@ -445,8 +448,8 @@ public final class UIText extends UIElement implements Measurable {
         // the old one.
         int decorationColor = ownDecorationColor();
         var general = getStyle().getGeneralGroup();
-        boolean bold = general.fontWeight().isBold();
-        boolean italic = general.fontStyle().isItalic();
+        FontWeight weight = drawnWeight();
+        FontStyle fontStyle = general.fontStyle();
 
         if (paragraph == null
                 || !currentText.equals(shapedText)
@@ -454,16 +457,16 @@ public final class UIText extends UIElement implements Measurable {
                 || !styles.equals(shapedHighlights)
                 || !decorations.equals(shapedDecorations)
                 || decorationColor != shapedDecorationColor
-                || bold != shapedBold
-                || italic != shapedItalic) {
+                || !weight.equals(shapedWeight)
+                || !fontStyle.equals(shapedFontStyle)) {
             paragraph = shape(currentText, family, styles);
             shapedText = currentText;
             shapedFamily = family;
             shapedHighlights = styles;
             shapedDecorations = decorations;
             shapedDecorationColor = decorationColor;
-            shapedBold = bold;
-            shapedItalic = italic;
+            shapedWeight = weight;
+            shapedFontStyle = fontStyle;
         }
         return paragraph;
     }
@@ -515,14 +518,14 @@ public final class UIText extends UIElement implements Measurable {
     private List<CgStyleSpan> toCgSpans(Map<String, HighlightStyle> styles, int limit) {
         Set<CgTextDecoration> base = toCgDecorations(ownDecorations());
         var general = getStyle().getGeneralGroup();
-        boolean bold = general.fontWeight().isBold();
-        boolean italic = general.fontStyle().isItalic();
+        FontWeight weight = drawnWeight();
+        FontStyle fontStyle = general.fontStyle();
 
         // Whether an UNHIGHLIGHTED stretch still needs a span. A decoration belongs to the range it was
         // asked for; a weight belongs to the whole label -- so a bold title with a search match in it
         // must not go thin for the matched characters, which means the uncovered stretches need spans
         // of their own the moment any of the three is set.
-        boolean baseSpanNeeded = !base.isEmpty() || bold || italic;
+        boolean baseSpanNeeded = !base.isEmpty() || !weight.equals(FontWeight.NORMAL) || fontStyle.isSlanted();
 
         // CLEARED FIRST, because the two early returns are the case where a label that USED to carry a
         // band no longer does -- and a leftover array is not a stale style, it is a band over the wrong
@@ -535,7 +538,7 @@ public final class UIText extends UIElement implements Measurable {
         if (styles.isEmpty() && !baseSpanNeeded) return Collections.emptyList();
         if (styles.isEmpty()) {
             return limit <= 0 ? Collections.emptyList()
-                    : List.of(new CgStyleSpan(0, limit, bold, italic, base, 0, null, 0f,
+                    : List.of(new CgStyleSpan(0, limit, weight.value(), fontStyle.italic(), fontStyle.angle(), base, 0, null, 0f,
                             ownDecorationColor()));
         }
 
@@ -560,28 +563,43 @@ public final class UIText extends UIElement implements Measurable {
             if (here == previous) continue;
             if (previous != null) {
                 if (baseSpanNeeded && runStart > uncoveredFrom) {
-                    out.add(new CgStyleSpan(uncoveredFrom, runStart, bold, italic, base, 0, null, 0f,
+                    out.add(new CgStyleSpan(uncoveredFrom, runStart, weight.value(), fontStyle.italic(), fontStyle.angle(), base, 0, null, 0f,
                             ownDecorationColor()));
                 }
-                out.add(toCgSpan(previous, runStart, i, bold, italic));
+                out.add(toCgSpan(previous, runStart, i, weight, fontStyle));
                 uncoveredFrom = i;
             }
             runStart = here == null ? -1 : i;
         }
         if (baseSpanNeeded && uncoveredFrom < limit) {
-            out.add(new CgStyleSpan(uncoveredFrom, limit, bold, italic, base, 0, null, 0f,
+            out.add(new CgStyleSpan(uncoveredFrom, limit, weight.value(), fontStyle.italic(), fontStyle.angle(), base, 0, null, 0f,
                     ownDecorationColor()));
         }
         return out;
     }
 
-    private CgStyleSpan toCgSpan(HighlightStyle style, int start, int end, boolean bold, boolean italic) {
+    private CgStyleSpan toCgSpan(HighlightStyle style, int start, int end, FontWeight weight, FontStyle fontStyle) {
         int inherited = getStyle().getGeneralGroup().color();
         int color = style.color(inherited);
         return new CgStyleSpan(start, end,
-                style.isBold(bold), style.isItalic(italic),
+                style.weight(weight).value(), style.fontStyle(fontStyle).italic(), style.fontStyle(fontStyle).angle(),
                 toCgDecorations(style.decorations()),
                 color, null, 0f, style.decorationColor());
+    }
+
+    /**
+     * The weight to shape with: this element's, rounded to steps of 25 while a transition moves it here or on an
+     * element it inherits from. Each weight of a variable face is its own instance and glyphs, which a weight changing
+     * every frame would otherwise make one of per frame; the exact weight is shaped once it settles.
+     */
+    private FontWeight drawnWeight() {
+        FontWeight weight = getStyle().getGeneralGroup().fontWeight();
+        for (UINode node = this; node instanceof UIElement element; node = element.parent()) {
+            if (element.getStyle().isAnimated(StylePropertyRegistry.FONT_WEIGHT)) {
+                return FontWeight.of(Math.max(1f, Math.min(1000f, Math.round(weight.value() / 25f) * 25f)));
+            }
+        }
+        return weight;
     }
 
     private static Set<CgTextDecoration> toCgDecorations(Set<TextDecorationLine> lines) {
@@ -942,12 +960,14 @@ public final class UIText extends UIElement implements Measurable {
      */
     private float probeWidth(String candidate, CgFontFamily family) {
         var general = getStyle().getGeneralGroup();
-        boolean bold = general.fontWeight().isBold();
-        boolean italic = general.fontStyle().isItalic();
-        if (!bold && !italic) return CgTextLayout.of(candidate, family).build().totalWidth();
+        FontWeight weight = drawnWeight();
+        FontStyle fontStyle = general.fontStyle();
+        if (weight.equals(FontWeight.NORMAL) && !fontStyle.isSlanted()) {
+            return CgTextLayout.of(candidate, family).build().totalWidth();
+        }
         return CgTextLayout.of(
                 new CgStyledText(candidate, List.of(
-                        new CgStyleSpan(0, candidate.length(), bold, italic, null, 0, null, 0f, 0))),
+                        new CgStyleSpan(0, candidate.length(), weight.value(), fontStyle.italic(), fontStyle.angle(), null, 0, null, 0f, 0))),
                 resolveGroup()).build().totalWidth();
     }
 
