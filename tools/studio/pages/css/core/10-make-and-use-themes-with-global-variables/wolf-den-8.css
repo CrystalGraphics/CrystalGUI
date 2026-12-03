@@ -1,0 +1,18 @@
+/*
+ * @theme   Wolf den
+ * @id      wolfquest:wolf-den
+ * @kind    dark
+ * @extends crystalgui:crystal-dark
+ */
+
+theme {
+    --fg: #f4e9d8;
+    --surface-raised: #2b2118;
+    --surface-panel: #140f0a;
+    --surface-recessed: #1b140e;
+    --border-base: #5c4526;
+    --accent: #ffd257;
+    --window-glass-tint: #140f0ae6;
+    --tooltip-bg: var(--surface-raised);
+    --tooltip-border: var(--border-base);
+}

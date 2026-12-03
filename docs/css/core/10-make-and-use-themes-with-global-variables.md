@@ -7,6 +7,8 @@ kind: lesson
 
 # Make and use themes, with global variables that work in every stylesheet
 
+<!-- remake: python tools/studio/studio.py take css/core/10-make-and-use-themes-with-global-variables -->
+
 The [starter quest board](00-get-the-starter-quest-board.md) is brown and gold, but the window around it isn't. Look at
 the title bar above the board. It's dark, see-through glass, and its title is almost white, like every other window's.
 **No rule in `quest.css` can change it, not even one for `:root`.** [Lesson 9: Use CSS variables to reuse colours and sizes](09-reuse-colours-and-sizes-with-variables.md#the-root-element) shows that your app has its own root element, its
@@ -24,7 +26,7 @@ which turns everything icy blue, and add a switch so players can choose between 
 
 Here's the board at the end of this lesson, first in *Wolf den*, then with its switch on, in *Winter den*:
 
-<!-- picture: finished -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/finished.webp" alt="The board twice. In Wolf den, its window and title bar are brown and its highlights gold. With the switch on, in Winter den, they're dark blue with light blue highlights" width="880">
 
 **Get ready to:**
 
@@ -80,7 +82,7 @@ only has to set `--surface-raised`, and that decides the colour of ordinary butt
 CrystalGUI's own elements, and no stylesheet of its own, first in *Crystal Dark*, then in *Crystal Light*. The title
 bar, the button, the checkbox and the switch all change:
 
-<!-- picture: crystal-themes -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/crystal-themes.webp" alt="A window with a button, a ticked checkbox and a switch, and no stylesheet of its own, twice. In Crystal Dark, the title bar, the button and the switch are dark. In Crystal Light, they're light" width="880">
 
 ### A whole set of pots
 
@@ -272,7 +274,7 @@ Save all three files, restart the game and open **Wolf quest**.
 **You should see:** your window's title bar is dark brown, and *Wolf quest* is the same cream as the text on your board.
 The board itself looks the same as before. Here's the top of the window, first before *Wolf den*, then with it:
 
-<!-- picture: step-1 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-1.webp" alt="The top of the window twice. Before Wolf den, its title bar is CrystalGUI's usual glass. With Wolf den, it's dark brown, with Wolf quest in cream" width="880">
 
 **If you don't:** search the game's log for `ThemeRegistry`:
 
@@ -330,11 +332,11 @@ Save both files, restart the game and open **Wolf quest**. Click the switch.
 is light. When you click it, the handle slides across and the background changes colour. Nothing else changes yet, and
 that's right: you'll make it change the theme in step 7. Here's the board with its switch:
 
-<!-- picture: step-2 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-2.webp" alt="The board with a switch on the right, level with Wolf quests" width="636">
 
 And here's the switch up close, first off, then on:
 
-<!-- picture: step-2-switch -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-2-switch.webp" alt="The switch up close, off and on. Off, its background is dark grey. On, it's green and its handle has moved across" width="226">
 
 **If you don't:**
 
@@ -383,10 +385,14 @@ theme {
 everything that uses it, as with a stylesheet. Save the file, and make sure the switch is off.
 
 **You should see:** the switch's background and the checkbox's square turn the same brown as the quest panels. The
-**Accept** buttons don't change, because the starter's `.accept` rule gives them colours of their own. Here are the
-switch and the checkbox's square up close, first in *Crystal Dark*'s grey, then with your `--surface-raised`:
+**Accept** buttons don't change, because the starter's `.accept` rule gives them colours of their own. Here's the
+heading's row up close, with the switch first in *Crystal Dark*'s grey, then with your `--surface-raised`:
 
-<!-- picture: step-3 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-3.webp" alt="The heading's row up close, twice. The switch's background is dark grey in Crystal Dark, then very dark brown with --surface-raised" width="880">
+
+And here's the row with the checkbox, in the same two ways:
+
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-3-square.webp" alt="The row with the checkbox up close, twice. The checkbox's square is dark grey, then very dark brown" width="880">
 
 **If you don't:** search the log for `refusing 'wolfquest:ui/themes/wolf-den.css'`. While there's a mistake at the top
 of the file, CrystalGUI keeps using the last version that worked. If there's no message, check the spelling of
@@ -441,7 +447,7 @@ Now let's change the theme. In `wolf-den.css`, change `#ffd257` to `tomato`, and
 and *0 of 2* turn red**, and so does the filled part of the progress bar, if you've accepted a quest. The **Accept**
 buttons have golds of their own, so they don't change:
 
-<!-- picture: step-4 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-4.webp" alt="The board with --accent set to tomato. Wolf quests, both titles and 0 of 2 are red. The Accept buttons are still gold" width="636">
 
 Change `tomato` back to `#ffd257`, and save again.
 
@@ -492,7 +498,7 @@ Let's check that it works. In `wolf-den.css`, change `--surface-panel` to `midni
 background turns dark blue. Built-in dialogs use the same variable, so if your board opened one, that would be dark blue
 too:
 
-<!-- picture: step-5 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-5.webp" alt="The board with --surface-panel set to midnightblue. The board's background is dark blue" width="636">
 
 **Change it back to `#140f0a`, and save again.**
 
@@ -554,7 +560,7 @@ and the details are very pale blue. **Some colours stay as they were:** the **Ac
 panels and the emeralds, the emeralds' brown backgrounds, and the light brown *Reward*, *Quests accepted* and note.
 *Emeralds* stays green. Their rules in `quest.css` don't use the theme:
 
-<!-- picture: step-6 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-6.webp" alt="The board in Winter den. The board and its title bar are dark blue, the highlights light blue and the details very pale blue. The Accept buttons, the gold borders and the green Emeralds keep their colours" width="636">
 
 **If you don't:** search the log for `ThemeRegistry`, as in step 1. If the board is still brown, check that the new name
 is the same in `@id`, `add.theme(...)` and `.theme(...)`.
@@ -608,7 +614,7 @@ Save both files, then restart the game. Open **Wolf quest**, and turn the switch
 **You should see:** when the switch is on, **the board, its window and its title bar all turn blue**. When it's off,
 they're brown again. When you point at the switch, its tooltip says *Winter colours*:
 
-<!-- picture: step-7 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-7.webp" alt="The switch's tooltip, Winter colours, on a dark grey background" width="192">
 
 **If you don't:**
 
@@ -644,7 +650,7 @@ point at it again.
 
 **You should see:** the tooltip has a brown background while *Winter den* is off, and a **blue** one while it's on:
 
-<!-- picture: step-8 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-8.webp" alt="The switch's tooltip twice. In Wolf den, its background is brown. In Winter den, it's blue" width="400">
 
 **If you don't:** if it's still grey, check the spelling of both names. They have to be in `wolf-den.css`, not
 `winter-den.css`.
@@ -687,7 +693,7 @@ controls easier to see. If a player chooses one, every app uses it, even yours. 
 **You should see:** *Emeralds* is a pale mint while *Winter den* is on, and green while it's off. Here's one bottom row
 in *Wolf den*, then in *Winter den*:
 
-<!-- picture: step-9 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-9.webp" alt="One bottom row in each theme. In Wolf den, Emeralds is green. In Winter den, it's a pale mint" width="880">
 
 **If you don't:** if it stays green in *Winter den*, it's probably using the fallback. Check that `--den-reward` is
 spelled the same way in all three files.
@@ -708,7 +714,7 @@ any other theme, including a high-contrast one. For that app, you could write:
 In *Crystal Light*, *Emeralds* would be sea green, which is darker. In *Crystal Dark* it would still be light green.
 Here's that bottom row in *Crystal Light*, then in *Crystal Dark*:
 
-<!-- picture: light-dark -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/light-dark.webp" alt="One bottom row in each of CrystalGUI's themes, with light-dark(). In Crystal Light, Emeralds is sea green on a light background. In Crystal Dark, it's light green" width="880">
 
 Like `var(...)`, it changes by itself when the theme does, and either colour can be a `var(...)`. Keep your own variable
 in `quest.css`, though. Both of your themes are dark, so `light-dark()` would make *Emeralds* light green in *Winter
@@ -748,7 +754,7 @@ of the panel's colours will change, and you'll fix the rest in the next step. Sa
 **You should see:** the panel's background and its bottom row turn blue, its title turns light blue, and *Emeralds* is
 pale mint. But **its details are still cream**. The rest of the board is still brown:
 
-<!-- picture: step-10 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-10.webp" alt="The board with Feed the wolves in Winter den. Its background and bottom row are blue and its title light blue, but its details are still cream. The rest of the board is brown" width="636">
 
 **If you don't:** if nothing changes, check the theme's name, and that the new line comes before the panel goes into
 `quests`.
@@ -787,7 +793,7 @@ Now each panel works out `var(--fg)` in its own theme, and the details inherit t
 because their rules don't use the theme. *Find the lost wolf* and the rest of the board are still in *Wolf den*.
 Here's that panel up close:
 
-<!-- picture: step-11 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/step-11.webp" alt="Feed the wolves in Winter den, up close, with its details now very pale blue" width="579">
 
 **If you don't:** check that you added the line to the `.panel` rule, with `var(--fg)` spelled the same as in `.board`.
 
@@ -807,19 +813,11 @@ You don't have to read the rest of these sections now. They're here for when you
 from either one. **You can use any of them in your own rules, or change it in your theme.** Each table says what
 CrystalGUI uses them for.
 
-Here's a window with some of CrystalGUI's own elements in *Crystal Dark*. Each number marks a colour, and the list under
-the picture names the general variable it comes from:
+Here's a window with some of CrystalGUI's own elements in *Crystal Dark*. Each number marks a colour, and the list
+beside the picture names the general variable it comes from. A page has no built-in background, so this one comes from
+its own rule, `background: var(--surface-panel);`:
 
-<!-- picture: general-map -->
-
-1. the title bar's glass: `--window-glass-tint`
-2. the window's title and the words: `--fg`
-3. the page's background: `--surface-panel`. A page has no built-in background, so this one comes from its own rule,
-   `background: var(--surface-panel);`
-4. the button and the checkbox's square: `--surface-raised`
-5. the text box's background: `--surface-recessed`
-6. the borders: `--border-base`
-7. the filled part of the progress bar: `--accent`
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/general-map.webp" alt="A window in Crystal Dark with a text box, a button and a progress bar, with six numbered outlines naming the general variable behind each colour" width="880">
 
 You can use a general variable in your own rules, or change it in your theme. Here's how to do both with a colour and a
 size:
@@ -1170,15 +1168,16 @@ the colours that don't use `--accent`, such as the backgrounds.
 **You should see:** for part 1, the switch is yellow-green while it's on, and so is the checkbox's square while it's
 ticked:
 
-<!-- picture: try-it-1 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/try-it-1.webp" alt="The board with the switch on and the checkbox ticked. The switch and the checkbox's square are yellow-green" width="636">
 
 For part 2, the board starts with pink highlights. After you use the switch, they're gold:
 
-<!-- picture: try-it-2 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/try-it-2.webp" alt="The board in a theme like Spring den. Wolf quests, the titles and the count are pink, and Emeralds is pale green" width="636">
 
-For part 3, *Wolf quests* is red whether the switch is on or off, and the title bar doesn't turn red:
+For part 3, *Wolf quests* is red whether the switch is on or off, and the title bar doesn't turn red. Here it is with
+the switch on:
 
-<!-- picture: try-it-3 -->
+<img src="../../../images/css/core/10-make-and-use-themes-with-global-variables/try-it-3.webp" alt="The board with the switch on, in Winter den. Wolf quests, both titles and the count are still bright red, and the title bar isn't" width="636">
 
 **If you don't:** for part 1, check that you added `--success` to `wolf-den.css`. For part 2, search the log for
 `ThemeRegistry`, and check the theme's name in all three files. For part 3, check that `--accent` has two hyphens.
