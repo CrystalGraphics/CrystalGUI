@@ -85,6 +85,18 @@ public class FontFaceResolutionTest {
         }
     }
 
+    /** Minecraft's bold is its own file, a game pixel wider; its italic is the game's own 0.25 shear. */
+    @Test
+    public void minecraftsBoldIsTheGamesAndItsItalicIsSynthesised() {
+        assertFalse(StyleSheet.DEFAULT.getRules().isEmpty());
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Minecraft"), 20);
+        CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
+        assertTrue(primary(bold).endsWith("Minecraft-Bold.otf"));
+        assertFalse(bold.syntheticBold());
+        assertTrue(primary(group.resolve(400f, false, 0f)).endsWith("Minecraft.otf"));
+        assertEquals(CgFontFamilyGroup.SYNTHETIC_ITALIC_SKEW, group.resolve(400f, true, 0f).syntheticSkew(), 0f);
+    }
+
     @Test
     public void aDeclaredRangeSetsAVariableFacesWeight() {
         StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:IBMPlexSans.ttf\"); font-weight: 100 700; }",
