@@ -571,7 +571,8 @@ draws; the rest supply what it lacks.
   normal, so its other weights are synthesised, as in Blink.
 - **`src`** takes `url(...)` with an optional `format()`/`tech()`, and `local(...)`, an installed family. A format
   FreeType cannot read skips its source; a descriptor this engine does not read (`unicode-range`) warns and is ignored.
-- `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic. The
+- `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
+  CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. The
   default `font-family` is `"IBM Plex Sans", "crystalgui:IBMPlexSans.ttf"`: the path draws text measured before the
   user-agent sheet is parsed.
 
