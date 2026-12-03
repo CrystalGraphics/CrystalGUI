@@ -71,7 +71,7 @@ import com.crystalgui.widget.texteditor.find.SearchReplaceBar;
 import com.crystalgui.widget.texteditor.fold.EditorFolding;
 import com.crystalgui.widget.texteditor.lang.EditorDiagnostics;
 import com.crystalgui.widget.texteditor.lang.EditorLanguageFeatures;
-import com.crystalgui.widget.control.ShortcodeTyping;
+import com.crystalgui.widget.control.EmojiShortcodeTyping;
 import com.crystalgui.widget.texteditor.part.CurrentLinePart;
 import com.crystalgui.widget.texteditor.part.DiffBandsPart;
 import com.crystalgui.widget.texteditor.part.DiffChevronPart;
@@ -504,7 +504,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** Discord's {@code :sob:} shortcodes: in plain text anywhere, in a language only inside comments. Null when off. */
     @Nullable
-    private ShortcodeTyping shortcodes = new ShortcodeTyping(shortcodeHost());
+    private EmojiShortcodeTyping shortcodes = new EmojiShortcodeTyping(shortcodeHost());
 
     /** Read-only refuses every mutation while leaving navigation, selection and copying alone. */
     private boolean readOnly;
@@ -2646,7 +2646,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     public TextEditor setEmojiShortcodes(boolean on) {
         if (!on && shortcodes != null) shortcodes.hide();
-        shortcodes = on ? (shortcodes != null ? shortcodes : new ShortcodeTyping(shortcodeHost())) : null;
+        shortcodes = on ? (shortcodes != null ? shortcodes : new EmojiShortcodeTyping(shortcodeHost())) : null;
         return this;
     }
 
@@ -2655,8 +2655,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     }
 
     /** This editor to its shortcodes: one caret, no selection, plain text or a comment, the list under the shortcode. */
-    private ShortcodeTyping.Host shortcodeHost() {
-        return new ShortcodeTyping.Host() {
+    private EmojiShortcodeTyping.Host shortcodeHost() {
+        return new EmojiShortcodeTyping.Host() {
             @Override public UIElement element() { return TextEditor.this; }
             @Override public CharSequence text() { return buffer.document(); }
             @Override public int caret() { return getCaret(); }

@@ -445,7 +445,7 @@ document.input().consumeComposition(preedit.fullText(), preedit.caretPosition())
 float[] caret = document.input().textInputArea();   // {x, y, w, h}, or null
 ```
 
-**Discord's emoji shortcodes**, on by default (`ShortcodeTyping`, names from `CgEmojiShortcodes`): `:so` lists matching
+**Discord's emoji shortcodes**, on by default (`EmojiShortcodeTyping`, names from `CgEmojiShortcodes`): `:so` lists matching
 emoji under the caret, the first chosen, and Enter or Tab takes it; the arrows choose another, Escape closes. A typed
 `:sob:` becomes 😭 as its closing colon goes in, and `:thumbsup::skin-tone-3:` a thumbs up in that tone. A shortcode starts
 at the text's start or after anything but a letter, digit, `_` or `:`, so `12:30` and `a:hover` open nothing; only typing
@@ -457,7 +457,7 @@ search.setEmojiShortcodes(false);   // where :hover is a query, not an emoji
 
 `TextEditor` takes them too: anywhere in plain text, and in a code language only inside a comment, as its grammar
 reports one, so `:root` and `a ? b : c` stay code. Its list opens under the shortcode, and
-`editor.setEmojiShortcodes(false)` turns them off. Another text widget gets them by handing `ShortcodeTyping` a `Host`.
+`editor.setEmojiShortcodes(false)` turns them off. Another text widget gets them by handing `EmojiShortcodeTyping` a `Host`.
 
 - Tag `textfield` · pseudo `:blank :invalid :hover :active :focus :focus-visible :disabled`
 - Scene: `cgui-gallery` (TextField page)
