@@ -15,6 +15,16 @@ import static org.junit.Assert.*;
 public class TransitionEngineTest extends UiDocumentTestBase {
 
     @Test
+    public void fontSizeTransitionsThroughTheSizesBetween() {
+        var property = StylePropertyRegistry.FONT_SIZE;
+        var element = new UIElement();
+        element.getStyle().getGeneralGroup().transition("font-size 10s");
+
+        assertTrue(new TransitionEngine().tryStart(element, property, 18f, 96f));
+        assertEquals(57f, property.getInterpolator().interpolate(18f, 96f, 0.5f), 1e-4f);
+    }
+
+    @Test
     public void declinesWhenNoTransitionSpecCoversTheProperty() {
         var property = new FloatProperty("test-float-a", 0f);
         var element = new UIElement();

@@ -166,7 +166,8 @@ public class StylePropertyRegistry {
      * nearly all of them: {@code StyleEngine.markFontRelative} asks what was resolved and returns.</p>
      */
     public static final StyleProperty<Float> FONT_SIZE = create("font-size", Float.class, 16f, FontSizeValue::new)
-            .setInheritable(true).setWriter(size -> plainNumber(size) + "px");
+            .setInheritable(true).setWriter(size -> plainNumber(size) + "px")
+            .setAllowTransition(true).setInterpolator((from, to, t) -> from + (to - from) * t);
 
     /**
      * The UI's default face — <b>proportional</b>, and monospace is applied to code surfaces instead.
