@@ -8,8 +8,8 @@ kind: reference
 # Text, fonts and effects
 
 These properties choose how text looks: its colour, its font and size, how it lines up and wraps, and lines and
-effects on its letters, such as shadows and outlines. The last three choose how a text box shows where players are
-typing.
+effects on its letters, such as shadows and outlines. Three more, [caret-color](#caret-color), [caret-width](#caret-width) and
+[selection-color](#selection-color), choose how a text box shows where players are typing.
 
 <!-- picture: the card with "Feed the wolves" five times: plain; a gold colour and a bigger size; bold and italic; underlined; a dark outline and a soft shadow -->
 
@@ -28,8 +28,8 @@ every element `font-size: 20px`, so a size on a container doesn't reach the text
 **Text that nothing gives a colour is white**, even in a light theme.
 
 **At the moment, text boxes and the code editor don't use all of them.** A *no* in this table means the property
-doesn't change that kind of text. A dash means there's nothing for it to change, because only text boxes have a caret
-and a selection:
+doesn't change that kind of text. A dash means there's nothing for it to change: players can't type in a `UIText`, so it
+has no caret and no selection:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
@@ -190,8 +190,7 @@ it any letters that font doesn't have. Each font is one of these:
 
 **Default:** `crystalgui:ui/fonts/IBMPlexSans-Regular.ttf` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -215,7 +214,7 @@ This makes *Feed the wolves* bigger than the `20px` that every element starts wi
 |---|---|---|
 | A length in `px` | sets the size. `0` needs no unit | `font-size: 16px` |
 
-- **Always write `px`.** A number with no unit, such as `font-size: 28`, doesn't work: CrystalGUI skips that line and
+- **Always write `px`.** A number with no unit, such as `font-size: 28` <!-- wrong -->, doesn't work: CrystalGUI skips that line and
   writes a warning in the log.
 - **At the moment, `em` and `%` don't work in `font-size`.**
 
@@ -264,8 +263,7 @@ every thickness, uses its own bold letters. So does an installed font that has t
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Choose colours and sizes](../introduction/04-choose-colours-and-sizes.md) · [Use inheritance to pass
-styles from a container to its contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** [Choose colours and sizes](../introduction/04-choose-colours-and-sizes.md)
 
 ---
 
@@ -322,7 +320,7 @@ This makes each line in the code editor 1.6 times as tall as its `font-size`, so
 | A number with no unit | multiplies the `font-size`. With `font-size: 20px`, `1.5` makes each line `30px` tall | `line-height: 1.5` |
 | `normal` | uses the space the font asks for | `line-height: normal` |
 
-- **Don't write a unit.** `line-height: 30px` doesn't work. Write `1.5` instead.
+- **Don't write a unit.** `line-height: 30px` <!-- wrong --> doesn't work. Write `1.5` instead.
 
 **How it combines:**
 
@@ -333,8 +331,7 @@ This makes each line in the code editor 1.6 times as tall as its `font-size`, so
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -371,8 +368,7 @@ containers stretch each element to their own width unless `align-items` says oth
 
 **Default:** `left` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -407,8 +403,7 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -448,6 +443,8 @@ after it.
 - **At the moment, text boxes and the code editor don't use `text-overflow`.**
 
 **Default:** `clip` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -490,8 +487,7 @@ too high.
 
 **Default:** `0 0` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -524,13 +520,12 @@ the text and one over it.
 **How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
 chooses its colour.
 
-- **There's no `text-decoration` shorthand,** because a line's colour is the only thing about it that you can change.
+- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and `text-decoration-color` on their own.
 - **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -562,8 +557,7 @@ The letters stay cream, and the line under them is orange-red.
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -658,8 +652,7 @@ To remove the outline, write `text-stroke: none`.
 
 **Default:** no outline · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -693,8 +686,7 @@ small text and thin on big text.
 
 **Default:** `0` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -725,8 +717,7 @@ Sets the colour of the outline around the letters.
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -760,8 +751,7 @@ The gold outline is centred on each letter's edge: half of it is outside the let
 
 **Default:** `outset` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -797,8 +787,7 @@ the letters keep their full shape.
 
 **Default:** `normal` · **Inherited:** yes · **Animates:** no
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -833,8 +822,7 @@ The letters are gold. The outline has no colour of its own, so it uses `currentc
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -845,14 +833,13 @@ Sets the colour of the **caret**, the thin line in a text box that shows where t
 <!-- picture: a text box with focus, its caret after the word "wolves": in the text's colour, then gold -->
 
 ```css
-textfield.no-match {
-    color: tomato;
-    caret-color: #f4e9d8;
+textfield {
+    color: #f4e9d8;
+    caret-color: gold;
 }
 ```
 
-When a search finds nothing, this makes the typed words orange-red but keeps the caret cream, so players don't think the
-caret is wrong.
+The words players type stay cream, and the caret is gold, so it stands out from them.
 
 **Values**
 
@@ -868,8 +855,7 @@ presses. It doesn't show while some of the text is selected.
 
 **Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -895,8 +881,7 @@ textfield {
 
 **Default:** `1px` · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+**Used in:** no guides at the moment
 
 ---
 
@@ -929,5 +914,5 @@ selection only shows while the text box has focus, which means it gets the playe
 
 **Default:** `#3C852780`, a see-through green · **Inherited:** yes · **Animates:** yes
 
-**Used in:** [Use inheritance to pass styles from a container to its
-contents](../core/05-pass-styles-down-with-inheritance.md)
+
+**Used in:** no guides at the moment
