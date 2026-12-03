@@ -153,9 +153,29 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 ### font-family
 
-Chooses the font.
+Chooses the font family that draws the text.
 
 <!-- picture: the card three times: IBM Plex Sans (the default), JetBrains Mono, and the Minecraft font -->
+
+**What a font family is.** In a word processor, the list of fonts has names such as *Arial*, and the **B** and *I*
+buttons make the letters bold or italic. *Arial* isn't one font. It's a set of fonts with the same design: one with
+ordinary letters, one with thicker **bold** letters, one with leaning *italic* letters, and often more. That set is
+called a **font family**, because its fonts are related like the people in a family: each one is different, but you can
+tell they belong together. Each font in it is one **member** of the family. *IBM Plex Sans*, the family CrystalGUI's
+text starts in, has members called *IBM Plex Sans Regular*, *IBM Plex Sans Bold* and *IBM Plex Sans Italic*, among
+others.
+
+**`font-family` only chooses the family.** [font-weight](#font-weight) and [font-style](#font-style) then choose which
+member draws the letters, like the **B** and *I* buttons: `font-weight: bold` asks the family for its bold member, and
+`font-style: italic` for its italic one. So one `font-family` line works for all of a family's text, bold or not.
+
+**Where the bold and italic members come from** depends on how you name the family, in the values below:
+
+- **A family installed on the player's computer, or a general name** such as `monospace`, uses its real bold and italic
+  members, if the computer has them.
+- **A font file** holds only one member, usually the regular one. So CrystalGUI makes bold and italic letters from it
+  itself, by thickening and slanting them. That's how the IBM Plex Sans that comes with CrystalGUI gets its bold: only
+  its regular file is included.
 
 ```css
 .title {
@@ -163,13 +183,13 @@ Chooses the font.
 }
 ```
 
-This draws *Feed the wolves* in JetBrains Mono, a font that comes with CrystalGUI. If that font can't be loaded, it uses
-the computer's own monospace font, where every letter is the same width.
+This draws *Feed the wolves* in JetBrains Mono, a family that comes with CrystalGUI. If its file can't be loaded, it
+uses the computer's own monospace family, where every letter is the same width.
 
 **Values**
 
-Write one or more fonts, **with commas between them**. CrystalGUI uses the first one it can load, and the others give
-it any letters that font doesn't have. Each font is one of these:
+Write one or more, **with commas between them**. CrystalGUI uses the first one it can load, and the others give it any
+letters that one doesn't have. Each one is one of these:
 
 | Kind | What it chooses | Try |
 |---|---|---|
@@ -393,7 +413,8 @@ containers stretch each element to their own width unless `align-items` says oth
 
 ### white-space
 
-Says whether text can go onto more than one line.
+Says whether text can go onto more than one line. *White space* means the spaces between words, and the property
+decides whether a line can end at one of them.
 
 <!-- picture: a narrow card twice, with a long quest title: with normal it wraps onto two lines, with nowrap it stays on one and goes past the card's edge -->
 
@@ -579,7 +600,8 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 ### text-stroke
 
-Draws an outline around the letters, and sets how thick it is and its colour.
+Draws an outline around the letters, and sets how thick it is and its colour. A **stroke** is a line drawn along the
+edge of a shape, like tracing it with a pen. Here the shapes are the letters, so their stroke is their outline.
 
 <!-- picture: the card three times: no outline; text-stroke: 2px #2b1d0c; text-stroke: 1px gold with a transparent text-fill-color, so the letters are hollow -->
 
@@ -716,7 +738,8 @@ The gold outline is centred on each letter's edge: half of it is outside the let
 
 ### paint-order
 
-Puts the outline in front of the letters, or behind them.
+Puts the outline in front of the letters, or behind them. CrystalGUI **paints**, or draws, each letter's fill and its
+outline one after the other, and this chooses their order: whichever is painted last is on top.
 
 <!-- picture: the card twice, each with a thick 4px dark outline centred on the letters' edges: with normal it covers half of each letter, with stroke it only shows outside them -->
 
@@ -795,7 +818,8 @@ These draw a line under the text, over it or through it, such as a line through 
 
 ### text-decoration-line
 
-Draws a line under the text, over it, or through it.
+Draws a line under the text, over it, or through it. Lines like these are called **decorations**, which is where this
+property's name, and [text-decoration-color](#text-decoration-color)'s, come from.
 
 <!-- picture: the card four times, with underline, overline, line-through, and underline overline together -->
 
