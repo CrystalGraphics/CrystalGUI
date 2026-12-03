@@ -57,6 +57,10 @@
   "inputs": "f2646fa436646981",
   "file": "96238f4d56ece0a4"
  },
+ "italic-or-oblique": {
+  "inputs": "d23e721aa05f6e61",
+  "file": "1e2874525702d0d1"
+ },
  "line-height": {
   "inputs": "1a53c211d7ebc679",
   "file": "569c718b63cdf534"
@@ -145,9 +149,5 @@
  "white-space": {
   "inputs": "b1cd3871235e2e7e",
   "file": "175396bebf3de345"
- },
- "italic-or-oblique": {
-  "inputs": "d23e721aa05f6e61",
-  "file": "1e2874525702d0d1"
  }
 }
