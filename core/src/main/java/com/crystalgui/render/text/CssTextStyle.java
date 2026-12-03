@@ -5,6 +5,7 @@ import com.crystalgraphics.text.render.CgTextDraw;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
+import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.ComputedStyle;
@@ -28,6 +29,8 @@ import com.crystalgui.style.property.visual.text.StrokeAlign;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The cascade's {@code color}, the fills ({@code fill-color}, {@code fill-image}, {@code fill-break},
@@ -70,6 +73,8 @@ import java.util.Objects;
  */
 public final class CssTextStyle {
 
+    /** A picture's style rather than text's: its shadows are {@code picture-shadow}, its one fill the picture. */
+    private final boolean picture;
     private CgTextStyle style = CgTextStyle.PLAIN;
     /** Per layer of {@link #style}, the highlight it is scoped to, or -1. */
     private int[] layerScopes = new int[0];
@@ -100,6 +105,57 @@ public final class CssTextStyle {
     private PaintBlendList builtFillBlend;
     private final List<ShadowList> builtHighlightShadows = new ArrayList<>();
     private int[] builtHighlightColors = new int[0];
+
+    /** Text's style: a widget that paints glyphs holds one. */
+    public CssTextStyle() {
+        this(false);
+    }
+
+    private CssTextStyle(boolean picture) {
+        this.picture = picture;
+    }
+
+    /**
+     * A picture's: the stroke list, {@code picture-shadow} and {@code paint-order} as an effect whose first fill is the
+     * picture itself, for CrystalGraphics' {@code CgCanvas.pictureEffects}. One per element, as text's.
+     *
+     * <pre>{@code
+     * CgEffect effect = pictureStyle.pictureEffectFor(general, computedStyle(), color);
+     * canvas.pictureEffects(field, x, y, w, h, effect, 0xFFFFFFFF, false);   // then the picture, then over
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Colours and materials paint a picture's effects; a gradient {@code stroke-image} can't, and is left out,
+     *       logged once.</li>
+     *   <li>{@link #isPlain} says whether there is anything to draw besides the picture.</li>
+     * </ul>
+     */
+    public static CssTextStyle forPictures() {
+        return new CssTextStyle(true);
+    }
+
+    /** A picture's effect ({@link #forPictures}): rebuilt only when an input changed. */
+    public CgEffect pictureEffectFor(GeneralGroup general, ComputedStyle computed, int color) {
+        if (!picture) throw new IllegalStateException("text's CssTextStyle: CssTextStyle.forPictures() draws pictures");
+        return styleFor(null, general, computed, color, List.of()).effect();
+    }
+
+    /**
+     * Whether {@code computed} strokes anything: a {@code stroke-image}, or a stroke colour that can be seen (or is
+     * {@code currentcolor}). The initial {@code stroke-width} is {@code 1px}, so a width alone strokes nothing.
+     */
+    public static boolean strokes(ComputedStyle computed) {
+        if (computed.get(StylePropertyRegistry.STROKE_IMAGE) != CgUiImage.NONE) return true;
+        StrokeColorList colors = computed.get(StylePropertyRegistry.STROKE_COLOR);
+        if (colors == null) return false;
+        for (StyleColor c : colors.colors()) if (c.isCurrentColor() || (c.resolve(0) >>> 24) != 0) return true;
+        return false;
+    }
+
+    /** Whether {@code effect} draws the picture alone, with no stroke or shadow around it. */
+    public static boolean isPlain(CgEffect effect) {
+        return effect.steps().size() == 1 && effect.steps().get(0).kind() == CgEffect.Kind.FILL;
+    }
 
     /** As {@link #applyTo(CgTextDraw, CgFontFamily, GeneralGroup, ComputedStyle, int, List, int[])} with no highlight. */
     public void applyTo(CgTextDraw draw, CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color) {
@@ -147,9 +203,10 @@ public final class CssTextStyle {
         LengthPercent webkit = general.textStrokeWidth();
         float webkitPx = webkit == null || fontSize <= 0f ? 0f : Math.max(0f, webkit.resolve(fontSize));
         int webkitColor = computed.get(StylePropertyRegistry.TEXT_STROKE_COLOR).resolve(currentColor);
-        if ((webkitColor >>> 24) == 0) webkitPx = 0f;
-        color = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
-        ShadowList shadows = general.textShadow() == null ? ShadowList.NONE : general.textShadow();
+        if ((webkitColor >>> 24) == 0 || picture) webkitPx = 0f;
+        if (!picture) color = computed.get(StylePropertyRegistry.FILL_COLOR).resolve(color);
+        ShadowList shadows = picture ? orNone(computed.get(StylePropertyRegistry.PICTURE_SHADOW))
+                : general.textShadow() == null ? ShadowList.NONE : general.textShadow();
         CgUiImage fillImage = computed.get(StylePropertyRegistry.FILL_IMAGE);
         PaintBreak fillBreak = computed.get(StylePropertyRegistry.FILL_BREAK);
         float fillOpacity = computed.get(StylePropertyRegistry.FILL_OPACITY);
@@ -226,14 +283,16 @@ public final class CssTextStyle {
             addShadows(inner, "highlight" + h + ".inset", builtHighlightShadows.get(h), builtHighlightColors[h], true,
                     stroked, h);
         }
-        List<Part> fills = fills(color);
+        // A picture's one fill is the picture itself, which the canvas draws between what is under it and over it
+        List<Part> fills = picture ? List.of(new Part(CgEffect.fill("picture").paint(0xFFFFFFFF), -1, 1)) : fills(color);
 
         List<Part> stack = new ArrayList<>(outer);
         if (order.classic()) {
             // `paint-order: stroke` puts the stroke under the fill; `normal` and `fill` paint it over. An outset stroke
             // goes under an opaque fill too: it never covers its own letter, so over the fill it could only cover a
             // neighbour's. Under the fill it is the grown glyph, so a fill that can be seen through keeps the ring over.
-            boolean under = order == PaintOrder.STROKE || (align == StrokeAlign.OUTSET && (color >>> 24) == 0xFF);
+            boolean under = order == PaintOrder.STROKE
+                    || (align == StrokeAlign.OUTSET && (picture || (color >>> 24) == 0xFF));
             if (under) stack.addAll(strokes);
             stack.addAll(fills);
             if (!under) stack.addAll(strokes);
@@ -307,6 +366,16 @@ public final class CssTextStyle {
         }
     }
 
+    private static ShadowList orNone(ShadowList shadows) {
+        return shadows == null ? ShadowList.NONE : shadows;
+    }
+
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+
+    private static void warnOnce(String message) {
+        if (WARNED.size() < 64 && WARNED.add(message)) CrystalGuiCore.LOGGER.warn("[cgui] " + message);
+    }
+
     /**
      * The stroke layers, bottom to top: the spec's list (the first on top), then {@code -webkit-text-stroke}'s one
      * stroke over them. Each list layer's colour, then its image over it at the same width; colours and images line up
@@ -332,6 +401,11 @@ public final class CssTextStyle {
                         .opacity(builtStrokeOpacity).blend(blend), -1, i + 1));
             }
             CgEffectPaint paint = m >= 0 ? paint(images.get(m), builtStrokeBreak) : null;
+            if (paint != null && picture && paint.kind() == CgEffectPaint.Kind.GRADIENT) {
+                warnOnce("a picture's effects paint in a colour or a material: its stroke-image " + images.get(m).css()
+                        + " is left out");
+                paint = null;
+            }
             if (paint != null) {
                 out.add(new Part(CgEffect.stroke("stroke" + (i + 1) + "image").width(width).paint(paint).join(join)
                         .align(edge).opacity(builtStrokeOpacity).blend(blend), -1, i + 1));

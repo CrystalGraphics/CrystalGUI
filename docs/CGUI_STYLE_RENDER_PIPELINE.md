@@ -699,6 +699,33 @@ unless it is transparent, then each `fill-image` layer with the first on top, as
 - **A transition slides two gradients of one shape; any other change swaps at the halfway point**, as CSS does for
   images it can't interpolate.
 
+### A picture's strokes and shadows
+
+The picture an element shows (its `overlay`: an `image()`, an `asset()` sheet entry) takes the same strokes as text,
+along its own silhouette, and shadows of its own:
+
+```css
+.icon { overlay: image("mymod:textures/gui/star.png");
+        stroke-color: #2A1060; stroke-width: 3px;                        /* round the picture's shape */
+        picture-shadow: 0 0 6px 2px #30C0FF plus-lighter,                /* a glow: no offset */
+                        inset 2px 2px 2px #00000080; }                   /* inside it, over the picture */
+.toolbar { stroke-color: gold; stroke-width: 2px; }                     /* strokes inherit: icons and text inside */
+```
+
+- **`stroke-*` apply to pictures and inherit, as SVG's do**; `paint-order` places them, `fill` meaning the picture.
+  `fill-*` don't apply: a picture's fill is the picture.
+- **`picture-shadow` is ours, in `text-shadow`'s grammar** (spread, `inset`, `plus-lighter`, `fill`, `material()`),
+  and not inherited, as `box-shadow` isn't. `filter: drop-shadow()` is the web's, over everything the element draws.
+- **The silhouette is a distance field** built once from the picture's alpha on a worker
+  (`CgUiImagePainter.pictureField`, CrystalGraphics' `CgPictureFields.of(path, x, y, w, h)`); until it lands the
+  picture draws plain and the element paints again (`CgPictureFields.building`).
+- **Only a picture drawn as one stretched quad has a silhouette**: a nine-slice or tiled one stretches or repeats its
+  alpha, and takes no effects (logged once). Icons and runtime pictures (`ItemView`) are drawn on the GPU and take
+  none yet.
+- **Colours and materials paint them**, a stencil material its own edge; a gradient `stroke-image` is left out.
+- **They reach past the box**: the box's ink grows by the effect's reach (`CgEffect.reach()`), so an `opacity` or
+  mask layer holds the glow whole.
+
 ## 8e. Stacking order — what paints over what
 
 Paint and hit order are CSS's (2.1 Appendix E), from Blink: a **stacking context** paints its background, its negative
