@@ -6,6 +6,7 @@ import com.crystalgraphics.harness.config.SceneDescriptor;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
+import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
 import com.crystalgui.harness.scene.GameGalleryScene;
 import com.crystalgui.harness.scene.CgUiDesktopScene;
 import com.crystalgui.harness.scene.CgUiGalleryScene;
@@ -37,6 +38,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
 
     @Override
     public void registerScenes(SceneRegistry reg) {
+        reg.register(
+            SceneDescriptor.builder("cgui-picture-effects")
+                .description("A picture's outline, glows and shadows from its silhouette: CgCanvas.pictureEffects on a star")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiPictureEffectsScene()
+        );
+
         reg.register(
             SceneDescriptor.builder("cgui-materials")
                 .description("UI materials behind boxes from CSS: material() as a background, rounded and bordered, an overlay, under a gradient")
