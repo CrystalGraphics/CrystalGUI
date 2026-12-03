@@ -237,7 +237,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges"}
+            "edges", "lossy"}
 
 
 def measured(picture):
@@ -760,7 +760,10 @@ def make(page, picture, shots, out, results):
         panels = [[taken(shot, i) for i in range(count)] for shot in shots]
         frames = panels[0] if len(shots) == 1 else [
             compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), picture.get("label_size", 13)) for i in range(count)]
-        compose.save_clip(frames, fps, file)
+        if picture.get("lossy"):
+            compose.save_clip_lossy(frames, fps, file, picture["lossy"])
+        else:
+            compose.save_clip(frames, fps, file)
         return file, bool(drawn)
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
     if picture.get("edges"):
@@ -786,7 +789,7 @@ def make(page, picture, shots, out, results):
 # What each kind of picture uses from compose.py, besides the code every picture uses
 DRAWS = {"panel": ["comparison", "columns_for"], "clip": ["save_clip"], "moment": ["save_clip"],
          "moments": ["comparison", "columns_for"], "numbered": ["numbered", "covers", "holds"],
-         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"], "edges": ["dashed"]}
+         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"], "edges": ["dashed"], "lossy": ["save_clip_lossy"]}
 # Never part of a picture: the checks and the contact sheet
 CHECKS = {"same", "looks_the_same", "difference", "contact_sheet"}
 
