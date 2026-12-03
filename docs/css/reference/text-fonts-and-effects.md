@@ -389,8 +389,11 @@ them. CrystalGUI finds them in the computer's usual font folders:
   player then gets a font of the same kind.
 - **Emoji are drawn in their own colours** from a font that builds each one from coloured shapes, as Segoe UI Emoji
   and Twemoji do, so `color` doesn't change them. A font whose emoji are only pictures, such as Apple Color Emoji,
-  can't be used. Every element's emoji come from Twemoji, which comes with CrystalGUI, unless you name another font
-  for them, such as `emoji`.
+  can't be used.
+- **Twemoji is the default emoji font.** It comes with CrystalGUI, and every emoji in an element's text is drawn in it:
+  one written in your Java string, such as `"Well done 😂"` or its code point `Character.toString(0x1F602)`, and one
+  a player types or pastes. You don't need to add Twemoji to `font-family`. To draw emoji in another font, name it in
+  `font-family`, such as `emoji`. Twemoji then draws only the emoji that font doesn't have.
 
 **What the general names choose.** A general name is the computer's own font for one kind of text. CrystalGUI uses the
 first font in its row that the computer has:
@@ -422,8 +425,7 @@ on Linux sees the fonts in that computer's column:
 
 Five emoji: crying loudly, laughing with tears, a victory hand, a broken heart and a pregnant man. First in Twemoji,
 then in `emoji`, which is Segoe UI Emoji on Windows. Each font draws its own colours. The Segoe UI Emoji on the
-computer that took this picture has no pregnant man, so the second card names Twemoji after `emoji`, and its pregnant
-man comes from Twemoji:
+computer that took this picture has no pregnant man, so that one comes from Twemoji:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Two slate cards with five emoji, a face crying loudly, a face laughing with tears, a victory hand, a broken heart and a pregnant man: in Twemoji's flat colours, touching each other, and in Windows' Segoe UI Emoji with its black outlines and gaps between them, its pregnant man in Twemoji's colours" width="880"></p>
 
@@ -436,7 +438,8 @@ equal*; then plus or minus, times, divided by, a partial derivative, nabla, pi, 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
 - **If a letter isn't in that font,** it uses the next font in the list that has it. If none of them have it, such as
-  Japanese letters in a font for English, it uses an installed font made for that kind of writing.
+  Japanese letters in a font for English, it uses an installed font made for that kind of writing. An emoji none of
+  them have comes from Twemoji, so it's in colour on every player's computer.
 - **Chinese characters are drawn the way the text's language writes them,** because Japanese and Korean use them too,
   with slightly different shapes. Next to kana, the letters only Japanese uses, it uses a Japanese font, and next to
   Hangul, the letters only Korean uses, a Korean one. Otherwise it uses the player's language: the one they chose in
