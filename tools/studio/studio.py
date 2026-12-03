@@ -2,18 +2,20 @@
 
     python tools/studio/studio.py take css/styling/frosted-glass   # every picture on a page
     python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some, by name
+    python tools/studio/studio.py take css/core                    # every page in a folder, in one game
     python tools/studio/studio.py check                            # what's missing, out of date or damaged; no game
     python tools/studio/studio.py prove css/styling/frosted-glass  # what a page says, checked in the game
     python tools/studio/studio.py preview css/styling/frosted-glass   # the page as a reader sees it; no game
     python tools/studio/studio.py scene rotunda                    # a scene's own pictures, after changing it
     python tools/studio/studio.py start | stop | list
 
-`pages/<page>/` has everything a page's pictures and tests are made from. Each game is for one page, with only that page's
-examples, so another page can't change its pictures. The game closes after the last shot, unless it's given --keep-open.
-Restart it after changing any Java. README.md says what a shot list can do.
+`pages/<page>/` has everything a page's pictures and tests are made from. A game for one page has only that page's examples.
+A game for several runs a renamed copy of each page's mods, so no page can change another's pictures. The game closes after
+the last shot, unless it's given --keep-open. Restart it after changing any Java. README.md says what a shot list can do.
 """
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -50,6 +52,7 @@ SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
 # A game from any launcher: only one may run while the build's own files are in use
 GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs"
 START_SECONDS, SHOT_SECONDS = 1200, 60
+JOBS = itertools.count()
 # The game's size, in its own pixels: the smallest desktop at scale 2, so it fits on most screens and nothing shrinks it
 SCREEN = (2048, 1280)
 
@@ -196,7 +199,7 @@ class Page:
     def inputs(self, picture):
         """A hash of everything that decides how a picture looks: what makes it out of date."""
         # Not lesson.py, scenes.toml or scenes/: the CSS is in the shots, and the page's own scene is hashed with them
-        files, shots = [HERE / "compose.py", HERE / "game-options.txt"], json.dumps(self.shots(picture))
+        files, shots = [HERE / "game-options.txt"], json.dumps(self.shots(picture))
         files += assets_in(shots)
         if "blocks" in scene(self.list):
             files += [p for p in STILL.rglob("*") if p.is_file()]
@@ -206,6 +209,8 @@ class Page:
             files += [p for p in (ROOT / "examples" / example / "src/main").rglob("*")
                       if p.is_file() and not (own and p.as_posix().endswith(own))]
         digest = hashlib.sha256(json.dumps([self.shots(picture), picture, scene(self.list)], sort_keys=True).encode())
+        # Only the parts of compose.py that make this kind of picture, so changing a map's badges leaves the rest alone
+        digest.update(composing({**self.defaults, **picture}).encode())
         for file in sorted(files):
             digest.update(file.relative_to(ROOT).as_posix().encode())
             digest.update(file.read_bytes().replace(b"\r\n", b"\n"))
@@ -289,6 +294,122 @@ def page_names():
     return sorted(p.parent.relative_to(PAGES).as_posix() for p in PAGES.rglob("pictures.toml"))
 
 
+def pages_named(names):
+    """The pages each name is: a page, or every page in a folder, such as css/core."""
+    known, out = page_names(), []
+    for name in names:
+        name = name.strip("/")
+        found = [page for page in known if page == name or page.startswith(name + "/")]
+        if not found:
+            raise Trouble(f"no page is or is in {name}")
+        out += [page for page in found if page not in out]
+    return out
+
+
+# ── Several pages in one game ────────────────────────────────────────────────────────────────────────────────────────
+#
+# Every example mod is wolfquest, in com.example.wolfquest, so two can't load together. A game for several pages runs a
+# copy of each page's mods instead, renamed for that page: wolfquest_core08. A page whose mod is the starter gets a copy
+# too, because a shot's sheets are saved files that later shots still see, and another page mustn't see them.
+
+MOD_ID = re.compile(r'modId\s*=\s*"([a-z][a-z0-9_]*)"')
+PLUGINS = "resources/META-INF/services/com.crystalgui.CrystalGuiPlugin"
+
+
+def mod_id(mod):
+    """A mod's id: its own mods.toml's, else its folder's name, as examples/build.gradle.kts reads it."""
+    own = mod / "src/main/resources/META-INF/mods.toml"
+    return MOD_ID.search(own.read_text(encoding="utf-8"))[1] if own.is_file() else mod.name
+
+
+def ids_of(mod_id_):
+    """`wolfquest:quest` and every other id in the mod's namespace, but not a type such as `wolfquest|quest-panel`."""
+    return re.compile(rf"(?<![\w.|-]){re.escape(mod_id_)}:(?=[a-z0-9_])")
+
+
+def aliases(page):
+    """Each of the page's mods, by its id, and the id of the page's copy of it."""
+    m = re.match(r"(\d+)-", page.name.rsplit("/", 1)[-1])
+    parts = page.name.split("/")
+    own = re.sub(r"[^a-z0-9_]", "_", (parts[-2] if len(parts) > 1 else "") + (m[1] if m else "_" + parts[-1]))
+    out = {}
+    for example in page.examples:
+        old = mod_id(ROOT / "examples" / example)
+        new = f"{old}_{own}"
+        if len(new) > 64:
+            # Forge's limit
+            new = f"{old[:40]}_{hashlib.sha256(page.name.encode()).hexdigest()[:8]}"
+        out[old] = new
+    return out
+
+
+def copy_mod(source, old, new, into):
+    """`source`'s src/main as the mod `new`: its id, Java packages and asset folder renamed. The original doesn't change."""
+    main = source / "src/main"
+    plugins = main / PLUGINS
+    packages = sorted({line.strip().rsplit(".", 1)[0] for line in read(plugins).splitlines() if line.strip()}
+                      if plugins.is_file() else set(), key=len, reverse=True)
+    moved = {package: f"{package}_{new.removeprefix(old + '_')}" for package in packages}
+    for file in sorted(p for p in main.rglob("*") if p.is_file()):
+        part = file.relative_to(main).as_posix()
+        for package, renamed_ in moved.items():
+            folder = "java/" + package.replace(".", "/") + "/"
+            if part.startswith(folder):
+                part = "java/" + renamed_.replace(".", "/") + "/" + part[len(folder):]
+                break
+        if part.startswith(f"resources/assets/{old}/"):
+            part = f"resources/assets/{new}/" + part[len(f"resources/assets/{old}/"):]
+        target = into / "src/main" / part
+        target.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            # Not by its suffix: a services file's is the interface's name
+            text = file.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            shutil.copyfile(file, target)
+            continue
+        for package, renamed_ in moved.items():
+            text = re.sub(rf"\b{re.escape(package)}(?=[.;\s]|$)", renamed_, text, flags=re.M)
+        text = ids_of(old).sub(new + ":", text)
+        if file.name == "mods.toml":
+            text = re.sub(rf"\b{re.escape(old)}\b", new, text)
+        target.write_text(text, encoding="utf-8", newline="\n")
+
+
+def renamed(value, ids):
+    """A shot with each mod's ids changed to its copy's, in its keys and its text: its app, sheets and theme."""
+    if isinstance(value, dict):
+        return {renamed(key, ids): renamed(each, ids) for key, each in value.items()}
+    if isinstance(value, list):
+        return [renamed(each, ids) for each in value]
+    if isinstance(value, str):
+        for old, new in ids.items():
+            value = ids_of(old).sub(new + ":", value)
+    return value
+
+
+def shares_sheets(shots, ids):
+    """Whether shots change a stylesheet that isn't their own mod's, such as crystalgui:ore, which later pages would see.
+    The stage's is set by every shot on it."""
+    own = set(ids) | set(ids.values()) | {"studio"}
+    return any(sheet.removeprefix("theme/").split(":", 1)[0] not in own for shot in shots for sheet in shot.get("sheets", {}))
+
+
+def runs(pages):
+    """The games that take these pages, each with the pages it takes: one game for each scene, and a page that changes a
+    stylesheet other pages use ends its game."""
+    games_, open_ = [], {}
+    for page, shots in pages:
+        place = scene(page.list)
+        key = (place["name"], place.get("blocks"))
+        if key not in open_:
+            open_[key] = []
+            games_.append(open_[key])
+        open_[key].append((page, shots))
+        if len(pages) > 1 and shares_sheets(shots, aliases(page)):
+            del open_[key]
+    return games_
+
+
 # ── The game ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def games():
@@ -311,7 +432,8 @@ def running():
 
 
 def start(page):
-    """Opens the game for one page. Another page's examples would be in its launcher, so its game can't be used."""
+    """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
+    can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's)."""
     place = scene(page.list)
     wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks")}
     if running():
@@ -323,17 +445,20 @@ def start(page):
                         "`studio.py stop`, then try again")
         raise InUse(f"the studio is open for {up.get('page')}, with {', '.join(up['examples']) or 'no examples'}. "
                     f"Wait for it to finish, or close it with `studio.py stop`, then try again")
-    examples = page.examples
+    copies = getattr(page, "copies", [])
+    examples = [f"studio/{new}" for _, _, new in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
     if others:
         print(f"another game is open (process {', '.join(map(str, others))}). If this build changes files it's using, it "
               "may need restarting")
-    for leftover in ("ready", "inbox", "out", "assets"):
+    for leftover in ("ready", "inbox", "out", "assets", "mods"):
         path = WORK / leftover
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
     for folder in ("inbox", "out"):
         (WORK / folder).mkdir(parents=True)
     shutil.copytree(ASSETS, WORK / "assets")
+    for example, old, new in copies:
+        copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new)
     prepare_game_folder(place)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
@@ -346,6 +471,7 @@ def start(page):
              "crystalgui.ui.screenScale": compose.SCALE}
     command = [gradle(), f":runtime:mc:modern:{NODE}:runClient",
                f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}", "--console=plain",
+               *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
                *(f"-D{name}={value}" for name, value in flags.items())]
     log = WORK / "gradle.log"
     print(f"starting the game; its build is in {log}")
@@ -433,7 +559,8 @@ def tail(path, lines=25):
 def play(scene_, shots, last=False):
     """Sends one job and waits for it: its folder and each shot's result, with what the log says about that shot. After
     the last job, the game closes by itself, without waiting for anything here."""
-    name = time.strftime("%Y%m%d-%H%M%S")
+    # Several jobs can start in one second
+    name = time.strftime("%Y%m%d-%H%M%S") + f"-{next(JOBS):04}"
     log = RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
     send(name, {"scene": scene_, "shots": shots})
@@ -494,22 +621,53 @@ def warnings(log):
 
 # ── Taking pictures ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-def take(name, only, keep_open=False):
-    page = Page(name)
-    troubles = page.problems()
-    if troubles:
-        raise Trouble("\n".join(troubles))
-    unknown = set(only) - {picture["name"] for picture in page.pictures}
-    if unknown:
-        raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
-    wanted = [(picture, page.shots(picture)) for picture in page.pictures
-              if "same_as" not in picture and (not only or picture["name"] in only)]
-    shots = [shot for _, mine in wanted for shot in mine]
-    start(page)
-    # Every shot first: the game waits for nothing that's made here, and closes as soon as it has the last one
-    out, results = play(scene(page.list), shots, last=not keep_open)
-    scenery(out, shots, results)
+def take(names, only, keep_open=False):
+    """Every picture on these pages, or only some on one page. Pages that can share a game do (`runs`), so a folder such as
+    css/core is one game, with no restart between its pages."""
+    pages = [Page(name) for name in pages_named(names)]
+    if only and len(pages) > 1:
+        raise Trouble("--only names pictures on one page, and these are several")
+    planned = []
+    for page in pages:
+        troubles = page.problems()
+        if troubles:
+            raise Trouble(chr(10).join(f"{page.name}: {each}" if len(pages) > 1 else each for each in troubles))
+        unknown = set(only) - {picture["name"] for picture in page.pictures}
+        if unknown:
+            raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
+        planned.append((page, [(picture, page.shots(picture)) for picture in page.pictures
+                               if "same_as" not in picture and (not only or picture["name"] in only)]))
+    failed = []
+    games_ = runs([(page, [shot for _, mine in wanted for shot in mine]) for page, wanted in planned])
+    wanted_by = {page.name: wanted for page, wanted in planned}
+    for n, game in enumerate(games_):
+        final = n == len(games_) - 1
+        together = len(pages) > 1
+        if together:
+            names_ = [page.name for page, _ in game]
+            print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
+            start(SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list,
+                                  copies=[(example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
+                                          for page, _ in game for example in page.examples]))
+        else:
+            start(game[0][0])
+        for i, (page, shots) in enumerate(game):
+            if together:
+                print(f"{page.name}:")
+            ids = aliases(page) if together else {}
+            # Every shot of a page first: the game waits for nothing that's made here, and the last job closes it
+            closing = i == len(game) - 1 and not (final and keep_open)
+            out, results = play(scene(page.list), [renamed(shot, ids) for shot in shots], last=closing)
+            scenery(out, shots, results)
+            failed += [f"{page.name}: {each}" if together else each for each in finish(page, wanted_by[page.name], out, results)]
+        if not final:
+            closed()
+    if failed:
+        raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:" + "".join(f"{chr(10)}  {each}" for each in failed))
 
+
+def finish(page, wanted, out, results):
+    """Saves a page's pictures that passed every check, and says what failed."""
     failed, ready, made, sheets, cursors = [], [], [], [], {}
     for picture, mine in wanted:
         errors = [f"{shot['id']}: {results[shot['id']]['error']}" for shot in mine if not results[shot["id"]]["ok"]]
@@ -545,8 +703,7 @@ def take(name, only, keep_open=False):
         print(f"{len(sheets)} pictures taken, {sum(p.stat().st_size for _, p in sheets) // 1024} KB. "
               + (f"{len(changed)} changed: {', '.join(changed)}" if changed else "None of them changed"))
         print(f"look at them all in {sheet}")
-    if failed:
-        raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:\n  " + "\n  ".join(failed))
+    return failed
 
 
 def look(name):
@@ -618,6 +775,28 @@ def make(page, picture, shots, out, results):
         done = panels[0]
     compose.save(done, file)
     return file, bool(drawn)
+
+
+# What each kind of picture uses from compose.py, besides the code every picture uses
+DRAWS = {"panel": ["comparison", "columns_for"], "clip": ["save_clip"], "moment": ["save_clip"],
+         "moments": ["comparison", "columns_for"], "numbered": ["numbered", "covers", "holds"],
+         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"]}
+# Never part of a picture: the checks and the contact sheet
+CHECKS = {"same", "looks_the_same", "difference", "contact_sheet"}
+
+
+def composing(picture):
+    """The source of compose.py that makes this picture: its shared code, then each function its kind uses."""
+    import ast
+    source = (HERE / "compose.py").read_text(encoding="utf-8").replace("\r\n", "\n")
+    tree = ast.parse(source)
+    named = {node.name: ast.get_source_segment(source, node) for node in tree.body if isinstance(node, ast.FunctionDef)}
+    drawing = {name for names in DRAWS.values() for name in names} | CHECKS
+    shared = [node for node in tree.body if not (isinstance(node, ast.FunctionDef) and node.name in drawing)]
+    used = [name for key, names in DRAWS.items() if key in picture for name in names]
+    if "numbered" in picture:
+        used = [name for name in used if name != "outlines"]
+    return "\n".join([ast.get_source_segment(source, node) or "" for node in shared] + [named[name] for name in sorted(set(used))])
 
 
 def also_css(name, given):
@@ -779,9 +958,9 @@ def main():
         stream.reconfigure(encoding="utf-8", line_buffering=True)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    # One page at a time, so each page's pictures and tests stay its own
+    # Pages, or folders of them, such as css/core: pages that can share a game do, each with its own copy of its mods
     one = commands.add_parser("take")
-    one.add_argument("page")
+    one.add_argument("pages", nargs="+")
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
     one.add_argument("--keep-open", action="store_true", help="leave the game open for more pictures")
     commands.add_parser("check").add_argument("pages", nargs="*")
@@ -801,7 +980,7 @@ def main():
                 if args.command == "scene":
                     look(args.name)
                 elif args.command == "take":
-                    take(args.page, args.only, args.keep_open)
+                    take(args.pages, args.only, args.keep_open)
                 else:
                     return 1 if prove.prove(sys.modules[__name__], args.page, args.keep_open) else 0
             except InUse:

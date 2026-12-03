@@ -102,6 +102,16 @@ if (!embedded || harnessRequested) {
         include(path)
         if (mod.parentFile != examplesDir) project(path).buildFileName = "crystalgui-example.gradle.kts"
     }
+    // -PcgStudioMods=<folder>: the picture studio's renamed copies of example mods, so several pages' mods share one
+    // game (tools/studio/studio.py). Each is :examples:studio:<its folder>, and -PcgExample=studio/<its folder> runs it.
+    startParameter.projectProperties["cgStudioMods"]?.let { file(it) }?.takeIf { it.isDirectory }?.let { copies ->
+        include(":examples:studio")
+        project(":examples:studio").projectDir = copies
+        for (mod in copies.listFiles().orEmpty().filter { it.resolve("src/main").isDirectory }.sorted()) {
+            include(":examples:studio:" + mod.name)
+            project(":examples:studio:" + mod.name).projectDir = mod
+        }
+    }
 }
 
 // The tree-sitter syntax backend. Its jars are checked in under lib/tree-sitter/, so this is an ordinary
