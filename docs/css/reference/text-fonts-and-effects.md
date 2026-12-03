@@ -814,13 +814,13 @@ Sets how thick the outline around the letters is.
 **How it combines:** `em` and percentages give text of every size an outline that looks the same. `2px` is thick on
 small text and thin on big text.
 
-In this clip, both words grow from `8px` to `96px` at the same time, then shrink back. **On the left, with
-`text-stroke: 1px black`, the outline stays `1px` the whole time,** so it's heavy while the word is small and becomes a
-thin line as it grows. **On the right, with `text-stroke: 0.1em black`, the outline is always a tenth of the text's
-size,** from under `1px` to about `10px`, so it grows and shrinks with the word, and the word looks the same at every
-size:
+In this clip, both words grow from `8px` to `96px` at the same time, then shrink back. **On top, with
+`text-stroke: 2px black`, the outline stays `2px`,** so it's heavy while the word is small and becomes a thin line as it
+grows. Below about `16px`, `2px` is more than the font can carry, so the outline is drawn as thick as it can be there.
+**Underneath, with `text-stroke: 0.1em black`, the outline is always a tenth of the text's size,** from under `1px` to
+about `10px`, so it grows and shrinks with the word, and the word looks the same at every size:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-change.webp" alt="A clip of two slate cards side by side. In both, the word Wolves grows from tiny to very big, then shrinks back. On the left, its black outline stays the same thickness, heavy on the tiny word and a thin line on the big one. On the right, the outline grows and shrinks with the word, so it keeps the same look" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-change.webp" alt="A clip of two slate cards, one above the other. In both, the word Wolves grows from tiny to very big, then shrinks back. In the top card, its black outline stays the same thickness, heavy on the small word and a thin line on the big one. In the bottom card, the outline grows and shrinks with the word, so it keeps the same look" width="440"></p>
 
 - **A font can only carry an outline up to about `0.13em`,** which is about `2.3px` on `18px` text and about `12.6px`
   on `96px` text. If you ask for more, CrystalGUI draws the thickest outline it can, and writes a warning in the log.
