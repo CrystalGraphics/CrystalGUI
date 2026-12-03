@@ -1,4 +1,4 @@
-package com.crystalgui.widget.control;
+package com.crystalgui.widget.composite.emoji;
 
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgui.ui.dom.UIElement;

@@ -14538,6 +14538,7 @@ com/crystalgui/ui/data/UiDataKeys
   access public,final
   extends java/lang/Object
   field public,static,final CLIPBOARD Lcom/crystalgui/core/data/DataKey;
+  field public,static,final EMOJI_PICKER Lcom/crystalgui/core/data/DataKey;
   field public,static,final SELECTION Lcom/crystalgui/core/data/DataKey;
   field public,static,final SETTINGS_HOST Lcom/crystalgui/core/data/DataKey;
   field public,static,final STATUS_BAR Lcom/crystalgui/core/data/DataKey;
@@ -16814,6 +16815,48 @@ com/crystalgui/widget/composite/SearchTree$Rows
   method public,abstract label (Ljava/lang/Object;)Ljava/lang/String;
   method public,abstract payload (Ljava/lang/Object;)Ljava/lang/Object;
   method public,abstract roots (Ljava/lang/String;)Ljava/util/List;
+com/crystalgui/widget/composite/emoji/EmojiCommands
+  access public,final
+  extends java/lang/Object
+  field public,static,final EMOJI Ljava/lang/String;
+  method public,static register ()V
+com/crystalgui/widget/composite/emoji/EmojiPicker
+  access public,final
+  extends com/crystalgui/widget/overlay/Popover
+  field public,static,final CELL_CLASS Ljava/lang/String;
+  field public,static,final COLUMNS I
+  field public,static,final GRID_CLASS Ljava/lang/String;
+  field public,static,final HEADING_CLASS Ljava/lang/String;
+  field public,static,final HEADING_ROW_CLASS Ljava/lang/String;
+  field public,static,final PICKER_CLASS Ljava/lang/String;
+  field public,static,final PREVIEW_CLASS Ljava/lang/String;
+  field public,static,final ROW_CLASS Ljava/lang/String;
+  field public,static,final TABS_CLASS Ljava/lang/String;
+  field public,static,final TAB_CLASS Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host;)V
+  method public listed ()Ljava/util/List;
+  method public openPicker ()V
+com/crystalgui/widget/composite/emoji/EmojiShortcodeTyping
+  access public,final
+  extends java/lang/Object
+  field public,static,final HEADING_CLASS Ljava/lang/String;
+  field public,static,final LIST_CLASS Ljava/lang/String;
+  field public,static,final ROW_CLASS Ljava/lang/String;
+  method public <init> (Lcom/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host;)V
+  method public claims (I)Z
+  method public handle (I)Z
+  method public hide ()V
+  method public refresh ()V
+  method public typed (C)V
+com/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host
+  access public,abstract,interface
+  extends java/lang/Object
+  method public pointFor (I)[F
+  method public,abstract caret ()I
+  method public,abstract element ()Lcom/crystalgui/ui/dom/UIElement;
+  method public,abstract replace (IILjava/lang/String;)V
+  method public,abstract text ()Ljava/lang/CharSequence;
+  method public,abstract typesShortcodes (I)Z
 com/crystalgui/widget/config/ConfigControl
   access public,abstract
   extends com/crystalgui/ui/dom/UIElement
@@ -17352,27 +17395,6 @@ com/crystalgui/widget/control/CheckboxGroup
   method public getMembers ()Ljava/util/List;
   method public register (Lcom/crystalgui/widget/control/Checkbox;)V
   method public unregister (Lcom/crystalgui/widget/control/Checkbox;)V
-com/crystalgui/widget/control/EmojiShortcodeTyping
-  access public,final
-  extends java/lang/Object
-  field public,static,final HEADING_CLASS Ljava/lang/String;
-  field public,static,final LIST_CLASS Ljava/lang/String;
-  field public,static,final ROW_CLASS Ljava/lang/String;
-  method public <init> (Lcom/crystalgui/widget/control/EmojiShortcodeTyping$Host;)V
-  method public claims (I)Z
-  method public handle (I)Z
-  method public hide ()V
-  method public refresh ()V
-  method public typed (C)V
-com/crystalgui/widget/control/EmojiShortcodeTyping$Host
-  access public,abstract,interface
-  extends java/lang/Object
-  method public pointFor (I)[F
-  method public,abstract caret ()I
-  method public,abstract element ()Lcom/crystalgui/ui/dom/UIElement;
-  method public,abstract replace (IILjava/lang/String;)V
-  method public,abstract text ()Ljava/lang/CharSequence;
-  method public,abstract typesShortcodes (I)Z
 com/crystalgui/widget/control/Slider
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -17424,6 +17446,7 @@ com/crystalgui/widget/control/TextField
   field public,static,final COMMITTED Lcom/crystalgui/ui/contract/Event;
   field public,static,final CONFLICT_CLASS Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final EMOJI_BUTTON_CLASS Ljava/lang/String;
   field public,static,final MODE Lcom/crystalgui/ui/contract/State;
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final PLACEHOLDER Lcom/crystalgui/ui/contract/State;
@@ -17431,7 +17454,9 @@ com/crystalgui/widget/control/TextField
   field public,static,final TEXT_CHANGED Lcom/crystalgui/ui/contract/Event;
   field public,static,final UPDATE_MODE Lcom/crystalgui/ui/contract/State;
   field public,static,final VALUE Lcom/crystalgui/ui/contract/State;
+  implements com/crystalgui/core/data/DataProvider
   implements com/crystalgui/ui/box/Measurable
+  method protected registerCommands (Lcom/crystalgui/core/command/Commands;)V
   method public <init> ()V
   method public attachListener (Lcom/crystalgui/core/signal/Signal$Value$Listener;)Lcom/crystalgui/widget/control/TextField;
   method public caretX (I)F
@@ -17440,7 +17465,9 @@ com/crystalgui/widget/control/TextField
   method public clearSelection ()Lcom/crystalgui/widget/control/TextField;
   method public commit ()Z
   method public consumesTextInput ()Z
+  method public emojiPicker ()Lcom/crystalgui/widget/composite/emoji/EmojiPicker;
   method public getCaret ()I
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public getMaxLength ()I
   method public getMode ()Lcom/crystalgui/widget/control/TextField$Mode;
   method public getNumber (D)D
@@ -17453,6 +17480,7 @@ com/crystalgui/widget/control/TextField
   method public getText ()Ljava/lang/String;
   method public getUpdateMode ()Lcom/crystalgui/widget/control/TextField$UpdateMode;
   method public getValue ()Ljava/lang/String;
+  method public hasEmojiButton ()Z
   method public hasEmojiShortcodes ()Z
   method public hasPendingEdit ()Z
   method public hasSelection ()Z
@@ -17474,6 +17502,7 @@ com/crystalgui/widget/control/TextField
   method public setCharFilter (Ljava/util/function/Predicate;)Lcom/crystalgui/widget/control/TextField;
   method public setCharPattern (Ljava/lang/String;)Lcom/crystalgui/widget/control/TextField;
   method public setConflicting (Z)Lcom/crystalgui/widget/control/TextField;
+  method public setEmojiButton (Z)Lcom/crystalgui/widget/control/TextField;
   method public setEmojiShortcodes (Z)Lcom/crystalgui/widget/control/TextField;
   method public setMaxLength (I)Lcom/crystalgui/widget/control/TextField;
   method public setMode (Lcom/crystalgui/widget/control/TextField$Mode;)Lcom/crystalgui/widget/control/TextField;
@@ -18849,6 +18878,7 @@ com/crystalgui/widget/overlay/Popover
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   field public,static,final OPEN_CLASS Ljava/lang/String;
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
+  method protected attachIfNeeded (Lcom/crystalgui/ui/dom/UIElement;)V
   method protected continuesChain ()Z
   method protected hasContentToShow ()Z
   method protected onOpened ()V
@@ -20261,6 +20291,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public documentationPopup ()Lcom/crystalgui/widget/texteditor/doc/DocumentationPopup;
   method public dropRealisedLines ()V
   method public duplicateLines (I)V
+  method public emojiPicker ()Lcom/crystalgui/widget/composite/emoji/EmojiPicker;
   method public ensureCaretVisible ()V
   method public find (Lcom/crystalgui/core/search/SearchQuery;)I
   method public find (Ljava/lang/String;Z)I

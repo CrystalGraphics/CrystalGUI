@@ -352,7 +352,7 @@ public class Popover extends UIElement {
      * the nearest ancestor that accepts children, so the popover lands beside the thing it belongs to and
      * inherits its cascade — which is where a caller doing this by hand should have put it anyway.</p>
      */
-    void attachIfNeeded(@Nullable UIElement near) {
+    protected void attachIfNeeded(@Nullable UIElement near) {
         // parent(), not getParent(): at the top of a shadow tree, such as a dropdown's menu, the parent is its root
         if (parent() != null || near == null) return;
         UIDocument window = near.document();
