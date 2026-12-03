@@ -2,8 +2,8 @@ package com.crystalgui.render.text;
 
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.text.render.CgTextDraw;
-import com.crystalgraphics.text.style.CgTextLayer;
-import com.crystalgraphics.text.style.CgTextPaint;
+import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.render.InkOverflow;
 import com.crystalgui.render.image.CgUiImage;
@@ -126,7 +126,7 @@ public final class CssTextStyle {
      *
      * <pre>{@code
      * CgTextStyle style = textStyle.styleFor(family, general, computedStyle(), color, List.of());
-     * style.layers();                                   // bottom to top: shadows, fill and stroke, inset shadows
+     * style.effect().steps();                         // bottom to top: shadows, fill and stroke, inner shadows
      * }</pre>
      */
     public CgTextStyle styleFor(CgFontFamily family, GeneralGroup general, ComputedStyle computed, int color,
@@ -242,13 +242,13 @@ public final class CssTextStyle {
         CgTextStyle.Builder b = CgTextStyle.builder(null).size(px * 72f / 96f);
         List<Integer> scopes = new ArrayList<>();
         for (Part part : stack) {
-            b.layer(part.layer());
+            b.effect(part.layer());
             scopes.add(part.scope());
         }
 
         if (scopes.isEmpty()) {
             // A style with no layers draws CrystalGraphics' default white fill; CSS asked for nothing
-            b.layer(CgTextLayer.fill("fill").paint(0));
+            b.effect(CgEffect.fill("fill").paint(0));
             scopes.add(-1);
         }
         style = b.build();
@@ -261,7 +261,7 @@ public final class CssTextStyle {
      * its list from the top, from 1, for {@code fill(n)} and {@code stroke(n)}; 0 for one {@code paint-order} can only
      * reach as part of its group.
      */
-    private record Part(CgTextLayer.Builder layer, int scope, int n) {
+    private record Part(CgEffect.Step.Builder layer, int scope, int n) {
     }
 
     /**
@@ -310,9 +310,9 @@ public final class CssTextStyle {
      * from the end, as background layers do, and the widths and blends repeat.
      */
     private List<Part> strokes(StrokeAlign align) {
-        CgTextLayer.Align edge = align == StrokeAlign.CENTER ? CgTextLayer.Align.CENTRE
-                : align == StrokeAlign.INSET ? CgTextLayer.Align.INSIDE : CgTextLayer.Align.OUTSIDE;
-        CgTextLayer.Join join = builtJoin == StrokeLinejoin.ROUND ? CgTextLayer.Join.ROUND : CgTextLayer.Join.MITRE;
+        CgEffect.Align edge = align == StrokeAlign.CENTER ? CgEffect.Align.CENTRE
+                : align == StrokeAlign.INSET ? CgEffect.Align.INSIDE : CgEffect.Align.OUTSIDE;
+        CgEffect.Join join = builtJoin == StrokeLinejoin.ROUND ? CgEffect.Join.ROUND : CgEffect.Join.MITRE;
         List<StyleColor> colors = builtStrokeColors.colors();
         List<CgUiImage> images = builtStrokeImage instanceof CgUiImage.Layers l ? l.layers() : List.of(builtStrokeImage);
         int n = Math.max(colors.size(), images.size());
@@ -320,22 +320,22 @@ public final class CssTextStyle {
         for (int i = n - 1; i >= 0; i--) {
             float width = builtStrokeWidths.at(i).resolve(builtFontSize);
             if (width <= 0f) continue;
-            CgTextLayer.Blend blend = builtStrokeBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE
-                    : CgTextLayer.Blend.ALPHA;
+            CgEffect.Blend blend = builtStrokeBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE
+                    : CgEffect.Blend.ALPHA;
             int c = i - (n - colors.size()), m = i - (n - images.size());
             int argb = c >= 0 ? colors.get(c).resolve(builtCurrentColor) : 0;
             if ((argb >>> 24) != 0) {
-                out.add(new Part(CgTextLayer.outline("stroke" + (i + 1)).width(width).paint(argb).join(join).align(edge)
+                out.add(new Part(CgEffect.stroke("stroke" + (i + 1)).width(width).paint(argb).join(join).align(edge)
                         .opacity(builtStrokeOpacity).blend(blend), -1, i + 1));
             }
-            CgTextPaint paint = m >= 0 ? paint(images.get(m), builtStrokeBreak) : null;
+            CgEffectPaint paint = m >= 0 ? paint(images.get(m), builtStrokeBreak) : null;
             if (paint != null) {
-                out.add(new Part(CgTextLayer.outline("stroke" + (i + 1) + "image").width(width).paint(paint).join(join)
+                out.add(new Part(CgEffect.stroke("stroke" + (i + 1) + "image").width(width).paint(paint).join(join)
                         .align(edge).opacity(builtStrokeOpacity).blend(blend), -1, i + 1));
             }
         }
         if (builtWebkitPx > 0f) {
-            out.add(new Part(CgTextLayer.outline("stroke").width(builtWebkitPx).paint(builtWebkitColor).join(join)
+            out.add(new Part(CgEffect.stroke("stroke").width(builtWebkitPx).paint(builtWebkitColor).join(join)
                     .align(edge), -1, 0));
         }
         return out;
@@ -350,33 +350,33 @@ public final class CssTextStyle {
         List<Part> out = new ArrayList<>();
         List<CgUiImage> images = PaintImageProperty.layers(builtFillImage);
         if ((color >>> 24) != 0) {
-            out.add(new Part(CgTextLayer.fill("fill").paint(color).opacity(builtFillOpacity), -1, images.size() + 1));
+            out.add(new Part(CgEffect.fill("fill").paint(color).opacity(builtFillOpacity), -1, images.size() + 1));
         }
         for (int i = images.size() - 1; i >= 0; i--) {
-            CgTextPaint paint = paint(images.get(i), builtFillBreak);
+            CgEffectPaint paint = paint(images.get(i), builtFillBreak);
             if (paint == null) continue;
-            out.add(new Part(CgTextLayer.fill("fill" + (i + 1)).paint(paint).opacity(builtFillOpacity)
-                    .blend(builtFillBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE
-                            : CgTextLayer.Blend.ALPHA), -1, i + 1));
+            out.add(new Part(CgEffect.fill("fill" + (i + 1)).paint(paint).opacity(builtFillOpacity)
+                    .blend(builtFillBlend.at(i) == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE
+                            : CgEffect.Blend.ALPHA), -1, i + 1));
         }
         return out;
     }
 
     /** A {@code <paint>} layer as text paints it; null for {@code none}. */
-    private static CgTextPaint paint(CgUiImage image, PaintBreak span) {
+    private static CgEffectPaint paint(CgUiImage image, PaintBreak span) {
         return switch (image) {
             // CSS's 0deg points up and 90deg right; a text gradient's 0 runs left to right and 90 down
-            case CgUiImage.Gradient g -> CgTextPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
-            case CgUiImage.Material m -> CgTextPaint.material(m.id());
+            case CgUiImage.Gradient g -> CgEffectPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
+            case CgUiImage.Material m -> CgEffectPaint.material(m.id());
             default -> null;
         };
     }
 
-    private static CgTextPaint.Space space(PaintBreak span) {
+    private static CgEffectPaint.Space space(PaintBreak span) {
         return switch (span) {
-            case BOUNDING_BOX -> CgTextPaint.Space.RUN;
-            case CLONE -> CgTextPaint.Space.LINE;
-            case GLYPH -> CgTextPaint.Space.GLYPH;
+            case BOUNDING_BOX -> CgEffectPaint.Space.RUN;
+            case CLONE -> CgEffectPaint.Space.LINE;
+            case GLYPH -> CgEffectPaint.Space.GLYPH;
         };
     }
 
@@ -385,11 +385,15 @@ public final class CssTextStyle {
         for (int i = shadows.size() - 1; i >= 0; i--) {
             Shadow s = shadows.get(i);
             if (s.inset() != inset) continue;
+            // A shadow with no offset is a glow, as Photoshop's layer styles name it
+            String id = prefix + i;
+            CgEffect.Step.Builder layer = s.x() == 0f && s.y() == 0f
+                    ? inset ? CgEffect.innerGlow(id) : CgEffect.outerGlow(id)
+                    : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(s.x(), s.y());
             // `fill` casts from the glyph alone; without it a shadow includes the stroke, as browsers draw it
-            CgTextLayer.Builder layer = CgTextLayer.shadow(prefix + i).offset(s.x(), s.y()).blur(s.sigma())
-                    .spread(s.spread()).inset(inset).outlined(stroked && !s.fromFill())
-                    .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgTextLayer.Blend.ADDITIVE : CgTextLayer.Blend.ALPHA);
-            out.add(new Part(s.material() != null ? layer.paint(CgTextPaint.material(s.material()))
+            layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
+                    .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE : CgEffect.Blend.ALPHA);
+            out.add(new Part(s.material() != null ? layer.paint(CgEffectPaint.material(s.material()))
                     : layer.paint(s.color().resolve(currentColor)), scope, 0));
         }
     }

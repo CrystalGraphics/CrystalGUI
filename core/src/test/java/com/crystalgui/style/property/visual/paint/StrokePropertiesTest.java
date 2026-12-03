@@ -1,8 +1,8 @@
 package com.crystalgui.style.property.visual.paint;
 
 import com.crystalgraphics.api.font.CgFontFamily;
-import com.crystalgraphics.text.style.CgTextLayer;
-import com.crystalgraphics.text.style.CgTextPaint;
+import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.text.FontFamilyCache;
@@ -47,8 +47,8 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         return out.isEmpty() ? null : out.get(0).value().compute();
     }
 
-    private static List<CgTextLayer> outlines(CgTextStyle style) {
-        return style.layers().stream().filter(l -> l.kind() == CgTextLayer.Kind.OUTLINE).toList();
+    private static List<CgEffect.Step> outlines(CgTextStyle style) {
+        return style.effect().steps().stream().filter(l -> l.kind() == CgEffect.Kind.STROKE).toList();
     }
 
     @Test
@@ -62,42 +62,42 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
 
     @Test
     public void stackedStrokesGoUnderTheFillTheFirstOnTop() {
-        List<CgTextLayer> layers = style("stroke-width: 4px, 8px; stroke-color: #FFFFFF, #0000FF;"
-                + " stroke-linejoin: round;").layers();
+        List<CgEffect.Step> layers = style("stroke-width: 4px, 8px; stroke-color: #FFFFFF, #0000FF;"
+                + " stroke-linejoin: round;").effect().steps();
         assertEquals(3, layers.size());
         assertEquals("the last listed is lowest", 8f, layers.get(0).width(), 0f);
-        assertEquals(CgTextPaint.colour(0xFF0000FF), layers.get(0).paint());
+        assertEquals(CgEffectPaint.colour(0xFF0000FF), layers.get(0).paint());
         assertEquals(4f, layers.get(1).width(), 0f);
-        assertEquals(CgTextLayer.Join.ROUND, layers.get(1).join());
-        assertEquals("an outset stroke under an opaque fill", CgTextLayer.Kind.FILL, layers.get(2).kind());
+        assertEquals(CgEffect.Join.ROUND, layers.get(1).join());
+        assertEquals("an outset stroke under an opaque fill", CgEffect.Kind.FILL, layers.get(2).kind());
     }
 
     @Test
     public void listsLineUpFromTheEndAndRepeat() {
         // Two colours, one image: the image lines up with the last colour; the one width repeats
-        List<CgTextLayer> strokes = outlines(style("stroke-color: #FF0000, #00FF00; stroke-width: 3px;"
+        List<CgEffect.Step> strokes = outlines(style("stroke-color: #FF0000, #00FF00; stroke-width: 3px;"
                 + " stroke-image: material(a:sparks); stroke-opacity: 0.5; stroke-blend-mode: plus-lighter;"));
         assertEquals(3, strokes.size());
-        assertEquals(CgTextPaint.colour(0xFF00FF00), strokes.get(0).paint());
-        assertEquals("the image over its own layer's colour", CgTextPaint.material("a:sparks"), strokes.get(1).paint());
-        assertEquals(CgTextPaint.colour(0xFFFF0000), strokes.get(2).paint());
-        for (CgTextLayer l : strokes) {
+        assertEquals(CgEffectPaint.colour(0xFF00FF00), strokes.get(0).paint());
+        assertEquals("the image over its own layer's colour", CgEffectPaint.material("a:sparks"), strokes.get(1).paint());
+        assertEquals(CgEffectPaint.colour(0xFFFF0000), strokes.get(2).paint());
+        for (CgEffect.Step l : strokes) {
             assertEquals(3f, l.width(), 0f);
             assertEquals(0.5f, l.opacity(), 0f);
-            assertEquals(CgTextLayer.Blend.ADDITIVE, l.blend());
+            assertEquals(CgEffect.Blend.ADDITIVE, l.blend());
         }
     }
 
     @Test
     public void theWebsTextStrokeKeepsItsOwnRulesOnTop() {
-        List<CgTextLayer> alone = outlines(style("text-stroke-width: 2px;"));
-        assertEquals("a width alone outlines in the text's colour", List.of(CgTextPaint.colour(0xFF102030)),
-                alone.stream().map(CgTextLayer::paint).toList());
-        assertEquals(CgTextLayer.Join.MITRE, alone.get(0).join());
+        List<CgEffect.Step> alone = outlines(style("text-stroke-width: 2px;"));
+        assertEquals("a width alone outlines in the text's colour", List.of(CgEffectPaint.colour(0xFF102030)),
+                alone.stream().map(CgEffect.Step::paint).toList());
+        assertEquals(CgEffect.Join.MITRE, alone.get(0).join());
 
-        List<CgTextLayer> both = outlines(style("stroke-color: #00FF00; stroke-width: 6px; text-stroke: 2px #FF0000;"));
+        List<CgEffect.Step> both = outlines(style("stroke-color: #00FF00; stroke-width: 6px; text-stroke: 2px #FF0000;"));
         assertEquals(2, both.size());
-        assertEquals("-webkit-text-stroke over the list", CgTextPaint.colour(0xFFFF0000), both.get(1).paint());
+        assertEquals("-webkit-text-stroke over the list", CgEffectPaint.colour(0xFFFF0000), both.get(1).paint());
         assertEquals("not clamped by CSS: CrystalGraphics decides what draws", 6f, both.get(0).width(), 0f);
     }
 

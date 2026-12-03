@@ -620,13 +620,14 @@ paint-order: normal | stroke;  /* initial: normal -- the fill paints over the st
   (`getAuthoredThrough()`), so a colour-only declaration leaves the width alone. `transition: text-stroke` reaches
   both (`TextStrokeShorthand.transitionNameMatches`).
 - **One class builds the backend style**: `CssTextStyle`, one per widget, turns the `ComputedStyle` into
-  CrystalGraphics' `CgTextStyle` (the fill, the stroke as an outline layer, each `text-shadow` as a shadow layer),
-  rebuilding only when an input changes.
+  CrystalGraphics' `CgTextStyle` and its `CgEffect` (the fill, the stroke as a stroke step, each `text-shadow` as a
+  shadow or glow step), rebuilding only when an input changes. A shadow with no offset is an outer glow, and `inset`
+  makes either inner: `0 0 8px` is an outer glow, `inset 0 0 4px` an inner glow, `2px 2px` a drop shadow.
 
 ### Four things that are easy to get wrong
 
 **CSS hands every width to CrystalGraphics as written, and CrystalGraphics decides what draws**
-(`CgTextLayer.MAX_FIELD_WIDTH_EM`): a round, outside colour outline under a fill draws at any width, as a shadow's
+(`CgTextStyle.MAX_FIELD_WIDTH_EM`): a round, outside colour outline under a fill draws at any width, as a shadow's
 spread; any other outline is no wider than the glyph's distance field carries, clamped in the shader. That range is
 per face:
 
@@ -636,7 +637,7 @@ per face:
 | `pxRange 24` | everything else | **0.131em** | 8.4px | 7px |
 
 Both share the 80px atlas scale, so one atlas holds both and the range travels per placement. Ask
-`CgFontRegistry.maxStrokeWidthEm(family)` or `UIText.maxStrokeWidthEm()`; `CgTextLayer.MAX_FIELD_WIDTH_EM` is the
+`CgFontRegistry.maxStrokeWidthEm(family)` or `UIText.maxStrokeWidthEm()`; `CgTextStyle.MAX_FIELD_WIDTH_EM` is the
 narrow band. The shader keeps a texel of headroom and is told the field's real range (`pxRange` minus one).
 
 **A transparent colour is not an absent one**: `#00000000` equals the initial `0`, so `UIText` asks
@@ -682,11 +683,11 @@ unless it is transparent, then each `fill-image` layer with the first on top, as
 `background-image` stack on a box. `text-fill-color` is a shorthand of `fill-color` alone; `fill` sets both.
 
 - **A layer is a `linear-gradient` at an angle or toward a side, or `material(<id>)`**: anything else is refused at
-  parse (`PaintImageProperty`), since `CgTextPaint` draws neither pictures nor radial, conic or corner gradients.
+  parse (`PaintImageProperty`), since `CgEffectPaint` draws neither pictures nor radial, conic or corner gradients.
 - **`fill-break` picks what a gradient spans**: `bounding-box` the whole text, `clone` each line, `glyph` (ours) each
-  letter, `CgTextPaint.Space`'s `RUN`, `LINE` and `GLYPH`. CSS's angle is turned to a text gradient's: 0 up becomes
+  letter, `CgEffectPaint.Space`'s `RUN`, `LINE` and `GLYPH`. CSS's angle is turned to a text gradient's: 0 up becomes
   -90, 90 right becomes 0.
-- **`material(<id>)` loads where it draws**: the style holds the id, and `CgTextPaint.drawnMaterial()` answers it once
+- **`material(<id>)` loads where it draws**: the style holds the id, and `CgEffectPaint.drawnMaterial()` answers it once
   loaded; until then the layer is skipped and the draw is incomplete, so the canvas paints it again. It must be a UI
   material on `Primitive Text`.
 - **`fill-opacity` fades each layer, and `fill-blend-mode` (ours) blends each `fill-image` layer**, `normal` or

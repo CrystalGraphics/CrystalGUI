@@ -6,8 +6,8 @@ import com.crystalgraphics.asset.codec.CgAssetYaml;
 import com.crystalgraphics.asset.kind.CgLookKinds;
 import com.crystalgraphics.asset.tree.CgAssetData;
 import com.crystalgraphics.demo.CgTextDemo;
-import com.crystalgraphics.text.style.CgTextLayer;
-import com.crystalgraphics.text.style.CgTextPaint;
+import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.sheet.StyleSheet;
@@ -117,17 +117,17 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
     }
 
     /** What a layer draws: every field but its id, a colour's opacity folded into its 8-bit alpha. */
-    private record Look(CgTextLayer.Kind kind, CgTextPaint paint, float opacity, CgTextLayer.Blend blend, float width,
-                        CgTextLayer.Join join, CgTextLayer.Align align, float offsetX, float offsetY, boolean outlined,
+    private record Look(CgEffect.Kind kind, CgEffectPaint paint, float opacity, CgEffect.Blend blend, float width,
+                        CgEffect.Join join, CgEffect.Align align, float offsetX, float offsetY, boolean outlined,
                         float spread, float blur, boolean inset) {
 
-        static Look of(CgTextLayer l) {
-            CgTextPaint paint = l.paint();
+        static Look of(CgEffect.Step l) {
+            CgEffectPaint paint = l.paint();
             float opacity = l.opacity();
-            if (paint.kind() == CgTextPaint.Kind.COLOUR && opacity != 1f) {
+            if (paint.kind() == CgEffectPaint.Kind.COLOUR && opacity != 1f) {
                 int argb = paint.at(0f);
                 int alpha = Math.round((argb >>> 24) * opacity);
-                paint = CgTextPaint.colour(alpha << 24 | (argb & 0xFFFFFF));
+                paint = CgEffectPaint.colour(alpha << 24 | (argb & 0xFFFFFF));
                 opacity = 1f;
             }
             return new Look(l.kind(), paint, opacity, l.blend(), l.width(), l.join(), l.align(), l.offsetX(),
@@ -137,7 +137,7 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
 
     private static List<Look> looks(CgTextStyle style) {
         List<Look> out = new ArrayList<>();
-        for (CgTextLayer layer : style.layers()) out.add(Look.of(layer));
+        for (CgEffect.Step layer : style.effect().steps()) out.add(Look.of(layer));
         return out;
     }
 
@@ -159,7 +159,7 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
     }
 
     private static CgTextStyle critical() throws IOException {
-        String path = "/assets/crystalgraphics/text_styles/demo/critical.yaml";
+        String path = "/assets/crystalgraphics/ui/text_styles/demo/critical.yaml";
         try (InputStream in = CgTextDemo.class.getResourceAsStream(path)) {
             String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             Map<?, ?> tree = CgAssetVersions.upgrade((Map<?, ?>) CgAssetYaml.read(text), CgLookKinds.TEXT_STYLE);

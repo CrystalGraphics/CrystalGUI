@@ -6,7 +6,7 @@ import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.vector.CgStrokeCap;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
 import com.crystalgui.style.StyleEngine;
-import com.crystalgraphics.text.style.CgTextLayer;
+import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.platform.input.CgMouseCodes;
@@ -758,13 +758,13 @@ public class CgUiGalleryScene extends UiDocumentScene {
     /**
      * The cap for the face the specimens are actually drawn in.
      *
-     * <p>Not {@link CgTextLayer#MAX_FIELD_WIDTH_EM}: that is the narrow band every face can hold,
+     * <p>Not {@link CgTextStyle#MAX_FIELD_WIDTH_EM}: that is the narrow band every face can hold,
      * and this lab's face is banded wider, so reading the constant would cap the slider at under half
      * of what the field really carries.</p>
      */
     private float textLabStrokeCapEm() {
         return textLabSpecimens.isEmpty()
-                ? CgTextLayer.MAX_FIELD_WIDTH_EM
+                ? CgTextStyle.MAX_FIELD_WIDTH_EM
                 : textLabSpecimens.get(0).maxStrokeWidthEm();
     }
 
