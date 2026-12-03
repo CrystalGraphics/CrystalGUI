@@ -54,8 +54,8 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "general-names": {
-  "inputs": "f2646fa436646981",
-  "file": "90776dd955160e05"
+  "inputs": "65e536584a781d93",
+  "file": "4971838c67752b92"
  },
  "italic-or-oblique": {
   "inputs": "d23e721aa05f6e61",
@@ -72,6 +72,10 @@
  "lines-on-the-text": {
   "inputs": "b68b51c4d900d4d7",
   "file": "bbeb3fb9f535cb3c"
+ },
+ "math": {
+  "inputs": "0f4ed7a0e343f9a4",
+  "file": "37ea7ed5c93033e0"
  },
  "paint-order": {
   "inputs": "9bbcbe6875f990f3",

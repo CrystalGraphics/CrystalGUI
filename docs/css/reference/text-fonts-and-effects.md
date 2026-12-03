@@ -413,10 +413,12 @@ first font in its row that the computer has:
 If a computer has none of a row's fonts, the name uses `sans-serif`'s. If it has none of those either, it uses any
 installed font that can draw the letter *a*.
 
-*Wolves* in the first six general names, on Windows, where they're Times New Roman, Arial, Consolas, Comic Sans MS,
-Impact and Segoe UI. A player on a Mac or on Linux sees the fonts in that computer's column:
+*Wolves* in the general names from `serif` to `ui-rounded`, on Windows, where they're Times New Roman, Arial, Consolas,
+Comic Sans MS, Impact, Segoe UI, Cambria, Segoe UI, Cascadia Mono and Segoe UI. `system-ui`, `ui-sans-serif` and
+`ui-rounded` look the same here, because all three choose Segoe UI on Windows, as the table shows. A player on a Mac or
+on Linux sees the fonts in that computer's column:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Six slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; and in Segoe UI, the font of Windows' own menus" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Ten slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; in Segoe UI, the font of Windows' own menus; in Cambria, another font with small strokes; in Segoe UI again; in Cascadia Mono, every letter the same width; and in Segoe UI a third time" width="880"></p>
 
 Five emoji: crying loudly, laughing with tears, a victory hand, a broken heart and a pregnant man. First in Twemoji,
 then in `emoji`, which is Segoe UI Emoji on Windows. Each font draws its own colours. The Segoe UI Emoji on the
@@ -424,6 +426,12 @@ computer that took this picture has no pregnant man, so the second card names Tw
 man comes from Twemoji:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Two slate cards with five emoji, a face crying loudly, a face laughing with tears, a victory hand, a broken heart and a pregnant man: in Twemoji's flat colours, touching each other, and in Windows' Segoe UI Emoji with its black outlines and gaps between them, its pregnant man in Twemoji's colours" width="880"></p>
+
+`math` is the computer's font for mathematical symbols, Cambria Math on Windows. Here are eighteen of them: an integral,
+a sum and a product, a square root, infinity, *approximately equal*, *not equal*, *less or equal* and *greater or
+equal*; then plus or minus, times, divided by, a partial derivative, nabla, pi, *is in*, *for all* and *there is*:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/math.webp" alt="A slate card with eighteen mathematical symbols in Cambria Math, in two rows: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal; plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="480"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
