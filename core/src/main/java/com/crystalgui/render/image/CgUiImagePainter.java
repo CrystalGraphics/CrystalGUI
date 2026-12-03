@@ -2,6 +2,7 @@ package com.crystalgui.render.image;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -11,6 +12,7 @@ import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.material.CgBlendMode;
+import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.api.paint.brush.CgNineSlice;
 import com.crystalgraphics.api.paint.brush.CgSpriteSheet;
@@ -20,6 +22,10 @@ import com.crystalgraphics.api.texture.CgSampler;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.api.vector.svg.CgSvg;
+import com.crystalgraphics.asset.kind.CgLookKinds;
+import com.crystalgraphics.asset.load.CgAssetRef;
+import com.crystalgraphics.asset.load.CgVfxAssets;
+import com.crystalgraphics.asset.tree.CgAssetException;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.gpu.resource.CgTextureManager;
 import com.crystalgraphics.gpu.resource.CgTextureSettings;
@@ -65,6 +71,7 @@ public final class CgUiImagePainter {
     /** Resolved resources, shared by every painter: a value resolves once. Threads: concurrent. */
     private static final Map<CgUiImage.Picture, Picture> PICTURES = new ConcurrentHashMap<>();
     private static final Map<CgUiImage.Sheet, CgBrush> SHEETS = new ConcurrentHashMap<>();
+    private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS = new ConcurrentHashMap<>();
     /** {@link CgSpriteSheet#generation} when {@link #SHEETS} was filled. */
     private static volatile int sheetGeneration = CgSpriteSheet.generation();
     /** Each icon as the dark themes draw it, and as the light ones do: both can be in one frame. */
@@ -264,8 +271,17 @@ public final class CgUiImagePainter {
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
-            case CgUiImage.Material m -> throw new IllegalStateException(m.css() + " paints text alone (fill-image,"
-                    + " stroke-image): a box draws no material");
+            case CgUiImage.Material m -> {
+                CgBrush brush = material(m);
+                if (brush != null) {
+                    // The border apart: a material shades everything its box draws, and the border keeps its colour
+                    shape(canvas.box(x, y, width, height).tint(CgColor.multiplyArgb(color, pictureTint)).fill(brush),
+                            radii, null).draw();
+                } else if (!failedMaterial(m)) {
+                    canvas.loading();
+                }
+                borderOnly(canvas, x, y, width, height, radii, border);
+            }
         }
     }
 
@@ -388,6 +404,55 @@ public final class CgUiImagePainter {
             return;
         }
         shape(canvas.box(x, y, w, h).tint(tint).fill(r.brush), radii, border).draw();
+    }
+
+    /**
+     * A box's {@code material(<id>)} as a brush, or null while it loads: asked of the asset loader at the first draw,
+     * never waited on, as a text's material is. The caller counts the draw as loading, so its element paints again.
+     *
+     * <p>One that failed to load, or is not a UI material, is reported once, naming it and why, and draws nothing: a
+     * wrong id in a stylesheet must not fail every frame of its window.</p>
+     */
+    @Nullable
+    private static CgBrush material(CgUiImage.Material m) {
+        MaterialBrush state = MATERIALS.computeIfAbsent(m, k -> new MaterialBrush(CgVfxAssets.ref(CgLookKinds.MATERIAL,
+                k.id())));
+        if (state.brush != null || state.failed) return state.brush;
+        String failure = state.ref.failure();
+        CgMaterialDefinition definition = failure == null ? state.ref.loaded() : null;
+        if (definition != null) {
+            try {
+                return state.brush = CgBrush.material(definition);
+            } catch (CgAssetException e) {
+                failure = e.getMessage();
+            }
+        }
+        if (failure != null) {
+            state.failed = true;
+            CrystalGuiCore.LOGGER.error("[cgui] {} draws nothing: {}", m.css(), failure);
+            return null;
+        }
+        if (!state.asked) {
+            state.asked = true;
+            CgVfxAssets.instance().prefetch(List.of(state.ref));
+        }
+        return null;
+    }
+
+    private static boolean failedMaterial(CgUiImage.Material m) {
+        MaterialBrush state = MATERIALS.get(m);
+        return state != null && state.failed;
+    }
+
+    /** A box material's load, and its brush once loaded. Frame thread only. */
+    private static final class MaterialBrush {
+        final CgAssetRef<CgMaterialDefinition> ref;
+        boolean asked, failed;
+        CgBrush brush;
+
+        MaterialBrush(CgAssetRef<CgMaterialDefinition> ref) {
+            this.ref = ref;
+        }
     }
 
     @Nullable

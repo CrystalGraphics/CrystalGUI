@@ -856,6 +856,20 @@ public final class BoxPainter {
     }
 
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
+        long loading = ctx.canvas().incompleteDraws();
+        paintBackground(box, style, ctx, radii);
+        paintAgainIfLoading(box, ctx, loading);
+    }
+
+    /**
+     * A {@code material()} draws nothing until it has loaded, and counts as incomplete on the canvas: the element paints
+     * again, as a label with a glyph still generating does.
+     */
+    private static void paintAgainIfLoading(Box box, CgUiPaintContext ctx, long incompleteBefore) {
+        if (ctx.canvas().incompleteDraws() != incompleteBefore) box.node().repaint();
+    }
+
+    private void paintBackground(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         float width = box.width(), height = box.height();
         CgCornerRadii corners = corners(box, radii);
 
@@ -939,8 +953,10 @@ public final class BoxPainter {
                 style.get(StylePropertyRegistry.OVERLAY_SIZE), style.get(StylePropertyRegistry.OVERLAY_POSITION), laid);
         // A mark takes the box's `color`; a picture keeps its own palette, multiplied by `overlay-tint`
         int color = overlay.followsColor() ? style.get(StylePropertyRegistry.COLOR) : WHITE;
+        long loading = ctx.canvas().incompleteDraws();
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
                 .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).draw();
+        paintAgainIfLoading(box, ctx, loading);
     }
 
     private void paintOutline(Box box, ComputedStyle style, CgUiPaintContext ctx) {
@@ -955,8 +971,10 @@ public final class BoxPainter {
         float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width);
         if (hasDrawable) {
             images.in(box.node().getStyle().environment().theme());
+            long loading = ctx.canvas().incompleteDraws();
             images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
                     Math.max(0f, height + top + bottom)).draw();
+            paintAgainIfLoading(box, ctx, loading);
             return;
         }
         // The stroke measures inward from the shape's outer edge; a CSS outline grows outward from the offset edge --

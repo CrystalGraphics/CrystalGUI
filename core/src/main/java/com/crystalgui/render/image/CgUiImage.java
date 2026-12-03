@@ -142,12 +142,19 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     }
 
     /**
-     * {@code material(<id>)}: a UI material paints it, its id as an asset names it. On text ({@code fill-image},
-     * {@code stroke-image}) a {@code Primitive Text} material, loaded at its first draw.
+     * {@code material(<id>)}: a UI material paints it, its id as an asset names it, loaded at its first draw. Behind a
+     * box ({@code background-image}, {@code overlay}, {@code outline}) a {@code Primitive Element} material over the
+     * box, its UVs 0 to 1; on text ({@code fill-image}, {@code stroke-image}) a {@code Primitive Text} one.
      *
      * <pre>{@code
-     * .inferno { fill-color: transparent; fill-image: material(mymod:materials/fire); }
+     * .banner  { background-image: material(mymod:aurora); }
+     * .inferno { fill-color: transparent; fill-image: material(mymod:fire); }
      * }</pre>
+     *
+     * <ul>
+     *   <li>Nothing is drawn until it has loaded; the element paints again then.</li>
+     *   <li>{@code mask} refuses it: a mask reads a picture's alpha, which a material has none of until drawn.</li>
+     * </ul>
      */
     record Material(String id) implements CgUiImage {
         public Material {

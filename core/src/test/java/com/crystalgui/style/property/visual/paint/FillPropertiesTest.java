@@ -49,7 +49,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
     @Test
     public void fillImageTakesWhatTextCanDraw() {
         assertTrue(computed("fill-image: linear-gradient(to bottom, gold, orange);") instanceof CgUiImage.Gradient);
-        assertEquals(new CgUiImage.Material("mymod:materials/fire"), computed("fill-image: material(mymod:materials/fire);"));
+        assertEquals(new CgUiImage.Material("mymod:fire"), computed("fill-image: material(mymod:fire);"));
         assertTrue(computed("fill-image: material(a:b), linear-gradient(90deg, red, blue);") instanceof CgUiImage.Layers);
         assertNull("a corner depends on a box text doesn't have",
                 computed("fill-image: linear-gradient(to top right, gold, orange);"));
@@ -61,7 +61,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
 
     @Test
     public void theColourGoesUnderTheImagesAndTheFirstImageOnTop() {
-        List<CgTextLayer> layers = style("fill-image: material(mymod:materials/fire),"
+        List<CgTextLayer> layers = style("fill-image: material(mymod:fire),"
                 + " linear-gradient(to bottom, #FFFFFF, #000000); fill-blend-mode: plus-lighter, normal;").layers();
         assertEquals(3, layers.size());
         assertEquals(CgTextPaint.colour(0xFF102030), layers.get(0).paint());
@@ -70,7 +70,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         assertEquals("to bottom is a text gradient's 90", 90f, gradient.angle(), 0f);
         assertEquals("fill-break's initial spans the whole text", CgTextPaint.Space.RUN, gradient.space());
         assertEquals(CgTextLayer.Blend.ALPHA, layers.get(1).blend());
-        assertEquals(CgTextPaint.material("mymod:materials/fire"), layers.get(2).paint());
+        assertEquals(CgTextPaint.material("mymod:fire"), layers.get(2).paint());
         assertEquals("the first blend is the first image's", CgTextLayer.Blend.ADDITIVE, layers.get(2).blend());
     }
 

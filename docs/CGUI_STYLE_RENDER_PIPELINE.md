@@ -353,6 +353,7 @@ backs every multi-argument form.
 | `grid(cell, #colour, width?)` | `CgUiImage.Grid` | lines every `cell` px (`cell` or `cellX cellY`) |
 | `paint(ns:name)` | `CgUiImage.Painted` | a painter registered with `CgUiPainter.register` (the CSS Paint API's spelling) |
 | `cross-fade(a p%, b)` | `CgUiImage.CrossFade` | what a transition between unlike images writes |
+| `material(ns:id)` | `CgUiImage.Material` | a `#domain ui` material, its id without the `materials/` folder: `Primitive Element` behind a box, its UVs 0 to 1 and the tint its colour; `Primitive Text` on text. Loaded at its first draw, the element painting again once it has; one that fails is logged once and draws nothing. The border is drawn over it, unshaded. `mask` refuses it |
 
 **Glass is `backdrop-filter`**: `backdrop-filter: blur(8px) saturate(1.2) tint(#1C1D21CC)` is a `CgBackdropFilter`
 painted **under** the element's background (`NONE` when unset; `blur()` and `saturate()` are CSS's, the other twelve
@@ -588,7 +589,7 @@ draws; the rest supply what it lacks.
 ```css
 stroke-width: 4px, 8px, 12px, 16px;              /* a width per layer, repeated; % and em of the font size */
 stroke-color: white, #20D0F0, #2060E0, #5020A0;  /* initially transparent: no stroke until one is given */
-stroke-image: material(mymod:materials/sparks);  /* over its layer's colour; lists line up from the end */
+stroke-image: material(mymod:sparks);  /* over its layer's colour; lists line up from the end */
 stroke-linejoin: miter | round;                  /* initial: miter */
 stroke-break: bounding-box | clone | glyph;      /* what a stroke's gradient spans */
 stroke-opacity: 0.5;  stroke-blend-mode: plus-lighter;
@@ -663,7 +664,7 @@ would be a ring, and a wide one would cover the next letter's fill wherever two 
 paint-order: shadow stroke fill(2) inset-shadow fill(1);  /* Critical!: fill-image's first layer over the inset glow */
 text-shadow: 0 0 24px 3px #FF2AA0C0 plus-lighter;         /* adds light, as a neon haze does */
 text-shadow: -10px 0 #50A0FF99 fill;                      /* cast from the glyph alone, not from its stroke */
-text-shadow: 0 0 12px material(mymod:materials/aura);     /* a material paints it, in place of the colour */
+text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in place of the colour */
 ```
 
 - `shadow` is the outer shadows, `inset-shadow` the inset ones. `fill(n)` is the n-th fill layer from the top,

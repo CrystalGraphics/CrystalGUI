@@ -22,7 +22,7 @@ import javax.annotation.Nullable;
  * <pre>{@code
  * text-shadow: 0 0 24px 3px #FF2AA0C0 plus-lighter;        // a neon haze that adds light
  * text-shadow: -10px 0 #50A0FF99 fill;                     // cast from the glyph, not from its stroke
- * text-shadow: 0 0 12px material(mymod:materials/aura);    // painted by a material
+ * text-shadow: 0 0 12px material(mymod:aura);    // painted by a material
  * }</pre>
  *
  * @param fromFill  {@code fill}: cast from the glyph's fill area alone, even where a stroke grows it

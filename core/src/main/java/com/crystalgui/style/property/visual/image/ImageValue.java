@@ -73,7 +73,41 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return ImageKinds.parse(value);
     }
 
+    /** Whether {@code image} is or holds a {@code material()}, in its layers or a cross-fade's sides. */
+    public static boolean hasMaterial(CgUiImage image) {
+        return switch (image) {
+            case CgUiImage.Material m -> true;
+            case CgUiImage.Layers l -> l.layers().stream().anyMatch(ImageValue::hasMaterial);
+            case CgUiImage.CrossFade f -> hasMaterial(f.from()) || hasMaterial(f.to());
+            default -> false;
+        };
+    }
+
+    /** {@code mask}'s value: any image but a {@code material()}, whose alpha nothing has until it is drawn. */
+    public static final class Mask extends ImageValue {
+
+        public Mask(String raw) {
+            super(raw);
+        }
+
+        @Override
+        protected @Nullable CgUiImage doCompute(String raw) {
+            CgUiImage image = parse(raw);
+            if (image != null && hasMaterial(image)) {
+                throw new IllegalArgumentException("a mask reads a picture's alpha, and a material() has none: " + raw);
+            }
+            return image;
+        }
+    }
+
     // ── Functions ─────────────────────────────────────────────────────────────
+
+    /** {@code material(<id>)}: the id names its namespace, {@code mymod:aurora}. */
+    @Nullable
+    static CgUiImage parseMaterial(String args) {
+        String id = args.trim();
+        return id.isEmpty() || id.indexOf(':') < 0 || id.indexOf(' ') >= 0 ? null : new CgUiImage.Material(id);
+    }
 
     /** {@code grid(<cell>[ <cellY>], <colour>[, <line width>])}, logical pixels, {@code px} accepted. */
     @Nullable

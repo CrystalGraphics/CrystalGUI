@@ -1,0 +1,4 @@
+# A box material for the materials scene: the reference ui material, a teal top fading into violet.
+_v: 1
+shader: crystalgraphics:shaders/reference/ui.shader
+values: { _Top: [0.25, 0.85, 0.8, 1.0], _Bottom: [0.35, 0.15, 0.6, 1.0] }
