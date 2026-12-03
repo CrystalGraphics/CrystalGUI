@@ -429,9 +429,10 @@ computer that took this picture has no pregnant man, so that one comes from Twem
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Two slate cards with five emoji, a face crying loudly, a face laughing with tears, a victory hand, a broken heart and a pregnant man: in Twemoji's flat colours, touching each other, and in Windows' Segoe UI Emoji with its black outlines and gaps between them, its pregnant man in Twemoji's colours" width="880"></p>
 
-`math` is the computer's font for mathematical symbols, Cambria Math on Windows. Here are eighteen of them: an integral,
-a sum and a product, a square root, infinity, *approximately equal*, *not equal*, *less or equal* and *greater or
-equal*; then plus or minus, times, divided by, a partial derivative, nabla, pi, *is in*, *for all* and *there is*:
+`math` is the computer's font for mathematical symbols, Cambria Math on Windows, which has 4,650 characters in all.
+Here are eighteen common ones: an integral, a sum and a product, a square root, infinity, *approximately equal*, *not
+equal*, *less or equal* and *greater or equal*; then plus or minus, times, divided by, a partial derivative, nabla, pi,
+*is in*, *for all* and *there is*:
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/math.webp" alt="A wide slate card with eighteen mathematical symbols in Cambria Math, in one row: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal, plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="880"></p>
 
