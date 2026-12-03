@@ -156,20 +156,25 @@ public final class AnchoredPlacement {
         Box root = document.box();
         if (self == null || root == null) return;
 
+        // THE ANCHOR AND THE ANSWER ARE IN THE DOCUMENT'S PIXELS; the popup's size, left, top and max are in its own, which
+        // differ under a CSS zoom of its own (Popover.ignoresPageZoom)
+        float scale = self.zoom() / root.zoom();
+        float selfW = self.width() * scale, selfH = self.height() * scale;
+
         Vector2f resolved;
         float room = -1f;
         if (fit) {
-            float[] fitted = resolveFitting(anchor, self.width(), self.height(), root.width(), root.height(), preferred, gap, cross);
+            float[] fitted = resolveFitting(anchor, selfW, selfH, root.width(), root.height(), preferred, gap, cross);
             resolved = new Vector2f(fitted[0], fitted[1]);
             room = fitted[2];
         } else {
-            resolved = resolve(anchor, self.width(), self.height(), root.width(), root.height(), preferred, gap, cross);
+            resolved = resolve(anchor, selfW, selfH, root.width(), root.height(), preferred, gap, cross);
         }
 
-        final float left = resolved.x();
-        final float top = resolved.y();
+        final float left = resolved.x() / scale;
+        final float top = resolved.y() / scale;
         if (room >= 0f) {
-            final float max = room;
+            final float max = room / scale;
             if (preferred.isVertical()) StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxHeight(max));
             else StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxWidth(max));
         }
@@ -310,7 +315,8 @@ public final class AnchoredPlacement {
         // the scale and every ancestor transform and scroll in one step, and is the only reading that
         // stays right at any uiScale.
         Vector2f inRoot = Transform2D.apply(root.worldToLocal(), box.worldX(), box.worldY());
-        return new Rect(inRoot.x(), inRoot.y(), box.width(), box.height());
+        float scale = box.zoom() / root.zoom();
+        return new Rect(inRoot.x(), inRoot.y(), box.width() * scale, box.height() * scale);
     }
 
     /** Converts a pointer position (surface px, as input reports it) into document space. */

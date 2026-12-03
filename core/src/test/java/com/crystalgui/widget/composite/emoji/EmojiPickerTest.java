@@ -1,5 +1,6 @@
 package com.crystalgui.widget.composite.emoji;
 
+import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -226,6 +227,98 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         UIElement grid = document.querySelector(".__emoji-picker-grid__");
         assertTrue("the Flags heading is in view; scrollTop " + grid.box().scrollTop() + " of " + grid.box().maxScrollTop()
                 + " h " + grid.box().height() + " headings " + seen, flagsInView);
+    }
+
+    @Test
+    public void aFoldedCategoryKeepsOnlyItsHeading() {
+        ctrlE();
+        EmojiPicker picker = field.emojiPicker();
+        int people = CgEmojiShortcodes.categories().get(0).emoji().size();
+        picker.toggleCategory(0);
+        frame();
+        assertEquals(1940 - people, picker.listed().size());
+        picker.showCategory(0);
+        frame();
+        assertEquals("a jump to it unfolds it", 1940, picker.listed().size());
+    }
+
+    @Test
+    public void theRailMarksTheCategoryInView() {
+        ctrlE();
+        frame();
+        assertTrue(document.querySelector(".__category-people__.__selected__") != null);
+        field.emojiPicker().showCategory(3);
+        frame();
+        frame();
+        assertTrue(document.querySelector(".__emoji-picker-tab__.__category-activity__.__selected__") != null);
+    }
+
+    @Test
+    public void aSqueezedRailScrollsToTheCategoryInView() {
+        ctrlE();
+        for (int i = 0; i < 3; i++) document.frame(0.016f, 800, 420);
+        UIElement rail = document.querySelector(".__emoji-picker-rail__");
+        UIElement flags = document.querySelector(".__emoji-picker-tab__.__category-flags__");
+        assertTrue("too short for eight categories", flags.box().y() + flags.box().height() > rail.box().height());
+        field.emojiPicker().showCategory(7);
+        for (int i = 0; i < 20; i++) document.frame(0.1f, 800, 420);
+        float bottom = flags.box().y() + flags.box().height() - rail.box().scrollTop();
+        assertTrue("scrolled into the rail: " + bottom, bottom <= rail.box().height() + 0.5f);
+    }
+
+    @Test
+    public void aSkinToneIsWhatTypes() {
+        ctrlE();
+        EmojiPicker picker = field.emojiPicker();
+        try {
+            picker.setTone(3);
+            type("thumbsup");
+            key(CgKeyCodes.KEY_RETURN);
+            assertEquals(CgEmojiShortcodes.emoji("thumbsup_tone3"), field.getText());
+        } finally {
+            picker.setTone(0);
+        }
+    }
+
+    @Test
+    public void choosingAToneByHandKeepsThePickerOpen() {
+        ctrlE();
+        try {
+            float[] button = surfaceCentreOf(document.querySelector(".__emoji-picker-tone__"));
+            pressAt(button[0], button[1]);
+            frame();
+            var choices = document.querySelectorAll(".__emoji-picker-tone-choice__");
+            assertEquals("the default hand and Discord's five tones", 6, choices.size());
+            float[] dark = surfaceCentreOf(choices.get(5));
+            pressAt(dark[0], dark[1]);
+            assertTrue("the picker stayed open", field.emojiPicker().isOpen());
+            UIText hand = (UIText) document.querySelector(".__emoji-picker-tone__");
+            assertEquals(CgEmojiShortcodes.emoji("clap_tone5"), hand.getText());
+        } finally {
+            field.emojiPicker().setTone(0);
+        }
+    }
+
+    @Test
+    public void theAppsZoomLeavesItAndTheShortcodeListTheSameSize() {
+        field.layout(l -> l.marginLeft(100).marginTop(20));
+        document.styles().setZoom(1.25f, 1.5f);   // a 125 % screen, the app at 150 %
+        frame();
+        frame();
+        ctrlE();
+        frame();
+        var picker = field.emojiPicker().box();
+        assertEquals("the screen's scale only", 623f * 1.25f, picker.width() * picker.zoom(), 1f);
+        assertEquals("still under its field", field.box().worldX(), picker.worldX(), 1f);
+        assertEquals(field.box().worldY() + (field.box().height() + 1f) * field.box().zoom(), picker.worldY(), 2f);
+        field.emojiPicker().hide();
+        frame();
+        document.focus().requestFocus(field);
+        type(":so");
+        frame();
+        var list = document.querySelector(".__emoji-shortcodes__").box();
+        assertEquals("as wide as the field on screen", field.box().width() * field.box().zoom(), list.width() * list.zoom(), 2f);
+        assertEquals(1.25f, list.zoom(), 0.001f);
     }
 
     private static float[] surfaceCentreOf(UIElement element) {

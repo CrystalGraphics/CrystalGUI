@@ -568,6 +568,7 @@ editor scheme's.
 | `--panel-header-sep` | `var(--surface-base)` | base.css |
 | `--pill-name-fg` | `var(--fg)` | base.css |
 | `--pill-type-fg` | `var(--fg-secondary)` | base.css |
+| `--popup-shadow` | `#00000040` | crystal-dark.css |
 | `--pressed-bg` | `#35373B` | crystal-dark.css |
 | `--preview-close-hover-bg` | `var(--error)` | base.css |
 | `--preview-close-hover-fg` | `var(--fg-on-accent)` | base.css |

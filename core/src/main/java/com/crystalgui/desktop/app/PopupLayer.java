@@ -109,7 +109,8 @@ public final class PopupLayer extends UIElement implements Surface.Owner {
             // over it rode under the pointer everywhere, taking every press from the windows beneath
             if (pointer && !each.hitTestable()) continue;
             float x = each.worldX() / scale, y = each.worldY() / scale;
-            out.add(new float[] {x, y, x + each.width(), y + each.height()});
+            float own = each.zoom() / scale;   // a popup may have a zoom of its own
+            out.add(new float[] {x, y, x + each.width() * own, y + each.height() * own});
         }
         return out.toArray(new float[0][]);
     }
