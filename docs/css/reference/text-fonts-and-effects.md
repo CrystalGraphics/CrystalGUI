@@ -14,9 +14,61 @@ on its letters, such as shadows, outlines and underlines. Three more, [caret-col
 [caret-width](#caret-width) and [selection-color](#selection-color), choose how a text box shows where players are
 typing.
 
-The same card five times: plain, then with a few of these properties in each:
+Here are six looks you can make with these properties. Each is labelled with its name, and its CSS is in the block
+under the picture:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-at-a-glance.webp" alt="Five brown cards with the cream words Feed the wolves. In the second they're gold and bigger, in the third bold and leaning, in the fourth underlined, and in the last they have a dark outline and a soft shadow" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-at-a-glance.webp" alt="Six cards with the word Wolves in six looks. Neon: white letters with a blue glow on a dark card. Game title: gold blocky letters with a thick dark outline and a hard black shadow. Retro 3D: white letters with a stack of crimson, orange and gold shadows. Fire: pale yellow letters with an orange and red glow rising above them. Hollow: no fill, a cyan outline and a cyan glow. Terminal: green letters, all the same width, with a soft green glow on a black card" width="608"></p>
+
+<details>
+<summary>The CSS for these six looks</summary>
+
+Each look is on the `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a card with `background: #0f172a`, and
+*terminal* on one with `background: #020617`, so their glows show.
+
+```css
+/* neon */
+.title {
+    color: #f0f8ff;
+    text-shadow: 0 0 2px white, 0 0 8px #3898ff, 0 0 20px #3898ff, 0 0 40px #3898ff;
+}
+
+/* game title */
+.title {
+    font-family: "crystalgraphics:fonts/Minecraft.otf";
+    color: #ffd257;
+    text-stroke: 4px #2b1d0c;
+    paint-order: stroke;
+    text-shadow: 4px 4px 0 black;
+}
+
+/* retro 3D */
+.title {
+    color: #f8fafc;
+    text-shadow: 1px 1px 0 crimson, 2px 2px 0 tomato, 3px 3px 0 orange, 4px 4px 0 gold;
+}
+
+/* fire */
+.title {
+    color: #fef3c7;
+    text-shadow: 0 0 4px #fde047, 0 -4px 10px #f97316, 0 -8px 18px #dc2626;
+}
+
+/* hollow */
+.title {
+    text-fill-color: transparent;
+    text-stroke: 2px #22d3ee;
+    text-shadow: 0 0 8px #22d3ee;
+}
+
+/* terminal */
+.title {
+    font-family: "crystalgui:ui/fonts/JetBrainsMono-Regular.ttf";
+    color: #86efac;
+    text-shadow: 0 0 6px #4ade80;
+}
+```
+
+</details>
 
 **They change three kinds of text:**
 
@@ -48,31 +100,68 @@ has no caret and no selection:
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-In these pictures, the card is brown, and it's on a dark background. Its text, *Feed the wolves*, is a `UIText` with the
-class `title`. Each label is the CSS that's different in that panel, on the title or the text box. Except in the text box
-pictures, the card and its title have this CSS too:
+In these pictures, the card is slate grey, and it's on a dark background. Its text is a `UIText` with the class `title`.
+Each label is the CSS that's different in that panel, on the title or the text box. A label that's a name, such as
+*neon*, is one of the looks in [the picture at the top](#text-fonts-and-effects), and its CSS is under that picture.
+
+**Most pictures show one word, *Wolves*, big enough to see a small difference.** Their card and title have this CSS too:
 
 ```css
 .card {
     width: 240px;
-    height: 80px;
+    height: 100px;
     align-items: center;
     justify-content: center;
-    background: #5c4526;
+    background: #475569;
 }
 
 .title {
-    color: #f4e9d8;
-    font-size: 24px;
+    color: #f8fafc;
+    font-size: 44px;
 }
 ```
 
-The text box pictures have this instead:
+**Where a few pixels have to show, such as an outline's width, the word is bigger,** on a bigger card:
+
+```css
+.card {
+    width: 380px;
+    height: 150px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 80px;
+}
+```
+
+**The pictures about lines and wrapping show a sentence at its usual size.** The `UIText`'s own edges are drawn as a
+thin dashed line, so you can see where the element ends. They have this CSS instead:
+
+```css
+.card {
+    width: 240px;
+    height: 100px;
+    justify-content: center;
+    padding: 0 12px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 20px;
+}
+```
+
+**The text box pictures have this instead:**
 
 ```css
 textfield {
     width: 240px;
-    color: #f4e9d8;
+    color: #f8fafc;
 }
 ```
 
@@ -122,9 +211,9 @@ For lengths and colours, see [Units and colours](units-and-colours.md).
 These choose what the letters themselves look like: their colour, the font that draws them, how big they are, and
 whether they're bold or lean. Most text only needs these.
 
-The card with its text cream, then gold, then in JetBrains Mono, then bold, leaning and bigger:
+The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and leaning:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/colour-and-font.webp" alt="Four brown cards with the words Feed the wolves: cream, gold, in a font where every letter is the same width, and bold, leaning and bigger" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/colour-and-font.webp" alt="Four slate cards with the word Wolves: in white, in gold, in a font where every letter is the same width, and bold and leaning" width="812"></p>
 
 ---
 
@@ -132,9 +221,9 @@ The card with its text cream, then gold, then in JetBrains Mono, then bold, lean
 
 Sets the text's colour.
 
-The same card with its text in three colours:
+*Wolves* in three colours:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/color.webp" alt="Three brown cards with the words Feed the wolves, in cream, gold and orange-red" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/color.webp" alt="Three slate cards with the word Wolves in white, gold and orange-red" width="608"></p>
 
 ```css
 .title {
@@ -172,9 +261,9 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 Chooses the font family that draws the text.
 
-The card in the three fonts that come with CrystalGUI:
+*Wolves* in the three fonts that come with CrystalGUI:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-family.webp" alt="Three brown cards with the words Feed the wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="402"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-family.webp" alt="Three slate cards with the word Wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="402"></p>
 
 **What a font family is.** In a word processor, the list of fonts has names such as *Arial*, and the **B** and *I*
 buttons make the letters bold or italic. *Arial* isn't one font. It's a set of fonts with the same design: one with
@@ -247,9 +336,9 @@ letters that one doesn't have. Each one is one of these:
 
 Sets how big the letters are.
 
-The card's text at three sizes:
+*Wolves* at three sizes:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-size.webp" alt="Three brown cards with the words Feed the wolves, small, medium and big" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-size.webp" alt="Three slate cards with the word Wolves, small, medium and big" width="608"></p>
 
 ```css
 .title {
@@ -289,9 +378,9 @@ styles from a container to its contents](../core/05-pass-styles-down-with-inheri
 
 Makes the letters bold, which means thicker.
 
-The card's text at its usual thickness, then bold:
+*Wolves* at its usual thickness, then bold:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-weight.webp" alt="Two brown cards with the words Feed the wolves. In the second, the letters are thicker" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-weight.webp" alt="Two slate cards with the word Wolves. In the second, the letters are thicker" width="608"></p>
 
 ```css
 .title {
@@ -324,9 +413,9 @@ every thickness, uses its own bold letters. So does an installed font that has t
 
 Makes the letters lean to the right, which is called *italic*.
 
-The card's text upright, then leaning:
+*Wolves* upright, then leaning:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Two brown cards with the words Feed the wolves. In the second, the letters lean to the right" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Two slate cards with the word Wolves. In the second, the letters lean to the right" width="608"></p>
 
 ```css
 .title {
@@ -359,10 +448,11 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 These choose where the text sits in its element: how tall its lines are, which side it lines up on, whether a long text
 goes onto another line or ends with *…*, and where its letters are drawn.
 
-A narrow card with a long quest title. It wraps onto two lines, then stays on one line and ends with *…*, then stays on
-one line and goes past the card's edge:
+A long quest title in a slate card. The dashed line is the `UIText`'s own edges. With `white-space: normal`, the title
+wraps onto two lines. On one line and `120px` wide, it ends with *…*. With `nowrap`, it goes past its `UIText` and the
+card:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/lines-and-wrapping.webp" alt="Three narrow brown cards with the words Feed the wolves at the frozen lake. In the first they wrap onto two lines. In the second they're on one line, ending with three dots. In the third they're on one line, going past the card's right edge" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/lines-and-wrapping.webp" alt="Three slate cards with the words Feed the wolves at the frozen lake, and a dashed line around the text's element. In the first, the words wrap onto two lines inside it. In the second, the element is narrow and the words end with three dots. In the third, the words stay on one line and run past the element and the card" width="400"></p>
 
 ---
 
@@ -408,9 +498,10 @@ This makes each line in the code editor 1.6 times as tall as its `font-size`, so
 
 Puts the text on the left of its element, in the centre or on the right.
 
-A `UIText` as wide as the card, with its text on the left, in the centre and on the right:
+The title in a `UIText` as wide as the card, shown by the dashed line. The text sits on the left of it, in the centre,
+then on the right:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-align.webp" alt="Three brown cards with the words Feed the wolves: against the left edge, in the middle, and against the right edge" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-align.webp" alt="Three slate cards with the words Feed the wolves inside a dashed line as wide as the card: against its left edge, in the middle, and against its right edge" width="400"></p>
 
 ```css
 .title {
@@ -437,7 +528,7 @@ containers stretch each element to their own width unless `align-items` says oth
   starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps, with `center`,
   then `right`:
 
-  <p><img src="../../../images/css/reference/text-fonts-and-effects/text-align-wrapped.webp" alt="Two brown cards with the words Feed the wolves at the frozen lake on two lines. In both, the shorter second line starts right under the first line's start, instead of being centred or against the right edge" width="608"></p>
+  <p><img src="../../../images/css/reference/text-fonts-and-effects/text-align-wrapped.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake on two lines, inside a dashed line as wide as the card. In both, the shorter second line starts right under the first line's start, instead of being centred or against the right edge" width="400"></p>
 
 - **To move the whole `UIText` instead,** use its container's [align-items](flexbox.md#align-items) or
   [justify-content](flexbox.md#justify-content).
@@ -454,10 +545,10 @@ containers stretch each element to their own width unless `align-items` says oth
 Says whether text can go onto more than one line. *White space* means the spaces between words, and the property
 decides whether a line can end at one of them.
 
-A narrow card with a long title. With `normal`, it wraps onto two lines. With `nowrap`, it stays on one line and goes
-past the card's edge:
+With `normal`, the long title wraps onto two lines inside its `UIText`, the dashed line. With `nowrap`, it stays on one
+line and goes past the `UIText` and the card:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/white-space.webp" alt="Two narrow brown cards with the words Feed the wolves at the frozen lake. In the first they wrap onto two lines. In the second they're on one line, going past both of the card's edges" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/white-space.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake. In the first, they wrap onto two lines inside the dashed line. In the second, they stay on one line and run past the dashed line and the card's right edge" width="400"></p>
 
 ```css
 .title {
@@ -492,10 +583,10 @@ This keeps *Feed the wolves* on one line, however narrow the card is.
 
 Ends text that doesn't fit with *…*.
 
-The same title, `120px` wide. With `clip`, it goes past that width and the card's edge. With `ellipsis`, it ends with
-*…*:
+The title's `UIText` is `120px` wide, shown by the dashed line. With `clip`, the text goes past it. With `ellipsis`, it
+ends with *…* inside it:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-overflow.webp" alt="Two narrow brown cards with a long title on one line. In the first it goes past the card's right edge. In the second it reads Feed the and three dots" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-overflow.webp" alt="Two slate cards with a long title on one line and a narrow dashed line around its element. In the first, the words run past the dashed line. In the second, they read Feed the w and three dots, inside it" width="400"></p>
 
 ```css
 .title {
@@ -536,10 +627,10 @@ after it.
 
 Moves the letters without moving their element.
 
-The card in Minecraft's font. Without `text-offset`, its letters sit a little high. `0 2px` moves them down to the
-middle:
+*Wolves* at `80px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
+it, and `8px 0` further right. The last card has Minecraft's font with the `0 2px` that `crystalgui:ore` uses:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-offset.webp" alt="Two brown cards with the words Feed the wolves in Minecraft's blocky font. In the first the words sit a little above the middle. In the second they're in the middle" width="656"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-offset.webp" alt="Four slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line. In the third, they're further right, past its edge. In the last, the word is in Minecraft's blocky font" width="880"></p>
 
 ```css
 .title {
@@ -584,9 +675,9 @@ These draw on and around the letters: a shadow behind them or inside them, an ou
 different colour from `color`. Use them to make text stand out from a busy background, or to make a title look like a
 game's logo.
 
-The card with a soft shadow, a dark outline, hollow letters with a gold outline, and a gold glow:
+Four of the looks from the top of the page: neon, a game title, fire, and hollow letters:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/effects.webp" alt="Four brown cards with the words Feed the wolves: with a soft black shadow, with a dark outline, as hollow letters with a thin gold outline, and with a gold glow" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/effects.webp" alt="Four cards with the word Wolves: white with a blue glow, gold blocky letters with a dark outline and a hard shadow, pale yellow with an orange and red glow above, and a cyan outline with a cyan glow and no fill" width="608"></p>
 
 ---
 
@@ -594,9 +685,10 @@ The card with a soft shadow, a dark outline, hollow letters with a gold outline,
 
 Adds shadows behind the letters, or inside them.
 
-A sharp shadow, a soft one, and a glow with no offset:
+A sharp shadow, a soft one and a gold glow, then two looks made only with shadows. *Neon* is four glows of different
+sizes. *Retro 3D* is four sharp shadows, each `1px` further down and to the right, in a different colour:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-shadow.webp" alt="Three brown cards with the words Feed the wolves: with a sharp black shadow down and to the right, with a soft one, and with a gold glow all around the letters" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-shadow.webp" alt="Five cards with the word Wolves: with a sharp black shadow down and to the right, with a soft one, with a gold glow all around the letters, white with a blue glow on a dark card, and white with a stack of crimson, orange and gold shadows" width="608"></p>
 
 ```css
 .title {
@@ -619,9 +711,10 @@ Write these parts for each shadow, **with spaces between them**:
 | **Colour** (optional) | sets the shadow's colour. If you leave it out, it's the colour the letters are filled with: their [color](#color), or their [text-fill-color](#text-fill-color) if they have one | `text-shadow: 0 2px 4px #00000080` |
 | **`inset`** (optional) | draws the shadow inside each letter's shape instead of behind it | `text-shadow: 1px 1px 0 black inset` |
 
-A spread makes a shadow thicker than the letters. `inset` puts it inside each letter, so the letters look darker:
+A spread makes a shadow thicker than the letters. `inset` puts it inside each letter, so the letters look darker on one
+side:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-shadow-spread-inset.webp" alt="Two brown cards with the words Feed the wolves. In the first, a thick soft black shadow surrounds the letters. In the second, the letters look darker inside" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-shadow-spread-inset.webp" alt="Two slate cards with the word Wolves. In the first, a thick soft black shadow surrounds the letters. In the second, a dark edge runs along the inside of each letter" width="608"></p>
 
 - **Always write both across and down,** even if one of them is `0`. With both at `0` and a blur, the shadow is a glow
   all around the letters: `text-shadow: 0 0 6px gold`.
@@ -656,9 +749,10 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 Draws an outline around the letters, and sets how thick it is and its colour. A **stroke** is a line drawn along the
 edge of a shape, like tracing it with a pen. Here the shapes are the letters, so their stroke is their outline.
 
-No outline, a dark brown one, and a thin gold one around hollow letters:
+No outline, a black one, and a tomato one around hollow letters. Then two looks: *game title* puts a thick dark outline
+behind gold letters in Minecraft's font, with a hard shadow. *Hollow* is a cyan outline with a cyan glow, and no fill:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke.webp" alt="Three brown cards with the words Feed the wolves: without an outline, with a dark brown outline, and as hollow letters with a thin gold outline" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke.webp" alt="Five cards with the word Wolves: with no outline, with a black outline, as hollow letters with an orange-red outline, as gold blocky letters with a thick dark outline and a hard shadow, and as hollow letters with a cyan outline and glow" width="608"></p>
 
 ```css
 .title {
@@ -696,9 +790,9 @@ To remove the outline, write `text-stroke: none`.
 
 Sets how thick the outline around the letters is.
 
-A dark outline `1px`, `2px` and `3px` thick:
+*Wolves* at `80px`, with a black outline `1px`, `3px`, `6px` and `10px` thick:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width.webp" alt="Three brown cards with the words Feed the wolves, with a dark outline that gets thicker from one card to the next" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width.webp" alt="Four slate cards with a big word Wolves and a black outline that gets thicker from one card to the next, until the last is very heavy" width="880"></p>
 
 ```css
 .title {
@@ -718,8 +812,19 @@ A dark outline `1px`, `2px` and `3px` thick:
 **How it combines:** `em` and percentages give text of every size an outline that looks the same. `2px` is thick on
 small text and thin on big text.
 
+When the pointer reaches each card, its outline grows from nothing. **In `px`, it's the same thickness on both sizes,**
+so it looks heavy on the small word and light on the big one:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-px.webp" alt="Two slate cards, one with the word Wolves at 48px and one at 80px. A black outline grows around both to the same thickness, which looks heavy on the small word and light on the big one" width="880"></p>
+
+**In `em`, it grows with the text,** so both words end up looking alike:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-width-em.webp" alt="Two slate cards, one with the word Wolves at 48px and one at 80px. A black outline grows around both, thicker on the big word, so the two end up looking alike" width="880"></p>
+
 - **A font can only carry an outline up to a certain thickness.** If you ask for more, CrystalGUI draws the thickest
   outline it can.
+- **At the moment, on very big text, such as `96px`, an outline loses its outer half.** Only the part inside the
+  letters is drawn. Up to `80px`, it's whole.
 - **[text-stroke](#text-stroke) sets this too**, so put `text-stroke-width` below it.
 
 **Default:** `0` · **Inherited:** yes · **Animates:** yes
@@ -732,9 +837,9 @@ small text and thin on big text.
 
 Sets the colour of the outline around the letters.
 
-With `currentcolor`, the outline is the same cream as the letters, so they look bold. In dark brown, it stands out:
+A `3px` outline in `currentcolor`, which is the letters' own white, so they look bold. Then in black, and in tomato:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-color.webp" alt="Two brown cards with the words Feed the wolves. In the first, a cream outline makes the letters look very bold. In the second, the outline is dark brown" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-stroke-color.webp" alt="Three slate cards with the word Wolves. In the first, a white outline makes the letters look very bold. In the second, the outline is black, and in the third, orange-red" width="608"></p>
 
 ```css
 .title {
@@ -765,11 +870,10 @@ With `currentcolor`, the outline is the same cream as the letters, so they look 
 
 Chooses where the outline goes: outside the letters' edges, on them, or inside them.
 
-The word *Wolves* at `48px`, with a `5px` orange-red outline. With `outset`, the outline is around the cream letters.
-With `center`, it covers their edges, so only a thin line of cream shows. With `inset`, it's all inside them, and these
-letters are thin enough that it fills them:
+*Wolves* at `80px`, with an `8px` orange-red outline. With `outset`, it's all around the white letters. With `center`,
+it covers their edges. With `inset`, it's all inside them:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three brown cards with the word Wolves and a thick orange-red outline. In the first, the outline is around big cream letters. In the second, it covers their edges, leaving a thin line of cream. In the third, the letters are all orange-red and no bigger than usual" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and a thick orange-red outline. In the first, the outline goes around the white letters. In the second, it covers their edges, so less white shows. In the third, it's inside the letters, which stay their usual size" width="880"></p>
 
 ```css
 .title {
@@ -804,10 +908,11 @@ The orange-red outline is centred on each letter's edge: half of it is outside t
 Puts the outline in front of the letters, or behind them. CrystalGUI **paints**, or draws, each letter's fill and its
 outline one after the other, and this chooses their order: whichever is painted last is on top.
 
-The word *Wolves* at `48px`, with a `5px` orange-red outline centred on the letters' edges. With `normal`, it's in
-front, so it covers the edge of each letter. With `stroke`, it's behind them, so the letters keep their full shape:
+*Wolves* at `80px`, with an `8px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
+covering the edge of each letter. With `stroke`, it's behind them, so the letters keep their full shape. The *game
+title* look uses `stroke` the same way, so its thick outline never covers its letters:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Two brown cards with the word Wolves in big cream letters and an orange-red outline. In the first, the outline covers the letters' edges, so the cream is thinner. In the second, the cream letters are their full size, with the outline around them" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, then behind them, so the letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
 
 ```css
 .title {
@@ -843,10 +948,11 @@ the letters keep their full shape.
 
 Fills the letters with a colour other than their [color](#color).
 
-Gold letters with a dark outline, hollow letters with a dark outline, and underlined gold letters, where the line is
-gold too:
+Gold letters with a `3px` outline that has no colour of its own, so it's the white `color`. Then hollow letters with a
+tomato outline, and underlined gold letters, where the line is gold too. *Hollow neon* fills nothing, and gives a cyan
+outline a cyan glow:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-fill-color.webp" alt="Three brown cards with the words Feed the wolves: gold with a dark outline, hollow with a dark outline, and gold with a gold underline" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-fill-color.webp" alt="Four cards with the word Wolves: gold with a white outline, hollow with an orange-red outline, gold with a gold underline, and hollow with a glowing cyan outline on a dark card" width="608"></p>
 
 ```css
 .title {
@@ -883,9 +989,9 @@ The letters are gold. The outline has no colour of its own, so it uses `currentc
 
 These draw a line under the text, over it or through it, such as a line through a quest that's finished.
 
-The card's title underlined, then with a line through it:
+*Wolves* underlined, then with a line through it:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/lines-on-the-text.webp" alt="Two brown cards with the words Feed the wolves. In the first they're underlined. In the second, a line goes through them" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/lines-on-the-text.webp" alt="Two slate cards with the word Wolves. In the first, it's underlined. In the second, a line goes through it" width="608"></p>
 
 ---
 
@@ -894,9 +1000,9 @@ The card's title underlined, then with a line through it:
 Draws a line under the text, over it, or through it. Lines like these are called **decorations**, which is where this
 property's name, and [text-decoration-color](#text-decoration-color)'s, come from.
 
-`underline`, `overline`, `line-through`, and `underline overline` together:
+`underline`, `overline`, `line-through`, and all three together:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-decoration-line.webp" alt="Four brown cards with the words Feed the wolves: with a line under them, a line over them, a line through them, and lines both under and over them" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-decoration-line.webp" alt="Four slate cards with the word Wolves: with a line under it, a line over it, a line through it, and all three lines at once" width="608"></p>
 
 ```css
 .title {
@@ -934,9 +1040,9 @@ chooses its colour.
 
 Sets the colour of the lines that [text-decoration-line](#text-decoration-line) draws.
 
-An underline in the text's own cream, then in orange-red:
+An underline in the text's own white, then in orange-red:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/text-decoration-color.webp" alt="Two brown cards with the words Feed the wolves underlined. The first line is cream, like the words. The second is orange-red" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/text-decoration-color.webp" alt="Two slate cards with the word Wolves underlined. The first line is white, like the word. The second is orange-red" width="608"></p>
 
 ```css
 .title {
@@ -945,7 +1051,7 @@ An underline in the text's own cream, then in orange-red:
 }
 ```
 
-The letters stay cream, and the line under them is orange-red.
+The letters keep their own colour, and the line under them is orange-red.
 
 **Values**
 
@@ -980,9 +1086,9 @@ one or the other, never both at once:
 
 Sets the colour of the **caret**, the thin line in a text box that shows where the next letter players type will go.
 
-The caret after *wolves*, in the text's cream, then in gold:
+The caret after *wolves*, in the text's white, then in gold:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/caret-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. A thin line stands after the words: cream in the first, gold in the second" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/caret-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. A thin line stands after the words: white in the first, gold in the second" width="608"></p>
 
 ```css
 textfield {

@@ -1,122 +1,130 @@
 {
  "caret-color": {
-  "inputs": "12dcbe14a83e6890",
-  "file": "c938ef3c1a3edcbb"
+  "inputs": "46e6763b45d6a9a7",
+  "file": "2729814e461765e9"
  },
  "caret-width": {
-  "inputs": "b7c5df57dc7c6153",
-  "file": "0d8892b68b92000c"
+  "inputs": "256095fd53803de4",
+  "file": "da201e90e775a6dc"
  },
  "color": {
-  "inputs": "6bc862f037d1810a",
-  "file": "259b09ca0472dc58"
+  "inputs": "0fade0408f101c8b",
+  "file": "ef90b06af33eb6df"
  },
  "colour-and-font": {
-  "inputs": "4228ff047bea0131",
-  "file": "beaabbc843c22462"
+  "inputs": "97b0fccb40288e7c",
+  "file": "be329aacedcc22ed"
  },
  "effects": {
-  "inputs": "39e8bd97445db8c6",
-  "file": "519c7f4ce6d98452"
+  "inputs": "e4b16ee93bd3f1bc",
+  "file": "417bde1715ff1038"
  },
  "font-family": {
-  "inputs": "46379b016df8e0a4",
-  "file": "1d9e9fe32d5d5606"
+  "inputs": "e504f05077e899e7",
+  "file": "66d1e962b3151a69"
  },
  "font-size": {
-  "inputs": "cc402dce8e4641d3",
-  "file": "a41fed5c141162e6"
+  "inputs": "43fdf764bf3710be",
+  "file": "24e5e44731d174fc"
  },
  "font-style": {
-  "inputs": "060a9a95b7ab355a",
-  "file": "6ae1cdf0d52597d3"
+  "inputs": "65405b1915b4e7e3",
+  "file": "21395749142de949"
  },
  "font-weight": {
-  "inputs": "f10a0b94def1858a",
-  "file": "95ff67e429553b87"
+  "inputs": "5fb89ccfcfc6ce9a",
+  "file": "8aeb3270ebbc5601"
  },
  "line-height": {
-  "inputs": "59017373df32ed17",
-  "file": "2e0b487f305cb24f"
+  "inputs": "116cfd76892f6623",
+  "file": "569c718b63cdf534"
  },
  "lines-and-wrapping": {
-  "inputs": "14d52bef23c991ac",
-  "file": "fdbd6750b6f00cf7"
+  "inputs": "067168792ac7e2df",
+  "file": "8e3e77dc9dde2f47"
  },
  "lines-on-the-text": {
-  "inputs": "ddba94df7a225603",
-  "file": "860897a5097c5caa"
+  "inputs": "46efbcf3e4f1dd15",
+  "file": "bbeb3fb9f535cb3c"
  },
  "paint-order": {
-  "inputs": "d3da0a55e10cba56",
-  "file": "b09824bbc67e56c0"
+  "inputs": "162abc8c90958939",
+  "file": "42480ca50aa53093"
  },
  "selection-color": {
-  "inputs": "59bab0e52a3c9611",
-  "file": "77689c183f93a9f0"
+  "inputs": "1531cf942b62d05e",
+  "file": "dcb69e18bdf4cbd0"
  },
  "stroke-align": {
-  "inputs": "13a548beb820c89e",
-  "file": "71055f546a921ba7"
+  "inputs": "d09792bd08470f0d",
+  "file": "b7561617e1ff9b8e"
  },
  "text-align": {
-  "inputs": "79b1dd8d2e7432e8",
-  "file": "c575dc71ec5981f6"
+  "inputs": "15c631a907524957",
+  "file": "3138da57750504b8"
  },
  "text-align-wrapped": {
-  "inputs": "f3741cd785d040e0",
-  "file": "e3d9a0d1ac4072ba"
+  "inputs": "7d4293c3a2fadc82",
+  "file": "0a3903194cfef1c7"
  },
  "text-at-a-glance": {
-  "inputs": "f202c450cc8838af",
-  "file": "a93eb71640902e55"
+  "inputs": "681c9612a59ff185",
+  "file": "16769c4e18365f33"
  },
  "text-decoration-color": {
-  "inputs": "42325761209e7db1",
-  "file": "650b62178e5a612b"
+  "inputs": "9d560fecbc6ed203",
+  "file": "7b7ac4c28d1a5858"
  },
  "text-decoration-line": {
-  "inputs": "45e62f7c6bb95f07",
-  "file": "04dc48d12255f214"
+  "inputs": "b2ec41b118b9e701",
+  "file": "f1079b26b47739e2"
  },
  "text-fill-color": {
-  "inputs": "bf572a4411e28821",
-  "file": "94030ede45be265d"
+  "inputs": "0d4f8a095242a568",
+  "file": "a87dc1e8c9f6cfe3"
  },
  "text-offset": {
-  "inputs": "122f48b8d15cd698",
-  "file": "92e59dfbf8e0fe74"
+  "inputs": "347d3961a6c54125",
+  "file": "5a10538c932c8806"
  },
  "text-overflow": {
-  "inputs": "039e6e50060b9301",
-  "file": "3d90f7aa0e7314b1"
+  "inputs": "86ecc3aa1c805ad3",
+  "file": "8064909fa52d489d"
  },
  "text-shadow": {
-  "inputs": "3ac1df9b5801888f",
-  "file": "b033d817b5a0183c"
+  "inputs": "f3c8584fa54e776b",
+  "file": "42f986ab1a155a7b"
  },
  "text-shadow-spread-inset": {
-  "inputs": "5ef2a6888ec7bccd",
-  "file": "fd4bf84396387df1"
+  "inputs": "199440836b07cc02",
+  "file": "9c6bf356f156d6bc"
  },
  "text-stroke": {
-  "inputs": "881c7c5dc92a8195",
-  "file": "e02c3b91965a0c3d"
+  "inputs": "9eca798bccffc56a",
+  "file": "7575a1da281dbe14"
  },
  "text-stroke-color": {
-  "inputs": "f1505bf290872a05",
-  "file": "79b60be11fc4b080"
+  "inputs": "71b69fc78b8fb9d6",
+  "file": "fcbea30bd153e0a1"
  },
  "text-stroke-width": {
-  "inputs": "db223ec1ff5db0c5",
-  "file": "57bed8c9dd8338f5"
+  "inputs": "330689677ef4f5ed",
+  "file": "fb5710bc8021f350"
+ },
+ "text-stroke-width-em": {
+  "inputs": "203edaf1c2a30a9f",
+  "file": "782ac58fee608c24"
+ },
+ "text-stroke-width-px": {
+  "inputs": "90e1fd04add76ccd",
+  "file": "78d16ff5c710e777"
  },
  "where-players-type": {
-  "inputs": "a26bb0954a876d0a",
-  "file": "69263441d45b8bdc"
+  "inputs": "4ef98347ba5c127a",
+  "file": "26871164bc79e508"
  },
  "white-space": {
-  "inputs": "8fcb402d61f52da6",
-  "file": "1b0e2d29700f37ef"
+  "inputs": "79e1586886980038",
+  "file": "175396bebf3de345"
  }
 }
