@@ -564,6 +564,9 @@ draws; the rest supply what it lacks.
   CSS's matching (`CgFontSelection`, Blink's algorithm): slant first, then weight, with 400 to 500 looking up to 500
   first, lighter below, heavier above. A variable face gets `wght` and `slnt` set within its range. Bold is
   synthesised only on a face whose heaviest weight is under 600, and italic only on one that cannot lean 14 degrees.
+- **An `oblique` angle is exact**, unlike a browser's: it chooses among the faces that are not italic designs
+  (`font-style: italic` in `@font-face`, an installed italic), so an upright face leans by exactly that angle and a
+  face declared `oblique` draws it. An italic face answers only when the family has nothing else.
 - **Declared faces are global**, as installed fonts are, and win over an installed family of the same name
   (`FontFaces`). A sheet parsed again under the same name replaces its faces, and `FontFamilyCache` empties its caches
   when `FontFaces.version()` moves.

@@ -233,7 +233,7 @@ public final class FontFamilyCache {
             if (!declared.isEmpty()) {
                 List<CgFontFamilyGroup.Face> faces = new ArrayList<>();
                 for (FontFaceRule rule : declared) {
-                    faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), () -> {
+                    faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), rule.italic(), () -> {
                         CgFont font = declaredFont(rule, targetPx, fonts);
                         return font == null ? null : behind(font, rest, targetPx, styleOf(rule.capabilities()), fonts);
                     }));
@@ -258,7 +258,7 @@ public final class FontFamilyCache {
                 for (CgSystemFontFace face : installed) {
                     float slope = face.isItalic() ? CgFontCapabilities.ITALIC_SLOPE : 0f;
                     CgFontCapabilities can = new CgFontCapabilities(face.getMinWeight(), face.getMaxWeight(), slope, slope);
-                    faces.add(CgFontFamilyGroup.Face.lazy(can, () -> {
+                    faces.add(CgFontFamilyGroup.Face.lazy(can, face.isItalic(), () -> {
                         CgFontStyle style = styleOf(can);
                         return behind(fonts.load(face, style, targetPx), rest, targetPx, style, fonts);
                     }));
