@@ -48,6 +48,7 @@ leaves that game alone. Each page has its own contact sheet too, `build/studio/s
 ```bash
 python tools/studio/studio.py take css/styling/frosted-glass     # every picture on that page
 python tools/studio/studio.py take css/styling/frosted-glass --only blur   # only some of them
+python tools/studio/studio.py take css/core                      # every page in a folder, in one game
 python tools/studio/studio.py check                              # what's missing, out of date or damaged; opens no game
 python tools/studio/studio.py prove css/styling/frosted-glass    # checks what a page says, in the game
 python tools/studio/studio.py preview css/styling/frosted-glass  # the page as a reader sees it; opens no game
@@ -61,6 +62,13 @@ Chrome or Chromium. It runs Forge 1.20.1.
 - **The game closes as soon as it has taken the last shot**, before the finished pictures are made. Add `--keep-open` to
   leave it open, so the next `take` starts straight away. `start` leaves it open too. Either way, it closes by itself
   after a minute without work. While it waits, it looks frozen, because the studio holds the scene still.
+- **Several pages, or a folder of them, share one game**, so there's no restart between pages. Every example mod is
+  `wolfquest`, so they can't load together. Instead, the game runs a copy of each page's mods, in `build/studio/mods/`,
+  renamed for that page: `wolfquest_core08`, in `com.example.wolfquest_core08`, with its assets and ids, such as
+  `wolfquest_core08:quest`, renamed too. The page's shots are renamed the same way, so its pictures don't change. A page
+  whose mod is the starter gets its own copy too, because a shot's sheets are saved files that later shots still see. A
+  page that changes a stylesheet other pages use, such as `crystalgui:ore`, ends its game, and the next page starts
+  another. So does a page in another scene.
 - **If you left it open and then changed any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a
   shot list doesn't need that.
 - **Other games and Gradle builds can keep running.** Dev games share compiled files, so if a build changes them,
@@ -70,6 +78,26 @@ Chrome or Chromium. It runs Forge 1.20.1.
   desktop closes anyway, that shot fails, and the next one opens it again.
 - **Look at every picture before it goes on a page.** `take` puts them all on the page's contact sheet. The checks
   can't tell whether a picture explains its page well.
+
+## Don't waste runs
+
+Every run starts a game, which takes about a minute, and so does every page switch or Java change. Taking css/core's
+pictures once took 70 minutes, mostly in failed takes and retakes. Each mistake below cost runs:
+
+- **Read the page's whole picture list against this README before the first run.** core/07 to core/10 found each
+  missing feature by failing a take, then fixing it and running again: a theme for each shot, parts, shadow trees,
+  theme files, scoped stylesheets and expected warnings. Add everything a page needs first, then take it once.
+- **Fix a failure's cause, not its picture.** "reaches past its window's content" and badges covering small elements
+  came back on page after page. The causes were the stage's first size and where a badge goes. Fixing each once
+  covered every page.
+- **Never retake to make `check` quiet.** A change to how badges are drawn marked every picture out of date, and 26
+  pages were retaken for nothing. A lock now depends only on the code that draws its kind of picture (`DRAWS` in
+  `studio.py`). If a change still marks pictures it can't alter, fix that rule instead.
+- **Before retaking, name the pictures your change can alter**, and take only those, with `--only`.
+- **Group what needs a game restart.** Change all of a page's Java first, then run `stop` once.
+- **Mods that clash can't share a game.** Pages whose mods have the same mod id each need their own game. Until the
+  studio gives clashing mods their own names, take those pages one after another, each with all its pictures at once.
+  A mod for a page's early steps, such as core/08's `-steps-1-to-4`, has its own names and shares its page's game.
 
 ## Add a page's pictures
 
