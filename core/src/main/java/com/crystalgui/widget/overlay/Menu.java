@@ -1,5 +1,7 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -179,7 +181,7 @@ public class Menu extends Popover {
                         hide();
                     }
                 }
-                default -> handled = focusByTypedLetter(event);
+                default -> handled = typeIntoHolder(event) || focusByTypedLetter(event);
             }
             // Only for a key we actually handled, so arrows keep working elsewhere.
             if (handled) event.stopPropagation();
@@ -603,6 +605,36 @@ public class Menu extends Popover {
      * <p>Bare letters only. A modified chord belongs to the keymap, and swallowing {@code Mod+S} here
      * because some row starts with "S" would make an open menu eat the application's shortcuts.</p>
      */
+    /** Where typing goes while this is open, instead of choosing rows by letter. @see #typingGoesTo */
+    @Nullable
+    private UIElement typingTarget;
+
+    /**
+     * Sends plain typing to {@code target} instead of choosing rows by their first letter: a character typed with no Ctrl,
+     * Alt or Super closes the menu and is typed into {@code target}, which has the focus back by then. A right-click
+     * menu over a text field, where typing should never stop at the menu.
+     */
+    public Menu typingGoesTo(@Nullable UIElement target) {
+        this.typingTarget = target;
+        return this;
+    }
+
+    private boolean typeIntoHolder(KeyboardEvent event) {
+        UIElement target = typingTarget;
+        UIDocument window = document();
+        char typed = event.getCharacter();
+        int mods = event.getModifiers();
+        if (target == null || window == null || typed == '\0' || Character.isISOControl(typed)
+                || CgModifiers.hasCtrl(mods) || CgModifiers.hasAlt(mods) || CgModifiers.hasSuper(mods)) {
+            return false;
+        }
+        int key = event.getKeyCode();
+        hideChain();
+        // REPLAYED AFTER THIS EVENT, through the real input path: the field has the focus back by then and types it
+        window.later(() -> window.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event(typed, key, true, false, 0L)));
+        return true;
+    }
+
     private boolean focusByTypedLetter(KeyboardEvent event) {
         List<Integer> matches = rowsStartingWith(event.getCharacter(), event.getModifiers());
         if (matches.isEmpty()) return false;

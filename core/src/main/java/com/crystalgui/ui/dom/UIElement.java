@@ -825,6 +825,14 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     public final void holdFocusLook(boolean hold, boolean ringed) {
         boolean wasFocused = isFocused(), wasVisible = isFocusVisible();
+        if (hold != focusLookHeld) {
+            // AND ITS ANCESTORS' :focus-within, as real focus gives them: a search box draws its ring around the field
+            for (UIElement at = composedParent(); at != null; at = at.composedParent()) {
+                boolean was = at.isFocusWithin();
+                at.focusWithinHeld += hold ? 1 : -1;
+                if (was != at.isFocusWithin()) at.invalidateStateMatch(PseudoClasses.FOCUS_WITHIN);
+            }
+        }
         focusLookHeld = hold;
         focusLookVisible = hold && ringed;
         if (wasFocused != isFocused()) {
@@ -847,8 +855,11 @@ public class UIElement extends UINode implements EventTarget, Styleable {
      */
     @Override
     public final boolean isFocusWithin() {
-        return focusWithin || focused;
+        return focusWithin || focused || focusLookHeld || focusWithinHeld > 0;
     }
+
+    /** How many held focus looks are inside this element. @see #holdFocusLook */
+    private int focusWithinHeld;
 
     /** The store: every candidate at every origin. An author writes inline through it; the engine never writes. */
     @Override
