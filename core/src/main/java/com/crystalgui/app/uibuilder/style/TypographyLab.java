@@ -50,7 +50,7 @@ public final class TypographyLab {
     /** The faces that ship: a stack the cache cannot load throws where it is measured, not where it is set. */
     static final List<String> FACES = List.of(
             "crystalgui:IBMPlexSans.ttf",
-            "crystalgui:JetBrainsMono-Regular.ttf",
+            "crystalgui:JetBrainsMono.ttf",
             "crystalgraphics:Minecraft.otf");
 
     /** The size slider's reach, in px — the Style tab's font-size row slides over the same. */

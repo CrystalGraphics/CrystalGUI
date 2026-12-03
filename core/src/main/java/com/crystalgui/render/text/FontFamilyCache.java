@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
  *
  * <p>An entry is one of three things, as in a browser:</p>
  * <pre>{@code
- * font-family: "crystalgui:JetBrainsMono-Regular.ttf",   // a resource path: has ':' or '/', or a font extension
+ * font-family: "crystalgui:JetBrainsMono.ttf",   // a resource path: has ':' or '/', or a font extension
  *              "Cascadia Code",                                    // an installed family, by name
  *              monospace;                                          // a generic family: what this platform means by it
  * }</pre>
