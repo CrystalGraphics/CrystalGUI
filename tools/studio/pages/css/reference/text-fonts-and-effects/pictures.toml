@@ -1,0 +1,314 @@
+# The pictures in docs/css/reference/text-fonts-and-effects.md, in order.
+#   python tools/studio/studio.py take css/reference/text-fonts-and-effects
+#
+# Each panel's label is its exact CSS, on the card's title (or on the text box). The page shows the `[setups]` rules,
+# because a reader needs them for the same result. The rest only arranges the picture.
+
+page = "docs/css/reference/text-fonts-and-effects.md"
+images = "images/css/reference/text-fonts-and-effects"
+examples = []
+
+# A brown card with the quest board's title, on a dark background
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "card"
+on = ".title"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+card = """
+.card {
+    width: 240px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    background: #5c4526;
+}
+
+.title {
+    color: #f4e9d8;
+    font-size: 24px;
+}
+"""
+field = """
+textfield {
+    width: 240px;
+    color: #f4e9d8;
+}
+"""
+
+# ── The introduction: several of the page's properties at once ───────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-at-a-glance"
+panel = [
+    { css = "color: #f4e9d8;" },
+    { css = "color: gold;\nfont-size: 30px;" },
+    { css = "font-weight: bold;\nfont-style: italic;" },
+    { css = "text-decoration-line: underline;" },
+    { css = "text-stroke: 2px #2b1d0c;\ntext-shadow: 0 3px 6px black;" },
+]
+columns = 2
+
+# ── The text's colour and font ───────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "color"
+panel = [
+    { css = "color: #f4e9d8;" },
+    { css = "color: gold;" },
+    { css = "color: tomato;" },
+]
+
+[[picture]]
+name = "font-family"
+panel = [
+    { css = "font-family:\n  \"crystalgui:ui/fonts/IBMPlexSans-Regular.ttf\";" },
+    { css = "font-family:\n  \"crystalgui:ui/fonts/JetBrainsMono-Regular.ttf\";" },
+    { css = "font-family:\n  \"crystalgraphics:fonts/Minecraft.otf\";" },
+]
+
+[[picture]]
+name = "font-size"
+panel = [
+    { css = "font-size: 16px;" },
+    { css = "font-size: 24px;" },
+    { css = "font-size: 32px;" },
+]
+
+[[picture]]
+name = "font-weight"
+panel = [
+    { css = "font-weight: normal;" },
+    { css = "font-weight: bold;" },
+]
+
+[[picture]]
+name = "font-style"
+panel = [
+    { css = "font-style: normal;" },
+    { css = "font-style: italic;" },
+]
+
+# ── Lines and wrapping ───────────────────────────────────────────────────────────────────────────────────────────────
+
+# A text box sized by its line-height: the built-in 32px height is replaced with auto
+[[picture]]
+name = "line-height"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves" }] }] }
+setup = "field"
+on = "textfield"
+panel = [
+    { css = "height: auto;\nline-height: normal;" },
+    { css = "height: auto;\nline-height: 2;" },
+]
+
+[[picture]]
+name = "text-align"
+panel = [
+    { css = "width: 100%;\ntext-align: left;" },
+    { css = "width: 100%;\ntext-align: center;" },
+    { css = "width: 100%;\ntext-align: right;" },
+]
+
+# The limit: wrapped lines move together, each starting where the widest one starts
+[[picture]]
+name = "text-align-wrapped"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake" }] }] }] }
+panel = [
+    { css = "width: 100%;\ntext-align: center;" },
+    { css = "width: 100%;\ntext-align: right;" },
+]
+
+[[picture]]
+name = "white-space"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Feed the wolves at the frozen lake" }] }] }] }
+panel = [
+    { css = "white-space: normal;" },
+    { css = "white-space: nowrap;" },
+]
+
+[[picture]]
+name = "text-overflow"
+like = "white-space"
+panel = [
+    { css = "width: 120px;\nwhite-space: nowrap;\ntext-overflow: clip;" },
+    { css = "width: 120px;\nwhite-space: nowrap;\ntext-overflow: ellipsis;" },
+]
+
+[[picture]]
+name = "text-offset"
+panel = [
+    { css = "font-family:\n  \"crystalgraphics:fonts/Minecraft.otf\";" },
+    { css = "font-family:\n  \"crystalgraphics:fonts/Minecraft.otf\";\ntext-offset: 0 2px;" },
+]
+
+# ── Lines on the text ────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-decoration-line"
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: overline;" },
+    { css = "text-decoration-line: line-through;" },
+    { css = "text-decoration-line:\n  underline overline;" },
+]
+columns = 2
+
+[[picture]]
+name = "text-decoration-color"
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: underline;\ntext-decoration-color: tomato;" },
+]
+
+# ── Effects ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "text-shadow"
+panel = [
+    { css = "text-shadow: 2px 2px black;" },
+    { css = "text-shadow: 2px 2px 4px black;" },
+    { css = "text-shadow: 0 0 6px gold;" },
+]
+
+[[picture]]
+name = "text-shadow-spread-inset"
+panel = [
+    { css = "text-shadow: 0 0 2px 1px black;" },
+    { css = "text-shadow: 1px 1px 0 black inset;" },
+]
+
+[[picture]]
+name = "text-stroke"
+panel = [
+    { css = "text-stroke: none;" },
+    { css = "text-stroke: 2px #2b1d0c;" },
+    { css = "text-stroke: 1px gold;\ntext-fill-color: transparent;" },
+]
+
+[[picture]]
+name = "text-stroke-width"
+panel = [
+    { css = "text-stroke-width: 1px;\ntext-stroke-color: #2b1d0c;" },
+    { css = "text-stroke-width: 2px;\ntext-stroke-color: #2b1d0c;" },
+    { css = "text-stroke-width: 3px;\ntext-stroke-color: #2b1d0c;" },
+]
+
+[[picture]]
+name = "text-stroke-color"
+panel = [
+    { css = "text-stroke-width: 2px;\ntext-stroke-color: currentcolor;" },
+    { css = "text-stroke-width: 2px;\ntext-stroke-color: #2b1d0c;" },
+]
+
+# One big word, so where the outline goes can be seen
+[[picture]]
+name = "stroke-align"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+panel = [
+    { css = "font-size: 48px;\ntext-stroke: 5px tomato;\nstroke-align: outset;" },
+    { css = "font-size: 48px;\ntext-stroke: 5px tomato;\nstroke-align: center;" },
+    { css = "font-size: 48px;\ntext-stroke: 5px tomato;\nstroke-align: inset;" },
+]
+
+[[picture]]
+name = "paint-order"
+like = "stroke-align"
+panel = [
+    { css = "font-size: 48px;\ntext-stroke: 5px tomato;\nstroke-align: center;\npaint-order: normal;" },
+    { css = "font-size: 48px;\ntext-stroke: 5px tomato;\nstroke-align: center;\npaint-order: stroke;" },
+]
+
+# The third panel also shows what the fill does on underlined text
+[[picture]]
+name = "text-fill-color"
+panel = [
+    { css = "text-stroke: 2px #2b1d0c;\ntext-fill-color: gold;" },
+    { css = "text-stroke: 2px #2b1d0c;\ntext-fill-color: transparent;" },
+    { css = "text-fill-color: gold;\ntext-decoration-line: underline;" },
+]
+
+# ── Where players type: a text box with focus, its caret drawn steadily by the studio ────────────────────────────────
+
+[[picture]]
+name = "caret-color"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves" }] }] }
+setup = "field"
+on = "textfield"
+do = [["click", ".field", 232, 16]]
+cursor = false
+panel = [
+    { css = "caret-color: currentcolor;" },
+    { css = "caret-color: gold;" },
+]
+
+[[picture]]
+name = "caret-width"
+like = "caret-color"
+panel = [
+    { css = "caret-width: 1px;" },
+    { css = "caret-width: 3px;" },
+]
+
+# ── The five sections' introduction pictures ─────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "colour-and-font"
+panel = [
+    { css = "color: #f4e9d8;" },
+    { css = "color: gold;" },
+    { css = "font-family:\n  \"crystalgui:ui/fonts/JetBrainsMono-Regular.ttf\";" },
+    { css = "font-weight: bold;\nfont-style: italic;\nfont-size: 30px;" },
+]
+columns = 2
+
+[[picture]]
+name = "lines-and-wrapping"
+like = "white-space"
+panel = [
+    { css = "white-space: normal;" },
+    { css = "width: 120px;\nwhite-space: nowrap;\ntext-overflow: ellipsis;" },
+    { css = "white-space: nowrap;" },
+]
+
+[[picture]]
+name = "effects"
+panel = [
+    { css = "text-shadow: 2px 2px 4px black;" },
+    { css = "text-stroke: 2px #2b1d0c;" },
+    { css = "text-stroke: 1px gold;\ntext-fill-color: transparent;" },
+    { css = "text-shadow: 0 0 6px gold;" },
+]
+columns = 2
+
+[[picture]]
+name = "lines-on-the-text"
+panel = [
+    { css = "text-decoration-line: underline;" },
+    { css = "text-decoration-line: line-through;" },
+]
+
+# A text box shows a caret or a selection, never both, so each has its own panel
+[[picture]]
+name = "where-players-type"
+like = "caret-color"
+panel = [
+    { css = "caret-color: gold;", do = [["click", ".field", 232, 16]] },
+    { css = "selection-color: #d9a93f80;", do = [["press", ".field", 232, 16], ["point", ".field", 2, 16], ["release", ".field"]] },
+]
+
+# Dragged from past the end of the words back to the box's left edge, so all of them are selected
+[[picture]]
+name = "selection-color"
+like = "caret-color"
+do = [["press", ".field", 232, 16], ["point", ".field", 2, 16], ["release", ".field"]]
+panel = [
+    { css = "selection-color: #3C852780;" },
+    { css = "selection-color: #d9a93f80;" },
+]
