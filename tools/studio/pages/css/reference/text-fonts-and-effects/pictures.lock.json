@@ -12,28 +12,32 @@
   "file": "ef90b06af33eb6df"
  },
  "colour-and-font": {
-  "inputs": "73e3e271dbc8d101",
-  "file": "4f8e1876972b1d14"
+  "inputs": "63b6b11262ad7b87",
+  "file": "112ed081fe356ff1"
  },
  "effects": {
-  "inputs": "3633003f10bf146b",
-  "file": "e6a13ba3d10c62a8"
+  "inputs": "78276f4fc0942e8d",
+  "file": "c28cd4d582ad7536"
+ },
+ "font-face": {
+  "inputs": "fd3a752dd8e1c80f",
+  "file": "5426407967f89156"
  },
  "font-family": {
-  "inputs": "9e998f582e263259",
-  "file": "d6d67ea5df4352eb"
+  "inputs": "f61ea2d96b5d9be0",
+  "file": "247ac4c0040430b1"
  },
  "font-size": {
   "inputs": "90a48ab2bcfbb124",
   "file": "adc215728d9b9efa"
  },
  "font-style": {
-  "inputs": "477d9aa812872fd5",
-  "file": "54b53d875e5065f1"
+  "inputs": "d7d0e49773f71bd5",
+  "file": "8082400a66fac8ac"
  },
  "font-style-change": {
-  "inputs": "658379f5f9f9289f",
-  "file": "61635eb89abd632d",
+  "inputs": "cb2c071557ae0477",
+  "file": "6cb00be33541e087",
   "cursor": "40b74ba2c589d5ac"
  },
  "font-weight": {
@@ -44,6 +48,10 @@
   "inputs": "7f9778159a2d59a5",
   "file": "4dfae77ce6cc1dc8",
   "cursor": "40b74ba2c589d5ac"
+ },
+ "general-names": {
+  "inputs": "f2646fa436646981",
+  "file": "96238f4d56ece0a4"
  },
  "line-height": {
   "inputs": "1a53c211d7ebc679",
@@ -58,16 +66,16 @@
   "file": "bbeb3fb9f535cb3c"
  },
  "paint-order": {
-  "inputs": "0586ce4ff6beec9d",
-  "file": "3e75869225b55e54"
+  "inputs": "03dcd9ee4cd5247a",
+  "file": "7f85e5510286ad5b"
  },
  "selection-color": {
   "inputs": "53f41f09f841031b",
   "file": "dcb69e18bdf4cbd0"
  },
  "stroke-align": {
-  "inputs": "3a7654397868bd2d",
-  "file": "73c8f87fe239d150"
+  "inputs": "fb6a3b9b0c872bfc",
+  "file": "2e8e97ac940cc298"
  },
  "text-align": {
   "inputs": "e6a30f6802c82ae6",
@@ -78,8 +86,8 @@
   "file": "f8078230da220626"
  },
  "text-at-a-glance": {
-  "inputs": "859daf95b88ead46",
-  "file": "11dca870fe2860b5"
+  "inputs": "781a71212ea015ab",
+  "file": "620afedb4e87892f"
  },
  "text-decoration-color": {
   "inputs": "d040416d9b422f3d",
@@ -94,8 +102,8 @@
   "file": "08241514e003ea4c"
  },
  "text-offset": {
-  "inputs": "63f9602539cd0334",
-  "file": "8e3d4200773bb431"
+  "inputs": "66a7f5102a3d5430",
+  "file": "5aa6cb29114da743"
  },
  "text-overflow": {
   "inputs": "7c69b4814cd6346d",
@@ -110,8 +118,8 @@
   "file": "9c6bf356f156d6bc"
  },
  "text-stroke": {
-  "inputs": "d22b17d56b39c58a",
-  "file": "1d93911366eef7b0"
+  "inputs": "03a381fb85461946",
+  "file": "e538aded980c4fa1"
  },
  "text-stroke-color": {
   "inputs": "fcd8b4885876b786",

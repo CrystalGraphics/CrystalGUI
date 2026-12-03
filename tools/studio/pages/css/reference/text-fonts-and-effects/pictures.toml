@@ -77,11 +77,11 @@ name = "text-at-a-glance"
 columns = 2
 panel = [
     { look = "neon", first = ".scene .card { background: #0f172a; }", css = "color: #f0f8ff;\ntext-shadow: 0 0 2px white, 0 0 8px #3898ff, 0 0 20px #3898ff, 0 0 40px #3898ff;" },
-    { look = "game title", css = "font-family: \"crystalgraphics:Minecraft.otf\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
+    { look = "game title", css = "font-family: \"Minecraft\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
     { look = "retro 3D", first = ".scene .card { background: #0f172a; }", css = "color: #f8fafc;\ntext-shadow: 1px 1px 0 crimson, 2px 2px 0 tomato, 3px 3px 0 orange, 4px 4px 0 gold;" },
     { look = "fire", first = ".scene .card { background: #0f172a; }", css = "color: #fef3c7;\ntext-shadow: 0 0 4px #fde047, 0 -4px 10px #f97316, 0 -8px 18px #dc2626;" },
     { look = "hollow", first = ".scene .card { background: #0f172a; }", css = "text-fill-color: transparent;\ntext-stroke: 2px #22d3ee;\ntext-shadow: 0 0 8px #22d3ee;" },
-    { look = "terminal", first = ".scene .card { background: #020617; }", css = "font-family: \"crystalgui:JetBrainsMono.ttf\";\ncolor: #86efac;\ntext-shadow: 0 0 6px #4ade80;" },
+    { look = "terminal", first = ".scene .card { background: #020617; }", css = "font-family: \"JetBrains Mono\";\ncolor: #86efac;\ntext-shadow: 0 0 6px #4ade80;" },
 ]
 
 # ── The text's colour and font ───────────────────────────────────────────────────────────────────────────────────────
@@ -92,7 +92,7 @@ columns = 2
 panel = [
     { css = "color: #f8fafc;" },
     { css = "color: gold;" },
-    { css = "font-family:\n  \"crystalgui:JetBrainsMono.ttf\";" },
+    { css = "font-family:\n  \"JetBrains Mono\";" },
     { css = "font-weight: bold;\nfont-style: italic;" },
 ]
 
@@ -102,21 +102,6 @@ panel = [
     { css = "color: #f8fafc;" },
     { css = "color: gold;" },
     { css = "color: tomato;" },
-]
-
-[[picture]]
-name = "font-family"
-# The 96px word, so each font's letter shapes are easy to compare
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 440px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
-"""
-setup = "large"
-columns = 2
-panel = [
-    { css = "font-family:\n  \"crystalgui:IBMPlexSans.ttf\";" },
-    { css = "font-family:\n  \"crystalgui:JetBrainsMono.ttf\";" },
-    { css = "font-family:\n  \"crystalgraphics:Minecraft.otf\";" },
 ]
 
 [[picture]]
@@ -132,6 +117,51 @@ panel = [
     { css = "font-size: 36px;" },
     { css = "font-size: 48px;" },
     { css = "font-size: 96px;" },
+]
+
+[[picture]]
+name = "font-family"
+# The 96px word, so each font's letter shapes are easy to compare
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 440px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
+"""
+setup = "large"
+columns = 2
+panel = [
+    { css = "font-family: \"IBM Plex Sans\";" },
+    { css = "font-family: \"JetBrains Mono\";" },
+    { css = "font-family: \"Minecraft\";" },
+]
+
+# The general names on the studio's computer, Windows: each is whichever installed font Windows has for that kind
+[[picture]]
+name = "general-names"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 440px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
+"""
+setup = "large"
+columns = 3
+panel = [
+    { css = "font-family: serif;" },
+    { css = "font-family: sans-serif;" },
+    { css = "font-family: monospace;" },
+    { css = "font-family: cursive;" },
+    { css = "font-family: fantasy;" },
+    { css = "font-family: system-ui;" },
+]
+
+# Why @font-face: a path is one file, so its italic is the upright letters slanted; the family ua/fonts.css declares
+# has the italic file too, so its italic letters are their own design
+[[picture]]
+name = "font-face"
+like = "font-family"
+# fangs: Plex Sans Italic's own a and g have one bowl, and its f reaches below the line, so the two are easy to tell apart
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "fangs" }] }] }] }
+panel = [
+    { css = "font-family:\n  \"crystalgui:IBMPlexSans.ttf\";\nfont-style: italic;" },
+    { css = "font-family: \"IBM Plex Sans\";\nfont-style: italic;" },
 ]
 
 # The variable IBM Plex Sans: every weight from 100 to 700 is its own design, on the 96px word
@@ -160,20 +190,25 @@ panel = [
 [[picture]]
 name = "font-style"
 like = "font-size"
+# IBM Plex Sans's real italic, then oblique angles, which lean its upright letters by exactly that angle. The 60deg word is
+# wider than the card once it leans, so it starts at the card's left edge
 panel = [
     { css = "font-style: normal;" },
     { css = "font-style: italic;" },
     { css = "font-style: oblique;" },
     { css = "font-style: oblique 30deg;" },
+    { first = ".scene .card { align-items: flex-start; }", css = "font-style: oblique 60deg;" },
     { css = "font-style: oblique -10deg;" },
 ]
 
-# The word leans from upright to oblique 20deg, then back
+# The word leans from upright to oblique 20deg on one card and 60deg on the other, then back. One
+# picture, so both move on one clock
 [[picture]]
 name = "font-style-change"
 like = "font-weight-change"
 panel = [
     { look = "font-style from normal to oblique 20deg", first = ".card:hover .title { font-style: oblique 20deg; }", css = "font-style: normal;\ntransition: font-style 1s;" },
+    { look = "font-style from normal to oblique 60deg", first = ".card:hover .title { font-style: oblique 60deg; }\n.scene .card { align-items: flex-start; }", css = "font-style: normal;\ntransition: font-style 1s;" },
 ]
 
 # ── Lines and wrapping: a sentence, left-aligned, its UIText's edges dashed, with room on the right ──────────────────
@@ -260,7 +295,7 @@ panel = [
     { css = "text-offset: 0;" },
     { css = "text-offset: 0 8px;" },
     { css = "text-offset: 8px 0;" },
-    { css = "font-family:\n  \"crystalgraphics:Minecraft.otf\";\ntext-offset: 0 2px;" },
+    { css = "font-family:\n  \"Minecraft\";\ntext-offset: 0 2px;" },
 ]
 
 # ── Effects: what each value does, then a look made with it ──────────────────────────────────────────────────────────
@@ -270,7 +305,7 @@ name = "effects"
 columns = 2
 panel = [
     { look = "neon", first = ".scene .card { background: #0f172a; }", css = "color: #f0f8ff;\ntext-shadow: 0 0 2px white, 0 0 8px #3898ff, 0 0 20px #3898ff, 0 0 40px #3898ff;" },
-    { look = "game title", css = "font-family: \"crystalgraphics:Minecraft.otf\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
+    { look = "game title", css = "font-family: \"Minecraft\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
     { look = "fire", first = ".scene .card { background: #0f172a; }", css = "color: #fef3c7;\ntext-shadow: 0 0 4px #fde047, 0 -4px 10px #f97316, 0 -8px 18px #dc2626;" },
     { look = "hollow", first = ".scene .card { background: #0f172a; }", css = "text-fill-color: transparent;\ntext-stroke: 2px #22d3ee;\ntext-shadow: 0 0 8px #22d3ee;" },
 ]
@@ -300,7 +335,7 @@ panel = [
     { css = "text-stroke: none;" },
     { css = "text-stroke: 3px black;" },
     { css = "text-stroke: 2px tomato;\ntext-fill-color: transparent;" },
-    { look = "game title", css = "font-family: \"crystalgraphics:Minecraft.otf\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
+    { look = "game title", css = "font-family: \"Minecraft\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
     { look = "hollow", first = ".scene .card { background: #0f172a; }", css = "text-fill-color: transparent;\ntext-stroke: 2px #22d3ee;\ntext-shadow: 0 0 8px #22d3ee;" },
 ]
 
@@ -342,18 +377,18 @@ panel = [
 name = "stroke-align"
 like = "text-stroke-width"
 panel = [
-    { css = "text-stroke: 8px tomato;\nstroke-align: outset;" },
-    { css = "text-stroke: 8px tomato;\nstroke-align: center;" },
-    { css = "text-stroke: 8px tomato;\nstroke-align: inset;" },
+    { css = "text-stroke: 6px tomato;\nstroke-align: outset;" },
+    { css = "text-stroke: 6px tomato;\nstroke-align: center;" },
+    { css = "text-stroke: 6px tomato;\nstroke-align: inset;" },
 ]
 
 [[picture]]
 name = "paint-order"
 like = "text-stroke-width"
 panel = [
-    { css = "text-stroke: 8px tomato;\nstroke-align: center;\npaint-order: normal;" },
-    { css = "text-stroke: 8px tomato;\nstroke-align: center;\npaint-order: stroke;" },
-    { look = "game title", css = "font-family: \"crystalgraphics:Minecraft.otf\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
+    { css = "text-stroke: 6px tomato;\nstroke-align: center;\npaint-order: normal;" },
+    { css = "text-stroke: 6px tomato;\nstroke-align: center;\npaint-order: stroke;" },
+    { look = "game title", css = "font-family: \"Minecraft\";\ncolor: #ffd257;\ntext-stroke: 4px #2b1d0c;\npaint-order: stroke;\ntext-shadow: 4px 4px 0 black;" },
 ]
 
 # The third panel also shows what the fill does on underlined text

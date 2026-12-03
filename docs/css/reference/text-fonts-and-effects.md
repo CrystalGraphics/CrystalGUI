@@ -34,7 +34,7 @@ Each look is on the `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a c
 
 /* game title */
 .title {
-    font-family: "crystalgraphics:Minecraft.otf";
+    font-family: "Minecraft";
     color: #ffd257;
     text-stroke: 4px #2b1d0c;
     paint-order: stroke;
@@ -62,7 +62,7 @@ Each look is on the `UIText`. *Neon*, *retro 3D*, *fire* and *hollow* are on a c
 
 /* terminal */
 .title {
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     color: #86efac;
     text-shadow: 0 0 6px #4ade80;
 }
@@ -173,10 +173,11 @@ textfield {
 |---|---|
 | **[The text's colour and font](#the-texts-colour-and-font)** | |
 | [color](#color) | sets the text's colour |
-| [font-family](#font-family) | chooses the font |
 | [font-size](#font-size) | sets how big the letters are |
+| [font-family](#font-family) | chooses the font |
 | [font-weight](#font-weight) | makes the letters bold |
 | [font-style](#font-style) | makes the letters lean |
+| [@font-face](#font-face) | gives your font files a family name |
 | **[Lines and wrapping](#lines-and-wrapping)** | |
 | [line-height](#line-height) | sets how tall each line of text is |
 | [text-align](#text-align) | puts the text on the left, in the centre or on the right |
@@ -208,7 +209,7 @@ For lengths and colours, see [Units and colours](units-and-colours.md).
 
 ## The text's colour and font
 
-These choose what the letters themselves look like: their colour, the font that draws them, how big they are, and
+These choose what the letters themselves look like: their colour, how big they are, the font that draws them, and
 whether they're bold or lean. Most text only needs these.
 
 The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and leaning:
@@ -257,83 +258,6 @@ contents](../core/05-pass-styles-down-with-inheritance.md)
 
 ---
 
-### font-family
-
-Chooses the font family that draws the text.
-
-*Wolves* at `96px` in the three fonts that come with CrystalGUI, big enough to compare their letters:
-
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-family.webp" alt="Three slate cards with the word Wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="880"></p>
-
-**What a font family is.** In a word processor, the list of fonts has names such as *Arial*, and the **B** and *I*
-buttons make the letters bold or italic. *Arial* isn't one font. It's a set of fonts with the same design: one with
-ordinary letters, one with thicker **bold** letters, one with leaning *italic* letters, and often more. That set is
-called a **font family**, because its fonts are related like the people in a family: each one is different, but you can
-tell they belong together. Each font in it is one **member** of the family. *IBM Plex Sans*, the family CrystalGUI's
-text starts in, has members called *IBM Plex Sans Regular*, *IBM Plex Sans Bold* and *IBM Plex Sans Italic*, among
-others.
-
-**`font-family` only chooses the family.** [font-weight](#font-weight) and [font-style](#font-style) then choose which
-member draws the letters, like the **B** and *I* buttons: `font-weight: bold` asks the family for its bold member, and
-`font-style: italic` for its italic one. So one `font-family` line works for all of a family's text, bold or not.
-
-**Where the bold and italic members come from** depends on how you name the family, in the values below:
-
-- **A family installed on the player's computer, or a general name** such as `monospace`, uses its real bold and italic
-  members, if the computer has them.
-- **A font file** usually holds only one member, the regular one. So CrystalGUI makes bold and italic letters from it
-  itself, by thickening and slanting them.
-- **A variable font file** holds every weight in one file. IBM Plex Sans and JetBrains Mono, which come with
-  CrystalGUI, are both variable: IBM Plex Sans has every weight from `100` to `700`, and JetBrains Mono every weight
-  from `100` to `800`, so their bold is real. Neither has italic letters, so CrystalGUI slants them for italic.
-
-```css
-.title {
-    font-family: "crystalgui:JetBrainsMono.ttf", monospace;
-}
-```
-
-This draws *Feed the wolves* in JetBrains Mono, a family that comes with CrystalGUI. If its file can't be loaded, it
-uses the computer's own monospace family, where every letter is the same width.
-
-**Values**
-
-Write one or more, **with commas between them**. CrystalGUI uses the first one it can load, and the others give it any
-letters that one doesn't have. Each one is one of these:
-
-| Kind | What it chooses | Try |
-|---|---|---|
-| **A font file** | a `.ttf` or `.otf` file in a mod's `assets/<mod id>/ui/fonts/` folder. Write the mod's id, a colon, then the file's name, in quotes: `"mymod:Title.ttf"` is `assets/mymod/ui/fonts/Title.ttf`. A file in a folder inside `ui/fonts/` works too: `"mymod:brand/Title.ttf"` | `font-family: "wolfquest:wolf.ttf"` |
-| **An installed font's name** | a font installed on the player's computer, by its name. Put it in quotes if it has a space | `font-family: "Cascadia Code"` |
-| **A general name** | whichever font the player's computer uses for that kind of text: `serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded`, `emoji` or `math` | `font-family: serif` |
-
-**These font files come with CrystalGUI:**
-
-| Font | Write |
-|---|---|
-| IBM Plex Sans, the font every element starts with | `"crystalgui:IBMPlexSans.ttf"` |
-| JetBrains Mono, the code editor's font | `"crystalgui:JetBrainsMono.ttf"` |
-| Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"crystalgraphics:Minecraft.otf"` |
-
-[Use your own font](../styling/use-your-own-font.md) shows how to add a font file to your mod.
-
-**How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
-
-- **If a letter isn't in that font,** it uses the next font in the list that has it. If none of them have it, such as
-  Japanese letters in a font for English, it uses one from the player's computer.
-- **If none of the fonts can be loaded,** it uses the computer's own `sans-serif` font.
-- **Players' computers have different fonts installed.** If you name an installed font, put a general name after it,
-  such as `"Cascadia Code", monospace`, so every player gets a font of the same kind.
-- **If your font doesn't change,** check the path. CrystalGUI writes `FontFamilyCache: font asset not found:` and the
-  path in the log when a font file isn't where the path says.
-- **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
-
-**Default:** `crystalgui:IBMPlexSans.ttf` · **Inherited:** yes · **Animates:** no
-
-**Used in:** no guides at the moment
-
----
-
 ### font-size
 
 Sets how big the letters are.
@@ -377,6 +301,139 @@ styles from a container to its contents](../core/05-pass-styles-down-with-inheri
 
 ---
 
+### font-family
+
+Chooses the font family that draws the text.
+
+*Wolves* at `96px` in the three families that come with CrystalGUI, big enough to compare their letters:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-family.webp" alt="Three slate cards with the word Wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="880"></p>
+
+**What a font family is.** In a word processor, the list of fonts has names such as *Arial*, and the **B** and *I*
+buttons make the letters bold or italic. *Arial* isn't one font. It's a set of fonts with the same design: one with
+ordinary letters, one with thicker **bold** letters, one with leaning *italic* letters, and often more. That set is
+called a **font family**, because its fonts are related like the people in a family: each one is different, but you can
+tell they belong together. Each font in it is one **member** of the family. *IBM Plex Sans*, the family CrystalGUI's
+text starts in, has members called *IBM Plex Sans Regular*, *IBM Plex Sans Bold* and *IBM Plex Sans Italic*, among
+others.
+
+**`font-family` only chooses the family.** [font-weight](#font-weight) and [font-style](#font-style) then choose which
+member draws the letters, like the **B** and *I* buttons: `font-weight: bold` asks the family for its bold member, and
+`font-style: italic` for its italic one. So one `font-family` line works for all of a family's text, bold or not.
+
+**Where the bold and italic members come from** depends on how you name the font, in the values below:
+
+- **A family's name**, such as `"IBM Plex Sans"`, uses the family's own members: its bold, its italic and any others
+  it has. That's true of the families that come with CrystalGUI, the ones a stylesheet declares with
+  [@font-face](#font-face), and the ones installed on the player's computer. **A general name**, such as `monospace`,
+  does the same with the computer's font of that kind.
+- **A font file** is one member. If it's a *variable* font, which holds a range of weights in one file, it draws each
+  of those weights itself. Anything else it doesn't have, CrystalGUI makes from its letters: bold by thickening them,
+  and italic by slanting them. [@font-face](#font-face) shows the two side by side.
+
+```css
+.title {
+    font-family: "JetBrains Mono", monospace;
+}
+```
+
+This draws *Feed the wolves* in JetBrains Mono, a family that comes with CrystalGUI. If it can't be loaded, it uses the
+computer's own monospace family, where every letter is the same width. CrystalGUI declares its families from their
+files with [@font-face](#font-face), in its own stylesheet
+[fonts.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css).
+
+**Values**
+
+Write one or more, **with commas between them**. CrystalGUI uses the first one it can load, and the others give it any
+letters that one doesn't have. Each one is one of these:
+
+| Kind | What it chooses | Try |
+|---|---|---|
+| **A family's name** | a family that comes with CrystalGUI, listed below, or one a stylesheet declares with [@font-face](#font-face). Put it in quotes if it has a space | `font-family: "JetBrains Mono"` |
+| **An installed font's name** | a font family installed on the player's computer, by its name. Its other members are used too, so `"Segoe UI"` with `font-weight: 300` draws Segoe UI Light | `font-family: "Cascadia Code"` |
+| **A font file** | a `.ttf` or `.otf` file in a mod's `assets/<mod id>/ui/fonts/` folder. Write the mod's id, a colon, then the file's name, in quotes: `"mymod:Title.ttf"` is `assets/mymod/ui/fonts/Title.ttf`. A file in a folder inside `ui/fonts/` works too: `"mymod:brand/Title.ttf"` | `font-family: "wolfquest:wolf.ttf"` |
+| **A general name** | whichever font the player's computer uses for that kind of text, listed below: `serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded`, `emoji` or `math` | `font-family: serif` |
+
+**These families come with CrystalGUI:**
+
+| Family | Write | Its members |
+|---|---|---|
+| IBM Plex Sans, the font every element starts with | `"IBM Plex Sans"` | every weight from `100` to `700`, upright and italic |
+| JetBrains Mono, the code editor's font | `"JetBrains Mono"` | every weight from `100` to `800`, upright and italic |
+| Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"Minecraft"` | a regular and a bold. Its italic is its upright letters slanted, as Minecraft slants them |
+
+Each family's files can also be named by their paths, such as `"crystalgui:IBMPlexSans.ttf"`. But a path is one file,
+so its italic is the upright letters slanted. Write the family's name.
+
+To give your own font files a family name, declare them with [@font-face](#font-face).
+[Use your own font](../styling/use-your-own-font.md) shows how to add a font file to your mod.
+
+**Fonts on the player's computer.** Every computer comes with fonts, such as Arial and Segoe UI on Windows or Helvetica
+on a Mac, and players can install more. These are the computer's **installed fonts**, and `font-family` can name any of
+them. CrystalGUI finds them in the computer's usual font folders:
+
+| Computer | Its font folders |
+|---|---|
+| Windows | `C:\Windows\Fonts`, and `%LOCALAPPDATA%\Microsoft\Windows\Fonts` for the fonts a player installed only for themselves |
+| macOS | `/System/Library/Fonts`, `/Library/Fonts` and `~/Library/Fonts` |
+| Linux | `~/.local/share/fonts`, `~/.fonts`, `/usr/local/share/fonts` and `/usr/share/fonts` |
+
+- **Write the family's name as the computer lists it,** such as `"Segoe UI"`. Capital letters don't matter, and neither
+  does the language the name is in. Meiryo, a Japanese font, is also called メイリオ, so `"メイリオ"` chooses it, as
+  `"Meiryo"` does.
+- **All of its members are used,** so `font-weight` and `font-style` choose among them, as they do in CrystalGUI's own
+  families. An installed variable font draws every weight it holds.
+- **A font the computer doesn't have is skipped,** with no warning, and CrystalGUI tries the next one. Players'
+  computers have different fonts, so end the list with a general name, such as `"Cascadia Code", monospace`: every
+  player then gets a font of the same kind.
+- **Emoji are drawn in the text's colour,** from a font that has their outlines, such as Segoe UI Emoji. A font whose
+  emoji are only pictures, such as Apple Color Emoji, can't be used.
+
+**What the general names choose.** A general name is the computer's own font for one kind of text. CrystalGUI uses the
+first font in its row that the computer has:
+
+| General name | On Windows | On macOS | On Linux |
+|---|---|---|---|
+| `serif`: letters with small strokes at the ends of their lines | Times New Roman | Times, Times New Roman | DejaVu Serif, Noto Serif, Liberation Serif, FreeSerif |
+| `sans-serif`: letters without those strokes | Arial | Helvetica, Helvetica Neue, Arial | DejaVu Sans, Noto Sans, Liberation Sans, FreeSans |
+| `monospace`: every letter the same width | Consolas, Courier New | Menlo, Monaco, Courier New, Courier | DejaVu Sans Mono, Noto Sans Mono, Liberation Mono, FreeMono |
+| `cursive`: letters like handwriting | Comic Sans MS | Apple Chancery, Snell Roundhand | as `sans-serif` |
+| `fantasy`: decorative letters | Impact | Papyrus | as `sans-serif` |
+| `system-ui`: the font of the computer's own menus and buttons | Segoe UI | System Font (San Francisco), SF Pro, Helvetica Neue, Helvetica | Cantarell, Ubuntu, Noto Sans, DejaVu Sans |
+| `ui-serif`: the serif font the computer's own programs use | Cambria, Times New Roman | New York, Times | DejaVu Serif, Noto Serif |
+| `ui-sans-serif`: the sans-serif font the computer's own programs use | Segoe UI | System Font (San Francisco), SF Pro, Helvetica Neue | Cantarell, Ubuntu, Noto Sans, DejaVu Sans |
+| `ui-monospace`: the monospace font the computer's own programs use | Cascadia Mono, Consolas | SF Mono, Menlo | DejaVu Sans Mono, Noto Sans Mono, Ubuntu Mono |
+| `ui-rounded`: letters with rounded ends | Segoe UI | SF Pro Rounded, Arial Rounded MT Bold | as `sans-serif` |
+| `emoji`: small pictures, such as faces and animals | Segoe UI Emoji, Segoe UI Symbol | Apple Symbols | Noto Emoji, Symbola |
+| `math`: mathematical symbols | Cambria Math | STIX Two Math, STIXGeneral | Noto Sans Math, STIX Two Math |
+
+If a computer has none of a row's fonts, the name uses `sans-serif`'s. If it has none of those either, it uses any
+installed font that can draw the letter *a*.
+
+*Wolves* in the first six general names, on Windows, where they're Times New Roman, Arial, Consolas, Comic Sans MS,
+Impact and Segoe UI. A player on a Mac or on Linux sees the fonts in that computer's column:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Six slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; and in Segoe UI, the font of Windows' own menus" width="880"></p>
+
+**How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
+
+- **If a letter isn't in that font,** it uses the next font in the list that has it. If none of them have it, such as
+  Japanese letters in a font for English, it uses an installed font made for that kind of writing.
+- **Chinese characters are drawn the way the text's language writes them,** because Japanese and Korean use them too,
+  with slightly different shapes. Next to kana, the letters only Japanese uses, it uses a Japanese font, and next to
+  Hangul, the letters only Korean uses, a Korean one. Otherwise it uses the player's language: the one they chose in
+  CrystalGUI's settings, or else Minecraft's.
+- **If none of the fonts can be loaded,** it uses the computer's own `sans-serif` font.
+- **If your font doesn't change,** check the family's name or the path. CrystalGUI writes
+  `FontFamilyCache: font asset not found:` and the path in the log when a font file isn't where the path says.
+- **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
+
+**Default:** `"IBM Plex Sans", "crystalgui:IBMPlexSans.ttf"` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
 ### font-weight
 
 Sets how thick the letters are, which is called their **weight**: from very thin, through their usual thickness, to
@@ -403,11 +460,13 @@ bold:
 
 **How it combines:** how a weight looks depends on the font.
 
-- **IBM Plex Sans, the font every element starts with, holds every weight from `100` to `700`** in one file, called a
-  *variable* font. So every number in that range draws its own weight. `800` and `900` draw as `700`, its thickest.
+- **IBM Plex Sans, the font every element starts with, holds every weight from `100` to `700`** in each of its files,
+  upright and italic. A file like that is called a *variable* font. So every number in that range draws its own
+  weight. `800` and `900` draw as `700`, its thickest.
 - **JetBrains Mono, the code font, is variable too, from `100` to `800`.** `900` draws as `800`.
-- **A font with only one weight, or only a regular and a bold one, draws `600` and up bold**, and anything lower at its
-  usual thickness. If it has no bold letters, CrystalGUI makes them thicker itself. Minecraft's font has one weight.
+- **Minecraft has a regular and a bold.** Any weight above `500` draws its bold, and anything else its regular.
+- **A font file with one weight**, such as an ordinary font named by its path, draws `600` and up bold by making its
+  letters thicker, and anything lower at its usual thickness.
 - **At the moment, text boxes and the code editor don't use `font-weight`.**
 - **`bolder` and `lighter` don't work.** Write a number, `normal` or `bold`.
 
@@ -427,9 +486,10 @@ from `100` to `700` over `1s`, because it has `transition: font-weight 1s`, and 
 Makes the letters lean. Letters drawn to lean, with their own shapes, are called *italic*. Upright letters slanted to
 lean are called *oblique*.
 
-*Wolves* upright, `italic`, `oblique`, `oblique 30deg` and `oblique -10deg`:
+*Wolves* in IBM Plex Sans: upright, then `italic`, which draws IBM Plex Sans's own italic letters. Then `oblique`,
+`oblique 30deg`, `oblique 60deg` and `oblique -10deg`, which lean its upright letters by each angle:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Five slate cards with a big word Wolves: upright; italic and oblique, which both lean a little to the right; oblique 30deg, which leans much further; and oblique -10deg, which leans a little to the left" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Six slate cards with a big word Wolves: upright; italic, whose letters have their own leaning shapes; oblique, the upright letters leaning a little to the right; oblique 30deg, leaning further; oblique 60deg, leaning so far the letters are long thin diagonals reaching the card's right edge; and oblique -10deg, leaning a little to the left" width="880"></p>
 
 ```css
 .title {
@@ -449,17 +509,25 @@ lean are called *oblique*.
 **An angle** is a number and a unit: `deg` for degrees, or `rad`, `grad` or `turn`. A whole turn is `360deg`, so
 `0.05turn` is `18deg`. `0` needs no unit.
 
-**How it combines:** IBM Plex Sans, the font every element starts with, has no italic letters, so `italic` and
-`oblique` both lean its upright letters `14deg`.
+**How it combines:** `italic` and `oblique` are different looks in a family with italic letters.
 
+- **IBM Plex Sans and JetBrains Mono have italic letters,** so `italic` draws those, and `oblique` leans the upright
+  letters.
+- **An oblique angle is always exact.** CrystalGUI leans the upright letters by the angle you write, even in a family
+  with italic letters. A web browser draws a family's italic letters for an angle of `14deg` or more instead, so the
+  same CSS can lean differently there.
+- **Minecraft has no italic letters.** Its `italic` is its upright letters leaned, as Minecraft leans them.
+- **A lean doesn't make the text's element any wider,** so at a steep angle the letters reach past its edges. The
+  `60deg` word above starts at its card's left edge to stay on the card.
 - **An outline and a shadow lean with the letters.**
 - **At the moment, text boxes and the code editor don't use `font-style`.**
 
 **An angle changes smoothly.** `normal` counts as `oblique 0deg`, so it can blend into any angle. When the pointer
-reaches this card, the word leans from upright to `oblique 20deg` over `1s`, because it has
+reaches these cards, the word leans from upright to
+`oblique 20deg` on the top card and to `oblique 60deg` on the bottom one, both over `1s`, because they have
 `transition: font-style 1s`, and back when the pointer leaves:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style-change.webp" alt="A clip of a slate card. The pointer reaches it, and the big word Wolves leans smoothly from upright to the right, then straightens again when the pointer leaves" width="440"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style-change.webp" alt="A clip of two slate cards, one above the other. The pointer reaches them, and the big word Wolves leans smoothly from upright, a little on the top card and very far on the bottom one, then both straighten again when the pointer leaves" width="440"></p>
 
 A change to or from `italic` doesn't blend: it happens halfway through.
 
@@ -467,6 +535,93 @@ A change to or from `italic` doesn't blend: it happens halfway through.
 
 **Used in:** [Use inheritance to pass styles from a container to its
 contents](../core/05-pass-styles-down-with-inheritance.md)
+
+---
+
+### @font-face
+
+Gives your font files a family name, so [font-family](#font-family) can use them as one family. It's a rule of its own
+in the stylesheet, not a property.
+
+**Why it matters:** a font file named by its path is one member of its family. Here *fangs* is italic twice, at `96px`.
+On the left, `font-family` names IBM Plex Sans's upright file, so CrystalGUI slants its upright letters, and the *a*
+and *g* keep their two storeys. On the right, it names the IBM Plex Sans family, which CrystalGUI declares with
+`@font-face` from both its files in [fonts.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css),
+so it draws the italic file's own letters: an *a* and a *g* with one round bowl each,
+and an *f* that reaches below the line:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-face.webp" alt="Two slate cards with the word fangs in italic. On the left, the upright letters are slanted, so the a and g have two storeys and the f stops at the line. On the right, IBM Plex Sans Italic's own letters: the a and g have one round bowl each, and the f reaches below the line" width="880"></p>
+
+```css
+@font-face {
+    font-family: "Quest Sans";
+    src: url("crystalgui:IBMPlexSans.ttf");
+    font-weight: 100 700;
+}
+
+@font-face {
+    font-family: "Quest Sans";
+    src: url("crystalgui:IBMPlexSans-Italic.ttf");
+    font-weight: 100 700;
+    font-style: italic;
+}
+
+.title {
+    font-family: "Quest Sans";
+    font-style: italic;
+}
+```
+
+Each `@font-face` rule adds one file to a family. Both of these are called *Quest Sans*, so they're one family with two
+members: IBM Plex Sans's upright file and its italic file. `font-weight: 100 700` says each file draws every weight in
+that range itself, and `font-style: italic` says the second file is the italic one. So `.title` draws the italic file's
+letters, and upright text in *Quest Sans* draws the first file. These are the same two rules CrystalGUI uses for IBM
+Plex Sans in [fonts.css](../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css), under another
+name. Your own files go in your mod's `assets/<mod id>/ui/fonts/` folder, as in [font-family](#font-family)'s paths.
+
+**What goes in it:** the lines inside `@font-face` look like properties, but they describe the file instead of styling
+an element, so they're called **descriptors**.
+
+| Descriptor | What it says | Try |
+|---|---|---|
+| `font-family` | the family's name, which `font-family` then uses. Every rule with the same name adds a file to the same family. **It has to be there** | `font-family: "Quest Sans"` |
+| `src` | where the file is. `url("mymod:File.ttf")` is a file in `assets/mymod/ui/fonts/`, and `local("Family name")` is a family installed on the player's computer. With several, and commas between them, CrystalGUI uses the first one it can load. **It has to be there** | `src: url("wolfquest:QuestSans.ttf"), local("Arial")` |
+| `font-weight` | the weights the file draws: one, such as `bold` or `300`, or a range, such as `100 700`, for a variable font. Without it, the file draws `normal` | `font-weight: bold` |
+| `font-style` | whether the file's letters are upright or lean: `normal`; `italic` for italic letters, drawn to lean with their own shapes; or `oblique` and an angle, such as `oblique 20deg`, or a range, such as `oblique 10deg 20deg`, for upright letters that the file already leans. Without it, they're `normal` | `font-style: italic` |
+
+- **`src` needs `url()` or `local()`.** A path in quotes on its own skips the whole rule.
+- **After `url()`, `format()` can say what kind of file it is,** such as `format("truetype")` or `format("opentype")`.
+  If it names a kind CrystalGUI can't read, such as `format("woff2")`, CrystalGUI skips that file and tries the next.
+
+**How it chooses a file:** the family's files are its members, and [font-weight](#font-weight) and
+[font-style](#font-style) choose between them, as in a web browser, except for oblique angles.
+
+- **The lean comes first, then the weight.** `italic` takes an italic file, then one declared with
+  `font-style: oblique`, then an upright one. An `oblique` angle takes a file declared with `oblique` and that angle,
+  or a range that covers it. If there isn't one, it leans an upright file by exactly that angle. It only takes an italic
+  file if the family has nothing else.
+- **If no file has the weight,** a weight from `400` to `500` looks up to `500` first, then lighter, then heavier. A
+  weight below `400` looks lighter first, and one above `500` heavier first. So with files at `300` and `700`,
+  `font-weight: 400` draws the `300` one, and `600` draws the `700` one.
+- **CrystalGUI only makes what the chosen file can't draw:** bold letters, by thickening them, when you ask for `600`
+  or more and the file's heaviest weight is under `600`, and italic letters, by slanting the upright ones, when the
+  family has no italic.
+- **Write a variable font's range,** such as `font-weight: 100 900`, so every weight in it is real. Without it, the file
+  counts as `normal`, and weights from `600` are made by thickening its letters, even though the file could draw them.
+
+**Where it works**
+
+- **A family you declare works in every app and window,** like a font installed on the player's computer, and it wins
+  over an installed font with the same name. So give your families names that only your mod uses.
+- **Capital letters don't matter** in the family's name: `"quest sans"` is the same family.
+- **When a stylesheet is loaded again, its `@font-face` rules replace the old ones,** so changes to them show.
+- **If your files don't have a letter,** the next font in `font-family`'s list gives it, as for any font.
+- **If a rule has no `font-family`, or no `src` CrystalGUI can load,** it's skipped, and the log says
+  `Skipping an @font-face with no` and what's missing, with the stylesheet and line. A rule with a value it doesn't
+  take, such as `font-weight: 1200`, is skipped too. A descriptor CrystalGUI doesn't read, such as `unicode-range`, is <!-- wrong -->
+  ignored with a warning, and the rest of the rule still works.
+
+**Used in:** no guides at the moment
 
 ---
 
@@ -895,10 +1050,11 @@ A `3px` outline in `currentcolor`, which is the letters' own white, so they look
 
 Chooses where the outline goes: outside the letters' edges, on them, or inside them.
 
-*Wolves* at `96px`, with an `8px` orange-red outline. With `outset`, it's all around the white letters. With `center`,
-it covers their edges. With `inset`, it's all inside them:
+*Wolves* at `96px`, with a `6px` orange-red outline. With `outset`, it's all around the white letters, which look
+bigger. With `center`, it covers their edges, so only a thin white line is left down the middle of each stroke. With
+`inset`, it fills the letters from their edges inwards, so they're orange-red and stay their usual size:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and a thick orange-red outline. In the first, the outline goes around the white letters. In the second, it covers their edges, so less white shows. In the third, it's inside the letters, which stay their usual size" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and an orange-red outline. In the first, the outline goes around the white letters, which look bigger. In the second, it covers their edges, leaving a thin white line down the middle of each stroke. In the third, the letters are solid orange-red at their usual size" width="880"></p>
 
 ```css
 .title {
@@ -933,11 +1089,12 @@ The orange-red outline is centred on each letter's edge: half of it is outside t
 Puts the outline in front of the letters, or behind them. CrystalGUI **paints**, or draws, each letter's fill and its
 outline one after the other, and this chooses their order: whichever is painted last is on top.
 
-*Wolves* at `96px`, with an `8px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
-covering the edge of each letter. With `stroke`, it's behind them, so the letters keep their full shape. The *game
+*Wolves* at `96px`, with a `6px` orange-red outline centred on the letters' edges. With `normal`, it's in front,
+covering the edges of each letter, so only a thin white line is left down the middle of each stroke. With `stroke`,
+it's behind them, so the white letters keep their full shape. The *game
 title* look's thick outline is `outset` and its letters are solid, so the outline is behind them:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, then behind them, so the letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, so only a thin white line is left down the middle of each stroke, then behind them, so the white letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
 
 ```css
 .title {
