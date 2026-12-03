@@ -154,6 +154,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |
 | `edges = ".title"` | draws that element's edges as a thin dashed line in every panel, so readers can see where it ends, such as a `UIText` that's narrower than its card |
+| `lossy = 85` | saves a clip with lossy compression at that quality, from 0 to 100. Only for a clip whose every frame differs, such as glass with grain, which lossless saving makes many megabytes |
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |

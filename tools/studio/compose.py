@@ -58,6 +58,15 @@ def save_clip(frames, fps, path):
     part.replace(path)
 
 
+def save_clip_lossy(frames, fps, path, quality):
+    """As save_clip, but lossy: for a clip whose every frame differs, such as glass with grain, that lossless makes huge."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
+                   lossless=False, quality=quality, method=6)
+    part.replace(path)
+
+
 def zoomed(picture, by):
     """Each pixel as a square of `by` pixels, for a detail that's too small to see."""
     return picture if by == 1 else picture.resize((picture.width * by, picture.height * by), Image.NEAREST)
