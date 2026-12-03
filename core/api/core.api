@@ -18868,6 +18868,7 @@ com/crystalgui/widget/overlay/Popover
   method public isFreelyPositioned ()Z
   method public isOpen ()Z
   method public isPopoverOpen ()Z
+  method public matchesAnchorWidth (Z)Lcom/crystalgui/widget/overlay/Popover;
   method public matchesOpen ()Z
   method public moveTo (FF)Lcom/crystalgui/widget/overlay/Popover;
   method public parentPopover ()Lcom/crystalgui/widget/overlay/Popover;

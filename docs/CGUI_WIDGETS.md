@@ -754,6 +754,9 @@ palette.showFor(button, button);
 - **`fitsRoom(true)` keeps a popover off its anchor**: it opens on the side with room, or the roomier one, with its
   `max-height` written as that room, so a list taller than the window shrinks and scrolls rather than covering its field.
   Every `SuggestionList` sets it; its content must be able to shrink (`flex-shrink: 1; min-height: 0`).
+- **`matchesAnchorWidth(true)` makes a popover exactly its anchor's width**, as `anchor-size(width)`: wider content
+  scrolls sideways, narrower fills it. The emoji list uses it under a text field, as Discord's does; under a word in the
+  editor it keeps the sheet's width.
 - **Pass an invoker only for a toggle**: it is excluded from light dismiss, right for a dropdown button and wrong for a
   context menu's surface. A popover opened during a press is already protected from it.
 - The fade-in hangs off the `__open__` class (closed at `opacity: 0`, open at `1` in the sheet), giving the transition
