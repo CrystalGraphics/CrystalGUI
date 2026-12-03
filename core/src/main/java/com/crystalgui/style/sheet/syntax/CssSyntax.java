@@ -219,6 +219,16 @@ public final class CssSyntax {
             rules(out, inner);
             return null;
         }
+        if (atRule != null && atRule.equalsIgnoreCase("@font-face") && scope == null) {
+            // Its descriptors read as declarations; it chooses nothing, so it has no order
+            int bodyStart = tokens.end();
+            tokens.next();
+            List<Declaration> descriptors = block(bodyStart);
+            int bodyEnd = tokens.start();
+            int end = tokens.end();
+            if (tokens.type() == CssToken.RIGHT_BRACE) tokens.next();
+            return new Rule(-1, List.of(), descriptors, start, bodyStart, bodyEnd, end, atRule, null);
+        }
         if (atRule != null) {
             skipBlock();
             return Rule.at(atRule, start, tokens.start());

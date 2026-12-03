@@ -3,7 +3,9 @@ package com.crystalgui.render.text;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.api.font.CgFont;
 import com.crystalgraphics.api.font.CgFontFamily;
+import com.crystalgraphics.api.font.CgFontCapabilities;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
+import com.crystalgraphics.api.font.CgFontSelection;
 import com.crystalgraphics.api.font.CgFontKey;
 import com.crystalgraphics.api.font.CgFontStyle;
 import com.crystalgraphics.api.font.CgGenericFamily;
@@ -11,6 +13,8 @@ import com.crystalgraphics.api.font.CgSystemFontFace;
 import com.crystalgraphics.api.font.CgSystemFonts;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.style.sheet.FontFaceRule;
+import com.crystalgui.style.sheet.FontFaces;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
@@ -29,12 +33,16 @@ import java.util.regex.Pattern;
 /**
  * Resolves a {@code font-family} stack and a pixel size into a {@link CgFontFamily}, cached.
  *
- * <p>An entry is one of three things, as in a browser:</p>
+ * <p>An entry is one of four things, as in a browser:</p>
  * <pre>{@code
- * font-family: "crystalgui:JetBrainsMono.ttf",   // a resource path: has ':' or '/', or a font extension
- *              "Cascadia Code",                                    // an installed family, by name
- *              monospace;                                          // a generic family: what this platform means by it
+ * font-family: "Quest Serif",                   // a family a stylesheet declares with @font-face
+ *              "crystalgui:JetBrainsMono.ttf",  // a resource path: has ':' or '/', or a font extension
+ *              "Cascadia Code",                 // an installed family, by name
+ *              monospace;                       // a generic family: what this platform means by it
  * }</pre>
+ *
+ * <p>A declared or installed family is all its faces, and a styled span's weight and slant choose among them
+ * ({@link #resolveGroup}); a declared family wins over an installed one of the same name, as in a browser.</p>
  *
  * <p>The first entry that loads is the primary and the rest supply glyphs it lacks. Anything none
  * of them covers comes from the installed fonts, per script, so 日本語 and العربية draw under a
@@ -57,6 +65,14 @@ public final class FontFamilyCache {
     private static final Map<String, CgFontFamily> CACHE = new ConcurrentHashMap<>();
     private static final Map<String, CgFontFamilyGroup> GROUP_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, Optional<CgFont>> RESOURCE_FONTS = new ConcurrentHashMap<>();
+    private static final Map<FaceKey, Optional<CgFont>> DECLARED_FONTS = new ConcurrentHashMap<>();
+
+    /** One {@code @font-face} rule's font at a size. */
+    private record FaceKey(FontFaceRule rule, int targetPx) {
+    }
+
+    /** {@link FontFaces#version()} when the caches were last emptied for it. */
+    private static volatile int facesVersion = FontFaces.version();
 
     private static volatile CgSystemFonts systemFonts =
             Boolean.parseBoolean(System.getProperty("crystalgui.font.systemFonts", "true")) ? CgSystemFonts.get() : null;
@@ -78,6 +94,7 @@ public final class FontFamilyCache {
         systemFonts = fonts;
         CACHE.clear();
         GROUP_CACHE.clear();
+        DECLARED_FONTS.clear();
         generation++;
     }
 
@@ -90,7 +107,22 @@ public final class FontFamilyCache {
      * }</pre>
      */
     public static int generation() {
+        dropIfFacesChanged();
         return generation;
+    }
+
+    /** Empties the caches when a stylesheet declared, changed or dropped an {@code @font-face}. */
+    private static void dropIfFacesChanged() {
+        int now = FontFaces.version();
+        if (now == facesVersion) return;
+        synchronized (FontFamilyCache.class) {
+            if (now == facesVersion) return;
+            CACHE.clear();
+            GROUP_CACHE.clear();
+            DECLARED_FONTS.clear();
+            facesVersion = now;
+            generation++;
+        }
     }
 
     private static volatile int generation;
@@ -111,6 +143,7 @@ public final class FontFamilyCache {
         locale = newLocale;
         CACHE.clear();
         GROUP_CACHE.clear();
+        DECLARED_FONTS.clear();
         generation++;
     }
 
@@ -119,6 +152,7 @@ public final class FontFamilyCache {
         if (stack == null || stack.isEmpty()) {
             throw new IllegalArgumentException("stack must not be null/empty");
         }
+        dropIfFacesChanged();
         return CACHE.computeIfAbsent(key(stack, targetPx), ignored -> {
             CgFontFamily built = build(stack, targetPx, CgFontStyle.REGULAR);
             warm(built, targetPx);
@@ -184,20 +218,113 @@ public final class FontFamilyCache {
     }
 
     public static CgFontFamilyGroup resolveGroup(List<String> stack, int targetPx) {
+        dropIfFacesChanged();
         CgFontFamily regular = resolve(stack, targetPx);
         return GROUP_CACHE.computeIfAbsent(key(stack, targetPx), ignored -> group(stack, targetPx, regular));
     }
 
+    /** The faces of the stack's first entry that draws, each with the rest of the stack behind it. */
     private static CgFontFamilyGroup group(List<String> stack, int targetPx, CgFontFamily regular) {
-        boolean primaryIsResource = stack.contains(regular.getPrimaryFont().getLogicalName());
-        if (systemFonts == null || primaryIsResource) {
-            return CgFontFamilyGroup.ofRegular(regular);
+        CgSystemFonts fonts = systemFonts;
+        for (int i = 0; i < stack.size(); i++) {
+            String entry = stack.get(i);
+            List<String> rest = stack.subList(i + 1, stack.size());
+            List<FontFaceRule> declared = FontFaces.family(entry);
+            if (!declared.isEmpty()) {
+                List<CgFontFamilyGroup.Face> faces = new ArrayList<>();
+                for (FontFaceRule rule : declared) {
+                    faces.add(CgFontFamilyGroup.Face.lazy(rule.capabilities(), () -> {
+                        CgFont font = declaredFont(rule, targetPx, fonts);
+                        return font == null ? null : behind(font, rest, targetPx, styleOf(rule.capabilities()), fonts);
+                    }));
+                }
+                return CgFontFamilyGroup.of(faces);
+            }
+            if (isResourcePath(entry)) {
+                if (loadResource(entry, targetPx, CgFontStyle.REGULAR) != null) return CgFontFamilyGroup.ofRegular(regular);
+                continue;
+            }
+            if (fonts == null) continue;
+            if (CgGenericFamily.fromCss(entry) != null) {
+                return CgFontFamilyGroup.lazy(regular, style -> {
+                    CgFontFamily styled = build(stack, targetPx, style);
+                    // The same primary instance means the generic has no such face; synthesis answers then.
+                    return styled.getPrimaryFont() != regular.getPrimaryFont() ? styled : null;
+                });
+            }
+            List<CgSystemFontFace> installed = fonts.family(entry);
+            if (!installed.isEmpty()) {
+                List<CgFontFamilyGroup.Face> faces = new ArrayList<>();
+                for (CgSystemFontFace face : installed) {
+                    float slope = face.isItalic() ? CgFontCapabilities.ITALIC_SLOPE : 0f;
+                    CgFontCapabilities can = new CgFontCapabilities(face.getMinWeight(), face.getMaxWeight(), slope, slope);
+                    faces.add(CgFontFamilyGroup.Face.lazy(can, () -> {
+                        CgFontStyle style = styleOf(can);
+                        return behind(fonts.load(face, style, targetPx), rest, targetPx, style, fonts);
+                    }));
+                }
+                return CgFontFamilyGroup.of(faces);
+            }
         }
-        return CgFontFamilyGroup.lazy(regular, style -> {
-            CgFontFamily styled = build(stack, targetPx, style);
-            // The same primary instance means the family has no such face; synthesis answers then.
-            return styled.getPrimaryFont() != regular.getPrimaryFont() ? styled : null;
-        });
+        return CgFontFamilyGroup.ofRegular(regular);
+    }
+
+    /** {@code primary}, then every entry of {@code rest} that loads at {@code style}, then the installed fonts. */
+    private static CgFontFamily behind(CgFont primary, List<String> rest, int targetPx, CgFontStyle style,
+                                       @Nullable CgSystemFonts fonts) {
+        List<CgFont> loaded = new ArrayList<>();
+        Set<CgFontKey> keys = new HashSet<>();
+        loaded.add(primary);
+        keys.add(primary.getKey());
+        for (String entry : rest) {
+            CgFont font = load(entry, targetPx, style, fonts);
+            if (font != null && keys.add(font.getKey())) loaded.add(font);
+        }
+        CgFontFamily family = CgFontFamily.of(loaded.get(0), loaded.subList(1, loaded.size()).toArray(new CgFont[0]));
+        return fonts == null ? family : family.withFallback(fonts.fallback(locale));
+    }
+
+    /** The style whose loaded instance stands for a face: bold from 600, italic from 14 degrees. */
+    private static CgFontStyle styleOf(CgFontCapabilities can) {
+        boolean bold = can.minWeight() >= CgFontFamilyGroup.BOLD_THRESHOLD;
+        boolean italic = can.minSlope() >= CgFontCapabilities.ITALIC_SLOPE;
+        return bold ? (italic ? CgFontStyle.BOLD_ITALIC : CgFontStyle.BOLD) : (italic ? CgFontStyle.ITALIC : CgFontStyle.REGULAR);
+    }
+
+    /** The face of a declared family that best draws {@code style}, loaded; null when none of its faces loads. */
+    @Nullable
+    private static CgFont declaredFont(List<FontFaceRule> rules, int targetPx, CgFontStyle style, @Nullable CgSystemFonts fonts) {
+        List<CgFontCapabilities> candidates = new ArrayList<>();
+        for (FontFaceRule rule : rules) candidates.add(rule.capabilities());
+        CgFontCapabilities wanted = CgFontCapabilities.of(style);
+        while (true) {
+            int best = CgFontSelection.best(candidates, wanted.minWeight(), wanted.minSlope());
+            if (best < 0) return null;
+            CgFont font = declaredFont(rules.get(best), targetPx, fonts);
+            if (font != null) return font;
+            candidates.set(best, null);
+        }
+    }
+
+    /** One {@code @font-face}'s font: the first of its sources that loads. */
+    @Nullable
+    private static CgFont declaredFont(FontFaceRule rule, int targetPx, @Nullable CgSystemFonts fonts) {
+        return DECLARED_FONTS.computeIfAbsent(new FaceKey(rule, targetPx), key -> {
+            CgFontStyle style = styleOf(rule.capabilities());
+            for (FontFaceRule.Source source : rule.sources()) {
+                CgFont font = null;
+                if (!source.local()) {
+                    font = loadResource(source.name(), targetPx, style);
+                } else if (fonts != null) {
+                    CgSystemFontFace face = fonts.find(source.name(), style);
+                    font = face == null ? null : fonts.load(face, style, targetPx);
+                }
+                if (font != null) return Optional.of(font);
+            }
+            CrystalGuiCore.LOGGER.warn("{}:{} No source of the @font-face for '{}' loads", rule.place().sheet(),
+                    rule.place().line(), rule.family());
+            return Optional.empty();
+        }).orElse(null);
     }
 
     private static CgFontFamily build(List<String> stack, int targetPx, CgFontStyle style) {
@@ -227,6 +354,10 @@ public final class FontFamilyCache {
     }
 
     private static CgFont load(String entry, int targetPx, CgFontStyle style, @Nullable CgSystemFonts fonts) {
+        List<FontFaceRule> declared = FontFaces.family(entry);
+        if (!declared.isEmpty()) {
+            return declaredFont(declared, targetPx, style, fonts);
+        }
         if (isResourcePath(entry)) {
             return loadResource(entry, targetPx, style);
         }
@@ -247,7 +378,7 @@ public final class FontFamilyCache {
     }
 
     /** A path to a font file rather than a family name: {@code crystalgui:IBMPlexSans.ttf}, {@code C:/x.ttf}, {@code x.otf}. */
-    static boolean isResourcePath(String entry) {
+    public static boolean isResourcePath(String entry) {
         String lower = entry.toLowerCase(Locale.ROOT);
         return entry.indexOf(':') >= 0 || entry.indexOf('/') >= 0 || entry.indexOf('\\') >= 0
                 || lower.endsWith(".ttf") || lower.endsWith(".otf") || lower.endsWith(".ttc") || lower.endsWith(".otc");

@@ -125,7 +125,8 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 - **`UiPaintWarmup`** — the default font, the stylesheets' glyphs and the shipped icons, loaded off the render
   thread for the loading screen (`UiPaintWarmup.preload`).
 - **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. Reference
-  equality on the result is therefore meaningful and is relied on by `UIText`. An entry is a resource
+  equality on the result is therefore meaningful and is relied on by `UIText`. **A family a sheet declares with
+  `@font-face` comes first**, then installed ones, each a set of faces (`resolveGroup`). An entry is a resource
   path (`crystalgui:x.ttf`, read from `assets/crystalgui/ui/fonts/x.ttf` by `FontFamilyCache.assetPath`, as a theme
   id is read from `ui/themes/`; it holds a `:` or `/`, or ends in a font extension), an installed
   family name, or a generic family (`monospace`, `system-ui`); whatever the stack cannot draw comes from

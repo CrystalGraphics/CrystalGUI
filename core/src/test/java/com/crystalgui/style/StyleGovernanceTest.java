@@ -1,5 +1,9 @@
 package com.crystalgui.style;
 
+import com.crystalgui.render.text.FontFamilyCache;
+import com.crystalgui.style.sheet.FontFaceRule;
+import com.crystalgui.style.sheet.FontFaces;
+import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
 import com.crystalgui.text.lang.SymbolKind;
@@ -734,32 +738,29 @@ public class StyleGovernanceTest {
     // ── helpers ─────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * <b>Every {@code font-family} entry in a shipped sheet must actually load.</b>
+     * <b>Every {@code font-family} entry in a shipped sheet must actually load</b>: a font file's path
+     * ({@code crystalgui:JetBrainsMono.ttf}, read from {@code ui/fonts/}), or a family a shipped sheet declares with
+     * {@code @font-face}, every one of whose files loads.
      *
-     * <p>{@code font-family} here is a list of RESOURCE PATHS resolved through {@code CgIO} — not CSS
-     * family names. A stack that looks like ordinary CSS ({@code "JetBrains Mono", monospace}) therefore
-     * resolves to nothing, and {@code FontFamilyCache.build} <b>throws</b> rather than falling back:
-     * <i>"no font-family source could be loaded"</i>.</p>
-     *
-     * <p>Which makes it a crash rather than a cosmetic defect, and a <em>latent</em> one — the family is
-     * resolved the first time a widget carrying that rule is measured, so the sheet parses, every test
-     * passes, and the application dies the first time somebody opens that one panel. It shipped exactly
-     * that way on the Run console's input row: fine until a script asked for input, then the whole
-     * harness went down.</p>
+     * <p>A stack where nothing loads makes {@code FontFamilyCache.build} throw the first time a widget with that rule
+     * is measured, so the sheet parses, every test passes, and the application dies the first time somebody opens
+     * that one panel. It shipped that way on the Run console's input row.</p>
      */
     @Test
     public void everyShippedFontFamilyResolves() {
+        assertFalse(StyleSheet.DEFAULT.getRules().isEmpty());
+        Pattern fontFace = Pattern.compile("@font-face\\s*\\{[^}]*}");
         Pattern declaration = Pattern.compile("font-family\\s*:\\s*([^;}]+)");
         List<String> broken = new ArrayList<>();
         for (String sheet : STRUCTURE_SHEETS) {
-            String css = stripComments(load(STYLES + sheet));
+            String css = fontFace.matcher(stripComments(load(STYLES + sheet))).replaceAll("");
             Matcher declarations = declaration.matcher(css);
             while (declarations.find()) {
                 for (String entry : declarations.group(1).split(",")) {
-                    String path = entry.trim().replaceAll("^[\"']|[\"']$", "").trim();
-                    if (path.isEmpty() || path.startsWith("var(")) continue;
-                    if (resolvesAsFont(path)) continue;
-                    broken.add(sheet + ": " + path);
+                    String name = entry.trim().replaceAll("^[\"']|[\"']$", "").trim();
+                    if (name.isEmpty() || name.startsWith("var(")) continue;
+                    if (FontFamilyCache.isResourcePath(name) ? resolvesAsFont(name) : declaredAndLoads(name)) continue;
+                    broken.add(sheet + ": " + name);
                 }
             }
         }
@@ -768,11 +769,23 @@ public class StyleGovernanceTest {
                 broken.isEmpty());
     }
 
-    /** {@code "namespace:path"} -> {@code /assets/namespace/path}, the way {@code CgIO} resolves one. */
+    /** A family a shipped {@code @font-face} declares, every one of whose files is there. */
+    private static boolean declaredAndLoads(String family) {
+        List<FontFaceRule> faces = FontFaces.family(family);
+        for (FontFaceRule face : faces) {
+            for (FontFaceRule.Source source : face.sources()) {
+                if (!source.local() && !resolvesAsFont(source.name())) return false;
+            }
+        }
+        return !faces.isEmpty();
+    }
+
+    /** A font's path, the way {@code FontFamilyCache} reads it. */
     private static boolean resolvesAsFont(String path) {
-        int colon = path.indexOf(':');
+        String asset = FontFamilyCache.assetPath(path);
+        int colon = asset.indexOf(':');
         if (colon <= 0) return false;
-        String resource = "/assets/" + path.substring(0, colon) + "/" + path.substring(colon + 1);
+        String resource = "/assets/" + asset.substring(0, colon) + "/" + asset.substring(colon + 1);
         try (InputStream in = StyleGovernanceTest.class.getResourceAsStream(resource)) {
             return in != null;
         } catch (IOException unreadable) {

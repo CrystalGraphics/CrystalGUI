@@ -50,6 +50,14 @@ public class ShippedSheetsParseTest {
         int checked = 0;
         for (Map.Entry<String, List<CssSyntax.Rule>> sheet : sheets.entrySet()) {
             for (CssSyntax.Rule rule : sheet.getValue()) {
+                if (rule.atRule() != null) {
+                    // An @font-face's declarations are its descriptors, which no property parses
+                    if (rule.atRule().equalsIgnoreCase("@font-face")
+                            && FontFaceRule.parse(rule.declarations(), SourcePlace.INLINE).isEmpty()) {
+                        failures.add("an @font-face is skipped  (" + sheet.getKey() + ")");
+                    }
+                    continue;
+                }
                 for (CssSyntax.Declaration each : rule.declarations()) {
                     if (each.isCustom()) continue;
                     checked++;

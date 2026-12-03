@@ -49,8 +49,8 @@ public final class TypographyLab {
 
     /** The faces that ship: a stack the cache cannot load throws where it is measured, not where it is set. */
     static final List<String> FACES = List.of(
-            "crystalgui:IBMPlexSans.ttf",
-            "crystalgui:JetBrainsMono.ttf",
+            "IBM Plex Sans",
+            "JetBrains Mono",
             "crystalgraphics:Minecraft.otf");
 
     /** The size slider's reach, in px — the Style tab's font-size row slides over the same. */
@@ -328,7 +328,7 @@ public final class TypographyLab {
     }
 
     static String shortName(String path) {
-        int slash = path.lastIndexOf('/');
+        int slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf(':'));
         String name = slash < 0 ? path : path.substring(slash + 1);
         return name.replace(".ttf", "").replace(".otf", "").replace("-Regular", "");
     }

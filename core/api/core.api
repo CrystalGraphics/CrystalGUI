@@ -9563,8 +9563,10 @@ com/crystalgui/render/text/CssTextStyle
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
+  method public,static assetPath (Ljava/lang/String;)Ljava/lang/String;
   method public,static generation ()I
   method public,static installedFamilies ()Ljava/util/List;
+  method public,static isResourcePath (Ljava/lang/String;)Z
   method public,static resolve (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public,static resolveGroup (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
   method public,static useLocale (Ljava/util/Locale;)V
@@ -11529,6 +11531,7 @@ com/crystalgui/style/property/visual/text/FontStyleValue
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+  method public,static degrees (Ljava/lang/String;)F
 com/crystalgui/style/property/visual/text/FontWeight
   access public,final,record
   extends java/lang/Record
@@ -11863,6 +11866,31 @@ com/crystalgui/style/sheet/DeclarationParser
   access public,final
   extends java/lang/Object
   method public,static parseBlock (Ljava/lang/String;)Ljava/util/List;
+com/crystalgui/style/sheet/FontFaceRule
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/util/List;Lcom/crystalgraphics/api/font/CgFontCapabilities;Lcom/crystalgui/style/sheet/SourcePlace;)V
+  method public capabilities ()Lcom/crystalgraphics/api/font/CgFontCapabilities;
+  method public family ()Ljava/lang/String;
+  method public place ()Lcom/crystalgui/style/sheet/SourcePlace;
+  method public sources ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/sheet/FontFaceRule$Source
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (ZLjava/lang/String;)V
+  method public local ()Z
+  method public name ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/sheet/FontFaces
+  access public,final
+  extends java/lang/Object
+  method public,static family (Ljava/lang/String;)Ljava/util/List;
+  method public,static version ()I
 com/crystalgui/style/sheet/SourcePlace
   access public,final,record
   extends java/lang/Record

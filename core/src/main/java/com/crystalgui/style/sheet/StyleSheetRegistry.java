@@ -34,6 +34,7 @@ public final class StyleSheetRegistry {
      * source ({@code :disabled} after {@code :hover} being the classic casualty of a reorder).</p>
      */
     public static final List<String> DEFAULT_SHEET_PARTS = List.of(
+            "crystalgui:ua/fonts",
             "crystalgui:ua/core",
             "crystalgui:ua/widgets",
             "crystalgui:ua/editor",

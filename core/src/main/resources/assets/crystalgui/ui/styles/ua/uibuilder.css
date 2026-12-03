@@ -256,8 +256,8 @@ insertmenu .__insert-cycle__ {
     flex-shrink: 0;
     margin-left: 16px;
     white-space: nowrap;
-    font-family: "crystalgui:JetBrainsMono.ttf",
-                 "crystalgui:IBMPlexSans.ttf";
+    font-family: "JetBrains Mono",
+                 "IBM Plex Sans";
     font-size: 16px;
     color: var(--fg-hint, #7A7A7A);
 }
@@ -461,8 +461,8 @@ librarydetail > scrollerview {
 }
 
 .__detail-tag__ {
-    font-family: "crystalgui:JetBrainsMono.ttf",
-                 "crystalgui:IBMPlexSans.ttf";
+    font-family: "JetBrains Mono",
+                 "IBM Plex Sans";
     font-size: 16px;
     color: var(--fg-hint, #7A7A7A);
 }
@@ -997,7 +997,7 @@ smartguides {
 }
 .__lab-css__ {
     color: var(--fg-secondary, #9DA0A8);
-    font-family: "crystalgui:JetBrainsMono.ttf";
+    font-family: "JetBrains Mono";
     font-size: 18px;
     white-space: normal;
 }

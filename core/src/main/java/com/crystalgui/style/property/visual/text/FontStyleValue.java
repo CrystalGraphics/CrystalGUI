@@ -28,7 +28,8 @@ public final class FontStyleValue extends StyleValue<FontStyle> {
         return FontStyle.oblique(degrees(value.substring("oblique ".length()).trim()));
     }
 
-    private static float degrees(String angle) {
+    /** An angle in {@code deg}, {@code rad}, {@code grad} or {@code turn}, or a bare {@code 0}, as degrees. */
+    public static float degrees(String angle) {
         if (angle.endsWith("deg")) return number(angle, 3);
         if (angle.endsWith("grad")) return number(angle, 4) * 0.9f;
         if (angle.endsWith("rad")) return (float) Math.toDegrees(number(angle, 3));

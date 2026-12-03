@@ -25,7 +25,7 @@
 | `screens/furnace.cgui` | A furnace screen as the UI Builder writes one: vanilla's texture, each `itemslot` naming its menu slot. `MenuPage` lays it out; the Library lists it as the Furnace Screen starter. Styles inline, so it places as a starter too. |
 | `textures/gui/gdp_styles.png`, `Spritesheet_UI_Flat.png` | Referenced by nothing today. |
 | (Minecraft's font) | **Not here**: CrystalGraphics ships it, `crystalgraphics:Minecraft.otf` (SIL OFL 1.1). It is Minecraft's own letters and spacing, sharp at multiples of 10 px. |
-| `ui/fonts/IBMPlexSans.ttf`, `JetBrainsMono.ttf` | The UI face and the code face, SIL OFL 1.1, each licence beside it. Both are variable fonts, so `font-weight` draws real weights on their `wght` axes: 100 to 700 for the UI face, 100 to 800 for the code face. A glyph neither covers comes from the installed fonts (`CgSystemFonts`). |
+| `ui/fonts/IBMPlexSans.ttf`, `IBMPlexSans-Italic.ttf`, `JetBrainsMono.ttf`, `JetBrainsMono-Italic.ttf` | The UI face and the code face, each with its italic, SIL OFL 1.1, each licence beside it. All four are variable, so `font-weight` draws real weights on their `wght` axes: 100 to 700 for the UI face, 100 to 800 for the code face. `ua/fonts.css` declares them as the families `IBM Plex Sans` and `JetBrains Mono`. A glyph neither covers comes from the installed fonts (`CgSystemFonts`). |
 | (boxes, curves, gradients, grids, glass, the blur) | **Not here**: CrystalGraphics' canvas (`CgCanvas`, `crystalgraphics:shaders/ui/`, `UI.md`) and its blur (`CgGpuOps.blurScaled`). Every element antialiases its own edges when rotated or sheared, with no MSAA; `cgui-gallery`'s `edges` page shows each kind. |
 
 ## Icons

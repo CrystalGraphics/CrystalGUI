@@ -281,6 +281,8 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   a string or a nested block breaks those. **Rules inside `@scope` are numbered with the rest**, whatever the scope
   says, because the Builder finds a rule by its number. Never find a rule in `@scope` by its selector's text
   (`CssSourceModel.Rule.scoped`).
+- `@font-face` — a `FontFaceRule` each, declared into `FontFaces` when the sheet parses; the family is then a
+  `font-family` entry in every document. `CGUI_STYLE_RENDER_PIPELINE.md` §8c′.
 - `StyleSheet.DEFAULT` — the user-agent sheet (see the headless trap above). **Not applied
   automatically**: a host calls `UiThemeManager.getInstance().installInto(document.styles())`, which adds it with the
   theme slots. A test that only needs the sheet calls `document.styles().addStylesheet(StyleSheet.DEFAULT)`. One that
