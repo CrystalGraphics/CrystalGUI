@@ -153,6 +153,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |
+| `edges = ".title"` | draws that element's edges as a thin dashed line in every panel, so readers can see where it ends, such as a `UIText` that's narrower than its card |
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
@@ -210,6 +211,9 @@ compares, such as `crop = ".board"`, and make its labels bigger with `label_size
 it). A panel can also name its own `on`, to compare the same CSS on different selectors; its label is then that selector. For CSS that's too long
 for a label, use `quoted = "*Frosted* has"`. When panels differ in both their selector and their CSS, `label_rule = true`
 labels each with its whole rule, such as `button { padding: 0; }`: that's the first CSS block on the page after a line that starts with that text.
+A finished look, such as a neon title, is labelled with its name instead: `look = "neon"` beside its `css`, with the
+look's CSS on the page under the picture. `first = ".scene .card { … }"` changes something else for that panel, such as
+the card's colour. A panel's `also` doesn't reach a stage, so use `first` there.
 
 **A labelled diagram** outlines elements where they really are. `four_parts` colours an element's margin, border,
 padding and contents:

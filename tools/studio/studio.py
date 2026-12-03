@@ -126,7 +126,7 @@ class Page:
         panels = picture.get("panel") or [{}]
         out = []
         for i, panel in enumerate(panels):
-            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also")}}
+            shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also", "look")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
@@ -187,7 +187,8 @@ class Page:
             # Another stylesheet listed before this one, such as a shared one: its rules lose any tie with the picture's
             css = panel["first"].strip() + "\n\n" + (css or "")
         if "css" in panel or "quoted" in panel:
-            # The label is the CSS, exactly: one rule for the element the comparison is about. Quoted CSS is too long for one
+            # The label is the CSS, exactly: one rule for the element the comparison is about. Quoted CSS is too long for one.
+            # A named look's label is its name, and the page shows its CSS under the picture
             if "label" in panel and "css" in panel:
                 raise Trouble(f"a panel of {picture['name']} has CSS and a label: the CSS is its label")
             own = quoted(self.text, panel["quoted"]) if "quoted" in panel else panel["css"]
@@ -235,13 +236,16 @@ def assets_in(text):
 
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
-            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting"}
+            "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
+            "edges"}
 
 
 def measured(picture):
     """What a picture's labels point at."""
     wanted = list(picture.get("measure", []))
     wanted += [label["element"] for label in picture.get("outline", [])]
+    if picture.get("edges"):
+        wanted.append(picture["edges"])
     if "four_parts" in picture:
         wanted.append(picture["four_parts"]["element"])
     return list(dict.fromkeys(wanted))
@@ -759,6 +763,8 @@ def make(page, picture, shots, out, results):
         compose.save_clip(frames, fps, file)
         return file, bool(drawn)
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
+    if picture.get("edges"):
+        panels = [compose.dashed(panel, results[shot["id"]]["places"][picture["edges"]]) for panel, shot in zip(panels, shots)]
     if len(panels) > 1:
         for i in range(len(panels) - 1):
             if compose.same(panels[i], panels[i + 1]):
@@ -780,7 +786,7 @@ def make(page, picture, shots, out, results):
 # What each kind of picture uses from compose.py, besides the code every picture uses
 DRAWS = {"panel": ["comparison", "columns_for"], "clip": ["save_clip"], "moment": ["save_clip"],
          "moments": ["comparison", "columns_for"], "numbered": ["numbered", "covers", "holds"],
-         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"]}
+         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"], "edges": ["dashed"]}
 # Never part of a picture: the checks and the contact sheet
 CHECKS = {"same", "looks_the_same", "difference", "contact_sheet"}
 
@@ -821,6 +827,8 @@ def labels(picture):
     def label(panel):
         if "label" in panel:
             return panel["label"]
+        if "look" in panel:
+            return panel["look"]
         css = panel.get("css", "").strip()
         if "on" in panel and picture.get("label_rule") and css:
             return f"{panel['on']} {{ {css} }}"

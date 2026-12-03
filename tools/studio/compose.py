@@ -163,6 +163,22 @@ def labelled(picture, places):
     return out
 
 
+def dashed(picture, at, colour="#e2e8f0"):
+    """A thin dashed line along an element's edges, where it really is, so a reader can see where the element ends."""
+    out = picture.copy()
+    draw = ImageDraw.Draw(out)
+    left, top = round(at["x"]), round(at["y"])
+    right, bottom = round(at["x"] + at["width"]) - 1, round(at["y"] + at["height"]) - 1
+    dash, gap = 4 * SCALE, 3 * SCALE
+    for a, b, fixed, across in ((left, right, top, True), (left, right, bottom, True),
+                                (top, bottom, left, False), (top, bottom, right, False)):
+        for start in range(a, b + 1, dash + gap):
+            end = min(start + dash - 1, b)
+            line = [(start, fixed), (end, fixed)] if across else [(fixed, start), (fixed, end)]
+            draw.line(line, fill=colour, width=SCALE // 2 or 1)
+    return out
+
+
 def outlines(picture, places, labels):
     """Each element outlined where it really is. `labels`: the element, its label and a note, outermost first."""
     out = picture.copy()
