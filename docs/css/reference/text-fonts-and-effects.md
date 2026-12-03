@@ -388,8 +388,9 @@ them. CrystalGUI finds them in the computer's usual font folders:
   computers have different fonts, so end the list with a general name, such as `"Cascadia Code", monospace`: every
   player then gets a font of the same kind.
 - **Emoji are drawn in their own colours** from a font that builds each one from coloured shapes, as Segoe UI Emoji
-  and Twemoji do. A font whose emoji are only pictures, such as Apple Color Emoji, can't be used. Every element's emoji
-  come from Twemoji, which comes with CrystalGUI, unless you name another font for them, such as `emoji`.
+  and Twemoji do, so `color` doesn't change them. A font whose emoji are only pictures, such as Apple Color Emoji,
+  can't be used. Every element's emoji come from Twemoji, which comes with CrystalGUI, unless you name another font
+  for them, such as `emoji`.
 
 **What the general names choose.** A general name is the computer's own font for one kind of text. CrystalGUI uses the
 first font in its row that the computer has:
@@ -417,11 +418,12 @@ Impact and Segoe UI. A player on a Mac or on Linux sees the fonts in that comput
 
 <p><img src="../../../images/css/reference/text-fonts-and-effects/general-names.webp" alt="Six slate cards with the word Wolves, on Windows: in Times New Roman, with small strokes at the ends of its lines; in Arial, without them; in Consolas, every letter the same width; in Comic Sans MS, like handwriting; in Impact, tall and heavy; and in Segoe UI, the font of Windows' own menus" width="880"></p>
 
-Six emoji: grinning, sad but relieved, laughing with tears, crying loudly, a broken heart and a victory hand. First in
-Twemoji, then in `emoji`, which is Segoe UI Emoji on Windows, then in Twemoji again with `color: gold`. Each font draws
-its own colours, and `color` doesn't change them:
+Five emoji: crying loudly, laughing with tears, a victory hand, a broken heart and a pregnant man. First in Twemoji,
+then in `emoji`, which is Segoe UI Emoji on Windows. Each font draws its own colours. The Segoe UI Emoji on the
+computer that took this picture has no pregnant man, so the second card names Twemoji after `emoji`, and its pregnant
+man comes from Twemoji:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Three slate cards with six emoji, a grinning face, a sad but relieved face, a face laughing with tears, a face crying loudly, a broken heart and a victory hand: in Twemoji's flat colours, in Windows' Segoe UI Emoji with its black outlines, and in Twemoji again, unchanged by gold text" width="880"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/emoji.webp" alt="Two slate cards with five emoji, a face crying loudly, a face laughing with tears, a victory hand, a broken heart and a pregnant man: in Twemoji's flat colours, touching each other, and in Windows' Segoe UI Emoji with its black outlines and gaps between them, its pregnant man in Twemoji's colours" width="880"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
