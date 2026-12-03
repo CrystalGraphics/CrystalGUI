@@ -281,9 +281,10 @@ member draws the letters, like the **B** and *I* buttons: `font-weight: bold` as
 
 - **A family installed on the player's computer, or a general name** such as `monospace`, uses its real bold and italic
   members, if the computer has them.
-- **A font file** holds only one member, usually the regular one. So CrystalGUI makes bold and italic letters from it
-  itself, by thickening and slanting them. That's how the IBM Plex Sans that comes with CrystalGUI gets its bold: only
-  its regular file is included.
+- **A font file** usually holds only one member, the regular one. So CrystalGUI makes bold and italic letters from it
+  itself, by thickening and slanting them.
+- **A variable font file** holds every weight in one file. The IBM Plex Sans that comes with CrystalGUI is one: it has
+  every weight from `100` to `700`, so its bold is real. It has no italic, so CrystalGUI slants it for italic.
 
 ```css
 .title {
@@ -377,11 +378,13 @@ styles from a container to its contents](../core/05-pass-styles-down-with-inheri
 
 ### font-weight
 
-Makes the letters bold, which means thicker.
+Sets how thick the letters are, which is called their **weight**: from very thin, through their usual thickness, to
+bold.
 
-*Wolves* at its usual thickness, then bold:
+*Wolves* at `96px` with the weights `100`, `300`, `400`, `550` and `700`. `400` is the usual thickness, and `700` is
+bold:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-weight.webp" alt="Two slate cards with the word Wolves. In the second, the letters are thicker" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-weight.webp" alt="Five slate cards with a big word Wolves, from hairline-thin at 100, through 300 and the usual 400, to thicker at 550 and heavy at 700" width="880"></p>
 
 ```css
 .title {
@@ -393,18 +396,26 @@ Makes the letters bold, which means thicker.
 
 | Value | What it does | Try |
 |---|---|---|
-| `normal` | the letters' usual thickness | `font-weight: normal` |
-| `bold` | thicker letters | `font-weight: bold` |
-| A number from `100` to `900` | `600` and up are bold. Anything lower is normal | `font-weight: 700` |
+| `normal` | the letters' usual thickness. It's the same as `400` | `font-weight: normal` |
+| `bold` | thicker letters. It's the same as `700` | `font-weight: bold` |
+| A number from `1` to `1000` | the weight: a smaller number is thinner, and a bigger one is thicker. It can have a decimal point, such as `550.5` | `font-weight: 300` |
 
-**How it combines:** **a font file usually holds only one thickness, so CrystalGUI makes its letters thicker itself.**
-That's how IBM Plex Sans and the other font files that come with CrystalGUI get bold. A variable font file, which holds
-every thickness, uses its own bold letters. So does an installed font that has them.
+**How it combines:** how a weight looks depends on the font.
 
+- **IBM Plex Sans, the font every element starts with, holds every weight from `100` to `700`** in one file, called a
+  *variable* font. So every number in that range draws its own weight. `800` and `900` draw as `700`, its thickest.
+- **A font with only one weight, or only a regular and a bold one, draws `600` and up bold**, and anything lower at its
+  usual thickness. If it has no bold letters, CrystalGUI makes them thicker itself. JetBrains Mono and Minecraft's font
+  have one weight each.
 - **At the moment, text boxes and the code editor don't use `font-weight`.**
-- **`bolder` and `lighter` don't work.** Write `bold` or `normal`.
+- **`bolder` and `lighter` don't work.** Write a number, `normal` or `bold`.
 
-**Default:** `normal` · **Inherited:** yes · **Animates:** no
+**A weight changes smoothly, through every weight in between.** When the pointer reaches this card, the word goes
+from `100` to `700` over `1s`, because it has `transition: font-weight 1s`, and back when the pointer leaves:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-weight-change.webp" alt="A clip of a slate card. The pointer reaches it, and the big word Wolves thickens smoothly from hairline-thin to bold, then thins again when the pointer leaves" width="440"></p>
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
 **Used in:** [Choose colours and sizes](../introduction/04-choose-colours-and-sizes.md)
 
@@ -412,11 +423,12 @@ every thickness, uses its own bold letters. So does an installed font that has t
 
 ### font-style
 
-Makes the letters lean to the right, which is called *italic*.
+Makes the letters lean. Letters drawn to lean, with their own shapes, are called *italic*. Upright letters slanted to
+lean are called *oblique*.
 
-*Wolves* upright, then leaning:
+*Wolves* upright, `italic`, `oblique`, `oblique 30deg` and `oblique -10deg`:
 
-<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Two slate cards with the word Wolves. In the second, the letters lean to the right" width="608"></p>
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style.webp" alt="Five slate cards with a big word Wolves: upright; italic and oblique, which both lean a little to the right; oblique 30deg, which leans much further; and oblique -10deg, which leans a little to the left" width="880"></p>
 
 ```css
 .title {
@@ -429,15 +441,28 @@ Makes the letters lean to the right, which is called *italic*.
 | Value | What it does | Try |
 |---|---|---|
 | `normal` | upright letters | `font-style: normal` |
-| `italic` | leaning letters | `font-style: italic` |
-| `oblique` | leaning letters. At the moment, it looks the same as `italic` | `font-style: oblique` |
+| `italic` | the font's italic letters. If it has none, the upright letters lean `14deg` to the right | `font-style: italic` |
+| `oblique` | the upright letters lean `14deg` to the right | `font-style: oblique` |
+| `oblique` and an angle | the upright letters lean by that angle, from `-90deg` to `90deg`. A positive angle leans right, and a negative one leans left | `font-style: oblique -10deg` |
 
-**How it combines:** **CrystalGUI makes the letters lean itself**, by slanting the upright ones. An installed font with
-its own italic letters uses those.
+**An angle** is a number and a unit: `deg` for degrees, or `rad`, `grad` or `turn`. A whole turn is `360deg`, so
+`0.05turn` is `18deg`. `0` needs no unit.
 
+**How it combines:** IBM Plex Sans, the font every element starts with, has no italic letters, so `italic` and
+`oblique` both lean its upright letters `14deg`.
+
+- **An outline and a shadow lean with the letters.**
 - **At the moment, text boxes and the code editor don't use `font-style`.**
 
-**Default:** `normal` · **Inherited:** yes · **Animates:** no
+**An angle changes smoothly.** `normal` counts as `oblique 0deg`, so it can blend into any angle. When the pointer
+reaches this card, the word leans from upright to `oblique 20deg` over `1s`, because it has
+`transition: font-style 1s`, and back when the pointer leaves:
+
+<p><img src="../../../images/css/reference/text-fonts-and-effects/font-style-change.webp" alt="A clip of a slate card. The pointer reaches it, and the big word Wolves leans smoothly from upright to the right, then straightens again when the pointer leaves" width="440"></p>
+
+A change to or from `italic` doesn't blend: it happens halfway through.
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** yes
 
 **Used in:** [Use inheritance to pass styles from a container to its
 contents](../core/05-pass-styles-down-with-inheritance.md)

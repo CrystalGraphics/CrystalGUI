@@ -127,18 +127,46 @@ panel = [
     { css = "font-size: 96px;" },
 ]
 
+# The variable IBM Plex Sans: every weight from 100 to 700 is its own design, on the 96px word
 [[picture]]
 name = "font-weight"
+like = "font-size"
 panel = [
-    { css = "font-weight: normal;" },
-    { css = "font-weight: bold;" },
+    { css = "font-weight: 100;" },
+    { css = "font-weight: 300;" },
+    { css = "font-weight: 400;" },
+    { css = "font-weight: 550;" },
+    { css = "font-weight: 700;" },
+]
+
+# The pointer glides onto the card, and the word goes from 100 to 700, then back when it leaves
+[[picture]]
+name = "font-weight-change"
+like = "font-size"
+columns = 1
+fresh = true
+clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 24, 24, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
+panel = [
+    { look = "font-weight from 100 to 700", first = ".card:hover .title { font-weight: 700; }", css = "font-weight: 100;\ntransition: font-weight 1s;" },
 ]
 
 [[picture]]
 name = "font-style"
+like = "font-size"
 panel = [
     { css = "font-style: normal;" },
     { css = "font-style: italic;" },
+    { css = "font-style: oblique;" },
+    { css = "font-style: oblique 30deg;" },
+    { css = "font-style: oblique -10deg;" },
+]
+
+# The word leans from upright to oblique 20deg, then back
+[[picture]]
+name = "font-style-change"
+like = "font-weight-change"
+panel = [
+    { look = "font-style from normal to oblique 20deg", first = ".card:hover .title { font-style: oblique 20deg; }", css = "font-style: normal;\ntransition: font-style 1s;" },
 ]
 
 # ── Lines and wrapping: a sentence, left-aligned, its UIText's edges dashed, with room on the right ──────────────────
