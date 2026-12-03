@@ -122,11 +122,11 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
 .corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
 .detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
-.scene .card { transition: backdrop-filter 0.6s; }
+.scene .card { transition: backdrop-filter 1s; }
 """
 fresh = true
 lossy = 85
-clip = { seconds = 2.6, fps = 15, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 120, 70, 0.3]], [1.4, ["glide", ".stage", 4, 4, 0.3]]] }
+clip = { seconds = 3.0, fps = 15, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 120, 70, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { label = "Default", on = ".card:hover", quoted = "*Default* has" },
     { label = "Clear", on = ".card:hover", quoted = "*Clear* has" },

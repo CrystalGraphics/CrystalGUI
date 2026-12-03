@@ -428,7 +428,7 @@ Here's the same card with each preset:
 
 **Each preset can change in and out smoothly.** Here, each card starts with no backdrop filter. When the pointer
 reaches it, it changes into its preset, then changes back when the pointer leaves, because the card has
-`transition: backdrop-filter 0.6s` and the preset on `.card:hover`:
+`transition: backdrop-filter 1s` and the preset on `.card:hover`:
 
 <img src="../../../images/css/reference/filters-and-effects/backdrop-filter-presets-change.webp" alt="A clip of the same seven cards. The pointer moves onto each card, and its clear glass changes into its preset: Default slightly blurred and dark, Clear still sharp, Frosted blurred and lighter, Liquid with strong colours and bright edges, Acrylic blurred and darker, Mica so dark you can barely see the rotunda, and Prism bending the trees and dome. When the pointer leaves, each card changes back" width="744">
 
