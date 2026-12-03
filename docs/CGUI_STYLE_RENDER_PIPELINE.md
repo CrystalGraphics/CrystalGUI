@@ -613,6 +613,8 @@ stroke-align: outset | center | inset;   /* initial: outset */
 paint-order: normal | stroke;  /* initial: normal -- the fill paints over the stroke; outset goes under an opaque fill */
 ```
 
+- `text-raster: auto | bitmap | msdf` (inherited, `auto`: by size) picks what glyphs are drawn from. `bitmap` suits many
+  glyphs at one size, as the emoji picker's; a stroke, a skew or a rotation still takes the distance field.
 - `text-stroke` is `-webkit-text-stroke` without the prefix; `stroke-align` and `paint-order` are separate.
 - **`px` is absolute; `em` and `%` are font-relative and equal** (`FontRelativeLengthValue`). The shared
   `LengthPercent.parse` must never learn `em`: its percentages are of the box.
