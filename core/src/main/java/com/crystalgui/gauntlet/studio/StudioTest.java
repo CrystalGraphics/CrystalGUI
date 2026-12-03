@@ -939,6 +939,10 @@ public final class StudioTest extends CgGauntletController {
     }
 
     private void settle(JsonObject next) {
+        then("hold the carets still", () -> {
+            elements.steadyCarets();
+            return true;
+        });
         then("move time on", () -> {
             clock.forward(number(next, "settle", SETTLE));
             return true;

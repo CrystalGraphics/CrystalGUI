@@ -13,6 +13,7 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
+import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.text.UIText;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -122,6 +123,17 @@ final class StudioElements {
             found.setTheme(id);
             return true;
         });
+    }
+
+    /** Stops every text box in the application's window blinking its caret, so a shot shows it and can hold still. */
+    void steadyCarets() {
+        ApplicationDocument document = document(kind);
+        if (document != null) document.run(() -> steady(document.document()));
+    }
+
+    private static void steady(UIElement in) {
+        if (in instanceof TextField field) field.setCaretBlinkSeconds(0f);
+        for (UIElement child : in.composedChildren()) steady(child);
     }
 
     /** Whether the pointer is over anything inside the application's window. */
