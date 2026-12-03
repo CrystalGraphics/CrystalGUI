@@ -119,8 +119,9 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `theme = "crystalgui:crystal-light"` | the theme the shot's app is in, or a stage's. Without it, the app is in its kind's theme, so a shot never keeps the last one's. It can be a panel's, to show the same thing in two themes |
 | `expects = "uses '--quest-done', which nothing sets"` | a warning the page quotes, which the game's log has to have while the shot is taken. Any other warning still fails it |
 | `also = { "wolfquest:tip" = { file = "examples/…/tip.css", change = [["a", "b"]] } }` | another stylesheet for the shot, from a `file` or its own `css`, such as one a class brings with it. A panel can have its own |
+| `also = { "theme/wolfquest:wolf-den" = { … } }` | a theme file instead of a stylesheet, such as a step's version of it. The id after `theme/` is the theme's. Put the finished themes in `[defaults]`, so every shot puts them back |
 | `class = "studio-scoped"`, on a stage element | gives that element's shadow root the sheet `studio:scoped`, as Java gives a widget a scoped stylesheet. Fill it with `also = { "studio:scoped" = { css = "…" } }` |
-| `do = [["point", "#accept"]]` | what happens before the picture is taken |
+| `do = [["point", "#accept"]]` | what happens before the picture is taken. `["theme", ".panel", "mymod:winter-den"]` gives an element a theme, as `setTheme(...)` does in Java |
 | `settle = 5` | how many seconds of animation to skip to the end of. It's 3 unless the shot needs longer. |
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |

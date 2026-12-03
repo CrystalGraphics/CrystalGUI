@@ -36,6 +36,7 @@ import com.crystalgui.gauntlet.studio.StudioElements.Place;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.screen.UiScale;
 import com.crystalgui.style.sheet.StyleSheetRegistry;
+import com.crystalgui.style.theme.ThemeRegistry;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
@@ -103,6 +104,8 @@ public final class StudioTest extends CgGauntletController {
 
     /** Seconds moved on before a picture: longer than any transition in the docs. A shot's {@code settle} replaces it. */
     private static final double SETTLE = 3;
+    /** Before a sheet's id in a shot, a theme file's instead: {@code theme/mymod:midnight}. */
+    private static final String THEME = "theme/";
     /** Seconds moved on between the two pictures that have to match. */
     private static final double SOAK = 0.5;
     /** Frames after a change before anything reads it: the commit, its present, then one more. */
@@ -603,6 +606,10 @@ public final class StudioTest extends CgGauntletController {
 
     /** {@code css} as {@code id}'s sheet: written to the override folder, then changed as a watched save changes it. */
     private void load(String id, String css) {
+        if (id.startsWith(THEME)) {
+            themeFile(id.substring(THEME.length()), css);
+            return;
+        }
         int colon = id.indexOf(':');
         String path = "assets/" + id.substring(0, colon) + "/ui/styles/" + id.substring(colon + 1) + ".css";
         then("save " + id, () -> {
@@ -612,6 +619,19 @@ public final class StudioTest extends CgGauntletController {
             return true;
         });
         then("reload " + id, () -> css.equals(StyleSheetRegistry.of(id).source()));
+    }
+
+    /** {@code css} as the theme file {@code id} names, such as a step's version of it, changed as a watched save does. */
+    private void themeFile(String id, String css) {
+        int colon = id.indexOf(':');
+        String path = "assets/" + id.substring(0, colon) + "/ui/themes/" + id.substring(colon + 1) + ".css";
+        then("save the theme " + id, () -> {
+            write(folder.resolve(path), css);
+            CgAssetReloader.changed(path);
+            return true;
+        });
+        // The file's own @id, which is the id the page gives it too
+        then("reload the theme " + id, () -> ThemeRegistry.get(id) != null && css.equals(ThemeRegistry.get(id).source()));
     }
 
     /** The window exactly at a place and size, given in the desktop's own units. */
@@ -713,6 +733,8 @@ public final class StudioTest extends CgGauntletController {
                 return true;
             });
             case "until" -> then("until " + on, () -> elements.look(on) != null);
+            // As the page's Java does, such as feedPanel.setTheme(...): ["theme", ".panel", "mymod:winter-den"]
+            case "theme" -> then("put " + on + " in a theme", () -> elements.setTheme(on, action.get(2).getAsString()));
             default -> throw new StudioFault("no action is called " + verb);
         }
     }

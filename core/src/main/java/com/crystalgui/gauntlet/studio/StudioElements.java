@@ -113,6 +113,17 @@ final class StudioElements {
         return found[0];
     }
 
+    /** Gives the first element {@code name} matches the theme {@code id}, on its document's thread; false until it's there. */
+    boolean setTheme(String name, String id) {
+        ApplicationDocument document = document(kind);
+        return document != null && document.ask(() -> {
+            UIElement found = select(document.document(), name);
+            if (found == null) return false;
+            found.setTheme(id);
+            return true;
+        });
+    }
+
     /** Whether the pointer is over anything inside the application's window. */
     boolean anythingHovered() {
         ApplicationDocument document = document(kind);
