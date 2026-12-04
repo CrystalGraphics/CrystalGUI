@@ -15,10 +15,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.crystalgraphics.serialization.CgCodecException;
+import com.crystalgraphics.storage.web.CgWeb;
+import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.util.io.CgIO;
 
 import com.crystalgui.core.async.Broadcast;
+import com.crystalgui.style.sheet.SheetUrls;
 
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.UIDocument;
@@ -37,6 +40,9 @@ import com.crystalgui.ui.dom.UIElementRegistry;
  * {@code /assets/<namespace>/<path>.cgui} — so an override directory, a resource pack and the classpath
  * are all tried, in that order. Parsed once and cached; {@link #reloadAll} drops the cache, which is
  * what a resource reload and F3+T call.</p>
+ *
+ * <p>A server's document (a mounted namespace's) has the web addresses in its inline styles marked as the server's,
+ * as its sheets do, and its relative {@code url()}s resolved against it.</p>
  *
  * <p><b>{@link #parse} is the headless half</b> and does no I/O: a dedicated server inflating a template
  * into a panel, and the workbench editing a workspace file, both already have the bytes.</p>
@@ -133,7 +139,12 @@ public final class UiTemplates {
             }
         }
 
-        UiTemplate template = new UiTemplate(origin, UiTemplate.FORMAT, strings(document, "stylesheets"),
+        if (SheetUrls.isServers(origin)) asServers(root, origin);
+
+        List<String> sheets = strings(document, "stylesheets");
+        if (SheetUrls.isServers(origin)) sheets = sheets.stream().map(CgWeb::ofServer).toList();
+
+        UiTemplate template = new UiTemplate(origin, UiTemplate.FORMAT, sheets,
                 stringOr(document, "model"), stringOr(document, "package"), kindName,
                 TemplateParams.declare(document, origin), objectOr(document, "preview"),
                 root.getAsJsonObject());
@@ -191,6 +202,37 @@ public final class UiTemplates {
     public static void installSheets(UIDocument window, List<String> sheets) {
         if (window == null) return;
         for (String id : sheets) TemplateSheets.install(window, id, null);
+    }
+
+    // Every string of every inline style, so a server's address is fetched through it and never names a file here
+    private static void asServers(JsonElement node, String origin) {
+        if (node.isJsonArray()) {
+            for (JsonElement each : node.getAsJsonArray()) asServers(each, origin);
+        } else if (node.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
+                JsonElement value = entry.getValue();
+                if (entry.getKey().equals("style") && value.isJsonObject()) servers(value, origin);
+                else asServers(value, origin);
+            }
+        }
+    }
+
+    private static void servers(JsonElement style, String origin) {
+        for (Map.Entry<String, JsonElement> entry : style.getAsJsonObject().entrySet()) {
+            entry.setValue(server(entry.getValue(), origin));
+        }
+    }
+
+    private static JsonElement server(JsonElement value, String origin) {
+        if (value.isJsonObject()) servers(value, origin);
+        if (value.isJsonArray()) {
+            JsonArray marked = new JsonArray();
+            for (JsonElement each : value.getAsJsonArray()) marked.add(server(each, origin));
+            return marked;
+        }
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) return value;
+        String text = value.getAsString();
+        return new JsonPrimitive(CgWebUrl.is(text) ? CgWeb.ofServer(text) : SheetUrls.resolve(text, origin));
     }
 
     // ── Reading ─────────────────────────────────────────────────────────────

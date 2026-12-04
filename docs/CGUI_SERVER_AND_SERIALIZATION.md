@@ -136,6 +136,10 @@ What lets a client without a mod run its application ([`CGUI_BUILDING_UIS.md` §
   `net_type` file and the process's own type is used.
 - **The language a page reads**: the host's translation first, then the namespace's own mounted table
   (`LangTables`), the player's language over `en_us`.
+- **A server's pictures, fonts and imports from the web** arrive through the server (CrystalGraphics' `CgWebRoute`),
+  so a player contacts only the server they joined. The addresses its sheets, documents and application files name are
+  allowed for each player as they take them (`ApplicationFiles.allowKinds`); a server's code naming one at runtime
+  calls `CgWebRoute.allow` first and marks it with `CgWeb.ofServer`.
 - **What a document cannot do**: name a class, reach the shell's chrome (the host's mark lives in the caption, outside
   its document), run anything but the listed actions, or exceed the expression caps (`Expr.MAX_*`).
 

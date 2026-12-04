@@ -16,6 +16,7 @@ import com.crystalgui.fs.server.ServerWorkspaceHost;
 import com.crystalgui.fs.server.WorkspaceHost;
 import com.crystalgui.example.container.ContainerExamples;
 import com.crystalgui.gauntlet.AuthorContainersMpTest;
+import com.crystalgui.gauntlet.WebWindowTest;
 import com.crystalgui.gauntlet.AuthorContainersTest;
 import com.crystalgui.gauntlet.ContainerWindowTest;
 import com.crystalgui.gauntlet.ConnectionTest;
@@ -61,6 +62,9 @@ public final class CgUiCommonLifecycle implements CgLifecycleListener {
         // The worked containers, both sides, only for the runs that open them: a shipped jar adds no menu type
         if (CgGauntlet.plays(AuthorContainersTest.ID) || CgGauntlet.plays(ContainerWindowTest.ID) || CgGauntlet.plays(AuthorContainersMpTest.ID) || CgGauntlet.plays(RecipeViewersTest.ID)
                 || Boolean.getBoolean(ContainerExamples.PROPERTY)) ContainerExamples.register();
+        CgGauntlet.register(WebWindowTest.ID, WebWindowTest::new);
+        // A window only the server has, showing a web picture: for the run that names one
+        WebWindowTest.serve();
         // A bank only the server has, served to clients without it: for the runs that open it
         if (CgGauntlet.plays(BankTest.ID) || Boolean.getBoolean(BankExample.PROPERTY)) BankExample.register();
         OpenCommand.register();
