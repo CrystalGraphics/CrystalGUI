@@ -34,7 +34,7 @@ import static org.junit.Assert.assertTrue;
 /** A pack emoji's token is one character in a text field, and what the shortcode list and the picker write. */
 public class PackEmojiTest extends UiDocumentTestBase {
 
-    private static final String KEK = "<:kek:alpha>", POG = "<:pog:alpha>";
+    private static final String KEK = "<alpha:kek>", POG = "<alpha:pog>";
 
     @Rule
     public final TemporaryFolder folder = new TemporaryFolder();
@@ -119,7 +119,7 @@ public class PackEmojiTest extends UiDocumentTestBase {
         assertEquals(POG, field.getText());
         field.setText("");
         type(":kek~1:");
-        assertEquals("the second pack's kek", "<:kek:beta>", field.getText());
+        assertEquals("the second pack's kek", "<beta:kek>", field.getText());
         field.setText("");
         type(":sob:");
         assertEquals("Discord's still convert", new String(Character.toChars(0x1F62D)), field.getText());
@@ -144,7 +144,7 @@ public class PackEmojiTest extends UiDocumentTestBase {
         picker.openPicker();
         frame();
         assertEquals("alpha's first", KEK, picker.listed().get(0).emoji());
-        assertEquals("then beta's", "<:kek:beta>", picker.listed().get(2).emoji());
+        assertEquals("then beta's", "<beta:kek>", picker.listed().get(2).emoji());
         assertEquals("then Discord's", "grinning", picker.listed().get(3).name());
         assertEquals(1943, picker.listed().size());
 

@@ -15,11 +15,11 @@ import java.util.Map;
 
 /**
  * The pack emoji by what a player types: each a {@link CgEmojiShortcodes.Match} whose name is its shortcode and whose
- * emoji is its {@code <:name:namespace>} token, in the picker's order. A name two packs share is the first's; each later
+ * emoji is its {@code <namespace:name>} token, in the picker's order. A name two packs share is the first's; each later
  * one is {@code name~1}, {@code name~2}, as Discord's.
  *
  * <pre>{@code
- * PackShortcodes.find("kek");        // the token "<:kek:pakacord>", or null
+ * PackShortcodes.find("kek");        // the token "<pakacord:kek>", or null
  * PackShortcodes.matching("ke");     // those starting with it, then those containing it
  * }</pre>
  */
