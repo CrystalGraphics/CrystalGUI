@@ -477,7 +477,7 @@ It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's c
 `EmojiPicker`): a search box and skin tone button, a category rail whose mark follows the category in view, a grid whose
 headings fold their category and stick to the top, and a footer naming the emoji under the pointer. The rail's marks are
 `ui/icons/emoji/`, chosen by `__category-<id>__`. The skin tone chosen is every picker's until the application closes.
-There are no server or recently used categories.
+There are no server or recently used categories. On the rail, a line sets the packs' buttons off from Discord's.
 
 **Pack emoji** (CrystalGraphics' `CgEmojiPacks`: a mod's `assets/<namespace>/ui/emoji/`, or a zip or folder the player
 drops in `<game>/crystalgraphics/emoji/`) are written `<:name:namespace>` in a string, draw as their picture in any
@@ -728,8 +728,18 @@ tip.detach();                                            // remove it again
 - **Placement** is recomputed each frame from the anchor's `localToWorld`: below by default, flipping above when there
   is no room, clamped horizontally.
 - The gap is the tooltip's `margin-top` and the wrap width is `max-width` on its label part, both in the sheet.
+- **An arrow** (`setArrow(true)`, off by default) points at the anchor from whichever side the tooltip lands on, in the
+  tooltip's flat background and border; `tooltip::part(arrow)` sizes it and rounds it:
 
-- Tag `tooltip` · part `label` · Scene: `cgui-gallery` (Tooltip page)
+```java
+Tooltip.attach(tab, "Pakacord!").setSide(AnchoredPlacement.Side.RIGHT).setArrow(true).setGap(6f);
+```
+
+```css
+tooltip::part(arrow) { width: 24px; height: 12px; border-radius: 4px; }   /* base, length, tip and joins */
+```
+
+- Tag `tooltip` · parts `label`, `arrow` · Scene: `cgui-gallery` (Tooltip page)
 
 ## 11. `Dialog`
 

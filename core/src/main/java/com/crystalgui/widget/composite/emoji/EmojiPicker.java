@@ -11,10 +11,12 @@ import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
+import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.widget.collection.list.ListRenderer;
 import com.crystalgui.widget.collection.list.ListView;
 import com.crystalgui.widget.composite.SearchField;
 import com.crystalgui.widget.overlay.Popover;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
@@ -104,6 +106,10 @@ public final class EmojiPicker extends Popover {
     /** On a heading whose category is folded. */
     public static final String FOLDED_CLASS = "__folded__";
     public static final String CELL_CLASS = "__emoji-picker-cell__";
+    /** On the rail's line between the packs' buttons and Discord's categories'. */
+    public static final String SEPARATOR_CLASS = "__emoji-picker-separator__";
+    /** On a rail button's tooltip, which is the document's child rather than the picker's. */
+    public static final String TIP_CLASS = "__emoji-picker-tip__";
     /** On a pack's icon, in its rail button and heading. */
     public static final String PACK_ICON_CLASS = "__emoji-picker-pack-icon__";
     /** On the footer, the emoji under the pointer and its {@code :name:}. */
@@ -144,10 +150,12 @@ public final class EmojiPicker extends Popover {
     /** The packs the sections were made from. */
     private int packs = -1;
     private final UIElement rail = part(RAIL_CLASS);
+    private final UIElement separator = part(SEPARATOR_CLASS);
     private final SearchField search = new SearchField();
     private final ObservableList<Row> rows = new ObservableList<>();
     private final ListView<Row> grid = new ListView<>(rows);
     private final UIText toneButton = new UIText("");
+    private final List<Tooltip> tips = new ArrayList<>();
     private final List<UIElement> tabs = new ArrayList<>();
     private final HeadingBar pinned = new HeadingBar();
     private final UIElement footer = new UIElement();
@@ -300,8 +308,11 @@ public final class EmojiPicker extends Popover {
             sections.add(new Section(id, LABELS.getOrDefault(id, id), null, category.emoji()));
         }
         headingRows = new int[sections.size()];
+        for (Tooltip tip : tips) tip.detach();
+        tips.clear();
         for (UIElement tab : tabs) rail.remove(tab);
         tabs.clear();
+        if (separator.parentElement() == rail) rail.remove(separator);
         for (int i = 0; i < sections.size(); i++) {
             int index = i;
             UIElement tab = part(TAB_CLASS);
@@ -320,7 +331,13 @@ public final class EmojiPicker extends Popover {
             tab.append(icon);
             press(tab, () -> showCategory(index));
             tabs.add(tab);
+            // Before the first of Discord's categories, where packs come before it
+            if (i > 0 && sections.get(i).icon() == null && sections.get(i - 1).icon() != null) rail.append(separator);
             rail.append(tab);
+            Tooltip tip = Tooltip.attach(tab, sections.get(i).label())
+                    .setSide(AnchoredPlacement.Side.RIGHT).setArrow(true).setGap(6f).ignoresPageZoom(true);
+            tip.addClass(TIP_CLASS);
+            tips.add(tip);
         }
     }
 
