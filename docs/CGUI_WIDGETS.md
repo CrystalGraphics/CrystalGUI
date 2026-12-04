@@ -490,6 +490,9 @@ wins over a pack's; a name two packs share is `name~1` for the second). `TextEdi
 every language and are one character to the caret, its picker lists the packs anywhere, and `:name:` works where its
 shortcodes do (plain text, a comment).
 
+A pack's picture is PNG, APNG, JPEG, GIF or WebP within Discord's limits, 128x128 and 256 KiB, and an animated
+one plays wherever text draws it (`CgGraphicsSettings.ANIMATE_PICTURES` stills it).
+
 ```java
 field.setText("gg <pakacord:kek>");            // shows the picture
 new UIText(line).setEmojiPictures(false);       // shows it as written
