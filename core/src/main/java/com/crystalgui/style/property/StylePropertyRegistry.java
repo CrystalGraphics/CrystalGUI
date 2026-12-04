@@ -60,6 +60,7 @@ import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgui.style.property.visual.text.LineHeightProperty;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.property.visual.image.ImageProperty;
+import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.style.property.visual.transform.TransformOriginShorthand;
 import com.crystalgui.style.property.visual.transform.TransformProperty;
@@ -139,6 +140,9 @@ public class StylePropertyRegistry {
                     .setWriter(DrawableAlign::write);
     // Multiplies an overlay picture's own colours; white leaves it as authored. Transitions as a colour.
     public static final StyleProperty<Integer> OVERLAY_TINT = create(new ColorProperty("overlay-tint", 0xFFFFFFFF));
+    /** CSS {@code image-rendering}: how an {@code image()} picture is scaled. Inherited. @see ImageRendering */
+    public static final StyleProperty<ImageRendering> IMAGE_RENDERING =
+            create("image-rendering", ImageRendering.class, ImageRendering.AUTO).setInheritable(true);
     /** CSS {@code background-color}: a fill under the background image, initially transparent. */
     public static final StyleProperty<Integer> BACKGROUND_COLOR = create(new ColorProperty("background-color", 0));
     /**

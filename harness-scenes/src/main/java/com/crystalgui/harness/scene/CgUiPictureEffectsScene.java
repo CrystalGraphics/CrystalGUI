@@ -155,7 +155,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
 
     /** The star with {@code look}'s steps around it: those under, the picture, those over. */
     private static void star(CgCanvas canvas, float w, float h, CgEffect look) {
-        CgPictureField field = CgPictureFields.of(STAR);
+        CgPictureField field = CgPictureFields.of(STAR, canvas.deviceSize(w, h), canvas.deviceLength(look.reach()));
         if (field == null) canvas.loading();
         else canvas.pictureEffects(field, 0f, 0f, w, h, look, 0xFFFFFFFF, false);
         CgTexture2D texture = CgTextureManager.get().getOrCreate(STAR, CgTextureSettings.PLAIN);

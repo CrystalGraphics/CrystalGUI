@@ -869,6 +869,11 @@ public final class BoxPainter {
      * A {@code material()} draws nothing until it has loaded, and counts as incomplete on the canvas: the element paints
      * again, as a label with a glyph still generating does.
      */
+    /** Whether {@code image()} pictures draw filtered and mipmapped: {@code image-rendering: smooth}. */
+    private static boolean smooth(ComputedStyle style) {
+        return style.get(StylePropertyRegistry.IMAGE_RENDERING).smooth();
+    }
+
     private static void paintAgainIfLoading(Box box, CgUiPaintContext ctx, long incompleteBefore) {
         if (ctx.canvas().incompleteDraws() != incompleteBefore) box.node().repaint();
     }
@@ -893,7 +898,8 @@ public final class BoxPainter {
         }
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
         border(images.image(ctx, background, 0f, 0f, width, height)
-                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners), box, style).draw();
+                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).smooth(smooth(style)), box, style)
+                .draw();
     }
 
     /** The filter {@code node} draws over what is behind it: none where its window does. @see UIElement#isBackdropBehind */
@@ -960,11 +966,14 @@ public final class BoxPainter {
         long loading = ctx.canvas().incompleteDraws();
         // A picture's strokes and picture-shadow, from its silhouette: those under it, the picture, those over it
         CgEffect effect = pictureEffect(box, style, color);
-        CgPictureField field = effect == null ? null : images.pictureField(overlay);
-        if (effect != null && field == null && images.pictureFieldBuilding(overlay)) ctx.canvas().loading();
+        boolean smooth = smooth(style);
+        CgPictureField field = effect == null ? null
+                : images.pictureField(overlay, ctx.canvas().deviceSize(laid[2], laid[3]),
+                        ctx.canvas().deviceLength(effect.reach()), smooth);
+        if (effect != null && field == null && images.pictureFieldBuilding(overlay, smooth)) ctx.canvas().loading();
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, false);
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
-                .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).draw();
+                .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).smooth(smooth).draw();
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
         paintAgainIfLoading(box, ctx, loading);
     }
@@ -983,7 +992,7 @@ public final class BoxPainter {
             images.in(box.node().getStyle().environment().theme());
             long loading = ctx.canvas().incompleteDraws();
             images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
-                    Math.max(0f, height + top + bottom)).draw();
+                    Math.max(0f, height + top + bottom)).smooth(smooth(style)).draw();
             paintAgainIfLoading(box, ctx, loading);
             return;
         }
