@@ -12,6 +12,7 @@ import com.crystalgui.app.frameprofiler.FrameProfiler;
 import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.app.vfxlab.VfxLab;
 import com.crystalgui.app.gamegallery.GameGallery;
+import com.crystalgui.app.gallery.GalleryRoute;
 import com.crystalgui.app.gamegallery.GalleryPage;
 import com.crystalgui.app.frameprofiler.FrameProfilerPanel;
 import com.crystalgui.application.Application;
@@ -344,7 +345,7 @@ public final class AppScreenTest extends CgGauntletController {
     /** {@code KIND.open().at(route)}: the Gallery on a named page, the profiler on a frame. */
     private void openAtRoutes() {
         GameGallery.KIND.open().as(Presentation.WINDOW).at(GalleryPage.CHECKS).show().then(view -> {
-            GalleryPage shown = GameGallery.panel(view).shown();
+            GalleryRoute shown = GameGallery.panel(view).shown();
             check("app-screen.open-at-page", view.nav().current() == GalleryPage.CHECKS && shown == GalleryPage.CHECKS,
                     "the Gallery opened on its Checks page: " + shown);
             CgUiScreen.execute(() -> close(GameGallery.KIND));

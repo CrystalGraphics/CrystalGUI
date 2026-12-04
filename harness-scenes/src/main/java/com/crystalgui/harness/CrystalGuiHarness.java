@@ -7,7 +7,9 @@ import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
-import com.crystalgui.harness.scene.GameGalleryScene;
+import com.crystalgui.app.effectgallery.EffectGallery;
+import com.crystalgui.app.gamegallery.GameGallery;
+import com.crystalgui.harness.scene.GalleryScene;
 import com.crystalgui.harness.scene.CgUiDesktopScene;
 import com.crystalgui.harness.scene.CgUiGalleryScene;
 import com.crystalgui.harness.scene.CgUiNewEngineGalleryScene;
@@ -93,7 +95,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsFbo(false)
                 .needsDepthBuffer(true)
                 .build(),
-            () -> new GameGalleryScene()
+            () -> new GalleryScene(GameGallery.KIND, GameGallery.GALLERY, GameGallery::panel)
+        );
+
+        reg.register(
+            SceneDescriptor.builder("effect-gallery")
+                .description("Effect Gallery over an empty world: strokes, shadows, glows, gradients and materials on text and pictures, and every check run and logged (-Dcrystalgui.gallery.page=...)")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(true)
+                .build(),
+            () -> new GalleryScene(EffectGallery.KIND, EffectGallery.GALLERY, EffectGallery::panel)
         );
 
         reg.register(

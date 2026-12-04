@@ -1,5 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.app.gallery.GalleryChecks;
+import com.crystalgui.app.gallery.GalleryKit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -11,7 +13,7 @@ import com.crystalgraphics.mc.render.CgHostPictures;
 import com.crystalgraphics.mc.render.item.CgItemIcon;
 import com.crystalgraphics.mc.render.item.CgItemIcons;
 import com.crystalgraphics.platform.CgPlatform;
-import com.crystalgui.app.gamegallery.GalleryChecks.Result;
+import com.crystalgui.app.gallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Switch;

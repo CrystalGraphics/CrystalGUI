@@ -1,25 +1,29 @@
-package com.crystalgui.app.gamegallery;
+package com.crystalgui.app.gallery;
 
 import java.util.List;
 
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 
-/** Every check, grouped by page: pass, fail with its measured value, skipped with why, or not run yet. */
-final class ChecksPage extends UIElement {
+/** A gallery's every check, grouped by page: pass, fail with its measured value, skipped with why, or not run yet. */
+public final class ChecksPage extends UIElement {
+
+    private final Gallery gallery;
 
     private final UIText passed = GalleryKit.text("0", "gg-stat-value"), failed = GalleryKit.text("0", "gg-stat-value"),
             skipped = GalleryKit.text("0", "gg-stat-value"), notRun = GalleryKit.text("0", "gg-stat-value");
     private final UIElement groups = GalleryKit.element("gg-stack");
     private int shown = -1;
 
-    ChecksPage() {
+    /** {@code gallery}'s checks, under its checks page's header. */
+    public ChecksPage(Gallery gallery) {
+        this.gallery = gallery;
         addClass("gg-page");
         passed.addClass("gg-pass");
         failed.addClass("gg-fail");
         skipped.addClass("gg-skipped");
         notRun.addClass("gg-not-run");
-        append(GalleryKit.header(GalleryPage.CHECKS),
+        append(GalleryKit.header(gallery.checks()),
                 GalleryKit.row("gg-stats", stat(passed, "Passed"), stat(failed, "Failed"), stat(skipped, "Skipped"),
                         stat(notRun, "Not run")),
                 groups);
@@ -39,7 +43,7 @@ final class ChecksPage extends UIElement {
         shown = GalleryChecks.revision();
         groups.removeAll();
         int pass = 0, fail = 0, skip = 0, none = 0;
-        for (GalleryPage page : GalleryPage.values()) {
+        for (GalleryRoute page : gallery.pages()) {
             List<GalleryChecks.Check> checks = page.built() ? GalleryChecks.of(page.id()) : List.of();
             if (checks.isEmpty()) continue;
             UIElement card = GalleryKit.card(page.title(), checks.size() + (checks.size() == 1 ? " check" : " checks"));

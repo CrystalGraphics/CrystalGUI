@@ -1,5 +1,6 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.app.gallery.GalleryChecks;
 import com.crystalgui.desktop.app.AppDocument;
 
 import com.crystalgui.application.Presentation;

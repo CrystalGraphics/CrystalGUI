@@ -57,7 +57,7 @@ theme {
     --radius-control: 8px;
     --panel-gap: 6px;
 
-    /* The Game Gallery: its washes and surfaces (ua/gamegallery.css) */
+    /* The galleries: their washes and surfaces (ua/gallery.css) */
     --gg-chip-bg: #FFFFFF14;
     --gg-chip-code-bg: #3574F02E;
     --gg-chip-soon-bg: #FFFFFF0D;

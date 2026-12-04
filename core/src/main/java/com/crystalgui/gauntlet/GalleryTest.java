@@ -10,27 +10,34 @@ import java.util.List;
 import com.crystalgraphics.gauntlet.CgGauntletCapture;
 import com.crystalgui.application.ApplicationView;
 import com.crystalgui.application.Presentation;
-import com.crystalgui.app.gamegallery.GalleryChecks;
-import com.crystalgui.app.gamegallery.GalleryPage;
-import com.crystalgui.app.gamegallery.GalleryPanel;
-import com.crystalgui.app.gamegallery.GameGallery;
+import java.util.function.Function;
+
+import com.crystalgui.app.gallery.Gallery;
+import com.crystalgui.app.gallery.GalleryChecks;
+import com.crystalgui.app.gallery.GalleryPanel;
+import com.crystalgui.app.gallery.GalleryRoute;
+import com.crystalgui.application.ApplicationKind;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.screen.CgUiScreen;
 
 /**
- * {@code crystalgui:game-gallery}: the Game Gallery opens on the desktop in a world, every check runs (each on its
- * page), and every built page is photographed as {@code crystalgui-game-gallery-<page>.png}. Each check lands in the
- * report as {@code gallery.<id>}.
+ * A gallery app's gauntlet test, one per gallery under the app's id ({@code crystalgui:game-gallery},
+ * {@code crystalgui:effect-gallery}): the app opens on the desktop in a world, its every check runs (each on its page),
+ * and every built page is photographed as {@code <test>-<page>.png}. Each check lands in the report as
+ * {@code gallery.<id>}.
  *
  * <pre>{@code
- * -Dcrystalgraphics.gauntlet=crystalgui:game-gallery
- * prism.py smoke <labels> --no-desktop --tests crystalgui:game-gallery
+ * CgGauntlet.register(GameGallery.ID, () -> new GalleryTest(GameGallery.KIND, GameGallery.GALLERY, GameGallery::panel));
+ * -Dcrystalgraphics.gauntlet=crystalgui:effect-gallery
+ * prism.py smoke <labels> --no-desktop --tests crystalgui:game-gallery,crystalgui:effect-gallery
  * }</pre>
  */
-public final class GameGalleryTest extends DesktopRun {
+public final class GalleryTest extends DesktopRun {
 
-    public static final String ID = GameGallery.ID;
+    private final ApplicationKind kind;
+    private final Gallery spec;
+    private final Function<ApplicationView, GalleryPanel> panelOf;
 
     /** Frames after the open before the Gallery launches, and a page shows before its photograph. */
     private static final int OPEN_AFTER = 10, PAGE_SETTLE = 40;
@@ -39,7 +46,7 @@ public final class GameGalleryTest extends DesktopRun {
     private volatile ApplicationView gallery;
     // The Gallery's document thread owns these: each frame's step runs there, one at a time
     private GalleryChecks.Runner run;
-    private final List<GalleryPage> toShoot = new ArrayList<>();
+    private final List<GalleryRoute> toShoot = new ArrayList<>();
     private int pageShownAt = -1;
 
     // Handed between the threads
@@ -52,8 +59,12 @@ public final class GameGalleryTest extends DesktopRun {
     private final List<CgGauntletCapture.Shot> shots = new ArrayList<>();
     private final List<String> shotPages = new ArrayList<>();
 
-    public GameGalleryTest() {
+    /** {@code kind}'s test: its app, its gallery, and the panel of an opened view of it. */
+    public GalleryTest(ApplicationKind kind, Gallery spec, Function<ApplicationView, GalleryPanel> panelOf) {
         super(true);
+        this.kind = kind;
+        this.spec = spec;
+        this.panelOf = panelOf;
     }
 
     @Override
@@ -96,7 +107,7 @@ public final class GameGalleryTest extends DesktopRun {
         }
         open.execute(() -> {
             try {
-                step(GameGallery.panel(open), frame);
+                step(panelOf.apply(open), frame);
             } finally {
                 stepping = false;
             }
@@ -105,7 +116,7 @@ public final class GameGalleryTest extends DesktopRun {
 
     // The Gallery opened as a client opens it; then, on the shell's thread, maximised and alone
     private void open() {
-        GameGallery.KIND.open().as(Presentation.WINDOW).show()
+        kind.open().as(Presentation.WINDOW).show()
                 .then(view -> CgUiScreen.execute(() -> {
                     try {
                         arrange(view);
@@ -135,8 +146,8 @@ public final class GameGalleryTest extends DesktopRun {
     // On the Gallery's document thread: run the checks a frame at a time, then show each built page for its photograph
     private void step(GalleryPanel panel, int frame) {
         if (run == null) {
-            run = new GalleryChecks.Runner(GalleryChecks.all());
-            for (GalleryPage page : GalleryPage.values()) if (page.built()) toShoot.add(page);
+            run = new GalleryChecks.Runner(spec.allChecks());
+            for (GalleryRoute page : spec.pages()) if (page.built()) toShoot.add(page);
             return;
         }
         if (!run.done()) {
@@ -147,7 +158,7 @@ public final class GameGalleryTest extends DesktopRun {
             finished = true;
             return;
         }
-        GalleryPage page = toShoot.get(0);
+        GalleryRoute page = toShoot.get(0);
         if (panel.shown() != page) {
             panel.show(page);
             pageShownAt = frame;

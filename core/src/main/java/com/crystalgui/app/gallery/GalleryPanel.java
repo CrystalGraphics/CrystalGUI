@@ -1,6 +1,6 @@
-package com.crystalgui.app.gamegallery;
+package com.crystalgui.app.gallery;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import javax.annotation.Nullable;
@@ -18,44 +18,49 @@ import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgui.widget.text.UIText;
 
 /**
- * The Gallery's window content: a {@link TabView} rail down the left, its brand above and its check runner below, the
- * pages grouped between them (greyed until their step lands, each with its checks' state), and the page shown, each in
- * a scroller of its own that keeps its place while another shows. Styled by {@code ua/gamegallery.css}.
+ * A gallery app's window content, the shell every gallery shares: a {@link TabView} rail down the left, the gallery's
+ * brand above and its check runner below, the pages grouped by section between them (greyed until built, each with its
+ * checks' state), and the page shown, each in a scroller of its own that keeps its place while another shows. Styled by
+ * {@code ua/gallery.css}.
  *
  * <pre>{@code
+ * GalleryPanel panel = new GalleryPanel(EffectGallery.GALLERY);   // an app's content, one per running app
  * GameGallery.KIND.open().at(GalleryPage.ITEMS).show().then(view ->
- *         GameGallery.panel(view).runChecks());   // every check, one after another, a frame at a time
+ *         GameGallery.panel(view).runChecks());                   // its checks, one after another, a frame at a time
  * }</pre>
  *
- * <p>The panel lives in the Gallery's own document: touch it on that document's thread, where the opened view's
- * reply and its {@code execute} run.</p>
+ * <p>The panel lives in the app's own document: touch it on that document's thread, where the opened view's reply and
+ * its {@code execute} run.</p>
  */
 public final class GalleryPanel extends UIElement {
 
-    public static final Name NAME = Name.of("gamegallery");
+    public static final Name NAME = Name.of("gallery");
+
+    private final Gallery gallery;
 
     private final TabView tabs = new TabView();
-    private final Map<GalleryPage, Tab> pages = new EnumMap<>(GalleryPage.class);
+    private final Map<GalleryRoute, Tab> pages = new LinkedHashMap<>();
     private final UIText running = GalleryKit.text("", "gg-running");
     private final Button runButton = new Button("Run all checks");
     @Nullable
     private GalleryChecks.Runner run;
 
-    public GalleryPanel() {
+    public GalleryPanel(Gallery gallery) {
         super(NAME);
-        GalleryPages.register();
+        this.gallery = gallery;
+        gallery.registerOnce();
 
         tabs.addClass("gg-tabs");
         tabs.setTabSide(TabView.TabSide.LEFT);
-        tabs.header().append(brand());
-        for (GalleryPage.Group group : GalleryPage.Group.values()) {
-            tabs.addHeading(group.title()).addClass("gg-nav-group");
-            for (GalleryPage page : GalleryPage.values()) if (page.group() == group) navItem(page);
+        tabs.header().append(brand(gallery));
+        for (String section : gallery.sections()) {
+            tabs.addHeading(section).addClass("gg-nav-group");
+            for (GalleryRoute page : gallery.pages()) if (page.section().equals(section)) navItem(page);
         }
         tabs.footer().append(foot());
         // Each page is built on its first showing, into a scroller of its own
         tabs.onTabSelected.connect(tab -> {
-            for (Map.Entry<GalleryPage, Tab> e : pages.entrySet()) {
+            for (Map.Entry<GalleryRoute, Tab> e : pages.entrySet()) {
                 if (e.getValue() != tab) continue;
                 build(e.getKey(), tab);
                 // A PAGE PICKED IN THE RAIL IS A STEP IN THE HISTORY; one shown by the navigator is the current already
@@ -64,26 +69,26 @@ public final class GalleryPanel extends UIElement {
             }
         });
         append(tabs);
-        show(GalleryPage.ITEMS);
+        show(gallery.first());
 
         onConnected(() -> {
             if (document() != null) document().animation().every(this, this::step);
         });
     }
 
-    // A tile drawn by Minecraft, and the Gallery's name
-    private static UIElement brand() {
-        PictureView mark = new PictureView(CgItemIcons.of(CgItemStack.of("minecraft:emerald", 1)));
+    // A tile drawn by Minecraft, and the gallery's name
+    private static UIElement brand(Gallery gallery) {
+        PictureView mark = new PictureView(CgItemIcons.of(CgItemStack.of(gallery.icon(), 1)));
         mark.addClass("gg-brand-icon");
         UIElement logo = GalleryKit.element("gg-brand-logo");
         logo.append(mark);
         UIElement words = GalleryKit.element("gg-brand-words");
-        words.append(GalleryKit.text("Game Gallery", "gg-brand-title"), GalleryKit.text("Minecraft, drawn in CrystalGUI", "gg-brand-sub"));
+        words.append(GalleryKit.text(gallery.title(), "gg-brand-title"), GalleryKit.text(gallery.subtitle(), "gg-brand-sub"));
         return GalleryKit.row("gg-brand", logo, words);
     }
 
     // A built page is a tab: its icon drawn by Minecraft, its title, its checks' dot. One not built is a row saying "Soon"
-    private void navItem(GalleryPage page) {
+    private void navItem(GalleryRoute page) {
         PictureView icon = new PictureView(CgItemIcons.of(CgItemStack.of(page.icon(), 1)));
         icon.addClass("gg-nav-icon");
         if (page.built()) {
@@ -110,9 +115,9 @@ public final class GalleryPanel extends UIElement {
     }
 
     // A page in its own scroller, the first time it shows: hidden with its pane, it keeps its offset
-    private static void build(GalleryPage page, Tab tab) {
+    private void build(GalleryRoute page, Tab tab) {
         if (!tab.content().children().isEmpty()) return;
-        UIElement built = GalleryPages.build(page);
+        UIElement built = page == gallery.checks() ? new ChecksPage(gallery) : gallery.build().apply(page);
         if (built == null) return;
         ScrollerView scroll = new ScrollerView();
         scroll.addClass("gg-scroll");
@@ -121,13 +126,13 @@ public final class GalleryPanel extends UIElement {
     }
 
     /** Shows {@code page}, and answers this: what the Gallery's route for {@code page} shows. */
-    GalleryPanel showing(GalleryPage page) {
+    public GalleryPanel showing(GalleryRoute page) {
         show(page);
         return this;
     }
 
     /** Shows {@code page} where it was last scrolled to; a page not built shows nothing. */
-    public void show(GalleryPage page) {
+    public void show(GalleryRoute page) {
         Tab tab = pages.get(page);
         if (tab == null) return;
         build(page, tab);
@@ -135,15 +140,15 @@ public final class GalleryPanel extends UIElement {
     }
 
     @Nullable
-    public GalleryPage shown() {
+    public GalleryRoute shown() {
         Tab selected = tabs.getSelectedTab();
-        for (Map.Entry<GalleryPage, Tab> e : pages.entrySet()) if (e.getValue() == selected) return e.getKey();
+        for (Map.Entry<GalleryRoute, Tab> e : pages.entrySet()) if (e.getValue() == selected) return e.getKey();
         return null;
     }
 
-    /** Runs every check, one after another, a frame at a time; each page's header shows its own as they land. */
+    /** Runs the gallery's every check, one after another, a frame at a time; each page's header shows its own. */
     public void runChecks() {
-        run = new GalleryChecks.Runner(GalleryChecks.all());
+        run = new GalleryChecks.Runner(gallery.allChecks());
     }
 
     /**
@@ -153,7 +158,7 @@ public final class GalleryPanel extends UIElement {
     public void stepRun(GalleryChecks.Runner run) {
         GalleryChecks.Check check = run.current();
         if (check != null) {
-            for (GalleryPage page : GalleryPage.values()) if (page.id().equals(check.page()) && shown() != page) show(page);
+            for (GalleryRoute page : gallery.pages()) if (page.id().equals(check.page()) && shown() != page) show(page);
             if (revealed != check && reveal()) revealed = check;
         }
         run.frame();

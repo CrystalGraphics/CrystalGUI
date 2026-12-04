@@ -1,5 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.app.gallery.GalleryChecks;
+import com.crystalgui.app.gallery.GalleryKit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,7 +11,7 @@ import com.crystalgraphics.mc.block.CgBlockState;
 import com.crystalgraphics.mc.render.block.CgBlockPicture;
 import com.crystalgraphics.mc.render.block.CgBlockPictures;
 import com.crystalgraphics.platform.CgPlatform;
-import com.crystalgui.app.gamegallery.GalleryChecks.Result;
+import com.crystalgui.app.gallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.PictureView;
 
