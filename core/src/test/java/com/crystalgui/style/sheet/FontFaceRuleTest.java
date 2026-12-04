@@ -1,12 +1,19 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgraphics.api.font.CgFont;
 import com.crystalgraphics.api.font.CgFontCapabilities;
+import com.crystalgraphics.api.font.CgFontFamily;
+import com.crystalgraphics.api.text.CgTextLayout;
+import com.crystalgraphics.text.font.CodePointCoverage;
+import com.crystalgui.render.text.FontFamilyCache;
 import org.junit.After;
 import org.junit.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /** What an @font-face rule's descriptors declare, and what a rule CrystalGUI cannot use leaves out. */
@@ -67,6 +74,39 @@ public class FontFaceRuleTest {
                 """);
         assertEquals(1, faces.size());
         assertEquals("a:Kept.ttf", faces.get(0).sources().get(0).name());
+    }
+
+    @Test
+    public void unicodeRangeIsReadAndABadOneCostsOnlyItself() {
+        List<FontFaceRule> faces = declare("""
+                @font-face { font-family: "Quest Serif"; src: url("a:A.ttf"); unicode-range: U+26, u+0-7F, U+4??; }
+                @font-face { font-family: "Quest Serif"; src: url("a:B.ttf"); unicode-range: U+4??-5FF; }
+                @font-face { font-family: "Quest Serif"; src: url("a:C.ttf"); }
+                """);
+        assertEquals(3, faces.size());
+        CodePointCoverage read = faces.get(0).range();
+        assertEquals(128 + 256, read.size());
+        assertTrue(read.contains('&') && read.contains(0x400) && read.contains(0x4FF) && !read.contains(0x500));
+        assertNull("wildcards take no end", faces.get(1).range());
+        assertNull(faces.get(2).range());
+    }
+
+    @Test
+    public void aRangedFamilyDrawsEachCharacterFromItsFile() {
+        declare("""
+                @font-face { font-family: "Quest Serif"; src: url("crystalgui:IBMPlexSans.ttf"); }
+                @font-face { font-family: "Quest Serif"; src: url("crystalgui:JetBrainsMono.ttf"); unicode-range: U+30-39; }
+                """);
+        CgFontFamily family = FontFamilyCache.resolve(List.of("Quest Serif"), 20);
+        assertTrue(family.getPrimaryFont().getKey().getFontPath().contains("IBMPlexSans"));
+        List<String> drawn = new ArrayList<>();
+        for (CgFont font : CgTextLayout.of("a1", family).build().baked().fonts()) {
+            drawn.add(font.getKey().getFontPath().replaceAll(".*:|\\..*", ""));
+        }
+        assertEquals("the later rule wins within its range", List.of("IBMPlexSans", "JetBrainsMono"), drawn);
+        CgFontFamily bold = FontFamilyCache.resolveGroup(List.of("Quest Serif"), 20)
+                .resolve(700f, false, 0f).family();
+        assertEquals(2, CgTextLayout.of("a1", bold).build().baked().fonts().length);
     }
 
     @Test

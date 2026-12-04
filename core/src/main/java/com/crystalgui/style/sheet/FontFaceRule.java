@@ -1,6 +1,7 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgraphics.api.font.CgFontCapabilities;
+import com.crystalgraphics.text.font.CodePointCoverage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.visual.text.FontStyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
@@ -11,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * One {@code @font-face} rule: a font file declared as one face of a family, with the weights and slants it draws.
@@ -22,6 +25,9 @@ import java.util.Optional;
  * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Bold.ttf"); font-weight: bold; }
  * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Italic.ttf"); font-style: italic; }
  * @font-face { font-family: "Quest Sans"; src: url("mymod:QuestSans-Variable.ttf"); font-weight: 100 900; }
+ * // one face in two files: each is loaded once text needs a character of its range
+ * @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-latin.woff2"); unicode-range: U+0-FF; }
+ * @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-kana.woff2");  unicode-range: U+3040-30FF, U+4E??; }
  * .title { font-family: "Quest Serif"; font-weight: bold; }   // the Bold file, nothing synthesised
  * }</pre>
  *
@@ -32,8 +38,11 @@ import java.util.Optional;
  *   <li>{@code font-weight} is one weight or a range; {@code font-style} {@code normal}, {@code italic}, or
  *       {@code oblique} with an angle or a range. Left out, each is normal: a variable font needs its range written,
  *       {@code font-weight: 100 900}, or its other weights are synthesised.</li>
- *   <li>A rule with no {@code font-family} or no usable {@code src} is skipped with a warning, and so is a descriptor
- *       CrystalGUI does not read, such as {@code unicode-range}.</li>
+ *   <li>{@code unicode-range} limits a face to those characters. Rules of one family, weight and style then make one
+ *       face: a character takes the last declared rule that has it, else the next {@code font-family} entry. Line
+ *       height comes from the file covering a space.</li>
+ *   <li>A rule with no {@code font-family} or no usable {@code src} is skipped with a warning. A descriptor CrystalGUI
+ *       does not read, or an {@code unicode-range} it cannot, is ignored with one.</li>
  * </ul>
  *
  * @param family       the family name, as {@code font-family} names it
@@ -41,10 +50,11 @@ import java.util.Optional;
  * @param capabilities the weights and slants this face draws
  * @param italic       {@code font-style: italic}: an italic design, which an {@code oblique} uses only when the family
  *                     has no other face. {@code oblique} declares a face that answers obliques
+ * @param range        {@code unicode-range}; null for every character
  * @param place        where it is written
  */
 public record FontFaceRule(String family, List<Source> sources, CgFontCapabilities capabilities, boolean italic,
-                           SourcePlace place) {
+                           @Nullable CodePointCoverage range, SourcePlace place) {
 
     /**
      * One entry of {@code src}.
@@ -65,6 +75,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
         List<Source> sources = null;
         float minWeight = 400, maxWeight = 400, minSlope = 0, maxSlope = 0;
         boolean italic = false;
+        CodePointCoverage unicodeRange = null;
         for (CssSyntax.Declaration each : descriptors) {
             String name = each.name().toLowerCase(Locale.ROOT);
             String value = each.value().trim();
@@ -83,6 +94,13 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
                         minSlope = range[0];
                         maxSlope = range[1];
                     }
+                    case "unicode-range" -> {
+                        // As CSS: a range that cannot be read costs the descriptor, not the rule
+                        CodePointCoverage read = unicodeRange(value);
+                        if (read != null) unicodeRange = read;
+                        else CrystalGuiCore.LOGGER.warn("{} is '{}', which is not a list of U+ ranges — ignoring it",
+                                place.of(name), value);
+                    }
                     default -> CrystalGuiCore.LOGGER.warn("{} is not an @font-face descriptor CrystalGUI reads — ignoring it",
                             place.of(name));
                 }
@@ -98,7 +116,30 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
             return Optional.empty();
         }
         return Optional.of(new FontFaceRule(family, List.copyOf(sources),
-                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), italic, place));
+                new CgFontCapabilities(minWeight, maxWeight, minSlope, maxSlope), italic, unicodeRange, place));
+    }
+
+    private static final Pattern RANGE = Pattern.compile("[uU]\\+([0-9a-fA-F?]{1,6})(?:-([0-9a-fA-F]{1,6}))?");
+
+    /** {@code U+26}, {@code U+0-7F} and {@code U+4??}, comma separated; null where one is none of those. */
+    @Nullable
+    private static CodePointCoverage unicodeRange(String value) {
+        CodePointCoverage.Builder ranges = new CodePointCoverage.Builder();
+        for (String part : value.split(",")) {
+            Matcher m = RANGE.matcher(part.trim());
+            if (!m.matches()) return null;
+            String first = m.group(1);
+            boolean wild = first.indexOf('?') >= 0;
+            // Wildcards trail, and take no end
+            if (wild && (m.group(2) != null || !first.matches("[0-9a-fA-F]*\\?+"))) return null;
+            int start = Integer.parseInt(first.replace('?', '0'), 16);
+            int end = wild ? Integer.parseInt(first.replace('?', 'F'), 16)
+                    : m.group(2) == null ? start : Integer.parseInt(m.group(2), 16);
+            if (start > end || start > Character.MAX_CODE_POINT) return null;
+            ranges.add(start, Math.min(end, Character.MAX_CODE_POINT));
+        }
+        CodePointCoverage read = ranges.build();
+        return read.isEmpty() ? null : read;
     }
 
     /** A {@code <family-name>}: one string, or identifiers joined by single spaces. */
