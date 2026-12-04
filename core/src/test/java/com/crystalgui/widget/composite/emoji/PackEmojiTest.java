@@ -225,6 +225,23 @@ public class PackEmojiTest extends UiDocumentTestBase {
         assertEquals("off, it is its characters", 4, editor.getCaret());
     }
 
+    @Test
+    public void aSoftWrappedEditorRewrapsWhenAPackArrives() throws Exception {
+        TextEditor editor = new TextEditor();
+        editor.layout(l -> l.width(160).height(200));
+        field.parentElement().append(editor);
+        editor.setSoftWrap(true);
+        editor.setText("<gamma:aa> <gamma:aa> <gamma:aa> <gamma:aa> <gamma:aa> <gamma:aa>");
+        frame();
+        frame();
+        int written = editor.viewLineCount();
+        assertTrue("wrapped as written: " + written, written > 1);
+
+        pack("gamma", "aa");
+        frame();
+        assertTrue("six pictures take fewer lines than " + written, editor.viewLineCount() < written);
+    }
+
     private void pack(String namespace, String... names) throws Exception {
         Path pack = folder.newFolder(namespace).toPath();
         for (String name : names) {
