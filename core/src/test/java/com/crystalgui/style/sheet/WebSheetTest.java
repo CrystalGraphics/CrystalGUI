@@ -146,6 +146,16 @@ public class WebSheetTest {
     }
 
     @Test
+    public void anUnnamedSheetReadAgainDeclaresItsFacesOnce() {
+        css("faces.css", ".sub { color: red; }");
+        String family = "once-" + run;
+        StyleSheet sheet = StyleSheet.parse("@import url(" + url("faces.css") + "); @font-face { font-family: "
+                + family + "; src: local(\"nothing\"); }");
+        await("landed", () -> !sheet.getRules().isEmpty());
+        assertEquals(1, FontFaces.family(family).size());
+    }
+
+    @Test
     public void aThemeStaysAThemeWhenItsImportLands() {
         css("theme.css", ".sub { color: red; }");
         StyleSheet theme = StyleSheet.parseTheme("@import url(" + url("theme.css") + "); :root { --gold: #fc0; }", "t");

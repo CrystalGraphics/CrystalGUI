@@ -438,9 +438,10 @@ public final class StyleSheet {
             }
         }
         String name = source.names().firstEntry().getValue();
-        // A named sheet parsed again replaces its faces; each unnamed one keeps its own
-        FontFaces.declare(name.equals(UNNAMED) ? new Object() : name, faces);
-        FontPalettes.declare(name.equals(UNNAMED) ? new Object() : name, palettes);
+        // A sheet parsed again replaces its faces; one with no name is known by its text
+        Object key = name.equals(UNNAMED) ? source : name;
+        FontFaces.declare(key, faces);
+        FontPalettes.declare(key, palettes);
         return out;
     }
 
