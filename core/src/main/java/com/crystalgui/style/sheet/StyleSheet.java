@@ -250,6 +250,7 @@ public final class StyleSheet {
     private static List<StyleRule> rulesOf(Source source, boolean theme) {
         List<StyleRule> out = new ArrayList<>();
         List<FontFaceRule> faces = new ArrayList<>();
+        List<FontPaletteRule> palettes = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
         int line = 1;
         int counted = 0;
@@ -262,10 +263,19 @@ public final class StyleSheet {
                 FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face")).ifPresent(faces::add);
                 continue;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-palette-values")) {
+                // The name sits between the keyword and the brace
+                String head = source.text().substring(rule.start(), rule.bodyStart());
+                String name = head.substring(rule.atRule().length(), Math.max(rule.atRule().length(), head.lastIndexOf('{')));
+                FontPaletteRule.parse(name, rule.declarations(), source.place(line, "@font-palette-values"))
+                        .ifPresent(palettes::add);
+                continue;
+            }
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@scope' and '@font-face'", at.sheet(), at.line(), rule.atRule());
+                        + " supported are '@scope', '@font-face' and '@font-palette-values'", at.sheet(), at.line(),
+                        rule.atRule());
                 continue;
             }
             if (rule.isStray()) {
@@ -312,6 +322,7 @@ public final class StyleSheet {
         String name = source.names().firstEntry().getValue();
         // A named sheet parsed again replaces its faces; each unnamed one keeps its own
         FontFaces.declare(name.equals(UNNAMED) ? new Object() : name, faces);
+        FontPalettes.declare(name.equals(UNNAMED) ? new Object() : name, palettes);
         return out;
     }
 

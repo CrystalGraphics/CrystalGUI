@@ -10085,10 +10085,14 @@ com/crystalgui/style/GeneralGroup
   method public filter (Lcom/crystalgui/style/property/visual/filter/FilterList;)Lcom/crystalgui/style/GeneralGroup;
   method public fontFamily ()Ljava/util/List;
   method public fontFamily (Ljava/util/List;)Lcom/crystalgui/style/GeneralGroup;
+  method public fontPalette ()Ljava/lang/String;
+  method public fontPalette (Ljava/lang/String;)Lcom/crystalgui/style/GeneralGroup;
   method public fontSize ()F
   method public fontSize (F)Lcom/crystalgui/style/GeneralGroup;
   method public fontStyle ()Lcom/crystalgui/style/property/visual/text/FontStyle;
   method public fontStyle (Lcom/crystalgui/style/property/visual/text/FontStyle;)Lcom/crystalgui/style/GeneralGroup;
+  method public fontVariantEmoji ()Lcom/crystalgraphics/api/text/CgFontVariantEmoji;
+  method public fontVariantEmoji (Lcom/crystalgraphics/api/text/CgFontVariantEmoji;)Lcom/crystalgui/style/GeneralGroup;
   method public fontWeight ()Lcom/crystalgui/style/property/visual/text/FontWeight;
   method public fontWeight (Lcom/crystalgui/style/property/visual/text/FontWeight;)Lcom/crystalgui/style/GeneralGroup;
   method public imageRendering ()Lcom/crystalgui/style/property/visual/image/ImageRendering;
@@ -10877,8 +10881,10 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FILL_OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILTER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_FAMILY Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_PALETTE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final FONT_VARIANT_EMOJI Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
@@ -12281,6 +12287,21 @@ com/crystalgui/style/sheet/FontFaces
   extends java/lang/Object
   method public,static family (Ljava/lang/String;)Ljava/util/List;
   method public,static version ()I
+com/crystalgui/style/sheet/FontPaletteRule
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/util/List;Lcom/crystalgraphics/api/text/CgFontPalette;Lcom/crystalgui/style/sheet/SourcePlace;)V
+  method public families ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+  method public palette ()Lcom/crystalgraphics/api/text/CgFontPalette;
+  method public place ()Lcom/crystalgui/style/sheet/SourcePlace;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/sheet/FontPalettes
+  access public,final
+  extends java/lang/Object
+  method public,static resolve (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgraphics/api/text/CgFontPalette;
 com/crystalgui/style/sheet/SourcePlace
   access public,final,record
   extends java/lang/Record

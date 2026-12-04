@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.text.style.CgTextStyle;
 import java.util.Objects;
@@ -530,6 +531,14 @@ public class StylePropertyRegistry {
      */
     public static final StyleProperty<CgTextStyle.Raster> TEXT_RASTER =
             create("text-raster", CgTextStyle.Raster.class, CgTextStyle.Raster.AUTO).setInheritable(true);
+    /**
+     * CSS {@code font-palette}: {@code normal}, {@code light}, {@code dark}, or the name of an
+     * {@code @font-palette-values} rule. Inherited. @see com.crystalgui.style.sheet.FontPalettes
+     */
+    public static final StyleProperty<String> FONT_PALETTE = create("font-palette", "normal").setInheritable(true);
+    /** CSS {@code font-variant-emoji}: {@code normal}, {@code text}, {@code emoji} or {@code unicode}. Inherited. */
+    public static final StyleProperty<CgFontVariantEmoji> FONT_VARIANT_EMOJI =
+            create("font-variant-emoji", CgFontVariantEmoji.class, CgFontVariantEmoji.NORMAL).setInheritable(true);
     /** CSS {@code text-overflow} (CSS UI 4). <b>Not</b> inherited, per spec -- truncation belongs to the
      * box that clips, not to the text flowing through it. @see TextOverflow */
     public static final StyleProperty<TextOverflow> TEXT_OVERFLOW =

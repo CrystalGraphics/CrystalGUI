@@ -8,6 +8,10 @@ final class CssPage extends UIElement {
 
     private static final String TEXT = "color: #F4E9D8; ";
 
+    private static final String NIGHT =
+            "@font-palette-values --eg-night { font-family: Twemoji; override-colors: 1089 #7FD0FF, 792 #9B5CFF; }";
+    private static final String FACES = "😀❤", SYMBOLS = "☺♥";
+
     /** {group, {property, its sample's CSS}...} */
     private static final String[][][] PROPERTIES = {
             {{"Fills"},
@@ -45,6 +49,16 @@ final class CssPage extends UIElement {
             card.append(row);
             append(card);
         }
+        s.define(NIGHT);
+        UIElement colour = GalleryKit.card("Colour fonts", NIGHT);
+        colour.append(GalleryKit.row("gg-tiles",
+                s.word(FACES, "font-palette: normal", "font-family: Twemoji; font-palette: normal;"),
+                s.word(FACES, "font-palette: --eg-night", "font-family: Twemoji; font-palette: --eg-night;"),
+                s.word(SYMBOLS, "font-variant-emoji: emoji",
+                        TEXT + "font-family: Minecraft, Twemoji; font-variant-emoji: emoji;"),
+                s.word(SYMBOLS, "font-variant-emoji: text",
+                        TEXT + "font-family: Twemoji, Minecraft; font-variant-emoji: text;")));
+        append(colour);
         UIElement pictures = GalleryKit.card("On a picture", "picture-shadow, and the strokes, on an overlay");
         pictures.append(GalleryKit.row("gg-tiles",
                 s.picture("picture-shadow", KindsPage.STAR + "picture-shadow: 0 0 6px 2px #30C0FF plus-lighter;"),

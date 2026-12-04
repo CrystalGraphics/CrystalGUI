@@ -1,5 +1,7 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgraphics.api.text.CgFontPalette;
+import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.ui.service.Animation;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UINode;
@@ -175,6 +177,7 @@ public final class UIText extends UIElement implements Measurable {
     private int shapedDecorationColor;
     private FontWeight shapedWeight;
     private FontStyle shapedFontStyle;
+    private CgFontPalette shapedPalette;
 
     /**
      * The highlight that won each character, or null.
@@ -345,7 +348,9 @@ public final class UIText extends UIElement implements Measurable {
         if (property == StylePropertyRegistry.FONT_SIZE
                 || property == StylePropertyRegistry.FONT_FAMILY
                 || property == StylePropertyRegistry.FONT_WEIGHT
-                || property == StylePropertyRegistry.FONT_STYLE) {
+                || property == StylePropertyRegistry.FONT_STYLE
+                || property == StylePropertyRegistry.FONT_PALETTE
+                || property == StylePropertyRegistry.FONT_VARIANT_EMOJI) {
             invalidateShaping();
             return;
         }
@@ -483,6 +488,9 @@ public final class UIText extends UIElement implements Measurable {
         FontWeight weight = drawnWeight();
         FontStyle fontStyle = general.fontStyle();
 
+        // Asked each time: a sheet parsed again can change what a name means with the property unchanged
+        CgFontPalette palette = FontPalettes.resolve(general.fontPalette(), general.fontFamily());
+
         boolean changed = !currentText.equals(shapedText);
         // Packs are asked about only for text that can hold a token, which nearly none can
         int packs = !emojiPictures || (!changed && shapedPacks == 0) || !CgEmojiTokens.mayHold(currentText)
@@ -497,8 +505,10 @@ public final class UIText extends UIElement implements Measurable {
                 || !decorations.equals(shapedDecorations)
                 || decorationColor != shapedDecorationColor
                 || !weight.equals(shapedWeight)
-                || !fontStyle.equals(shapedFontStyle)) {
+                || !fontStyle.equals(shapedFontStyle)
+                || !palette.equals(shapedPalette)) {
             paragraph = shape(currentText, family, styles);
+            shapedPalette = palette;
             shapedText = currentText;
             shapedPacks = packs;
             shapedFamily = family;
@@ -511,11 +521,19 @@ public final class UIText extends UIElement implements Measurable {
         return paragraph;
     }
 
+    /** A layout request with this text's emoji, palette and presentation. */
+    private CgTextLayout.Request styled(CgTextLayout.Request request) {
+        var general = getStyle().getGeneralGroup();
+        return request.emoji(emojiPictures)
+                .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
+                .variantEmoji(general.fontVariantEmoji());
+    }
+
     /** The one place plain and highlighted shaping diverge. */
     private CgShapedParagraph shape(String content, CgFontFamily family, Map<String, HighlightStyle> styles) {
         List<CgStyleSpan> spans = toCgSpans(styles, content.length());
-        if (spans.isEmpty()) return CgTextLayout.of(content, family).emoji(emojiPictures).shape();
-        return CgTextLayout.of(new CgStyledText(content, spans), resolveGroup()).emoji(emojiPictures).shape();
+        if (spans.isEmpty()) return styled(CgTextLayout.of(content, family)).shape();
+        return styled(CgTextLayout.of(new CgStyledText(content, spans), resolveGroup())).shape();
     }
 
     /**
@@ -1008,12 +1026,12 @@ public final class UIText extends UIElement implements Measurable {
         FontWeight weight = drawnWeight();
         FontStyle fontStyle = general.fontStyle();
         if (weight.equals(FontWeight.NORMAL) && !fontStyle.isSlanted()) {
-            return CgTextLayout.of(candidate, family).emoji(emojiPictures).build().totalWidth();
+            return styled(CgTextLayout.of(candidate, family)).build().totalWidth();
         }
-        return CgTextLayout.of(
+        return styled(CgTextLayout.of(
                 new CgStyledText(candidate, List.of(
                         new CgStyleSpan(0, candidate.length(), weight.value(), fontStyle.italic(), fontStyle.angle(), null, 0, null, 0f, 0))),
-                resolveGroup()).emoji(emojiPictures).build().totalWidth();
+                resolveGroup())).build().totalWidth();
     }
 
     /**

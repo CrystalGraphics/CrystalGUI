@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.style.property.visual.image.ImageRendering;
@@ -523,6 +524,26 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup fontFamily(List<String> paths) {
         set(StylePropertyRegistry.FONT_FAMILY, paths);
+        return this;
+    }
+
+    /** CSS {@code font-palette}. */
+    public String fontPalette() {
+        return getValueSave(StylePropertyRegistry.FONT_PALETTE);
+    }
+
+    public GeneralGroup fontPalette(String palette) {
+        set(StylePropertyRegistry.FONT_PALETTE, palette);
+        return this;
+    }
+
+    /** CSS {@code font-variant-emoji}. */
+    public CgFontVariantEmoji fontVariantEmoji() {
+        return getValueSave(StylePropertyRegistry.FONT_VARIANT_EMOJI);
+    }
+
+    public GeneralGroup fontVariantEmoji(CgFontVariantEmoji variant) {
+        set(StylePropertyRegistry.FONT_VARIANT_EMOJI, variant);
         return this;
     }
 
