@@ -278,7 +278,22 @@ transparent, painted **under** the image) and `background-tint` (ours, initially
 colours; Ore's pressed buttons are their sprite under `background-tint: #DDDDDD`). `color` is inheritable, and is
 what `currentcolor` resolves to.
 
-### 9-slice tiling
+### Pictures from files, the web and servers
+
+`url()` takes a resource id, a path relative to the sheet's file, a `data:` URL or an `https:` address, and draws a
+still picture or an animation (GIF, APNG, WebP), decoded for the size it is drawn at.
+
+```css
+.banner { width: 192px; height: 64px; background-image: url("https://example.com/banner.webp"); }
+.party  { width: 32px;  height: 32px; background-image: url("images/party.gif"); }
+```
+
+- **A web picture draws nothing until it lands, and nothing if it fails**, so give it a size. A widget that wants a
+  spinner or a broken mark asks `CgUiImagePainter.loadState(image)`.
+- The same addresses work in `border-image`, `mask`, `cursor`, `image-set()`, `@import` and `@font-face`'s `src`.
+- **A server's sheets fetch through that server**, and can name no local file (`style/CLAUDE.md` § *Stylesheets*).
+- The cache, the limits and the player's settings are CrystalGraphics' (`docs/STORAGE.md` § *The web*).
+
 
 A `sprite(...)` with a non-zero border is a 9-slice. Regions stretch by default; CSS `border-image-repeat`'s modes are
 a trailing keyword (one value, or two per axis). Corners never tile.
