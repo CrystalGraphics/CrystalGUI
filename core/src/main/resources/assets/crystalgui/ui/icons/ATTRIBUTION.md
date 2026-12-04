@@ -97,6 +97,7 @@ one file tree is the cost.
 
 `folder.svg`, `file-text.svg`, `image.svg`, `code.svg`, `package.svg`, `x.svg`, `more-vertical.svg`,
 `activity.svg` (the frame profiler's mark),
+`search.svg` (the emoji picker's search box, its `<line>` as a path),
 `rotate-ccw.svg`, `repeat.svg`, `copy.svg`, `crosshair.svg` (the VFX Lab's toolbar),
 `general/action/link-2.svg` (the Free Transform bar's W/H chain, filed with the actions it sits among —
 Feather's geometry, with its relative commands written out absolute and its `<line>` as a path, as

@@ -2,6 +2,7 @@ package com.crystalgui.widget.composite.emoji;
 
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.collection.list.ItemSizeStrategy;
 import com.crystalgui.core.property.ObservableList;
@@ -40,10 +41,27 @@ import java.util.Set;
  *   <li>The rail marks the category in view; a press jumps to one, unfolding it. A heading press folds its category.</li>
  *   <li>The heading of the category in view stays at the top of the grid.</li>
  *   <li>Typing in the search box ranks matches as the shortcode list does; Enter takes the first.</li>
+ *   <li>Typing anywhere else in the picker moves to the search box and types there.</li>
+ *   <li>The emoji under the pointer names itself in the empty search box, as in the footer.</li>
  *   <li>The skin tone chosen applies to every picker, for as long as the application runs.</li>
  *   <li>It is one size at any application zoom, as the shortcode list is.</li>
  *   <li>Focus moves into the search box, and goes back to the widget when the picker closes.</li>
  *   <li>Only the rows in view exist, recycled as the grid scrolls.</li>
+ * </ul>
+ *
+ * <h3>What generating costs</h3>
+ * <p>Every colour layer of the shipped emoji font: 22,827 distinct glyphs, for 4,009 emoji. Generation alone, no
+ * atlas packing or upload, on the workers' own code; 8 logical cores with about 3 busy elsewhere (2026-12).</p>
+ * <table>
+ *   <caption>The whole emoji font</caption>
+ *   <tr><th></th><th>1 thread</th><th>Several threads</th><th>Mean per glyph</th></tr>
+ *   <tr><td>bitmap, 24 to 70 px</td><td>0.15 s</td><td>0.05 to 0.1 s on 6</td><td>7 µs</td></tr>
+ *   <tr><td>distance field (MTSDF, {@code pxRange} 24)</td><td>195 s</td><td>55 s on 5</td><td>8.5 ms</td></tr>
+ * </table>
+ * <ul>
+ *   <li>A distance field costs about 1,000 times a bitmap, and the slowest takes close to a second alone: make
+ *       fields only for text whose size changes.</li>
+ *   <li>A bitmap's cost on screen is mostly committing it to the atlas, which these figures leave out.</li>
  * </ul>
  */
 public final class EmojiPicker extends Popover {
@@ -86,6 +104,9 @@ public final class EmojiPicker extends Popover {
     public static final String PREVIEW_CLASS = "__emoji-picker-preview__";
     public static final String PREVIEW_EMOJI_CLASS = "__emoji-picker-preview-emoji__";
     public static final String PREVIEW_NAME_CLASS = "__emoji-picker-preview-name__";
+
+    /** The search box's hint, while no emoji is under the pointer. */
+    private static final String PLACEHOLDER = "Find the perfect emoji";
 
     /** Emoji in a grid row. */
     public static final int COLUMNS = 9;
@@ -142,7 +163,7 @@ public final class EmojiPicker extends Popover {
         ignoresPageZoom(true);   // one size, or at 150% it does not fit the window
 
         UIElement header = part(HEADER_CLASS);
-        search.setPlaceholder("Find the perfect emoji");
+        search.setPlaceholder(PLACEHOLDER);
         search.field().setPlaceholderShownUnfocused(true);
         search.field().setEmojiShortcodes(false);
         search.onQueryChanged.connect(this::refilter);
@@ -211,6 +232,22 @@ public final class EmojiPicker extends Popover {
             event.preventDefault();
             event.stopPropagation();
         }, false, true);
+        // A press on the picker's own scenery leaves the caret in the search box
+        setRetainsFocus(true);
+        events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> typeIntoSearch(event), false, true);
+    }
+
+    /** A character typed while something else in the picker holds focus goes to the search box, with focus. */
+    private void typeIntoSearch(KeyboardEvent.Down event) {
+        if (CgModifiers.hasCtrl(event.getModifiers()) || CgModifiers.hasAlt(event.getModifiers())) return;
+        char typed = event.getCharacter();
+        if (typed == '\0' || Character.isISOControl(typed)) return;
+        UIDocument document = document();
+        if (document == null || document.focus().focused() == search.field()) return;
+        document.focus().requestFocus(search.field());
+        search.field().insertChar(typed);
+        event.preventDefault();   // or Space also presses what had focus
+        event.stopPropagation();
     }
 
     /** Opens under the widget, or under its caret where the widget says so, with focus in the search box and every emoji listed. */
@@ -219,6 +256,7 @@ public final class EmojiPicker extends Popover {
         UIElement anchor = host.element();
         if (anchor.document() == null) return;
         search.field().setText("");
+        search.setPlaceholder(PLACEHOLDER);
         folded.clear();
         shownQuery = null;
         refilter();
@@ -322,6 +360,9 @@ public final class EmojiPicker extends Popover {
     private void toggleTones() {
         if (tones == null) {
             tones = new Popover().restoresFocus(false);
+            tones.setRetainsFocus(true);
+            tones.events.getGroup(KeyboardEvent.Down.class)
+                    .attachListener((element, event) -> typeIntoSearch(event), false, true);
             tones.setMode(Mode.AUTO);
             tones.addClass(TONES_CLASS);
             tones.setOffset(4f);
@@ -510,8 +551,11 @@ public final class EmojiPicker extends Popover {
                     if (row.shown[at] != null) pick(row.shown[at]);
                 });
                 cell.onMouseEnter.attachListener((element, event) -> {
-                    if (row.shown[at] != null) preview(row.shown[at]);
+                    if (row.shown[at] == null) return;
+                    preview(row.shown[at]);
+                    search.setPlaceholder(":" + row.shown[at].name() + ":");
                 }, false, true);
+                cell.onMouseLeave.attachListener((element, event) -> search.setPlaceholder(PLACEHOLDER), false, true);
                 row.cells[column] = cell;
                 row.append(cell);
             }
@@ -532,6 +576,8 @@ public final class EmojiPicker extends Popover {
                 CgEmojiShortcodes.Match emoji = column < item.cells().size() ? toned(item.cells().get(column)) : null;
                 row.shown[column] = emoji;
                 row.cells[column].setText(emoji == null ? "" : emoji.emoji());
+                // A short row's spare cells keep their space but are no entry: no hover, no press
+                row.cells[column].setHitTest(emoji != null);
             }
         }
 
