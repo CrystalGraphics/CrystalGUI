@@ -32,18 +32,30 @@ final class StationsPage extends UIElement {
             String name = EffectStations.STATIONS[i][0];
             String word = Character.toUpperCase(name.charAt(0)) + name.substring(1);
             UIElement card = GalleryKit.card(word, null);
-            UIElement fromCss = s.word(word, "From CSS", "font-size: 64px; " + EffectStations.STATIONS[i][1]);
+            String rule = EffectStations.STATIONS[i][1];
+            UIElement fromCss = s.word(word, "From CSS", rule.contains("font-size:") ? rule : "font-size: 64px; " + rule);
             css.add((UIText) fromCss.querySelector(".eg-word"));
-            card.append(GalleryKit.row("gg-tiles",
-                    GalleryKit.tile(new JavaWord(java.get(i), word), "From Java", "CgTextDemo.stations()"), fromCss));
+            String apart = apart(java.get(i));
+            card.append(GalleryKit.row("gg-tiles", GalleryKit.tile(new JavaWord(java.get(i), word), "From Java",
+                    apart == null ? "CgTextDemo.stations()" : "CgTextDemo.stations(). " + apart), fromCss));
             append(card);
         }
         onConnected(() -> shown = this);
     }
 
+    /** What the Java draws that CSS here cannot say yet, or null: the steps are the same either way. */
+    @Nullable
+    private static String apart(CgTextStyle java) {
+        List<String> out = new ArrayList<>();
+        if (java.letterSpacing() != 0) out.add("its letters spaced " + java.letterSpacing() / 1000f + " em");
+        if (java.transform() != CgTextStyle.Transform.NONE) out.add("its letters in capitals");
+        if (out.isEmpty()) return null;
+        return "It draws " + String.join(" and ", out) + ", which CSS here can't say yet";
+    }
+
     static void checks() {
         GalleryChecks.add("effects.stations.equal", EffectPage.STATIONS.id(),
-                "Every demo style written in CSS builds the demo's own steps", frame -> {
+                "Every demo style written in CSS builds the demo's own steps, in its face", frame -> {
                     StationsPage p = shown;
                     if (p == null || frame < 2) return frame < 300 ? null : Result.fail("the page never showed");
                     List<CgTextStyle> java = EffectStations.java();
@@ -55,6 +67,8 @@ final class StationsPage extends UIElement {
                         CgTextStyle built = new CssTextStyle().styleFor(family, general, text.computedStyle(),
                                 general.color(), List.of());
                         String differs = EffectStations.compare(built, java.get(i));
+                        String face = EffectStations.faceDifferences(general, java.get(i));
+                        if (!face.isEmpty()) differs = differs.isEmpty() ? face : differs + "; " + face;
                         if (!differs.isEmpty()) wrong.add(EffectStations.STATIONS[i][0] + ": " + differs);
                     }
                     return wrong.isEmpty() ? Result.pass(p.css.size() + " styles the same")

@@ -26,6 +26,10 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
     public void everyStationIsTheDemosStyleInCss() {
         List<CgTextStyle> demo = EffectStations.java();
         StringBuilder css = new StringBuilder("text { font-size: 64px; }\n");
+        // The demo's named faces, declared from a shipped font: a test has no installed fonts to load them from
+        for (String face : List.of("Arial Black", "Segoe UI")) {
+            css.append("@font-face { font-family: \"").append(face).append("\"; src: url(\"crystalgui:IBMPlexSans.ttf\"); }\n");
+        }
         UIElement root = new UIElement();
         document.append(root);
         List<UIText> texts = new ArrayList<>();
@@ -47,9 +51,14 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
             CgTextStyle built = new CssTextStyle().styleFor(family, general, text.computedStyle(), general.color(),
                     List.of());
             String differs = EffectStations.compare(built, demo.get(i));
+            String face = EffectStations.faceDifferences(general, demo.get(i));
+            if (!face.isEmpty()) differs = differs.isEmpty() ? face : differs + "; " + face;
             if (!differs.isEmpty()) wrong.add(EffectStations.STATIONS[i][0] + ": " + differs);
         }
         assertTrue(String.join("\n", wrong), wrong.isEmpty());
         assertFalse("the comparison tells two stations apart", EffectStations.compare(demo.get(3), demo.get(4)).isEmpty());
+        int comic = 8, electric = 6;
+        assertTrue("the face comparison tells two slants apart", EffectStations.faceDifferences(
+                texts.get(comic).getStyle().getGeneralGroup(), demo.get(electric)).contains("slant"));
     }
 }
