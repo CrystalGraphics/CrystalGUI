@@ -56,7 +56,11 @@ public final class ImageKinds {
         register(new Kind("color", "Color",
                 css -> css.startsWith("#") || css.startsWith("rgb(") || css.startsWith("rgba("),
                 ImageKinds::parseColour));
-        register(Kind.function("image", "Image", "image", ImageValue::parseImage));
+        Kind image = Kind.function("image", "Image", "image", ImageValue::parseImage);
+        Kind url = Kind.function("image", "Image", "url", ImageValue::parseUrl);
+        register(new Kind("image", "Image",
+                css -> image.matches().test(css) || url.matches().test(css),
+                css -> (url.matches().test(css.toLowerCase(Locale.ROOT)) ? url : image).parse().apply(css)));
         register(Kind.function("sprite", "Sprite", "sprite", ImageValue::parseSprite));
         register(Kind.function("asset", "Asset", "asset", ImageValue::parseAsset));
         register(Kind.function("shape", "Shape", "shape", ImageValue::parseShape));

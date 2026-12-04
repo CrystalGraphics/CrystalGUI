@@ -21,6 +21,7 @@ import com.crystalgui.style.property.visual.color.ColorValue;
  *
  * <pre>
  *   #RRGGBB, #RRGGBBAA, rgb(...), rgba(...)         a colour
+ *   url(path), url("data:image/gif;base64,...")     a picture, still or animated; an .svg drawn as an icon
  *   image("path"[, "x y w h"][, "refW refH"][, #tint])
  *   sprite("path", "x y w h", "left top right bottom"[, "refW refH"][, "repeat round"])     a nine-slice
  *   asset("sheet", "element")                       a sprite sheet's entry
@@ -34,6 +35,8 @@ import com.crystalgui.style.property.visual.color.ColorValue;
  * </pre>
  *
  * <ul>
+ *   <li>A path is a resource id ({@code mymod:textures/a.png}), a file or a {@code data:} URL. In a stylesheet that is
+ *       a file, a relative {@code url()} is read from the sheet's own folder.</li>
  *   <li>{@code none} (and LSS's {@code empty}) is {@link CgUiImage#NONE}; a value that does not parse is null, a
  *       failed declaration. One unreadable layer fails the whole list.</li>
  *   <li>{@code icon()} of a file that is missing fails, so a typo is not an invisible icon.</li>
@@ -379,12 +382,38 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return mark == null ? null : CgUiImage.mark(mark);
     }
 
+    /** {@code url(path)}, quoted or not, as CSS writes it. */
+    @Nullable
+    static CgUiImage parseUrl(String args) {
+        String path = unquote(args.trim());
+        if (path.isEmpty()) return null;
+        // An SVG is a vector, drawn through the icon path; a data: one is not read
+        int end = path.length();
+        for (char mark : new char[] {'?', '#'}) {
+            int at = path.indexOf(mark);
+            if (at >= 0 && at < end) end = at;
+        }
+        if (!path.regionMatches(true, 0, "data:", 0, 5) && path.substring(0, end).toLowerCase(Locale.ROOT).endsWith(".svg")) {
+            return new CgUiImage.Icon(path, false, 0xFFFFFFFF, false, 0f, null);
+        }
+        return CgUiImage.Picture.of(path);
+    }
+
+    /** A path argument of {@code image()} or {@code sprite()}: a string, or a {@code url()}. */
+    private static String path(String arg) {
+        String value = arg.trim();
+        if (value.length() > 5 && value.regionMatches(true, 0, "url(", 0, 4) && value.endsWith(")")) {
+            value = value.substring(4, value.length() - 1).trim();
+        }
+        return unquote(value);
+    }
+
     /** {@code image("path"[, "x y w h"][, "refW refH"][, #tint])}, the trailing arguments in any order. */
     @Nullable
     static CgUiImage parseImage(String args) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.isEmpty()) return null;
-        CgUiImage.Picture picture = CgUiImage.Picture.of(unquote(parts.get(0).trim()));
+        CgUiImage.Picture picture = CgUiImage.Picture.of(path(parts.get(0)));
         for (int i = 1; i < parts.size(); i++) {
             String arg = unquote(parts.get(i).trim());
             int[] region = ints(arg, 4);
@@ -412,7 +441,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
         int[] region = ints(unquote(parts.get(1).trim()), 4);
         int[] slices = ints(unquote(parts.get(2).trim()), 4);
         if (region == null || slices == null) return null;
-        CgUiImage.Picture picture = CgUiImage.Picture.of(unquote(parts.get(0).trim()))
+        CgUiImage.Picture picture = CgUiImage.Picture.of(path(parts.get(0)))
                 .region(region[0], region[1], region[2], region[3]).slices(slices[0], slices[1], slices[2], slices[3]);
         for (int i = 3; i < parts.size(); i++) {
             String arg = unquote(parts.get(i).trim());

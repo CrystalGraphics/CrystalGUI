@@ -132,6 +132,7 @@ com/crystalgui/app/effectgallery/EffectGallery$Instance
 com/crystalgui/app/effectgallery/EffectPage
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final ANIMATED Lcom/crystalgui/app/effectgallery/EffectPage;
   field public,static,final CHECKS Lcom/crystalgui/app/effectgallery/EffectPage;
   field public,static,final CSS Lcom/crystalgui/app/effectgallery/EffectPage;
   field public,static,final KINDS Lcom/crystalgui/app/effectgallery/EffectPage;
@@ -9684,6 +9685,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
+  method public maskBrush (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
   method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IIZ)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;Z)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;

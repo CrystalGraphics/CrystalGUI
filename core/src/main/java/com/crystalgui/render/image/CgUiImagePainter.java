@@ -32,6 +32,9 @@ import com.crystalgraphics.asset.tree.CgAssetException;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
 import com.crystalgraphics.gpu.resource.CgTextureManager;
 import com.crystalgraphics.gpu.resource.CgTextureSettings;
+import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgraphics.api.paint.CgColor;
@@ -65,18 +68,20 @@ import com.crystalgui.style.theme.ResolvedTheme;
  */
 public final class CgUiImagePainter {
 
-    /** How a sprite sheet loads: texel for texel, its pixels kept sharp. */
-    static final CgTextureSettings PIXELS = CgTextureSettings.PLAIN.withSampler(CgSampler.NEAREST_CLAMP);
-    /** How a picture under {@code image-rendering: smooth} loads: filtered, with smaller copies for a smaller draw. */
-    static final CgTextureSettings SMOOTH =
+    /** How a picture's silhouette is read: from the texels or mipmapped, as it draws. */
+    private static final CgTextureSettings FIELD_PIXELS = CgTextureSettings.PLAIN.withSampler(CgSampler.NEAREST_CLAMP);
+    private static final CgTextureSettings FIELD_SMOOTH =
             CgTextureSettings.PLAIN.withMips(true).withSampler(CgSampler.TRILINEAR_CLAMP);
+    /** The largest still read on the paint thread, so a GUI texture is there on its first frame: 1024 x 1024. */
+    private static final long STILL_NOW = 1 << 20;
     /** Above this device size an SVG is artwork, not a UI icon: it is not fitted to the pixel grid. */
     private static final float SNAP_MAX_DEVICE_PX = 128f;
     private static final int WHITE = 0xFFFFFFFF;
 
     /** Resolved resources, shared by every painter: a value resolves once. Threads: concurrent. */
-    private static final Map<CgUiImage.Picture, Picture> PICTURES = new ConcurrentHashMap<>(),
-            SMOOTH_PICTURES = new ConcurrentHashMap<>();
+    private static final Map<CgUiImage.Picture, Picture> PICTURES = new ConcurrentHashMap<>();
+    /** One handle a path, whatever pictures cut it; released by {@link #forgetResources}. */
+    private static final Map<String, CgImage> IMAGES = new ConcurrentHashMap<>();
     private static final Map<CgUiImage.Sheet, CgBrush> SHEETS = new ConcurrentHashMap<>();
     private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS = new ConcurrentHashMap<>();
     /** {@link CgSpriteSheet#generation} when {@link #SHEETS} was filled. */
@@ -105,7 +110,10 @@ public final class CgUiImagePainter {
      */
     public static void forgetResources() {
         PICTURES.clear();
-        SMOOTH_PICTURES.clear();
+        IMAGES.values().removeIf(image -> {
+            image.release();
+            return true;
+        });
         SHEETS.clear();
         DARK_ICONS.clear();
         LIGHT_ICONS.clear();
@@ -166,7 +174,7 @@ public final class CgUiImagePainter {
             return this;
         }
 
-        /** Draws an {@code image()} picture filtered and mipmapped ({@code image-rendering: smooth}), not texel for texel. */
+        /** Draws an {@code image()} picture filtered and at its drawn size ({@code image-rendering: smooth}), not texel for texel. */
         public Draw smooth(boolean smooth) {
             this.smooth = smooth;
             return this;
@@ -319,9 +327,32 @@ public final class CgUiImagePainter {
         }
     }
 
-    /** A picture's texture, loaded at its first use: what a {@code mask} reads the alpha of. */
+    /**
+     * A picture as a paint a {@code mask} reads the alpha of, or null for one that cannot be read, which masks nothing.
+     * One whose header is not read yet draws nothing, which hides what it masks until it loads, as a browser does.
+     */
+    @Nullable
+    public CgBrush maskBrush(CgUiImage.Picture picture) {
+        Picture r = resolve(picture);
+        if (r.image.error() != null) return null;
+        CgBrush brush = r.brush(true);
+        return brush != null ? brush : CgBrush.image(r.image);
+    }
+
+    /**
+     * A still picture file's own texture, loaded at its first use; null for an animation, a {@code data:} URL or a file
+     * that is not there. What draws any picture is {@link #maskBrush}'s brush.
+     */
+    @Nullable
     public CgTexture2D texture(CgUiImage.Picture picture) {
-        return resolve(picture).texture;
+        return still(resolve(picture), picture, FIELD_PIXELS);
+    }
+
+    @Nullable
+    private static CgTexture2D still(Picture resolved, CgUiImage.Picture picture, CgTextureSettings settings) {
+        if (resolved.image.error() != null || resolved.image.count() != 1 || CgDataUrl.is(picture.path())) return null;
+        CgTexture2D texture = CgTextureManager.get().getOrCreate(picture.path(), settings);
+        return texture.isMissing() ? null : texture;
     }
 
     /** A sprite sheet entry's texture, or null when the sheet or the entry is missing. */
@@ -349,46 +380,70 @@ public final class CgUiImagePainter {
 
     // ── Pictures ──────────────────────────────────────────────────────────────
 
-    /** A picture's texture and what it was resolved into. */
+    /**
+     * A picture's image and how it is laid into a box. The region and slices are in the file's pixels, so they wait for
+     * its header; a file saved over at another size is laid again.
+     */
     private static final class Picture {
-        final CgTexture2D texture;
-        /** The region in UV, top-left origin. */
-        final float u0, v0, u1, v1;
-        final float width, height;
-        final CgBrush brush;
-        final boolean sliced;
+        final CgUiImage.Picture source;
+        final CgImage image;
+        /** The size the layout below was made for; -1 before one. */
+        private int forWidth = -1, forHeight = -1;
+        /** The region's size in the units {@code refW} names: its natural size. */
+        float width, height;
+        boolean sliced;
         /** The region in the file's own pixels: what its silhouette's field is cut from. */
-        final int fileX, fileY, fileW, fileH;
+        int fileX, fileY, fileW, fileH;
+        /** Texel for texel, and filtered at its drawn size. */
+        private CgBrush pixels, smooth;
 
-        Picture(CgUiImage.Picture p, CgTexture2D texture) {
-            this.texture = texture;
-            boolean missing = texture.isMissing();
-            float refW = p.refW() > 0 ? p.refW() : texture.getWidth(), refH = p.refH() > 0 ? p.refH() : texture.getHeight();
+        Picture(CgUiImage.Picture source, CgImage image) {
+            this.source = source;
+            this.image = image;
+        }
+
+        /** Whether it can be laid: false while its header is unread. */
+        synchronized boolean laid() {
+            int w = image.width(), h = image.height();
+            if (w <= 0) return false;
+            if (w != forWidth || h != forHeight) lay(w, h);
+            return true;
+        }
+
+        /** Its brush, or null while its header is unread. */
+        @Nullable
+        synchronized CgBrush brush(boolean filtered) {
+            if (!laid()) return null;
+            return filtered ? smooth : pixels;
+        }
+
+        private void lay(int textureWidth, int textureHeight) {
+            CgUiImage.Picture p = source;
+            float refW = p.refW() > 0 ? p.refW() : textureWidth, refH = p.refH() > 0 ? p.refH() : textureHeight;
             // A region names both sides or neither
             boolean region = p.w() > 0 && p.h() > 0;
             float rx = p.x(), ry = p.y(), rw = region ? p.w() : refW, rh = region ? p.h() : refH;
-            this.width = rw;
-            this.height = rh;
-            this.u0 = refW > 0f ? rx / refW : 0f;
-            this.v0 = refH > 0f ? ry / refH : 0f;
-            this.u1 = refW > 0f ? (rx + rw) / refW : 1f;
-            this.v1 = refH > 0f ? (ry + rh) / refH : 1f;
+            width = rw;
+            height = rh;
             CgUiImage.Picture.Slices s = p.slices();
-            this.sliced = s != null && (s.left() > 0 || s.top() > 0 || s.right() > 0 || s.bottom() > 0);
-            // The region and slices are in the reference size's pixels; the brush is in the texture's own
-            float kx = !missing && refW > 0f ? texture.getWidth() / refW : 1f;
-            float ky = !missing && refH > 0f ? texture.getHeight() / refH : 1f;
+            sliced = s != null && (s.left() > 0 || s.top() > 0 || s.right() > 0 || s.bottom() > 0);
+            // The region and slices are in the reference size's pixels; the brush is in the file's own
+            float kx = textureWidth / refW, ky = textureHeight / refH;
             CgNineSlice slice = new CgNineSlice(s == null ? 0 : Math.round(s.left() * kx),
                     s == null ? 0 : Math.round(s.top() * ky), s == null ? 0 : Math.round(s.right() * kx),
                     s == null ? 0 : Math.round(s.bottom() * ky), !p.hollow(), p.sliceScale() / kx);
             CgTiling tiling = tiling(p.repeatX(), p.repeatY());
-            this.fileX = Math.round(rx * kx);
-            this.fileY = Math.round(ry * ky);
-            this.fileW = Math.max(1, Math.round(rw * kx));
-            this.fileH = Math.max(1, Math.round(rh * ky));
-            this.brush = CgBrush.texture(texture)
-                    .region(fileX, fileY, fileW, fileH)
-                    .nineSlice(slice).tiling(tiling).edges(tiling).sampler(texture.sampler());
+            fileX = Math.round(rx * kx);
+            fileY = Math.round(ry * ky);
+            fileW = Math.max(1, Math.round(rw * kx));
+            fileH = Math.max(1, Math.round(rh * ky));
+            CgBrush brush = CgBrush.image(image);
+            if (region) brush = brush.region(fileX, fileY, fileW, fileH);
+            brush = brush.nineSlice(slice).tiling(tiling).edges(tiling);
+            pixels = brush.sampler(CgSampler.NEAREST_CLAMP);
+            smooth = brush.sampler(CgSampler.BILINEAR_CLAMP);
+            forWidth = textureWidth;
+            forHeight = textureHeight;
         }
     }
 
@@ -408,29 +463,28 @@ public final class CgUiImagePainter {
     }
 
     private static Picture resolve(CgUiImage.Picture p) {
-        return resolve(p, false);
-    }
-
-    /** {@code p} loaded texel for texel, or filtered and mipmapped: one texture each, both kept. */
-    private static Picture resolve(CgUiImage.Picture p, boolean smooth) {
-        Map<CgUiImage.Picture, Picture> cache = smooth ? SMOOTH_PICTURES : PICTURES;
-        Picture resolved = cache.get(p);
+        Picture resolved = PICTURES.get(p);
         if (resolved != null) return resolved;
-        resolved = new Picture(p, CgTextureManager.get().getOrCreate(p.path(), smooth ? SMOOTH : PIXELS));
-        cache.put(p, resolved);
+        CgImage image = IMAGES.computeIfAbsent(p.path(), CgImages::of).loadNow(STILL_NOW);
+        resolved = PICTURES.computeIfAbsent(p, k -> new Picture(k, image));
         return resolved;
     }
 
     private static void picture(CgCanvas canvas, CgUiImage.Picture p, boolean smooth, float x, float y, float w, float h,
                                 int tint, @Nullable CgCornerRadii radii, @Nullable Border border) {
-        Picture r = resolve(p, smooth);
-        // A missing texture is drawn whole, a checkerboard that reads as missing; an unsliced plain one, its region
-        if (r.texture.isMissing() || (!r.sliced && radii == null && border == null)) {
-            CgCanvasBox box = canvas.box(x, y, w, h).fill(r.texture).tint(tint);
-            (r.texture.isMissing() ? box : box.region(r.u0, r.v0, r.u1, r.v1)).draw();
+        Picture r = resolve(p);
+        // A file that cannot be read draws whole as the checkerboard, which reads as missing
+        if (r.image.error() != null) {
+            canvas.box(x, y, w, h).fill(CgTextureManager.get().getFallback()).tint(tint).draw();
             return;
         }
-        shape(canvas.box(x, y, w, h).tint(tint).fill(r.brush), radii, border).draw();
+        CgBrush brush = r.brush(smooth);
+        if (brush == null) {
+            canvas.loading();
+            borderOnly(canvas, x, y, w, h, radii, border);
+            return;
+        }
+        shape(canvas.box(x, y, w, h).tint(tint).fill(brush), radii, border).draw();
     }
 
     /**
@@ -652,13 +706,19 @@ public final class CgUiImagePainter {
     private FieldSource fieldSource(CgUiImage image, boolean smooth) {
         switch (image) {
             case CgUiImage.Picture p -> {
-                Picture r = resolve(p, smooth);
-                if (r.texture.isMissing()) return null;
+                Picture r = resolve(p);
+                if (r.image.error() != null || !r.laid()) return null;
                 if (r.sliced || p.repeatX() != CgUiImage.Repeat.STRETCH || p.repeatY() != CgUiImage.Repeat.STRETCH) {
                     noSilhouette(image, "a sliced or tiled picture stretches or repeats its alpha");
                     return null;
                 }
-                return new FieldSource(r.texture, r.fileX, r.fileY, r.fileW, r.fileH);
+                // TODO IM11: a field per frame, from the picture's own frames
+                if (r.image.count() != 1 || CgDataUrl.is(p.path())) {
+                    noSilhouette(image, "an animated or data: picture's effects are not built yet");
+                    return null;
+                }
+                CgTexture2D texture = still(r, p, smooth ? FIELD_SMOOTH : FIELD_PIXELS);
+                return texture == null ? null : new FieldSource(texture, r.fileX, r.fileY, r.fileW, r.fileH);
             }
             case CgUiImage.Sheet s -> {
                 CgBrush b = sheet(s);
@@ -687,7 +747,10 @@ public final class CgUiImagePainter {
     /** The image's natural width in logical pixels, or -1 when it has none (a colour, a gradient, a stack). */
     public float intrinsicWidth(CgUiImage image) {
         return switch (image) {
-            case CgUiImage.Picture p -> resolve(p).width;
+            case CgUiImage.Picture p -> {
+                Picture r = resolve(p);
+                yield r.image.error() == null && r.laid() ? r.width : -1f;
+            }
             case CgUiImage.Sheet s -> {
                 CgBrush b = sheet(s);
                 yield b == null ? -1f : b.regionWidth();
@@ -703,7 +766,10 @@ public final class CgUiImagePainter {
     /** @see #intrinsicWidth */
     public float intrinsicHeight(CgUiImage image) {
         return switch (image) {
-            case CgUiImage.Picture p -> resolve(p).height;
+            case CgUiImage.Picture p -> {
+                Picture r = resolve(p);
+                yield r.image.error() == null && r.laid() ? r.height : -1f;
+            }
             case CgUiImage.Sheet s -> {
                 CgBrush b = sheet(s);
                 yield b == null ? -1f : b.regionHeight();

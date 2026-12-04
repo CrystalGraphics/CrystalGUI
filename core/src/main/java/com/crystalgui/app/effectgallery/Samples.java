@@ -71,8 +71,13 @@ final class Samples {
 
     /** An element of the shown size whose {@code overlay} and effects {@code declarations} set: a picture's sample. */
     UIElement picture(String caption, String declarations) {
+        return picture(caption, declarations, declarations);
+    }
+
+    /** As {@link #picture(String, String)}, showing {@code written} under it where the declarations are too long. */
+    UIElement picture(String caption, String declarations, String written) {
         UIElement shown = styled(new UIElement(), declarations);
         shown.addClass("eg-picture");
-        return GalleryKit.tile(shown, caption, declarations);
+        return GalleryKit.tile(shown, caption, written);
     }
 }

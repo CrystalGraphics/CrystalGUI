@@ -1,0 +1,60 @@
+package com.crystalgui.style.sheet;
+
+import static org.junit.Assert.assertEquals;
+
+import org.junit.Test;
+
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.style.property.StylePropertyRegistry;
+
+/** A sheet's relative {@code url()}s are read from the sheet's own file. */
+public class SheetUrlsTest {
+
+    private static final String FILE = "mymod:ui/styles/menus/panel.css";
+
+    @Test
+    public void relativePathsResolveAgainstTheFolder() {
+        assertEquals("mymod:ui/styles/menus/a.png", SheetUrls.against("a.png", FILE));
+        assertEquals("mymod:ui/styles/menus/icons/a.png", SheetUrls.against("./icons/a.png", FILE));
+        assertEquals("mymod:textures/a.png", SheetUrls.against("../../../textures/a.png", FILE));
+        assertEquals("mymod:a.png", SheetUrls.against("../../../../../../a.png", FILE));
+        assertEquals("mymod:textures/a.png", SheetUrls.against("/textures/a.png", FILE));
+        for (String own : new String[] {"other:a.png", "data:image/gif;base64,R0lG", "C:/a.png", "#glow", ""}) {
+            assertEquals(own, SheetUrls.against(own, FILE));
+        }
+    }
+
+    @Test
+    public void onlyUrlsAreRewritten() {
+        assertEquals("url(\"mymod:ui/styles/menus/a.png\")", SheetUrls.resolve("url(a.png)", FILE));
+        assertEquals("url( \"mymod:ui/styles/menus/a b.png\" )", SheetUrls.resolve("url( 'a b.png' )", FILE));
+        assertEquals("image(\"a.png\"), url(\"mymod:ui/styles/menus/b.png\")",
+                SheetUrls.resolve("image(\"a.png\"), url(b.png)", FILE));
+        assertEquals("\"url(a.png)\"", SheetUrls.resolve("\"url(a.png)\"", FILE));
+        assertEquals("url(a.png)", SheetUrls.resolve("url(a.png)", null));
+        String data = "url(data:image/gif;base64,R0lGODlhAQAB;x=1)";
+        assertEquals(data, SheetUrls.resolve(data, FILE));
+    }
+
+    @Test
+    public void aSheetNamedByItsFileResolvesItsDeclarations() {
+        StyleSheet sheet = StyleSheet.parse(".a { background-image: url(icons/a.png); mask: url(\"m.png\"); }", FILE);
+        assertEquals("mymod:ui/styles/menus/icons/a.png", path(sheet, 0));
+        assertEquals("mymod:ui/styles/menus/m.png", path(sheet, 1));
+        // A sheet with no file of its own keeps what it wrote
+        assertEquals("icons/a.png", path(StyleSheet.parse(".a { background-image: url(icons/a.png); }"), 0));
+    }
+
+    @Test
+    public void aDataUrlSurvivesTheSheet() {
+        String data = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
+        StyleSheet sheet = StyleSheet.parse(".a { background-image: url(" + data + "); color: red; }", FILE);
+        assertEquals(data, path(sheet, 0));
+        assertEquals(2, sheet.getRules().get(0).declarations().size());
+    }
+
+    private static String path(StyleSheet sheet, int declaration) {
+        StyleRule.Declaration declared = sheet.getRules().get(0).declarations().get(declaration);
+        return ((CgUiImage.Picture) declared.value().compute()).path();
+    }
+}

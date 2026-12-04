@@ -113,9 +113,15 @@ public final class CssParsingUtil {
         List<String> parts = new ArrayList<>();
         int depth = 0;
         int start = 0;
+        char quote = 0;
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
-            if (c == '(') depth++;
+            if (quote != 0) {
+                // A string's commas and brackets are text
+                if (c == '\\') i++;
+                else if (c == quote) quote = 0;
+            } else if (c == '"' || c == '\'') quote = c;
+            else if (c == '(') depth++;
             else if (c == ')') depth--;
             else if (c == ',' && depth == 0) {
                 parts.add(raw.substring(start, i));

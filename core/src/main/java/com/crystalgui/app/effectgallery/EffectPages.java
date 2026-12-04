@@ -16,6 +16,7 @@ final class EffectPages {
         ShadowsPage.checks();
         PaintsPage.checks();
         PicturesPage.checks();
+        AnimatedPage.checks();
         StationsPage.checks();
         PerformancePage.checks();
     }
@@ -27,6 +28,7 @@ final class EffectPages {
             case SHADOWS -> new ShadowsPage();
             case PAINTS -> new PaintsPage();
             case PICTURES -> new PicturesPage();
+            case ANIMATED -> new AnimatedPage();
             case CSS -> new CssPage();
             case STATIONS -> new StationsPage();
             case PERFORMANCE -> new PerformancePage();

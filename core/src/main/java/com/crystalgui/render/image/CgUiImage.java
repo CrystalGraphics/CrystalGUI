@@ -608,6 +608,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         @Override
         public String css() {
+            if (!named && tint == 0xFFFFFFFF && !monochrome && strokeHalfWidth == 0f && variant == null) {
+                return "url(" + quote(source) + ")";
+            }
             if (!named || strokeHalfWidth != 0f || variant != null) {
                 throw new IllegalStateException("an icon by path, with a stroke override or a forced variant was built"
                         + " in Java and has no CSS: " + source);

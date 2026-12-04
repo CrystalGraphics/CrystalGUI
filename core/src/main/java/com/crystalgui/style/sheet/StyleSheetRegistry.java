@@ -107,10 +107,10 @@ public final class StyleSheetRegistry {
     static StyleSheet.Source sourceOf(String namespacedPath) {
         if (!DEFAULT_SHEET.equals(namespacedPath)) {
             String css = CgIO.loadSource(toResourcePath(namespacedPath));
-            return css == null ? null : StyleSheet.Source.of(css, namespacedPath);
+            return css == null ? null : StyleSheet.Source.of(css, namespacedPath, toResourcePath(namespacedPath));
         }
         StringBuilder joined = new StringBuilder();
-        TreeMap<Integer, String> names = new TreeMap<>();
+        TreeMap<Integer, String> names = new TreeMap<>(), files = new TreeMap<>();
         int line = 1;
         for (String part : DEFAULT_SHEET_PARTS) {
             String css = CgIO.loadSource(toResourcePath(part));
@@ -119,13 +119,14 @@ public final class StyleSheetRegistry {
                 continue;
             }
             names.put(line, part);
+            files.put(line, toResourcePath(part));
             joined.append(css).append('\n');
             for (int i = 0; i < css.length(); i++) {
                 if (css.charAt(i) == '\n') line++;
             }
             line++;
         }
-        return names.isEmpty() ? null : new StyleSheet.Source(joined.toString(), names);
+        return names.isEmpty() ? null : new StyleSheet.Source(joined.toString(), names, files);
     }
 
     /**

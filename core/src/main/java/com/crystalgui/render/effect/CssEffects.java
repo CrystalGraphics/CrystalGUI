@@ -347,13 +347,17 @@ public final class CssEffects {
         return out;
     }
 
-    /** A {@code <paint>} layer as an effect paints it; null for {@code none}. */
+    /** A {@code <paint>} layer as an effect paints it; null for {@code none} and for an image effects cannot paint. */
     private static CgEffectPaint paint(CgUiImage image, PaintBreak span) {
         return switch (image) {
             // CSS's 0deg points up and 90deg right; an effect gradient's 0 runs left to right and 90 down
             case CgUiImage.Gradient g -> CgEffectPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
             case CgUiImage.Material m -> CgEffectPaint.material(m.id());
-            default -> null;
+            case CgUiImage.None none -> null;
+            default -> {
+                warnOnce("text effects paint in a colour, a gradient or a material: " + image.css() + " is left out");
+                yield null;
+            }
         };
     }
 

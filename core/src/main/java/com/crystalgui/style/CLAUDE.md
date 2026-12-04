@@ -275,6 +275,10 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
 ### Stylesheets
 
 - `StyleSheet.parse(String)` — inline CSS text.
+- **A sheet's relative `url()` is read from the sheet's own file** (`SheetUrls`), at parse, in every declaration,
+  custom properties too (CSS resolves a `var()`'s url where it is used; this does not). A sheet is a file when
+  parsed by a `namespace:path.css` name, as the registry's are. `/path` is the namespace's root. Themes are not
+  resolved, so they name resource ids.
 - `StyleSheetRegistry.of("crystalgui:ore")` — loads `assets/{ns}/ui/styles/{path}.css`, lazily parsed
   and `ConcurrentHashMap`-cached, so repeated calls return the same instance.
 - `DeclarationParser` — one declaration. One naming a `var()` is a `DeferredValue`, and is substituted for each
