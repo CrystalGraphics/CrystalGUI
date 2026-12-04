@@ -440,6 +440,8 @@ scroller::part(thumb) {
 scroller.__vertical__ .__thumb__,
 scroller.__vertical__::part(thumb) {
     width: 100%;
+    /* A container asks for a longer thumb by setting this: no selector reaches a scroller inside another widget. */
+    min-height: var(--scrollbar-min-thumb, 0px);
 }
 scroller .__thumb__:hover,
 scroller::part(thumb):hover {
