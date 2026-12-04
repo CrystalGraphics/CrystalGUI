@@ -385,7 +385,7 @@ public final class EmojiPicker extends Popover {
     /** {@code emoji} in the chosen tone, or as it is where Discord has no such variant. */
     private static CgEmojiShortcodes.Match toned(CgEmojiShortcodes.Match emoji) {
         // A pack's emoji, a token, has no tones: its name may be one of Discord's
-        if (tone == 0 || emoji.emoji().startsWith("<:")) return emoji;
+        if (tone == 0 || emoji.emoji().startsWith("<")) return emoji;
         String name = emoji.name() + "_tone" + tone;
         String variant = CgEmojiShortcodes.emoji(name);
         return variant == null ? emoji : new CgEmojiShortcodes.Match(name, variant);

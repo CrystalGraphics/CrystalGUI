@@ -5051,7 +5051,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     }
 
     /**
-     * Whether a pack emoji written {@code <:name:namespace>} draws as its picture, the default, one character to the
+     * Whether a pack emoji written {@code <namespace:name>} draws as its picture, the default, one character to the
      * caret, selection and deletion; off, it is the text it is. The document holds the token either way.
      *
      * <pre>{@code

@@ -161,7 +161,7 @@ public final class UIText extends UIElement implements Measurable {
     @Nullable
     private String shapedText;
 
-    /** Whether {@code <:name:namespace>} tokens draw as their pictures. @see #setEmojiPictures */
+    /** Whether {@code <namespace:name>} tokens draw as their pictures. @see #setEmojiPictures */
     private boolean emojiPictures = true;
     /** The packs {@link #paragraph} was shaped against: 0 where its text can hold no token. */
     private int shapedPacks;
@@ -388,7 +388,7 @@ public final class UIText extends UIElement implements Measurable {
     }
 
     /**
-     * Whether a pack emoji written {@code <:name:namespace>} draws as its picture, the default; off, it stays as written.
+     * Whether a pack emoji written {@code <namespace:name>} draws as its picture, the default; off, it stays as written.
      *
      * <pre>{@code
      * new UIText(line).setEmojiPictures(false);

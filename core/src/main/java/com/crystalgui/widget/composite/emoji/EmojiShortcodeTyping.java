@@ -17,7 +17,7 @@ import java.util.List;
  * Discord's emoji shortcodes wherever text is typed: {@code :so} lists 😭 {@code :sob:} and the rest under the caret,
  * Enter or Tab takes the first (or the one the arrows chose), and typing the closing colon of a whole name, {@code :sob:},
  * turns it into the emoji. The names and their order are Discord's ({@link CgEmojiShortcodes}); the loaded packs' emoji
- * ({@link PackShortcodes}) come first in the list, each with its pack's name, and write their {@code <:name:namespace>}
+ * ({@link PackShortcodes}) come first in the list, each with its pack's name, and write their {@code <namespace:name>}
  * token.
  *
  * <p>A text widget owns one over itself, as a {@link Host}, and forwards its keys and its typing:</p>
@@ -176,8 +176,7 @@ public final class EmojiShortcodeTyping {
         int colon = at - 1;
         if (colon > 0) {
             int before = Character.codePointBefore(text, colon);
-            // '<' opens a token being written by hand, <:name:namespace>
-            if (Character.isLetterOrDigit(before) || before == '_' || before == ':' || before == '<') return -1;
+            if (Character.isLetterOrDigit(before) || before == '_' || before == ':') return -1;
         }
         return colon;
     }

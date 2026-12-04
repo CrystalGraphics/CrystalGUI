@@ -480,7 +480,7 @@ headings fold their category and stick to the top, and a footer naming the emoji
 There are no server or recently used categories. On the rail, a line sets the packs' buttons off from Discord's.
 
 **Pack emoji** (CrystalGraphics' `CgEmojiPacks`: a mod's `assets/<namespace>/ui/emoji/`, or a zip or folder the player
-drops in `<game>/crystalgraphics/emoji/`) are written `<:name:namespace>` in a string, draw as their picture in any
+drops in `<game>/crystalgraphics/emoji/`) are written `<namespace:name>` in a string, draw as their picture in any
 `UIText` and `TextField`, and a field treats each as one character: copy takes the written form. The picker has a section
 per pack above Discord's; the shortcode list offers them first, and a closed `:name:` writes the token (Discord's name
 wins over a pack's; a name two packs share is `name~1` for the second). `TextEditor` does the same: pictures draw in
@@ -488,7 +488,7 @@ every language and are one character to the caret, its picker lists the packs an
 shortcodes do (plain text, a comment).
 
 ```java
-field.setText("gg <:kek:pakacord>");            // shows the picture
+field.setText("gg <pakacord:kek>");            // shows the picture
 new UIText(line).setEmojiPictures(false);       // shows it as written
 editor.setEmojiPictures(false);                 // the same, for reading and editing the tokens
 ```
