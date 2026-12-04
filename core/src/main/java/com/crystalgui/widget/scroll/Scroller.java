@@ -4,6 +4,7 @@ import com.crystalgui.ui.service.Input;
 import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgui.core.signal.Signal;
 import com.crystalgui.style.StyleGroup;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.Attribute;
 import com.crystalgui.ui.dom.Name;
 import com.crystalgui.ui.dom.ShadowRoot;
@@ -106,6 +107,8 @@ public class Scroller extends UIElement {
     private float value = 0f;
     /** Visible fraction of the content, 0..1 — drives the thumb's length. */
     private float visibleRatio = 1f;
+    /** The thumb length its position was last placed for, in percent of the groove. */
+    private float appliedPercent = 100f;
 
     private float dragStartValue;
 
@@ -246,7 +249,7 @@ public class Scroller extends UIElement {
      */
     public Scroller setVisibleRatio(float ratio) {
         float clamped = Math.max(MIN_THUMB_RATIO, Math.min(1f, ratio));
-        if (clamped == this.visibleRatio) return this;
+        if (clamped == this.visibleRatio && thumbPercent() == appliedPercent) return this;
         this.visibleRatio = clamped;
         applyThumb();
         return this;
@@ -363,7 +366,8 @@ public class Scroller extends UIElement {
      */
     private void applyThumb() {
         float lengthPercent = visibleRatio * 100f;
-        float positionPercent = value * (100f - lengthPercent);
+        appliedPercent = thumbPercent();
+        float positionPercent = value * (100f - appliedPercent);
         StyleGroup.inlinePipeline(thumb.getStyle().getLayoutGroup(), l -> {
             if (isVertical()) {
                 l.heightPercent(lengthPercent).topPercent(positionPercent);
@@ -371,6 +375,18 @@ public class Scroller extends UIElement {
                 l.widthPercent(lengthPercent).leftPercent(positionPercent);
             }
         });
+    }
+
+    /** The thumb's length in percent of the groove: a sheet's {@code min-height} or {@code min-width} may exceed the ratio. */
+    private float thumbPercent() {
+        float percent = visibleRatio * 100f;
+        Box groove = track.box(), laid = thumb.box();
+        if (groove == null || laid == null) return percent;
+        float room = isVertical() ? groove.height() : groove.width();
+        if (room <= 0f) return percent;
+        float length = isVertical() ? laid.height() : laid.width();
+        // Within half a pixel the layout agrees with the ratio, or has not caught up with a new one
+        return length - percent / 100f * room > 0.5f ? Math.min(100f, length / room * 100f) : percent;
     }
 
     // ── Dragging ────────────────────────────────────────────────────────────

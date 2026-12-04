@@ -587,6 +587,9 @@ bar.onScrollIntent;                     // relative nudges from the step buttons
 
 Step buttons are `display: none` by default; a theme shows them.
 
+The thumb is at least a tenth of the track. A `min-height` on it (`min-width`, horizontal) makes it longer; for a
+vertical bar inside another widget, which no selector reaches, set `--scrollbar-min-thumb: 50px` on that widget.
+
 - Tags `scroller`, `scrollerview`
 - Scene: `cgui-gallery` (Scroller page)
 
