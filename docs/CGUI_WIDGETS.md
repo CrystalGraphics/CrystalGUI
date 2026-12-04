@@ -479,6 +479,20 @@ headings fold their category and stick to the top, and a footer naming the emoji
 `ui/icons/emoji/`, chosen by `__category-<id>__`. The skin tone chosen is every picker's until the application closes.
 There are no server or recently used categories.
 
+**Pack emoji** (CrystalGraphics' `CgEmojiPacks`: a mod's `assets/<namespace>/ui/emoji/`, or a zip or folder the player
+drops in `<game>/crystalgraphics/emoji/`) are written `<:name:namespace>` in a string, draw as their picture in any
+`UIText` and `TextField`, and a field treats each as one character: copy takes the written form. The picker has a section
+per pack above Discord's; the shortcode list offers them first, and a closed `:name:` writes the token (Discord's name
+wins over a pack's; a name two packs share is `name~1` for the second). `TextEditor` does the same: pictures draw in
+every language and are one character to the caret, its picker lists the packs anywhere, and `:name:` works where its
+shortcodes do (plain text, a comment).
+
+```java
+field.setText("gg <:kek:pakacord>");            // shows the picture
+new UIText(line).setEmojiPictures(false);       // shows it as written
+editor.setEmojiPictures(false);                 // the same, for reading and editing the tokens
+```
+
 The picker and the shortcode list are one size whatever the application is zoomed to (`Popover.ignoresPageZoom`, §11b).
 
 - Tag `textfield` · pseudo `:blank :invalid :hover :active :focus :focus-visible :disabled`

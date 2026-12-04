@@ -1,0 +1,224 @@
+package com.crystalgui.widget.composite.emoji;
+
+import com.crystalgraphics.api.emoji.CgEmojiPack;
+import com.crystalgraphics.api.emoji.CgEmojiPacks;
+import com.crystalgraphics.asset.load.CgAssetRef;
+import com.crystalgraphics.asset.load.CgVfxAssets;
+import com.crystalgraphics.asset.registry.CgAssetRegistry;
+import com.crystalgraphics.platform.input.CgKeyCodes;
+import com.crystalgraphics.platform.input.CgModifiers;
+import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgui.testsupport.TestPlatformService;
+import com.crystalgui.testsupport.UiDocumentTestBase;
+import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.text.UIText;
+import com.crystalgui.widget.texteditor.TextEditor;
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+/** A pack emoji's token is one character in a text field, and what the shortcode list and the picker write. */
+public class PackEmojiTest extends UiDocumentTestBase {
+
+    private static final String KEK = "<:kek:alpha>", POG = "<:pog:alpha>";
+
+    @Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
+
+    private CgVfxAssets assets;
+    private TextField field;
+    private int modifiers;
+
+    @Before
+    public void setUp() throws Exception {
+        assets = new CgVfxAssets(new CgAssetRegistry());
+        CgVfxAssets.install(assets);
+        pack("alpha", "kek", "pog");
+        pack("beta", "kek");
+        EmojiCommands.register();
+        modifiers = 0;
+        TestPlatformService.install().devices(TestPlatformService.holding(() -> modifiers, button -> false));
+        withDefaultStyles();
+        field = new TextField();
+        field.layout(l -> l.width(300).height(32));
+        UIElement root = new UIElement().layout(l -> l.width(600).height(600));
+        root.append(field);
+        document.append(root);
+        frame();
+        document.focus().requestFocus(field);
+        frame();
+    }
+
+    @After
+    public void forgetPacks() {
+        CgVfxAssets.install(new CgVfxAssets(new CgAssetRegistry()));
+    }
+
+    @Test
+    public void theCaretCrossesAndDeletesATokenWhole() {
+        field.setText("a" + KEK + "b");
+        key(CgKeyCodes.KEY_END);
+        key(CgKeyCodes.KEY_LEFT);
+        key(CgKeyCodes.KEY_LEFT);
+        assertEquals("before the token", 1, field.getCaret());
+        key(CgKeyCodes.KEY_RIGHT);
+        assertEquals(1 + KEK.length(), field.getCaret());
+        key(CgKeyCodes.KEY_BACK);
+        assertEquals("ab", field.getText());
+
+        field.setText("a" + KEK + "b");
+        key(CgKeyCodes.KEY_HOME);
+        key(CgKeyCodes.KEY_RIGHT);
+        key(CgKeyCodes.KEY_DELETE);
+        assertEquals("ab", field.getText());
+    }
+
+    @Test
+    public void aSelectionTakesATokenWholeAndCopiesItWritten() {
+        field.setText("hi " + KEK);
+        key(CgKeyCodes.KEY_END);
+        modifiers = CgModifiers.SHIFT;
+        key(CgKeyCodes.KEY_LEFT);
+        modifiers = 0;
+        assertEquals("what copy takes", KEK, field.getSelectedText());
+
+        modifiers = CgModifiers.CTRL;
+        key(CgKeyCodes.KEY_END);
+        key(CgKeyCodes.KEY_LEFT);
+        modifiers = 0;
+        assertEquals("a word of its own", 3, field.getCaret());
+    }
+
+    @Test
+    public void aClickNeverLandsInside() {
+        field.setText(KEK);
+        frame();
+        for (int x = 0; x < 120; x++) {
+            int at = field.indexAt(x);
+            assertTrue("x " + x + " -> " + at, at == 0 || at == KEK.length());
+        }
+    }
+
+    @Test
+    public void typingAWholeNameWritesItsToken() {
+        type(":pog:");
+        assertEquals(POG, field.getText());
+        field.setText("");
+        type(":kek~1:");
+        assertEquals("the second pack's kek", "<:kek:beta>", field.getText());
+        field.setText("");
+        type(":sob:");
+        assertEquals("Discord's still convert", new String(Character.toChars(0x1F62D)), field.getText());
+    }
+
+    @Test
+    public void theListOffersPackEmojiFirst() {
+        type(":ke");
+        List<String> rows = new ArrayList<>();
+        for (UIElement row : document.querySelectorAll(".__emoji-shortcode__")) {
+            if (row.box() != null) rows.add(((UIText) row.children().get(1)).getText());
+        }
+        assertEquals(rows.toString(), ":kek:", rows.get(0));
+        assertEquals(rows.toString(), ":kek~1:", rows.get(1));
+        key(CgKeyCodes.KEY_RETURN);
+        assertEquals(KEK, field.getText());
+    }
+
+    @Test
+    public void thePickerHasASectionForEachPackAndFollowsOnes() throws Exception {
+        EmojiPicker picker = field.emojiPicker();
+        picker.openPicker();
+        frame();
+        assertEquals("alpha's first", KEK, picker.listed().get(0).emoji());
+        assertEquals("then beta's", "<:kek:beta>", picker.listed().get(2).emoji());
+        assertEquals("then Discord's", "grinning", picker.listed().get(3).name());
+        assertEquals(1943, picker.listed().size());
+
+        pack("gamma", "yep");
+        frame();
+        frame();
+        assertEquals("dropped in while open", 1944, picker.listed().size());
+
+        picker.pick(picker.listed().get(0));
+        assertEquals(KEK, field.getText());
+    }
+
+    @Test
+    public void theEditorTreatsATokenAsOneCharacterToo() {
+        TextEditor editor = new TextEditor();
+        editor.layout(l -> l.width(400).height(200));
+        field.parentElement().append(editor);
+        frame();
+        document.focus().requestFocus(editor);
+        editor.setText("a" + KEK + "b\nsecond line");
+        int end = 1 + KEK.length();
+
+        editor.setCaret(1);
+        key(CgKeyCodes.KEY_RIGHT);
+        assertEquals("crossed whole", end, editor.getCaret());
+        key(CgKeyCodes.KEY_LEFT);
+        assertEquals(1, editor.getCaret());
+        editor.setCaret(4);
+        assertEquals("never inside", end, editor.getCaret());
+        modifiers = CgModifiers.SHIFT;
+        key(CgKeyCodes.KEY_LEFT);
+        modifiers = 0;
+        assertEquals(KEK, editor.getText().substring(editor.selections().primary().start(),
+                editor.selections().primary().end()));
+
+        editor.setCaret(end);
+        key(CgKeyCodes.KEY_BACK);
+        assertEquals("ab\nsecond line", editor.getText());
+        editor.setText("a" + KEK + "b");
+        editor.setCaret(1);
+        key(CgKeyCodes.KEY_DELETE);
+        assertEquals("ab", editor.getText());
+
+        editor.setEmojiPictures(false);
+        editor.setText("a" + KEK + "b");
+        editor.setCaret(4);
+        assertEquals("off, it is its characters", 4, editor.getCaret());
+    }
+
+    private void pack(String namespace, String... names) throws Exception {
+        Path pack = folder.newFolder(namespace).toPath();
+        for (String name : names) {
+            ImageIO.write(new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB), "png",
+                    Files.createFile(pack.resolve(name + ".png")).toFile());
+        }
+        CgAssetRef<CgEmojiPack> ref = CgEmojiPacks.mount(pack);
+        long deadline = System.nanoTime() + 10_000_000_000L;
+        while (ref.loaded() == null) {
+            assets.drain();
+            assertTrue("did not load: " + ref.failure(), System.nanoTime() < deadline);
+            Thread.sleep(1);
+        }
+    }
+
+    private void key(int keyCode) {
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event('\0', keyCode, true, false, 0L));
+        document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event('\0', keyCode, false, false, 0L));
+        frame();
+    }
+
+    private void type(String s) {
+        for (char c : s.toCharArray()) {
+            document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event(c, CgKeyCodes.KEY_NONE, true, false, 0L));
+            document.input().consumeKeyboardEvent(new CgSystemInput.Keyboard.Event(c, CgKeyCodes.KEY_NONE, false, false, 0L));
+        }
+        frame();
+    }
+}

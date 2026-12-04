@@ -847,6 +847,19 @@ popover.__emoji-picker-tones__ {
     font-weight: 600;
 }
 
+/* A pack's icon is its own picture, drawn as text */
+.__emoji-picker__ .__emoji-picker-icon__ {
+    justify-content: center;
+    align-items: center;
+}
+.__emoji-picker__ .__emoji-picker-pack-icon__ {
+    text-raster: var(--emoji-picker-raster, bitmap);
+    font-size: 20px;
+}
+.__emoji-picker__ .__emoji-picker-tab__ .__emoji-picker-pack-icon__ {
+    font-size: 32px;
+}
+
 .__emoji-picker__ .__category-people__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/people"); }
 .__emoji-picker__ .__category-nature__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/nature"); }
 .__emoji-picker__ .__category-food__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/food"); }
@@ -893,6 +906,12 @@ popover.__emoji-shortcodes__ .__suggestion-rows__ {
 }
 .__emoji-shortcodes__ .__emoji-shortcode__ text:first-child {
     font-size: 32px;
+}
+/* A pack emoji's pack, at the row's right */
+.__emoji-shortcodes__ .__emoji-shortcode__ .__emoji-shortcode-pack__ {
+    margin-left: auto;
+    font-size: 16px;
+    color: var(--fg-secondary, #9DA0A8);
 }
 .__emoji-shortcodes__ .__emoji-shortcode__:hover,
 .__emoji-shortcodes__ .__emoji-shortcode__.__active__ {

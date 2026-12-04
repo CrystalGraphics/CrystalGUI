@@ -1,5 +1,6 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgui.ui.service.Animation;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
@@ -19,6 +20,8 @@ import com.crystalgraphics.job.CgHostThread;
 import com.crystalgraphics.platform.input.CgClipboard;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontMetrics;
+import com.crystalgraphics.api.emoji.CgEmojiPacks;
+import com.crystalgraphics.api.emoji.CgEmojiTokens;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -243,6 +246,9 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private float[] prefixWidths = {0f};
     private String measuredText = null;
     private float measuredFontSize = -1f;
+    /** The packs {@link #prefixWidths} were measured against: 0 where the text can hold no token. */
+    private int measuredPacks;
+    private final Animation.Hook packWatch = delta -> watchPacks();
 
     private UpdateMode updateMode = UpdateMode.ON_COMMIT;
     /** Guards the two-way sync between {@link #value} and {@link #text} from feeding back on itself. */
@@ -645,6 +651,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     /** {@code s}'s first {@code length} chars, one fewer where that would split an emoji's surrogate pair. */
     private static String cut(String s, int length) {
+        length = CgEmojiTokens.snap(s, length);
         return s.substring(0, length > 0 && Character.isHighSurrogate(s.charAt(length - 1)) ? length - 1 : length);
     }
 
@@ -915,13 +922,29 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     private int step(int index, int direction) {
         if (direction < 0 && index <= 0) return 0;
         if (direction > 0 && index >= text.length()) return text.length();
+        // A pack emoji's token is one character
+        for (CgEmojiTokens.Token t : CgEmojiTokens.find(text)) {
+            if (direction < 0 && index > t.start() && index <= t.end()) return t.start();
+            if (direction > 0 && index >= t.start() && index < t.end()) return t.end();
+        }
         return direction < 0 ? Graphemes.previous(text, index) : Graphemes.next(text, index);
     }
 
     private void selectWordAt(int index) {
-        int start = index, end = index;
-        while (start > 0 && !Character.isWhitespace(text.charAt(start - 1))) start--;
-        while (end < text.length() && !Character.isWhitespace(text.charAt(end))) end++;
+        int start = index, end = index, from = 0, to = text.length();
+        // A pack emoji is a word of its own
+        for (CgEmojiTokens.Token t : CgEmojiTokens.find(text)) {
+            if (index >= t.start() && index < t.end()) {
+                from = start = t.start();
+                to = end = t.end();
+            } else if (t.end() <= index) {
+                from = Math.max(from, t.end());
+            } else {
+                to = Math.min(to, t.start());
+            }
+        }
+        while (start > from && !Character.isWhitespace(text.charAt(start - 1))) start--;
+        while (end < to && !Character.isWhitespace(text.charAt(end))) end++;
         this.selectionAnchor = start;
         this.caret = end;
         resetBlink();
@@ -964,6 +987,17 @@ public class TextField extends UIElement implements Measurable, DataProvider {
     /** Whether this paints as focused: really focused, or presented so. */
     private boolean drawsFocused() {
         return presentedFocused || isFocused();
+    }
+
+    /** The packs changed under the text shown: measure and paint it again. */
+    private boolean watchPacks() {
+        if (measuredPacks == 0) return false;
+        if (CgEmojiPacks.generation() != measuredPacks) {
+            measuredText = null;
+            markTreeDirty();
+            repaint();
+        }
+        return true;
     }
 
     // ── Blink ───────────────────────────────────────────────────────────────
@@ -1139,10 +1173,24 @@ public class TextField extends UIElement implements Measurable, DataProvider {
      * a word ends.</p>
      */
     private int wordBoundary(int direction) {
+        // A pack emoji is a word: taken whole from either side, and never stopped inside
+        if (direction < 0 && tokenEndingAt(caret) >= 0) return tokenEndingAt(caret);
+        CgEmojiTokens.Token next = direction > 0 && caret < text.length() ? CgEmojiTokens.at(text, caret) : null;
+        if (next != null) return next.end();
         Rope document = Rope.of(text);
-        return direction < 0
+        int found = direction < 0
                 ? WordOperations.previousWordStart(document, caret, WordClassifier.DEFAULT)
                 : WordOperations.nextWordEnd(document, caret, WordClassifier.DEFAULT);
+        CgEmojiTokens.Token inside = CgEmojiTokens.containing(text, found);
+        return inside == null ? found : direction < 0 ? inside.start() : inside.end();
+    }
+
+    /** Where the token ending at {@code index} starts, or -1 where none ends there. */
+    private int tokenEndingAt(int index) {
+        for (CgEmojiTokens.Token t : CgEmojiTokens.find(text)) {
+            if (t.end() == index) return t.start();
+        }
+        return -1;
     }
 
     /**
@@ -1169,7 +1217,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         int start = getSelectionStart(), end = getSelectionEnd();
         if (start == end) {
             // Backspace takes an emoji sequence's last emoji, and an accent before its letter: VS Code's rule
-            if (direction < 0) start = Graphemes.leftDeleteOffset(text, start);
+            if (direction < 0) start = tokenEndingAt(start) >= 0 ? tokenEndingAt(start) : Graphemes.leftDeleteOffset(text, start);
             else end = step(end, 1);
             if (start == end) return; // at the edge, nothing to remove
         }
@@ -1376,7 +1424,10 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         if (document() == null) return;
 
         float fontSize = getStyle().getGeneralGroup().fontSize();
-        if (text.equals(measuredText) && fontSize == measuredFontSize) return;
+        int packs = CgEmojiTokens.mayHold(text) ? CgEmojiPacks.generation() : 0;
+        if (packs != 0) document().animation().everyIfAbsent(this, packWatch);
+        if (text.equals(measuredText) && fontSize == measuredFontSize && packs == measuredPacks) return;
+        this.measuredPacks = packs;
 
         float[] widths = new float[text.length() + 1];
         for (int i = 1; i <= text.length(); i++) {

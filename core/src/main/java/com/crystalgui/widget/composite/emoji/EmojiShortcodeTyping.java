@@ -1,5 +1,8 @@
 package com.crystalgui.widget.composite.emoji;
 
+import com.crystalgraphics.api.emoji.CgEmojiPack;
+import com.crystalgraphics.api.emoji.CgEmojiPacks;
+import com.crystalgraphics.api.emoji.CgEmojiTokens;
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.overlay.Popover;
@@ -7,12 +10,15 @@ import com.crystalgui.widget.overlay.SuggestionList;
 import com.crystalgui.widget.text.UIText;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Discord's emoji shortcodes wherever text is typed: {@code :so} lists 😭 {@code :sob:} and the rest under the caret,
  * Enter or Tab takes the first (or the one the arrows chose), and typing the closing colon of a whole name, {@code :sob:},
- * turns it into the emoji. The names and their order are Discord's ({@link CgEmojiShortcodes}).
+ * turns it into the emoji. The names and their order are Discord's ({@link CgEmojiShortcodes}); the loaded packs' emoji
+ * ({@link PackShortcodes}) come first in the list, each with its pack's name, and write their {@code <:name:namespace>}
+ * token.
  *
  * <p>A text widget owns one over itself, as a {@link Host}, and forwards its keys and its typing:</p>
  *
@@ -31,6 +37,8 @@ import java.util.List;
  *       {@code :thumbsup::skin-tone-3:} is a thumbs up in that tone.</li>
  *   <li>The list opens from two letters, as Discord's does, and lists every match.</li>
  *   <li>Only typing converts: a pasted {@code :sob:} stays as written.</li>
+ *   <li>A name both Discord and a pack have converts to Discord's; the pack's is in the list.</li>
+ *   <li>Pack emoji are offered only where the widget draws them ({@link Host#drawsPackEmoji}).</li>
  * </ul>
  */
 public final class EmojiShortcodeTyping {
@@ -52,6 +60,11 @@ public final class EmojiShortcodeTyping {
         /** Replaces {@code [start, end)} with {@code emoji}, the caret after it, as one undo step. */
         void replace(int start, int end, String emoji);
 
+        /** Whether a pack emoji's token draws as its picture here; where not, none is offered. */
+        default boolean drawsPackEmoji() {
+            return true;
+        }
+
         /** Where the list goes for a shortcode starting at {@code start}, in window space; null hangs it from the element. */
         @Nullable
         default float[] pointFor(int start) {
@@ -61,8 +74,9 @@ public final class EmojiShortcodeTyping {
 
     /** On the list's popover. */
     public static final String LIST_CLASS = "__emoji-shortcodes__";
-    /** On each row: the emoji, then its {@code :name:}. */
+    /** On each row: the emoji, then its {@code :name:}, then a pack emoji's pack name ({@link #PACK_CLASS}). */
     public static final String ROW_CLASS = "__emoji-shortcode__";
+    public static final String PACK_CLASS = "__emoji-shortcode-pack__";
     /** On the heading above the rows, Discord's "Emoji matching :so". */
     public static final String HEADING_CLASS = "__emoji-shortcodes-heading__";
 
@@ -109,6 +123,11 @@ public final class EmojiShortcodeTyping {
             return;
         }
         List<CgEmojiShortcodes.Match> matches = CgEmojiShortcodes.matching(query, LIMIT);
+        if (host.drawsPackEmoji()) {
+            List<CgEmojiShortcodes.Match> all = new ArrayList<>(PackShortcodes.matching(query));
+            all.addAll(matches);
+            matches = all;
+        }
         if (matches.isEmpty()) {
             hide();
             return;
@@ -133,7 +152,9 @@ public final class EmojiShortcodeTyping {
         if (caret < 1) return false;
         int start = start(caret - 1);
         if (start < 0) return false;
-        String emoji = CgEmojiShortcodes.emoji(host.text().subSequence(start + 1, caret - 1).toString());
+        String name = host.text().subSequence(start + 1, caret - 1).toString();
+        String emoji = CgEmojiShortcodes.emoji(name);
+        if (emoji == null && host.drawsPackEmoji()) emoji = PackShortcodes.find(name);
         if (emoji == null) return false;
         host.replace(start, caret, emoji);
         return true;
@@ -155,13 +176,14 @@ public final class EmojiShortcodeTyping {
         int colon = at - 1;
         if (colon > 0) {
             int before = Character.codePointBefore(text, colon);
-            if (Character.isLetterOrDigit(before) || before == '_' || before == ':') return -1;
+            // '<' opens a token being written by hand, <:name:namespace>
+            if (Character.isLetterOrDigit(before) || before == '_' || before == ':' || before == '<') return -1;
         }
         return colon;
     }
 
     private static boolean isNameChar(char c) {
-        return Character.isLetterOrDigit(c) || c == '_' || c == '+' || c == '-';
+        return Character.isLetterOrDigit(c) || c == '_' || c == '+' || c == '-' || c == '~';
     }
 
     private SuggestionList<CgEmojiShortcodes.Match> list() {
@@ -181,6 +203,13 @@ public final class EmojiShortcodeTyping {
                 row.addClass(ROW_CLASS);
                 row.append(new UIText(match.emoji()));
                 row.append(new UIText(":" + match.name() + ":"));
+                CgEmojiTokens.Token token = CgEmojiTokens.at(match.emoji(), 0);
+                CgEmojiPack pack = token == null ? null : CgEmojiPacks.pack(token.emoji().namespace());
+                if (pack != null) {
+                    UIText from = new UIText(pack.name());
+                    from.addClass(PACK_CLASS);
+                    row.append(from);
+                }
                 return row;
             }, this::accept).firstActive(true).tabAccepts(true);
         }

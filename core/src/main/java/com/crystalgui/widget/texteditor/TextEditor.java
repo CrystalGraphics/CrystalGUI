@@ -15,6 +15,8 @@ import org.joml.Vector2f;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.text.CgShapedRun;
+import com.crystalgraphics.api.emoji.CgEmojiPacks;
+import com.crystalgraphics.api.emoji.CgEmojiTokens;
 import com.crystalgraphics.api.text.CgTextLayout;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -600,6 +602,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * document columns and display indices. See {@link RowMetrics}.</p>
      */
     private final Map<Integer, RowMetrics> measuredRows = new HashMap<>();
+    /** Whether pack emoji draw as their pictures. @see #setEmojiPictures */
+    private boolean emojiPictures = true;
+    /** The packs {@link #measuredRows} were measured against. */
+    private int measuredPacks;
+    /** The selections as last settled outside the emoji: where each head came from, for which way it moves. */
+    private List<Selection> settledSelections = List.of();
     private String measuredFontKey = "";
 
     /** Spaces per tab stop. Separate from {@link #indentWidth}, exactly as VS Code separates the two. */
@@ -1191,6 +1199,37 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         return Math.max(0, Math.min(offset, buffer.length()));
     }
 
+    /**
+     * {@code offset}, or the edge of the drawn pack emoji it is inside, the far one when {@code forward}: an emoji is one
+     * character. Looks at that line alone.
+     */
+    private int outsideEmoji(int offset, boolean forward) {
+        if (!emojiPictures) return offset;
+        int row = buffer.document().offsetToPoint(offset).row();
+        int start = buffer.document().lineStartOffset(row);
+        CgEmojiTokens.Token inside = CgEmojiTokens.containing(buffer.document().line(row), offset - start);
+        return inside == null ? offset : start + (forward ? inside.end() : inside.start());
+    }
+
+    /** Moves each selection's ends out of emoji: a moving head on the way it was going, a selection outward. */
+    private void settleAroundEmoji() {
+        if (!emojiPictures) return;
+        List<Selection> all = selections.all();
+        List<Selection> fixed = null;
+        for (int i = 0; i < all.size(); i++) {
+            Selection s = all.get(i);
+            int from = i < settledSelections.size() ? settledSelections.get(i).head() : s.head();
+            boolean forward = s.head() != from ? s.head() > from : s.head() >= s.anchor();
+            int head = outsideEmoji(s.head(), forward);
+            int anchor = s.isEmpty() ? head : outsideEmoji(s.anchor(), s.anchor() > s.head());
+            if (head == s.head() && anchor == s.anchor()) continue;
+            if (fixed == null) fixed = new ArrayList<>(all);
+            fixed.set(i, new Selection(anchor, head));
+        }
+        if (fixed != null) selections.setAll(fixed, selections.primaryIndex());
+        settledSelections = List.copyOf(selections.all());
+    }
+
     /** Moves the caret, collapsing the selection to it. */
     public TextEditor setCaret(int offset) {
         return setSelection(offset, offset);
@@ -1279,6 +1318,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
 
     /** The shared tail of every selection change: end the undo run, re-place the carets, repaint. */
     public void afterSelectionChange() {
+        settleAroundEmoji();
         buffer.breakUndoCoalescing();
         updateBracketMatch();
         updateOccurrences();
@@ -1774,8 +1814,8 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         List<Change> changes = new ArrayList<>(selections.count());
         for (Selection selection : selections.all()) {
             int[] span = range.apply(selection.head());
-            int from = Math.max(0, Math.min(span[0], buffer.length()));
-            int to = Math.max(from, Math.min(span[1], buffer.length()));
+            int from = outsideEmoji(Math.max(0, Math.min(span[0], buffer.length())), false);
+            int to = outsideEmoji(Math.max(from, Math.min(span[1], buffer.length())), true);
             if (to > from) changes.add(Change.delete(from, to));
         }
         applyEdit(changes);
@@ -2696,6 +2736,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             @Override public UIElement element() { return TextEditor.this; }
             @Override public CharSequence text() { return buffer.document(); }
             @Override public int caret() { return getCaret(); }
+            @Override public boolean drawsPackEmoji() { return emojiPictures; }
             @Override public boolean typesShortcodes(int offset) {
                 return !readOnly && caretCount() == 1 && !hasSelection()
                         && (language == Language.PLAIN || isInComment(offset));
@@ -4914,6 +4955,12 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             measuredFontKey = fontKey;
             textHeight = -1f;
         }
+        // A token is as wide as its picture only while its pack is loaded
+        int packs = emojiPictures ? CgEmojiPacks.generation() : 0;
+        if (packs != measuredPacks) {
+            measuredRows.clear();
+            measuredPacks = packs;
+        }
         return measuredRows.computeIfAbsent(row, r -> measureRow(buffer.line(r)));
     }
 
@@ -5000,7 +5047,27 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         CursorColumns.Line expanded = CursorColumns.expand(line, tabSize);
         CgFontFamily family = FontFamilyCache.resolve(getStyle().getGeneralGroup().fontFamily(),
                 Math.round(getStyle().getGeneralGroup().fontSize()));
-        return new RowMetrics(expanded, caretOffsets(expanded.display(), family));
+        return new RowMetrics(expanded, caretOffsets(expanded.display(), family, emojiPictures));
+    }
+
+    /**
+     * Whether a pack emoji written {@code <:name:namespace>} draws as its picture, the default, one character to the
+     * caret, selection and deletion; off, it is the text it is. The document holds the token either way.
+     *
+     * <pre>{@code
+     * editor.setEmojiPictures(false);   // to read and edit the tokens themselves
+     * }</pre>
+     *
+     * <p>Off, the picker and {@code :name:} offer no pack emoji here.</p>
+     */
+    public TextEditor setEmojiPictures(boolean on) {
+        if (emojiPictures == on) return this;
+        emojiPictures = on;
+        measuredRows.clear();
+        for (UIElement line : realisedLines.values()) textOf(line).setEmojiPictures(on);
+        reproject();
+        invalidateWindow();
+        return this;
     }
 
     public TextEditor setTabSize(int size) {
@@ -5556,6 +5623,19 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * wrapping separately would let the two disagree, and a break computed against a different metric than
      * the one that paints is exactly how a wrapped line ends up one glyph over the edge.</p>
      */
+    private final ShapedLineBreaks.LineMetrics wrapMetrics = new ShapedLineBreaks.LineMetrics() {
+        @Override
+        public float[] columnOffsets(String line) {
+            return columnOffsetsOf(line);
+        }
+
+        @Override
+        public int snapBreak(String line, int lineStart, int column) {
+            CgEmojiTokens.Token inside = emojiPictures ? CgEmojiTokens.containing(line, column) : null;
+            return inside == null ? column : inside.start() > lineStart ? inside.start() : inside.end();
+        }
+    };
+
     private float[] columnOffsetsOf(String line) {
         RowMetrics metrics = measureRow(line);
         float[] widths = metrics.widths();
@@ -5584,7 +5664,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         projectedWithMeasurement = measurable || !softWrap;
         projections.setComputer(
                 measurable
-                        ? new ShapedLineBreaks(width, tabSize, wrapIndent, this::columnOffsetsOf)
+                        ? new ShapedLineBreaks(width, tabSize, wrapIndent, wrapMetrics)
                         : LineBreaksComputer.none(),
                 buffer.document());
     }
@@ -5707,13 +5787,18 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      * needed it most.</p>
      */
     static float[] caretOffsets(String text, CgFontFamily family) {
+        return caretOffsets(text, family, true);
+    }
+
+    /** {@code pictures}: whether a pack emoji's token takes its picture's width, or its characters'. */
+    private static float[] caretOffsets(String text, CgFontFamily family, boolean pictures) {
         float[] xs = new float[text.length() + 1];
         java.util.Arrays.fill(xs, -1f);
         xs[0] = 0f;
         if (text.isEmpty()) return xs;
 
         float x = 0f;
-        for (java.util.List<CgShapedRun> lineRuns : CgTextLayout.of(text, family).build().lines()) {
+        for (java.util.List<CgShapedRun> lineRuns : CgTextLayout.of(text, family).emoji(pictures).build().lines()) {
             for (CgShapedRun run : lineRuns) {
                 // EACH RUN'S CLUSTERS COUNT FROM ITS OWN START. Read as offsets into the whole row, a fallback run's (the
                 // emoji, in Twemoji) restarted at the row's start, and the caret drew several emoji from where it was.
@@ -6286,6 +6371,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
             // drift, and the first divergence reads as a scheme bug rather than a selector one.
             line.append(new UIText("").addClass(SYNTAX_CLASS));
         }
+        textOf(line).setEmojiPictures(emojiPictures);
         layOutLine(viewLine, line);
         if (line.parent() == null) linesLayer().append(line);
         // AND SHOWN, by the same route and for the same reason. @see #recycleLine
