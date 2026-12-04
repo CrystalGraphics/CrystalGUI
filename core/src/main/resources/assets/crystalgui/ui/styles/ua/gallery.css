@@ -748,11 +748,47 @@ gallery .eg-java-word {
     height: 84px;
 }
 
-gallery .eg-picture,
-gallery .eg-entity {
+gallery .eg-picture {
     width: 72px;
     height: 72px;
     margin: 12px;
+}
+
+/* A picture beside itself with every effect: narrow enough to stay on one line when zoomed */
+gallery .eg-pair .gg-tile {
+    width: 340px;
+}
+
+/* An item in a pair as tall as the player beside it below: its stage the same 388px */
+gallery .eg-pair .eg-item {
+    width: 220px;
+    height: 220px;
+    margin: 64px 24px;
+}
+
+/* What Minecraft draws: the page's look, and every effect at once, each turned up so it reads. An item's goes on its
+   icon part; the player's on the picture itself */
+gallery .eg-item.eg-look::part(icon),
+gallery .eg-entity.eg-look {
+    stroke-color: #1A0A40;
+    stroke-width: 2px;
+    picture-shadow: 0 0 6px 2px #FFB020 plus-lighter;
+}
+
+gallery .eg-item.eg-all::part(icon),
+gallery .eg-entity.eg-all {
+    stroke-color: #FFFFFF;
+    stroke-width: 3px;
+    picture-shadow: 0 0 4px 2px #FFFFFF plus-lighter, 0 0 18px 4px #FF40C0 plus-lighter, 14px 16px 10px #000000CC,
+        -9px 8px 0 2px #30C8FF, inset 10px 10px 8px #000000E0, inset -6px -6px 6px #FFFFFFE0,
+        inset 0 0 18px 4px #FF60C0B0;
+}
+
+/* The player walking, large enough to read its limbs from a distance */
+gallery .eg-entity {
+    width: 220px;
+    height: 300px;
+    margin: 24px;
 }
 
 gallery .eg-item {
