@@ -41,7 +41,7 @@ final class PicturesPage extends UIElement {
 
         UIElement files = GalleryKit.card("Files and icons", "An overlay picture: image(), asset(), icon()");
         files.append(GalleryKit.row("gg-tiles",
-                s.picture("A file", "overlay: image(\"" + STAR + "\"); " + LOOK),
+                s.picture("A file", "overlay: image(\"" + STAR + "\"); image-rendering: smooth; " + LOOK),
                 s.picture("An icon", "overlay: icon(\"crystalgui:general/warningDialog\"); " + LOOK)));
 
         UIElement game = GalleryKit.card("What Minecraft draws",
@@ -69,14 +69,14 @@ final class PicturesPage extends UIElement {
         GalleryChecks.add("effects.pictures.fields", page,
                 "A file's, an icon's, an item's and an entity's silhouettes are built", frame -> {
                     List<String> waiting = new ArrayList<>();
-                    if (CgPictureFields.of(STAR) == null) waiting.add("the file");
+                    if (CgPictureFields.of(STAR, 72, 0) == null) waiting.add("the file");
                     CgSvg svg = CgSvg.of(ICON);
-                    if (svg == null || CgPictureFields.of(svg) == null) waiting.add("the icon");
+                    if (svg == null || CgPictureFields.of(svg, 72, 0) == null) waiting.add("the icon");
                     String absent = CgPlatform.get(CgItemIcons.HOST).absent();
                     if (absent == null) {
                         CgPicture.Image i = image(item), e = image(entity);
-                        if (i == null || CgPictureFields.of(i, item.version()) == null) waiting.add("the item");
-                        if (e == null || CgPictureFields.of(e, entity.version()) == null) waiting.add("the entity");
+                        if (i == null || CgPictureFields.of(i, item.version(), 0) == null) waiting.add("the item");
+                        if (e == null || CgPictureFields.of(e, entity.version(), 0) == null) waiting.add("the entity");
                     }
                     String what = absent == null ? "file, icon, item and entity" : "file and icon (" + absent + ")";
                     if (waiting.isEmpty()) return Result.pass(what + " built");

@@ -9684,8 +9684,8 @@ com/crystalgui/render/image/CgUiImagePainter
   method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
-  method public pictureField (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgraphics/api/canvas/CgPictureField;
-  method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;)Z
+  method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IIZ)Lcom/crystalgraphics/api/canvas/CgPictureField;
+  method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;Z)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
   method public,static forgetResources ()V
@@ -9697,6 +9697,7 @@ com/crystalgui/render/image/CgUiImagePainter$Draw
   method public draw ()V
   method public pictureTint (I)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public radii (Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
+  method public smooth (Z)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
 com/crystalgui/render/image/CgUiMark
   access public,final,enum
   extends java/lang/Enum
@@ -10090,6 +10091,8 @@ com/crystalgui/style/GeneralGroup
   method public fontStyle (Lcom/crystalgui/style/property/visual/text/FontStyle;)Lcom/crystalgui/style/GeneralGroup;
   method public fontWeight ()Lcom/crystalgui/style/property/visual/text/FontWeight;
   method public fontWeight (Lcom/crystalgui/style/property/visual/text/FontWeight;)Lcom/crystalgui/style/GeneralGroup;
+  method public imageRendering ()Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  method public imageRendering (Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgui/style/GeneralGroup;
   method public isolation ()Lcom/crystalgui/style/property/visual/stacking/Isolation;
   method public isolation (Lcom/crystalgui/style/property/visual/stacking/Isolation;)Lcom/crystalgui/style/GeneralGroup;
   method public lineHeight ()F
@@ -10877,6 +10880,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FONT_SIZE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK Lcom/crystalgui/style/property/StyleProperty;
@@ -11635,6 +11639,17 @@ com/crystalgui/style/property/visual/image/ImageProperty
   method public <init> (Ljava/lang/String;)V
   method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)V
   method public write (Lcom/crystalgui/render/image/CgUiImage;)Ljava/lang/String;
+com/crystalgui/style/property/visual/image/ImageRendering
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  field public,static,final CRISP_EDGES Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  field public,static,final HIGH_QUALITY Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  field public,static,final PIXELATED Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  field public,static,final SMOOTH Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  method public smooth ()Z
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/image/ImageRendering;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/image/ImageRendering;
 com/crystalgui/style/property/visual/image/ImageValue
   access public
   extends com/crystalgui/style/property/StyleValue

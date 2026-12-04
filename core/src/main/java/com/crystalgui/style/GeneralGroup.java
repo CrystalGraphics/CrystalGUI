@@ -2,6 +2,7 @@ package com.crystalgui.style;
 
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.text.style.CgTextStyle;
+import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
@@ -68,6 +69,16 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup overlayTint(int argb) {
         set(StylePropertyRegistry.OVERLAY_TINT, argb);
+        return this;
+    }
+
+    /** How an {@code image()} picture is scaled: smooth, or each pixel sharp. Inherited. */
+    public ImageRendering imageRendering() {
+        return getValueSave(StylePropertyRegistry.IMAGE_RENDERING);
+    }
+
+    public GeneralGroup imageRendering(ImageRendering rendering) {
+        set(StylePropertyRegistry.IMAGE_RENDERING, rendering);
         return this;
     }
 

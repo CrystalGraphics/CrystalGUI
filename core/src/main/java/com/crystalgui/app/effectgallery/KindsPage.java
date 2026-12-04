@@ -14,7 +14,7 @@ import com.crystalgui.ui.dom.UIElement;
 /** Each kind of step, on a word and on a picture, written the same way for both. */
 final class KindsPage extends UIElement {
 
-    static final String STAR = "overlay: image(\"crystalgui:textures/gallery/star.png\"); ";
+    static final String STAR = "overlay: image(\"crystalgui:textures/gallery/star.png\"); image-rendering: smooth; ";
 
     /** {title, what it is, the word's CSS, the picture's CSS (after the overlay), the kind it builds} */
     private static final String[][] KINDS = {
