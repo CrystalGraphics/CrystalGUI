@@ -596,7 +596,8 @@ stroke-opacity: 0.5;  stroke-blend-mode: plus-lighter;
 stroke: gold;                                    /* the shorthand: colour and images, not the width */
 ```
 
-And the web's one `-webkit-text-stroke`, drawn over the list. It stays its own properties because its colour starts at
+And the web's one `-webkit-text-stroke`, spelled without the prefix (`text-stroke`, `-width`, `-color`; the prefixed
+names are not properties here), drawn over the list. It stays its own properties because its colour starts at
 `currentcolor`, where the list's starts transparent: `text-stroke-width: 2px` alone outlines in the text's colour.
 An element that draws one line (a scene marker) takes the list's first layer: `GeneralGroup.stroke()`,
 `strokeWidth()`.
@@ -731,6 +732,20 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
 - **Colours and materials paint them**, a stencil material its own edge; a gradient `stroke-image` is left out.
 - **They reach past the box**: the box's ink grows by the effect's reach (`CgEffect.reach()`), so an `opacity` or
   mask layer holds the glow whole.
+
+### Kept equal to CrystalGraphics' text styles
+
+**CSS compiles to `CgTextStyle` and nothing else draws text effects**, so the engine's own styles are the reference.
+`app.effectgallery.EffectStations` writes each of the seventeen styles of CrystalGraphics' text demo in CSS:
+
+- **`TextDemoStationsCssTest`** builds each through `CssTextStyle` and compares its steps with the demo's by value, every
+  field but a step's id. It also compares the face CSS gives the word (family, bold, `oblique` at the angle whose
+  tangent is the demo's skew).
+- **The Effect Gallery's stations page** draws both side by side, and its check runs the same comparison on the client
+  (`--mode=effect-gallery -Dcrystalgui.gallery.page=stations`).
+
+A change to `CssEffects` that moves a step fails the test by station and field. The demo's letter spacing and case
+have no CSS property here yet; the page says so under those styles.
 
 ## 8e. Stacking order — what paints over what
 
