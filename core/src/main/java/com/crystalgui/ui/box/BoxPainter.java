@@ -1009,10 +1009,12 @@ public final class BoxPainter {
         // A picture's strokes and picture-shadow, from its silhouette: those under it, the picture, those over it
         CgEffect effect = pictureEffect(box, style, color);
         boolean smooth = smooth(style);
-        CgPictureField field = effect == null ? null
-                : images.pictureField(overlay, ctx.canvas().deviceSize(laid[2], laid[3]),
-                        ctx.canvas().deviceLength(effect.reach()), smooth);
-        if (effect != null && field == null && images.pictureFieldBuilding(overlay, smooth)) ctx.canvas().loading();
+        CgPictureField field = null;
+        if (effect != null) {
+            int size = ctx.canvas().deviceSize(laid[2], laid[3]);
+            field = images.pictureField(overlay, size, ctx.canvas().deviceLength(effect.reach()), smooth);
+            if (images.pictureFieldBuilding(overlay, size, smooth)) ctx.canvas().loading();
+        }
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, false);
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
                 .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).smooth(smooth).draw();
