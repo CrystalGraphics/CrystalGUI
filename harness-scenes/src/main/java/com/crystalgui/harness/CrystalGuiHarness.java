@@ -7,6 +7,7 @@ import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
+import com.crystalgui.harness.scene.CgUiPictureStressScene;
 import com.crystalgui.harness.scene.CgUiPictureZoomScene;
 import com.crystalgui.app.effectgallery.EffectGallery;
 import com.crystalgui.app.gamegallery.GameGallery;
@@ -62,6 +63,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
             () -> new CgUiPictureZoomScene()
+        );
+        reg.register(
+            SceneDescriptor.builder("cgui-picture-stress")
+                .description("Every picture effect kind on many shapes, a row each, into one PNG")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
+                .build(),
+            () -> new CgUiPictureStressScene()
         );
 
         reg.register(
