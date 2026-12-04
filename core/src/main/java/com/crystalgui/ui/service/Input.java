@@ -2,7 +2,10 @@ package com.crystalgui.ui.service;
 
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.core.cursor.CursorPicture;
 import com.crystalgui.core.cursor.CursorService;
+import com.crystalgraphics.platform.service.CgCursorService;
+import com.crystalgui.style.property.visual.cursor.CursorImages;
 import com.crystalgraphics.platform.input.CgInput;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -259,6 +262,9 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
 
     private volatile Cursor lastCursor = Cursor.DEFAULT;
 
+    /** The picture shown in place of {@link #lastCursor}'s, or null. */
+    private volatile @Nullable CgCursorService.Image lastCursorImage;
+
     /** Whether {@link #currentCursor} reaches the pointer's own cursor; off for a document another one shows. */
     private volatile boolean presentsCursor = true;
 
@@ -409,37 +415,54 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
     }
 
     /**
-     * Resolves the CSS {@code cursor} for whatever the pointer is over and pushes it once.
+     * Resolves the CSS {@code cursor} for whatever the pointer is over and pushes it once: the nearest
+     * {@link CursorSource} that answers, else the cascade's.
      *
      * <p>Driven from the hover rather than from the property's change listener: the cursor is a
      * function of WHERE THE POINTER IS, so reacting to the property fires for nodes nowhere near it
      * and still misses the pointer moving onto one whose value never changed. Resolution runs every
      * frame and only the sink call is skipped — a stationary pointer can still need a different
      * cursor because the node under it changed.</p>
-     */
-    private void presentCursor(@Nullable UIElement hovered) {
-        Cursor resolved = cursorOverride != null ? cursorOverride : askedCursor(hovered);
-        if (resolved == lastCursor) return;
-        lastCursor = resolved;
-        // Inert until CrystalGraphics has a cursor adapter, which is correct for a headless tree.
-        if (presentsCursor) CursorService.setCursor(resolved);
-    }
-
-    /**
-     * What the tree says the cursor is here: the nearest {@link CursorSource} that answers, else the
-     * cascade's.
      *
      * <p>The walk is what makes a gesture's cursor impossible to leave behind. A canvas answers for points
      * inside itself and is simply not asked about a pointer that has moved on, where a canvas PUSHING a
      * cursor is never told it should stop.</p>
      */
-    private Cursor askedCursor(@Nullable UIElement hovered) {
-        for (UIElement at = hovered; at != null; at = at.composedParent()) {
-            if (!(at instanceof CursorSource source)) continue;
-            Cursor asked = source.cursorAt(position.x, position.y);
-            if (asked != null) return asked;
+    private void presentCursor(@Nullable UIElement hovered) {
+        Cursor resolved = cursorOverride;
+        CgCursorService.Image picture = null;
+        if (resolved == null) {
+            for (UIElement at = hovered; at != null && resolved == null; at = at.composedParent()) {
+                if (!(at instanceof CursorSource source)) continue;
+                resolved = source.cursorAt(position.x, position.y);
+                if (resolved != null) picture = source.cursorImageAt(position.x, position.y);
+            }
         }
-        return resolveCursor(hovered);
+        if (resolved == null) {
+            resolved = resolveCursor(hovered);
+            picture = declaredPicture(hovered);
+        }
+        // A picture is built once, so the same one is the same object
+        if (resolved == lastCursor && picture == lastCursorImage) return;
+        lastCursor = resolved;
+        lastCursorImage = picture;
+        // Inert until CrystalGraphics has a cursor adapter, which is correct for a headless tree.
+        if (presentsCursor) CursorService.setCursor(resolved, picture);
+    }
+
+    /**
+     * The first of {@code cursor}'s pictures that can be shown. While one is loading the keyword shows, rather than a
+     * later picture that would be swapped for it.
+     */
+    @Nullable
+    private static CgCursorService.Image declaredPicture(@Nullable UIElement hovered) {
+        if (hovered == null) return null;
+        CursorImages images = hovered.computedStyle().get(StylePropertyRegistry.CURSOR_IMAGE);
+        if (images == null) return null;
+        for (CursorPicture each : images.pictures()) {
+            if (!each.failed()) return each.image();
+        }
+        return null;
     }
 
     /**
@@ -470,6 +493,12 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
         UIElement at = hovered;
         while (at instanceof UISlot) at = at.composedParent();
         return at != null && at.consumesTextInput() ? Cursor.TEXT : Cursor.DEFAULT;
+    }
+
+    /** The picture presented in place of {@link #currentCursor}'s, or null. */
+    @Nullable
+    public CgCursorService.Image currentCursorImage() {
+        return lastCursorImage;
     }
 
     /** The cursor currently presented. Resolved, so never {@link Cursor#AUTO}. */
@@ -511,7 +540,7 @@ public final class Input implements CgSystemInput.Mouse, CgSystemInput.Keyboard 
      * The art drawn at the pointer right now: what a live gesture set, else the nearest
      * {@link CursorSource} that answers for this point.
      *
-     * <p>The same walk {@link #askedCursor} makes, for the same reason — art a canvas answers for is art
+     * <p>The same walk {@link #presentCursor} makes, for the same reason — art a canvas answers for is art
      * it is never asked about once the pointer has left it.</p>
      */
     @Nullable

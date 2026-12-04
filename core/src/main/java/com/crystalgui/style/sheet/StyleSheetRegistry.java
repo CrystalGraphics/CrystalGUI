@@ -182,7 +182,8 @@ public final class StyleSheetRegistry {
         boolean reloaded = userAgent && rereadUserAgent();
         for (var entry : CACHE.entrySet()) {
             String key = entry.getKey();
-            if (DEFAULT_SHEET.equals(key) ? userAgent : toResourcePath(key).equals(assetId)) {
+            if (DEFAULT_SHEET.equals(key) ? userAgent
+                    : toResourcePath(key).equals(assetId) || entry.getValue().imports(assetId)) {
                 reloaded |= reread(key, entry.getValue());
             }
         }

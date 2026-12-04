@@ -4,7 +4,9 @@ import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 /**
@@ -33,22 +35,23 @@ final class SheetUrls {
         CssTokenizer tokens = new CssTokenizer(value, false);
         StringBuilder out = null;
         int copied = 0;
-        boolean inUrl = false;
+        // Per open parenthesis, whether a string directly in it is a URL: url("a"), image-set("a" 1x)
+        Deque<Boolean> urlStrings = new ArrayDeque<>();
         for (CssToken type = tokens.next(); type != CssToken.EOF; type = tokens.next()) {
             String path = null;
             if (type == CssToken.URL) {
                 String text = tokens.text();
                 path = text.substring(4, text.endsWith(")") ? text.length() - 1 : text.length()).trim();
-            } else if (type == CssToken.STRING && inUrl) {
+            } else if (type == CssToken.STRING && Boolean.TRUE.equals(urlStrings.peek())) {
                 String text = tokens.text();
                 if (text.length() >= 2) path = text.substring(1, text.length() - 1);
             } else if (type == CssToken.FUNCTION) {
-                inUrl = tokens.text().equalsIgnoreCase("url(");
-                continue;
-            } else if (type == CssToken.WHITESPACE) {
-                continue;
+                urlStrings.push(takesUrls(tokens.text()));
+            } else if (type == CssToken.LEFT_PARENTHESIS) {
+                urlStrings.push(false);
+            } else if (type == CssToken.RIGHT_PARENTHESIS) {
+                urlStrings.poll();
             }
-            inUrl = false;
             if (path == null) continue;
             String resolved = against(path, file);
             if (resolved.equals(path)) continue;
@@ -62,9 +65,14 @@ final class SheetUrls {
         return out == null ? value : out.append(value, copied, value.length()).toString();
     }
 
+    private static boolean takesUrls(String function) {
+        return function.equalsIgnoreCase("url(") || function.equalsIgnoreCase("image-set(")
+                || function.equalsIgnoreCase("-webkit-image-set(");
+    }
+
     private static boolean mentionsUrl(String value) {
         for (int i = value.indexOf('('); i >= 3; i = value.indexOf('(', i + 1)) {
-            if (value.regionMatches(true, i - 3, "url", 0, 3)) return true;
+            if (value.regionMatches(true, i - 3, "url", 0, 3) || value.regionMatches(true, i - 3, "set", 0, 3)) return true;
         }
         return false;
     }

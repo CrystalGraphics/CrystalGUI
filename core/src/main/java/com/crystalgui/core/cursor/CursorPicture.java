@@ -1,0 +1,84 @@
+package com.crystalgui.core.cursor;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import javax.annotation.Nullable;
+
+import com.crystalgraphics.image.CgImage;
+import com.crystalgraphics.image.CgImageFrames;
+import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.platform.service.CgCursorService;
+import com.crystalgui.core.CrystalGuiCore;
+
+import java.nio.ByteBuffer;
+
+/**
+ * A picture file as a mouse cursor, its hotspot in the file's pixels from its top-left corner.
+ *
+ * <pre>{@code
+ * CursorPicture hand = new CursorPicture("mymod:textures/gui/hand.png", 6, 2);
+ * CgCursorService.Image image = hand.image();          // null while the file loads, or if it cannot be one
+ * CursorService.setCursor(Cursor.POINTER, image);      // the keyword's picture where image is null
+ * }</pre>
+ *
+ * <ul>
+ *   <li>At most {@value #MOST} pixels a side, as in a browser; a larger file is warned of once and skipped.</li>
+ *   <li>An animation shows its first frame.</li>
+ *   <li>A hotspot outside the picture is moved to its nearest pixel.</li>
+ * </ul>
+ */
+public record CursorPicture(String path, int hotspotX, int hotspotY) {
+
+    public static final int MOST = 128;
+
+    private static final Map<String, CgImage> FILES = new ConcurrentHashMap<>();
+    private static final Map<String, CgCursorService.Image> BUILT = new ConcurrentHashMap<>();
+    private static final Set<String> TOO_LARGE = ConcurrentHashMap.newKeySet();
+
+    /** Whether it can never be shown: unreadable, or too large. */
+    public boolean failed() {
+        CgImage file = file();
+        if (file.error() != null) return true;
+        if (file.width() <= MOST && file.height() <= MOST) return false;
+        if (TOO_LARGE.add(path)) {
+            CrystalGuiCore.LOGGER.warn("[cursor] {} is {}x{}: a cursor is at most {}x{}", path, file.width(),
+                    file.height(), MOST, MOST);
+        }
+        return true;
+    }
+
+    /** The cursor to show, or null while the file loads and for one that {@link #failed}. */
+    @Nullable
+    public CgCursorService.Image image() {
+        CgImage file = file();
+        if (failed() || !file.ready()) return null;
+        CgImageFrames frames = file.frames();
+        if (frames == null) return null;
+        // The name is what an adapter caches the native cursor by: a file reloaded is another
+        String name = "url:" + path + "#" + file.version() + "@" + hotspotX + "," + hotspotY;
+        CgCursorService.Image made = BUILT.get(name);
+        if (made != null) return made;
+        made = of(name, frames.pixels(0), frames.width(), frames.height(), hotspotX, hotspotY);
+        BUILT.put(name, made);
+        return made;
+    }
+
+    private CgImage file() {
+        // A small still is read at once, so a hover shows it without a frame of the keyword's
+        return FILES.computeIfAbsent(path, CgImages::of).loadNow((long) MOST * MOST);
+    }
+
+    /** RGBA8 rows, top first, as the platform's ARGB. */
+    static CgCursorService.Image of(String name, ByteBuffer rgba, int width, int height, int hotspotX, int hotspotY) {
+        int[] argb = new int[width * height];
+        for (int i = 0; i < argb.length; i++) {
+            int at = rgba.position() + i * 4;
+            argb[i] = (rgba.get(at + 3) & 0xFF) << 24 | (rgba.get(at) & 0xFF) << 16
+                    | (rgba.get(at + 1) & 0xFF) << 8 | (rgba.get(at + 2) & 0xFF);
+        }
+        return CgCursorService.Image.of(name, argb, width, height, Math.max(0, Math.min(width - 1, hotspotX)),
+                Math.max(0, Math.min(height - 1, hotspotY)));
+    }
+}

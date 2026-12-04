@@ -5,6 +5,8 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgraphics.platform.service.CgCursorService.Image;
 
+import javax.annotation.Nullable;
+
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -66,7 +68,7 @@ public final class CursorService {
     private static final Image NO_ART = Image.standard("");
 
     /** The cursor asked for off the client thread, which the toolkit is bound to: only the newest is shown. */
-    private static final AtomicReference<Cursor> PENDING = new AtomicReference<>();
+    private static final AtomicReference<Ask> PENDING = new AtomicReference<>();
     private static final AtomicBoolean QUEUED = new AtomicBoolean();
 
     /**
@@ -77,10 +79,19 @@ public final class CursorService {
      * only something mappable or ignorable ever arrives.
      */
     public static void setCursor(Cursor cursor) {
+        setCursor(cursor, null);
+    }
+
+    /**
+     * As {@link #setCursor(Cursor)}, showing {@code picture} in place of the keyword's where there is one: CSS's
+     * {@code cursor: url()}.
+     */
+    public static void setCursor(Cursor cursor, @Nullable Image picture) {
         // Recorded on every path, so a hop still queued shows this one rather than an older ask.
-        PENDING.set(cursor);
+        Ask ask = new Ask(cursor, picture);
+        PENDING.set(ask);
         if (CgHostThread.CLIENT.isCurrent()) {
-            show(cursor);
+            show(ask);
             return;
         }
         if (QUEUED.compareAndSet(false, true)) CgHostThread.CLIENT.run(() -> {
@@ -89,8 +100,11 @@ public final class CursorService {
         });
     }
 
-    private static void show(Cursor cursor) {
-        CgPlatform.get(CgCursorService.SERVICE).show(imageFor(cursor));
+    private static void show(Ask ask) {
+        CgPlatform.get(CgCursorService.SERVICE).show(ask.picture != null ? ask.picture : imageFor(ask.cursor));
+    }
+
+    private record Ask(Cursor cursor, @Nullable Image picture) {
     }
 
     private static Image imageFor(Cursor cursor) {

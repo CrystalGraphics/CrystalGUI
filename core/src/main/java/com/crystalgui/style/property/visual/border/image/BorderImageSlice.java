@@ -1,0 +1,85 @@
+package com.crystalgui.style.property.visual.border.image;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.StyleValue;
+
+/**
+ * CSS {@code border-image-slice}: how far in from each side of the image it is cut, in the image's pixels or as a
+ * percentage of it, and whether the middle draws.
+ *
+ * <pre>{@code
+ * border-image-slice: 16;            // 16 image pixels on every side, the middle left empty
+ * border-image-slice: 30% 8 fill;    // top and bottom 30%, left and right 8px, the middle drawn
+ * }</pre>
+ */
+public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset left, boolean fill) {
+
+    /** One cut: image pixels, or a fraction of the image's side. */
+    public record Offset(float value, boolean percent) {
+
+        /** In the image's pixels, no more than its {@code side}. */
+        public float resolve(float side) {
+            return Math.min(side, percent ? value * side : value);
+        }
+
+        String write() {
+            return percent ? BorderImageSides.number(value * 100f) + "%" : BorderImageSides.number(value);
+        }
+
+        @Nullable
+        private static Offset parse(String token) {
+            boolean percent = token.endsWith("%");
+            Float value = BorderImageSides.parseNumber(percent ? token.substring(0, token.length() - 1) : token);
+            return value == null || value < 0f ? null : new Offset(percent ? value / 100f : value, percent);
+        }
+    }
+
+    public static final BorderImageSlice INITIAL = of(new Offset(1f, true), false);
+
+    private static BorderImageSlice of(Offset all, boolean fill) {
+        return new BorderImageSlice(all, all, all, all, fill);
+    }
+
+    /** One to four offsets, with {@code fill} before or after them; null for anything else. */
+    @Nullable
+    public static BorderImageSlice parse(String raw) {
+        boolean fill = false;
+        List<Offset> offsets = new ArrayList<>(4);
+        for (String token : CssParsingUtil.splitTopLevelSpaces(raw.trim().toLowerCase(Locale.ROOT))) {
+            if (token.equals("fill")) {
+                if (fill) return null;
+                fill = true;
+                continue;
+            }
+            Offset offset = Offset.parse(token);
+            if (offset == null || offsets.size() == 4) return null;
+            offsets.add(offset);
+        }
+        if (offsets.isEmpty()) return null;
+        return new BorderImageSlice(offsets.get(0), BorderImageSides.edge(offsets, 1), BorderImageSides.edge(offsets, 2),
+                BorderImageSides.edge(offsets, 3), fill);
+    }
+
+    public String write() {
+        String out = top.write() + " " + right.write() + " " + bottom.write() + " " + left.write();
+        return fill ? out + " fill" : out;
+    }
+
+    public static final class Value extends StyleValue<BorderImageSlice> {
+
+        public Value(String raw) {
+            super(raw);
+        }
+
+        @Override
+        protected @Nullable BorderImageSlice doCompute(String raw) {
+            return BorderImageSlice.parse(raw);
+        }
+    }
+}

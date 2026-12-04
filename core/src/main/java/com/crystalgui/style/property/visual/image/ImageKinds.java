@@ -79,6 +79,7 @@ public final class ImageKinds {
         register(Kind.function("grid", "Grid", "grid", ImageValue::parseGrid));
         register(Kind.function("paint", "Painter", "paint", ImageValue::parsePaint));
         register(Kind.function("cross-fade", "Cross-fade", "cross-fade", ImageValue::parseCrossFade));
+        register(Kind.function("image-set", "Image set", "image-set", ImageValue::parseImageSet));
         register(Kind.function("material", "Material", "material", ImageValue::parseMaterial));
     }
 

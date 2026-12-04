@@ -26,6 +26,10 @@ import com.crystalgui.style.property.visual.Resize;
 import com.crystalgui.style.property.visual.OverscrollBehavior;
 import com.crystalgui.style.property.visual.ScrollBehavior;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.cursor.CursorImages;
+import com.crystalgui.style.property.visual.border.image.BorderImageRepeat;
+import com.crystalgui.style.property.visual.border.image.BorderImageSides;
+import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.text.PaintOrder;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
@@ -384,6 +388,13 @@ public class StylePropertyRegistry {
     public static final StyleProperty<Cursor> CURSOR =
             create("cursor", Cursor.class, Cursor.AUTO).setInheritable(true);
 
+    /** The pictures {@code cursor} was written with, before its keyword. */
+    public static final StyleProperty<CursorImages> CURSOR_IMAGE =
+            create("cursor-image", CursorImages.class, CursorImages.NONE, CursorImages.Value::new)
+                    .setWriter(CursorImages::write)
+                    .setInheritable(true)
+                    .setAuthoredThrough("cursor");
+
     /**
      * CSS {@code font-weight}. Inherited, initial {@code normal}. @see FontWeight
      *
@@ -668,6 +679,22 @@ public class StylePropertyRegistry {
     // mark focus without resizing the element. Also frees `overlay` to stay a widget's own
     // decoration (e.g. a checkbox's check mark) instead of being fought over for focus rings.
     public static final StyleProperty<CgUiImage> OUTLINE = image("outline");
+
+    // CSS border-image: drawn over the background in place of the border once it loads
+    public static final StyleProperty<CgUiImage> BORDER_IMAGE_SOURCE =
+            create(new ImageProperty("border-image-source", ImageValue::new));
+    public static final StyleProperty<BorderImageSlice> BORDER_IMAGE_SLICE =
+            create("border-image-slice", BorderImageSlice.class, BorderImageSlice.INITIAL, BorderImageSlice.Value::new)
+                    .setWriter(BorderImageSlice::write);
+    public static final StyleProperty<BorderImageSides> BORDER_IMAGE_WIDTH =
+            create("border-image-width", BorderImageSides.class, BorderImageSides.WIDTH, BorderImageSides.Width::new)
+                    .setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageSides> BORDER_IMAGE_OUTSET =
+            create("border-image-outset", BorderImageSides.class, BorderImageSides.OUTSET, BorderImageSides.Outset::new)
+                    .setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageRepeat> BORDER_IMAGE_REPEAT =
+            create("border-image-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL, BorderImageRepeat.Value::new)
+                    .setWriter(BorderImageRepeat::write);
     // Positive expands the ring outward, negative insets it. Defaults to 0 (drawn exactly at the
     // border box) — both because that's what every LDLib2 `focus-overlay` does, and because an
     // outward ring is clipped by any ancestor with `overflow: hidden` (the scissor is real

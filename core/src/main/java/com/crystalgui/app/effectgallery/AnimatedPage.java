@@ -28,6 +28,8 @@ final class AnimatedPage extends UIElement {
     AnimatedPage() {
         addClass("gg-page");
         Samples s = new Samples("animated", this);
+        // First, where CSS takes an @import
+        s.define("@import \"crystalgui:ui/styles/gallery-imported.css\";");
         append(GalleryKit.header(EffectPage.ANIMATED));
 
         UIElement formats = GalleryKit.card("background-image", "url(), a resource id, a data: URL or a path beside the sheet");
@@ -59,17 +61,46 @@ final class AnimatedPage extends UIElement {
                 masked(s),
                 s.picture("A missing file", "background-image: url(crystalgui:textures/gallery/none.gif);")));
 
-        append(formats, shapes, others);
+        String frame = "border: 14px solid; background-color: #2B2D30; image-rendering: smooth; border-image: ";
+        UIElement borders = GalleryKit.card("border-image", "A picture cut into nine over the border, animated too");
+        borders.append(GalleryKit.row("gg-tiles",
+                s.picture("stretch", frame + "url(" + RIM + ") 16;"),
+                s.picture("round, filled", frame + "url(" + RIM + ") 16 fill round;"),
+                s.picture("outset", frame + "url(" + RIM + ") 16 / 12px / 8px;"),
+                s.picture("Animated, repeated", frame + "url(" + BOUNCE + ") 30% repeat;"),
+                s.picture("A gradient", frame + "linear-gradient(45deg, #FF4080, #40C0FF) 30%;")));
+
+        UIElement more = GalleryKit.card("mask-image, image-set(), @import and cursor",
+                "image-set() picks by the GUI's scale; point at the last tile for its cursor");
+        more.append(GalleryKit.row("gg-tiles",
+                maskedBy(s, "mask-image", "mask-image: linear-gradient(90deg, #000000, transparent);"),
+                s.picture("image-set()", "background-image: image-set(url(" + FLAME + ") 1x, url(" + BOUNCE + ") 2x);"),
+                imported(),
+                s.picture("cursor: url()", "background-color: #2B2D30; cursor: url(" + FLAME + ") 8 8, pointer;")));
+
+        append(formats, shapes, others, borders, more);
     }
 
     /** A mask is over what a clipping element holds: a gradient child, shown in the emoji's shape. */
     private static UIElement masked(Samples s) {
-        UIElement outer = s.styled(new UIElement(), "mask: url(" + BOUNCE + "); overflow: hidden;");
+        return maskedBy(s, "mask", "mask: url(" + BOUNCE + ");");
+    }
+
+    private static UIElement maskedBy(Samples s, String caption, String declaration) {
+        UIElement outer = s.styled(new UIElement(), declaration + " overflow: hidden;");
         outer.addClass("eg-picture");
         UIElement inner = s.styled(new UIElement(), "width: 100%; height: 100%;"
                 + " background-image: linear-gradient(45deg, #FF4080, #FFC840, #40C0FF);");
         outer.append(inner);
-        return GalleryKit.tile(outer, "mask", "overflow: hidden; mask: url(" + BOUNCE + ") over a gradient child");
+        return GalleryKit.tile(outer, caption, "overflow: hidden; " + declaration + " over a gradient child");
+    }
+
+    /** Its rule is in the file this page's sheet imports. */
+    private static UIElement imported() {
+        UIElement shown = new UIElement();
+        shown.addClass("eg-picture");
+        shown.addClass("eg-imported");
+        return GalleryKit.tile(shown, "@import", "@import \"crystalgui:ui/styles/gallery-imported.css\";");
     }
 
     /** Its rule is {@code ua/gallery.css}'s, which names the file relative to itself. */

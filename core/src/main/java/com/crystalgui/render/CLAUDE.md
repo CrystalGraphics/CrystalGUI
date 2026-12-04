@@ -145,7 +145,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 
 ### Images — `render/image/`
 
-**`CgUiImage` is what `background`, `overlay`, `mask` and `outline` hold**: CSS's `<image>`, a sealed set of
+**`CgUiImage` is what `background`, `overlay`, `mask`, `outline` and `border-image` hold**: CSS's `<image>`, a sealed set of
 records, immutable and equal by value, each writing its own CSS (`css()`). **`CgUiImagePainter` is the one place an
 image becomes draws**; `BoxPainter` owns one.
 
@@ -172,6 +172,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
+| `ImageSet` | `image-set(url(a.png) 1x, url(b.png) 2x)` | the option for the scale `CgUiImagePainter.at` was given, its natural size over its resolution |
 | `Material` | `material(<id>)` in any image property but `mask` | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
 
 - **A picture is a `CgImage` handle, one per path**: a resource id, a file or a `data:` URL, released by
@@ -183,6 +184,10 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   icon.
 - **Everything resolved is cached by value, shared by every painter**: a picture's brush, a sheet's
   brush, an icon's document. A frame allocates nothing.
+- **`border-image`** replaces the border once its picture loads, and the border stays where it cannot be read.
+  `BorderImageGrid` (Chromium's nine-piece) cuts it; a picture's or sheet's pieces are one `CgCanvas.pieces` call,
+  any other image is drawn whole per piece, clipped. `border-image-outset` grows the box's ink bounds.
+- **`mask` takes any image but a `material()`**, gradients and `paint()` included.
 - **Transitions interpolate**: two colours mix premultiplied, two gradients of one shape slide; anything else is a
   `CrossFade`. Equal values never retarget a transition.
 - **A colour with no image is `background-color`**; with an image it tints it. `overlay-tint` multiplies an icon's or

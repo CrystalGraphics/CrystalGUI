@@ -1,0 +1,141 @@
+package com.crystalgui.style.property.visual.border.image;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.StyleValue;
+import com.crystalgui.style.property.visual.border.LengthPercent;
+
+/**
+ * CSS {@code border-image-width} and {@code border-image-outset}: a length for each side.
+ *
+ * <pre>{@code
+ * border-image-width: 1;            // each side's own border width, once
+ * border-image-width: 12px 2 auto;  // a length; twice the border; the slice's own size
+ * border-image-outset: 4px;         // drawn 4px beyond the border box
+ * }</pre>
+ *
+ * <ul>
+ *   <li>A bare number is that many times the side's border width, so it draws nothing where there is no border.</li>
+ *   <li>{@code border-image-outset} takes no percentage and no {@code auto}.</li>
+ * </ul>
+ */
+public record BorderImageSides(Side top, Side right, Side bottom, Side left) {
+
+    public enum Kind { NUMBER, LENGTH, PERCENT, AUTO }
+
+    /** One side: {@code value} is the multiple, the pixels or the fraction, by its kind. */
+    public record Side(Kind kind, float value) {
+
+        /**
+         * In pixels.
+         *
+         * @param border the side's border width, for a number
+         * @param extent the border image area's length across this side, for a percentage
+         * @param slice  the slice's size, for {@code auto}
+         */
+        public float resolve(float border, float extent, float slice) {
+            return switch (kind) {
+                case NUMBER -> value * border;
+                case LENGTH -> value;
+                case PERCENT -> value * extent;
+                case AUTO -> slice;
+            };
+        }
+
+        String write() {
+            return switch (kind) {
+                case NUMBER -> number(value);
+                case LENGTH -> number(value) + "px";
+                case PERCENT -> number(value * 100f) + "%";
+                case AUTO -> "auto";
+            };
+        }
+
+        @Nullable
+        private static Side parse(String token, boolean outset) {
+            if (token.equals("auto")) return outset ? null : new Side(Kind.AUTO, 0f);
+            Float number = parseNumber(token);
+            if (number != null) return number < 0f ? null : new Side(Kind.NUMBER, number);
+            LengthPercent length = LengthPercent.parse(token);
+            if (length == null || length.value < 0f || length.percent && outset) return null;
+            return new Side(length.percent ? Kind.PERCENT : Kind.LENGTH, length.value);
+        }
+    }
+
+    public static final BorderImageSides WIDTH = all(new Side(Kind.NUMBER, 1f));
+    public static final BorderImageSides OUTSET = all(new Side(Kind.NUMBER, 0f));
+
+    public static BorderImageSides all(Side side) {
+        return new BorderImageSides(side, side, side, side);
+    }
+
+    /** One to four sides, as CSS expands them; null for anything else. */
+    @Nullable
+    public static BorderImageSides parse(String raw, boolean outset) {
+        List<Side> sides = new ArrayList<>(4);
+        for (String token : CssParsingUtil.splitTopLevelSpaces(raw.trim().toLowerCase(Locale.ROOT))) {
+            Side side = Side.parse(token, outset);
+            if (side == null || sides.size() == 4) return null;
+            sides.add(side);
+        }
+        if (sides.isEmpty()) return null;
+        return new BorderImageSides(sides.get(0), edge(sides, 1), edge(sides, 2), edge(sides, 3));
+    }
+
+    public String write() {
+        return top.write() + " " + right.write() + " " + bottom.write() + " " + left.write();
+    }
+
+    /** CSS's expansion of a one-to-four list: right from top, bottom from top, left from right. */
+    static <T> T edge(List<T> values, int side) {
+        if (side < values.size()) return values.get(side);
+        return side == 3 && values.size() > 1 ? values.get(1) : values.get(0);
+    }
+
+    @Nullable
+    static Float parseNumber(String token) {
+        if (token.isEmpty()) return null;
+        for (int i = 0; i < token.length(); i++) {
+            char c = token.charAt(i);
+            if ((c < '0' || c > '9') && c != '.' && !(i == 0 && (c == '+' || c == '-'))) return null;
+        }
+        try {
+            return Float.parseFloat(token);
+        } catch (NumberFormatException notOne) {
+            return null;
+        }
+    }
+
+    static String number(float value) {
+        return value == Math.rint(value) ? Integer.toString((int) value) : Float.toString(value);
+    }
+
+    public static final class Width extends StyleValue<BorderImageSides> {
+
+        public Width(String raw) {
+            super(raw);
+        }
+
+        @Override
+        protected @Nullable BorderImageSides doCompute(String raw) {
+            return BorderImageSides.parse(raw, false);
+        }
+    }
+
+    public static final class Outset extends StyleValue<BorderImageSides> {
+
+        public Outset(String raw) {
+            super(raw);
+        }
+
+        @Override
+        protected @Nullable BorderImageSides doCompute(String raw) {
+            return BorderImageSides.parse(raw, true);
+        }
+    }
+}

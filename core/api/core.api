@@ -5049,10 +5049,24 @@ com/crystalgui/core/cursor/CursorBitmaps
   method public,static slideArrow ()[I
   method public,static textBeam ()[I
   method public,static verticalDoubleArrow ()[I
+com/crystalgui/core/cursor/CursorPicture
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final MOST I
+  method public <init> (Ljava/lang/String;II)V
+  method public failed ()Z
+  method public hotspotX ()I
+  method public hotspotY ()I
+  method public image ()Lcom/crystalgraphics/platform/service/CgCursorService$Image;
+  method public path ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/core/cursor/CursorService
   access public,final
   extends java/lang/Object
   method public,static setCursor (Lcom/crystalgui/core/cursor/Cursor;)V
+  method public,static setCursor (Lcom/crystalgui/core/cursor/Cursor;Lcom/crystalgraphics/platform/service/CgCursorService$Image;)V
 com/crystalgui/core/data/CacheCell
   access public
   extends java/lang/Object
@@ -6245,6 +6259,7 @@ com/crystalgui/desktop/app/ClientPortal
   method public application ()Lcom/crystalgui/desktop/app/AppDocument;
   method public client ()Lcom/crystalgui/desktop/app/ClientRoot;
   method public cursorAt (FF)Lcom/crystalgui/core/cursor/Cursor;
+  method public cursorImageAt (FF)Lcom/crystalgraphics/platform/service/CgCursorService$Image;
   method public minimumSize (Z)F
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public textInputArea ()[F
@@ -9390,6 +9405,18 @@ com/crystalgui/render/effect/CssEffects$Layers
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/render/image/BorderImageGrid
+  access public,final
+  extends java/lang/Object
+  field public,static,final MOST I
+  method public <init> ()V
+  method public cut (Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;FF)Lcom/crystalgui/render/image/BorderImageGrid;
+  method public over (FFFFFFFF)Lcom/crystalgui/render/image/BorderImageGrid;
+  method public pieces (Lcom/crystalgui/render/image/BorderImageGrid$Tiles;)V
+com/crystalgui/render/image/BorderImageGrid$Tiles
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract tile (FFFFFFFF)V
 com/crystalgui/render/image/CgUiImage
   access public,abstract,interface
   extends java/lang/Object
@@ -9549,6 +9576,28 @@ com/crystalgui/render/image/CgUiImage$Icon
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/render/image/CgUiImage$ImageSet
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/render/image/CgUiImage
+  method public <init> (Ljava/util/List;)V
+  method public css ()Ljava/lang/String;
+  method public followsColor ()Z
+  method public onePrimitive ()Z
+  method public options ()Ljava/util/List;
+  method public pick (F)Lcom/crystalgui/render/image/CgUiImage$ImageSet$Option;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/render/image/CgUiImage$ImageSet$Option
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/render/image/CgUiImage;F)V
+  method public image ()Lcom/crystalgui/render/image/CgUiImage;
+  method public resolution ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/render/image/CgUiImage$Layers
   access public,final,record
   extends java/lang/Record
@@ -9679,6 +9728,8 @@ com/crystalgui/render/image/CgUiImagePainter
   access public,final
   extends java/lang/Object
   method public <init> ()V
+  method public at (F)V
+  method public borderImage (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;FFFFFFFFIZ)Z
   method public fill (Lcom/crystalgui/render/CgUiPaintContext;IFFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public fit (Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableAlign;[F)V
   method public image (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;FFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
@@ -10864,6 +10915,11 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BACKGROUND_TINT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_IMAGE_OUTSET Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_IMAGE_REPEAT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_IMAGE_SLICE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_IMAGE_SOURCE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BORDER_IMAGE_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_LEFT_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_LEFT_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_RIGHT_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -10875,6 +10931,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CURSOR Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final CURSOR_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CYCLE_PERIOD Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final FILL_BREAK Lcom/crystalgui/style/property/StyleProperty;
@@ -11526,6 +11583,102 @@ com/crystalgui/style/property/visual/border/LengthPercentValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/border/image/BorderImageRepeat
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final INITIAL Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;
+  method public <init> (Lcom/crystalgraphics/api/paint/brush/CgTiling;Lcom/crystalgraphics/api/paint/brush/CgTiling;)V
+  method public horizontal ()Lcom/crystalgraphics/api/paint/brush/CgTiling;
+  method public vertical ()Lcom/crystalgraphics/api/paint/brush/CgTiling;
+  method public write ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;
+com/crystalgui/style/property/visual/border/image/BorderImageRepeat$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/border/image/BorderImageShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
+com/crystalgui/style/property/visual/border/image/BorderImageSides
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final OUTSET Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
+  field public,static,final WIDTH Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
+  method public <init> (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;)V
+  method public bottom ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;
+  method public left ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;
+  method public right ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;
+  method public top ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;
+  method public write ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static all (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Side;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
+  method public,static parse (Ljava/lang/String;Z)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;
+com/crystalgui/style/property/visual/border/image/BorderImageSides$Kind
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final AUTO Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+  field public,static,final LENGTH Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+  field public,static,final NUMBER Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+  field public,static,final PERCENT Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+com/crystalgui/style/property/visual/border/image/BorderImageSides$Outset
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/border/image/BorderImageSides$Side
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;F)V
+  method public kind ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSides$Kind;
+  method public resolve (FFF)F
+  method public value ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/border/image/BorderImageSides$Width
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/border/image/BorderImageSlice
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final INITIAL Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;
+  method public <init> (Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;Z)V
+  method public bottom ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;
+  method public fill ()Z
+  method public left ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;
+  method public right ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;
+  method public top ()Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset;
+  method public write ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;
+com/crystalgui/style/property/visual/border/image/BorderImageSlice$Offset
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (FZ)V
+  method public percent ()Z
+  method public resolve (F)F
+  method public value ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+com/crystalgui/style/property/visual/border/image/BorderImageSlice$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/color/ColorProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
@@ -11567,6 +11720,29 @@ com/crystalgui/style/property/visual/color/StyleColorProperty$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/cursor/CursorImages
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/cursor/CursorImages;
+  method public <init> (Ljava/util/List;)V
+  method public pictures ()Ljava/util/List;
+  method public write ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/cursor/CursorImages;
+com/crystalgui/style/property/visual/cursor/CursorImages$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/cursor/CursorShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/filter/FilterFunction
   access public,final,record
   extends java/lang/Record
@@ -16078,6 +16254,7 @@ com/crystalgui/ui/service/CursorSource
   extends java/lang/Object
   method public artAt (FF)Lcom/crystalgui/ui/service/CursorDecoration;
   method public cursorAt (FF)Lcom/crystalgui/core/cursor/Cursor;
+  method public cursorImageAt (FF)Lcom/crystalgraphics/platform/service/CgCursorService$Image;
 com/crystalgui/ui/service/Dismiss
   access public,final
   extends java/lang/Object
@@ -16212,6 +16389,7 @@ com/crystalgui/ui/service/Input
   method public consumeKeyboardEvent (Lcom/crystalgraphics/platform/input/CgSystemInput$Keyboard$Event;)Z
   method public consumeMouseEvent (Lcom/crystalgraphics/platform/input/CgSystemInput$Mouse$Event;)Z
   method public currentCursor ()Lcom/crystalgui/core/cursor/Cursor;
+  method public currentCursorImage ()Lcom/crystalgraphics/platform/service/CgCursorService$Image;
   method public cursorDecoration ()Lcom/crystalgui/ui/service/CursorDecoration;
   method public dragPreview ()Lcom/crystalgui/ui/service/DragPreview;
   method public endFrame ()Z
