@@ -317,6 +317,9 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     /** Whether the live projection was built with real measurement, or is the no-font fallback. */
     private boolean projectedWithMeasurement = true;
 
+    /** The packs the live projection was built against: an emoji token is as wide as its picture once loaded. */
+    private int projectedPacks;
+
     /** The digits' width, measured whenever {@code gutterWidth} is — the two must never disagree. */
     private float gutterNumbersWidth;
 
@@ -5656,6 +5659,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
      */
     private void reproject() {
         forgetWidestLine();
+        projectedPacks = emojiPictures ? CgEmojiPacks.generation() : 0;
         float width = softWrap ? wrapWidthPx() : -1f;
         projectedWrapWidth = width;
         // No font yet means no measurement, and guessing one would wrap against a width that is about to
@@ -5670,11 +5674,16 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
     }
 
     /**
-     * Reprojects only if the wrap width actually moved — called every frame, so it must be cheap.
+     * Reprojects only if the wrap width or the emoji packs changed — called every frame, so it must be cheap.
      *
      * @return whether a reprojection ran, so the caller knows the lines on screen are now stale
      */
-    private boolean reprojectIfWidthChanged() {
+    private boolean reprojectIfStale() {
+        // Before the wrap test: unwrapped, the widest line still moves with a pack
+        if (emojiPictures && CgEmojiPacks.generation() != projectedPacks) {
+            reproject();
+            return true;
+        }
         if (!softWrap) return false;
         float wanted = wrapWidthPx();
         // The second clause is not redundant. A reproject that ran before the font resolved installed the
@@ -6166,7 +6175,7 @@ public class TextEditor extends ScrollerView implements UndoScope, DataProvider 
         // moves every break while frequently leaving the count alone, and a count test then rebinds
         // nothing: the lines on screen keep the old projection's text and geometry, which is a
         // continuation showing the next row's content and every line overflowing the new width.
-        if (reprojectIfWidthChanged()) {
+        if (reprojectIfStale()) {
             firstRealised = -1;
             lastRealised = -1;
             rebindRealisedLines();
