@@ -7,6 +7,9 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
+import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.filter.FilterList;
@@ -175,5 +178,17 @@ public class InkBoundsTest extends UiDocumentTestBase {
         public InkOverflow inkOverflow() {
             return InkOverflow.uniform(4f);
         }
+    }
+
+    /** An outer box-shadow reaches its offset, spread and one and a half blur radii; an inset one nowhere. */
+    @Test
+    public void anOuterBoxShadowGrowsTheInk() {
+        UIElement element = new UIElement().layout(l -> l.width(40).height(20));
+        element.generalStyle(g -> g.set(StylePropertyRegistry.BOX_SHADOW,
+                ShadowList.parse("5px 10px 8px 2px black, inset 0 0 30px 20px red", ShadowGrammar.BOX)));
+        document.append(element);
+        document.update(W, H);
+
+        inkIs(element, -9f, -4f, 59f, 44f);
     }
 }

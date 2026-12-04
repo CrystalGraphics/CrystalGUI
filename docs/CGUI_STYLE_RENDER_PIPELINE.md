@@ -489,6 +489,25 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
 - **Order**: background → children → overlay → outline, all inside the layer when there is one, so the outline fades
   with the box.
 
+### `box-shadow`
+
+CSS Backgrounds 3's: a list, the first on top, of `inset? && <x> <y> <blur>? <spread>? && <color>?`.
+
+```css
+.panel   { box-shadow: 0 12px 36px #0000001F; }
+.ring    { box-shadow: 0 0 0 2px gold; }                          /* a spread with no blur */
+.well    { box-shadow: inset 0 1px 3px #0008; }
+.card    { box-shadow: 0 1px 2px #0004, 0 8px 24px #0003; transition: box-shadow 0.2s; }
+```
+
+- **Not a layer**: `BoxPainter` draws the outer shadows before the background and the inset ones after it, as canvas
+  boxes (`CgCanvasBox.shadows`), which clips them. `filter: drop-shadow()` is the other: it draws the element into a
+  layer and casts from every pixel painted, with no spread or `inset`, and its third length is a sigma.
+- **Takes no space and is not hit.** The box's ink grows by an outer shadow's offset, spread and 1.5 blur radii, so a
+  layer or kept surface round it holds it; an ancestor's `overflow` clips it.
+- **A box with one never folds its opacity into its draws**: a faded panel and its shadow composite as one picture.
+- Not inherited, initially `none`; omitted colour is `currentcolor`; transitions interpolate the list.
+
 ## 8b. `transform` / `transform-origin`
 
 A paint-time affine over an element and its subtree, on top of layout. **Taffy never sees it**, so a transform

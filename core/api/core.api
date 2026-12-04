@@ -10129,6 +10129,8 @@ com/crystalgui/style/GeneralGroup
   method public borderRightColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public borderTopColor ()I
   method public borderTopColor (I)Lcom/crystalgui/style/GeneralGroup;
+  method public boxShadow ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
+  method public boxShadow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/GeneralGroup;
   method public caretColor ()I
   method public caretColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public caretWidth ()F
@@ -10941,6 +10943,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BORDER_RIGHT_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_TOP_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_TOP_STYLE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BOX_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CARET_WIDTH Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final CLIP_PATH Lcom/crystalgui/style/property/StyleProperty;
