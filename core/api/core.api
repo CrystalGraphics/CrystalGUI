@@ -17236,12 +17236,16 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final HEADING_ROW_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final MAIN_CLASS Ljava/lang/String;
+  field public,static,final PACK_FRAME_CLASS Ljava/lang/String;
   field public,static,final PACK_ICON_CLASS Ljava/lang/String;
   field public,static,final PICKER_CLASS Ljava/lang/String;
   field public,static,final PINNED_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_EMOJI_CLASS Ljava/lang/String;
+  field public,static,final PREVIEW_FROM_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_NAME_CLASS Ljava/lang/String;
+  field public,static,final PREVIEW_PACK_CLASS Ljava/lang/String;
+  field public,static,final PREVIEW_TEXT_CLASS Ljava/lang/String;
   field public,static,final RAIL_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final SCROLL_CLASS Ljava/lang/String;

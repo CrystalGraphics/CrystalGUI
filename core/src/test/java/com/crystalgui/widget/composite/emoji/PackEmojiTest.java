@@ -165,6 +165,25 @@ public class PackEmojiTest extends UiDocumentTestBase {
         assertEquals("after the three packs' buttons, once", 3, at);
         assertEquals(1, document.querySelectorAll("." + EmojiPicker.SEPARATOR_CLASS).size());
 
+        // The picture fills its rounded box: the box is square at the font's size, the text centred on it
+        UIElement frame = (UIElement) document.querySelector("." + EmojiPicker.TAB_CLASS + " ." + EmojiPicker.PACK_FRAME_CLASS);
+        UIElement drawn = frame.children().get(0);
+        assertEquals(32f, frame.box().width(), 0.5f);
+        assertEquals(32f, frame.box().height(), 0.5f);
+        assertEquals(32f, drawn.box().width(), 0.5f);
+        assertEquals(frame.box().worldY() + 16, drawn.box().worldY() + drawn.box().height() / 2f, 0.75f);
+        // Opening names the first emoji, alpha's: the footer says whose it is and shows its pack's icon at the right
+        assertEquals("alpha", ((UIText) document.querySelector("." + EmojiPicker.PREVIEW_PACK_CLASS)).getText());
+        UIElement footer = (UIElement) document.querySelector("." + EmojiPicker.PREVIEW_CLASS);
+        UIElement server = (UIElement) footer.querySelector("." + EmojiPicker.PACK_FRAME_CLASS);
+        assertEquals(40f, server.box().width(), 0.5f);
+        assertEquals(footer.box().worldX() + footer.box().width() - 14, server.box().worldX() + 40, 1f);
+        UIElement from = (UIElement) footer.querySelector("." + EmojiPicker.PREVIEW_FROM_CLASS);
+        UIElement word = from.children().get(0), pack = from.children().get(1);
+        assertEquals("smaller than the name above it", 15f, word.getStyle().getGeneralGroup().fontSize(), 0.01f);
+        assertEquals(15f, pack.getStyle().getGeneralGroup().fontSize(), 0.01f);
+        assertEquals("a gap after 'from'", word.box().worldX() + word.box().width() + 5, pack.box().worldX(), 1f);
+
         picker.pick(picker.listed().get(0));
         assertEquals(KEK, field.getText());
     }

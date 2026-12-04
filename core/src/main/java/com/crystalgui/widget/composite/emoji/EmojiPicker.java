@@ -1,5 +1,7 @@
 package com.crystalgui.widget.composite.emoji;
 
+import com.crystalgraphics.api.emoji.CgEmojiTokens;
+import com.crystalgraphics.api.emoji.CgEmojiPack;
 import com.crystalgraphics.api.emoji.CgEmojiPacks;
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.platform.input.CgKeyCodes;
@@ -108,14 +110,21 @@ public final class EmojiPicker extends Popover {
     public static final String CELL_CLASS = "__emoji-picker-cell__";
     /** On the rail's line between the packs' buttons and Discord's categories'. */
     public static final String SEPARATOR_CLASS = "__emoji-picker-separator__";
+    /** On the icon box holding a pack's icon: a square the picture's size, which the sheet rounds. */
+    public static final String PACK_FRAME_CLASS = "__emoji-picker-pack-frame__";
     /** On a rail button's tooltip, which is the document's child rather than the picker's. */
     public static final String TIP_CLASS = "__emoji-picker-tip__";
     /** On a pack's icon, in its rail button and heading. */
     public static final String PACK_ICON_CLASS = "__emoji-picker-pack-icon__";
+    /** On the footer's "from" line and the pack's name in it, shown for a pack's emoji. */
+    public static final String PREVIEW_FROM_CLASS = "__emoji-picker-preview-from__";
+    public static final String PREVIEW_PACK_CLASS = "__emoji-picker-preview-pack__";
     /** On the footer, the emoji under the pointer and its {@code :name:}. */
     public static final String PREVIEW_CLASS = "__emoji-picker-preview__";
     public static final String PREVIEW_EMOJI_CLASS = "__emoji-picker-preview-emoji__";
     public static final String PREVIEW_NAME_CLASS = "__emoji-picker-preview-name__";
+    /** On the footer's column of name and "from" line. */
+    public static final String PREVIEW_TEXT_CLASS = "__emoji-picker-preview-text__";
 
     /** The search box's hint, while no emoji is under the pointer. */
     private static final String PLACEHOLDER = "Find the perfect emoji";
@@ -161,6 +170,10 @@ public final class EmojiPicker extends Popover {
     private final UIElement footer = new UIElement();
     private final UIText previewEmoji = new UIText("");
     private final UIText previewName = new UIText("");
+    private final UIElement previewFrom = new UIElement();
+    private final UIText previewPack = new UIText("");
+    private final UIElement previewPackFrame = part(ICON_CLASS);
+    private final UIText previewPackIcon = new UIText("");
     /** The ids of the folded categories. */
     private final Set<String> folded = new HashSet<>();
     /** The grid row each category's heading is at, while no search narrows it. */
@@ -224,8 +237,20 @@ public final class EmojiPicker extends Popover {
         footer.addClass(PREVIEW_CLASS);
         previewEmoji.addClass(PREVIEW_EMOJI_CLASS);
         previewName.addClass(PREVIEW_NAME_CLASS);
+        UIElement said = new UIElement();
+        said.addClass(PREVIEW_TEXT_CLASS);
+        previewFrom.addClass(PREVIEW_FROM_CLASS);
+        previewPack.addClass(PREVIEW_PACK_CLASS);
+        previewFrom.append(new UIText("from"));
+        previewFrom.append(previewPack);
+        said.append(previewName);
+        said.append(previewFrom);
+        previewPackIcon.addClass(PACK_ICON_CLASS);
+        previewPackFrame.addClass(PACK_FRAME_CLASS);
+        previewPackFrame.append(previewPackIcon);
         footer.append(previewEmoji);
-        footer.append(previewName);
+        footer.append(said);
+        footer.append(previewPackFrame);
         main.append(footer);
         body.append(main);
         appendStructural(body);
@@ -326,6 +351,7 @@ public final class EmojiPicker extends Popover {
                 UIText picture = new UIText(sections.get(i).icon());
                 picture.addClass(PACK_ICON_CLASS);
                 icon.append(picture);
+                icon.addClass(PACK_FRAME_CLASS);
             }
             tab.append(mark);
             tab.append(icon);
@@ -501,6 +527,14 @@ public final class EmojiPicker extends Popover {
         footer.setDisplayed(emoji != null);
         previewEmoji.setText(emoji == null ? "" : emoji.emoji());
         previewName.setText(emoji == null ? "" : ":" + emoji.name() + ":");
+        CgEmojiTokens.Token token = emoji == null ? null : CgEmojiTokens.at(emoji.emoji(), 0);
+        CgEmojiPack pack = token == null ? null : CgEmojiPacks.pack(token.emoji().namespace());
+        previewFrom.setDisplayed(pack != null);
+        previewPackFrame.setDisplayed(pack != null);
+        if (pack != null) {
+            previewPack.setText(pack.name());
+            previewPackIcon.setText(pack.icon().token());
+        }
     }
 
     /** The pinned heading and the rail's mark, from where the grid is scrolled to. */
@@ -570,6 +604,7 @@ public final class EmojiPicker extends Popover {
             name.setText(section.label());
             picture.setText(section.icon() == null ? "" : section.icon());
             picture.setDisplayed(section.icon() != null);
+            icon.toggleClass(PACK_FRAME_CLASS, section.icon() != null);
             if (folded.contains(section.id())) addClass(FOLDED_CLASS);
             else removeClass(FOLDED_CLASS);
         }
