@@ -25,16 +25,16 @@ final class PaintsPage extends UIElement {
     /** The materials the CSS samples paint with. */
     static final String[] MATERIALS = {"galaxy", "fire", "rainbow", "plasma", "hologram"};
     private static final String SHAPE_FIRE = "crystalgraphics:shaders/demo/shape_fire.shader";
-    /** Frames the live check watches once the materials have loaded. */
-    private static final int WATCH = 60;
+    /** Frames the live check lets a word settle on screen, then watches it. */
+    private static final int SETTLE = 10, WATCH = 20;
 
     @Nullable
     private static volatile PaintsPage shown;
     /** The words whose material draws their own edge, painted from Java: watched for painting every frame. */
     private final List<JavaWord> edgeWords = new ArrayList<>();
-    private int[] paintsBefore;
-    /** Frames watched, and those in which every edge word painted again. */
-    int watched, live;
+    /** The word the live check is on, the frame it began it, its paints a frame ago, and each word's frames painted again. */
+    private int word, wordFrom = -1, paintsBefore;
+    private int[] live;
 
     PaintsPage() {
         addClass("gg-page");
@@ -112,25 +112,31 @@ final class PaintsPage extends UIElement {
                 "A word painted with a material paints again every frame, its time running, never kept", frame -> {
                     PaintsPage p = shown;
                     if (p == null) return frame < 300 ? null : Result.fail("the page never showed");
-                    // Its words are the page's last card, below the fold: on screen, or they are culled and never paint
-                    Box edge = p.edgeWords.get(p.edgeWords.size() - 1).box();
-                    if (frame < 60) {
-                        if (edge != null) edge.scrollIntoView();
-                        return null;   // the materials load and the page settles first
+                    // One word at a time, scrolled into view: a word off screen is culled and never paints
+                    if (frame < 60) return null;   // the materials load and the page settles first
+                    int n = p.edgeWords.size();
+                    if (p.live == null) p.live = new int[n];
+                    if (p.word < n) {
+                        JavaWord w = p.edgeWords.get(p.word);
+                        if (p.wordFrom < 0) p.wordFrom = frame;
+                        int t = frame - p.wordFrom;
+                        if (t < SETTLE) {
+                            if (w.box() != null) w.box().scrollIntoView();
+                        } else {
+                            if (t > SETTLE && w.paints > p.paintsBefore) p.live[p.word]++;
+                            if (t == SETTLE + WATCH) {
+                                p.word++;
+                                p.wordFrom = -1;
+                            }
+                        }
+                        p.paintsBefore = w.paints;
+                        return null;
                     }
-                    int[] now = new int[p.edgeWords.size()];
-                    for (int i = 0; i < now.length; i++) now[i] = p.edgeWords.get(i).paints;
-                    if (p.paintsBefore != null) {
-                        boolean all = true;
-                        for (int i = 0; i < now.length; i++) all &= now[i] > p.paintsBefore[i];
-                        p.watched++;
-                        if (all) p.live++;
-                    }
-                    p.paintsBefore = now;
-                    if (p.watched < WATCH) return null;
-                    String v = p.live + " of " + WATCH + " frames painted all " + now.length + " material words again"
-                            + " (painted " + Arrays.toString(now) + " times)";
-                    return p.live == WATCH ? Result.pass(v) : Result.fail(v);
+                    boolean all = true;
+                    for (int l : p.live) all &= l == WATCH;
+                    String v = "each of " + n + " material words painted again in " + Arrays.toString(p.live) + " of "
+                            + WATCH + " frames on screen";
+                    return all ? Result.pass(v) : Result.fail(v);
                 });
     }
 }
