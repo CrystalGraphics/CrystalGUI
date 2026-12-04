@@ -2,20 +2,17 @@ package com.crystalgui.app.gamegallery;
 
 import javax.annotation.Nullable;
 
+import com.crystalgui.app.gallery.GalleryRoute;
 import com.crystalgui.ui.dom.UIElement;
 
-/** Where each built page comes from, and its checks registered once. */
+/** Where each built page comes from, and its checks: the Game Gallery's {@code Gallery}. */
 final class GalleryPages {
-
-    private static boolean registered;
 
     private GalleryPages() {
     }
 
-    /** Every built page's checks, once: before any run, so the Checks page lists them all. */
-    static synchronized void register() {
-        if (registered) return;
-        registered = true;
+    /** Every built page's checks: once, by the shell, before any run, so the Checks page lists them all. */
+    static void register() {
         CustomPicturesPage.checks();
         ItemsPage.checks();
         PerformancePage.checks();
@@ -28,9 +25,8 @@ final class GalleryPages {
     }
 
     @Nullable
-    static UIElement build(GalleryPage page) {
-        return switch (page) {
-            case CHECKS -> new ChecksPage();
+    static UIElement build(GalleryRoute route) {
+        return switch ((GalleryPage) route) {
             case CUSTOM -> new CustomPicturesPage();
             case ITEMS -> new ItemsPage();
             case PERFORMANCE -> new PerformancePage();

@@ -635,7 +635,8 @@ tv.footer().append(runButton);                  // pinned below
 ```
 
 - `header()` and `footer()` are empty, and take no room, until filled. A side rail's bar lies over the rail's outer
-  edge between them; the Game Gallery is the worked example (`GalleryPanel`).
+  edge between them; the galleries' shell is the worked example (`app.gallery.GalleryPanel`, the Game Gallery's and
+  the Effect Gallery's).
 
 - **When tabs do not fit** (IntelliJ's "Show tabs in"): `SCROLL` pans the rail and fades the overflowing end;
   `SQUEEZE` shares the width equally, capped at natural width, cutting labels; `WRAP` breaks into rows. The mode is a

@@ -1,5 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.app.gallery.GalleryChecks;
+import com.crystalgui.app.gallery.GalleryKit;
 import java.util.List;
 
 import javax.annotation.Nullable;
@@ -13,7 +15,7 @@ import com.crystalgraphics.mc.render.custom.CgPictureRenderer;
 import com.crystalgraphics.probe.CgPicturesProbe;
 import com.crystalgraphics.probe.CgPicturesProbe.Cell;
 import com.crystalgraphics.probe.CgPicturesProbe.Kind;
-import com.crystalgui.app.gamegallery.GalleryChecks.Result;
+import com.crystalgui.app.gallery.GalleryChecks.Result;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.game.PictureView;
 

@@ -1,8 +1,11 @@
 package com.crystalgui.app.gamegallery;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import com.crystalgui.app.gallery.Gallery;
+import com.crystalgui.app.gallery.GalleryPanel;
 import com.crystalgui.application.ApplicationView;
 import com.crystalgui.ui.dom.UIElement;
 
@@ -37,6 +40,11 @@ import com.crystalgui.fs.client.WorkspaceClient;
 public final class GameGallery {
 
     public static final String ID = "crystalgui:game-gallery";
+
+    /** The Game Gallery to the gallery shell: its brand, its pages and their checks. */
+    public static final Gallery GALLERY = Gallery.of("Game Gallery", "Minecraft, drawn in CrystalGUI", "minecraft:emerald",
+            List.of(GalleryPage.values()), GalleryPage.ITEMS, GalleryPage.CHECKS, GalleryPages::build,
+            GalleryPages::register);
     private static final String WINDOW_KEY = ID;
 
     public static final ApplicationKind KIND = ApplicationKind.define(ID).title("Game Gallery")
@@ -51,7 +59,7 @@ public final class GameGallery {
     private static final Map<AppContext, GalleryPanel> PANELS = Collections.synchronizedMap(new WeakHashMap<>());
 
     private static GalleryPanel panelOf(AppContext app) {
-        return PANELS.computeIfAbsent(app, a -> new GalleryPanel());
+        return PANELS.computeIfAbsent(app, a -> new GalleryPanel(GALLERY));
     }
 
     private GameGallery() {

@@ -18,7 +18,9 @@ import com.crystalgui.gauntlet.PageScriptsTest;
 import com.crystalgui.gauntlet.ContainerWindowTest;
 import com.crystalgui.gauntlet.DesktopScriptTest;
 import com.crystalgui.gauntlet.DesktopTest;
-import com.crystalgui.gauntlet.GameGalleryTest;
+import com.crystalgui.app.effectgallery.EffectGallery;
+import com.crystalgui.app.gamegallery.GameGallery;
+import com.crystalgui.gauntlet.GalleryTest;
 import com.crystalgui.gauntlet.ContainerScreensTest;
 import com.crystalgui.gauntlet.AppScreenTest;
 import com.crystalgui.gauntlet.HostSwitchTest;
@@ -67,7 +69,9 @@ public final class CgUiClientLifecycle implements CgLifecycleListener, CgReloadL
         CgGauntlet.register(DesktopTest.ID, DesktopTest::new);
         CgGauntlet.register(OpenCloseTest.ID, OpenCloseTest::new);
         CgGauntlet.register(DesktopScriptTest.ID, DesktopScriptTest::new);
-        CgGauntlet.register(GameGalleryTest.ID, GameGalleryTest::new);
+        CgGauntlet.register(GameGallery.ID, () -> new GalleryTest(GameGallery.KIND, GameGallery.GALLERY, GameGallery::panel));
+        CgGauntlet.register(EffectGallery.ID,
+                () -> new GalleryTest(EffectGallery.KIND, EffectGallery.GALLERY, EffectGallery::panel));
         CgGauntlet.register(InventoryTest.ID, InventoryTest::new);
         CgGauntlet.register(AppScreenTest.ID, AppScreenTest::new);
         CgGauntlet.register(HostSwitchTest.ID, HostSwitchTest::new);

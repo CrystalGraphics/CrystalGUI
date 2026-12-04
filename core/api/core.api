@@ -117,6 +117,68 @@ com/crystalgui/app/cues/CueSelector
   extends java/lang/Object
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+com/crystalgui/app/effectgallery/EffectGallery
+  access public,final
+  extends java/lang/Object
+  field public,static,final GALLERY Lcom/crystalgui/app/gallery/Gallery;
+  field public,static,final ID Ljava/lang/String;
+  field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
+  method public,static panel (Lcom/crystalgui/application/ApplicationView;)Lcom/crystalgui/app/gallery/GalleryPanel;
+com/crystalgui/app/effectgallery/EffectGallery$Instance
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/application/Application
+  method public content ()Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/app/effectgallery/EffectPage
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final CHECKS Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final CSS Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final KINDS Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final PAINTS Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final PERFORMANCE Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final PICTURES Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final SHADOWS Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final STATIONS Lcom/crystalgui/app/effectgallery/EffectPage;
+  field public,static,final STROKES Lcom/crystalgui/app/effectgallery/EffectPage;
+  implements com/crystalgui/app/gallery/GalleryRoute
+  method public apis ()Ljava/util/List;
+  method public built ()Z
+  method public icon ()Ljava/lang/String;
+  method public id ()Ljava/lang/String;
+  method public lead ()Ljava/lang/String;
+  method public section ()Ljava/lang/String;
+  method public title ()Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/effectgallery/EffectPage;
+  method public,static values ()[Lcom/crystalgui/app/effectgallery/EffectPage;
+com/crystalgui/app/effectgallery/EffectStations
+  access public,final
+  extends java/lang/Object
+  field public,static,final STATIONS [[Ljava/lang/String;
+  method public,static compare (Lcom/crystalgraphics/text/style/CgTextStyle;Lcom/crystalgraphics/text/style/CgTextStyle;)Ljava/lang/String;
+  method public,static differences (Ljava/util/List;Ljava/util/List;)Ljava/lang/String;
+  method public,static java ()Ljava/util/List;
+  method public,static looks (Lcom/crystalgraphics/text/style/CgTextStyle;)Ljava/util/List;
+com/crystalgui/app/effectgallery/EffectStations$Look
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgEffect$Kind;Lcom/crystalgraphics/api/paint/effect/CgEffectPaint;FLcom/crystalgraphics/api/paint/effect/CgEffect$Blend;FLcom/crystalgraphics/api/paint/effect/CgEffect$Join;Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;FFZFFZ)V
+  method public align ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;
+  method public blend ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Blend;
+  method public blur ()F
+  method public inset ()Z
+  method public join ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Join;
+  method public kind ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Kind;
+  method public offsetX ()F
+  method public offsetY ()F
+  method public opacity ()F
+  method public outlined ()Z
+  method public paint ()Lcom/crystalgraphics/api/paint/effect/CgEffectPaint;
+  method public spread ()F
+  method public width ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/app/frameprofiler/BuffersTab
   access public
   extends com/crystalgui/ui/dom/UIElement
@@ -536,60 +598,118 @@ com/crystalgui/app/frameprofiler/ZonesTab
   method public scoped ()Ljava/lang/String;
   method public show (Ljava/util/List;Ljava/lang/String;J)V
   method public table ()Lcom/crystalgui/widget/collection/table/TableView;
-com/crystalgui/app/gamegallery/GalleryChecks
+com/crystalgui/app/gallery/ChecksPage
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  method public <init> (Lcom/crystalgui/app/gallery/Gallery;)V
+com/crystalgui/app/gallery/Gallery
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/crystalgui/app/gallery/GalleryRoute;Lcom/crystalgui/app/gallery/GalleryRoute;Ljava/util/function/Function;Ljava/lang/Runnable;)V
+  method public allChecks ()Ljava/util/List;
+  method public build ()Ljava/util/function/Function;
+  method public checks ()Lcom/crystalgui/app/gallery/GalleryRoute;
+  method public first ()Lcom/crystalgui/app/gallery/GalleryRoute;
+  method public icon ()Ljava/lang/String;
+  method public pages ()Ljava/util/List;
+  method public register ()Ljava/lang/Runnable;
+  method public sections ()Ljava/util/List;
+  method public subtitle ()Ljava/lang/String;
+  method public title ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static of (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Lcom/crystalgui/app/gallery/GalleryRoute;Lcom/crystalgui/app/gallery/GalleryRoute;Ljava/util/function/Function;Ljava/lang/Runnable;)Lcom/crystalgui/app/gallery/Gallery;
+com/crystalgui/app/gallery/GalleryChecks
   access public,final
   extends java/lang/Object
   field public,static,final TIMEOUT_FRAMES I
-  method public,static add (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/app/gamegallery/GalleryChecks$Run;)V
-  method public,static addInGame (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/app/gamegallery/GalleryChecks$Run;)V
+  method public,static add (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/app/gallery/GalleryChecks$Run;)V
+  method public,static addInGame (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/crystalgui/app/gallery/GalleryChecks$Run;)V
   method public,static all ()Ljava/util/List;
   method public,static inGame ()Z
   method public,static of (Ljava/lang/String;)Ljava/util/List;
-  method public,static result (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryChecks$Result;
+  method public,static result (Ljava/lang/String;)Lcom/crystalgui/app/gallery/GalleryChecks$Result;
   method public,static revision ()I
-com/crystalgui/app/gamegallery/GalleryChecks$Check
+com/crystalgui/app/gallery/GalleryChecks$Check
   access public,final,record
   extends java/lang/Record
-  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/crystalgui/app/gamegallery/GalleryChecks$Run;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLcom/crystalgui/app/gallery/GalleryChecks$Run;)V
   method public claim ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public inGame ()Z
   method public page ()Ljava/lang/String;
-  method public run ()Lcom/crystalgui/app/gamegallery/GalleryChecks$Run;
+  method public run ()Lcom/crystalgui/app/gallery/GalleryChecks$Run;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
-com/crystalgui/app/gamegallery/GalleryChecks$Result
+com/crystalgui/app/gallery/GalleryChecks$Result
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;Ljava/lang/String;)V
-  method public status ()Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;
+  method public <init> (Lcom/crystalgui/app/gallery/GalleryChecks$Status;Ljava/lang/String;)V
+  method public status ()Lcom/crystalgui/app/gallery/GalleryChecks$Status;
   method public value ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
-  method public,static fail (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryChecks$Result;
-  method public,static pass (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryChecks$Result;
-  method public,static skip (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryChecks$Result;
-com/crystalgui/app/gamegallery/GalleryChecks$Run
+  method public,static fail (Ljava/lang/String;)Lcom/crystalgui/app/gallery/GalleryChecks$Result;
+  method public,static pass (Ljava/lang/String;)Lcom/crystalgui/app/gallery/GalleryChecks$Result;
+  method public,static skip (Ljava/lang/String;)Lcom/crystalgui/app/gallery/GalleryChecks$Result;
+com/crystalgui/app/gallery/GalleryChecks$Run
   access public,abstract,interface
   extends java/lang/Object
-  method public,abstract step (I)Lcom/crystalgui/app/gamegallery/GalleryChecks$Result;
-com/crystalgui/app/gamegallery/GalleryChecks$Runner
+  method public,abstract step (I)Lcom/crystalgui/app/gallery/GalleryChecks$Result;
+com/crystalgui/app/gallery/GalleryChecks$Runner
   access public,final
   extends java/lang/Object
   method public <init> (Ljava/util/List;)V
-  method public current ()Lcom/crystalgui/app/gamegallery/GalleryChecks$Check;
+  method public current ()Lcom/crystalgui/app/gallery/GalleryChecks$Check;
   method public done ()Z
   method public frame ()V
-com/crystalgui/app/gamegallery/GalleryChecks$Status
+com/crystalgui/app/gallery/GalleryChecks$Status
   access public,final,enum
   extends java/lang/Enum
-  field public,static,final FAIL Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;
-  field public,static,final PASS Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;
-  field public,static,final SKIPPED Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;
-  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;
-  method public,static values ()[Lcom/crystalgui/app/gamegallery/GalleryChecks$Status;
+  field public,static,final FAIL Lcom/crystalgui/app/gallery/GalleryChecks$Status;
+  field public,static,final PASS Lcom/crystalgui/app/gallery/GalleryChecks$Status;
+  field public,static,final SKIPPED Lcom/crystalgui/app/gallery/GalleryChecks$Status;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/gallery/GalleryChecks$Status;
+  method public,static values ()[Lcom/crystalgui/app/gallery/GalleryChecks$Status;
+com/crystalgui/app/gallery/GalleryKit
+  access public,final
+  extends java/lang/Object
+  method public,static card (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static chip (Ljava/lang/String;[Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static element (Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static fullTile (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static header (Lcom/crystalgui/app/gallery/GalleryRoute;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static row (Ljava/lang/String;[Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static text (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/text/UIText;
+  method public,static tile (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+  method public,static tile (Lcom/crystalgui/ui/dom/UIElement;Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/ui/dom/UIElement;
+com/crystalgui/app/gallery/GalleryKit$CheckSummary
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  method public <init> (Lcom/crystalgui/app/gallery/GalleryRoute;Z)V
+com/crystalgui/app/gallery/GalleryPanel
+  access public,final
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  method public <init> (Lcom/crystalgui/app/gallery/Gallery;)V
+  method public runChecks ()V
+  method public show (Lcom/crystalgui/app/gallery/GalleryRoute;)V
+  method public showing (Lcom/crystalgui/app/gallery/GalleryRoute;)Lcom/crystalgui/app/gallery/GalleryPanel;
+  method public shown ()Lcom/crystalgui/app/gallery/GalleryRoute;
+  method public stepRun (Lcom/crystalgui/app/gallery/GalleryChecks$Runner;)V
+com/crystalgui/app/gallery/GalleryRoute
+  access public,abstract,interface
+  extends java/lang/Object
+  method public,abstract apis ()Ljava/util/List;
+  method public,abstract built ()Z
+  method public,abstract icon ()Ljava/lang/String;
+  method public,abstract id ()Ljava/lang/String;
+  method public,abstract lead ()Ljava/lang/String;
+  method public,abstract section ()Ljava/lang/String;
+  method public,abstract title ()Ljava/lang/String;
 com/crystalgui/app/gamegallery/GalleryPage
   access public,final,enum
   extends java/lang/Enum
@@ -604,12 +724,14 @@ com/crystalgui/app/gamegallery/GalleryPage
   field public,static,final SCENES Lcom/crystalgui/app/gamegallery/GalleryPage;
   field public,static,final TOOLTIPS Lcom/crystalgui/app/gamegallery/GalleryPage;
   field public,static,final WORLD Lcom/crystalgui/app/gamegallery/GalleryPage;
+  implements com/crystalgui/app/gallery/GalleryRoute
   method public apis ()Ljava/util/List;
   method public built ()Z
   method public group ()Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
   method public icon ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public lead ()Ljava/lang/String;
+  method public section ()Ljava/lang/String;
   method public step ()Ljava/lang/String;
   method public title ()Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryPage;
@@ -623,22 +745,14 @@ com/crystalgui/app/gamegallery/GalleryPage$Group
   method public title ()Ljava/lang/String;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
   method public,static values ()[Lcom/crystalgui/app/gamegallery/GalleryPage$Group;
-com/crystalgui/app/gamegallery/GalleryPanel
-  access public,final
-  extends com/crystalgui/ui/dom/UIElement
-  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
-  method public <init> ()V
-  method public runChecks ()V
-  method public show (Lcom/crystalgui/app/gamegallery/GalleryPage;)V
-  method public shown ()Lcom/crystalgui/app/gamegallery/GalleryPage;
-  method public stepRun (Lcom/crystalgui/app/gamegallery/GalleryChecks$Runner;)V
 com/crystalgui/app/gamegallery/GameGallery
   access public,final
   extends java/lang/Object
+  field public,static,final GALLERY Lcom/crystalgui/app/gallery/Gallery;
   field public,static,final ID Ljava/lang/String;
   field public,static,final KIND Lcom/crystalgui/application/ApplicationKind;
   method public,static openOn (Lcom/crystalgui/desktop/Desktop;)Lcom/crystalgui/app/gamegallery/GameGallery$Instance;
-  method public,static panel (Lcom/crystalgui/application/ApplicationView;)Lcom/crystalgui/app/gamegallery/GalleryPanel;
+  method public,static panel (Lcom/crystalgui/application/ApplicationView;)Lcom/crystalgui/app/gallery/GalleryPanel;
 com/crystalgui/app/gamegallery/GameGallery$Instance
   access public,final
   extends java/lang/Object
@@ -8646,11 +8760,10 @@ com/crystalgui/gauntlet/DesktopTest
   method public,static onFrame (ILjava/lang/Runnable;)V
   method public,static plays ()Z
   method public,static report (Ljava/lang/String;ZLjava/lang/String;)V
-com/crystalgui/gauntlet/GameGalleryTest
+com/crystalgui/gauntlet/GalleryTest
   access public,final
   extends com/crystalgui/gauntlet/DesktopRun
-  field public,static,final ID Ljava/lang/String;
-  method public <init> ()V
+  method public <init> (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/app/gallery/Gallery;Ljava/util/function/Function;)V
 com/crystalgui/gauntlet/HostSwitchTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController

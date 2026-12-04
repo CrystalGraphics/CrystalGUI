@@ -1,4 +1,4 @@
-package com.crystalgui.app.gamegallery;
+package com.crystalgui.app.gallery;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -18,9 +18,9 @@ import com.crystalgraphics.platform.service.CgModLoader;
 import com.crystalgui.core.CrystalGuiCore;
 
 /**
- * Every claim the Game Gallery makes, as a check: a name, the page it belongs to, a sentence, and a run that measures
- * and judges by numbers, never by eye. The Checks page shows them; {@code crystalgui:game-gallery} runs them in every
- * client prodSmoke starts.
+ * Every claim a gallery app makes (the Game Gallery, the Effect Gallery), as a check: a name, the page it belongs to,
+ * a sentence, and a run that measures and judges by numbers, never by eye. Each gallery's Checks page shows its own;
+ * their gauntlet tests run them in every client prodSmoke starts.
  *
  * <pre>{@code
  * GalleryChecks.add("custom.shows", CustomPicturesPage.ID, "A custom picture Minecraft draws shows in the canvas",
@@ -186,7 +186,7 @@ public final class GalleryChecks {
      * A run of checks, one after another, stepped once a frame: what the Checks page's Run button and the gauntlet drive.
      *
      * <pre>{@code
-     * GalleryChecks.Runner run = new GalleryChecks.Runner(GalleryChecks.all());
+     * GalleryChecks.Runner run = new GalleryChecks.Runner(gallery.allChecks());
      * // each frame:
      * if (!run.done()) run.frame();
      * }</pre>

@@ -1,4 +1,4 @@
-package com.crystalgui.app.gamegallery;
+package com.crystalgui.app.gallery;
 
 import javax.annotation.Nullable;
 
@@ -7,8 +7,8 @@ import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 
 /**
- * The pieces every Gallery page is built from, so the pages read as one product: a header naming what the page shows
- * and the API it uses, cards, picture tiles on a stage, chips. Styled by {@code ua/gamegallery.css}.
+ * The pieces every gallery page is built from, so the pages of every gallery app read as one product: a header naming
+ * what the page shows and the API it uses, cards, tiles on a stage, chips. Styled by {@code ua/gallery.css}.
  *
  * <pre>{@code
  * append(GalleryKit.header(GalleryPage.ITEMS));
@@ -17,13 +17,13 @@ import com.crystalgui.widget.text.UIText;
  * append(card);
  * }</pre>
  */
-final class GalleryKit {
+public final class GalleryKit {
 
     private GalleryKit() {
     }
 
     /** The page's header: its title, what it shows, the API it uses, and how its checks stand. */
-    static UIElement header(GalleryPage page) {
+    public static UIElement header(GalleryRoute page) {
         UIElement heading = element("gg-heading");
         heading.append(text(page.title(), "gg-heading-title"), new CheckSummary(page, true));
         UIElement apis = element("gg-chips");
@@ -34,7 +34,7 @@ final class GalleryKit {
     }
 
     /** A card with a title and an optional line under it; the caller appends its content. */
-    static UIElement card(String title, @Nullable String subtitle) {
+    public static UIElement card(String title, @Nullable String subtitle) {
         UIElement card = element("gg-card");
         UIElement head = element("gg-card-head");
         head.append(text(title, "gg-card-title"));
@@ -44,12 +44,12 @@ final class GalleryKit {
     }
 
     /** {@code content} on a stage, captioned under it. */
-    static UIElement tile(UIElement content, String caption) {
+    public static UIElement tile(UIElement content, String caption) {
         return tile(content, caption, false);
     }
 
     /** {@code content} on a stage, captioned, with a second line naming what it is. */
-    static UIElement tile(UIElement content, String caption, String detail) {
+    public static UIElement tile(UIElement content, String caption, String detail) {
         UIElement tile = tile(content, caption, false);
         tile.append(text(detail, "gg-tile-detail"));
         return tile;
@@ -57,7 +57,7 @@ final class GalleryKit {
 
     /** As {@link #tile(UIElement, String, String)}, {@code content} filling its stage edge to edge: a picture that
      * frames itself (an entity, a block), clipped by the stage and nothing inside it. */
-    static UIElement fullTile(UIElement content, String caption, String detail) {
+    public static UIElement fullTile(UIElement content, String caption, String detail) {
         UIElement tile = tile(content, caption, true);
         tile.append(text(detail, "gg-tile-detail"));
         return tile;
@@ -72,38 +72,38 @@ final class GalleryKit {
         return tile;
     }
 
-    static UIElement chip(String label, String... classes) {
+    public static UIElement chip(String label, String... classes) {
         UIText chip = text(label, "gg-chip");
         for (String c : classes) chip.addClass(c);
         return chip;
     }
 
-    static UIElement row(String cls, UIElement... children) {
+    public static UIElement row(String cls, UIElement... children) {
         UIElement row = element(cls);
         row.append(children);
         return row;
     }
 
-    static UIElement element(String cls) {
+    public static UIElement element(String cls) {
         UIElement e = new UIElement();
         e.addClass(cls);
         return e;
     }
 
-    static UIText text(String value, String cls) {
+    public static UIText text(String value, String cls) {
         UIText t = new UIText(value);
         t.addClass(cls);
         return t;
     }
 
     /** How a page's checks stand, kept current as results land: a dot, and with {@code words} "5 of 6 checks pass". */
-    static final class CheckSummary extends UIElement {
+    public static final class CheckSummary extends UIElement {
 
-        private final GalleryPage page;
+        private final GalleryRoute page;
         private final UIText label = new UIText("");
         private int shown = -1;
 
-        CheckSummary(GalleryPage page, boolean words) {
+        public CheckSummary(GalleryRoute page, boolean words) {
             this.page = page;
             addClass("gg-summary");
             append(element("gg-summary-dot"));

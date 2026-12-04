@@ -3,11 +3,13 @@ package com.crystalgui.app.gamegallery;
 import java.util.List;
 import java.util.Locale;
 
+import com.crystalgui.app.gallery.GalleryRoute;
+
 /**
  * The Gallery's pages, in the order the sidebar lists them within each {@link Group}, each with the step that builds
  * it. A page whose step has not landed is listed greyed, marked as coming: the Gallery is also the progress view.
  */
-public enum GalleryPage {
+public enum GalleryPage implements GalleryRoute {
     CUSTOM("Custom pictures", "NR1", true, Group.PICTURES, "minecraft:painting",
             "Pictures a mod's own Minecraft code draws, shown in CrystalGUI: every frame, once, or failing gracefully.",
             "CgCustomPicture", "CgPictureRefresh"),
@@ -70,6 +72,7 @@ public enum GalleryPage {
         this.apis = apis.length == 1 && apis[0].isEmpty() ? List.of() : List.of(apis);
     }
 
+    @Override
     public String title() {
         return title;
     }
@@ -80,6 +83,7 @@ public enum GalleryPage {
     }
 
     /** Whether its step has landed: a page not built is listed greyed and shows nothing. */
+    @Override
     public boolean built() {
         return built;
     }
@@ -88,22 +92,31 @@ public enum GalleryPage {
         return group;
     }
 
+    @Override
+    public String section() {
+        return group.title();
+    }
+
     /** The item Minecraft draws as its icon in the sidebar; a name every era knows. */
+    @Override
     public String icon() {
         return icon;
     }
 
     /** One sentence on what the page shows, under its title. */
+    @Override
     public String lead() {
         return lead;
     }
 
     /** The API the page demonstrates, named on its header. */
+    @Override
     public List<String> apis() {
         return apis;
     }
 
-    /** Its checks' page id, as {@link GalleryChecks} files them. */
+    /** Its checks' page id, as {@code GalleryChecks} files them. */
+    @Override
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

@@ -1,5 +1,7 @@
 package com.crystalgui.app.gamegallery;
 
+import com.crystalgui.app.gallery.GalleryChecks;
+import com.crystalgui.app.gallery.GalleryKit;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -24,7 +26,7 @@ import com.crystalgraphics.platform.input.CgMouseCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.serialization.nbt.CgNbt;
 import com.crystalgraphics.render.scene.component.CgMeshComponent;
-import com.crystalgui.app.gamegallery.GalleryChecks.Result;
+import com.crystalgui.app.gallery.GalleryChecks.Result;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.core.property.Property;
 import com.crystalgui.core.undo.UndoStack;

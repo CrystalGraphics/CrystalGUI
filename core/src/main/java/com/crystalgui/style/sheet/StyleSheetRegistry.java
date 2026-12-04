@@ -51,7 +51,7 @@ public final class StyleSheetRegistry {
             "crystalgui:ua/vfxlab",
             "crystalgui:ua/cues",
             "crystalgui:ua/game",
-            "crystalgui:ua/gamegallery",
+            "crystalgui:ua/gallery",
             "crystalgui:ua/scene",
             // LAST, and deliberately: CrystalOS's window chrome contains widgets from every part above
             // it, so an equal-specificity tie between a frame's own rule and something inside the frame
