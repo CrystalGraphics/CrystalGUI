@@ -86,12 +86,12 @@ public class CgUiPictureZoomScene extends UiDocumentScene {
 
     @Override
     protected void afterFrame(HarnessContext ctx, FrameInfo frame) {
-        // Fields are built a few frames after the kernels are ready; 60 frames leaves room for both pictures. The
+        // Fields are built a few frames after the kernels are ready; 180 frames leaves room for both pictures and their blurred cells. The
         // capture runs after the frame is drawn whole, so its file is read a few frames later
         if (readyAt < 0) return;
         long n = frame.getFrameNumber();
-        if (n == readyAt + 60) ctx.getArtifactService().requestCapture(SHOT);
-        if (n != readyAt + 66) return;
+        if (n == readyAt + 180) ctx.getArtifactService().requestCapture(SHOT);
+        if (n != readyAt + 186) return;
         String dir = ctx.getOutputDir();
         try {
             BufferedImage screen = ImageIO.read(new File(dir, ctx.getOutputName() + "-" + SHOT + ".png"));
