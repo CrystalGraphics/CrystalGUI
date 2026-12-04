@@ -8811,6 +8811,12 @@ com/crystalgui/gauntlet/ServerTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
   method public <init> ()V
+com/crystalgui/gauntlet/WebWindowTest
+  access public,final
+  extends com/crystalgraphics/gauntlet/CgGauntletController
+  field public,static,final ID Ljava/lang/String;
+  method public <init> ()V
+  method public,static serve ()V
 com/crystalgui/gauntlet/studio/StudioTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController
@@ -12490,6 +12496,11 @@ com/crystalgui/style/sheet/FontPalettes
   access public,final
   extends java/lang/Object
   method public,static resolve (Ljava/lang/String;Ljava/util/List;)Lcom/crystalgraphics/api/text/CgFontPalette;
+com/crystalgui/style/sheet/SheetUrls
+  access public,final
+  extends java/lang/Object
+  method public,static isServers (Ljava/lang/String;)Z
+  method public,static resolve (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/sheet/SourcePlace
   access public,final,record
   extends java/lang/Record

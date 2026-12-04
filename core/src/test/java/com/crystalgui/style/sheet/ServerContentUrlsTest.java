@@ -1,0 +1,97 @@
+package com.crystalgui.style.sheet;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import com.crystalgraphics.net.CgServerMounts;
+import com.crystalgraphics.net.object.CgNetTestRig;
+import com.crystalgraphics.serialization.format.CgJsonOps;
+import com.crystalgui.application.page.ApplicationFiles;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.serialization.style.InlineStyleCodec;
+import com.crystalgui.template.UiTemplates;
+import com.crystalgui.ui.dom.UIElement;
+
+/** What a server's files name on the web is marked as the server's, and they name no file of this machine. */
+public class ServerContentUrlsTest {
+
+    @Rule
+    public final TemporaryFolder temp = new TemporaryFolder();
+
+    private CgNetTestRig rig;
+
+    @Before
+    public void mount() throws IOException {
+        Path folder = temp.newFolder("srvweb").toPath();
+        write(folder, "ui/styles/a.css", ".a { background-image: url(https://example.com/a.png); mask: url(b.png); }");
+        write(folder, "ui/p.cgui", "{ \"cgui\": 2, \"stylesheets\": [], \"root\": { \"kind\": \"element\", \"style\": "
+                + "{ \"--pic\": \"url(https://example.com/v.png)\", \"background-image\": \"url(https://example.com/i.png)\" } } }");
+        ApplicationFiles.allowKinds();
+        CgServerMounts.cacheIn(temp.newFolder("cache").toPath());
+        CgServerMounts.offer("srvweb", folder);
+        rig = CgNetTestRig.of(1);
+        rig.tick(30);
+        assertTrue("mounted", CgServerMounts.isMounted("srvweb"));
+    }
+
+    @After
+    public void unmount() {
+        rig.close();
+        CgServerMounts.withdraw("srvweb");
+    }
+
+    private static void write(Path folder, String path, String text) throws IOException {
+        Path to = folder.resolve(path);
+        Files.createDirectories(to.getParent());
+        Files.write(to, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    public void aMountedSheetsWebAddressesAreTheServers() {
+        StyleSheet sheet = StyleSheetRegistry.of("srvweb:a");
+        assertEquals("server+https://example.com/a.png", path(sheet, 0));
+        assertEquals("srvweb:ui/styles/b.png", path(sheet, 1));
+    }
+
+    @Test
+    public void aMountedDocumentsInlineStylesAreTheServers() {
+        UIElement root = UiTemplates.load("srvweb:ui/p").inflate();
+        String style = InlineStyleCodec.encode(CgJsonOps.INSTANCE, root).toString();
+        assertTrue(style, style.contains("server+https://example.com/i.png"));
+        assertTrue(style, style.contains("server+https://example.com/v.png"));
+        assertEquals("every address marked", style.split("https://", -1).length, style.split("server\\+https://", -1).length);
+    }
+
+    @Test
+    public void aServersFileNamesNoLocalFileAndItsWebSheetsStayItsOwn() {
+        String file = "srvweb:ui/a";
+        assertEquals("server+https://example.com/x.png", SheetUrls.against("https://example.com/x.png", file));
+        assertEquals("mymod:textures/x.png", SheetUrls.against("mymod:textures/x.png", file));
+        assertEquals("data:image/gif;base64,R0lG", SheetUrls.against("data:image/gif;base64,R0lG", file));
+        for (String local : new String[] {"C:/secret.png", "c:\\secret.png", "file:///etc/passwd", "D:secret.png"}) {
+            assertEquals(local, "", SheetUrls.against(local, file));
+        }
+        String web = "server+https://example.com/ui/main.css";
+        assertEquals("server+https://example.com/ui/a.png", SheetUrls.against("a.png", web));
+        assertEquals("server+http://other.net/e.png", SheetUrls.against("http://other.net/e.png", web));
+        assertTrue(SheetUrls.against("/etc/passwd", web).startsWith("server+https://example.com/"));
+        // This player's own files are as ever
+        assertEquals("https://example.com/x.png", SheetUrls.against("https://example.com/x.png", "mymod:ui/a.css"));
+    }
+
+    private static String path(StyleSheet sheet, int declaration) {
+        StyleRule.Declaration declared = sheet.getRules().get(0).declarations().get(declaration);
+        return ((CgUiImage.Picture) declared.value().compute()).path();
+    }
+}

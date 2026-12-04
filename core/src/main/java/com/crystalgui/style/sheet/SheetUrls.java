@@ -1,6 +1,8 @@
 package com.crystalgui.style.sheet;
 
 import java.util.regex.Pattern;
+import com.crystalgraphics.net.CgServerMounts;
+import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.storage.web.CgWebException;
 import com.crystalgraphics.storage.web.CgDataUrl;
@@ -26,18 +28,36 @@ import java.util.List;
  * <p>A sheet from the web resolves them against its address, as a browser does. It names the web, a {@code data:} URL
  * or a resource id; anything else, a file on this machine among them, resolves against its address.</p>
  *
+ * <p><b>A server's files</b> (a mounted namespace, and what the web gives them) keep every web address marked as the
+ * server's ({@link CgWeb#ofServer}), so it is fetched through that server, and can name no file of this machine: only
+ * the web, a {@code data:} URL or a resource id.</p>
+ *
  * <ul>
  *   <li>A path with a {@code :} before any {@code /} (a resource id, {@code data:}, a drive) is left as written.</li>
  *   <li>{@code ..} past the namespace's root stays at the root.</li>
  * </ul>
  */
-final class SheetUrls {
+public final class SheetUrls {
 
     private SheetUrls() {
     }
 
-    /** {@code value} with each relative {@code url()} resolved against {@code file}; unchanged with no file. */
-    static String resolve(String value, @Nullable String file) {
+    /** Whether {@code file} is a server's: of a mounted namespace, or an address one of its files named. */
+    public static boolean isServers(@Nullable String file) {
+        if (file == null) return false;
+        if (CgWeb.isOfServer(file)) return true;
+        int colon = file.indexOf(':');
+        return colon > 1 && !CgWebUrl.is(file) && CgServerMounts.isMounted(file.substring(0, colon));
+    }
+
+    /**
+     * {@code value} with each relative {@code url()} resolved against {@code file}; unchanged with no file.
+     *
+     * <pre>{@code
+     * String css = SheetUrls.resolve(written, "mymod:ui/bank");   // a document's inline value, as its sheets' are
+     * }</pre>
+     */
+    public static String resolve(String value, @Nullable String file) {
         if (file == null || !mentionsUrl(value)) return value;
         CssTokenizer tokens = new CssTokenizer(value, false);
         StringBuilder out = null;
@@ -87,6 +107,14 @@ final class SheetUrls {
     /** {@code path} read from the folder of {@code file} ({@code namespace:folder/name}); as it is where it is not relative. */
     static String against(String path, String file) {
         if (path.isEmpty() || path.charAt(0) == '#') return path;
+        if (!isServers(file)) return locate(path, file);
+        String found = locate(path, file);
+        if (CgWebUrl.is(found)) return CgWeb.ofServer(found);
+        // Nothing of this machine's: a path left as written could be a file on it
+        return CgDataUrl.is(found) || RESOURCE_ID.matcher(found).matches() ? found : "";
+    }
+
+    private static String locate(String path, String file) {
         if (CgWebUrl.is(file)) return againstWeb(path, file);
         int colon = path.indexOf(':'), slash = path.indexOf('/');
         if (colon >= 0 && (slash < 0 || colon < slash)) return path;
@@ -110,7 +138,7 @@ final class SheetUrls {
     private static String againstWeb(String path, String sheet) {
         if (CgDataUrl.is(path) || !CgWebUrl.is(path) && RESOURCE_ID.matcher(path).matches()) return path;
         try {
-            return CgWebUrl.parse(sheet).resolve(path).toString();
+            return CgWebUrl.parse(CgWeb.address(sheet)).resolve(path).toString();
         } catch (CgWebException unreadable) {
             // Left empty rather than as written: as written it could name a file of this machine
             return "";

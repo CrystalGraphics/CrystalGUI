@@ -14,6 +14,9 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.asset.load.CgAssetMounts;
 import com.crystalgraphics.net.CgServerMounts;
+import com.crystalgraphics.storage.web.CgWeb;
+import com.crystalgraphics.storage.web.CgWebRoute;
+import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.net.object.CgNetObjects;
 import com.crystalgraphics.net.object.CgNetType;
 import com.crystalgraphics.net.protocol.CgProtocolConnection;
@@ -31,6 +34,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import java.util.ArrayList;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 /**
@@ -78,6 +82,13 @@ public final class ApplicationFiles {
         // A PAGE'S SCRIPT: source only, never bytes; what runs it is the language mod's, behind its boundary
         CgServerMounts.allowKind("script", path -> path.endsWith(".js") || path.endsWith(".java"));
         CgServerMounts.supports("cgui.format", UiTemplate.FORMAT);
+        // What a server's sheets and documents link to on the web, its clients may ask it for as they take them
+        CgServerMounts.whenTaken("sheet", (connection, css) ->
+                CgWebRoute.allowNamedBy(connection, new String(css, StandardCharsets.UTF_8)));
+        BiConsumer<CgProtocolConnection<Object>, byte[]> json = (connection, file) ->
+                CgWebRoute.allowNamedBy(connection, links(new String(file, StandardCharsets.UTF_8)));
+        CgServerMounts.whenTaken("page", json);
+        CgServerMounts.whenTaken(KIND, json);
         if (!LISTENING) {
             LISTENING = true;
             CgServerMounts.onMounts(new CgServerMounts.Mounts() {
@@ -97,6 +108,26 @@ public final class ApplicationFiles {
     }
 
     private static boolean LISTENING;
+
+    // A document's strings as one text the route reads links from: a bare address written as the url() it is
+    private static String links(String document) {
+        StringBuilder out = new StringBuilder();
+        strings(new JsonParser().parse(document), out);
+        return out.toString();
+    }
+
+    private static void strings(JsonElement node, StringBuilder out) {
+        if (node.isJsonArray()) {
+            for (JsonElement each : node.getAsJsonArray()) strings(each, out);
+        } else if (node.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) strings(entry.getValue(), out);
+        } else if (node.isJsonPrimitive() && node.getAsJsonPrimitive().isString()) {
+            String text = node.getAsString();
+            if (CgWebUrl.is(text)) out.append("url(").append(text).append(')');
+            else out.append(text);
+            out.append(";\n");
+        }
+    }
 
     /**
      * Server: offers {@code folder} as {@code namespace}'s files, for a namespace no mod mounts: a dev source, a test.
@@ -218,7 +249,7 @@ public final class ApplicationFiles {
         String id = in.get("id").getAsString();
         if (!id.startsWith(namespace + ":")) throw new IllegalArgumentException(id + " is not of " + namespace);
         ApplicationKind.Builder b = ApplicationKind.define(id).fromServer(namespace).title(in.get("title").getAsString());
-        if (in.has("icon")) b.icon(in.get("icon").getAsString());
+        if (in.has("icon")) b.icon(CgWeb.ofServer(in.get("icon").getAsString()));
         if (in.has("theme")) b.theme(in.get("theme").getAsString());
         if (in.has("presents")) b.presents(Presentation.valueOf(in.get("presents").getAsString()));
         if (in.has("window")) {
@@ -260,7 +291,7 @@ public final class ApplicationFiles {
             }
         });
         if (in.has("start")) b.start(Route.named(in.get("start").getAsString()));
-        for (JsonElement sheet : in.getAsJsonArray("sheets")) b.sheet(sheet.getAsString());
+        for (JsonElement sheet : in.getAsJsonArray("sheets")) b.sheet(CgWeb.ofServer(sheet.getAsString()));
         ApplicationKind kind = b.build();
         List<String> problems = PageValidator.check(kind, read);
         if (!problems.isEmpty()) throw new IllegalArgumentException(id + " refused: " + problems.get(0));
