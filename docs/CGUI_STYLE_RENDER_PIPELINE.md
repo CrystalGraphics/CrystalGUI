@@ -742,6 +742,9 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
   document drawn first (`CgPictureFields.of(svg)`), a runtime picture's again whenever its version moves
   (`CgCanvas.pictureEffects(CgPicture, ...)`). Until the first lands the picture draws plain and the element paints
   again.
+- **An animated or `data:` picture's field is cut from its frame** (`CgPictureFields.of(CgImage, ...)`): one per
+  frame, all asked for at once and built once, at most 256 texels a side; a streamed one has one, built again as it
+  moves. Until the showing frame's lands, the last one draws.
 - **Only a picture drawn as one stretched quad has a silhouette**: a nine-slice or tiled one stretches or repeats its
   alpha, and takes no effects (logged once). A monochrome icon's widened stroke is not in its silhouette.
 - **`CssEffects` builds the effect** (`new CssEffects()`, one per element, kept on the `Box` and in `PictureView`):

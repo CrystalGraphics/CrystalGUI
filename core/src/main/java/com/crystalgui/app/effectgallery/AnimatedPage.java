@@ -78,7 +78,17 @@ final class AnimatedPage extends UIElement {
                 imported(),
                 s.picture("cursor: url()", "background-color: #2B2D30; cursor: url(" + FLAME + ") 8 8, pointer;")));
 
-        append(formats, shapes, others, borders, more);
+        String outlined = " stroke-color: #2A1060; stroke-width: 3px; picture-shadow: 0 0 8px 3px #30C0FF;"
+                + " image-rendering: smooth;";
+        UIElement effects = GalleryKit.card("Effects on an animated picture",
+                "stroke-* and picture-shadow follow the silhouette of the frame showing");
+        effects.append(GalleryKit.row("gg-tiles",
+                s.picture("A GIF", "overlay: url(\"" + BOUNCE_GIF + "\"); padding: 10px; overlay-origin: content-box;" + outlined),
+                s.picture("A WebP", "overlay: url(" + BOUNCE + "); padding: 10px; overlay-origin: content-box;" + outlined),
+                s.picture("A data: URL", "overlay: url(\"" + DOTS + "\"); padding: 10px; overlay-origin: content-box;" + outlined,
+                        "overlay: url(\"" + DOTS.substring(0, 30) + "...\");" + outlined)));
+
+        append(formats, effects, shapes, others, borders, more);
     }
 
     /** A mask is over what a clipping element holds: a gradient child, shown in the emoji's shape. */

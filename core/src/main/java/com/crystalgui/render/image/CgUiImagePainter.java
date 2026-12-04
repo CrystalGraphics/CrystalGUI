@@ -763,7 +763,8 @@ public final class CgUiImagePainter {
     /**
      * The field of the picture {@code image} draws, its silhouette for {@code CgCanvas.pictureEffects} (strokes,
      * {@code picture-shadow}): a file picture's region and a sheet entry, from the texture it is drawn from; an
-     * icon's document, drawn first. Every field is built on the GPU, at {@code size}, the picture's long side as drawn
+     * animated or {@code data:} picture's frame showing now; an icon's document, drawn first. Every field is built on
+     * the GPU, at {@code size}, the picture's long side as drawn
      * in device pixels, reaching {@code reach} device pixels past it, from the texture {@code smooth} draws it with. Null while it builds, and for a picture with no
      * single silhouette, logged once: a nine-slice or a tiled one, which stretch or repeat their alpha, a missing file.
      * A mark and a stack have none.
@@ -781,19 +782,48 @@ public final class CgUiImagePainter {
             CgSvg svg = iconDocument(i);
             return svg == null ? null : CgPictureFields.of(svg, size, reach);
         }
+        Picture framed = framed(image);
+        if (framed != null) {
+            return CgPictureFields.of(framed.image, framed.fileX, framed.fileY, framed.fileW, framed.fileH, smooth, size,
+                    reach);
+        }
         FieldSource src = fieldSource(image, smooth);
         return src == null ? null : CgPictureFields.of(src.texture, src.x, src.y, src.w, src.h, size, reach);
     }
 
-    /** Whether {@link #pictureField}'s null for {@code image} means "still building": its element paints again. */
-    public boolean pictureFieldBuilding(CgUiImage image, boolean smooth) {
+    /**
+     * Whether {@link #pictureField}'s answer for {@code image} is not yet the one wanted: its element paints again.
+     * {@code size} as {@link #pictureField} took it.
+     */
+    public boolean pictureFieldBuilding(CgUiImage image, int size, boolean smooth) {
         if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
             CgSvg svg = iconDocument(i);
             return svg != null && CgPictureFields.building(svg);
         }
+        Picture framed = framed(image);
+        if (framed != null) {
+            return CgPictureFields.building(framed.image, framed.fileX, framed.fileY, framed.fileW, framed.fileH, smooth,
+                    size);
+        }
         FieldSource src = fieldSource(image, smooth);
         return src != null && CgPictureFields.building(src.texture, src.x, src.y, src.w, src.h);
+    }
+
+    /**
+     * {@code image} as the picture its silhouette is cut from frame by frame: an animation or a {@code data:} URL, which
+     * has no texture of its own to read. Null for any other, and for one with no silhouette.
+     */
+    @Nullable
+    private Picture framed(CgUiImage image) {
+        if (!(image instanceof CgUiImage.Picture p)) return null;
+        Picture r = resolve(p);
+        if (r.image.error() != null || !r.laid() || stretched(r, p)) return null;
+        return r.image.count() > 1 || CgDataUrl.is(p.path()) ? r : null;
+    }
+
+    private static boolean stretched(Picture r, CgUiImage.Picture p) {
+        return r.sliced || p.repeatX() != CgUiImage.Repeat.STRETCH || p.repeatY() != CgUiImage.Repeat.STRETCH;
     }
 
     /** A picture's silhouette's texture, the one it is drawn from, and its region in the texture's pixels. */
@@ -806,13 +836,8 @@ public final class CgUiImagePainter {
             case CgUiImage.Picture p -> {
                 Picture r = resolve(p);
                 if (r.image.error() != null || !r.laid()) return null;
-                if (r.sliced || p.repeatX() != CgUiImage.Repeat.STRETCH || p.repeatY() != CgUiImage.Repeat.STRETCH) {
+                if (stretched(r, p)) {
                     noSilhouette(image, "a sliced or tiled picture stretches or repeats its alpha");
-                    return null;
-                }
-                // TODO IM11: a field per frame, from the picture's own frames
-                if (r.image.count() != 1 || CgDataUrl.is(p.path())) {
-                    noSilhouette(image, "an animated or data: picture's effects are not built yet");
                     return null;
                 }
                 CgTexture2D texture = still(r, p, smooth ? FIELD_SMOOTH : FIELD_PIXELS);

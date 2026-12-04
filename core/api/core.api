@@ -9738,7 +9738,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
   method public maskBrush (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
   method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IIZ)Lcom/crystalgraphics/api/canvas/CgPictureField;
-  method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;Z)Z
+  method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;IZ)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
   method public,static forgetResources ()V
