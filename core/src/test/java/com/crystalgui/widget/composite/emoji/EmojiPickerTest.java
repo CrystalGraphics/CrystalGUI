@@ -2,6 +2,8 @@ package com.crystalgui.widget.composite.emoji;
 
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.scroll.Scroller;
+import com.crystalgui.widget.scroll.ScrollerView;
 import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
@@ -153,7 +155,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void aPressOutsideClosesIt() {
         ctrlE();
         float scale = document.styles().layoutZoom();
-        pressAt(590f * scale, 590f * scale);
+        pressAt(700f * scale, 590f * scale);   // right of the picker
         assertFalse("a press outside closed it", field.emojiPicker().isOpen());
     }
 
@@ -319,6 +321,34 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         var list = document.querySelector(".__emoji-shortcodes__").box();
         assertEquals("as wide as the field on screen", field.box().width() * field.box().zoom(), list.width() * list.zoom(), 2f);
         assertEquals(1.25f, list.zoom(), 0.001f);
+    }
+
+    @Test
+    public void typingElsewhereInItGoesToTheSearch() {
+        ctrlE();
+        TextField search = (TextField) document.focus().focused();
+        float[] footer = surfaceCentreOf(document.querySelector(".__emoji-picker-preview__"));
+        pressAt(footer[0], footer[1]);
+        assertSame("a press on its scenery keeps the caret", search, document.focus().focused());
+        UIElement grid = document.querySelector(".__emoji-picker-grid__");
+        document.focus().requestFocus(grid);
+        assertSame(grid, document.focus().focused());
+        type("sob");
+        assertSame(search, document.focus().focused());
+        assertEquals("sob", search.getText());
+    }
+
+    @Test
+    public void itsScrollThumbKeepsAMinimumLengthAndEndsAtTheTracksEnd() {
+        ctrlE();
+        for (int i = 0; i < 3; i++) frame();
+        ScrollerView grid = (ScrollerView) document.querySelector(".__emoji-picker-grid__");
+        Scroller bar = grid.verticalScroller();
+        assertEquals(50f, bar.thumb().box().height(), 0.5f);
+        grid.box().setScroll(0f, grid.box().maxScrollTop());
+        grid.setScroll(0f, grid.box().maxScrollTop());
+        for (int i = 0; i < 5; i++) frame();
+        assertEquals(bar.track().box().height(), bar.thumb().box().y() + bar.thumb().box().height(), 0.5f);
     }
 
     private static float[] surfaceCentreOf(UIElement element) {
