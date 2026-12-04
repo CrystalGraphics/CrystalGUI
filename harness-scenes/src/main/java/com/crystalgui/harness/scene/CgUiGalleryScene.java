@@ -2,6 +2,7 @@ package com.crystalgui.harness.scene;
 
 import java.util.function.BiFunction;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
+import com.crystalgui.render.image.CgUiImagePainter;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.vector.CgStrokeCap;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
@@ -181,6 +182,9 @@ public class CgUiGalleryScene extends UiDocumentScene {
         pages.setTabSide(TabView.TabSide.LEFT);
         root.append(pages);
 
+        // -Dcrystalgui.gallery.webBase=http://127.0.0.1:8765 adds it, reading web.css and what it names from there
+        String webBase = System.getProperty("crystalgui.gallery.webBase");
+        if (webBase != null) webPage(page("web", "Everything from " + webBase), webBase);
         buttonPage(page("Button", "Press-and-release on the same element. Space/Enter when focused."));
         checkboxPage(page("Checkbox", "Standalone toggles, plus a CheckboxGroup that refuses to empty."));
         switchPage(page("Switch", "The knob slides via a CSS transition on an invisible spacer."));
@@ -2069,6 +2073,34 @@ public class CgUiGalleryScene extends UiDocumentScene {
             nested.addTab(name).content().append(filler);
         }
         pane.append(nested);
+    }
+
+    /** A sheet, pictures, an animation, a font and a missing picture, all from the web. */
+    private void webPage(UIElement pane, String base) {
+        document().styles().addStylesheet(StyleSheet.parse("@import url(\"" + base + "/web.css\");"
+                + " @font-face { font-family: gallery-web; src: url(\"" + base + "/mono.ttf\"); }"));
+        pane.append(row(slot("@import"), classed("web-sheet", new UIText("styled by a sheet from the web"))));
+        pane.append(row(slot("url() png"), classed("web-picture", new UIElement())));
+        pane.append(row(slot("url() gif"), classed("web-animated", new UIElement())));
+        pane.append(row(slot("image-set()"), classed("web-set", new UIElement())));
+        UIText font = new UIText("iiii WWWW 0123 from @font-face");
+        font.addClass("web-font");
+        pane.append(row(slot("@font-face"), font));
+        pane.append(row(slot("a missing url()"), classed("web-gone", new UIElement())));
+
+        CgUiImage there = CgUiImage.Picture.of(base + "/bounce.gif");
+        CgUiImage gone = CgUiImage.Picture.of(base + "/gone.png");
+        UIText state = new UIText("");
+        pane.append(row(slot("loadState"), state));
+        document().animation().every(state, delta -> {
+            state.setText("gif " + CgUiImagePainter.loadState(there) + ", missing " + CgUiImagePainter.loadState(gone));
+            return true;
+        });
+    }
+
+    private static UIElement classed(String cssClass, UIElement element) {
+        element.addClass(cssClass);
+        return element;
     }
 
     private void elementPage(UIElement pane) {

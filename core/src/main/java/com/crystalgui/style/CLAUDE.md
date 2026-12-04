@@ -282,10 +282,14 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   custom properties too (CSS resolves a `var()`'s url where it is used; this does not). A sheet is a file when
   parsed by a `namespace:path.css` name, as the registry's are. `/path` is the namespace's root. Themes are not
   resolved, so they name resource ids.
-- **`@import` reads another sheet first**, from the classpath or resource packs: `@import "sub/colors.css";` or
-  `url()`, relative to the importing file, at the top of the sheet only. Not taken, with a warning: conditions,
-  layers, web and `data:` addresses, a cycle, a chain past 16. `StyleSheetRegistry.reload` of an imported file reads
+- **`@import` reads another sheet first**, from the classpath, resource packs or the web: `@import "sub/colors.css";`
+  or `url()`, relative to the importing file, at the top of the sheet only. Not taken, with a warning: conditions,
+  layers, `data:` addresses, a cycle, a chain past 16. `StyleSheetRegistry.reload` of an imported file reads
   its importers again; `source()` is the sheet's own text, and a theme's variables do not follow imports.
+- **A sheet importing one from the web has no rules until it lands** (`WebSheets`), then is read again and its
+  `revision()` moves, which `StyleEngine` re-matches on. One that fails is left out and the rest applies. A web sheet's
+  relative addresses resolve against its own, and it can never name a local file (`SheetUrls`). A web `@font-face` is
+  `FontFamilyCache`'s.
 - **`image-set()`**, quoted names relative like `url()`'s, picks by the GUI's scale: the smallest resolution that
   covers it, else the largest.
 - `StyleSheetRegistry.of("crystalgui:ore")` — loads `assets/{ns}/ui/styles/{path}.css`, lazily parsed

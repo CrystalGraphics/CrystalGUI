@@ -131,7 +131,9 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
   shadows and glows. Text's through `text/CssTextStyle`, which wraps it in a `CgTextStyle` with the size and raster; a
   picture's (`overlay`, `pictureview`) directly, one per element, its first fill the picture. Also the stroke's and
   shadows' reach (`outwardPx`, `inkOverflow`) for a widget's `inkOverflow`.
-- **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. Reference
+- **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. **A web font** (`url()` or an
+  entry naming `http(s)`) is fetched and sanitised (`text/WebFonts`) before it is read; text draws in the next entry
+  meanwhile, and `generation()` moving makes every document lay out and paint again. Reference
   equality on the result is therefore meaningful and is relied on by `UIText`. **A family a sheet declares with
   `@font-face` comes first**, then installed ones, each a set of faces (`resolveGroup`). An entry is a resource
   path (`crystalgui:x.ttf`, read from `assets/crystalgui/ui/fonts/x.ttf` by `FontFamilyCache.assetPath`, as a theme
@@ -180,6 +182,9 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   frame; an animation or a large file decodes on a worker and draws when it lands (`canvas.loading()`). A smooth one
   is decoded no larger than it is drawn (an array holds no mips); a nearest one is never resampled. A file that
   cannot be read draws the missing-texture checkerboard and masks nothing.
+- **An `http(s)` `url()` is a web picture** (`CgImages`): nothing until its bytes land, its size from the web cache
+  meanwhile, and nothing drawn if it fails. `CgUiImagePainter.loadState` is what a widget shows a spinner or a broken
+  mark from. An `.svg` on the web is not drawn: `CgSvg` reads files only.
 - **`url()` is the `image` kind**; `image()` and `sprite()` take one as their path. An `.svg` outside `data:` is an
   icon.
 - **Everything resolved is cached by value, shared by every painter**: a picture's brush, a sheet's

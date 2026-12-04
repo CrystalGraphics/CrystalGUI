@@ -55,7 +55,7 @@ public class CssImportTest {
         for (String skipped : new String[] {
                 "@import \"sub/colors.css\";",
                 "@import url(" + DIR + "sub/colors.css) screen;",
-                "@import url(https://example.com/a.css);",
+                "@import url(data:text/css,.a{});",
                 "@import url(" + DIR + "none.css);"}) {
             StyleSheet sheet = StyleSheet.parse(skipped + " .z { height: 1px; }");
             assertEquals(skipped, 1, sheet.getRules().size());

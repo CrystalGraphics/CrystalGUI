@@ -1,5 +1,6 @@
 package com.crystalgui.render.text;
 
+import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.text.cache.CgFontRegistry;
 import com.crystalgraphics.api.font.CgFont;
 import com.crystalgraphics.api.font.CgFontFamily;
@@ -47,6 +48,9 @@ import java.util.regex.Pattern;
  * <p>The first entry that loads is the primary and the rest supply glyphs it lacks. Anything none
  * of them covers comes from the installed fonts, per script, so 日本語 and العربية draw under a
  * Latin-only stack the way they do in any application — see {@link CgSystemFonts}.</p>
+ *
+ * <p>An {@code http(s)} path, in an entry or an {@code @font-face}'s {@code src}, is fetched and sanitised first. Until
+ * it lands, text draws in the next entry; then the caches empty and it is laid out again.</p>
  *
  * <ul>
  *   <li>Cached by {@code (stack, targetPx)}; {@code UIText} relies on getting the same instance back.</li>
@@ -110,6 +114,14 @@ public final class FontFamilyCache {
     public static int generation() {
         dropIfFacesChanged();
         return generation;
+    }
+
+    /** A web font landed: what was built while it was missing is built again. */
+    private static synchronized void arrived() {
+        CACHE.clear();
+        GROUP_CACHE.clear();
+        DECLARED_FONTS.clear();
+        generation++;
     }
 
     /** Empties the caches when a stylesheet declared, changed or dropped an {@code @font-face}. */
@@ -310,6 +322,14 @@ public final class FontFamilyCache {
     /** One {@code @font-face}'s font: the first of its sources that loads. */
     @Nullable
     private static CgFont declaredFont(FontFaceRule rule, int targetPx, @Nullable CgSystemFonts fonts) {
+        // A web source on its way is waited for, as a browser waits: the sources after it are not tried meanwhile,
+        // and nothing is kept
+        for (FontFaceRule.Source source : rule.sources()) {
+            if (source.local() || !CgWebUrl.is(source.name())) break;
+            WebFonts.Entry web = WebFonts.of(source.name(), FontFamilyCache::arrived);
+            if (web.pending()) return null;
+            if (web.bytes() != null) break;
+        }
         return DECLARED_FONTS.computeIfAbsent(new FaceKey(rule, targetPx), key -> {
             CgFontStyle style = styleOf(rule.capabilities());
             for (FontFaceRule.Source source : rule.sources()) {
@@ -346,6 +366,11 @@ public final class FontFamilyCache {
             if (sans != null) {
                 loaded.add(fonts.load(sans, style, targetPx));
             }
+        }
+        if (loaded.isEmpty() && stack.stream().anyMatch(entry -> CgWebUrl.is(entry) || !FontFaces.family(entry).isEmpty())) {
+            // A web font on its way, with no installed font to stand in
+            CgFont standIn = loadResource(STAND_IN, targetPx, style);
+            if (standIn != null) loaded.add(standIn);
         }
         if (loaded.isEmpty()) {
             throw new IllegalStateException("FontFamilyCache: no font-family entry could be loaded: " + stack);
@@ -392,9 +417,28 @@ public final class FontFamilyCache {
      */
     private static CgFont loadResource(String path, int targetPx, CgFontStyle style) {
         int weight = style == CgFontStyle.BOLD || style == CgFontStyle.BOLD_ITALIC ? 700 : 400;
+        byte[] web = null;
+        if (CgWebUrl.is(path)) {
+            web = WebFonts.of(path, FontFamilyCache::arrived).bytes();
+            if (web == null) return null;                 // on its way, or refused: not kept
+        }
+        byte[] fetched = web;
         return RESOURCE_FONTS.computeIfAbsent(weight + "@" + path,
-                ignored -> Optional.ofNullable(readResource(path, weight)))
+                ignored -> Optional.ofNullable(fetched != null ? fromBytes(fetched, path, weight)
+                        : readResource(path, weight)))
                 .map(font -> font.atSize(targetPx)).orElse(null);
+    }
+
+    private static final String STAND_IN = "crystalgui:IBMPlexSans.ttf";
+
+    private static CgFont fromBytes(byte[] bytes, String path, int weight) {
+        try {
+            if (CgFont.hasWeightAxis(bytes)) return CgFont.loadAtWeight(bytes, path, weight);
+            return CgFont.load(bytes, path, CgFontStyle.REGULAR);
+        } catch (RuntimeException broken) {
+            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font '{}' does not load: {}", path, broken.getMessage());
+            return null;
+        }
     }
 
     /**
@@ -424,9 +468,7 @@ public final class FontFamilyCache {
             return null;
         }
         try {
-            byte[] bytes = readAllBytes(in);
-            if (CgFont.hasWeightAxis(bytes)) return CgFont.loadAtWeight(bytes, path, weight);
-            return CgFont.load(bytes, path, CgFontStyle.REGULAR);
+            return fromBytes(readAllBytes(in), path, weight);
         } catch (IOException e) {
             CrystalGuiCore.LOGGER.warn("FontFamilyCache: failed to read font asset '{}': {}", path, e.getMessage());
             return null;

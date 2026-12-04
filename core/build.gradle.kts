@@ -319,6 +319,8 @@ tasks.withType<Test>().configureEach {
     // Installed fonts differ per machine, so font-family resolves resource paths only here: no family
     // names, no generic families, no implicit fallback. A test that wants them hands FontFamilyCache its own.
     systemProperty("crystalgui.font.systemFonts", "false")
+    // What a test fetches or decodes is cached under build/, not into the source tree
+    systemProperty("crystalgraphics.cache.dir", layout.buildDirectory.dir("test-cache").get().asFile.absolutePath)
     // -Dcrystalgui.input.claimsCheck=true reaches the tests too (plan engine-threaded-ui, T0d), with -Dlog4j2.level=WARN to see it.
     System.getProperties().stringPropertyNames().filter { it.startsWith("crystalgui.input.") || it.startsWith("log4j2.") }
         .forEach { systemProperty(it, System.getProperty(it)) }

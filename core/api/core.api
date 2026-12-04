@@ -9742,6 +9742,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
   method public,static forgetResources ()V
+  method public,static loadState (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
 com/crystalgui/render/image/CgUiImagePainter$Draw
   access public,final
   extends java/lang/Object
@@ -9751,6 +9752,14 @@ com/crystalgui/render/image/CgUiImagePainter$Draw
   method public pictureTint (I)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public radii (Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public smooth (Z)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
+com/crystalgui/render/image/CgUiImagePainter$LoadState
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final FAILED Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
+  field public,static,final LOADING Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
+  field public,static,final READY Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
+  method public,static values ()[Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
 com/crystalgui/render/image/CgUiMark
   access public,final,enum
   extends java/lang/Enum

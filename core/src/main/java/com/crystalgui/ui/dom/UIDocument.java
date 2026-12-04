@@ -1,5 +1,6 @@
 package com.crystalgui.ui.dom;
 
+import com.crystalgui.render.text.FontFamilyCache;
 import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.core.async.Broadcast;
 import com.crystalgui.core.async.Published;
@@ -755,6 +756,25 @@ public final class UIDocument extends UIElement {
         }
     }
 
+    /**
+     * {@link FontFamilyCache#generation()} when text was last measured. Read by a frame only: a dedicated server builds
+     * documents and has no fonts.
+     */
+    private int fontGeneration = -1;
+
+    /** A font changed under text already laid out, as when a web font lands: lay it out and paint it again. */
+    private void remeasureForFonts() {
+        int now = FontFamilyCache.generation();
+        if (now == fontGeneration) return;
+        boolean first = fontGeneration == -1;
+        fontGeneration = now;
+        if (first) return;
+        for (UIElement node : composedSubtree()) {
+            node.markTreeDirty();
+            node.repaint();
+        }
+    }
+
     private void runFrame(float deltaSeconds, float width, float height) {
         claimFrameThread();
         for (Runnable arrived; (arrived = inbox.poll()) != null; ) {
@@ -772,6 +792,7 @@ public final class UIDocument extends UIElement {
             JobScheduler.shared().drain();
             CgTrace.zoneDone(UiTrace.FRAME, "frame:jobs", drained);
         }
+        remeasureForFonts();
         input().beginFrame();
         // Readings, not counts: a hook re-registered every frame without its twin dropped shows as growth here.
         CgTrace.counter(UiTrace.FRAME, "anim-hooks", animation().hookCount());
