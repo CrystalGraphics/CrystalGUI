@@ -696,6 +696,7 @@ com/crystalgui/app/gallery/GalleryPanel
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
   method public <init> (Lcom/crystalgui/app/gallery/Gallery;)V
+  method public checksFinished ()Z
   method public runChecks ()V
   method public show (Lcom/crystalgui/app/gallery/GalleryRoute;)V
   method public showing (Lcom/crystalgui/app/gallery/GalleryRoute;)Lcom/crystalgui/app/gallery/GalleryPanel;

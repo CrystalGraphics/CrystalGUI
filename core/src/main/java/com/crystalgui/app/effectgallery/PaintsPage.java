@@ -1,7 +1,10 @@
 package com.crystalgui.app.effectgallery;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+
+import javax.annotation.Nullable;
 
 import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -12,6 +15,7 @@ import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgui.app.gallery.GalleryChecks;
 import com.crystalgui.app.gallery.GalleryChecks.Result;
 import com.crystalgui.app.gallery.GalleryKit;
+import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
 
 /** Gradients over a glyph, a line or the run; materials painting a fill and a shadow; materials drawing their own edge. */
@@ -21,6 +25,16 @@ final class PaintsPage extends UIElement {
     /** The materials the CSS samples paint with. */
     static final String[] MATERIALS = {"galaxy", "fire", "rainbow", "plasma", "hologram"};
     private static final String SHAPE_FIRE = "crystalgraphics:shaders/demo/shape_fire.shader";
+    /** Frames the live check watches once the materials have loaded. */
+    private static final int WATCH = 60;
+
+    @Nullable
+    private static volatile PaintsPage shown;
+    /** The words whose material draws their own edge, painted from Java: watched for painting every frame. */
+    private final List<JavaWord> edgeWords = new ArrayList<>();
+    private int[] paintsBefore;
+    /** Frames watched, and those in which every edge word painted again. */
+    int watched, live;
 
     PaintsPage() {
         addClass("gg-page");
@@ -44,19 +58,27 @@ final class PaintsPage extends UIElement {
                 "A stencil step: the material reads the shape's distance and decides where it covers (Java's CgEffect)");
         CgPipelinePrecache.request(p -> p.addPass(SHAPE_FIRE, CgInstanceKind.QUAD));
         edges.append(GalleryKit.row("gg-tiles",
-                GalleryKit.tile(new JavaWord(style(CgEffect.of(
+                GalleryKit.tile(edge(style(CgEffect.of(
                         CgEffect.outerGlow("flames").paint(CgEffectPaint.material(fire("flames", 0, 0.12f))).stencil(true)
                                 .blend(CgEffect.Blend.ADDITIVE),
                         CgEffect.fill("fill").paint(0xFFFFE6B0))), "FIRE"), "Flames off a glow",
                         "outerGlow(...).paint(material(shape_fire)).stencil(true)"),
-                GalleryKit.tile(new JavaWord(style(CgEffect.of(
+                GalleryKit.tile(edge(style(CgEffect.of(
                         CgEffect.fill("fill").paint(CgEffectPaint.material(fire("burning", 1, 0.06f))).stencil(true))), "FIRE"),
                         "A burning fill", "fill(...).paint(material(shape_fire)).stencil(true)"),
-                GalleryKit.tile(new JavaWord(style(CgEffect.of(
+                GalleryKit.tile(edge(style(CgEffect.of(
                         CgEffect.stroke("edge").width(3f).paint(CgEffectPaint.material(fire("flicker", 2, 0f))).stencil(true),
                         CgEffect.fill("fill").paint(0xFF101828))), "FIRE"), "A flickering stroke",
                         "stroke(...).paint(material(shape_fire)).stencil(true)")));
         append(breaks, materials, edges);
+        onConnected(() -> shown = this);
+    }
+
+    /** An edge word, kept for the live check. */
+    private JavaWord edge(CgTextStyle style, String text) {
+        JavaWord word = new JavaWord(style, text);
+        edgeWords.add(word);
+        return word;
     }
 
     private static CgTextStyle style(CgEffect effect) {
@@ -85,6 +107,30 @@ final class PaintsPage extends UIElement {
                     }
                     if (waiting.isEmpty()) return Result.pass(MATERIALS.length + " materials loaded");
                     return frame < 900 ? null : Result.fail("still loading: " + waiting);
+                });
+        GalleryChecks.add("effects.paints.live", page,
+                "A word painted with a material paints again every frame, its time running, never kept", frame -> {
+                    PaintsPage p = shown;
+                    if (p == null) return frame < 300 ? null : Result.fail("the page never showed");
+                    // Its words are the page's last card, below the fold: on screen, or they are culled and never paint
+                    Box edge = p.edgeWords.get(p.edgeWords.size() - 1).box();
+                    if (frame < 60) {
+                        if (edge != null) edge.scrollIntoView();
+                        return null;   // the materials load and the page settles first
+                    }
+                    int[] now = new int[p.edgeWords.size()];
+                    for (int i = 0; i < now.length; i++) now[i] = p.edgeWords.get(i).paints;
+                    if (p.paintsBefore != null) {
+                        boolean all = true;
+                        for (int i = 0; i < now.length; i++) all &= now[i] > p.paintsBefore[i];
+                        p.watched++;
+                        if (all) p.live++;
+                    }
+                    p.paintsBefore = now;
+                    if (p.watched < WATCH) return null;
+                    String v = p.live + " of " + WATCH + " frames painted all " + now.length + " material words again"
+                            + " (painted " + Arrays.toString(now) + " times)";
+                    return p.live == WATCH ? Result.pass(v) : Result.fail(v);
                 });
     }
 }

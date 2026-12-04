@@ -3,6 +3,8 @@ package com.crystalgui.harness.scene;
 import java.util.Locale;
 import java.util.function.Function;
 
+import javax.annotation.Nullable;
+
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.config.HarnessContext;
@@ -27,6 +29,7 @@ import com.crystalgui.screen.CgUiScreen;
  * --mode=effect-gallery -Dcrystalgui.gallery.page=pictures
  * -Dcrystalgui.gallery.run=false                         // open it without running the checks
  * -Dcrystalgui.gallery.maximised=true                    // its window maximised: every page whole in a capture
+ * -Dcrystalgui.gallery.exit=true                         // the harness exits once every check has answered
  * </pre>
  */
 public final class GalleryScene implements InteractiveSceneLifecycle {
@@ -34,6 +37,9 @@ public final class GalleryScene implements InteractiveSceneLifecycle {
     private final ApplicationKind kind;
     private final Gallery gallery;
     private final Function<ApplicationView, GalleryPanel> panelOf;
+    private final boolean exit = Boolean.getBoolean("crystalgui.gallery.exit");
+    @Nullable
+    private volatile GalleryPanel panel;
 
     public GalleryScene(ApplicationKind kind, Gallery gallery, Function<ApplicationView, GalleryPanel> panelOf) {
         this.kind = kind;
@@ -54,7 +60,9 @@ public final class GalleryScene implements InteractiveSceneLifecycle {
             if (desktop.applications().byId(kind.id()) == null) desktop.applications().install(kind);
             // Answered on the gallery's own thread, on its page
             kind.open().as(Presentation.WINDOW).at(page).show().then(view -> {
-                if (run) panelOf.apply(view).runChecks();
+                GalleryPanel shown = panelOf.apply(view);
+                panel = shown;
+                if (run) shown.runChecks();
                 if (maximised) CgUiScreen.execute(() -> DesktopApplicationHost.mainOf(view.application()).maximise());
             });
         });
@@ -75,7 +83,10 @@ public final class GalleryScene implements InteractiveSceneLifecycle {
     }
 
     @Override public void dispose() { }
-    @Override public boolean isRunning() { return true; }
+    @Override public boolean isRunning() {
+        GalleryPanel p = panel;
+        return !(exit && p != null && p.checksFinished());
+    }
     @Override public boolean uses3DCamera() { return true; }
-    @Override public boolean shouldShutdownOnComplete() { return false; }
+    @Override public boolean shouldShutdownOnComplete() { return exit; }
 }

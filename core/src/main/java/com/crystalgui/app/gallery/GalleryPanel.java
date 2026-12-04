@@ -148,8 +148,16 @@ public final class GalleryPanel extends UIElement {
 
     /** Runs the gallery's every check, one after another, a frame at a time; each page's header shows its own. */
     public void runChecks() {
+        checksFinished = false;
         run = new GalleryChecks.Runner(gallery.allChecks());
     }
+
+    /** Whether the last {@link #runChecks} has answered its every check. Any thread. */
+    public boolean checksFinished() {
+        return checksFinished;
+    }
+
+    private volatile boolean checksFinished;
 
     /**
      * Steps {@code run} a frame, its current check's page shown and that page's first stage scrolled into view: a
@@ -190,7 +198,10 @@ public final class GalleryPanel extends UIElement {
         stepRun(r);
         GalleryChecks.Check current = r.current();
         running.setText(current == null ? "" : "Checking " + current.id());
-        if (r.done()) run = null;
+        if (r.done()) {
+            run = null;
+            checksFinished = true;
+        }
         return true;
     }
 }

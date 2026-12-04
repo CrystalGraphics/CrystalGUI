@@ -32,7 +32,8 @@ public enum EffectPage implements GalleryRoute {
             "CrystalGraphics' text demo, each style drawn from its Java and again from its CSS: the two the same, step by step.",
             "CgTextStyle", "CssTextStyle"),
     PERFORMANCE("Performance", Section.LAB, "minecraft:redstone",
-            "A page of many effects: its draws and the frame it costs, live.", "FrameStats"),
+            "A page of many effects and the frame it costs, live: those painted with a material paint every frame.",
+            "CgCanvas.live"),
     CHECKS("Checks", Section.LAB, "minecraft:writable_book",
             "Every claim the Effect Gallery makes, measured on this client. Run all checks proves them one after another.",
             "GalleryChecks");
