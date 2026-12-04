@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.ui.service.Animation;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.style.property.visual.text.FontStyle;
@@ -8,6 +9,8 @@ import com.crystalgui.style.property.visual.text.WhiteSpace;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
 import com.crystalgraphics.api.font.CgFontMetrics;
+import com.crystalgraphics.api.emoji.CgEmojiPacks;
+import com.crystalgraphics.api.emoji.CgEmojiTokens;
 import com.crystalgraphics.api.text.CgShapedParagraph;
 import com.crystalgraphics.api.text.CgShapedRun;
 import com.crystalgraphics.api.text.CgStyleSpan;
@@ -157,6 +160,12 @@ public final class UIText extends UIElement implements Measurable {
     private CgShapedParagraph paragraph;
     @Nullable
     private String shapedText;
+
+    /** Whether {@code <:name:namespace>} tokens draw as their pictures. @see #setEmojiPictures */
+    private boolean emojiPictures = true;
+    /** The packs {@link #paragraph} was shaped against: 0 where its text can hold no token. */
+    private int shapedPacks;
+    private final Animation.Hook packWatch = delta -> watchPacks();
     @Nullable
     private CgFontFamily shapedFamily;
     private Map<String, HighlightStyle> shapedHighlights = Collections.emptyMap();
@@ -378,6 +387,27 @@ public final class UIText extends UIElement implements Measurable {
         return false;
     }
 
+    /**
+     * Whether a pack emoji written {@code <:name:namespace>} draws as its picture, the default; off, it stays as written.
+     *
+     * <pre>{@code
+     * new UIText(line).setEmojiPictures(false);
+     * }</pre>
+     */
+    public UIText setEmojiPictures(boolean on) {
+        if (emojiPictures == on) return this;
+        emojiPictures = on;
+        invalidateShaping();
+        return this;
+    }
+
+    /** The packs changed under shaped text: shape it again. Runs while the text can hold a token. */
+    private boolean watchPacks() {
+        if (shapedPacks == 0) return false;
+        if (paragraph != null && CgEmojiPacks.generation() != shapedPacks) invalidateShaping();
+        return true;
+    }
+
     // ── Shaping ──────────────────────────────────────────────────────────────
 
     private CgFontFamily resolveFamily() {
@@ -453,8 +483,15 @@ public final class UIText extends UIElement implements Measurable {
         FontWeight weight = drawnWeight();
         FontStyle fontStyle = general.fontStyle();
 
+        boolean changed = !currentText.equals(shapedText);
+        // Packs are asked about only for text that can hold a token, which nearly none can
+        int packs = !emojiPictures || (!changed && shapedPacks == 0) || !CgEmojiTokens.mayHold(currentText)
+                ? 0 : CgEmojiPacks.generation();
+        if (packs != 0 && document() != null) document().animation().everyIfAbsent(this, packWatch);
+
         if (paragraph == null
-                || !currentText.equals(shapedText)
+                || changed
+                || packs != shapedPacks
                 || family != shapedFamily
                 || !styles.equals(shapedHighlights)
                 || !decorations.equals(shapedDecorations)
@@ -463,6 +500,7 @@ public final class UIText extends UIElement implements Measurable {
                 || !fontStyle.equals(shapedFontStyle)) {
             paragraph = shape(currentText, family, styles);
             shapedText = currentText;
+            shapedPacks = packs;
             shapedFamily = family;
             shapedHighlights = styles;
             shapedDecorations = decorations;
@@ -476,8 +514,8 @@ public final class UIText extends UIElement implements Measurable {
     /** The one place plain and highlighted shaping diverge. */
     private CgShapedParagraph shape(String content, CgFontFamily family, Map<String, HighlightStyle> styles) {
         List<CgStyleSpan> spans = toCgSpans(styles, content.length());
-        if (spans.isEmpty()) return CgTextLayout.of(content, family).shape();
-        return CgTextLayout.of(new CgStyledText(content, spans), resolveGroup()).shape();
+        if (spans.isEmpty()) return CgTextLayout.of(content, family).emoji(emojiPictures).shape();
+        return CgTextLayout.of(new CgStyledText(content, spans), resolveGroup()).emoji(emojiPictures).shape();
     }
 
     /**
@@ -941,7 +979,7 @@ public final class UIText extends UIElement implements Measurable {
         String best = ellipsis;
         while (low <= high) {
             int mid = (low + high) >>> 1;
-            String candidate = source.substring(0, mid) + ellipsis;
+            String candidate = source.substring(0, emojiPictures ? CgEmojiTokens.snap(source, mid) : mid) + ellipsis;
             if (probeWidth(candidate, family) <= contentWidth) {
                 best = candidate;
                 low = mid + 1;
@@ -970,12 +1008,12 @@ public final class UIText extends UIElement implements Measurable {
         FontWeight weight = drawnWeight();
         FontStyle fontStyle = general.fontStyle();
         if (weight.equals(FontWeight.NORMAL) && !fontStyle.isSlanted()) {
-            return CgTextLayout.of(candidate, family).build().totalWidth();
+            return CgTextLayout.of(candidate, family).emoji(emojiPictures).build().totalWidth();
         }
         return CgTextLayout.of(
                 new CgStyledText(candidate, List.of(
                         new CgStyleSpan(0, candidate.length(), weight.value(), fontStyle.italic(), fontStyle.angle(), null, 0, null, 0f, 0))),
-                resolveGroup()).build().totalWidth();
+                resolveGroup()).emoji(emojiPictures).build().totalWidth();
     }
 
     /**

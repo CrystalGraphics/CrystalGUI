@@ -30,6 +30,14 @@ public final class ShapedLineBreaks implements LineBreaksComputer {
     public interface LineMetrics {
         /** {@code result[c]} is the x of column {@code c}; length is {@code line.length() + 1}. */
         float[] columnOffsets(String line);
+
+        /**
+         * Where a break chosen at {@code column} goes: {@code column}, unless it falls inside something that is drawn
+         * whole, then its start where that is past {@code lineStart}, else its end.
+         */
+        default int snapBreak(String line, int lineStart, int column) {
+            return column;
+        }
     }
 
     private final float wrapWidth;
@@ -88,6 +96,8 @@ public final class ShapedLineBreaks implements LineBreaksComputer {
                 // cannot break at all.
                 int at = (breakAt <= lineStart || x[i + 1] - x[breakAt] > budget) ? i : breakAt;
                 if (at <= lineStart) at = Math.min(length, lineStart + 1);
+                at = metrics.snapBreak(line, lineStart, at);
+                if (at >= length) break;
 
                 if (breakCount == breaks.length) {
                     int[] grown = new int[breaks.length * 2];
