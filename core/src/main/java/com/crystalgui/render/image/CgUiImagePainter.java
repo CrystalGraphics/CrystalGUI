@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
@@ -569,8 +570,13 @@ public final class CgUiImagePainter {
     private static void picture(CgCanvas canvas, CgUiImage.Picture p, boolean smooth, float x, float y, float w, float h,
                                 int tint, @Nullable CgCornerRadii radii, @Nullable Border border) {
         Picture r = resolve(p);
-        // A file that cannot be read draws whole as the checkerboard, which reads as missing
+        // A file that cannot be read draws as the checkerboard, which reads as missing; a web picture that failed draws
+        // nothing, as in a browser
         if (r.image.error() != null) {
+            if (CgWebUrl.is(p.path())) {
+                borderOnly(canvas, x, y, w, h, radii, border);
+                return;
+            }
             canvas.box(x, y, w, h).fill(CgTextureManager.get().getFallback()).tint(tint).draw();
             return;
         }
