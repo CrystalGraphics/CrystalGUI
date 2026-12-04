@@ -233,6 +233,20 @@ public class StylePropertyRegistry {
     public static final StyleProperty<ShadowList> TEXT_SHADOW =
             create(new ShadowListProperty("text-shadow", ShadowGrammar.TEXT_LEVEL_4)).setInheritable(true);
     /**
+     * CSS {@code box-shadow}: a box's shadows, the first on top. Not inherited, initially {@code none}.
+     *
+     * <pre>
+     *   box-shadow: 0 12px 36px #0000001F;                    under a panel: x, y, blur, colour
+     *   box-shadow: 0 0 0 2px gold;                           a ring: a spread with no blur
+     *   box-shadow: 0 1px 3px #0006, inset 0 1px #FFFFFF30;   a lift, and a lit top edge inside
+     * </pre>
+     * CSS Backgrounds 3: an outer shadow shows only outside the border box and an inset one only inside the padding box,
+     * both in the box's corners. Takes no space. {@code filter: drop-shadow()} is the other one, cast by whatever the
+     * element draws.
+     */
+    public static final StyleProperty<ShadowList> BOX_SHADOW =
+            create(new ShadowListProperty("box-shadow", ShadowGrammar.BOX));
+    /**
      * Ours: the shadows of the picture an element shows (its {@code overlay}), cast from the picture's silhouette, in
      * {@code text-shadow}'s grammar. Not inherited, as an icon's glow isn't its children's.
      * <pre>

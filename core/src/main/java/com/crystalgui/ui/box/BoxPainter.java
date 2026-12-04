@@ -7,6 +7,8 @@ import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.paint.effect.CgShadow;
+import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
 import com.crystalgraphics.api.paint.brush.CgBrush;
@@ -593,6 +595,9 @@ public final class BoxPainter {
         if (node.paintsItsOwnContent()) return false;
         if (backdrop(node, style) != CgBackdropFilter.NONE) return false;
 
+        // Its shadows overlap each other and the background
+        if (!style.get(StylePropertyRegistry.BOX_SHADOW).isEmpty()) return false;
+
         int primitives = 0;
         CgUiImage background = style.get(StylePropertyRegistry.BACKGROUND_IMAGE);
         CgUiImage overlay = style.get(StylePropertyRegistry.OVERLAY);
@@ -871,9 +876,29 @@ public final class BoxPainter {
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         long loading = ctx.canvas().incompleteDraws();
         CgUiImage borderImage = style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE);
+        // CSS's order: outer shadows under the background, inset ones over it
+        paintBoxShadow(box, style, ctx, radii, false);
         paintBackground(box, style, ctx, radii, borderImage == CgUiImage.NONE);
+        paintBoxShadow(box, style, ctx, radii, true);
         if (borderImage != CgUiImage.NONE) paintBorderImage(box, style, ctx, borderImage, radii);
         paintAgainIfLoading(box, ctx, loading);
+    }
+
+    /** One side of CSS {@code box-shadow}: the canvas clips an outer one out of the box and an inset one into it. */
+    private void paintBoxShadow(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, boolean inset) {
+        CgShadow[] shadows = box.boxShadows(style, inset);
+        if (shadows == null) return;
+        CgCanvasBox shape = ctx.canvas().box(0f, 0f, box.width(), box.height()).shadows(shadows);
+        if (!radii.isZero()) shape.radii(corners(box, radii));
+        if (inset) {
+            // No colour: the widths alone say where the padding box is
+            FloatRect b = box.border();
+            shape.border(b.top, b.right, b.bottom, b.left, 0, 0, 0, 0);
+        } else {
+            UIElement from = backgroundNode(box.node());
+            if (from == box.node() && style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24 == 255) shape.covered();
+        }
+        shape.draw();
     }
 
     /**
@@ -1118,6 +1143,18 @@ public final class BoxPainter {
             top = Math.min(top, -sides.top().resolve(b.top, 0f, 0f));
             right = Math.max(right, width + sides.right().resolve(b.right, 0f, 0f));
             bottom = Math.max(bottom, height + sides.bottom().resolve(b.bottom, 0f, 0f));
+        }
+
+        // An outer shadow: its offset and spread, and three sigma of its blur, one and a half blur radii
+        ShadowList boxShadow = style.get(StylePropertyRegistry.BOX_SHADOW);
+        for (int i = 0; i < boxShadow.size(); i++) {
+            Shadow s = boxShadow.get(i);
+            if (s.inset()) continue;
+            float reach = s.spread() + 1.5f * s.blur();
+            left = Math.min(left, s.x() - reach);
+            top = Math.min(top, s.y() - reach);
+            right = Math.max(right, width + s.x() + reach);
+            bottom = Math.max(bottom, height + s.y() + reach);
         }
 
         // The overlay picture's strokes and shadows reach past the box by the effect's reach

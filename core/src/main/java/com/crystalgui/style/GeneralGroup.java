@@ -591,6 +591,16 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
+    /** CSS {@code box-shadow}, a shadow list. @see ShadowList */
+    public ShadowList boxShadow() {
+        return getValueSave(StylePropertyRegistry.BOX_SHADOW);
+    }
+
+    public GeneralGroup boxShadow(ShadowList shadows) {
+        set(StylePropertyRegistry.BOX_SHADOW, shadows);
+        return this;
+    }
+
     /** The shadows of the picture this element shows: {@code picture-shadow}. */
     public ShadowList pictureShadow() {
         return getValueSave(StylePropertyRegistry.PICTURE_SHADOW);

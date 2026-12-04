@@ -3,6 +3,7 @@ package com.crystalgui.ui.box;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
+import com.crystalgraphics.api.paint.effect.CgShadow;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.ComputedStyle;
@@ -13,6 +14,8 @@ import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.Overflow;
 import com.crystalgui.style.property.visual.filter.FilterList;
+import com.crystalgui.style.property.visual.shadow.Shadow;
+import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.stacking.Isolation;
 import com.crystalgui.style.property.visual.stacking.WillChange;
 import com.crystalgui.style.property.visual.stacking.ZIndex;
@@ -421,6 +424,42 @@ public final class Box {
     @Nullable
     private FilterList filterList;
     private int filterColor;
+
+    /**
+     * {@code style}'s {@code box-shadow} of one side as the canvas draws it, first on top, or null for none: kept while
+     * its list and the colour {@code currentcolor} means hold. In CSS pixels, as the box is painted.
+     */
+    @Nullable
+    CgShadow[] boxShadows(ComputedStyle style, boolean inset) {
+        ShadowList list = style.get(StylePropertyRegistry.BOX_SHADOW);
+        if (list.isEmpty()) return null;
+        int color = style.get(StylePropertyRegistry.COLOR);
+        if (list != shadowList || color != shadowColor) {
+            outerShadows = shadowsOf(list, color, false);
+            insetShadows = shadowsOf(list, color, true);
+            shadowList = list;
+            shadowColor = color;
+        }
+        return inset ? insetShadows : outerShadows;
+    }
+
+    @Nullable
+    private static CgShadow[] shadowsOf(ShadowList list, int currentColor, boolean inset) {
+        List<CgShadow> out = new ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) {
+            Shadow s = list.get(i);
+            if (s.inset() != inset) continue;
+            int argb = s.color().resolve(currentColor);
+            if (argb >>> 24 != 0) out.add(new CgShadow(s.x(), s.y(), s.blur(), s.spread(), argb, inset));
+        }
+        return out.isEmpty() ? null : out.toArray(new CgShadow[0]);
+    }
+
+    @Nullable
+    private ShadowList shadowList;
+    private int shadowColor;
+    @Nullable
+    private CgShadow[] outerShadows, insetShadows;
 
     /** Where its opacity, filter or mask layer was composited into a surface. @see BoxPainter */
     CgKeptLayer.Placement layerPlacement() {

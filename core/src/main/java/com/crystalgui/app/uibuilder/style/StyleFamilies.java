@@ -145,7 +145,7 @@ public final class StyleFamilies {
         for (String name : List.of("outline", "outline-color", "outline-width")) {
             names.put(name, Family.BORDER);
         }
-        for (String name : List.of("filter", "backdrop-filter", "cursor", "tooltip-delay")) {
+        for (String name : List.of("box-shadow", "filter", "backdrop-filter", "cursor", "tooltip-delay")) {
             names.put(name, Family.EFFECTS);
         }
         for (String name : List.of("transition", "transform", "transform-origin-x", "transform-origin-y",
@@ -202,7 +202,7 @@ public final class StyleFamilies {
             // chips in one run, and the colors that paint them after.
             "border-radius", "border-width", "outline", "outline-offset",
             "border-color", "border-top-color", "border-bottom-color",
-            "filter", "backdrop-filter", "cursor", "tooltip-delay",
+            "box-shadow", "filter", "backdrop-filter", "cursor", "tooltip-delay",
             "transform", "transition");
 
     /** The families in the order a tab shows them. */
