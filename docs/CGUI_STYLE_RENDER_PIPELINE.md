@@ -575,7 +575,16 @@ draws; the rest supply what it lacks.
   normal, so its other weights are synthesised, as in Blink.
 - **`src`** takes `url(...)` with an optional `format()`/`tech()`, and `local(...)`, an installed family. TrueType,
   OpenType, collections, `WOFF` and `WOFF2` load; another format skips its source; a descriptor this engine does not
-  read (`unicode-range`) warns and is ignored.
+  read warns and is ignored.
+- **`unicode-range`** splits one face into files, as web font services serve large families. Rules of one family,
+  weight and style are one face: a character takes the last declared rule that has it, else the next `font-family`
+  entry. A file is loaded, and a web one fetched, only once text needs a character of its range; line height comes
+  from the one that has a space.
+
+  ```css
+  @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-latin.woff2"); unicode-range: U+0-FF; }
+  @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-kana.woff2");  unicode-range: U+3040-30FF, U+4E??; }
+  ```
 - **Colour fonts** (`COLR`, `SVG`, `CBDT`, `sbix`) draw in their own colours wherever a font does. `font-palette` picks
   a font's palette, `font-variant-emoji` the presentation of a character with both; both inherit:
 
