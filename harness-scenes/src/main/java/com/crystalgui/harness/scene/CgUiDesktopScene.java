@@ -1030,7 +1030,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
 
     /**
      * -Dcrystalgui.harness.desktop.emojiScroll=true: the emoji picker wheeled to the bottom, cold and again warm, at
-     * {@code .emojiScroll.rate} notches a second (36). Prints {@code [emoji-scroll]} lines and exits.
+     * {@code .emojiScroll.rate} notches a second (36). Prints {@code [emoji-scroll]} lines and exits;
+     * {@code .emojiScroll.endless=true} instead keeps scrolling up and down until the run ends.
      * @see EmojiScrollProbe
      */
     private static final boolean EMOJI_SCROLL = Boolean.getBoolean("crystalgui.harness.desktop.emojiScroll");
@@ -1048,7 +1049,8 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
         holder.append(field);
         window.content().append(holder);
         double rate = Double.parseDouble(System.getProperty("crystalgui.harness.desktop.emojiScroll.rate", "36"));
-        return new EmojiScrollProbe(GRAPH_COST_WARMUP, rate, new EmojiScrollProbe.Target() {
+        boolean endless = Boolean.getBoolean("crystalgui.harness.desktop.emojiScroll.endless");
+        return new EmojiScrollProbe(GRAPH_COST_WARMUP, rate, endless, new EmojiScrollProbe.Target() {
             @Override
             public void open() {
                 field.emojiPicker().openPicker();
@@ -1057,7 +1059,11 @@ public class CgUiDesktopScene implements InteractiveSceneLifecycle, CgSystemInpu
             @Override
             public void wheel(float notches) {
                 UIElement grid = grid();
-                if (grid != null) CgUiDesktopScene.this.wheel(grid, 0.5f, 0.5f, notches);
+                if (grid == null) return;
+                // Endless, the pointer wanders as a hand does, so hovers keep changing
+                double t = endless ? System.nanoTime() / 1e9 : 0;
+                CgUiDesktopScene.this.wheel(grid, 0.5f + 0.45f * (float) Math.sin(t * 1.7),
+                        0.5f + 0.45f * (float) Math.sin(t * 2.9), notches);
             }
 
             @Override

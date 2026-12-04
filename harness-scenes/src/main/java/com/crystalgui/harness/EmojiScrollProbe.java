@@ -13,10 +13,11 @@ import java.util.TreeMap;
 
 /**
  * What wheel-scrolling the emoji picker makes the text engine generate: opens it, wheels to the bottom at a steady
- * rate, jumps back to the top and wheels down again over a warm atlas.
+ * rate, jumps back to the top and wheels down again over a warm atlas. Endless, it then wheels up and down until the
+ * run ends, for a fault that takes minutes of scrolling to show.
  *
  * <pre>{@code
- * EmojiScrollProbe probe = new EmojiScrollProbe(warmup, notchesPerSecond, target);
+ * EmojiScrollProbe probe = new EmojiScrollProbe(warmup, notchesPerSecond, false, target);
  * if (probe.frame()) running = false;   // once a frame on the document's thread; true once it has printed
  * }</pre>
  *
@@ -49,7 +50,8 @@ public final class EmojiScrollProbe {
         COLD("scrolling down, cold"),
         TAIL("2 s after the scroll stops"),
         REWIND(null),
-        WARM("scrolling down again, warm");
+        WARM("scrolling down again, warm"),
+        ENDLESS(null);
 
         final String title;
 
@@ -67,16 +69,20 @@ public final class EmojiScrollProbe {
 
     private final int startFrame;
     private final double notchesPerSecond;
+    private final boolean endless;
     private final Target target;
+    private float direction = -1f;
+    private int passes;
     private final Span[] spans = new Span[Phase.values().length];
     private int frame;
     private Phase phase;
     private long lastFrameNanos;
     private boolean done;
 
-    public EmojiScrollProbe(int startFrame, double notchesPerSecond, Target target) {
+    public EmojiScrollProbe(int startFrame, double notchesPerSecond, boolean endless, Target target) {
         this.startFrame = startFrame;
         this.notchesPerSecond = notchesPerSecond;
+        this.endless = endless;
         this.target = target;
     }
 
@@ -92,7 +98,7 @@ public final class EmojiScrollProbe {
             return false;
         }
         Span span = spans[phase.ordinal()];
-        span.frameNanos.add(now - lastFrameNanos);
+        if (phase != Phase.ENDLESS) span.frameNanos.add(now - lastFrameNanos);
         lastFrameNanos = now;
         long in = now - span.startNanos;
         float[] scroll = target.scroll();
@@ -105,7 +111,11 @@ public final class EmojiScrollProbe {
                 if (scroll != null) span.scrolled = scroll[0];
                 if (scroll != null && scroll[0] >= scroll[1] - 1f) {
                     if (phase == Phase.COLD) enter(Phase.TAIL, now);
-                    else finish(now);
+                    else if (endless) {
+                        finish(now);
+                        enter(Phase.ENDLESS, now);
+                        done = false;
+                    } else finish(now);
                 } else if (span.notches < due) {
                     target.wheel(1f);
                     span.notches++;
@@ -119,6 +129,17 @@ public final class EmojiScrollProbe {
             }
             case REWIND -> {
                 if (in >= REWIND_NANOS) enter(Phase.WARM, now);
+            }
+            case ENDLESS -> {
+                if (scroll == null) break;
+                if (direction < 0 ? scroll[0] <= 1f : scroll[0] >= scroll[1] - 1f) {
+                    direction = -direction;
+                    line("pass %d done, %.0f s endless", ++passes, in / 1e9);
+                }
+                if (span.notches < (int) (in / 1e9 * notchesPerSecond) + 1) {
+                    target.wheel(direction);
+                    span.notches++;
+                }
             }
         }
         return done;
