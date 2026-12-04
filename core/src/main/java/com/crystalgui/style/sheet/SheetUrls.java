@@ -1,5 +1,9 @@
 package com.crystalgui.style.sheet;
 
+import java.util.regex.Pattern;
+import com.crystalgraphics.storage.web.CgWebUrl;
+import com.crystalgraphics.storage.web.CgWebException;
+import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.sheet.syntax.CssTokenizer;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +22,9 @@ import java.util.List;
  * SheetUrls.resolve("url(/textures/a.png)", "mymod:ui/styles/panel.css");  // url("mymod:textures/a.png")
  * SheetUrls.resolve("url(mymod:a.png)", "mymod:ui/styles/panel.css");      // unchanged: it names its place
  * }</pre>
+ *
+ * <p>A sheet from the web resolves them against its address, as a browser does. It names the web, a {@code data:} URL
+ * or a resource id; anything else, a file on this machine among them, resolves against its address.</p>
  *
  * <ul>
  *   <li>A path with a {@code :} before any {@code /} (a resource id, {@code data:}, a drive) is left as written.</li>
@@ -80,6 +87,7 @@ final class SheetUrls {
     /** {@code path} read from the folder of {@code file} ({@code namespace:folder/name}); as it is where it is not relative. */
     static String against(String path, String file) {
         if (path.isEmpty() || path.charAt(0) == '#') return path;
+        if (CgWebUrl.is(file)) return againstWeb(path, file);
         int colon = path.indexOf(':'), slash = path.indexOf('/');
         if (colon >= 0 && (slash < 0 || colon < slash)) return path;
         int space = file.indexOf(':');
@@ -95,5 +103,17 @@ final class SheetUrls {
             else if (!parts.isEmpty()) parts.remove(parts.size() - 1);
         }
         return file.substring(0, space + 1) + String.join("/", parts);
+    }
+
+    private static final Pattern RESOURCE_ID = Pattern.compile("[a-z0-9_.-]{2,}:[a-z0-9_.-][a-z0-9_./-]*");
+
+    private static String againstWeb(String path, String sheet) {
+        if (CgDataUrl.is(path) || !CgWebUrl.is(path) && RESOURCE_ID.matcher(path).matches()) return path;
+        try {
+            return CgWebUrl.parse(sheet).resolve(path).toString();
+        } catch (CgWebException unreadable) {
+            // Left empty rather than as written: as written it could name a file of this machine
+            return "";
+        }
     }
 }

@@ -25,6 +25,23 @@ public class SheetUrlsTest {
     }
 
     @Test
+    public void aSheetFromTheWebResolvesAgainstItsAddressAndNamesNoLocalFile() {
+        String sheet = "https://example.com/ui/main.css";
+        assertEquals("https://example.com/ui/a.png", SheetUrls.against("a.png", sheet));
+        assertEquals("https://example.com/b.png", SheetUrls.against("../b.png", sheet));
+        assertEquals("https://example.com/c.png", SheetUrls.against("/c.png", sheet));
+        assertEquals("https://cdn.example.com/d.png", SheetUrls.against("//cdn.example.com/d.png", sheet));
+        assertEquals("http://other.net/e.png", SheetUrls.against("http://other.net/e.png", sheet));
+        assertEquals("mymod:textures/f.png", SheetUrls.against("mymod:textures/f.png", sheet));
+        assertEquals("data:image/gif;base64,R0lG", SheetUrls.against("data:image/gif;base64,R0lG", sheet));
+        for (String local : new String[] {"C:/secret.png", "c:\secret.png", "file:///etc/passwd", "D:secret.png"}) {
+            String resolved = SheetUrls.against(local, sheet);
+            assertEquals(local, true, resolved.isEmpty() || resolved.startsWith("https://"));
+        }
+        assertEquals("https://example.com/tmp/x.png", SheetUrls.against("/tmp/x.png", sheet));
+    }
+
+    @Test
     public void onlyUrlsAreRewritten() {
         assertEquals("url(\"mymod:ui/styles/menus/a.png\")", SheetUrls.resolve("url(a.png)", FILE));
         assertEquals("url( \"mymod:ui/styles/menus/a b.png\" )", SheetUrls.resolve("url( 'a b.png' )", FILE));

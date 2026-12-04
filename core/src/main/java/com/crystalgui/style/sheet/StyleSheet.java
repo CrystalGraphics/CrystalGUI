@@ -1,5 +1,7 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgraphics.storage.web.CgWebUrl;
+import com.crystalgraphics.storage.web.CgDataUrl;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.trace.CgTrace;
@@ -175,7 +177,10 @@ public final class StyleSheet {
     /** The files {@code @import} read the rules from, for a reload of one of them. */
     private Set<String> imported;
 
-    private StyleSheet(Source source, List<StyleRule> rules, Set<String> imported, StyleOrigin origin) {
+    private final boolean theme;
+
+    private StyleSheet(Source source, List<StyleRule> rules, Set<String> imported, StyleOrigin origin, boolean theme) {
+        this.theme = theme;
         this.source = source;
         this.imported = imported;
         // A COPY the sheet owns: replaceRules has to be able to empty it.
@@ -241,8 +246,41 @@ public final class StyleSheet {
     }
 
     static StyleSheet parse(Source source, StyleOrigin origin) {
-        Set<String> imported = new LinkedHashSet<>();
-        return new StyleSheet(source, rulesOf(source, false, imported), imported, origin);
+        return read(source, false, origin);
+    }
+
+    private static StyleSheet read(Source source, boolean theme, StyleOrigin origin) {
+        Imports imports = new Imports();
+        List<StyleRule> rules = rulesOf(source, theme, imports);
+        StyleSheet sheet = new StyleSheet(source, imports.waiting ? List.of() : rules, imports.files, origin, theme);
+        sheet.followWeb(imports);
+        return sheet;
+    }
+
+    /** What a parse's {@code @import}s read. */
+    private static final class Imports {
+        /** Every file and address read, for a reload of one of them. */
+        final Set<String> files = new LinkedHashSet<>();
+        /** One from the web has not landed, so the sheet has no rules yet. */
+        boolean waiting;
+    }
+
+    /** Reads this sheet again when what it imports from the web lands or changes. */
+    private void followWeb(Imports imports) {
+        boolean landedMeanwhile = imports.waiting;
+        for (String file : imports.files) {
+            if (!CgWebUrl.is(file)) continue;
+            WebSheets.Entry entry = WebSheets.of(file);
+            entry.readBy(this);
+            landedMeanwhile &= !entry.pending();
+        }
+        // Landed between the parse and here, so nothing is left to say so
+        if (landedMeanwhile) reread();
+    }
+
+    /** Parses its text again: what it imports changed. */
+    void reread() {
+        refill(source);
     }
 
     /**
@@ -250,9 +288,7 @@ public final class StyleSheet {
      * variables are not a rule's: they go under every sheet, the user-agent's included.
      */
     public static StyleSheet parseTheme(String source, String name) {
-        Source named = Source.of(source, name);
-        Set<String> imported = new LinkedHashSet<>();
-        return new StyleSheet(named, rulesOf(named, true, imported), imported, StyleOrigin.STYLESHEET);
+        return read(Source.of(source, name), true, StyleOrigin.STYLESHEET);
     }
 
     /** The variables a theme or a scheme defines, as written: those of its {@code theme}, {@code scheme} and {@code :root} rules. */
@@ -277,15 +313,15 @@ public final class StyleSheet {
         return true;
     }
 
-    /** The rules of {@code source} after those of what it imports; {@code imported} gains every file read. */
-    private static List<StyleRule> rulesOf(Source source, boolean theme, Set<String> imported) {
-        return rulesOf(source, theme, imported, new ArrayDeque<>());
+    /** The rules of {@code source} after those of what it imports; {@code imports} gains every file read. */
+    private static List<StyleRule> rulesOf(Source source, boolean theme, Imports imports) {
+        return rulesOf(source, theme, imports, new ArrayDeque<>());
     }
 
     /** Past this, an {@code @import} chain is not a design. */
     private static final int MAX_IMPORT_DEPTH = 16;
 
-    private static List<StyleRule> rulesOf(Source source, boolean theme, Set<String> imported, Deque<String> importing) {
+    private static List<StyleRule> rulesOf(Source source, boolean theme, Imports imports, Deque<String> importing) {
         List<StyleRule> out = new ArrayList<>();
         // @import applies only before every other rule
         boolean leading = true;
@@ -312,7 +348,7 @@ public final class StyleSheet {
                 String head = source.text().substring(rule.start() + rule.atRule().length(), rule.end());
                 // Each import's rules number from zero: after the ones before them
                 int offset = base;
-                for (StyleRule each : imported(head, source, line, theme, imported, importing)) {
+                for (StyleRule each : imported(head, source, line, theme, imports, importing)) {
                     StyleRule moved = new StyleRule(each.selector(), each.declarations(), each.variables(),
                             offset + each.sourceOrder(), each.place(), each.scope());
                     out.add(moved);
@@ -391,7 +427,7 @@ public final class StyleSheet {
     }
 
     /** The rules of the file an {@code @import} names, none where it cannot be read. */
-    private static List<StyleRule> imported(String head, Source source, int line, boolean theme, Set<String> imported,
+    private static List<StyleRule> imported(String head, Source source, int line, boolean theme, Imports imports,
                                             Deque<String> importing) {
         SourcePlace at = source.place(line, "@import");
         CssTokenizer tokens = new CssTokenizer(head, false);
@@ -425,10 +461,11 @@ public final class StyleSheet {
         String file = source.file(line);
         String id = file == null ? path : SheetUrls.against(path, file);
         int colon = id.indexOf(':'), slash = id.indexOf('/');
-        if (colon <= 1 || slash >= 0 && slash < colon || id.regionMatches(true, 0, "http", 0, 4)
-                || id.regionMatches(true, 0, "data:", 0, 5)) {
-            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': it reads a file of a mod or a resource pack, "
-                    + "named 'namespace:path', or relative to a sheet that has a file", at.sheet(), at.line(), path);
+        boolean web = CgWebUrl.is(id);
+        if (!web && (colon <= 1 || slash >= 0 && slash < colon || CgDataUrl.is(id))) {
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': it reads an http(s) address, or a file of a mod "
+                    + "or a resource pack, named 'namespace:path' or relative to a sheet that has a file", at.sheet(),
+                    at.line(), path);
             return List.of();
         }
         if (importing.contains(id) || id.equals(file) || importing.size() >= MAX_IMPORT_DEPTH) {
@@ -436,15 +473,24 @@ public final class StyleSheet {
                     at.sheet(), at.line(), id, MAX_IMPORT_DEPTH);
             return List.of();
         }
-        imported.add(id);
-        String css = CgIO.loadSource(id);
-        if (css == null) {
-            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': no such file", at.sheet(), at.line(), id);
-            return List.of();
+        imports.files.add(id);
+        String css;
+        if (web) {
+            WebSheets.Entry entry = WebSheets.of(id);
+            imports.waiting |= entry.pending();
+            css = entry.text();
+            // Pending, or failed and said so already
+            if (css == null) return List.of();
+        } else {
+            css = CgIO.loadSource(id);
+            if (css == null) {
+                CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': no such file", at.sheet(), at.line(), id);
+                return List.of();
+            }
         }
         if (file != null) importing.push(file);
         try {
-            return rulesOf(Source.of(css, id, id), theme, imported, importing);
+            return rulesOf(Source.of(css, id, id), theme, imports, importing);
         } finally {
             if (file != null) importing.pop();
         }
@@ -642,11 +688,12 @@ public final class StyleSheet {
 
     /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
     void refill(Source next) {
-        Set<String> read = new LinkedHashSet<>();
-        List<StyleRule> rules = rulesOf(next, false, read);
+        Imports imports = new Imports();
+        List<StyleRule> rules = rulesOf(next, theme, imports);
         source = next;
-        imported = read;
-        replaceRules(rules);
+        imported = imports.files;
+        replaceRules(imports.waiting ? List.of() : rules);
+        followWeb(imports);
     }
 
     /**

@@ -125,6 +125,61 @@ public final class CgUiImagePainter {
 
     // ── Drawing ───────────────────────────────────────────────────────────────
 
+    /** What {@link #loadState} says of an image; a later one is worse. */
+    public enum LoadState {
+        READY, LOADING, FAILED
+    }
+
+    /**
+     * Whether {@code image} is still on its way or never coming: what a widget shows a spinner or a broken mark from.
+     * A CSS image that fails draws nothing, as in a browser, so showing that it did is the widget's.
+     *
+     * <pre>{@code
+     * CgUiImage avatar = CgUiImage.Picture.of("https://example.com/avatar.webp");
+     * card.generalStyle(g -> g.background(avatar));
+     * document.animation().every(card, seconds -> {
+     *     spinner.setVisible(CgUiImagePainter.loadState(avatar) == CgUiImagePainter.LoadState.LOADING);
+     *     return true;
+     * });
+     * }</pre>
+     *
+     * <ul>
+     *   <li>It starts nothing: a web picture nothing has drawn or measured yet answers {@code LOADING}.</li>
+     *   <li>Layers, a cross-fade and an {@code image-set()} answer the worst of what is drawn of them.</li>
+     * </ul>
+     */
+    public static LoadState loadState(CgUiImage image) {
+        return switch (image) {
+            case CgUiImage.Picture p -> {
+                Picture r = PICTURES.get(p);
+                if (r == null) yield CgWebUrl.is(p.path()) ? LoadState.LOADING : LoadState.READY;
+                if (r.image.error() != null) yield LoadState.FAILED;
+                yield r.image.fetching() ? LoadState.LOADING : LoadState.READY;
+            }
+            case CgUiImage.Layers l -> {
+                LoadState worst = LoadState.READY;
+                for (CgUiImage layer : l.layers()) worst = worse(worst, loadState(layer));
+                yield worst;
+            }
+            case CgUiImage.CrossFade f -> worse(loadState(f.from()), loadState(f.to()));
+            case CgUiImage.ImageSet s -> {
+                LoadState worst = LoadState.READY;
+                for (CgUiImage.ImageSet.Option option : s.options()) {
+                    // An option for another scale is never resolved, and is not waited for
+                    if (!(option.image() instanceof CgUiImage.Picture p) || PICTURES.containsKey(p)) {
+                        worst = worse(worst, loadState(option.image()));
+                    }
+                }
+                yield worst;
+            }
+            default -> LoadState.READY;
+        };
+    }
+
+    private static LoadState worse(LoadState a, LoadState b) {
+        return a.compareTo(b) >= 0 ? a : b;
+    }
+
     /** A draw of {@code image} into the box at {@code (x, y)}: describe it, then {@link Draw#draw}. */
     public Draw image(CgUiPaintContext ctx, CgUiImage image, float x, float y, float width, float height) {
         return draw.reset(ctx, image, 0, x, y, width, height);
