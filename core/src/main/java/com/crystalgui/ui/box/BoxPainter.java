@@ -467,7 +467,10 @@ public final class BoxPainter {
             case CgUiImage.Color c -> {
                 if ((c.argb() >>> 24) != 0) layer.opacity((c.argb() >>> 24) / 255f);
             }
-            case CgUiImage.Picture picture -> layer.mask(CgBrush.texture(images.texture(picture)));
+            case CgUiImage.Picture picture -> {
+                CgBrush brush = images.maskBrush(picture);
+                if (brush != null) layer.mask(brush);
+            }
             case CgUiImage.Sheet sheet -> {
                 CgTexture texture = images.texture(sheet);
                 if (texture != null) layer.mask(CgBrush.texture(texture));

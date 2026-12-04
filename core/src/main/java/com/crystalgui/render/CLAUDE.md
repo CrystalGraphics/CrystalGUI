@@ -166,7 +166,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | Kind | CSS | Draws as |
 |---|---|---|
 | `Color`, `Paint`, `Gradient`, `Grid` | a colour, `linear-`/`radial-`/`conic-gradient(...)`, `grid(...)` | one canvas box filled with the paint, the element's radii and border on it |
-| `Picture` | `image(...)`, `sprite(...)` | a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`); its texture loaded nearest |
+| `Picture` | `url(...)`, `image(...)`, `sprite(...)` | a `CgImage`, still or animated (GIF, WebP, APNG): a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`), nearest unless `image-rendering: smooth` |
 | `Sheet` | `asset("sheet", "element")` | `CgSpriteSheet`'s brush, re-read when a reload moves `CgSpriteSheet.generation()` |
 | `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `CgSvg.generation()` change; snapped where a hinted icon is |
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
@@ -174,7 +174,14 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
 | `Material` | `material(<id>)` in any image property but `mask` | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
 
-- **Everything resolved is cached by value, shared by every painter**: a picture's texture and brush, a sheet's
+- **A picture is a `CgImage` handle, one per path**: a resource id, a file or a `data:` URL, released by
+  `forgetResources()`. A small local still is read on the paint thread (`loadNow`), so it is there on its first
+  frame; an animation or a large file decodes on a worker and draws when it lands (`canvas.loading()`). A smooth one
+  is decoded no larger than it is drawn (an array holds no mips); a nearest one is never resampled. A file that
+  cannot be read draws the missing-texture checkerboard and masks nothing.
+- **`url()` is the `image` kind**; `image()` and `sprite()` take one as their path. An `.svg` outside `data:` is an
+  icon.
+- **Everything resolved is cached by value, shared by every painter**: a picture's brush, a sheet's
   brush, an icon's document. A frame allocates nothing.
 - **Transitions interpolate**: two colours mix premultiplied, two gradients of one shape slide; anything else is a
   `CrossFade`. Equal values never retarget a transition.

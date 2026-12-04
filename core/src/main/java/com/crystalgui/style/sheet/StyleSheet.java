@@ -176,14 +176,29 @@ public final class StyleSheet {
     /**
      * A sheet's text, and which file each part of it came from.
      *
-     * @param names the file that starts at each line, by that line, from 1
+     * @param names what a warning calls the part that starts at each line, by that line, from 1
+     * @param files the asset each part was read from, by the same lines: what its relative {@code url()}s are read from;
+     *              absent for a part with none
      */
-    record Source(String text, NavigableMap<Integer, String> names) {
+    record Source(String text, NavigableMap<Integer, String> names, NavigableMap<Integer, String> files) {
 
+        /** One part, whose file is {@code name} where it names a {@code .css} asset. */
         static Source of(String text, String name) {
-            TreeMap<Integer, String> names = new TreeMap<>();
+            return of(text, name, name.indexOf(':') > 0 && name.endsWith(".css") ? name : null);
+        }
+
+        static Source of(String text, String name, @Nullable String file) {
+            TreeMap<Integer, String> names = new TreeMap<>(), files = new TreeMap<>();
             names.put(1, name);
-            return new Source(text, names);
+            if (file != null) files.put(1, file);
+            return new Source(text, names, files);
+        }
+
+        /** The asset the part holding {@code line} came from, or null. */
+        @Nullable
+        String file(int line) {
+            Map.Entry<Integer, String> part = names.floorEntry(line);
+            return part == null ? null : files.get(part.getKey());
         }
 
         SourcePlace place(int line, String selectors) {
@@ -198,6 +213,8 @@ public final class StyleSheet {
      * <pre>{@code
      * StyleSheet.parse(".price { color: var(--gold); }");
      * StyleSheet.parse(css, "mymod:prices");      // warnings start "mymod:prices:1"
+     * // Named by its file: url(icons/coin.png) reads mymod:ui/styles/icons/coin.png
+     * StyleSheet.parse(css, "mymod:ui/styles/prices.css");
      * }</pre>
      */
     public static StyleSheet parse(String source) {
@@ -297,7 +314,9 @@ public final class StyleSheet {
             List<StyleRule.Declaration> declarations = new ArrayList<>();
             List<StyleRule.Variable> variables = new ArrayList<>();
             boolean themeVariables = theme && holdsThemeVariables(rule);
-            for (CssSyntax.Declaration each : rule.declarations()) {
+            String file = source.file(line);
+            for (CssSyntax.Declaration declared : rule.declarations()) {
+                CssSyntax.Declaration each = withUrls(declared, file);
                 if (!each.isCustom()) {
                     DeclarationParser.parse(declarations, each, place);
                 } else if (!themeVariables) {
@@ -324,6 +343,13 @@ public final class StyleSheet {
         FontFaces.declare(name.equals(UNNAMED) ? new Object() : name, faces);
         FontPalettes.declare(name.equals(UNNAMED) ? new Object() : name, palettes);
         return out;
+    }
+
+    private static CssSyntax.Declaration withUrls(CssSyntax.Declaration declared, @Nullable String file) {
+        String value = SheetUrls.resolve(declared.value(), file);
+        return value.equals(declared.value()) ? declared : new CssSyntax.Declaration(declared.name(), value,
+                declared.important(), declared.start(), declared.end(), declared.nameStart(), declared.nameEnd(),
+                declared.valueStart(), declared.valueEnd(), declared.valueLimit());
     }
 
     /** What {@code scope} says, or nothing when it or one around it can't be read, said once for each. */
