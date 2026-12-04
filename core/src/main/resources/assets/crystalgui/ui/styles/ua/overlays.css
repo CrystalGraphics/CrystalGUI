@@ -853,7 +853,7 @@ popover.__emoji-picker-tones__ {
     flex-direction: row;
     align-items: center;
     height: 60px;
-    gap: 10px;
+    gap: 14px;
     padding-left: 20px;
     background: var(--surface-panel, #191A1C);
     border-radius: 0 0 9px 0;
@@ -865,6 +865,30 @@ popover.__emoji-picker-tones__ {
 .__emoji-picker__ .__emoji-picker-preview-name__ {
     font-size: 20px;
     font-weight: 600;
+}
+.__emoji-picker__ .__emoji-picker-preview-text__ {
+    flex-direction: column;
+    justify-content: center;
+    flex-grow: 1;
+    min-width: 0;
+}
+.__emoji-picker__ .__emoji-picker-preview-from__ {
+    flex-direction: row;
+    gap: 4px;
+    color: var(--fg-secondary, #9DA0A8);
+}
+/* On the words themselves: font-size is not inherited */
+.__emoji-picker__ .__emoji-picker-preview-from__ text { font-size: 15px; }
+.__emoji-picker__ .__emoji-picker-preview-pack__ { font-weight: 600; }
+/* A pack emoji's server, at the footer's right */
+.__emoji-picker__ .__emoji-picker-preview__ .__emoji-picker-pack-frame__ {
+    width: 40px;
+    height: 40px;
+    margin-right: 14px;
+    border-radius: 12px;
+}
+.__emoji-picker__ .__emoji-picker-preview__ .__emoji-picker-pack-icon__ {
+    font-size: 40px;
 }
 
 /* A pack's icon is its own picture, drawn as text */
@@ -878,6 +902,16 @@ popover.__emoji-picker-tones__ {
 }
 .__emoji-picker__ .__emoji-picker-tab__ .__emoji-picker-pack-icon__ {
     font-size: 32px;
+}
+/* A server's icon has rounded corners, as Discord's: its box is the picture's size (the font's) and clips to them */
+.__emoji-picker__ .__emoji-picker-pack-frame__ {
+    overflow: hidden;
+    border-radius: 6px;
+}
+.__emoji-picker__ .__emoji-picker-tab__ .__emoji-picker-pack-frame__ {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
 }
 
 /* A rail button's name, beside it. Tall enough for the arrow between its corners. */

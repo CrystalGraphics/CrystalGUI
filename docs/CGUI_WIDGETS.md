@@ -478,6 +478,7 @@ It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's c
 headings fold their category and stick to the top, and a footer naming the emoji under the pointer. The rail's marks are
 `ui/icons/emoji/`, chosen by `__category-<id>__`. The skin tone chosen is every picker's until the application closes.
 There are no server or recently used categories. On the rail, a line sets the packs' buttons off from Discord's.
+A pack's icon is rounded, and the footer says which pack a pack emoji is from, its icon at the right.
 
 **Pack emoji** (CrystalGraphics' `CgEmojiPacks`: a mod's `assets/<namespace>/ui/emoji/`, or a zip or folder the player
 drops in `<game>/crystalgraphics/emoji/`) are written `<namespace:name>` in a string, draw as their picture in any
