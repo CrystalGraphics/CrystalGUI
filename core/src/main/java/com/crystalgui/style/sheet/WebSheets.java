@@ -1,5 +1,7 @@
 package com.crystalgui.style.sheet;
 
+import com.crystalgraphics.job.CgJob;
+import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.storage.web.CgWebResource;
 import com.crystalgui.core.CrystalGuiCore;
@@ -15,11 +17,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The stylesheets {@code @import} reads from the web, one for each address for the whole run.
  *
- * <p>Asking starts the fetch and never waits. A sheet that imports one that has not landed has no rules yet, and is
- * read again when it does, or when the file changes.</p>
+ * <p>Asking starts the fetch and never waits. A sheet that imports one that has not landed has no rules yet; when it
+ * does, or the file changes, the sheet is read again at its next use, on the thread using it.</p>
  *
  * <ul>
- *   <li>Listeners run on the asking thread's job loop, so a sheet is refilled on the thread that parsed it.</li>
  *   <li>One that cannot be fetched is warned about once and left out, as a browser leaves it out.</li>
  * </ul>
  */
@@ -74,7 +75,7 @@ final class WebSheets {
             synchronized (this) {
                 waiting = new ArrayList<>(readers.keySet());
             }
-            waiting.forEach(StyleSheet::reread);
+            waiting.forEach(StyleSheet::stale);
         }
     }
 
@@ -84,8 +85,11 @@ final class WebSheets {
         Entry entry = new Entry();
         Entry raced = SHEETS.putIfAbsent(url, entry);
         if (raced != null) return raced;
-        CgWebResource resource = CgWeb.fetch(url).kind(CgWeb.Kind.STYLESHEET).priority(CgWeb.Priority.VISIBLE).start();
-        resource.onChange(entry::arrived).whenReady(entry::arrived).onFailure(why -> entry.fail(url, why));
+        // From a worker: told on the asking thread's job loop, a document closing first would leave it pending for all
+        CgJob.executor(CgJobLane.BACKGROUND).execute(() -> {
+            CgWebResource resource = CgWeb.fetch(url).kind(CgWeb.Kind.STYLESHEET).priority(CgWeb.Priority.VISIBLE).start();
+            resource.onChange(entry::arrived).whenReady(entry::arrived).onFailure(why -> entry.fail(url, why));
+        });
         return entry;
     }
 }

@@ -265,6 +265,24 @@ public final class StyleSheet {
         boolean waiting;
     }
 
+    /** What it imports from the web landed or changed: read again at its next use. */
+    private volatile boolean stale;
+
+    /** Any thread. */
+    void stale() {
+        stale = true;
+    }
+
+    /** Reads it again where it is stale, on the thread that is using it. */
+    private void current() {
+        if (!stale) return;
+        synchronized (this) {
+            if (!stale) return;
+            stale = false;
+            reread();
+        }
+    }
+
     /** Reads this sheet again when what it imports from the web lands or changes. */
     private void followWeb(Imports imports) {
         boolean landedMeanwhile = imports.waiting;
@@ -634,6 +652,7 @@ public final class StyleSheet {
     }
 
     public List<StyleRule> getRules() {
+        current();
         return List.copyOf(rules);
     }
 
@@ -678,11 +697,13 @@ public final class StyleSheet {
 
     /** Moves each time the rules change where the sheet stands: what tells a document that has it to match again. */
     public int revision() {
+        current();
         return revision;
     }
 
     /** Whether it has no rule at all, so adding or removing it changes nothing. */
     public boolean isEmpty() {
+        current();
         return rules.isEmpty();
     }
 

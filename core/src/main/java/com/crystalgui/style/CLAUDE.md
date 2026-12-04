@@ -286,8 +286,8 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   or `url()`, relative to the importing file, at the top of the sheet only. Not taken, with a warning: conditions,
   layers, `data:` addresses, a cycle, a chain past 16. `StyleSheetRegistry.reload` of an imported file reads
   its importers again; `source()` is the sheet's own text, and a theme's variables do not follow imports.
-- **A sheet importing one from the web has no rules until it lands** (`WebSheets`), then is read again and its
-  `revision()` moves, which `StyleEngine` re-matches on. One that fails is left out and the rest applies. A web sheet's
+- **A sheet importing one from the web has no rules until it lands** (`WebSheets`), then is read again at its next use, moving
+  `revision()`, which `StyleEngine` re-matches on. One that fails is left out and the rest applies. A web sheet's
   relative addresses resolve against its own, and it can never name a local file (`SheetUrls`). A web `@font-face` is
   `FontFamilyCache`'s.
 - **A server's files** (a mounted namespace's sheets and `.cgui` inline styles) have every web address marked

@@ -1,6 +1,7 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgraphics.job.CgJob;
+import com.crystalgraphics.job.CgJobLoop;
 import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.render.image.CgUiImagePainter;
@@ -99,6 +100,23 @@ public class WebSheetTest {
             for (StyleRule.Declaration d : rule.declarations()) out.add(d.property().name + " " + rule.sourceOrder());
         }
         return out;
+    }
+
+    @Test
+    public void aDocumentClosingBeforeAnImportLandsLeavesItForTheNext() {
+        css("shared.css", ".shared { width: 1px; }");
+        gate = new CountDownLatch(1);
+        CgJobLoop closing = CgJobLoop.create("closing");
+        StyleSheet first;
+        try (CgJobLoop.Scope ignored = closing.enter()) {
+            first = StyleSheet.parse("@import url(" + url("shared.css") + ");");
+        }
+        closing.close();                                    // its document is gone, and so is what was posted to it
+        StyleSheet second = StyleSheet.parse("@import url(" + url("shared.css") + ");");
+        gate.countDown();
+
+        await("landed", () -> second.getRules().size() == 1);
+        assertEquals("the first, if another document holds it", 1, first.getRules().size());
     }
 
     @Test
