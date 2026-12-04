@@ -12,6 +12,7 @@ import com.crystalgui.testsupport.TestPlatformService;
 import com.crystalgui.testsupport.UiDocumentTestBase;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
 import com.crystalgui.widget.texteditor.TextEditor;
 import org.junit.After;
@@ -151,6 +152,18 @@ public class PackEmojiTest extends UiDocumentTestBase {
         frame();
         frame();
         assertEquals("dropped in while open", 1944, picker.listed().size());
+
+        List<String> names = new ArrayList<>();
+        for (UIElement tip : document.querySelectorAll("." + EmojiPicker.TIP_CLASS)) {
+            names.add(((Tooltip) tip).getLabel().getText());
+        }
+        assertEquals("a name beside each rail button", 11, names.size());
+        assertTrue(names.toString(), names.containsAll(List.of("alpha", "beta", "gamma", "People", "Flags")));
+
+        UIElement line = (UIElement) document.querySelector("." + EmojiPicker.SEPARATOR_CLASS);
+        int at = line.parentElement().children().indexOf(line);
+        assertEquals("after the three packs' buttons, once", 3, at);
+        assertEquals(1, document.querySelectorAll("." + EmojiPicker.SEPARATOR_CLASS).size());
 
         picker.pick(picker.listed().get(0));
         assertEquals(KEK, field.getText());

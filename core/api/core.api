@@ -14608,6 +14608,7 @@ com/crystalgui/text/wrap/ShapedLineBreaks
 com/crystalgui/text/wrap/ShapedLineBreaks$LineMetrics
   access public,abstract,interface
   extends java/lang/Object
+  method public snapBreak (Ljava/lang/String;II)I
   method public,abstract columnOffsets (Ljava/lang/String;)[F
 com/crystalgui/text/wrap/WrapIndent
   access public,final,enum
@@ -15945,13 +15946,13 @@ com/crystalgui/ui/service/AnchoredPlacement
   extends java/lang/Object
   method public,static anchorRectIn (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/box/Box;)Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;
   method public,static anchorRectInRoot (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIDocument;)Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;
-  method public,static place (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
-  method public,static place (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)V
+  method public,static place (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)Lcom/crystalgui/ui/service/AnchoredPlacement$Placed;
+  method public,static place (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)Lcom/crystalgui/ui/service/AnchoredPlacement$Placed;
   method public,static placeAtPoint (Lcom/crystalgui/ui/dom/UIElement;FFLcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
   method public,static placeAtPoint (Lcom/crystalgui/ui/dom/UIElement;FFLcom/crystalgui/ui/service/AnchoredPlacement$Side;FZ)V
-  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)V
-  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)V
-  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;Z)V
+  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;F)Lcom/crystalgui/ui/service/AnchoredPlacement$Placed;
+  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)Lcom/crystalgui/ui/service/AnchoredPlacement$Placed;
+  method public,static placeInRect (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;Lcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;Z)Lcom/crystalgui/ui/service/AnchoredPlacement$Placed;
   method public,static pointerToRoot (Lcom/crystalgui/ui/dom/UIDocument;FF)Lorg/joml/Vector2f;
   method public,static resolve (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;FFFFLcom/crystalgui/ui/service/AnchoredPlacement$Side;F)Lorg/joml/Vector2f;
   method public,static resolve (Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;FFFFLcom/crystalgui/ui/service/AnchoredPlacement$Side;FLcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;)Lorg/joml/Vector2f;
@@ -15963,6 +15964,15 @@ com/crystalgui/ui/service/AnchoredPlacement$CrossAlign
   field public,static,final START Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
   method public,static values ()[Lcom/crystalgui/ui/service/AnchoredPlacement$CrossAlign;
+com/crystalgui/ui/service/AnchoredPlacement$Placed
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgui/ui/service/AnchoredPlacement$Side;Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;)V
+  method public anchorInPopup ()Lcom/crystalgui/ui/service/AnchoredPlacement$Rect;
+  method public side ()Lcom/crystalgui/ui/service/AnchoredPlacement$Side;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/ui/service/AnchoredPlacement$Rect
   access public,final,record
   extends java/lang/Record
@@ -17226,6 +17236,7 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final HEADING_ROW_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final MAIN_CLASS Ljava/lang/String;
+  field public,static,final PACK_ICON_CLASS Ljava/lang/String;
   field public,static,final PICKER_CLASS Ljava/lang/String;
   field public,static,final PINNED_CLASS Ljava/lang/String;
   field public,static,final PREVIEW_CLASS Ljava/lang/String;
@@ -17235,8 +17246,10 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final ROW_CLASS Ljava/lang/String;
   field public,static,final SCROLL_CLASS Ljava/lang/String;
   field public,static,final SELECTED_CLASS Ljava/lang/String;
+  field public,static,final SEPARATOR_CLASS Ljava/lang/String;
   field public,static,final TAB_CLASS Ljava/lang/String;
   field public,static,final TAB_MARK_CLASS Ljava/lang/String;
+  field public,static,final TIP_CLASS Ljava/lang/String;
   field public,static,final TONES_CLASS Ljava/lang/String;
   field public,static,final TONE_CHOICE_CLASS Ljava/lang/String;
   field public,static,final TONE_CLASS Ljava/lang/String;
@@ -17248,6 +17261,7 @@ com/crystalgui/widget/composite/emoji/EmojiShortcodeTyping
   extends java/lang/Object
   field public,static,final HEADING_CLASS Ljava/lang/String;
   field public,static,final LIST_CLASS Ljava/lang/String;
+  field public,static,final PACK_CLASS Ljava/lang/String;
   field public,static,final ROW_CLASS Ljava/lang/String;
   method public <init> (Lcom/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host;)V
   method public claims (I)Z
@@ -17258,12 +17272,28 @@ com/crystalgui/widget/composite/emoji/EmojiShortcodeTyping
 com/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host
   access public,abstract,interface
   extends java/lang/Object
+  method public drawsPackEmoji ()Z
   method public pointFor (I)[F
   method public,abstract caret ()I
   method public,abstract element ()Lcom/crystalgui/ui/dom/UIElement;
   method public,abstract replace (IILjava/lang/String;)V
   method public,abstract text ()Ljava/lang/CharSequence;
   method public,abstract typesShortcodes (I)Z
+com/crystalgui/widget/composite/emoji/PackShortcodes
+  access public,final
+  extends java/lang/Object
+  method public,static find (Ljava/lang/String;)Ljava/lang/String;
+  method public,static matching (Ljava/lang/String;)Ljava/util/List;
+  method public,static sections ()Ljava/util/List;
+com/crystalgui/widget/composite/emoji/PackShortcodes$Section
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgraphics/api/emoji/CgEmojiPack;Ljava/util/List;)V
+  method public emoji ()Ljava/util/List;
+  method public pack ()Lcom/crystalgraphics/api/emoji/CgEmojiPack;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/widget/config/ConfigControl
   access public,abstract
   extends com/crystalgui/ui/dom/UIElement
@@ -19356,6 +19386,8 @@ com/crystalgui/widget/overlay/Tooltip
   access public
   extends com/crystalgui/ui/dom/UIElement
   field public,static,final ABOVE_CLASS Ljava/lang/String;
+  field public,static,final ARROW_CLASS Ljava/lang/String;
+  field public,static,final ARROW_PART Ljava/lang/String;
   field public,static,final BESIDE_CLASS Ljava/lang/String;
   field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
   field public,static,final DESCRIPTION_PART Ljava/lang/String;
@@ -19384,11 +19416,13 @@ com/crystalgui/widget/overlay/Tooltip
   method public getSide ()Lcom/crystalgui/ui/service/AnchoredPlacement$Side;
   method public getText ()Ljava/lang/String;
   method public hide ()Lcom/crystalgui/widget/overlay/Tooltip;
+  method public ignoresPageZoom (Z)Lcom/crystalgui/widget/overlay/Tooltip;
   method public isShowPending ()Z
   method public isShown ()Z
   method public presentInline ()Lcom/crystalgui/widget/overlay/Tooltip;
   method public regionCount ()I
   method public reposition ()V
+  method public setArrow (Z)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setDelay (F)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setDescription (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/Tooltip;
   method public setEdgeOf (Lcom/crystalgui/ui/dom/UIElement;)Lcom/crystalgui/widget/overlay/Tooltip;
@@ -20603,6 +20637,7 @@ com/crystalgui/widget/text/UIText
   method public offsetAtScreen (FF)I
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
+  method public setEmojiPictures (Z)Lcom/crystalgui/widget/text/UIText;
   method public setText (Ljava/lang/String;)Lcom/crystalgui/widget/text/UIText;
   method public styleSpanCount ()I
   method public text ()Ljava/lang/String;
@@ -20828,6 +20863,7 @@ com/crystalgui/widget/texteditor/TextEditor
   method public setCollapsedRows ([I)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setDiffDecorations (Lcom/crystalgui/widget/texteditor/diff/DiffDecorations;)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setDiffRevertHandler (Ljava/util/function/IntConsumer;)Lcom/crystalgui/widget/texteditor/TextEditor;
+  method public setEmojiPictures (Z)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setEmojiShortcodes (Z)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setFoldingEnabled (Z)Lcom/crystalgui/widget/texteditor/TextEditor;
   method public setFoldingProvider (Lcom/crystalgui/text/fold/FoldingRangeProvider;)Lcom/crystalgui/widget/texteditor/TextEditor;

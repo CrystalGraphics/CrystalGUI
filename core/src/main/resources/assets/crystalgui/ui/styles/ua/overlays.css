@@ -95,6 +95,18 @@ tooltip::part(description) {
 tooltip.__beside__ {
     margin-top: 0px;
 }
+/* A border, not the outline: the outline is drawn over the arrow's base. Its width comes out of the padding. */
+tooltip.__arrow__ {
+    outline: none;
+    border: 2px solid var(--tooltip-border, #43454A);
+    padding: 4px 10px 6px 10px;
+    margin-top: 0px;
+}
+tooltip::part(arrow) {
+    width: 24px;
+    height: 12px;
+    border-radius: 4px;
+}
 
 tooltip.__wait__ {
     tooltip-delay: 0.5;
@@ -711,6 +723,14 @@ popover.__emoji-picker-tones__ {
     overflow: auto;
     border-radius: 0 0 0 9px;   /* inside the panel's rounded corner */
 }
+/* Between the packs' buttons and Discord's categories' */
+.__emoji-picker__ .__emoji-picker-separator__ {
+    width: 32px;
+    height: 2px;
+    min-height: 2px;
+    margin: 6px 0;
+    background: var(--menu-separator, #323438);
+}
 .__emoji-picker__ .__emoji-picker-tab__ {
     width: 40px;
     height: 40px;
@@ -776,7 +796,7 @@ popover.__emoji-picker-tones__ {
     padding-left: 10px;
 }
 .__emoji-picker__ .__emoji-picker-row__:hover {
-    background: transparent;
+    background-color: transparent;
 }
 .__emoji-picker__ .__emoji-picker-heading-bar__ {
     flex-direction: row;
@@ -858,6 +878,17 @@ popover.__emoji-picker-tones__ {
 }
 .__emoji-picker__ .__emoji-picker-tab__ .__emoji-picker-pack-icon__ {
     font-size: 32px;
+}
+
+/* A rail button's name, beside it. Tall enough for the arrow between its corners. */
+tooltip.__emoji-picker-tip__ {
+    border-radius: 12px;
+    padding: 10px 18px 12px 18px;
+    font-weight: bold;
+}
+tooltip.__emoji-picker-tip__ .__label__,
+tooltip.__emoji-picker-tip__::part(label) {
+    font-size: 20px;
 }
 
 .__emoji-picker__ .__category-people__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/people"); }

@@ -80,23 +80,32 @@ public final class AnchoredPlacement {
     }
 
     /**
+     * What a placement did: the side the popup ended up on, flipped or not, and its anchor in the popup's own
+     * coordinates, which is where something of the popup's points back at it.
+     */
+    public record Placed(Side side, Rect anchorInPopup) {
+    }
+
+    /**
      * Places {@code popup} beside {@code anchor} and writes {@code left}/{@code top}.
      *
      * <p>No-op when either node is detached, when they belong to different documents, or before either
      * has been laid out — a stale anchor is the normal state of a popup that has been hidden, not an
      * error.</p>
      */
-    public static void place(UIElement popup, @Nullable UIElement anchor, Side preferred, float gap) {
-        place(popup, anchor, preferred, gap, CrossAlign.START);
+    @Nullable
+    public static Placed place(UIElement popup, @Nullable UIElement anchor, Side preferred, float gap) {
+        return place(popup, anchor, preferred, gap, CrossAlign.START);
     }
 
     /** As {@link #place(UIElement, UIElement, Side, float)}, choosing how the cross axis lines up. */
-    public static void place(UIElement popup, @Nullable UIElement anchor, Side preferred, float gap,
+    @Nullable
+    public static Placed place(UIElement popup, @Nullable UIElement anchor, Side preferred, float gap,
                              CrossAlign cross) {
         UIDocument document = popup.document();
-        if (anchor == null || document == null || anchor.document() != document) return;
+        if (anchor == null || document == null || anchor.document() != document) return null;
         Rect rect = anchorRectInRoot(anchor, document);
-        if (rect != null) placeInRect(popup, rect, preferred, gap, cross);
+        return rect == null ? null : placeInRect(popup, rect, preferred, gap, cross);
     }
 
     /**
@@ -124,14 +133,16 @@ public final class AnchoredPlacement {
     }
 
     /** Places {@code popup} against an explicit rect. The other two entry points funnel into this. */
-    public static void placeInRect(UIElement popup, Rect anchor, Side preferred, float gap) {
-        placeInRect(popup, anchor, preferred, gap, CrossAlign.START);
+    @Nullable
+    public static Placed placeInRect(UIElement popup, Rect anchor, Side preferred, float gap) {
+        return placeInRect(popup, anchor, preferred, gap, CrossAlign.START);
     }
 
     /** As {@link #placeInRect(UIElement, Rect, Side, float)}, choosing how the cross axis lines up. */
-    public static void placeInRect(UIElement popup, Rect anchor, Side preferred, float gap,
-                                   CrossAlign cross) {
-        placeInRect(popup, anchor, preferred, gap, cross, false);
+    @Nullable
+    public static Placed placeInRect(UIElement popup, Rect anchor, Side preferred, float gap,
+                                     CrossAlign cross) {
+        return placeInRect(popup, anchor, preferred, gap, cross, false);
     }
 
     /**
@@ -148,13 +159,14 @@ public final class AnchoredPlacement {
      *   <li>The written maximum outranks the sheet's on the popup itself: put a sheet's cap on its content.</li>
      * </ul>
      */
-    public static void placeInRect(UIElement popup, Rect anchor, Side preferred, float gap,
-                                   CrossAlign cross, boolean fit) {
+    @Nullable
+    public static Placed placeInRect(UIElement popup, Rect anchor, Side preferred, float gap,
+                                     CrossAlign cross, boolean fit) {
         UIDocument document = popup.document();
-        if (document == null) return;
+        if (document == null) return null;
         Box self = popup.box();
         Box root = document.box();
-        if (self == null || root == null) return;
+        if (self == null || root == null) return null;
 
         // THE ANCHOR AND THE ANSWER ARE IN THE DOCUMENT'S PIXELS; the popup's size, left, top and max are in its own, which
         // differ under a CSS zoom of its own (Popover.ignoresPageZoom)
@@ -206,6 +218,12 @@ public final class AnchoredPlacement {
         // model. replaceOrPutCandidate no-ops on an unchanged value, so a stationary popup stops
         // re-dirtying the tree after the first frame rather than forever.
         StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.left(left).top(top));
+        // The side as resolve chose it: which of the anchor's edges the popup lies past
+        Side side = preferred.isVertical()
+                ? (resolved.y() + selfH / 2f >= within.y() + within.height() / 2f ? Side.BOTTOM : Side.TOP)
+                : (resolved.x() + selfW / 2f >= within.x() + within.width() / 2f ? Side.RIGHT : Side.LEFT);
+        return new Placed(side, new Rect((within.x() - resolved.x()) / scale, (within.y() - resolved.y()) / scale,
+                within.width() / scale, within.height() / scale));
     }
 
     /**

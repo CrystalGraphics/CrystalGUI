@@ -254,6 +254,14 @@ delta and capped. A web page builder whose one job is dragging a live tree about
 most-solved form of the problem there is — `plan/crystalgui/shell-ui-builder/reorder-drag.md` says what was
 taken and what was deliberately not.
 
+## Floating UI — the tooltip arrow (MIT)
+
+`core/src/main/java/com/crystalgui/widget/overlay/TooltipArrow.java` ports Floating UI's `arrow` middleware
+(`packages/core/src/middleware/arrow.ts`) for where the arrow goes, and follows its `FloatingArrow` component for
+drawing it, © 2021 Floating UI contributors, MIT.
+
+**Modified**: the shape is one vector path with its joins rounded as well as its tip, stroked into the host's border.
+
 ## Chromium — CSS shadow values (BSD-3-Clause)
 
 `core/src/main/java/com/crystalgui/style/property/visual/shadow/ShadowParser.java` ports Blink's

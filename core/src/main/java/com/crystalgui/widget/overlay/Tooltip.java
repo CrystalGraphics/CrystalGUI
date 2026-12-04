@@ -1,5 +1,7 @@
 package com.crystalgui.widget.overlay;
 
+import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.StyleOrigin;
 import com.crystalgui.ui.contract.WidgetContracts;
 import com.crystalgui.ui.contract.WidgetContract;
 import com.crystalgui.ui.contract.StateTypes;
@@ -108,6 +110,12 @@ public class Tooltip extends UIElement {
      */
     public static final String BESIDE_CLASS = "__beside__";
 
+    /** {@code tooltip::part(arrow)}. @see #setArrow */
+    public static final String ARROW_PART = "arrow";
+
+    /** On a tooltip with an arrow, which the sheet gives a border an arrow can join. */
+    public static final String ARROW_CLASS = "__arrow__";
+
     /** On a tooltip placed ABOVE its anchor: the sheet turns its gap upward. @see #BESIDE_CLASS */
     public static final String ABOVE_CLASS = "__above__";
 
@@ -124,6 +132,49 @@ public class Tooltip extends UIElement {
 
     public Tooltip setGap(float pixels) {
         this.gap = pixels;
+        return this;
+    }
+
+    @Nullable
+    private TooltipArrow arrow;
+    private boolean ignoresPageZoom;
+
+    /**
+     * Gives the tooltip an arrow pointing at its anchor, on whichever side it ends up: it follows a flip, and stays on
+     * the anchor's middle where the tooltip was pushed along an edge. Off by default.
+     *
+     * <pre>{@code
+     * Tooltip.attach(button, "Pakacord!").setSide(AnchoredPlacement.Side.RIGHT).setArrow(true);
+     * }</pre>
+     *
+     * <ul>
+     *   <li>The arrow's length is added to the gap, so {@link #setGap} is from its tip.</li>
+     *   <li>It takes the tooltip's background colour and border; a gradient or image background it does not follow.</li>
+     *   <li>Its size and rounding are {@code tooltip::part(arrow)}'s {@code width}, {@code height} and
+     *       {@code border-radius}. The tooltip draws its edge with {@code border}: an {@code outline} would cross it.</li>
+     * </ul>
+     */
+    public Tooltip setArrow(boolean on) {
+        if (on == (arrow != null)) return this;
+        if (on) {
+            arrow = new TooltipArrow();
+            arrow.set(Attribute.PART, ARROW_PART);
+            shadow.append(arrow);
+        } else {
+            shadow.remove(arrow);
+            arrow = null;
+        }
+        toggleClass(ARROW_CLASS, on);
+        return this;
+    }
+
+    /**
+     * Draws at one size whatever the application is zoomed to, for the tooltip of something that does too.
+     *
+     * @see Popover#ignoresPageZoom
+     */
+    public Tooltip ignoresPageZoom(boolean ignores) {
+        this.ignoresPageZoom = ignores;
         return this;
     }
 
@@ -657,6 +708,10 @@ public class Tooltip extends UIElement {
         cancelPendingShow();
         this.anchor = anchor;
 
+        if (ignoresPageZoom) {
+            getStyle().getGeneralGroup().set(StyleOrigin.INLINE, StylePropertyRegistry.ZOOM,
+                    1f / document().styles().pageZoom());
+        }
         setHidden(false);
         document().promote(this);
         // BEFORE placement, not after: the wording decides the box, and the box decides whether the
@@ -899,8 +954,9 @@ public class Tooltip extends UIElement {
         // other way round: the tip is TALLER than the button, so a shared top edge puts the words below
         // the icon they name. The short axis is the one where the two sizes differ, so it is the one
         // that has to be centred.
-        // A bar's button names itself centred over the button, as Windows' taskbar does.
-        AnchoredPlacement.CrossAlign cross = side.isVertical() && edgeOf == null
+        // A bar's button names itself centred over the button, as Windows' taskbar does. So does one with an arrow,
+        // which then sits in the middle of it.
+        AnchoredPlacement.CrossAlign cross = side.isVertical() && edgeOf == null && arrow == null
                 ? AnchoredPlacement.CrossAlign.START
                 : AnchoredPlacement.CrossAlign.CENTER;
         // AND THE SHEET IS TOLD WHICH IT IS. `tooltip` carries a `margin-top` that IS the gap under an
@@ -908,8 +964,13 @@ public class Tooltip extends UIElement {
         // is neither when the tip sits BESIDE its anchor: there the top margin is not a gap at all but a
         // shove down the cross axis, which is what put the rail's labels below the icons they name.
         toggleClass(BESIDE_CLASS, !side.isVertical());
-        toggleClass(ABOVE_CLASS, side == AnchoredPlacement.Side.TOP);
         UIDocument document = document();
+        // The arrow's length in the document's pixels, which the gap is in
+        float clear = gap;
+        if (arrow != null && box() != null && document != null && document.box() != null) {
+            clear += arrow.protrusion() * box().zoom() / document.box().zoom();
+        }
+        AnchoredPlacement.Placed placed = null;
         if (edgeOf != null && against != null && document != null) {
             AnchoredPlacement.Rect own = AnchoredPlacement.anchorRectInRoot(against, document);
             AnchoredPlacement.Rect edge = AnchoredPlacement.anchorRectInRoot(edgeOf, document);
@@ -918,11 +979,13 @@ public class Tooltip extends UIElement {
                 AnchoredPlacement.Rect rect = side.isVertical()
                         ? new AnchoredPlacement.Rect(own.x(), edge.y(), own.width(), edge.height())
                         : new AnchoredPlacement.Rect(edge.x(), own.y(), edge.width(), own.height());
-                AnchoredPlacement.placeInRect(this, rect, side, gap, cross);
-                return;
+                placed = AnchoredPlacement.placeInRect(this, rect, side, clear, cross);
             }
         }
-        AnchoredPlacement.place(this, against, side, gap, cross);
+        if (placed == null) placed = AnchoredPlacement.place(this, against, side, clear, cross);
+        if (placed == null) return;
+        toggleClass(ABOVE_CLASS, placed.side() == AnchoredPlacement.Side.TOP);
+        if (arrow != null) arrow.point(this, placed);
     }
 
     /**
@@ -970,7 +1033,7 @@ public class Tooltip extends UIElement {
             // onMouseLeave, and a node that leaves the tree emits nothing — so a tooltip whose anchor
             // was rebuilt stayed on screen for ever, and every rebuild stranded another. Three of them
             // were visible over one panel at once.
-            if (anchor == null || !anchor.isConnected()) {
+            if (anchor == null || !anchor.isConnected() || anchor.box() == null) {
                 hide();
                 placementTickerRunning = false;
                 return false;
