@@ -1,11 +1,16 @@
 package com.crystalgui.harness.scene;
 
 import com.crystalgraphics.api.canvas.CgCanvas;
+import com.crystalgraphics.api.canvas.CgPicture;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgraphics.api.canvas.CgPictureFields;
 import com.crystalgraphics.render.draw.CgInstanceKind;
 import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.gpu.resource.CgTexture2D;
+import com.crystalgraphics.gpu.resource.CgTextureDesc;
+import com.crystalgraphics.api.texture.CgTextures;
+import com.crystalgraphics.platform.rhi.format.CgFormat;
+import com.crystalgraphics.util.io.CgTextureIO;
 import com.crystalgraphics.gpu.resource.CgTextureManager;
 import com.crystalgraphics.gpu.resource.CgTextureSettings;
 import com.crystalgraphics.harness.FrameInfo;
@@ -17,11 +22,17 @@ import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.text.style.CgTextStyle;
 import com.crystalgraphics.api.paint.effect.CgEffect;
+import com.crystalgraphics.render.ui.effect.CgPictureFieldKernels;
 import com.crystalgui.render.image.CgUiPainter;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.text.UIText;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.logging.Logger;
 
 /**
  * A picture's outline, glows and shadows from its silhouette (CrystalGraphics' {@code CgCanvas.pictureEffects}): an
@@ -29,11 +40,16 @@ import com.crystalgui.widget.text.UIText;
  * shadow, and all of those at once. Under them, effect materials that draw their own edge from the shape's distance
  * (a stencil step, {@code demo/shape_fire.shader}): flames off a glow, a fill burning in, a stroke flickering, each on a
  * word and on the star. And under those, the same from CSS on an element's {@code overlay}: {@code stroke-*} and
- * {@code picture-shadow}, a stroke inherited from a parent.
+ * {@code picture-shadow}, a stroke inherited from a parent. Last, the other pictures that take them: an icon, and a
+ * runtime picture ({@code PictureView}, as an item's icon draws), the same star beside the file's for comparison; and
+ * {@code CgPictureFieldKernels.check}, a GPU field against the CPU's exact one, logged as
+ * {@code [picture-effects] GPU field}.
  *
  * <p>Captures {@code pictures} once the star's field is built.</p>
  */
 public class CgUiPictureEffectsScene extends UiDocumentScene {
+
+    private static final Logger LOGGER = Logger.getLogger(CgUiPictureEffectsScene.class.getName());
 
     private static final String STAR = "cgui_harness:textures/star.png";
 
@@ -96,6 +112,10 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             .cell { gap: 8px; }
             .cell text { color: #E0E0E0; }
             .star { width: 128px; height: 128px; }
+            .gpu-icon { width: 96px; height: 96px; overlay: icon("crystalgui:general/warningDialog");
+                stroke-color: #101828; stroke-width: 3px; picture-shadow: 0 0 6px 2px #FFB020 plus-lighter; }
+            pictureview.gpu-star { width: 128px; height: 128px; stroke-color: #2A1060; stroke-width: 4px;
+                picture-shadow: 0 0 5px 2px #30C0FF plus-lighter; }
             """;
 
     @Override
@@ -179,12 +199,68 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             css.append(cell);
         }
         page.append(css);
+        UIElement gpu = new UIElement().addClass("row");
+        UIElement iconCell = new UIElement().addClass("cell");
+        iconCell.append(new UIText("An icon's"));
+        iconCell.append(new UIElement().addClass("gpu-icon"));
+        gpu.append(iconCell);
+        UIElement pictureCell = new UIElement().addClass("cell");
+        pictureCell.append(new UIText("A runtime picture's"));
+        pictureCell.append(new PictureView(STAR_PICTURE).addClass("gpu-star"));
+        gpu.append(pictureCell);
+        UIElement fileCell = new UIElement().addClass("cell");
+        fileCell.append(new UIText("A file's, to compare"));
+        fileCell.append(new UIElement().addClass("css").addClass("css-stroke"));
+        gpu.append(fileCell);
+        page.append(gpu);
         return page;
     }
+
+    /**
+     * The star as a picture another producer keeps: premultiplied, as every picture is, top row first as the file is.
+     */
+    private static final CgPicture STAR_PICTURE = new CgPicture() {
+        private CgPicture.Image image;
+
+        @Override
+        public CgPicture.Image image(int deviceWidth, int deviceHeight, float scale) {
+            if (image == null) {
+                CgTextureIO.CgImageData file = CgTextureIO.load(STAR);
+                if (file == null || file.channels() != 4) return CgPicture.Image.MISSING;
+                int w = file.width(), h = file.height();
+                ByteBuffer px = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.nativeOrder());
+                for (int i = 0; i < w * h; i++) {
+                    int a = file.pixels().get(i * 4 + 3) & 0xFF;
+                    for (int c = 0; c < 3; c++) px.put((byte) ((file.pixels().get(i * 4 + c) & 0xFF) * a / 255));
+                    px.put((byte) a);
+                }
+                px.flip();
+                CgTexture2D t = CgTextures.of("cgui_harness.starPicture", CgTextureDesc.of(w, h, CgFormat.RGBA8_UNORM));
+                t.uploadRegion(0, 0, 0, w, h, px);
+                image = CgPicture.Image.of(t, 0f, 0f, 1f, 1f);
+            }
+            return image;
+        }
+
+        @Override
+        public long version() {
+            return 1L;
+        }
+    };
+
+    private boolean checked;
 
     @Override
     protected void tick(HarnessContext ctx, FrameInfo frame) {
         long n = frame.getFrameNumber();
+        if (!checked) {
+            if (!CgPictureFieldKernels.ready()) CgPictureFieldKernels.precache();
+            else {
+                checked = true;
+                CgPictureFieldKernels.check(worst -> LOGGER.info("[picture-effects] GPU field "
+                        + (worst <= 1f ? "PASS" : "FAIL") + ": within " + worst + " texels of the CPU's"));
+            }
+        }
         if (n == 90) ctx.getArtifactService().requestCapture("pictures");
         if (n == 100 && Boolean.getBoolean("crystalgui.harness.pictureEffects.exit")) finish();
     }

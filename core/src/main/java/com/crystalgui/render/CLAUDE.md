@@ -124,6 +124,10 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 - **`InkOverflow`**: ink bounds past a box, for layers and surfaces sized to what they hold.
 - **`UiPaintWarmup`** — the default font, the stylesheets' glyphs and the shipped icons, loaded off the render
   thread for the loading screen (`UiPaintWarmup.preload`).
+- **`effect/CssEffects`** — the paint properties as one CrystalGraphics `CgEffect`: fills, strokes, `paint-order`,
+  shadows and glows. Text's through `text/CssTextStyle`, which wraps it in a `CgTextStyle` with the size and raster; a
+  picture's (`overlay`, `pictureview`) directly, one per element, its first fill the picture. Also the stroke's and
+  shadows' reach (`outwardPx`, `inkOverflow`) for a widget's `inkOverflow`.
 - **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. Reference
   equality on the result is therefore meaningful and is relied on by `UIText`. **A family a sheet declares with
   `@font-face` comes first**, then installed ones, each a set of faces (`resolveGroup`). An entry is a resource
@@ -165,7 +169,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
-| `Material` | `material(<id>)` in any image property but `mask` | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text (`CssTextStyle`). A failed one is logged once and draws nothing |
+| `Material` | `material(<id>)` in any image property but `mask` | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
 
 - **Everything resolved is cached by value, shared by every painter**: a picture's texture and brush, a sheet's
   brush, an icon's document. A frame allocates nothing.

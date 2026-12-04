@@ -6,7 +6,10 @@ import com.crystalgui.core.trace.UiTrace;
 import com.crystalgraphics.trace.CgTrace;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPicture;
+import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgui.render.CgUiPaintContext;
+import com.crystalgui.render.InkOverflow;
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.box.Measurable;
 import com.crystalgui.ui.dom.Name;
@@ -38,6 +41,11 @@ import com.crystalgui.ui.dom.UIElement;
  *       {@code auto}, as an image does: {@code pictureview.tip { width: auto; height: auto }}.</li>
  *   <li>{@link #zoom} draws the picture's units larger in the same box, as crisp: a renderer drawing at fixed units
  *       fills a bigger view, and a tooltip sized by its picture grows with it.</li>
+ *   <li>{@code stroke-*} and {@code picture-shadow} draw around the picture's own shape, as around an {@code overlay}
+ *       picture: {@code pictureview { stroke-color: black; stroke-width: 1px; picture-shadow: 0 0 6px gold }}. Its
+ *       silhouette is built on the GPU after the first frame that shows it, and again when the picture changes. In an
+ *       {@code itemview} the picture is the {@code icon} part: strokes inherit into it, a shadow is set on it,
+ *       {@code itemview::part(icon) { picture-shadow: 0 0 6px gold }}.</li>
  * </ul>
  */
 public class PictureView extends UIElement implements Measurable {
@@ -55,6 +63,9 @@ public class PictureView extends UIElement implements Measurable {
     /** The natural size the last measure answered: when the picture's moves, the view is measured again. */
     private float measuredWidth, measuredHeight;
     private float zoom = 1f;
+    /** Its picture's strokes and shadows from CSS, made at its first paint. */
+    @Nullable
+    private CssEffects effects;
 
     public PictureView() {
         this(NAME);
@@ -137,8 +148,30 @@ public class PictureView extends UIElement implements Measurable {
         paintedWidth = Math.max(1, Math.round(box.width() * paintedScale));
         paintedHeight = Math.max(1, Math.round(box.height() * paintedScale));
         int pending = canvas.picturesPending();
-        canvas.picture(p, 0f, 0f, box.width(), box.height(), zoom);
+        long loading = canvas.incompleteDraws();
+        CgEffect effect = effect();
+        float w = box.width(), h = box.height();
+        if (effect != null) canvas.pictureEffects(p, 0f, 0f, w, h, zoom, effect, WHITE, false);
+        canvas.picture(p, 0f, 0f, w, h, zoom);
+        if (effect != null) canvas.pictureEffects(p, 0f, 0f, w, h, zoom, effect, WHITE, true);
         paintedEmpty = canvas.picturesPending() > pending;
+        if (canvas.incompleteDraws() != loading) repaint();   // its silhouette lands after this frame
+    }
+
+    private static final int WHITE = 0xFFFFFFFF;
+
+    /** The picture's strokes and {@code picture-shadow}, or null for none (nearly every view). */
+    @Nullable
+    private CgEffect effect() {
+        if (effects == null) effects = new CssEffects();
+        return effects.pictureEffectOrNull(getStyle().getGeneralGroup(), computedStyle(), WHITE);
+    }
+
+    /** Its picture's strokes and shadows reach past the box by their reach. */
+    @Override
+    public InkOverflow inkOverflow() {
+        CgEffect effect = effect();
+        return effect == null ? InkOverflow.NONE : InkOverflow.uniform(effect.reach());
     }
 
     /**

@@ -593,9 +593,10 @@ public final class CgUiImagePainter {
 
     /**
      * The field of the picture {@code image} draws, its silhouette for {@code CgCanvas.pictureEffects} (strokes,
-     * {@code picture-shadow}): a file picture's region, a sheet entry. Null while it builds, and for a picture with no
-     * single silhouette, logged once: a nine-slice or a tiled one, which stretch or repeat their alpha, a missing file,
-     * or a kind whose field is not built here (an icon, a stack).
+     * {@code picture-shadow}): a file picture's region and a sheet entry, from the texture it is drawn from; an
+     * icon's document, drawn first. Every field is built on the GPU. Null while it builds, and for a picture with no single silhouette, logged
+     * once: a nine-slice or a tiled one, which stretch or repeat their alpha, a missing file. A mark and a stack have
+     * none.
      *
      * <pre>{@code
      * CgPictureField field = images.pictureField(overlay);
@@ -604,18 +605,26 @@ public final class CgUiImagePainter {
      */
     @Nullable
     public CgPictureField pictureField(CgUiImage image) {
+        if (image instanceof CgUiImage.Icon i) {
+            CgSvg svg = iconDocument(i);
+            return svg == null ? null : CgPictureFields.of(svg);
+        }
         FieldSource src = fieldSource(image);
-        return src == null ? null : CgPictureFields.of(src.path, src.x, src.y, src.w, src.h);
+        return src == null ? null : CgPictureFields.of(src.texture, src.x, src.y, src.w, src.h);
     }
 
     /** Whether {@link #pictureField}'s null for {@code image} means "still building": its element paints again. */
     public boolean pictureFieldBuilding(CgUiImage image) {
+        if (image instanceof CgUiImage.Icon i) {
+            CgSvg svg = iconDocument(i);
+            return svg != null && CgPictureFields.building(svg);
+        }
         FieldSource src = fieldSource(image);
-        return src != null && CgPictureFields.building(CgPictureFields.key(src.path, src.x, src.y, src.w, src.h));
+        return src != null && CgPictureFields.building(src.texture, src.x, src.y, src.w, src.h);
     }
 
-    /** A picture's silhouette's file and region, in its own pixels. */
-    private record FieldSource(String path, int x, int y, int w, int h) {
+    /** A picture's silhouette's texture, the one it is drawn from, and its region in the texture's pixels. */
+    private record FieldSource(CgTexture texture, int x, int y, int w, int h) {
     }
 
     @Nullable
@@ -628,20 +637,20 @@ public final class CgUiImagePainter {
                     noSilhouette(image, "a sliced or tiled picture stretches or repeats its alpha");
                     return null;
                 }
-                return new FieldSource(p.path(), r.fileX, r.fileY, r.fileW, r.fileH);
+                return new FieldSource(r.texture, r.fileX, r.fileY, r.fileW, r.fileH);
             }
             case CgUiImage.Sheet s -> {
                 CgBrush b = sheet(s);
-                if (b == null || b.texturePath() == null) return null;
+                if (b == null || b.texture() == null) return null;
                 CgNineSlice n = b.nineSlice();
                 if (n.left() > 0 || n.top() > 0 || n.right() > 0 || n.bottom() > 0 || b.tiling() != CgTiling.STRETCH) {
                     noSilhouette(image, "a sliced or tiled sheet entry stretches or repeats its alpha");
                     return null;
                 }
-                return new FieldSource(b.texturePath(), b.regionX(), b.regionY(), b.regionWidth(), b.regionHeight());
+                return new FieldSource(b.texture(), b.regionX(), b.regionY(), b.regionWidth(), b.regionHeight());
             }
             default -> {
-                return null;   // an icon, a mark, a stack: no field of its own here
+                return null;   // a mark, a stack: no silhouette; an icon's is its document's (pictureField)
             }
         }
     }

@@ -9223,6 +9223,57 @@ com/crystalgui/render/UiPaintWarmup
   implements com/crystalgraphics/loading/task/CgLoadStep
   method public step (Lcom/crystalgraphics/loading/task/CgLoadTask;)Z
   method public,static preload (F)Lcom/crystalgui/render/UiPaintWarmup;
+com/crystalgui/render/effect/CssEffects
+  access public,final
+  extends java/lang/Object
+  method public <init> ()V
+  method public pictureEffect (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgraphics/api/paint/effect/CgEffect;
+  method public pictureEffectOrNull (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgraphics/api/paint/effect/CgEffect;
+  method public,static inkOverflow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;F)Lcom/crystalgui/render/InkOverflow;
+  method public,static isPlain (Lcom/crystalgraphics/api/paint/effect/CgEffect;)Z
+  method public,static layers (Lcom/crystalgui/render/effect/CssEffects$Inputs;)Lcom/crystalgui/render/effect/CssEffects$Layers;
+  method public,static outwardPx (Lcom/crystalgui/style/GeneralGroup;)F
+  method public,static strokes (Lcom/crystalgui/style/ComputedStyle;)Z
+com/crystalgui/render/effect/CssEffects$Inputs
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Z)V
+  method public align ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
+  method public currentColor ()I
+  method public fill ()I
+  method public fillBlend ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
+  method public fillBreak ()Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  method public fillImage ()Lcom/crystalgui/render/image/CgUiImage;
+  method public fillOpacity ()F
+  method public fontSize ()F
+  method public highlightColors ()Ljava/util/List;
+  method public highlightShadows ()Ljava/util/List;
+  method public join ()Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  method public order ()Lcom/crystalgui/style/property/visual/text/PaintOrder;
+  method public picture ()Z
+  method public shadows ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
+  method public strokeBlend ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
+  method public strokeBreak ()Lcom/crystalgui/style/property/visual/paint/PaintBreak;
+  method public strokeColors ()Lcom/crystalgui/style/property/visual/paint/StrokeColorList;
+  method public strokeImage ()Lcom/crystalgui/render/image/CgUiImage;
+  method public strokeOpacity ()F
+  method public strokeWidths ()Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;
+  method public webkitColor ()I
+  method public webkitPx ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static picture (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgui/render/effect/CssEffects$Inputs;
+  method public,static text (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgui/render/effect/CssEffects$Inputs;
+com/crystalgui/render/effect/CssEffects$Layers
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Ljava/util/List;[I)V
+  method public scopes ()[I
+  method public steps ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/render/image/CgUiImage
   access public,abstract,interface
   extends java/lang/Object
@@ -9580,13 +9631,7 @@ com/crystalgui/render/text/CssTextStyle
   method public <init> ()V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)V
   method public applyTo (Lcom/crystalgraphics/text/render/CgTextDraw;Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;[I)V
-  method public pictureEffectFor (Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;I)Lcom/crystalgraphics/api/paint/effect/CgEffect;
   method public styleFor (Lcom/crystalgraphics/api/font/CgFontFamily;Lcom/crystalgui/style/GeneralGroup;Lcom/crystalgui/style/ComputedStyle;ILjava/util/List;)Lcom/crystalgraphics/text/style/CgTextStyle;
-  method public,static forPictures ()Lcom/crystalgui/render/text/CssTextStyle;
-  method public,static inkOverflow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;F)Lcom/crystalgui/render/InkOverflow;
-  method public,static isPlain (Lcom/crystalgraphics/api/paint/effect/CgEffect;)Z
-  method public,static outwardPx (Lcom/crystalgui/style/GeneralGroup;)F
-  method public,static strokes (Lcom/crystalgui/style/ComputedStyle;)Z
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
@@ -18428,6 +18473,7 @@ com/crystalgui/widget/game/PictureView
   method protected <init> (Lcom/crystalgui/ui/dom/Name;)V
   method public <init> ()V
   method public <init> (Lcom/crystalgraphics/api/canvas/CgPicture;)V
+  method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
   method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintedVersion ()J
