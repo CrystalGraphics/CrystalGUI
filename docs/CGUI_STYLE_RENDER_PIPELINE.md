@@ -584,7 +584,7 @@ draws; the rest supply what it lacks.
 
 ## 8d. Text outlines — `stroke-*` and `text-stroke`
 
-**Text has two sources of strokes, both drawn by `CssTextStyle`.** CSS Fill and Stroke 3's list, the first on top:
+**Text has two sources of strokes, both drawn by `CssEffects`.** CSS Fill and Stroke 3's list, the first on top:
 
 ```css
 stroke-width: 4px, 8px, 12px, 16px;              /* a width per layer, repeated; % and em of the font size */
@@ -621,9 +621,10 @@ paint-order: normal | stroke;  /* initial: normal -- the fill paints over the st
 - `text-stroke-width` and `text-stroke-color` cascade under those names but only the shorthand writes them
   (`getAuthoredThrough()`), so a colour-only declaration leaves the width alone. `transition: text-stroke` reaches
   both (`TextStrokeShorthand.transitionNameMatches`).
-- **One class builds the backend style**: `CssTextStyle`, one per widget, turns the `ComputedStyle` into
-  CrystalGraphics' `CgTextStyle` and its `CgEffect` (the fill, the stroke as a stroke step, each `text-shadow` as a
-  shadow or glow step), rebuilding only when an input changes. A shadow with no offset is an outer glow, and `inset`
+- **One class builds every effect, one the text style**: `CssEffects` (`render/effect`) turns the paint properties into
+  CrystalGraphics' `CgEffect` (the fills, the strokes as stroke steps, each shadow as a shadow or glow step, in
+  `paint-order`), for text and for pictures alike; `CssTextStyle`, one per text widget, puts it in a `CgTextStyle` with
+  the size and `text-raster`, rebuilding only when an input changes. A shadow with no offset is an outer glow, and `inset`
   makes either inner: `0 0 8px` is an outer glow, `inset 0 0 4px` an inner glow, `2px 2px` a drop shadow.
 
 ### Four things that are easy to get wrong
@@ -652,7 +653,7 @@ narrow band. The shader keeps a texel of headroom and is told the field's real r
 
 ### An outset stroke is under an opaque fill
 
-**An `outset` stroke is drawn under an opaque fill, whatever a one-word `paint-order` says** (`CssTextStyle`): CrystalGraphics
+**An `outset` stroke is drawn under an opaque fill, whatever a one-word `paint-order` says** (`CssEffects`): CrystalGraphics
 draws it as the grown glyph and the fill covers its inside, so there is no seam at the letter's edge. Over the fill it
 would be a ring, and a wide one would cover the next letter's fill wherever two letters come close (`v` into `l`).
 **A fill that can be seen through keeps the ring over it**: under, the grown glyph would show through, and hollow text
@@ -680,7 +681,7 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
 
 ### Fills: a colour, then images and materials
 
-**Text's fill is CSS Fill and Stroke 3's**, built by `CssTextStyle` into `FILL` layers, bottom to top: `fill-color`
+**Text's fill is CSS Fill and Stroke 3's**, built by `CssEffects` into `FILL` steps, bottom to top: `fill-color`
 unless it is transparent, then each `fill-image` layer with the first on top, as `background-color` and
 `background-image` stack on a box. `text-fill-color` is a shorthand of `fill-color` alone; `fill` sets both.
 
@@ -701,8 +702,9 @@ unless it is transparent, then each `fill-image` layer with the first on top, as
 
 ### A picture's strokes and shadows
 
-The picture an element shows (its `overlay`: an `image()`, an `asset()` sheet entry) takes the same strokes as text,
-along its own silhouette, and shadows of its own:
+The picture an element shows (its `overlay`: an `image()`, an `asset()` sheet entry, an `icon()`) and the picture a
+`pictureview` shows (an `itemview`'s icon, anything Minecraft draws) take the same strokes as text, along their own
+silhouette, and shadows of their own:
 
 ```css
 .icon { overlay: image("mymod:textures/gui/star.png");
@@ -710,18 +712,22 @@ along its own silhouette, and shadows of its own:
         picture-shadow: 0 0 6px 2px #30C0FF plus-lighter,                /* a glow: no offset */
                         inset 2px 2px 2px #00000080; }                   /* inside it, over the picture */
 .toolbar { stroke-color: gold; stroke-width: 2px; }                     /* strokes inherit: icons and text inside */
+itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an item's glow: set on its picture */
 ```
 
 - **`stroke-*` apply to pictures and inherit, as SVG's do**; `paint-order` places them, `fill` meaning the picture.
   `fill-*` don't apply: a picture's fill is the picture.
 - **`picture-shadow` is ours, in `text-shadow`'s grammar** (spread, `inset`, `plus-lighter`, `fill`, `material()`),
   and not inherited, as `box-shadow` isn't. `filter: drop-shadow()` is the web's, over everything the element draws.
-- **The silhouette is a distance field** built once from the picture's alpha on a worker
-  (`CgUiImagePainter.pictureField`, CrystalGraphics' `CgPictureFields.of(path, x, y, w, h)`); until it lands the
-  picture draws plain and the element paints again (`CgPictureFields.building`).
+- **The silhouette is a distance field**, built on the GPU at the frame's end from the texture the picture is drawn
+  from (`CgUiImagePainter.pictureField`, CrystalGraphics' `CgPictureFields.of(texture, x, y, w, h)`); an icon's from its
+  document drawn first (`CgPictureFields.of(svg)`), a runtime picture's again whenever its version moves
+  (`CgCanvas.pictureEffects(CgPicture, ...)`). Until the first lands the picture draws plain and the element paints
+  again.
 - **Only a picture drawn as one stretched quad has a silhouette**: a nine-slice or tiled one stretches or repeats its
-  alpha, and takes no effects (logged once). Icons and runtime pictures (`ItemView`) are drawn on the GPU and take
-  none yet.
+  alpha, and takes no effects (logged once). A monochrome icon's widened stroke is not in its silhouette.
+- **`CssEffects` builds the effect** (`new CssEffects()`, one per element, kept on the `Box` and in `PictureView`):
+  `pictureEffectOrNull` answers null for the picture alone, which is nearly every element, before building anything.
 - **Colours and materials paint them**, a stencil material its own edge; a gradient `stroke-image` is left out.
 - **They reach past the box**: the box's ink grows by the effect's reach (`CgEffect.reach()`), so an `opacity` or
   mask layer holds the glow whole.

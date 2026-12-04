@@ -1,5 +1,6 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.widget.composite.emoji.EmojiShortcodeTyping;
 import com.crystalgui.widget.composite.emoji.EmojiPicker;
@@ -1519,11 +1520,11 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     // ── Painting ────────────────────────────────────────────────────────────
 
-    /** The stroke's reach and every outer {@code text-shadow}. @see CssTextStyle#inkOverflow */
+    /** The stroke's reach and every outer {@code text-shadow}. @see CssEffects#inkOverflow */
     @Override
     public InkOverflow inkOverflow() {
         var styleGen = getStyle().getGeneralGroup();
-        return CssTextStyle.inkOverflow(styleGen.textShadow(), CssTextStyle.outwardPx(styleGen));
+        return CssEffects.inkOverflow(styleGen.textShadow(), CssEffects.outwardPx(styleGen));
     }
 
     @Override

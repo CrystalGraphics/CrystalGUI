@@ -1,5 +1,6 @@
 package com.crystalgui.widget.text;
 
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UINode;
 import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
@@ -771,15 +772,15 @@ public final class UIText extends UIElement implements Measurable {
 
     /**
      * The stroke's reach and every outer {@code text-shadow}, the element's and its highlights', so a layer
-     * holding this label is not cut off at its box. @see CssTextStyle#inkOverflow
+     * holding this label is not cut off at its box. @see CssEffects#inkOverflow
      */
     @Override
     public InkOverflow inkOverflow() {
         var general = getStyle().getGeneralGroup();
-        float stroke = CssTextStyle.outwardPx(general);
-        InkOverflow ink = CssTextStyle.inkOverflow(general.textShadow(), stroke);
+        float stroke = CssEffects.outwardPx(general);
+        InkOverflow ink = CssEffects.inkOverflow(general.textShadow(), stroke);
         for (HighlightStyle style : shapedHighlights.values()) {
-            InkOverflow highlight = CssTextStyle.inkOverflow(style.textShadow(), stroke);
+            InkOverflow highlight = CssEffects.inkOverflow(style.textShadow(), stroke);
             ink = new InkOverflow(Math.max(ink.left(), highlight.left()), Math.max(ink.top(), highlight.top()),
                     Math.max(ink.right(), highlight.right()), Math.max(ink.bottom(), highlight.bottom()));
         }

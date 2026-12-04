@@ -2,7 +2,7 @@ package com.crystalgui.style.property.visual.paint;
 
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
-import com.crystalgui.render.text.CssTextStyle;
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -29,7 +29,7 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
                 + declarations + " }"));
         frame();
         GeneralGroup general = icon.getStyle().getGeneralGroup();
-        return CssTextStyle.forPictures().pictureEffectFor(general, icon.computedStyle(), 0xFFFFFFFF);
+        return new CssEffects().pictureEffect(general, icon.computedStyle(), 0xFFFFFFFF);
     }
 
     private static List<CgEffect.Kind> kinds(CgEffect effect) {
@@ -67,7 +67,7 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
     @Test
     public void aGradientStrokeImageIsLeftOutAndAMaterialKept() {
         CgEffect gradient = effect("", "stroke-image: linear-gradient(red, blue); stroke-width: 2px;");
-        assertTrue("only the picture: a gradient can't paint a picture's stroke", CssTextStyle.isPlain(gradient));
+        assertTrue("only the picture: a gradient can't paint a picture's stroke", CssEffects.isPlain(gradient));
         CgEffect material = effect("", "stroke-image: material(mymod:flames); stroke-width: 2px;");
         assertEquals(CgEffectPaint.Kind.MATERIAL, material.steps().get(0).paint().kind());
     }
@@ -75,8 +75,8 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
     @Test
     public void aStrokeWidthAloneStrokesNothing() {
         effect("", "stroke-width: 4px;");
-        assertFalse(CssTextStyle.strokes(icon.computedStyle()));
+        assertFalse(CssEffects.strokes(icon.computedStyle()));
         effect("", "stroke-color: currentcolor;");
-        assertTrue(CssTextStyle.strokes(icon.computedStyle()));
+        assertTrue(CssEffects.strokes(icon.computedStyle()));
     }
 }

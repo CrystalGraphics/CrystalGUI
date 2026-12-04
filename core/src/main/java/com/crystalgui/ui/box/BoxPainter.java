@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
@@ -13,7 +14,6 @@ import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
-import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.core.async.UiSequence;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.render.InkOverflow;
@@ -1021,16 +1021,10 @@ public final class BoxPainter {
     /** {@code box}'s overlay picture's effect, or null when it draws the picture alone. */
     @Nullable
     private static CgEffect pictureEffect(Box box, ComputedStyle style, int color) {
-        if (!hasPictureEffects(style)) return null;
-        if (box.pictureStyle == null) box.pictureStyle = CssTextStyle.forPictures();
-        CgEffect effect = box.pictureStyle.pictureEffectFor(box.node().getStyle().getGeneralGroup(), style, color);
-        return CssTextStyle.isPlain(effect) ? null : effect;
-    }
-
-    /** Whether any stroke or picture shadow is set: most boxes have neither, and skip building an effect. */
-    private static boolean hasPictureEffects(ComputedStyle style) {
         ShadowList shadows = style.get(StylePropertyRegistry.PICTURE_SHADOW);
-        return shadows != null && shadows.size() > 0 || CssTextStyle.strokes(style);
+        if ((shadows == null || shadows.size() == 0) && !CssEffects.strokes(style)) return null;   // most boxes
+        if (box.pictureEffects == null) box.pictureEffects = new CssEffects();
+        return box.pictureEffects.pictureEffectOrNull(box.node().getStyle().getGeneralGroup(), style, color);
     }
 
     private static float resolve(@Nullable LengthPercent lp, float against) {

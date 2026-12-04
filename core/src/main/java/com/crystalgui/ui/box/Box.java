@@ -1,8 +1,8 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
-import com.crystalgui.render.text.CssTextStyle;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.style.ComputedStyle;
@@ -131,7 +131,7 @@ public final class Box {
     /** What its own-paint segments were last recorded under; null until it first paints. */
     BoxReplay replay;
     /** Its overlay picture's effects ({@code stroke-*}, {@code picture-shadow}), made at the first that has any. */
-    CssTextStyle pictureStyle;
+    CssEffects pictureEffects;
 
     /** When this box last moved within its host -- its offset, the host's scroll, its transform. @see #innerRevision */
     long placeRevision;

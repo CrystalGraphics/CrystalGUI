@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
@@ -113,6 +114,6 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         GeneralGroup general = text.getStyle().getGeneralGroup();
         assertEquals(0xFFFF0000, general.stroke());
         assertEquals(LengthPercent.px(3f), general.strokeWidth());
-        assertEquals("the widest drawn layer reaches out", 9f, CssTextStyle.outwardPx(general), 0f);
+        assertEquals("the widest drawn layer reaches out", 9f, CssEffects.outwardPx(general), 0f);
     }
 }
