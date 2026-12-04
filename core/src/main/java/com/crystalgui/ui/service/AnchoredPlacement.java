@@ -189,8 +189,11 @@ public final class AnchoredPlacement {
             final float give = -availableW / scale;
             StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.marginRight(give));
         }
-        final float left = (resolved.x() + x0) / scale;
-        final float top = (resolved.y() + y0) / scale;
+        // On whole screen pixels, as Floating UI's roundByDPR: layout is unrounded, and a clip edge between pixels
+        // lets what it clips show through whatever is painted over that edge
+        float zoom = root.zoom();
+        final float left = Math.round((resolved.x() + x0) * zoom) / zoom / scale;
+        final float top = Math.round((resolved.y() + y0) * zoom) / zoom / scale;
         if (room >= 0f) {
             final float max = room / scale;
             if (preferred.isVertical()) StyleGroup.inlinePipeline(popup.getStyle().getLayoutGroup(), l -> l.maxHeight(max));
