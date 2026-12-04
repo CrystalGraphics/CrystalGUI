@@ -1,0 +1,4 @@
+/* Read by the Effect Gallery's `@import` sample; its url() is relative to this folder. */
+.eg-imported {
+    background-image: url(../../textures/gallery/flame.png);
+}

@@ -105,6 +105,7 @@
         "id": "composite-materials",
         "style": {
           "background-image": "cross-fade(#3574F0FF 40%, #2E436EFF)",
+          "border-image-source": "image-set(linear-gradient(90deg, #3574F0FF, #2E436EFF) 1x)",
           "position": "ABSOLUTE",
           "left": "174px",
           "top": "330px",
@@ -126,6 +127,7 @@
           "top": "330px",
           "width": "150px",
           "height": "90px",
+          "background-image": "material(test:aurora)",
           "background-color": "#2B2B2B66",
           "overlay": "icon(\"crystalgui:x\", #FF8C00FF, monochrome)",
           "mask": "shape(\"chevron-down\")",

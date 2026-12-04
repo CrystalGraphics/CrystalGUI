@@ -3,6 +3,7 @@ package com.crystalgui.style.sheet;
 import com.crystalgraphics.job.CgJob;
 import com.crystalgraphics.job.CgJobLane;
 import com.crystalgraphics.trace.CgTrace;
+import com.crystalgraphics.util.io.CgIO;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.core.trace.UiTrace;
 import com.crystalgui.style.StyleEngine;
@@ -18,6 +19,8 @@ import com.crystalgui.style.selector.SimpleSelector;
 import com.crystalgui.style.Styleable;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.sheet.syntax.CssSyntax;
+import com.crystalgui.style.sheet.syntax.CssTokenizer;
+import com.crystalgui.style.sheet.syntax.CssToken;
 import com.crystalgui.style.variable.DeferredValue;
 import com.crystalgui.style.variable.StyleEnvironment;
 import javax.annotation.Nullable;
@@ -25,6 +28,10 @@ import javax.annotation.Nullable;
 import lombok.Getter;
 
 import java.util.ArrayList;
+import java.util.Set;
+import java.util.LinkedHashSet;
+import java.util.Deque;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -165,8 +172,12 @@ public final class StyleSheet {
     /** Moves each time the rules change where the sheet stands. @see #revision */
     private volatile int revision;
 
-    private StyleSheet(Source source, List<StyleRule> rules, StyleOrigin origin) {
+    /** The files {@code @import} read the rules from, for a reload of one of them. */
+    private Set<String> imported;
+
+    private StyleSheet(Source source, List<StyleRule> rules, Set<String> imported, StyleOrigin origin) {
         this.source = source;
+        this.imported = imported;
         // A COPY the sheet owns: replaceRules has to be able to empty it.
         this.rules = new ArrayList<>(rules);
         this.origin = origin;
@@ -230,7 +241,8 @@ public final class StyleSheet {
     }
 
     static StyleSheet parse(Source source, StyleOrigin origin) {
-        return new StyleSheet(source, rulesOf(source, false), origin);
+        Set<String> imported = new LinkedHashSet<>();
+        return new StyleSheet(source, rulesOf(source, false, imported), imported, origin);
     }
 
     /**
@@ -239,7 +251,8 @@ public final class StyleSheet {
      */
     public static StyleSheet parseTheme(String source, String name) {
         Source named = Source.of(source, name);
-        return new StyleSheet(named, rulesOf(named, true), StyleOrigin.STYLESHEET);
+        Set<String> imported = new LinkedHashSet<>();
+        return new StyleSheet(named, rulesOf(named, true, imported), imported, StyleOrigin.STYLESHEET);
     }
 
     /** The variables a theme or a scheme defines, as written: those of its {@code theme}, {@code scheme} and {@code :root} rules. */
@@ -264,8 +277,20 @@ public final class StyleSheet {
         return true;
     }
 
-    private static List<StyleRule> rulesOf(Source source, boolean theme) {
+    /** The rules of {@code source} after those of what it imports; {@code imported} gains every file read. */
+    private static List<StyleRule> rulesOf(Source source, boolean theme, Set<String> imported) {
+        return rulesOf(source, theme, imported, new ArrayDeque<>());
+    }
+
+    /** Past this, an {@code @import} chain is not a design. */
+    private static final int MAX_IMPORT_DEPTH = 16;
+
+    private static List<StyleRule> rulesOf(Source source, boolean theme, Set<String> imported, Deque<String> importing) {
         List<StyleRule> out = new ArrayList<>();
+        // @import applies only before every other rule
+        boolean leading = true;
+        // Where this sheet's own rules start in the order, after what it imports
+        int base = 0;
         List<FontFaceRule> faces = new ArrayList<>();
         List<FontPaletteRule> palettes = new ArrayList<>();
         Map<CssSyntax.Scope, Optional<ScopeRule>> scopes = new HashMap<>();
@@ -276,6 +301,26 @@ public final class StyleSheet {
             for (; counted < rule.start(); counted++) {
                 if (source.text().charAt(counted) == '\n') line++;
             }
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@charset")) continue;
+            if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@import")) {
+                if (!leading) {
+                    SourcePlace at = source.place(line, "@import");
+                    CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import': it applies only before every other rule",
+                            at.sheet(), at.line());
+                    continue;
+                }
+                String head = source.text().substring(rule.start() + rule.atRule().length(), rule.end());
+                // Each import's rules number from zero: after the ones before them
+                int offset = base;
+                for (StyleRule each : imported(head, source, line, theme, imported, importing)) {
+                    StyleRule moved = new StyleRule(each.selector(), each.declarations(), each.variables(),
+                            offset + each.sourceOrder(), each.place(), each.scope());
+                    out.add(moved);
+                    base = Math.max(base, moved.sourceOrder() + 1);
+                }
+                continue;
+            }
+            leading = false;
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-face")) {
                 FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face")).ifPresent(faces::add);
                 continue;
@@ -291,7 +336,7 @@ public final class StyleSheet {
             if (rule.atRule() != null) {
                 SourcePlace at = source.place(line, rule.atRule());
                 CrystalGuiCore.LOGGER.warn("{}:{} Skipping '{}' and everything inside it: the at-rules that are"
-                        + " supported are '@scope', '@font-face' and '@font-palette-values'", at.sheet(), at.line(),
+                        + " supported are '@import', '@scope', '@font-face' and '@font-palette-values'", at.sheet(), at.line(),
                         rule.atRule());
                 continue;
             }
@@ -331,7 +376,7 @@ public final class StyleSheet {
                 try {
                     Selector read = scope == null ? Selector.parse(selector.text())
                             : Selector.parseScoped(selector.text());
-                    out.add(new StyleRule(read, declarations, variables, rule.order(), place, scope));
+                    out.add(new StyleRule(read, declarations, variables, base + rule.order(), place, scope));
                 } catch (IllegalArgumentException unparseable) {
                     CrystalGuiCore.LOGGER.warn("{}:{} Dropping the rule for '{}': {}", place.sheet(), place.line(),
                             selector.text(), unparseable.getMessage());
@@ -343,6 +388,71 @@ public final class StyleSheet {
         FontFaces.declare(name.equals(UNNAMED) ? new Object() : name, faces);
         FontPalettes.declare(name.equals(UNNAMED) ? new Object() : name, palettes);
         return out;
+    }
+
+    /** The rules of the file an {@code @import} names, none where it cannot be read. */
+    private static List<StyleRule> imported(String head, Source source, int line, boolean theme, Set<String> imported,
+                                            Deque<String> importing) {
+        SourcePlace at = source.place(line, "@import");
+        CssTokenizer tokens = new CssTokenizer(head, false);
+        String path = null, rest = null;
+        for (CssToken type = tokens.next(); type != CssToken.EOF; type = tokens.next()) {
+            if (type == CssToken.WHITESPACE || type == CssToken.COMMENT || type == CssToken.SEMICOLON) continue;
+            if (path != null) {
+                rest = head.substring(tokens.start()).replace(";", "").trim();
+                break;
+            }
+            String text = tokens.text();
+            if (type == CssToken.URL) {
+                path = text.substring(4, text.endsWith(")") ? text.length() - 1 : text.length()).trim();
+            } else if (type == CssToken.STRING && text.length() >= 2) {
+                path = text.substring(1, text.length() - 1);
+            } else if (type == CssToken.FUNCTION && text.equalsIgnoreCase("url(")) {
+                if (tokens.next() == CssToken.WHITESPACE) tokens.next();
+                String quoted = tokens.text();
+                if (quoted.length() >= 2) path = quoted.substring(1, quoted.length() - 1);
+                // Its closing parenthesis
+                if (tokens.next() == CssToken.WHITESPACE) tokens.next();
+            } else {
+                break;
+            }
+        }
+        if (path == null || path.isEmpty() || rest != null && !rest.isEmpty()) {
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import{}': write a url() or a string and nothing after it; "
+                    + "conditions and layers are not supported", at.sheet(), at.line(), head.stripTrailing());
+            return List.of();
+        }
+        String file = source.file(line);
+        String id = file == null ? path : SheetUrls.against(path, file);
+        int colon = id.indexOf(':'), slash = id.indexOf('/');
+        if (colon <= 1 || slash >= 0 && slash < colon || id.regionMatches(true, 0, "http", 0, 4)
+                || id.regionMatches(true, 0, "data:", 0, 5)) {
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': it reads a file of a mod or a resource pack, "
+                    + "named 'namespace:path', or relative to a sheet that has a file", at.sheet(), at.line(), path);
+            return List.of();
+        }
+        if (importing.contains(id) || id.equals(file) || importing.size() >= MAX_IMPORT_DEPTH) {
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': it imports itself, or the chain is {} long",
+                    at.sheet(), at.line(), id, MAX_IMPORT_DEPTH);
+            return List.of();
+        }
+        imported.add(id);
+        String css = CgIO.loadSource(id);
+        if (css == null) {
+            CrystalGuiCore.LOGGER.warn("{}:{} Skipping '@import' of '{}': no such file", at.sheet(), at.line(), id);
+            return List.of();
+        }
+        if (file != null) importing.push(file);
+        try {
+            return rulesOf(Source.of(css, id, id), theme, imported, importing);
+        } finally {
+            if (file != null) importing.pop();
+        }
+    }
+
+    /** Whether {@code @import} read any of these rules from {@code file}. */
+    boolean imports(String file) {
+        return imported.contains(file);
     }
 
     private static CssSyntax.Declaration withUrls(CssSyntax.Declaration declared, @Nullable String file) {
@@ -532,8 +642,11 @@ public final class StyleSheet {
 
     /** Reads {@code next} in place of the text this was made from, for a hot reload: the file's text changed. */
     void refill(Source next) {
+        Set<String> read = new LinkedHashSet<>();
+        List<StyleRule> rules = rulesOf(next, false, read);
         source = next;
-        replaceRules(rulesOf(next, false));
+        imported = read;
+        replaceRules(rules);
     }
 
     /**

@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.render.CgUiPaintContext;
@@ -114,6 +115,11 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
     public Cursor cursorAt(float x, float y) {
         // The busy ring over a ghost, as Windows shows over a window that does not answer.
         return appDocument.ghosted() ? Cursor.WAIT : appDocument.cursor();
+    }
+
+    @Override
+    public CgCursorService.Image cursorImageAt(float x, float y) {
+        return appDocument.ghosted() ? null : appDocument.cursorImage();
     }
 
     /**

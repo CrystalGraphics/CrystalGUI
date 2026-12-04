@@ -73,8 +73,8 @@ property straight through to `TaffyBridge`.
 
 **Registered CSS properties** (`StylePropertyRegistry`) — the full set, alphabetically, so a missing
 entry is visible rather than merely absent: `backdrop-filter`, `background-color`, `background-image`, `background-tint`,
-`border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `caret-color`, `caret-width`, `clip-path`, `color`,
-`cursor`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
+`border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `caret-color`, `caret-width`, `clip-path`, `color`,
+`cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `line-height`, `mask`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `object-fit`, `opacity`, `outline`, `outline-color`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
@@ -88,8 +88,11 @@ whole layout set from `LayoutProperties`.
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
 > `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
+> `mask-image` is an alias of `mask`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
+> pictures (first frame, 128 px at most); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
+> properties: there are no lists or generated content.
 >
-> **Some longhands are not written by name**: `text-offset-x`/`-y`, `transform-origin-x`/`-y`, the eight
+> **Some longhands are not written by name**: `cursor-image`, `text-offset-x`/`-y`, `transform-origin-x`/`-y`, the eight
 > `border-*-radius-x`/`-y` and `outline-offset-<edge>` are this engine's, not CSS's, so `setAuthoredThrough` sends a
 > sheet to the shorthand while `byName` keeps resolving them, which `InlineStyleCodec` requires.
 >
@@ -264,7 +267,7 @@ ranges without wrapping them in elements. It never matches the originating eleme
 `matchesOriginating` is for), and `StyleEngine` cascades it into a `HighlightStyle` kept apart from
 `ElementStyle`. `::before`/`::after` are rejected at parse time — shadow parts are the substitute.
 
-**Not supported:** attribute selectors, `@media`, `@import`, and `:host-context()`. Attribute selectors would have to be
+**Not supported:** attribute selectors, `@media`, and `:host-context()`. Attribute selectors would have to be
 in `SharingTests`.
 
 `PseudoClasses` — every built-in state, from `:hover` to `:popover-open` (`docs/CGUI_WIDGETS.md` has the table) —
@@ -279,6 +282,12 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
   custom properties too (CSS resolves a `var()`'s url where it is used; this does not). A sheet is a file when
   parsed by a `namespace:path.css` name, as the registry's are. `/path` is the namespace's root. Themes are not
   resolved, so they name resource ids.
+- **`@import` reads another sheet first**, from the classpath or resource packs: `@import "sub/colors.css";` or
+  `url()`, relative to the importing file, at the top of the sheet only. Not taken, with a warning: conditions,
+  layers, web and `data:` addresses, a cycle, a chain past 16. `StyleSheetRegistry.reload` of an imported file reads
+  its importers again; `source()` is the sheet's own text, and a theme's variables do not follow imports.
+- **`image-set()`**, quoted names relative like `url()`'s, picks by the GUI's scale: the smallest resolution that
+  covers it, else the largest.
 - `StyleSheetRegistry.of("crystalgui:ore")` — loads `assets/{ns}/ui/styles/{path}.css`, lazily parsed
   and `ConcurrentHashMap`-cached, so repeated calls return the same instance.
 - `DeclarationParser` — one declaration. One naming a `var()` is a `DeferredValue`, and is substituted for each

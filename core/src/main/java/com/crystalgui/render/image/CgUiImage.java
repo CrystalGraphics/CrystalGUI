@@ -36,7 +36,7 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
  */
 public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiImage.Gradient, CgUiImage.Grid,
         CgUiImage.Picture, CgUiImage.Sheet, CgUiImage.Icon, CgUiImage.Mark, CgUiImage.Painted, CgUiImage.Paint,
-        CgUiImage.CrossFade, CgUiImage.Layers, CgUiImage.Material {
+        CgUiImage.CrossFade, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet {
 
     /** CSS's {@code none}. */
     None NONE = None.NONE;
@@ -697,6 +697,62 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 out.append(layer.css());
             }
             return out.toString();
+        }
+    }
+
+    /**
+     * CSS's {@code image-set()}: one picture at several resolutions, the smallest at least the canvas's device scale
+     * drawn, or the largest. Its natural size is the chosen image's divided by its resolution.
+     *
+     * <pre>{@code
+     * background-image: image-set("hero.png" 1x, "hero@2x.png" 2x);
+     * }</pre>
+     */
+    record ImageSet(List<Option> options) implements CgUiImage {
+
+        /** One image and the device scale it is drawn for. */
+        public record Option(CgUiImage image, float resolution) {
+        }
+
+        public ImageSet {
+            if (options.isEmpty()) throw new IllegalArgumentException("image-set() of nothing");
+            options = List.copyOf(options);
+        }
+
+        /** The option drawn at {@code deviceScale}. */
+        public Option pick(float deviceScale) {
+            Option best = null;
+            for (Option option : options) {
+                boolean covers = option.resolution >= deviceScale;
+                if (best == null || (covers
+                        ? best.resolution < deviceScale || option.resolution < best.resolution
+                        : best.resolution < deviceScale && option.resolution > best.resolution)) {
+                    best = option;
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public boolean onePrimitive() {
+            for (Option option : options) if (!option.image.onePrimitive()) return false;
+            return true;
+        }
+
+        @Override
+        public boolean followsColor() {
+            for (Option option : options) if (option.image.followsColor()) return true;
+            return false;
+        }
+
+        @Override
+        public String css() {
+            StringBuilder out = new StringBuilder("image-set(");
+            for (int i = 0; i < options.size(); i++) {
+                if (i > 0) out.append(", ");
+                out.append(options.get(i).image.css()).append(' ').append(number(options.get(i).resolution)).append('x');
+            }
+            return out.append(')').toString();
         }
     }
 

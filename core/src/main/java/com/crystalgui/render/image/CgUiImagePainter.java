@@ -41,6 +41,9 @@ import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.render.texture.asset.FileIconTheme;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.DrawableFit;
+import com.crystalgui.style.property.visual.border.image.BorderImageRepeat;
+import com.crystalgui.style.property.visual.border.image.BorderImageSides;
+import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.theme.ResolvedTheme;
 
 /**
@@ -295,6 +298,8 @@ public final class CgUiImagePainter {
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
+            case CgUiImage.ImageSet s -> paint(ctx, s.pick(canvas.deviceScale()).image(), x, y, width, height, color,
+                    pictureTint, smooth, radii, border);
             case CgUiImage.Material m -> {
                 CgBrush brush = material(m);
                 if (brush != null) {
@@ -308,6 +313,93 @@ public final class CgUiImagePainter {
             }
         }
     }
+
+    // ── Border images ─────────────────────────────────────────────────────────
+
+    /**
+     * CSS {@code border-image}: {@code image} cut and laid over the border image area by {@code grid}, whose
+     * {@link BorderImageGrid#cut} and {@link BorderImageGrid#over} this calls.
+     *
+     * <pre>{@code
+     * boolean replaced = images.borderImage(ctx, source, slice, widths, repeat,
+     *         -out, -out, width + 2 * out, height + 2 * out, border.left, border.top, border.right, border.bottom,
+     *         color, smooth);
+     * if (!replaced) drawTheOrdinaryBorder();
+     * }</pre>
+     *
+     * <ul>
+     *   <li>False for an image that cannot be read: CSS shows the border-style border instead.</li>
+     *   <li>True while it loads, having drawn nothing: neither it nor the ordinary border shows.</li>
+     *   <li>An image with no size of its own (a gradient) is as large as the border image area.</li>
+     * </ul>
+     */
+    public boolean borderImage(CgUiPaintContext ctx, CgUiImage image, BorderImageSlice slice, BorderImageSides widths,
+                               BorderImageRepeat repeat, float x, float y, float width, float height, float borderLeft,
+                               float borderTop, float borderRight, float borderBottom, int color, boolean smooth) {
+        if (image == CgUiImage.NONE) return false;
+        if (!(width > 0f && height > 0f)) return true;
+        CgCanvas canvas = ctx.canvas();
+        // An image-set's natural size is in logical pixels: the chosen file's over its resolution
+        float density = 1f;
+        if (image instanceof CgUiImage.ImageSet s) {
+            CgUiImage.ImageSet.Option option = s.pick(canvas.deviceScale());
+            image = option.image();
+            density = option.resolution();
+        }
+        CgBrush brush = null;
+        // The brush's source pixels per natural unit
+        float kx = 1f, ky = 1f;
+        float imageWidth, imageHeight;
+        if (image instanceof CgUiImage.Picture p) {
+            Picture r = resolve(p);
+            if (r.image.error() != null) return false;
+            if (!r.laid()) {
+                canvas.loading();
+                return true;
+            }
+            brush = smooth ? r.cutSmooth : r.cutPixels;
+            int tint = CgColor.multiplyArgb(p.tint(), color);
+            if (tint != WHITE) brush = brush.tint(tint);
+            imageWidth = r.width / density;
+            imageHeight = r.height / density;
+            kx = r.fileW / imageWidth;
+            ky = r.fileH / imageHeight;
+        } else if (image instanceof CgUiImage.Sheet s) {
+            brush = sheet(s);
+            if (brush == null || !brush.hasRegion()) return false;
+            if (color != WHITE) brush = brush.tint(CgColor.multiplyArgb(brush.tint(), color));
+            imageWidth = brush.regionWidth();
+            imageHeight = brush.regionHeight();
+        } else {
+            float w = intrinsicWidth(image), h = intrinsicHeight(image);
+            imageWidth = w > 0f ? w : width;
+            imageHeight = h > 0f ? h : height;
+        }
+        borderGrid.cut(slice, widths, repeat, imageWidth, imageHeight)
+                .over(x, y, width, height, borderLeft, borderTop, borderRight, borderBottom);
+        if (brush != null) {
+            float sx = kx, sy = ky;
+            canvas.pieces(brush, x, y, width, height, sink -> borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
+                    sink.piece(dx, dy, dw, dh, u * sx, v * sy, uw * sx, vh * sy)));
+            return true;
+        }
+        // Anything else is drawn whole, scaled so its piece lands on the rect, and clipped to it
+        float wholeWidth = imageWidth, wholeHeight = imageHeight;
+        CgUiImage source = image;
+        borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) -> {
+            canvas.save();
+            try {
+                canvas.clip(dx, dy, dw, dh);
+                canvas.translate(dx - u * dw / uw, dy - v * dh / vh).scale(dw / uw, dh / vh);
+                paint(ctx, source, 0f, 0f, wholeWidth, wholeHeight, color, WHITE, smooth, null, null);
+            } finally {
+                canvas.restore();
+            }
+        });
+        return true;
+    }
+
+    private final BorderImageGrid borderGrid = new BorderImageGrid();
 
     /**
      * CSS's {@code cross-fade()}: {@code from} at {@code 1 - t} and {@code to} at {@code t}, added in a layer of their
@@ -396,6 +488,8 @@ public final class CgUiImagePainter {
         int fileX, fileY, fileW, fileH;
         /** Texel for texel, and filtered at its drawn size. */
         private CgBrush pixels, smooth;
+        /** The region alone, with no slices or tiling: what a border image cuts its own pieces from. */
+        private CgBrush cutPixels, cutSmooth;
 
         Picture(CgUiImage.Picture source, CgImage image) {
             this.source = source;
@@ -439,6 +533,8 @@ public final class CgUiImagePainter {
             fileH = Math.max(1, Math.round(rh * ky));
             CgBrush brush = CgBrush.image(image);
             if (region) brush = brush.region(fileX, fileY, fileW, fileH);
+            cutPixels = brush.sampler(CgSampler.NEAREST_CLAMP);
+            cutSmooth = brush.sampler(CgSampler.BILINEAR_CLAMP);
             brush = brush.nineSlice(slice).tiling(tiling).edges(tiling);
             pixels = brush.sampler(CgSampler.NEAREST_CLAMP);
             smooth = brush.sampler(CgSampler.BILINEAR_CLAMP);
@@ -680,6 +776,7 @@ public final class CgUiImagePainter {
      */
     @Nullable
     public CgPictureField pictureField(CgUiImage image, int size, int reach, boolean smooth) {
+        if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
             CgSvg svg = iconDocument(i);
             return svg == null ? null : CgPictureFields.of(svg, size, reach);
@@ -690,6 +787,7 @@ public final class CgUiImagePainter {
 
     /** Whether {@link #pictureField}'s null for {@code image} means "still building": its element paints again. */
     public boolean pictureFieldBuilding(CgUiImage image, boolean smooth) {
+        if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
             CgSvg svg = iconDocument(i);
             return svg != null && CgPictureFields.building(svg);
@@ -744,9 +842,21 @@ public final class CgUiImagePainter {
         }
     }
 
+    /** The device scale {@link #intrinsicWidth} picks an {@code image-set()}'s option for: the canvas's. */
+    public void at(float deviceScale) {
+        this.deviceScale = deviceScale;
+    }
+
+    private float deviceScale = 1f;
+
     /** The image's natural width in logical pixels, or -1 when it has none (a colour, a gradient, a stack). */
     public float intrinsicWidth(CgUiImage image) {
         return switch (image) {
+            case CgUiImage.ImageSet s -> {
+                CgUiImage.ImageSet.Option option = s.pick(deviceScale);
+                float natural = intrinsicWidth(option.image());
+                yield natural < 0f ? natural : natural / option.resolution();
+            }
             case CgUiImage.Picture p -> {
                 Picture r = resolve(p);
                 yield r.image.error() == null && r.laid() ? r.width : -1f;
@@ -766,6 +876,11 @@ public final class CgUiImagePainter {
     /** @see #intrinsicWidth */
     public float intrinsicHeight(CgUiImage image) {
         return switch (image) {
+            case CgUiImage.ImageSet s -> {
+                CgUiImage.ImageSet.Option option = s.pick(deviceScale);
+                float natural = intrinsicHeight(option.image());
+                yield natural < 0f ? natural : natural / option.resolution();
+            }
             case CgUiImage.Picture p -> {
                 Picture r = resolve(p);
                 yield r.image.error() == null && r.laid() ? r.height : -1f;

@@ -31,6 +31,7 @@ import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.LengthPercent;
+import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 import java.util.ArrayList;
@@ -448,7 +449,7 @@ public final class BoxPainter {
             CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
             layMask(box, style, source);
             try (CgCanvasLayer layer = canvas.layer(laid[0], laid[1], laid[2], laid[3])) {
-                maskWith(layer, source);
+                maskWith(layer, source, canvas.deviceScale());
                 paintChildren(box, ctx, base, false, asContext);
             }
         } finally {
@@ -457,16 +458,19 @@ public final class BoxPainter {
     }
 
     /**
-     * {@code layer} masked by a {@code mask} image: a colour by its alpha, a picture by its texels' alpha. One that
-     * would reveal nothing (a clear colour) or that is not a picture reveals the whole shape instead.
+     * {@code layer} masked by a {@code mask} image: a colour or a gradient by its alpha, a picture by its texels'
+     * alpha. A clear colour, or an image of any other kind, reveals the whole shape instead.
      */
-    private void maskWith(CgCanvasLayer layer, CgUiImage source) {
+    private void maskWith(CgCanvasLayer layer, CgUiImage source, float deviceScale) {
         // A cross-fade masks with the side it is nearer: a mask's own transition is not drawn
         while (source instanceof CgUiImage.CrossFade f) source = f.t() < 0.5f ? f.from() : f.to();
+        if (source instanceof CgUiImage.ImageSet set) source = set.pick(deviceScale).image();
         switch (source) {
             case CgUiImage.Color c -> {
                 if ((c.argb() >>> 24) != 0) layer.opacity((c.argb() >>> 24) / 255f);
             }
+            case CgUiImage.Gradient gradient -> layer.mask(gradient.paint(laid[2], laid[3]));
+            case CgUiImage.Paint paint -> layer.mask(paint.paint());
             case CgUiImage.Picture picture -> {
                 CgBrush brush = images.maskBrush(picture);
                 if (brush != null) layer.mask(brush);
@@ -596,6 +600,8 @@ public final class BoxPainter {
         // whose paths cross. @see CgUiImage#onePrimitive
         if (!background.onePrimitive() || !overlay.onePrimitive()) return false;
         if (background != CgUiImage.NONE) primitives++;
+        // Nine pieces over the background
+        if (style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE) != CgUiImage.NONE) return false;
         if ((style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24) != 0) primitives++;
         if (overlay != CgUiImage.NONE) primitives++;
         if (style.get(StylePropertyRegistry.OUTLINE) != CgUiImage.NONE || outlineStroke(style, box.width()) > 0f) {
@@ -834,7 +840,7 @@ public final class BoxPainter {
                     CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
                     layMask(clip, style, source);
                     try (CgCanvasLayer layer = canvas.layer(laid[0], laid[1], laid[2], laid[3])) {
-                        maskWith(layer, source);
+                        maskWith(layer, source, canvas.deviceScale());
                         paintClipped(lifted, clips, at - 1, ctx, base);
                     }
                     return;
@@ -864,7 +870,9 @@ public final class BoxPainter {
 
     private void paintSelf(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
         long loading = ctx.canvas().incompleteDraws();
-        paintBackground(box, style, ctx, radii);
+        CgUiImage borderImage = style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE);
+        paintBackground(box, style, ctx, radii, borderImage == CgUiImage.NONE);
+        if (borderImage != CgUiImage.NONE) paintBorderImage(box, style, ctx, borderImage, radii);
         paintAgainIfLoading(box, ctx, loading);
     }
 
@@ -881,7 +889,36 @@ public final class BoxPainter {
         if (ctx.canvas().incompleteDraws() != incompleteBefore) box.node().repaint();
     }
 
-    private void paintBackground(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii) {
+    /** CSS {@code border-image}, in the border's place; the border itself where the image cannot be read. */
+    private void paintBorderImage(Box box, ComputedStyle style, CgUiPaintContext ctx, CgUiImage source, Radii radii) {
+        // The background may have been another node's, in its theme
+        images.in(box.node().getStyle().environment().theme());
+        images.at(ctx.canvas().deviceScale());
+        borderImageOutsets(box, style, outsets);
+        FloatRect b = box.border();
+        boolean replaced = images.borderImage(ctx, source, style.get(StylePropertyRegistry.BORDER_IMAGE_SLICE),
+                style.get(StylePropertyRegistry.BORDER_IMAGE_WIDTH), style.get(StylePropertyRegistry.BORDER_IMAGE_REPEAT),
+                -outsets[0], -outsets[1], box.width() + outsets[0] + outsets[2], box.height() + outsets[1] + outsets[3],
+                b.left, b.top, b.right, b.bottom, WHITE, smooth(style));
+        if (!replaced) {
+            border(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
+                    .radii(corners(box, radii)), box, style).draw();
+        }
+    }
+
+    private final float[] outsets = new float[4];
+
+    /** How far {@code border-image-outset} grows the box on each side, as {@code left, top, right, bottom}. */
+    private static void borderImageOutsets(Box box, ComputedStyle style, float[] ltrb) {
+        BorderImageSides sides = style.get(StylePropertyRegistry.BORDER_IMAGE_OUTSET);
+        FloatRect b = box.border();
+        ltrb[0] = sides.left().resolve(b.left, 0f, 0f);
+        ltrb[1] = sides.top().resolve(b.top, 0f, 0f);
+        ltrb[2] = sides.right().resolve(b.right, 0f, 0f);
+        ltrb[3] = sides.bottom().resolve(b.bottom, 0f, 0f);
+    }
+
+    private void paintBackground(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, boolean bordered) {
         float width = box.width(), height = box.height();
         CgCornerRadii corners = corners(box, radii);
 
@@ -896,13 +933,14 @@ public final class BoxPainter {
         if (background == CgUiImage.NONE) {
             CgUiImagePainter.Draw draw = filled ? images.fill(ctx, backgroundColor, 0f, 0f, width, height)
                     : images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height);
-            border(draw.radii(corners), box, style).draw();
+            if (bordered) border(draw.radii(corners), box, style).draw();
+            else draw.radii(corners).draw();
             return;
         }
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
-        border(images.image(ctx, background, 0f, 0f, width, height)
-                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).smooth(smooth(style)), box, style)
-                .draw();
+        CgUiImagePainter.Draw draw = images.image(ctx, background, 0f, 0f, width, height)
+                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).smooth(smooth(style));
+        (bordered ? border(draw, box, style) : draw).draw();
     }
 
     /** The filter {@code node} draws over what is behind it: none where its window does. @see UIElement#isBackdropBehind */
@@ -961,6 +999,7 @@ public final class BoxPainter {
         CgUiImage overlay = style.get(StylePropertyRegistry.OVERLAY);
         if (overlay == CgUiImage.NONE) return;
         images.in(box.node().getStyle().environment().theme());
+        images.at(ctx.canvas().deviceScale());
         originBox(box, style.get(StylePropertyRegistry.OVERLAY_ORIGIN), originBox);
         images.fit(overlay, originBox[0], originBox[1], originBox[2], originBox[3],
                 style.get(StylePropertyRegistry.OVERLAY_SIZE), style.get(StylePropertyRegistry.OVERLAY_POSITION), laid);
@@ -993,6 +1032,7 @@ public final class BoxPainter {
         float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width);
         if (hasDrawable) {
             images.in(box.node().getStyle().environment().theme());
+            images.at(ctx.canvas().deviceScale());
             long loading = ctx.canvas().incompleteDraws();
             images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
                     Math.max(0f, height + top + bottom)).smooth(smooth(style)).draw();
@@ -1067,6 +1107,15 @@ public final class BoxPainter {
             right = Math.max(right, width + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + grow);
             top = Math.min(top, -(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height) + grow));
             bottom = Math.max(bottom, height + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height) + grow);
+        }
+
+        if (style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE) != CgUiImage.NONE) {
+            BorderImageSides sides = style.get(StylePropertyRegistry.BORDER_IMAGE_OUTSET);
+            FloatRect b = box.border();
+            left = Math.min(left, -sides.left().resolve(b.left, 0f, 0f));
+            top = Math.min(top, -sides.top().resolve(b.top, 0f, 0f));
+            right = Math.max(right, width + sides.right().resolve(b.right, 0f, 0f));
+            bottom = Math.max(bottom, height + sides.bottom().resolve(b.bottom, 0f, 0f));
         }
 
         // The overlay picture's strokes and shadows reach past the box by the effect's reach

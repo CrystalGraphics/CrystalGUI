@@ -21,6 +21,7 @@ import javax.annotation.Nullable;
 
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.ui.box.Box;
@@ -152,6 +153,11 @@ public final class AppDocument implements ApplicationDocument {
     /** The cursor the application's document wants where its pointer is. Any thread. */
     Cursor cursor() {
         return document.input().currentCursor();
+    }
+
+    /** The picture it asked for in place of {@link #cursor}'s, or null. Any thread. */
+    CgCursorService.Image cursorImage() {
+        return document.input().currentCursorImage();
     }
 
     /** The document's popups as a surface, or null where its host did not install a {@link PopupLayer}. */

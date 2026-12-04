@@ -21,6 +21,7 @@ import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.DrawableAlign;
 import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgui.style.property.visual.cursor.CursorImages;
 import com.crystalgui.style.property.visual.text.FontStyle;
 import com.crystalgui.style.property.visual.text.FontWeight;
 import com.crystalgui.style.property.visual.text.TextAlign;
@@ -635,8 +636,10 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return getValueSave(StylePropertyRegistry.CURSOR);
     }
 
+    /** Shows {@code cursor} alone, taking away any picture a stylesheet gave it. */
     public GeneralGroup cursor(Cursor cursor) {
         set(StylePropertyRegistry.CURSOR, cursor);
+        set(StylePropertyRegistry.CURSOR_IMAGE, CursorImages.NONE);
         return this;
     }
 

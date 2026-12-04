@@ -1,8 +1,10 @@
 package com.crystalgui.style.property.visual.image;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 
@@ -82,6 +84,7 @@ public class ImageValue extends StyleValue<CgUiImage> {
             case CgUiImage.Material m -> true;
             case CgUiImage.Layers l -> l.layers().stream().anyMatch(ImageValue::hasMaterial);
             case CgUiImage.CrossFade f -> hasMaterial(f.from()) || hasMaterial(f.to());
+            case CgUiImage.ImageSet s -> s.options().stream().anyMatch(o -> hasMaterial(o.image()));
             default -> false;
         };
     }
@@ -380,6 +383,58 @@ public class ImageValue extends StyleValue<CgUiImage> {
         if (parts.size() != 1) return null;
         CgUiMark mark = CgUiMark.parse(unquote(parts.get(0).trim()));
         return mark == null ? null : CgUiImage.mark(mark);
+    }
+
+    private static final Set<String> IMAGE_TYPES = Set.of("image/png", "image/apng", "image/jpeg", "image/gif",
+            "image/webp", "image/svg+xml");
+
+    /**
+     * {@code image-set([<image> | <string>] <resolution>? type(<string>)?, ...)}: a bare string is a URL, a missing
+     * resolution is {@code 1x}, an option of a {@code type()} nothing here reads is dropped, and of two at one
+     * resolution the first wins.
+     */
+    @Nullable
+    static CgUiImage parseImageSet(String args) {
+        List<CgUiImage.ImageSet.Option> options = new ArrayList<>();
+        Set<Float> taken = new HashSet<>();
+        for (String part : CssParsingUtil.splitTopLevelCommas(args)) {
+            List<String> tokens = CssParsingUtil.splitTopLevelSpaces(part.trim());
+            if (tokens.isEmpty()) return null;
+            String first = tokens.get(0);
+            CgUiImage image = first.startsWith("\"") || first.startsWith("'") ? parseUrl(first) : layer(first);
+            if (image == null || image == CgUiImage.NONE || image instanceof CgUiImage.ImageSet) return null;
+            Float resolution = null;
+            String type = null;
+            for (String token : tokens.subList(1, tokens.size())) {
+                String lower = token.toLowerCase(Locale.ROOT);
+                if (type == null && lower.startsWith("type(") && lower.endsWith(")")) {
+                    type = unquote(lower.substring(5, lower.length() - 1).trim());
+                } else if (resolution == null && resolution(lower) != null) {
+                    resolution = resolution(lower);
+                } else {
+                    return null;
+                }
+            }
+            if (type != null && !IMAGE_TYPES.contains(type)) continue;
+            float at = resolution == null ? 1f : resolution;
+            if (taken.add(at)) options.add(new CgUiImage.ImageSet.Option(image, at));
+        }
+        return options.isEmpty() ? CgUiImage.NONE : new CgUiImage.ImageSet(options);
+    }
+
+    /** A CSS resolution as device pixels per logical pixel, or null: {@code 2x}, {@code 2dppx}, {@code 192dpi}. */
+    @Nullable
+    private static Float resolution(String token) {
+        String unit = token.endsWith("dppx") ? "dppx" : token.endsWith("dpcm") ? "dpcm" : token.endsWith("dpi") ? "dpi"
+                : token.endsWith("x") ? "x" : null;
+        if (unit == null) return null;
+        Float value = number(token.substring(0, token.length() - unit.length()));
+        if (value == null || value <= 0f) return null;
+        return switch (unit) {
+            case "dpi" -> value / 96f;
+            case "dpcm" -> value * 2.54f / 96f;
+            default -> value;
+        };
     }
 
     /** {@code url(path)}, quoted or not, as CSS writes it. */

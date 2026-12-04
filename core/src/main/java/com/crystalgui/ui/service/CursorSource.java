@@ -1,5 +1,6 @@
 package com.crystalgui.ui.service;
 
+import com.crystalgraphics.platform.service.CgCursorService;
 import javax.annotation.Nullable;
 
 import com.crystalgui.core.cursor.Cursor;
@@ -41,6 +42,15 @@ public interface CursorSource {
     /** The cursor over this point, or null to leave the answer to the cascade. */
     @Nullable
     default Cursor cursorAt(float x, float y) {
+        return null;
+    }
+
+    /**
+     * A picture to show in place of {@link #cursorAt}'s keyword, asked only where that answered; null for the
+     * keyword's own. A view of another document hands on the picture that document asked for.
+     */
+    @Nullable
+    default CgCursorService.Image cursorImageAt(float x, float y) {
         return null;
     }
 

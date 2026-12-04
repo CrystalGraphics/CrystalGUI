@@ -1,0 +1,4 @@
+@charset "utf-8";
+@import "sub/colors.css";
+@import url(cguitest:ui/styles/imports/sizes.css);
+.a { color: #00ff00; }

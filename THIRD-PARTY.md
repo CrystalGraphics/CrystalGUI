@@ -276,6 +276,15 @@ which Blink does not parse; outside `drop-shadow()`, a number with no unit is a 
 `ShadowData`'s two rules — sigma is half the radius, and the `ceil(3σ)` outset — are Blink's too, but that
 file is LGPL and they are implemented from the spec sentence and from Skia instead.
 
+## Chromium — CSS `border-image` (BSD-3-Clause)
+
+`core/src/main/java/com/crystalgui/render/image/BorderImageGrid.java` ports Blink's `NinePieceImageGrid` and the tiling
+of `NinePieceImagePainter` (`third_party/blink/renderer/core/paint/nine_piece_image_grid.cc`,
+`nine_piece_image_painter.cc`) — Copyright The Chromium Authors, licensed BSD-3-Clause.
+
+**Modified**: each tile is emitted with the source rect it shows, cut tiles included, so nothing is clipped; no
+writing modes or zoom; and one piece draws at most 512 tiles.
+
 ## Chromium — CSS `filter` (BSD-3-Clause)
 
 In `core/src/main/java/com/crystalgui/style/property/visual/filter/`, `FilterParser` ports Blink's

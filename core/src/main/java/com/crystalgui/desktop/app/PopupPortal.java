@@ -10,6 +10,7 @@ import org.joml.Vector2f;
 
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgui.core.cursor.Cursor;
+import com.crystalgraphics.platform.service.CgCursorService;
 import com.crystalgui.core.data.ReadOnlyVec2f;
 import com.crystalgui.render.CgUiPaintContext;
 import com.crystalgui.render.Surface;
@@ -104,6 +105,11 @@ final class PopupPortal extends UIElement {
         @Override
         public Cursor cursorAt(float x, float y) {
             return appDocument.cursor();
+        }
+
+        @Override
+        public CgCursorService.Image cursorImageAt(float x, float y) {
+            return appDocument.cursorImage();
         }
 
         void place(float x, float y, float w, float h) {
