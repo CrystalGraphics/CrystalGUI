@@ -28,7 +28,7 @@ import java.util.Optional;
  * <ul>
  *   <li>{@code src} is a list tried in order: {@code url("mymod:File.ttf")}, read from {@code assets/mymod/ui/fonts/}
  *       as {@code font-family} reads a path, or {@code local("Arial")}, an installed family. A {@code format()} other
- *       than TrueType, OpenType or a collection skips its source.</li>
+ *       than TrueType, OpenType, a collection, WOFF or WOFF2 skips its source.</li>
  *   <li>{@code font-weight} is one weight or a range; {@code font-style} {@code normal}, {@code italic}, or
  *       {@code oblique} with an angle or a range. Left out, each is normal: a variable font needs its range written,
  *       {@code font-weight: 100 900}, or its other weights are synthesised.</li>
@@ -56,7 +56,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
     }
 
     private static final List<String> FORMATS = List.of("truetype", "opentype", "collection",
-            "truetype-variations", "opentype-variations");
+            "truetype-variations", "opentype-variations", "woff", "woff2", "woff-variations", "woff2-variations");
     private static final List<String> TECHS = List.of("variations", "features-opentype");
 
     /** The rule the descriptors make, or empty with a warning naming what is wrong. */

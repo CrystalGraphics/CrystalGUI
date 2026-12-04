@@ -29,7 +29,7 @@ public class FontFaceRuleTest {
         List<FontFaceRule> faces = declare("""
                 @font-face {
                     font-family: "Quest Serif";
-                    src: url(mymod:Missing.woff2) format("woff2"), url("mymod:QuestSerif.ttf") format("truetype"),
+                    src: url(mymod:Missing.eot) format("embedded-opentype"), url("mymod:QuestSerif.ttf") format("truetype"),
                          local(Georgia);
                     font-weight: 300 700;
                     font-style: oblique 10deg 20deg;
@@ -37,7 +37,7 @@ public class FontFaceRuleTest {
                 """);
         assertEquals(1, faces.size());
         FontFaceRule face = faces.get(0);
-        assertEquals("a woff2 source is skipped", List.of(new FontFaceRule.Source(false, "mymod:QuestSerif.ttf"),
+        assertEquals("a source of a format nothing reads is skipped", List.of(new FontFaceRule.Source(false, "mymod:QuestSerif.ttf"),
                 new FontFaceRule.Source(true, "Georgia")), face.sources());
         assertEquals(new CgFontCapabilities(300, 700, 10, 20), face.capabilities());
     }
@@ -59,7 +59,7 @@ public class FontFaceRuleTest {
     public void aRuleItCannotUseIsSkippedAndAnUnknownDescriptorIgnored() {
         List<FontFaceRule> faces = declare("""
                 @font-face { font-family: "Quest Serif"; }
-                @font-face { font-family: "Quest Serif"; src: url("a:A.woff2") format("woff2"); }
+                @font-face { font-family: "Quest Serif"; src: url("a:A.eot") format("embedded-opentype"); }
                 @font-face { font-family: "Quest Serif"; src: url("a:A.ttf"); font-weight: 1200; }
                 @font-face { font-family: "Quest Serif"; src: "a:A.ttf"; }
                 @font-face { font-family: "Quest Serif"; src: url("a:Kept.ttf"); unicode-range: U+0-7F; }
