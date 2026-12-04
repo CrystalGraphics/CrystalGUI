@@ -573,8 +573,25 @@ draws; the rest supply what it lacks.
   when `FontFaces.version()` moves.
 - **A variable font needs its range declared** (`font-weight: 100 900`): an `@font-face` with no `font-weight` is
   normal, so its other weights are synthesised, as in Blink.
-- **`src`** takes `url(...)` with an optional `format()`/`tech()`, and `local(...)`, an installed family. A format
-  FreeType cannot read skips its source; a descriptor this engine does not read (`unicode-range`) warns and is ignored.
+- **`src`** takes `url(...)` with an optional `format()`/`tech()`, and `local(...)`, an installed family. TrueType,
+  OpenType, collections, `WOFF` and `WOFF2` load; another format skips its source; a descriptor this engine does not
+  read (`unicode-range`) warns and is ignored.
+- **Colour fonts** (`COLR`, `SVG`, `CBDT`, `sbix`) draw in their own colours wherever a font does. `font-palette` picks
+  a font's palette, `font-variant-emoji` the presentation of a character with both; both inherit:
+
+  ```css
+  @font-palette-values --night { font-family: Twemoji; override-colors: 1089 #7fd0ff; }
+  .moon  { font-palette: --night; }          /* or normal, light, dark */
+  .plain { font-variant-emoji: text; }       /* or emoji, unicode, normal */
+  ```
+
+- **Another emoji font** is a `font-family` entry before `"Twemoji"`, with the text face first so digits stay text. On
+  the root it changes every emoji; on `.__emoji-picker__`, the picker's alone. What it lacks is still drawn in Twemoji.
+
+  ```css
+  @font-face { font-family: "Quest Emoji"; src: url("mymod:NotoColorEmoji.ttf"); }
+  * { font-family: "IBM Plex Sans", "Quest Emoji", "Twemoji"; }
+  ```
 - `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
   CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. It also declares
   CrystalGraphics' **Twemoji**, a COLR font of Twemoji 17, which the default `font-family` puts after IBM Plex Sans, so every
