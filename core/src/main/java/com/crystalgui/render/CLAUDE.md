@@ -73,7 +73,10 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > key is the box's content revision, its transform (six floats), its clipped ink and its opacity, under
 > `replayEpoch()` (text gamma, a glyph eviction). The canvas refuses to keep a chunk whose draws cannot outlive the
 > frame (text drawn while its glyphs were generating, a one-frame texture), and the segment is painted again until
-> they land. **A widget whose picture changes while its box does not calls `repaint()` or answers
+> they land. **Anything drawn with a material is never kept** (a `material()` background, a text or picture effect's
+> material step): its picture may change every frame (the shader's `CG_TIME`), so the canvas counts it
+> (`CgCanvas.live()`): its chunk is refused, so it paints again whenever it is walked, and a window's surface that drew
+> one walks again next frame. Nothing for an author to declare. **A widget whose picture changes while its box does not calls `repaint()` or answers
 > `paintsDynamically()`**; one that does neither shows its last picture, and `-Dcrystalgui.paint.replayCheck=true`
 > finds it: every keyed box painted anyway, compared with what it kept (`CgPaintChunk.differs`), the one that drew
 > otherwise named in the log. `-Dcrystalgui.paint.replay=false` paints every box; `-Dcrystalgui.paint.segments=false`
