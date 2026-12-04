@@ -36,6 +36,11 @@ final class Samples {
         });
     }
 
+    /** An at-rule of this page's sheet, as written. */
+    void define(String rule) {
+        css.append(rule).append((char) 10);
+    }
+
     /** {@code declarations} as a class of this page's sheet, put on {@code element}; answers the element. */
     <E extends UIElement> E styled(E element, String declarations) {
         String cls = prefix + count++;

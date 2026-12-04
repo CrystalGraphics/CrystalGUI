@@ -1,5 +1,7 @@
 package com.crystalgui.widget.control;
 
+import com.crystalgraphics.api.text.CgFontVariantEmoji;
+import com.crystalgui.style.sheet.FontPalettes;
 import com.crystalgui.ui.service.Animation;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgui.ui.dom.UIDocument;
@@ -244,6 +246,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     /** {@code prefixWidths[i]} = rendered width of {@code text.substring(0, i)}. */
     private float[] prefixWidths = {0f};
+    private CgFontVariantEmoji measuredVariant;
     private String measuredText = null;
     private float measuredFontSize = -1f;
     /** The packs {@link #prefixWidths} were measured against: 0 where the text can hold no token. */
@@ -1426,8 +1429,11 @@ public class TextField extends UIElement implements Measurable, DataProvider {
         float fontSize = getStyle().getGeneralGroup().fontSize();
         int packs = CgEmojiTokens.mayHold(text) ? CgEmojiPacks.generation() : 0;
         if (packs != 0) document().animation().everyIfAbsent(this, packWatch);
-        if (text.equals(measuredText) && fontSize == measuredFontSize && packs == measuredPacks) return;
+        CgFontVariantEmoji variant = getStyle().getGeneralGroup().fontVariantEmoji();
+        if (text.equals(measuredText) && fontSize == measuredFontSize && packs == measuredPacks
+                && variant == measuredVariant) return;
         this.measuredPacks = packs;
+        this.measuredVariant = variant;
 
         float[] widths = new float[text.length() + 1];
         for (int i = 1; i <= text.length(); i++) {
@@ -1440,7 +1446,16 @@ public class TextField extends UIElement implements Measurable, DataProvider {
 
     private float measure(String s, float fontSize) {
         if (s.isEmpty()) return 0f;
-        return CgTextLayout.of(s, resolveFamily()).build().totalWidth();
+        return laid(s, resolveFamily()).totalWidth();
+    }
+
+    /** {@code s} laid out with the field's palette and emoji presentation, kept by the layout cache. */
+    private CgTextLayout laid(String s, CgFontFamily family) {
+        var general = getStyle().getGeneralGroup();
+        return CgTextLayout.of(s, family)
+                .palette(FontPalettes.resolve(general.fontPalette(), general.fontFamily()))
+                .variantEmoji(general.fontVariantEmoji())
+                .build();
     }
 
     /** X of the caret at {@code index}, relative to the text's origin. */
@@ -1655,7 +1670,7 @@ public class TextField extends UIElement implements Measurable, DataProvider {
             int shownColor = showingPlaceholder ? dim(styleGen.color()) : styleGen.color();
             CgTextDraw draw = ctx.canvas().textDraw()
                     .at(originX, originY)
-                    .text(shown)
+                    .layout(laid(shown, family))
                     .family(family);
             // currentcolor follows what is drawn, so a placeholder outlines in its dimmed colour.
             textStyle.applyTo(draw, family, styleGen, computedStyle(), shownColor);

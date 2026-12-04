@@ -219,7 +219,8 @@ public final class CssSyntax {
             rules(out, inner);
             return null;
         }
-        if (atRule != null && atRule.equalsIgnoreCase("@font-face") && scope == null) {
+        if (atRule != null && (atRule.equalsIgnoreCase("@font-face")
+                || atRule.equalsIgnoreCase("@font-palette-values")) && scope == null) {
             // Its descriptors read as declarations; it chooses nothing, so it has no order
             int bodyStart = tokens.end();
             tokens.next();
