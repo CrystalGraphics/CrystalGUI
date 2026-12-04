@@ -64,6 +64,7 @@ public final class FontFamilyCache {
 
     private static final Map<String, CgFontFamily> CACHE = new ConcurrentHashMap<>();
     private static final Map<String, CgFontFamilyGroup> GROUP_CACHE = new ConcurrentHashMap<>();
+    /** Resource fonts unsized, by weight and path: every size is taken from one reading of the file. */
     private static final Map<String, Optional<CgFont>> RESOURCE_FONTS = new ConcurrentHashMap<>();
     private static final Map<FaceKey, Optional<CgFont>> DECLARED_FONTS = new ConcurrentHashMap<>();
 
@@ -391,8 +392,9 @@ public final class FontFamilyCache {
      */
     private static CgFont loadResource(String path, int targetPx, CgFontStyle style) {
         int weight = style == CgFontStyle.BOLD || style == CgFontStyle.BOLD_ITALIC ? 700 : 400;
-        return RESOURCE_FONTS.computeIfAbsent(targetPx + "@" + weight + "@" + path,
-                ignored -> Optional.ofNullable(readResource(path, targetPx, weight))).orElse(null);
+        return RESOURCE_FONTS.computeIfAbsent(weight + "@" + path,
+                ignored -> Optional.ofNullable(readResource(path, weight)))
+                .map(font -> font.atSize(targetPx)).orElse(null);
     }
 
     /**
@@ -415,7 +417,7 @@ public final class FontFamilyCache {
     /** A namespace as Minecraft spells one; two characters at least, so a Windows drive letter is not one. */
     private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]{2,}");
 
-    private static CgFont readResource(String path, int targetPx, int weight) {
+    private static CgFont readResource(String path, int weight) {
         InputStream in = CgIO.openStream(assetPath(path));
         if (in == null) {
             CrystalGuiCore.LOGGER.warn("FontFamilyCache: font asset not found: {}", path);
@@ -423,8 +425,8 @@ public final class FontFamilyCache {
         }
         try {
             byte[] bytes = readAllBytes(in);
-            if (CgFont.hasWeightAxis(bytes)) return CgFont.loadAtWeight(bytes, path, weight).atSize(targetPx);
-            return CgFont.load(bytes, path, CgFontStyle.REGULAR, targetPx);
+            if (CgFont.hasWeightAxis(bytes)) return CgFont.loadAtWeight(bytes, path, weight);
+            return CgFont.load(bytes, path, CgFontStyle.REGULAR);
         } catch (IOException e) {
             CrystalGuiCore.LOGGER.warn("FontFamilyCache: failed to read font asset '{}': {}", path, e.getMessage());
             return null;
