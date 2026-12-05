@@ -2,6 +2,7 @@ package com.crystalgui.widget.overlay;
 
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgui.ui.dom.ChildList;
+import com.crystalgui.ui.input.FocusPolicy;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.scroll.ScrollerView;
 
@@ -38,6 +39,7 @@ import java.util.function.Supplier;
  *       press outside, a manual one only when told.</li>
  *   <li>Rows are kept by item, so a keystroke that narrows the list rebuilds none it still shows; items must be
  *       distinct.</li>
+ *   <li>A press in the list, on its scrollbar too, never takes focus from the field.</li>
  *   <li>The active row carries {@link #ACTIVE_CLASS}; with {@link #firstActive} the first row starts active, so Enter
  *       takes it at once.</li>
  * </ul>
@@ -86,8 +88,11 @@ public final class SuggestionList<T> {
         // THE LIST SCROLLS, however long the offer: a machine's installed families run to hundreds.
         scroller = new ScrollerView();
         scroller.addClass(SCROLLER_CLASS);
+        // THE CARET STAYS IN THE FIELD, whose blur closes the list: a scroller takes focus on a press, its bars included
+        scroller.setFocusPolicy(FocusPolicy.NONE);
         // NEVER OVER ITS FIELD: a list taller than the room either side shrinks to the roomier one and scrolls.
         popover.fitsRoom(true);
+        popover.setRetainsFocus(true);   // and a press on its scenery
         UIElement container = new UIElement();
         container.addClass(ROWS_CLASS);
         scroller.append(container);
