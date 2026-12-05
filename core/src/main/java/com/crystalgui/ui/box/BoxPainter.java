@@ -373,7 +373,7 @@ public final class BoxPainter {
                 CgPaint paint = switch (source) {
                     case CgUiImage.Gradient gradient -> gradient.paint(w, h);
                     case CgUiImage.Paint painted -> painted.paint();
-                    default -> images.maskBrush(source);
+                    default -> images.maskBrush(source, maskRendering(style));
                 };
                 if (source instanceof CgUiImage.Color c) layer.opacity((c.argb() >>> 24) / 255f);
                 else if (paint != null) layer.mask(paint);
@@ -432,7 +432,13 @@ public final class BoxPainter {
                                float h) {
         while (layer instanceof CgUiImage.ImageSet set) layer = CgUiImagePainter.chosen(set, ctx.canvas().deviceScale());
         if (layer == CgUiImage.NONE || images.failed(layer)) return;
-        images.image(ctx, layer, x, y, w, h).rendering(rendering(style)).draw();
+        images.image(ctx, layer, x, y, w, h).rendering(maskRendering(style)).draw();
+    }
+
+    /** A mask is smooth unless its element asks for hard pixels: {@code auto} here is a browser's, at any size. */
+    private static ImageRendering maskRendering(ComputedStyle style) {
+        ImageRendering rendering = rendering(style);
+        return rendering == ImageRendering.AUTO ? ImageRendering.SMOOTH : rendering;
     }
 
     private void paintUnmasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,

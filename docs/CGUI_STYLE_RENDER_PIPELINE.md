@@ -496,6 +496,7 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
     `none` and a layer that cannot be read are transparent. Each operator but `add` costs a layer of its own.
   - `mask` is the shorthand over `mask-image` and `mask-composite`:
     `mask: url(hole.png) exclude, linear-gradient(#fff, #fff)` cuts the hole out of the whole.
+  - A picture in a mask is smooth under `image-rendering: auto`, enlarged too; `pixelated` and `crisp-edges` hold.
   - Hit testing is not masked.
 - **Order**: background → children → overlay → outline, all inside the layer when there is one, so the outline fades
   with the box.

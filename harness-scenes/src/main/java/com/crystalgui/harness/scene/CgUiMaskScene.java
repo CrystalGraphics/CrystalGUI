@@ -56,6 +56,19 @@ public class CgUiMaskScene extends UiDocumentScene {
         };
     }
 
+    /** Every pixel of the square as case {@code other}'s. */
+    private static Check sameAs(int other) {
+        return (shot, x, y) -> {
+            for (int dy = 0; dy < SIZE; dy++) {
+                for (int dx = 0; dx < SIZE; dx++) {
+                    int seen = blue(shot, x, y, dx, dy), want = blue(shot, x(other), y(other), dx, dy);
+                    if (Math.abs(seen - want) > 4) return "at " + dx + "," + dy + " blue is " + seen + ", not " + want;
+                }
+            }
+            return null;
+        };
+    }
+
     /** The blue at the middle of each quarter of the square. */
     private static Check quarters(int topLeft, int topRight, int bottomLeft, int bottomRight) {
         return pixels(2, new int[]{15, 15, topLeft}, new int[]{45, 15, topRight}, new int[]{15, 45, bottomLeft},
@@ -149,6 +162,14 @@ public class CgUiMaskScene extends UiDocumentScene {
         // In a layer of its own: the composite lands in a layer, not the target
         add("composite faded", halves + "intersect; opacity: 0.5;",
                 pixels(4, new int[]{15, 15, 128}, new int[]{45, 15, 0}, new int[]{15, 45, 0}));
+        // A picture enlarged six times samples alike alone and in a list: smooth, or hard where asked
+        String region = "image(\"crystalgui:textures/gui/ore_styles.png\", \"50 35 10 10\")";
+        for (String sampling : new String[]{"auto", "pixelated"}) {
+            int alone = CASES.size();
+            add("alone " + sampling, "image-rendering: " + sampling + "; mask: " + region + ";", partly(0.05, 0.95));
+            add("listed " + sampling, "image-rendering: " + sampling + "; mask: " + region + ", rgba(0, 0, 0, 0);",
+                    sameAs(alone));
+        }
         add("filtered", "filter: blur(4px); mask: linear-gradient(to right, #000000 50%, transparent 50%);",
                 pixels(30, new int[]{29, 30, 255}, new int[]{31, 30, 0}));
     }
