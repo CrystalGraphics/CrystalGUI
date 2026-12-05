@@ -78,6 +78,10 @@ public final class UiDataKeys {
     public static final DataKey<EmojiPicker> EMOJI_PICKER =
             DataKey.create("emojiPicker", EmojiPicker.class);
 
+    /** The emoji a menu is for, as it is written: what Favourite Emoji and Copy Emoji act on. */
+    public static final DataKey<String> EMOJI =
+            DataKey.create("emoji", String.class);
+
 
 
     /**

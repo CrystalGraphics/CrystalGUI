@@ -50,6 +50,7 @@ public class PackEmojiTest extends UiDocumentTestBase {
         pack("alpha", "kek", "pog");
         pack("beta", "kek");
         EmojiCommands.register();
+        EmojiMemory.forgetForTesting();
         modifiers = 0;
         TestPlatformService.install().devices(TestPlatformService.holding(() -> modifiers, button -> false));
         withDefaultStyles();
@@ -140,29 +141,32 @@ public class PackEmojiTest extends UiDocumentTestBase {
 
     @Test
     public void thePickerHasASectionForEachPackAndFollowsOnes() throws Exception {
+        EmojiMemory.setFavourite(KEK, true);
         EmojiPicker picker = field.emojiPicker();
         picker.openPicker();
         frame();
-        assertEquals("alpha's first", KEK, picker.listed().get(0).emoji());
-        assertEquals("then beta's", "<beta:kek>", picker.listed().get(2).emoji());
-        assertEquals("then Discord's", "grinning", picker.listed().get(3).name());
-        assertEquals(1943, picker.listed().size());
+        // The favourite, then Frequently Used's ten starters, then the packs
+        assertEquals("a pack's emoji kept as a favourite", KEK, picker.listed().get(0).emoji());
+        assertEquals("alpha's first", KEK, picker.listed().get(11).emoji());
+        assertEquals("then beta's", "<beta:kek>", picker.listed().get(13).emoji());
+        assertEquals("then Discord's", "grinning", picker.listed().get(14).name());
+        assertEquals(1954, picker.listed().size());
 
         pack("gamma", "yep");
         frame();
         frame();
-        assertEquals("dropped in while open", 1944, picker.listed().size());
+        assertEquals("dropped in while open", 1955, picker.listed().size());
 
         List<String> names = new ArrayList<>();
         for (UIElement tip : document.querySelectorAll("." + EmojiPicker.TIP_CLASS)) {
             names.add(((Tooltip) tip).getLabel().getText());
         }
-        assertEquals("a name beside each rail button", 11, names.size());
+        assertEquals("a name beside each rail button", 13, names.size());
         assertTrue(names.toString(), names.containsAll(List.of("alpha", "beta", "gamma", "People", "Flags")));
 
         UIElement line = (UIElement) document.querySelector("." + EmojiPicker.SEPARATOR_CLASS);
         int at = line.parentElement().children().indexOf(line);
-        assertEquals("after the three packs' buttons, once", 3, at);
+        assertEquals("after the player's two and the three packs' buttons, once", 5, at);
         assertEquals(1, document.querySelectorAll("." + EmojiPicker.SEPARATOR_CLASS).size());
 
         // The picture fills its rounded box: the box is square at the font's size, the text centred on it

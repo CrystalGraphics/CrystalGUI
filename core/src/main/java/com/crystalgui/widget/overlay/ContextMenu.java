@@ -60,6 +60,8 @@ public final class ContextMenu {
     }
 
     private final List<Entry> entries = new ArrayList<>();
+    @Nullable
+    private String styled;
 
     private ContextMenu() {
     }
@@ -97,6 +99,15 @@ public final class ContextMenu {
     /** Splices everything contributed to {@code menu} in at this point. */
     public ContextMenu contributions(MenuId menu) {
         entries.add(new ContributedEntry(menu));
+        return this;
+    }
+
+    /**
+     * A class on the menu this builds, for a sheet to size one apart. The menu opens over the document, so no selector
+     * through the element it was opened on reaches it.
+     */
+    public ContextMenu styled(String cssClass) {
+        styled = cssClass;
         return this;
     }
 
@@ -140,6 +151,7 @@ public final class ContextMenu {
      */
     public Menu build(Commands registry, UIElement source) {
         Menu menu = new Menu();
+        if (styled != null) menu.addClass(styled);
         boolean pendingSeparator = false;
         boolean anyItem = false;
 

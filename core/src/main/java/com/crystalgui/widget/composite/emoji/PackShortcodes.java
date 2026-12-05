@@ -29,7 +29,8 @@ public final class PackShortcodes {
     public record Section(CgEmojiPack pack, List<CgEmojiShortcodes.Match> emoji) {
     }
 
-    private record Built(int generation, List<Section> sections, Map<String, String> byName) {
+    private record Built(int generation, List<Section> sections, Map<String, String> byName,
+                         Map<String, CgEmojiShortcodes.Match> byToken) {
     }
 
     // Threads: replaced whole; two documents building at once build the same thing
@@ -47,6 +48,12 @@ public final class PackShortcodes {
     @Nullable
     public static String find(String shortcode) {
         return built().byName.get(shortcode.toLowerCase(Locale.ROOT));
+    }
+
+    /** The emoji {@code token} writes, under its shortcode, or null where no loaded pack has it. */
+    @Nullable
+    public static CgEmojiShortcodes.Match of(String token) {
+        return built().byToken.get(token);
     }
 
     /** The emoji whose shortcode starts with {@code query}, then those containing it, case ignored. */
@@ -70,6 +77,7 @@ public final class PackShortcodes {
         if (current != null && current.generation == generation) return current;
         List<Section> sections = new ArrayList<>();
         Map<String, String> byName = new HashMap<>();
+        Map<String, CgEmojiShortcodes.Match> byToken = new HashMap<>();
         for (CgEmojiPack pack : CgEmojiPacks.all()) {
             List<CgEmojiShortcodes.Match> emoji = new ArrayList<>(pack.emoji().size());
             for (CgEmoji each : pack.emoji()) {
@@ -78,10 +86,12 @@ public final class PackShortcodes {
                     shortcode = each.name() + "~" + n;
                 }
                 byName.put(shortcode.toLowerCase(Locale.ROOT), each.token());
-                emoji.add(new CgEmojiShortcodes.Match(shortcode, each.token()));
+                CgEmojiShortcodes.Match match = new CgEmojiShortcodes.Match(shortcode, each.token());
+                emoji.add(match);
+                byToken.put(each.token(), match);
             }
             sections.add(new Section(pack, Collections.unmodifiableList(emoji)));
         }
-        return built = new Built(generation, Collections.unmodifiableList(sections), byName);
+        return built = new Built(generation, Collections.unmodifiableList(sections), byName, byToken);
     }
 }

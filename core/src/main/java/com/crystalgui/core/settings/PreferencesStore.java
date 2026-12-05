@@ -34,6 +34,15 @@ public final class PreferencesStore {
         Preferences.update(p -> p.withAll(Preferences.migrated(loaded.asMap())));
     }
 
+    /**
+     * The storage attached, or null: where the player's other data goes, in a file of its own, when a change to it
+     * should not republish the preferences.
+     */
+    @Nullable
+    public static synchronized CgConfigStorage storage() {
+        return storage;
+    }
+
     /** Writes {@code preferences} if a storage is attached: called by {@link Preferences#update} after each change. */
     static void save(Preferences preferences) {
         CgConfigStorage target = storage;
