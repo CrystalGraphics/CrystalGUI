@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.image;
 
+import com.crystalgui.render.image.MaterialArguments;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -80,11 +81,26 @@ public class ImageValue extends StyleValue<CgUiImage> {
 
     // ── Functions ─────────────────────────────────────────────────────────────
 
-    /** {@code material(<id>)}: the id names its namespace, {@code mymod:aurora}. */
+    /**
+     * {@code material(<id>[, <name> <value>]*)}: the id names its namespace, {@code mymod:aurora}. What a name takes is
+     * the material's to say, once it has loaded.
+     */
     @Nullable
     static CgUiImage parseMaterial(String args) {
-        String id = args.trim();
-        return id.isEmpty() || id.indexOf(':') < 0 || id.indexOf(' ') >= 0 ? null : new CgUiImage.Material(id);
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        if (parts.isEmpty()) return null;
+        String id = parts.get(0).trim();
+        if (id.isEmpty() || id.indexOf(':') < 0 || id.indexOf(' ') >= 0) return null;
+        StringBuilder arguments = new StringBuilder();
+        for (int i = 1; i < parts.size(); i++) {
+            if (i > 1) arguments.append(", ");
+            String pair = parts.get(i).trim();
+            if (pair.isEmpty()) return null;
+            arguments.append(pair);
+        }
+        String written = arguments.toString();
+        return MaterialArguments.pairs(written) == null ? null
+                : new CgUiImage.Material(id, written);
     }
 
     /** {@code grid(<cell>[ <cellY>], <colour>[, <line width>])}, logical pixels, {@code px} accepted. */

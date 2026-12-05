@@ -1,9 +1,14 @@
 package com.crystalgui.style.property.visual.image;
 
 import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgui.style.property.StylePropertyRegistry;
+import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
+import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.ui.dom.UIDocument;
+import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
 
 import java.util.List;
@@ -43,5 +48,45 @@ public class MaterialImageTest {
     public void textStillTakesAMaterialAndNothingElseNew() {
         assertEquals(new CgUiImage.Material("mymod:fire"), computed("fill-image: material(mymod:fire);"));
         assertNull("text draws no picture", computed("fill-image: image(\"mymod:textures/a.png\");"));
+    }
+
+    @Test
+    public void argumentsAreReadAndWrittenBack() {
+        CgUiImage.Material neon = new CgUiImage.Material("mymod:neon", "_First rgb(1, 2, 3), _Speed 2, GLOW on");
+        assertEquals(neon, computed("background-image: material(mymod:neon,_First rgb(1, 2, 3) ,  _Speed 2, GLOW on);"));
+        assertEquals(neon, computed("fill-image: " + neon.css() + ";"));
+        assertEquals(neon.css(), StylePropertyRegistry.BACKGROUND_IMAGE.write(neon));
+        assertEquals(neon, computed("background-image: " + neon.css() + ";"));
+        Object faded = computed("background-image: cross-fade(" + neon.css() + " 30%, material(mymod:b));");
+        assertTrue(String.valueOf(faded), faded instanceof CgUiImage.CrossFade f && f.from().equals(neon));
+        assertTrue(computed("background-image: image-set(" + neon.css() + " 1x);") instanceof CgUiImage.ImageSet);
+        ShadowList shadow = (ShadowList) computed("text-shadow: 0 0 4px " + neon.css() + ";");
+        assertEquals(neon, shadow.get(0).material());
+        assertEquals(shadow, computed("text-shadow: " + StylePropertyRegistry.TEXT_SHADOW.write(shadow) + ";"));
+    }
+
+    @Test
+    public void brokenSyntaxRefusesTheDeclaration() {
+        assertNull(computed("background-image: material(mymod:neon, _Speed);"));
+        assertNull(computed("background-image: material(mymod:neon, _Speed 1, _Speed 2);"));
+        assertNull(computed("background-image: material(mymod:neon,);"));
+        assertNull(computed("background-image: material(mymod:neon,, _Speed 1);"));
+        assertNull(computed("text-shadow: 0 0 4px material(mymod:neon, _Speed);"));
+    }
+
+    @Test
+    public void aVariableAndARelativeUrlReachTheArgument() {
+        StyleSheet sheet = StyleSheet.parse(".card { --accent: #ffcc00;"
+                + " background-image: material(mymod:neon, _First var(--accent), _Mask url(noise.png)); }",
+                "mymod:ui/styles/card.css");
+        UIDocument document = new UIDocument();
+        document.styleEngine().addStylesheet(sheet);
+        UIElement card = new UIElement();
+        card.addClass("card");
+        document.append(card);
+        document.update(100, 100);
+        CgUiImage.Material drawn = (CgUiImage.Material) card.getStyle().getComputed(StylePropertyRegistry.BACKGROUND_IMAGE);
+        assertEquals("#ffcc00", MaterialArguments.pairs(drawn.arguments()).get("_First"));
+        assertEquals("url(\"mymod:ui/styles/noise.png\")", MaterialArguments.pairs(drawn.arguments()).get("_Mask"));
     }
 }

@@ -6,6 +6,7 @@ import com.crystalgraphics.harness.config.SceneDescriptor;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
 import com.crystalgui.harness.scene.CgUiMaskScene;
+import com.crystalgui.harness.scene.CgUiMaterialArgsScene;
 import com.crystalgui.harness.scene.CgUiMaterialPrecacheScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
@@ -133,6 +134,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(true)
                 .build(),
             () -> new GalleryScene(EffectGallery.KIND, EffectGallery.GALLERY, EffectGallery::panel)
+        );
+
+        reg.register(
+            SceneDescriptor.builder("ui-material-args").checksPixels()
+                .description("material()'s arguments: boxes and text under different values, read back from one frame; ends itself")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0f, 0f, 0f, 1f)
+                .build(),
+            () -> new CgUiMaterialArgsScene()
         );
 
         reg.register(

@@ -1,5 +1,7 @@
 package com.crystalgui.style.property.visual.shadow;
 
+import com.crystalgui.style.property.visual.image.ImageValue;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
@@ -39,7 +41,7 @@ final class ShadowParser {
         private final boolean[] inset;
         private final boolean[] fromFill;
         private final boolean[] additive;
-        private final String[] material;
+        private final CgUiImage.Material[] material;
         private final boolean[] colourGiven;
 
         private Parsed(int count) {
@@ -50,7 +52,7 @@ final class ShadowParser {
             inset = new boolean[count];
             fromFill = new boolean[count];
             additive = new boolean[count];
-            material = new String[count];
+            material = new CgUiImage.Material[count];
             colourGiven = new boolean[count];
         }
 
@@ -104,7 +106,7 @@ final class ShadowParser {
 
     /**
      * Takes text's own words out of a shadow's tokens, wherever they stand, before Blink's grammar reads the rest:
-     * {@code fill}, {@code plus-lighter} and {@code material(<id>)}, each at most once and only where the grammar is
+     * {@code fill}, {@code plus-lighter} and {@code material(...)}, each at most once and only where the grammar is
      * text's.
      */
     private static boolean takeTextPaint(List<String> tokens, ShadowGrammar grammar, Parsed out, int index) {
@@ -117,9 +119,11 @@ final class ShadowParser {
                 if (!grammar.textPaint || out.additive[index]) return false;
                 out.additive[index] = true;
             } else if (lower.startsWith("material(") && token.endsWith(")")) {
-                String id = token.substring("material(".length(), token.length() - 1).trim();
-                if (!grammar.textPaint || out.material[index] != null || id.indexOf(':') < 0) return false;
-                out.material[index] = id;
+                if (!grammar.textPaint || out.material[index] != null
+                        || !(ImageValue.parse(token) instanceof CgUiImage.Material material)) {
+                    return false;
+                }
+                out.material[index] = material;
             } else {
                 continue;
             }
@@ -246,7 +250,7 @@ final class ShadowParser {
         for (int i = 0; i < list.size(); i++) {
             Shadow s = list.get(i);
             if (i > 0) out.append(", ");
-            out.append(s.material() != null ? "material(" + s.material() + ")"
+            out.append(s.material() != null ? s.material().css()
                     : s.color().isCurrentColor() ? "currentcolor" : CgColor.toHex(s.color().literalArgb()));
             out.append(' ').append(px(s.x())).append(' ').append(px(s.y())).append(' ').append(px(s.blur()));
             if (s.spread() != 0f) out.append(' ').append(px(s.spread()));

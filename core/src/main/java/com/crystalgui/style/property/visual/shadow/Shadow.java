@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.shadow;
 
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 
@@ -27,10 +28,10 @@ import javax.annotation.Nullable;
  *
  * @param fromFill  {@code fill}: cast from the glyph's fill area alone, even where a stroke grows it
  * @param blend     {@code plus-lighter} adds the shadow to what is under it
- * @param material  {@code material(<id>)} paints it in place of {@link #color}; null for none
+ * @param material  {@code material(...)} paints it in place of {@link #color}, arguments and all; null for none
  */
 public record Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset, boolean fromFill,
-                     PaintBlend blend, @Nullable String material) {
+                     PaintBlend blend, @Nullable CgUiImage.Material material) {
 
     /** A shadow as box-shadow and drop-shadow() write it: from the whole shape, blended normally, in a colour. */
     public Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset) {

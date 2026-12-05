@@ -9633,6 +9633,8 @@ com/crystalgui/render/image/CgUiImage$Material
   extends java/lang/Record
   implements com/crystalgui/render/image/CgUiImage
   method public <init> (Ljava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public arguments ()Ljava/lang/String;
   method public css ()Ljava/lang/String;
   method public id ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
@@ -9814,6 +9816,11 @@ com/crystalgui/render/image/CgUiPainter$ByName
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
+com/crystalgui/render/image/MaterialArguments
+  access public,final
+  extends java/lang/Object
+  method public,static child (Lcom/crystalgraphics/api/material/CgMaterialDefinition;Lcom/crystalgui/render/image/CgUiImage$Material;)Lcom/crystalgraphics/api/material/CgMaterialDefinition;
+  method public,static pairs (Ljava/lang/String;)Ljava/util/Map;
 com/crystalgui/render/text/CssTextStyle
   access public,final
   extends java/lang/Object
@@ -12000,13 +12007,13 @@ com/crystalgui/style/property/visual/shadow/Shadow
   access public,final,record
   extends java/lang/Record
   method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;Z)V
-  method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Ljava/lang/String;)V
+  method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Lcom/crystalgui/render/image/CgUiImage$Material;)V
   method public blend ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public blur ()F
   method public color ()Lcom/crystalgui/style/property/visual/color/StyleColor;
   method public fromFill ()Z
   method public inset ()Z
-  method public material ()Ljava/lang/String;
+  method public material ()Lcom/crystalgui/render/image/CgUiImage$Material;
   method public sigma ()F
   method public spread ()F
   method public x ()F
