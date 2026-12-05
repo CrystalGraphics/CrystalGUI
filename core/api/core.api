@@ -10176,6 +10176,8 @@ com/crystalgui/style/GeneralGroup
   method public lineHeight (F)Lcom/crystalgui/style/GeneralGroup;
   method public mask ()Lcom/crystalgui/render/image/CgUiImage;
   method public mask (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
+  method public maskComposite ()Lcom/crystalgui/style/property/visual/image/MaskComposite;
+  method public maskComposite (Lcom/crystalgui/style/property/visual/image/MaskComposite;)Lcom/crystalgui/style/GeneralGroup;
   method public maskOffset ()Lcom/crystalgui/style/property/visual/border/LengthPercent;
   method public maskOffset (Lcom/crystalgui/style/property/visual/border/LengthPercent;)Lcom/crystalgui/style/GeneralGroup;
   method public maskOrigin ()Lcom/crystalgui/style/property/visual/BoxOrigin;
@@ -10970,6 +10972,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MASK_COMPOSITE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_OFFSET Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_POSITION Lcom/crystalgui/style/property/StyleProperty;
@@ -11436,6 +11439,14 @@ com/crystalgui/style/property/visual/DrawableFit$MaskSize
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/MaskShorthand
+  access public,final
+  extends java/lang/Object
+  implements com/crystalgui/style/property/Shorthand
+  method public <init> ()V
+  method public expand (Ljava/util/List;Ljava/lang/String;Z)Z
+  method public longhands ()Ljava/util/List;
+  method public name ()Ljava/lang/String;
 com/crystalgui/style/property/visual/OutlineShorthand
   access public,final
   extends java/lang/Object
@@ -11860,6 +11871,33 @@ com/crystalgui/style/property/visual/image/ImageValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public <init> (Ljava/lang/String;)V
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
+com/crystalgui/style/property/visual/image/MaskComposite
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final ADD Lcom/crystalgui/style/property/visual/image/MaskComposite;
+  method public <init> (Ljava/util/List;)V
+  method public at (I)Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+  method public css ()Ljava/lang/String;
+  method public operators ()Ljava/util/List;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static operator (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+com/crystalgui/style/property/visual/image/MaskComposite$Operator
+  access public,final,enum
+  extends java/lang/Enum
+  field public,static,final ADD Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+  field public,static,final EXCLUDE Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+  field public,static,final INTERSECT Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+  field public,static,final SUBTRACT Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+  method public blend ()Lcom/crystalgraphics/api/material/CgBlendMode;
+  method public css ()Ljava/lang/String;
+  method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+  method public,static values ()[Lcom/crystalgui/style/property/visual/image/MaskComposite$Operator;
+com/crystalgui/style/property/visual/image/MaskComposite$Value
+  access public,final
+  extends com/crystalgui/style/property/StyleValue
+  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/paint/FillShorthand
   access public,final
   extends java/lang/Object

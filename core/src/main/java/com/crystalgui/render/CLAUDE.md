@@ -197,7 +197,8 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   any other image is drawn whole per piece, clipped. `border-image-outset` grows the box's ink bounds.
 - **`mask` takes any image** and covers the whole element, hiding what is outside its rect. A colour, a gradient and a
   stretched picture or sheet entry are the layer's mask paint (`CgUiImagePainter.maskBrush`); anything else is drawn
-  into a `CgBlendMode.MASK` layer.
+  into a `CgBlendMode.MASK` layer. A list composites there by `mask-composite`, bottom layer first, `none` and an
+  unreadable layer transparent (`BoxPainter.drawMask`).
 - **Transitions interpolate**: two colours mix premultiplied, two gradients of one shape slide; anything else is a
   `CrossFade`. Equal values never retarget a transition.
 - **A colour with no image is `background-color`**; with an image it tints it. `overlay-tint` multiplies an icon's or

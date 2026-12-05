@@ -3,6 +3,7 @@ package com.crystalgui.style.property;
 import com.crystalgui.style.property.layout.FlexShorthand;
 import com.crystalgui.style.property.layout.LayoutProperties;
 import com.crystalgui.style.property.visual.BackgroundShorthand;
+import com.crystalgui.style.property.visual.MaskShorthand;
 import com.crystalgui.style.property.visual.OutlineShorthand;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.BorderRadiusShorthand;
@@ -55,6 +56,7 @@ public final class Shorthands {
                     List.of(BORDER_LEFT_COLOR)),
             new BorderImageShorthand(),
             new CursorShorthand(),
+            new MaskShorthand(),
             new AliasShorthand("mask-image", MASK),
             new BorderRadiusShorthand(),
             new PairShorthand("border-top-left-radius", BorderRadiusProperties.TOP_LEFT_X, BorderRadiusProperties.TOP_LEFT_Y),
