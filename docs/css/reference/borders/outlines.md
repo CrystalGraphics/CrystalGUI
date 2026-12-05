@@ -133,6 +133,8 @@ change [outline-offset](#outline-offset).
 - **CrystalGUI draws the outline last,** in front of the element's background, contents and
   [overlay](../images/overlays.md#overlay). An element that's drawn later, such as the next one in a row, can
   still cover it.
+- **A picture used as an outline keeps sharp pixels when it's enlarged,** and is smoothed when it's shrunk.
+  [image-rendering](../images/image-values.md#image-rendering) can change either.
 - **The element's own `overflow` doesn't cut off its outline,** but a container's can.
 - **[opacity](../images/filters.md#opacity) and [filter](../images/filters.md#filter) change the outline too.**
 - **If the element has [clip-path](../images/masks-and-clipping.md#clip-path),** the outline goes around the area that

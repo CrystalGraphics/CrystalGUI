@@ -17,7 +17,7 @@ colour.
 Here's one of each. The first card is a colour. The others are images: a picture of a treasure map, an icon of a
 bottle, a tick shape, a grid pattern, and a gradient from gold to orange-red:
 
-<p><img src="../../../../images/css/reference/images/backgrounds/overview.webp" alt="Six dark cards in two rows. The first is filled with blue-green. The others show a treasure map, a purple bottle, a white tick, thin lines like squared paper, and a fade from gold to orange-red" width="871"></p>
+<p><img src="../../../../images/css/reference/images/backgrounds/overview.webp" alt="Six dark cards in three rows. The first is filled with blue-green. The others show a treasure map, a purple bottle, a white tick, thin lines like squared paper, and a fade from gold to orange-red" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -52,8 +52,8 @@ backgrounds. They change how Minecraft's own items and entities are shown.
 | [cycle-period](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
 
 **Every way to make an image** is on [Image values](image-values.md#image). They all work in
-[overlay](overlays.md#overlay) and [outline](../borders/outlines.md#outline) too. At the
-moment, only some of them work in [mask](masks-and-clipping.md#mask), and its entry says which.
+[overlay](overlays.md#overlay), [outline](../borders/outlines.md#outline) and
+[mask](masks-and-clipping.md#mask) too.
 
 In the examples, `.card` is an element with other elements inside it.
 
@@ -226,6 +226,8 @@ border and the contents.
 - **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
   `which the property does not take — skipping declaration`. It starts with the stylesheet's name and the number of the
   line where the rule starts, such as `mymod:quests:12`.
+- **A picture that looks blocky** when it's enlarged can be smoothed with
+  [image-rendering](image-values.md#image-rendering).
 - **A picture's file can also be named with [url()](../values/url.md)**, such as `url("mymod:textures/gui/scroll.png")`.
 - **[background](#background) sets the images too**, so put `background-image` below it.
 

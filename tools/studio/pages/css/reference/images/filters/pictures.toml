@@ -90,7 +90,13 @@ panel = [
     { css = "filter: drop-shadow(\n  6px 6px 4px black);" },
     { css = "backdrop-filter:\n  blur(4px);" },
 ]
-columns = 3
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 112px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
+.detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
+"""
 
 [[picture]]
 name = "backdrop-filter"

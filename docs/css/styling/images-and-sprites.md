@@ -194,7 +194,8 @@ Minecraft has that file, so the example doesn't need one of its own.
 
 The picture is `64` pixels wide and tall, but it stretches to fill the whole page. This page is wider than it's tall, so
 each of the picture's pixels becomes a wide rectangle instead of a square. **CrystalGUI doesn't blur them**, so the map
-keeps Minecraft's pixel art look.
+keeps Minecraft's pixel art look. For a photo or a drawing, which looks blocky this way, add
+[image-rendering: smooth](../reference/images/image-values.md#image-rendering).
 
 `#2b2118` comes after the picture, so it's the colour **behind** the picture. The gaps in the map's edges are
 see-through, so the dark brown shows through them. [Add backgrounds and
@@ -310,7 +311,9 @@ spaces there. Then use its path:
 ```
 
 The picture stretches to fill the element, and at the moment, you can't change that for a background. To keep its shape,
-use `overlay` on an element of its own. [Use overlays, masks and clip-path to draw over elements or cut them into
+use `overlay` on an element of its own. If your picture looks blocky, add
+`image-rendering: smooth;` to the rule, as [image-rendering](../reference/images/image-values.md#image-rendering)
+explains. [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows how.
 
 ### Make a stretchy button or frame

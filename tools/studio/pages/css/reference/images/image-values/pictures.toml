@@ -41,6 +41,13 @@ square = """
     height: 140px;
 }
 """
+large = """
+.card {
+    width: 250px;
+    height: 150px;
+    border-radius: 8px;
+}
+"""
 button = """
 .card {
     width: 116px;
@@ -68,6 +75,42 @@ fading = """
 # ── Pictures, sprites and icons ───────────────────────────────────────────────────────────────────────────────────────
 
 # scroll.png four times as big, a line every 16 of its pixels, and the area "0 16 32 16" outlined
+# One card for each kind of image that stays still
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "large"
+columns = 2
+panel = [
+    { first = ".stage .card { width: 150px; }", css = "background-image:\n  url(\"mymod:textures/gui/scroll.png\");" },
+    { css = "background-image: sprite(\n  \"mymod:textures/gui/panel.png\",\n  \"0 0 16 16\", \"4 4 4 4\");" },
+    { css = "background-image:\n  icon(\"mymod:potion\");" },
+    { css = "background-image:\n  shape(\"chevron-down\");" },
+    { css = "background-image:\n  linear-gradient(\n  gold, #5c1f1f);" },
+    { css = "background-image:\n  grid(16px, gold);" },
+]
+
+# The two that move, in a picture of their own under it. The clip is one turn of the light, and four of Nyan Cat's
+# loops
+[[picture]]
+name = "overview-moving"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "large"
+clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
+columns = 2
+panel = [
+    { css = "background-image:\n  material(mymod:neon);" },
+    { first = ".stage .card { width: 150px; }", css = "background-image:\n  url(\"mymod:textures/gui/nyan.webp\");" },
+]
+
 [[picture]]
 name = "image-area"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "chart" }, { class = "outline area" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "16", class = "tick across a1" }, { kind = "text", text = "16", class = "tick down d1" }, { kind = "text", text = "32", class = "tick across a2" }, { kind = "text", text = "32", class = "tick down d2" }, { kind = "text", text = "48", class = "tick across a3" }, { kind = "text", text = "48", class = "tick down d3" }, { kind = "text", text = "64", class = "tick across a4" }, { kind = "text", text = "64", class = "tick down d4" }] }] }] }
@@ -150,6 +193,56 @@ css = """
 panel = [
     { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\");" },
     { css = "background-image: image(\n  \"mymod:textures/gui/big-scroll.png\",\n  \"0 16 32 16\", \"64 64\");" },
+]
+
+# The two files as they are, at their own pixels
+[[picture]]
+name = "image-set-files"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 56px; height: 56px; align-items: center; justify-content: center; background: #22262d; }
+"""
+columns = 2
+zoom = 3
+panel = [
+    { label = "crest.png, 48 wide", first = ".stage .card { width: 24px; height: 24px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest.png\"); }" },
+    { label = "crest-2x.png, 96 wide", first = ".stage .card { width: 48px; height: 48px; border-radius: 0; background-image: image(\"mymod:textures/gui/crest-2x.png\"); }" },
+]
+
+# One file against image-set(), at GUI scales 1 and 2
+[[picture]]
+name = "image-set"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 56px; height: 56px; align-items: center; justify-content: center; background: #22262d; }
+.stage .card { width: 48px; height: 48px; border-radius: 0; }
+"""
+columns = 2
+zoom = 3
+panel = [
+    { label = "one file, scale 1", scale = 1, first = ".stage .scene { width: 112px; height: 112px; } .stage .card { background-image: image(\"mymod:textures/gui/crest.png\"); }" },
+    { label = "one file, scale 2", scale = 2, first = ".stage .card { background-image: image(\"mymod:textures/gui/crest.png\"); }" },
+    { label = "image-set(), scale 1", scale = 1, first = ".stage .scene { width: 112px; height: 112px; } .stage .card { background-image: image-set(\"mymod:textures/gui/crest.png\" 1x, \"mymod:textures/gui/crest-2x.png\" 2x); }" },
+    { label = "image-set(), scale 2", scale = 2, first = ".stage .card { background-image: image-set(\"mymod:textures/gui/crest.png\" 1x, \"mymod:textures/gui/crest-2x.png\" 2x); }" },
+]
+
+# Any image can be a choice: a gradient at scale 1, a material at 2
+[[picture]]
+name = "image-set-any"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { align-items: center; justify-content: center; background: #22262d; }
+"""
+columns = 2
+zoom = 2
+lossy = false
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { label = "scale 1", scale = 1, first = ".stage .scene { width: 232px; height: 160px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); }" },
+    { label = "scale 2", scale = 2, first = ".stage .scene { width: 116px; height: 80px; } .stage .card { width: 100px; height: 64px; background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x); }" },
 ]
 
 # panel.png as it is, eight times as big, with its pixels counted along the top and the left
@@ -774,3 +867,71 @@ panel = [
     { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  #5c4526;" },
     { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  gold;" },
 ]
+
+# The first material() shader, once round
+[[picture]]
+name = "material-wash"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "large"
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [{ label = "", first = ".card { background-image: material(mymod:wash); }" }]
+
+# The second, which needs a colour under it
+[[picture]]
+name = "material-edge"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "large"
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [{ label = "", first = ".card { background-color: #2b3040; background-image: material(mymod:edge); }" }]
+
+# The two shaders combined, one turn of the light
+[[picture]]
+name = "material-neon"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "large"
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [{ label = "", first = ".card { background-image: material(mymod:neon); }" }]
+
+# The animation's own 12 frames, 70ms each
+[[picture]]
+name = "animated"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "square"
+panel = [{ label = "", first = ".card { background-image: url(\"mymod:textures/gui/nyan.webp\"); }" }]
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+
+[[picture]]
+name = "image-rendering"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+.card { background-image: image("mymod:textures/gui/scroll.png", "0 16 32 16"); }
+"""
+columns = 2
+panel = [{ css = "image-rendering: pixelated;" }, { css = "image-rendering: smooth;" }]
+
+# A picture shrunk to under a third, shown enlarged: auto smooths it
+[[picture]]
+name = "image-rendering-shrunk"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 42px; height: 36px; align-items: center; justify-content: center; background: #22262d; }
+.stage .card { width: 28px; height: 28px; border-radius: 0; background-image: image("mymod:textures/gui/nyan.png"); }
+"""
+columns = 2
+zoom = 5
+panel = [{ css = "image-rendering: pixelated;" }, { css = "image-rendering: auto;" }]
