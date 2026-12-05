@@ -350,6 +350,30 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aPressOnTheShortcodeListsScrollBarKeepsItOpen() {
+        field.layout(l -> l.marginTop(560));
+        frame();
+        document.focus().requestFocus(field);
+        type(":so");
+        for (int i = 0; i < 20; i++) frame();
+        UIElement list = document.querySelector(".__emoji-shortcodes__");
+        ScrollerView scroller = (ScrollerView) list.querySelector(".__suggestion-scroller__");
+        Scroller bar = scroller.verticalScroller();
+        assertTrue("long enough to scroll", scroller.box().maxScrollTop() > 0f);
+        float[] thumb = surfaceCentreOf(bar.thumb());
+        pressAt(thumb[0], thumb[1]);
+        for (int i = 0; i < 20; i++) frame();
+        assertTrue("a press on the thumb", list.box() != null && ((com.crystalgui.widget.overlay.Popover) list).isOpen());
+        assertSame(field, document.focus().focused());
+
+        float[] track = surfaceCentreOf(bar.track());
+        pressAt(track[0], track[1]);
+        for (int i = 0; i < 20; i++) frame();
+        assertTrue("a press on the track", ((com.crystalgui.widget.overlay.Popover) list).isOpen());
+        assertSame(field, document.focus().focused());
+    }
+
+    @Test
     public void typingElsewhereInItGoesToTheSearch() {
         ctrlE();
         TextField search = (TextField) document.focus().focused();
