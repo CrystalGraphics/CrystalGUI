@@ -2,8 +2,8 @@
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
 Properties {
-    _Inner ("Inner colour", color) = (0.10, 0.95, 1.00, 1)
-    _Outer ("Outer colour", color) = (1.00, 0.10, 0.85, 1)
+    _Inner ("Inner colour", color) = #1af2ff
+    _Outer ("Outer colour", color) = #ff1ad9
     _Speed ("Speed", float) = 1
 }
 

@@ -1,9 +1,10 @@
 #domain ui
 
 Properties {
-    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)   // cyan: the wash and the light start here
-    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)   // violet: both blend from cyan towards it
-    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)   // pink: mixed in over the other two
+    _First  ("First colour", color)  = #0dd9ff   // cyan: the wash and the light start here
+    _Second ("Second colour", color) = #8540ff   // violet: both blend from cyan towards it
+    _Third  ("Third colour", color)  = #ff33a1   // pink: mixed in over the other two
+    _Inside ("Inside colour", color) = #0f121f   // near black: the card between the lights
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -30,7 +31,7 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     rim = mix(rim, _Third.rgb, d * d);
 
     // Put together: a dark card with a little of the wash in it, and the light on top
-    vec3 inside = vec3(0.06, 0.07, 0.12) + wash * 0.13;
+    vec3 inside = _Inside.rgb + wash * 0.13;
     s.color = vec4(mix(inside, rim, glow) + pow(glow, 6.0) * 0.35, 1.0) * i.color;
     s.premultiplied = false;
 }

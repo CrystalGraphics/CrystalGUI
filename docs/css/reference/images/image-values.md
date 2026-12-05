@@ -989,13 +989,19 @@ First, the shader. It's written in **GLSL**, the language of shaders:
 // assets/mymod/shaders/ui/wash.shader
 #domain ui
 
+Properties {
+    _First  ("First colour", color)  = #1a1738   // navy
+    _Second ("Second colour", color) = #1a5773   // teal
+    _Third  ("Third colour", color)  = #732e6b   // plum
+}
+
 void surface(in CgUiInput i, inout CgUiSurface s) {
     float t = CG_TIME * 6.2831853 / 3.36;                       // once round every 3.36 seconds
     vec2 p = i.param;
     float a = 0.5 + 0.5 * sin(p.x * 3.0 + p.y * 2.0 + t);       // two slow waves, from 0 to 1
     float b = 0.5 + 0.5 * sin(p.y * 3.0 - p.x * 2.0 - t);
-    vec3 colour = mix(vec3(0.10, 0.09, 0.22), vec3(0.10, 0.34, 0.45), a);    // navy to teal
-    colour = mix(colour, vec3(0.45, 0.18, 0.42), b * 0.6);                   // with some plum
+    vec3 colour = mix(_First.rgb, _Second.rgb, a);              // first to second
+    colour = mix(colour, _Third.rgb, b * 0.6);                  // with some of the third
     s.color = vec4(colour, 1.0) * i.color;
     s.premultiplied = false;
 }
@@ -1005,7 +1011,9 @@ The graphics card runs `surface` once for every pixel of the element, and the co
 pixel's colour. Here's how this one chooses:
 
 - **`i.param` says which pixel it is,** as two numbers from `0` to `1`: how far across the element, and how far down.
-- **A colour is `vec3(red, green, blue)`,** each an amount from `0` to `1`. `vec3(0.10, 0.34, 0.45)` is the teal.
+- **The three colours are named at the top, in `Properties`,** and written as CSS writes colours, such as `#1a5773` for
+  the teal. A value with a name like this is a **property**, and [CSS can change it](#change-a-material-from-css).
+- **In the code, `_Second.rgb` is that colour's red, green and blue,** each an amount from `0` to `1`.
 - **`sin` makes a wave.** `a` and `b` rise and fall between `0` and `1` across the card, and `CG_TIME` keeps moving the
   waves along.
 - **`mix(first, second, amount)` blends two colours.** An amount of `0` is all the first, and `1` is all the second.
@@ -1100,9 +1108,10 @@ This is its shader, then its material. The shader's comments say where each part
 #domain ui
 
 Properties {
-    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)   // cyan: the wash and the light start here
-    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)   // violet: both blend from cyan towards it
-    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)   // pink: mixed in over the other two
+    _First  ("First colour", color)  = #0dd9ff   // cyan: the wash and the light start here
+    _Second ("Second colour", color) = #8540ff   // violet: both blend from cyan towards it
+    _Third  ("Third colour", color)  = #ff33a1   // pink: mixed in over the other two
+    _Inside ("Inside colour", color) = #0f121f   // near black: the card between the lights
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -1129,7 +1138,7 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     rim = mix(rim, _Third.rgb, d * d);
 
     // Put together: a dark card with a little of the wash in it, and the light on top
-    vec3 inside = vec3(0.06, 0.07, 0.12) + wash * 0.13;
+    vec3 inside = _Inside.rgb + wash * 0.13;
     s.color = vec4(mix(inside, rim, glow) + pow(glow, 6.0) * 0.35, 1.0) * i.color;
     s.premultiplied = false;
 }
@@ -1142,14 +1151,14 @@ _v: 1                                  # the version of the file's format
 shader: mymod:shaders/ui/neon.shader
 ```
 
-- **Its three colours are `_First`, `_Second` and `_Third`,** named at the top. CSS can change them, as
-  [the next part](#change-a-material-from-css) shows.
+- **Its colours are properties, named at the top:** `_First`, `_Second` and `_Third` for the wash and the light, and
+  `_Inside` for the dark between them. CSS can change them, as [the next part](#change-a-material-from-css) shows.
 - **The wash gives a colour, `wash`,** now with brighter colours than before.
 - **The edge light gives an amount, `glow`,** from `0` in the middle to `1` at the brightest part of an edge.
 - **`wide` is for the soft light further in.** It's the same distance with two more numbers: `20.0` makes a rounder turn,
   and `6.0` also rounds the fold down the middle of the card.
 - **`rim` is new:** the light's own colour, which changes as it goes round.
-- **The last lines join them.** `inside` is a dark colour with a little of the wash in it, and
+- **The last lines join them.** `inside` is `_Inside` with a little of the wash in it, and
   `mix(inside, rim, glow)` moves from that to the light's colour as `glow` rises. A touch of white goes on the
   brightest part.
 
@@ -1168,20 +1177,26 @@ It colours every pixel itself, so the card needs no colour of its own:
 
 ### Change a material from CSS
 
-`neon.shader` starts with three **properties**, which are values with names that CSS can change without touching the
+`neon.shader` starts with four **properties**, which are values with names that CSS can change without touching the
 shader:
 
 ```glsl
 // assets/mymod/shaders/ui/neon.shader
 Properties {
-    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)   // cyan: the wash and the light start here
-    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)   // violet: both blend from cyan towards it
-    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)   // pink: mixed in over the other two
+    _First  ("First colour", color)  = #0dd9ff   // cyan: the wash and the light start here
+    _Second ("Second colour", color) = #8540ff   // violet: both blend from cyan towards it
+    _Third  ("Third colour", color)  = #ff33a1   // pink: mixed in over the other two
+    _Inside ("Inside colour", color) = #0f121f   // near black: the card between the lights
 }
 ```
 
-The first line makes a colour called `_First`. `"First colour"` is a name for people to read, and the four numbers are
-what it starts as: red, green, blue and how solid. Where the shader wants that colour, it writes `_First.rgb`.
+The first line makes a colour called `_First`. `"First colour"` is a name for people to read, and after `=` comes what
+it starts as. Where the shader wants that colour, it writes `_First.rgb`.
+
+**Write that colour any way CSS can,** such as `#0dd9ff`, `gold` or `rgb(255 56 152 / 50%)`. In a material file's
+`values:`, put it in quotes, as in `_First: "#0dd9ff"`, because `#` starts a comment there. Four numbers from `0` to `1`,
+`(red, green, blue, how solid)`, work too, and are the way to go brighter than white where a shader allows it. See
+[Colours](../values/colours.md) for every way CSS writes a colour.
 
 To change one, write its name and a value after the material's name, with a comma before each pair. These are mint,
 teal and pink from CrystalGUI's own logo:
@@ -1200,7 +1215,7 @@ The first card here has the shader's own colours, and the second has the three n
 
 | In the shader | Write | Example, and what it does |
 |---|---|---|
-| a `color` | any CSS colour | `_First gold` makes the first colour gold |
+| a `color` | any CSS colour. The `.shader` file writes what it starts as the same way, such as `= #0dd9ff`, `= gold` or `= rgb(255 215 0)` | `_First gold` makes the first colour gold, and so do `_First #ffd700` and `_First rgb(255 215 0)` |
 | a `float` or an `int` | a number | `_Speed 2` sets `_Speed` to `2` |
 | a `vec2` | two numbers with a space between | `_Offset 4 8` sets its two numbers to `4` and `8` |
 | a `vec4` | four numbers, or a colour | `_Area 0 0 16 16` sets its four numbers |
@@ -1341,8 +1356,8 @@ This is its shader, then its material:
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
 Properties {
-    _Inner ("Inner colour", color) = (0.10, 0.95, 1.00, 1)
-    _Outer ("Outer colour", color) = (1.00, 0.10, 0.85, 1)
+    _Inner ("Inner colour", color) = #1af2ff
+    _Outer ("Outer colour", color) = #ff1ad9
     _Speed ("Speed", float) = 1
 }
 
