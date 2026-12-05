@@ -20,7 +20,7 @@ pixels wide, and each bar's width is `10` of something:
 - **`10%`** is 10 hundredths of the area's width, so it's 30 pixels.
 - **`10em`** is 10 times the size of the bar's text, which is 20 pixels, so it's 200 pixels.
 
-<p><img src="../../../../images/css/reference/values/units/overview.webp" alt="Three dark areas of the same width, each with a gold bar at its left. The bar for 10px is tiny, the one for 10% is a little longer, and the one for 10em covers two thirds of the area" width="440"></p>
+<p><img src="../../../../images/css/reference/values/units/overview.webp" alt="Three dark areas of the same width, each with a gold bar at its left. The bar for 10px is tiny, the one for 10% is a little longer, and the one for 10em covers two thirds of the area" width="650"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -52,6 +52,7 @@ its space into columns. Each of those is a different kind of value, with units o
 | [An angle](#angles) | how far something turns, or which way colours blend | `deg`, `turn`, `rad`, `grad` | `transform: rotate(45deg)` |
 | [A time](#times) | how long something takes | `s`, `ms` | `transition: transform 200ms` |
 | [A share of a grid's space](#shares-of-a-grids-space) | how a grid splits its width into columns, or its height into rows | `fr` | `grid-template-columns: 1fr 2fr` |
+| [A resolution](../images/image-values.md#image-set) | which [scale](#how-big-a-css-pixel-is) a picture is for, in [image-set()](../images/image-values.md#image-set), which picks one to suit the player. There it's called a **mark** | `x`, `dppx`, `dpi`, `dpcm` | `background-image: image-set("map.png" 1x, "map-big.png" 2x)` |
 
 **You don't choose the kind: the property does.** `width` takes a length, and `opacity` takes a number. Each property
 has its own section on one of the reference pages, such as [width](../size.md#width). That section is called its

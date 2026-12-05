@@ -39,6 +39,19 @@ moving = """
     transform: translateX(220px);
 }
 """
+moving-large = """
+.card {
+    width: 90px;
+    height: 60px;
+    border-radius: 10px;
+    background: #d9a93f;
+    transform: translateX(0);
+}
+
+.track:hover .card {
+    transform: translateX(220px);
+}
+"""
 recoloured = """
 .card {
     width: 36px;
@@ -80,9 +93,9 @@ name = "overview-change"
 stage = { class = "stage", children = [{ class = "track", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.track { width: 300px; height: 44px; padding: 10px 14px; background: #22262d; }
+.track { width: 340px; height: 96px; padding: 18px 14px; background: #22262d; }
 """
-setup = "moving"
+setup = "moving-large"
 crop = ".track"
 columns = 1
 panel = [{ css = "transition: transform 1s;" }]

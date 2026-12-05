@@ -1,64 +1,76 @@
 {
  "clip-path": {
   "inputs": "bbf0f2b11dbd6ccc",
-  "file": "8140d124078e77c1"
+  "file": "05b434bd7fd3bfac"
  },
  "clip-path-change": {
   "inputs": "435883dc538e055d",
-  "file": "c57492e6f3da87de",
+  "file": "496343ac7768bde2",
   "cursor": "40b74ba2c589d5ac"
  },
  "clip-path-corners": {
   "inputs": "6ba407d8c55248b7",
-  "file": "7370e1257512109f"
+  "file": "31f3aeb60a80095a"
  },
  "clip-path-inset": {
   "inputs": "5d63f26f4dc4acbc",
-  "file": "a1e3c4ffdeeb04e4"
+  "file": "1a433dee44d3706f"
  },
  "clip-path-isolation": {
   "inputs": "572555fa161304b1",
-  "file": "fc359a2a379297bc"
+  "file": "16f2d4a8fcc8bfb2"
  },
  "clip-path-outline": {
   "inputs": "bb2fa3279b0bee6d",
-  "file": "f6ca89070c5ddd6c"
+  "file": "d928d398bc84f925"
  },
  "clip-path-sides": {
   "inputs": "050d33141cb2cf67",
-  "file": "c25092d27d0d8845"
+  "file": "d62af01e69caf622"
  },
  "mask": {
-  "inputs": "7d2e2ac038937420",
-  "file": "62b18f9957184ea2"
+  "inputs": "92fb66db4dd89d2b",
+  "file": "6c52d81cab570f0d"
+ },
+ "mask-composite": {
+  "inputs": "d3462c2a5402b5d8",
+  "file": "b2210094df3aec40"
  },
  "mask-files": {
   "inputs": "35336fca3cf9cf63",
-  "file": "e04be3b0df577bbc"
+  "file": "2bb5967dcd52e682"
+ },
+ "mask-invert": {
+  "inputs": "688d2496facb9e0d",
+  "file": "b0311db2b126d90e"
+ },
+ "mask-layers": {
+  "inputs": "541338d4b42e5566",
+  "file": "e5b522ebf35f523b"
  },
  "mask-offset": {
-  "inputs": "66e1b87fbcbe732b",
-  "file": "ecbbbea086fadc10"
+  "inputs": "e5184ea2757bc8df",
+  "file": "f1648ee88e510f32"
  },
  "mask-offset-change": {
-  "inputs": "bbb972f74ad54ade",
-  "file": "a7b7437b7ac3f42d",
+  "inputs": "77648274a0e95d9f",
+  "file": "a1544691943b613b",
   "cursor": "40b74ba2c589d5ac"
  },
  "mask-origin": {
-  "inputs": "36118d63b474d7c1",
-  "file": "d869e40ec8a1fd95"
+  "inputs": "3a75f214181affae",
+  "file": "0482606f3fed41a8"
  },
  "mask-position": {
-  "inputs": "1bba39f905141dbb",
-  "file": "7ea4eb3b6547b80d"
+  "inputs": "dd6063218d77c397",
+  "file": "c1161848f133f6e4"
  },
  "mask-position-whole": {
-  "inputs": "42a7cdddf688284b",
-  "file": "047fc145a4e3dcc5"
+  "inputs": "4332cd8603d10aa1",
+  "file": "937065b0ad7b6fb3"
  },
  "mask-size": {
-  "inputs": "158d6da76c954c09",
-  "file": "87e8eca3d0d7b0cd"
+  "inputs": "cab867fb5f4757a3",
+  "file": "a6c33906b1e8a5cc"
  }
 }

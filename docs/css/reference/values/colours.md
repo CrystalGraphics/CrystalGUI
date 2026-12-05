@@ -1,6 +1,6 @@
 ---
 title: "Colours: every way to write one, and all 148 names"
-description: Names, hex codes, rgb(), hsl(), oklch(), mixes and see-through colours, with all 148 colour names.
+description: Names, hex codes, rgb(), hsl(), oklch(), color(), mixes and see-through colours, with all 148 colour names.
 sidebar_position: 2
 kind: reference
 ---
@@ -38,6 +38,7 @@ Find what you have, or what you want to do:
 | A colour by its name | `color: gold` | [Every colour name](#every-colour-name) |
 | The exact colour a drawing program gives you | `color: #d9a93f` | [Write a colour](#write-a-colour) |
 | Amounts of red, green and blue | `color: rgb(217 169 63)` | [Write a colour](#write-a-colour) |
+| Amounts from `0` to `1`, as a game's code or shader writes them | `color: color(srgb 0.64 0.28 0.82)` | [Amounts from 0 to 1](#write-amounts-from-0-to-1-with-color) |
 | To pick a hue, then how strong and how light it is. The **hue** is where a colour is on a colour wheel, such as red, gold or blue | `color: hsl(40 66% 55%)` | [Write a colour](#write-a-colour) |
 | Different hues that look equally bright | `color: oklch(75% 0.12 80)` | [Write a colour](#write-a-colour) |
 | A colour you can partly see through | `background: rgb(217 169 63 / 50%)` | [Write a colour](#write-a-colour) |
@@ -87,6 +88,7 @@ To give a colour a name of your own and use it in several places, see
 | `oklab(lightness a b)` | the same lightness as `oklch()`, then two amounts instead of chroma and hue. **`a`** goes from green, below `0`, to red, above it. **`b`** goes from blue, below `0`, to yellow, above it. Each one goes up to about `0.4` either way | `oklab(0.75 0.02 0.11)` is a gold, `#d3a656` |
 | `hwb(hue whiteness blackness)` | a hue, then how much white and how much black are mixed into it. The hue is the same as in `hsl()`. With `0%` of each, you get the purest colour. More whiteness makes it paler, and more blackness makes it darker. If the two add up to `100%` or more, you get a grey | `hwb(40 0% 0%)` is a pure orange-gold, `#ffaa00`. `hwb(40 20% 10%)` mixes in some white and a little black: `#e6aa33` |
 | `lab(lightness a b)`, `lch(lightness chroma hue)` | older versions of `oklab()` and `oklch()`, called CIE Lab and LCh, which other design tools often use. **Lightness** goes from `0`, black, to `100`, white, or from `0%` to `100%`. `a` and `b` go up to about `125` either way, and chroma from `0` to about `150`. Colours with the same lightness don't look as evenly bright as they do in `oklch()` | `lab(72 10 50)` is a gold, `#d5a952`. `lch(72% 50 80)` is almost the same gold, `#d3a954` |
+| `color(space amount amount amount)` | three amounts, each usually from `0` to `1`. See [Amounts from 0 to 1](#write-amounts-from-0-to-1-with-color) | `color(srgb 0.64 0.28 0.82)` is a purple, `#a347d1` |
 | `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
 | `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
@@ -112,6 +114,51 @@ To give a colour a name of your own and use it in several places, see
 
 ---
 
+## Write amounts from 0 to 1 with color()
+
+Game code and shaders often write a colour as numbers from `0` to `1`, such as `0.64, 0.28, 0.82`: how much red, green
+and blue, where `1` is as much as possible. `color()` takes numbers like those, so you don't have to turn them into
+numbers up to `255`:
+
+```css
+.panel {
+    background: color(srgb 0.64 0.28 0.82);
+}
+```
+
+This is a purple, `#a347d1`, the same as `rgb(163.2 71.4 209.1)`.
+
+The first word, here `srgb`, says which space the numbers are in. The same numbers can be a different colour in another
+one. Both of these cards say `0.5 0.5 0.5`:
+
+<p><img src="../../../../images/css/reference/values/colours/color-spaces.webp" alt="Two grey cards. The one labelled srgb is a middle grey. The one labelled srgb-linear is much paler" width="440"></p>
+
+That first word is the **colour space**. It says what the three numbers measure. **If your numbers are ordinary red, green and blue, write `srgb`.** It's what hex
+colours and `rgb()` use. The others are for numbers from a program that says which space it used:
+
+| Space | What its three numbers are | Try |
+|---|---|---|
+| `srgb` | ordinary red, green and blue | `color(srgb 0.5 0.5 0.5)` is a grey, `#808080` |
+| `srgb-linear` | amounts of red, green and blue **light**, as many shaders count them | `color(srgb-linear 0.5 0.5 0.5)` is a much paler grey, `#bcbcbc`, because half the light looks brighter than halfway to white |
+| `display-p3` | red, green and blue for screens that show stronger colours, such as many phones and Macs | `color(display-p3 0.8 0.6 0.2)` |
+| `a98-rgb` | Adobe RGB, which photo programs use | `color(a98-rgb 0.8 0.6 0.2)` |
+| `prophoto-rgb` | ProPhoto RGB, which photo programs use for editing | `color(prophoto-rgb 0.8 0.6 0.2)` |
+| `rec2020` | Rec. 2020, which very high resolution video uses | `color(rec2020 0.8 0.6 0.2)` |
+| `xyz-d65` | CIE XYZ, which scientific tools use. The three numbers are called `x`, `y` and `z`, and aren't red, green and blue | `color(xyz-d65 0.9505 1 1.089)` is white |
+| `xyz` | another name for `xyz-d65` | `color(xyz 0.9505 1 1.089)` is white |
+| `xyz-d50` | CIE XYZ measured with a warmer white, which printing uses | `color(xyz-d50 0.9643 1 0.8251)` is white |
+
+- **Each amount can also be a percentage,** where `100%` is `1`: `color(srgb 64% 28% 82%)` is the same purple.
+- **End with `/` and how solid the colour is** to see through it, as in `rgb()`: `color(srgb 0.64 0.28 0.82 / 50%)`.
+- **Put spaces between the parts, not commas.**
+- **The brackets need a space name first.** `(0.64, 0.28, 0.82)` and `vec4(0.64, 0.28, 0.82, 1)` aren't CSS. <!-- wrong -->
+- **A colour stronger than a screen can show comes out as the nearest one it can.** CrystalGUI limits red, green and
+  blue one at a time, so `color(display-p3 1 0 0)` is plain red, `#ff0000`, even on a screen that can show a stronger
+  one. A web browser on such a screen would show the stronger red.
+- **`calc()` doesn't work inside `color()`,** except in [a colour made from another one](#make-a-colour-from-another-one).
+
+---
+
 ## Mix two colours
 
 `color-mix()` mixes two colours, as you'd mix two pots of paint. This background is half gold and half black, so it's a
@@ -128,7 +175,7 @@ Write `color-mix(in space, first colour, second colour)`:
 - **`in space`** says how to mix them. `srgb` mixes their red, green and blue, as most paint programs do. `oklab` mixes
   them the way people see colour, so the colours in between look evenly spaced. `oklch` and `hsl` go round the colour
   wheel from one hue to the other, so the middle can be a third colour. You can also use `srgb-linear`, `hwb`, `lab`,
-  `lch`, `xyz`, `xyz-d50` and `xyz-d65`.
+  `lch`, `display-p3`, `a98-rgb`, `prophoto-rgb`, `rec2020`, `xyz`, `xyz-d50` and `xyz-d65`.
 - **Each colour can have a share,** a percentage before or after it, such as `#d9a93f 30%`. If you leave both out,
   each colour gets `50%`. If you give one, the other colour gets the rest.
 - **If the shares add up to less than `100%`, the result is see-through by the same amount.** If they add up to more,
@@ -154,8 +201,8 @@ Write `color-mix(in space, first colour, second colour)`:
 
 ## Make a colour from another one
 
-Write `from` and a colour at the start of `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()`. Then
-you can use that colour's own amounts, by their letters, and change only the ones you want:
+Write `from` and a colour at the start of `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()` or
+`color()`. Then you can use that colour's own amounts, by their letters, and change only the ones you want:
 
 ```css
 .title {
@@ -175,8 +222,12 @@ lightness and chroma, and changes its hue to `200`. You get a turquoise that loo
 | `oklab()` | `l`, `0` to `1`, then `a` and `b`, about `-0.4` to `0.4` |
 | `lch()` | `l`, `0` to `100`, `c`, `0` to about `150`, and `h` |
 | `oklch()` | `l`, `0` to `1`, `c`, `0` to about `0.4`, and `h` |
+| `color()` | `r`, `g` and `b`, usually `0` to `1`. In the `xyz` spaces, `x`, `y` and `z` |
 
 Each `h` is a hue in degrees, from `0` to `360`.
+
+In `color()`, the space comes after the colour you start from. `color(from #d9a93f srgb r g b / 50%)` is the gold, half
+see-through.
 
 - **Every function also has `alpha`,** from `0` to `1`. If you leave out the `/` part, the new colour is as solid as
   the one you started from. `rgb(from #d9a93f r g b / 50%)` is the same gold, half see-through: `#d9a93f80`.
@@ -185,7 +236,7 @@ Each `h` is a hue in degrees, from `0` to `360`.
   `hsl(from #d9a93f h s calc(l - 20))` takes `20` off the gold's lightness, so it's a darker gold, `#956f1d`. This is
   the only place where CrystalGUI can do sums.
 - **The colour after `from` can be a CSS variable,** such as `oklch(from var(--gold) calc(l + 0.1) c h)`, a lighter
-  `--gold`.
+  `--gold`. It can't be `currentcolor`.
 
 ---
 

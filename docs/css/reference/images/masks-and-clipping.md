@@ -18,12 +18,12 @@ instead. The overlay is a gradient that darkens it towards the bottom. The
 mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
 the heart shows. `clip-path` keeps a smaller rectangle in the middle:
 
-<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="648"></p>
+<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
 
-The fountain is an element inside each card, because a mask only hides what's inside. Each card has this CSS:
+The fountain is an element inside each card. Each card has this CSS:
 
 ```css
 .card {
@@ -72,6 +72,7 @@ The fountain is an element inside each card, because a mask only hides what's in
 | Property | What it does |
 |---|---|
 | [mask](#mask) | uses an image to hide or fade the elements inside an element |
+| [mask-composite](#mask-composite) | chooses how two or more mask images are put together, which can turn a mask inside out |
 | [mask-origin](#mask-origin) | chooses how much of the element the mask can use |
 | [mask-size](#mask-size) | stretches the mask, or keeps its shape |
 | [mask-position](#mask-position) | chooses where the mask goes, if it doesn't fill its area |
@@ -92,7 +93,7 @@ For lengths and colours, see [Units](../values/units.md) and [Colours](../values
 
 ## mask
 
-Uses an image to hide or fade the elements inside an element.
+Uses an image to hide or fade parts of an element, with everything in it.
 
 A mask is usually a picture that's solid in some places and see-through in others. These are the two that this page
 uses, twice as big. Each one is 48 pixels wide and 48 tall, and a thin grey line shows the edges of the file. Where it's
@@ -101,22 +102,22 @@ see-through, you see the dark background. `heart.png` is a white heart, and comp
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-files.webp" alt="Two enlarged pictures on a dark background, each with a thin grey line around its edges. heart.png is a white heart. spotlight.png is a white circle that fades out towards its edges" width="284"></p>
 
-Each card below has a picture of a fountain in an element inside it. With `heart.png`, only the part of the fountain
-inside the heart shows. The spotlight fades the fountain out towards its edges. The see-through colour fades all of it:
+Each card below has a picture of a fountain as its background, a gold border and a word. A mask changes all of them.
+With `heart.png`, only what's inside the heart shows. The spotlight fades the card out towards its edges. The gradient
+fades it from left to right, the grid keeps only its lines, and the see-through colour fades all of it:
 
-<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask.webp" alt="Four pictures of a fountain. The first shows all of it. The second is cut into a heart shape. The third fades out around an oval. The whole last one is see-through" width="648"></p>
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask.webp" alt="Six cards with a fountain, a gold border and the word Fountain. The first is whole. The second is cut into a heart. The third fades out around an oval. The fourth fades from left to right. Only a grid of lines is left of the fifth. The whole sixth one is see-through" width="880"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
 
-In the `mask`, `mask-size`, `mask-position` and `mask-offset` pictures, the fountain fills the card. In this one, each
-card has this CSS:
+Each card has this CSS:
 
 ```css
 .card {
     width: 150px;
     height: 100px;
-    overflow: hidden;
+    border: 4px solid #ffd257;
 }
 ```
 
@@ -124,15 +125,14 @@ card has this CSS:
 
 ```css
 .card {
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
 }
 ```
 
-You can only see the elements inside the card where the heart is. The picture itself isn't drawn, so its white doesn't
-matter. **Only how see-through it is matters:**
+You can only see the card where the heart is. The mask itself isn't drawn, so its white doesn't matter. **Only how
+see-through it is matters:**
 
-| Where the picture is | The elements inside the card are |
+| Where the mask is | The card is |
 |---|---|
 | solid | as visible as usual |
 | partly see-through | partly see-through too |
@@ -140,45 +140,147 @@ matter. **Only how see-through it is matters:**
 
 **Values**
 
+A mask can be any image on [Images](image-values.md), or a colour.
+
 | Value | What it does | Try |
 |---|---|---|
 | `none` | removes the mask | `mask: none` |
-| `image()`, `sprite()` or `asset()` | hides or fades the elements inside, as the table above says. It has to be the only image | `mask: image("mymod:textures/gui/heart.png")` |
-| A colour | makes all the elements inside as see-through as the colour. Use a hex colour or `rgb()`, not a colour name. At the moment, a completely see-through colour doesn't hide anything | `mask: #ffffff80` |
+| a picture: [url()](image-values.md#url) or [image()](image-values.md#image) | keeps what the picture covers. An area chosen with `image()` is used on its own, and an animated picture masks as it moves | `mask: image("mymod:textures/gui/heart.png")` |
+| [sprite()](image-values.md#sprite) | the same, with the sprite's sides kept as it stretches | `mask: sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4")` |
+| [asset()](image-values.md#asset) | the same, using that one entry of the sheet | `mask: asset("mymod:theme", "panel")` |
+| an SVG, or [icon()](image-values.md#icon) | keeps the shape of the drawing, without stretching it | `mask: icon("crystalgui:general/greenCheckmark")` |
+| a [gradient](image-values.md#linear-gradient) | fades with the gradient's colours: solid colours keep, `transparent` hides | `mask: linear-gradient(90deg, black, transparent)` |
+| a colour | makes the whole element as see-through as the colour. Use a hex colour or a function such as `rgb()`, not a colour name | `mask: #ffffff80` |
+| [grid()](image-values.md#grid), [shape()](image-values.md#shape) or [paint()](image-values.md#paint) | keeps what they draw | `mask: grid(16px, white, 8px)` |
+| [material()](image-values.md#material) | keeps what the shader draws, as it moves. The element is hidden until the material has loaded | `mask: material(mymod:edge)` |
+| [cross-fade()](image-values.md#cross-fade) | blends the two images' see-through parts | `mask: cross-fade(url("mymod:textures/gui/heart.png") 50%, #ffffff)` |
+| [image-set()](image-values.md#image-set) | picks a choice to suit the player's scale | `mask: image-set("mymod:textures/gui/heart.png" 1x)` |
+| a list, with commas | keeps what any of its images keeps, unless [mask-composite](#mask-composite) says otherwise | `mask: url("mymod:textures/gui/heart.png"), linear-gradient(black, transparent)` |
 
 **How it combines:**
 
-- **At the moment, a mask only works if [overflow](../scrolling-and-resizing.md#overflow) cuts off the element's
-  contents,** such as with `overflow: hidden`. Without that, the mask has no effect.
-- **At the moment, a mask only changes the elements inside.** It doesn't change the element's own background, border,
-  overlay or outline. It doesn't change the text in a `UIText` with a mask either. To mask a background or text, put it
-  in an element inside the one with the mask.
-- **At the moment, `mask` accepts other images, but they don't mask anything.** They include gradients, icons, shapes,
-  grids, `paint()` and lists of images. They only cut off the elements inside at the edges of the mask's area.
-- **At the moment, a mask always uses the whole picture file.** If you choose part of a picture, with `image()`,
-  `sprite()` or `asset()`, the mask ignores that. Save the mask's picture in a file of its own.
-- **At the moment, the picture only fits the part of the mask's area that shows.** If some of that area is hidden, such
-  as when it's scrolled out of view, the whole picture is squashed into the rest.
-- **Elements outside the mask's area are hidden.** [mask-offset](#mask-offset) can make that area smaller.
-- **Players can still use the elements that a mask hides,** as long as `overflow` doesn't cut them off.
-- Any value except `none` makes the element a stacking context, even if it doesn't hide anything.
+- **It changes everything the element draws:** its background, border, shadows, contents, text, overlay and outline,
+  and the glass of [backdrop-filter](filters.md#backdrop-filter).
+- **Nothing outside the mask's area shows,** such as an outline or a shadow around the element.
+  [mask-offset](#mask-offset) can make the area bigger or smaller.
+- **A mask isn't repeated** to fill space it doesn't reach.
+- **[filter](filters.md#filter) is applied before the mask, and [opacity](filters.md#opacity) after it.**
+- **A picture that's still loading hides the element.** A picture that can't be read masks nothing, if it's the only
+  image. In a list, it counts as completely see-through, and so does `none`.
+- **To turn a mask inside out,** so that it hides what it kept, see
+  [Turn a mask inside out](#turn-a-mask-inside-out).
+- **`mask-image` sets only the images.** `mask` also sets [mask-composite](#mask-composite).
+- **[mask-origin](#mask-origin), [mask-size](#mask-size), [mask-position](#mask-position) and
+  [mask-offset](#mask-offset) are the same for every image in a list.** `mask` doesn't set them.
+- **A stretched picture used as a mask is smoothed.** For sharp pixels, set
+  [image-rendering](image-values.md#image-rendering) to `pixelated` on the same element.
+- **Players can still use the parts that a mask hides.**
+- **A colour name by itself isn't an image,** so `transparent` by itself doesn't work as a mask. Write `rgb(0 0 0 / 0)`.
+- Any value except `none` makes the element a stacking context.
 
-**Default:** `none` · **Inherited:** no, but it also changes the elements inside · **Animates:** yes. A hex colour or
-`rgb()` changes gradually to another one. At the moment, any other change happens all at once, halfway through
+**Default:** `none` · **Inherited:** no, but it also changes the elements inside · **Animates:** yes. A colour changes
+gradually into another colour, and one image fades into another
 
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 ---
 
+## mask-composite
+
+Chooses how the images in a [mask](#mask) list are put together.
+
+A list such as `mask: url("a.png"), url("b.png")` has two **layers**, like two paper stencils on top of each other.
+The first one you write is on top. Here are the two layers that these examples use, each on its own. The first is
+`heart.png`. The second is a gradient that's solid on its left half and see-through on its right:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-layers.webp" alt="Two cards with a fountain and a gold border. The first is cut into a heart. Only the left half of the second shows" width="480"></p>
+
+```css
+.card {
+    mask: url("mymod:textures/gui/heart.png"), linear-gradient(90deg, white 50%, rgb(0 0 0 / 0) 50%);
+}
+```
+
+With both in one list, `mask-composite` says which parts of the card stay:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-composite.webp" alt="Four cards. With add, the left half shows, with the right half of the heart beside it. With subtract, only the right half of the heart shows. With intersect, only its left half shows. With exclude, the left half shows with a heart-shaped half hole in it, with the right half of the heart beside it" width="480"></p>
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+In the first and third pictures, each card has this CSS:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    border: 4px solid #ffd257;
+}
+```
+
+In the second picture, each card has this CSS instead:
+
+```css
+.card {
+    width: 150px;
+    height: 100px;
+    border: 4px solid #ffd257;
+    mask: url("mymod:textures/gui/heart.png"), linear-gradient(90deg, white 50%, rgb(0 0 0 / 0) 50%);
+}
+```
+
+</details>
+
+**Values**
+
+The *top layer* is the one written before the other.
+
+| Value | What stays | Try |
+|---|---|---|
+| `add` | what either layer keeps | `mask-composite: add` |
+| `subtract` | what the top layer keeps, **except** where the one below keeps it too | `mask-composite: subtract` |
+| `intersect` | only what both layers keep | `mask-composite: intersect` |
+| `exclude` | what only one of them keeps. Where both do, it's hidden | `mask-composite: exclude` |
+
+### Turn a mask inside out
+
+A heart as a mask keeps the heart. To cut the heart **out** of the card instead, add a second layer that keeps
+everything, and use `exclude`. `linear-gradient(white, white)` is a layer that's solid all over:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-invert.webp" alt="Two cards. The first is cut into a heart. The second is the whole card with a heart-shaped hole in it" width="480"></p>
+
+```css
+.card {
+    mask: url("mymod:textures/gui/heart.png") exclude, linear-gradient(white, white);
+}
+```
+
+This works with any image that [mask](#mask) takes, such as a `material()` or an `icon()`.
+
+### How the layers combine
+
+- **You can write the value inside `mask`,** after or before its image, as above. A `mask` list without one uses `add`.
+- **`mask` sets `mask-composite` too.** So write `mask-composite` after `mask`, or the `mask` line sets it back to `add`.
+- **With three or more layers,** they're put together from the bottom up. Each value joins its layer to the result of
+  everything below it.
+- **The bottom layer's value does nothing,** because there's nothing below it.
+- **One value for each layer, with commas.** If you write fewer, they're used again from the first. Extra ones are
+  ignored.
+
+**Default:** `add` · **Inherited:** no · **Animates:** no, it changes at once
+
+---
+
 ## mask-origin
 
-Chooses how much of the element the [mask](#mask) can use.
+Chooses which part of the element the [mask](#mask)'s area covers.
 
-Here, the fountain covers the padding too. With `padding-box`, the heart fills all of the space inside the border. With
-`content-box`, it stays inside the padding. At the moment, `border-box` would look the same as `padding-box` here:
+Here, the card has a thick brown border, and the fountain covers its padding. With `border-box`, the heart reaches over
+the border, so parts of the border show. With `padding-box`, it fills the space inside the border. With `content-box`,
+it stays inside the padding:
 
-<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-origin.webp" alt="Two cards with a thick brown border, and a fountain cut into a heart shape. With padding-box, the heart fills the space inside the border. With content-box, the heart is smaller, with a gap around it" width="480"></p>
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-origin.webp" alt="Three heart shapes with a fountain in them. With border-box, the biggest heart has brown pieces of border at its top, bottom and sides. With padding-box, the heart fills the space inside the border. With content-box, it's smaller again" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -191,7 +293,6 @@ Each card has this CSS:
     height: 100px;
     padding: 14px;
     border: 10px solid #5c4526;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
 }
 ```
@@ -201,7 +302,6 @@ Each card has this CSS:
 ```css
 .card {
     padding: 12px;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-origin: content-box;
 }
@@ -213,12 +313,12 @@ The heart fills the space inside the card's padding, instead of the whole card.
 
 | Value | Where the mask's area is | Try |
 |---|---|---|
-| `border-box` | the whole element, including its border and padding. `overflow` still hides anything on the border. **At the moment, a picture that fills the area looks the same as with `padding-box`,** because it only fits the part that shows | `mask-origin: border-box` |
+| `border-box` | the whole element, including its border and padding | `mask-origin: border-box` |
 | `padding-box` | inside the border. It includes the padding | `mask-origin: padding-box` |
 | `content-box` | inside both the border and the padding, where the contents go | `mask-origin: content-box` |
 
 **How it combines:** [mask-offset](#mask-offset) then makes this area bigger or smaller. It has no effect without a
-[mask](#mask) that works.
+[mask](#mask).
 
 **Default:** `border-box` · **Inherited:** no · **Animates:** no
 
@@ -230,29 +330,26 @@ The heart fills the space inside the card's padding, instead of the whole card.
 
 Sets how big the [mask](#mask)'s picture is inside the **mask's area**. Normally, that area is the whole element.
 
-In these cards, you can see the mask's area, because it's the brown background. At the moment, a mask doesn't hide the
-element's own background, only the elements inside it. Each card is `150px` wide and `100px` tall, and `heart.png` is
-48 pixels wide and 48 tall:
+In these pictures, each card is `150px` wide and `100px` tall, with the fountain as its background. A brown rectangle of
+the same size is behind it, so you can see where the card is. `heart.png` is 48 pixels wide and 48 tall:
 
 - **`100% 100%`** stretches the heart to fill the area, so it's `150px` wide and `100px` tall.
 - **`contain`** makes it as big as it can be without stretching it: `100px` wide and `100px` tall, as tall as the card.
+- **`cover`** makes it big enough to cover the area without stretching it: `150px` wide and `150px` tall. The card is
+  only `100px` tall, so the top and bottom of the heart are cut off.
 - **`auto`** keeps it at its own size, `48px` wide and `48px` tall.
 
-The fountain only shows inside the heart. Everywhere else, it's hidden, so you see the brown background:
-
-<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-size.webp" alt="Three brown cards with a fountain cut into a heart shape. With 100% 100%, the heart is stretched as wide as the card. With contain, it's as tall as the card and isn't stretched, with brown on either side. With auto, it's a small heart in the middle of the brown card" width="724"></p>
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-size.webp" alt="Four brown rectangles with a heart-shaped piece of a fountain. With 100% 100%, the heart is stretched as wide as the rectangle. With contain, it's as tall as the rectangle and isn't stretched. With cover, it's so big that its top and bottom are cut off. With auto, it's a small heart in the middle" width="480"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-In these pictures and the `mask-offset` ones below, each card has this CSS:
+In these pictures and the `mask-offset` ones below, each card has this CSS, and `background: image("studio:textures/fountain.png")`:
 
 ```css
 .card {
     width: 150px;
     height: 100px;
-    background: #5c4526;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
 }
 ```
@@ -261,7 +358,6 @@ In these pictures and the `mask-offset` ones below, each card has this CSS:
 
 ```css
 .card {
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: contain;
 }
@@ -276,14 +372,15 @@ where it goes.
 |---|---|---|
 | `100% 100%` | stretches the picture to fill the mask's area | `mask-size: 100% 100%` |
 | `contain` | makes the picture as big as it can be without changing its shape or going outside the mask's area | `mask-size: contain` |
-| `cover` | makes the picture big enough to cover the mask's whole area, without changing its shape. **At the moment, this doesn't work, and the picture is squashed instead** | `mask-size: cover` |
-| `auto` | uses the picture's own size. Each pixel is `1px`. **At the moment, a picture that's too big to fit in the element is squashed** | `mask-size: auto` |
+| `cover` | makes the picture big enough to cover the mask's whole area, without changing its shape | `mask-size: cover` |
+| `auto` | uses the picture's own size. Each pixel is `1px` | `mask-size: auto` |
 
 These are different names from the ones in [overlay-size](overlays.md#overlay-size). You can't use other sizes, such as `50px`
 or `50% 50%`.
 
-**How it combines:** it only changes a picture. A colour always fills the mask's area. **With `contain` or `auto`, the
-elements inside are hidden anywhere that the picture doesn't reach,** as the brown parts of the cards show.
+**How it combines:** it only changes an image with a size of its own, such as a picture. A colour or a gradient always
+fills the mask's area. **With `contain` or `auto`, the element is hidden anywhere that the picture doesn't reach,** as
+the brown parts of the pictures show.
 
 **Default:** `100% 100%` · **Inherited:** no · **Animates:** no
 
@@ -296,26 +393,24 @@ shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
 
 Chooses where a [mask](#mask) goes in its area, if it isn't exactly the same size.
 
-Here's the whole fountain in the same card, with no mask, so you can compare it with the pieces below:
+Here's the whole card, with no mask, so you can compare it with the pieces below:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-position-whole.webp" alt="A whole picture of a fountain filling a card" width="236"></p>
 
 With `mask-size: auto`, the heart is 48 by 48, much smaller than the card. Each heart goes where its label says, and
-only shows the piece of the fountain that's there. The rest of the card is brown:
+only shows the piece of the fountain that's there. The brown around it is the rectangle behind the card:
 
 <p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-position.webp" alt="Nine brown cards, each with a small heart-shaped piece of the fountain. They're in the top left corner, at the top, in the top right corner, on the left, in the middle, on the right, in the bottom left corner, at the bottom, and in the bottom right corner" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-Each card has this CSS:
+Each card has this CSS, and `background: image("studio:textures/fountain.png")`:
 
 ```css
 .card {
     width: 150px;
     height: 100px;
-    background: #5c4526;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: auto;
 }
@@ -325,7 +420,6 @@ Each card has this CSS:
 
 ```css
 .card {
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: contain;
     mask-position: left;
@@ -357,37 +451,36 @@ It has no effect on colours either.
 ## mask-offset
 
 Moves all four edges of the [mask](#mask)'s area in or out, by the same distance. A negative offset moves them in, so
-the area is a smaller rectangle. The mask's picture fits that rectangle, and everything outside it is hidden.
+the area is a smaller rectangle. A positive offset moves them out. The mask's picture fits that rectangle, and
+everything outside it is hidden.
 
-These cards are the same as in [mask-size](#mask-size): the brown background is the mask's area, and the heart
-stretches to fill it. Each card is `150px` wide and `100px` tall:
+These cards are the same as in [mask-size](#mask-size): the heart stretches to fill the area, and a brown rectangle
+shows where each card is. Each card is `150px` wide and `100px` tall:
 
 - **With `0`,** the area is the whole card, so the heart is `150px` by `100px`.
 - **`-10px`** moves each edge `10px` in. The area is `130px` by `80px`, and so is the heart.
 - **`-25%`** moves the left and right edges in by a quarter of the card's width, and the top and bottom edges by a
   quarter of its height. The area is `75px` by `50px`, half as wide and half as tall as the card.
+- **`25%`** moves them out by the same amounts, so the heart is `225px` by `150px`. The card only shows the part of it
+  that's over the card.
 
-<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-offset.webp" alt="Three brown cards with a fountain cut into a heart shape. With 0, the heart is as big as the card. With -10px, it's a little smaller, with a brown strip around it. With -25%, it's half as wide and half as tall, in the middle of the card" width="724"></p>
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-offset.webp" alt="Four brown rectangles with a heart-shaped piece of a fountain. With 0, the heart is as big as the rectangle. With -10px, it's a little smaller. With -25%, it's half as wide and half as tall. With 25%, it's bigger than the rectangle, so only its middle shows" width="480"></p>
 
 ```css
 .card {
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-offset: -10px;
 }
 ```
 
-This fits the heart into a rectangle that's `10px` in from each of the card's edges. The card's contents outside that
-rectangle are hidden.
-
-A positive offset moves the edges out, past the element. **At the moment, that doesn't change a picture that fills the
-area,** such as this heart, because the picture only fits the part of the area that shows.
+This fits the heart into a rectangle that's `10px` in from each of the card's edges. Everything outside that rectangle
+is hidden.
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| A positive length or percentage | makes the mask's area bigger. **At the moment, this doesn't change a picture that fills the area,** because it only fits the part that shows | `mask-offset: 10px` |
+| A positive length or percentage | makes the mask's area bigger, so an outline or shadow around the element can show | `mask-offset: 10px` |
 | A negative length or percentage | makes the mask's area smaller. Anything outside it is hidden | `mask-offset: -10px` |
 | `0` | doesn't change the mask's area | `mask-offset: 0` |
 
@@ -395,8 +488,7 @@ You can use `px` or `%`, but not `em`. For the left and right sides, a percentag
 top and bottom, it's part of its height. So `-50%` makes the area so small that nothing shows.
 
 **How it combines:** it changes the area from [mask-origin](#mask-origin). Then [mask-size](#mask-size) and
-[mask-position](#mask-position) use the new area. Even if the area is bigger than the element, `overflow` still cuts
-off the element's contents.
+[mask-position](#mask-position) use the new area.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes, if both values use the same unit. Otherwise, it changes all at
 once, halfway through. **Here, `0` counts as `0px`**, so use `0%` to change gradually to or from a percentage
@@ -409,13 +501,12 @@ cards change to `mask-offset: 0%`. The first shows the fountain straight away. T
 <details>
 <summary>The rest of the CSS in this clip</summary>
 
-Both cards have this CSS, as well as the CSS in the label:
+Both cards have this CSS, as well as `background: image("studio:textures/fountain.png")` and the CSS in the label:
 
 ```css
 .card {
     width: 150px;
     height: 100px;
-    overflow: hidden;
     mask: #ffffff;
     mask-offset: -50%;
 }

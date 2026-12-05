@@ -14,7 +14,7 @@ These properties choose text's colour, and effects on its letters, such as shado
 Here are six looks you can make with these properties. Each is labelled with its name, and its CSS is in the block
 under the picture:
 
-<p><img src="../../../../images/css/reference/text/effects/text-at-a-glance.webp" alt="Six cards with the word Wolves in six looks. Neon: white letters with a blue glow on a dark card. Game title: gold blocky letters with a thick dark outline and a hard black shadow. Retro 3D: white letters with a stack of crimson, orange and gold shadows. Fire: pale yellow letters with an orange and red glow rising above them. Hollow: no fill, a cyan outline and a cyan glow. Terminal: green letters, all the same width, with a soft green glow on a black card" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects/text-at-a-glance.webp" alt="Six cards with the word Wolves in six looks. Neon: white letters with a blue glow on a dark card. Game title: gold blocky letters with a thick dark outline and a hard black shadow. Retro 3D: white letters with a stack of crimson, orange and gold shadows. Fire: pale yellow letters with an orange and red glow rising above them. Hollow: no fill, a cyan outline and a cyan glow. Terminal: green letters, all the same width, with a soft green glow on a black card" width="700"></p>
 
 <details>
 <summary>The CSS for these six looks</summary>

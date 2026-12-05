@@ -171,7 +171,7 @@ stylesheet hard to read.
 | [background-image](../images/backgrounds.md#background-image), [overlay](../images/overlays.md#overlay), [outline](../borders/outlines.md#outline) and [mask](../images/masks-and-clipping.md#mask) | a picture or an SVG | `background-image: url("mymod:textures/gui/scroll.png")` |
 | `border-image` and `border-image-source`, which draw a picture as a border | a picture | `border-image-source: url("mymod:textures/gui/frame.png")` |
 | [image()](../images/image-values.md#image), [sprite()](../images/image-values.md#sprite) and [cross-fade()](../images/image-values.md#cross-fade) | a picture | `image(url("mymod:textures/gui/scroll.png"))` |
-| `image-set()`, which picks a picture to suit the GUI scale | a picture | `image-set("map.png" 1x, "map-big.png" 2x)` |
+| [image-set()](../images/image-values.md#image-set), which picks a picture to suit the player's scale | a picture | `image-set("map.png" 1x, "map-big.png" 2x)` |
 | `cursor`, which changes the mouse pointer | a picture, `128` pixels wide and tall at most | `cursor: url("mymod:textures/gui/badge.png"), pointer` |
 | `@font-face`, which adds a font, in [its `src`](../text/fonts.md#font-family) | a font: TrueType, OpenType, WOFF or WOFF2 | `@font-face { font-family: "Title"; src: url("mymod:ui/fonts/Title.ttf"); }` |
 | `@import`, which reads another stylesheet into this one | a stylesheet | `@import url("colours.css");` |
@@ -188,6 +188,8 @@ those limits.
   its first frame.
 - **`@import` goes at the top of a stylesheet,** before its rules. You can leave `url()` out:
   `@import "colours.css";` is the same. It can't have conditions or layers after it, and it can't read `data:`.
+- **A picture that looks blocky** isn't a problem with its address. It's being enlarged, and
+  [image-rendering](../images/image-values.md#image-rendering) chooses between sharp pixels and smooth blending.
 - **`filter` and `backdrop-filter` don't accept `url()`.**
 - **`fill-image` and `stroke-image`, which paint text, don't accept it either.** They take a linear gradient or
   `material()`.

@@ -57,7 +57,15 @@ masked = """
 .card {
     width: 150px;
     height: 100px;
-    overflow: hidden;
+    border: 4px solid #ffd257;
+}
+"""
+masked-layers = """
+.card {
+    width: 150px;
+    height: 100px;
+    border: 4px solid #ffd257;
+    mask: url("mymod:textures/gui/heart.png"), linear-gradient(90deg, white 50%, rgb(0 0 0 / 0) 50%);
 }
 """
 masked-box = """
@@ -66,7 +74,6 @@ masked-box = """
     height: 100px;
     padding: 14px;
     border: 10px solid #5c4526;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
 }
 """
@@ -74,8 +81,6 @@ heart = """
 .card {
     width: 150px;
     height: 100px;
-    background: #5c4526;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
 }
 """
@@ -83,8 +88,6 @@ small-heart = """
 .card {
     width: 150px;
     height: 100px;
-    background: #5c4526;
-    overflow: hidden;
     mask: image("mymod:textures/gui/heart.png");
     mask-size: auto;
 }
@@ -93,7 +96,6 @@ opening = """
 .card {
     width: 150px;
     height: 100px;
-    overflow: hidden;
     mask: #ffffff;
     mask-offset: -50%;
 }
@@ -114,7 +116,7 @@ cutting = """
 }
 """
 
-# ── mask: the picture is an element inside the card, because a mask only changes what's inside ─────────────────────────
+# ── mask: it covers the whole element, so the picture is the card's own background ──────────────────────────────────
 
 # heart.png and spotlight.png twice as big, each with a thin line around the file's edges, on the dark background
 [[picture]]
@@ -136,53 +138,105 @@ css = """
 
 [[picture]]
 name = "mask"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 320px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
 """
 setup = "masked"
 panel = [
     { css = "mask: none;" },
     { css = "mask: image(\n  \"mymod:textures/gui/heart.png\");" },
     { css = "mask: image(\n  \"mymod:textures/gui/spotlight.png\");" },
+    { css = "mask: linear-gradient(\n  90deg, black, transparent);" },
+    { css = "mask: grid(\n  16px, white, 8px);" },
     { css = "mask: #ffffff80;" },
+]
+columns = 3
+
+# The card's own border is brown, and an element inside covers the padding
+[[picture]]
+name = "mask-layers"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+"""
+setup = "masked"
+panel = [
+    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\");" },
+    { css = "mask: linear-gradient(90deg,\n  white 50%, rgb(0 0 0 / 0) 50%);" },
 ]
 columns = 2
 
-# The picture covers the padding too, so you can see all of the mask's area. At the moment, border-box looks like
-# padding-box, because a mask's picture only fits the part of its area that shows. A positive mask-offset has no effect
-# for the same reason
+[[picture]]
+name = "mask-composite"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+"""
+setup = "masked-layers"
+panel = [
+    { css = "mask-composite: add;" },
+    { css = "mask-composite: subtract;" },
+    { css = "mask-composite: intersect;" },
+    { css = "mask-composite: exclude;" },
+]
+columns = 2
+
+[[picture]]
+name = "mask-invert"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Fountain" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/fountain.png"); align-items: center; justify-content: center; color: #ffffff; }
+"""
+setup = "masked"
+panel = [
+    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\");" },
+    { css = "mask: url(\n  \"mymod:textures/gui/heart.png\") exclude,\n  linear-gradient(white, white);" },
+]
+columns = 2
+
 [[picture]]
 name = "mask-origin"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 .picture { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
 """
 setup = "masked-box"
 panel = [
+    { css = "mask-origin: border-box;" },
     { css = "mask-origin: padding-box;" },
     { css = "mask-origin: content-box;" },
 ]
+columns = 3
 
+# A brown rectangle behind each card, the same size, shows where the card is
 [[picture]]
 name = "mask-size"
-like = "mask"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "frame", children = [{ class = "card" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.frame { width: 150px; height: 100px; background: #5c4526; }
+.card { background: image("studio:textures/fountain.png"); }
 """
 setup = "heart"
 panel = [
     { css = "mask-size: 100% 100%;" },
     { css = "mask-size: contain;" },
+    { css = "mask-size: cover;" },
     { css = "mask-size: auto;" },
 ]
-columns = 3
+columns = 2
 
 # The whole fountain in the same card, for comparing with the nine pieces below
 [[picture]]
@@ -215,16 +269,18 @@ panel = [
     { css = "mask-offset: 0;" },
     { css = "mask-offset: -10px;" },
     { css = "mask-offset: -25%;" },
+    { css = "mask-offset: 25%;" },
 ]
+columns = 2
 
 # From -50%, where nothing shows, to 0%, where everything does
 [[picture]]
 name = "mask-offset-change"
-like = "mask-size"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
-.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
+.card { background: image("studio:textures/fountain.png"); }
 """
 setup = "opening"
 panel = [{ css = "transition: none;" }, { css = "transition: mask-offset 1s;" }]

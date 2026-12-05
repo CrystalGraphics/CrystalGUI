@@ -1,25 +1,33 @@
 ---
-title: Image values: pictures, icons, shapes and gradients
-description: Every way to write an image in CSS: pictures from files, sprites, icons, shapes, gradients and patterns.
+title: "Image values: pictures, icons, shapes, gradients and materials"
+description: Every way to write an image in CSS, from picture files and gradients to shader materials, with animated pictures and image-rendering.
 sidebar_position: 1
 kind: reference
 ---
 
-# Image values: pictures, icons, shapes and gradients
+# Image values: pictures, icons, shapes, gradients and materials
 
 <!-- remake: python tools/studio/studio.py take css/reference/images/image-values -->
 
-In CSS, an image can be a picture from a file, an icon, a simple shape or a pattern. It can also
-be a **gradient**, which blends from one colour into another.
+A line such as `background-image: url("mymod:textures/gui/scroll.png")` says what to draw behind an element. The part
+after the colon is an **image**. It doesn't have to be a picture file. An image can also be an icon, a simple shape, a
+pattern, colours that blend into each other (a **gradient**), or something a program draws.
+
+Each card here is a different kind of image, with its CSS above it. The last two move:
+
+<p><img src="../../../../images/css/reference/images/image-values/overview.webp" alt="Six cards in two columns, each labelled with its CSS: a treasure map, a panel with gold corners, a potion icon, a down arrow, a gradient from gold to dark red, and a grid of gold lines" width="880"></p>
+<p><img src="../../../../images/css/reference/images/image-values/overview-moving.webp" alt="Two moving cards. In the first, cyan, violet and pink light runs round the edges of a dark card. In the second, Nyan Cat runs with a rainbow behind it" width="880"></p>
 
 **Every way to make an image** is on this page. They all work in
 [background-image](backgrounds.md#background-image),
-[overlay](overlays.md#overlay) and [outline](../borders/outlines.md#outline) too. At the
-moment, only some of them work in [mask](masks-and-clipping.md#mask), and its entry says which.
+[overlay](overlays.md#overlay), [outline](../borders/outlines.md#outline) and
+[mask](masks-and-clipping.md#mask).
 
 | Image | What it draws |
 |---|---|
-| [image()](#image) | a picture from a file, or part of one |
+| [url()](#url) | a whole picture from a file |
+| [image()](#image) | a picture from a file, or part of one, which you can recolour |
+| [image-set()](#image-set) | one of several pictures, picked to suit how big a pixel is on the player's screen |
 | [sprite()](#sprite) | a picture whose corners don't stretch, such as a button or a frame |
 | [asset()](#asset) | a named picture from a **sprite sheet**, a file that lists several pictures |
 | [icon()](#icon) | an icon from an SVG file |
@@ -30,6 +38,11 @@ moment, only some of them work in [mask](masks-and-clipping.md#mask), and its en
 | [conic-gradient()](#conic-gradient) | colours that blend into each other around a point, like the hands of a clock |
 | [grid()](#grid) | a pattern of lines, like squared paper |
 | [paint()](#paint) | anything your Java draws |
+| [material()](#material) | anything a **shader** draws, which is a program for the graphics card |
+
+Two sections after `image()` are about picture files: [Animated pictures](#animated-pictures), which move, and
+[image-rendering](#image-rendering), for when a picture looks **blocky, grainy or blurry**: it chooses between sharp
+pixels and smooth blending.
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -48,6 +61,19 @@ too. Only some of them have the word *Card* inside:
     color: #ffffff;
 }
 ```
+
+The two pictures at the top, and those under `material()`, have bigger cards, on a dark background:
+
+```css
+.card {
+    width: 250px;
+    height: 150px;
+    border-radius: 8px;
+}
+```
+
+There, the two cards that draw a square file, `scroll.png` and `nyan.webp`, also have `width: 150px`, so their pictures
+aren't squashed.
 </details>
 
 In the examples, `.card` is an element with other elements inside it.
@@ -58,6 +84,27 @@ In the examples, `.card` is an element with other elements inside it.
   lists all of an angle's units.
 
 For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
+
+---
+
+## url()
+
+Draws a whole picture from a file, stretched to fill the element:
+
+```css
+.card {
+    background-image: url("mymod:textures/gui/scroll.png");
+}
+```
+
+What goes between the brackets says where the file is. It can be a file in your mod or a resource pack, a web address,
+or the picture itself written as text. 
+
+- [url()](../values/url.md) shows each way, and what players see if the file can't
+be read.
+- **Does an enlarged picture look blocky?** [image-rendering](#image-rendering) can smooth it.
+- **An `.svg` file is drawn as [icon()](#icon) draws it,** so it stays sharp and never stretches.
+- **To use only part of a picture, or to change its colours,** write [image()](#image) instead.
 
 ---
 
@@ -72,7 +119,8 @@ Draws a picture from a file, or part of one. It stretches to fill the element:
 ```
 
 **The path comes first,** in quotes. `"mymod:textures/gui/scroll.png"` is the file
-`src/main/resources/assets/mymod/textures/gui/scroll.png` in your mod. After the path, you can add any of these, **in
+`src/main/resources/assets/mymod/textures/gui/scroll.png` in your mod. The path can be anything
+[url()](../values/url.md#write-the-address) accepts, such as a web address. After the path, you can add any of these, **in
 any order**, with commas between them:
 
 | Part | What it does | If you leave it out | Try |
@@ -84,10 +132,12 @@ any order**, with commas between them:
 - **CrystalGUI tells the area and the picture size apart by how many numbers they have:** four is an area, and two is a
   picture size.
 - **Don't put units in them.** Write `"0 16 32 16"`, not `"0px 16px 32px 16px"`.
-- **Each pixel keeps its sharp edges,** even when the picture is much bigger than its file. That suits Minecraft's pixel
-  art.
-- **If CrystalGUI can't find the picture,** it draws a purple and black checkerboard. Check the path, including the
-  folders and capital letters.
+- **For a photo or a drawing that looks blocky,** write [image-rendering: smooth](#image-rendering).
+- **An enlarged picture keeps each pixel's sharp edges,** which suits Minecraft's pixel art. A picture drawn smaller
+  than its file is smoothed, so it doesn't look grainy.
+- **If CrystalGUI can't find the picture** in your mod or a resource pack, it draws a purple and black checkerboard.
+  Check the path, including the folders and capital letters. A picture on the web that can't be fetched draws nothing.
+  [When a file can't be read](../values/url.md#when-a-file-cant-be-read) has the other cases.
 
 ### Use part of a picture
 
@@ -143,6 +193,226 @@ doubles every number. It uses the gold area, which is the same part of the map a
 
 If the file is the same size as your picture size, nothing changes. So you can add a picture size before anyone makes a
 bigger version.
+
+---
+
+## Animated pictures
+
+A GIF, an animated PNG or an animated WebP file holds several pictures, called **frames**, that are shown one after
+another. You don't need a special function or property. Draw the file as you'd draw any picture, and it plays by itself:
+
+```css
+.card {
+    background-image: url("mymod:textures/gui/nyan.webp");
+}
+```
+
+<p><img src="../../../../images/css/reference/images/image-values/animated.webp" alt="Nyan Cat running, a grey cat with a pink pastry for a body" width="360"></p>
+
+- **It works with [url()](#url) and [image()](#image),** and wherever they do.
+- **Every element showing the same file shows the same frame,** so copies move together.
+- **A file can say how many times to play.** After the last time, it stays on its last frame. One that doesn't say a
+  number plays for as long as it's shown.
+- **Players can stop all moving pictures,** in the file `config/crystalgraphics.toml`: under `[pictures]`, they set
+  `animate` to `false`. Each animated picture then shows its first frame.
+
+---
+
+## image-rendering
+
+Chooses how a picture is scaled when it's drawn bigger or smaller than its file.
+
+A card is often much bigger than the picture in it, so one pixel of the file has to cover many pixels of the screen.
+CrystalGUI can keep each pixel as a sharp square, or blend each into its neighbours. Left alone, it keeps an enlarged
+picture sharp:
+
+```css
+.card {
+    image-rendering: smooth;
+    background-image: image("mymod:textures/gui/scroll.png", "0 16 32 16");
+}
+```
+
+Both cards show the same small part of the treasure map, 32 pixels wide and 16 tall:
+
+<p><img src="../../../../images/css/reference/images/image-values/image-rendering.webp" alt="Two cards with the same trees and mountain, much enlarged. In the first, every pixel is a sharp square. In the second, the pixels blend into each other, so the picture is soft and blurred" width="453"></p>
+
+**Values**
+
+| Value | What it does | OpenGL filter | Try |
+|---|---|---|---|
+| `auto` | keeps every pixel sharp when the picture is drawn at its file's size or bigger, and blends them when it's drawn smaller | `GL_NEAREST`, or `GL_LINEAR` when smaller | `image-rendering: auto` |
+| `pixelated` | keeps every pixel sharp at any size | `GL_NEAREST` | `image-rendering: pixelated` |
+| `crisp-edges` | the same as `pixelated` | `GL_NEAREST` | `image-rendering: crisp-edges` |
+| `smooth` | blends neighbouring pixels at any size, which suits enlarged photos and drawings | `GL_LINEAR` | `image-rendering: smooth` |
+| `high-quality` | the same as `smooth` | `GL_LINEAR` | `image-rendering: high-quality` |
+
+**`auto` only differs from `pixelated` when a picture is shrunk.** Here a picture of Nyan Cat, 264 pixels wide, is drawn
+on a card `28px` wide, which covers 56 pixels of the screen. Both cards are enlarged five times, so you can see each of
+those pixels:
+
+- **With `pixelated`,** most of the file's pixels are left out. The pink dots come out in different shapes, and the black
+  outline is thicker in some places than in others.
+- **With `auto`,** neighbouring pixels are blended. The edges are soft, but the dots look alike.
+
+<p><img src="../../../../images/css/reference/images/image-values/image-rendering-shrunk.webp" alt="Two much enlarged pictures of a small Nyan Cat. On the left, its edges are hard, its pink dots are squares and bars of different sizes, and its outline is uneven. On the right, its edges are soft and its dots look alike" width="880"></p>
+
+**Bigger and smaller are counted in the screen's pixels.** At a [scale](../values/units.md#how-big-a-css-pixel-is) of
+`2`, a file 16 pixels wide on a card `16px` wide covers 32 pixels of the screen, so it counts as enlarged. A picture
+counts as smaller if either its width or its height is. For a [sprite()](#sprite) with sides or repeats, what counts is
+how big one pixel of a corner or a repeated piece is drawn.
+
+**The third column is for readers who know graphics programming.** It's the filter the picture's **sampler** uses, which
+is the setting that tells the graphics card how to read pixels from a file. On Vulkan, they're the nearest and linear filters.
+
+- **`GL_NEAREST` takes the one pixel of the file that's closest.** When the picture's size on screen isn't a whole
+  number of times the file's, some pixels come out wider than others, as they do in a web browser.
+- **`GL_LINEAR` blends the four closest pixels.**
+- **There are no mipmaps,** the ready-made smaller copies that graphics cards often use. Instead, when a picture drawn
+  smaller than its file is blended, the file is read into a copy nearer the size it's drawn at.
+- **A `border-image`, and a [sprite()](#sprite) with sides or repeats, are always read at full size.** Shrunk to less
+  than half, they can still look grainy.
+
+**Why `auto` differs from a web browser's:** the CSS standard lets whatever draws the page choose what `auto` means.
+Web browsers always blend, because most pictures on the web are photos and drawings. CrystalGUI keeps an enlarged
+picture sharp, because most small pictures in Minecraft are pixel art, which blending would blur. For an enlarged photo or
+drawing, write `image-rendering: smooth`.
+
+**How it combines:**
+
+- **It changes pictures from [url()](#url), [image()](#image) and [sprite()](#sprite),** including ones in an
+  [image-set()](#image-set).
+- **It works wherever those are drawn:** in [background-image](backgrounds.md#background-image),
+  [overlay](overlays.md#overlay), [outline](../borders/outlines.md#outline) and `border-image`.
+- **A stretched picture used as a [mask](masks-and-clipping.md#mask) is smoothed with `auto`,** even when it's
+  enlarged. `pixelated` still gives it sharp pixels.
+- **It doesn't change [asset()](#asset),** whose pictures always stay sharp, or [icon()](#icon), which is sharp at any
+  size.
+- **Because it's inherited,** you can set it once on a panel for every picture inside.
+
+**Default:** `auto` · **Inherited:** yes · **Animates:** no
+
+**Used in:** [Use images and Minecraft's sprites](../../styling/images-and-sprites.md)
+
+---
+
+## image-set()
+
+Gives CrystalGUI several versions of an image, so that it can draw the one that suits the player. **Each version can be
+[any image on this page](#use-any-image-as-a-choice)**, from a picture file to a gradient or a `material()`. Its
+commonest job is the same picture at several levels of detail.
+
+The reason is the player's [scale](../values/units.md#how-big-a-css-pixel-is). At a scale of `2`, each CSS pixel is
+drawn two screen pixels wide and two tall, so a card `48px` wide covers 96 pixels of the screen. A file 48 pixels wide
+has to draw each of its pixels twice. A file 96 pixels wide has one pixel for each pixel of the screen, so it can show
+finer detail.
+
+The examples use these two files, a compass drawn at two sizes. The bigger one has a full ring of dots and sharper
+points, because it has the pixels to draw them. Both are shown pixel for pixel, enlarged three times:
+
+<p><img src="../../../../images/css/reference/images/image-values/image-set-files.webp" alt="Two compasses on dark squares. crest.png is small, with a plain gold ring. crest-2x.png is twice as wide, with a ring of 24 dots and finer points" width="718"></p>
+
+Write both inside `image-set()`, and say after each one which scale it's for:
+
+```css
+.card {
+    width: 48px;
+    height: 48px;
+    background-image: image-set("mymod:textures/gui/crest.png" 1x, "mymod:textures/gui/crest-2x.png" 2x);
+}
+```
+
+`1x` and `2x` are called **marks**. `1x` marks the file for a scale of `1`, and `2x` the file for a scale of `2`.
+
+Here's that card at each of those scales, below a card that only has `crest.png`. The card is twice as big on the screen
+at scale `2`:
+
+<p><img src="../../../../images/css/reference/images/image-values/image-set.webp" alt="Four compasses in two rows. At scale 1, both rows look the same. At scale 2, the top one, from one file, is blocky, with jagged points and almost no marks on its ring. The bottom one, from image-set(), has a ring of dots and fine points" width="688"></p>
+
+- **At scale `1`, the two rows are the same,** because `image-set()` reads `crest.png`.
+- **At scale `2`, one file isn't enough.** Each of its pixels is drawn twice, so its points are jagged and its ring has
+  only a few marks. `image-set()` reads `crest-2x.png`, which has the ring of dots.
+
+### Which choice is used
+
+**CrystalGUI takes the smallest mark that's at least the player's scale.** If every mark is smaller than the scale, it
+takes the biggest. With the CSS above:
+
+| The player's scale | The file used |
+|---|---|
+| `1` | `crest.png` |
+| `1.5` | `crest-2x.png`, drawn smaller than it is |
+| `2` | `crest-2x.png` |
+| `3` | `crest-2x.png`, because there's no bigger one |
+
+The marks don't have to be `1x` and `2x`. Add a `crest-4x.png` marked `4x`, and players at scales `3` and `4` get that.
+
+### Use any image as a choice
+
+A choice doesn't have to be a file. Here, players at a scale of `1` get a plain gradient, and players at `2` get a moving
+[material](#material):
+
+```css
+.card {
+    background-image: image-set(linear-gradient(135deg, #24405e, #5b3a8e) 1x, material(mymod:neon) 2x);
+}
+```
+
+<p><img src="../../../../images/css/reference/images/image-values/image-set-any.webp" alt="Two cards. At scale 1, a plain gradient from dark blue to violet. At scale 2, a dark card with a glowing edge and coloured waves, from a shader" width="480"></p>
+
+The mark goes after the whole image, with a space before it. These can all be choices:
+
+| A choice can be | Try |
+|---|---|
+| a path in quotes, or [url()](#url) | `url("mymod:textures/gui/crest.png") 1x` |
+| [image()](#image), such as an area of a file | `image("mymod:textures/gui/scroll.png", "0 16 32 16") 1x` |
+| [sprite()](#sprite) | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4") 1x` |
+| [asset()](#asset) | `asset("mymod:theme", "panel") 1x` |
+| [icon()](#icon) or [shape()](#shape) | `icon("crystalgui:general/greenCheckmark") 1x` |
+| a [gradient](#linear-gradient) or a [grid()](#grid) | `linear-gradient(gold, tomato) 1x` |
+| [cross-fade()](#cross-fade) | `cross-fade(url("mymod:textures/gui/crest.png") 50%, gold) 1x` |
+| [paint()](#paint) | `paint(mymod:stripes) 1x` |
+| [material()](#material) | `material(mymod:neon) 2x` |
+
+- **It can't be `none` or another `image-set()`.**
+- **Only `image-set()` picks by scale.** [image()](#image), [sprite()](#sprite) and the others have no marks of their
+  own, so put them inside `image-set()`, as in a web browser.
+
+### What you can write
+
+Each choice is an image, then its mark, with commas between the choices:
+
+| What you write | What it means | If you leave it out | Try |
+|---|---|---|---|
+| An image | one of the choices | you have to write it | `"mymod:textures/gui/crest.png"` |
+| A mark (optional) | the scale this choice is for | it's `1x` | `2x` |
+| `type()` (optional) | what kind of file it is. CrystalGUI skips a choice whose kind it can't read | the choice is kept | `type("image/webp")` |
+
+A mark can use any of these units:
+
+| Unit | What one of it is | Try |
+|---|---|---|
+| `x` | one screen pixel across one CSS pixel | `2x` |
+| `dppx` | the same as `x` | `2dppx` |
+| `dpi` | `96dpi` is `1x` | `192dpi`, the same as `2x` |
+| `dpcm` | centimetres in place of inches: about `37.8dpcm` is `1x` | `75.6dpcm`, about `2x` |
+
+- **`type()` can name** `image/png`, `image/apng`, `image/jpeg`, `image/gif`, `image/webp` and `image/svg+xml`.
+- **If two choices have the same mark,** the first one counts.
+
+### How it combines
+
+- **It works wherever a picture does,** such as [background-image](backgrounds.md#background-image),
+  [overlay](overlays.md#overlay), `border-image` and [mask](masks-and-clipping.md#mask).
+- **A file's own size is divided by its mark.** `crest-2x.png` is 96 pixels wide and marked `2x`, so where CrystalGUI
+  uses a picture's own size, it counts as `48px`, the same as `crest.png`.
+- **It's divided in the same way for a [sprite()](#sprite)'s corners and sides,** and for the size of its repeated
+  pieces. So a sprite from a file twice as detailed, marked `2x`, has corners the same size as one from the ordinary
+  file. An [asset()](#asset) works the same way.
+- **The choice is only about which file is read.** [image-rendering](#image-rendering) still chooses whether it looks
+  sharp or smooth.
+- **A path in quotes by itself starts from your stylesheet's folder** when it has no mod id, as in
+  [url()](../values/url.md#a-path-from-the-stylesheets-folder).
 
 ---
 
@@ -215,6 +485,7 @@ nine pieces.
   start at the top.
 - **If your file holds only one picture,** the area is the whole file, such as `"0 0 16 16"` for a file 16 pixels wide
   and 16 tall.
+- **[image-rendering](#image-rendering) chooses whether its pixels stay sharp or are smoothed** where they stretch.
 - **You can't add a tint inside `sprite()`.** Use [background-tint](backgrounds.md#background-tint) instead.
 
 ### Choose sides that fit your picture
@@ -312,6 +583,7 @@ fields in their labels. The cards are **shown at twice their real size**:
 
 <p><img src="../../../../images/css/reference/images/image-values/asset-fields.webp" alt="Seven cards made from the same panel picture. With only sprite, all of it is stretched. With border, its corners stay small. With borderScale 3, the corners are three times bigger. With fillCenter false, the middle is see-through. With repeat, whole copies of the panel fill the card. repeat-x makes one stretched row of copies, and repeat-y makes one stretched column" width="608"></p>
 
+- **A sheet's pictures always keep sharp pixels.** [image-rendering](#image-rendering) doesn't change them.
 - **CrystalGUI comes with one sheet, `crystalgui:ore`.** It has the pictures from Ore, CrystalGUI's Minecraft look. You
   can use it without Ore's stylesheet, as in `asset("crystalgui:ore", "button")`. To find the other names, open
   `assets/crystalgui/ui/sprites/ore.json` in CrystalGUI's jar, and look under `elements`.
@@ -358,8 +630,9 @@ bottle. `monochrome` changes the whole icon:
 
 ## cross-fade()
 
-Mixes two images, so you see one picture fading into another. Write the first image and how much of it to use, then a
-comma and the second image:
+Mixes two images, so you see one picture fading into another. **Each of the two can be any image on this page**, such
+as a gradient or a shape, not only a picture file. Write the first image and how much of it to use, then a comma and the
+second image:
 
 ```css
 .card {
@@ -678,3 +951,263 @@ Here are the stripes in two colours. [background-tint](backgrounds.md#background
   in it.
 - **If nothing has registered that name,** CrystalGUI draws nothing, and the log doesn't mention it. If you register it
   later, it appears the next time CrystalGUI draws the element.
+
+---
+
+## material()
+
+A **shader** is a small program that your graphics card runs to choose the colour of every pixel. A **material** is a
+small file that names a shader. `material()` draws an element's background with one, so the background can move and
+change in ways a picture file can't.
+
+<!-- Link CrystalGraphics' shader guides here once they exist. -->
+> **Writing shaders is an intermediate topic, and it takes practice.** Shaders belong to **CrystalGraphics**, the library
+> CrystalGUI draws with. This section shows enough to put one behind an element, and you don't need any of it to use the
+> rest of CSS. If you want to go further, see [Where to find more effects](#where-to-find-more-effects).
+
+This card's background is a material. Nothing about it is a picture file: the shader works out every pixel again, many times
+a second, so the colours drift and the light runs round:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-neon.webp" alt="A dark card whose inside slowly shifts between blue and plum, with bright cyan, violet and pink light running round its edges" width="440"></p>
+
+Each material takes two files in your mod and one line of CSS. We'll write a drift of colour first, then a light round
+the edges, then put the two together into the card above.
+
+### Write a shader and its material
+
+Our first one fills the card with colours that drift slowly into each other:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-wash.webp" alt="A card filled with navy, teal and plum, slowly drifting" width="440"></p>
+
+First, the shader, `assets/mymod/shaders/ui/wash.shader`. It's written in **GLSL**, the language of shaders:
+
+```glsl
+#domain ui
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float t = CG_TIME * 6.2831853 / 3.36;                       // once round every 3.36 seconds
+    vec2 p = i.param;
+    float a = 0.5 + 0.5 * sin(p.x * 3.0 + p.y * 2.0 + t);       // two slow waves, from 0 to 1
+    float b = 0.5 + 0.5 * sin(p.y * 3.0 - p.x * 2.0 - t);
+    vec3 colour = mix(vec3(0.10, 0.09, 0.22), vec3(0.10, 0.34, 0.45), a);    // navy to teal
+    colour = mix(colour, vec3(0.45, 0.18, 0.42), b * 0.6);                   // with some plum
+    s.color = vec4(colour, 1.0) * i.color;
+    s.premultiplied = false;
+}
+```
+
+The graphics card runs `surface` once for every pixel of the element, and the colour it leaves in `s.color` is that
+pixel's colour. Here's how this one chooses:
+
+- **`i.param` says which pixel it is,** as two numbers from `0` to `1`: how far across the element, and how far down.
+- **A colour is `vec3(red, green, blue)`,** each an amount from `0` to `1`. `vec3(0.10, 0.34, 0.45)` is the teal.
+- **`sin` makes a wave.** `a` and `b` rise and fall between `0` and `1` across the card, and `CG_TIME` keeps moving the
+  waves along.
+- **`mix(first, second, amount)` blends two colours.** An amount of `0` is all the first, and `1` is all the second.
+- **The last number of `s.color` is how solid the pixel is.** `1.0` is solid.
+
+Next, the material, `assets/mymod/materials/wash.yaml`, which says which shader to use. `_v: 1` is the version of the
+file's format:
+
+```yaml
+_v: 1
+shader: mymod:shaders/ui/wash.shader
+```
+
+Now CSS can name the material. Write your mod's id, a colon and the file's name, with no quotes, no `materials/` folder
+and no `.yaml`:
+
+```css
+.card {
+    background-image: material(mymod:wash);
+}
+```
+
+### Draw only part of the card
+
+A shader doesn't have to cover everything. This one only draws two spots of light that run round the edges, and the
+dark colour you see inside comes from CSS:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-edge.webp" alt="A dark card with two bright spots running round its edges" width="440"></p>
+
+This is `assets/mymod/shaders/ui/edge.shader`:
+
+```glsl
+#domain ui
+
+// The distance in from the border, with the corner rounded instead of a sharp turn.
+// inset: how far from the left or right border, and from the top or bottom one
+float roundedDistance(vec2 inset, float radius) {
+    float gap = inset.x - inset.y;
+    if (abs(gap) >= radius) return min(inset.x, inset.y);
+    return (inset.x + inset.y + sqrt(2.0 * radius * radius - gap * gap)) * 0.5 - radius;
+}
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    vec2 p = (i.param - 0.5) * i.size;                          // from the middle, in pixels
+    vec2 inset = i.size * 0.5 - abs(p);                         // how far from each border
+    float near = roundedDistance(inset, cg_ui_corner_radius(i));    // follows the card's border-radius
+    float edge = exp(-near / 5.0);                              // 1 at the border, fading inwards
+    float turn = atan(p.y, p.x) / 6.2831853 - CG_TIME / 3.36;   // the angle, turning with time
+    float light = 0.15 + pow(0.5 + 0.5 * cos(turn * 12.566371), 6.0);        // two bright spots
+    s.color = vec4(i.color.rgb, min(edge * light, 1.0) * i.color.a);
+    s.premultiplied = false;
+}
+```
+
+- **It counts from the middle, in pixels,** using `i.size`, the element's width and height. So `inset` says how far a
+  pixel is from the borders, and the light is as thick at the sides as at the top.
+- **`roundedDistance` is how far in from the border a pixel is, going round the corners.** The nearer of `inset.x` and
+  `inset.y` alone turns sharply at each corner. That follows a square corner, which a round card then cuts off, and it
+  leaves a line from corner to middle. The function rounds that turn.
+- **`cg_ui_corner_radius(i)` is the card's [border-radius](../borders/borders-and-corners.md#border-radius)** at the
+  nearest corner. So the light follows the card's own corners, whatever CSS makes them.
+- **Its colour is `i.color`,** which is the element's [background-tint](backgrounds.md#background-tint). That's white
+  unless you set it, so `background-tint: gold;` gives you gold light.
+- **Away from the edges it's see-through,** because the last number of `s.color` is close to `0` there.
+
+Its material, `edge.yaml`, names it the same way as before. Give the card a `background-color` to show under the light:
+
+```css
+.card {
+    background-color: #2b3040;
+    background-image: material(mymod:edge);
+}
+```
+
+### Combine two shaders
+
+To get both looks at once, put both sets of lines into one `surface`, then decide how their results meet. This is the
+card from the top of this section:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-neon.webp" alt="A dark card whose inside slowly shifts between blue and plum, with bright cyan, violet and pink light running round its edges" width="440"></p>
+
+This is `assets/mymod/shaders/ui/neon.shader`. Its comments say where each part came from:
+
+```glsl
+#domain ui
+
+// The distance in from the border, with the corner rounded instead of a sharp turn.
+// inset: how far from the left or right border, and from the top or bottom one
+float roundedDistance(vec2 inset, float radius) {
+    float gap = inset.x - inset.y;
+    if (abs(gap) >= radius) return min(inset.x, inset.y);
+    return (inset.x + inset.y + sqrt(2.0 * radius * radius - gap * gap)) * 0.5 - radius;
+}
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    // From wash.shader: two slow waves, here in brighter colours
+    float t = CG_TIME * 6.2831853 / 3.36;
+    float a = 0.5 + 0.5 * sin(i.param.x * 3.0 + i.param.y * 2.0 + t);
+    float b = 0.5 + 0.5 * sin(i.param.y * 3.0 - i.param.x * 2.0 - t);
+    vec3 wash = mix(vec3(0.05, 0.85, 1.00), vec3(0.50, 0.25, 1.00), a);      // cyan to violet
+    wash = mix(wash, vec3(1.00, 0.20, 0.65), b * 0.7);                       // with pink
+
+    // From edge.shader: the light round the edges
+    vec2 p = (i.param - 0.5) * i.size;
+    vec2 inset = i.size * 0.5 - abs(p);
+    float near = roundedDistance(inset, cg_ui_corner_radius(i)); // follows the card's border-radius
+    vec2 soft = i.size * 0.5 - sqrt(p * p + 144.0);              // as inset, with no sharp turn at the middle
+    float wide = max(roundedDistance(soft, 40.0), 0.0);          // rounder, for the soft light further in
+    float turn = atan(p.y, p.x) / 6.2831853 - CG_TIME / 3.36;
+    float light = 0.55 + 0.8 * pow(0.5 + 0.5 * cos(turn * 12.566371), 3.0);
+    float glow = min((exp(-near / 3.0) + exp(-wide / 22.0) * 0.5) * light, 1.0);
+
+    // New: the light changes colour as it goes round
+    float c = 0.5 + 0.5 * cos(turn * 6.2831853);
+    float d = 0.5 + 0.5 * sin(turn * 6.2831853);
+    vec3 rim = mix(vec3(0.05, 0.85, 1.00), vec3(0.55, 0.25, 1.00), c);
+    rim = mix(rim, vec3(1.00, 0.20, 0.60), d * d);
+
+    // Put together: a dark card with a little of the wash in it, and the light on top
+    vec3 inside = vec3(0.06, 0.07, 0.12) + wash * 0.13;
+    s.color = vec4(mix(inside, rim, glow) + pow(glow, 6.0) * 0.35, 1.0) * i.color;
+    s.premultiplied = false;
+}
+```
+
+- **The wash gives a colour, `wash`,** now with brighter colours than before.
+- **The edge light gives an amount, `glow`,** from `0` in the middle to `1` at the brightest part of an edge.
+- **`wide` is for the soft light further in.** It's measured like `near`, with a bigger turn at each corner, and with
+  `soft` so there's no sharp turn down the middle of a small card either.
+- **`rim` is new:** the light's own colour, which changes as it goes round.
+- **The last lines join them.** `inside` is a dark colour with a little of the wash in it, and
+  `mix(inside, rim, glow)` moves from that to the light's colour as `glow` rises. A touch of white goes on the
+  brightest part.
+
+Its material is `neon.yaml`. It colours every pixel itself, so the card needs no colour of its own:
+
+```css
+.card {
+    background-image: material(mymod:neon);
+}
+```
+
+### What your shader is given
+
+These names connect a shader to your element:
+
+| In the shader | What it is |
+|---|---|
+| `#domain ui` | the first line, which says this shader draws part of a UI |
+| `i.param` | where this pixel is. `i.param.x` goes from `0` at the left edge to `1` at the right edge, and `i.param.y` from `0` at the top to `1` at the bottom |
+| `i.size` | the element's width and height in pixels, so `i.param * i.size` is how many pixels this one is from the top-left corner |
+| `cg_ui_corner_radius(i)` | how round the card's nearest corner is, in pixels: its `border-radius`. It's `0` for a square corner |
+| `CG_TIME` | the time in seconds, which keeps counting. Anything worked out from it moves |
+| `i.color` | the element's [background-tint](backgrounds.md#background-tint), white unless you set it. Use it, as all three shaders do, and CSS can tint your material |
+| `s.color` | the colour you choose for this pixel: red, green, blue, and how solid it is |
+| `s.premultiplied = false` | says you wrote an ordinary colour, whose red, green and blue haven't been scaled by how solid it is. Without this line, CrystalGUI takes them as already scaled |
+
+**To make one of these yours,** change the numbers. Each `vec3` is a colour, and `3.36` is how many seconds the movement
+takes to come round, so a bigger number is slower. For new looks, see
+[Where to find more effects](#where-to-find-more-effects).
+
+### Where to find more effects
+
+**Two to try first.** Both are on Godot Shaders, a site of shaders for the Godot game engine. They're **CC0**, which
+means you can use them in anything:
+
+| Effect | What you see | Where you might put it |
+|---|---|---|
+| [Highlight CanvasItem](https://godotshaders.com/shader/highlight-canvasitem/) | a line of light that sweeps across | a button you want players to press |
+| [Rectangular selection box](https://godotshaders.com/shader/rectangular-selection-box/) | a dashed border that moves around a rounded rectangle | a card the player has picked |
+
+Other effects on that site can have other licences. Each one says which under its code.
+
+**Pages that teach the maths.** The first four are chapters of The Book of Shaders, and the last two are articles by
+Inigo Quilez:
+
+| Page | What it helps you make |
+|---|---|
+| [Shaping functions](https://thebookofshaders.com/05/) | how sharp or soft an edge is, and how a pulse rises and falls |
+| [Shapes](https://thebookofshaders.com/07/) | circles, rectangles and outlines |
+| [Patterns](https://thebookofshaders.com/09/) | stripes and tiles |
+| [Noise](https://thebookofshaders.com/11/) | uneven, natural movement, such as smoke |
+| [2D distance functions](https://iquilezles.org/articles/distfunctions2d/) | borders and glows that follow a shape. A *distance function* says how far each pixel is from a shape's edge, and `sdRoundedBox` is the one for a card with round corners |
+| [Palettes](https://iquilezles.org/articles/palettes/) | colours that change smoothly into each other, such as a rainbow border |
+
+The Book of Shaders keeps all rights to its code, so write your own from what it teaches.
+
+**[Shadertoy](https://www.shadertoy.com/) has many more effects to look at, but in a lot of cases those can get pretty advanced.**
+
+**To use code from one of these pages,** put what it does for each pixel inside `surface`, and change these names:
+
+| Their code | Write instead |
+|---|---|
+| `UV` | `i.param` |
+| `fragCoord / iResolution.xy` or `gl_FragCoord.xy / u_resolution.xy` | `vec2(i.param.x, 1.0 - i.param.y)`, because theirs count from the bottom |
+| `TIME`, `iTime` or `u_time` | `CG_TIME` |
+| `COLOR`, `fragColor` or `gl_FragColor` | `s.color` |
+| `uniform float Speed = 0.7;` | `const float Speed = 0.7;`. Remove anything between the name and the `=`, such as `: hint_range(0, 1)` |
+| `render_mode blend_premul_alpha;` | nothing, and leave out the `s.premultiplied = false` line too |
+
+An effect that reads `TEXTURE` or a `sampler2D` changes a picture. That takes more than this section shows.
+
+### Loading and limits
+
+- **A material takes a moment to load** the first time, and nothing is drawn until it has.
+- **If it can't be loaded,** or its shader doesn't have `#domain ui`, nothing is drawn. The game's log has one message,
+  such as `[cgui] material(mymod:wash) draws nothing:`, followed by the reason.
+- **The element's border is drawn over it,** as over any background.
+- **As a [mask](masks-and-clipping.md#mask), a material keeps what its shader draws.** Where the shader draws nothing,
+  the element is hidden.

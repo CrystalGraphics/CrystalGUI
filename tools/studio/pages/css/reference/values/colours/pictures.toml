@@ -40,3 +40,12 @@ panel = [
     { css = "background: rgb(217 169 63 / 50%);", first = ".stage .scene { background-image: image(\"studio:textures/rotunda.png\"); }" },
     { css = "background:\n  oklch(from #d9a93f l c 200);" },
 ]
+
+# The same three numbers in two spaces
+[[picture]]
+name = "color-spaces"
+columns = 2
+panel = [
+    { css = "background:\n  color(srgb 0.5 0.5 0.5);" },
+    { css = "background:\n  color(srgb-linear 0.5 0.5 0.5);" },
+]

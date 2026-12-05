@@ -15,7 +15,7 @@ make moving an element less work for the game.
 Here's the same card moved, resized, turned and slanted. The white outline is where the card would be without its
 `transform`:
 
-<p><img src="../../../images/css/reference/motion-and-transitions/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="480"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="700"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -39,7 +39,7 @@ Each label is the CSS that's different in that card. Each card has this CSS too:
 A `transition` makes a change happen gradually. In this clip, the card moves to the right while players point at the
 dark strip. Without `transition`, it would jump there:
 
-<p><img src="../../../images/css/reference/motion-and-transitions/overview-change.webp" alt="A clip of a small gold card sliding smoothly from the left end of a dark strip to the right end" width="300"></p>
+<p><img src="../../../images/css/reference/motion-and-transitions/overview-change.webp" alt="A clip of a gold card sliding smoothly from the left end of a dark strip to the right end" width="570"></p>
 
 <details>
 <summary>The rest of the CSS in this clip</summary>
@@ -48,9 +48,9 @@ The card is inside `.track`, the dark strip. It has this CSS, as well as the CSS
 
 ```css
 .card {
-    width: 36px;
-    height: 24px;
-    border-radius: 6px;
+    width: 90px;
+    height: 60px;
+    border-radius: 10px;
     background: #d9a93f;
     transform: translateX(0);
 }

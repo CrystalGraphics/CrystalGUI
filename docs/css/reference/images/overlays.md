@@ -20,12 +20,12 @@ Here's the same picture of a fountain with each one. The overlay is a gradient t
 mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
 the heart shows. `clip-path` keeps a smaller rectangle in the middle:
 
-<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="648"></p>
+<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
 
-The fountain is an element inside each card, because a mask only hides what's inside. Each card has this CSS:
+The fountain is an element inside each card. Each card has this CSS:
 
 ```css
 .card {
@@ -124,6 +124,8 @@ So the overlay is in front of everything except the outline, and the elements in
 
   <p><img src="../../../../images/css/reference/images/overlays/overlay-isolation.webp" alt="Two dark pictures of a moon gate. In the first, a gold circle in the corner is bright, because it's in front of the overlay. In the second, with isolation: isolate, the circle is dark, because it's behind the overlay" width="480"></p>
 
+- **Enlarged pictures keep sharp pixels,** and shrunk ones are smoothed.
+  [image-rendering](image-values.md#image-rendering) can change either.
 - **Players can still use what's behind it.** If they click the overlay, the click goes to the element or its contents.
 - **An [icon()](image-values.md#icon) or [shape()](image-values.md#shape) uses the element's
   [color](../text/effects.md#color),** unless you choose a colour in `icon()`. In an icon, that's only the parts that
@@ -316,6 +318,8 @@ The picture is as big as it can be inside the card, but it isn't stretched.
 Everything else always fills the area, including colours, gradients, shapes, grids, `paint()`, `cross-fade()` and lists
 of images.
 
+- **A picture that looks blocky when it's enlarged** can be smoothed with
+  [image-rendering](image-values.md#image-rendering).
 - **If the image doesn't fit exactly,** [overlay-position](#overlay-position) chooses where it goes. With `cover`, it
   chooses which part goes outside the area.
 - **At the moment, parts that go outside the element aren't cut off,** even if it has `overflow: hidden`. To cut them

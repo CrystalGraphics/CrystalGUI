@@ -16,7 +16,7 @@ behind an element, like frosted glass does. They don't change the element's size
 Here's the same see-through gold card in front of a picture of a rotunda, with one of each. The last one blurs the
 rotunda behind the card, but not the card:
 
-<p><img src="../../../../images/css/reference/images/filters/overview.webp" alt="Six see-through gold cards with the word Card, in front of a rotunda. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the last, the rotunda behind the card is blurry, but the card is sharp" width="556"></p>
+<p><img src="../../../../images/css/reference/images/filters/overview.webp" alt="Six see-through gold cards with the word Card, in front of a rotunda. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the last, the rotunda behind the card is blurry, but the card is sharp" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>

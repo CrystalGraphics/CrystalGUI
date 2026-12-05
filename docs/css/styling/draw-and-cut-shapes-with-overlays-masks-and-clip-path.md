@@ -12,7 +12,7 @@ that:
 
 - **An overlay** is an image that's drawn in front of an element's contents, such as a padlock in front of a locked
   level.
-- **A mask** uses the shape of a picture to hide parts of an element's contents, so a map can have torn edges.
+- **A mask** uses the shape of a picture to hide parts of an element and everything in it, so a map can have torn edges.
 - **`clip-path`** cuts off everything outside a rectangle, which can have round corners. If you change that rectangle
   smoothly, it looks like the element is being uncovered.
 
@@ -57,7 +57,6 @@ Put the styles in `src/main/resources/assets/mymod/ui/styles/secret-map.css`:
 .map {
     width: 192px;
     height: 192px;
-    overflow: hidden;                                               /* the mask needs this */
     mask: image("minecraft:textures/map/map_background.png");       /* the torn edges */
 }
 
@@ -203,8 +202,7 @@ picture, so your map's edges might look different.
 - **Nothing has colours, and the map is missing:** look in the game's log for
   `StyleSheetRegistry: no stylesheet found for 'mymod:secret-map'`. If that message is there, check the CSS file's
   folders and name, then close the window and open it again.
-- **The map has straight edges:** check that `.map` has both `overflow: hidden` and `mask`, and that the picture's path
-  is the same as above.
+- **The map has straight edges:** check that `.map` has `mask`, and that the picture's path is the same as above.
 - **There's no padlock:** look in the log for a message that starts with `mymod:secret-map` and has
   `icon("mymod:lock")` in it. If it's there, compare your SVG file's folders, name and contents with the ones above.
   Then save `secret-map.css` again.
@@ -237,16 +235,11 @@ darkness and the clue.
 ### The mask tears the map's edges
 
 The mask on `.map` uses Minecraft's paper for maps. That picture is solid in the middle, but its torn edges have
-see-through gaps. **Where a mask's picture is see-through, it hides the elements inside.** So the gaps cut pieces out of
-the island's edges. The mask doesn't draw the picture, so you don't see any paper.
+see-through gaps. **Where a mask's picture is see-through, it hides the element and everything in it.** So the gaps cut
+pieces out of the island's edges. The mask doesn't draw the picture, so you don't see any paper.
 
-> [!WARNING]
-> **At the moment, a mask doesn't change an element's own background.** If the sea and the island were the background of
-> `.map`, they'd still have straight edges. That's why they're the background of `.island`, which is inside `.map`.
-
-**At the moment, a mask also needs `overflow: hidden`** on the same element, or another value that cuts off its
-contents. Without that, the mask has no effect. Only pictures and colours work as masks. The
-[mask](../reference/images/masks-and-clipping.md#mask) entry has the other limits.
+A mask changes everything the element draws, including its own background and overlay. The
+[mask](../reference/images/masks-and-clipping.md#mask) entry has every value and its limits.
 
 ### Overlays go in front of the contents
 
@@ -254,8 +247,8 @@ There are two overlays, on different elements:
 
 - **The colour on `.island`** covers the whole island and its X. It's see-through black, so everything behind it looks
   darker. The mask on `.map` cuts its edges too, because the island is inside `.map`.
-- **The padlock on `.map`** is in front of everything inside `.map`, including the darkness. The mask doesn't cut it,
-  because the padlock is the map's own overlay.
+- **The padlock on `.map`** is in front of everything inside `.map`, including the darkness. The mask covers the map's
+  own overlay too, but the padlock is in the middle, where the paper is solid, so none of it is cut.
 
 Normally, an icon gets as big as it can, so the padlock would fill the map. `overlay-size: none` makes it use its own
 size instead. That's `48px`, from `width` and `height` in `lock.svg`. It goes in the middle unless you change
@@ -296,7 +289,7 @@ changes are smooth.
 | round the corners of an element's background and border | [border-radius](../reference/borders/borders-and-corners.md#border-radius) |
 | cut off contents that go past an element's sides or its round corners | [overflow: hidden](../reference/scrolling-and-resizing.md#overflow) |
 | cut off part of an element and its contents, or uncover it smoothly | `clip-path` |
-| give an element's contents a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
+| give an element a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
 
 ---
 
@@ -340,7 +333,7 @@ To make a circle, start with an element that's as wide as it is tall, then round
 ```
 
 The map is now a circle, like a ship's window. `clip-path` cuts off everything the element draws, including its own
-background and overlay. At the moment, a mask can't do that. Players can't click the parts that are cut off.
+background and overlay. Players can't click the parts that are cut off, but they can still click what a mask hides.
 
 > [!WARNING]
 > **At the moment, `clip-path` doesn't cut off some elements inside,** such as ones with `position: absolute` or an
@@ -349,23 +342,24 @@ background and overlay. At the moment, a mask can't do that. Players can't click
 ### Open it from the middle
 
 A mask can also be a colour. A solid colour doesn't hide anything, but you can change how much of the element it covers.
-Anything outside that area is hidden:
+Anything outside that area is hidden. Put this mask on `.island`, which is inside `.map`:
 
 ```css
-.map {
+.island {
     mask: #ffffff;
     mask-offset: 0%;
-    transition: mask-offset 0.6s;
+    transition: mask-offset 0.6s, overlay 0.6s;
 }
 
-.locked .map {
+.locked .island {
     mask-offset: -50%;
 }
 ```
 
-While the map is locked, you can only see the padlock. `-50%` makes the mask's area so small that nothing inside the map
-shows. When you unlock it, the island opens up from the middle. **Write `0%`, not `0`.** Both values need the same unit
-to change smoothly, and here, `0` counts as `0px`.
+While the map is locked, you can only see the padlock. `-50%` makes the island's mask area so small that nothing of the
+island shows. The padlock stays, because it belongs to `.map`, which this mask doesn't change. When you unlock the map,
+the island opens up from the middle. **Write `0%`, not `0`.** Both values need the same unit to change smoothly, and
+here, `0` counts as `0px`.
 
 ### Use your own shape
 
@@ -379,9 +373,8 @@ see-through. Its colours don't matter. If you save it as
 }
 ```
 
-You can only see the island inside the heart. The picture stretches to fit the map, so it's best if it's as wide as it
-is tall. For an element with a different shape, add `mask-size: contain` to keep the heart's shape. **Give each mask its
-own file,** because at the moment, a mask always uses the whole picture.
+You can only see the map inside the heart. The picture stretches to fit the map, so it's best if it's as wide as it
+is tall. For an element with a different shape, add `mask-size: contain` to keep the heart's shape.
 
 ### Show a picture without stretching it
 
