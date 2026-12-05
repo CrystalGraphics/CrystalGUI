@@ -1,0 +1,5 @@
+# The ui-material-args gate: a colour written as CSS writes it, quoted since # starts a YAML comment.
+_v: 1
+shader: cgui_harness:shaders/args_card.shader
+values:
+  _Tint: "#ff0000"
