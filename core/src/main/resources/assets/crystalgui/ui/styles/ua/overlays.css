@@ -649,41 +649,54 @@ popover.__emoji-picker__ {
 .__emoji-picker__ .__emoji-picker-header__ {
     flex-direction: row;
     align-items: center;
-    gap: 21px;
-    padding: 28px 28px 21px 28px;
+    gap: 15px;
+    padding: 20px 20px 15px 20px;
     border-bottom-width: 1px;
     border-color: var(--menu-separator, #323438);
 }
-/* The icon's drawing sits 2.5px inside its box: 21px from the edge, 21px before the text */
+/* Discord's text input: a thin border, and the focus ring drawn inside it */
 .__emoji-picker__ .__emoji-picker-header__ searchfield {
     flex-grow: 1;
     width: 0;
     min-width: 0;
-    height: 70px;
-    padding: 0 18px;
-    gap: 19px;
-    border-radius: 12px;
-    outline-width: 3px;
+    height: 50px;
+    padding: 0 14px;
+    gap: 9px;
+    border-radius: 10px;
+    border-width: 1px;
+    border-color: var(--searchfield-border, #3C3C3C);
+    outline-width: 0;
+}
+.__emoji-picker__ .__emoji-picker-header__ searchfield:focus-within {
+    border-color: var(--searchfield-focus-border, #4A88C7);
+    outline-width: 2px;
+    outline-offset: -2px;
 }
 .__emoji-picker__ .__emoji-picker-header__ searchfield::part(icon) {
-    width: 30px;
-    height: 30px;
+    width: 20px;
+    height: 20px;
     margin-left: 0;
     overlay: icon("crystalgui:search");
 }
 .__emoji-picker__ .__emoji-picker-header__ searchfield::part(field) {
-    height: 40px;
-    font-size: 26px;
+    height: 30px;
+    padding: 0;
+    font-size: 20px;
+}
+.__emoji-picker__ .__emoji-picker-header__ searchfield::part(clear) {
+    width: 16px;
+    height: 16px;
+    margin-right: 0;
 }
 .__emoji-picker__ .__emoji-picker-tone__ {
     text-raster: var(--emoji-picker-raster, bitmap);
-    width: 56px;
-    height: 56px;
-    font-size: 42px;
+    width: 50px;
+    height: 50px;
+    font-size: 30px;
     text-align: center;
     justify-content: center;
     align-items: center;
-    border-radius: 12px;
+    border-radius: 10px;
 }
 .__emoji-picker__ .__emoji-picker-tone__:hover {
     background: var(--menu-item-focus-bg, #606060);
@@ -695,9 +708,9 @@ popover.__emoji-picker-tones__ {
 }
 .__emoji-picker-tones__ .__emoji-picker-tone-choice__ {
     text-raster: var(--emoji-picker-raster, bitmap);
-    width: 45px;
-    height: 45px;
-    font-size: 35px;
+    width: 48px;
+    height: 48px;
+    font-size: 30px;
     text-align: center;
     justify-content: center;
     align-items: center;
