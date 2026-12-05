@@ -92,6 +92,18 @@ public class MaterialImageTest {
     }
 
     @Test
+    public void aShadowsMaterialMixesOnlyWithItsOwnId() {
+        ShadowList red = (ShadowList) computed("text-shadow: 0 0 4px material(mymod:neon, _First red);");
+        ShadowList blue = (ShadowList) computed("text-shadow: 0 0 8px material(mymod:neon, _First blue);");
+        ShadowList other = (ShadowList) computed("text-shadow: 0 0 4px material(mymod:other);");
+        CgUiImage mid = ShadowList.interpolate(red, blue, 0.25f).get(0).material();
+        assertTrue(String.valueOf(mid), mid instanceof CgUiImage.CrossFade f && f.t() == 0.25f);
+        assertEquals("mymod:neon", MaterialArguments.id(mid));
+        assertEquals(red.get(0).material(), ShadowList.interpolate(red, other, 0.25f).get(0).material());
+        assertEquals(other.get(0).material(), ShadowList.interpolate(red, other, 0.75f).get(0).material());
+    }
+
+    @Test
     public void aVariableAloneStartsTheTransitionOnABoxAndOnText() {
         StyleSheet sheet = StyleSheet.parse(".card { --accent: red;"
                 + " background-image: material(mymod:neon, _First var(--accent));"

@@ -12018,13 +12018,13 @@ com/crystalgui/style/property/visual/shadow/Shadow
   access public,final,record
   extends java/lang/Record
   method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;Z)V
-  method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Lcom/crystalgui/render/image/CgUiImage$Material;)V
+  method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Lcom/crystalgui/render/image/CgUiImage;)V
   method public blend ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public blur ()F
   method public color ()Lcom/crystalgui/style/property/visual/color/StyleColor;
   method public fromFill ()Z
   method public inset ()Z
-  method public material ()Lcom/crystalgui/render/image/CgUiImage$Material;
+  method public material ()Lcom/crystalgui/render/image/CgUiImage;
   method public sigma ()F
   method public spread ()F
   method public x ()F
