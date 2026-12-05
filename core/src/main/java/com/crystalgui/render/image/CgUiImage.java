@@ -157,11 +157,12 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
      * }</pre>
      *
      * <p>Arguments are {@code <name> <value>} pairs after the id: a property by the shader's name (a number, two or four
-     * numbers, a colour, or {@code url()} of a resource for a sampler), a {@code switched} keyword {@code on} or
-     * {@code off}, or a one-of's choice. They draw as a material file with {@code parent:} and those values would.</p>
+     * numbers, a colour, or {@code url()} of a resource for a sampler), a keyword {@code on} or {@code off}, or a
+     * one-of's choice. They draw as a material file with {@code parent:} and those values would.</p>
      *
      * <ul>
-     *   <li>Nothing is drawn until it has loaded; the element paints again then.</li>
+     *   <li>Nothing is drawn until it has loaded; the element paints again then. A keyword set nothing built yet is
+     *       built in the background and waited for the same way.</li>
      *   <li>An argument the material does not take is left out, with one warning; a name given twice refuses the whole
      *       declaration.</li>
      *   <li>As a {@code mask}, its alpha is read from what it draws, and it hides everything until it has loaded.</li>

@@ -1,5 +1,6 @@
 package com.crystalgui.render.image;
 
+import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.storage.web.CgWeb;
 import com.crystalgraphics.image.gpu.CgImageTexture;
@@ -30,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * What {@code material()}'s arguments make of a loaded material: a child of it, as a material file with {@code parent:}
@@ -60,6 +62,9 @@ public final class MaterialArguments {
     private static final Map<CgMaterialDefinition, Map<CgUiImage.Material, Read>> READS = new WeakHashMap<>();
     private static final Map<CgUiImage.Material, Boolean> SEEN = new WeakHashMap<>();
     private static final Map<String, long[]> CHANGED = new HashMap<>();
+
+    /** Whether a canvas can draw a material without compiling; a test has no render thread to build one. */
+    static Predicate<CgMaterial> built = CgPipelinePrecache::canvasReady;
 
     private MaterialArguments() {
     }
@@ -295,7 +300,13 @@ public final class MaterialArguments {
                 CrystalGuiCore.LOGGER.warn("[cgui] material({}) leaves out `{} {}`: {}", image.id(), name, value, refusal);
             }
         }
-        return new Read(textures, keywords, numbers, pending);
+        Read read = new Read(textures, keywords, numbers, pending);
+        // A keyword set nothing precached is waited for, as a picture is: its draw would compile it
+        if (!pending && !keywords.equals(new LinkedHashSet<>(material.permutation().keywords()))
+                && !built.test(CgMaterial.of(CgMaterialDefinitions.deriveForUse(material, read.structure(material))))) {
+            return new Read(textures, keywords, numbers, true);
+        }
+        return read;
     }
 
     /** Releases the pictures its textures came from, and forgets what was made of them. */
@@ -315,27 +326,25 @@ public final class MaterialArguments {
         return null;
     }
 
-    /** A {@code switched} keyword's {@code on} or {@code off}, or a one-of's choice. Returns why not. */
+    /** A keyword's {@code on} or {@code off}, or a one-of's choice. Returns why not. */
     @Nullable
     private static String keyword(CgShaderSpec shader, Set<String> keywords, String name, String value) {
         String choice = name + '_' + value.toUpperCase(Locale.ROOT);
         for (List<String> dimension : shader.permutations().dimensions()) {
-            if (dimension.size() == 1 && dimension.get(0).equals(name)) {
-                if (value.equalsIgnoreCase("on")) keywords.add(name);
-                else if (value.equalsIgnoreCase("off")) keywords.remove(name);
-                else return "a switched keyword is on or off";
-                return null;
-            }
-            if (dimension.size() > 1 && dimension.stream().allMatch(k -> k.startsWith(name + '_'))) {
+            if (dimension.size() == 1) continue;
+            if (dimension.contains(name)) return "name its one-of, with one of its values";
+            if (dimension.stream().allMatch(k -> k.startsWith(name + '_'))) {
                 if (!dimension.contains(choice)) return "it chooses among " + dimension;
                 keywords.removeAll(dimension);
                 keywords.add(choice);
                 return null;
             }
         }
-        return shader.features().contains(name)
-                ? "a keyword that is neither switched nor a one-of is a material file's choice (a child with parent:)"
-                : "the material has no such property or keyword";
+        if (!shader.features().contains(name)) return "the material has no such property or keyword";
+        if (value.equalsIgnoreCase("on")) keywords.add(name);
+        else if (value.equalsIgnoreCase("off")) keywords.remove(name);
+        else return "a keyword is on or off";
+        return null;
     }
 
     /** {@link #LOADING} while the picture is on its way, else why not; null once {@code textures} has it. */

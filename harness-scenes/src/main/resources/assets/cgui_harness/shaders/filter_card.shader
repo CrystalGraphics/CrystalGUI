@@ -2,6 +2,8 @@
 #domain ui
 Material { Primitive Element  Reach _Reach }
 
+Keywords { SWAP ("Red and blue swapped") }
+
 Properties {
     _Tint  ("Tint", color) = (1.0, 1.0, 1.0, 1.0)
     _Shift ("Shift", float) = 0
@@ -10,4 +12,7 @@ Properties {
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
     s.color = texture(_MainTex, cg_ui_uv_offset(i, vec2(_Shift, 0.0))) * _Tint;
+#ifdef SWAP
+    s.color = s.color.bgra;
+#endif
 }

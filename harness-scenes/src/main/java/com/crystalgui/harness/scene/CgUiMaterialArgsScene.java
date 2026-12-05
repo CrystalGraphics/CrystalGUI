@@ -1,5 +1,7 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgraphics.render.draw.CgPipeline;
+import com.crystalgraphics.material.CgMaterialShader;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -36,11 +38,15 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
     }
 
     private static final List<Case> CASES = new ArrayList<>();
+    /** The cases read from a second capture, once their programs have had time to build: a cold driver takes a second. */
+    private static int late, lateEnd;
     /** Squares that change at frame {@value #CHANGE}, 60 frames before the capture: halfway through two seconds. */
     private static final int CHANGE = 30;
     private static final Map<Integer, String> CHANGES = new LinkedHashMap<>();
     private final List<UIElement> squares = new ArrayList<>();
     private int driven = -1;
+    /** Frames that had to wait for a compile, and draws that found nothing built, as of the change. */
+    private long waits, misses;
 
     private static void add(String name, String css, String text, int[]... at) {
         CASES.add(new Case(name, css, text, at));
@@ -84,6 +90,17 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
         change("box-shadow: 0 0 0 8px " + CARD + ", _Tint red); transition: box-shadow 2s linear;",
                 "box-shadow: 0 0 0 8px " + CARD + ", _Tint blue);");
         add("halfway on a box shadow", before(), null, new int[]{-4, 30, PURPLE});
+        // Plain keywords, first asked for at the change: nothing has built them
+        late = CASES.size();
+        change(box + ", _Tint red);", "background-image: " + CARD + ", _Tint red, RIGHT on);");
+        add("an unbuilt keyword", before(), null, new int[]{10, 30, BLACK}, new int[]{50, 30, RED});
+        change("background: #ff0000;", "mask: " + CARD + ", RIGHT on);");
+        add("one in a mask", before(), null, new int[]{10, 30, BLACK}, new int[]{50, 30, RED});
+        change("background: #ff0000;", "filter: material(cgui_harness:filter_card, SWAP on);");
+        add("one in a filter", before(), null, new int[]{30, 30, BLUE});
+        change("", "backdrop-filter: material(cgui_harness:invert_card, GREY on);");
+        add("one in a backdrop-filter", before(), null, new int[]{30, 30, GREY});
+        lateEnd = CASES.size();
         add("driven from Java", box + ", _Tint white, _Amount var(--amount, 1));", null, new int[]{30, 30, GREY});
         add("beside it, still", box + ", _Tint white, _Amount 1);", null, new int[]{30, 30, WHITE});
     }
@@ -146,26 +163,36 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
     @Override
     protected void tick(HarnessContext ctx, FrameInfo frame) {
         int at = (int) frame.getFrameNumber();
-        if (at == CHANGE) document().execute(() -> CHANGES.keySet().forEach(i -> squares.get(i).addClass("go")));
+        if (at == CHANGE) {
+            waits = CgMaterialShader.compileWaits();
+            misses = CgPipeline.misses();
+            document().execute(() -> CHANGES.keySet().forEach(i -> squares.get(i).addClass("go")));
+        }
         // A new value every frame, ending at a half before the capture
         if (at <= 80) document().execute(() -> squares.get(driven).setVariable("--amount", Float.toString(at / 160f)));
         // Materials and the picture have loaded by then
         if (frame.getFrameNumber() == 90) ctx.getArtifactService().requestCapture("frame");
-        if (frame.getFrameNumber() == 93) {
-            check(new File(ctx.getOutputSettings().getOutputDir(), ctx.getOutputSettings().getOutputName() + "-frame.png"));
+        if (frame.getFrameNumber() == 600) ctx.getArtifactService().requestCapture("late");
+        if (frame.getFrameNumber() == 603) {
+            check(capture(ctx, "frame"), capture(ctx, "late"));
             finish();
         }
     }
 
-    private void check(File file) {
-        BufferedImage shot;
+    private static BufferedImage capture(HarnessContext ctx, String name) {
+        File file = new File(ctx.getOutputSettings().getOutputDir(),
+                ctx.getOutputSettings().getOutputName() + "-" + name + ".png");
         try {
-            shot = ImageIO.read(file);
+            return ImageIO.read(file);
         } catch (IOException e) {
             throw new IllegalStateException("no capture at " + file, e);
         }
+    }
+
+    private void check(BufferedImage first, BufferedImage second) {
         int failed = 0;
         for (int i = 0; i < CASES.size(); i++) {
+            BufferedImage shot = i >= late && i < lateEnd ? second : first;
             for (int[] at : CASES.get(i).at()) {
                 int got = shot.getRGB(x(i) + at[0], y(i) + at[1]);
                 if (off(got, at[2], 16) <= 24 && off(got, at[2], 8) <= 24 && off(got, at[2], 0) <= 24) continue;
@@ -173,6 +200,14 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
                 System.out.println("[ui-material-args] FAIL " + CASES.get(i).name() + " at " + at[0] + "," + at[1]
                         + ": " + String.format("#%06x, not #%06x", got & 0xFFFFFF, at[2]));
             }
+        }
+        // A keyword set first asked for mid-run is built in the background, never at its draw
+        long waited = CgMaterialShader.compileWaits() - waits, missed = CgPipeline.misses() - misses;
+        System.out.println("[ui-material-args] after the change: " + waited + " compile waits, " + missed
+                + " pipeline misses");
+        if (waited != 0) {
+            failed++;
+            System.out.println("[ui-material-args] FAIL a frame waited for a compile");
         }
         System.out.println("[ui-material-args] " + (failed == 0 ? "PASS " + CASES.size() + " cases" : failed + " failed"));
     }
