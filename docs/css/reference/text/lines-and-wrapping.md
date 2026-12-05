@@ -1,0 +1,432 @@
+---
+title: Text lines and wrapping
+description: Every value for how text lines up and wraps, where its letters are drawn, and the lines drawn on them.
+sidebar_position: 2
+kind: reference
+---
+
+# Text lines and wrapping
+
+<!-- remake: python tools/studio/studio.py take css/reference/text/lines-and-wrapping -->
+
+These properties choose where text sits in its element, how it lines up and wraps, and which lines are drawn on
+its letters, such as underlines.
+
+**They change three kinds of text:**
+
+- **Text you make with `UIText`**, whose CSS type is `text`. Text that's a **part** of another element, such as a
+  button's word *Accept*, is a `UIText` too. The button made it, so it gets these properties from the button.
+- **The text players type in a text box** (`TextField`, type `textfield`).
+- **The text in the code editor** (`TextEditor`, type `texteditor`).
+
+**They're inherited, except `text-overflow`.** So you can put them on a container, and all the text inside it uses them.
+[Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
+explains how that works.
+
+**At the moment, text boxes and the code editor don't use all of them.** A *no* in this table means the property
+doesn't change that kind of text:
+
+| Properties | `UIText` | Text box | Code editor |
+|---|---|---|---|
+| `text-align`, `white-space`, `text-overflow`, `text-decoration-line`, `text-decoration-color` | yes | no | no |
+| `line-height` | no | yes | yes |
+| `text-offset` | yes | yes | no |
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+In these pictures, the card is slate grey, and it's on a dark background. Its text is a `UIText` with the class `title`.
+Each label is the CSS that's different in that panel, on the title or the text box.
+
+**The pictures of lines on the text show one word, *Wolves*.** Their card and title have this CSS too:
+
+```css
+.card {
+    width: 240px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 44px;
+}
+```
+
+**The pictures about lines and wrapping show a sentence at its usual size.** The `UIText`'s own edges are drawn as a
+thin dashed line, so you can see where the element ends. They have this CSS instead:
+
+```css
+.card {
+    width: 240px;
+    height: 100px;
+    justify-content: center;
+    padding: 0 12px;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 20px;
+}
+```
+
+**Where the word has to be big, it's on a bigger card:**
+
+```css
+.card {
+    width: 380px;
+    height: 150px;
+    align-items: center;
+    justify-content: center;
+    background: #475569;
+}
+
+.title {
+    color: #f8fafc;
+    font-size: 96px;
+}
+```
+
+**The text box pictures have this instead:**
+
+```css
+textfield {
+    width: 240px;
+    color: #f8fafc;
+}
+```
+
+</details>
+
+**The properties, by what they change:**
+
+| Property | What it does |
+|---|---|
+| **[Lines and wrapping](#lines-and-wrapping)** | |
+| [line-height](#line-height) | sets how tall each line of text is |
+| [text-align](#text-align) | puts the text on the left, in the centre or on the right |
+| [white-space](#white-space) | says whether the text can go onto more than one line |
+| [text-overflow](#text-overflow) | ends text that doesn't fit with *…* |
+| [text-offset](#text-offset) | moves the letters without moving their element |
+| **[Lines on the text](#lines-on-the-text)** | |
+| [text-decoration-line](#text-decoration-line) | draws a line under, over or through the text |
+| [text-decoration-color](#text-decoration-color) | sets that line's colour |
+
+- **`currentcolor`** means the element's own [color](effects.md#color).
+
+For lengths and colours, see [Units and colours](../units-and-colours.md).
+
+---
+
+## Lines and wrapping
+
+These choose where the text sits in its element: how tall its lines are, which side it lines up on, whether a long text
+goes onto another line or ends with *…*, and where its letters are drawn.
+
+A long quest title in a slate card. The dashed line is the `UIText`'s own edges. With `white-space: normal`, the title
+wraps onto two lines. On one line and `120px` wide, it ends with *…*. With `nowrap`, it goes past its `UIText` and the
+card:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-and-wrapping.webp" alt="Three slate cards with the words Feed the wolves at the frozen lake, and a dashed line around the text's element. In the first, the words wrap onto two lines inside it. In the second, the element is narrow and the words end with three dots. In the third, the words stay on one line and run past the element and the card" width="400"></p>
+
+---
+
+### line-height
+
+Sets how tall each line of text is, compared with the letters' size.
+
+A text box whose `height` is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="608"></p>
+
+```css
+texteditor {
+    line-height: 1.6;
+}
+```
+
+This makes each line in the code editor 1.6 times as tall as its `font-size`, so there's more space between the lines.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A number with no unit | multiplies the `font-size`. With `font-size: 20px`, `1.5` makes each line `30px` tall | `line-height: 1.5` |
+| `normal` | uses the space the font asks for | `line-height: normal` |
+
+- **Don't write a unit.** `line-height: 30px` <!-- wrong --> doesn't work. Write `1.5` instead.
+
+**How it combines:**
+
+- **In the code editor,** it sets the height of every line. The built-in styles give it `1.4`.
+- **In a text box,** it sets how tall the box is when nothing sets its `height`. The built-in styles make every text box
+  `32px` tall, so you'll only see a difference if you set its `height` to `auto`.
+- **At the moment, `UIText` doesn't use `line-height`.** Its lines are always as tall as the font asks for.
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### text-align
+
+Puts the text on the left of its element, in the centre or on the right.
+
+The title in a `UIText` as wide as the card, shown by the dashed line. The text sits on the left of it, in the centre,
+then on the right:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align.webp" alt="Three slate cards with the words Feed the wolves inside a dashed line as wide as the card: against its left edge, in the middle, and against its right edge" width="400"></p>
+
+```css
+.title {
+    width: 100%;
+    text-align: center;
+}
+```
+
+The `UIText` is as wide as the card, and its text is in the middle of that width.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `left` | puts the text against the element's left edge | `text-align: left` |
+| `center` | puts it in the middle | `text-align: center` |
+| `right` | puts it against the right edge | `text-align: right` |
+
+**How it combines:** it moves the text inside the `UIText`'s own width. **If the `UIText` is only as wide as its text,
+nothing moves.** Give it a `width`, or let its container stretch it. In a column, CrystalGUI's
+containers stretch each element to their own width unless `align-items` says otherwise.
+
+- **At the moment, text that wraps onto several lines moves as one block.** Each line starts where the widest line
+  starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps in a card `400px`
+  wide, with `center`, then `right`. The two lines move across together, and the short first line always starts where
+  the long second one does:
+
+  <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Two wide slate cards with a two-line title inside a dashed line as wide as the card. With center, both lines sit a little right of the left edge, and with right, they sit further right. In both, the short first line starts right above the start of the long second line, instead of being centred or against the right edge on its own" width="460"></p>
+
+- **To move the whole `UIText` instead,** use its container's [align-items](../flexbox.md#align-items) or
+  [justify-content](../flexbox.md#justify-content).
+- **At the moment, text boxes and the code editor don't use `text-align`.**
+
+**Default:** `left` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### white-space
+
+Says whether text can go onto more than one line. *White space* means the spaces between words, and the property
+decides whether a line can end at one of them.
+
+With `normal`, the long title wraps onto two lines inside its `UIText`, the dashed line. With `nowrap`, it stays on one
+line and goes past the `UIText` and the card:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/white-space.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake. In the first, they wrap onto two lines inside the dashed line. In the second, they stay on one line and run past the dashed line and the card's right edge" width="400"></p>
+
+```css
+.title {
+    white-space: nowrap;
+}
+```
+
+This keeps *Feed the wolves* on one line, however narrow the card is.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `normal` | starts a new line when the text reaches the element's edge | `white-space: normal` |
+| `nowrap` | keeps the text on one line, even if it goes past the element's edge | `white-space: nowrap` |
+
+**How it combines:** with `nowrap`, the text past the edge is still drawn, unless a container's
+[overflow](../scrolling-and-resizing.md#overflow) cuts it off. To end it with *…* instead, use
+[text-overflow](#text-overflow).
+
+- **`pre`, `pre-wrap` and `pre-line` don't work.**
+- **At the moment, text boxes and the code editor don't use `white-space`.** A text box always keeps its text on one
+  line.
+
+**Default:** `normal` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-overflow
+
+Ends text that doesn't fit with *…*.
+
+The title's `UIText` is `120px` wide, shown by the dashed line. With `clip`, the text goes past it. With `ellipsis`, it
+ends with *…* inside it:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-overflow.webp" alt="Two slate cards with a long title on one line and a narrow dashed line around its element. In the first, the words run past the dashed line. In the second, they read Feed the w and three dots, inside it" width="400"></p>
+
+```css
+.title {
+    width: 120px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+```
+
+The title stays on one line, `120px` wide. If it's longer than that, it stops at the last letter that fits with *…*
+after it.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `clip` | lets the text go past the edge | `text-overflow: clip` |
+| `ellipsis` | cuts the text off and adds *…* at the end. It can cut a word in half | `text-overflow: ellipsis` |
+
+**How it combines:** **`ellipsis` needs all three lines of the example, on the `UIText` itself:**
+
+- **A width** that's narrower than the text. A `width`, a `max-width`, or a container that stretches the `UIText` all
+  work.
+- **`white-space: nowrap`.** Text that can wrap onto another line always fits, so there's nothing to cut off.
+- **`text-overflow` on the `UIText`, not on a container.** It's the only property on this page that isn't inherited, so
+  a container's `text-overflow` never reaches the text. `white-space` is inherited, so a container's `nowrap` does reach
+  it, and the text stays on one line without *…*.
+
+- **At the moment, text boxes and the code editor don't use `text-overflow`.**
+
+**Default:** `clip` · **Inherited:** no · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-offset
+
+Moves the letters without moving their element.
+
+*Wolves* at `96px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
+it, and `8px 0` further right. The last card has Minecraft's font with the `0 2px` that `crystalgui:ore` uses:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-offset.webp" alt="Four slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line. In the third, they're further right, past its edge. In the last, the word is in Minecraft's blocky font" width="880"></p>
+
+```css
+.title {
+    text-offset: 0 2px;
+}
+```
+
+This draws the letters of *Feed the wolves* `2px` lower. The `UIText` itself stays where it was.
+
+**Values**
+
+Write one or two lengths, with a space between them:
+
+| Part | What it does | If you leave it out | Try |
+|---|---|---|---|
+| **Across** | moves the letters to the right. A negative length moves them to the left | – | `text-offset: 3px` |
+| **Down** | moves the letters down. A negative length moves them up | it's `0` | `text-offset: 0 -1px` |
+
+Each one can be a length in `px`, or a percentage. **A percentage is of the element's own width** for the first length,
+**and of its height** for the second.
+
+**How it combines:** **only the letters move.** The element's size and position stay the same, so nothing around it
+moves, and players still click the element where it was. That's why it's the right fix for a font whose letters sit too
+high or too low in their line. `padding` would move the element's contents, but the font's letters would still sit
+unevenly. The optional stylesheet `crystalgui:ore` writes `text-offset: 0 2px` for Minecraft's font, whose letters sit
+too high.
+
+- **`text-offset` is a [shorthand](../shorthands.md).** It sets `text-offset-x` and `text-offset-y`, which you can't write
+  on their own.
+- **The letters' shadow, outline and lines move with them.**
+- **At the moment, the code editor doesn't use `text-offset`.**
+
+**Default:** `0 0` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+## Lines on the text
+
+These draw a line under the text, over it or through it, such as a line through a quest that's finished.
+
+*Wolves* underlined, then with a line through it:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-on-the-text.webp" alt="Two slate cards with the word Wolves. In the first, it's underlined. In the second, a line goes through it" width="608"></p>
+
+---
+
+### text-decoration-line
+
+Draws a line under the text, over it, or through it. Lines like these are called **decorations**, which is where this
+property's name, and [text-decoration-color](#text-decoration-color)'s, come from.
+
+`underline`, `overline`, `line-through`, and all three together:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-line.webp" alt="Four slate cards with the word Wolves: with a line under it, a line over it, a line through it, and all three lines at once" width="608"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+}
+```
+
+This draws a line under *Feed the wolves*, in the same colour as its letters.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| `none` | no lines | `text-decoration-line: none` |
+| `underline` | a line under the text | `text-decoration-line: underline` |
+| `overline` | a line over the text | `text-decoration-line: overline` |
+| `line-through` | a line through the middle of the text | `text-decoration-line: line-through` |
+
+**You can use several of them,** with spaces between them: `text-decoration-line: underline overline` draws a line under
+the text and one over it.
+
+**How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
+chooses its colour.
+
+- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and `text-decoration-color` on their own.
+- **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
+
+**Default:** `none` · **Inherited:** yes · **Animates:** no
+
+**Used in:** no guides at the moment
+
+---
+
+### text-decoration-color
+
+Sets the colour of the lines that [text-decoration-line](#text-decoration-line) draws.
+
+An underline in the text's own white, then in orange-red:
+
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-color.webp" alt="Two slate cards with the word Wolves underlined. The first line is white, like the word. The second is orange-red" width="608"></p>
+
+```css
+.title {
+    text-decoration-line: underline;
+    text-decoration-color: tomato;
+}
+```
+
+The letters keep their own colour, and the line under them is orange-red.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A colour | colours the lines | `text-decoration-color: #d9a93f` |
+| `currentcolor` | uses the colour the letters are filled with: their `color`, or their [text-fill-color](effects.md#text-fill-color) if they have one | `text-decoration-color: currentcolor` |
+
+**How it combines:** a colour on its own draws nothing. Set `text-decoration-line` too.
+
+- **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
+
+**Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment

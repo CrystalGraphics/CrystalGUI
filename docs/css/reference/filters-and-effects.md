@@ -264,7 +264,7 @@ its brackets, **with spaces between them, not commas**:
 | **Across** | moves the shadow to the right. A negative length moves it to the left | `filter: drop-shadow(8px 0)` |
 | **Down** | moves the shadow down. A negative length moves it up | `filter: drop-shadow(0 8px)` |
 | **Blur** (optional) | softens the shadow, like `blur()` does. A bigger length makes it softer and spreads it further. It can't be negative. If you leave it out, it's `0`, so the shadow has sharp edges | `filter: drop-shadow(0 4px 6px)` |
-| **Colour** (optional) | sets the shadow's colour. If you leave it out, it's the element's [color](text-fonts-and-effects.md#color), the same as `currentcolor` | `filter: drop-shadow(0 4px 6px #00000080)` |
+| **Colour** (optional) | sets the shadow's colour. If you leave it out, it's the element's [color](text/effects.md#color), the same as `currentcolor` | `filter: drop-shadow(0 4px 6px #00000080)` |
 
 - **Always write both across and down,** even if one of them is `0`.
 - **Always keep the lengths in this order:** across, down, then the blur if you want one. The colour can go before or
@@ -290,7 +290,7 @@ word have their own shadows.
 
 #### `text-shadow` only gives the text a shadow
 
-[text-shadow](text-fonts-and-effects.md#text-shadow) only adds a shadow behind the text. `drop-shadow()` adds one behind the
+[text-shadow](text/effects.md#text-shadow) only adds a shadow behind the text. `drop-shadow()` adds one behind the
 whole card. **The same blur length is also twice as soft in `drop-shadow()`.** For example, `4px` there is as soft as
 `8px` in `text-shadow`.
 
