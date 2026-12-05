@@ -153,7 +153,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
      *
      * <ul>
      *   <li>Nothing is drawn until it has loaded; the element paints again then.</li>
-     *   <li>{@code mask} refuses it: a mask reads a picture's alpha, which a material has none of until drawn.</li>
+     *   <li>As a {@code mask}, its alpha is read from what it draws, and it hides everything until it has loaded.</li>
      * </ul>
      */
     record Material(String id) implements CgUiImage {

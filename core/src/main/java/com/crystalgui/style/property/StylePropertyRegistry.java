@@ -66,7 +66,6 @@ import com.crystalgui.style.property.visual.text.LineHeightProperty;
 import com.crystalgui.style.property.visual.text.LineHeightValue;
 import com.crystalgui.style.property.visual.image.ImageProperty;
 import com.crystalgui.style.property.visual.image.ImageRendering;
-import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.style.property.visual.transform.TransformOriginShorthand;
 import com.crystalgui.style.property.visual.transform.TransformProperty;
 import com.crystalgui.render.image.CgUiImage;
@@ -646,7 +645,7 @@ public class StylePropertyRegistry {
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
-    public static final StyleProperty<CgUiImage> MASK = create(new ImageProperty("mask", ImageValue.Mask::new));
+    public static final StyleProperty<CgUiImage> MASK = create(new ImageProperty("mask"));
     /** What of a box and its subtree is drawn: {@code none} or {@code inset(...)}. @see ClipPath */
     public static final StyleProperty<ClipPath> CLIP_PATH = create(new ClipPathProperty("clip-path"));
     // Geometry longhands for the `mask` layer, exactly mirroring the `overlay-*` trio above (same
@@ -696,7 +695,7 @@ public class StylePropertyRegistry {
 
     // CSS border-image: drawn over the background in place of the border once it loads
     public static final StyleProperty<CgUiImage> BORDER_IMAGE_SOURCE =
-            create(new ImageProperty("border-image-source", ImageValue::new));
+            create(new ImageProperty("border-image-source"));
     public static final StyleProperty<BorderImageSlice> BORDER_IMAGE_SLICE =
             create("border-image-slice", BorderImageSlice.class, BorderImageSlice.INITIAL, BorderImageSlice.Value::new)
                     .setWriter(BorderImageSlice::write);

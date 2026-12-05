@@ -9737,13 +9737,14 @@ com/crystalgui/render/image/CgUiImagePainter
   method public <init> ()V
   method public at (F)V
   method public borderImage (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;FFFFFFFFILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
+  method public failed (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public fill (Lcom/crystalgui/render/CgUiPaintContext;IFFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public fit (Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableAlign;[F)V
   method public image (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;FFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
-  method public maskBrush (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
+  method public maskBrush (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
   method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IILcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;ILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
@@ -11838,7 +11839,6 @@ com/crystalgui/style/property/visual/image/ImageProperty
   access public
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
-  method public <init> (Ljava/lang/String;Lcom/crystalgui/style/property/StyleProperty$ValueParser;)V
   method public write (Lcom/crystalgui/render/image/CgUiImage;)Ljava/lang/String;
 com/crystalgui/style/property/visual/image/ImageRendering
   access public,final,enum
@@ -11856,12 +11856,7 @@ com/crystalgui/style/property/visual/image/ImageValue
   extends com/crystalgui/style/property/StyleValue
   method protected doCompute (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
   method public <init> (Ljava/lang/String;)V
-  method public,static hasMaterial (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage;
-com/crystalgui/style/property/visual/image/ImageValue$Mask
-  access public,final
-  extends com/crystalgui/style/property/visual/image/ImageValue
-  method public <init> (Ljava/lang/String;)V
 com/crystalgui/style/property/visual/paint/FillShorthand
   access public,final
   extends java/lang/Object

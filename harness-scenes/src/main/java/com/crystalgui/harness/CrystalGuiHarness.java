@@ -5,6 +5,7 @@ import com.crystalgraphics.harness.SceneRegistry;
 import com.crystalgraphics.harness.config.SceneDescriptor;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
+import com.crystalgui.harness.scene.CgUiMaskScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
 import com.crystalgui.harness.scene.CgUiPictureStressScene;
@@ -131,6 +132,18 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(true)
                 .build(),
             () -> new GalleryScene(EffectGallery.KIND, EffectGallery.GALLERY, EffectGallery::panel)
+        );
+
+        reg.register(
+            SceneDescriptor.builder("ui-mask").checksPixels()
+                .description("CSS mask: a square per kind of mask image, read back and checked at pixels it keeps or hides; ends itself")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0f, 0f, 0f, 1f)
+                .build(),
+            () -> new CgUiMaskScene()
         );
 
         reg.register(
