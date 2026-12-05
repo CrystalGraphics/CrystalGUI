@@ -157,7 +157,82 @@ A mask can be any image on [Images](image-values.md), or a colour.
 | [image-set()](image-values.md#image-set) | picks a choice to suit the player's scale | `mask: image-set("mymod:textures/gui/heart.png" 1x)` |
 | a list, with commas | keeps what any of its images keeps, unless [mask-composite](#mask-composite) says otherwise | `mask: url("mymod:textures/gui/heart.png"), linear-gradient(black, transparent)` |
 
-**How it combines:**
+### Masks that move
+
+A mask can change on its own. Each card here is the same fountain, `180px` by `120px`. Only the mask differs:
+
+- **The first** uses a `dissolve` material. Blotches of the fountain appear and disappear.
+- **The second** uses a `rings` material: solid rings that spread from the middle.
+- **The third** is an animated picture of a white star that turns.
+- **The fourth** puts the star and the rings in one list with `exclude`, so the star turns the rings inside out where it
+  is.
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-moving.webp" alt="A clip of four cards on a dark background, each showing parts of a fountain picture. In the first, blotches of it appear and disappear. In the second, rings of it spread out from the middle. The third is cut to a turning six-pointed star. In the fourth, the same star turns among the rings, swapping which parts of them show" width="724"></p>
+
+<details>
+<summary>The rest of the CSS in this clip</summary>
+
+Each card has this CSS, as well as `background: image("studio:textures/fountain.png")` and the CSS in its label:
+
+```css
+.card {
+    width: 180px;
+    height: 120px;
+}
+```
+
+</details>
+
+The two materials are `dissolve.yaml` and `rings.yaml` in `assets/mymod/materials`, each naming its shader as
+[material()](image-values.md#material) shows. In a mask, only the last number of `s.color` matters: how solid the pixel
+is.
+
+This is `assets/mymod/shaders/ui/dissolve.shader`. `fbm4` gives each pixel a number that changes smoothly from place to
+place, and the pixel shows while that number is above a level that rises and falls:
+
+```glsl
+#domain ui
+#include "crystalgraphics:shaders/lib/noise.glsl"
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float spot = fbm4(i.local / 22.0);                              // blotches, 0 to 1
+    float level = 0.5 + 0.35 * sin(CG_TIME * 6.2831853 / 3.36);     // sweeps up and down
+    s.color = vec4(1.0, 1.0, 1.0, smoothstep(level - 0.04, level + 0.04, spot));
+    s.premultiplied = false;
+}
+```
+
+This is `assets/mymod/shaders/ui/rings.shader`:
+
+```glsl
+#domain ui
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float d = length(i.local - i.size * 0.5);                       // pixels from the middle
+    float wave = 0.5 + 0.5 * cos(d * 0.25 - CG_TIME * 6.2831853 / 0.84);
+    s.color = vec4(1.0, 1.0, 1.0, smoothstep(0.35, 0.65, wave));    // solid rings that spread outwards
+    s.premultiplied = false;
+}
+```
+
+### Shapes from other images
+
+You can draw a shape of your own in an image editor, and save it as a picture with see-through parts. Where the
+picture is only partly see-through, the element shows faintly. Here are three pictures, a gradient and two SVG files:
+
+- **`brush.png`** is three strokes of paint with bristle marks and splashes, for a title or a banner.
+- **`halftone.png`** is dots that shrink to nothing, which fades a picture out towards one side.
+- **`hexagons.png`** is a honeycomb. Its outer tiles are partly see-through, so the fountain is fainter in them.
+- **A [conic gradient](image-values.md#conic-gradient)** goes round a circle, which makes a pie such as a cooldown
+  timer.
+- **`sunburst.svg`** and **`shield.svg`** are SVG files, which are drawings made of shapes, so their edges stay sharp
+  at any size. Every other ray, and the face of the shield, are partly see-through.
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-shapes.webp" alt="Six cards on a dark background, each showing a fountain picture cut to a shape: three diagonal strokes of paint with splashes, a solid left side that breaks into shrinking dots, a honeycomb that fades towards its edges, three quarters of the card cut like a pie, a burst of rays around a circle, and a shield with a star" width="724"></p>
+
+The CSS is the same as in the clip above, with the mask in each label.
+
+### How a mask combines
 
 - **It changes everything the element draws:** its background, border, shadows, contents, text, overlay and outline,
   and the glass of [backdrop-filter](filters.md#backdrop-filter).

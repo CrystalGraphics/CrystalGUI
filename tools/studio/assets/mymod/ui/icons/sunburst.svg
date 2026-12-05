@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="120" viewBox="0 0 180 120">
+  <path d="M90 60 L219.2 45.3 L219.2 74.7 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L215.0 95.8 L203.7 123.0 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L191.7 140.9 L170.9 161.7 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L153.0 173.7 L125.8 185.0 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L104.7 189.2 L75.3 189.2 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L54.2 185.0 L27.0 173.7 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L9.1 161.7 L-11.7 140.9 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L-23.7 123.0 L-35.0 95.8 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L-39.2 74.7 L-39.2 45.3 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L-35.0 24.2 L-23.7 -3.0 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L-11.7 -20.9 L9.1 -41.7 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L27.0 -53.7 L54.2 -65.0 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L75.3 -69.2 L104.7 -69.2 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L125.8 -65.0 L153.0 -53.7 Z" fill="#fff" fill-opacity="0.45"/>
+  <path d="M90 60 L170.9 -41.7 L191.7 -20.9 Z" fill="#fff" fill-opacity="1"/>
+  <path d="M90 60 L203.7 -3.0 L215.0 24.2 Z" fill="#fff" fill-opacity="0.45"/>
+  <circle cx="90" cy="60" r="30" fill="#fff"/>
+</svg>
