@@ -24,7 +24,7 @@ import com.crystalgui.ui.dom.UIElement;
  */
 public class CgUiMaterialFiltersScene extends UiDocumentScene {
 
-    private static final int SIZE = 60, STEP = 90, COLUMNS = 6;
+    private static final int SIZE = 60, STEP = 90, COLUMNS = 8;
     private static final String CARD = "filter: material(cgui_harness:filter_card";
     private static final int RED = 0xFF0000, GREEN = 0x00FF00, BLUE = 0x0000FF, BLACK = 0, HALF_RED = 0x800000;
 
@@ -33,6 +33,8 @@ public class CgUiMaterialFiltersScene extends UiDocumentScene {
     }
 
     private static final List<Case> CASES = new ArrayList<>();
+    /** The squares whose pane is in a filtered layer, which it then sees alone. */
+    private static final List<Integer> ROOTED = new ArrayList<>();
     /** The case turned a second time. */
     private static int interrupted;
 
@@ -42,6 +44,12 @@ public class CgUiMaterialFiltersScene extends UiDocumentScene {
 
     private static void behind(String name, String css, int[]... at) {
         CASES.add(new Case(name, true, "backdrop-filter: " + css + ";", null, at));
+    }
+
+    /** A pane whose backdrop-filter changes, held half way. */
+    private static void behindChange(String name, String from, String to, int[]... at) {
+        CASES.add(new Case(name, true, "backdrop-filter: " + from + "; transition: backdrop-filter 100s -50s linear;",
+                "backdrop-filter: " + to + ";", at));
     }
 
     /** A square whose {@code property} changes once it is on screen, held half way through the change. */
@@ -72,8 +80,33 @@ public class CgUiMaterialFiltersScene extends UiDocumentScene {
                 new int[]{10, 30, RED}, new int[]{30, 30, BLACK});
         behind("backdrop round corners", card + ", _Tint black); border-radius: 20px",
                 new int[]{1, 1, RED}, new int[]{30, 30, BLACK});
-        behind("backdrop material not last", card + ", _Tint black) invert(1)", new int[]{30, 30, RED});
-        behind("backdrop with a lens", "bezel(8px) " + card + ", _Tint black)", new int[]{30, 30, RED});
+        int white = 0xFFFFFF, cyan = 0x00FFFF;
+        behind("backdrop material not last", card + ", _Tint black) invert(1)", new int[]{30, 30, white});
+        behind("backdrop without a material", "invert(1)", new int[]{30, 30, cyan}, new int[]{66, 30, BLACK});
+        behind("backdrop blur and a lens alone", "blur(2px) bezel(8px) ior(1.5)", new int[]{30, 30, RED});
+        behind("backdrop with a lens", "bezel(8px) ior(1.5) " + card + ", _Tint black)",
+                new int[]{30, 30, BLACK}, new int[]{66, 30, BLACK});
+        behind("backdrop two materials", card + ", _Tint #808080) " + card + ", _Tint #808080)",
+                new int[]{30, 30, 0x400000});
+        // Its output reaches past the box: a blur at the edge finds no red
+        behind("backdrop blur after one", card + ", _Tint black) blur(8px)",
+                new int[]{1, 30, BLACK}, new int[]{30, 30, BLACK});
+        behind("backdrop box coordinates", card + ", _Shift 40, _Reach 40) invert(1)",
+                new int[]{10, 30, cyan}, new int[]{30, 30, white});
+        behind("backdrop chain turned", card + ", _Shift 40, _Reach 40) invert(1); transform: rotate(180deg)",
+                new int[]{10, 30, white}, new int[]{50, 30, cyan});
+        behind("backdrop chain round corners", card + ", _Tint black) invert(1); border-radius: 20px",
+                new int[]{1, 1, RED}, new int[]{30, 30, white});
+        ROOTED.add(CASES.size());
+        behind("backdrop chain in a layer", card + ", _Tint black) invert(1)", new int[]{30, 30, white});
+        String other = "material(cgui_harness:invert_card)";
+        behindChange("backdrop material fading in", "none", card + ", _Tint black)", new int[]{30, 30, HALF_RED});
+        behindChange("backdrop between two materials", card + ", _Tint black)", other, new int[]{30, 30, 0x008080});
+        CASES.add(new Case("filter material fading out", false, CARD + ", _Tint black); transition: filter 100s"
+                + " -50s linear;", "filter: none;",
+                new int[]{30, 30, HALF_RED}));
+        CASES.add(new Case("filter between two materials", false, CARD + ", _Tint black); transition: filter 100s"
+                + " -50s linear;", "filter: " + other + ";", new int[]{30, 30, 0x008080}));
         behind("backdrop no such material", "material(cgui_harness:nothing)", new int[]{30, 30, RED});
         String shadow = " material(cgui_harness:shadow_card, _Tint #00ff00)";
         String wipe = "cgui_harness:change_card";
@@ -99,6 +132,10 @@ public class CgUiMaterialFiltersScene extends UiDocumentScene {
         // A filter's own transition mixes its arguments: a tint half way from white to black
         CASES.add(new Case("a filter's argument mid-change", false, CARD + ", _Tint white); transition: filter 100s"
                 + " -50s linear;", CARD + ", _Tint black);", new int[]{30, 30, HALF_RED}));
+        // Another keyword cannot blend: the two are drawn and cross-faded
+        String half = "material(cgui_harness:args_card, _Tint white";
+        CASES.add(new Case("filter another keyword", false, "filter: " + half + "); transition: filter 100s -50s"
+                + " linear;", "filter: " + half + ", HALF on);", new int[]{10, 30, RED}, new int[]{50, 30, HALF_RED}));
         add("shadow around", "box-shadow: 0 0 0 10px" + shadow + ";",
                 new int[]{30, 30, RED}, new int[]{66, 30, GREEN}, new int[]{74, 30, BLACK});
         add("shadow inset", "box-shadow: inset 0 0 0 10px" + shadow + ";",
@@ -130,7 +167,11 @@ public class CgUiMaterialFiltersScene extends UiDocumentScene {
             Case c = CASES.get(i);
             css.append(".c").append(i).append(" { left: ").append(x(i)).append("px; top: ").append(y(i))
                     .append("px; ").append(c.pane() ? "" : c.css()).append(" }\n");
-            if (c.then() != null) css.append(".c").append(i).append(".on { ").append(c.then()).append(" }\n");
+            if (c.then() != null) {
+                css.append(".c").append(i).append(".on").append(c.pane() ? " .p" + i : "").append(" { ")
+                        .append(c.then()).append(" }\n");
+            }
+            if (ROOTED.contains(i)) css.append(".c").append(i).append(" { filter: grayscale(0) }\n");
             if (i == interrupted) {
                 css.append(".c").append(i).append(".again { background-image: linear-gradient(#0000ff, #0000ff); ")
                         .append("transition: background-image 100s -25s linear material(cgui_harness:change_card); }")

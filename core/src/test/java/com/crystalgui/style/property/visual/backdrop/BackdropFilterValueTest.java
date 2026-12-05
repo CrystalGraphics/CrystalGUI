@@ -31,23 +31,45 @@ public class BackdropFilterValueTest {
     }
 
     @Test
-    public void aMaterialEndsTheListAndReadsBack() {
+    public void aMaterialAndItsArgumentsReadBack() {
         String css = "blur(4px) material(mymod:rain, _Amount 1, GLOW on)";
         CgBackdropFilter f = BackdropFilterValue.parse(css);
         assertEquals(4f, f.blur(), 0f);
-        assertEquals(1, f.material().ops().size());
-        assertEquals(CgBackdropFilter.of(CgFilter.blur(4f)).filter(), f.filter());
+        assertEquals(1, f.stages().size());
+        assertEquals(CgBackdropFilter.of(CgFilter.blur(4f)), f.stages().get(0).look());
         assertEquals(f, BackdropFilterValue.parse(BackdropFilterValue.write(f)));
         assertNotEquals(f, BackdropFilterValue.parse("blur(4px) material(mymod:rain)"));
     }
 
     @Test
-    public void aMaterialAnywhereElseOrWithALensRefusesTheList() {
-        assertNull(BackdropFilterValue.parse("material(mymod:rain) blur(4px)"));
-        assertNull(BackdropFilterValue.parse("material(mymod:rain) material(mymod:rain)"));
-        assertNull(BackdropFilterValue.parse("bezel(8px) material(mymod:rain)"));
-        assertNull(BackdropFilterValue.parse("material(mymod:rain) noise(0.1)"));
+    public void materialsStandAnywhereWithOtherStepsAndALens() {
+        String css = "luminosity(0.5) material(mymod:rain) blur(4px) material(mymod:frost) luminosity(0.2) "
+                + "tint(#20202013) bezel(8px) ior(1.5)";
+        CgBackdropFilter f = BackdropFilterValue.parse(css);
+        assertEquals(2, f.stages().size());
+        assertEquals(4f, f.stages().get(1).look().blur(), 0f);
+        assertEquals(0.2f, f.pane().luminosity(), 0f);
+        assertEquals(8f, f.pane().lens().bezel(), 0f);
+        // Each luminosity() takes the declaration's tint
+        assertEquals(f.pane().tint(), f.stages().get(0).look().filter().steps().get(0).color());
+        assertEquals(f, BackdropFilterValue.parse(BackdropFilterValue.write(f)));
         assertNull(BackdropFilterValue.parse("material(rain)"));
+    }
+
+    @Test
+    public void twoMaterialsAndAMaterialAgainstNothingCrossFade() {
+        CgBackdropFilter rain = BackdropFilterValue.parse("material(mymod:rain)");
+        CgBackdropFilter frost = BackdropFilterValue.parse("material(mymod:frost) bezel(8px) ior(1.5)");
+        CgBackdropFilter between = BackdropFilterValue.interpolate(rain, frost, 0.25f);
+        assertEquals(CgFilter.Fn.MIX, between.stages().get(0).material().kind() == CgFilter.Kind.MIX
+                ? CgFilter.Fn.MIX : null);
+        assertEquals(2f, between.lens().bezel(), 0f);
+        assertEquals("material(mymod:rain) bezel(2px) ior(1.125)", BackdropFilterValue.write(between));
+        CgBackdropFilter in = BackdropFilterValue.interpolate(CgBackdropFilter.NONE, rain, 0.25f);
+        assertEquals(CgFilter.Kind.MIX, in.stages().get(0).material().kind());
+        CgBackdropFilter back = BackdropFilterValue.interpolate(in, CgBackdropFilter.NONE, 0.5f);
+        assertEquals(CgFilter.Kind.MIX, back.stages().get(0).material().kind());
+        assertEquals("material(mymod:rain)", BackdropFilterValue.write(back));
     }
 
     @Test
@@ -56,7 +78,8 @@ public class BackdropFilterValueTest {
         CgBackdropFilter to = BackdropFilterValue.parse("blur(12px) material(mymod:rain)");
         assertEquals(BackdropFilterValue.parse("blur(7px) material(mymod:rain)"),
                 BackdropFilterValue.interpolate(from, to, 0.5f));
-        CgBackdropFilter plain = BackdropFilterValue.parse("blur(12px)");
+        // A material against a blur in one place jumps
+        CgBackdropFilter plain = BackdropFilterValue.parse("blur(12px) blur(1px)");
         assertEquals(from, BackdropFilterValue.interpolate(from, plain, 0.4f));
         assertEquals(plain, BackdropFilterValue.interpolate(from, plain, 0.6f));
     }
