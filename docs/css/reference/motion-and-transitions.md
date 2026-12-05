@@ -350,10 +350,11 @@ the card, and the new picture follows it:
 }
 ```
 
-This is `assets/mymod/shaders/ui/wipe.shader`, with its
-[wipe.yaml](images/image-values.md#write-a-shader-and-its-material):
+This is its shader, then its material, made the way
+[material()](images/image-values.md#write-a-shader-and-its-material) shows:
 
 ```glsl
+// assets/mymod/shaders/ui/wipe.shader
 #domain ui
 
 Properties {
@@ -365,6 +366,13 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     float edge = i.uv.x + i.uv.y * 0.25;                          // a line that leans
     if (edge < _Progress * 1.25) s.color = texture(_To, i.uv);
 }
+```
+
+```yaml
+# assets/mymod/materials/wipe.yaml
+# material(mymod:wipe) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/wipe.shader
 ```
 
 - **`_MainTex` is the old picture, and `_To` the new one.** `s.color` starts as the old one.
