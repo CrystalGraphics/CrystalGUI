@@ -442,13 +442,15 @@ public class ImageValue extends StyleValue<CgUiImage> {
     static CgUiImage parseUrl(String args) {
         String path = unquote(args.trim());
         if (path.isEmpty()) return null;
-        // An SVG is a vector, drawn through the icon path; a data: one is not read
+        // An SVG is a vector, drawn through the icon path: a file or address named .svg, or a data: URL of its type
         int end = path.length();
         for (char mark : new char[] {'?', '#'}) {
             int at = path.indexOf(mark);
             if (at >= 0 && at < end) end = at;
         }
-        if (!path.regionMatches(true, 0, "data:", 0, 5) && path.substring(0, end).toLowerCase(Locale.ROOT).endsWith(".svg")) {
+        boolean svg = path.regionMatches(true, 0, "data:", 0, 5) ? path.regionMatches(true, 5, "image/svg+xml", 0, 13)
+                : path.substring(0, end).toLowerCase(Locale.ROOT).endsWith(".svg");
+        if (svg) {
             return new CgUiImage.Icon(path, false, 0xFFFFFFFF, false, 0f, null);
         }
         return CgUiImage.Picture.of(path);

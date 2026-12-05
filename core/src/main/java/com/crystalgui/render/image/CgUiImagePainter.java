@@ -156,6 +156,9 @@ public final class CgUiImagePainter {
                 if (r.image.error() != null) yield LoadState.FAILED;
                 yield r.image.fetching() ? LoadState.LOADING : LoadState.READY;
             }
+            case CgUiImage.Icon i when !i.named() && (CgWebUrl.is(i.source()) || CgDataUrl.is(i.source())) ->
+                    CgSvg.loading(i.source()) ? LoadState.LOADING
+                            : CgSvg.of(i.source()) == null ? LoadState.FAILED : LoadState.READY;
             case CgUiImage.Layers l -> {
                 LoadState worst = LoadState.READY;
                 for (CgUiImage layer : l.layers()) worst = worse(worst, loadState(layer));
@@ -773,6 +776,8 @@ public final class CgUiImagePainter {
             }
             if (svg != state.svg) state.clearBrushes();
             state.svg = svg;
+            // A URL still on its way is asked again
+            if (svg == null && CgSvg.loading(path)) state.generation = -1;
         }
         return state.svg;
     }
@@ -789,6 +794,8 @@ public final class CgUiImagePainter {
         CgBrush brush;
         synchronized (state) {
             svg = document(i, state);
+            // Painted again until it lands
+            if (svg == null && !i.named() && CgSvg.loading(i.source())) canvas.loading();
             if (svg == null || svg.isEmpty() || svg.width() <= 0f || svg.height() <= 0f) return;
             int argb = CgColor.multiplyArgb(i.tint(), color);
             // The half-width is in device pixels; the brush's width in canvas units

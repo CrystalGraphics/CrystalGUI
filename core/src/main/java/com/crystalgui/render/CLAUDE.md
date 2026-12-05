@@ -185,9 +185,10 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   cannot be read draws the missing-texture checkerboard and masks nothing.
 - **An `http(s)` `url()` is a web picture** (`CgImages`): nothing until its bytes land, its size from the web cache
   meanwhile, and nothing drawn if it fails. `CgUiImagePainter.loadState` is what a widget shows a spinner or a broken
-  mark from. An `.svg` on the web is not drawn: `CgSvg` reads files only.
-- **`url()` is the `image` kind**; `image()` and `sprite()` take one as their path. An `.svg` outside `data:` is an
-  icon.
+  mark from.
+- **`url()` is the `image` kind**; `image()` and `sprite()` take one as their path. A file or address named `.svg`, and
+  a `data:image/svg+xml` URL, is an icon; a web or `data:` one is read on a worker (`CgSvg`) and drawn once it lands,
+  nothing where it fails.
 - **Everything resolved is cached by value, shared by every painter**: a picture's brush, a sheet's
   brush, an icon's document. A frame allocates nothing.
 - **`border-image`** replaces the border once its picture loads, and the border stays where it cannot be read.

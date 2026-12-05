@@ -251,6 +251,23 @@ public class WebSheetTest {
     }
 
     @Test
+    public void aWebSvgIsLoadingThenDrawnOrFailed() {
+        css("logo.svg", "<svg viewBox='0 0 30 10'><rect width='30' height='10'/></svg>");
+        CgUiImage logo = CgUiImage.svg(url("logo.svg"));
+        CgUiImage gone = CgUiImage.svg(url("gone.svg"));
+        CgUiImagePainter painter = new CgUiImagePainter();
+        assertEquals("nothing has asked for it", CgUiImagePainter.LoadState.LOADING, CgUiImagePainter.loadState(logo));
+        assertEquals(-1f, painter.intrinsicWidth(logo), 0f);
+
+        await("landed", () -> painter.intrinsicWidth(logo) == 30f);
+        assertEquals(CgUiImagePainter.LoadState.READY, CgUiImagePainter.loadState(logo));
+        await("failed", () -> {
+            painter.intrinsicWidth(gone);
+            return CgUiImagePainter.loadState(gone) == CgUiImagePainter.LoadState.FAILED;
+        });
+    }
+
+    @Test
     public void aWidgetIsToldAnImageIsLoadingOrFailed() {
         CgUiImage gone = CgUiImage.Picture.of(url("gone.png"));
         assertEquals("nothing has asked for it", CgUiImagePainter.LoadState.LOADING, CgUiImagePainter.loadState(gone));
