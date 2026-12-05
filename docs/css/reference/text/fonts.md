@@ -9,8 +9,12 @@ kind: reference
 
 <!-- remake: python tools/studio/studio.py take css/reference/text/fonts -->
 
-These properties choose how text looks: how big it is, the font that draws it, and whether it's bold or leans.
-Its colour is [color](effects.md#color), which is with the effects.
+These properties choose how text looks: how big it is, the font that draws it, and whether it's bold or leans. Most
+text only needs these, and [color](effects.md#color), which is with the effects.
+
+The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and leaning:
+
+<p><img src="../../../../images/css/reference/text/fonts/colour-and-font.webp" alt="Four slate cards with the word Wolves: in white, in gold, in a font where every letter is the same width, and bold and leaning" width="812"></p>
 
 **They change three kinds of text:**
 
@@ -76,11 +80,10 @@ Each label is the CSS that's different in that panel, on the title.
 
 </details>
 
-**The properties, by what they change:**
+**The properties:**
 
 | Property | What it does |
 |---|---|
-| **[Fonts](#fonts)** | |
 | [font-size](#font-size) | sets how big the letters are |
 | [font-family](#font-family) | chooses the font |
 | [font-weight](#font-weight) | makes the letters bold |
@@ -90,17 +93,6 @@ Each label is the CSS that's different in that panel, on the title.
 - **A font** is a set of letters drawn in one style. The text on this page is in one font, and its code is in another.
 
 For lengths and colours, see [Units and colours](../units-and-colours.md).
-
----
-
-## Fonts
-
-These choose what the letters themselves look like: how big they are, the font that draws them, and whether they're
-bold or lean. Most text only needs these, and [color](effects.md#color).
-
-The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and leaning:
-
-<p><img src="../../../../images/css/reference/text/fonts/colour-and-font.webp" alt="Four slate cards with the word Wolves: in white, in gold, in a font where every letter is the same width, and bold and leaning" width="812"></p>
 
 ---
 
@@ -427,12 +419,16 @@ contents](../../core/05-pass-styles-down-with-inheritance.md)
 Gives your font files a family name, so [font-family](#font-family) can use them as one family. It's a rule of its own
 in the stylesheet, not a property.
 
-**Why it matters:** a font file named by its path is one member of its family. Here *fangs* is italic twice, at `96px`.
-On the left, `font-family` names IBM Plex Sans's upright file, so CrystalGUI slants its upright letters, and the *a*
-keeps its two storeys. On the right, it names the IBM Plex Sans family, which CrystalGUI declares with
-`@font-face` from both its files in [fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css),
-so it draws the italic file's own letters: an *a* that's one round bowl,
-and an *f* that reaches below the line:
+**Why it matters:** a font file named by its path is one member of its family, and it usually holds only that member's
+letters. IBM Plex Sans's upright file, `IBMPlexSans.ttf`, has no italic letters in it. They're drawn separately, in a
+second file, `IBMPlexSans-Italic.ttf`. So if you name only the upright file and ask for italic, there are no italic
+letters to draw, and CrystalGUI slants the upright ones instead.
+
+Here *fangs* is italic twice, at `96px`. On the left, `font-family` names the upright file, so CrystalGUI slants its
+upright letters, and the *a* keeps its two storeys. On the right, it names the IBM Plex Sans family, which CrystalGUI
+declares with `@font-face` from both its files in
+[fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css), so it draws the italic file's
+own letters: an *a* that's one round bowl, and an *f* that reaches below the line:
 
 <p><img src="../../../../images/css/reference/text/fonts/font-face.webp" alt="Two slate cards with the word fangs in italic. On the left, the upright letters are slanted, so the a has two storeys and the f stops at the line. On the right, IBM Plex Sans Italic's own letters: the a is one round bowl, and the f reaches below the line" width="880"></p>
 

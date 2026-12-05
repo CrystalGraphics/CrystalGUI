@@ -14,22 +14,10 @@ brown, or an **image**. In CSS, an image can be a picture from a file, an icon, 
 be a **gradient**, which blends from one colour into another. One element can have several images, in front of one
 colour.
 
-Without a background, you can see through an element to whatever is behind it. Most elements start without one, but
-CrystalGUI gives some of them a background, such as buttons. The last two properties on this page aren't about
-backgrounds. They change how Minecraft's own items and entities are shown.
+Here's one of each. The first card is a colour. The others are images: a picture of a treasure map, an icon of a
+bottle, a tick shape, a grid pattern, and a gradient from gold to orange-red:
 
-| Property | What it does |
-|---|---|
-| [background](#background) | sets the colour and the images together |
-| [background-color](#background-color) | sets only the colour |
-| [background-image](#background-image) | sets only the images, such as gradients, pictures and icons |
-| [background-tint](#background-tint) | changes the colours of the images |
-| [object-fit](#object-fit) | chooses how big an entity is, and where it goes, in an `EntityView` |
-| [cycle-period](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
-
-**Every way to make an image** is on [Image values](image-values.md#image). They all work in
-[overlay](overlays.md#overlay) and [outline](../borders/outlines.md#outline) too. At the
-moment, only some of them work in [mask](masks-and-clipping.md#mask), and its entry says which.
+<p><img src="../../../../images/css/reference/images/backgrounds/overview.webp" alt="Six dark cards in two rows. The first is filled with blue-green. The others show a treasure map, a purple bottle, a white tick, thin lines like squared paper, and a fade from gold to orange-red" width="871"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -49,6 +37,23 @@ too. Only some of them have the word *Card* inside:
 }
 ```
 </details>
+
+Without a background, you can see through an element to whatever is behind it. Most elements start without one, but
+CrystalGUI gives some of them a background, such as buttons. The last two properties on this page aren't about
+backgrounds. They change how Minecraft's own items and entities are shown.
+
+| Property | What it does |
+|---|---|
+| [background](#background) | sets the colour and the images together |
+| [background-color](#background-color) | sets only the colour |
+| [background-image](#background-image) | sets only the images, such as gradients, pictures and icons |
+| [background-tint](#background-tint) | changes the colours of the images |
+| [object-fit](#object-fit) | chooses how big an entity is, and where it goes, in an `EntityView` |
+| [cycle-period](#cycle-period) | sets how long an `ItemView` shows each item, if it shows several in turn |
+
+**Every way to make an image** is on [Image values](image-values.md#image). They all work in
+[overlay](overlays.md#overlay) and [outline](../borders/outlines.md#outline) too. At the
+moment, only some of them work in [mask](masks-and-clipping.md#mask), and its entry says which.
 
 In the examples, `.card` is an element with other elements inside it.
 
