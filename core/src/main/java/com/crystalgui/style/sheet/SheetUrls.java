@@ -16,7 +16,8 @@ import java.util.Deque;
 import java.util.List;
 
 /**
- * A sheet's relative {@code url()}s resolved against the sheet's own file, as a browser resolves them at parse.
+ * A sheet's relative {@code url()}s, and the quoted paths of {@code image()}, {@code sprite()} and
+ * {@code image-set()}, resolved against the sheet's own file, as a browser resolves them at parse.
  *
  * <pre>{@code
  * SheetUrls.resolve("url(icons/a.png)", "mymod:ui/styles/panel.css");      // url("mymod:ui/styles/icons/a.png")
@@ -62,22 +63,26 @@ public final class SheetUrls {
         CssTokenizer tokens = new CssTokenizer(value, false);
         StringBuilder out = null;
         int copied = 0;
-        // Per open parenthesis, whether a string directly in it is a URL: url("a"), image-set("a" 1x)
-        Deque<Boolean> urlStrings = new ArrayDeque<>();
+        // Per open parenthesis, which strings directly in it are URLs
+        Deque<Strings> urlStrings = new ArrayDeque<>();
         for (CssToken type = tokens.next(); type != CssToken.EOF; type = tokens.next()) {
             String path = null;
             if (type == CssToken.URL) {
                 String text = tokens.text();
                 path = text.substring(4, text.endsWith(")") ? text.length() - 1 : text.length()).trim();
-            } else if (type == CssToken.STRING && Boolean.TRUE.equals(urlStrings.peek())) {
+            } else if (type == CssToken.STRING && urlStrings.peek() != null && urlStrings.peek() != Strings.NONE) {
                 String text = tokens.text();
                 if (text.length() >= 2) path = text.substring(1, text.length() - 1);
             } else if (type == CssToken.FUNCTION) {
                 urlStrings.push(takesUrls(tokens.text()));
             } else if (type == CssToken.LEFT_PARENTHESIS) {
-                urlStrings.push(false);
+                urlStrings.push(Strings.NONE);
             } else if (type == CssToken.RIGHT_PARENTHESIS) {
                 urlStrings.poll();
+            } else if (type == CssToken.COMMA && urlStrings.peek() == Strings.FIRST) {
+                // sprite("p.png", "0 0 16 16"): past the path, the strings are numbers
+                urlStrings.pop();
+                urlStrings.push(Strings.NONE);
             }
             if (path == null) continue;
             String resolved = against(path, file);
@@ -92,14 +97,25 @@ public final class SheetUrls {
         return out == null ? value : out.append(value, copied, value.length()).toString();
     }
 
-    private static boolean takesUrls(String function) {
-        return function.equalsIgnoreCase("url(") || function.equalsIgnoreCase("image-set(")
-                || function.equalsIgnoreCase("-webkit-image-set(");
+    /** Which strings of a function are URLs: {@code url("a")}, {@code image-set("a" 1x)}, {@code sprite("a", ...)}. */
+    private enum Strings {
+        NONE, FIRST, ALL
+    }
+
+    private static Strings takesUrls(String function) {
+        if (function.equalsIgnoreCase("url(") || function.equalsIgnoreCase("image-set(")
+                || function.equalsIgnoreCase("-webkit-image-set(")) {
+            return Strings.ALL;
+        }
+        return function.equalsIgnoreCase("image(") || function.equalsIgnoreCase("sprite(") ? Strings.FIRST : Strings.NONE;
     }
 
     private static boolean mentionsUrl(String value) {
         for (int i = value.indexOf('('); i >= 3; i = value.indexOf('(', i + 1)) {
-            if (value.regionMatches(true, i - 3, "url", 0, 3) || value.regionMatches(true, i - 3, "set", 0, 3)) return true;
+            // url(, image-set(, image(, sprite(
+            for (String end : new String[] {"url", "set", "age", "ite"}) {
+                if (value.regionMatches(true, i - 3, end, 0, 3)) return true;
+            }
         }
         return false;
     }

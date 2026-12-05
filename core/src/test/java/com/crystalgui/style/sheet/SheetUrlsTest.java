@@ -45,8 +45,13 @@ public class SheetUrlsTest {
     public void onlyUrlsAreRewritten() {
         assertEquals("url(\"mymod:ui/styles/menus/a.png\")", SheetUrls.resolve("url(a.png)", FILE));
         assertEquals("url( \"mymod:ui/styles/menus/a b.png\" )", SheetUrls.resolve("url( 'a b.png' )", FILE));
-        assertEquals("image(\"a.png\"), url(\"mymod:ui/styles/menus/b.png\")",
-                SheetUrls.resolve("image(\"a.png\"), url(b.png)", FILE));
+        assertEquals("image(\"mymod:ui/styles/menus/a.png\", \"0 0 8 8\"), url(\"mymod:ui/styles/menus/b.png\")",
+                SheetUrls.resolve("image('a.png', \"0 0 8 8\"), url(b.png)", FILE));
+        assertEquals("sprite(\"mymod:ui/styles/menus/p.png\", \"0 0 16 16\", \"4 4 4 4\")",
+                SheetUrls.resolve("sprite(\"p.png\", \"0 0 16 16\", \"4 4 4 4\")", FILE));
+        assertEquals("image(url(\"mymod:ui/styles/menus/a.png\"), \"0 0 8 8\")",
+                SheetUrls.resolve("image(url(a.png), \"0 0 8 8\")", FILE));
+        assertEquals("asset(\"panel\", \"title\")", SheetUrls.resolve("asset(\"panel\", \"title\")", FILE));
         assertEquals("\"url(a.png)\"", SheetUrls.resolve("\"url(a.png)\"", FILE));
         assertEquals("url(a.png)", SheetUrls.resolve("url(a.png)", null));
         String data = "url(data:image/gif;base64,R0lGODlhAQAB;x=1)";
