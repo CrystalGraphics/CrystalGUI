@@ -59,10 +59,10 @@ In the examples, `.card` is an element with other elements inside it.
 
 - **A solid colour** is one you can't see through at all. **A see-through colour** is one you can see at least partly
   through.
-- **An angle** is a number and a unit, such as `45deg`. [Units and
-  colours](../units-and-colours.md#numbers-angles-times-and-shares) lists all the units.
+- **An angle** is a number and a unit, such as `45deg`. [Units](../values/units.md#angles)
+  lists all of an angle's units.
 
-For lengths and colours, see [Units and colours](../units-and-colours.md).
+For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
 ---
 
@@ -161,7 +161,7 @@ This fills the card with a see-through dark brown, so you can still see some of 
 
 | Value | What it does | Try |
 |---|---|---|
-| A colour | fills the element with that colour. [Units and colours](../units-and-colours.md#colours) has every way to write one | `background-color: gold` |
+| A colour | fills the element with that colour. [Colours](../values/colours.md) has every way to write one | `background-color: gold` |
 | `transparent` | removes the colour | `background-color: transparent` |
 
 You can't use `none` or `currentcolor`. A whole number counts as a colour, but it's hard to tell which one.

@@ -57,10 +57,10 @@ and its contents.
 - **Solid** has two meanings. In a border or outline, `solid` is one unbroken line. A solid **colour** is one you can't
   see through at all. A **see-through** colour is one you can see at least partly through.
 - **One of the screen's own pixels** can be smaller than `1px`. [How big a CSS pixel
-  is](../units-and-colours.md#how-big-a-css-pixel-is) explains the difference.
+  is](../values/units.md#how-big-a-css-pixel-is) explains the difference.
 - **`currentcolor`** means the element's own [color](../text/effects.md#color).
 
-For lengths and colours, see [Units and colours](../units-and-colours.md).
+For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
 ---
 

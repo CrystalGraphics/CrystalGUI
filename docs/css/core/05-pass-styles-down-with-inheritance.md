@@ -374,7 +374,7 @@ accepted panel:
 **Change it back to `#f4e9d8`, and save again.**
 
 Only some properties accept `currentcolor`. `background` doesn't, for example. [Where currentcolor
-works](../reference/units-and-colours.md#where-currentcolor-works) lists the ones that do.
+works](../reference/values/colours.md#where-currentcolor-works) lists the ones that do.
 
 Now the colour for the details, the checkbox's words and the line around the bar is in one place. That's what inheritance is for!
 

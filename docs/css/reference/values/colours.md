@@ -1,196 +1,66 @@
 ---
-title: Units and colours
-description: Every way to write a size, number, angle, time or colour in CSS, and all 148 colour names.
-sidebar_position: 14
+title: "Colours: every way to write one, and all 148 names"
+description: Names, hex codes, rgb(), hsl(), oklch(), mixes and see-through colours, with all 148 colour names.
+sidebar_position: 2
 kind: reference
 ---
 
-# Units and colours
+# Colours: every way to write one, and all 148 names
 
-In a line of CSS, the **value** comes after the colon. For example, the value in `width: 20px` is `20px`. Many values
-are numbers or colours. A number can have a **unit** straight after it, such as the `px` in `20px`. The unit says how
-the number is measured. Colours can be names, such as `gold`, codes, such as `#d9a93f`, or amounts, such as
-`hsl(40 66% 55%)`.
+<!-- remake: python tools/studio/studio.py take css/reference/values/colours -->
 
-| What you want to write | Examples |
-|---|---|
-| [A length](#lengths) | `20px`, `50%`, `1.5em` |
-| [A number, an angle, a time or a share of space](#numbers-angles-times-and-shares) | `0.5`, `45deg`, `200ms`, `1fr` |
-| [A colour](#colours) | `gold`, `#d9a93f`, `rgb(217 169 63)`, `hsl(40 66% 55%)`, `oklch(75% 0.12 80)`, `color-mix(in srgb, red, blue)` |
+A line such as `color: gold` says what colour to draw something in, here the letters of some text. The part after the
+colon is the colour, and a name such as `gold` is only one way to write it. There are 148 names, but a screen can show
+millions of colours, so for the rest you write a code or some amounts. You can also let CSS work a colour out, by mixing
+two or by changing one.
 
-Each property has its own section on one of the reference pages, such as [width](size.md#width). That section is
-called its **entry**. It says which of these values the property accepts, and lists any words you can use, such as
-`center`. In the examples, `.panel` is an element that holds other elements, and `.title` is some text.
+Here are eight cards. Each one's background is written a different way, shown above it. The seventh is see-through, so
+you can see the picture behind it:
 
-- **Don't put a space between a number and its unit.** For example, `width: 20 px` doesn't work. <!-- wrong -->
-- **Units, colour names and hex colours can use capital letters,** so `20PX` is the same as `20px`. The only exception
-  is `fr`, which has to be lowercase.
-- **CrystalGUI can't do sums in a value at the moment,** so you can't use `calc()`, except in [a colour made from
-  another one](#make-a-colour-from-another-one).
-- **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
-  four sides or corners at once, it can [skip only some of them](shorthands.md#one-to-four-values). For most properties,
-  the game's log has a message like this one, for a `width` with no unit:
+<p><img src="../../../../images/css/reference/values/colours/overview.webp" alt="Eight cards, each labelled with its CSS: tomato red, a sea green, a royal blue, a violet, a turquoise, a purple mixed from red and blue, a see-through gold over a garden picture, and a turquoise made from gold" width="880"></p>
 
-  ```text
-  mymod:quests:12 '.panel { width }' is '400', which the property does not take — skipping declaration
-  ```
-
-  It starts with the stylesheet's name, `mymod:quests`, and the line where the rule starts, `12`. Then come the rule's
-  selector, the property and the value. A shorthand's message can say *the shorthand* instead of *the property*.
-
-To set several properties in one line, such as the padding on all four sides, see
-[Shorthands: set several properties at once](shorthands.md). To give a value a name and use it in several places, see
-[Use CSS variables to reuse colours and sizes](../core/09-reuse-colours-and-sizes-with-variables.md).
-
----
-
-## Lengths
-
-A **length** is a distance, such as how wide an element is or how much space is around it.
+<details>
+<summary>The rest of the CSS in this picture</summary>
 
 ```css
-.panel {
-    width: 50%;
-    padding: 20px;
-    margin: 0;
-}
-
-.title {
-    margin-bottom: 0.5em;
+.card {
+    width: 190px;
+    height: 80px;
 }
 ```
 
-**Values**
+</details>
 
-| Value | What it measures | Try |
+Find what you have, or what you want to do:
+
+| What you want | For example | Where it is |
 |---|---|---|
-| `px` | CSS pixels. [How big a CSS pixel is](#how-big-a-css-pixel-is) depends on the player's screen and settings | `12px`, `0.5px` |
-| `%` | a percentage of another size. [What that size is](#what-a-percentage-measures) depends on the property | `50%` |
-| `em` | a multiple of the element's own `font-size`. If its `font-size` is `20px`, `1.5em` is `30px`. [Only some properties accept it](#where-em-works) | `1.5em` |
-| `0` | no distance. It doesn't need a unit, but it can have one. **In most properties, every other length needs a unit.** A property's entry says if it's different | `0` |
+| A colour by its name | `color: gold` | [Every colour name](#every-colour-name) |
+| The exact colour a drawing program gives you | `color: #d9a93f` | [Write a colour](#write-a-colour) |
+| Amounts of red, green and blue | `color: rgb(217 169 63)` | [Write a colour](#write-a-colour) |
+| To pick a hue, then how strong and how light it is. The **hue** is where a colour is on a colour wheel, such as red, gold or blue | `color: hsl(40 66% 55%)` | [Write a colour](#write-a-colour) |
+| Different hues that look equally bright | `color: oklch(75% 0.12 80)` | [Write a colour](#write-a-colour) |
+| A colour you can partly see through | `background: rgb(217 169 63 / 50%)` | [Write a colour](#write-a-colour) |
+| No colour at all | `background: transparent` | [Write a colour](#write-a-colour) |
+| A different colour in light and dark themes | `color: light-dark(#2b2118, #f4ead8)` | [Write a colour](#write-a-colour) |
+| Two colours mixed | `background: color-mix(in srgb, red, blue)` | [Mix two colours](#mix-two-colours) |
+| A lighter, darker or turned version of a colour | `color: oklch(from #d9a93f l c 200)` | [Make a colour from another one](#make-a-colour-from-another-one) |
+| The same colour as the element's text | `border: 2px solid currentcolor` | [Where currentcolor works](#where-currentcolor-works) |
 
-Numbers can have a decimal point. They can also be negative, such as `-4px`, in properties that accept negative lengths.
+Not every property takes a colour. Each property has its own section on one of the reference pages, such as
+[color](../text/effects.md#color). That section is called its **entry**, and it says what the property accepts. In the
+examples, `.panel` is an element that holds other elements, and `.title` is some text.
 
----
+- **Colour names and hex colours can use capital letters,** so `GOLD` is the same as `gold`.
+- **If CrystalGUI can't use a colour, it usually skips that whole line,** as if you hadn't written it.
+  [Units](units.md) shows the message the game's log has then.
 
-### How big a CSS pixel is
-
-**A CSS pixel can cover more than one of the screen's own pixels**, so a UI doesn't become tiny on a high-resolution
-screen. CrystalGUI multiplies every `px` length by a scale. At a scale of `2`, `10px` covers 20 of the screen's pixels.
-
-The scale depends on whether the app's Java chooses Minecraft's *GUI Scale*. An app can open in a window or as a **game
-screen**, which opens like Minecraft's inventory:
-
-| The app | Its scale |
-|---|---|
-| **Most apps, in a window or as a game screen** | the computer's display scale (such as 150%) × the player's **Scale** setting for CrystalGUI's desktop × the app's zoom |
-| **An app whose Java has `.screen(s -> s.gameScale())`**, in a window or as a game screen | Minecraft's *GUI Scale* setting. One CSS pixel is the same size as one of the pixels in Minecraft's own menus. The app's zoom doesn't change it |
-
-- **`.screen(s -> s.gameScale())` goes in the Java that sets up the app,** between `ApplicationKind.define(...)` and
-  `.build()`, like `.sheet(...)`. [Add a stylesheet and see changes live](../core/01-add-a-stylesheet.md) shows that
-  whole file. If your app doesn't have this line, it uses the first row of the table.
-- **Players can change an app's zoom** by holding **Ctrl** (**⌘** on a Mac) and turning the mouse wheel.
-- **On Minecraft 1.12.2 and older,** CrystalGUI doesn't know the computer's display scale, so it counts as 100%.
-- **If the game window is small,** CrystalGUI can use a smaller scale for its desktop than the one the player chose, so
-  that the desktop still fits. This also makes its apps smaller.
-- **In your own CSS,** [zoom](size.md#zoom) changes the scale of an element and the elements inside it.
+To give a colour a name of your own and use it in several places, see
+[Use CSS variables to reuse colours and sizes](../../core/09-reuse-colours-and-sizes-with-variables.md).
 
 ---
 
-### What a percentage measures
-
-In this table, the **space inside** an element doesn't include its padding or border.
-
-| Property | `100%` is |
-|---|---|
-| `width`, `min-width`, `max-width` | the width of the space inside the element's container |
-| `height`, `min-height`, `max-height` | the height of the space inside the element's container. The [height](size.md#height) entry says when the container has no height to measure |
-| `margin` and `padding`, **on all four sides** | the **width** of the space inside the element's container, even for the top and bottom |
-| `top`, `right`, `bottom` and `left` | explained in the [position](position-and-stacking.md#position) entry, because it depends on the element's `position` |
-| `row-gap`, and the space between rows in `gap` | the height of the space inside the element that has the property |
-| `column-gap`, and the space between columns in `gap` | the width of the space inside the element that has the property |
-| `border-radius`, `transform-origin`, and `translate()` in `transform` | the element's own width going across, and its own height going down |
-| `text-stroke-width` | the element's own `font-size` |
-
-If an element is directly inside a [grid](grid.md), or has
-[position: absolute](position-and-stacking.md#position), percentages that usually measure its container can measure a
-different area. Those two links say which. For properties that aren't in this table, see their own entries.
-
----
-
-### Where em works
-
-`em` always uses the **element's own** `font-size`, not its container's. Elements start with a `font-size` of `20px`, so
-`1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, its default
-CSS rules do that. They're called [**built-in styles**](../core/03-change-the-built-in-styles.md#what-built-in-styles-are).
-
-**These accept `em`:**
-
-- `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` and `flex-basis`
-- `margin` and `padding`
-- the width of a `border`
-- `top`, `right`, `bottom` and `left`
-- `row-gap` and `column-gap`
-- `text-shadow`, and the width of a `text-stroke`
-- `blur()` and `drop-shadow()` in [filter](images/filters.md#filter)
-
-**Other length properties don't accept `em` at the moment.** For example, you can't use it in `font-size`,
-`border-radius`, `outline`, `transform`, `backdrop-filter` or grid columns and rows. You can't use it in `gap` either,
-even though you can in `row-gap` and `column-gap`.
-
----
-
-## Numbers, angles, times and shares
-
-An **angle** says how far something turns, or which way a gradient goes. A **time** is a number of seconds or
-milliseconds, such as how long a change takes. A **share** divides up a grid's empty space. Each of these has its own
-units. A plain **number** doesn't have a unit.
-
-```css
-.panel {
-    opacity: 0.8;
-    transform: rotate(5deg);
-    transition: transform 200ms ease-out;
-}
-```
-
-`ease-out` isn't a number or a unit. It makes a transition start fast, then slow down. The
-[transition](motion-and-transitions.md#transition) entry explains it and lists the others.
-
-**Values**
-
-| Value | What it means | Try |
-|---|---|---|
-| A number | depends on the property. For example, in [opacity](images/filters.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
-| `deg` | an angle in degrees. There are 360 in a full turn | `45deg` |
-| `turn` | an angle in full turns | `0.25turn` |
-| `rad` | an angle in radians. There are about 6.28 in a full turn | `1rad` |
-| `grad` | an angle in gradians. There are 400 in a full turn | `50grad` |
-| `ms` | a time in milliseconds. There are 1,000 in a second | `200ms` |
-| `s` | a time in seconds | `0.3s` |
-| `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `grid-template-columns: 1fr 2fr`, on an element with `display: grid` |
-
-- **Angles** are used in [transform](motion-and-transitions.md#transform),
-  [gradients](images/backgrounds.md#background-image), and `hue-rotate()` in
-  [filter](images/filters.md#filter) and [backdrop-filter](images/filters.md#backdrop-filter). In
-  `rotate()`, a positive angle turns the element clockwise, and a negative angle turns it anticlockwise. **Every angle
-  except `0` needs a unit.** The only exception is `hue-rotate()` in `backdrop-filter`, where an angle without a unit is
-  in degrees.
-- **Times** are used in [transition](motion-and-transitions.md#transition). **There, they always need a unit, even for
-  `0s`.** A time also needs a digit before its decimal point, so write `0.2s`, not `.2s`.
-- **Three properties set a time without using these units.** In
-  [scroll-duration](scrolling-and-resizing.md#scroll-duration),
-  [tooltip-delay](scrolling-and-resizing.md#tooltip-delay) and
-  [cycle-period](images/backgrounds.md#cycle-period), write a plain number of seconds, such as `0.2`.
-- **`fr`** only works in [grid](grid.md) columns and rows, in properties such as `grid-template-columns` and
-  `grid-template-rows`.
-
----
-
-## Colours
-
-A colour can be a name, a hex colour, amounts of red, green and blue, a **hue** with how strong and how light it is, or
-a mix of two colours. The hue is where the colour is on a colour wheel, such as red, gold or blue.
+## Write a colour
 
 ```css
 .panel {
@@ -217,10 +87,10 @@ a mix of two colours. The hue is where the colour is on a colour wheel, such as 
 | `oklab(lightness a b)` | the same lightness as `oklch()`, then two amounts instead of chroma and hue. **`a`** goes from green, below `0`, to red, above it. **`b`** goes from blue, below `0`, to yellow, above it. Each one goes up to about `0.4` either way | `oklab(0.75 0.02 0.11)` is a gold, `#d3a656` |
 | `hwb(hue whiteness blackness)` | a hue, then how much white and how much black are mixed into it. The hue is the same as in `hsl()`. With `0%` of each, you get the purest colour. More whiteness makes it paler, and more blackness makes it darker. If the two add up to `100%` or more, you get a grey | `hwb(40 0% 0%)` is a pure orange-gold, `#ffaa00`. `hwb(40 20% 10%)` mixes in some white and a little black: `#e6aa33` |
 | `lab(lightness a b)`, `lch(lightness chroma hue)` | older versions of `oklab()` and `oklch()`, called CIE Lab and LCh, which other design tools often use. **Lightness** goes from `0`, black, to `100`, white, or from `0%` to `100%`. `a` and `b` go up to about `125` either way, and chroma from `0` to about `150`. Colours with the same lightness don't look as evenly bright as they do in `oklch()` | `lab(72 10 50)` is a gold, `#d5a952`. `lch(72% 50 80)` is almost the same gold, `#d3a954` |
-| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
+| `light-dark(light, dark)` | two colours: the first for an element in a light [theme](../../core/10-make-and-use-themes-with-global-variables.md), such as Crystal Light, and the second for an element in any other theme | `color: light-dark(#2b2118, #f4ead8)` makes dark brown text in a light theme, and cream text in a dark one |
 | `color-mix(in space, colour, colour)` | two colours mixed together. See [Mix two colours](#mix-two-colours) | `color-mix(in srgb, red, blue)` is purple, `#800080` |
 | `transparent` | a colour that's completely invisible | `transparent` |
-| `currentcolor` | the element's own [color](text/effects.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
+| `currentcolor` | the element's own [color](../text/effects.md#color). [Only some properties accept it](#where-currentcolor-works) | `currentcolor` |
 
 - **You can put commas between the parts of `rgb()` and `hsl()` instead,** such as `rgb(217, 169, 63)` or
   `hsl(40, 66%, 55%, 0.5)`. `rgba()` and `hsla()` work in exactly the same way as `rgb()` and `hsl()`.
@@ -242,7 +112,7 @@ a mix of two colours. The hue is where the colour is on a colour wheel, such as 
 
 ---
 
-### Mix two colours
+## Mix two colours
 
 `color-mix()` mixes two colours, as you'd mix two pots of paint. This background is half gold and half black, so it's a
 dark gold, `#6d551f`:
@@ -282,7 +152,7 @@ Write `color-mix(in space, first colour, second colour)`:
 
 ---
 
-### Make a colour from another one
+## Make a colour from another one
 
 Write `from` and a colour at the start of `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()`. Then
 you can use that colour's own amounts, by their letters, and change only the ones you want:
@@ -319,7 +189,7 @@ Each `h` is a hue in degrees, from `0` to `360`.
 
 ---
 
-### Where currentcolor works
+## Where currentcolor works
 
 `currentcolor` always means the `color` of the element that CrystalGUI is drawing. If an element inherits a value that
 uses `currentcolor`, it uses its **own** `color`, not its parent's.
@@ -331,7 +201,7 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - `outline` and `outline-color`
 - `text-shadow`, `text-stroke` and `text-stroke-color`
 - `text-decoration-color`, `text-fill-color`, `caret-color` and `stroke`
-- `drop-shadow()` in [filter](images/filters.md#filter)
+- `drop-shadow()` in [filter](../images/filters.md#filter)
 
 Other properties don't. For example, you can't use it in `color` or `background`.
 

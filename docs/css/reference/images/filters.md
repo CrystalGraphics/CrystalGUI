@@ -55,7 +55,7 @@ In the examples, `.page` is a page that fills its window, and `.card` is an elem
 - **A [stacking context](../position-and-stacking.md)** is an element whose contents are layered as one group. Elements
   outside the group can be in front of it or behind it, but not between its contents.
 
-For lengths and colours, see [Units and colours](../units-and-colours.md).
+For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
 ---
 

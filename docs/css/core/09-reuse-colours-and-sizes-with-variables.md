@@ -460,7 +460,7 @@ blue. Here are the titles with that line, with the mouse over *Find the lost wol
 
 <img src="../../../images/css/core/09-reuse-colours-and-sizes-with-variables/color-mix.webp" alt="Both quests with each title a mix of its highlight and white. The titles are paler, and Find the lost wolf's, with the mouse over it, is palest" width="880">
 
-[Mix two colours](../reference/units-and-colours.md#mix-two-colours) has the other ways, and more examples.
+[Mix two colours](../reference/values/colours.md#mix-two-colours) has the other ways, and more examples.
 
 ---
 
@@ -690,7 +690,7 @@ isn't a colour. Then the property isn't set, as in step 7.
 | use a variable as a property or a selector | `var(--quest-property): gold;` | write the property or the selector itself |
 | add a unit to a number | `--quest-size: 4;` then `padding: var(--quest-size)px;`. That makes `4 px`, with a space | put the unit in the variable: `--quest-size: 4px;` <!-- wrong --> |
 | use a name without `var(...)` | `color: --quest-title;` | `color: var(--quest-title);` <!-- wrong --> |
-| do sums with a variable. At the moment, CrystalGUI only has `calc()` inside [a colour made from another one](../reference/units-and-colours.md#make-a-colour-from-another-one) | `gap: calc(var(--quest-space) * 2);` | set a second variable, such as `--quest-wide-space: 24px;`. For a darker or lighter colour, mix the variable with black or white, as in [step 6](#6-make-one-variable-from-another) <!-- wrong --> |
+| do sums with a variable. At the moment, CrystalGUI only has `calc()` inside [a colour made from another one](../reference/values/colours.md#make-a-colour-from-another-one) | `gap: calc(var(--quest-space) * 2);` | set a second variable, such as `--quest-wide-space: 24px;`. For a darker or lighter colour, mix the variable with black or white, as in [step 6](#6-make-one-variable-from-another) <!-- wrong --> |
 | give a variable its own transition | `transition: --quest-title 0.3s;` | put the transition on the property that uses it, such as `transition: color 0.3s;`. Then the colour changes smoothly when the variable changes |
 | make variables from each other in a circle | `--quest-a: var(--quest-b);` and `--quest-b: var(--quest-a);` on the same element | give one of them a real value. Until you do, neither has one, even if you add fallbacks to those two lines. A property that uses one of them can still use its own fallback |
 
