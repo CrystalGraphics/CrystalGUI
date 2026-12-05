@@ -38,6 +38,9 @@ public class ServerContentUrlsTest {
         write(folder, "ui/styles/a.css", ".a { background-image: url(https://example.com/a.png); mask: url(b.png); }");
         write(folder, "ui/p.cgui", "{ \"cgui\": 2, \"stylesheets\": [], \"root\": { \"kind\": \"element\", \"style\": "
                 + "{ \"--pic\": \"url(https://example.com/v.png)\", \"background-image\": \"url(https://example.com/i.png)\" } } }");
+        write(folder, "ui/styles/Capitals.css", "@import \"Sub_Sheet.css\"; .a { background-image: url(Art/Coin.png); "
+                + "mask: url(srvweb:textures/Coin.png); }");
+        write(folder, "ui/styles/Sub_Sheet.css", ".sub { color: red; }");
         ApplicationFiles.allowKinds();
         CgServerMounts.cacheIn(temp.newFolder("cache").toPath());
         CgServerMounts.offer("srvweb", folder);
@@ -63,6 +66,20 @@ public class ServerContentUrlsTest {
         StyleSheet sheet = StyleSheetRegistry.of("srvweb:a");
         assertEquals("server+https://example.com/a.png", path(sheet, 0));
         assertEquals("srvweb:ui/styles/b.png", path(sheet, 1));
+    }
+
+    @Test
+    public void aServersFileNamesMayHaveCapitals() {
+        StyleSheet sheet = StyleSheetRegistry.of("srvweb:Capitals");
+        assertEquals("the @import of a capitalised file is read", 2, sheet.getRules().size());
+        StyleRule own = sheet.getRules().get(1);
+        assertEquals("srvweb:ui/styles/Art/Coin.png",
+                ((CgUiImage.Picture) own.declarations().get(0).value().compute()).path());
+        assertEquals("srvweb:textures/Coin.png",
+                ((CgUiImage.Picture) own.declarations().get(1).value().compute()).path());
+        for (String local : new String[] {"C:/Secret.png", "Ab:/Secret.png", "FILE:///etc/Passwd", "file:///etc/Passwd"}) {
+            assertEquals(local, "", SheetUrls.against(local, "srvweb:ui/styles/a.css"));
+        }
     }
 
     @Test
