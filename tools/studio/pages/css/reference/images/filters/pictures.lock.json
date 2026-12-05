@@ -7,6 +7,20 @@
   "inputs": "4bf72647afbdc97d",
   "file": "ba52fc3f6c386977"
  },
+ "backdrop-filter-material-chain": {
+  "inputs": "95e41e26f2354b1e",
+  "file": "d0039a5578844b4b"
+ },
+ "backdrop-filter-material-change": {
+  "inputs": "2c5431208968eece",
+  "file": "9059bd06ea3e932d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "backdrop-filter-material-crossfade": {
+  "inputs": "7bb09346447f9319",
+  "file": "06fd67d6465e2d85",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "backdrop-filter-material-pixelate": {
   "inputs": "7746c167097ace37",
   "file": "84954fd32ec2750f"
@@ -103,6 +117,16 @@
  "filter-invert": {
   "inputs": "e60bba53f2bc1b70",
   "file": "06100bdb031f3392"
+ },
+ "filter-material-change": {
+  "inputs": "6304b471bc023e15",
+  "file": "18b1e57c9eb864f0",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "filter-material-crossfade": {
+  "inputs": "05cb5d501a72bd1e",
+  "file": "f3a540c80290ac78",
+  "cursor": "40b74ba2c589d5ac"
  },
  "filter-material-pixelate": {
   "inputs": "9b6b79309e2f20b1",

@@ -1010,8 +1010,9 @@ pixel's colour. Here's how this one chooses:
 - **`mix(first, second, amount)` blends two colours.** An amount of `0` is all the first, and `1` is all the second.
 - **The last number of `s.color` is how solid the pixel is.** `1.0` is solid.
 
-Next, the material, `assets/mymod/materials/wash.yaml`, which says which shader to use. `_v: 1` is the version of the
-file's format:
+Next, the material, `assets/mymod/materials/wash.yaml`, which says which shader to use. **`material()` in CSS names this
+file, not the `.shader`.** The file then names the shader, so CSS never has to. `_v: 1` is the version of the file's
+format:
 
 ```yaml
 _v: 1
