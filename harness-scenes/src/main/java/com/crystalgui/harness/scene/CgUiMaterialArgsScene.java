@@ -81,6 +81,9 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
         change(ink + "color: transparent; text-shadow: 0 0 0 " + INK + ", _Tint red); transition: text-shadow 2s linear;",
                 "text-shadow: 0 0 0 " + INK + ", _Tint blue);");
         add("halfway on a text shadow", before(), "█", new int[]{15, 30, PURPLE});
+        change("box-shadow: 0 0 0 8px " + CARD + ", _Tint red); transition: box-shadow 2s linear;",
+                "box-shadow: 0 0 0 8px " + CARD + ", _Tint blue);");
+        add("halfway on a box shadow", before(), null, new int[]{-4, 30, PURPLE});
         add("driven from Java", box + ", _Tint white, _Amount var(--amount, 1));", null, new int[]{30, 30, GREY});
         add("beside it, still", box + ", _Tint white, _Amount 1);", null, new int[]{30, 30, WHITE});
     }

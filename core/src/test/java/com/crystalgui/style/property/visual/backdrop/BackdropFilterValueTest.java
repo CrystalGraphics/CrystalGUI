@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.visual.backdrop;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 
@@ -27,6 +28,48 @@ public class BackdropFilterValueTest {
         assertEquals(0.3f, taskbar.luminosity(), 0f);
         assertEquals(0.02f, taskbar.lens().grain(), 0f);
         assertEquals(taskbar, BackdropFilterValue.parse(BackdropFilterValue.write(taskbar)));
+    }
+
+    @Test
+    public void aMaterialEndsTheListAndReadsBack() {
+        String css = "blur(4px) material(mymod:rain, _Amount 1, GLOW on)";
+        CgBackdropFilter f = BackdropFilterValue.parse(css);
+        assertEquals(4f, f.blur(), 0f);
+        assertEquals(1, f.material().ops().size());
+        assertEquals(CgBackdropFilter.of(CgFilter.blur(4f)).filter(), f.filter());
+        assertEquals(f, BackdropFilterValue.parse(BackdropFilterValue.write(f)));
+        assertNotEquals(f, BackdropFilterValue.parse("blur(4px) material(mymod:rain)"));
+    }
+
+    @Test
+    public void aMaterialAnywhereElseOrWithALensRefusesTheList() {
+        assertNull(BackdropFilterValue.parse("material(mymod:rain) blur(4px)"));
+        assertNull(BackdropFilterValue.parse("material(mymod:rain) material(mymod:rain)"));
+        assertNull(BackdropFilterValue.parse("bezel(8px) material(mymod:rain)"));
+        assertNull(BackdropFilterValue.parse("material(mymod:rain) noise(0.1)"));
+        assertNull(BackdropFilterValue.parse("material(rain)"));
+    }
+
+    @Test
+    public void theSameMaterialLetsTheRestBlend() {
+        CgBackdropFilter from = BackdropFilterValue.parse("blur(2px) material(mymod:rain)");
+        CgBackdropFilter to = BackdropFilterValue.parse("blur(12px) material(mymod:rain)");
+        assertEquals(BackdropFilterValue.parse("blur(7px) material(mymod:rain)"),
+                BackdropFilterValue.interpolate(from, to, 0.5f));
+        CgBackdropFilter plain = BackdropFilterValue.parse("blur(12px)");
+        assertEquals(from, BackdropFilterValue.interpolate(from, plain, 0.4f));
+        assertEquals(plain, BackdropFilterValue.interpolate(from, plain, 0.6f));
+    }
+
+    @Test
+    public void oneMaterialsArgumentsBlend() {
+        CgBackdropFilter from = BackdropFilterValue.parse("material(mymod:rain, _Amount 0)");
+        CgBackdropFilter to = BackdropFilterValue.parse("material(mymod:rain, _Amount 1)");
+        CgBackdropFilter between = BackdropFilterValue.interpolate(from, to, 0.25f);
+        assertNotEquals(from, between);
+        assertNotEquals(to, between);
+        // Written as the end it is nearer
+        assertEquals("material(mymod:rain, _Amount 0)", BackdropFilterValue.write(between));
     }
 
     @Test

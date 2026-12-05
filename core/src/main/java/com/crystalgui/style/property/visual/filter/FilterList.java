@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.filter;
 
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.style.property.FontRelative;
 
@@ -13,6 +14,7 @@ import java.util.Arrays;
  * element.generalStyle(g -> g.filter(FilterList.of(FilterFunction.grayscale(1f), FilterFunction.brightness(0.6f))));
  * element.generalStyle(g -> g.filter(FilterList.parse("grayscale(1) brightness(0.6)")));       // the same
  * element.generalStyle(g -> g.filter(FilterList.NONE));
+ * element.generalStyle(g -> g.filter(FilterList.parse("grayscale(1) material(mymod:glitch, _Amount 1)")));
  * }</pre>
  *
  * <ul>
@@ -57,6 +59,15 @@ public final class FilterList {
         return functions.length == 0;
     }
 
+    /**
+     * Whether a material in it has not loaded yet: {@link #toCg} leaves it out, so what keeps that filter asks again
+     * and repaints.
+     */
+    public boolean isLoading() {
+        for (FilterFunction function : functions) if (function.isLoading()) return true;
+        return false;
+    }
+
     /** As CrystalGraphics draws it, {@code currentcolor} being {@code currentArgb}. A new filter each call: keep it. */
     public CgFilter toCg(int currentArgb) {
         CgFilter filter = CgFilter.NONE;
@@ -66,7 +77,9 @@ public final class FilterList {
 
     /**
      * Filter Effects' interpolation: functions paired by place, the shorter list's missing ones taken as functions that
-     * change nothing, and the whole list discrete where a pair is of two kinds.
+     * change nothing, and the whole list discrete where a pair is of two kinds. A material has no function that changes
+     * nothing, so two lists differing in one are discrete too, unless the two are one material's with other arguments:
+     * those blend.
      *
      * <p>Ported from Blink's {@code CSSFilterListInterpolationType::MaybeMergeSingles} and {@code InterpolableFilter}
      * (BSD-3-Clause, see THIRD-PARTY.md).</p>
@@ -76,6 +89,17 @@ public final class FilterList {
         if (length == 0) return NONE;
         FilterFunction[] out = new FilterFunction[length];
         for (int i = 0; i < length; i++) {
+            FilterFunction material = i < from.size() && from.get(i).kind() == FilterFunction.Kind.MATERIAL ? from.get(i)
+                    : i < to.size() && to.get(i).kind() == FilterFunction.Kind.MATERIAL ? to.get(i) : null;
+            if (material != null) {
+                boolean paired = i < from.size() && i < to.size() && from.get(i).kind() == FilterFunction.Kind.MATERIAL
+                        && to.get(i).kind() == FilterFunction.Kind.MATERIAL;
+                CgUiImage between = paired
+                        ? MaterialFilterSource.between(from.get(i).material(), to.get(i).material(), t) : null;
+                if (between == null) return t < 0.5f ? from : to;
+                out[i] = FilterFunction.material(between);
+                continue;
+            }
             FilterFunction a = i < from.size() ? from.get(i) : FilterFunction.neutralLike(to.get(i));
             FilterFunction b = i < to.size() ? to.get(i) : FilterFunction.neutralLike(a);
             if (a.kind() != b.kind()) return t < 0.5f ? from : to;

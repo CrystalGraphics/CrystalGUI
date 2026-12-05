@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgraphics.api.material.CgMaterialInterface;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.api.paint.CgPaint;
@@ -273,6 +274,7 @@ public final class BoxPainter {
             boolean group = opacity < 1f || fades;
             CgFilter filter = box.filter(style);
             boolean filtered = !filter.isNone();
+            if (box.filterLoading) canvas.loading();
 
             // AN OPACITY THAT CANNOT SELF-OVERLAP folds into the draw instead of grouping a subtree: Skia's rule, and
             // Flutter's advice to colour a container rather than wrap it in an `Opacity`. Group opacity differs from
@@ -409,6 +411,17 @@ public final class BoxPainter {
                 }
                 try (CgCanvasLayer layer = canvas.layer(x, y, w, h).blend(blend)) {
                     drawMaskLayer(ctx, list.get(i), style, x, y, w, h);
+                }
+            }
+        } else if (mask instanceof CgUiImage.Change change) {
+            CgMaterialInterface via = CgUiImagePainter.changing(canvas, change);
+            if (via == null) {
+                drawMask(ctx, change.faded(), style, x, y, w, h);
+            } else {
+                try (CgCanvasLayer layer = canvas.layer(x, y, w, h).transition(via, change.t())) {
+                    drawMask(ctx, change.from(), style, x, y, w, h);
+                    layer.next();
+                    drawMask(ctx, change.to(), style, x, y, w, h);
                 }
             }
         } else if (mask instanceof CgUiImage.CrossFade fade
@@ -946,6 +959,7 @@ public final class BoxPainter {
     /** One side of CSS {@code box-shadow}: the canvas clips an outer one out of the box and an inset one into it. */
     private void paintBoxShadow(Box box, ComputedStyle style, CgUiPaintContext ctx, Radii radii, boolean inset) {
         CgShadow[] shadows = box.boxShadows(style, inset);
+        if (box.shadowLoading && !style.get(StylePropertyRegistry.BOX_SHADOW).isEmpty()) ctx.canvas().loading();
         if (shadows == null) return;
         CgCanvasBox shape = ctx.canvas().box(0f, 0f, box.width(), box.height()).shadows(shadows);
         if (!radii.isZero()) shape.radii(corners(box, radii));

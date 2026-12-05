@@ -105,9 +105,9 @@ final class ShadowParser {
     }
 
     /**
-     * Takes text's own words out of a shadow's tokens, wherever they stand, before Blink's grammar reads the rest:
-     * {@code fill}, {@code plus-lighter} and {@code material(...)}, each at most once and only where the grammar is
-     * text's.
+     * Takes our own words out of a shadow's tokens, wherever they stand, before Blink's grammar reads the rest:
+     * {@code fill}, {@code plus-lighter} and {@code material(...)}, each at most once and only where the grammar takes
+     * it.
      */
     private static boolean takeTextPaint(List<String> tokens, ShadowGrammar grammar, Parsed out, int index) {
         for (int t = tokens.size() - 1; t >= 0; t--) {
@@ -119,7 +119,7 @@ final class ShadowParser {
                 if (!grammar.textPaint || out.additive[index]) return false;
                 out.additive[index] = true;
             } else if (lower.startsWith("material(") && token.endsWith(")")) {
-                if (!grammar.textPaint || out.material[index] != null
+                if (!grammar.material || out.material[index] != null
                         || !(ImageValue.parse(token) instanceof CgUiImage.Material material)) {
                     return false;
                 }

@@ -71,10 +71,17 @@ public final class TransitionEngine {
             }
         }
 
-        var transition = new ActiveTransition<>(property, animateFrom, toValue, now, spec.delayNanos(), spec.durationNanos(), spec.easing());
+        var transition = new ActiveTransition<>(property, animateFrom, toValue, now, spec.delayNanos(), spec.durationNanos(),
+                spec.easing(), drivenByMaterial(property) ? spec.material() : null);
         active.computeIfAbsent(element, e -> new HashMap<>()).put(property, transition);
         element.getStyle().startAnimationSlot(property, animateFrom, 0);
         return true;
+    }
+
+    /** The images a transition's {@code material()} can change one into another. */
+    private static boolean drivenByMaterial(StyleProperty<?> property) {
+        return property == StylePropertyRegistry.BACKGROUND_IMAGE || property == StylePropertyRegistry.OVERLAY
+                || property == StylePropertyRegistry.OUTLINE || property == StylePropertyRegistry.MASK;
     }
 
     /**

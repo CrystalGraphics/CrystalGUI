@@ -4,6 +4,8 @@ import com.crystalgui.style.CssParsingUtil;
 import com.crystalgraphics.easing.CgCubicBezier;
 import com.crystalgraphics.easing.CgEasing;
 import com.crystalgraphics.easing.CgEasings;
+import com.crystalgui.render.image.CgUiImage;
+import com.crystalgui.style.property.visual.image.ImageValue;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,13 +13,25 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.annotation.Nullable;
+
 /**
- * One {@code <property-name|all> <duration>[ms|s] [<delay>[ms|s]] [timing-function]} entry, parsed
+ * One {@code <property-name|all> <duration>[ms|s] [<delay>[ms|s]] [timing-function] [material(<id>)]} entry, parsed
  * from a {@code transition} shorthand value. {@code timing-function} is either a keyword
  * ({@code linear|ease|ease-in|ease-out|ease-in-out}) or a {@code cubic-bezier(a,b,c,d)} call with
  * arbitrary control points — no {@code steps()} support (not in the underlying easing library).
+ *
+ * <pre>{@code
+ * transition: background-image 0.6s ease material(mymod:burn, _Edge 2), opacity 0.2s;
+ * }</pre>
+ *
+ * <p>The material, ours, drives a change of {@code background-image}, {@code overlay}, {@code outline} or
+ * {@code mask}: see {@link CgUiImage.Change}. Any other property ignores it.</p>
+ *
+ * @param material what drives an image's change; null for the ordinary transition
  */
-public record TransitionSpec(String propertyNameOrAll, long durationNanos, long delayNanos, CgEasing easing) {
+public record TransitionSpec(String propertyNameOrAll, long durationNanos, long delayNanos, CgEasing easing,
+                             @Nullable CgUiImage.Material material) {
 
     public static final String ALL = "all";
 
@@ -53,7 +67,15 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
     private static TransitionSpec parseEntry(String entry) {
         // Shared with `transform`'s function-list parsing — a cubic-bezier(...) call and a
         // translate(...) call tokenise by the same rule.
-        List<String> tokens = CssParsingUtil.splitFunctionList(entry);
+        List<String> tokens = new ArrayList<>(CssParsingUtil.splitFunctionList(entry));
+        CgUiImage.Material material = null;
+        if (!tokens.isEmpty() && tokens.get(tokens.size() - 1).toLowerCase(Locale.ROOT).startsWith("material(")) {
+            String last = tokens.remove(tokens.size() - 1);
+            if (!(ImageValue.parse(last) instanceof CgUiImage.Material read)) {
+                throw new IllegalArgumentException("Unreadable " + last + " in transition entry '" + entry + "'");
+            }
+            material = read;
+        }
 
         if (tokens.isEmpty()) {
             throw new IllegalArgumentException("Empty transition entry");
@@ -80,7 +102,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
             throw new IllegalArgumentException("Unexpected trailing tokens in transition entry '" + entry + "'");
         }
 
-        return new TransitionSpec(propertyName, duration, delay, easing);
+        return new TransitionSpec(propertyName, duration, delay, easing, material);
     }
 
     private static long parseTime(String token, String entry) {
@@ -137,6 +159,7 @@ public record TransitionSpec(String propertyNameOrAll, long durationNanos, long 
             // which is the same value -- but it is noise in something a person reads.
             if (spec.delayNanos() != 0L) out.append(' ').append(millis(spec.delayNanos()));
             out.append(' ').append(timingFunction(spec.easing()));
+            if (spec.material() != null) out.append(' ').append(spec.material().css());
         }
         return out.toString();
     }
