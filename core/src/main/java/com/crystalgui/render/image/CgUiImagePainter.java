@@ -497,15 +497,45 @@ public final class CgUiImagePainter {
     }
 
     /**
-     * A picture as a paint a {@code mask} reads the alpha of, or null for one that cannot be read, which masks nothing.
-     * One whose header is not read yet draws nothing, which hides what it masks until it loads, as a browser does.
+     * {@code image} as one paint a {@code mask} can read the alpha of over its whole area: a picture file or a sheet
+     * entry that is stretched. Null for any other image, which a mask draws instead: one cut into pieces leaves parts of
+     * the area undrawn, and those must hide. One whose header is not read yet answers a brush drawing nothing, which
+     * hides what it masks until it loads, as a browser does.
+     *
+     * <pre>{@code
+     * if (!images.failed(image)) {
+     *     CgBrush brush = images.maskBrush(image);
+     *     if (brush != null) layer.mask(brush);   // else draw the image into a MASK layer
+     * }
+     * }</pre>
      */
     @Nullable
-    public CgBrush maskBrush(CgUiImage.Picture picture) {
-        Picture r = resolve(picture);
-        if (r.image.error() != null) return null;
-        CgBrush brush = r.brush(true);
-        return brush != null ? brush : CgBrush.image(r.image);
+    public CgBrush maskBrush(CgUiImage image) {
+        if (image instanceof CgUiImage.Picture p) {
+            Picture r = resolve(p);
+            if (!r.laid()) return CgBrush.image(r.image);
+            if (r.pieces) return null;
+            CgBrush brush = r.brush(true);
+            return p.tint() == WHITE ? brush : brush.tint(p.tint());
+        }
+        if (image instanceof CgUiImage.Sheet s) {
+            CgBrush brush = sheet(s);
+            if (brush == null || brush.tiling() != CgTiling.STRETCH) return null;
+            CgNineSlice n = brush.nineSlice();
+            return n == null || n.fill() && n.left() == 0 && n.top() == 0 && n.right() == 0 && n.bottom() == 0 ? brush : null;
+        }
+        return null;
+    }
+
+    /** Whether {@code image} is one file, sheet entry, icon or material that cannot be read: it masks nothing. */
+    public boolean failed(CgUiImage image) {
+        return switch (image) {
+            case CgUiImage.Picture p -> resolve(p).image.error() != null;
+            case CgUiImage.Sheet s -> sheet(s) == null;
+            case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && CgSvg.loading(i.source()));
+            case CgUiImage.Material m -> failedMaterial(m);
+            default -> false;
+        };
     }
 
     /**

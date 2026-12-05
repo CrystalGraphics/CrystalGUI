@@ -32,12 +32,11 @@ public class MaterialImageTest {
     }
 
     @Test
-    public void anIdNamesItsNamespaceAndAMaskTakesNone() {
+    public void anIdNamesItsNamespaceAndAMaskTakesOne() {
         assertNull(computed("background-image: material(aurora);"));
         assertNull(computed("background-image: material();"));
-        assertNull("a mask reads alpha, which a material has none of", computed("mask: material(mymod:aurora);"));
-        assertNull(computed("mask: linear-gradient(red, blue), material(mymod:aurora);"));
-        assertTrue(computed("mask: linear-gradient(red, blue);") instanceof CgUiImage.Gradient);
+        assertEquals(new CgUiImage.Material("mymod:aurora"), computed("mask: material(mymod:aurora);"));
+        assertTrue(computed("mask: linear-gradient(red, blue), material(mymod:aurora);") instanceof CgUiImage.Layers);
     }
 
     @Test

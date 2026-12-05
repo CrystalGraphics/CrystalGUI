@@ -105,7 +105,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 > **A rounded `overflow: hidden` is a canvas clip, not a layer** (`clip(rrect)`, the box's radii cached on the
 > `Box`): geometric, as in CSS, so the background never masks the children. Past the canvas's clip depth it falls
 > back to a path mask. **Opacity over overlapping children, a `filter` and a `mask` image are a group layer**
-> (`layer(ink).opacity(a)`, `paintFiltered`, `maskWith`); a lone draw's opacity is a flat multiply. The tint-vs-layer-opacity
+> (`layer(ink).opacity(a)`, `paintFiltered`, `paintMasked`); a lone draw's opacity is a flat multiply. The tint-vs-layer-opacity
 > distinction is the thing most likely to be got wrong here: `docs/CGUI_STYLE_RENDER_PIPELINE.md` §5 and §8.
 
 > **Glass captures once a turn.** `backdrop-filter` is a `CgBackdropFilter` on a canvas box, whose capture serves every
@@ -175,7 +175,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
 | `ImageSet` | `image-set(url(a.png) 1x, url(b.png) 2x)` | the option for the scale `CgUiImagePainter.at` was given, its natural size over its resolution |
-| `Material` | `material(<id>)` in any image property but `mask` | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
+| `Material` | `material(<id>)` in any image property | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
 
 - **A picture is a `CgImage` handle, one per path**: a resource id, a file or a `data:` URL, released by
   `forgetResources()`. A small local still is read on the paint thread (`loadNow`), so it is there on its first
@@ -195,7 +195,9 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 - **`border-image`** replaces the border once its picture loads, and the border stays where it cannot be read.
   `BorderImageGrid` (Chromium's nine-piece) cuts it; a picture's or sheet's pieces are one `CgCanvas.pieces` call,
   any other image is drawn whole per piece, clipped. `border-image-outset` grows the box's ink bounds.
-- **`mask` takes any image but a `material()`**, gradients and `paint()` included.
+- **`mask` takes any image** and covers the whole element, hiding what is outside its rect. A colour, a gradient and a
+  stretched picture or sheet entry are the layer's mask paint (`CgUiImagePainter.maskBrush`); anything else is drawn
+  into a `CgBlendMode.MASK` layer.
 - **Transitions interpolate**: two colours mix premultiplied, two gradients of one shape slide; anything else is a
   `CrossFade`. Equal values never retarget a transition.
 - **A colour with no image is `background-color`**; with an image it tints it. `overlay-tint` multiplies an icon's or

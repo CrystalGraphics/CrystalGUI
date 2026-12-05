@@ -467,9 +467,9 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
     count towards `Box.hasBackdrop`, and the window around it can keep its surface.
   - **Ink has two sizes**: `Box.inkX0..` reaches as far as the filter draws, for culling, surfaces and damage. The
     layer is given `sourceX0..`, the ink before the filter, and adds the filter's reach itself.
-- **Two layers are never opened**: a mask over a childless box (`masks-elided`), and an `opacity` over a box painting
-  at most one primitive, folded into the draw (`layers-elided`, Skia's rule; refused for a node that overrides a
-  paint hook, and for a filtered box).
+- **Two layers are never opened**: a rounded clip over a childless box (`masks-elided`), and an `opacity` over a box
+  painting at most one primitive, folded into the draw (`layers-elided`, Skia's rule; refused for a node that
+  overrides a paint hook, and for a filtered or masked box).
 - **A layer lives one frame; what is kept is a surface**: a box the compositor moves (a window, a pointer follower, a
   compositor animation) keeps a `CgKeptLayer`, repainted only where something changed (`render/CLAUDE.md`). A layer
   inside a surface places its composite every walk (`Box.layerPlacement`). `UIElement.repaint()` is the door for a
@@ -483,9 +483,15 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
   under any transform; clips nest to `CgClipTree.MAX_DEPTH` (4), then a path mask.
 - **A subtree wholly outside the clip is not walked** (`CgCanvas.outsideClip`, Blink's cull rect).
   `-Dcrystalgui.paint.cull=false` paints everything.
-- **`mask`** clips the children to the box's shape, then masks them through a layer: a colour by its alpha, a picture
-  or sheet entry by its texels' alpha. A mask revealing nothing reveals the whole shape. It masks **only the
-  children**; background, overlay and outline draw unmasked.
+- **`mask`** covers the whole element, as in CSS (`BoxPainter.paintMasked`): glass, shadows, background, border,
+  children, overlay and outline, after its `filter` and before its `opacity`, with or without `overflow`. The image is
+  laid on `mask-origin` by `mask-size` and `mask-position`, and nothing outside that rect shows (no tiling).
+  - Its alpha is what is kept: a clear colour hides everything; `none`, and a single picture, icon, sheet entry or
+    material that cannot be read, mask nothing. One still loading hides.
+  - A colour is the layer's opacity; a gradient and a stretched picture or sheet entry are its mask paint. Anything else
+    (an `.svg` or `icon()`, a list, `shape()`, `grid()`, `paint()`, `material()`, `cross-fade()`, a sliced or tiled
+    picture) is drawn into a second layer composited `CgBlendMode.MASK`: layers add, as `mask-composite: add`.
+  - Hit testing is not masked.
 - **Order**: background → children → overlay → outline, all inside the layer when there is one, so the outline fades
   with the box.
 

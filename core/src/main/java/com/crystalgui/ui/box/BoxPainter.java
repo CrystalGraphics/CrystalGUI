@@ -2,17 +2,17 @@ package com.crystalgui.ui.box;
 
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.render.effect.CssEffects;
+import com.crystalgraphics.api.paint.CgPaint;
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
-import com.crystalgraphics.api.texture.CgTexture;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.paint.effect.CgShadow;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.canvas.CgKeptLayer;
-import com.crystalgraphics.api.paint.brush.CgBrush;
 import com.crystalgraphics.api.vector.CgCornerRadii;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.canvas.CgPictureField;
@@ -259,7 +259,8 @@ public final class BoxPainter {
             if (!clipPath(box, style, canvas)) return;
             Radii radii = radiiOf(style, box.width(), box.height());
             boolean clips = box.clips();
-            boolean shaped = clips && (!radii.isZero() || style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE);
+            boolean shaped = clips && !radii.isZero();
+            boolean masked = style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE;
             boolean square = clips && !shaped;
             // A SHAPE WITH NOTHING TO CLIP: it applies to the children and to nothing else.
             if (shaped && box.children().isEmpty()) {
@@ -275,7 +276,7 @@ public final class BoxPainter {
             // AN OPACITY THAT CANNOT SELF-OVERLAP folds into the draw instead of grouping a subtree: Skia's rule, and
             // Flutter's advice to colour a container rather than wrap it in an `Opacity`. Group opacity differs from
             // per-primitive opacity only where two primitives cover the same pixel.
-            if (group && !shaped && !fades && !filtered && foldsOpacity(box, style, node)) {
+            if (group && !shaped && !fades && !filtered && !masked && foldsOpacity(box, style, node)) {
                 CgTrace.add(UiTrace.FRAME, "layers-elided", 1);
                 canvas.opacity(opacity);
                 ctx.beginSegment();
@@ -287,7 +288,7 @@ public final class BoxPainter {
                 return;
             }
 
-            if (!group && !filtered) {
+            if (!group && !filtered && !masked) {
                 paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
                 return;
             }
@@ -312,8 +313,7 @@ public final class BoxPainter {
             // Effect node that holds the other two.
             boolean glass = filtered && backdrop(node, style) != CgBackdropFilter.NONE;
             if (!group) {
-                if (glass && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, true);
-                paintFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, !glass);
+                paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
                 return;
             }
             int fade = fades ? canvas.fader(opacity) : 0;
@@ -324,9 +324,8 @@ public final class BoxPainter {
             try (CgCanvasLayer layer = canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
                 if (!fades) layer.opacity(opacity);
                 pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
-                if (glass) {
-                    if (paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, true);
-                    paintFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, false);
+                if (glass || masked) {
+                    paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
                 } else {
                     if (filtered) layer.filter(filter);
                     paintContents(box, style, ctx, base, radii, shaped, square, asContext, true);
@@ -336,6 +335,63 @@ public final class BoxPainter {
         } finally {
             canvas.restore();
         }
+    }
+
+    /**
+     * The box through its {@code mask} and its {@code filter}, either of which may be none: the whole element, filtered
+     * first, as CSS orders them. {@code glass}: its own glass goes under the filter, inside the mask.
+     *
+     * <p>The mask lies on its own rect and hides what is outside it. A colour, a gradient, a stretched picture or sheet
+     * entry is one paint over that rect; anything else is drawn into a layer whose alpha keeps the box.</p>
+     */
+    private void paintMasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
+                             Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
+        CgCanvas canvas = ctx.canvas();
+        CgUiImage source = style.get(StylePropertyRegistry.MASK);
+        if (source != CgUiImage.NONE) {
+            images.in(box.node().getStyle().environment().theme());
+            images.at(canvas.deviceScale());
+            while (source instanceof CgUiImage.ImageSet set) source = set.pick(canvas.deviceScale()).image();
+        }
+        if (source == CgUiImage.NONE || images.failed(source)) {
+            paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
+            return;
+        }
+        CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
+        layMask(box, style, source);
+        // Copied: what the box holds is laid through the same scratch
+        float x = laid[0], y = laid[1], w = laid[2], h = laid[3];
+        long loading = canvas.incompleteDraws();
+        canvas.save();
+        try {
+            canvas.clip(x, y, w, h);
+            try (CgCanvasLayer layer = canvas.layer(x, y, w, h)) {
+                CgPaint paint = switch (source) {
+                    case CgUiImage.Gradient gradient -> gradient.paint(w, h);
+                    case CgUiImage.Paint painted -> painted.paint();
+                    default -> images.maskBrush(source);
+                };
+                if (source instanceof CgUiImage.Color c) layer.opacity((c.argb() >>> 24) / 255f);
+                else if (paint != null) layer.mask(paint);
+                paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
+                if (paint == null && !(source instanceof CgUiImage.Color)) {
+                    pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
+                    try (CgCanvasLayer alpha = canvas.layer(x, y, w, h).blend(CgBlendMode.MASK)) {
+                        images.image(ctx, source, x, y, w, h).rendering(rendering(style)).draw();
+                    }
+                }
+            }
+        } finally {
+            canvas.restore();
+        }
+        paintAgainIfLoading(box, ctx, loading);
+    }
+
+    private void paintUnmasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
+                               Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
+        if (glass && paintBackdrop(box, style, ctx, radii)) placeGlass(box, ctx, true);
+        if (filter.isNone()) paintContents(box, style, ctx, base, radii, shaped, square, asContext, !glass);
+        else paintFiltered(box, style, filter, ctx, base, radii, shaped, square, asContext, !glass);
     }
 
     /** {@link #paintContents} as one picture through {@code filter}, its lengths in the box's own space. */
@@ -435,55 +491,18 @@ public final class BoxPainter {
     private final float[] clipPathRect = new float[6];
 
     /**
-     * A shaped box's children, clipped to its padding box with its inner corners, and through its {@code mask}
-     * drawable where it has one. The canvas's transform on entry is the box's own, and is again on return.
+     * A shaped box's children, clipped to its padding box with its inner corners. The canvas's transform on entry is the
+     * box's own, and is again on return.
      */
     private void clipChildren(Box box, ComputedStyle style, CgUiPaintContext ctx, Matrix4f base, boolean asContext) {
         CgCanvas canvas = ctx.canvas();
         canvas.save();
         try {
             shapeClip(box, style, canvas);
-            CgUiImage source = style.get(StylePropertyRegistry.MASK);
-            if (source == CgUiImage.NONE) {
-                CgTrace.add(UiTrace.FRAME, "clips-rounded", 1);
-                paintChildren(box, ctx, base, false, asContext);
-                return;
-            }
-            CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
-            layMask(box, style, source);
-            try (CgCanvasLayer layer = canvas.layer(laid[0], laid[1], laid[2], laid[3])) {
-                maskWith(layer, source, canvas.deviceScale());
-                paintChildren(box, ctx, base, false, asContext);
-            }
+            CgTrace.add(UiTrace.FRAME, "clips-rounded", 1);
+            paintChildren(box, ctx, base, false, asContext);
         } finally {
             canvas.restore();
-        }
-    }
-
-    /**
-     * {@code layer} masked by a {@code mask} image: a colour or a gradient by its alpha, a picture by its texels'
-     * alpha. A clear colour, or an image of any other kind, reveals the whole shape instead.
-     */
-    private void maskWith(CgCanvasLayer layer, CgUiImage source, float deviceScale) {
-        // A cross-fade masks with the side it is nearer: a mask's own transition is not drawn
-        while (source instanceof CgUiImage.CrossFade f) source = f.t() < 0.5f ? f.from() : f.to();
-        if (source instanceof CgUiImage.ImageSet set) source = set.pick(deviceScale).image();
-        switch (source) {
-            case CgUiImage.Color c -> {
-                if ((c.argb() >>> 24) != 0) layer.opacity((c.argb() >>> 24) / 255f);
-            }
-            case CgUiImage.Gradient gradient -> layer.mask(gradient.paint(laid[2], laid[3]));
-            case CgUiImage.Paint paint -> layer.mask(paint.paint());
-            case CgUiImage.Picture picture -> {
-                CgBrush brush = images.maskBrush(picture);
-                if (brush != null) layer.mask(brush);
-            }
-            case CgUiImage.Sheet sheet -> {
-                CgTexture texture = images.texture(sheet);
-                if (texture != null) layer.mask(CgBrush.texture(texture));
-            }
-            default -> {
-            }
         }
     }
 
@@ -835,23 +854,8 @@ public final class BoxPainter {
         canvas.save();
         try {
             pose(canvas, poseScratch.set(base).mul(clip.localToWorld()));
-            boolean square = radiiOf(style, clip.width(), clip.height()).isZero()
-                    && style.get(StylePropertyRegistry.MASK) == CgUiImage.NONE;
-            if (square) {
-                paddingClip(clip, canvas);
-            } else {
-                shapeClip(clip, style, canvas);
-                CgUiImage source = style.get(StylePropertyRegistry.MASK);
-                if (source != CgUiImage.NONE) {
-                    CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
-                    layMask(clip, style, source);
-                    try (CgCanvasLayer layer = canvas.layer(laid[0], laid[1], laid[2], laid[3])) {
-                        maskWith(layer, source, canvas.deviceScale());
-                        paintClipped(lifted, clips, at - 1, ctx, base);
-                    }
-                    return;
-                }
-            }
+            if (radiiOf(style, clip.width(), clip.height()).isZero()) paddingClip(clip, canvas);
+            else shapeClip(clip, style, canvas);
             paintClipped(lifted, clips, at - 1, ctx, base);
         } finally {
             canvas.restore();

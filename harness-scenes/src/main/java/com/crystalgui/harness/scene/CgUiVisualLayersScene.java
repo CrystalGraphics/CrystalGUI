@@ -30,11 +30,8 @@ import com.crystalgraphics.harness.config.HarnessContext;
  *       instead. Left box clips the red overflow to a hard axis-aligned rectangle (no rounding, unlike
  *       mask); right box doesn't clip at all. Exercises {@code UIElement#paintChildren}'s scissor path
  *       directly (not the mask/opacity FBO path row 1/2 exercise).</li>
- *   <li><b>Row 4 — mask override</b>: left box sets an explicit {@code mask:} (a dim, mostly-transparent
- *       white) — everything inside should visibly darken/fade, since children get multiplied by the
- *       mask's low alpha. Right box has no explicit {@code mask:} — the default mask re-renders the
- *       background fill (fully opaque green), so nothing fades, only shape-clipping applies. Exercises
- *       {@code UIElement#buildDefaultMask}'s {@code mask:} override path.</li>
+ *   <li><b>Row 4 — mask</b>: left box sets a {@code mask:} of low alpha, so the whole of it fades: background,
+ *       border and children. Right box has none and only shape clipping applies.</li>
  * </ul>
  *
  */
