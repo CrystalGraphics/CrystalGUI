@@ -28,7 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageColor
 
 import compose
 import cursor
@@ -970,6 +971,8 @@ def check(names):
                     say(f"the page shows {file.name}, which isn't in its shot list")
         for file in sorted(set(wanted) - used):
             say(f"no part of the page shows {file}")
+        for problem in small_openings(page):
+            say(problem)
         if page.images.is_dir():
             for file in damaged(sorted(p for p in page.images.iterdir() if p.is_file())):
                 say(f"{file.name} would be damaged in Git: it isn't binary in .gitattributes")
@@ -979,6 +982,49 @@ def check(names):
             say(f"the page doesn't say how to remake its pictures (studio.py take {page.name})")
     print("\n".join(found) if found else f"{len(names)} page(s): every picture is there and up to date")
     return 1 if found else 0
+
+
+# The smallest a card in a reference page's opening picture may be shown, in the page's pixels (the user, from
+# colours.md's: 344 by 163), and the widest the page's column shows a picture
+OPENING_CARD = (340, 160)
+COLUMN = 880
+
+
+def card_size(file):
+    """The size of a card in a finished picture, in the file's pixels: the longest run across, and down, of pixels that
+    aren't the sheet's own colour behind the cards and their labels. Then the file's width."""
+    with Image.open(file) as opened:
+        pixels = np.asarray(opened.convert("RGB")).astype(int)
+    on = np.abs(pixels - ImageColor.getrgb(compose.BACK)).max(axis=2) > 2
+
+    def longest(mask):
+        run, best = np.zeros(mask.shape[0], int), 0
+        for column in mask.T:
+            run = (run + 1) * column
+            best = max(best, int(run.max()))
+        return best
+
+    return longest(on), longest(on.T), on.shape[1]
+
+
+def small_openings(page):
+    """The pictures above a reference page's first section whose cards are shown too small to see."""
+    if not page.page.relative_to(ROOT).as_posix().startswith("docs/css/reference/"):
+        return []
+    found = []
+    for m in IMAGE.finditer(page.text.split("\n## ")[0]):
+        file = (page.page.parent / (m[2] or attribute(m[0], "src"))).resolve()
+        # Another page's picture counts too: the reader sees it here
+        if not file.is_file() or not file.is_relative_to(ROOT / "images"):
+            continue
+        across, down, whole = card_size(file)
+        given = "" if m[2] else attribute(m[0], "width")
+        scale = min(int(given or whole), COLUMN) / whole
+        shown = round(across * scale), round(down * scale)
+        if shown[0] < OPENING_CARD[0] or shown[1] < OPENING_CARD[1]:
+            found.append(f"{file.name} opens the page with cards shown {shown[0]} by {shown[1]}, and they have to be "
+                         f"{OPENING_CARD[0]} by {OPENING_CARD[1]} or more")
+    return found
 
 
 def attribute(tag, name):
