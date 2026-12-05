@@ -13,10 +13,12 @@ A **filter** changes how an element looks after CrystalGUI has drawn it, like a 
 makes an element see-through. Others can blur it, change its colours or give it a shadow. Filters can also change what's
 behind an element, like frosted glass does. They don't change the element's size, or move the elements around it.
 
-Here's the same see-through gold card in front of a picture of a rotunda, with one of each. The last one blurs the
-rotunda behind the card, but not the card:
+Here's the same see-through gold card in front of a picture of a rotunda, with different filters. The sixth card blurs
+the rotunda behind it, but not itself. The bottom row uses a [material()](image-values.md#material), which is a shader of
+your own. This one makes things waver: on the left, the card and its word, and on the right, only the rotunda behind the
+card. [A material as a filter](#a-material-as-a-filter) shows the shader.
 
-<p><img src="../../../../images/css/reference/images/filters/overview.webp" alt="Six see-through gold cards with the word Card, in front of a rotunda. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the last, the rotunda behind the card is blurry, but the card is sharp" width="724"></p>
+<p><img src="../../../../images/css/reference/images/filters/overview.webp" alt="A clip of eight see-through gold cards with the word Card, in front of a rotunda, in two columns. The first is unchanged. The second is much more see-through. The third is blurry. The fourth is grey. The fifth has a dark shadow below and to its right. In the sixth, the rotunda behind the card is blurry, but the card is sharp. In the seventh, the card's sides and its word wave from side to side. In the eighth, the card stays still, and the rotunda behind it waves" width="724"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
@@ -204,11 +206,13 @@ also be a percentage, so `140%` is the same as `1.4`.
 | `invert(amount)` | swaps each of the element's colours for its opposite, from `0` (unchanged) to `1` (completely swapped). `0.5` makes every colour the same grey | `filter: invert(1)` |
 | `hue-rotate(angle)` | moves each of the element's colours around the colour wheel, so red can become green or blue. A negative angle goes the other way. **Unlike in `backdrop-filter`, every angle except `0` needs a unit** | `filter: hue-rotate(90deg)` |
 | `opacity(amount)` | makes the element see-through, like the [opacity](#opacity) property. `0` makes it invisible, and `1` doesn't make it see-through at all | `filter: opacity(0.6)` |
+| `material(shader)` | changes the element's picture with a shader of your own, such as making it blocky or wavy. After the shader's name you can set its values, such as `_Size 4`. A value you leave out is the one in the shader or its material file. [A material as a filter](#a-material-as-a-filter) shows how | `filter: material(mymod:pixelate, _Size 4)` |
 
 - **If you use a negative length or amount, CrystalGUI skips the whole filter.** Only angles can be negative. For
   `grayscale`, `sepia`, `invert` and `opacity`, any amount above `1` counts as `1`.
 - **You can leave the brackets empty.** Then `grayscale()`, `sepia()` and `invert()` have their full effect, as if you
-  wrote `1`. The other six leave the element unchanged.
+  wrote `1`. `blur`, `brightness`, `contrast`, `saturate`, `hue-rotate` and `opacity` then leave the
+  element unchanged. `material()` always needs a shader's name.
 - **The biggest blur is `532` pixels on the player's screen,** even if you use a bigger length. This limit also covers
   blurs in `drop-shadow`.
 
@@ -307,11 +311,11 @@ The blue shadow is behind both the card and its red shadow.
 ### A material as a filter
 
 `filter` can also take a [material()](image-values.md#material), which is a shader of your own, to change the element's
-picture. This one makes it blocky:
+picture. Here, one shader makes the card blocky, and another makes it waver:
 
-<img src="../../../../images/css/reference/images/filters/filter-material.webp" alt="Two cards, each with a picture of a rotunda and the word Rotunda. With filter: none, they're sharp. With material(mymod:pixelate, _Size 4), the whole card is made of big square blocks" width="437">
+<img src="../../../../images/css/reference/images/filters/filter-material.webp" alt="A clip of two cards, each with a picture of a rotunda and the word Rotunda. With material(mymod:pixelate, _Size 4), the whole card is made of big square blocks. With material(mymod:ripple), the card's sides, picture and word wave from side to side" width="724">
 
-This is `assets/mymod/shaders/ui/pixelate.shader`. Its material, `pixelate.yaml`, is made the way
+The blocky one is `assets/mymod/shaders/ui/pixelate.shader`. Its material, `pixelate.yaml`, is made the way
 [material()](image-values.md#write-a-shader-and-its-material) shows:
 
 ```glsl
@@ -338,8 +342,31 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 - **`cg_ui_uv_offset(i, vec2(right, down))` is where to read** that many CSS pixels from this pixel. So every pixel of a
   block reads the same spot, and gets the same colour.
 - **`s.color` starts as the picture's own pixel,** so a shader that leaves it alone changes nothing.
-- **To draw outside the element,** such as a halo, say how far on the second line: `Material { Reach 12 }` is 12 CSS
-  pixels. A `float` property's name works there too, so CSS can change it. Without it, nothing shows past the element.
+
+The wavy one is `assets/mymod/shaders/ui/ripple.shader`, with its `ripple.yaml`:
+
+```glsl
+#domain ui
+Material { Reach 3 }
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float sideways = sin(i.local.y * 0.25 + CG_TIME * 4.0) * 3.0;   // up to 3 CSS pixels
+    s.color = texture(_MainTex, cg_ui_uv_offset(i, vec2(sideways, 0.0)));
+}
+```
+
+```css
+.card {
+    filter: material(mymod:ripple);
+}
+```
+
+- **Each row of pixels reads a little to the left or right of itself.** `sin` swings between `-1` and `1` as
+  `i.local.y` goes down the card, so `sideways` is between `-3` and `3`.
+- **`CG_TIME` is the time in seconds,** so the wave keeps moving.
+- **`Material { Reach 3 }` lets the shader draw up to 3 CSS pixels outside the element,** so the card's sides can wave
+  too. Without it, nothing shows past the element. A `float` property's name works in place of the number, so CSS can
+  change it.
 
 A [transition](../motion-and-transitions.md#transition) between two values of one material blends them:
 
@@ -563,6 +590,7 @@ These functions blur the backdrop, or change its brightness and colours.
 | `tint(colour)` | draws a tint over the backdrop. A solid colour hides the backdrop completely, so use a see-through colour | `tint(#1f1f2366)` |
 | `luminosity(amount)` | moves the backdrop's brightness towards the tint's brightness, but keeps the backdrop's hue, such as red or blue. It goes from `0` (unchanged) to `1` (the tint's brightness). Without a `tint()`, it makes the backdrop darker | `luminosity(0.5) tint(#1f1f2366)` |
 | `opacity(amount)` | is allowed, but **has no effect on the glass at the moment**. To show more or less of the backdrop, make the `background` or `tint()` more or less see-through | |
+| `material(shader)` | draws the glass with a shader of your own, such as one that makes the backdrop blocky or wavy. Write it last, and only once. [A material as the glass](#a-material-as-the-glass) shows how | `material(mymod:ripple)` |
 
 For `brightness`, `contrast` and `saturate`, any amount below `0` counts as `0`. For functions that go from `0` to `1`,
 any amount below `0` counts as `0`, and any amount above `1` counts as `1`.
@@ -687,33 +715,27 @@ These panels add its functions, a few at a time:
 
 ### A material as the glass
 
-`backdrop-filter` can end in one [material()](image-values.md#material), which draws the glass itself. This one makes
-what's behind the card waver, as air does over a fire. The card has a thin white border here, to show where it is:
+`backdrop-filter` can end in one [material()](image-values.md#material), which draws the glass itself. These cards use
+the same `pixelate` and `ripple` shaders as [A material as a filter](#a-material-as-a-filter), on what's behind them. The
+first makes it blocky, and the second makes it waver, as air does over a fire. Each card has a thin white border here, to
+show where it is:
 
-<img src="../../../../images/css/reference/images/filters/backdrop-filter-material.webp" alt="A clip of a rotunda behind a card with a thin white border. Inside the card, the pillars wave from side to side" width="360">
-
-This is `assets/mymod/shaders/ui/ripple.shader`, with its `ripple.yaml`:
-
-```glsl
-#domain ui
-Material { Reach 3 }
-
-void surface(in CgUiInput i, inout CgUiSurface s) {
-    float sideways = sin(i.local.y * 0.25 + CG_TIME * 4.0) * 3.0;   // up to 3 CSS pixels
-    s.color = texture(_MainTex, cg_ui_uv_offset(i, vec2(sideways, 0.0)));
-}
-```
+<img src="../../../../images/css/reference/images/filters/backdrop-filter-material.webp" alt="A clip of two cards with thin white borders, in front of a rotunda. In the first, the rotunda behind the card is made of big square blocks. In the second, the pillars behind the card wave from side to side" width="724">
 
 ```css
-.card {
+.blocky {
+    backdrop-filter: material(mymod:pixelate, _Size 4);
+}
+
+.wavy {
     backdrop-filter: material(mymod:ripple);
 }
 ```
 
 - **`_MainTex` is what's behind the card,** after the functions before `material()`, so
   `blur(4px) material(mymod:ripple)` ripples a blurred view.
-- **`Material { Reach 3 }` says how far outside the card the shader reads.** The wave reads up to 3 CSS pixels to
-  either side. The glass itself stays inside the card and its round corners.
+- **In `backdrop-filter`, `Reach` is how far outside the card the shader can read.** `ripple`'s wave reads up to 3 CSS
+  pixels to either side. The glass itself stays inside the card and its round corners.
 - **Write `material()` last, and only once.** With anything after it, or with a bezel, light or grain function,
   CrystalGUI skips the whole filter. `fallback()` can be anywhere.
 - **It takes values, blends and loads** as [a material in filter](#a-material-as-a-filter) does.
