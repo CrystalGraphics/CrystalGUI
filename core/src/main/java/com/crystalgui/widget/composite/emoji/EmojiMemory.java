@@ -10,6 +10,7 @@ import com.crystalgui.core.settings.SettingsModel;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -33,6 +34,7 @@ import java.util.Map;
  * <ul>
  *   <li>Frecency is Discord's: an emoji's total uses times the mean weight of its last {@value #SAMPLES}, a use
  *       weighing 100 up to 3 days old, then 70, 50, 30, 10, and 1 past 80 days.</li>
+ *   <li>A search ranks an emoji higher the more it was used lately, as Discord's does ({@link #searchWeights}).</li>
  *   <li>A player who has used none is listed Discord's ten starters, which stay in the count once they use one.</li>
  *   <li>Answers may name emoji no longer loaded, a pack's from another server: the picker leaves those out.</li>
  * </ul>
@@ -64,9 +66,14 @@ public final class EmojiMemory {
 
         /** Discord's: the total times the mean weight of the recent uses, rounded up. */
         long frecency(long now) {
+            return (total * lately(now) + recent.length - 1) / recent.length;
+        }
+
+        /** The weights of the recent uses, together. */
+        long lately(long now) {
             long weights = 0;
             for (long time : recent) weights += weight((now - time) / DAY);
-            return (total * weights + recent.length - 1) / recent.length;
+            return weights;
         }
 
         private static int weight(long days) {
@@ -160,6 +167,33 @@ public final class EmojiMemory {
     static synchronized List<String> frequentlyUsed(long now) {
         load();
         return List.copyOf(uses.isEmpty() ? starters() : ranked(now));
+    }
+
+    /**
+     * What a search multiplies each used emoji's rank by: the weights of its recent uses over 100, and never under 1,
+     * as Discord's does. A skin tone's uses count for its emoji. An emoji not in the map weighs 1.
+     */
+    static Map<String, Double> searchWeights() {
+        return searchWeights(System.currentTimeMillis());
+    }
+
+    static synchronized Map<String, Double> searchWeights(long now) {
+        load();
+        Map<String, Long> lately = new HashMap<>();
+        uses.forEach((emoji, use) -> lately.merge(untoned(emoji), use.lately(now), Long::sum));
+        Map<String, Double> out = new HashMap<>();
+        lately.forEach((emoji, weights) -> {
+            if (weights > 100) out.put(emoji, weights / 100.0);
+        });
+        return out;
+    }
+
+    /** 👍 for 👍🏽; anything else as it is. */
+    private static String untoned(String emoji) {
+        String name = CgEmojiShortcodes.name(emoji);
+        int tone = name == null ? -1 : name.indexOf("_tone");
+        String base = tone < 0 ? null : CgEmojiShortcodes.emoji(name.substring(0, tone));
+        return base == null ? emoji : base;
     }
 
     private static List<String> ranked(long now) {

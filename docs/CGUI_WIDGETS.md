@@ -447,7 +447,8 @@ float[] caret = document.input().textInputArea();   // {x, y, w, h}, or null
 
 **Discord's emoji shortcodes**, on by default (`EmojiShortcodeTyping`, names from `CgEmojiShortcodes`): `:so` lists matching
 emoji under the caret, the first chosen, and Enter or Tab takes it; the arrows choose another, Escape closes. A typed
-`:sob:` becomes 😭 as its closing colon goes in, and `:thumbsup::skin-tone-3:` a thumbs up in that tone. A shortcode starts
+`:sob:` becomes 😭 as its closing colon goes in, and `:thumbsup::skin-tone-3:` a thumbs up in that tone. The picker's
+saved skin tone applies to the list and the closing colon too, and a tone typed wins. A shortcode starts
 at the text's start or after anything but a letter, digit, `_` or `:`, so `12:30` and `a:hover` open nothing; only typing
 converts, never a paste. A field with a suggestion list of its own turns it off, as `TextControl` and `ClassChips` do:
 
@@ -488,6 +489,8 @@ A pack's icon is rounded, and the footer says which pack a pack emoji is from, i
 - **Frequently Used** is next, at most 42, ranked as Discord's: an emoji's total uses times how lately its last ten were
   (100 within 3 days, then 70, 50, 30 and 10 out to 80 days, then 1). A new player is listed Discord's ten starters.
 - A use is an emoji picked, taken from the shortcode list, or written by a closing colon. Pasting counts nothing.
+- The shortcode list and the picker's search rank by how well a name matches times the weights of the emoji's last ten
+  uses over 100 (never under 1), as Discord's. A skin tone's uses count for its emoji.
 - Either category is left out while empty, and a pack's emoji while its pack is not loaded.
 - A right press on an emoji offers **Favourite Emoji** and **Copy Emoji** (`emoji.favourite`, `emoji.copy`; the menu has
   the class `EmojiPicker.MENU_CLASS`).
@@ -500,7 +503,7 @@ EmojiMemory.setFavourite("<pakacord:kek>", true);
 **Pack emoji** (CrystalGraphics' `CgEmojiPacks`: a mod's `assets/<namespace>/ui/emoji/`, or a zip or folder the player
 drops in `<game>/crystalgraphics/emoji/`) are written `<namespace:name>` in a string, draw as their picture in any
 `UIText` and `TextField`, and a field treats each as one character: copy takes the written form. The picker has a section
-per pack above Discord's; the shortcode list offers them first, and a closed `:name:` writes the token (Discord's name
+per pack above Discord's; the shortcode list ranks them among Discord's, and a closed `:name:` writes the token (Discord's name
 wins over a pack's; a name two packs share is `name~1` for the second). `TextEditor` does the same: pictures draw in
 every language and are one character to the caret, its picker lists the packs anywhere, and `:name:` works where its
 shortcodes do (plain text, a comment).
