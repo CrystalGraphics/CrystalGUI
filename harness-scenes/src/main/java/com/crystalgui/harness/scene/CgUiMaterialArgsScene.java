@@ -101,6 +101,7 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
         change("", "backdrop-filter: material(cgui_harness:invert_card, GREY on);");
         add("one in a backdrop-filter", before(), null, new int[]{30, 30, GREY});
         lateEnd = CASES.size();
+        add("a file's hex value", "background-image: material(cgui_harness:args_hex);", null, new int[]{30, 30, RED});
         add("driven from Java", box + ", _Tint white, _Amount var(--amount, 1));", null, new int[]{30, 30, GREY});
         add("beside it, still", box + ", _Tint white, _Amount 1);", null, new int[]{30, 30, WHITE});
     }

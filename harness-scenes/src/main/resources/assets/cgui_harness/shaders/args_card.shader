@@ -4,7 +4,7 @@ Material { Primitive Element }
 
 Keywords { HALF ("Half", switched)  RIGHT ("The right half alone") }
 Properties {
-    _Tint   ("Tint", color) = (0.0, 1.0, 0.0, 1.0)
+    _Tint   ("Tint", color) = lime
     _Amount ("Amount", float) = 1
     _Map    ("Map", sampler2D) = "white"
 }
