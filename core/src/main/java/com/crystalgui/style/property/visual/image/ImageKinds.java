@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.api.paint.CgCssColors;
 import com.crystalgui.core.async.Contributions;
 import com.crystalgui.core.async.Owner;
 import com.crystalgui.render.image.CgUiImage;
@@ -54,7 +55,7 @@ public final class ImageKinds {
 
     static {
         register(new Kind("color", "Color",
-                css -> css.startsWith("#") || css.startsWith("rgb(") || css.startsWith("rgba("),
+                css -> css.startsWith("#") || CgCssColors.isFunction(css),
                 ImageKinds::parseColour));
         Kind image = Kind.function("image", "Image", "image", ImageValue::parseImage);
         Kind url = Kind.function("image", "Image", "url", ImageValue::parseUrl);
