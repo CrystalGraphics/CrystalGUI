@@ -53,7 +53,7 @@ public class ShippedSheetsParseTest {
                 if (rule.atRule() != null) {
                     // An @font-face's declarations are its descriptors, which no property parses
                     if (rule.atRule().equalsIgnoreCase("@font-face")
-                            && FontFaceRule.parse(rule.declarations(), SourcePlace.INLINE).isEmpty()) {
+                            && FontFaceRule.parse(rule.declarations(), SourcePlace.INLINE, null).isEmpty()) {
                         failures.add("an @font-face is skipped  (" + sheet.getKey() + ")");
                     }
                     continue;

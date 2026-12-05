@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -71,6 +72,27 @@ public class ServerContentUrlsTest {
         assertTrue(style, style.contains("server+https://example.com/i.png"));
         assertTrue(style, style.contains("server+https://example.com/v.png"));
         assertEquals("every address marked", style.split("https://", -1).length, style.split("server\\+https://", -1).length);
+    }
+
+    @Test
+    public void aServersFontFaceIsMarkedAndNamesNoLocalFile() {
+        String file = "srvweb:ui/styles/fonts.css";
+        StyleSheet.parse("""
+                @font-face {
+                    font-family: "Server Face";
+                    src: url(https://example.com/a.ttf), url("C:/secret.ttf"), url(c:/secret.ttf),
+                         url("file:///etc/passwd"), url(b.ttf), url("srvweb:Title.ttf"), local("Arial");
+                }
+                """, file);
+        try {
+            assertEquals(List.of(
+                    new FontFaceRule.Source(false, "server+https://example.com/a.ttf"),
+                    new FontFaceRule.Source(false, "assets/srvweb/ui/styles/b.ttf"),
+                    new FontFaceRule.Source(false, "srvweb:Title.ttf"),
+                    new FontFaceRule.Source(true, "Arial")), FontFaces.family("Server Face").get(0).sources());
+        } finally {
+            StyleSheet.parse("", file);
+        }
     }
 
     @Test
