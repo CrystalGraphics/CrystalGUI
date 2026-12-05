@@ -1,17 +1,9 @@
 #domain ui
 
 Properties {
-    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)
-    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)
-    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)
-}
-
-// The distance in from the border, with the corner rounded instead of a sharp turn.
-// inset: how far from the left or right border, and from the top or bottom one
-float roundedDistance(vec2 inset, float radius) {
-    float gap = inset.x - inset.y;
-    if (abs(gap) >= radius) return min(inset.x, inset.y);
-    return (inset.x + inset.y + sqrt(2.0 * radius * radius - gap * gap)) * 0.5 - radius;
+    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)   // cyan: the wash and the light start here
+    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)   // violet: both blend from cyan towards it
+    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)   // pink: mixed in over the other two
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -24,13 +16,12 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 
     // From edge.shader: the light round the edges
     vec2 p = (i.param - 0.5) * i.size;
-    vec2 inset = i.size * 0.5 - abs(p);
-    float near = roundedDistance(inset, cg_ui_corner_radius(i)); // follows the card's border-radius
-    vec2 soft = i.size * 0.5 - sqrt(p * p + 144.0);              // as inset, with no sharp turn at the middle
-    float wide = max(roundedDistance(soft, 40.0), 0.0);          // rounder, for the soft light further in
+    float near = cg_ui_edge_distance(i);                         // in from the border, round the card's
+                                                                 // own border-radius, so CSS shapes the light
+    float wide = max(cg_ui_edge_distance(i, 20.0, 6.0), 0.0);    // a rounder turn, for the soft light further in
     float turn = atan(p.y, p.x) / 6.2831853 - CG_TIME / 3.36;
     float light = 0.55 + 0.8 * pow(0.5 + 0.5 * cos(turn * 12.566371), 3.0);
-    float glow = min((exp(-near / 3.0) + exp(-wide / 22.0) * 0.5) * light, 1.0);
+    float glow = min((exp(-near / 1.5) + exp(-wide / 11.0) * 0.5) * light, 1.0);
 
     // New: the light changes colour as it goes round
     float c = 0.5 + 0.5 * cos(turn * 6.2831853);

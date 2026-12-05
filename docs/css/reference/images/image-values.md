@@ -965,7 +965,7 @@ A material can also [change an element's picture](filters.md#a-material-as-a-fil
 [draw the change from one picture to another](../motion-and-transitions.md#transition).
 
 <!-- Link CrystalGraphics' shader guides here once they exist. -->
-> **Writing shaders is an intermediate topic, and it takes practice.** Shaders belong to **CrystalGraphics**, the library
+> **Writing shaders is an intermediate topic, and it takes practice.** Shaders belong to **CrystalGraphics**, the engine
 > CrystalGUI draws with. This section shows enough to put one behind an element, and you don't need any of it to use the
 > rest of CSS. If you want to go further, see [Where to find more effects](#where-to-find-more-effects).
 
@@ -983,9 +983,10 @@ Our first one fills the card with colours that drift slowly into each other:
 
 <p><img src="../../../../images/css/reference/images/image-values/material-wash.webp" alt="A card filled with navy, teal and plum, slowly drifting" width="440"></p>
 
-First, the shader, `assets/mymod/shaders/ui/wash.shader`. It's written in **GLSL**, the language of shaders:
+First, the shader. It's written in **GLSL**, the language of shaders:
 
 ```glsl
+// assets/mymod/shaders/ui/wash.shader
 #domain ui
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -1009,13 +1010,20 @@ pixel's colour. Here's how this one chooses:
   waves along.
 - **`mix(first, second, amount)` blends two colours.** An amount of `0` is all the first, and `1` is all the second.
 - **The last number of `s.color` is how solid the pixel is.** `1.0` is solid.
+- **`i.color` is the element's [background-tint](backgrounds.md#background-tint),** which is white unless CSS sets it.
+  Multiplying by it lets CSS tint what the shader draws.
+- **`s.premultiplied = false` says that `s.color` is a plain colour:** its red, green and blue, and then how solid it is,
+  separately. The other way, called **premultiplied**, has the first three already multiplied by the last, so a
+  half-solid white is `vec4(0.5, 0.5, 0.5, 0.5)`. On a box, CrystalGUI expects that unless you say otherwise. This card is
+  solid everywhere, where the two ways are the same. But leave the line out of a shader with see-through parts, and those
+  come out too bright.
 
-Next, the material, `assets/mymod/materials/wash.yaml`, which says which shader to use. **`material()` in CSS names this
-file, not the `.shader`.** The file then names the shader, so CSS never has to. `_v: 1` is the version of the file's
-format:
+Next, the material, which says which shader to use:
 
 ```yaml
-_v: 1
+# assets/mymod/materials/wash.yaml
+# material(mymod:wash) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
 shader: mymod:shaders/ui/wash.shader
 ```
 
@@ -1035,24 +1043,17 @@ dark colour you see inside comes from CSS:
 
 <p><img src="../../../../images/css/reference/images/image-values/material-edge.webp" alt="A dark card with two bright spots running round its edges" width="440"></p>
 
-This is `assets/mymod/shaders/ui/edge.shader`:
+This is its shader, then its material:
 
 ```glsl
+// assets/mymod/shaders/ui/edge.shader
 #domain ui
 
-// The distance in from the border, with the corner rounded instead of a sharp turn.
-// inset: how far from the left or right border, and from the top or bottom one
-float roundedDistance(vec2 inset, float radius) {
-    float gap = inset.x - inset.y;
-    if (abs(gap) >= radius) return min(inset.x, inset.y);
-    return (inset.x + inset.y + sqrt(2.0 * radius * radius - gap * gap)) * 0.5 - radius;
-}
-
 void surface(in CgUiInput i, inout CgUiSurface s) {
+    float near = cg_ui_edge_distance(i);                        // CSS pixels in from the border, round the
+                                                                // card's own border-radius
+    float edge = exp(-near / 2.5);                              // 1 at the border, fading inwards
     vec2 p = (i.param - 0.5) * i.size;                          // from the middle, in CSS pixels
-    vec2 inset = i.size * 0.5 - abs(p);                         // how far from each border
-    float near = roundedDistance(inset, cg_ui_corner_radius(i));    // follows the card's border-radius
-    float edge = exp(-near / 5.0);                              // 1 at the border, fading inwards
     float turn = atan(p.y, p.x) / 6.2831853 - CG_TIME / 3.36;   // the angle, turning with time
     float light = 0.15 + pow(0.5 + 0.5 * cos(turn * 12.566371), 6.0);        // two bright spots
     s.color = vec4(i.color.rgb, min(edge * light, 1.0) * i.color.a);
@@ -1060,18 +1061,23 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 }
 ```
 
-- **It counts from the middle, in [CSS pixels](../values/units.md#how-big-a-css-pixel-is),** using `i.size`, the element's width and height. So `inset` says how far a
-  pixel is from the borders, and the light is as thick at the sides as at the top.
-- **`roundedDistance` is how far in from the border a pixel is, going round the corners.** The nearer of `inset.x` and
-  `inset.y` alone turns sharply at each corner. That follows a square corner, which a round card then cuts off, and it
-  leaves a line from corner to middle. The function rounds that turn.
-- **`cg_ui_corner_radius(i)` is the card's [border-radius](../borders/borders-and-corners.md#border-radius)** at the
-  nearest corner. So the light follows the card's own corners, whatever CSS makes them.
+```yaml
+# assets/mymod/materials/edge.yaml
+# material(mymod:edge) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/edge.shader
+```
+
+- **`cg_ui_edge_distance(i)` is how far in from the border this pixel is,** in
+  [CSS pixels](../values/units.md#how-big-a-css-pixel-is). CrystalGraphics gives every UI shader this function.
+- **It follows the card's [border-radius](../borders/borders-and-corners.md#border-radius),** whatever CSS makes it, so
+  the light goes round the corners and leaves no line from a corner to the middle.
+- **`atan(p.y, p.x)` is the pixel's angle round the middle,** which places the two bright spots and turns them.
 - **Its colour is `i.color`,** which is the element's [background-tint](backgrounds.md#background-tint). That's white
   unless you set it, so `background-tint: gold;` gives you gold light.
 - **Away from the edges it's see-through,** because the last number of `s.color` is close to `0` there.
 
-Its material, `edge.yaml`, names it the same way as before. Give the card a `background-color` to show under the light:
+Give the card a `background-color` to show under the light:
 
 ```css
 .card {
@@ -1087,23 +1093,16 @@ card from the top of this section:
 
 <p><img src="../../../../images/css/reference/images/image-values/material-neon.webp" alt="A dark card whose inside slowly shifts between blue and plum, with bright cyan, violet and pink light running round its edges" width="440"></p>
 
-This is `assets/mymod/shaders/ui/neon.shader`. Its comments say where each part came from:
+This is its shader, then its material. The shader's comments say where each part came from:
 
 ```glsl
+// assets/mymod/shaders/ui/neon.shader
 #domain ui
 
 Properties {
-    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)
-    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)
-    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)
-}
-
-// The distance in from the border, with the corner rounded instead of a sharp turn.
-// inset: how far from the left or right border, and from the top or bottom one
-float roundedDistance(vec2 inset, float radius) {
-    float gap = inset.x - inset.y;
-    if (abs(gap) >= radius) return min(inset.x, inset.y);
-    return (inset.x + inset.y + sqrt(2.0 * radius * radius - gap * gap)) * 0.5 - radius;
+    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)   // cyan: the wash and the light start here
+    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)   // violet: both blend from cyan towards it
+    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)   // pink: mixed in over the other two
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -1116,13 +1115,12 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 
     // From edge.shader: the light round the edges
     vec2 p = (i.param - 0.5) * i.size;
-    vec2 inset = i.size * 0.5 - abs(p);
-    float near = roundedDistance(inset, cg_ui_corner_radius(i)); // follows the card's border-radius
-    vec2 soft = i.size * 0.5 - sqrt(p * p + 144.0);              // as inset, with no sharp turn at the middle
-    float wide = max(roundedDistance(soft, 40.0), 0.0);          // rounder, for the soft light further in
+    float near = cg_ui_edge_distance(i);                         // in from the border, round the card's
+                                                                 // own border-radius, so CSS shapes the light
+    float wide = max(cg_ui_edge_distance(i, 20.0, 6.0), 0.0);    // a rounder turn, for the soft light further in
     float turn = atan(p.y, p.x) / 6.2831853 - CG_TIME / 3.36;
     float light = 0.55 + 0.8 * pow(0.5 + 0.5 * cos(turn * 12.566371), 3.0);
-    float glow = min((exp(-near / 3.0) + exp(-wide / 22.0) * 0.5) * light, 1.0);
+    float glow = min((exp(-near / 1.5) + exp(-wide / 11.0) * 0.5) * light, 1.0);
 
     // New: the light changes colour as it goes round
     float c = 0.5 + 0.5 * cos(turn * 6.2831853);
@@ -1137,18 +1135,30 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 }
 ```
 
+```yaml
+# assets/mymod/materials/neon.yaml
+# material(mymod:neon) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/neon.shader
+```
+
 - **Its three colours are `_First`, `_Second` and `_Third`,** named at the top. CSS can change them, as
   [the next part](#change-a-material-from-css) shows.
 - **The wash gives a colour, `wash`,** now with brighter colours than before.
 - **The edge light gives an amount, `glow`,** from `0` in the middle to `1` at the brightest part of an edge.
-- **`wide` is for the soft light further in.** It's measured like `near`, with a bigger turn at each corner, and with
-  `soft` so there's no sharp turn down the middle of a small card either.
+- **`wide` is for the soft light further in.** It's the same distance with two more numbers: `20.0` makes a rounder turn,
+  and `6.0` also rounds the fold down the middle of the card.
 - **`rim` is new:** the light's own colour, which changes as it goes round.
 - **The last lines join them.** `inside` is a dark colour with a little of the wash in it, and
   `mix(inside, rim, glow)` moves from that to the light's colour as `glow` rises. A touch of white goes on the
   brightest part.
 
-Its material is `neon.yaml`. It colours every pixel itself, so the card needs no colour of its own:
+**The light follows the card's `border-radius`,** because `cg_ui_edge_distance(i)` measures round it. These three
+cards use the same material. Only their `border-radius` differs:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-radius.webp" alt="A clip of three cards with light running round their edges. The first has square corners, the second slightly round ones, and the third has half circles at its ends, like a pill. The light follows each shape" width="440"></p>
+
+It colours every pixel itself, so the card needs no colour of its own:
 
 ```css
 .card {
@@ -1162,32 +1172,31 @@ Its material is `neon.yaml`. It colours every pixel itself, so the card needs no
 shader:
 
 ```glsl
+// assets/mymod/shaders/ui/neon.shader
 Properties {
-    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)
-    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)
-    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)
+    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)   // cyan: the wash and the light start here
+    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)   // violet: both blend from cyan towards it
+    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)   // pink: mixed in over the other two
 }
 ```
 
 The first line makes a colour called `_First`. `"First colour"` is a name for people to read, and the four numbers are
 what it starts as: red, green, blue and how solid. Where the shader wants that colour, it writes `_First.rgb`.
 
-To change one, write its name and a value after the material's name, with a comma before each pair. These are the
-colours of CrystalGUI's own logo:
+To change one, write its name and a value after the material's name, with a comma before each pair. These are mint,
+teal and pink from CrystalGUI's own logo:
 
 ```css
 .card {
-    background-image: material(mymod:neon, _First #10e8a8, _Second #7c3cf0, _Third #ff3898);
+    background-image: material(mymod:neon, _First #3ff0b0, _Second #0f9c88, _Third #ee6ab7);
 }
 ```
 
 The first card here has the shader's own colours, and the second has the three new ones:
 
-<p><img src="../../../../images/css/reference/images/image-values/material-colours.webp" alt="Two moving cards with light round their edges. The first is cyan, violet and pink. The second, with three colours given in CSS, is mint, purple and pink" width="880"></p>
+<p><img src="../../../../images/css/reference/images/image-values/material-colours.webp" alt="Two moving cards with light round their edges. The first is cyan, violet and pink. The second, with three colours given in CSS, is mint, teal and pink" width="880"></p>
 
-**A property you leave out keeps the value it starts as.** What you can write depends on what the property is. A shader
-can also have **keywords**, switches in its `Keywords` block that choose which version of its code runs, and you set
-them the same way:
+**A property you leave out keeps the value it starts as.** What you can write depends on what the property is:
 
 | In the shader | Write | Example, and what it does |
 |---|---|---|
@@ -1196,23 +1205,104 @@ them the same way:
 | a `vec2` | two numbers with a space between | `_Offset 4 8` sets its two numbers to `4` and `8` |
 | a `vec4` | four numbers, or a colour | `_Area 0 0 16 16` sets its four numbers |
 | a `sampler2D`, which is a picture | [url()](#url) | `_Noise url(textures/noise.png)` gives the shader that picture |
-| a `switched` keyword | `on` or `off` | `GLOW on` turns `GLOW` on |
-| a keyword with a list of choices | one of its choices | `SHAPE soft` picks `SOFT` |
 
 **A value can come from a [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md),** so one line
 changes many cards. From Java, `card.setVariable("--accent", "#ffd166");` changes this one:
 
 ```css
 .card {
-    --accent: #10e8a8;
+    --accent: #3ff0b0;
     background-image: material(mymod:neon, _First var(--accent));
 }
 ```
 
+- **A shader can also have [keywords](#switch-parts-of-a-shader-with-keywords),** which CSS sets the same way.
 - **If the shader has no property with that name, or the value is the wrong kind,** CrystalGUI leaves out only that
   value and writes a warning in the game's log.
 - **If you write a name twice, or a name with no value,** CrystalGUI skips the whole declaration.
 - **Every place that takes `material()` takes these values,** such as `mask`, `filter` and `box-shadow`.
+
+### Switch parts of a shader with keywords
+
+A **keyword** is a switch in a shader that chooses which of its lines are used. One shader file can hold the lines
+for stripes and the lines for dots, and a keyword says which of them to use.
+
+The graphics card never sees the lines that weren't chosen. CrystalGUI builds each combination of keywords into a program
+of its own, called a **variant** of the shader. The shader below has two keywords with two settings each, so it has four
+variants: stripes, dots, pulsing stripes and pulsing dots.
+
+A keyword and a property can both be set from CSS, but they're for different jobs:
+
+| | A property | A keyword |
+|---|---|---|
+| What it changes | a number, colour or picture that the shader's code reads | which lines of code the shader has |
+| Use it for | *how much*: a colour, a speed, a size | *which one*: a shape, or whether an effect is on at all |
+| In a transition | the value changes smoothly | it can't be halfway, so CrystalGUI fades from one variant to the other, or switches halfway |
+| Cost | none: every value uses the same program | each combination is another variant to build |
+
+This is its shader, then its material:
+
+```glsl
+// assets/mymod/shaders/ui/pattern.shader
+#domain ui
+
+Keywords {
+    SHAPE ("Shape") = STRIPES | DOTS      // a list of choices: the first is used unless CSS picks another
+    PULSE ("Pulse", switched)             // on or off: off unless CSS turns it on
+}
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+#ifdef SHAPE_DOTS
+    float shown = step(length(fract(i.local / 14.0) - 0.5), 0.3);          // a dot in each 14px square
+#else
+    float shown = step(0.5, fract((i.local.x + i.local.y) / 14.0));        // diagonal stripes
+#endif
+#ifdef PULSE
+    shown *= 0.55 + 0.45 * sin(CG_TIME * 4.0);                             // fade in and out
+#endif
+    s.color = vec4(i.color.rgb, shown * i.color.a);
+    s.premultiplied = false;
+}
+```
+
+```yaml
+# assets/mymod/materials/pattern.yaml
+# material(mymod:pattern) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/pattern.shader
+```
+
+Set a keyword the way you set a property, after the material's name, with a comma before each one:
+
+```css
+.card {
+    background-color: #2b3040;
+    background-tint: gold;
+    background-image: material(mymod:pattern, SHAPE dots, PULSE on);
+}
+```
+
+All four cards use that one material. Only the keywords differ:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-keywords.webp" alt="A clip of four dark cards with gold patterns. The first has diagonal stripes. The second has rows of dots. The third has stripes that fade in and out. The fourth has dots that fade in and out" width="880"></p>
+
+There are two kinds of keyword, and CSS can set both:
+
+| In the shader | Write | Example, and what it does |
+|---|---|---|
+| an on-or-off keyword, such as `GLOW ("Glow")` | its name, then `on` or `off`. It's off unless something turns it on | `GLOW on` turns `GLOW` on |
+| a list of choices, such as `SHAPE ("Shape") = STRIPES \| DOTS` | its name and one of its choices. Without it, the first choice is used | `SHAPE dots` picks `DOTS` |
+
+The words in brackets, such as `"Glow"`, are names for people to read.
+
+**`switched` builds a keyword's variants ahead of time.** The shader above writes `PULSE ("Pulse", switched)`. A variant
+has to be built before anything can be drawn with it. CrystalGUI builds the variants of lists and `switched` keywords
+ahead of time. Any other variant is built the first time something asks for it, so an element can show without the
+material for a moment, that once. Add `switched` where that would be noticed, such as a keyword that `:hover` turns on.
+Each `switched` keyword doubles how many variants are built ahead, so don't add it everywhere.
+
+- **In the shader, `#ifdef` keeps lines only when a keyword is set.** A choice is named by joining the two words, so
+  `SHAPE_DOTS` is set when `SHAPE` is `dots`. `#else` holds the lines for every other case.
 
 ### Blend between two sets of values
 
@@ -1226,11 +1316,11 @@ other. These colours change over `0.6s` when the mouse is on the card, and chang
 }
 
 .card:hover {
-    background-image: material(mymod:neon, _First #10e8a8, _Second #7c3cf0, _Third #ff3898);
+    background-image: material(mymod:neon, _First #3ff0b0, _Second #0f9c88, _Third #ee6ab7);
 }
 ```
 
-<p><img src="../../../../images/css/reference/images/image-values/material-blend.webp" alt="A clip of a card with moving light round its edges. The mouse glides onto it, and its colours blend to mint, purple and pink. The mouse leaves, and they blend back" width="440"></p>
+<p><img src="../../../../images/css/reference/images/image-values/material-blend.webp" alt="A clip of a card with moving light round its edges. The mouse glides onto it, and its colours blend to mint, teal and pink. The mouse leaves, and they blend back" width="440"></p>
 
 - **Numbers and colours blend.** Changing only a variable that the material uses starts the transition too.
 - **Two different materials, or one with another keyword or picture,** fade from one into the other instead.
@@ -1241,31 +1331,95 @@ other. These colours change over `0.6s` when the mouse is on the card, and chang
 how much bigger than the element it is. **`material()` takes the place of the colour**: your shader chooses the
 shadow's colour, and CrystalGUI keeps its soft edge.
 
-<p><img src="../../../../images/css/reference/images/image-values/material-shadow.webp" alt="A clip of a dark card with a thin gold border, and soft gold rings that move outwards around it" width="440"></p>
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow.webp" alt="A clip of a dark card with a thin gold border, wrapped in drifting flames of gold and pink, with two bright patches going round it" width="440"></p>
 
-This is `assets/mymod/shaders/ui/aura.shader`, with its `aura.yaml` made as before:
+This is its shader, then its material:
 
 ```glsl
+// assets/mymod/shaders/ui/aura.shader
 #domain ui
+#include "crystalgraphics:shaders/lib/noise.glsl"
+
+Properties {
+    _Inner ("Inner colour", color) = (1.00, 0.82, 0.25, 1)
+    _Outer ("Outer colour", color) = (1.00, 0.16, 0.45, 1)
+    _Speed ("Speed", float) = 1
+}
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
-    float rings = 0.6 + 0.4 * sin(i.distance.x * 0.9 + CG_TIME * 4.0);  // rings that move outwards
-    s.color = vec4(1.0, 0.78, 0.25, rings);
+    float turn = CG_TIME * _Speed * 6.2831853 / 3.36;
+    vec2 drift = vec2(cos(turn), sin(turn)) * 1.4;     // the noise moves round in a circle
+    float wisps = fbm4(i.local / 13.0 + drift) * 0.6 + fbm4(i.local / 6.0 - drift.yx) * 0.4;
+    float flame = smoothstep(0.38, 0.68, wisps);
+
+    vec2 p = i.local - i.size * 0.5;                                // from the middle
+    float lights = pow(0.5 + 0.5 * cos(atan(p.y, p.x) * 2.0 - turn * 2.0), 6.0);   // two, going round
+
+    float close = i.distance.w;                                     // 1 near the card, 0 at the far end
+    vec3 colour = mix(_Outer.rgb, _Inner.rgb, smoothstep(0.3, 1.0, close + flame * 0.35));
+    colour += lights * 0.5 + pow(flame, 5.0) * 0.3;
+    s.color = vec4(colour, clamp(flame * 1.3 + close * 0.45 + lights * 0.6, 0.0, 1.0));
     s.premultiplied = false;
 }
 ```
 
+```yaml
+# assets/mymod/materials/aura.yaml
+# material(mymod:aura) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/aura.shader
+```
+
 ```css
 .card {
-    box-shadow: 0 0 10px 8px material(mymod:aura);
+    box-shadow: 0 0 18px 10px material(mymod:aura);
 }
 ```
 
 The card in the picture is also `180px` wide and `96px` tall, with `border: 1px solid #ffc840` and
 `background: #22262d`.
 
-- **`i.distance.x` is how far this pixel is from the shadow's edge,** in CSS pixels. `sin` of it makes the rings, and
-  `CG_TIME` moves them outwards.
+- **`i.distance.w` says how close this pixel is to the card:** near `1` beside it, and near `0` at the shadow's far end.
+  The shader uses it to go from `_Inner` to `_Outer`.
+- **`fbm4` gives each pixel a number that changes smoothly from place to place.** Two sizes of it, drifting in circles,
+  make the wisps. Moving in circles means the flames repeat without a jump.
+- **`atan` gives the pixel's angle round the card,** which places the two bright patches that go round it.
+
+Its three properties change the colours and the speed:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow-values.webp" alt="A clip of four cards wrapped in flames. The first is gold and pink. The second, with other colours, is pale blue and deep blue. The third is yellow-green and green. The fourth is gold and pink and moves three times as fast" width="724"></p>
+
+```css
+.card {
+    box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #8ff4ff, _Outer #3a52ff);
+}
+```
+
+A transition blends the properties, and the shadow's lengths too. As the pointer reaches these cards, the colours of one
+turn blue, and the aura of the other grows:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow-change.webp" alt="A clip of two cards. As the pointer reaches the first, its gold and pink flames turn blue. As it reaches the second, a thin rim of flame grows into a wide aura. Both turn back when the pointer leaves" width="724"></p>
+
+```css
+.colours {
+    box-shadow: 0 0 18px 10px material(mymod:aura);
+    transition: box-shadow 0.8s;
+}
+
+.colours:hover {
+    box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #8ff4ff, _Outer #3a52ff);
+}
+
+.grows {
+    box-shadow: 0 0 6px 2px material(mymod:aura);
+    transition: box-shadow 0.8s;
+}
+
+.grows:hover {
+    box-shadow: 0 0 18px 10px material(mymod:aura);
+}
+```
+
 - **The shadow reaches as far as your four lengths say,** whatever the shader does.
 - **Don't write a colour as well.** CrystalGUI skips the whole declaration.
 - **A shadow whose material hasn't loaded isn't drawn.**
@@ -1281,6 +1435,7 @@ These names connect a shader to your element:
 | `i.size` | the element's width and height in [CSS pixels](../values/units.md#how-big-a-css-pixel-is) |
 | `i.local` | where this pixel is, in CSS pixels from the top-left corner |
 | `cg_ui_corner_radius(i)` | how round the card's nearest corner is, in CSS pixels: its `border-radius`. It's `0` for a square corner |
+| `cg_ui_edge_distance(i)` | how far in from the element's border this pixel is, in CSS pixels, going round its `border-radius`. `cg_ui_edge_distance(i, 20.0)` takes a turn of `20px` instead |
 | `CG_TIME` | the time in seconds, which keeps counting. Anything worked out from it moves |
 | `i.color` | the element's [background-tint](backgrounds.md#background-tint), white unless you set it. Use it, as all three shaders do, and CSS can tint your material |
 | `s.color` | the colour you choose for this pixel: red, green, blue, and how solid it is |

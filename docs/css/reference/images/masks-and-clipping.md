@@ -69,6 +69,12 @@ The fountain is an element inside each card. Each card has this CSS:
 
 </details>
 
+A mask can move, too. Each card here has a different moving mask on the same fountain: blotches that come and go, rings
+that spread, a turning star, and that star and the rings together. [Masks that move](#masks-that-move) has their CSS and
+shaders:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-moving.webp" alt="A clip of four cards on a dark background, each showing parts of a fountain picture. In the first, blotches of it appear and disappear. In the second, rings of it spread out from the middle. The third is cut to a turning six-pointed star. In the fourth, the same star turns among the rings, swapping which parts of them show" width="838"></p>
+
 | Property | What it does |
 |---|---|
 | [mask](#mask) | uses an image to hide or fade the elements inside an element |
@@ -183,36 +189,51 @@ Each card has this CSS, as well as `background: image("studio:textures/fountain.
 
 </details>
 
-The two materials are `dissolve.yaml` and `rings.yaml` in `assets/mymod/materials`, each naming its shader as
-[material()](image-values.md#material) shows. In a mask, only the last number of `s.color` matters: how solid the pixel
-is.
+Each of the two shaders below has its material under it, made the way [material()](image-values.md#material) shows.
+In a mask, only the last number of `s.color` matters: how solid the pixel is.
 
-This is `assets/mymod/shaders/ui/dissolve.shader`. `fbm4` gives each pixel a number that changes smoothly from place to
+The `dissolve` shader comes first. `fbm4` gives each pixel a number that changes smoothly from place to
 place, and the pixel shows while that number is above a level that rises and falls:
 
 ```glsl
+// assets/mymod/shaders/ui/dissolve.shader
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
-    float spot = fbm4(i.local / 22.0);                              // blotches, 0 to 1
+    float spot = fbm4(i.local / 11.0);                              // blotches, 0 to 1
     float level = 0.5 + 0.35 * sin(CG_TIME * 6.2831853 / 3.36);     // sweeps up and down
     s.color = vec4(1.0, 1.0, 1.0, smoothstep(level - 0.04, level + 0.04, spot));
     s.premultiplied = false;
 }
 ```
 
-This is `assets/mymod/shaders/ui/rings.shader`:
+```yaml
+# assets/mymod/materials/dissolve.yaml
+# material(mymod:dissolve) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/dissolve.shader
+```
+
+Then `rings`:
 
 ```glsl
+// assets/mymod/shaders/ui/rings.shader
 #domain ui
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
     float d = length(i.local - i.size * 0.5);                       // CSS pixels from the middle
-    float wave = 0.5 + 0.5 * cos(d * 0.25 - CG_TIME * 6.2831853 / 0.84);
+    float wave = 0.5 + 0.5 * cos(d * 0.5 - CG_TIME * 6.2831853 / 0.84);
     s.color = vec4(1.0, 1.0, 1.0, smoothstep(0.35, 0.65, wave));    // solid rings that spread outwards
     s.premultiplied = false;
 }
+```
+
+```yaml
+# assets/mymod/materials/rings.yaml
+# material(mymod:rings) in CSS names this file, not the .shader. This file then names the shader.
+_v: 1                                  # the version of the file's format
+shader: mymod:shaders/ui/rings.shader
 ```
 
 ### Shapes from other images
