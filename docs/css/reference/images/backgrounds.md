@@ -19,6 +19,12 @@ bottle, a tick shape, a grid pattern, and a gradient from gold to orange-red:
 
 <p><img src="../../../../images/css/reference/images/backgrounds/overview.webp" alt="Six dark cards in three rows. The first is filled with blue-green. The others show a treasure map, a purple bottle, a white tick, thin lines like squared paper, and a fade from gold to orange-red" width="724"></p>
 
+Images can move, too. In the first card here, a [material()](image-values.md#material), which is a shader of your own,
+runs light round the edges. The second draws an [animated picture](image-values.md#animated-pictures), Nyan Cat, which
+plays by itself:
+
+<p><img src="../../../../images/css/reference/images/image-values/overview-moving.webp" alt="Two moving cards. In the first, cyan, violet and pink light runs round the edges of a dark card. In the second, Nyan Cat runs with a rainbow behind it" width="880"></p>
+
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
@@ -36,6 +42,18 @@ too. Only some of them have the word *Card* inside:
     color: #ffffff;
 }
 ```
+
+The two moving cards are bigger, on a dark background:
+
+```css
+.card {
+    width: 250px;
+    height: 150px;
+    border-radius: 8px;
+}
+```
+
+The one with Nyan Cat also has `width: 150px`, because `nyan.webp` is a square file, so it isn't squashed.
 </details>
 
 Without a background, you can see through an element to whatever is behind it. Most elements start without one, but
