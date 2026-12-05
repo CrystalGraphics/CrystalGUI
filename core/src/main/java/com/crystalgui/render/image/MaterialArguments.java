@@ -1,5 +1,11 @@
 package com.crystalgui.render.image;
 
+import java.util.WeakHashMap;
+import java.util.TreeSet;
+import java.util.HashMap;
+import com.crystalgraphics.render.CgFrameClock;
+import com.crystalgraphics.api.material.CgMaterialValues;
+import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.material.CgMaterialArchetypes;
 import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.material.CgMaterialDefinitions;
@@ -42,6 +48,12 @@ public final class MaterialArguments {
     /** {@code namespace:path}; two letters at least, so no drive letter is a namespace. */
     private static final Pattern RESOURCE = Pattern.compile("[a-z0-9_.-]{2,}:[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*");
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
+    /** Frames within which another new value counts towards {@link #changesOften}. */
+    private static final int RECENT = 30;
+    // Threads: each under its own monitor. Weak keys: a value or definition nothing holds is forgotten
+    private static final Map<CgMaterialDefinition, Map<CgUiImage.Material, Read>> READS = new WeakHashMap<>();
+    private static final Map<CgUiImage.Material, Boolean> SEEN = new WeakHashMap<>();
+    private static final Map<String, long[]> CHANGED = new HashMap<>();
 
     private MaterialArguments() {
     }
@@ -66,35 +78,202 @@ public final class MaterialArguments {
 
     /** {@code material} with {@code image}'s arguments: itself where there are none or it takes none of them. */
     public static CgMaterialDefinition child(CgMaterialDefinition material, CgUiImage.Material image) {
-        Map<String, String> pairs = pairs(image.arguments());
-        if (pairs == null || pairs.isEmpty()) return material;
-        CgShaderSpec shader = CgMaterialArchetypes.FILES.parse(material.permutation().shader());
-        Map<String, Object> values = new LinkedHashMap<>();
+        Read read = read(material, image);
+        Map<String, Object> overrides = read.structure(material);
+        if (!read.numbers.isEmpty()) {
+            Map<String, Object> values = new LinkedHashMap<>();
+            read.numbers.forEach((name, v) -> values.put(name, list(v)));
+            overrides.put("values", values);
+        }
+        return overrides.isEmpty() ? material : CgMaterialDefinitions.deriveForUse(material, overrides);
+    }
+
+    /**
+     * {@code image}'s values to write onto one instance, for values that move: a {@code material()}, or the
+     * {@code cross-fade()} of two of one id that a transition makes, mixed by its progress. A name one side leaves out
+     * mixes with the material's own value.
+     *
+     * <pre>{@code
+     * MaterialArguments.Moving now = MaterialArguments.moving(loaded, crossFade);
+     * CgMaterialInstance instance = CgMaterial.of(now.child()).instance();   // keep it while that material is the same
+     * now.write(instance);                                                   // each draw
+     * }</pre>
+     *
+     * <ul>
+     *   <li>Null where the two sides pick other keywords or textures, which cannot mix.</li>
+     *   <li>{@link Moving#child} is no other image's child, so nothing else draws through what is written.</li>
+     * </ul>
+     */
+    @Nullable
+    public static Moving moving(CgMaterialDefinition material, CgUiImage image) {
+        Read first = read(material, nearer(image, 0f));
+        Map<String, Object> overrides = first.structure(material);
+        overrides.put("values", Map.of());   // nothing static draws a child with this, so its instances are ours
+        CgMaterialDefinition child = CgMaterialDefinitions.deriveForUse(material, overrides);
+        List<CgMaterialProperty> properties = new ArrayList<>();
+        List<float[]> own = new ArrayList<>();
+        for (CgMaterialProperty p : CgMaterial.of(child).properties()) {
+            if (p.isHidden() || p.getType().isSampler() || p.getCount() != 1) continue;
+            properties.add(p);
+            own.add(p.getFloatValue());
+        }
+        float[][] values = mix(material, image, first.structure(material), properties, own);
+        return values == null ? null : new Moving(child, properties, values);
+    }
+
+    /** A material's values mid-move. */
+    public static final class Moving {
+        private final CgMaterialDefinition child;
+        private final List<CgMaterialProperty> properties;
+        private final float[][] values;
+
+        private Moving(CgMaterialDefinition child, List<CgMaterialProperty> properties, float[][] values) {
+            this.child = child;
+            this.properties = properties;
+            this.values = values;
+        }
+
+        public CgMaterialDefinition child() {
+            return child;
+        }
+
+        /** Writes every value, so nothing an earlier draw wrote stays. */
+        public void write(CgMaterialValues onto) {
+            for (int i = 0; i < values.length; i++) {
+                String name = properties.get(i).getName();
+                float[] v = values[i];
+                if (v.length == 1) onto.set1f(name, v[0]);
+                else if (v.length == 2) onto.vec2(name, v[0], v[1]);
+                else if (v.length == 4) onto.vec4(name, v[0], v[1], v[2], v[3]);
+            }
+        }
+    }
+
+    /** The id every material in {@code image} has, a material or a transition's mix of them; null for anything else. */
+    @Nullable
+    public static String id(CgUiImage image) {
+        if (image instanceof CgUiImage.Material m) return m.id();
+        if (!(image instanceof CgUiImage.CrossFade f)) return null;
+        String from = id(f.from());
+        return from != null && from.equals(id(f.to())) ? from : null;
+    }
+
+    /** Of a mix, the material {@code bias} past halfway; a material is itself. */
+    public static CgUiImage.Material nearer(CgUiImage image, float bias) {
+        while (image instanceof CgUiImage.CrossFade f) image = f.t() + bias < 0.5f ? f.from() : f.to();
+        return (CgUiImage.Material) image;
+    }
+
+    /**
+     * Whether {@code image}'s id has had new arguments again and again lately, as a bar driven from Java has: draw it
+     * {@link #moving} rather than make a child a value. Ask at each draw of a value not already held.
+     */
+    public static boolean changesOften(CgUiImage.Material image) {
+        if (image.arguments().isEmpty()) return false;
+        synchronized (SEEN) {
+            long now = CgFrameClock.frameIndex();
+            long[] last = CHANGED.computeIfAbsent(image.id(), k -> new long[] {Long.MIN_VALUE / 2, 0});
+            if (SEEN.put(image, Boolean.TRUE) == null && now != last[0]) {
+                last[1] = now - last[0] <= RECENT ? last[1] + 1 : 1;
+                last[0] = now;
+            }
+            return last[1] >= 3 && now - last[0] <= RECENT;
+        }
+    }
+
+    @Nullable
+    private static float[][] mix(CgMaterialDefinition material, CgUiImage image, Map<String, Object> structure,
+                                 List<CgMaterialProperty> properties, List<float[]> own) {
+        if (image instanceof CgUiImage.Material m) {
+            Read read = read(material, m);
+            if (!read.structure(material).equals(structure)) return null;
+            float[][] out = new float[properties.size()][];
+            for (int i = 0; i < out.length; i++) {
+                float[] named = read.numbers.get(properties.get(i).getName());
+                out[i] = named != null ? named : own.get(i);
+            }
+            return out;
+        }
+        CgUiImage.CrossFade f = (CgUiImage.CrossFade) image;
+        float[][] from = mix(material, f.from(), structure, properties, own);
+        float[][] to = from == null ? null : mix(material, f.to(), structure, properties, own);
+        if (to == null) return null;
+        float[][] out = new float[from.length][];
+        for (int i = 0; i < out.length; i++) {
+            boolean colour = properties.get(i).getType() == CgMaterialProperty.Type.COLOR;
+            out[i] = lerp(from[i], to[i], f.t(), colour && from[i].length == 4);
+        }
+        return out;
+    }
+
+    /** Component by component; a colour's premultiplied, as CSS mixes colours. */
+    private static float[] lerp(float[] a, float[] b, float t, boolean colour) {
+        float[] out = new float[a.length];
+        if (!colour) {
+            for (int i = 0; i < out.length; i++) out[i] = a[i] + (b[i] - a[i]) * t;
+            return out;
+        }
+        out[3] = a[3] + (b[3] - a[3]) * t;
+        for (int i = 0; i < 3; i++) {
+            float premultiplied = a[i] * a[3] + (b[i] * b[3] - a[i] * a[3]) * t;
+            out[i] = out[3] > 0f ? premultiplied / out[3] : 0f;
+        }
+        return out;
+    }
+
+    private static Object list(float[] v) {
+        if (v.length == 1) return (double) v[0];
+        List<Object> out = new ArrayList<>(v.length);
+        for (float f : v) out.add((double) f);
+        return out;
+    }
+
+    /** One image's arguments as one material takes them. */
+    private record Read(Map<String, Object> textures, Set<String> keywords, Map<String, float[]> numbers) {
+
+        /** The overrides that cannot move: textures and keywords, a fresh map. */
+        Map<String, Object> structure(CgMaterialDefinition material) {
+            Map<String, Object> overrides = new LinkedHashMap<>();
+            if (!textures.isEmpty()) overrides.put("textures", textures);
+            if (!keywords.equals(new LinkedHashSet<>(material.permutation().keywords()))) {
+                overrides.put("keywords", new ArrayList<>(new TreeSet<>(keywords)));
+            }
+            return overrides;
+        }
+    }
+
+    private static Read read(CgMaterialDefinition material, CgUiImage.Material image) {
+        synchronized (READS) {
+            Map<CgUiImage.Material, Read> reads = READS.computeIfAbsent(material, k -> new WeakHashMap<>());
+            Read read = reads.get(image);
+            if (read == null) reads.put(image, read = parse(material, image));
+            return read;
+        }
+    }
+
+    private static Read parse(CgMaterialDefinition material, CgUiImage.Material image) {
         Map<String, Object> textures = new LinkedHashMap<>();
-        Set<String> keywords = null;
+        Set<String> keywords = new LinkedHashSet<>(material.permutation().keywords());
+        Map<String, float[]> numbers = new LinkedHashMap<>();
+        Map<String, String> pairs = pairs(image.arguments());
+        if (pairs == null || pairs.isEmpty()) return new Read(textures, keywords, numbers);
+        CgShaderSpec shader = CgMaterialArchetypes.FILES.parse(material.permutation().shader());
         for (Map.Entry<String, String> arg : pairs.entrySet()) {
             String name = arg.getKey(), value = arg.getValue();
             CgMaterialProperty property = property(shader, name);
             String refusal;
             if (property == null) {
-                if (keywords == null) keywords = new LinkedHashSet<>(material.permutation().keywords());
                 refusal = keyword(shader, keywords, name, value);
             } else if (property.getType().isSampler()) {
                 refusal = texture(property, value, textures);
             } else {
-                refusal = value(property, value, values);
+                refusal = value(property, value, numbers);
             }
             if (refusal != null && REPORTED.add(material.id() + ' ' + name + ' ' + refusal)) {
                 CrystalGuiCore.LOGGER.warn("[cgui] material({}) leaves out `{} {}`: {}", image.id(), name, value, refusal);
             }
         }
-        Map<String, Object> overrides = new LinkedHashMap<>();
-        if (!values.isEmpty()) overrides.put("values", values);
-        if (!textures.isEmpty()) overrides.put("textures", textures);
-        if (keywords != null && !keywords.equals(new LinkedHashSet<>(material.permutation().keywords()))) {
-            overrides.put("keywords", new ArrayList<>(keywords));
-        }
-        return overrides.isEmpty() ? material : CgMaterialDefinitions.deriveForUse(material, overrides);
+        return new Read(textures, keywords, numbers);
     }
 
     @Nullable
@@ -146,33 +325,33 @@ public final class MaterialArguments {
     }
 
     @Nullable
-    private static String value(CgMaterialProperty property, String value, Map<String, Object> values) {
+    private static String value(CgMaterialProperty property, String value, Map<String, float[]> numbers) {
         int components = property.getType().getComponents();
         if (property.getCount() != 1) return "an array is a material file's";
         if (components == 4) {
             Integer argb = ColorValue.parseCssColor(value);
             if (argb != null) {
-                values.put(property.getName(), List.of(channel(argb, 16), channel(argb, 8), channel(argb, 0),
-                        channel(argb, 24)));
+                numbers.put(property.getName(), new float[] {channel(argb, 16), channel(argb, 8), channel(argb, 0),
+                        channel(argb, 24)});
                 return null;
             }
             if (property.getType() == CgMaterialProperty.Type.COLOR) return "it takes a colour";
         }
-        String[] numbers = value.split("\\s+");
+        String[] written = value.split("\\s+");
         int want = Math.max(1, components);
-        if (numbers.length != want) return "it takes " + want + (want == 1 ? " number" : " numbers");
-        List<Object> out = new ArrayList<>(want);
-        for (String n : numbers) {
-            Float parsed = number(n);
-            if (parsed == null) return n + " is not a number";
-            out.add((double) parsed);
+        if (written.length != want) return "it takes " + want + (want == 1 ? " number" : " numbers");
+        float[] out = new float[want];
+        for (int i = 0; i < want; i++) {
+            Float parsed = number(written[i]);
+            if (parsed == null) return written[i] + " is not a number";
+            out[i] = parsed;
         }
-        values.put(property.getName(), want == 1 ? out.get(0) : out);
+        numbers.put(property.getName(), out);
         return null;
     }
 
-    private static double channel(int argb, int shift) {
-        return (argb >>> shift & 0xFF) / 255d;
+    private static float channel(int argb, int shift) {
+        return (argb >>> shift & 0xFF) / 255f;
     }
 
     /** {@code 2}, {@code 2px} or {@code 50%} (a hundredth each). */

@@ -1,5 +1,7 @@
 package com.crystalgui.render.image;
 
+import com.crystalgraphics.api.material.CgMaterialInstance;
+import com.crystalgraphics.api.material.CgMaterial;
 import java.util.WeakHashMap;
 import java.util.Collections;
 import java.util.Arrays;
@@ -385,7 +387,10 @@ public final class CgUiImagePainter {
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.CrossFade f -> {
-                crossFade(ctx, f, x, y, width, height, color, pictureTint, rendering, radii);
+                if (MaterialArguments.id(f) == null
+                        || !moving(canvas, f, x, y, width, height, CgColor.multiplyArgb(color, pictureTint), radii)) {
+                    crossFade(ctx, f, x, y, width, height, color, pictureTint, rendering, radii);
+                }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Layers l -> {
@@ -398,6 +403,11 @@ public final class CgUiImagePainter {
             case CgUiImage.ImageSet s -> paint(ctx, chosen(s, canvas.deviceScale()), x, y, width, height, color,
                     pictureTint, rendering, radii, border);
             case CgUiImage.Material m -> {
+                if (!MATERIALS.containsKey(m) && MaterialArguments.changesOften(m)
+                        && moving(canvas, m, x, y, width, height, CgColor.multiplyArgb(color, pictureTint), radii)) {
+                    borderOnly(canvas, x, y, width, height, radii, border);
+                    break;
+                }
                 CgBrush brush = material(m);
                 if (brush != null) {
                     // The border apart: a material shades everything its box draws, and the border keeps its colour
@@ -759,6 +769,41 @@ public final class CgUiImagePainter {
             return;
         }
         shape(canvas.box(x, y, w, h).tint(tint).fill(brush), radii, border).draw();
+    }
+
+    /** One instance a moving child, remade with its material. Frame thread only. */
+    private static final Map<CgMaterialDefinition, Mover> MOVERS = Collections.synchronizedMap(new WeakHashMap<>());
+
+    private static final class Mover {
+        CgMaterial of;
+        CgMaterialInstance instance;
+    }
+
+    /**
+     * A box drawn by values that move ({@link MaterialArguments#moving}), written onto one instance: each draw keeps what
+     * was written for it. False where the two sides cannot mix, so nothing was drawn.
+     */
+    private boolean moving(CgCanvas canvas, CgUiImage image, float x, float y, float w, float h, int tint,
+                           @Nullable CgCornerRadii radii) {
+        CgUiImage.Material whole = new CgUiImage.Material(MaterialArguments.id(image));
+        CgMaterialDefinition loaded = materialDefinition(whole);
+        if (loaded == null) {
+            if (!materialFailed(whole)) canvas.loading();
+            return true;
+        }
+        MaterialArguments.Moving now = MaterialArguments.moving(loaded, image);
+        if (now == null) return false;
+        Mover mover = MOVERS.computeIfAbsent(now.child(), k -> new Mover());
+        synchronized (mover) {   // documents on their own threads share one
+            CgMaterial material = CgMaterial.of(now.child());
+            if (mover.of != material) {
+                mover.of = material;
+                mover.instance = material.instance();
+            }
+            now.write(mover.instance);
+            shape(canvas.box(x, y, w, h).tint(tint).fill(0xFFFFFFFF).material(mover.instance), radii, null).draw();
+        }
+        return true;
     }
 
     /** A box's {@code material()} as a brush, or null while it loads or where it failed. */

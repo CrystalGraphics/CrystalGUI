@@ -7,6 +7,7 @@ import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.sheet.DeclarationParser;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import org.junit.Test;
@@ -88,5 +89,43 @@ public class MaterialImageTest {
         CgUiImage.Material drawn = (CgUiImage.Material) card.getStyle().getComputed(StylePropertyRegistry.BACKGROUND_IMAGE);
         assertEquals("#ffcc00", MaterialArguments.pairs(drawn.arguments()).get("_First"));
         assertEquals("url(\"mymod:ui/styles/noise.png\")", MaterialArguments.pairs(drawn.arguments()).get("_Mask"));
+    }
+
+    @Test
+    public void aVariableAloneStartsTheTransitionOnABoxAndOnText() {
+        StyleSheet sheet = StyleSheet.parse(".card { --accent: red;"
+                + " background-image: material(mymod:neon, _First var(--accent));"
+                + " fill-image: material(mymod:neon, _First var(--accent));"
+                + " transition: background-image 1s linear, fill-image 1s linear; }"
+                + " .card.hot { --accent: gold; }", "mymod:ui/card.css");
+        long[] now = {0};
+        TransitionEngine.timeSource(() -> now[0]);
+        try {
+            fade(sheet, now);
+        } finally {
+            TransitionEngine.timeSource(System::nanoTime);
+        }
+    }
+
+    private static void fade(StyleSheet sheet, long[] now) {
+        UIDocument document = new UIDocument();
+        document.styleEngine().addStylesheet(sheet);
+        UIElement card = new UIElement();
+        card.addClass("card");
+        document.append(card);
+        for (int i = 0; i < 3; i++) document.frame(0.05f, 100, 100);
+        card.addClass("hot");
+        document.frame(0.05f, 100, 100);
+        now[0] += 400_000_000L;
+        document.frame(0.05f, 100, 100);
+        for (Object mid : List.of(card.getStyle().getComputed(StylePropertyRegistry.BACKGROUND_IMAGE),
+                card.getStyle().getComputed(StylePropertyRegistry.FILL_IMAGE))) {
+            assertTrue(String.valueOf(mid), mid instanceof CgUiImage.CrossFade f && f.t() > 0f && f.t() < 1f
+                    && "mymod:neon".equals(MaterialArguments.id(f)));
+        }
+        now[0] += 700_000_000L;
+        document.frame(0.05f, 100, 100);
+        assertEquals(new CgUiImage.Material("mymod:neon", "_First gold"),
+                card.getStyle().getComputed(StylePropertyRegistry.FILL_IMAGE));
     }
 }
