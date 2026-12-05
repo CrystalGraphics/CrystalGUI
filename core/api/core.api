@@ -9725,9 +9725,11 @@ com/crystalgui/render/image/CgUiImage$Sheet
   extends java/lang/Record
   implements com/crystalgui/render/image/CgUiImage
   method public <init> (Ljava/lang/String;Ljava/lang/String;)V
+  method public <init> (Ljava/lang/String;Ljava/lang/String;F)V
   method public css ()Ljava/lang/String;
   method public element ()Ljava/lang/String;
   method public sheet ()Ljava/lang/String;
+  method public sliceScale ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
@@ -9749,6 +9751,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;ILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
+  method public,static chosen (Lcom/crystalgui/render/image/CgUiImage$ImageSet;F)Lcom/crystalgui/render/image/CgUiImage;
   method public,static forgetResources ()V
   method public,static loadState (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
 com/crystalgui/render/image/CgUiImagePainter$Draw

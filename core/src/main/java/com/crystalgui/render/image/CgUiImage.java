@@ -551,8 +551,17 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         }
     }
 
-    /** {@code asset("sheet", "element")}: a named entry of a sprite sheet ({@code ui/sprites/<sheet>.json}). */
-    record Sheet(String sheet, String element) implements CgUiImage {
+    /**
+     * {@code asset("sheet", "element")}: a named entry of a sprite sheet ({@code ui/sprites/<sheet>.json}).
+     *
+     * @param sliceScale the entry's corners and tiles drawn at this many times the size the sheet says: an
+     *                   {@code image-set()}'s option divides them by its resolution. Not written by {@link #css}
+     */
+    record Sheet(String sheet, String element, float sliceScale) implements CgUiImage {
+        public Sheet(String sheet, String element) {
+            this(sheet, element, 1f);
+        }
+
         @Override
         public String css() {
             return "asset(" + quote(sheet) + ", " + quote(element) + ")";
@@ -702,7 +711,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
     /**
      * CSS's {@code image-set()}: one picture at several resolutions, the smallest at least the canvas's device scale
-     * drawn, or the largest. Its natural size is the chosen image's divided by its resolution.
+     * drawn, or the largest. Its natural size is the chosen image's divided by its resolution, as are a nine-slice's corners and tiles.
      *
      * <pre>{@code
      * background-image: image-set("hero.png" 1x, "hero@2x.png" 2x);

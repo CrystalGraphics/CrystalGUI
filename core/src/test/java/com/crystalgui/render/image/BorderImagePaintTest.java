@@ -99,6 +99,22 @@ public class BorderImagePaintTest extends UiDocumentTestBase {
         assertEquals("95,75 10x10", drawn.get(3));
     }
 
+    /** The first element of a 100 x 80 box under {@code css}: a nine-slice's top-left corner. */
+    private String corner(String css) {
+        document.removeAll();
+        return painted(css).get(0);
+    }
+
+    @Test
+    public void anImageSetsResolutionSizesCornersAsItSizesTheRest() {
+        String sprite = "sprite(\"" + RIM + "\", \"0 0 48 48\", \"16 16 16 16\")";
+        assertEquals("0,0 16x16", corner("background-image: " + sprite + ";"));
+        assertEquals("0,0 8x8", corner("background-image: image-set(" + sprite + " 2x);"));
+        // ore's button has 2px sides, drawn twice that
+        assertEquals("0,0 4x4", corner("background-image: asset(\"crystalgui:ore\", \"button\");"));
+        assertEquals("0,0 2x2", corner("background-image: image-set(asset(\"crystalgui:ore\", \"button\") 2x);"));
+    }
+
     @Test
     public void aPictureThatNeverLoadsLeavesTheOrdinaryBorder() {
         List<String> ordinary = painted("border: 10px solid #FFFFFF;");
