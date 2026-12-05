@@ -75,7 +75,7 @@ property straight through to `TaffyBridge`.
 entry is visible rather than merely absent: `backdrop-filter`, `background-color`, `background-image`, `background-tint`,
 `border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-width`, `clip-path`, `color`,
 `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
-`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `line-height`, `mask`, `mask-size`,
+`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `line-height`, `mask`, `mask-composite`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `object-fit`, `opacity`, `outline`, `outline-color`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `scroll-behavior`, `scroll-duration`,
@@ -88,7 +88,7 @@ whole layout set from `LayoutProperties`.
 > **Shorthands are NOT in that list**, because they are not registered: each is a `Shorthand` in `Shorthands`, which
 > `DeclarationParser` asks before the registry and `TransitionEngine` asks for `transition: <shorthand>`. A new one is
 > a line in `Shorthands.ALL`; it sets every longhand it names, an omitted part at its initial value, as CSS does.
-> `mask-image` is an alias of `mask`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
+> `mask` sets `mask-image` and `mask-composite`; `mask-image` is the property named `mask`. `cursor: [url() [x y],]* <keyword>` sets `cursor` and `cursor-image`, the
 > pictures (first frame, 128 px at most); `GeneralGroup.cursor` sets both. `list-style-image` and `content` are no
 > properties: there are no lists or generated content.
 >

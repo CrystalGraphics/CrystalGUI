@@ -35,6 +35,7 @@ import com.crystalgui.style.property.visual.BoxOrigin;
 import com.crystalgui.style.property.visual.border.BorderRadiusProperties;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
+import com.crystalgui.style.property.visual.image.MaskComposite;
 import com.crystalgui.ui.dom.UIElement;
 import dev.vfyjxf.taffy.geometry.FloatRect;
 import java.util.ArrayList;
@@ -342,7 +343,8 @@ public final class BoxPainter {
      * first, as CSS orders them. {@code glass}: its own glass goes under the filter, inside the mask.
      *
      * <p>The mask lies on its own rect and hides what is outside it. A colour, a gradient, a stretched picture or sheet
-     * entry is one paint over that rect; anything else is drawn into a layer whose alpha keeps the box.</p>
+     * entry is one paint over that rect; anything else, a list of layers included, is drawn into a layer whose alpha
+     * keeps the box.</p>
      */
     private void paintMasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,
                              Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
@@ -379,7 +381,7 @@ public final class BoxPainter {
                 if (paint == null && !(source instanceof CgUiImage.Color)) {
                     pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
                     try (CgCanvasLayer alpha = canvas.layer(x, y, w, h).blend(CgBlendMode.MASK)) {
-                        images.image(ctx, source, x, y, w, h).rendering(rendering(style)).draw();
+                        drawMask(ctx, source, style, x, y, w, h);
                     }
                 }
             }
@@ -387,6 +389,50 @@ public final class BoxPainter {
             canvas.restore();
         }
         paintAgainIfLoading(box, ctx, loading);
+    }
+
+    /**
+     * The mask's alpha into the open layer: a list composited from its bottom layer up, each by its
+     * {@code mask-composite} operator. The bottom one has nothing under it, so its operator is not applied.
+     */
+    private void drawMask(CgUiPaintContext ctx, CgUiImage mask, ComputedStyle style, float x, float y, float w, float h) {
+        CgCanvas canvas = ctx.canvas();
+        if (mask instanceof CgUiImage.Layers layers) {
+            MaskComposite composite = style.get(StylePropertyRegistry.MASK_COMPOSITE);
+            List<CgUiImage> list = layers.layers();
+            int bottom = list.size() - 1;
+            for (int i = bottom; i >= 0; i--) {
+                CgBlendMode blend = i == bottom ? CgBlendMode.PREMULTIPLIED : composite.at(i).blend();
+                if (blend == CgBlendMode.PREMULTIPLIED) {
+                    drawMaskLayer(ctx, list.get(i), style, x, y, w, h);
+                    continue;
+                }
+                try (CgCanvasLayer layer = canvas.layer(x, y, w, h).blend(blend)) {
+                    drawMaskLayer(ctx, list.get(i), style, x, y, w, h);
+                }
+            }
+        } else if (mask instanceof CgUiImage.CrossFade fade
+                && (fade.from() instanceof CgUiImage.Layers || fade.to() instanceof CgUiImage.Layers)) {
+            // A list in transition: each end composited by itself, then the two faded
+            try (CgCanvasLayer both = canvas.layer(x, y, w, h)) {
+                try (CgCanvasLayer from = canvas.layer(x, y, w, h).blend(CgBlendMode.PLUS).opacity(1f - fade.t())) {
+                    drawMask(ctx, fade.from(), style, x, y, w, h);
+                }
+                try (CgCanvasLayer to = canvas.layer(x, y, w, h).blend(CgBlendMode.PLUS).opacity(fade.t())) {
+                    drawMask(ctx, fade.to(), style, x, y, w, h);
+                }
+            }
+        } else {
+            drawMaskLayer(ctx, mask, style, x, y, w, h);
+        }
+    }
+
+    /** One layer; {@code none} or a picture that cannot be read is transparent, as CSS has it. */
+    private void drawMaskLayer(CgUiPaintContext ctx, CgUiImage layer, ComputedStyle style, float x, float y, float w,
+                               float h) {
+        while (layer instanceof CgUiImage.ImageSet set) layer = CgUiImagePainter.chosen(set, ctx.canvas().deviceScale());
+        if (layer == CgUiImage.NONE || images.failed(layer)) return;
+        images.image(ctx, layer, x, y, w, h).rendering(rendering(style)).draw();
     }
 
     private void paintUnmasked(Box box, ComputedStyle style, CgFilter filter, CgUiPaintContext ctx, Matrix4f base,

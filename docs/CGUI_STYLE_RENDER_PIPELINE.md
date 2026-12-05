@@ -490,7 +490,12 @@ try (CgCanvasLayer layer = canvas.layer(box.inkX0(), box.inkY0(), inkW, inkH)) {
     material that cannot be read, mask nothing. One still loading hides.
   - A colour is the layer's opacity; a gradient and a stretched picture or sheet entry are its mask paint. Anything else
     (an `.svg` or `icon()`, a list, `shape()`, `grid()`, `paint()`, `material()`, `cross-fade()`, a sliced or tiled
-    picture) is drawn into a second layer composited `CgBlendMode.MASK`: layers add, as `mask-composite: add`.
+    picture) is drawn into a second layer composited `CgBlendMode.MASK`.
+  - **A list composites by `mask-composite`** (`add`, `subtract`, `intersect`, `exclude`), from the bottom layer up,
+    the first being on top; a shorter operator list repeats, and the bottom layer's operator does nothing. In a list,
+    `none` and a layer that cannot be read are transparent. Each operator but `add` costs a layer of its own.
+  - `mask` is the shorthand over `mask-image` and `mask-composite`:
+    `mask: url(hole.png) exclude, linear-gradient(#fff, #fff)` cuts the hole out of the whole.
   - Hit testing is not masked.
 - **Order**: background → children → overlay → outline, all inside the layer when there is one, so the outline fades
   with the box.

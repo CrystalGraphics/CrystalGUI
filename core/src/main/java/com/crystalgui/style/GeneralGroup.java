@@ -3,6 +3,7 @@ package com.crystalgui.style;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.text.style.CgTextStyle;
+import com.crystalgui.style.property.visual.image.MaskComposite;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.property.visual.ClipPath;
 import com.crystalgui.style.property.visual.stacking.Isolation;
@@ -736,6 +737,15 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup mask(CgUiImage image) {
         set(StylePropertyRegistry.MASK, image);
+        return this;
+    }
+
+    public MaskComposite maskComposite() {
+        return getValueSave(StylePropertyRegistry.MASK_COMPOSITE);
+    }
+
+    public GeneralGroup maskComposite(MaskComposite composite) {
+        set(StylePropertyRegistry.MASK_COMPOSITE, composite);
         return this;
     }
 

@@ -31,6 +31,7 @@ import com.crystalgui.style.property.visual.border.image.BorderImageRepeat;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.property.visual.text.PaintOrder;
+import com.crystalgui.style.property.visual.image.MaskComposite;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
 import com.crystalgui.style.property.visual.paint.PaintImageProperty;
@@ -645,7 +646,12 @@ public class StylePropertyRegistry {
 
     public static final StyleProperty<Float> CYCLE_PERIOD =
             create("cycle-period", 1f).setRange(0.05f, Float.MAX_VALUE).setAllowTransition(false);
+    /** The mask's image layers: {@code mask-image}. A sheet's {@code mask} is the shorthand over this and the next. */
     public static final StyleProperty<CgUiImage> MASK = create(new ImageProperty("mask"));
+    /** CSS {@code mask-composite}: how each mask layer combines with those below. @see MaskComposite */
+    public static final StyleProperty<MaskComposite> MASK_COMPOSITE =
+            create("mask-composite", MaskComposite.class, MaskComposite.ADD, MaskComposite.Value::new)
+                    .setWriter(MaskComposite::css);
     /** What of a box and its subtree is drawn: {@code none} or {@code inset(...)}. @see ClipPath */
     public static final StyleProperty<ClipPath> CLIP_PATH = create(new ClipPathProperty("clip-path"));
     // Geometry longhands for the `mask` layer, exactly mirroring the `overlay-*` trio above (same

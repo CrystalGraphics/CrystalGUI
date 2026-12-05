@@ -56,6 +56,12 @@ public class CgUiMaskScene extends UiDocumentScene {
         };
     }
 
+    /** The blue at the middle of each quarter of the square. */
+    private static Check quarters(int topLeft, int topRight, int bottomLeft, int bottomRight) {
+        return pixels(2, new int[]{15, 15, topLeft}, new int[]{45, 15, topRight}, new int[]{15, 45, bottomLeft},
+                new int[]{45, 45, bottomRight});
+    }
+
     /** Part of the square shows and part does not: between {@code least} and {@code most} of it. */
     private static Check partly(double least, double most) {
         return (shot, x, y) -> {
@@ -110,6 +116,39 @@ public class CgUiMaskScene extends UiDocumentScene {
         add("whole element", "border: 6px solid #0000ff; outline: 4px solid #0000ff; outline-offset: 2px;"
                         + " mask: linear-gradient(to right, #000000 50%, transparent 50%);",
                 pixels(2, new int[]{3, 30, 255}, new int[]{57, 30, 0}, new int[]{-4, 30, 0}));
+        // Composite: a left half on top of a top half. Pixels are the quarters: TL, TR, BL, BR
+        String halves = "mask: linear-gradient(to right, #000000 50%, transparent 50%),"
+                + " linear-gradient(to bottom, #000000 50%, transparent 50%); mask-composite: ";
+        add("add", halves + "add;", quarters(255, 255, 255, 0));
+        add("subtract", halves + "subtract;", quarters(0, 0, 255, 0));
+        add("intersect", halves + "intersect;", quarters(255, 0, 0, 0));
+        add("exclude", halves + "exclude;", quarters(0, 255, 255, 0));
+        add("shorthand operator", "mask: linear-gradient(to right, #000000 50%, transparent 50%) exclude,"
+                + " linear-gradient(to bottom, #000000 50%, transparent 50%);", quarters(0, 255, 255, 0));
+        // The inversion idioms: a hole cut out of the whole, the hole being the left half
+        add("inverted by exclude", "mask: linear-gradient(to right, #000000 50%, transparent 50%),"
+                + " linear-gradient(#ffffff, #ffffff); mask-composite: exclude;", quarters(0, 255, 0, 255));
+        add("inverted by subtract", "mask: linear-gradient(#ffffff, #ffffff),"
+                + " linear-gradient(to right, #000000 50%, transparent 50%); mask-composite: subtract;",
+                quarters(0, 255, 0, 255));
+        // Three layers, the operators repeating: (TL half intersect (left half exclude top half))
+        add("three layers", "mask: linear-gradient(#000000, #000000),"
+                + " linear-gradient(to right, #000000 50%, transparent 50%),"
+                + " linear-gradient(to bottom, #000000 50%, transparent 50%); mask-composite: intersect, exclude;",
+                quarters(0, 255, 255, 0));
+        add("none layer subtracting", "mask: none, linear-gradient(#000000, #000000); mask-composite: subtract;",
+                quarters(0, 0, 0, 0));
+        add("none layer excluding", "mask: none, linear-gradient(#000000, #000000); mask-composite: exclude;",
+                quarters(255, 255, 255, 255));
+        add("missing layer intersecting", "mask: url(crystalgui:textures/gallery/none.png),"
+                + " linear-gradient(#000000, #000000); mask-composite: intersect;", quarters(0, 0, 0, 0));
+        add("half alpha excluding", "mask: rgba(0, 0, 0, 0.5), linear-gradient(#000000, #000000);"
+                + " mask-composite: exclude;", pixels(40, new int[]{30, 30, 128}));
+        add("sliced hole", "mask: sprite(\"" + RIM + "\", \"0 0 48 48\", \"16 16 16 16\"),"
+                + " linear-gradient(#ffffff, #ffffff); mask-composite: exclude;", partly(0.01, 0.15));
+        // In a layer of its own: the composite lands in a layer, not the target
+        add("composite faded", halves + "intersect; opacity: 0.5;",
+                pixels(4, new int[]{15, 15, 128}, new int[]{45, 15, 0}, new int[]{15, 45, 0}));
         add("filtered", "filter: blur(4px); mask: linear-gradient(to right, #000000 50%, transparent 50%);",
                 pixels(30, new int[]{29, 30, 255}, new int[]{31, 30, 0}));
     }
