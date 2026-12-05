@@ -51,7 +51,7 @@ public final class UiPaintWarmup implements CgLoadStep {
      * The face anything drawing text without the cascade gets: {@code StylePropertyRegistry.FONT_FAMILY}'s order, so
      * no widget differs from the rest with nothing in a sheet to explain it. The first that loads wins.
      */
-    private static final String[] DEFAULT_FONT_STACK = {"crystalgui:IBMPlexSans.ttf"};
+    private static final String[] DEFAULT_FONT_STACK = {"crystalgui:ui/fonts/IBMPlexSans.ttf"};
 
     @Nullable
     private static volatile CgFont defaultFont;
@@ -121,7 +121,7 @@ public final class UiPaintWarmup implements CgLoadStep {
     /** Null when the asset is absent; a corrupt one throws. */
     @Nullable
     private static CgFont tryLoadFont(String asset) {
-        InputStream in = CgIO.openStream(FontFamilyCache.assetPath(asset));
+        InputStream in = CgIO.openStream(asset);
         if (in == null) return null;
         try (InputStream stream = in) {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();

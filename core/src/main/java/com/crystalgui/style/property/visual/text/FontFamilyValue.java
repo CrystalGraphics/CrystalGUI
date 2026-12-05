@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Parses a {@code font-family} value: a comma-separated preference stack whose entries are resource
- * paths, installed family names or generic families, quoted or not —
- * {@code font-family: "crystalgui:JetBrainsMono.ttf", "Cascadia Code", monospace;}.
+ * Parses a {@code font-family} value: a comma-separated preference stack of family names (declared with
+ * {@code @font-face} or installed) and generic families, quoted or not —
+ * {@code font-family: "JetBrains Mono", "Cascadia Code", monospace;}.
  * {@code FontFamilyCache} turns the list into a {@code CgFontFamily}; this class only splits and unquotes.
  *
  * <p>Uses {@link CssParsingUtil#splitTopLevelCommas} — the same comma-splitting helper

@@ -198,9 +198,10 @@ public class WebSheetTest {
             Files.write(local.toPath(), font);
             files.put("named.ttf", font);
         }
-        List<String> stack = List.of(url("named.ttf"), local.getAbsolutePath(), "crystalgui:IBMPlexSans.ttf");
+        List<String> stack = List.of(url("named.ttf"), local.getAbsolutePath(), "IBM Plex Sans");
 
-        assertEquals("crystalgui:IBMPlexSans.ttf", FontFamilyCache.resolve(stack, 16).getPrimaryFont().getLogicalName());
+        assertEquals("crystalgui:ui/fonts/IBMPlexSans.ttf",
+                FontFamilyCache.resolve(stack, 16).getPrimaryFont().getLogicalName());
         FontFamilyCache.resolveGroup(stack, 16);
         Thread.sleep(300);                                  // a fetch would have arrived: the server is this machine
         assertEquals(List.of(), asked);

@@ -21,7 +21,6 @@ import com.crystalgui.style.sheet.FontFaces;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -32,18 +31,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 
 /**
  * Resolves a {@code font-family} stack and a pixel size into a {@link CgFontFamily}, cached.
  *
- * <p>An entry is one of four things, as in a browser:</p>
+ * <p>An entry is one of three things, as in a browser:</p>
  * <pre>{@code
- * font-family: "Quest Serif",                   // a family a stylesheet declares with @font-face
- *              "crystalgui:JetBrainsMono.ttf",  // a resource path: has ':' or '/', or a font extension
- *              "Cascadia Code",                 // an installed family, by name
- *              monospace;                       // a generic family: what this platform means by it
+ * font-family: "Quest Serif",      // a family a stylesheet declares with @font-face
+ *              "Cascadia Code",    // an installed family, by name
+ *              monospace;          // a generic family: what this platform means by it
  * }</pre>
+ *
+ * <p>Never a file: one comes in through {@code @font-face src}, which names it and can be held to where its sheet came
+ * from. An entry that is a path is skipped with a warning.</p>
  *
  * <p>A declared or installed family is all its faces, and a styled span's weight and slant choose among them
  * ({@link #resolveGroup}); a declared family wins over an installed one of the same name, as in a browser.</p>
@@ -56,14 +56,13 @@ import java.util.regex.Pattern;
  * Latin-only stack the way they do in any application — see {@link CgSystemFonts}.</p>
  *
  * <p>An {@code @font-face}'s {@code src} on the web is fetched and sanitised first. Until it lands, text draws in the
- * next entry; then the caches empty and it is laid out again. An entry itself never names a web address or an absolute
- * file path: one that does is skipped with a warning.</p>
+ * next entry; then the caches empty and it is laid out again.</p>
  *
  * <ul>
  *   <li>Cached by {@code (stack, targetPx)}; {@code UIText} relies on getting the same instance back.</li>
- *   <li>{@code -Dcrystalgui.font.systemFonts=false} turns off names, generic families and the implicit
- *       fallback, leaving resource paths. The tests run that way, so no result depends on the machine.</li>
- *   <li>A stack where nothing loads draws in the platform's sans-serif; with system fonts off it throws.</li>
+ *   <li>{@code -Dcrystalgui.font.systemFonts=false} turns off installed names, generic families and the implicit
+ *       fallback, leaving declared families. The tests run that way, so no result depends on the machine.</li>
+ *   <li>A stack where nothing loads draws in the platform's sans-serif, else the shipped IBM Plex Sans.</li>
  *   <li><b>Threads:</b> any. The three caches are concurrent maps, and a family is built at most once in effect
  *       (a race builds it twice and one wins); the locale and system fonts are volatile, and a change of locale
  *       clears the caches. Every document's sequence reads it at once.</li>
@@ -272,10 +271,7 @@ public final class FontFamilyCache {
                 }
                 return CgFontFamilyGroup.of(faces);
             }
-            if (isResourcePath(entry)) {
-                if (!isAPlace(entry) && loadResource(entry, targetPx, CgFontStyle.REGULAR) != null) return CgFontFamilyGroup.ofRegular(regular);
-                continue;
-            }
+            if (isAFile(entry)) continue;
             if (fonts == null) continue;
             if (CgGenericFamily.fromCss(entry) != null) {
                 return CgFontFamilyGroup.lazy(regular, style -> {
@@ -451,8 +447,8 @@ public final class FontFamilyCache {
                 sources.add(new CgFontSource(fonts.load(sans, style, targetPx)));
             }
         }
-        if (!anyLoaded(sources) && stack.stream().anyMatch(entry -> !FontFaces.family(entry).isEmpty())) {
-            // A web font on its way, with no installed font to stand in
+        if (!anyLoaded(sources)) {
+            // Nothing of the stack loads, or a web font of it is on its way, with no installed font to stand in
             CgFont standIn = loadResource(STAND_IN, targetPx, style);
             if (standIn != null) sources.add(new CgFontSource(standIn));
         }
@@ -468,10 +464,12 @@ public final class FontFamilyCache {
         if (!declared.isEmpty()) {
             return declaredFont(declared, targetPx, style, fonts);
         }
-        if (isResourcePath(entry)) {
-            if (!isAPlace(entry)) return loadResource(entry, targetPx, style);
-            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font-family '{}' is not read: name a web address or a file on "
-                    + "disk in an @font-face src url()", entry);
+        if (isAFile(entry)) {
+            if (WARNED.add(entry)) {
+                CrystalGuiCore.LOGGER.warn("font-family '{}' is a file, which font-family does not take: declare it with "
+                        + "{} and name that family", entry,
+                        "@font-face { font-family: Name; src: url(\"" + asUrl(entry) + "\"); }");
+            }
             return null;
         }
         if (fonts == null) {
@@ -490,17 +488,22 @@ public final class FontFamilyCache {
         }
     }
 
-    // A font-family value carries no origin (a server's sheet, var(), an inline style), so none of them may reach the
-    // web or this machine's disk through one; @font-face src does, resolved where the sheet is read
-    private static boolean isAPlace(String entry) {
-        return CgWebUrl.is(entry) || entry.startsWith("//") || entry.startsWith("\\\\") || new File(entry).isAbsolute();
+    // Threads: any
+    private static final Set<String> WARNED = ConcurrentHashMap.newKeySet();
+
+    // A mymod:Title.ttf written here was assets/mymod/ui/fonts/Title.ttf; in a url() the folder is written
+    private static String asUrl(String entry) {
+        int colon = entry.indexOf(':');
+        if (colon < 2 || entry.startsWith("ui/", colon + 1) || CgWebUrl.is(entry)) return entry;
+        return entry.substring(0, colon) + ":ui/fonts/" + entry.substring(colon + 1);
     }
 
-    /** A path to a font file rather than a family name: {@code crystalgui:IBMPlexSans.ttf}, {@code C:/x.ttf}, {@code x.otf}. */
-    public static boolean isResourcePath(String entry) {
+    /** Whether an entry names a file or an address rather than a family. */
+    private static boolean isAFile(String entry) {
         String lower = entry.toLowerCase(Locale.ROOT);
         return entry.indexOf(':') >= 0 || entry.indexOf('/') >= 0 || entry.indexOf('\\') >= 0
-                || lower.endsWith(".ttf") || lower.endsWith(".otf") || lower.endsWith(".ttc") || lower.endsWith(".otc");
+                || lower.endsWith(".ttf") || lower.endsWith(".otf") || lower.endsWith(".ttc") || lower.endsWith(".otc")
+                || lower.endsWith(".woff") || lower.endsWith(".woff2");
     }
 
     /**
@@ -522,7 +525,7 @@ public final class FontFamilyCache {
                 .map(font -> font.atSize(targetPx)).orElse(null);
     }
 
-    private static final String STAND_IN = "crystalgui:IBMPlexSans.ttf";
+    private static final String STAND_IN = "crystalgui:ui/fonts/IBMPlexSans.ttf";
 
     private static CgFont fromBytes(byte[] bytes, String path, int weight) {
         try {
@@ -534,28 +537,8 @@ public final class FontFamilyCache {
         }
     }
 
-    /**
-     * The asset a {@code font-family} entry names: {@code mymod:Title.ttf} is {@code assets/mymod/ui/fonts/Title.ttf},
-     * as a theme's id names a file under {@code ui/themes/} and a sheet's under {@code ui/styles/}. Anything else, such
-     * as a path on disk, is itself.
-     *
-     * <pre>{@code
-     * FontFamilyCache.assetPath("crystalgui:IBMPlexSans.ttf");        // "crystalgui:ui/fonts/IBMPlexSans.ttf"
-     * FontFamilyCache.assetPath("mymod:brand/Title.otf");             // "mymod:ui/fonts/brand/Title.otf"
-     * FontFamilyCache.assetPath("C:/Windows/Fonts/arial.ttf");        // unchanged: a drive letter is no namespace
-     * }</pre>
-     */
-    public static String assetPath(String entry) {
-        int colon = entry.indexOf(':');
-        if (colon < 2 || !NAMESPACE.matcher(entry.substring(0, colon)).matches()) return entry;
-        return entry.substring(0, colon) + ":ui/fonts/" + entry.substring(colon + 1);
-    }
-
-    /** A namespace as Minecraft spells one; two characters at least, so a Windows drive letter is not one. */
-    private static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]{2,}");
-
     private static CgFont readResource(String path, int weight) {
-        InputStream in = CgIO.openStream(assetPath(path));
+        InputStream in = CgIO.openStream(path);
         if (in == null) {
             CrystalGuiCore.LOGGER.warn("FontFamilyCache: font asset not found: {}", path);
             return null;

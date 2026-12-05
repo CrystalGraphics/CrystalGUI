@@ -104,7 +104,7 @@ public class ServerContentUrlsTest {
         try {
             assertEquals(List.of(
                     new FontFaceRule.Source(false, "server+https://example.com/a.ttf"),
-                    new FontFaceRule.Source(false, "assets/srvweb/ui/styles/b.ttf"),
+                    new FontFaceRule.Source(false, "srvweb:ui/styles/b.ttf"),
                     new FontFaceRule.Source(false, "srvweb:Title.ttf"),
                     new FontFaceRule.Source(true, "Arial")), FontFaces.family("Server Face").get(0).sources());
         } finally {

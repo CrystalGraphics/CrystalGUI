@@ -11,7 +11,7 @@ import java.util.Map;
  * {@code font-family} can name in any document, as an installed font can: name a mod's families so they cannot clash.
  *
  * <pre>{@code
- * StyleSheet.parse("@font-face { font-family: Runes; src: url(\"mymod:Runes.ttf\"); }", "mymod:runes");
+ * StyleSheet.parse("@font-face { font-family: Runes; src: url(\"mymod:ui/fonts/Runes.ttf\"); }", "mymod:runes");
  * FontFaces.family("runes");        // the one face, whatever the case of the name
  * }</pre>
  *

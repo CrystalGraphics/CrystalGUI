@@ -1,8 +1,6 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgraphics.api.font.CgFontCapabilities;
-import com.crystalgraphics.storage.web.CgDataUrl;
-import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.text.font.CodePointCoverage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.visual.text.FontStyleValue;
@@ -23,23 +21,22 @@ import java.util.regex.Pattern;
  * matches.
  *
  * <pre>{@code
- * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Regular.ttf"); }
- * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Bold.ttf"); font-weight: bold; }
- * @font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Italic.ttf"); font-style: italic; }
- * @font-face { font-family: "Quest Sans"; src: url("mymod:QuestSans-Variable.ttf"); font-weight: 100 900; }
+ * @font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Regular.ttf"); }
+ * @font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Bold.ttf"); font-weight: bold; }
+ * @font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Italic.ttf"); font-style: italic; }
+ * @font-face { font-family: "Quest Sans"; src: url("mymod:ui/fonts/QuestSans-Variable.ttf"); font-weight: 100 900; }
  * // one face in two files: each is loaded once text needs a character of its range
- * @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-latin.woff2"); unicode-range: U+0-FF; }
- * @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-kana.woff2");  unicode-range: U+3040-30FF, U+4E??; }
+ * @font-face { font-family: "Quest CJK"; src: url("mymod:ui/fonts/Cjk-latin.woff2"); unicode-range: U+0-FF; }
+ * @font-face { font-family: "Quest CJK"; src: url("mymod:ui/fonts/Cjk-kana.woff2");  unicode-range: U+3040-30FF, U+4E??; }
  * .title { font-family: "Quest Serif"; font-weight: bold; }   // the Bold file, nothing synthesised
  * }</pre>
  *
  * <ul>
- *   <li>{@code src} is a list tried in order: {@code url("mymod:File.ttf")}, read from {@code assets/mymod/ui/fonts/}
- *       as {@code font-family} reads a path, or {@code local("Arial")}, an installed family. A {@code format()} other
- *       than TrueType, OpenType, a collection, WOFF or WOFF2 skips its source.</li>
- *   <li>Any other {@code url()} is read as a sheet's is ({@link SheetUrls}): relative to the sheet's folder or web
- *       address, with no {@code ui/fonts/} added; in a server's sheet a web address is fetched through that server and
- *       a file of this machine skips its source.</li>
+ *   <li>{@code src} is a list tried in order: a {@code url()} or {@code local("Arial")}, an installed family. A
+ *       {@code format()} other than TrueType, OpenType, a collection, WOFF or WOFF2 skips its source.</li>
+ *   <li>A {@code url()} is a sheet's like any other ({@link SheetUrls}): {@code mymod:ui/fonts/Title.ttf} is
+ *       {@code assets/mymod/ui/fonts/Title.ttf}, a relative one is read from the sheet's folder or web address; in a
+ *       server's sheet a web address is fetched through that server and a file of this machine skips its source.</li>
  *   <li>{@code font-weight} is one weight or a range; {@code font-style} {@code normal}, {@code italic}, or
  *       {@code oblique} with an angle or a range. Left out, each is normal: a variable font needs its range written,
  *       {@code font-weight: 100 900}, or its other weights are synthesised.</li>
@@ -170,25 +167,12 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
                 out.add(source);
                 continue;
             }
-            String found = located(source.name(), file);
+            String found = SheetUrls.against(source.name(), file);
             if (!found.isEmpty()) out.add(new Source(false, found));
             else CrystalGuiCore.LOGGER.warn("{} names '{}', which this sheet may not — skipping the source",
                     place.of("src"), source.name());
         }
         return out;
-    }
-
-    // namespace:File, FontFamilyCache's font id; "file:///..." is none
-    private static final Pattern FONT_ID = Pattern.compile("[a-z0-9_.-]{2,}:(?!/).+");
-
-    /** What a {@code url()} in the sheet {@code file} names, or empty where that sheet may not name it. */
-    private static String located(String path, String file) {
-        if (!CgWebUrl.is(path) && !CgDataUrl.is(path) && FONT_ID.matcher(path).matches()) return path;
-        String found = SheetUrls.against(path, file);
-        if (found.equals(path) || found.isEmpty() || CgWebUrl.is(found)) return found;
-        // A relative path, now namespace:folder/name: spelled as the asset itself, or ui/fonts/ would be added to it
-        int colon = found.indexOf(':');
-        return "assets/" + found.substring(0, colon) + "/" + found.substring(colon + 1);
     }
 
     /** One {@code src} entry, or null for one whose format or technology cannot be read. */
@@ -197,7 +181,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
         String lower = entry.toLowerCase(Locale.ROOT);
         boolean local = lower.startsWith("local(");
         if (!local && !lower.startsWith("url(")) {
-            throw new IllegalArgumentException("each source is url(\"mymod:File.ttf\") or local(\"Family\")");
+            throw new IllegalArgumentException("each source is url(\"mymod:ui/fonts/File.ttf\") or local(\"Family\")");
         }
         int close = closing(entry, entry.indexOf('('));
         String inside = entry.substring(entry.indexOf('(') + 1, close).trim();

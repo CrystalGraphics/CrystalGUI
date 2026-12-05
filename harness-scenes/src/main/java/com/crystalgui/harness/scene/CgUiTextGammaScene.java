@@ -43,8 +43,8 @@ public class CgUiTextGammaScene extends UiDocumentScene {
             .blue { color: #58A6FF; }
             .red { color: #E06C75; }
             .green { color: #98C379; }
-            .code { font-family: "crystalgui:JetBrainsMono.ttf"; }
-            .pixel { font-family: "crystalgraphics:Minecraft.otf"; }
+            .code { font-family: "JetBrains Mono"; }
+            .pixel { font-family: "Minecraft"; }
             """;
 
     private static final String[] PRESET_NAMES = {"off", "chromium", "strong", "heavy", "default"};

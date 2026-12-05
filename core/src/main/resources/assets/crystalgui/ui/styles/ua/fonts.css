@@ -5,38 +5,38 @@
  */
 @font-face {
     font-family: "IBM Plex Sans";
-    src: url("crystalgui:IBMPlexSans.ttf");
+    src: url("crystalgui:ui/fonts/IBMPlexSans.ttf");
     font-weight: 100 700;
 }
 
 @font-face {
     font-family: "IBM Plex Sans";
-    src: url("crystalgui:IBMPlexSans-Italic.ttf");
+    src: url("crystalgui:ui/fonts/IBMPlexSans-Italic.ttf");
     font-weight: 100 700;
     font-style: italic;
 }
 
 @font-face {
     font-family: "Minecraft";
-    src: url("crystalgraphics:Minecraft.otf");
+    src: url("crystalgraphics:ui/fonts/Minecraft.otf");
 }
 
 /* Minecraft's bold: each glyph a game pixel wider, as the game draws it. Its italic is synthesised, at the game's slant */
 @font-face {
     font-family: "Minecraft";
-    src: url("crystalgraphics:Minecraft-Bold.otf");
+    src: url("crystalgraphics:ui/fonts/Minecraft-Bold.otf");
     font-weight: bold;
 }
 
 @font-face {
     font-family: "JetBrains Mono";
-    src: url("crystalgui:JetBrainsMono.ttf");
+    src: url("crystalgui:ui/fonts/JetBrainsMono.ttf");
     font-weight: 100 800;
 }
 
 @font-face {
     font-family: "JetBrains Mono";
-    src: url("crystalgui:JetBrainsMono-Italic.ttf");
+    src: url("crystalgui:ui/fonts/JetBrainsMono-Italic.ttf");
     font-weight: 100 800;
     font-style: italic;
 }
@@ -45,5 +45,5 @@
  * font-family puts it after IBM Plex Sans, so an emoji in any text is a Twemoji on every computer */
 @font-face {
     font-family: "Twemoji";
-    src: url("crystalgraphics:emoji/Twemoji.ttf");
+    src: url("crystalgraphics:ui/fonts/emoji/Twemoji.ttf");
 }
