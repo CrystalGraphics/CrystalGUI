@@ -132,7 +132,7 @@ CSS rules do that. They're called [**built-in styles**](../core/03-change-the-bu
 - `top`, `right`, `bottom` and `left`
 - `row-gap` and `column-gap`
 - `text-shadow`, and the width of a `text-stroke`
-- `blur()` and `drop-shadow()` in [filter](filters-and-effects.md#filter)
+- `blur()` and `drop-shadow()` in [filter](images/filters.md#filter)
 
 **Other length properties don't accept `em` at the moment.** For example, you can't use it in `font-size`,
 `border-radius`, `outline`, `transform`, `backdrop-filter` or grid columns and rows. You can't use it in `gap` either,
@@ -161,7 +161,7 @@ units. A plain **number** doesn't have a unit.
 
 | Value | What it means | Try |
 |---|---|---|
-| A number | depends on the property. For example, in [opacity](filters-and-effects.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
+| A number | depends on the property. For example, in [opacity](images/filters.md#opacity), `0` makes an element invisible, and `1` doesn't make it see-through at all | `0.8`, `2` |
 | `deg` | an angle in degrees. There are 360 in a full turn | `45deg` |
 | `turn` | an angle in full turns | `0.25turn` |
 | `rad` | an angle in radians. There are about 6.28 in a full turn | `1rad` |
@@ -171,8 +171,8 @@ units. A plain **number** doesn't have a unit.
 | `fr` | a share of a grid's empty space. In `1fr 2fr`, the second column or row gets twice as much of that space as the first | `grid-template-columns: 1fr 2fr`, on an element with `display: grid` |
 
 - **Angles** are used in [transform](motion-and-transitions.md#transform),
-  [gradients](backgrounds-and-images.md#background-image), and `hue-rotate()` in
-  [filter](filters-and-effects.md#filter) and [backdrop-filter](filters-and-effects.md#backdrop-filter). In
+  [gradients](images/backgrounds.md#background-image), and `hue-rotate()` in
+  [filter](images/filters.md#filter) and [backdrop-filter](images/filters.md#backdrop-filter). In
   `rotate()`, a positive angle turns the element clockwise, and a negative angle turns it anticlockwise. **Every angle
   except `0` needs a unit.** The only exception is `hue-rotate()` in `backdrop-filter`, where an angle without a unit is
   in degrees.
@@ -181,7 +181,7 @@ units. A plain **number** doesn't have a unit.
 - **Three properties set a time without using these units.** In
   [scroll-duration](scrolling-and-resizing.md#scroll-duration),
   [tooltip-delay](scrolling-and-resizing.md#tooltip-delay) and
-  [cycle-period](backgrounds-and-images.md#cycle-period), write a plain number of seconds, such as `0.2`.
+  [cycle-period](images/backgrounds.md#cycle-period), write a plain number of seconds, such as `0.2`.
 - **`fr`** only works in [grid](grid.md) columns and rows, in properties such as `grid-template-columns` and
   `grid-template-rows`.
 
@@ -331,7 +331,7 @@ uses `currentcolor`, it uses its **own** `color`, not its parent's.
 - `outline` and `outline-color`
 - `text-shadow`, `text-stroke` and `text-stroke-color`
 - `text-decoration-color`, `text-fill-color`, `caret-color` and `stroke`
-- `drop-shadow()` in [filter](filters-and-effects.md#filter)
+- `drop-shadow()` in [filter](images/filters.md#filter)
 
 Other properties don't. For example, you can't use it in `color` or `background`.
 

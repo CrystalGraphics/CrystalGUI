@@ -1,5 +1,5 @@
-# The pictures in docs/css/reference/backgrounds-and-images.md, in order.
-#   python tools/studio/studio.py take css/reference/backgrounds-and-images
+# The pictures in docs/css/reference/images/image-values.md, in order.
+#   python tools/studio/studio.py take css/reference/images/image-values
 #   python tools/studio/studio.py prove css/reference/backgrounds-and-images     tests the page's words, with proof.py
 #
 # Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
@@ -8,8 +8,8 @@
 # The `mymod:` pictures, icons and sheet are in tools/studio/assets/mymod. `examples/css/reference/backgrounds-and-images/stripes` has the page's Java for
 # `paint()`.
 
-page = "docs/css/reference/backgrounds-and-images.md"
-images = "images/css/reference/backgrounds-and-images"
+page = "docs/css/reference/images/image-values.md"
+images = "images/css/reference/images/image-values"
 examples = ["css/reference/backgrounds-and-images/stripes"]
 
 # A card in front of a picture of the bridge scene, so see-through colours show it
@@ -64,54 +64,6 @@ fading = """
     transition: background-image 1s;
 }
 """
-items = """
-itemview {
-    width: 48px;
-    height: 48px;
-}
-"""
-entity = """
-entityview {
-    width: 100px;
-    height: 110px;
-    background: #14161a;
-}
-"""
-
-# ── background, background-color and background-image ─────────────────────────────────────────────────────────────────
-
-[[picture]]
-name = "background"
-panel = [
-    { css = "background: none;" },
-    { css = "background:\n  #2b2118;" },
-    { css = "background:\n  linear-gradient(\n  to right, gold,\n  transparent)\n  #2b2118;" },
-    { css = "background:\n  grid(16px,\n  #ffffff22),\n  linear-gradient(\n  #5c4526,\n  transparent)\n  #2b2118;" },
-]
-columns = 4
-
-[[picture]]
-name = "background-color"
-panel = [
-    { css = "background-color:\n  transparent;" },
-    { css = "background-color:\n  #2b211899;" },
-    { css = "background-color:\n  #2b2118;" },
-    { css = "background-color:\n  teal;" },
-]
-columns = 4
-
-# The first image is in front. A solid one hides the one behind it
-[[picture]]
-name = "background-image"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
-"""
-panel = [
-    { css = "background-image:\n  grid(16px,\n  #00000080),\n  linear-gradient(\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  gold, tomato),\n  grid(16px,\n  #00000080);" },
-]
 
 # ── Pictures, sprites and icons ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -427,18 +379,23 @@ columns = 2
 
 # The potion's bottle uses currentColor, and what's in it has a colour of its own
 [[picture]]
-name = "icon"
-like = "background-image"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
 """
-panel = [
-    { css = "background-image:\n  icon(\"crystalgui:trash\");" },
-    { css = "background-image:\n  icon(\"mymod:potion\");" },
-    { css = "background-image:\n  icon(\"mymod:potion\",\n    gold);" },
-    { css = "background-image:\n  icon(\"mymod:potion\",\n    gold, monochrome);" },
-]
+name = "icon"
+panel = [{ css = """
+background-image:
+  icon("crystalgui:trash");""" }, { css = """
+background-image:
+  icon("mymod:potion");""" }, { css = """
+background-image:
+  icon("mymod:potion",
+    gold);""" }, { css = """
+background-image:
+  icon("mymod:potion",
+    gold, monochrome);""" }]
 columns = 2
 
 # One icon with two files: sword.svg, and sword_dark.svg for dark themes
@@ -553,29 +510,71 @@ stage = { class = "stage", children = [{ class = "scene", children = [
 # ── Gradients ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "linear-gradient-direction"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  linear-gradient(\n  to top,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to bottom,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to left,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to top right,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to bottom right,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to bottom left,\n  gold, tomato);" },
-    { css = "background-image:\n  linear-gradient(\n  to top left,\n  gold, tomato);" },
-]
+panel = [{ css = """
+background-image:
+  linear-gradient(
+  to top,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to right,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to bottom,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to left,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to top right,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to bottom right,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to bottom left,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to top left,
+  gold, tomato);""" }]
 columns = 4
 
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "linear-gradient-angle"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  linear-gradient(\n  0deg,\n  gold, navy);" },
-    { css = "background-image:\n  linear-gradient(\n  45deg,\n  gold, navy);" },
-    { css = "background-image:\n  linear-gradient(\n  90deg,\n  gold, navy);" },
-    { css = "background-image:\n  linear-gradient(\n  -45deg,\n  gold, navy);" },
-]
+panel = [{ css = """
+background-image:
+  linear-gradient(
+  0deg,
+  gold, navy);""" }, { css = """
+background-image:
+  linear-gradient(
+  45deg,
+  gold, navy);""" }, { css = """
+background-image:
+  linear-gradient(
+  90deg,
+  gold, navy);""" }, { css = """
+background-image:
+  linear-gradient(
+  -45deg,
+  gold, navy);""" }]
 columns = 4
 
 [[picture]]
@@ -590,64 +589,168 @@ panel = [
 columns = 4
 
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "radial-gradient-shape"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  radial-gradient(\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  gold 30%, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  gold 50%,\n  navy 50%);" },
-]
+panel = [{ css = """
+background-image:
+  radial-gradient(
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  gold 30%, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  gold 50%,
+  navy 50%);""" }]
 columns = 4
 
 # The same starting point each time, so only how far it goes changes
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "radial-gradient-size"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  closest-corner\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  farthest-corner\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  closest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  farthest-side\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  40px\n  at 35% 40%,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  60px 25%\n  at 35% 40%,\n  gold, navy);" },
-]
+panel = [{ css = """
+background-image:
+  radial-gradient(
+  circle
+  closest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  farthest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  closest-corner
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  farthest-corner
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  closest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  farthest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  40px
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  60px 25%
+  at 35% 40%,
+  gold, navy);""" }]
 columns = 4
 
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "radial-gradient-position"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  radial-gradient(\n  circle at left,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle at bottom,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  at right top,\n  gold, navy);" },
-    { css = "background-image:\n  radial-gradient(\n  circle\n  at 30% 40px,\n  gold, navy);" },
-]
+panel = [{ css = """
+background-image:
+  radial-gradient(
+  circle at left,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle at bottom,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  at right top,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  at 30% 40px,
+  gold, navy);""" }]
 columns = 4
 
 # Each goes around and back to gold, so only where it starts and what it goes around change
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "conic-gradient-start"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  conic-gradient(\n  gold, tomato,\n  navy, gold);" },
-    { css = "background-image:\n  conic-gradient(\n  from 90deg,\n  gold, tomato,\n  navy, gold);" },
-    { css = "background-image:\n  conic-gradient(\n  at 25% 25%,\n  gold, tomato,\n  navy, gold);" },
-    { css = "background-image:\n  conic-gradient(\n  from 90deg\n  at 25% 25%,\n  gold, tomato,\n  navy, gold);" },
-]
+panel = [{ css = """
+background-image:
+  conic-gradient(
+  gold, tomato,
+  navy, gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  from 90deg,
+  gold, tomato,
+  navy, gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  at 25% 25%,
+  gold, tomato,
+  navy, gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  from 90deg
+  at 25% 25%,
+  gold, tomato,
+  navy, gold);""" }]
 columns = 4
 
 [[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
 name = "conic-gradient-colours"
-like = "background-image"
-panel = [
-    { css = "background-image:\n  conic-gradient(\n  gold, navy);" },
-    { css = "background-image:\n  conic-gradient(\n  gold, navy,\n  gold);" },
-    { css = "background-image:\n  conic-gradient(\n  gold 25%,\n  #2b2118 25%);" },
-    { css = "background-image:\n  conic-gradient(\n  gold 25%,\n  tomato 25%,\n  tomato 50%,\n  navy 50%);" },
-]
+panel = [{ css = """
+background-image:
+  conic-gradient(
+  gold, navy);""" }, { css = """
+background-image:
+  conic-gradient(
+  gold, navy,
+  gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  gold 25%,
+  #2b2118 25%);""" }, { css = """
+background-image:
+  conic-gradient(
+  gold 25%,
+  tomato 25%,
+  tomato 50%,
+  navy 50%);""" }]
 columns = 4
 
 # ── Patterns ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -671,82 +774,3 @@ panel = [
     { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  #5c4526;" },
     { css = "background-image:\n  paint(\n  mymod:stripes);\nbackground-tint:\n  gold;" },
 ]
-
-# ── Changes ───────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-# One with the same direction and number of colours, then one that fades, then one that fades out
-[[picture]]
-name = "background-image-change"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #22262d; }
-"""
-setup = "fading"
-on = ".card:hover"
-panel = [
-    { css = "background-image:\n  linear-gradient(\n    navy, teal);" },
-    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");" },
-    { css = "background-image: none;" },
-]
-clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later = [
-    [0.2, ["glide", ".card", 50, 46, 0.4]],
-    [2.4, ["glide", ".scene", 118, 106, 0.4]],
-] }
-
-# ── background-tint ───────────────────────────────────────────────────────────────────────────────────────────────────
-
-# The card has a picture of the cottage scene
-[[picture]]
-name = "background-tint"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
-.card { background-image: image("studio:textures/cottage.png"); }
-"""
-panel = [
-    { css = "background-tint:\n  white;" },
-    { css = "background-tint:\n  #888888;" },
-    { css = "background-tint:\n  gold;" },
-    { css = "background-tint:\n  #ffffff80;" },
-]
-columns = 4
-
-# It only changes an icon's currentColor parts. It's a shape's whole colour, and it doesn't change background-color
-[[picture]]
-name = "background-tint-kinds"
-like = "icon"
-panel = [
-    { css = "background-image:\n  icon(\"mymod:potion\");\nbackground-tint: tomato;" },
-    { css = "background-image:\n  shape(\"checkmark\");\nbackground-tint: tomato;" },
-    { css = "background-color: #3f8fd9;\nbackground-image:\n  shape(\"checkmark\");\nbackground-tint: tomato;" },
-]
-columns = 3
-
-# ── object-fit and cycle-period ───────────────────────────────────────────────────────────────────────────────────────
-
-[[picture]]
-name = "object-fit"
-stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", state = { entity = "minecraft:villager" } }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 180px; height: 130px; align-items: center; justify-content: center; background: #3a404b; }
-"""
-setup = "entity"
-on = "entityview"
-panel = [{ css = "object-fit: fill;" }, { css = "object-fit: none;" }]
-moving = true
-
-# Both show every kind of planks: the second twice as often. The studio's clock moves them, so each run is the same
-[[picture]]
-name = "cycle-period"
-stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", state = { items = "#minecraft:planks" } }] }] }
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 120px; height: 90px; align-items: center; justify-content: center; background: #3a404b; }
-"""
-setup = "items"
-on = "itemview"
-panel = [{ css = "cycle-period: 1;" }, { css = "cycle-period: 0.5;" }]
-clip = { seconds = 4, fps = 10 }

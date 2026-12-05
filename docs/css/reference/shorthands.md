@@ -92,14 +92,14 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [border](borders-corners-and-outlines.md#border) | the width, style and colour of the border on all four sides. Its properties are `border-top-width`, `border-top-style` and `border-top-color`, and the same three for `right`, `bottom` and `left`. The values can go **in any order** | `border: 2px solid gold` | draws a gold line around the element, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-top](borders-corners-and-outlines.md#border-top) | `border-top-width`, `border-top-style` and `border-top-color`. The values can go **in any order** | `border-top: 4px solid gold` | draws a gold line along the top, `4px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-right](borders-corners-and-outlines.md#border-right) | `border-right-width`, `border-right-style` and `border-right-color`. The values can go **in any order** | `border-right: 1px gold` | draws a gold line down the right side, `1px` thick. Its style is `solid`, because the example leaves it out | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-bottom](borders-corners-and-outlines.md#border-bottom) | `border-bottom-width`, `border-bottom-style` and `border-bottom-color`. The values can go **in any order** | `border-bottom: none` | removes the bottom border. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-left](borders-corners-and-outlines.md#border-left) | `border-left-width`, `border-left-style` and `border-left-color`. The values can go **in any order** | `border-left: 6px solid tomato` | draws an orange-red line down the left side, `6px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-width](borders-corners-and-outlines.md#border-width) | `border-top-width`, `border-right-width`, `border-bottom-width` and `border-left-width` | `border-width: 1px 4px` | makes the border `1px` thick at the top and bottom, and `4px` thick on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
-| [border-style](borders-corners-and-outlines.md#border-style) | `border-top-style`, `border-right-style`, `border-bottom-style` and `border-left-style` | `border-style: none solid` | removes the top and bottom borders, and keeps the ones on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
-| [border-color](borders-corners-and-outlines.md#border-color) | `border-top-color`, `border-right-color`, `border-bottom-color` and `border-left-color` | `border-color: gold tomato` | makes the top and bottom borders gold, and the left and right ones orange-red | it uses the value for the [opposite side](#one-to-four-values) |
+| [border](borders/borders-and-corners.md#border) | the width, style and colour of the border on all four sides. Its properties are `border-top-width`, `border-top-style` and `border-top-color`, and the same three for `right`, `bottom` and `left`. The values can go **in any order** | `border: 2px solid gold` | draws a gold line around the element, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-top](borders/borders-and-corners.md#border-top) | `border-top-width`, `border-top-style` and `border-top-color`. The values can go **in any order** | `border-top: 4px solid gold` | draws a gold line along the top, `4px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-right](borders/borders-and-corners.md#border-right) | `border-right-width`, `border-right-style` and `border-right-color`. The values can go **in any order** | `border-right: 1px gold` | draws a gold line down the right side, `1px` thick. Its style is `solid`, because the example leaves it out | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-bottom](borders/borders-and-corners.md#border-bottom) | `border-bottom-width`, `border-bottom-style` and `border-bottom-color`. The values can go **in any order** | `border-bottom: none` | removes the bottom border. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-left](borders/borders-and-corners.md#border-left) | `border-left-width`, `border-left-style` and `border-left-color`. The values can go **in any order** | `border-left: 6px solid tomato` | draws an orange-red line down the left side, `6px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-width](borders/borders-and-corners.md#border-width) | `border-top-width`, `border-right-width`, `border-bottom-width` and `border-left-width` | `border-width: 1px 4px` | makes the border `1px` thick at the top and bottom, and `4px` thick on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
+| [border-style](borders/borders-and-corners.md#border-style) | `border-top-style`, `border-right-style`, `border-bottom-style` and `border-left-style` | `border-style: none solid` | removes the top and bottom borders, and keeps the ones on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
+| [border-color](borders/borders-and-corners.md#border-color) | `border-top-color`, `border-right-color`, `border-bottom-color` and `border-left-color` | `border-color: gold tomato` | makes the top and bottom borders gold, and the left and right ones orange-red | it uses the value for the [opposite side](#one-to-four-values) |
 
 - **`border-style` and `border-color` don't give a border its width.** Set a width too, or there's nothing to see.
 - **At the moment, every style looks like `solid`,** even `dashed` and `dotted`. The only exceptions are `none` and
@@ -111,11 +111,11 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [border-radius](borders-corners-and-outlines.md#border-radius) | how round the corners are: `border-top-left-radius`, `border-top-right-radius`, `border-bottom-right-radius` and `border-bottom-left-radius` | `border-radius: 12px 4px` | rounds the top left and bottom right corners by `12px`, and the other two by `4px` | it uses the value for the [opposite corner](#one-to-four-values) |
-| [border-top-left-radius](borders-corners-and-outlines.md#border-top-left-radius) | how far the top left corner's curve goes across, then down | `border-top-left-radius: 20px 8px` | makes a wide curve that goes `20px` across and `8px` down | both use the same value |
-| [border-top-right-radius](borders-corners-and-outlines.md#border-top-right-radius) | how far the top right corner's curve goes across, then down | `border-top-right-radius: 16px` | makes an even curve that goes `16px` across and `16px` down | both use the same value |
-| [border-bottom-right-radius](borders-corners-and-outlines.md#border-bottom-right-radius) | how far the bottom right corner's curve goes across, then up | `border-bottom-right-radius: 0` | makes the corner square. The other corners don't change | both use the same value |
-| [border-bottom-left-radius](borders-corners-and-outlines.md#border-bottom-left-radius) | how far the bottom left corner's curve goes across, then up | `border-bottom-left-radius: 8px 24px` | makes a tall curve that goes `8px` across and `24px` up | both use the same value |
+| [border-radius](borders/borders-and-corners.md#border-radius) | how round the corners are: `border-top-left-radius`, `border-top-right-radius`, `border-bottom-right-radius` and `border-bottom-left-radius` | `border-radius: 12px 4px` | rounds the top left and bottom right corners by `12px`, and the other two by `4px` | it uses the value for the [opposite corner](#one-to-four-values) |
+| [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) | how far the top left corner's curve goes across, then down | `border-top-left-radius: 20px 8px` | makes a wide curve that goes `20px` across and `8px` down | both use the same value |
+| [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) | how far the top right corner's curve goes across, then down | `border-top-right-radius: 16px` | makes an even curve that goes `16px` across and `16px` down | both use the same value |
+| [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) | how far the bottom right corner's curve goes across, then up | `border-bottom-right-radius: 0` | makes the corner square. The other corners don't change | both use the same value |
+| [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) | how far the bottom left corner's curve goes across, then up | `border-bottom-left-radius: 8px 24px` | makes a tall curve that goes `8px` across and `24px` up | both use the same value |
 
 ---
 
@@ -127,9 +127,9 @@ yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [outline](borders-corners-and-outlines.md#outline) | `outline-width`, `outline-style` and `outline-color`, **in any order**. You can use a picture or a gradient [instead](#other-ways-to-write-them) | `outline: 2px solid gold` | draws a gold line around the element, just inside its edges, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [outline-offset](borders-corners-and-outlines.md#outline-offset) | the gap between the element and its outline at the top, right, bottom and left | `outline-offset: 4px` | leaves a `4px` gap between the element and its outline on all four sides. A negative value, such as `-4px`, moves the outline inwards | it uses the value for the [opposite side](#one-to-four-values) |
-| [background](backgrounds-and-images.md#background) | `background-image` and `background-color`, **in any order**. It also resets `background-tint` | `background: linear-gradient(to right, gold, transparent) #2b2118` | draws a gradient over dark brown. It's gold on the left, and fades until you can only see the brown on the right | without an image, there's no picture or gradient. Without a colour, it's `transparent` |
+| [outline](borders/outlines.md#outline) | `outline-width`, `outline-style` and `outline-color`, **in any order**. You can use a picture or a gradient [instead](#other-ways-to-write-them) | `outline: 2px solid gold` | draws a gold line around the element, just inside its edges, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [outline-offset](borders/outlines.md#outline-offset) | the gap between the element and its outline at the top, right, bottom and left | `outline-offset: 4px` | leaves a `4px` gap between the element and its outline on all four sides. A negative value, such as `-4px`, moves the outline inwards | it uses the value for the [opposite side](#one-to-four-values) |
+| [background](images/backgrounds.md#background) | `background-image` and `background-color`, **in any order**. It also resets `background-tint` | `background: linear-gradient(to right, gold, transparent) #2b2118` | draws a gradient over dark brown. It's gold on the left, and fades until you can only see the brown on the right | without an image, there's no picture or gradient. Without a colour, it's `transparent` |
 
 **`background` always sets `background-tint` back to white,** which doesn't change the image. If you want a tint, put
 `background-tint` below `background`.
@@ -204,7 +204,7 @@ you leave out uses the value of the opposite corner:
 | `border-radius: 4px 8px 12px 16px` | `4px` | `8px` | `12px` | `16px` |
 
 To make the corners' curves wider than they are tall, or taller than they are wide, see the
-[border-radius](borders-corners-and-outlines.md#border-radius) entry.
+[border-radius](borders/borders-and-corners.md#border-radius) entry.
 
 ---
 
@@ -219,7 +219,7 @@ Some shorthands also have a shorter way to write them, or accept their values in
 | `border: none` | removes the border from all four sides |
 | `border-radius: 40px / 12px` | makes every corner's curve `40px` wide and `12px` tall. The widths come before the `/`, and the heights come after it. Each side of the `/` can have one to four values |
 | `outline: none` | removes the outline |
-| `outline: linear-gradient(to right, gold, tomato)` | uses a gradient as the outline, instead of a width, style and colour. You can use a picture in the same way. The [outline](borders-corners-and-outlines.md#outline) entry says how it's drawn |
+| `outline: linear-gradient(to right, gold, tomato)` | uses a gradient as the outline, instead of a width, style and colour. You can use a picture in the same way. The [outline](borders/outlines.md#outline) entry says how it's drawn |
 | `background: #2b2118` | makes the background dark brown, and removes any picture or gradient |
 | `background: none` | removes the background's colour, and any picture or gradient |
 | `flex: 1` | the same as `flex: 1 1 0px`. The element starts at `0`, then takes a share of the empty space |

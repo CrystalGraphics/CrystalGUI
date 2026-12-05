@@ -1,4 +1,4 @@
-"""What docs/css/reference/overlays-masks-and-clipping.md says: what's drawn in front, what a mask hides and what clip-path cuts off."""
+"""What docs/css/reference/images/overlays.md says: what's drawn in front, what a mask hides and what clip-path cuts off."""
 
 BADGE = 'overlay: image("mymod:textures/gui/badge.png");'
 HEART = 'overflow: hidden; mask: image("mymod:textures/gui/heart.png");'

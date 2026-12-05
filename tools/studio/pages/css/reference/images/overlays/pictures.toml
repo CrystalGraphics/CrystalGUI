@@ -1,0 +1,276 @@
+# The pictures in docs/css/reference/images/overlays.md, in order.
+#   python tools/studio/studio.py take css/reference/images/overlays
+#   python tools/studio/studio.py prove css/reference/overlays-masks-and-clipping     tests the page's words, with proof.py
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label says what changes. The rest only arranges the picture.
+#
+# The `mymod:` pictures are in tools/studio/assets/mymod.
+
+page = "docs/css/reference/images/overlays.md"
+images = "images/css/reference/images/overlays"
+examples = []
+
+# A card with a picture of the moon gate scene, and a word on it
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Moon gate" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/moon-gate.png"); }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+card = """
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+"""
+cornered = """
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+.corner {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: gold;
+}
+"""
+boxed = """
+.card {
+    width: 150px;
+    height: 100px;
+    padding: 14px;
+    border: 10px solid #5c4526;
+    overlay: linear-gradient(#3f8fd9cc, #c9482bcc);
+}
+"""
+badge = """
+.card {
+    width: 150px;
+    height: 100px;
+    overlay: image("mymod:textures/gui/badge.png");
+    clip-path: inset(0);
+}
+"""
+small-badge = """
+.card {
+    width: 150px;
+    height: 100px;
+    overlay: image("mymod:textures/gui/badge.png");
+    overlay-size: none;
+}
+"""
+tinted = """
+.card {
+    width: 150px;
+    height: 100px;
+    overlay: image("mymod:textures/gui/badge.png");
+    overlay-size: contain;
+}
+"""
+darkening = """
+.card {
+    width: 150px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    overlay: #000000aa;
+    transition: overlay 1s;
+}
+"""
+masked = """
+.card {
+    width: 150px;
+    height: 100px;
+    overflow: hidden;
+}
+"""
+
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 320px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.picture { width: 100%; height: 100%; background: image("studio:textures/fountain.png"); }
+"""
+setup = "masked"
+panel = [
+    { css = "overlay: none;" },
+    { css = "overlay: linear-gradient(\n  transparent, #000000cc);" },
+    { css = "mask: image(\n  \"mymod:textures/gui/heart.png\");" },
+    { css = "clip-path: inset(15px 30px);" },
+]
+columns = 2
+
+# The same see-through colour, behind the word and then in front of it
+[[picture]]
+name = "overlay-or-background"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [{ css = "background: #8c2f1add;" }, { css = "overlay: #8c2f1add;" }]
+
+[[picture]]
+name = "overlay"
+panel = [
+    { css = "overlay: none;" },
+    { css = "overlay: #00000099;" },
+    { css = "overlay: linear-gradient(\n  to bottom,\n  transparent 50%,\n  #000000dd);" },
+    { css = "overlay:\n  grid(16px, #ffffff44),\n  linear-gradient(\n    transparent, #000000dd);" },
+]
+columns = 2
+
+[[picture]]
+name = "overlay-colour"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: #3a404b; }
+"""
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "color: gold;\noverlay: shape(\"checkmark\");" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:trash\");" },
+    { css = "color: gold;\noverlay:\n  icon(\"crystalgui:trash\",\n    skyblue);" },
+]
+
+# The gold badge has position: absolute, so it's drawn in front of the overlay until isolation puts it behind
+[[picture]]
+name = "overlay-isolation"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Moon gate" }, { class = "corner" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: image("studio:textures/moon-gate.png"); }
+"""
+setup = "cornered"
+panel = [
+    { css = "overlay: #000000bb;" },
+    { css = "overlay: #000000bb;\nisolation: isolate;" },
+]
+
+# Round corners don't cut off an overlay, but clip-path does
+[[picture]]
+name = "overlay-corners"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "border-radius: 24px;\noverlay: #3f8fd999;" },
+    { css = "border-radius: 24px;\noverlay: #3f8fd999;\nclip-path:\n  inset(0 round 24px);" },
+]
+
+[[picture]]
+name = "overlay-change"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { background: #3f8fd9; }
+"""
+setup = "darkening"
+on = ".card:hover"
+panel = [
+    { css = "overlay: #d9480faa;" },
+    { css = "overlay: none;" },
+]
+clip = { seconds = 4.4, fps = 30, start = [["point", ".scene", 118, 126]], later = [
+    [0.2, ["glide", ".card", 75, 80, 0.4]],
+    [2.4, ["glide", ".scene", 118, 126, 0.4]],
+] }
+
+# The overlay is blue at its top and red at its bottom, so you can see where it starts and ends
+[[picture]]
+name = "overlay-origin"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "boxed"
+panel = [
+    { css = "overlay-origin: border-box;" },
+    { css = "overlay-origin:\n  padding-box;" },
+    { css = "overlay-origin:\n  content-box;" },
+]
+
+# badge.png four times as big, its pixels counted
+[[picture]]
+name = "badge-png"
+setup = ""
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "8", class = "tick across a1" }, { kind = "text", text = "16", class = "tick across a2" }, { kind = "text", text = "24", class = "tick across a3" }, { kind = "text", text = "32", class = "tick across a4" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "8", class = "tick down d1" }, { kind = "text", text = "16", class = "tick down d2" }, { kind = "text", text = "24", class = "tick down d3" }, { kind = "text", text = "32", class = "tick down d4" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 128px; height: 128px; background-image: image("mymod:textures/gui/badge.png"); }
+.tick { position: absolute; font-size: 12px; color: #c8ccd4; }
+.across { top: 2px; width: 30px; text-align: center; }
+.down { left: 0px; width: 25px; text-align: right; }
+.a0 { left: 15px; }
+.a1 { left: 47px; }
+.a2 { left: 79px; }
+.a3 { left: 111px; }
+.a4 { left: 143px; }
+.d0 { top: 15px; }
+.d1 { top: 47px; }
+.d2 { top: 79px; }
+.d3 { top: 111px; }
+.d4 { top: 143px; }
+"""
+
+[[picture]]
+name = "overlay-size"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "badge"
+panel = [
+    { css = "overlay-size: fill;" },
+    { css = "overlay-size: contain;" },
+    { css = "overlay-size: cover;" },
+    { css = "overlay-size: none;" },
+]
+columns = 2
+
+# Each panel is where that position puts the badge
+[[picture]]
+name = "overlay-position"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "small-badge"
+panel = [
+    { css = "overlay-position:\n  top left;" },
+    { css = "overlay-position: top;" },
+    { css = "overlay-position:\n  top right;" },
+    { css = "overlay-position: left;" },
+    { css = "overlay-position: center;" },
+    { css = "overlay-position: right;" },
+    { css = "overlay-position:\n  0% 100%;" },
+    { css = "overlay-position: bottom;" },
+    { css = "overlay-position:\n  100% 100%;" },
+]
+columns = 3
+
+[[picture]]
+name = "overlay-tint"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "tinted"
+panel = [
+    { css = "overlay-tint: white;" },
+    { css = "overlay-tint: #888888;" },
+    { css = "overlay-tint: gold;" },
+    { css = "overlay-tint: #ffffff80;" },
+]
+columns = 2

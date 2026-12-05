@@ -1,4 +1,4 @@
-"""What docs/css/reference/filters-and-effects.md says: what each function does, when order matters, and what's ignored."""
+"""What docs/css/reference/images/filters.md says: what each function does, when order matters, and what's ignored."""
 import numpy as np
 
 from lesson import quoted

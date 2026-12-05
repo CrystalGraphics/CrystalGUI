@@ -1,4 +1,4 @@
-"""What docs/css/reference/backgrounds-and-images.md says: what each image draws, what it ignores, and how it changes."""
+"""What docs/css/reference/images/image-values.md says: what each image draws, what it ignores, and how it changes."""
 import re
 
 PANEL = 'sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4"'

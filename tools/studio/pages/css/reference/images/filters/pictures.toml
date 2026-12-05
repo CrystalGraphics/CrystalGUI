@@ -1,13 +1,13 @@
-# The pictures in docs/css/reference/filters-and-effects.md. The page starts with opacity and filter,
+# The pictures in docs/css/reference/images/filters.md. The page starts with opacity and filter,
 # whose pictures are after backdrop-filter's.
-#   python tools/studio/studio.py take css/reference/filters-and-effects
+#   python tools/studio/studio.py take css/reference/images/filters
 #   python tools/studio/studio.py prove css/reference/filters-and-effects     tests the page's words, with proof.py
 #
 # Each panel's label is its exact CSS, and the presets are quoted from the page. The page shows each `[setups]` rule too,
 # because a reader needs it for the same result. The rest only arranges the picture.
 
-page = "docs/css/reference/filters-and-effects.md"
-images = "images/css/reference/filters-and-effects"
+page = "docs/css/reference/images/filters.md"
+images = "images/css/reference/images/filters"
 examples = []
 
 # Glass: a card in front of a picture of the rotunda scene
@@ -78,9 +78,6 @@ half = """
 }
 """
 
-# ── backdrop-filter ───────────────────────────────────────────────────────────────────────────────────────────────────
-
-# The introduction: the same see-through gold card in front of the rotunda, with each kind of filter it names
 [[picture]]
 name = "overview"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }

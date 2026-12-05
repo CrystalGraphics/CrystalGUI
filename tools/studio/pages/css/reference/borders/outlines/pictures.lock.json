@@ -1,0 +1,39 @@
+{
+ "frame-png": {
+  "inputs": "13a605ba0be688b0",
+  "file": "cdcab30d99a2513a"
+ },
+ "outline": {
+  "inputs": "81071efbbfe011a3",
+  "file": "9e2c3f39faa6e320"
+ },
+ "outline-change": {
+  "inputs": "45c26b6f5a4a24b7",
+  "file": "c95b538427f36ea8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "outline-color": {
+  "inputs": "f3aecb1e6ee9e0d3",
+  "file": "10ad5fc6544cff95"
+ },
+ "outline-offset": {
+  "inputs": "ee3a438f18b63e6e",
+  "file": "1ba79723641c5c00"
+ },
+ "outline-offset-corners": {
+  "inputs": "bbee0774dcd6a954",
+  "file": "5d714e979b49e74f"
+ },
+ "outline-picture": {
+  "inputs": "2c2583cbdc210f21",
+  "file": "dc585c1d54768ded"
+ },
+ "outline-style": {
+  "inputs": "2c98411a45df45b0",
+  "file": "a06ac0509e6edd4a"
+ },
+ "outline-width": {
+  "inputs": "0fd11cb6744cb0da",
+  "file": "80dbded9ccc98ca6"
+ }
+}

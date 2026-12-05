@@ -246,7 +246,7 @@ the island's edges. The mask doesn't draw the picture, so you don't see any pape
 
 **At the moment, a mask also needs `overflow: hidden`** on the same element, or another value that cuts off its
 contents. Without that, the mask has no effect. Only pictures and colours work as masks. The
-[mask](../reference/overlays-masks-and-clipping.md#mask) entry has the other limits.
+[mask](../reference/images/masks-and-clipping.md#mask) entry has the other limits.
 
 ### Overlays go in front of the contents
 
@@ -267,7 +267,7 @@ away. There isn't one on `.map`, so the padlock disappears at once.
 > [!WARNING]
 > **Some elements inside are drawn in front of an overlay.** If the X had `position: absolute` or an `opacity` below
 > `1`, it wouldn't get darker. To fix that, add `isolation: isolate` to `.island`. The
-> [overlay](../reference/overlays-masks-and-clipping.md#overlay) entry says which elements this happens to.
+> [overlay](../reference/images/overlays.md#overlay) entry says which elements this happens to.
 
 ### clip-path can uncover an element
 
@@ -285,7 +285,7 @@ doesn't move either.
 > **Give `clip-path` a starting value.** `none` has no rectangle, so a change from `none` happens all at once, halfway
 > through. That's why the `.clue` rule says `inset(0)`, even though that doesn't cut anything off.
 
-[clip-path](../reference/overlays-masks-and-clipping.md#clip-path) explains every part of `inset()` , and which
+[clip-path](../reference/images/masks-and-clipping.md#clip-path) explains every part of `inset()` , and which
 changes are smooth.
 
 ### Choose which one to use
@@ -293,7 +293,7 @@ changes are smooth.
 | To do this | Use |
 |---|---|
 | draw an image in front of an element's contents | `overlay` |
-| round the corners of an element's background and border | [border-radius](../reference/borders-corners-and-outlines.md#border-radius) |
+| round the corners of an element's background and border | [border-radius](../reference/borders/borders-and-corners.md#border-radius) |
 | cut off contents that go past an element's sides or its round corners | [overflow: hidden](../reference/scrolling-and-resizing.md#overflow) |
 | cut off part of an element and its contents, or uncover it smoothly | `clip-path` |
 | give an element's contents a shape that isn't a rectangle or an oval, such as torn edges | `mask` |
@@ -436,8 +436,8 @@ players can use whatever is behind an overlay. In a real app, put the overlay on
 
 ## Related guides
 
-- [Overlays, masks and clipping](../reference/overlays-masks-and-clipping.md) explains every value, and what masks can't
-  do at the moment.
+- [Overlays](../reference/images/overlays.md) and [Masks and clipping](../reference/images/masks-and-clipping.md)
+  explain every value, and what masks can't do at the moment.
 - [Add icons](icons.md) shows how to draw your own icons, and change their colours.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use your own pictures, and find Minecraft's.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to round an element's corners

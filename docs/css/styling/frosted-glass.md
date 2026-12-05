@@ -187,7 +187,7 @@ This filter has two functions, and each one changes the backdrop:
 
 <img src="../../../images/css/styling/frosted-glass/blur.webp" alt="Three windows. With blur(4px), the edges of the rotunda's columns are clear. With blur(8px), they're soft. With blur(16px), it's hard to tell the columns apart" width="756">
 
-The [backdrop-filter](../reference/filters-and-effects.md#backdrop-filter) entry explains every function you can use,
+The [backdrop-filter](../reference/images/filters.md#backdrop-filter) entry explains every function you can use,
 and when their order matters.
 
 ### The background is see-through
@@ -248,7 +248,7 @@ replace `none` with a see-through dark colour, such as `#161a2366`.
 
 <img src="../../../images/css/styling/frosted-glass/frosted-preset.webp" alt="The Tip of the day window with the Frosted preset. The blurred rotunda is much lighter than with the dark blue background" width="500">
 
-You can copy any of the [seven presets](../reference/filters-and-effects.md#backdrop-filter) from the `backdrop-filter`
+You can copy any of the [seven presets](../reference/images/filters.md#backdrop-filter) from the `backdrop-filter`
 entry. **Copy a preset's whole filter, not its name**, because CSS doesn't know names like *Frosted*. If you set an
 element's style in Java, use a constant from `CgBackdropFilter`, the class for `backdrop-filter` values. Each preset's
 constant is its name in capital letters, so *Frosted* is `CgBackdropFilter.FROSTED`.
@@ -395,5 +395,5 @@ These are taskbar previews of the window. Compare the pages below the two title 
   the same glass colours on several pages.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to make the panels on your
   page stand out from the glass.
-- [Filters and effects](../reference/filters-and-effects.md) explains every `backdrop-filter` function, and has all
+- [Filters](../reference/images/filters.md) explains every `backdrop-filter` function, and has all
   seven presets.

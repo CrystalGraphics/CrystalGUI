@@ -255,7 +255,7 @@ side:
 
 - **Each letter has its own shadow,** in its own shape. If the text has an outline, the shadow has the outline's shape
   too.
-- **To give the whole element a shadow, not only its text,** use [drop-shadow()](../filters-and-effects.md#the-drop-shadow-function).
+- **To give the whole element a shadow, not only its text,** use [drop-shadow()](../images/filters.md#the-drop-shadow-function).
   The same blur length is twice as soft in `drop-shadow()`.
 - **Buttons, dropdowns, tabs and checkboxes** have a `text-shadow` from the built-in styles, so they don't inherit one.
 

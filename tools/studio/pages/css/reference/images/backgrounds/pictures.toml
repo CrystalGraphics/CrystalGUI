@@ -1,0 +1,181 @@
+# The pictures in docs/css/reference/images/backgrounds.md, in order.
+#   python tools/studio/studio.py take css/reference/images/backgrounds
+#   python tools/studio/studio.py prove css/reference/backgrounds-and-images     tests the page's words, with proof.py
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label is the CSS for while players point at the card. The rest only arranges the picture.
+#
+# The `mymod:` pictures, icons and sheet are in tools/studio/assets/mymod. `examples/css/reference/backgrounds-and-images/stripes` has the page's Java for
+# `paint()`.
+
+page = "docs/css/reference/images/backgrounds.md"
+images = "images/css/reference/images/backgrounds"
+examples = ["css/reference/backgrounds-and-images/stripes"]
+
+# A card in front of a picture of the bridge scene, so see-through colours show it
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+card = """
+.card {
+    width: 140px;
+    height: 90px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #ffffff;
+}
+"""
+fading = """
+.card {
+    width: 100px;
+    height: 60px;
+    border-radius: 8px;
+    background-image: linear-gradient(gold, tomato);
+    transition: background-image 1s;
+}
+"""
+items = """
+itemview {
+    width: 48px;
+    height: 48px;
+}
+"""
+entity = """
+entityview {
+    width: 100px;
+    height: 110px;
+    background: #14161a;
+}
+"""
+
+[[picture]]
+name = "background"
+panel = [
+    { css = "background: none;" },
+    { css = "background:\n  #2b2118;" },
+    { css = "background:\n  linear-gradient(\n  to right, gold,\n  transparent)\n  #2b2118;" },
+    { css = "background:\n  grid(16px,\n  #ffffff22),\n  linear-gradient(\n  #5c4526,\n  transparent)\n  #2b2118;" },
+]
+columns = 4
+
+[[picture]]
+name = "background-color"
+panel = [
+    { css = "background-color:\n  transparent;" },
+    { css = "background-color:\n  #2b211899;" },
+    { css = "background-color:\n  #2b2118;" },
+    { css = "background-color:\n  teal;" },
+]
+columns = 4
+
+# The first image is in front. A solid one hides the one behind it
+[[picture]]
+name = "background-image"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "background-image:\n  grid(16px,\n  #00000080),\n  linear-gradient(\n  gold, tomato);" },
+    { css = "background-image:\n  linear-gradient(\n  gold, tomato),\n  grid(16px,\n  #00000080);" },
+]
+
+# ── Changes ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# One with the same direction and number of colours, then one that fades, then one that fades out
+[[picture]]
+name = "background-image-change"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 110px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "fading"
+on = ".card:hover"
+panel = [
+    { css = "background-image:\n  linear-gradient(\n    navy, teal);" },
+    { css = "background-image:\n  image(\"mymod:textures/gui/scroll.png\");" },
+    { css = "background-image: none;" },
+]
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 106]], later = [
+    [0.2, ["glide", ".card", 50, 46, 0.4]],
+    [2.4, ["glide", ".scene", 118, 106, 0.4]],
+] }
+
+# ── background-tint ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+# The card has a picture of the cottage scene
+[[picture]]
+name = "background-tint"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+.card { background-image: image("studio:textures/cottage.png"); }
+"""
+panel = [
+    { css = "background-tint:\n  white;" },
+    { css = "background-tint:\n  #888888;" },
+    { css = "background-tint:\n  gold;" },
+    { css = "background-tint:\n  #ffffff80;" },
+]
+columns = 4
+
+# It only changes an icon's currentColor parts. It's a shape's whole colour, and it doesn't change background-color
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+columns = 3
+name = "background-tint-kinds"
+panel = [{ css = """
+background-image:
+  icon("mymod:potion");
+background-tint: tomato;""" }, { css = """
+background-image:
+  shape("checkmark");
+background-tint: tomato;""" }, { css = """
+background-color: #3f8fd9;
+background-image:
+  shape("checkmark");
+background-tint: tomato;""" }]
+
+# ── object-fit and cycle-period ───────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "object-fit"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", state = { entity = "minecraft:villager" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 130px; align-items: center; justify-content: center; background: #3a404b; }
+"""
+setup = "entity"
+on = "entityview"
+panel = [{ css = "object-fit: fill;" }, { css = "object-fit: none;" }]
+moving = true
+
+# Both show every kind of planks: the second twice as often. The studio's clock moves them, so each run is the same
+[[picture]]
+name = "cycle-period"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", state = { items = "#minecraft:planks" } }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 120px; height: 90px; align-items: center; justify-content: center; background: #3a404b; }
+"""
+setup = "items"
+on = "itemview"
+panel = [{ css = "cycle-period: 1;" }, { css = "cycle-period: 0.5;" }]
+clip = { seconds = 4, fps = 10 }
