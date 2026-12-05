@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.backdrop;
 
+import com.crystalgui.style.property.visual.filter.MaterialFilterSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -9,10 +10,12 @@ import javax.annotation.Nullable;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.core.CrystalGuiCore;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.paint.CgColor;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleValue;
 import com.crystalgui.style.property.visual.color.ColorValue;
+import com.crystalgui.style.property.visual.image.ImageValue;
 
 /**
  * {@code backdrop-filter} — <b>what happens to whatever is behind the element</b>, as CSS writes it: filter
@@ -23,6 +26,8 @@ import com.crystalgui.style.property.visual.color.ColorValue;
  * background-color: #1C1D21CC;              // drawn OVER the filtered backdrop
  *
  * backdrop-filter: blur(8px) saturate(1.5) luminosity(0.1) tint(#401F1F23) bezel(8px) ior(1.5) noise(0.04);
+ *
+ * backdrop-filter: blur(4px) material(mymod:rain, _Amount 0.5);   // a UI material draws the pane
  * }</pre>
  *
  * <p>CSS's filter functions mean here what they mean in CSS: {@code blur}, {@code brightness}, {@code contrast},
@@ -31,6 +36,10 @@ import com.crystalgui.style.property.visual.color.ColorValue;
  * the tint, its hue kept). The glass's lens: {@code bezel}, {@code ior}, {@code specular}, {@code glow}, {@code edge},
  * {@code edge-width}, {@code rim-ambient}, {@code chromatic}, {@code noise}; and {@code fallback}, what a pane paints
  * inside a kept layer.</p>
+ *
+ * <p>The list may end in one {@code material()}, with arguments, drawn over the box and clipped to its corners: the
+ * backdrop after the functions before it is its {@code _MainTex}. A lens function beside it, or a function after it,
+ * refuses the declaration.</p>
  *
  * <p>A function not written does nothing: no lens function, no lens. Lengths take {@code px} or a bare number, ratios
  * a number or a percentage, hues {@code deg}, {@code rad} or {@code turn}. An unknown function warns and is ignored;
@@ -58,11 +67,23 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         Integer tint = null, fallback = null;
         float luminosity = -1f;
         boolean any = false;
+        CgUiImage.Material material = null;
         for (String function : CssParsingUtil.splitTopLevelSpaces(value)) {
             int open = function.indexOf('(');
             if (open < 0 || !function.endsWith(")")) continue;
             String name = function.substring(0, open).trim().toLowerCase(Locale.ROOT);
             String argument = function.substring(open + 1, function.length() - 1).trim();
+            if (material != null && !name.equals("fallback")) {
+                CrystalGuiCore.LOGGER.warn("backdrop-filter takes {} last: {}", material.css(), value);
+                return null;
+            }
+            if (name.equals("material")) {
+                // The image grammar's material(), arguments and all
+                if (!(ImageValue.parse(function) instanceof CgUiImage.Material read)) return null;
+                material = read;
+                any = true;
+                continue;
+            }
             Float n = number(argument);
             CgFilter.Step step = switch (name) {
                 case "blur" -> n == null ? null : step(CgFilter.Fn.BLUR, Math.max(0f, n), 0);
@@ -106,7 +127,15 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
             int at = indexOf(steps, CgFilter.Fn.LUMINOSITY);
             steps.set(at, step(CgFilter.Fn.LUMINOSITY, luminosity, tint == null ? 0 : tint));
         }
-        CgBackdropFilter f = CgBackdropFilter.of(CgFilter.of(steps)).lens(lens.build());
+        CgFilter chain = CgFilter.of(steps);
+        if (material != null) {
+            if (!lens.build().equals(CgBackdropFilter.Lens.NONE)) {
+                CrystalGuiCore.LOGGER.warn("backdrop-filter takes no lens with {}: {}", material.css(), value);
+                return null;
+            }
+            chain = chain.then(CgFilter.material(new MaterialFilterSource(material)));
+        }
+        CgBackdropFilter f = CgBackdropFilter.of(chain).lens(lens.build());
         return fallback == null ? f : f.fallback(fallback);
     }
 
@@ -123,6 +152,14 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
     public static CgBackdropFilter interpolate(CgBackdropFilter from, CgBackdropFilter to, float t) {
         if (t <= 0f || from.equals(to)) return from;
         if (t >= 1f) return to;
+        // A material has nothing to blend from: two of them must be one id's for anything to move
+        CgFilter material = CgFilter.NONE;
+        if (!from.material().isNone() || !to.material().isNone()) {
+            CgUiImage between = from.material().isNone() || to.material().isNone() ? null
+                    : MaterialFilterSource.between(source(from).image(), source(to).image(), t);
+            if (between == null) return t < 0.5f ? from : to;
+            material = CgFilter.material(new MaterialFilterSource(between));
+        }
         List<CgFilter.Step> a = from.filter().steps(), b = to.filter().steps();
         int length = Math.max(a.size(), b.size());
         List<CgFilter.Step> steps = new ArrayList<>(length);
@@ -146,7 +183,7 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         // `none` has no fallback of its own to blend from: it takes the other side's
         int fromFallback = from == CgBackdropFilter.NONE ? to.fallback() : from.fallback();
         int toFallback = to == CgBackdropFilter.NONE ? from.fallback() : to.fallback();
-        return CgBackdropFilter.of(CgFilter.of(steps)).lens(lens)
+        return CgBackdropFilter.of(CgFilter.of(steps).then(material)).lens(lens)
                 .fallback(CgColor.lerpArgbPremultiplied(fromFallback, toFallback, t));
     }
 
@@ -214,10 +251,19 @@ public class BackdropFilterValue extends StyleValue<CgBackdropFilter> {
         addRatio(out, "rim-ambient", l.rimAmbient(), none.rimAmbient());
         addRatio(out, "chromatic", l.chromatic(), none.chromatic());
         addRatio(out, "noise", l.grain(), none.grain());
+        if (!filter.material().isNone()) {
+            out.add(source(filter).material().css());
+        }
         if (filter.fallback() != CgBackdropFilter.of(CgFilter.NONE).fallback()) {
             out.add("fallback(" + CgColor.toHex(filter.fallback()) + ")");
         }
         return out.isEmpty() ? "blur(0px)" : String.join(" ", out);
+    }
+
+    /** The material ending {@code filter}, which a stylesheet wrote. */
+    private static MaterialFilterSource source(CgBackdropFilter filter) {
+        if (filter.material().ops().get(0).source() instanceof MaterialFilterSource source) return source;
+        throw new IllegalArgumentException("backdrop-filter has no spelling for " + filter.material());
     }
 
     /** The lens's functions, from no lens. */

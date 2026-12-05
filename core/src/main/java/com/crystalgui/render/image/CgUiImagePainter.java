@@ -1,5 +1,6 @@
 package com.crystalgui.render.image;
 
+import com.crystalgraphics.api.material.CgMaterialInterface;
 import com.crystalgraphics.api.material.CgMaterialInstance;
 import com.crystalgraphics.api.material.CgMaterial;
 import java.util.WeakHashMap;
@@ -123,10 +124,10 @@ public final class CgUiImagePainter {
      */
     public static void forgetResources() {
         PICTURES.clear();
-        IMAGES.values().removeIf(image -> {
         MATERIALS.clear();
         MOVERS.clear();
         MaterialArguments.forget();
+        IMAGES.values().removeIf(image -> {
             image.release();
             return true;
         });
@@ -178,6 +179,7 @@ public final class CgUiImagePainter {
                 yield worst;
             }
             case CgUiImage.CrossFade f -> worse(loadState(f.from()), loadState(f.to()));
+            case CgUiImage.Change c -> worse(loadState(c.from()), loadState(c.to()));
             case CgUiImage.ImageSet s -> {
                 LoadState worst = LoadState.READY;
                 for (CgUiImage.ImageSet.Option option : s.options()) {
@@ -221,6 +223,8 @@ public final class CgUiImagePainter {
             case CgUiImage.Sheet s -> new CgUiImage.Sheet(s.sheet(), s.element(), s.sliceScale() / resolution);
             case CgUiImage.CrossFade f -> new CgUiImage.CrossFade(marked(f.from(), resolution),
                     marked(f.to(), resolution), f.t());
+            case CgUiImage.Change c -> new CgUiImage.Change(marked(c.from(), resolution), marked(c.to(), resolution),
+                    c.t(), c.via());
             case CgUiImage.Layers l -> new CgUiImage.Layers(l.layers().stream().map(i -> marked(i, resolution)).toList());
             default -> image;
         };
@@ -396,6 +400,19 @@ public final class CgUiImagePainter {
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
+            case CgUiImage.Change c -> {
+                CgMaterialInterface via = changing(canvas, c);
+                if (via == null) {
+                    crossFade(ctx, c.faded(), x, y, width, height, color, pictureTint, rendering, radii);
+                } else {
+                    try (CgCanvasLayer change = canvas.layer(x, y, width, height).transition(via, c.t())) {
+                        paint(ctx, c.from(), x, y, width, height, color, pictureTint, rendering, radii, null);
+                        change.next();
+                        paint(ctx, c.to(), x, y, width, height, color, pictureTint, rendering, radii, null);
+                    }
+                }
+                borderOnly(canvas, x, y, width, height, radii, border);
+            }
             case CgUiImage.Layers l -> {
                 // The first is on top: drawn last
                 for (int i = l.layers().size() - 1; i >= 0; i--) {
@@ -525,6 +542,18 @@ public final class CgUiImagePainter {
         borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
                 shrunk[0] |= dw * deviceScale < uw * kx - 0.5f || dh * deviceScale < vh * ky - 0.5f);
         return shrunk[0];
+    }
+
+    /**
+     * The material {@code change} goes through now, or null to cross-fade it: still loading, which counts as an
+     * incomplete draw on {@code canvas}, or failed.
+     */
+    @Nullable
+    public static CgMaterialInterface changing(CgCanvas canvas, CgUiImage.Change change) {
+        CgMaterialDefinition definition = materialDefinition(change.via());
+        if (definition != null) return CgMaterial.of(definition);
+        if (!materialFailed(change.via())) canvas.loading();
+        return null;
     }
 
     /**
@@ -838,6 +867,7 @@ public final class CgUiImagePainter {
         if (definition != null) {
             try {
                 CgMaterialDefinition drawn = MaterialArguments.child(definition, m);
+                if (drawn == null) return null;   // an argument's picture is still loading
                 state.brush = CgBrush.material(drawn);
                 return state.definition = drawn;
             } catch (CgAssetException e) {
@@ -867,7 +897,6 @@ public final class CgUiImagePainter {
         final CgAssetRef<CgMaterialDefinition> ref;
         boolean asked, failed;
         CgMaterialDefinition definition;
-                if (drawn == null) return null;   // an argument's picture is still loading
         CgBrush brush;
 
         MaterialBrush(CgAssetRef<CgMaterialDefinition> ref) {

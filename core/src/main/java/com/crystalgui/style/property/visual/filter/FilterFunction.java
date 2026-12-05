@@ -1,6 +1,7 @@
 package com.crystalgui.style.property.visual.filter;
 
 import com.crystalgraphics.api.paint.effect.CgFilter;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.visual.shadow.Shadow;
 
 import javax.annotation.Nullable;
@@ -8,13 +9,14 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * One computed CSS filter function: its amount, or a drop shadow's {@link Shadow}.
+ * One computed CSS filter function: its amount, a drop shadow's {@link Shadow}, or a material.
  *
  * <pre>{@code
  * FilterFunction.blur(4f);                                                 // blur(4px)
  * FilterFunction.grayscale(1f);                                            // grayscale(1)
  * FilterFunction.hueRotate(90f);                                           // hue-rotate(90deg)
  * FilterFunction.dropShadow(Shadow.of(0f, 4f, 6f, 0f, 0x80000000, false)); // drop-shadow(0 4px 6px #00000080)
+ * FilterFunction.material(new CgUiImage.Material("mymod:glitch", "_Amount 1"));   // material(mymod:glitch, _Amount 1)
  * }</pre>
  *
  * <ul>
@@ -23,14 +25,19 @@ import java.util.Objects;
  *       {@code sepia} stop at 1.</li>
  *   <li>A drop shadow's {@link Shadow#blur()} is its sigma, not the radius it is in {@code text-shadow}: use it as it
  *       is, never {@link Shadow#sigma()}. Its spread and {@code inset} are ignored, as CSS has neither here.</li>
+ *   <li>A material is a {@code #domain ui} one of {@code Primitive Element}; its {@code Material { Reach }} is how far
+ *       it draws past the element. It does nothing while it loads or where it fails.</li>
  * </ul>
  */
-public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
+public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
+                             @Nullable CgUiImage material) {
 
     /** The function, and the amount that changes nothing: what CSS interpolates from or to where a list has none. */
     public enum Kind {
         BLUR(0f, false), BRIGHTNESS(1f, false), CONTRAST(1f, false), DROP_SHADOW(0f, false), GRAYSCALE(0f, true),
-        HUE_ROTATE(0f, false), INVERT(0f, true), OPACITY(1f, true), SATURATE(1f, false), SEPIA(0f, true);
+        HUE_ROTATE(0f, false), INVERT(0f, true), OPACITY(1f, true), SATURATE(1f, false), SEPIA(0f, true),
+        /** The element's picture drawn by a UI material. */
+        MATERIAL(0f, false);
 
         final float neutral;
         /** Whether an amount past 1 means 1. */
@@ -51,6 +58,9 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
         Objects.requireNonNull(kind, "kind");
         if ((kind == Kind.DROP_SHADOW) != (shadow != null)) {
             throw new IllegalArgumentException(kind + (shadow == null ? " takes a shadow" : " takes no shadow"));
+        }
+        if ((kind == Kind.MATERIAL) != (material != null)) {
+            throw new IllegalArgumentException(kind + (material == null ? " takes a material" : " takes no material"));
         }
         if (!Float.isFinite(amount)) throw new IllegalArgumentException(kind + " of " + amount);
         if (kind != Kind.HUE_ROTATE) amount = Math.max(0f, amount);
@@ -74,7 +84,12 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
 
     /** A shadow of everything the element draws, {@code shadow}'s blur its sigma. */
     public static FilterFunction dropShadow(Shadow shadow) {
-        return new FilterFunction(Kind.DROP_SHADOW, 0f, Objects.requireNonNull(shadow, "shadow"));
+        return new FilterFunction(Kind.DROP_SHADOW, 0f, Objects.requireNonNull(shadow, "shadow"), null);
+    }
+
+    /** The element's picture, after the functions before it, drawn by {@code material}. */
+    public static FilterFunction material(CgUiImage material) {
+        return new FilterFunction(Kind.MATERIAL, 0f, null, Objects.requireNonNull(material, "material"));
     }
 
     /** 0 is unchanged, 1 grey. */
@@ -107,9 +122,9 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
         return of(Kind.SEPIA, amount);
     }
 
-    /** Any function but a drop shadow, by its amount. */
+    /** A function that is only its amount. */
     static FilterFunction of(Kind kind, float amount) {
-        return new FilterFunction(kind, amount, null);
+        return new FilterFunction(kind, amount, null, null);
     }
 
     /** What stands in for {@code other} in a list that has no function there, to interpolate with it. */
@@ -121,6 +136,11 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
     static FilterFunction lerp(FilterFunction from, FilterFunction to, float t) {
         return from.shadow == null ? of(from.kind, from.amount + (to.amount - from.amount) * t)
                 : dropShadow(Shadow.lerp(from.shadow, to.shadow, t));
+    }
+
+    /** Whether it is a material not loaded yet, which {@link #toCg} leaves out. */
+    boolean isLoading() {
+        return material != null && new MaterialFilterSource(material).pending();
     }
 
     /** As CrystalGraphics draws it, {@code currentcolor} being {@code currentArgb}. */
@@ -137,6 +157,10 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow) {
             case OPACITY -> CgFilter.opacity(amount);
             case SATURATE -> CgFilter.saturate(amount);
             case SEPIA -> CgFilter.sepia(amount);
+            case MATERIAL -> {
+                MaterialFilterSource source = new MaterialFilterSource(material);
+                yield source.definition() == null ? CgFilter.NONE : CgFilter.material(source);
+            }
         };
     }
 }

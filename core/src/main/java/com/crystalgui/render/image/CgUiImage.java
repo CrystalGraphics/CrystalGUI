@@ -31,12 +31,12 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
  *   <li>Every kind but {@link Paint} and an unnamed {@link Painted} has CSS; those two are built in Java and
  *       {@link #css} throws for them, naming the kind.</li>
  *   <li>A transition between two values interpolates where they allow it and cross-fades otherwise
- *       ({@link #interpolate}).</li>
+ *       ({@link #interpolate}); one that names a material goes through that instead ({@link Change}).</li>
  * </ul>
  */
 public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiImage.Gradient, CgUiImage.Grid,
         CgUiImage.Picture, CgUiImage.Sheet, CgUiImage.Icon, CgUiImage.Mark, CgUiImage.Painted, CgUiImage.Paint,
-        CgUiImage.CrossFade, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet {
+        CgUiImage.CrossFade, CgUiImage.Change, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet {
 
     /** CSS's {@code none}. */
     None NONE = None.NONE;
@@ -703,6 +703,36 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         @Override
         public String css() {
             return "cross-fade(" + from.css() + " " + number((1f - t) * 100f) + "%, " + to.css() + ")";
+        }
+    }
+
+    /**
+     * {@code from} becoming {@code to}, {@code t} of the way, through a material: the value of a transition that names
+     * one, as {@code transition: background-image 0.6s ease material(mymod:burn)}. Each end is drawn to a picture of
+     * its own and the material mixes them; while it cannot draw, they cross-fade.
+     *
+     * <p>{@code t} is the eased progress as it is, past 0 or 1 where the easing overshoots. It has no CSS of its own:
+     * {@link #css} writes the cross-fade it stands in for.</p>
+     */
+    record Change(CgUiImage from, CgUiImage to, float t, Material via) implements CgUiImage {
+        @Override
+        public boolean onePrimitive() {
+            return false;
+        }
+
+        @Override
+        public boolean followsColor() {
+            return from.followsColor() || to.followsColor();
+        }
+
+        /** What it is where the material cannot draw. */
+        public CrossFade faded() {
+            return new CrossFade(from, to, Math.max(0f, Math.min(1f, t)));
+        }
+
+        @Override
+        public String css() {
+            return faded().css();
         }
     }
 

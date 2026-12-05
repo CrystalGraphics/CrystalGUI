@@ -1,0 +1,3 @@
+# The ui-material-filters gate.
+_v: 1
+shader: cgui_harness:shaders/filter_card.shader

@@ -1,8 +1,11 @@
 package com.crystalgui.style.property.visual.filter;
 
+import com.crystalgui.render.image.MaterialArguments;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.CssAngle;
 import com.crystalgui.style.CssLength;
 import com.crystalgui.style.CssParsingUtil;
+import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.style.property.visual.shadow.ShadowGrammar;
 import com.crystalgui.style.property.visual.shadow.ShadowList;
 import com.crystalgui.style.property.visual.shadow.ShadowValue;
@@ -27,9 +30,15 @@ final class FilterParser {
     }
 
     /** One function as written: an amount, a blur's length, or a drop shadow. */
-    private record Written(FilterFunction.Kind kind, float amount, boolean em, @Nullable ShadowValue shadow) {
+    private record Written(FilterFunction.Kind kind, float amount, boolean em, @Nullable ShadowValue shadow,
+                           @Nullable CgUiImage.Material material) {
+
+        Written(FilterFunction.Kind kind, float amount, boolean em, @Nullable ShadowValue shadow) {
+            this(kind, amount, em, shadow, null);
+        }
 
         FilterFunction resolve(float fontSize) {
+            if (material != null) return FilterFunction.material(material);
             if (shadow == null) return FilterFunction.of(kind, em ? amount * fontSize : amount);
             ShadowList list = shadow.isFontRelative() ? shadow.resolveAgainst(fontSize) : shadow.compute();
             return FilterFunction.dropShadow(list.get(0));
@@ -78,6 +87,11 @@ final class FilterParser {
         if (open <= 0 || !token.endsWith(")")) return null;
         FilterFunction.Kind kind = kind(token.substring(0, open).toLowerCase(Locale.ROOT));
         if (kind == null) return null;
+        // The image grammar's material(), arguments and all
+        if (kind == FilterFunction.Kind.MATERIAL) {
+            return ImageValue.parse(token) instanceof CgUiImage.Material material
+                    ? new Written(kind, 0f, false, null, material) : null;
+        }
         String argument = token.substring(open + 1, token.length() - 1).trim();
         if (kind == FilterFunction.Kind.DROP_SHADOW) {
             ShadowValue shadow = new ShadowValue(argument, ShadowGrammar.DROP_SHADOW);
@@ -122,6 +136,10 @@ final class FilterParser {
         for (int i = 0; i < list.size(); i++) {
             FilterFunction f = list.get(i);
             if (i > 0) out.append(' ');
+            if (f.material() != null) {
+                out.append(MaterialArguments.nearer(f.material(), 0f).css());
+                continue;
+            }
             out.append(f.kind().css()).append('(');
             if (f.shadow() != null) out.append(ShadowList.of(f.shadow()));
             else out.append(number(f.amount()));

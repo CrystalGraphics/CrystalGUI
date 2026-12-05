@@ -8,9 +8,9 @@ import com.crystalgui.style.property.visual.paint.PaintBlend;
 import javax.annotation.Nullable;
 
 /**
- * One computed CSS shadow: offsets, blur radius and spread in pixels, a colour, and {@code inset}; on text, also
- * whether it casts from the glyph alone ({@code fill}), adds light ({@code plus-lighter}), and a material in the
- * colour's place ({@code material(<id>)}).
+ * One computed CSS shadow: offsets, blur radius and spread in pixels, a colour or a material in its place
+ * ({@code material(<id>)}), and {@code inset}; on text, also whether it casts from the glyph alone ({@code fill}) and
+ * adds light ({@code plus-lighter}).
  *
  * <pre>{@code
  * Shadow s = Shadow.of(2f, 3f, 4f, 0f, 0xFF000000, false);     // black 2px 3px 4px
@@ -25,6 +25,7 @@ import javax.annotation.Nullable;
  * text-shadow: 0 0 24px 3px #FF2AA0C0 plus-lighter;        // a neon haze that adds light
  * text-shadow: -10px 0 #50A0FF99 fill;                     // cast from the glyph, not from its stroke
  * text-shadow: 0 0 12px material(mymod:aura);    // painted by a material
+ * box-shadow: 0 0 12px 6px material(mymod:aura, _Speed 2);   // the same, around a box
  * }</pre>
  *
  * @param fromFill  {@code fill}: cast from the glyph's fill area alone, even where a stroke grows it

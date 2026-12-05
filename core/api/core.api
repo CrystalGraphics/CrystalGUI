@@ -9443,6 +9443,22 @@ com/crystalgui/render/image/CgUiImage
   method public,static percent (F)Ljava/lang/String;
   method public,static quote (Ljava/lang/String;)Ljava/lang/String;
   method public,static svg (Ljava/lang/String;)Lcom/crystalgui/render/image/CgUiImage$Icon;
+com/crystalgui/render/image/CgUiImage$Change
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgui/render/image/CgUiImage
+  method public <init> (Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/render/image/CgUiImage;FLcom/crystalgui/render/image/CgUiImage$Material;)V
+  method public css ()Ljava/lang/String;
+  method public faded ()Lcom/crystalgui/render/image/CgUiImage$CrossFade;
+  method public followsColor ()Z
+  method public from ()Lcom/crystalgui/render/image/CgUiImage;
+  method public onePrimitive ()Z
+  method public t ()F
+  method public to ()Lcom/crystalgui/render/image/CgUiImage;
+  method public via ()Lcom/crystalgui/render/image/CgUiImage$Material;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/render/image/CgUiImage$Color
   access public,final,record
   extends java/lang/Record
@@ -9753,6 +9769,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;ILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Sheet;)Lcom/crystalgraphics/api/texture/CgTexture;
+  method public,static changing (Lcom/crystalgraphics/api/canvas/CgCanvas;Lcom/crystalgui/render/image/CgUiImage$Change;)Lcom/crystalgraphics/api/material/CgMaterialInterface;
   method public,static chosen (Lcom/crystalgui/render/image/CgUiImage$ImageSet;F)Lcom/crystalgui/render/image/CgUiImage;
   method public,static forgetResources ()V
   method public,static loadState (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
@@ -11796,9 +11813,10 @@ com/crystalgui/style/property/visual/cursor/CursorShorthand
 com/crystalgui/style/property/visual/filter/FilterFunction
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;FLcom/crystalgui/style/property/visual/shadow/Shadow;)V
+  method public <init> (Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;FLcom/crystalgui/style/property/visual/shadow/Shadow;Lcom/crystalgui/render/image/CgUiImage;)V
   method public amount ()F
   method public kind ()Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  method public material ()Lcom/crystalgui/render/image/CgUiImage;
   method public shadow ()Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
@@ -11810,6 +11828,7 @@ com/crystalgui/style/property/visual/filter/FilterFunction
   method public,static grayscale (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static hueRotate (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static invert (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
+  method public,static material (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static opacity (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static saturate (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public,static sepia (F)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
@@ -11823,6 +11842,7 @@ com/crystalgui/style/property/visual/filter/FilterFunction$Kind
   field public,static,final GRAYSCALE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final HUE_ROTATE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final INVERT Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
+  field public,static,final MATERIAL Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final OPACITY Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final SATURATE Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
   field public,static,final SEPIA Lcom/crystalgui/style/property/visual/filter/FilterFunction$Kind;
@@ -11836,6 +11856,7 @@ com/crystalgui/style/property/visual/filter/FilterList
   method public equals (Ljava/lang/Object;)Z
   method public get (I)Lcom/crystalgui/style/property/visual/filter/FilterFunction;
   method public hashCode ()I
+  method public isLoading ()Z
   method public isNone ()Z
   method public size ()I
   method public toCg (I)Lcom/crystalgraphics/api/paint/effect/CgFilter;
@@ -11847,6 +11868,22 @@ com/crystalgui/style/property/visual/filter/FilterProperty
   access public,final
   extends com/crystalgui/style/property/StyleProperty
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/filter/MaterialFilterSource
+  access public,final,record
+  extends java/lang/Record
+  implements com/crystalgraphics/api/paint/effect/CgFilter$Source
+  method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V
+  method public definition ()Lcom/crystalgraphics/api/material/CgMaterialDefinition;
+  method public image ()Lcom/crystalgui/render/image/CgUiImage;
+  method public material ()Lcom/crystalgui/render/image/CgUiImage$Material;
+  method public moves ()Z
+  method public pending ()Z
+  method public reach ()F
+  method public write (Lcom/crystalgraphics/api/material/CgMaterialValues;)V
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
+  method public,static between (Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/render/image/CgUiImage;F)Lcom/crystalgui/render/image/CgUiImage;
 com/crystalgui/style/property/visual/image/ImageKinds
   access public,final
   extends java/lang/Object
@@ -12042,6 +12079,7 @@ com/crystalgui/style/property/visual/shadow/ShadowGrammar
   field public,final bareNumbers Z
   field public,final insetAndSpread Z
   field public,final list Z
+  field public,final material Z
   field public,final spreadNonNegative Z
   field public,final textPaint Z
   field public,static,final BOX Lcom/crystalgui/style/property/visual/shadow/ShadowGrammar;
@@ -12877,12 +12915,14 @@ com/crystalgui/style/transition/ActiveTransition
   access public,final,record
   extends java/lang/Record
   method public <init> (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;JJJLcom/crystalgraphics/easing/CgEasing;)V
+  method public <init> (Lcom/crystalgui/style/property/StyleProperty;Ljava/lang/Object;Ljava/lang/Object;JJJLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/render/image/CgUiImage$Material;)V
   method public currentValue (J)Ljava/lang/Object;
   method public delayNanos ()J
   method public durationNanos ()J
   method public easing ()Lcom/crystalgraphics/easing/CgEasing;
   method public fromValue ()Ljava/lang/Object;
   method public isFinished (J)Z
+  method public material ()Lcom/crystalgui/render/image/CgUiImage$Material;
   method public progress (J)D
   method public property ()Lcom/crystalgui/style/property/StyleProperty;
   method public startNanos ()J
@@ -12904,10 +12944,11 @@ com/crystalgui/style/transition/TransitionSpec
   access public,final,record
   extends java/lang/Record
   field public,static,final ALL Ljava/lang/String;
-  method public <init> (Ljava/lang/String;JJLcom/crystalgraphics/easing/CgEasing;)V
+  method public <init> (Ljava/lang/String;JJLcom/crystalgraphics/easing/CgEasing;Lcom/crystalgui/render/image/CgUiImage$Material;)V
   method public delayNanos ()J
   method public durationNanos ()J
   method public easing ()Lcom/crystalgraphics/easing/CgEasing;
+  method public material ()Lcom/crystalgui/render/image/CgUiImage$Material;
   method public propertyNameOrAll ()Ljava/lang/String;
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I

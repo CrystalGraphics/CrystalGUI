@@ -1,5 +1,12 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.render.image.MaterialArguments;
+import com.crystalgraphics.api.material.CgMaterialInstance;
+import java.util.Arrays;
+import com.crystalgui.render.image.CgUiImagePainter;
+import com.crystalgraphics.api.material.CgMaterialInterface;
+import com.crystalgraphics.api.material.CgMaterialDefinition;
+import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.api.paint.effect.CgFilter;
@@ -414,11 +421,18 @@ public final class Box {
         int color = style.get(StylePropertyRegistry.COLOR);
         if (list != filterList || color != filterColor) {
             filter = list.toCg(color);
-            filterList = list;
+            boolean loading = list.isLoading();
+            // A material that has now arrived changes what is drawn and how far it reaches
+            if (filterLoading && !loading) requestRepaint();
+            filterLoading = loading;
+            filterList = loading ? null : list;
             filterColor = color;
         }
         return filter;
     }
+
+    /** Whether {@link #filter} left out a material that has not loaded yet: the painter asks to be run again. */
+    boolean filterLoading;
 
     private CgFilter filter = CgFilter.NONE;
     @Nullable
@@ -427,14 +441,16 @@ public final class Box {
 
     /**
      * {@code style}'s {@code box-shadow} of one side as the canvas draws it, first on top, or null for none: kept while
-     * its list and the colour {@code currentcolor} means hold. In CSS pixels, as the box is painted.
+     * its list, the colour {@code currentcolor} means and its materials hold. In CSS pixels, as the box is painted.
+     * A shadow whose material is not there is left out, and {@link #shadowLoading} says whether one is still to come.
      */
     @Nullable
     CgShadow[] boxShadows(ComputedStyle style, boolean inset) {
         ShadowList list = style.get(StylePropertyRegistry.BOX_SHADOW);
         if (list.isEmpty()) return null;
         int color = style.get(StylePropertyRegistry.COLOR);
-        if (list != shadowList || color != shadowColor) {
+        // Asked every time, so a material is never kept past its eviction
+        if (materialsChanged(list) | list != shadowList | color != shadowColor) {
             outerShadows = shadowsOf(list, color, false);
             insetShadows = shadowsOf(list, color, true);
             shadowList = list;
@@ -443,12 +459,65 @@ public final class Box {
         return inset ? insetShadows : outerShadows;
     }
 
+    /** Takes each shadow's material for this frame into {@link #shadowMaterials}; whether any is another one. */
+    private boolean materialsChanged(ShadowList list) {
+        shadowLoading = false;
+        boolean changed = false;
+        for (int i = 0; i < list.size(); i++) {
+            CgUiImage image = list.get(i).material();
+            if (image == null) continue;
+            if (shadowMaterials.length < list.size()) {
+                shadowMaterials = Arrays.copyOf(shadowMaterials, list.size());
+                shadowMovers = Arrays.copyOf(shadowMovers, list.size());
+            }
+            CgMaterialInterface now = moved(image, i);
+            if (now == null) {
+                CgUiImage.Material m = MaterialArguments.nearer(image, 0f);
+                CgMaterialDefinition definition = CgUiImagePainter.materialDefinition(m);
+                now = definition == null ? null : CgMaterial.of(definition);
+                if (definition == null && !CgUiImagePainter.materialFailed(m)) shadowLoading = true;
+            }
+            changed |= shadowMaterials[i] != now;
+            shadowMaterials[i] = now;
+        }
+        return changed;
+    }
+
+    /**
+     * Shadow {@code i}'s own instance holding {@code image}'s values, where they move (mid-transition, or set again and
+     * again); null where it is drawn as its child. This box's alone, so nothing else writes between here and its draw.
+     */
     @Nullable
-    private static CgShadow[] shadowsOf(ShadowList list, int currentColor, boolean inset) {
+    private CgMaterialInterface moved(CgUiImage image, int i) {
+        if (image instanceof CgUiImage.Material m && !MaterialArguments.changesOften(m)) {
+            if (shadowMovers[i] != null) shadowMovers[i].delete();
+            shadowMovers[i] = null;
+            return null;
+        }
+        CgMaterialDefinition loaded = CgUiImagePainter.materialDefinition(
+                new CgUiImage.Material(MaterialArguments.id(image)));
+        MaterialArguments.Moving moving = loaded == null ? null : MaterialArguments.moving(loaded, image);
+        if (moving == null) return null;
+        CgMaterial child = CgMaterial.of(moving.child());
+        CgMaterialInstance instance = shadowMovers[i];
+        if (instance == null || instance.material() != child) shadowMovers[i] = instance = child.instance();
+        moving.write(instance);
+        return instance;
+    }
+
+    @Nullable
+    private CgShadow[] shadowsOf(ShadowList list, int currentColor, boolean inset) {
         List<CgShadow> out = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             Shadow s = list.get(i);
             if (s.inset() != inset) continue;
+            if (s.material() != null) {
+                CgMaterialInterface material = shadowMaterials[i];
+                if (material != null) {
+                    out.add(new CgShadow(s.x(), s.y(), s.blur(), s.spread(), 0xFFFFFFFF, inset, material));
+                }
+                continue;
+            }
             int argb = s.color().resolve(currentColor);
             if (argb >>> 24 != 0) out.add(new CgShadow(s.x(), s.y(), s.blur(), s.spread(), argb, inset));
         }
@@ -460,6 +529,10 @@ public final class Box {
     private int shadowColor;
     @Nullable
     private CgShadow[] outerShadows, insetShadows;
+    /** Each shadow's material, by its place in the list. */
+    private CgMaterialInterface[] shadowMaterials = {};
+    private CgMaterialInstance[] shadowMovers = {};
+    boolean shadowLoading;
 
     /** Where its opacity, filter or mask layer was composited into a surface. @see BoxPainter */
     CgKeptLayer.Placement layerPlacement() {
