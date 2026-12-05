@@ -128,6 +128,12 @@ public class ServerContentUrlsTest {
         for (String quoted : new String[] {"image(\"C:/secret.png\")", "sprite('C:/secret.png', \"0 0 1 1\")"}) {
             assertTrue(quoted, !SheetUrls.resolve(quoted, file).contains("secret"));
         }
+        // A material()'s texture argument is a url() like any other
+        for (String argument : new String[] {"url(C:/secret.png)", "url(\"C:/secret.png\")"}) {
+            assertTrue(argument, !SheetUrls.resolve("material(mymod:a, _Mask " + argument + ")", file).contains("secret"));
+        }
+        assertEquals("material(mymod:a, _Mask url(\"server+https://example.com/x.png\"))",
+                SheetUrls.resolve("material(mymod:a, _Mask url(https://example.com/x.png))", file));
         // This player's own files are as ever
         assertEquals("https://example.com/x.png", SheetUrls.against("https://example.com/x.png", "mymod:ui/a.css"));
     }

@@ -57,7 +57,12 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
         add("a picture", box + ", _Tint white, _Map url(cgui_harness:textures/args_red.png));", null,
                 new int[]{30, 30, RED});
         add("a name it has not", box + ", _Nope 4, _Tint red);", null, new int[]{30, 30, RED});
-        add("a file refused", box + ", _Map url(\"C:/nothing.png\"));", null, new int[]{30, 30, GREEN});
+        add("a missing file", box + ", _Map url(\"C:/nothing.png\"));", null, new int[]{30, 30, GREEN});
+        // Top red, bottom blue: a resource's texture and a data: address's read the same way up
+        add("a resource, halves", box + ", _Tint white, _Map url(cgui_harness:textures/args_halves.png));", null,
+                new int[]{30, 15, RED}, new int[]{30, 45, BLUE});
+        add("a data address, halves", box + ", _Tint white, _Map url(\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR4nGP4z8DwH4QZoPR/AEPOB/n6gUr9AAAAAElFTkSuQmCC\"));", null,
+                new int[]{30, 15, RED}, new int[]{30, 45, BLUE});
         add("overlay", "overlay: " + CARD + ", _Tint red);", null, new int[]{30, 30, RED});
         add("in a mask", "background: #ff0000; mask: " + CARD + ", _Amount 1, HALF on);", null,
                 new int[]{10, 30, RED});
