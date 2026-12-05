@@ -59,7 +59,9 @@ public class ImageUrlTest {
         assertEquals("mymod:icons/a.SVG#top", ((CgUiImage.Icon) image).source());
         assertEquals("url(\"mymod:icons/a.SVG#top\")", image.css());
         assertEquals(image, ImageValue.parse(image.css()));
-        assertTrue("data: is never an icon", ImageValue.parse("url(data:image/png,x.svg)") instanceof CgUiImage.Picture);
+        assertTrue("a data: URL is its type", ImageValue.parse("url(data:image/png,x.svg)") instanceof CgUiImage.Picture);
+        assertTrue(ImageValue.parse("url(\"data:image/svg+xml,<svg/>\")") instanceof CgUiImage.Icon);
+        assertTrue(ImageValue.parse("url(https://example.com/a.svg?v=2)") instanceof CgUiImage.Icon);
     }
 
     @Test
