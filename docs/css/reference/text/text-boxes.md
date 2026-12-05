@@ -1,0 +1,172 @@
+---
+title: Text boxes: the caret and selection
+description: Every value for how a text box shows where players are typing, and the text they've selected.
+sidebar_position: 4
+kind: reference
+---
+
+# Text boxes: the caret and selection
+
+<!-- remake: python tools/studio/studio.py take css/reference/text/text-boxes -->
+
+These properties choose how a text box shows where players are typing.
+
+**They change three kinds of text:**
+
+- **Text you make with `UIText`**, whose CSS type is `text`. Text that's a **part** of another element, such as a
+  button's word *Accept*, is a `UIText` too. The button made it, so it gets these properties from the button.
+- **The text players type in a text box** (`TextField`, type `textfield`).
+- **The text in the code editor** (`TextEditor`, type `texteditor`).
+
+**They're inherited.** So you can put them on a container, and all the text inside it uses them.
+[Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
+explains how that works.
+
+**At the moment, text boxes and the code editor don't use all of them.** A *no* in this table means the property
+doesn't change that kind of text. A dash means there's nothing for it to change: players can't type in a `UIText`, so it
+has no caret and no selection:
+
+| Properties | `UIText` | Text box | Code editor |
+|---|---|---|---|
+| `caret-color`, `selection-color` | – | yes | no |
+| `caret-width` | – | yes | yes |
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+Each label is the CSS that's different in that panel, on the text box.
+
+**The text box pictures have this instead:**
+
+```css
+textfield {
+    width: 240px;
+    color: #f8fafc;
+}
+```
+
+</details>
+
+**The properties, by what they change:**
+
+| Property | What it does |
+|---|---|
+| **[Where players type](#where-players-type)** | |
+| [caret-color](#caret-color) | sets the colour of the line that shows where players are typing |
+| [caret-width](#caret-width) | sets how thick that line is |
+| [selection-color](#selection-color) | sets the colour behind the text players select |
+
+- **`currentcolor`** means the element's own [color](effects.md#color).
+
+For lengths and colours, see [Units and colours](../units-and-colours.md).
+
+---
+
+## Where players type
+
+These only change text boxes. The **caret** is the thin line that shows where the next letter players type will go, and
+the **selection** is the text players have marked, such as by dragging across it.
+
+A text box showing a gold caret after the words, then with all the words selected in see-through gold. A text box shows
+one or the other, never both at once:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/where-players-type.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. In the first, a gold line stands after the words. In the second, the words have a gold background" width="608"></p>
+
+---
+
+### caret-color
+
+Sets the colour of the **caret**, the thin line in a text box that shows where the next letter players type will go.
+
+The caret after *wolves*, in the text's white, then in gold:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/caret-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. A thin line stands after the words: white in the first, gold in the second" width="608"></p>
+
+```css
+textfield {
+    color: #f4e9d8;
+    caret-color: gold;
+}
+```
+
+The words players type stay cream, and the caret is gold, so it stands out from them.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A colour | colours the caret | `caret-color: gold` |
+| `currentcolor` | uses the text's own `color` | `caret-color: currentcolor` |
+
+**How it combines:** the caret blinks, and only shows while the text box has focus, which means it gets the player's key
+presses. It doesn't show while some of the text is selected.
+
+- **At the moment, the code editor doesn't use `caret-color`.** It draws its caret in its own colour.
+
+**Default:** `currentcolor` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### caret-width
+
+Sets how thick the caret is.
+
+A caret `1px` thick, then `3px` thick:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/caret-width.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. The line after the words is thin in the first and thicker in the second" width="608"></p>
+
+```css
+textfield {
+    caret-width: 2px;
+}
+```
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A length in `px` | sets the thickness | `caret-width: 3px` |
+
+**How it combines:** text boxes and the code editor both use it. The built-in styles give the code editor `2px`.
+
+**Default:** `1px` · **Inherited:** yes · **Animates:** yes
+
+**Used in:** no guides at the moment
+
+---
+
+### selection-color
+
+Sets the colour behind the text that players select in a text box.
+
+All the words selected, behind the default see-through green, then see-through gold:
+
+<p><img src="../../../../images/css/reference/text/text-boxes/selection-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. Behind the words is a green background in the first, and a gold one in the second" width="608"></p>
+
+```css
+textfield {
+    selection-color: #d9a93f80;
+}
+```
+
+This puts see-through gold behind the selected letters. The `80` at the end makes it see-through.
+
+**Values**
+
+| Value | What it does | Try |
+|---|---|---|
+| A colour | colours the space behind the selected letters. A see-through one lets the text box's background show through | `selection-color: #3c8527` |
+
+**How it combines:** only the space behind the letters changes. **The selected letters keep their own `color`.** The
+selection only shows while the text box has focus, which means it gets the player's key presses.
+
+- **In web CSS, this is `::selection { background-color: … }`.** That doesn't work in CrystalGUI, so use
+  `selection-color`.
+- **At the moment, the code editor doesn't use `selection-color`.** It draws its selection in its own colour.
+
+**Default:** `#3C852780`, a see-through green · **Inherited:** yes · **Animates:** yes
+
+
+**Used in:** no guides at the moment

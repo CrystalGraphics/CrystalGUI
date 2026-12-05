@@ -1,0 +1,42 @@
+{
+ "line-height": {
+  "inputs": "9ef5670c5c17cf21",
+  "file": "569c718b63cdf534"
+ },
+ "lines-and-wrapping": {
+  "inputs": "199cf412ded66118",
+  "file": "8e3e77dc9dde2f47"
+ },
+ "lines-on-the-text": {
+  "inputs": "e3e1db841975cee4",
+  "file": "bbeb3fb9f535cb3c"
+ },
+ "text-align": {
+  "inputs": "ef7190e4ad2df56d",
+  "file": "3138da57750504b8"
+ },
+ "text-align-wrapped": {
+  "inputs": "c3ba5df6e74d0e9d",
+  "file": "f8078230da220626"
+ },
+ "text-decoration-color": {
+  "inputs": "dd0b2a63584cd676",
+  "file": "7b7ac4c28d1a5858"
+ },
+ "text-decoration-line": {
+  "inputs": "8ff20818ed25f6ca",
+  "file": "f1079b26b47739e2"
+ },
+ "text-offset": {
+  "inputs": "4c39cdfdba94211c",
+  "file": "91a600b80f9f1576"
+ },
+ "text-overflow": {
+  "inputs": "1c96b0183f08df90",
+  "file": "8064909fa52d489d"
+ },
+ "white-space": {
+  "inputs": "6b7285a78240780b",
+  "file": "175396bebf3de345"
+ }
+}

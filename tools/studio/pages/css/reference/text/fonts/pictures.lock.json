@@ -1,0 +1,52 @@
+{
+ "colour-and-font": {
+  "inputs": "15d93ec4a1af54b5",
+  "file": "112ed081fe356ff1"
+ },
+ "emoji": {
+  "inputs": "f731bb16a9d294a8",
+  "file": "1a6a1f83eee71095"
+ },
+ "font-face": {
+  "inputs": "04639bb523978e27",
+  "file": "5426407967f89156"
+ },
+ "font-family": {
+  "inputs": "f51ca4db0c70c74e",
+  "file": "c7aac946dd00abab"
+ },
+ "font-size": {
+  "inputs": "813a09c4bd19820b",
+  "file": "adc215728d9b9efa"
+ },
+ "font-style": {
+  "inputs": "cbfafd4f99868904",
+  "file": "8082400a66fac8ac"
+ },
+ "font-style-change": {
+  "inputs": "d5211876c58c8dd2",
+  "file": "6cb00be33541e087",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "font-weight": {
+  "inputs": "5bf124302cf03401",
+  "file": "a1da6d115945df57"
+ },
+ "font-weight-change": {
+  "inputs": "a22f2a1269235f6c",
+  "file": "4dfae77ce6cc1dc8",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "general-names": {
+  "inputs": "8d46d8bc0c28da4a",
+  "file": "4971838c67752b92"
+ },
+ "italic-or-oblique": {
+  "inputs": "a6484bcebb77971b",
+  "file": "1e2874525702d0d1"
+ },
+ "math": {
+  "inputs": "02bd260f4543b77e",
+  "file": "898d867bfed045c0"
+ }
+}
