@@ -16,7 +16,7 @@ import org.junit.Test;
 public class ImageRenderingTest extends UiDocumentTestBase {
 
     @Test
-    public void everyKeywordParsesAndOnlySmoothOnesFilter() {
+    public void everyKeywordParsesAndAutoFiltersOnlyWhatIsShrunk() {
         String[] keywords = {"auto", "smooth", "high-quality", "crisp-edges", "pixelated"};
         StringBuilder css = new StringBuilder();
         UIElement root = new UIElement();
@@ -33,11 +33,12 @@ public class ImageRenderingTest extends UiDocumentTestBase {
         for (int i = 0; i < keywords.length; i++) {
             assertEquals(keywords[i], expected[i], rendering(elements[i]));
         }
-        assertFalse("auto stays sharp: pixel art", ImageRendering.AUTO.smooth());
-        assertTrue(ImageRendering.SMOOTH.smooth());
-        assertTrue(ImageRendering.HIGH_QUALITY.smooth());
-        assertFalse(ImageRendering.PIXELATED.smooth());
-        assertFalse(ImageRendering.CRISP_EDGES.smooth());
+        assertFalse("auto stays sharp: pixel art", ImageRendering.AUTO.smooth(false));
+        assertTrue("auto filters a shrunk picture", ImageRendering.AUTO.smooth(true));
+        assertTrue(ImageRendering.SMOOTH.smooth(false));
+        assertTrue(ImageRendering.HIGH_QUALITY.smooth(false));
+        assertFalse(ImageRendering.PIXELATED.smooth(true));
+        assertFalse(ImageRendering.CRISP_EDGES.smooth(true));
     }
 
     @Test

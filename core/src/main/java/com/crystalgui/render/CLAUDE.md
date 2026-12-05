@@ -168,7 +168,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | Kind | CSS | Draws as |
 |---|---|---|
 | `Color`, `Paint`, `Gradient`, `Grid` | a colour, `linear-`/`radial-`/`conic-gradient(...)`, `grid(...)` | one canvas box filled with the paint, the element's radii and border on it |
-| `Picture` | `url(...)`, `image(...)`, `sprite(...)` | a `CgImage`, still or animated (GIF, WebP, APNG): a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`), nearest unless `image-rendering: smooth` |
+| `Picture` | `url(...)`, `image(...)`, `sprite(...)` | a `CgImage`, still or animated (GIF, WebP, APNG): a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`), sampled as `image-rendering` says |
 | `Sheet` | `asset("sheet", "element")` | `CgSpriteSheet`'s brush, re-read when a reload moves `CgSpriteSheet.generation()` |
 | `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `CgSvg.generation()` change; snapped where a hinted icon is |
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
@@ -180,7 +180,9 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 - **A picture is a `CgImage` handle, one per path**: a resource id, a file or a `data:` URL, released by
   `forgetResources()`. A small local still is read on the paint thread (`loadNow`), so it is there on its first
   frame; an animation or a large file decodes on a worker and draws when it lands (`canvas.loading()`). A smooth one
-  is decoded no larger than it is drawn (an array holds no mips); a nearest one is never resampled. A file that
+  (`smooth`, or `auto` drawn below its file's size) is decoded no larger than it is drawn (an array holds no mips); a
+  nearest one is never resampled. **Give a brush a nine-slice or tiling only where it has one**: the canvas draws
+  either as pieces and reads the whole file. A file that
   cannot be read draws the missing-texture checkerboard and masks nothing.
 - **An `http(s)` `url()` is a web picture** (`CgImages`): nothing until its bytes land, its size from the web cache
   meanwhile, and nothing drawn if it fails. `CgUiImagePainter.loadState` is what a widget shows a spinner or a broken

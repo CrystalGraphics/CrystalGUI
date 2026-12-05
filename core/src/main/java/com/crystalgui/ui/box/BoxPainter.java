@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -905,9 +906,8 @@ public final class BoxPainter {
      * A {@code material()} draws nothing until it has loaded, and counts as incomplete on the canvas: the element paints
      * again, as a label with a glyph still generating does.
      */
-    /** Whether {@code image()} pictures draw filtered and mipmapped: {@code image-rendering: smooth}. */
-    private static boolean smooth(ComputedStyle style) {
-        return style.get(StylePropertyRegistry.IMAGE_RENDERING).smooth();
+    private static ImageRendering rendering(ComputedStyle style) {
+        return style.get(StylePropertyRegistry.IMAGE_RENDERING);
     }
 
     private static void paintAgainIfLoading(Box box, CgUiPaintContext ctx, long incompleteBefore) {
@@ -924,7 +924,7 @@ public final class BoxPainter {
         boolean replaced = images.borderImage(ctx, source, style.get(StylePropertyRegistry.BORDER_IMAGE_SLICE),
                 style.get(StylePropertyRegistry.BORDER_IMAGE_WIDTH), style.get(StylePropertyRegistry.BORDER_IMAGE_REPEAT),
                 -outsets[0], -outsets[1], box.width() + outsets[0] + outsets[2], box.height() + outsets[1] + outsets[3],
-                b.left, b.top, b.right, b.bottom, WHITE, smooth(style));
+                b.left, b.top, b.right, b.bottom, WHITE, rendering(style));
         if (!replaced) {
             border(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
                     .radii(corners(box, radii)), box, style).draw();
@@ -964,7 +964,7 @@ public final class BoxPainter {
         }
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
         CgUiImagePainter.Draw draw = images.image(ctx, background, 0f, 0f, width, height)
-                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).smooth(smooth(style));
+                .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).rendering(rendering(style));
         (bordered ? border(draw, box, style) : draw).draw();
     }
 
@@ -1033,16 +1033,16 @@ public final class BoxPainter {
         long loading = ctx.canvas().incompleteDraws();
         // A picture's strokes and picture-shadow, from its silhouette: those under it, the picture, those over it
         CgEffect effect = pictureEffect(box, style, color);
-        boolean smooth = smooth(style);
+        ImageRendering rendering = rendering(style);
         CgPictureField field = null;
         if (effect != null) {
             int size = ctx.canvas().deviceSize(laid[2], laid[3]);
-            field = images.pictureField(overlay, size, ctx.canvas().deviceLength(effect.reach()), smooth);
-            if (images.pictureFieldBuilding(overlay, size, smooth)) ctx.canvas().loading();
+            field = images.pictureField(overlay, size, ctx.canvas().deviceLength(effect.reach()), rendering);
+            if (images.pictureFieldBuilding(overlay, size, rendering)) ctx.canvas().loading();
         }
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, false);
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
-                .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).smooth(smooth).draw();
+                .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).rendering(rendering).draw();
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
         paintAgainIfLoading(box, ctx, loading);
     }
@@ -1062,7 +1062,7 @@ public final class BoxPainter {
             images.at(ctx.canvas().deviceScale());
             long loading = ctx.canvas().incompleteDraws();
             images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
-                    Math.max(0f, height + top + bottom)).smooth(smooth(style)).draw();
+                    Math.max(0f, height + top + bottom)).rendering(rendering(style)).draw();
             paintAgainIfLoading(box, ctx, loading);
             return;
         }

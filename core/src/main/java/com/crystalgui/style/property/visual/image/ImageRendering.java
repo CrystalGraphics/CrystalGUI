@@ -1,23 +1,25 @@
 package com.crystalgui.style.property.visual.image;
 
 /**
- * CSS {@code image-rendering}: how a picture from {@code image()} is scaled when it is drawn larger or smaller than its
- * pixels. Inherited.
+ * CSS {@code image-rendering}: how a picture file ({@code url()}, {@code image()}, {@code sprite()}) is scaled when it is
+ * drawn larger or smaller than its pixels. Inherited.
  *
  * <pre>{@code
- * .art  { overlay: image("mymod:textures/gui/star.png"); image-rendering: smooth; }   // artwork, drawn at any size
- * .slot { background-image: image("mymod:textures/gui/slot.png"); }                   // pixel art: its pixels sharp
+ * .slot  { background-image: image("mymod:textures/gui/slot.png"); }                   // auto: sharp at 2x, smooth shrunk
+ * .art   { overlay: image("mymod:textures/gui/star.png"); image-rendering: smooth; }   // artwork: smooth enlarged too
+ * .icons { image-rendering: pixelated; }                                              // sharp even when shrunk
  * }</pre>
  *
  * <ul>
- *   <li>{@code smooth} and {@code high-quality} filter between pixels and use smaller copies of the picture when it is
- *       drawn smaller, so its edges stay smooth at any size.</li>
- *   <li>{@code pixelated} and {@code crisp-edges} keep each pixel sharp: right for pixel art at a whole multiple of its
- *       size.</li>
- *   <li>{@code auto}, the initial value, is {@code pixelated} here: CrystalGUI's pictures are mostly Minecraft-style
- *       pixel art. A browser's {@code auto} is smooth.</li>
- *   <li>It changes how {@code image()} pictures are sampled; a sprite sheet ({@code sprite()}, {@code asset()}) keeps
- *       the sampling its sheet declares.</li>
+ *   <li>{@code auto}, the initial value, keeps each pixel sharp where the picture is drawn at its file's size or
+ *       larger, and is {@code smooth} where it is drawn smaller. A browser's {@code auto} is smooth either way.</li>
+ *   <li>{@code smooth} and {@code high-quality} filter between pixels.</li>
+ *   <li>{@code pixelated} and {@code crisp-edges} read the nearest pixel at any size, as Chromium and Firefox do.</li>
+ *   <li>Drawn smaller and filtered, a picture is decoded no larger than drawn. A nine-sliced, tiled or
+ *       {@code border-image} picture is filtered from the whole file, so below half size it can still look grainy.</li>
+ *   <li>The size compared is in device pixels against the file's, so a GUI scale of 2 enlarges a picture. A sliced or
+ *       tiled one is judged by one file pixel's size, all its pieces alike.</li>
+ *   <li>An {@code asset()} sprite sheet keeps the sampling its sheet declares.</li>
  * </ul>
  */
 public enum ImageRendering {
@@ -27,8 +29,8 @@ public enum ImageRendering {
     CRISP_EDGES,
     PIXELATED;
 
-    /** Whether a picture is filtered and mipmapped, rather than drawn texel for texel. */
-    public boolean smooth() {
-        return this == SMOOTH || this == HIGH_QUALITY;
+    /** Whether a picture is filtered, rather than drawn texel for texel; {@code shrunk}, drawn smaller than its file. */
+    public boolean smooth(boolean shrunk) {
+        return this == SMOOTH || this == HIGH_QUALITY || this == AUTO && shrunk;
     }
 }

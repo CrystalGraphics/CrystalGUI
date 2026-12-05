@@ -45,6 +45,7 @@ import com.crystalgui.style.property.visual.DrawableFit;
 import com.crystalgui.style.property.visual.border.image.BorderImageRepeat;
 import com.crystalgui.style.property.visual.border.image.BorderImageSides;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
+import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.style.theme.ResolvedTheme;
 
 /**
@@ -66,6 +67,8 @@ import com.crystalgui.style.theme.ResolvedTheme;
  *       painter. White by default.</li>
  *   <li>{@code pictureTint} multiplies an icon's or a picture's own colours ({@code overlay-tint}). White by
  *       default.</li>
+ *   <li>{@code rendering} is {@code image-rendering}, for picture files: {@code AUTO} by default, sharp at the file's
+ *       size and larger, filtered smaller.</li>
  *   <li>{@code radii} and {@code border} shape a fill, a gradient, a grid or a picture into the box; an icon, a mark
  *       and a painter draw unclipped, the border drawn over them.</li>
  * </ul>
@@ -199,7 +202,7 @@ public final class CgUiImagePainter {
         @Nullable
         private CgUiImage image;
         private int fill, color, pictureTint;
-        private boolean smooth;
+        private ImageRendering rendering;
         private float x, y, width, height;
         @Nullable
         private CgCornerRadii radii;
@@ -218,7 +221,7 @@ public final class CgUiImagePainter {
             this.width = width;
             this.height = height;
             color = pictureTint = WHITE;
-            smooth = false;
+            rendering = ImageRendering.AUTO;
             radii = null;
             border.clear();
             return this;
@@ -236,9 +239,9 @@ public final class CgUiImagePainter {
             return this;
         }
 
-        /** Draws an {@code image()} picture filtered and at its drawn size ({@code image-rendering: smooth}), not texel for texel. */
-        public Draw smooth(boolean smooth) {
-            this.smooth = smooth;
+        /** How a picture file is scaled: the element's {@code image-rendering}. */
+        public Draw rendering(ImageRendering rendering) {
+            this.rendering = rendering;
             return this;
         }
 
@@ -259,7 +262,7 @@ public final class CgUiImagePainter {
         public void draw() {
             Border edge = border.active() ? border : null;
             if (image == null) paintFill(ctx, fill, x, y, width, height, radii, edge);
-            else paint(ctx, image, x, y, width, height, color, pictureTint, smooth, radii, edge);
+            else paint(ctx, image, x, y, width, height, color, pictureTint, rendering, radii, edge);
         }
     }
 
@@ -297,7 +300,7 @@ public final class CgUiImagePainter {
     }
 
     private void paint(CgUiPaintContext ctx, CgUiImage image, float x, float y, float width, float height, int color,
-                       int pictureTint, boolean smooth, @Nullable CgCornerRadii radii, @Nullable Border border) {
+                       int pictureTint, ImageRendering rendering, @Nullable CgCornerRadii radii, @Nullable Border border) {
         if (width <= 0f || height <= 0f) return;
         CgCanvas canvas = ctx.canvas();
         switch (image) {
@@ -321,7 +324,7 @@ public final class CgUiImagePainter {
                         .width(k.lineWidth()));
                 shape(canvas.box(x, y, width, height).fill(grid).tint(color), radii, border).draw();
             }
-            case CgUiImage.Picture p -> picture(canvas, p, smooth, x, y, width, height,
+            case CgUiImage.Picture p -> picture(canvas, p, rendering, x, y, width, height,
                     CgColor.multiplyArgb(CgColor.multiplyArgb(p.tint(), color), pictureTint), radii, border);
             case CgUiImage.Sheet s -> {
                 CgBrush brush = sheet(s);
@@ -347,18 +350,18 @@ public final class CgUiImagePainter {
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.CrossFade f -> {
-                crossFade(ctx, f, x, y, width, height, color, pictureTint, smooth, radii);
+                crossFade(ctx, f, x, y, width, height, color, pictureTint, rendering, radii);
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.Layers l -> {
                 // The first is on top: drawn last
                 for (int i = l.layers().size() - 1; i >= 0; i--) {
-                    paint(ctx, l.layers().get(i), x, y, width, height, color, pictureTint, smooth, radii, null);
+                    paint(ctx, l.layers().get(i), x, y, width, height, color, pictureTint, rendering, radii, null);
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
             case CgUiImage.ImageSet s -> paint(ctx, s.pick(canvas.deviceScale()).image(), x, y, width, height, color,
-                    pictureTint, smooth, radii, border);
+                    pictureTint, rendering, radii, border);
             case CgUiImage.Material m -> {
                 CgBrush brush = material(m);
                 if (brush != null) {
@@ -382,7 +385,7 @@ public final class CgUiImagePainter {
      * <pre>{@code
      * boolean replaced = images.borderImage(ctx, source, slice, widths, repeat,
      *         -out, -out, width + 2 * out, height + 2 * out, border.left, border.top, border.right, border.bottom,
-     *         color, smooth);
+     *         color, ImageRendering.AUTO);
      * if (!replaced) drawTheOrdinaryBorder();
      * }</pre>
      *
@@ -394,7 +397,8 @@ public final class CgUiImagePainter {
      */
     public boolean borderImage(CgUiPaintContext ctx, CgUiImage image, BorderImageSlice slice, BorderImageSides widths,
                                BorderImageRepeat repeat, float x, float y, float width, float height, float borderLeft,
-                               float borderTop, float borderRight, float borderBottom, int color, boolean smooth) {
+                               float borderTop, float borderRight, float borderBottom, int color,
+                               ImageRendering rendering) {
         if (image == CgUiImage.NONE) return false;
         if (!(width > 0f && height > 0f)) return true;
         CgCanvas canvas = ctx.canvas();
@@ -406,6 +410,8 @@ public final class CgUiImagePainter {
             density = option.resolution();
         }
         CgBrush brush = null;
+        Picture cut = null;
+        int cutTint = WHITE;
         // The brush's source pixels per natural unit
         float kx = 1f, ky = 1f;
         float imageWidth, imageHeight;
@@ -416,9 +422,8 @@ public final class CgUiImagePainter {
                 canvas.loading();
                 return true;
             }
-            brush = smooth ? r.cutSmooth : r.cutPixels;
-            int tint = CgColor.multiplyArgb(p.tint(), color);
-            if (tint != WHITE) brush = brush.tint(tint);
+            cut = r;
+            cutTint = CgColor.multiplyArgb(p.tint(), color);
             imageWidth = r.width / density;
             imageHeight = r.height / density;
             kx = r.fileW / imageWidth;
@@ -436,6 +441,11 @@ public final class CgUiImagePainter {
         }
         borderGrid.cut(slice, widths, repeat, imageWidth, imageHeight)
                 .over(x, y, width, height, borderLeft, borderTop, borderRight, borderBottom);
+        if (cut != null) {
+            boolean shrunk = rendering == ImageRendering.AUTO && piecesShrunk(canvas.deviceScale(), kx, ky);
+            brush = rendering.smooth(shrunk) ? cut.cutSmooth : cut.cutPixels;
+            if (cutTint != WHITE) brush = brush.tint(cutTint);
+        }
         if (brush != null) {
             float sx = kx, sy = ky;
             canvas.pieces(brush, x, y, width, height, sink -> borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
@@ -450,7 +460,7 @@ public final class CgUiImagePainter {
             try {
                 canvas.clip(dx, dy, dw, dh);
                 canvas.translate(dx - u * dw / uw, dy - v * dh / vh).scale(dw / uw, dh / vh);
-                paint(ctx, source, 0f, 0f, wholeWidth, wholeHeight, color, WHITE, smooth, null, null);
+                paint(ctx, source, 0f, 0f, wholeWidth, wholeHeight, color, WHITE, rendering, null, null);
             } finally {
                 canvas.restore();
             }
@@ -460,20 +470,28 @@ public final class CgUiImagePainter {
 
     private final BorderImageGrid borderGrid = new BorderImageGrid();
 
+    /** Whether any of the border grid's pieces is drawn with fewer device pixels than the source it shows. */
+    private boolean piecesShrunk(float deviceScale, float kx, float ky) {
+        boolean[] shrunk = new boolean[1];
+        borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
+                shrunk[0] |= dw * deviceScale < uw * kx - 0.5f || dh * deviceScale < vh * ky - 0.5f);
+        return shrunk[0];
+    }
+
     /**
      * CSS's {@code cross-fade()}: {@code from} at {@code 1 - t} and {@code to} at {@code t}, added in a layer of their
      * own (Chromium's {@code CrossfadeGeneratedImage}, {@code plus-lighter}), so two opaque images mid-fade stay opaque
      * and the backdrop never shows through. The border is the caller's, drawn once.
      */
     private void crossFade(CgUiPaintContext ctx, CgUiImage.CrossFade f, float x, float y, float width, float height,
-                           int color, int pictureTint, boolean smooth, @Nullable CgCornerRadii radii) {
+                           int color, int pictureTint, ImageRendering rendering, @Nullable CgCornerRadii radii) {
         CgCanvas canvas = ctx.canvas();
         try (CgCanvasLayer both = canvas.layer(x, y, width, height)) {
             try (CgCanvasLayer from = canvas.layer(x, y, width, height).opacity(1f - f.t())) {
-                paint(ctx, f.from(), x, y, width, height, color, pictureTint, smooth, radii, null);
+                paint(ctx, f.from(), x, y, width, height, color, pictureTint, rendering, radii, null);
             }
             try (CgCanvasLayer to = canvas.layer(x, y, width, height).opacity(f.t()).blend(CgBlendMode.PLUS)) {
-                paint(ctx, f.to(), x, y, width, height, color, pictureTint, smooth, radii, null);
+                paint(ctx, f.to(), x, y, width, height, color, pictureTint, rendering, radii, null);
             }
         }
     }
@@ -543,6 +561,12 @@ public final class CgUiImagePainter {
         /** The region's size in the units {@code refW} names: its natural size. */
         float width, height;
         boolean sliced;
+        /** Drawn as pieces, from the whole file: nine-sliced, tiled or hollow. */
+        private boolean pieces;
+        /** Layout units a file pixel of a corner or a tile covers. */
+        private float pieceScale;
+        /** Both corners' width and height in layout units; a smaller box squeezes them to fit. */
+        private float cornersWidth, cornersHeight;
         /** The region in the file's own pixels: what its silhouette's field is cut from. */
         int fileX, fileY, fileW, fileH;
         /** Texel for texel, and filtered at its drawn size. */
@@ -594,12 +618,35 @@ public final class CgUiImagePainter {
             if (region) brush = brush.region(fileX, fileY, fileW, fileH);
             cutPixels = brush.sampler(CgSampler.NEAREST_CLAMP);
             cutSmooth = brush.sampler(CgSampler.BILINEAR_CLAMP);
-            brush = brush.nineSlice(slice).tiling(tiling).edges(tiling);
+            // A nine-slice brush draws as pieces and decodes whole, so a plain stretched picture takes none
+            pieces = sliced || p.hollow() || tiling != CgTiling.STRETCH;
+            pieceScale = p.sliceScale() / kx;
+            if (pieces) brush = brush.nineSlice(slice).tiling(tiling).edges(tiling);
+            cornersWidth = (slice.left() + slice.right()) * pieceScale;
+            cornersHeight = (slice.top() + slice.bottom()) * pieceScale;
             pixels = brush.sampler(CgSampler.NEAREST_CLAMP);
             smooth = brush.sampler(CgSampler.BILINEAR_CLAMP);
             forWidth = textureWidth;
             forHeight = textureHeight;
         }
+    }
+
+    /**
+     * Whether a picture laid over {@code w x h} units, at {@code scale} device pixels a unit, is drawn smaller than its
+     * file: a stretched axis by what it covers, a corner or a tile by what one of its pixels does.
+     */
+    private static boolean shrunk(Picture r, float w, float h, float scale) {
+        CgUiImage.Picture p = r.source;
+        float piece = r.pieceScale * scale;
+        if (r.cornersWidth > w) piece = Math.min(piece, r.pieceScale * scale * w / r.cornersWidth);
+        if (r.cornersHeight > h) piece = Math.min(piece, r.pieceScale * scale * h / r.cornersHeight);
+        if (r.pieces && (r.sliced || p.repeatX() != CgUiImage.Repeat.STRETCH)) {
+            if (piece < 0.999f) return true;
+        } else if (w * scale < r.fileW - 0.5f) {
+            return true;
+        }
+        if (r.pieces && (r.sliced || p.repeatY() != CgUiImage.Repeat.STRETCH)) return piece < 0.999f;
+        return h * scale < r.fileH - 0.5f;
     }
 
     /** The one tiling naming both axes' repeats; a pair none names takes the horizontal mode both ways. */
@@ -625,8 +672,8 @@ public final class CgUiImagePainter {
         return resolved;
     }
 
-    private static void picture(CgCanvas canvas, CgUiImage.Picture p, boolean smooth, float x, float y, float w, float h,
-                                int tint, @Nullable CgCornerRadii radii, @Nullable Border border) {
+    private static void picture(CgCanvas canvas, CgUiImage.Picture p, ImageRendering rendering, float x, float y, float w,
+                                float h, int tint, @Nullable CgCornerRadii radii, @Nullable Border border) {
         Picture r = resolve(p);
         // A file that cannot be read draws as the checkerboard, which reads as missing; a web picture that failed draws
         // nothing, as in a browser
@@ -638,6 +685,7 @@ public final class CgUiImagePainter {
             canvas.box(x, y, w, h).fill(CgTextureManager.get().getFallback()).tint(tint).draw();
             return;
         }
+        boolean smooth = rendering.smooth(r.laid() && shrunk(r, w, h, canvas.deviceScale()));
         CgBrush brush = r.brush(smooth);
         if (brush == null) {
             canvas.loading();
@@ -833,18 +881,18 @@ public final class CgUiImagePainter {
      * {@code picture-shadow}): a file picture's region and a sheet entry, from the texture it is drawn from; an
      * animated or {@code data:} picture's frame showing now; an icon's document, drawn first. Every field is built on
      * the GPU, at {@code size}, the picture's long side as drawn
-     * in device pixels, reaching {@code reach} device pixels past it, from the texture {@code smooth} draws it with. Null while it builds, and for a picture with no
+     * in device pixels, reaching {@code reach} device pixels past it, from the texture {@code rendering} draws it with. Null while it builds, and for a picture with no
      * single silhouette, logged once: a nine-slice or a tiled one, which stretch or repeat their alpha, a missing file.
      * A mark and a stack have none.
      *
      * <pre>{@code
      * CgPictureField field = images.pictureField(overlay, canvas.deviceSize(w, h), canvas.deviceLength(effect.reach()),
-     *         smooth);
+     *         ImageRendering.AUTO);
      * if (field != null) canvas.pictureEffects(field, x, y, w, h, effect, tint, false);
      * }</pre>
      */
     @Nullable
-    public CgPictureField pictureField(CgUiImage image, int size, int reach, boolean smooth) {
+    public CgPictureField pictureField(CgUiImage image, int size, int reach, ImageRendering rendering) {
         if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
             CgSvg svg = iconDocument(i);
@@ -852,10 +900,10 @@ public final class CgUiImagePainter {
         }
         Picture framed = framed(image);
         if (framed != null) {
-            return CgPictureFields.of(framed.image, framed.fileX, framed.fileY, framed.fileW, framed.fileH, smooth, size,
-                    reach);
+            return CgPictureFields.of(framed.image, framed.fileX, framed.fileY, framed.fileW, framed.fileH,
+                    fieldSmooth(framed, rendering, size), size, reach);
         }
-        FieldSource src = fieldSource(image, smooth);
+        FieldSource src = fieldSource(image, rendering, size);
         return src == null ? null : CgPictureFields.of(src.texture, src.x, src.y, src.w, src.h, size, reach);
     }
 
@@ -863,7 +911,7 @@ public final class CgUiImagePainter {
      * Whether {@link #pictureField}'s answer for {@code image} is not yet the one wanted: its element paints again.
      * {@code size} as {@link #pictureField} took it.
      */
-    public boolean pictureFieldBuilding(CgUiImage image, int size, boolean smooth) {
+    public boolean pictureFieldBuilding(CgUiImage image, int size, ImageRendering rendering) {
         if (image instanceof CgUiImage.ImageSet s) image = s.pick(deviceScale).image();
         if (image instanceof CgUiImage.Icon i) {
             CgSvg svg = iconDocument(i);
@@ -871,10 +919,10 @@ public final class CgUiImagePainter {
         }
         Picture framed = framed(image);
         if (framed != null) {
-            return CgPictureFields.building(framed.image, framed.fileX, framed.fileY, framed.fileW, framed.fileH, smooth,
-                    size);
+            return CgPictureFields.building(framed.image, framed.fileX, framed.fileY, framed.fileW, framed.fileH,
+                    fieldSmooth(framed, rendering, size), size);
         }
-        FieldSource src = fieldSource(image, smooth);
+        FieldSource src = fieldSource(image, rendering, size);
         return src != null && CgPictureFields.building(src.texture, src.x, src.y, src.w, src.h);
     }
 
@@ -890,6 +938,11 @@ public final class CgUiImagePainter {
         return r.image.count() > 1 || CgDataUrl.is(p.path()) ? r : null;
     }
 
+    /** {@code size} is the picture's long side as drawn. */
+    private static boolean fieldSmooth(Picture r, ImageRendering rendering, int size) {
+        return rendering.smooth(size < Math.max(r.fileW, r.fileH));
+    }
+
     private static boolean stretched(Picture r, CgUiImage.Picture p) {
         return r.sliced || p.repeatX() != CgUiImage.Repeat.STRETCH || p.repeatY() != CgUiImage.Repeat.STRETCH;
     }
@@ -899,7 +952,7 @@ public final class CgUiImagePainter {
     }
 
     @Nullable
-    private FieldSource fieldSource(CgUiImage image, boolean smooth) {
+    private FieldSource fieldSource(CgUiImage image, ImageRendering rendering, int size) {
         switch (image) {
             case CgUiImage.Picture p -> {
                 Picture r = resolve(p);
@@ -908,7 +961,7 @@ public final class CgUiImagePainter {
                     noSilhouette(image, "a sliced or tiled picture stretches or repeats its alpha");
                     return null;
                 }
-                CgTexture2D texture = still(r, p, smooth ? FIELD_SMOOTH : FIELD_PIXELS);
+                CgTexture2D texture = still(r, p, fieldSmooth(r, rendering, size) ? FIELD_SMOOTH : FIELD_PIXELS);
                 return texture == null ? null : new FieldSource(texture, r.fileX, r.fileY, r.fileW, r.fileH);
             }
             case CgUiImage.Sheet s -> {
