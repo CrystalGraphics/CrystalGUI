@@ -77,9 +77,8 @@ public final class FilterList {
 
     /**
      * Filter Effects' interpolation: functions paired by place, the shorter list's missing ones taken as functions that
-     * change nothing, and the whole list discrete where a pair is of two kinds. A material has no function that changes
-     * nothing, so two lists differing in one are discrete too, unless the two are one material's with other arguments:
-     * those blend.
+     * change nothing, and the whole list discrete where a pair is of two kinds. A material pairs with a material, or
+     * with nothing where the other list is shorter: one material's arguments blend, anything else cross-fades.
      *
      * <p>Ported from Blink's {@code CSSFilterListInterpolationType::MaybeMergeSingles} and {@code InterpolableFilter}
      * (BSD-3-Clause, see THIRD-PARTY.md).</p>
@@ -92,12 +91,16 @@ public final class FilterList {
             FilterFunction material = i < from.size() && from.get(i).kind() == FilterFunction.Kind.MATERIAL ? from.get(i)
                     : i < to.size() && to.get(i).kind() == FilterFunction.Kind.MATERIAL ? to.get(i) : null;
             if (material != null) {
-                boolean paired = i < from.size() && i < to.size() && from.get(i).kind() == FilterFunction.Kind.MATERIAL
-                        && to.get(i).kind() == FilterFunction.Kind.MATERIAL;
-                CgUiImage between = paired
-                        ? MaterialFilterSource.between(from.get(i).material(), to.get(i).material(), t) : null;
-                if (between == null) return t < 0.5f ? from : to;
-                out[i] = FilterFunction.material(between);
+                if (i < from.size() && from.get(i).kind() != FilterFunction.Kind.MATERIAL
+                        || i < to.size() && to.get(i).kind() != FilterFunction.Kind.MATERIAL) {
+                    return t < 0.5f ? from : to;
+                }
+                // A cross-fade has nothing past either end for an easing to overshoot into
+                if (t <= 0f) return from;
+                if (t >= 1f) return to;
+                out[i] = FilterFunction.material(CgUiImage.interpolate(
+                        i < from.size() ? from.get(i).material() : CgUiImage.NONE,
+                        i < to.size() ? to.get(i).material() : CgUiImage.NONE, t));
                 continue;
             }
             FilterFunction a = i < from.size() ? from.get(i) : FilterFunction.neutralLike(to.get(i));

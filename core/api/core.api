@@ -11883,7 +11883,8 @@ com/crystalgui/style/property/visual/filter/MaterialFilterSource
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
-  method public,static between (Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/render/image/CgUiImage;F)Lcom/crystalgui/render/image/CgUiImage;
+  method public,static filter (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgraphics/api/paint/effect/CgFilter;
+  method public,static image (Lcom/crystalgraphics/api/paint/effect/CgFilter;)Lcom/crystalgui/render/image/CgUiImage;
 com/crystalgui/style/property/visual/image/ImageKinds
   access public,final
   extends java/lang/Object

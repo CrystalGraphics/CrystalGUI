@@ -16,12 +16,44 @@ import javax.annotation.Nullable;
  * it may still be loading, and mid-transition drawn with its arguments between the two.
  *
  * <pre>{@code
- * CgFilter step = CgFilter.material(new MaterialFilterSource(new CgUiImage.Material("mymod:glitch", "_Amount 1")));
+ * CgFilter step = MaterialFilterSource.filter(new CgUiImage.Material("mymod:glitch", "_Amount 1"));
+ * // mid-transition: one draw with the values between, or the two cross-faded where they cannot blend
+ * CgFilter between = MaterialFilterSource.filter(CgUiImage.interpolate(glitch, frost, 0.25f));
  * }</pre>
  *
- * @param image a {@link CgUiImage.Material}, or a transition's mix of one material's arguments
+ * @param image a {@link CgUiImage.Material}, or a transition's mix of one material's arguments that blend
  */
 public record MaterialFilterSource(CgUiImage image) implements CgFilter.Source {
+
+    /**
+     * What {@code image} runs as: a {@code material()}, {@code none}, or a transition's cross-fade of them. One
+     * material whose arguments blend is one step; other keywords or pictures, two materials or {@code none} are each
+     * drawn and cross-faded.
+     */
+    public static CgFilter filter(CgUiImage image) {
+        if (image == CgUiImage.NONE) return CgFilter.NONE;
+        if (image instanceof CgUiImage.CrossFade fade && !blends(fade)) {
+            return CgFilter.mix(filter(fade.from()), filter(fade.to()), fade.t());
+        }
+        return CgFilter.material(new MaterialFilterSource(image));
+    }
+
+    private static boolean blends(CgUiImage.CrossFade fade) {
+        String id = MaterialArguments.id(fade);
+        if (id == null) return false;
+        CgMaterialDefinition loaded = CgUiImagePainter.materialDefinition(new CgUiImage.Material(id));
+        // Still loading: nothing to look at, and nothing draws either way
+        return loaded == null || MaterialArguments.moving(loaded, fade) != null;
+    }
+
+    /** The image {@code filter}, one {@link #filter} made, was made from. */
+    public static CgUiImage image(CgFilter filter) {
+        if (filter.isNone()) return CgUiImage.NONE;
+        CgFilter.Op op = filter.ops().get(0);
+        if (op.kind() == CgFilter.Kind.MIX) return new CgUiImage.CrossFade(image(op.from()), image(op.to()), op.values()[0]);
+        if (op.source() instanceof MaterialFilterSource source) return source.image();
+        throw new IllegalArgumentException("no material() spells " + filter);
+    }
 
     /** The material it is, or is nearer: what it is written as. */
     public CgUiImage.Material material() {
@@ -72,16 +104,5 @@ public record MaterialFilterSource(CgUiImage image) implements CgFilter.Source {
         if (end instanceof CgUiImage.CrossFade fade) return Math.max(reach(fade.from()), reach(fade.to()));
         CgMaterialDefinition definition = CgUiImagePainter.materialDefinition((CgUiImage.Material) end);
         return definition == null ? 0f : CgMaterialProxy.of(CgMaterial.of(definition)).filterReach();
-    }
-
-    /**
-     * Two materials {@code t} of the way, where they are one id's: what a transition draws. Null otherwise, and the
-     * list they are in changes at once.
-     */
-    @Nullable
-    public static CgUiImage between(CgUiImage from, CgUiImage to, float t) {
-        if (from.equals(to)) return from;
-        String id = MaterialArguments.id(from);
-        return id != null && id.equals(MaterialArguments.id(to)) ? CgUiImage.interpolate(from, to, t) : null;
     }
 }

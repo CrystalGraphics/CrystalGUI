@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.filter;
 
+import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgui.render.image.CgUiImage;
 
 import org.junit.Test;
@@ -36,13 +37,31 @@ public class FilterMaterialTest {
     }
 
     @Test
-    public void listsDifferingInAMaterialChangeAtOnce() {
+    public void twoMaterialsAndNoneCrossFade() {
         FilterList from = read("blur(0px) material(mymod:glitch)");
         FilterList to = read("blur(4px) material(mymod:burn)");
+        FilterList between = FilterList.interpolate(from, to, 0.25f);
+        assertEquals(1f, between.get(0).amount(), 0f);
+        assertEquals(new CgUiImage.CrossFade(from.get(1).material(), to.get(1).material(), 0.25f),
+                between.get(1).material());
+        CgFilter drawn = MaterialFilterSource.filter(between.get(1).material());
+        assertEquals(CgFilter.Fn.MIX, drawn.steps().get(0).function());
+        assertEquals(between.get(1).material(), MaterialFilterSource.image(drawn));
+        assertEquals("blur(1px) material(mymod:glitch)", between.toString());
+        // Against none, and turned round mid-way
+        FilterList in = FilterList.interpolate(FilterList.NONE, to, 0.25f);
+        assertEquals(new CgUiImage.CrossFade(CgUiImage.NONE, to.get(1).material(), 0.25f), in.get(1).material());
+        assertEquals("blur(1px) material(mymod:burn)", in.toString());
+        FilterList back = FilterList.interpolate(in, FilterList.NONE, 0.5f);
+        assertEquals(CgFilter.Fn.MIX, MaterialFilterSource.filter(back.get(1).material()).steps().get(0).function());
+        assertEquals(to, FilterList.interpolate(FilterList.NONE, to, 1f));
+    }
+
+    @Test
+    public void aMaterialAgainstAnotherFunctionChangesAtOnce() {
+        FilterList from = read("blur(4px)"), to = read("material(mymod:burn)");
         assertEquals(from, FilterList.interpolate(from, to, 0.4f));
         assertEquals(to, FilterList.interpolate(from, to, 0.6f));
-        assertEquals(FilterList.NONE, FilterList.interpolate(FilterList.NONE, to, 0.4f));
-        assertEquals(to, FilterList.interpolate(FilterList.NONE, to, 0.6f));
     }
 
     @Test

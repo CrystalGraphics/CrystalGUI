@@ -170,9 +170,12 @@ public final class MaterialArguments {
         return from != null && from.equals(id(f.to())) ? from : null;
     }
 
-    /** Of a mix, the material {@code bias} past halfway; a material is itself. */
+    /** Of a mix, the material {@code bias} past halfway, or the other where that end is {@code none}; a material is itself. */
     public static CgUiImage.Material nearer(CgUiImage image, float bias) {
-        while (image instanceof CgUiImage.CrossFade f) image = f.t() + bias < 0.5f ? f.from() : f.to();
+        while (image instanceof CgUiImage.CrossFade f) {
+            boolean first = f.t() + bias < 0.5f;
+            image = (first ? f.from() : f.to()) == CgUiImage.NONE ? (first ? f.to() : f.from()) : first ? f.from() : f.to();
+        }
         return (CgUiImage.Material) image;
     }
 

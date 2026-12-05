@@ -140,7 +140,10 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
 
     /** Whether it is a material not loaded yet, which {@link #toCg} leaves out. */
     boolean isLoading() {
-        return material != null && new MaterialFilterSource(material).pending();
+        if (material == null) return false;
+        // A cross-fade's sides tell the canvas themselves
+        CgFilter filter = MaterialFilterSource.filter(material);
+        return filter.ops().get(0).source() instanceof MaterialFilterSource source && source.pending();
     }
 
     /** As CrystalGraphics draws it, {@code currentcolor} being {@code currentArgb}. */
@@ -158,8 +161,9 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
             case SATURATE -> CgFilter.saturate(amount);
             case SEPIA -> CgFilter.sepia(amount);
             case MATERIAL -> {
-                MaterialFilterSource source = new MaterialFilterSource(material);
-                yield source.definition() == null ? CgFilter.NONE : CgFilter.material(source);
+                CgFilter filter = MaterialFilterSource.filter(material);
+                yield filter.ops().get(0).source() instanceof MaterialFilterSource source && source.definition() == null
+                        ? CgFilter.NONE : filter;
             }
         };
     }
