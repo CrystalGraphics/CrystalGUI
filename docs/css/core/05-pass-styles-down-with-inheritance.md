@@ -435,7 +435,7 @@ text inside it:
 | Property | Try | What it does |
 |---|---|---|
 | `color` | `color: gold;` | sets the text's colour. It's also the colour that `currentcolor` means |
-| `font-family` | `font-family: "wolfquest:wolf.ttf";` | chooses the font. This one would be in your mod's `assets/wolfquest/ui/fonts` folder. [Use your own font](../styling/use-your-own-font.md) shows how |
+| `font-family` | `font-family: "Minecraft";` | chooses the font family, such as Minecraft's, which comes with CrystalGUI. [Use your own font](../styling/use-your-own-font.md) shows how to add your own |
 | `font-size` | `font-size: 16px;` | sets the text's size. The built-in styles set it on every element, so [it's normally only inherited by parts](#why-font-size-is-different) |
 | `font-weight` | `font-weight: bold;` | makes letters thicker, in a `UIText`. At the moment, text fields and editors don't use it |
 | `font-style` | `font-style: italic;` | makes letters lean, in a `UIText`. At the moment, text fields and editors don't use it |
