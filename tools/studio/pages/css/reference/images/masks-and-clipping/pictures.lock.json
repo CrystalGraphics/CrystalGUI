@@ -48,6 +48,10 @@
   "inputs": "541338d4b42e5566",
   "file": "e5b522ebf35f523b"
  },
+ "mask-moving": {
+  "inputs": "c03669e7dab0067e",
+  "file": "958d2582c31277fd"
+ },
  "mask-offset": {
   "inputs": "e5184ea2757bc8df",
   "file": "f1648ee88e510f32"
@@ -68,6 +72,10 @@
  "mask-position-whole": {
   "inputs": "4332cd8603d10aa1",
   "file": "937065b0ad7b6fb3"
+ },
+ "mask-shapes": {
+  "inputs": "efcfe3b0e80684a3",
+  "file": "37950a24eba3ffbf"
  },
  "mask-size": {
   "inputs": "cab867fb5f4757a3",
