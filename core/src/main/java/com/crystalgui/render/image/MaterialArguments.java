@@ -1,5 +1,10 @@
 package com.crystalgui.render.image;
 
+import com.crystalgraphics.storage.web.CgWebUrl;
+import com.crystalgraphics.storage.web.CgWeb;
+import com.crystalgraphics.image.gpu.CgImageTexture;
+import com.crystalgraphics.image.CgImages;
+import com.crystalgraphics.image.CgImage;
 import java.util.WeakHashMap;
 import java.util.TreeSet;
 import java.util.HashMap;
@@ -9,7 +14,6 @@ import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.material.CgMaterialArchetypes;
 import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.material.CgMaterialDefinitions;
-import com.crystalgraphics.api.material.CgMaterialRegistry;
 import com.crystalgraphics.material.CgMaterialProperty;
 import com.crystalgraphics.material.shader.CgShaderSpec;
 import com.crystalgui.core.CrystalGuiCore;
@@ -26,7 +30,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.regex.Pattern;
 
 /**
  * What {@code material()}'s arguments make of a loaded material: a child of it, as a material file with {@code parent:}
@@ -39,14 +42,17 @@ import java.util.regex.Pattern;
  *
  * <ul>
  *   <li>An argument the material does not take is left out and logged once; the rest apply.</li>
- *   <li>A texture is a resource's id alone, never a file or an address: a stylesheet may be a server's.</li>
+ *   <li>A texture is any {@code url()} a picture takes. A PNG, HDR or EXR resource or file keeps its texture settings
+ *       file; any other loads as a picture does, first frame alone. A server's stylesheet is held to what its own
+ *       {@code url()} pictures are.</li>
  *   <li>Draw the child as a definition (a brush, a text paint) and ask again after a reload.</li>
  * </ul>
  */
 public final class MaterialArguments {
 
-    /** {@code namespace:path}; two letters at least, so no drive letter is a namespace. */
-    private static final Pattern RESOURCE = Pattern.compile("[a-z0-9_.-]{2,}:[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*");
+    private static final String LOADING = "loading";
+    /** The picture behind each texture argument, held until {@link #forget}. Under {@code READS}'s monitor. */
+    private static final Map<String, CgImage> PICTURES = new HashMap<>();
     private static final Set<String> REPORTED = ConcurrentHashMap.newKeySet();
     /** Frames within which another new value counts towards {@link #changesOften}. */
     private static final int RECENT = 30;
@@ -76,9 +82,14 @@ public final class MaterialArguments {
         return out;
     }
 
-    /** {@code material} with {@code image}'s arguments: itself where there are none or it takes none of them. */
+    /**
+     * {@code material} with {@code image}'s arguments: itself where there are none or it takes none of them, null while
+     * a picture one names is still loading.
+     */
+    @Nullable
     public static CgMaterialDefinition child(CgMaterialDefinition material, CgUiImage.Material image) {
         Read read = read(material, image);
+        if (read.pending) return null;
         Map<String, Object> overrides = read.structure(material);
         if (!read.numbers.isEmpty()) {
             Map<String, Object> values = new LinkedHashMap<>();
@@ -107,6 +118,7 @@ public final class MaterialArguments {
     @Nullable
     public static Moving moving(CgMaterialDefinition material, CgUiImage image) {
         Read first = read(material, nearer(image, 0f));
+        if (first.pending) return null;
         Map<String, Object> overrides = first.structure(material);
         overrides.put("values", Map.of());   // nothing static draws a child with this, so its instances are ours
         CgMaterialDefinition child = CgMaterialDefinitions.deriveForUse(material, overrides);
@@ -186,7 +198,7 @@ public final class MaterialArguments {
                                  List<CgMaterialProperty> properties, List<float[]> own) {
         if (image instanceof CgUiImage.Material m) {
             Read read = read(material, m);
-            if (!read.structure(material).equals(structure)) return null;
+            if (read.pending || !read.structure(material).equals(structure)) return null;
             float[][] out = new float[properties.size()][];
             for (int i = 0; i < out.length; i++) {
                 float[] named = read.numbers.get(properties.get(i).getName());
@@ -229,7 +241,8 @@ public final class MaterialArguments {
     }
 
     /** One image's arguments as one material takes them. */
-    private record Read(Map<String, Object> textures, Set<String> keywords, Map<String, float[]> numbers) {
+    private record Read(Map<String, Object> textures, Set<String> keywords, Map<String, float[]> numbers,
+                        boolean pending) {
 
         /** The overrides that cannot move: textures and keywords, a fresh map. */
         Map<String, Object> structure(CgMaterialDefinition material) {
@@ -246,7 +259,10 @@ public final class MaterialArguments {
         synchronized (READS) {
             Map<CgUiImage.Material, Read> reads = READS.computeIfAbsent(material, k -> new WeakHashMap<>());
             Read read = reads.get(image);
-            if (read == null) reads.put(image, read = parse(material, image));
+            if (read == null) {
+                read = parse(material, image);
+                if (!read.pending) reads.put(image, read);
+            }
             return read;
         }
     }
@@ -256,7 +272,8 @@ public final class MaterialArguments {
         Set<String> keywords = new LinkedHashSet<>(material.permutation().keywords());
         Map<String, float[]> numbers = new LinkedHashMap<>();
         Map<String, String> pairs = pairs(image.arguments());
-        if (pairs == null || pairs.isEmpty()) return new Read(textures, keywords, numbers);
+        if (pairs == null || pairs.isEmpty()) return new Read(textures, keywords, numbers, false);
+        boolean pending = false;
         CgShaderSpec shader = CgMaterialArchetypes.FILES.parse(material.permutation().shader());
         for (Map.Entry<String, String> arg : pairs.entrySet()) {
             String name = arg.getKey(), value = arg.getValue();
@@ -269,11 +286,22 @@ public final class MaterialArguments {
             } else {
                 refusal = value(property, value, numbers);
             }
-            if (refusal != null && REPORTED.add(material.id() + ' ' + name + ' ' + refusal)) {
+            if (refusal == LOADING) {
+                pending = true;
+            } else if (refusal != null && REPORTED.add(material.id() + ' ' + name + ' ' + refusal)) {
                 CrystalGuiCore.LOGGER.warn("[cgui] material({}) leaves out `{} {}`: {}", image.id(), name, value, refusal);
             }
         }
-        return new Read(textures, keywords, numbers);
+        return new Read(textures, keywords, numbers, pending);
+    }
+
+    /** Releases the pictures its textures came from, and forgets what was made of them. */
+    static void forget() {
+        synchronized (READS) {
+            READS.clear();
+            PICTURES.values().forEach(CgImage::release);
+            PICTURES.clear();
+        }
     }
 
     @Nullable
@@ -307,20 +335,25 @@ public final class MaterialArguments {
                 : "the material has no such property or keyword";
     }
 
+    /** {@link #LOADING} while the picture is on its way, else why not; null once {@code textures} has it. */
     @Nullable
     private static String texture(CgMaterialProperty property, String value, Map<String, Object> textures) {
         if (property.getType() != CgMaterialProperty.Type.SAMPLER2D) return "only a sampler2D takes a picture";
-        CgUiImage picture = ImageValue.parse(value);
-        if (!(picture instanceof CgUiImage.Picture p) || !RESOURCE.matcher(p.path()).matches()
-                || p.path().contains("..")) {
-            return "a picture here is url() of a resource";
+        if (!(ImageValue.parse(value) instanceof CgUiImage.Picture p) || p.w() != 0) {
+            return "it takes url() of a whole picture";
         }
-        try {
-            CgMaterialRegistry.texture(p.path());
-        } catch (RuntimeException e) {
-            return e.getMessage();
+        String path = p.path(), lower = path.toLowerCase(Locale.ROOT);
+        // The texture loader takes a resource or a file and its settings; an address has neither
+        boolean file = !CgWebUrl.is(path) && !CgWeb.isOfServer(path) && !lower.startsWith("data:");
+        Object texture = path;
+        if (!file || !lower.endsWith(".hdr") && !lower.endsWith(".exr")) {   // CgImages reads no float image
+            CgImage picture = PICTURES.computeIfAbsent(path, CgImages::of).loadNow(1 << 20);
+            if (picture.error() != null) return picture.error();
+            if (!picture.ready()) return LOADING;
+            if (!file || !lower.endsWith(".png")) texture = CgImageTexture.of(picture).flat();
+            if (texture == null) return LOADING;
         }
-        textures.put(property.getName(), Map.of("texture", p.path()));
+        textures.put(property.getName(), Map.of("texture", texture));
         return null;
     }
 

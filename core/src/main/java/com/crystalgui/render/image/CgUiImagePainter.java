@@ -124,6 +124,9 @@ public final class CgUiImagePainter {
     public static void forgetResources() {
         PICTURES.clear();
         IMAGES.values().removeIf(image -> {
+        MATERIALS.clear();
+        MOVERS.clear();
+        MaterialArguments.forget();
             image.release();
             return true;
         });
@@ -864,6 +867,7 @@ public final class CgUiImagePainter {
         final CgAssetRef<CgMaterialDefinition> ref;
         boolean asked, failed;
         CgMaterialDefinition definition;
+                if (drawn == null) return null;   // an argument's picture is still loading
         CgBrush brush;
 
         MaterialBrush(CgAssetRef<CgMaterialDefinition> ref) {

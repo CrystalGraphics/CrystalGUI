@@ -63,8 +63,8 @@ public class MaterialArgumentsTest {
     public void whatTheMaterialDoesNotTakeIsLeftOutAndTheRestApply() {
         for (String refused : Arrays.asList("_Nope 1", "_Speed fast", "_Speed 1 2", "_Offset 1", "_First 3",
                 "FIXED on", "GLOW maybe", "SHAPE round", "_Speed 1f", "_Speed NaN",
-                "_Mask url(C:/secret.png)", "_Mask url(/etc/passwd)", "_Mask url(https://example.com/a.png)",
-                "_Mask url(mymod:../../a.png)", "_Mask red")) {
+                "_Mask url(cguitest:textures/none.png)", "_Mask url(data:image/png;base64,bm90IGEgcGljdHVyZQ==)",
+                "_Mask url(cguitest:textures/none.svg)", "_Mask red")) {
             assertSame(refused, base, child(refused));
         }
         assertArrayEquals(new float[] {2f}, value(child("_Nope 1, _Speed 2"), "_Speed"), 0f);
