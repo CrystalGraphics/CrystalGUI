@@ -830,9 +830,9 @@ palette.showFor(button, button);
 - **`fitsRoom(true)` keeps a popover off its anchor**: it opens on the side with room, or the roomier one, with its
   `max-height` written as that room, so a list taller than the window shrinks and scrolls rather than covering its field.
   Every `SuggestionList` sets it; its content must be able to shrink (`flex-shrink: 1; min-height: 0`).
-- **`matchesAnchorWidth(true)` makes a popover exactly its anchor's width**, as `anchor-size(width)`: wider content
-  scrolls sideways, narrower fills it. The emoji list uses it under a text field, as Discord's does; under a word in the
-  editor it keeps the sheet's width.
+- **`matchesAnchorWidth(true)` makes a popover its anchor's width**, as `anchor-size(width)`, within its sheet's
+  `min-width` and `max-width`: wider content scrolls sideways, narrower fills it. The emoji list uses it under a text
+  field, as Discord's does, never under 320px; under a word in the editor it keeps the sheet's width.
 - **`ignoresPageZoom(true)` keeps a popover one size at any application zoom**, as a browser's menus and autofill lists:
   while open it writes a CSS `zoom` of 1 / the page zoom on itself, which cancels the page zoom for its whole subtree.
   The screen's and desktop's scale still apply. Anchored placement and `matchesAnchorWidth` convert between its pixels

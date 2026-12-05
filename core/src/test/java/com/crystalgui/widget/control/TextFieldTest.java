@@ -381,15 +381,18 @@ public class TextFieldTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void theListIsTheFieldsWidthAndScrollsSidewaysPastIt() {
+    public void theListIsTheFieldsWidthButNeverUnderTheSheetsMinimum() {
         withDefaultStyles();
+        field.layout(l -> l.width(400));
         frame();
         type(":face_with_sym");
         frame();
         frame();
         com.crystalgui.ui.dom.UIElement list = field.document().querySelector(".__emoji-shortcodes__");
-        assertEquals("as wide as the field, not the sheet's 320px", field.box().width(), list.box().width(), 0.5f);
-        assertTrue("a name wider than that scrolls sideways", scrollerOfOpenList().box().maxScrollLeft() > 0f);
+        assertEquals("as wide as the field", field.box().width(), list.box().width(), 0.5f);
+        field.layout(l -> l.width(90));
+        for (int i = 0; i < 3; i++) frame();
+        assertEquals("the sheet's min-width under a narrow one", 320f, list.box().width(), 0.5f);
     }
 
     private com.crystalgui.widget.scroll.ScrollerView scrollerOfOpenList() {

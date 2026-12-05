@@ -152,9 +152,10 @@ public class Popover extends UIElement {
     private boolean matchesAnchorWidth;
 
     /**
-     * Exactly as wide as its anchor, as CSS's {@code width: anchor-size(width)}: a list under a text field, as Discord's
-     * emoji list. Content wider than that scrolls sideways in a scroller; narrower content fills it. Its width, minimum and
-     * maximum are written together, so a sheet's {@code min-width} cannot widen it. No effect when opened at a point.
+     * As wide as its anchor, as CSS's {@code width: anchor-size(width)}: a list under a text field, as Discord's
+     * emoji list. Content wider than that scrolls sideways in a scroller; narrower content fills it. A sheet's
+     * {@code min-width} and {@code max-width} still hold, so one under a very narrow anchor stays readable. No effect when
+     * opened at a point.
      *
      * <pre>{@code
      * new Popover().matchesAnchorWidth(true);
@@ -892,7 +893,7 @@ public class Popover extends UIElement {
             Box self = box(), root = document == null ? null : document.box();
             if (rect != null && matchesAnchorWidth && self != null && root != null) {
                 float width = rect.width() * root.zoom() / self.zoom();
-                StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width).minWidth(width).maxWidth(width));
+                StyleGroup.inlinePipeline(getStyle().getLayoutGroup(), l -> l.width(width));
             }
             if (rect != null) AnchoredPlacement.placeInRect(this, rect, preferredSide, offset, crossAlign, fitsRoom);
         } else {

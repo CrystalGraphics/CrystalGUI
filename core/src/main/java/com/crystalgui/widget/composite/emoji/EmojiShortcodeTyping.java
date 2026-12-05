@@ -140,7 +140,7 @@ public final class EmojiShortcodeTyping {
         int from = start;
         float[] point = host.pointFor(from);
         shown.at(() -> host.pointFor(from));
-        // Under a field: the field's width, as Discord's. At a point in an editor: the sheet's
+        // Under a field: the field's width, as Discord's, never under the sheet's min-width. In an editor: the sheet's
         shown.popover().matchesAnchorWidth(point == null);
         shown.show(matches);
     }
