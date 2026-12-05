@@ -9746,7 +9746,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public in (Lcom/crystalgui/style/theme/ResolvedTheme;)V
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
-  method public maskBrush (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
+  method public maskBrush (Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
   method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IILcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;ILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;

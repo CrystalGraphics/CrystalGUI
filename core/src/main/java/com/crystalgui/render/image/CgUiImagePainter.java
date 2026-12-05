@@ -536,18 +536,18 @@ public final class CgUiImagePainter {
      *
      * <pre>{@code
      * if (!images.failed(image)) {
-     *     CgBrush brush = images.maskBrush(image);
+     *     CgBrush brush = images.maskBrush(image, ImageRendering.SMOOTH);
      *     if (brush != null) layer.mask(brush);   // else draw the image into a MASK layer
      * }
      * }</pre>
      */
     @Nullable
-    public CgBrush maskBrush(CgUiImage image) {
+    public CgBrush maskBrush(CgUiImage image, ImageRendering rendering) {
         if (image instanceof CgUiImage.Picture p) {
             Picture r = resolve(p);
             if (!r.laid()) return CgBrush.image(r.image);
             if (r.pieces) return null;
-            CgBrush brush = r.brush(true);
+            CgBrush brush = r.brush(rendering.smooth(false));
             return p.tint() == WHITE ? brush : brush.tint(p.tint());
         }
         if (image instanceof CgUiImage.Sheet s) {

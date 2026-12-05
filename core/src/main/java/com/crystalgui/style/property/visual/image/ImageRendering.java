@@ -20,6 +20,7 @@ package com.crystalgui.style.property.visual.image;
  *   <li>The size compared is in device pixels against the file's, so a GUI scale of 2 enlarges a picture. A sliced or
  *       tiled one is judged by one file pixel's size, all its pieces alike.</li>
  *   <li>An {@code asset()} sprite sheet keeps the sampling its sheet declares.</li>
+ *   <li>A {@code mask} is {@code smooth} under {@code auto} at any size.</li>
  * </ul>
  */
 public enum ImageRendering {
