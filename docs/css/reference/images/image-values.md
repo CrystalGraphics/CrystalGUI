@@ -481,7 +481,7 @@ nine pieces.
 
 - **In the element, each pixel of a side or a corner is `1px`.** So the panel's corners are always `4px` wide and `4px`
   tall, whatever the element's size.
-- **The sides start at the left:** left, top, right, bottom. That isn't the order `margin` and `padding` use, which
+- **The sides start at the left:** left, top, right, bottom. That isn't the order [margin](../spacing.md#margin) and [padding](../spacing.md#padding) use, which
   start at the top.
 - **If your file holds only one picture,** the area is the whole file, such as `"0 0 16 16"` for a file 16 pixels wide
   and 16 tall.
@@ -658,7 +658,7 @@ the map is faint, and the dark background shows through.
 To use one colour as an image, write a hex colour or `rgb()`, not a colour name.
 
 **A [transition](../motion-and-transitions.md#transition) can fade one picture into another for you.** When
-`background-image` changes from one picture to another, CrystalGUI draws a cross-fade between them, and changes its
+[background-image](backgrounds.md#background-image) changes from one picture to another, CrystalGUI draws a cross-fade between them, and changes its
 percentage as the transition runs. In this clip, the card starts with the badge. While the mouse is over it, its
 `background-image` changes to the map, so the badge fades into the map. When the mouse leaves, the map fades back into
 the badge:
@@ -1077,7 +1077,7 @@ shader: mymod:shaders/ui/edge.shader
   unless you set it, so `background-tint: gold;` gives you gold light.
 - **Away from the edges it's see-through,** because the last number of `s.color` is close to `0` there.
 
-Give the card a `background-color` to show under the light:
+Give the card a [background-color](backgrounds.md#background-color) to show under the light:
 
 ```css
 .card {
@@ -1153,7 +1153,7 @@ shader: mymod:shaders/ui/neon.shader
   `mix(inside, rim, glow)` moves from that to the light's colour as `glow` rises. A touch of white goes on the
   brightest part.
 
-**The light follows the card's `border-radius`,** because `cg_ui_edge_distance(i)` measures round it. These three
+**The light follows the card's [border-radius](../borders/borders-and-corners.md#border-radius),** because `cg_ui_edge_distance(i)` measures round it. These three
 cards use the same material. Only their `border-radius` differs:
 
 <p><img src="../../../../images/css/reference/images/image-values/material-radius.webp" alt="A clip of three cards with light running round their edges. The first has square corners, the second slightly round ones, and the third has half circles at its ends, like a pill. The light follows each shape" width="440"></p>
@@ -1220,7 +1220,7 @@ changes many cards. From Java, `card.setVariable("--accent", "#ffd166");` change
 - **If the shader has no property with that name, or the value is the wrong kind,** CrystalGUI leaves out only that
   value and writes a warning in the game's log.
 - **If you write a name twice, or a name with no value,** CrystalGUI skips the whole declaration.
-- **Every place that takes `material()` takes these values,** such as `mask`, `filter` and `box-shadow`.
+- **Every place that takes `material()` takes these values,** such as [mask](masks-and-clipping.md#mask), [filter](filters.md#filter) and [box-shadow](#put-a-material-on-a-box-shadow).
 
 ### Switch parts of a shader with keywords
 
@@ -1442,8 +1442,8 @@ These names connect a shader to your element:
 | `i.param` | where this pixel is. `i.param.x` goes from `0` at the left edge to `1` at the right edge, and `i.param.y` from `0` at the top to `1` at the bottom |
 | `i.size` | the element's width and height in [CSS pixels](../values/units.md#how-big-a-css-pixel-is) |
 | `i.local` | where this pixel is, in CSS pixels from the top-left corner |
-| `cg_ui_corner_radius(i)` | how round the card's nearest corner is, in CSS pixels: its `border-radius`. It's `0` for a square corner |
-| `cg_ui_edge_distance(i)` | how far in from the element's border this pixel is, in CSS pixels, going round its `border-radius`. `cg_ui_edge_distance(i, 20.0)` takes a turn of `20px` instead |
+| `cg_ui_corner_radius(i)` | how round the card's nearest corner is, in CSS pixels: its [border-radius](../borders/borders-and-corners.md#border-radius). It's `0` for a square corner |
+| `cg_ui_edge_distance(i)` | how far in from the element's border this pixel is, in CSS pixels, going round its [border-radius](../borders/borders-and-corners.md#border-radius). `cg_ui_edge_distance(i, 20.0)` takes a turn of `20px` instead |
 | `CG_TIME` | the time in seconds, which keeps counting. Anything worked out from it moves |
 | `i.color` | the element's [background-tint](backgrounds.md#background-tint), white unless you set it. Use it, as all three shaders do, and CSS can tint your material |
 | `s.color` | the colour you choose for this pixel: red, green, blue, and how solid it is |

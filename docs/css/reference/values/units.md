@@ -54,7 +54,7 @@ its space into columns. Each of those is a different kind of value, with units o
 | [A share of a grid's space](#shares-of-a-grids-space) | how a grid splits its width into columns, or its height into rows | `fr` | `grid-template-columns: 1fr 2fr` |
 | [A resolution](../images/image-values.md#image-set) | which [scale](#how-big-a-css-pixel-is) a picture is for, in [image-set()](../images/image-values.md#image-set), which picks one to suit the player. There it's called a **mark** | `x`, `dppx`, `dpi`, `dpcm` | `background-image: image-set("map.png" 1x, "map-big.png" 2x)` |
 
-**You don't choose the kind: the property does.** `width` takes a length, and `opacity` takes a number. Each property
+**You don't choose the kind: the property does.** `width` takes a length, and [opacity](../images/filters.md#opacity) takes a number. Each property
 has its own section on one of the reference pages, such as [width](../size.md#width). That section is called its
 **entry**, and it says what the property accepts, including any words you can use, such as `center`. Colours are values
 too, and have a page of their own: [Colours](colours.md).
@@ -68,7 +68,7 @@ In the examples, `.panel` is an element that holds other elements, and `.title` 
   another one](colours.md#make-a-colour-from-another-one).
 - **If CrystalGUI can't use a value, it usually skips that whole line,** as if you hadn't written it. If you set all
   four sides or corners at once, it can [skip only some of them](../shorthands.md#one-to-four-values). For most
-  properties, the game's log has a message like this one, for a `width` with no unit:
+  properties, the game's log has a message like this one, for a [width](../size.md#width) with no unit:
 
   ```text
   mymod:quests:12 '.panel { width }' is '400', which the property does not take — skipping declaration
@@ -105,7 +105,7 @@ A **length** is a distance, such as how wide an element is or how much space is 
 |---|---|---|
 | `px` | CSS pixels. [How big a CSS pixel is](#how-big-a-css-pixel-is) depends on the player's screen and settings | `12px`, `0.5px` |
 | `%` | a percentage of another size. [What that size is](#what-a-percentage-measures) depends on the property | `50%` |
-| `em` | a multiple of the element's own `font-size`. If its `font-size` is `20px`, `1.5em` is `30px`. [Only some properties accept it](#where-em-works) | `1.5em` |
+| `em` | a multiple of the element's own [font-size](../text/fonts.md#font-size). If its `font-size` is `20px`, `1.5em` is `30px`. [Only some properties accept it](#where-em-works) | `1.5em` |
 | `0` | no distance. It doesn't need a unit, but it can have one. **In most properties, every other length needs a unit.** A property's entry says if it's different | `0` |
 
 Numbers can have a decimal point. They can also be negative, such as `-4px`, in properties that accept negative lengths.
@@ -142,14 +142,14 @@ In this table, the **space inside** an element doesn't include its padding or bo
 
 | Property | `100%` is |
 |---|---|
-| `width`, `min-width`, `max-width` | the width of the space inside the element's container |
-| `height`, `min-height`, `max-height` | the height of the space inside the element's container. The [height](../size.md#height) entry says when the container has no height to measure |
-| `margin` and `padding`, **on all four sides** | the **width** of the space inside the element's container, even for the top and bottom |
+| [width](../size.md#width), [min-width](../size.md#min-width), [max-width](../size.md#max-width) | the width of the space inside the element's container |
+| `height`, [min-height](../size.md#min-height), [max-height](../size.md#max-height) | the height of the space inside the element's container. The [height](../size.md#height) entry says when the container has no height to measure |
+| [margin](../spacing.md#margin) and [padding](../spacing.md#padding), **on all four sides** | the **width** of the space inside the element's container, even for the top and bottom |
 | `top`, `right`, `bottom` and `left` | explained in the [position](../position-and-stacking.md#position) entry, because it depends on the element's `position` |
-| `row-gap`, and the space between rows in `gap` | the height of the space inside the element that has the property |
-| `column-gap`, and the space between columns in `gap` | the width of the space inside the element that has the property |
-| `border-radius`, `transform-origin`, and `translate()` in `transform` | the element's own width going across, and its own height going down |
-| `text-stroke-width` | the element's own `font-size` |
+| [row-gap](../flexbox.md#gap), and the space between rows in [gap](../flexbox.md#gap) | the height of the space inside the element that has the property |
+| [column-gap](../flexbox.md#gap), and the space between columns in [gap](../flexbox.md#gap) | the width of the space inside the element that has the property |
+| [border-radius](../borders/borders-and-corners.md#border-radius), [transform-origin](../motion-and-transitions.md#transform-origin), and `translate()` in [transform](../motion-and-transitions.md#transform) | the element's own width going across, and its own height going down |
+| [text-stroke-width](../text/effects.md#text-stroke-width) | the element's own [font-size](../text/fonts.md#font-size) |
 
 If an element is directly inside a [grid](../grid.md), or has
 [position: absolute](../position-and-stacking.md#position), percentages that usually measure its container can measure a
@@ -159,23 +159,23 @@ different area. Those two links say which. For properties that aren't in this ta
 
 ### Where em works
 
-`em` always uses the **element's own** `font-size`, not its container's. Elements start with a `font-size` of `20px`, so
+`em` always uses the **element's own** [font-size](../text/fonts.md#font-size), not its container's. Elements start with a `font-size` of `20px`, so
 `1em` is `20px` unless a style changes that element's `font-size`. For some of CrystalGUI's own elements, its default
 CSS rules do that. They're called [**built-in styles**](../../core/03-change-the-built-in-styles.md#what-built-in-styles-are).
 
 **These accept `em`:**
 
-- `width`, `height`, `min-width`, `min-height`, `max-width`, `max-height` and `flex-basis`
-- `margin` and `padding`
-- the width of a `border`
+- [width](../size.md#width), [height](../size.md#height), [min-width](../size.md#min-width), [min-height](../size.md#min-height), [max-width](../size.md#max-width), [max-height](../size.md#max-height) and [flex-basis](../flexbox.md#flex)
+- [margin](../spacing.md#margin) and [padding](../spacing.md#padding)
+- the width of a [border](../borders/borders-and-corners.md#border)
 - `top`, `right`, `bottom` and `left`
-- `row-gap` and `column-gap`
-- `text-shadow`, and the width of a `text-stroke`
+- [row-gap](../flexbox.md#gap) and [column-gap](../flexbox.md#gap)
+- [text-shadow](../text/effects.md#text-shadow), and the width of a [text-stroke](../text/effects.md#text-stroke)
 - `blur()` and `drop-shadow()` in [filter](../images/filters.md#filter)
 
-**Other length properties don't accept `em` at the moment.** For example, you can't use it in `font-size`,
-`border-radius`, `outline`, `transform`, `backdrop-filter` or grid columns and rows. You can't use it in `gap` either,
-even though you can in `row-gap` and `column-gap`.
+**Other length properties don't accept `em` at the moment.** For example, you can't use it in [font-size](../text/fonts.md#font-size),
+[border-radius](../borders/borders-and-corners.md#border-radius), [outline](../borders/outlines.md#outline), [transform](../motion-and-transitions.md#transform), [backdrop-filter](../images/filters.md#backdrop-filter) or grid columns and rows. You can't use it in [gap](../flexbox.md#gap) either,
+even though you can in [row-gap](../flexbox.md#gap) and [column-gap](../flexbox.md#gap).
 
 ---
 
@@ -225,7 +225,7 @@ The card on the left isn't turned, and the card on the right is turned by `45deg
   [gradients](../images/backgrounds.md#background-image), and `hue-rotate()` in
   [filter](../images/filters.md#filter) and [backdrop-filter](../images/filters.md#backdrop-filter).
 - **In `rotate()`, a positive angle turns the element clockwise,** and a negative angle turns it anticlockwise.
-- **Every angle except `0` needs a unit.** The only exception is `hue-rotate()` in `backdrop-filter`, where an angle
+- **Every angle except `0` needs a unit.** The only exception is `hue-rotate()` in [backdrop-filter](../images/filters.md#backdrop-filter), where an angle
   without a unit is in degrees.
 
 ---
@@ -240,7 +240,7 @@ A **time** says how long something takes, such as how long a change lasts.
 }
 ```
 
-Here, a change to the panel's `transform` takes 200 milliseconds. `ease-out` isn't a time or a unit. It makes the change
+Here, a change to the panel's [transform](../motion-and-transitions.md#transform) takes 200 milliseconds. `ease-out` isn't a time or a unit. It makes the change
 start fast, then slow down. The [transition](../motion-and-transitions.md#transition) entry explains it, lists the
 others and shows clips of them.
 
@@ -307,7 +307,7 @@ list of columns is different:
 | `fr` | one piece of the space that's left. `2fr` is two of them | `grid-template-columns: 1fr 2fr`, on an element with `display: grid` |
 
 - **Rows work the same way,** with `grid-template-rows`, which splits the grid's height from top to bottom.
-- **A gap between columns isn't cut up either.** With a `gap` of `30px`, `1fr 2fr` splits 270 of the 300 pixels, into 90
+- **A gap between columns isn't cut up either.** With a [gap](../flexbox.md#gap) of `30px`, `1fr 2fr` splits 270 of the 300 pixels, into 90
   and 180.
 - **`fr`** only works in [grid](../grid.md) columns and rows, in properties such as `grid-template-columns` and
   `grid-template-rows`.

@@ -19,7 +19,7 @@ its letters, such as underlines.
 - **The text players type in a text box** (`TextField`, type `textfield`).
 - **The text in the code editor** (`TextEditor`, type `texteditor`).
 
-**They're inherited, except `text-overflow`.** So you can put them on a container, and all the text inside it uses them.
+**They're inherited, except [text-overflow](#text-overflow).** So you can put them on a container, and all the text inside it uses them.
 [Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
 explains how that works.
 
@@ -28,9 +28,9 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| `text-align`, `white-space`, `text-overflow`, `text-decoration-line`, `text-decoration-color` | yes | no | no |
-| `line-height` | no | yes | yes |
-| `text-offset` | yes | yes | no |
+| [text-align](#text-align), [white-space](#white-space), [text-overflow](#text-overflow), [text-decoration-line](#text-decoration-line), [text-decoration-color](#text-decoration-color) | yes | no | no |
+| [line-height](#line-height) | no | yes | yes |
+| [text-offset](#text-offset) | yes | yes | no |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -138,7 +138,7 @@ card:
 
 Sets how tall each line of text is, compared with the letters' size.
 
-A text box whose `height` is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
+A text box whose [height](../size.md#height) is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="608"></p>
 
@@ -148,13 +148,13 @@ texteditor {
 }
 ```
 
-This makes each line in the code editor 1.6 times as tall as its `font-size`, so there's more space between the lines.
+This makes each line in the code editor 1.6 times as tall as its [font-size](fonts.md#font-size), so there's more space between the lines.
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
-| A number with no unit | multiplies the `font-size`. With `font-size: 20px`, `1.5` makes each line `30px` tall | `line-height: 1.5` |
+| A number with no unit | multiplies the [font-size](fonts.md#font-size). With `font-size: 20px`, `1.5` makes each line `30px` tall | `line-height: 1.5` |
 | `normal` | uses the space the font asks for | `line-height: normal` |
 
 - **Don't write a unit.** `line-height: 30px` <!-- wrong --> doesn't work. Write `1.5` instead.
@@ -162,7 +162,7 @@ This makes each line in the code editor 1.6 times as tall as its `font-size`, so
 **How it combines:**
 
 - **In the code editor,** it sets the height of every line. The built-in styles give it `1.4`.
-- **In a text box,** it sets how tall the box is when nothing sets its `height`. The built-in styles make every text box
+- **In a text box,** it sets how tall the box is when nothing sets its [height](../size.md#height). The built-in styles make every text box
   `32px` tall, so you'll only see a difference if you set its `height` to `auto`.
 - **At the moment, `UIText` doesn't use `line-height`.** Its lines are always as tall as the font asks for.
 
@@ -199,8 +199,8 @@ The `UIText` is as wide as the card, and its text is in the middle of that width
 | `right` | puts it against the right edge | `text-align: right` |
 
 **How it combines:** it moves the text inside the `UIText`'s own width. **If the `UIText` is only as wide as its text,
-nothing moves.** Give it a `width`, or let its container stretch it. In a column, CrystalGUI's
-containers stretch each element to their own width unless `align-items` says otherwise.
+nothing moves.** Give it a [width](../size.md#width), or let its container stretch it. In a column, CrystalGUI's
+containers stretch each element to their own width unless [align-items](../flexbox.md#align-items) says otherwise.
 
 - **At the moment, text that wraps onto several lines moves as one block.** Each line starts where the widest line
   starts, so a shorter line isn't centred, or put on the right, on its own. Here's a title that wraps in a card `400px`
@@ -287,11 +287,11 @@ after it.
 
 **How it combines:** **`ellipsis` needs all three lines of the example, on the `UIText` itself:**
 
-- **A width** that's narrower than the text. A `width`, a `max-width`, or a container that stretches the `UIText` all
+- **A width** that's narrower than the text. A [width](../size.md#width), a [max-width](../size.md#max-width), or a container that stretches the `UIText` all
   work.
 - **`white-space: nowrap`.** Text that can wrap onto another line always fits, so there's nothing to cut off.
 - **`text-overflow` on the `UIText`, not on a container.** It's the only property on this page that isn't inherited, so
-  a container's `text-overflow` never reaches the text. `white-space` is inherited, so a container's `nowrap` does reach
+  a container's `text-overflow` never reaches the text. [white-space](#white-space) is inherited, so a container's `nowrap` does reach
   it, and the text stays on one line without *…*.
 
 - **At the moment, text boxes and the code editor don't use `text-overflow`.**
@@ -333,7 +333,7 @@ Each one can be a length in `px`, or a percentage. **A percentage is of the elem
 
 **How it combines:** **only the letters move.** The element's size and position stay the same, so nothing around it
 moves, and players still click the element where it was. That's why it's the right fix for a font whose letters sit too
-high or too low in their line. `padding` would move the element's contents, but the font's letters would still sit
+high or too low in their line. [padding](../spacing.md#padding) would move the element's contents, but the font's letters would still sit
 unevenly. The optional stylesheet `crystalgui:ore` writes `text-offset: 0 2px` for Minecraft's font, whose letters sit
 too high.
 
@@ -390,7 +390,7 @@ the text and one over it.
 **How it combines:** each line is solid, and as thick as the font says. [text-decoration-color](#text-decoration-color)
 chooses its colour.
 
-- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and `text-decoration-color` on their own.
+- **There's no `text-decoration` shorthand.** Write `text-decoration-line` and [text-decoration-color](#text-decoration-color) on their own.
 - **At the moment, text boxes and the code editor don't use `text-decoration-line`.**
 
 **Default:** `none` · **Inherited:** yes · **Animates:** no
@@ -421,9 +421,9 @@ The letters keep their own colour, and the line under them is orange-red.
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the lines | `text-decoration-color: #d9a93f` |
-| `currentcolor` | uses the colour the letters are filled with: their `color`, or their [text-fill-color](effects.md#text-fill-color) if they have one | `text-decoration-color: currentcolor` |
+| `currentcolor` | uses the colour the letters are filled with: their [color](effects.md#color), or their [text-fill-color](effects.md#text-fill-color) if they have one | `text-decoration-color: currentcolor` |
 
-**How it combines:** a colour on its own draws nothing. Set `text-decoration-line` too.
+**How it combines:** a colour on its own draws nothing. Set [text-decoration-line](#text-decoration-line) too.
 
 - **At the moment, text boxes and the code editor don't use `text-decoration-color`.**
 

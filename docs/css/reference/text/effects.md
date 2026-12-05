@@ -85,8 +85,8 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| `color` | yes | yes | yes |
-| `text-shadow`, `text-stroke` and its parts, `stroke-align`, `paint-order`, `text-fill-color` | yes | yes | no |
+| [color](#color) | yes | yes | yes |
+| [text-shadow](#text-shadow), [text-stroke](#text-stroke) and its parts, [stroke-align](#stroke-align), [paint-order](#paint-order), [text-fill-color](#text-fill-color) | yes | yes | no |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -143,7 +143,7 @@ Each label is the CSS that's different in that panel, on the title. A label that
 | [text-stroke-color](#text-stroke-color) | sets the outline's colour |
 | [stroke-align](#stroke-align) | puts the outline outside the letters' edges, on them, or inside them |
 | [paint-order](#paint-order) | puts the outline in front of the letters or behind them |
-| [text-fill-color](#text-fill-color) | fills the letters with a colour other than `color` |
+| [text-fill-color](#text-fill-color) | fills the letters with a colour other than [color](#color) |
 
 - **`currentcolor`** means the element's own [color](#color).
 
@@ -295,7 +295,7 @@ Write one or both of these parts, **in any order**, with a space between them:
 
 To remove the outline, write `text-stroke: none`.
 
-**How it combines:** `text-stroke` is a [shorthand](../shorthands.md) for `text-stroke-width` and `text-stroke-color`.
+**How it combines:** `text-stroke` is a [shorthand](../shorthands.md) for [text-stroke-width](#text-stroke-width) and [text-stroke-color](#text-stroke-color).
 **It always sets both**, even if you leave one out. To change only one, put its own property below `text-stroke`.
 
 - [stroke-align](#stroke-align) chooses whether the outline goes outside the letters' edges, on them or inside them, and
@@ -330,8 +330,8 @@ Sets how thick the outline around the letters is.
 | Value | What it does | Try |
 |---|---|---|
 | A length | sets the thickness. `0` means no outline | `text-stroke-width: 1px` |
-| A length in `em` | is a share of the text's own `font-size`: `1em` is the whole `font-size`, and `0.1em` is a tenth of it. On `20px` text, `0.1em` is `2px`, and on `40px` text it's `4px` | `text-stroke-width: 0.1em` |
-| A percentage | is also a share of the text's `font-size`, not the element's size: `100%` is the whole `font-size`, so `10%` is the same as `0.1em` | `text-stroke-width: 10%` |
+| A length in `em` | is a share of the text's own [font-size](fonts.md#font-size): `1em` is the whole `font-size`, and `0.1em` is a tenth of it. On `20px` text, `0.1em` is `2px`, and on `40px` text it's `4px` | `text-stroke-width: 0.1em` |
+| A percentage | is also a share of the text's [font-size](fonts.md#font-size), not the element's size: `100%` is the whole `font-size`, so `10%` is the same as `0.1em` | `text-stroke-width: 10%` |
 
 **How it combines:** `em` and percentages give text of every size an outline that looks the same. `2px` is thick on
 small text and thin on big text.
@@ -374,7 +374,7 @@ A `3px` outline in `currentcolor`, which is the letters' own white, so they look
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the outline | `text-stroke-color: black` |
-| `currentcolor` | uses the text's own `color`, even if the letters are filled with [text-fill-color](#text-fill-color) | `text-stroke-color: currentcolor` |
+| `currentcolor` | uses the text's own [color](#color), even if the letters are filled with [text-fill-color](#text-fill-color) | `text-stroke-color: currentcolor` |
 
 **How it combines:** a colour on its own draws nothing. Set a width too.
 
@@ -476,7 +476,7 @@ never covers the next letter.
 
 Fills the letters with a colour other than their [color](#color).
 
-Gold letters with a `3px` outline that has no colour of its own, so it's the white `color`. Then hollow letters with a
+Gold letters with a `3px` outline that has no colour of its own, so it's the white [color](#color). Then hollow letters with a
 tomato outline, and underlined gold letters, where the line is gold too. *Hollow neon* fills nothing, and gives a cyan
 outline a cyan glow:
 
@@ -491,19 +491,19 @@ outline a cyan glow:
 ```
 
 The letters are gold. The outline has no colour of its own, so it uses `currentcolor`, which is still the cream
-`color`.
+[color](#color).
 
 **Values**
 
 | Value | What it does | Try |
 |---|---|---|
 | A colour | fills the letters with it | `text-fill-color: #d9a93f` |
-| `currentcolor` | fills them with their `color` | `text-fill-color: currentcolor` |
+| `currentcolor` | fills them with their [color](#color) | `text-fill-color: currentcolor` |
 | `transparent` | leaves them empty. With an outline, the letters are hollow | `text-fill-color: transparent` |
 
-**How it combines:** `currentcolor` still means `color`, so the outline keeps it.
+**How it combines:** `currentcolor` still means [color](#color), so the outline keeps it.
 
-- **A shadow with no colour of its own uses the fill colour,** not `color`.
+- **A shadow with no colour of its own uses the fill colour,** not [color](#color).
 - **So do the lines under, over or through the text,** unless [text-decoration-color](lines-and-wrapping.md#text-decoration-color) gives
   them a colour of their own.
 

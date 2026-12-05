@@ -109,7 +109,7 @@ To give a colour a name of your own and use it in several places, see
   you wrote.
 - **If an amount in `rgb()` is too high or too low, CrystalGUI uses the nearest amount it can.** For example, as an
   amount of red, `300` counts as `255`, and `-5` counts as `0`.
-- **Some properties, such as `color` and `background-color`, also accept a whole number.** Java stores each colour as
+- **Some properties, such as [color](../text/effects.md#color) and [background-color](../images/backgrounds.md#background-color), also accept a whole number.** Java stores each colour as
   one number, so `color: -1` is white. It's hard to tell which colour a number is, so use one of the ways above instead.
 
 ---
@@ -242,19 +242,19 @@ see-through.
 
 ## Where currentcolor works
 
-`currentcolor` always means the `color` of the element that CrystalGUI is drawing. If an element inherits a value that
+`currentcolor` always means the [color](../text/effects.md#color) of the element that CrystalGUI is drawing. If an element inherits a value that
 uses `currentcolor`, it uses its **own** `color`, not its parent's.
 
 **These accept `currentcolor`:**
 
-- every `border` property that can set a colour, such as `border`, `border-left`, `border-color` and
-  `border-left-color`
-- `outline` and `outline-color`
-- `text-shadow`, `text-stroke` and `text-stroke-color`
-- `text-decoration-color`, `text-fill-color`, `caret-color` and `stroke`
+- every [border](../borders/borders-and-corners.md#border) property that can set a colour, such as `border`, [border-left](../borders/borders-and-corners.md#border-left), [border-color](../borders/borders-and-corners.md#border-color) and
+  [border-left-color](../borders/borders-and-corners.md#border-color)
+- [outline](../borders/outlines.md#outline) and [outline-color](../borders/outlines.md#outline-color)
+- [text-shadow](../text/effects.md#text-shadow), [text-stroke](../text/effects.md#text-stroke) and [text-stroke-color](../text/effects.md#text-stroke-color)
+- [text-decoration-color](../text/lines-and-wrapping.md#text-decoration-color), [text-fill-color](../text/effects.md#text-fill-color), [caret-color](../text/text-boxes.md#caret-color) and [stroke](../borders/borders-and-corners.md#stroke)
 - `drop-shadow()` in [filter](../images/filters.md#filter)
 
-Other properties don't. For example, you can't use it in `color` or `background`.
+Other properties don't. For example, you can't use it in [color](../text/effects.md#color) or [background](../images/backgrounds.md#background).
 
 ---
 

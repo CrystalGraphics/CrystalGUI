@@ -13,7 +13,7 @@ These properties can move, resize, turn or slant elements, and make style change
 make moving an element less work for the game.
 
 Here's the same card moved, resized, turned and slanted. The white outline is where the card would be without its
-`transform`:
+[transform](#transform):
 
 <p><img src="../../../images/css/reference/motion-and-transitions/overview.webp" alt="Four gold cards with the word Card, each beside a white outline of its original place. The first has moved right and down. The second is bigger. The third is turned. The fourth leans to the left" width="700"></p>
 
@@ -36,7 +36,7 @@ Each label is the CSS that's different in that card. Each card has this CSS too:
 
 </details>
 
-A `transition` makes a change happen gradually. In this clip, the card moves to the right while players point at the
+A [transition](#transition) makes a change happen gradually. In this clip, the card moves to the right while players point at the
 dark strip. Without `transition`, it would jump there:
 
 <p><img src="../../../images/css/reference/motion-and-transitions/overview-change.webp" alt="A clip of a gold card sliding smoothly from the left end of a dark strip to the right end" width="570"></p>
@@ -91,7 +91,7 @@ Moves, resizes, turns or slants an element and all the elements inside it, witho
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-In the `transform` and `transform-origin` pictures, the white outline shows the card's original place. In each panel,
+In the `transform` and [transform-origin](#transform-origin) pictures, the white outline shows the card's original place. In each panel,
 the card has this CSS, as well as the CSS in the label:
 
 ```css
@@ -223,7 +223,7 @@ Write one value, or two with a space between them:
 and how far down. You can't set only one direction, because CrystalGUI's names for them, `transform-origin-x` and
 `transform-origin-y`, don't work in CSS.
 
-- `transform-origin` has no effect unless the element has a `transform`.
+- `transform-origin` has no effect unless the element has a [transform](#transform).
 - It doesn't change how far `translate` moves the element. It only changes the point that `rotate`, `scale` and `skew`
   turn, resize and slant the element around.
 
@@ -379,14 +379,14 @@ shader: mymod:shaders/ui/wipe.shader
 - **`_Progress` goes from `0` to `1`** over the transition, with its easing. The shader has to declare both `_To` and
   `_Progress`.
 - **`i.uv` is where this pixel is,** from `0` to `1`: across from the left, and up from the bottom.
-- **It works on `background-image`, `overlay`, `outline` and `mask`.** On other properties, CrystalGUI ignores the
+- **It works on [background-image](images/backgrounds.md#background-image), [overlay](images/overlays.md#overlay), [outline](borders/outlines.md#outline) and [mask](images/masks-and-clipping.md#mask).** On other properties, CrystalGUI ignores the
   material. Any image works on both sides, gradients and materials included.
 - **While the material loads, or if it fails,** the pictures fade into each other.
 
 **How it combines:**
 
 - **A property uses the first transition item that names that property, or names a shorthand that sets it.** In
-  `margin 1s, margin-left 2s`, `margin-left` takes 1 second, because `margin` comes first. `all` is only used for
+  `margin 1s, margin-left 2s`, [margin-left](spacing.md#margin) takes 1 second, because [margin](spacing.md#margin) comes first. `all` is only used for
   properties that no other transition item includes, wherever you write `all`.
 - **A rule replaces the whole value.** While you point at the card, a `transition` in `.card:hover` replaces the whole
   `transition` from `.card`.
@@ -396,9 +396,9 @@ shader: mymod:shaders/ui/wipe.shader
 - **If the property changes again partway through,** the new transition starts from the property's value at that moment,
   and takes its full time.
 - **Give the property a starting value too.** If neither CSS nor Java has set the property on that element before, its
-  first change happens all at once. That's why `.card` sets `opacity` in the example. **An inherited value doesn't
+  first change happens all at once. That's why `.card` sets [opacity](images/filters.md#opacity) in the example. **An inherited value doesn't
   count.** Once the element has had a value of its own, it can change back to an inherited one gradually, such as its
-  container's `color`.
+  container's [color](text/effects.md#color).
 - **CrystalGUI doesn't check the property's name.** If you misspell the name, or choose a property that can't animate,
   the change happens all at once, and the log doesn't say why.
 - **If CrystalGUI can't use one transition item,** it skips the whole `transition`. The log says why, such as
@@ -432,9 +432,9 @@ write one or more of these values, with commas between them:
 
 | Value | What it does | Try |
 |---|---|---|
-| `transform` | makes CrystalGUI save a picture of the element, so moving it is less work. It also makes the element a stacking context | `will-change: transform` |
-| `opacity` | only makes the element a stacking context | `will-change: opacity` |
-| `filter` | only makes the element a stacking context | `will-change: filter` |
+| [transform](#transform) | makes CrystalGUI save a picture of the element, so moving it is less work. It also makes the element a stacking context | `will-change: transform` |
+| [opacity](images/filters.md#opacity) | only makes the element a stacking context | `will-change: opacity` |
+| [filter](images/filters.md#filter) | only makes the element a stacking context | `will-change: filter` |
 | `scroll-position` | is allowed, but has no effect | `will-change: scroll-position` |
 
 CrystalGUI ignores any other name, and the log doesn't mention it.

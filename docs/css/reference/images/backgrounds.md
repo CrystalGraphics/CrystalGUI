@@ -142,7 +142,7 @@ Here, the grid is in front of the gradient, and the gradient is in front of the 
 }
 ```
 
-**How it combines:** `background` is a [shorthand](../shorthands.md) for `background-image`, `background-color` and
+**How it combines:** `background` is a [shorthand](../shorthands.md) for [background-image](#background-image), [background-color](#background-color) and
 [background-tint](#background-tint). **It always sets all three**, even if you leave a part out. It always sets
 `background-tint` back to white, which doesn't change the images.
 
@@ -247,7 +247,7 @@ border and the contents.
 - **A picture that looks blocky** when it's enlarged can be smoothed with
   [image-rendering](image-values.md#image-rendering).
 - **A picture's file can also be named with [url()](../values/url.md)**, such as `url("mymod:textures/gui/scroll.png")`.
-- **[background](#background) sets the images too**, so put `background-image` below it.
+- **[background](#background) sets the images too**, so put [background-image](#background-image) below it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
 
@@ -326,9 +326,9 @@ to remove a tint.
 - **It changes every image in the list,** but not [background-color](#background-color).
 - **In an icon, it only changes the parts that use `currentColor`.** If you use `monochrome`, it changes the whole icon.
 - **At the moment, it's also the colour of any [shape()](image-values.md#shape),** because shapes in a background don't use the
-  element's `color`. A [paint()](image-values.md#paint) gets it as its `colour`.
+  element's [color](../text/effects.md#color). A [paint()](image-values.md#paint) gets it as its `colour`.
 - **Here's what that means for each kind.** In these cards, the tint turns the bottle and the shape orange-red. It
-  doesn't change what's in the bottle, or the blue `background-color`:
+  doesn't change what's in the bottle, or the blue [background-color](#background-color):
 
   <p><img src="../../../../images/css/reference/images/backgrounds/background-tint-kinds.webp" alt="Three cards. The first has an orange-red bottle with purple inside. The second has an orange-red tick. The third has an orange-red tick on a blue background" width="724"></p>
 

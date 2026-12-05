@@ -135,7 +135,7 @@ change [outline-offset](#outline-offset).
   still cover it.
 - **A picture used as an outline keeps sharp pixels when it's enlarged,** and is smoothed when it's shrunk.
   [image-rendering](../images/image-values.md#image-rendering) can change either.
-- **The element's own `overflow` doesn't cut off its outline,** but a container's can.
+- **The element's own [overflow](../scrolling-and-resizing.md#overflow) doesn't cut off its outline,** but a container's can.
 - **[opacity](../images/filters.md#opacity) and [filter](../images/filters.md#filter) change the outline too.**
 - **If the element has [clip-path](../images/masks-and-clipping.md#clip-path),** the outline goes around the area that
   `clip-path` shows. A picture or gradient doesn't. It still fills the element's whole area, and `clip-path` can cut it
@@ -175,7 +175,7 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 | A percentage | sets how thick it is, as a percentage of the element's own **width** | `outline-width: 2%` |
 | `0` | there's no outline | `outline-width: 0` |
 
-- **You can't use `em`,** or `thin`, `medium` or `thick`. To use one of those three words, put it in `outline` instead.
+- **You can't use `em`,** or `thin`, `medium` or `thick`. To use one of those three words, put it in [outline](#outline) instead.
 - **CrystalGUI rounds the width down to a whole number of the screen's own pixels,** even if it's a percentage. Any
   width above `0` is always at least one of those pixels.
 
@@ -183,7 +183,7 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 `currentcolor`.
 
 - **It has no effect if [outline-style](#outline-style) is `none`,** or if the outline is a picture or a gradient.
-- **`outline` sets the width too**, so put `outline-width` below it.
+- **[outline](#outline) sets the width too**, so put `outline-width` below it.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes, if both widths use `px`, or both use `%`. It changes in steps,
 because the width is rounded. If the units are different, it changes all at once, halfway through
@@ -220,11 +220,11 @@ This removes the card's gold outline while the card is disabled.
 | `solid` | draws one unbroken line | `outline-style: solid` |
 | `auto`, `dotted`, `dashed`, `double`, `groove`, `ridge`, `inset`, `outset` | **at the moment, these all look the same as `solid`** | `outline-style: dashed` |
 
-You can't use `hidden` here, even though `border-style` accepts it.
+You can't use `hidden` here, even though [border-style](borders-and-corners.md#border-style) accepts it.
 
 **How it combines:** a style doesn't give an outline its width. Set a width too, or there's nothing to see.
 
-- **`outline` sets the style too**, so put `outline-style` below it.
+- **[outline](#outline) sets the style too**, so put `outline-style` below it.
 
 **Default:** `solid` · **Inherited:** no · **Animates:** no
 
@@ -258,15 +258,15 @@ When players point at the card, its gold outline gradually turns orange-red.
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the outline. You can't use a whole number as a colour here | `outline-color: #d9a93f` |
-| `currentcolor` | uses the element's own `color`, even if the element inherited it | `outline-color: currentcolor` |
+| `currentcolor` | uses the element's own [color](../text/effects.md#color), even if the element inherited it | `outline-color: currentcolor` |
 | `transparent` | makes the outline invisible | `outline-color: transparent` |
 
 **How it combines:** a colour doesn't give an outline its width. Set a width too, or there's nothing to see.
 
 - **It doesn't change a picture or a gradient.**
-- **`outline` sets the colour too**, so put `outline-color` below it.
+- **[outline](#outline) sets the colour too**, so put `outline-color` below it.
 
-**Default:** `currentcolor` · **Inherited:** no, but `currentcolor` can use a `color` that the element inherited ·
+**Default:** `currentcolor` · **Inherited:** no, but `currentcolor` can use a [color](../text/effects.md#color) that the element inherited ·
 **Animates:** yes
 
 **Used in:** [Add borders, round corners and outlines](../../styling/add-borders-corners-and-outlines.md)
@@ -310,7 +310,7 @@ Use one to four of these. [One to four values](../shorthands.md#one-to-four-valu
 **How it combines:** `outline-offset` is a [shorthand](../shorthands.md) that always sets all four sides. You can't set
 only one side, because CrystalGUI's names for them, such as `outline-offset-top`, don't work in CSS.
 
-- **It's not part of `outline`.** It doesn't change if you set `outline`, wherever you write that line.
+- **It's not part of [outline](#outline).** It doesn't change if you set `outline`, wherever you write that line.
 - **The outline's round corners get bigger or smaller with the gap.** A square corner always stays square.
   The last two cards have the same `12px` corners, but the outline with the gap has bigger ones:
 
