@@ -282,7 +282,7 @@ public class EditorFoldingTest extends EditorTestBase {
         showEditor();
 
         var family = com.crystalgui.render.text.FontFamilyCache.resolve(
-                java.util.List.of("crystalgraphics:Minecraft.otf"), 16);
+                java.util.List.of("Minecraft"), 16);
 
         java.util.List<UIElement> furniture = new java.util.ArrayList<>();
         furniture.addAll(allWithClass(TextEditor.FOLD_CLASS));

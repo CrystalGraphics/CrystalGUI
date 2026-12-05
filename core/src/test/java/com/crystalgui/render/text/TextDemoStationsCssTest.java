@@ -28,7 +28,7 @@ public class TextDemoStationsCssTest extends UiDocumentTestBase {
         StringBuilder css = new StringBuilder("text { font-size: 64px; }\n");
         // The demo's named faces, declared from a shipped font: a test has no installed fonts to load them from
         for (String face : List.of("Arial Black", "Segoe UI")) {
-            css.append("@font-face { font-family: \"").append(face).append("\"; src: url(\"crystalgui:IBMPlexSans.ttf\"); }\n");
+            css.append("@font-face { font-family: \"").append(face).append("\"; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); }\n");
         }
         UIElement root = new UIElement();
         document.append(root);

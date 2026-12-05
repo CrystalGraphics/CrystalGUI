@@ -584,14 +584,15 @@ float z = element.computedStyle().effectiveZoom();
 
 ## 8c′. Fonts — `font-family`, weights, slants and `@font-face`
 
-A `font-family` entry is a family a sheet declares with `@font-face`, a font file's path (`mymod:Title.ttf`, read from
-`assets/mymod/ui/fonts/` by `FontFamilyCache.assetPath`), an installed family, or a generic one. The first that loads
-draws; the rest supply what it lacks.
+A `font-family` entry is a family a sheet declares with `@font-face`, an installed family, or a generic one, never a
+file: a path is skipped with a warning. The first that loads draws; the rest supply what it lacks. A file comes in
+through `@font-face`, whose `url()` is read like any other (`mymod:ui/fonts/Title.ttf` is
+`assets/mymod/ui/fonts/Title.ttf`, a relative one beside the sheet).
 
 ```css
-@font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Regular.ttf"); }
-@font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Bold.ttf"); font-weight: bold; }
-@font-face { font-family: "Quest Serif"; src: url("mymod:QuestSerif-Italic.ttf"); font-style: italic; }
+@font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Regular.ttf"); }
+@font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Bold.ttf"); font-weight: bold; }
+@font-face { font-family: "Quest Serif"; src: url("mymod:ui/fonts/QuestSerif-Italic.ttf"); font-style: italic; }
 .title { font-family: "Quest Serif", "IBM Plex Sans"; font-weight: bold; }
 ```
 
@@ -616,8 +617,8 @@ draws; the rest supply what it lacks.
   from the one that has a space.
 
   ```css
-  @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-latin.woff2"); unicode-range: U+0-FF; }
-  @font-face { font-family: "Quest CJK"; src: url("mymod:Cjk-kana.woff2");  unicode-range: U+3040-30FF, U+4E??; }
+  @font-face { font-family: "Quest CJK"; src: url("mymod:ui/fonts/Cjk-latin.woff2"); unicode-range: U+0-FF; }
+  @font-face { font-family: "Quest CJK"; src: url("mymod:ui/fonts/Cjk-kana.woff2");  unicode-range: U+3040-30FF, U+4E??; }
   ```
 - **Colour fonts** (`COLR`, `SVG`, `CBDT`, `sbix`) draw in their own colours wherever a font does. `font-palette` picks
   a font's palette, `font-variant-emoji` the presentation of a character with both; both inherit:
@@ -632,15 +633,15 @@ draws; the rest supply what it lacks.
   the root it changes every emoji; on `.__emoji-picker__`, the picker's alone. What it lacks is still drawn in Twemoji.
 
   ```css
-  @font-face { font-family: "Quest Emoji"; src: url("mymod:NotoColorEmoji.ttf"); }
+  @font-face { font-family: "Quest Emoji"; src: url("mymod:ui/fonts/NotoColorEmoji.ttf"); }
   * { font-family: "IBM Plex Sans", "Quest Emoji", "Twemoji"; }
   ```
 - `ua/fonts.css` declares the shipped **IBM Plex Sans** and **JetBrains Mono**, each with its variable italic, and
   CrystalGraphics' **Minecraft** with its bold; its italic is synthesised, at the game's own 0.25 slant. It also declares
   CrystalGraphics' **Twemoji**, a COLR font of Twemoji 17, which the default `font-family` puts after IBM Plex Sans, so every
   emoji draws in Twemoji's own colours on every computer. The
-  default `font-family` is `"IBM Plex Sans", "Twemoji", "crystalgui:IBMPlexSans.ttf"`: the path draws text measured before the
-  user-agent sheet is parsed.
+  default `font-family` is `"IBM Plex Sans", "Twemoji"`. A stack nothing of which loads (text measured before the
+  user-agent sheet is parsed) draws in the platform's sans-serif, else the shipped IBM Plex Sans file.
 
 ## 8d. Text outlines — `stroke-*` and `text-stroke`
 

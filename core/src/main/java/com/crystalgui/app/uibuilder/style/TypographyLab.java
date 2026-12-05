@@ -104,15 +104,15 @@ public final class TypographyLab {
                 fields.value("font-size").map(css -> (double) CssValues.number(css, 0f),
                         size -> CssValues.length(StylePropertyRegistry.FONT_SIZE, CssValues.dragged(size))));
         lab.form().prop(ConfigDescriptor.color("lab.color", "Color"), color(fields, node, "color"));
-        // TYPED OR PICKED: the bundled faces by name and every family installed here, and any other name a person
-        // knows. A bundled face is written as its resource path, anything else as the family name.
+        // TYPED OR PICKED: the bundled families and every family installed here, and any other name a person knows.
         lab.form().prop(ConfigDescriptor.text("lab.font", "Font")
-                        .suggestionGroups(() -> List.of(faceNames(), FontFamilyCache.installedFamilies()))
+                        .suggestionGroups(() -> List.of(FACES, FontFamilyCache.installedFamilies()))
                         .validator(typed -> typed != null && !typed.isBlank()),
                 // WHAT THE ELEMENT DRAWS IN when nothing is declared: picking the default face declares nothing -- the
                 // edit is dropped as changing nothing -- and the row read blank over text set in that very face.
-                fields.value("font-family").map(css -> fontName(css == null || css.isBlank()
-                        ? computed(node, StylePropertyRegistry.FONT_FAMILY).get() : css), TypographyLab::fontCss));
+                fields.value("font-family").map(css -> (css == null || css.isBlank()
+                        ? computed(node, StylePropertyRegistry.FONT_FAMILY).get() : css).trim(),
+                        typed -> typed == null ? "" : typed.trim()));
         lab.form().prop(ConfigDescriptor.select("lab.weight", "Weight", WEIGHTS),
                 fields.value("font-weight").map(TypographyLab::weight, chosen -> chosen));
         lab.form().prop(ConfigDescriptor.select("lab.style", "Style", STYLES), keyword(fields, "font-style", STYLES));
@@ -191,20 +191,6 @@ public final class TypographyLab {
             Integer own = node == null ? null : node.getStyle().computed().get(StylePropertyRegistry.COLOR);
             return own == null ? 0xFFFFFFFF : own;
         }, CssValues::color);
-    }
-
-    /** A {@code font-family} as the row shows it: a bundled face by its name, anything else as written. */
-    static String fontName(String css) {
-        String trimmed = css == null ? "" : css.trim();
-        int face = FACES.indexOf(trimmed);
-        return face >= 0 ? faceNames().get(face) : trimmed;
-    }
-
-    /** What the row writes for a typed or picked name: a bundled face's resource path, else the name itself. */
-    static String fontCss(String typed) {
-        String trimmed = typed == null ? "" : typed.trim();
-        int face = faceNames().indexOf(trimmed);
-        return face >= 0 ? FACES.get(face) : trimmed;
     }
 
     /** The mask's selection for a declaration. */
@@ -321,16 +307,6 @@ public final class TypographyLab {
             // Headless, or a family that will not load: the band every face holds.
         }
         return STROKE_CAP_EM;
-    }
-
-    private static List<String> faceNames() {
-        return FACES.stream().map(TypographyLab::shortName).toList();
-    }
-
-    static String shortName(String path) {
-        int slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf(':'));
-        String name = slash < 0 ? path : path.substring(slash + 1);
-        return name.replace(".ttf", "").replace(".otf", "").replace("-Regular", "");
     }
 
     /** The caption, measured: the line box the specimen was laid out at, and the stroke against the face's cap. */

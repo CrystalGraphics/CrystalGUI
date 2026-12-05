@@ -132,14 +132,13 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
   picture's (`overlay`, `pictureview`) directly, one per element, its first fill the picture. Also the stroke's and
   shadows' reach (`outwardPx`, `inkOverflow`) for a widget's `inkOverflow`.
 - **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. **A web font** (an `@font-face`
-  `url()`; a `font-family` entry naming a web address or an absolute file is refused, since the value has no origin
-  to hold a server to) is fetched and sanitised (`text/WebFonts`) before it is read; text draws in the next entry
+  `url()`) is fetched and sanitised (`text/WebFonts`) before it is read; text draws in the next entry
   meanwhile, and `generation()` moving makes every document lay out and paint again. Reference
   equality on the result is therefore meaningful and is relied on by `UIText`. **A family a sheet declares with
-  `@font-face` comes first**, then installed ones, each a set of faces (`resolveGroup`). An entry is a resource
-  path (`crystalgui:x.ttf`, read from `assets/crystalgui/ui/fonts/x.ttf` by `FontFamilyCache.assetPath`, as a theme
-  id is read from `ui/themes/`; it holds a `:` or `/`, or ends in a font extension), an installed
-  family name, or a generic family (`monospace`, `system-ui`); whatever the stack cannot draw comes from
+  `@font-face` comes first**, then installed ones, each a set of faces (`resolveGroup`). An entry is a declared
+  or installed family name, or a generic family (`monospace`, `system-ui`), **never a file**: one holding `:` or `/` or
+  ending in a font extension is skipped with a warning, since a value has no origin to hold a server's sheet to, and
+  `@font-face src` does; whatever the stack cannot draw comes from
   the installed fonts, per script, through CrystalGraphics' `CgSystemFonts` — as in a browser.
   **The tests run with `-Dcrystalgui.font.systemFonts=false`** (`core/build.gradle.kts`), so no result
   depends on the machine's fonts; `FontFamilyCache.useSystemFonts` hands a test its own. A Han

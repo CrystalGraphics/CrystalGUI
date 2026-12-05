@@ -212,7 +212,7 @@ public class StylePropertyRegistry {
     public static final StyleProperty<List<String>> FONT_FAMILY = create(
             // The families ua/fonts.css declares, Twemoji drawing every emoji, then the UI face's file, for text drawn
             // before that sheet is parsed
-            "font-family", List.of("IBM Plex Sans", "Twemoji", "crystalgui:IBMPlexSans.ttf"), FontFamilyValue::new
+            "font-family", List.of("IBM Plex Sans", "Twemoji"), FontFamilyValue::new
     ).setInheritable(true)
             // A STACK IS COMMA-SEPARATED, which is what its parser splits on. Written unquoted, which
             // round-trips: the parser unquotes, and neither a resource path nor a family name holds a comma.

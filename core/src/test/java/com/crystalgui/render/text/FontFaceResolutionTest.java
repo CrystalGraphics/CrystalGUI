@@ -17,8 +17,8 @@ public class FontFaceResolutionTest {
 
     private static final String SHEET = "test:font-faces";
     private static final String DUO = """
-            @font-face { font-family: Duo; src: url("crystalgui:IBMPlexSans.ttf"); }
-            @font-face { font-family: Duo; src: url("crystalgraphics:Minecraft.otf"); font-weight: 700; }
+            @font-face { font-family: Duo; src: url("crystalgui:ui/fonts/IBMPlexSans.ttf"); }
+            @font-face { font-family: Duo; src: url("crystalgraphics:ui/fonts/Minecraft.otf"); font-weight: 700; }
             """;
 
     @After
@@ -48,7 +48,7 @@ public class FontFaceResolutionTest {
     @Test
     public void theNameIsCaseInsensitiveAndTheRestOfTheStackStaysBehind() {
         StyleSheet.parse(DUO, SHEET);
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("duo", "crystalgui:JetBrainsMono.ttf"), 16);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("duo", "JetBrains Mono"), 16);
         CgFontFamilyGroup.Resolved regular = group.resolve(400f, false, 0f);
         assertTrue(primary(regular).endsWith("IBMPlexSans.ttf"));
         assertTrue(regular.family().getFallbackSources().stream()
@@ -61,7 +61,7 @@ public class FontFaceResolutionTest {
         int before = FontFamilyCache.generation();
         assertTrue(primary(FontFamilyCache.resolveGroup(List.of("Duo"), 16).resolve(700f, false, 0f)).endsWith("Minecraft.otf"));
 
-        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:IBMPlexSans.ttf\"); }", SHEET);
+        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); }", SHEET);
         assertNotEquals("the caches drop the old faces", before, FontFamilyCache.generation());
         CgFontFamilyGroup.Resolved bold = FontFamilyCache.resolveGroup(List.of("Duo"), 16).resolve(700f, false, 0f);
         assertTrue(primary(bold).endsWith("IBMPlexSans.ttf"));
@@ -102,7 +102,7 @@ public class FontFaceResolutionTest {
 
     @Test
     public void aDeclaredRangeSetsAVariableFacesWeight() {
-        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:IBMPlexSans.ttf\"); font-weight: 100 700; }",
+        StyleSheet.parse("@font-face { font-family: Duo; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); font-weight: 100 700; }",
                 SHEET);
         CgFontFamilyGroup.Resolved semibold = FontFamilyCache.resolveGroup(List.of("Duo"), 16).resolve(600f, false, 0f);
         assertFalse(semibold.syntheticBold());

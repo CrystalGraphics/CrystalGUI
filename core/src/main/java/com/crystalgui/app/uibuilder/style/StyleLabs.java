@@ -151,7 +151,6 @@ public final class StyleLabs {
             chip.sample(TransformLab.MARK);
             chip.painter((c, css) -> onSample(c, StylePropertyRegistry.TRANSFORM, TransformLab.fittedValue(css)));
         }
-        if (property == StylePropertyRegistry.FONT_FAMILY) chip.display(TypographyLab::shortName);
         if (property == StylePropertyRegistry.PAINT_ORDER) chip.painter(StyleLabs::paintOrderSample);
         // Glass over the swatch's flat band filters nothing: it needs something behind it.
         if (property == StylePropertyRegistry.BACKDROP_FILTER) GlassLab.sample(chip);

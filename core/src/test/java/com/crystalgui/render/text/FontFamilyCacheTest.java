@@ -4,7 +4,9 @@ import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.font.CgFontFamilyGroup;
 import com.crystalgraphics.api.font.CgFontStyle;
 import com.crystalgraphics.api.font.CgSystemFonts;
+import com.crystalgui.style.sheet.StyleSheet;
 import org.junit.After;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.nio.file.Path;
@@ -31,13 +33,10 @@ public class FontFamilyCacheTest {
         FontFamilyCache.useSystemFonts(null);
     }
 
-    @Test
-    public void anEntryIsAPathOrAName() {
-        assertTrue(FontFamilyCache.isResourcePath("crystalgui:JetBrainsMono.ttf"));
-        assertTrue(FontFamilyCache.isResourcePath("C:/Windows/Fonts/arial.ttf"));
-        assertTrue(FontFamilyCache.isResourcePath("Minecraft.otf"));
-        assertFalse(FontFamilyCache.isResourcePath("Segoe UI"));
-        assertFalse(FontFamilyCache.isResourcePath("monospace"));
+    /** The shipped families, as ua/fonts.css declares them. */
+    @BeforeClass
+    public static void shippedFamilies() {
+        assertFalse(StyleSheet.DEFAULT.getRules().isEmpty());
     }
 
     @Test
@@ -52,42 +51,40 @@ public class FontFamilyCacheTest {
     @Test
     public void whatTheStackLacksComesFromTheInstalledFonts() {
         FontFamilyCache.useSystemFonts(CgSystemFonts.of(List.of(BUNDLED)));
-        CgFontFamily family = FontFamilyCache.resolve(List.of("crystalgraphics:Minecraft.otf"), 16);
+        CgFontFamily family = FontFamilyCache.resolve(List.of("Minecraft"), 16);
         assertFalse(family.getPrimarySource().canDisplayCodePoint(ELLIPSIS));
         assertTrue(family.resolveSourceForCodePoint(ELLIPSIS).canDisplayCodePoint(ELLIPSIS));
     }
 
     @Test
-    public void withSystemFontsOffOnlyPathsResolve() {
-        CgFontFamily family = FontFamilyCache.resolve(
-                List.of("Cascadia Code", "crystalgui:IBMPlexSans.ttf"), 12);
-        assertTrue(family.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
+    public void withSystemFontsOffOnlyDeclaredFamiliesResolve() {
+        CgFontFamily family = FontFamilyCache.resolve(List.of("Cascadia Code", "JetBrains Mono"), 12);
+        assertTrue(family.getPrimaryFont().getLogicalName().endsWith("JetBrainsMono.ttf"));
         assertNull(family.getFallback());
     }
 
-    /** A namespaced font is read from its namespace's ui/fonts/, as a theme from ui/themes/; a path on disk is itself. */
     @Test
-    public void aFontIdNamesAFileUnderUiFonts() {
-        assertEquals("crystalgui:ui/fonts/IBMPlexSans.ttf", FontFamilyCache.assetPath("crystalgui:IBMPlexSans.ttf"));
-        assertEquals("mymod:ui/fonts/brand/Title.otf", FontFamilyCache.assetPath("mymod:brand/Title.otf"));
-        assertEquals("a drive letter is no namespace", "C:/Windows/Fonts/arial.ttf",
-                FontFamilyCache.assetPath("C:/Windows/Fonts/arial.ttf"));
-        assertEquals("fonts/x.ttf", FontFamilyCache.assetPath("fonts/x.ttf"));
+    public void anEntryNamingAFileIsSkippedAndNothingLoadingIsTheShippedFace() {
+        CgFontFamily next = FontFamilyCache.resolve(
+                List.of("crystalgui:ui/fonts/JetBrainsMono.ttf", "Minecraft"), 12);
+        assertTrue(next.getPrimaryFont().getLogicalName().endsWith("Minecraft.otf"));
+        CgFontFamily none = FontFamilyCache.resolve(List.of("Minecraft.otf", "No Such Family"), 12);
+        assertTrue(none.getPrimaryFont().getLogicalName().endsWith("IBMPlexSans.ttf"));
     }
 
     /** A static font with no bold face gets no bold family: the layout synthesises bold from regular. */
     @Test
     public void boldIsSynthesisedWhenTheFamilyHasNoBoldFace() {
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgraphics:Minecraft.otf"), 12);
-        assertSame(group.resolve(CgFontStyle.REGULAR), group.resolve(CgFontStyle.BOLD));
-        assertEquals(1, group.faces().size());
+        StyleSheet.parse("@font-face { font-family: \"Pixel Only\"; src: url(\"crystalgraphics:ui/fonts/Minecraft.otf\"); }",
+                "test:pixel-only");
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("Pixel Only"), 12);
         assertTrue(group.resolve(700f, false, 0f).syntheticBold());
     }
 
     /** The shipped IBM Plex Sans is variable: its bold is the 700 instance of its weight axis, nothing synthesised. */
     @Test
     public void aVariableFamilysBoldIsAnInstance() {
-        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("crystalgui:IBMPlexSans.ttf"), 12);
+        CgFontFamilyGroup group = FontFamilyCache.resolveGroup(List.of("IBM Plex Sans"), 12);
         CgFontFamilyGroup.Resolved bold = group.resolve(700f, false, 0f);
         assertFalse(bold.syntheticBold());
         assertEquals(700f, bold.family().getPrimaryFont().getVariations().get(0).getValue(), 0f);

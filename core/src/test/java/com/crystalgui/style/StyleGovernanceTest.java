@@ -739,9 +739,8 @@ public class StyleGovernanceTest {
     // ── helpers ─────────────────────────────────────────────────────────────────────────────────
 
     /**
-     * <b>Every {@code font-family} entry in a shipped sheet must actually load</b>: a font file's path
-     * ({@code crystalgui:JetBrainsMono.ttf}, read from {@code ui/fonts/}), or a family a shipped sheet declares with
-     * {@code @font-face}, every one of whose files loads.
+     * <b>Every {@code font-family} entry in a shipped sheet must actually load</b>: a family a shipped sheet declares
+     * with {@code @font-face}, every one of whose files loads, or {@code monospace}.
      *
      * <p>A stack where nothing loads makes {@code FontFamilyCache.build} throw the first time a widget with that rule
      * is measured, so the sheet parses, every test passes, and the application dies the first time somebody opens
@@ -760,7 +759,7 @@ public class StyleGovernanceTest {
                 for (String entry : declarations.group(1).split(",")) {
                     String name = entry.trim().replaceAll("^[\"']|[\"']$", "").trim();
                     if (name.isEmpty() || name.startsWith("var(")) continue;
-                    if (FontFamilyCache.isResourcePath(name) ? resolvesAsFont(name) : declaredAndLoads(name)) continue;
+                    if (name.equals("monospace") || declaredAndLoads(name)) continue;
                     broken.add(sheet + ": " + name);
                 }
             }
@@ -783,7 +782,7 @@ public class StyleGovernanceTest {
 
     /** A font's path, the way {@code FontFamilyCache} reads it. */
     private static boolean resolvesAsFont(String path) {
-        String asset = FontFamilyCache.assetPath(path);
+        String asset = path;
         int colon = asset.indexOf(':');
         if (colon <= 0) return false;
         String resource = "/assets/" + asset.substring(0, colon) + "/" + asset.substring(colon + 1);

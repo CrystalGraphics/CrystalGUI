@@ -94,14 +94,14 @@ public class FontFaceRuleTest {
     @Test
     public void aRangedFamilyDrawsEachCharacterFromItsFile() {
         declare("""
-                @font-face { font-family: "Quest Serif"; src: url("crystalgui:IBMPlexSans.ttf"); }
-                @font-face { font-family: "Quest Serif"; src: url("crystalgui:JetBrainsMono.ttf"); unicode-range: U+30-39; }
+                @font-face { font-family: "Quest Serif"; src: url("crystalgui:ui/fonts/IBMPlexSans.ttf"); }
+                @font-face { font-family: "Quest Serif"; src: url("crystalgui:ui/fonts/JetBrainsMono.ttf"); unicode-range: U+30-39; }
                 """);
         CgFontFamily family = FontFamilyCache.resolve(List.of("Quest Serif"), 20);
         assertTrue(family.getPrimaryFont().getKey().getFontPath().contains("IBMPlexSans"));
         List<String> drawn = new ArrayList<>();
         for (CgFont font : CgTextLayout.of("a1", family).build().baked().fonts()) {
-            drawn.add(font.getKey().getFontPath().replaceAll(".*:|\\..*", ""));
+            drawn.add(font.getKey().getFontPath().replaceAll(".*/|\\..*", ""));
         }
         assertEquals("the later rule wins within its range", List.of("IBMPlexSans", "JetBrainsMono"), drawn);
         CgFontFamily bold = FontFamilyCache.resolveGroup(List.of("Quest Serif"), 20)
@@ -121,12 +121,12 @@ public class FontFaceRuleTest {
                 """, file);
         try {
             assertEquals(List.of(
-                    new FontFaceRule.Source(false, "assets/crystalgui/ui/fonts/IBMPlexSans.ttf"),
-                    new FontFaceRule.Source(false, "assets/crystalgui/ui/styles/Title.ttf"),
-                    new FontFaceRule.Source(false, "assets/crystalgui/fonts/Root.ttf"),
+                    new FontFaceRule.Source(false, "crystalgui:ui/fonts/IBMPlexSans.ttf"),
+                    new FontFaceRule.Source(false, "crystalgui:ui/styles/Title.ttf"),
+                    new FontFaceRule.Source(false, "crystalgui:fonts/Root.ttf"),
                     new FontFaceRule.Source(false, "mymod:Id.ttf"),
                     new FontFaceRule.Source(true, "Arial")), FontFaces.family("Quest Relative").get(0).sources());
-            assertEquals("assets/crystalgui/ui/fonts/IBMPlexSans.ttf",
+            assertEquals("crystalgui:ui/fonts/IBMPlexSans.ttf",
                     FontFamilyCache.resolve(List.of("Quest Relative"), 20).getPrimaryFont().getLogicalName());
         } finally {
             StyleSheet.parse("", file);

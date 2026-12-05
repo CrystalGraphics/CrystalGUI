@@ -9820,10 +9820,8 @@ com/crystalgui/render/text/CssTextStyle
 com/crystalgui/render/text/FontFamilyCache
   access public,final
   extends java/lang/Object
-  method public,static assetPath (Ljava/lang/String;)Ljava/lang/String;
   method public,static generation ()I
   method public,static installedFamilies ()Ljava/util/List;
-  method public,static isResourcePath (Ljava/lang/String;)Z
   method public,static resolve (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamily;
   method public,static resolveGroup (Ljava/util/List;I)Lcom/crystalgraphics/api/font/CgFontFamilyGroup;
   method public,static useLocale (Ljava/util/Locale;)V
