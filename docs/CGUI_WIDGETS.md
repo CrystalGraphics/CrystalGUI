@@ -476,11 +476,26 @@ A press back in the field, Escape or a press outside closes it, and focus return
 It is laid out as Discord's, at a quarter over Discord's sizes, in the theme's colours (`overlays.css`; the class constants are on
 `EmojiPicker`): a search box and skin tone button, a category rail whose mark follows the category in view, a grid whose
 headings fold their category and stick to the top, and a footer naming the emoji under the pointer. The rail's marks are
-`ui/icons/emoji/`, chosen by `__category-<id>__`. The skin tone chosen is every picker's until the application closes.
+`ui/icons/emoji/`, chosen by `__category-<id>__`.
 Its emoji are drawn in its `font-family`, so a rule on `.__emoji-picker__` gives it another emoji font
 (`CGUI_STYLE_RENDER_PIPELINE.md` §8c′).
-There are no server or recently used categories. On the rail, a line sets the packs' buttons off from Discord's.
+On the rail, a line sets the player's two categories and the packs' off from Discord's.
 A pack's icon is rounded, and the footer says which pack a pack emoji is from, its icon at the right.
+
+**What it remembers** (`EmojiMemory`, in `emoji.json` beside the preferences): favourites, uses and the skin tone.
+
+- **Favourites** is the first category, in the order added, at most 250.
+- **Frequently Used** is next, at most 42, ranked as Discord's: an emoji's total uses times how lately its last ten were
+  (100 within 3 days, then 70, 50, 30 and 10 out to 80 days, then 1). A new player is listed Discord's ten starters.
+- A use is an emoji picked, taken from the shortcode list, or written by a closing colon. Pasting counts nothing.
+- Either category is left out while empty, and a pack's emoji while its pack is not loaded.
+- A right press on an emoji offers **Favourite Emoji** and **Copy Emoji** (`emoji.favourite`, `emoji.copy`; the menu has
+  the class `EmojiPicker.MENU_CLASS`).
+
+```java
+EmojiMemory.used("😭");                              // for an app that writes emoji its own way
+EmojiMemory.setFavourite("<pakacord:kek>", true);
+```
 
 **Pack emoji** (CrystalGraphics' `CgEmojiPacks`: a mod's `assets/<namespace>/ui/emoji/`, or a zip or folder the player
 drops in `<game>/crystalgraphics/emoji/`) are written `<namespace:name>` in a string, draw as their picture in any

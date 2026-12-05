@@ -915,6 +915,28 @@ popover.__emoji-picker-tones__ {
     border-radius: 10px;
 }
 
+/* An emoji's right-click menu, sized as the picker */
+menu.__emoji-picker-menu__ {
+    border-radius: 12px;
+    padding: 8px 4px;
+}
+menu.__emoji-picker-menu__ menuitem {
+    min-height: 38px;
+    padding-left: 10px;
+    padding-right: 20px;
+    gap: 12px;
+    border-radius: 8px;
+}
+menu.__emoji-picker-menu__ menuitem text,
+menu.__emoji-picker-menu__ menuitem::part(label) {
+    font-size: 19px;
+}
+menu.__emoji-picker-menu__.__has-icons__ menuitem::part(pre-icon) {
+    width: 22px;
+    height: 22px;
+    margin-right: 0;
+}
+
 /* A rail button's name, beside it. Tall enough for the arrow between its corners. */
 tooltip.__emoji-picker-tip__ {
     border-radius: 12px;
@@ -926,6 +948,8 @@ tooltip.__emoji-picker-tip__::part(label) {
     font-size: 20px;
 }
 
+.__emoji-picker__ .__category-favourites__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/star"); }
+.__emoji-picker__ .__category-frequent__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/clock"); }
 .__emoji-picker__ .__category-people__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/people"); }
 .__emoji-picker__ .__category-nature__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/nature"); }
 .__emoji-picker__ .__category-food__ .__emoji-picker-icon__ { overlay: icon("crystalgui:emoji/food"); }

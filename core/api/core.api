@@ -5575,6 +5575,7 @@ com/crystalgui/core/settings/PreferencesStore
   field public,static,final FILE Ljava/lang/String;
   method public,static attach (Lcom/crystalgraphics/storage/config/CgConfigStorage;)V
   method public,static detachForTesting ()V
+  method public,static storage ()Lcom/crystalgraphics/storage/config/CgConfigStorage;
 com/crystalgui/core/settings/SetSettingEdit
   access public,final,record
   extends java/lang/Record
@@ -15151,6 +15152,7 @@ com/crystalgui/ui/data/UiDataKeys
   access public,final
   extends java/lang/Object
   field public,static,final CLIPBOARD Lcom/crystalgui/core/data/DataKey;
+  field public,static,final EMOJI Lcom/crystalgui/core/data/DataKey;
   field public,static,final EMOJI_PICKER Lcom/crystalgui/core/data/DataKey;
   field public,static,final SELECTION Lcom/crystalgui/core/data/DataKey;
   field public,static,final SETTINGS_HOST Lcom/crystalgui/core/data/DataKey;
@@ -17444,8 +17446,23 @@ com/crystalgui/widget/composite/SearchTree$Rows
 com/crystalgui/widget/composite/emoji/EmojiCommands
   access public,final
   extends java/lang/Object
+  field public,static,final COPY Ljava/lang/String;
   field public,static,final EMOJI Ljava/lang/String;
+  field public,static,final FAVOURITE Ljava/lang/String;
   method public,static register ()V
+com/crystalgui/widget/composite/emoji/EmojiMemory
+  access public,final
+  extends java/lang/Object
+  field public,static,final FAVOURITES_MAX I
+  field public,static,final FILE Ljava/lang/String;
+  field public,static,final FREQUENT I
+  method public,static favourites ()Ljava/util/List;
+  method public,static frequentlyUsed ()Ljava/util/List;
+  method public,static isFavourite (Ljava/lang/String;)Z
+  method public,static setFavourite (Ljava/lang/String;Z)Z
+  method public,static setSkinTone (I)V
+  method public,static skinTone ()I
+  method public,static used (Ljava/lang/String;)V
 com/crystalgui/widget/composite/emoji/EmojiPicker
   access public,final
   extends com/crystalgui/widget/overlay/Popover
@@ -17461,6 +17478,7 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final HEADING_ROW_CLASS Ljava/lang/String;
   field public,static,final ICON_CLASS Ljava/lang/String;
   field public,static,final MAIN_CLASS Ljava/lang/String;
+  field public,static,final MENU_CLASS Ljava/lang/String;
   field public,static,final PACK_FRAME_CLASS Ljava/lang/String;
   field public,static,final PACK_ICON_CLASS Ljava/lang/String;
   field public,static,final PICKER_CLASS Ljava/lang/String;
@@ -17482,7 +17500,9 @@ com/crystalgui/widget/composite/emoji/EmojiPicker
   field public,static,final TONES_CLASS Ljava/lang/String;
   field public,static,final TONE_CHOICE_CLASS Ljava/lang/String;
   field public,static,final TONE_CLASS Ljava/lang/String;
+  implements com/crystalgui/core/data/DataProvider
   method public <init> (Lcom/crystalgui/widget/composite/emoji/EmojiShortcodeTyping$Host;)V
+  method public getData (Lcom/crystalgui/core/data/DataKey;)Ljava/lang/Object;
   method public listed ()Ljava/util/List;
   method public openPicker ()V
 com/crystalgui/widget/composite/emoji/EmojiShortcodeTyping
@@ -17513,6 +17533,7 @@ com/crystalgui/widget/composite/emoji/PackShortcodes
   extends java/lang/Object
   method public,static find (Ljava/lang/String;)Ljava/lang/String;
   method public,static matching (Ljava/lang/String;)Ljava/util/List;
+  method public,static of (Ljava/lang/String;)Lcom/crystalgraphics/api/font/CgEmojiShortcodes$Match;
   method public,static sections ()Ljava/util/List;
 com/crystalgui/widget/composite/emoji/PackShortcodes$Section
   access public,final,record
@@ -19341,6 +19362,7 @@ com/crystalgui/widget/overlay/ContextMenu
   method public item (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public item (Ljava/lang/String;Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public separator ()Lcom/crystalgui/widget/overlay/ContextMenu;
+  method public styled (Ljava/lang/String;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public submenu (Ljava/lang/String;Ljava/util/function/Consumer;)Lcom/crystalgui/widget/overlay/ContextMenu;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/command/Commands;Ljava/util/function/Function;)Lcom/crystalgui/ui/dom/UIElement;
   method public,static attach (Lcom/crystalgui/ui/dom/UIElement;Lcom/crystalgui/core/command/Commands;Ljava/util/function/Function;Z)Lcom/crystalgui/ui/dom/UIElement;

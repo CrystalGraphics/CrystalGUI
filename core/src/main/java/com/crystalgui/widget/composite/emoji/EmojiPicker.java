@@ -7,9 +7,13 @@ import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgModifiers;
 import com.crystalgraphics.platform.input.CgMouseCodes;
+import com.crystalgui.core.command.Commands;
+import com.crystalgui.core.data.DataKey;
+import com.crystalgui.core.data.DataProvider;
 import com.crystalgui.core.collection.list.ItemSizeStrategy;
 import com.crystalgui.core.property.ObservableList;
 import com.crystalgui.ui.box.Box;
+import com.crystalgui.ui.data.UiDataKeys;
 import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.ui.event.KeyboardEvent;
@@ -17,6 +21,8 @@ import com.crystalgui.ui.service.AnchoredPlacement;
 import com.crystalgui.widget.collection.list.ListRenderer;
 import com.crystalgui.widget.collection.list.ListView;
 import com.crystalgui.widget.composite.SearchField;
+import com.crystalgui.widget.overlay.ContextMenu;
+import com.crystalgui.widget.overlay.Menu;
 import com.crystalgui.widget.overlay.Popover;
 import com.crystalgui.widget.overlay.Tooltip;
 import com.crystalgui.widget.text.UIText;
@@ -31,9 +37,9 @@ import java.util.Set;
 
 /**
  * Every emoji, browsed as in Discord's picker: a search box and skin tone button on top, a rail of categories on the
- * left, a grid under collapsible headings, and a footer naming the one under the pointer. A section for each loaded
- * emoji pack comes first, headed by its icon and name, then Discord's emoji in its order. A press on an emoji types it
- * where the caret is, and closes the picker.
+ * left, a grid under collapsible headings, and a footer naming the one under the pointer. Favourites comes first, then
+ * Frequently Used, then a section for each loaded emoji pack, headed by its icon and name, then Discord's emoji in its
+ * order. A press on an emoji types it where the caret is, and closes the picker.
  *
  * <p>A text widget owns one over itself and opens it from {@code Mod+E}, its right-click menu's <b>Emoji…</b> or a button.
  * Its {@link EmojiShortcodeTyping.Host} says where the emoji goes:</p>
@@ -49,7 +55,9 @@ import java.util.Set;
  *   <li>Typing in the search box ranks matches as the shortcode list does; Enter takes the first.</li>
  *   <li>Typing anywhere else in the picker moves to the search box and types there.</li>
  *   <li>The emoji under the pointer names itself in the empty search box, as in the footer.</li>
- *   <li>The skin tone chosen applies to every picker, for as long as the application runs. A pack's emoji have none.</li>
+ *   <li>A right press on an emoji offers Favourite Emoji and Copy Emoji.</li>
+ *   <li>Favourites, what is frequently used and the skin tone are the player's, and kept ({@link EmojiMemory}).
+ *       Favourites and Frequently Used are left out while empty. A pack's emoji have no tones.</li>
  *   <li>Packs are left out where the widget does not draw them ({@code Host.drawsPackEmoji}), and follow what loads
  *       while the picker is open.</li>
  *   <li>It is one size at any application zoom, as the shortcode list is.</li>
@@ -72,7 +80,7 @@ import java.util.Set;
  *   <li>A bitmap's cost on screen is mostly committing it to the atlas, which these figures leave out.</li>
  * </ul>
  */
-public final class EmojiPicker extends Popover {
+public final class EmojiPicker extends Popover implements DataProvider {
 
     /** On the picker. */
     public static final String PICKER_CLASS = "__emoji-picker__";
@@ -125,6 +133,13 @@ public final class EmojiPicker extends Popover {
     public static final String PREVIEW_NAME_CLASS = "__emoji-picker-preview-name__";
     /** On the footer's column of name and "from" line. */
     public static final String PREVIEW_TEXT_CLASS = "__emoji-picker-preview-text__";
+    /** On an emoji's right-click menu. */
+    public static final String MENU_CLASS = "__emoji-picker-menu__";
+
+    private static final ContextMenu CELL_MENU = ContextMenu.builder()
+            .styled(MENU_CLASS)
+            .item(EmojiCommands.FAVOURITE)
+            .item(EmojiCommands.COPY);
 
     /** The search box's hint, while no emoji is under the pointer. */
     private static final String PLACEHOLDER = "Find the perfect emoji";
@@ -140,11 +155,12 @@ public final class EmojiPicker extends Popover {
             "people", "People", "nature", "Nature", "food", "Food", "activity", "Activities",
             "travel", "Travel", "objects", "Objects", "symbols", "Symbols", "flags", "Flags");
 
-    /** The skin tone every picker types: 0 for none, else Discord's {@code _tone1} to {@code _tone5}. */
-    private static int tone;
-
-    /** A category: Discord's, or a pack's with its icon's token. {@code id} styles its icon. */
-    private record Section(String id, String label, @Nullable String icon, List<CgEmojiShortcodes.Match> emoji) {
+    /**
+     * A category: the player's own, a pack's with its icon's token, or one of Discord's ({@code unicode}). {@code id}
+     * styles its icon.
+     */
+    private record Section(String id, String label, @Nullable String icon, List<CgEmojiShortcodes.Match> emoji,
+                           boolean unicode) {
     }
 
     /** A grid row: a category's heading ({@code category} set, no cells), or up to {@link #COLUMNS} emoji. */
@@ -156,8 +172,13 @@ public final class EmojiPicker extends Popover {
 
     private final EmojiShortcodeTyping.Host host;
     private final List<Section> sections = new ArrayList<>();
-    /** The packs the sections were made from. */
+    /** What the sections were made from: the packs, and the player's two lists. */
     private int packs = -1;
+    private int favouritesRevision = -1;
+    private List<CgEmojiShortcodes.Match> favourites = List.of(), frequent = List.of();
+    /** The emoji the open right-click menu is for. */
+    @Nullable
+    private String menuFor;
     private final UIElement rail = part(RAIL_CLASS);
     private final UIElement separator = part(SEPARATOR_CLASS);
     private final SearchField search = new SearchField();
@@ -211,7 +232,7 @@ public final class EmojiPicker extends Popover {
         });
         header.append(search);
         toneButton.addClass(TONE_CLASS);
-        toneButton.setText(handIn(tone));
+        toneButton.setText(handIn(EmojiMemory.skinTone()));
         press(toneButton, this::toggleTones);
         header.append(toneButton);
         appendStructural(header);
@@ -255,9 +276,12 @@ public final class EmojiPicker extends Popover {
         body.append(main);
         appendStructural(body);
 
+        EmojiCommands.register();
+
         // ESCAPE CLOSES IT HERE, before it bubbles on: attached beside an editor, the editor's own keys took it first
         events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> {
-            if (event.getKeyCode() != CgKeyCodes.KEY_ESCAPE || !isOpen()) return;
+            // An emoji's menu closes itself, and only itself
+            if (event.getKeyCode() != CgKeyCodes.KEY_ESCAPE || !isOpen() || inMenu((UIElement) event.getTarget())) return;
             if (tones != null && tones.isOpen()) tones.hide();
             else hide();
             event.preventDefault();
@@ -266,6 +290,13 @@ public final class EmojiPicker extends Popover {
         // A press on the picker's own scenery leaves the caret in the search box
         setRetainsFocus(true);
         events.getGroup(KeyboardEvent.Down.class).attachListener((element, event) -> typeIntoSearch(event), false, true);
+    }
+
+    private static boolean inMenu(@Nullable UIElement at) {
+        for (; at != null; at = at.composedParent()) {
+            if (at instanceof Menu) return true;
+        }
+        return false;
     }
 
     /** A character typed while something else in the picker holds focus goes to the search box, with focus. */
@@ -292,7 +323,8 @@ public final class EmojiPicker extends Popover {
         readSections();
         shownQuery = null;
         refilter();
-        toneButton.setText(handIn(tone));
+        toneButton.setText(handIn(EmojiMemory.skinTone()));
+        menuFor = null;
         int caret = host.caret();
         // OPENED FOR THE WIDGET, so a popover the widget is in stays open under it. A press back in the widget is
         // spared by light dismiss for that reason, so the widget closes its picker itself, as Discord's does.
@@ -316,21 +348,28 @@ public final class EmojiPicker extends Popover {
         });
     }
 
-    /** The categories and their rail buttons, from the packs now loaded. */
+    /** The categories and their rail buttons, from what the player remembers and the packs now loaded. */
     private void readSections() {
         int now = host.drawsPackEmoji() ? CgEmojiPacks.generation() : 0;
-        if (now == packs) return;
+        favouritesRevision = EmojiMemory.favouritesRevision();
+        List<CgEmojiShortcodes.Match> liked = drawable(EmojiMemory.favourites(), EmojiMemory.FAVOURITES_MAX);
+        List<CgEmojiShortcodes.Match> often = drawable(EmojiMemory.frequentlyUsed(), EmojiMemory.FREQUENT);
+        if (now == packs && liked.equals(favourites) && often.equals(frequent)) return;
         packs = now;
+        favourites = liked;
+        frequent = often;
         sections.clear();
+        if (!favourites.isEmpty()) sections.add(new Section("favourites", "Favourites", null, favourites, false));
+        if (!frequent.isEmpty()) sections.add(new Section("frequent", "Frequently Used", null, frequent, false));
         if (host.drawsPackEmoji()) {
             for (PackShortcodes.Section pack : PackShortcodes.sections()) {
                 sections.add(new Section("pack-" + pack.pack().namespace(), pack.pack().name(),
-                        pack.pack().icon().token(), pack.emoji()));
+                        pack.pack().icon().token(), pack.emoji(), false));
             }
         }
         for (CgEmojiShortcodes.Category category : CgEmojiShortcodes.categories()) {
             String id = category.name();
-            sections.add(new Section(id, LABELS.getOrDefault(id, id), null, category.emoji()));
+            sections.add(new Section(id, LABELS.getOrDefault(id, id), null, category.emoji(), true));
         }
         headingRows = new int[sections.size()];
         for (Tooltip tip : tips) tip.detach();
@@ -357,8 +396,8 @@ public final class EmojiPicker extends Popover {
             tab.append(icon);
             press(tab, () -> showCategory(index));
             tabs.add(tab);
-            // Before the first of Discord's categories, where packs come before it
-            if (i > 0 && sections.get(i).icon() == null && sections.get(i - 1).icon() != null) rail.append(separator);
+            // Before the first of Discord's categories, where anything comes before it
+            if (i > 0 && sections.get(i).unicode() && !sections.get(i - 1).unicode()) rail.append(separator);
             rail.append(tab);
             Tooltip tip = Tooltip.attach(tab, sections.get(i).label())
                     .setSide(AnchoredPlacement.Side.RIGHT).setArrow(true).setGap(6f).ignoresPageZoom(true);
@@ -367,11 +406,57 @@ public final class EmojiPicker extends Popover {
         }
     }
 
+    /** The first {@code limit} of {@code remembered} this widget can draw: a pack's only while it is loaded. */
+    private List<CgEmojiShortcodes.Match> drawable(List<String> remembered, int limit) {
+        List<CgEmojiShortcodes.Match> out = new ArrayList<>();
+        for (String emoji : remembered) {
+            if (out.size() >= limit) break;
+            if (emoji.startsWith("<")) {
+                CgEmojiShortcodes.Match packed = host.drawsPackEmoji() ? PackShortcodes.of(emoji) : null;
+                if (packed != null) out.add(packed);
+            } else {
+                String name = CgEmojiShortcodes.name(emoji);
+                if (name != null) out.add(new CgEmojiShortcodes.Match(name, emoji));
+            }
+        }
+        return out;
+    }
+
+    /** The sections again after a favourite or a pack changed, the category in view staying where it is. */
+    private void refresh() {
+        boolean browsing = shownQuery == null || shownQuery.isEmpty();
+        String id = browsing && shownCategory >= 0 && shownCategory < sections.size()
+                ? sections.get(shownCategory).id() : null;
+        float into = id == null || grid.box() == null ? 0f : grid.box().scrollTop() - tops[headingRows[shownCategory]];
+        readSections();
+        rebuild();
+        for (int i = 0; id != null && i < sections.size(); i++) {
+            if (sections.get(i).id().equals(id)) jumpTo(tops[headingRows[i]] + into);
+        }
+    }
+
+    @Override
+    public Object getData(DataKey<?> key) {
+        return key == UiDataKeys.EMOJI ? menuFor : null;
+    }
+
+    /** The emoji of the cell of {@code row} that {@code at} is in, or null off every cell. */
+    @Nullable
+    private static String emojiAt(RowElement row, UIElement at) {
+        for (UIElement node = at; node != null && node != row; node = node.composedParent()) {
+            for (int i = 0; i < COLUMNS; i++) {
+                if (row.cells[i] == node) return row.shown[i] == null ? null : row.shown[i].emoji();
+            }
+        }
+        return null;
+    }
+
     /** Types {@code emoji} at the widget's caret and closes. */
     void pick(CgEmojiShortcodes.Match emoji) {
         int caret = host.caret();
         hide();
         host.replace(caret, caret, emoji.emoji());
+        EmojiShortcodeTyping.count(emoji.emoji());
     }
 
     /** Scrolls the grid to category {@code index}'s heading, unfolding it and clearing a search first. */
@@ -396,8 +481,8 @@ public final class EmojiPicker extends Popover {
 
     /** The skin tone every picker types from now on: 0 for none, 1 (light) to 5 (dark). */
     void setTone(int chosen) {
-        tone = Math.max(0, Math.min(5, chosen));
-        toneButton.setText(handIn(tone));
+        EmojiMemory.setSkinTone(chosen);
+        toneButton.setText(handIn(EmojiMemory.skinTone()));
         rebuild();
     }
 
@@ -410,6 +495,7 @@ public final class EmojiPicker extends Popover {
 
     /** {@code emoji} in the chosen tone, or as it is where Discord has no such variant. */
     private static CgEmojiShortcodes.Match toned(CgEmojiShortcodes.Match emoji) {
+        int tone = EmojiMemory.skinTone();
         // A pack's emoji, a token, has no tones: its name may be one of Discord's
         if (tone == 0 || emoji.emoji().startsWith("<")) return emoji;
         String name = emoji.name() + "_tone" + tone;
@@ -539,10 +625,10 @@ public final class EmojiPicker extends Popover {
 
     /** The pinned heading and the rail's mark, from where the grid is scrolled to. */
     private void follow() {
-        // A pack dropped in or taken away while open
-        if (host.drawsPackEmoji() && CgEmojiPacks.generation() != packs) {
-            readSections();
-            rebuild();
+        // A pack dropped in or taken away, or a favourite changed, while open
+        if (host.drawsPackEmoji() && CgEmojiPacks.generation() != packs
+                || EmojiMemory.favouritesRevision() != favouritesRevision) {
+            refresh();
         }
         if (grid.box() == null || shownQuery == null || !shownQuery.isEmpty()) return;
         float top = grid.box().scrollTop();
@@ -668,6 +754,11 @@ public final class EmojiPicker extends Popover {
                 row.cells[column] = cell;
                 row.append(cell);
             }
+            // ON THE ROW, inside the grid's shadow tree: from outside it, a press is only ever the grid's
+            ContextMenu.attach(row, Commands.process(), target -> {
+                menuFor = emojiAt(row, target);
+                return menuFor == null ? null : CELL_MENU;
+            });
             return row;
         }
 

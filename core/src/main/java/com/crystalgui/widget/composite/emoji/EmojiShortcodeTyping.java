@@ -37,6 +37,7 @@ import java.util.List;
  *       {@code :thumbsup::skin-tone-3:} is a thumbs up in that tone.</li>
  *   <li>The list opens from two letters, as Discord's does, and lists every match.</li>
  *   <li>Only typing converts: a pasted {@code :sob:} stays as written.</li>
+ *   <li>An emoji the list or a closing colon writes counts towards the picker's Frequently Used.</li>
  *   <li>A name both Discord and a pack have converts to Discord's; the pack's is in the list.</li>
  *   <li>Pack emoji are offered only where the widget draws them ({@link Host#drawsPackEmoji}).</li>
  * </ul>
@@ -157,13 +158,22 @@ public final class EmojiShortcodeTyping {
         if (emoji == null && host.drawsPackEmoji()) emoji = PackShortcodes.find(name);
         if (emoji == null) return false;
         host.replace(start, caret, emoji);
+        count(emoji);
         return true;
     }
 
     private void accept(CgEmojiShortcodes.Match match) {
         int caret = host.caret();
         int start = start(caret);
-        if (start >= 0) host.replace(start, caret, match.emoji());
+        if (start < 0) return;
+        host.replace(start, caret, match.emoji());
+        count(match.emoji());
+    }
+
+    /** A use, for Frequently Used. A skin tone written alone is none. */
+    static void count(String emoji) {
+        String name = CgEmojiShortcodes.name(emoji);
+        if (name == null || !name.startsWith("skin-tone")) EmojiMemory.used(emoji);
     }
 
     /** The opening colon of the shortcode ending at {@code end}, or -1 when there is none or none may be typed there. */

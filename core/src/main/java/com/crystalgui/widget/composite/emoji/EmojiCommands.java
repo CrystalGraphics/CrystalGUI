@@ -1,5 +1,8 @@
 package com.crystalgui.widget.composite.emoji;
 
+import com.crystalgraphics.job.CgHostThread;
+import com.crystalgraphics.platform.input.CgClipboard;
+import com.crystalgui.core.command.ActionIcons;
 import com.crystalgui.core.command.Command;
 import com.crystalgui.core.command.Commands;
 import com.crystalgui.core.command.MenuId;
@@ -18,6 +21,9 @@ import com.crystalgui.ui.data.UiDataKeys;
 public final class EmojiCommands {
 
     public static final String EMOJI = "edit.emoji";
+    /** Favourite Emoji and Unfavourite Emoji, and Copy Emoji: the picker's menu, over {@link UiDataKeys#EMOJI}. */
+    public static final String FAVOURITE = "emoji.favourite", COPY = "emoji.copy";
+    private static final String STAR = "crystalgui:emoji/star";
 
     private EmojiCommands() {
     }
@@ -35,6 +41,31 @@ public final class EmojiCommands {
                 .runWithData(data -> {
                     EmojiPicker picker = data.get(UiDataKeys.EMOJI_PICKER);
                     if (picker != null) picker.openPicker();
+                }));
+
+        registry.register(Command.of(FAVOURITE, "Favourite Emoji")
+                .icon(STAR)
+                .toggledWhereData(data -> {
+                    String emoji = data.get(UiDataKeys.EMOJI);
+                    return emoji != null && EmojiMemory.isFavourite(emoji);
+                })
+                .whenToggled(STAR, "Unfavourite Emoji")
+                .enabledWhereData(data -> {
+                    String emoji = data.get(UiDataKeys.EMOJI);
+                    return emoji != null && (EmojiMemory.isFavourite(emoji)
+                            || EmojiMemory.favourites().size() < EmojiMemory.FAVOURITES_MAX);
+                })
+                .runWithData(data -> {
+                    String emoji = data.get(UiDataKeys.EMOJI);
+                    if (emoji != null) EmojiMemory.setFavourite(emoji, !EmojiMemory.isFavourite(emoji));
+                }));
+
+        registry.register(Command.of(COPY, "Copy Emoji")
+                .icon(ActionIcons.COPY)
+                .enabledWhereData(data -> data.get(UiDataKeys.EMOJI) != null)
+                .runWithData(data -> {
+                    String emoji = data.get(UiDataKeys.EMOJI);
+                    if (emoji != null) CgHostThread.CLIENT.run(() -> CgClipboard.set(emoji));
                 }));
     }
 }

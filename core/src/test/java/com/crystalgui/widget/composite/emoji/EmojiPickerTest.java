@@ -23,6 +23,9 @@ public class EmojiPickerTest extends UiDocumentTestBase {
 
     private static final String SOB = new String(new int[] {0x1F62D}, 0, 1);
 
+    /** Discord's ten, listed under Frequently Used to a player who has used none. */
+    private static final int STARTERS = 10;
+
     private TextField field;
     private int modifiers;
 
@@ -30,6 +33,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void setUp() {
         // declared by the fixture: other fixtures reset the global registry (EditorTestBase says why)
         EmojiCommands.register();
+        EmojiMemory.forgetForTesting();
         modifiers = 0;
         TestPlatformService.install().devices(TestPlatformService.holding(() -> modifiers, button -> false));
         withDefaultStyles();
@@ -79,8 +83,9 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         EmojiPicker picker = field.emojiPicker();
         assertTrue("Mod+E opened it", picker.isOpen());
         assertTrue("focus in its search box", document.focus().focused() instanceof TextField f && f != field);
-        assertEquals("every emoji, Discord's 1,940", 1940, picker.listed().size());
-        assertEquals("in Discord's order", "grinning", picker.listed().get(0).name());
+        assertEquals("every emoji, Discord's 1,940", STARTERS + 1940, picker.listed().size());
+        assertEquals("the starters first", "thumbsup", CgEmojiShortcodes.name(picker.listed().get(0).emoji()).replace("+1", "thumbsup"));
+        assertEquals("then Discord's order", "grinning", picker.listed().get(STARTERS).name());
     }
 
     @Test
@@ -216,7 +221,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     public void aCategoryTabScrollsToItsHeading() {
         ctrlE();
         EmojiPicker picker = field.emojiPicker();
-        picker.showCategory(CgEmojiShortcodes.categories().size() - 1);
+        picker.showCategory(CgEmojiShortcodes.categories().size());   // after Frequently Used
         frame();
         boolean flagsInView = false;
         for (UIElement at : document.querySelectorAll(".__emoji-picker-heading__")) {
@@ -236,20 +241,20 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         ctrlE();
         EmojiPicker picker = field.emojiPicker();
         int people = CgEmojiShortcodes.categories().get(0).emoji().size();
-        picker.toggleCategory(0);
+        picker.toggleCategory(1);
         frame();
-        assertEquals(1940 - people, picker.listed().size());
-        picker.showCategory(0);
+        assertEquals(STARTERS + 1940 - people, picker.listed().size());
+        picker.showCategory(1);
         frame();
-        assertEquals("a jump to it unfolds it", 1940, picker.listed().size());
+        assertEquals("a jump to it unfolds it", STARTERS + 1940, picker.listed().size());
     }
 
     @Test
     public void theRailMarksTheCategoryInView() {
         ctrlE();
         frame();
-        assertTrue(document.querySelector(".__category-people__.__selected__") != null);
-        field.emojiPicker().showCategory(3);
+        assertTrue(document.querySelector(".__category-frequent__.__selected__") != null);
+        field.emojiPicker().showCategory(4);
         frame();
         frame();
         assertTrue(document.querySelector(".__emoji-picker-tab__.__category-activity__.__selected__") != null);
@@ -262,7 +267,7 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         UIElement rail = document.querySelector(".__emoji-picker-rail__");
         UIElement flags = document.querySelector(".__emoji-picker-tab__.__category-flags__");
         assertTrue("too short for eight categories", flags.box().y() + flags.box().height() > rail.box().height());
-        field.emojiPicker().showCategory(7);
+        field.emojiPicker().showCategory(8);
         for (int i = 0; i < 20; i++) document.frame(0.1f, 800, 420);
         float bottom = flags.box().y() + flags.box().height() - rail.box().scrollTop();
         assertTrue("scrolled into the rail: " + bottom, bottom <= rail.box().height() + 0.5f);
@@ -349,6 +354,77 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         grid.setScroll(0f, grid.box().maxScrollTop());
         for (int i = 0; i < 5; i++) frame();
         assertEquals(bar.track().box().height(), bar.thumb().box().y() + bar.thumb().box().height(), 0.5f);
+    }
+
+    @Test
+    public void favouritesComeFirstThenWhatWasUsedMost() {
+        EmojiMemory.setFavourite(SOB, true);
+        type(":sob:");
+        type(":sob:");
+        field.setText("");
+        ctrlE();
+        assertEquals("the favourite", SOB, field.emojiPicker().listed().get(0).emoji());
+        assertEquals("then the most used", SOB, field.emojiPicker().listed().get(1).emoji());
+        var tabs = document.querySelectorAll(".__emoji-picker-tab__");
+        assertTrue(tabs.get(0).hasClass("__category-favourites__"));
+        assertTrue(tabs.get(1).hasClass("__category-frequent__"));
+        assertEquals("one line, before Discord's", 1, document.querySelectorAll(".__emoji-picker-separator__").size());
+    }
+
+    @Test
+    public void aRightPressOffersFavouriteWhichKeepsThePickerOpen() {
+        ctrlE();
+        field.emojiPicker().showCategory(1);
+        frame();
+        frame();
+        UIText cell = null;
+        for (UIElement at : document.querySelectorAll(".__emoji-picker-cell__")) {
+            // one well inside the grid, clear of the pinned heading
+            if (at.box() != null && at instanceof UIText text && !text.getText().isEmpty()
+                    && at.box().worldY() > document.querySelector(".__emoji-picker-pinned__").box().worldY() + 100
+                    && at.box().worldY() < document.querySelector(".__emoji-picker-pinned__").box().worldY() + 200) {
+                cell = text;
+                break;
+            }
+        }
+        assertNotNull(cell);
+        String emoji = cell.getText();
+        float[] centre = surfaceCentreOf(cell);
+        int x = Math.round(centre[0]), y = Math.round(centre[1]);
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, -1, false, 0f, 0L));
+        frame();
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.RIGHT_BUTTON, true, 0f, 0L));
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.RIGHT_BUTTON, false, 0f, 0L));
+        for (int i = 0; i < 20; i++) document.frame(0.05f, 800, 800);
+        var items = document.querySelectorAll(".__emoji-picker-menu__ menuitem");
+        assertEquals(2, items.size());
+        assertTrue("the picker stayed", field.emojiPicker().isOpen());
+        assertEquals("a right press types nothing", "", field.getText());
+
+        UIElement grid = document.querySelector(".__emoji-picker-grid__");
+        String before = document.querySelector(".__emoji-picker-tab__.__selected__").classes().toString();
+        float[] favourite = surfaceCentreOf(items.get(0));
+        pressAt(favourite[0], favourite[1]);
+        for (int i = 0; i < 20; i++) document.frame(0.05f, 800, 800);
+        assertEquals(java.util.List.of(emoji), EmojiMemory.favourites());
+        assertTrue("the picker stayed", field.emojiPicker().isOpen());
+        assertNotNull("its category appeared", document.querySelector(".__emoji-picker-tab__.__category-favourites__"));
+        assertEquals("the view stayed on its category", before,
+                document.querySelector(".__emoji-picker-tab__.__selected__").classes().toString());
+        assertTrue("scrolled " + grid.box().scrollTop(), grid.box().scrollTop() > 0f);
+
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, -1, false, 0f, 0L));
+        frame();
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.RIGHT_BUTTON, true, 0f, 0L));
+        document.input().consumeMouseEvent(new CgSystemInput.Mouse.Event(x, y, 0, 0, CgMouseCodes.RIGHT_BUTTON, false, 0f, 0L));
+        for (int i = 0; i < 20; i++) document.frame(0.05f, 800, 800);
+        key(CgKeyCodes.KEY_ESCAPE);
+        for (int i = 0; i < 20; i++) document.frame(0.05f, 800, 800);
+        assertTrue("Escape closed the menu alone", field.emojiPicker().isOpen());
+        type("sob");
+        TextField search = (TextField) document.focus().focused();
+        assertNotSame("typing is the search's again", field, search);
+        assertEquals("sob", search.getText());
     }
 
     private static float[] surfaceCentreOf(UIElement element) {
