@@ -7,9 +7,13 @@
   "inputs": "4bf72647afbdc97d",
   "file": "ba52fc3f6c386977"
  },
- "backdrop-filter-material": {
-  "inputs": "1d18655c85cab728",
-  "file": "856867929663f28d"
+ "backdrop-filter-material-pixelate": {
+  "inputs": "7746c167097ace37",
+  "file": "84954fd32ec2750f"
+ },
+ "backdrop-filter-material-ripple": {
+  "inputs": "74add4ed634987e6",
+  "file": "9dacaae75aabd595"
  },
  "backdrop-filter-order": {
   "inputs": "d28015f91f42fda1",
@@ -100,9 +104,13 @@
   "inputs": "e60bba53f2bc1b70",
   "file": "06100bdb031f3392"
  },
- "filter-material": {
-  "inputs": "09c178dcd423de42",
-  "file": "9d84a05a5fc1f26c"
+ "filter-material-pixelate": {
+  "inputs": "9b6b79309e2f20b1",
+  "file": "f3563050e09b163e"
+ },
+ "filter-material-ripple": {
+  "inputs": "4eae0a472dc27bce",
+  "file": "d78ab69fb2f0639e"
  },
  "filter-opacity": {
   "inputs": "2487e8e172524237",
@@ -161,8 +169,8 @@
   "file": "0a6689ee53b1b929"
  },
  "overview": {
-  "inputs": "01bb852eaecd0cb9",
-  "file": "c8030e3ba15e8180"
+  "inputs": "25d18dee29ef0132",
+  "file": "667830f92e003ee0"
  },
  "rim-ambient": {
   "inputs": "7e20b4d434b7aa33",

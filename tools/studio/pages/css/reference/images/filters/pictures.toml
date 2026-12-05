@@ -508,9 +508,24 @@ panel = [
     { css = "filter:\n  sepia(1)\n  grayscale(1);" },
 ]
 
-# material(): a shader changes the element's picture
+# material(): a shader changes the element's picture, one value changing along each row
 [[picture]]
-name = "filter-material"
+name = "filter-material-pixelate"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #e6dfcf; }
+.picture { width: 118px; height: 50px; border-radius: 6px; background: image("studio:textures/rotunda.png"); }
+"""
+setup = "filtered"
+panel = [
+    { css = "filter:\n  material(\n  mymod:pixelate,\n  _Size 2);" },
+    { css = "filter:\n  material(\n  mymod:pixelate,\n  _Size 4);" },
+    { css = "filter:\n  material(\n  mymod:pixelate,\n  _Size 8);" },
+]
+
+[[picture]]
+name = "filter-material-ripple"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }, { kind = "text", text = "Rotunda" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -521,14 +536,31 @@ setup = "filtered"
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
 lossy = 85
 panel = [
-    { css = "filter:\n  material(mymod:pixelate,\n  _Size 4);" },
-    { css = "filter: material(\n  mymod:ripple);" },
+    { css = "filter:\n  material(\n  mymod:ripple,\n  _Wave 1);" },
+    { css = "filter:\n  material(\n  mymod:ripple,\n  _Wave 3);" },
+    { css = "filter:\n  material(\n  mymod:ripple,\n  _Wave 6);" },
 ]
-columns = 2
 
-# material() as the glass, once round the ripple's wave
+# material() as the glass, the ripple once round its wave
 [[picture]]
-name = "backdrop-filter-material"
+name = "backdrop-filter-material-pixelate"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+setup = "glass"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/rotunda.png"); }
+.corner { position: absolute; left: 12px; top: 10px; width: 90px; height: 63px; }
+.detail { position: absolute; left: 16px; top: 14px; width: 60px; height: 42px; }
+.scene .card { border: 1px solid #ffffff; }
+"""
+panel = [
+    { css = "backdrop-filter:\n  material(\n  mymod:pixelate,\n  _Size 2);" },
+    { css = "backdrop-filter:\n  material(\n  mymod:pixelate,\n  _Size 4);" },
+    { css = "backdrop-filter:\n  material(\n  mymod:pixelate,\n  _Size 8);" },
+]
+
+[[picture]]
+name = "backdrop-filter-material-ripple"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 setup = "glass"
 css = """
@@ -541,7 +573,7 @@ css = """
 clip = { seconds = 1.5708, fps = 19.098593, start = [] }
 lossy = 85
 panel = [
-    { css = "backdrop-filter:\n  material(mymod:pixelate,\n  _Size 4);" },
-    { css = "backdrop-filter:\n  material(\n  mymod:ripple);" },
+    { css = "backdrop-filter:\n  material(\n  mymod:ripple,\n  _Wave 1);" },
+    { css = "backdrop-filter:\n  material(\n  mymod:ripple,\n  _Wave 3);" },
+    { css = "backdrop-filter:\n  material(\n  mymod:ripple,\n  _Wave 6);" },
 ]
-columns = 2

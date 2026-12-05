@@ -311,16 +311,20 @@ The blue shadow is behind both the card and its red shadow.
 ### A material as a filter
 
 `filter` can also take a [material()](image-values.md#material), which is a shader of your own, to change the element's
-picture. Here, one shader makes the card blocky, and another makes it waver:
+picture. Here are two: one makes the card blocky, and one makes it waver.
 
-<img src="../../../../images/css/reference/images/filters/filter-material.webp" alt="A clip of two cards, each with a picture of a rotunda and the word Rotunda. With material(mymod:pixelate, _Size 4), the whole card is made of big square blocks. With material(mymod:ripple), the card's sides, picture and word wave from side to side" width="724">
+Each of these shaders has a **property**: a value with a name, which CSS can change without touching the shader. You'll
+see it in two places below. The shader's `Properties` line makes it, and the CSS after the material's name sets it.
 
 The blocky one is `assets/mymod/shaders/ui/pixelate.shader`. Its material, `pixelate.yaml`, is made the way
-[material()](image-values.md#write-a-shader-and-its-material) shows:
+[material()](image-values.md#write-a-shader-and-its-material) shows. `_Size` is how wide each block is, in CSS pixels:
+
+<img src="../../../../images/css/reference/images/filters/filter-material-pixelate.webp" alt="Three cards, each with a picture of a rotunda and the word Rotunda, made of square blocks. With _Size 2, the blocks are small and the word can still be read. With 4, they're bigger and the word is lost. With 8, only the rough shapes and colours are left" width="880">
 
 ```glsl
 #domain ui
 
+// the property: its name is _Size, and it's 6 unless CSS gives another number
 Properties { _Size ("Size", float) = 6 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -331,10 +335,16 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 
 ```css
 .card {
-    filter: material(mymod:pixelate, _Size 4);
+    filter: material(mymod:pixelate, _Size 4);    /* sets the shader's _Size property to 4 */
 }
 ```
 
+- **`_Size ("Size", float) = 6` makes the property.** `_Size` is the name that CSS and the shader's code use. `"Size"` is
+  a name for people to read. `float` means it's a number, which can have a decimal point. `6` is what it is when CSS
+  doesn't set it.
+- **`material(mymod:pixelate, _Size 4)` sets it:** after the material's name, write a comma, then the property's name
+  and its value. [Change a material from CSS](image-values.md#change-a-material-from-css) shows the other kinds of
+  values, such as colours.
 - **`_MainTex` is the element's picture,** as the functions before `material()` left it. `texture` reads one pixel of
   it.
 - **`i.local` is where this pixel is,** in CSS pixels from the picture's top-left corner. `middle` is the middle of the
@@ -343,30 +353,34 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
   block reads the same spot, and gets the same colour.
 - **`s.color` starts as the picture's own pixel,** so a shader that leaves it alone changes nothing.
 
-The wavy one is `assets/mymod/shaders/ui/ripple.shader`, with its `ripple.yaml`:
+The wavy one is `assets/mymod/shaders/ui/ripple.shader`, with its `ripple.yaml`. `_Wave` is how far it waves to either
+side, in CSS pixels:
+
+<img src="../../../../images/css/reference/images/filters/filter-material-ripple.webp" alt="A clip of three cards waving from side to side, with their pictures and words. With _Wave 1, they barely move. With 3, the sides are clearly wavy. With 6, the waves are deep and the word is bent" width="880">
 
 ```glsl
 #domain ui
-Material { Reach 3 }
+// the property: its name is _Wave, and it's 3 unless CSS gives another number
+Properties { _Wave ("Wave", float) = 3 }
+Material { Reach _Wave }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
-    float sideways = sin(i.local.y * 0.25 + CG_TIME * 4.0) * 3.0;   // up to 3 CSS pixels
+    float sideways = sin(i.local.y * 0.25 + CG_TIME * 4.0) * _Wave;   // up to _Wave CSS pixels
     s.color = texture(_MainTex, cg_ui_uv_offset(i, vec2(sideways, 0.0)));
 }
 ```
 
 ```css
 .card {
-    filter: material(mymod:ripple);
+    filter: material(mymod:ripple, _Wave 6);    /* sets the shader's _Wave property to 6 */
 }
 ```
 
 - **Each row of pixels reads a little to the left or right of itself.** `sin` swings between `-1` and `1` as
-  `i.local.y` goes down the card, so `sideways` is between `-3` and `3`.
+  `i.local.y` goes down the card, so `sideways` is between `-_Wave` and `_Wave`.
 - **`CG_TIME` is the time in seconds,** so the wave keeps moving.
-- **`Material { Reach 3 }` lets the shader draw up to 3 CSS pixels outside the element,** so the card's sides can wave
-  too. Without it, nothing shows past the element. A `float` property's name works in place of the number, so CSS can
-  change it.
+- **`Material { Reach _Wave }` lets the shader draw that many CSS pixels outside the element,** so the card's sides can
+  wave too. Without it, nothing shows past the element. It can also be a number, such as `Reach 3`.
 
 A [transition](../motion-and-transitions.md#transition) between two values of one material blends them:
 
@@ -716,26 +730,31 @@ These panels add its functions, a few at a time:
 ### A material as the glass
 
 `backdrop-filter` can end in one [material()](image-values.md#material), which draws the glass itself. These cards use
-the same `pixelate` and `ripple` shaders as [A material as a filter](#a-material-as-a-filter), on what's behind them. The
-first makes it blocky, and the second makes it waver, as air does over a fire. Each card has a thin white border here, to
-show where it is:
+the same `pixelate` and `ripple` shaders as [A material as a filter](#a-material-as-a-filter), on what's behind them.
+Each card has a thin white border here, to show where it is.
 
-<img src="../../../../images/css/reference/images/filters/backdrop-filter-material.webp" alt="A clip of two cards with thin white borders, in front of a rotunda. In the first, the rotunda behind the card is made of big square blocks. In the second, the pillars behind the card wave from side to side" width="724">
+`pixelate` makes what's behind the card blocky:
+
+<img src="../../../../images/css/reference/images/filters/backdrop-filter-material-pixelate.webp" alt="Three cards with thin white borders, in front of a rotunda. Behind each card, the rotunda is made of square blocks. With _Size 2 they're small, with 4 bigger, and with 8 only the rotunda's rough shape is left" width="880">
+
+`ripple` makes it waver, as air does over a fire:
+
+<img src="../../../../images/css/reference/images/filters/backdrop-filter-material-ripple.webp" alt="A clip of three cards with thin white borders, in front of a rotunda. Behind each card, the pillars wave from side to side: barely with _Wave 1, clearly with 3, and deeply with 6" width="880">
 
 ```css
 .blocky {
-    backdrop-filter: material(mymod:pixelate, _Size 4);
+    backdrop-filter: material(mymod:pixelate, _Size 4);    /* the same _Size property as in filter */
 }
 
 .wavy {
-    backdrop-filter: material(mymod:ripple);
+    backdrop-filter: material(mymod:ripple, _Wave 6);      /* the same _Wave property as in filter */
 }
 ```
 
 - **`_MainTex` is what's behind the card,** after the functions before `material()`, so
   `blur(4px) material(mymod:ripple)` ripples a blurred view.
-- **In `backdrop-filter`, `Reach` is how far outside the card the shader can read.** `ripple`'s wave reads up to 3 CSS
-  pixels to either side. The glass itself stays inside the card and its round corners.
+- **In `backdrop-filter`, `Reach` is how far outside the card the shader can read.** `ripple`'s wave reads up to `_Wave`
+  CSS pixels to either side. The glass itself stays inside the card and its round corners.
 - **Write `material()` last, and only once.** With anything after it, or with a bezel, light or grain function,
   CrystalGUI skips the whole filter. `fallback()` can be anywhere.
 - **It takes values, blends and loads** as [a material in filter](#a-material-as-a-filter) does.
