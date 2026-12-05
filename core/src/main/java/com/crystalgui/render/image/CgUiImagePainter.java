@@ -122,6 +122,7 @@ public final class CgUiImagePainter {
             return true;
         });
         SHEETS.clear();
+        MARKED.clear();
         DARK_ICONS.clear();
         LIGHT_ICONS.clear();
     }
@@ -172,8 +173,9 @@ public final class CgUiImagePainter {
                 LoadState worst = LoadState.READY;
                 for (CgUiImage.ImageSet.Option option : s.options()) {
                     // An option for another scale is never resolved, and is not waited for
-                    if (!(option.image() instanceof CgUiImage.Picture p) || PICTURES.containsKey(p)) {
-                        worst = worse(worst, loadState(option.image()));
+                    CgUiImage drawn = marked(option);
+                    if (!(drawn instanceof CgUiImage.Picture p) || PICTURES.containsKey(p)) {
+                        worst = worse(worst, loadState(drawn));
                     }
                 }
                 yield worst;
@@ -184,6 +186,35 @@ public final class CgUiImagePainter {
 
     private static LoadState worse(LoadState a, LoadState b) {
         return a.compareTo(b) >= 0 ? a : b;
+    }
+
+    /**
+     * The option of {@code set} drawn at {@code deviceScale}, its corners and tiles divided by the option's resolution.
+     * Draw this; ask the set itself for its natural size.
+     */
+    public static CgUiImage chosen(CgUiImage.ImageSet set, float deviceScale) {
+        return marked(set.pick(deviceScale));
+    }
+
+    /** Each option as it is drawn, so a draw makes nothing. */
+    private static final Map<CgUiImage.ImageSet.Option, CgUiImage> MARKED = new ConcurrentHashMap<>();
+
+    private static CgUiImage marked(CgUiImage.ImageSet.Option option) {
+        if (option.resolution() == 1f) return option.image();
+        return MARKED.computeIfAbsent(option, o -> marked(o.image(), o.resolution()));
+    }
+
+    private static CgUiImage marked(CgUiImage image, float resolution) {
+        return switch (image) {
+            // A stretched picture has nothing the mark sizes
+            case CgUiImage.Picture p when p.slices() != null || p.hollow() || p.repeatX() != CgUiImage.Repeat.STRETCH
+                    || p.repeatY() != CgUiImage.Repeat.STRETCH -> p.sliceScale(p.sliceScale() / resolution);
+            case CgUiImage.Sheet s -> new CgUiImage.Sheet(s.sheet(), s.element(), s.sliceScale() / resolution);
+            case CgUiImage.CrossFade f -> new CgUiImage.CrossFade(marked(f.from(), resolution),
+                    marked(f.to(), resolution), f.t());
+            case CgUiImage.Layers l -> new CgUiImage.Layers(l.layers().stream().map(i -> marked(i, resolution)).toList());
+            default -> image;
+        };
     }
 
     /** A draw of {@code image} into the box at {@code (x, y)}: describe it, then {@link Draw#draw}. */
@@ -360,7 +391,7 @@ public final class CgUiImagePainter {
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
             }
-            case CgUiImage.ImageSet s -> paint(ctx, s.pick(canvas.deviceScale()).image(), x, y, width, height, color,
+            case CgUiImage.ImageSet s -> paint(ctx, chosen(s, canvas.deviceScale()), x, y, width, height, color,
                     pictureTint, rendering, radii, border);
             case CgUiImage.Material m -> {
                 CgBrush brush = material(m);
@@ -432,12 +463,13 @@ public final class CgUiImagePainter {
             brush = sheet(s);
             if (brush == null || !brush.hasRegion()) return false;
             if (color != WHITE) brush = brush.tint(CgColor.multiplyArgb(brush.tint(), color));
-            imageWidth = brush.regionWidth();
-            imageHeight = brush.regionHeight();
+            imageWidth = brush.regionWidth() / density;
+            imageHeight = brush.regionHeight() / density;
+            kx = ky = density;
         } else {
             float w = intrinsicWidth(image), h = intrinsicHeight(image);
-            imageWidth = w > 0f ? w : width;
-            imageHeight = h > 0f ? h : height;
+            imageWidth = w > 0f ? w / density : width;
+            imageHeight = h > 0f ? h / density : height;
         }
         borderGrid.cut(slice, widths, repeat, imageWidth, imageHeight)
                 .over(x, y, width, height, borderLeft, borderTop, borderRight, borderBottom);
@@ -774,6 +806,15 @@ public final class CgUiImagePainter {
         }
     }
 
+    /** {@code brush} with its corners and tiles at {@code scale} times their size. */
+    private static CgBrush scaled(CgBrush brush, float scale) {
+        if (scale == 1f) return brush;
+        CgNineSlice n = brush.nineSlice();
+        if (n != null) return brush.nineSlice(n.scaled(n.scale() * scale));
+        // Tiles take their size from a slice's scale, so a tiled entry with no slices is given empty ones
+        return brush.tiling() == CgTiling.STRETCH ? brush : brush.nineSlice(new CgNineSlice(0, 0, 0, 0, true, scale));
+    }
+
     @Nullable
     private static CgBrush sheet(CgUiImage.Sheet s) {
         int generation = CgSpriteSheet.generation();
@@ -784,7 +825,7 @@ public final class CgUiImagePainter {
         CgBrush brush = SHEETS.get(s);
         if (brush != null) return brush;
         try {
-            brush = CgSpriteSheet.of(s.sheet()).brush(s.element());
+            brush = scaled(CgSpriteSheet.of(s.sheet()).brush(s.element()), s.sliceScale());
         } catch (IllegalArgumentException missing) {
             CrystalGuiCore.LOGGER.warn("[sprite] {}: {}", s.css(), missing.getMessage());
             return null;

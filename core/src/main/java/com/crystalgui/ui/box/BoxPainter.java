@@ -348,17 +348,19 @@ public final class BoxPainter {
                              Radii radii, boolean shaped, boolean square, boolean asContext, boolean glass) {
         CgCanvas canvas = ctx.canvas();
         CgUiImage source = style.get(StylePropertyRegistry.MASK);
+        // The mask is sized by the value written, an image-set's natural size being its resolution's
+        CgUiImage written = source;
         if (source != CgUiImage.NONE) {
             images.in(box.node().getStyle().environment().theme());
             images.at(canvas.deviceScale());
-            while (source instanceof CgUiImage.ImageSet set) source = set.pick(canvas.deviceScale()).image();
+            while (source instanceof CgUiImage.ImageSet set) source = CgUiImagePainter.chosen(set, canvas.deviceScale());
         }
         if (source == CgUiImage.NONE || images.failed(source)) {
             paintUnmasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
             return;
         }
         CgTrace.add(UiTrace.FRAME, "layers-mask", 1);
-        layMask(box, style, source);
+        layMask(box, style, written);
         // Copied: what the box holds is laid through the same scratch
         float x = laid[0], y = laid[1], w = laid[2], h = laid[3];
         long loading = canvas.incompleteDraws();
