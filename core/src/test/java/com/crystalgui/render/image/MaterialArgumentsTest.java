@@ -18,6 +18,7 @@ import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertNotNull;
 
 /** {@code material()}'s arguments on a loaded material: a child of it, refused ones left out. */
 public class MaterialArgumentsTest {
@@ -27,6 +28,7 @@ public class MaterialArgumentsTest {
     @BeforeClass
     public static void material() {
         CgAssetKinds.register();
+        MaterialArguments.built = m -> true;
         base = CgMaterialDefinition.of("test:materials/args", "cguitest:shaders/args.shader")
                 .keyword("FIXED").value("_Speed", 3f).build();
     }
@@ -57,12 +59,26 @@ public class MaterialArgumentsTest {
         assertFalse(m.isKeywordEnabled("SHAPE_SOFT"));
         assertTrue(m.isKeywordEnabled("FIXED"));
         assertFalse(CgMaterial.of(child("GLOW off")).isKeywordEnabled("GLOW"));
+        // Plain keywords too, on or off
+        assertFalse(CgMaterial.of(child("FIXED off")).isKeywordEnabled("FIXED"));
+    }
+
+    @Test
+    public void aKeywordSetNotBuiltIsWaitedFor() {
+        MaterialArguments.built = m -> false;
+        try {
+            assertNull(child("GLOW on, _Speed 9"));
+            assertNotNull("values alone change no program", child("_Speed 9"));
+        } finally {
+            MaterialArguments.built = m -> true;
+        }
+        assertNotNull("asked again once built", child("GLOW on, _Speed 9"));
     }
 
     @Test
     public void whatTheMaterialDoesNotTakeIsLeftOutAndTheRestApply() {
         for (String refused : Arrays.asList("_Nope 1", "_Speed fast", "_Speed 1 2", "_Offset 1", "_First 3",
-                "FIXED on", "GLOW maybe", "SHAPE round", "_Speed 1f", "_Speed NaN",
+                "FIXED maybe", "GLOW maybe", "SHAPE round", "SHAPE_SOFT on", "_Speed 1f", "_Speed NaN",
                 "_Mask url(cguitest:textures/none.png)", "_Mask url(data:image/png;base64,bm90IGEgcGljdHVyZQ==)",
                 "_Mask url(cguitest:textures/none.svg)", "_Mask red")) {
             assertSame(refused, base, child(refused));
