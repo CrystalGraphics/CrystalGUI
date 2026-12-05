@@ -246,8 +246,8 @@ have to match too.
 
 A web file takes time to arrive. Until a picture has arrived, **nothing is drawn**, so give its element a `width` and a
 `height`. Until a web font has arrived, your text is drawn in a different font: the one that comes after it in
-`font-family`, or one of CrystalGUI's if there's none. A stylesheet that has an `@import` from the web has none of its
-rules until the stylesheet it imports has arrived.
+`font-family`, or the computer's own `sans-serif` font if there's none. A stylesheet that has an `@import` from the web
+has none of its rules until the stylesheet it imports has arrived.
 
 CrystalGUI keeps a copy on the player's computer, and follows the website's own instructions for how long to keep it.
 

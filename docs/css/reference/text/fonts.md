@@ -159,15 +159,15 @@ others.
 member draws the letters, like the **B** and *I* buttons: `font-weight: bold` asks the family for its bold member, and
 `font-style: italic` for its italic one. So one `font-family` line works for all of a family's text, bold or not.
 
-**Where the bold and italic members come from** depends on how you name the font, in the values below:
+**Where the bold and italic members come from:**
 
 - **A family's name**, such as `"IBM Plex Sans"`, uses the family's own members: its bold, its italic and any others
   it has. That's true of the families that come with CrystalGUI, the ones a stylesheet declares with
   [@font-face](#font-face), and the ones installed on the player's computer. **A general name**, such as `monospace`,
   does the same with the computer's font of that kind.
-- **A font file** is one member. If it's a *variable* font, which holds a range of weights in one file, it draws each
-  of those weights itself. Anything else it doesn't have, CrystalGUI makes from its letters: bold by thickening them,
-  and italic by slanting them. [@font-face](#font-face) shows the two side by side.
+- **Anything a family doesn't have, CrystalGUI makes from its letters:** bold by thickening them, and italic by
+  slanting them. A family you declare with only one file has only that member, unless it's a *variable* font, which
+  holds a range of weights in one file. [@font-face](#font-face) shows the difference side by side.
 
 ```css
 .title {
@@ -189,7 +189,6 @@ letters that one doesn't have. Each one is one of these:
 |---|---|---|
 | **A family's name** | a family that comes with CrystalGUI, listed below, or one a stylesheet declares with [@font-face](#font-face). Put it in quotes if it has a space | `font-family: "JetBrains Mono"` |
 | **An installed font's name** | a font family installed on the player's computer, by its name. Its other members are used too, so `"Segoe UI"` with `font-weight: 300` draws Segoe UI Light | `font-family: "Cascadia Code"` |
-| **A font file** | a `.ttf` or `.otf` file in a mod's `assets/<mod id>/ui/fonts/` folder. Write the mod's id, a colon, then the file's name, in quotes: `"mymod:Title.ttf"` is `assets/mymod/ui/fonts/Title.ttf`. A file in a folder inside `ui/fonts/` works too: `"mymod:brand/Title.ttf"` | `font-family: "wolfquest:wolf.ttf"` |
 | **A general name** | whichever font the player's computer uses for that kind of text, listed below: `serif`, `sans-serif`, `monospace`, `cursive`, `fantasy`, `system-ui`, `ui-serif`, `ui-sans-serif`, `ui-monospace`, `ui-rounded`, `emoji` or `math` | `font-family: serif` |
 
 **These families come with CrystalGUI:**
@@ -201,11 +200,22 @@ letters that one doesn't have. Each one is one of these:
 | Minecraft's font, which the optional stylesheet `crystalgui:ore` uses | `"Minecraft"` | a regular and a bold. Its italic is its upright letters slanted, as Minecraft slants them |
 | Twemoji, Twitter's emoji, which Discord shows too. Every element's emoji are drawn in it | `"Twemoji"` | one, in its own colours |
 
-Each family's files can also be named by their paths, such as `"crystalgui:IBMPlexSans.ttf"`. But a path is one file,
-so its italic is the upright letters slanted. Write the family's name.
+**Your own font file** needs a family name first, because `font-family` takes names, not files.
+[@font-face](#font-face) gives it one, and then you write that name:
 
-To give your own font files a family name, declare them with [@font-face](#font-face).
-[Use your own font](../../styling/use-your-own-font.md) shows how to add a font file to your mod.
+```css
+@font-face {
+    font-family: "Wolf Letters";
+    src: url("wolfquest:ui/fonts/wolf.ttf");
+}
+
+.title {
+    font-family: "Wolf Letters";
+}
+```
+
+This draws the title in the file `assets/wolfquest/ui/fonts/wolf.ttf`. [url()](../values/url.md) says how to write
+where a file is, and [Use your own font](../../styling/use-your-own-font.md) shows how to add a font file to your mod.
 
 **Fonts on the player's computer.** Every computer comes with fonts, such as Arial and Segoe UI on Windows or Helvetica
 on a Mac, and players can install more. These are the computer's **installed fonts**, and `font-family` can name any of
@@ -285,11 +295,13 @@ equal*, *less or equal* and *greater or equal*; then plus or minus, times, divid
   Hangul, the letters only Korean uses, a Korean one. Otherwise it uses the player's language: the one they chose in
   CrystalGUI's settings, or else Minecraft's.
 - **If none of the fonts can be loaded,** it uses the computer's own `sans-serif` font.
-- **If your font doesn't change,** check the family's name or the path. CrystalGUI writes
-  `FontFamilyCache: font asset not found:` and the path in the log when a font file isn't where the path says.
+- **If your font doesn't change,** check the family's name, and the address in its `@font-face`. When a font file isn't
+  where the address says, CrystalGUI writes `FontFamilyCache: font asset not found:` and the path in the log.
+- **A file's path isn't a name.** If you write one, such as `"wolfquest:wolf.ttf"`, it's skipped, and the log says the
+  path `is a file, which font-family does not take`.
 - **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
 
-**Default:** `"IBM Plex Sans", "Twemoji", "crystalgui:IBMPlexSans.ttf"` · **Inherited:** yes · **Animates:** no
+**Default:** `"IBM Plex Sans", "Twemoji"` · **Inherited:** yes · **Animates:** no
 
 **Used in:** no guides at the moment
 
@@ -326,8 +338,8 @@ bold:
   weight. `800` and `900` draw as `700`, its thickest.
 - **JetBrains Mono, the code font, is variable too, from `100` to `800`.** `900` draws as `800`.
 - **Minecraft has a regular and a bold.** Any weight above `500` draws its bold, and anything else its regular.
-- **A font file with one weight**, such as an ordinary font named by its path, draws `600` and up bold by making its
-  letters thicker, and anything lower at its usual thickness.
+- **A family with one weight**, such as one you declare from a single ordinary file, draws `600` and up bold by making
+  its letters thicker, and anything lower at its usual thickness.
 - **At the moment, text boxes and the code editor don't use `font-weight`.**
 - **`bolder` and `lighter` don't work.** Write a number, `normal` or `bold`.
 
@@ -419,14 +431,22 @@ contents](../../core/05-pass-styles-down-with-inheritance.md)
 Gives your font files a family name, so [font-family](#font-family) can use them as one family. It's a rule of its own
 in the stylesheet, not a property.
 
-**Why it matters:** a font file named by its path is one member of its family, and it usually holds only that member's
-letters. IBM Plex Sans's upright file, `IBMPlexSans.ttf`, has no italic letters in it. They're drawn separately, in a
-second file, `IBMPlexSans-Italic.ttf`. So if you name only the upright file and ask for italic, there are no italic
-letters to draw, and CrystalGUI slants the upright ones instead.
+**Why it matters:** a font file is one member of its family, and it usually holds only that member's letters. IBM Plex
+Sans's upright file, `IBMPlexSans.ttf`, has no italic letters in it. They're drawn separately, in a second file,
+`IBMPlexSans-Italic.ttf`. So if a family has only the upright file and you ask for italic, there are no italic letters
+to draw, and CrystalGUI slants the upright ones instead.
 
-Here *fangs* is italic twice, at `96px`. On the left, `font-family` names the upright file, so CrystalGUI slants its
-upright letters, and the *a* keeps its two storeys. On the right, it names the IBM Plex Sans family, which CrystalGUI
-declares with `@font-face` from both its files in
+Here *fangs* is italic twice, at `96px`. On the left is *Upright Only*, a family declared from the upright file alone:
+
+```css
+@font-face {
+    font-family: "Upright Only";
+    src: url("crystalgui:ui/fonts/IBMPlexSans.ttf");
+}
+```
+
+CrystalGUI slants its upright letters, so the *a* keeps its two storeys. On the right is the IBM Plex Sans family, which
+CrystalGUI declares from both its files in
 [fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css), so it draws the italic file's
 own letters: an *a* that's one round bowl, and an *f* that reaches below the line:
 
@@ -435,13 +455,13 @@ own letters: an *a* that's one round bowl, and an *f* that reaches below the lin
 ```css
 @font-face {
     font-family: "Quest Sans";
-    src: url("crystalgui:IBMPlexSans.ttf");
+    src: url("crystalgui:ui/fonts/IBMPlexSans.ttf");
     font-weight: 100 700;
 }
 
 @font-face {
     font-family: "Quest Sans";
-    src: url("crystalgui:IBMPlexSans-Italic.ttf");
+    src: url("crystalgui:ui/fonts/IBMPlexSans-Italic.ttf");
     font-weight: 100 700;
     font-style: italic;
 }
@@ -457,7 +477,7 @@ members: IBM Plex Sans's upright file and its italic file. `font-weight: 100 700
 that range itself, and `font-style: italic` says the second file is the italic one. So `.title` draws the italic file's
 letters, and upright text in *Quest Sans* draws the first file. These are the same two rules CrystalGUI uses for IBM
 Plex Sans in [fonts.css](../../../../core/src/main/resources/assets/crystalgui/ui/styles/ua/fonts.css), under another
-name. Your own files go in your mod's `assets/<mod id>/ui/fonts/` folder, as in [font-family](#font-family)'s paths.
+name. Your own files can go anywhere in your mod's `assets` folder, and [url()](../values/url.md) says where.
 
 **What goes in it:** the lines inside `@font-face` look like properties, but they describe the file instead of styling
 an element, so they're called **descriptors**.
@@ -465,11 +485,11 @@ an element, so they're called **descriptors**.
 | Descriptor | What it says | Try |
 |---|---|---|
 | `font-family` | the family's name, which `font-family` then uses. Every rule with the same name adds a file to the same family. **It has to be there** | `font-family: "Quest Sans"` |
-| `src` | where the file is. `url("mymod:File.ttf")` is a file in `assets/mymod/ui/fonts/`, and `local("Family name")` is a family installed on the player's computer. With several, and commas between them, CrystalGUI uses the first one it can load. **It has to be there** | `src: url("wolfquest:QuestSans.ttf"), local("Arial")` |
+| `src` | where the file is. `url("mymod:ui/fonts/File.ttf")` is the file `assets/mymod/ui/fonts/File.ttf`, and `local("Family name")` is a family installed on the player's computer. With several, and commas between them, CrystalGUI uses the first one it can load. **It has to be there** | `src: url("wolfquest:ui/fonts/QuestSans.ttf"), local("Arial")` |
 | `font-weight` | the weights the file draws: one, such as `bold` or `300`, or a range, such as `100 700`, for a variable font. Without it, the file draws `normal` | `font-weight: bold` |
 | `font-style` | whether the file's letters are upright or lean: `normal`; `italic` for italic letters, drawn to lean with their own shapes; or `oblique` and an angle, such as `oblique 20deg`, or a range, such as `oblique 10deg 20deg`, for upright letters that the file already leans. Without it, they're `normal` | `font-style: italic` |
 
-- **`src` needs `url()` or `local()`.** A path in quotes on its own skips the whole rule.
+- **`src` needs [url()](../values/url.md) or `local()`.** A path in quotes on its own skips the whole rule.
 - **After `url()`, `format()` can say what kind of file it is,** such as `format("truetype")` or `format("opentype")`.
   If it names a kind CrystalGUI can't read, such as `format("woff2")`, CrystalGUI skips that file and tries the next.
 
