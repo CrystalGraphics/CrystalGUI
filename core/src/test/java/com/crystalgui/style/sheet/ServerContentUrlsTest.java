@@ -125,6 +125,9 @@ public class ServerContentUrlsTest {
         assertEquals("server+https://example.com/ui/a.png", SheetUrls.against("a.png", web));
         assertEquals("server+http://other.net/e.png", SheetUrls.against("http://other.net/e.png", web));
         assertTrue(SheetUrls.against("/etc/passwd", web).startsWith("server+https://example.com/"));
+        for (String quoted : new String[] {"image(\"C:/secret.png\")", "sprite('C:/secret.png', \"0 0 1 1\")"}) {
+            assertTrue(quoted, !SheetUrls.resolve(quoted, file).contains("secret"));
+        }
         // This player's own files are as ever
         assertEquals("https://example.com/x.png", SheetUrls.against("https://example.com/x.png", "mymod:ui/a.css"));
     }
