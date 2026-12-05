@@ -12,13 +12,15 @@ import com.crystalgui.widget.text.UIText;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Discord's emoji shortcodes wherever text is typed: {@code :so} lists 😭 {@code :sob:} and the rest under the caret,
  * Enter or Tab takes the first (or the one the arrows chose), and typing the closing colon of a whole name, {@code :sob:},
- * turns it into the emoji. The names and their order are Discord's ({@link CgEmojiShortcodes}); the loaded packs' emoji
- * ({@link PackShortcodes}) come first in the list, each with its pack's name, and write their {@code <namespace:name>}
- * token.
+ * turns it into the emoji. The names and their order are Discord's ({@link CgEmojiShortcodes}): how well a name matches,
+ * times how much the player has used the emoji lately ({@link EmojiMemory}). The loaded packs' emoji
+ * ({@link PackShortcodes}) are ranked among Discord's, each with its pack's name, and write their
+ * {@code <namespace:name>} token.
  *
  * <p>A text widget owns one over itself, as a {@link Host}, and forwards its keys and its typing:</p>
  *
@@ -39,6 +41,9 @@ import java.util.List;
  *   <li>Only typing converts: a pasted {@code :sob:} stays as written.</li>
  *   <li>An emoji the list or a closing colon writes counts towards the picker's Frequently Used.</li>
  *   <li>A name both Discord and a pack have converts to Discord's; the pack's is in the list.</li>
+ *   <li>The picker's search lists in the same order.</li>
+ *   <li>The player's skin tone applies to what the list offers and a closing colon writes, as Discord's. A tone named
+ *       wins: {@code :thumbsup_tone5:}, or {@code :thumbsup::skin-tone-5:}.</li>
  *   <li>Pack emoji are offered only where the widget draws them ({@link Host#drawsPackEmoji}).</li>
  * </ul>
  */
@@ -82,8 +87,6 @@ public final class EmojiShortcodeTyping {
     public static final String HEADING_CLASS = "__emoji-shortcodes-heading__";
 
     private static final int SHOWN_FROM = 2;
-    /** Every match, as Discord's autocomplete lists them: the list scrolls. */
-    private static final int LIMIT = 0;
 
     private final Host host;
     @Nullable
@@ -123,11 +126,10 @@ public final class EmojiShortcodeTyping {
             hide();
             return;
         }
-        List<CgEmojiShortcodes.Match> matches = CgEmojiShortcodes.matching(query, LIMIT);
-        if (host.drawsPackEmoji()) {
-            List<CgEmojiShortcodes.Match> all = new ArrayList<>(PackShortcodes.matching(query));
-            all.addAll(matches);
-            matches = all;
+        List<CgEmojiShortcodes.Match> matches = new ArrayList<>();
+        // Under its own name, in the player's tone
+        for (CgEmojiShortcodes.Match match : search(query, host.drawsPackEmoji())) {
+            matches.add(new CgEmojiShortcodes.Match(match.name(), toned(match).emoji()));
         }
         if (matches.isEmpty()) {
             hide();
@@ -143,6 +145,45 @@ public final class EmojiShortcodeTyping {
         shown.show(matches);
     }
 
+    /** Every emoji {@code query} finds, a pack's among Discord's where {@code packs}, what the player uses higher. */
+    static List<CgEmojiShortcodes.Match> search(String query, boolean packs) {
+        List<CgEmojiShortcodes.Match> found = new ArrayList<>();
+        if (packs) found.addAll(PackShortcodes.matching(query));
+        found.addAll(CgEmojiShortcodes.matching(query, 0));
+        Map<String, Double> weights = EmojiMemory.searchWeights();
+        CgEmojiShortcodes.sort(found, query, match -> weights.getOrDefault(match.emoji(), 1.0));
+        return found;
+    }
+
+    /** {@code emoji} in the player's skin tone under that variant's name, or as it is where it has none. */
+    static CgEmojiShortcodes.Match toned(CgEmojiShortcodes.Match emoji) {
+        int tone = EmojiMemory.skinTone();
+        // A pack's emoji, a token, has no tones: its name may be one of Discord's
+        if (tone == 0 || emoji.emoji().startsWith("<")) return emoji;
+        String name = emoji.name() + "_tone" + tone;
+        String variant = CgEmojiShortcodes.emoji(name);
+        return variant == null ? emoji : new CgEmojiShortcodes.Match(name, variant);
+    }
+
+    /** Writes {@code emoji} over {@code [start, end)} and counts it. A tone written after a toned emoji replaces its. */
+    private void write(int start, int end, String emoji) {
+        CharSequence text = host.text();
+        // After the emoji's own tone, which the player's may have put there
+        if (isTone(emoji) && start > 2 && isTone(text.subSequence(start - 2, start))
+                && !Character.isWhitespace(text.charAt(start - 3))) {
+            start -= 2;
+        }
+        host.replace(start, end, emoji);
+        count(emoji);
+    }
+
+    /** Whether {@code emoji} is one of the five skin tones alone. */
+    private static boolean isTone(CharSequence emoji) {
+        if (emoji.length() != 2) return false;
+        int point = Character.codePointAt(emoji, 0);
+        return point >= 0x1F3FB && point <= 0x1F3FF;
+    }
+
     public void hide() {
         if (list != null) list.hide();
     }
@@ -155,19 +196,17 @@ public final class EmojiShortcodeTyping {
         if (start < 0) return false;
         String name = host.text().subSequence(start + 1, caret - 1).toString();
         String emoji = CgEmojiShortcodes.emoji(name);
-        if (emoji == null && host.drawsPackEmoji()) emoji = PackShortcodes.find(name);
+        if (emoji != null) emoji = toned(new CgEmojiShortcodes.Match(name, emoji)).emoji();
+        else if (host.drawsPackEmoji()) emoji = PackShortcodes.find(name);
         if (emoji == null) return false;
-        host.replace(start, caret, emoji);
-        count(emoji);
+        write(start, caret, emoji);
         return true;
     }
 
     private void accept(CgEmojiShortcodes.Match match) {
         int caret = host.caret();
         int start = start(caret);
-        if (start < 0) return;
-        host.replace(start, caret, match.emoji());
-        count(match.emoji());
+        if (start >= 0) write(start, caret, match.emoji());
     }
 
     /** A use, for Frequently Used. A skin tone written alone is none. */

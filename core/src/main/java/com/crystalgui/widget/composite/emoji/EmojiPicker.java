@@ -226,7 +226,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
         search.field().onSubmit.connect(query -> {
             for (Row row : rows) {
                 if (row.cells().isEmpty()) continue;
-                pick(toned(row.cells().get(0)));
+                pick(EmojiShortcodeTyping.toned(row.cells().get(0)));
                 return;
             }
         });
@@ -493,16 +493,6 @@ public final class EmojiPicker extends Popover implements DataProvider {
         return out;
     }
 
-    /** {@code emoji} in the chosen tone, or as it is where Discord has no such variant. */
-    private static CgEmojiShortcodes.Match toned(CgEmojiShortcodes.Match emoji) {
-        int tone = EmojiMemory.skinTone();
-        // A pack's emoji, a token, has no tones: its name may be one of Discord's
-        if (tone == 0 || emoji.emoji().startsWith("<")) return emoji;
-        String name = emoji.name() + "_tone" + tone;
-        String variant = CgEmojiShortcodes.emoji(name);
-        return variant == null ? emoji : new CgEmojiShortcodes.Match(name, variant);
-    }
-
     private static String handIn(int tone) {
         String hand = CgEmojiShortcodes.emoji(tone == 0 ? "clap" : "clap_tone" + tone);
         return hand == null ? "" : hand;
@@ -579,10 +569,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
                 if (!folded.contains(sections.get(i).id())) chunk(sections.get(i).emoji(), built);
             }
         } else {
-            List<CgEmojiShortcodes.Match> found = new ArrayList<>();
-            if (host.drawsPackEmoji()) found.addAll(PackShortcodes.matching(shownQuery));
-            found.addAll(CgEmojiShortcodes.matching(shownQuery, 0));
-            chunk(found, built);
+            chunk(EmojiShortcodeTyping.search(shownQuery, host.drawsPackEmoji()), built);
         }
         // BEFORE the model changes: the grid asks for sizes as soon as it hears
         tops = new float[built.size() + 1];
@@ -597,7 +584,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
         CgEmojiShortcodes.Match first = null;
         for (Row row : built) {
             if (row.cells().isEmpty()) continue;
-            first = toned(row.cells().get(0));
+            first = EmojiShortcodeTyping.toned(row.cells().get(0));
             break;
         }
         preview(first);
@@ -773,7 +760,7 @@ public final class EmojiPicker extends Popover implements DataProvider {
                 row.removeClass(HEADING_ROW_CLASS);
             }
             for (int column = 0; column < COLUMNS; column++) {
-                CgEmojiShortcodes.Match emoji = column < item.cells().size() ? toned(item.cells().get(column)) : null;
+                CgEmojiShortcodes.Match emoji = column < item.cells().size() ? EmojiShortcodeTyping.toned(item.cells().get(column)) : null;
                 row.shown[column] = emoji;
                 row.cells[column].setText(emoji == null ? "" : emoji.emoji());
                 // A short row's spare cells keep their space but are no entry: no hover, no press

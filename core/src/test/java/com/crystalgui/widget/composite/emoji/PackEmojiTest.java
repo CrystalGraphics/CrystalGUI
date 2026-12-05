@@ -127,14 +127,15 @@ public class PackEmojiTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void theListOffersPackEmojiFirst() {
+    public void theListRanksPackEmojiAmongDiscords() {
         type(":ke");
         List<String> rows = new ArrayList<>();
         for (UIElement row : document.querySelectorAll(".__emoji-shortcode__")) {
             if (row.box() != null) rows.add(((UIText) row.children().get(1)).getText());
         }
-        assertEquals(rows.toString(), ":kek:", rows.get(0));
-        assertEquals(rows.toString(), ":kek~1:", rows.get(1));
+        // ke is a whole word of Kenya's flag, which Discord ranks above a name merely starting with it
+        assertEquals(rows.toString(), List.of(":flag_ke:", ":kek:", ":kek~1:", ":key:"), rows.subList(0, 4));
+        key(CgKeyCodes.KEY_DOWN);
         key(CgKeyCodes.KEY_RETURN);
         assertEquals(KEK, field.getText());
     }

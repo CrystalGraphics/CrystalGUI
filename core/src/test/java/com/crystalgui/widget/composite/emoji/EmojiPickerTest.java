@@ -288,6 +288,27 @@ public class EmojiPickerTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void theToneAppliesToShortcodesAndATypedToneWins() {
+        EmojiMemory.setSkinTone(3);
+        try {
+            type(":thumbsup:");
+            assertEquals(CgEmojiShortcodes.emoji("thumbsup_tone3"), field.getText());
+            field.setText("");
+            type(":thumbsup_tone1:");
+            assertEquals(CgEmojiShortcodes.emoji("thumbsup_tone1"), field.getText());
+            field.setText("");
+            type(":thumbsup::skin-tone-5:");
+            assertEquals("one tone, the typed one", CgEmojiShortcodes.emoji("thumbsup_tone5"), field.getText());
+            field.setText("");
+            type(":wav");
+            key(CgKeyCodes.KEY_RETURN);
+            assertEquals("the list's too", CgEmojiShortcodes.emoji("wave_tone3"), field.getText());
+        } finally {
+            EmojiMemory.setSkinTone(0);
+        }
+    }
+
+    @Test
     public void choosingAToneByHandKeepsThePickerOpen() {
         ctrlE();
         try {
@@ -369,6 +390,25 @@ public class EmojiPickerTest extends UiDocumentTestBase {
         assertTrue(tabs.get(0).hasClass("__category-favourites__"));
         assertTrue(tabs.get(1).hasClass("__category-frequent__"));
         assertEquals("one line, before Discord's", 1, document.querySelectorAll(".__emoji-picker-separator__").size());
+    }
+
+    @Test
+    public void whatIsUsedRisesInASearchAndInTheShortcodes() {
+        ctrlE();
+        type("so");
+        String first = field.emojiPicker().listed().get(0).name();
+        assertNotEquals("unused, others match better", "sob", first);
+        key(CgKeyCodes.KEY_ESCAPE);
+
+        for (int i = 0; i < 4; i++) EmojiMemory.used(SOB);
+        ctrlE();
+        type("so");
+        assertEquals("sob", field.emojiPicker().listed().get(0).name());
+        key(CgKeyCodes.KEY_ESCAPE);
+
+        type(":so");
+        key(CgKeyCodes.KEY_RETURN);
+        assertEquals("first in the list too", SOB, field.getText());
     }
 
     @Test

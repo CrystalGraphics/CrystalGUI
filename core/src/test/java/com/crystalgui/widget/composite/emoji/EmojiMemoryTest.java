@@ -1,5 +1,6 @@
 package com.crystalgui.widget.composite.emoji;
 
+import com.crystalgraphics.api.font.CgEmojiShortcodes;
 import com.crystalgraphics.storage.config.CgLocalConfigStorage;
 import com.crystalgui.core.settings.PreferencesStore;
 import org.junit.After;
@@ -50,6 +51,17 @@ public class EmojiMemoryTest {
         List<String> listed = EmojiMemory.frequentlyUsed(NOW);
         assertEquals("the ten starters, then it", 11, listed.size());
         assertEquals("new", listed.get(10));
+    }
+
+    @Test
+    public void aSearchWeighsRecentUsesTonesWithTheirEmoji() {
+        String thumb = CgEmojiShortcodes.emoji("wave"), brown = CgEmojiShortcodes.emoji("wave_tone3");
+        EmojiMemory.used("once", NOW);
+        EmojiMemory.used(thumb, NOW - 20 * DAY);   // 50
+        EmojiMemory.used(brown, NOW);              // 100
+        EmojiMemory.used(brown, NOW);
+        assertEquals(2.5, EmojiMemory.searchWeights(NOW).get(thumb), 1e-9);
+        assertFalse("one use of today weighs 1, as no use does", EmojiMemory.searchWeights(NOW).containsKey("once"));
     }
 
     @Test
