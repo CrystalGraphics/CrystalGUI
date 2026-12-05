@@ -1,0 +1,51 @@
+{
+ "badge-png": {
+  "inputs": "7ce3a41d3f632260",
+  "file": "4ca1ec4c75a6730a"
+ },
+ "overlay": {
+  "inputs": "6f5293923d6fdb8d",
+  "file": "5cf69029dcb708b0"
+ },
+ "overlay-change": {
+  "inputs": "9ebb937152197980",
+  "file": "5a77a50eb5b3dcab",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "overlay-colour": {
+  "inputs": "462afda32b50820d",
+  "file": "0a872734eef3cacd"
+ },
+ "overlay-corners": {
+  "inputs": "fad575f8e810eea7",
+  "file": "3cd0c359e12291fa"
+ },
+ "overlay-isolation": {
+  "inputs": "8b94ef7754a94430",
+  "file": "801273e7dbd6cbb8"
+ },
+ "overlay-or-background": {
+  "inputs": "72870d039ff30acf",
+  "file": "45d7b3a4ab346ceb"
+ },
+ "overlay-origin": {
+  "inputs": "17bf40bdda88d953",
+  "file": "6c0e8b660025cf81"
+ },
+ "overlay-position": {
+  "inputs": "4b81793e3944a8aa",
+  "file": "5e599fa13fd21a45"
+ },
+ "overlay-size": {
+  "inputs": "c49400ebddbdfe23",
+  "file": "6769a497015a2123"
+ },
+ "overlay-tint": {
+  "inputs": "2e1a2355e5072ef9",
+  "file": "25195b48f747ab90"
+ },
+ "overview": {
+  "inputs": "8f9f40edac73c7d8",
+  "file": "1e2f82c601410f1b"
+ }
+}

@@ -248,7 +248,7 @@ black edge is still `2px` thick.
 `crystalgui:ore` is the sheet that comes with CrystalGUI, and `button` is the name of one of its pictures. The sheet
 also says where each picture is, and how to cut it up. It makes each pixel in the button's corners and sides `2px` wide.
 You can use its pictures without using Ore, CrystalGUI's Minecraft look. The
-[asset()](../reference/backgrounds-and-images.md#asset) entry says where to find the other names.
+[asset()](../reference/images/image-values.md#asset) entry says where to find the other names.
 
 CrystalGUI gives buttons round corners, and they'd cut off the corners of this picture. `border-radius: 0` makes them
 square again. `padding: 4px 4px 8px` keeps the word *Dig* above the dark strip along the bottom.
@@ -365,7 +365,7 @@ this, and delete the `#dig:hover` rule again:
 ```
 
 If you change the frame in the sheet, it changes in every rule that uses its name. To see the change, hold **F3** and
-press **T** while there are no menus or windows open. The [asset()](../reference/backgrounds-and-images.md#asset)
+press **T** while there are no menus or windows open. The [asset()](../reference/images/image-values.md#asset)
 entry has everything you can put in a sheet.
 
 > [!WARNING]
@@ -454,13 +454,13 @@ It's only `49px` wide and `70px` tall until you choose a size. In `treasure-map.
 
 The player is in the middle of that space, and nine tenths as tall as it. Minecraft's inventory puts the player in a
 slightly different position. To copy that, add `object-fit: none`, and change the size back to `width: 49px` and
-`height: 70px`. The [object-fit](../reference/backgrounds-and-images.md#object-fit) entry explains the difference.
+`height: 70px`. The [object-fit](../reference/images/backgrounds.md#object-fit) entry explains the difference.
 
 ---
 
 ## Related guides
 
-- [Backgrounds and images](../reference/backgrounds-and-images.md) explains every part of `image()`, `sprite()` and
+- [Image values](../reference/images/image-values.md) explains every part of `image()`, `sprite()` and
   `asset()`.
 - [Add backgrounds and gradients](backgrounds-and-gradients.md) shows how to put a gradient in front of a picture, so
   text is easier to read.

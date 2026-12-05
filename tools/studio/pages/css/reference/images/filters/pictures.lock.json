@@ -1,0 +1,179 @@
+{
+ "backdrop-filter": {
+  "inputs": "67a9946d2e5089bb",
+  "file": "952fc2e4c02c86da"
+ },
+ "backdrop-filter-build-up": {
+  "inputs": "4bf72647afbdc97d",
+  "file": "ba52fc3f6c386977"
+ },
+ "backdrop-filter-order": {
+  "inputs": "d28015f91f42fda1",
+  "file": "8eb73115ca8a972c"
+ },
+ "backdrop-filter-presets": {
+  "inputs": "e791667e521e7ebb",
+  "file": "d236f7377c44a3e8"
+ },
+ "backdrop-filter-presets-change": {
+  "inputs": "0504631dad4925cb",
+  "file": "c4e2e6bed70c713a",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "bezel": {
+  "inputs": "20d52354f50b4953",
+  "file": "5a38b9e306ccbaef"
+ },
+ "blur": {
+  "inputs": "3286d1c02a9b4fe8",
+  "file": "e4904d184d1b6959"
+ },
+ "brightness": {
+  "inputs": "9000fccbea5f8453",
+  "file": "48cc1e204cd2ff68"
+ },
+ "chromatic": {
+  "inputs": "8f1dbc93a3b5b9af",
+  "file": "ed3aa41edf053e31"
+ },
+ "contrast": {
+  "inputs": "1d8c91e86f11e15c",
+  "file": "046335e35413ea4f"
+ },
+ "drop-shadow": {
+  "inputs": "a519cd624609e0ff",
+  "file": "7d927384006357c9"
+ },
+ "drop-shadow-blur": {
+  "inputs": "860c8c9ef5100aff",
+  "file": "5bb6c84ee9165de7"
+ },
+ "drop-shadow-or-text-shadow": {
+  "inputs": "998eb297ebb49da5",
+  "file": "4b73f332f7ab7357"
+ },
+ "drop-shadow-shape": {
+  "inputs": "f8f62e30fea874ea",
+  "file": "3866089131d1e4f7"
+ },
+ "drop-shadow-twice": {
+  "inputs": "462d231fb5cf930b",
+  "file": "1709ba6b0fc37dc5"
+ },
+ "edge": {
+  "inputs": "c5a382c402e9d516",
+  "file": "38f64facb7b5ff48"
+ },
+ "edge-width": {
+  "inputs": "ae5751a9fddc5f80",
+  "file": "62ca69e883d4e295"
+ },
+ "filter": {
+  "inputs": "629e483b9452719b",
+  "file": "43e5bc5379298b28"
+ },
+ "filter-blur": {
+  "inputs": "0383b33bc85e4601",
+  "file": "ee8ce5bcb63bcccb"
+ },
+ "filter-brightness": {
+  "inputs": "24b96a19cea61048",
+  "file": "2f7de4ea7d6f135b"
+ },
+ "filter-contrast": {
+  "inputs": "a951ede37a78fd93",
+  "file": "4286299993734dd1"
+ },
+ "filter-grayscale": {
+  "inputs": "ade8a684c6a0e2db",
+  "file": "d85b121c47dadbdb"
+ },
+ "filter-hue-rotate": {
+  "inputs": "37ddba6ac4605f17",
+  "file": "e90e26343d4f3a10"
+ },
+ "filter-invert": {
+  "inputs": "e60bba53f2bc1b70",
+  "file": "06100bdb031f3392"
+ },
+ "filter-opacity": {
+  "inputs": "2487e8e172524237",
+  "file": "2532cac2f359a186"
+ },
+ "filter-or-backdrop-filter": {
+  "inputs": "27b64d3408051d6a",
+  "file": "6c9ec55239918c35"
+ },
+ "filter-order": {
+  "inputs": "1b04b650f6253fe5",
+  "file": "017109d960ac635f"
+ },
+ "filter-saturate": {
+  "inputs": "4bd081da7e60526b",
+  "file": "2e438406bd4ebbde"
+ },
+ "filter-sepia": {
+  "inputs": "150cb36a960b315a",
+  "file": "c9b8ce0b0170935a"
+ },
+ "glow": {
+  "inputs": "ff0b91c6e4aa12c3",
+  "file": "59a84be56bd746f5"
+ },
+ "grayscale": {
+  "inputs": "ea8fad4bdcdfa438",
+  "file": "43bf912197310014"
+ },
+ "hue-rotate": {
+  "inputs": "dcf494ec8a1cf4c8",
+  "file": "f4a13bb3eda91f32"
+ },
+ "invert": {
+  "inputs": "4e28a10a408b3375",
+  "file": "8dc1286f48a56b4d"
+ },
+ "ior": {
+  "inputs": "cab1bf65d245d736",
+  "file": "66e9847d6ec8ab60"
+ },
+ "luminosity": {
+  "inputs": "ac17291958736f35",
+  "file": "4b85a5fd705ed8d8"
+ },
+ "noise": {
+  "inputs": "65158e65b2063c3a",
+  "file": "a4da1c57b4dd4a40"
+ },
+ "opacity": {
+  "inputs": "307107dd72d8d028",
+  "file": "f40059b8eea74eda"
+ },
+ "opacity-or-background": {
+  "inputs": "31b40e42c725c53c",
+  "file": "0a6689ee53b1b929"
+ },
+ "overview": {
+  "inputs": "695ede48bb279f8a",
+  "file": "5e3a37d19a224aca"
+ },
+ "rim-ambient": {
+  "inputs": "7e20b4d434b7aa33",
+  "file": "0ead963a93c85a70"
+ },
+ "saturate": {
+  "inputs": "e9c27187a8aeb21c",
+  "file": "4a06219dccea8927"
+ },
+ "sepia": {
+  "inputs": "0f4f6d4d977a6f04",
+  "file": "815c7169946c935b"
+ },
+ "specular": {
+  "inputs": "508936502d7405c8",
+  "file": "a7112091a10861f1"
+ },
+ "tint": {
+  "inputs": "cd706103c7c0dc2c",
+  "file": "5ed7eabaa3572228"
+ }
+}

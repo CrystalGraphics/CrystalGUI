@@ -1,0 +1,64 @@
+{
+ "clip-path": {
+  "inputs": "bbf0f2b11dbd6ccc",
+  "file": "8140d124078e77c1"
+ },
+ "clip-path-change": {
+  "inputs": "435883dc538e055d",
+  "file": "c57492e6f3da87de",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "clip-path-corners": {
+  "inputs": "6ba407d8c55248b7",
+  "file": "7370e1257512109f"
+ },
+ "clip-path-inset": {
+  "inputs": "5d63f26f4dc4acbc",
+  "file": "a1e3c4ffdeeb04e4"
+ },
+ "clip-path-isolation": {
+  "inputs": "572555fa161304b1",
+  "file": "fc359a2a379297bc"
+ },
+ "clip-path-outline": {
+  "inputs": "bb2fa3279b0bee6d",
+  "file": "f6ca89070c5ddd6c"
+ },
+ "clip-path-sides": {
+  "inputs": "050d33141cb2cf67",
+  "file": "c25092d27d0d8845"
+ },
+ "mask": {
+  "inputs": "7d2e2ac038937420",
+  "file": "62b18f9957184ea2"
+ },
+ "mask-files": {
+  "inputs": "35336fca3cf9cf63",
+  "file": "e04be3b0df577bbc"
+ },
+ "mask-offset": {
+  "inputs": "66e1b87fbcbe732b",
+  "file": "ecbbbea086fadc10"
+ },
+ "mask-offset-change": {
+  "inputs": "bbb972f74ad54ade",
+  "file": "a7b7437b7ac3f42d",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "mask-origin": {
+  "inputs": "36118d63b474d7c1",
+  "file": "d869e40ec8a1fd95"
+ },
+ "mask-position": {
+  "inputs": "1bba39f905141dbb",
+  "file": "7ea4eb3b6547b80d"
+ },
+ "mask-position-whole": {
+  "inputs": "42a7cdddf688284b",
+  "file": "047fc145a4e3dcc5"
+ },
+ "mask-size": {
+  "inputs": "158d6da76c954c09",
+  "file": "87e8eca3d0d7b0cd"
+ }
+}

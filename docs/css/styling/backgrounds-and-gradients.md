@@ -195,14 +195,14 @@ grass fades into the sky instead.
 - **`transparent`** is at `100%`, because it's the last colour and doesn't have its own percentage. From `35%` to
   `100%`, the yellow fades away. That's the glow. Past `70px`, the gradient is completely see-through.
 
-[background-image](../reference/backgrounds-and-images.md#background-image) has every direction, shape and size for
+[background-image](../reference/images/backgrounds.md#background-image) has every direction, shape and size for
 both kinds of gradient.
 
 ### A background in another rule replaces all of this one
 
 `background` always sets all the gradients **and** the colour. If another rule for this page, such as `.sky:hover`, has
 its own `background`, it replaces the whole scene. To change only the colour, use
-[background-color](../reference/backgrounds-and-images.md#background-color).
+[background-color](../reference/images/backgrounds.md#background-color).
 
 ---
 
@@ -261,7 +261,7 @@ see-through where you want players to see the scene clearly. Add it at the **sta
 The left side is darker, so the white text stands out. The dark fades away to the right, and from `70%` across, the
 scene looks the same as before. The text is still in front of the whole background, so it doesn't get darker. The same
 gradient also works in front of a picture. To try that, replace the rest of the list with one
-[image(...)](../reference/backgrounds-and-images.md#image).
+[image(...)](../reference/images/image-values.md#image).
 
 ### Add a pattern
 
@@ -343,7 +343,8 @@ the text is easy to read. Towards the bottom, it gets more see-through, so playe
 
 ## Related guides
 
-- [Backgrounds and images](../reference/backgrounds-and-images.md) explains every kind of background in full.
+- [Backgrounds](../reference/images/backgrounds.md) explains every background property, and
+  [Image values](../reference/images/image-values.md) every way to write an image.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use a picture as the background.
 - [Make frosted glass](frosted-glass.md) blurs the game behind your window.
 - [Add borders, round corners and outlines](add-borders-corners-and-outlines.md) shows how to frame an element, or round

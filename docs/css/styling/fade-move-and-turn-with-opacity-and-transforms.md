@@ -407,7 +407,7 @@ memory. The [will-change](../reference/motion-and-transitions.md#will-change) en
 ## Related guides
 
 - [Motion and transitions](../reference/motion-and-transitions.md) explains every value for transforms.
-- [The opacity entry](../reference/filters-and-effects.md#opacity) explains how it works with other effects.
+- [The opacity entry](../reference/images/filters.md#opacity) explains how it works with other effects.
 - [Use transitions to make style changes smooth](smooth-style-changes-with-transitions.md) shows how to choose how
   quickly a change happens, and when it starts.
 - [Use states to style elements when they're hovered, pressed or

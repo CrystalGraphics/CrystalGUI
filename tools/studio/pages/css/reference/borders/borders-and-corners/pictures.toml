@@ -1,0 +1,272 @@
+# The pictures in docs/css/reference/borders/borders-and-corners.md, in order.
+#   python tools/studio/studio.py take css/reference/borders/borders-and-corners
+#   python tools/studio/studio.py prove css/reference/borders-corners-and-outlines     tests the page's words, with proof.py
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label is the CSS for while players point at the card. The rest only arranges the picture.
+
+page = "docs/css/reference/borders/borders-and-corners.md"
+images = "images/css/reference/borders/borders-and-corners"
+examples = []
+
+# A brown card, on a dark background
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+card = """
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+"""
+growing = """
+.card {
+    width: 140px;
+    height: 80px;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 0 solid gold;
+    transition: border-width 1s;
+}
+"""
+appearing = """
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 4px solid #5c4526;
+}
+
+.card:hover {
+    border-color: gold;
+}
+"""
+rounding = """
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border-radius: 0%;
+    transition: border-radius 1s;
+}
+"""
+
+[[picture]]
+name = "border-or-outline"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.picture { width: 100%; height: 100%; background: image("studio:textures/cottage.png"); }
+"""
+panel = [
+    { css = "border: none;\noutline: none;" },
+    { css = "border: 10px solid gold;" },
+    { css = "outline: 10px solid gold;\noutline-offset: 0;" },
+]
+
+# Round corners change the card's shape: the same cottage, with a 2px gold border, square, round and oval. overflow
+# cuts the cottage along the round corners, as border-radius-overflow shows later
+[[picture]]
+name = "round-corners"
+like = "border-or-outline"
+panel = [
+    { css = "border: 2px solid gold;" },
+    { css = "border: 2px solid gold;\nborder-radius: 20px;\noverflow: hidden;" },
+    { css = "border: 2px solid gold;\nborder-radius: 50%;\noverflow: hidden;" },
+]
+
+# ── border ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "border"
+panel = [
+    { css = "border: none;" },
+    { css = "border: 2px solid gold;" },
+    { css = "border: thick tomato;" },
+    { css = "border: 2px;" },
+]
+columns = 2
+
+# Two sides share a corner: a straight line divides it
+[[picture]]
+name = "border-corner"
+panel = [
+    { css = "border: 16px solid gold;\nborder-left:\n  16px solid tomato;" },
+    { css = "border: 16px solid gold;\nborder-left:\n  40px solid tomato;" },
+]
+
+[[picture]]
+name = "border-side"
+panel = [
+    { css = "border-top: 1px gold;" },
+    { css = "border-right:\n  thick solid tomato;" },
+    { css = "border: 4px solid gold;\nborder-bottom: none;" },
+    { css = "border-left:\n  6px solid currentcolor;" },
+]
+columns = 2
+
+[[picture]]
+name = "border-width"
+panel = [
+    { css = "border-width: 1px;\nborder-color: gold;" },
+    { css = "border-width: 1em;\nborder-color: gold;" },
+    { css = "border-width: 5%;\nborder-color: gold;" },
+    { css = "border-width: 1px 4px;\nborder-color: gold;" },
+    { css = "border-width: 2px 8px 16px;\nborder-color: gold;" },
+    { css = "border-width:\n  0 4px 8px 16px;\nborder-color: gold;" },
+]
+columns = 3
+
+# "Card" starts at the card's top-left corner, so it moves as the border takes up its space
+[[picture]]
+name = "border-width-change"
+setup = "growing"
+on = ".card:hover"
+panel = [{ css = "border-width: 2px;" }, { css = "border-width: 14px;" }]
+clip = { seconds = 4.4, fps = 30, start = [["point", ".scene", 118, 122]], later = [
+    [0.2, ["glide", ".card", 70, 60, 0.4]],
+    [2.4, ["glide", ".scene", 118, 122, 0.4]],
+] }
+
+[[picture]]
+name = "border-style"
+panel = [
+    { css = "border: 8px solid gold;\nborder-style: solid;" },
+    { css = "border: 8px solid gold;\nborder-style: none;" },
+    { css = "border: 8px solid gold;\nborder-style: none solid;" },
+    { css = "border: 8px solid gold;\nborder-style:\n  solid none none solid;" },
+]
+columns = 2
+
+[[picture]]
+name = "border-color"
+panel = [
+    { css = "border: 12px solid;\nborder-color: currentcolor;" },
+    { css = "border: 12px solid;\nborder-color: gold;" },
+    { css = "border: 12px solid;\nborder-color: gold tomato;" },
+    { css = "border: 12px solid;\nborder-color:\n  gold tomato skyblue plum;" },
+]
+columns = 2
+
+[[picture]]
+name = "border-color-change"
+setup = "appearing"
+panel = [{ css = "transition: none;" }, { css = "transition: border-color 1s;" }]
+clip = { seconds = 4.4, fps = 30, start = [["point", ".scene", 118, 122]], later = [
+    [0.2, ["glide", ".card", 70, 66, 0.4]],
+    [2.4, ["glide", ".scene", 118, 122, 0.4]],
+] }
+
+# ── Corners ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+name = "border-radius"
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 12px;" },
+    { css = "border-radius: 20%;" },
+    { css = "border-radius: 50%;" },
+]
+columns = 2
+
+[[picture]]
+name = "border-radius-corners"
+panel = [
+    { css = "border-radius: 30px 0;" },
+    { css = "border-radius: 30px 10px 0;" },
+    { css = "border-radius:\n  0 10px 20px 40px;" },
+]
+columns = 3
+
+[[picture]]
+name = "border-radius-curves"
+panel = [
+    { css = "border-radius: 40px / 12px;" },
+    { css = "border-radius: 12px / 40px;" },
+    { css = "border-radius:\n  40px 0 / 12px 0;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 2
+
+[[picture]]
+name = "border-radius-border"
+panel = [
+    { css = "border-radius: 20px;\nborder: 4px solid gold;" },
+    { css = "border-radius: 20px;\nborder: 12px solid gold;" },
+    { css = "border-radius: 20px;\nborder: 20px solid gold;" },
+]
+
+[[picture]]
+name = "border-radius-overflow"
+like = "border-or-outline"
+panel = [
+    { css = "border-radius: 24px;\noverflow: visible;" },
+    { css = "border-radius: 24px;\noverflow: hidden;" },
+]
+
+[[picture]]
+name = "border-radius-change"
+setup = "rounding"
+on = ".card:hover"
+panel = [{ css = "border-radius: 50%;" }, { css = "border-radius: 40px;" }]
+clip = { seconds = 4.4, fps = 30, start = [["point", ".scene", 118, 122]], later = [
+    [0.2, ["glide", ".card", 70, 60, 0.4]],
+    [2.4, ["glide", ".scene", 118, 122, 0.4]],
+] }
+
+[[picture]]
+name = "border-top-left-radius"
+panel = [
+    { css = "border-top-left-radius:\n  30px;" },
+    { css = "border-top-right-radius:\n  60px 20px;" },
+    { css = "border-bottom-right-radius:\n  20px 60px;" },
+    { css = "border-radius: 20px;\nborder-bottom-left-radius:\n  0;" },
+]
+columns = 2
+
+# ── A marker's lines: the tower that comes with CrystalGUI, and a marker around a block at its top, which nothing is in front of ────────────────────
+
+[[picture]]
+name = "stroke"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "sceneview", class = "view", state = { structure = "crystalgui:gallery_tower", view = "isometric" }, children = [{ kind = "scenemarker", state = { block = "4 6 4" } }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 236px; align-items: center; justify-content: center; background: #22262d; }
+.view { width: 236px; height: 236px; }
+"""
+setup = ""
+on = "scenemarker"
+panel = [
+    { css = "stroke: gold;" },
+    { css = "stroke: tomato;" },
+    { css = "color: skyblue;\nstroke: currentcolor;" },
+]
+
+[[picture]]
+name = "stroke-width"
+like = "stroke"
+panel = [
+    { css = "stroke: gold;\nstroke-width: 1.5px;" },
+    { css = "stroke: gold;\nstroke-width: 3px;" },
+    { css = "stroke: gold;\nstroke-width: 6px;" },
+]

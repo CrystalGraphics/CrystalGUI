@@ -238,7 +238,7 @@ never stretches.** It's as big as it can be without changing its shape, and goes
 fits inside all of its `72px`. With `content-box`, the icon stays inside the padding. Each button is `56px` wide, with
 `14px` of padding on each side, so its icon has `28px`. Without `content-box`, each icon would have all `56px`.
 
-[overlay](../reference/overlays-masks-and-clipping.md#overlay) has the rest of the properties for changing an
+[overlay](../reference/images/overlays.md#overlay) has the rest of the properties for changing an
 overlay's size and position.
 
 ### The icon matches the text's colour
@@ -389,7 +389,7 @@ CrystalGUI also has some simple shapes that don't need a file. They match `color
 ```
 
 The triangle turns gold when players point at it, like the icon did. The
-[shape()](../reference/backgrounds-and-images.md#shape) entry lists all 16 shapes.
+[shape()](../reference/images/image-values.md#shape) entry lists all 16 shapes.
 
 ### Put a big icon behind the text
 
@@ -435,7 +435,7 @@ use it in your mod. Then open the file in a text editor, and check these:
 
 ## Related guides
 
-- [Backgrounds and images](../reference/backgrounds-and-images.md#icon) has every value for `icon()` and `shape()`.
+- [Image values](../reference/images/image-values.md#icon) has every value for `icon()` and `shape()`.
 - [Use overlays, masks and clip-path to draw over elements or cut them into
   shapes](draw-and-cut-shapes-with-overlays-masks-and-clip-path.md) shows other ways to use overlays.
 - [Use images and Minecraft's sprites](images-and-sprites.md) shows how to use pictures instead, such as Minecraft's
