@@ -1331,7 +1331,7 @@ other. These colours change over `0.6s` when the mouse is on the card, and chang
 how much bigger than the element it is. **`material()` takes the place of the colour**: your shader chooses the
 shadow's colour, and CrystalGUI keeps its soft edge.
 
-<p><img src="../../../../images/css/reference/images/image-values/material-shadow.webp" alt="A clip of a dark card with a thin gold border, wrapped in drifting flames of gold and pink, with two bright patches going round it" width="440"></p>
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow.webp" alt="A clip of a dark card with a thin gold border, wrapped in crackling cyan and magenta light, with two bright comets chasing each other round it" width="469"></p>
 
 This is its shader, then its material:
 
@@ -1341,24 +1341,29 @@ This is its shader, then its material:
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
 Properties {
-    _Inner ("Inner colour", color) = (1.00, 0.82, 0.25, 1)
-    _Outer ("Outer colour", color) = (1.00, 0.16, 0.45, 1)
+    _Inner ("Inner colour", color) = (0.10, 0.95, 1.00, 1)
+    _Outer ("Outer colour", color) = (1.00, 0.10, 0.85, 1)
     _Speed ("Speed", float) = 1
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
     float turn = CG_TIME * _Speed * 6.2831853 / 3.36;
-    vec2 drift = vec2(cos(turn), sin(turn)) * 1.4;     // the noise moves round in a circle
-    float wisps = fbm4(i.local / 13.0 + drift) * 0.6 + fbm4(i.local / 6.0 - drift.yx) * 0.4;
-    float flame = smoothstep(0.38, 0.68, wisps);
+    vec2 p = i.local - i.size * 0.5;                                    // from the middle
+    float around = atan(p.y, p.x) / 6.2831853;                          // 0 to 1, round the card
+    float close = i.distance.w;                                         // 1 beside the card, 0 at the far end
 
-    vec2 p = i.local - i.size * 0.5;                                // from the middle
-    float lights = pow(0.5 + 0.5 * cos(atan(p.y, p.x) * 2.0 - turn * 2.0), 6.0);   // two, going round
+    vec2 drift = vec2(cos(turn), sin(turn)) * 1.6;                      // noise moving in a circle, so it loops
+    float noise = fbm4(i.local / 12.0 + drift);
+    float arcs = pow(1.0 - abs(noise - fbm4(i.local / 9.0 - drift.yx)), 12.0);    // thin crackling lines
+    float tail = fract(around * 2.0 - turn / 6.2831853);                // 0 to 1, twice round the card
+    float comet = pow(tail, 4.0) * smoothstep(1.0, 0.9, tail);          // two bright heads with long tails
 
-    float close = i.distance.w;                                     // 1 near the card, 0 at the far end
-    vec3 colour = mix(_Outer.rgb, _Inner.rgb, smoothstep(0.3, 1.0, close + flame * 0.35));
-    colour += lights * 0.5 + pow(flame, 5.0) * 0.3;
-    s.color = vec4(colour, clamp(flame * 1.3 + close * 0.45 + lights * 0.6, 0.0, 1.0));
+    // the colour flows round the card, and burns towards white where it is hottest
+    vec3 colour = mix(_Outer.rgb, _Inner.rgb, 0.5 + 0.5 * sin(around * 12.566371 - turn + noise * 4.0));
+    float hot = pow(close, 5.0) * 0.4 + arcs * 0.45 + comet * close * 0.7;
+    colour = colour * (1.15 + comet * 0.6) + hot * 0.55;
+
+    s.color = vec4(colour, clamp(close * 0.9 + comet * 0.9 + arcs, 0.0, 1.0));
     s.premultiplied = false;
 }
 ```
@@ -1376,29 +1381,32 @@ shader: mymod:shaders/ui/aura.shader
 }
 ```
 
-The card in the picture is also `180px` wide and `96px` tall, with `border: 1px solid #ffc840` and
+The card in the picture is also `250px` wide and `150px` tall, with `border: 1px solid #8fefff` and
 `background: #22262d`.
 
 - **`i.distance.w` says how close this pixel is to the card:** near `1` beside it, and near `0` at the shadow's far end.
-  The shader uses it to go from `_Inner` to `_Outer`.
-- **`fbm4` gives each pixel a number that changes smoothly from place to place.** Two sizes of it, drifting in circles,
-  make the wisps. Moving in circles means the flames repeat without a jump.
-- **`atan` gives the pixel's angle round the card,** which places the two bright patches that go round it.
+  It makes the glow brightest and hottest next to the card.
+- **`arcs` is the crackling lines.** `fbm4` gives each pixel a number that changes smoothly from place to place. Where
+  two of those numbers are almost equal, the pixel lights up, and the raised power keeps the line thin. Both move in
+  circles, so the pattern repeats without a jump.
+- **`comet` is the two bright heads.** `around` goes from `0` to `1` round the card, so `fract` of it, taken twice, rises
+  and starts again twice per lap. A high power leaves only a head with a fading tail, and `smoothstep` softens its front.
+- **The colour swings between `_Inner` and `_Outer`** as it goes round, with `sin`, and the noise bends where they meet.
 
 Its three properties change the colours and the speed:
 
-<p><img src="../../../../images/css/reference/images/image-values/material-shadow-values.webp" alt="A clip of four cards wrapped in flames. The first is gold and pink. The second, with other colours, is pale blue and deep blue. The third is yellow-green and green. The fourth is gold and pink and moves three times as fast" width="724"></p>
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow-values.webp" alt="A clip of four cards wrapped in crackling light. The first is cyan and magenta. The second is gold and red. The third is yellow-green and green. The fourth is cyan and magenta and moves three times as fast" width="469"></p>
 
 ```css
 .card {
-    box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #8ff4ff, _Outer #3a52ff);
+    box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f);
 }
 ```
 
 A transition blends the properties, and the shadow's lengths too. As the pointer reaches these cards, the colours of one
-turn blue, and the aura of the other grows:
+turn to fire, and the aura of the other grows:
 
-<p><img src="../../../../images/css/reference/images/image-values/material-shadow-change.webp" alt="A clip of two cards. As the pointer reaches the first, its gold and pink flames turn blue. As it reaches the second, a thin rim of flame grows into a wide aura. Both turn back when the pointer leaves" width="724"></p>
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow-change.webp" alt="A clip of two cards. As the pointer reaches the first, its cyan and magenta light turns gold and red. As it reaches the second, a thin rim of light grows into a wide aura. Both turn back when the pointer leaves" width="469"></p>
 
 ```css
 .colours {
@@ -1407,7 +1415,7 @@ turn blue, and the aura of the other grows:
 }
 
 .colours:hover {
-    box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #8ff4ff, _Outer #3a52ff);
+    box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f);
 }
 
 .grows {

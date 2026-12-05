@@ -941,47 +941,44 @@ name = "material-shadow"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
-clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
-lossy = 85
-panel = [{ label = "", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; box-shadow: 0 0 18px 10px material(mymod:aura); }" }]
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [{ label = "", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura); }" }]
 
 [[picture]]
 name = "material-shadow-values"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
-clip = { seconds = 3.36, fps = 14.285714285714286, start = [] }
-lossy = 85
+clip = { seconds = 3.36, fps = 20, start = [] }
 panel = [
-    { label = "the shader's own", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; box-shadow: 0 0 18px 10px material(mymod:aura); }" },
-    { label = "_Inner #8ff4ff, _Outer #3a52ff", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #8ff4ff, _Outer #3a52ff); }" },
-    { label = "_Inner #eaff6a, _Outer #12a56b", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #eaff6a, _Outer #12a56b); }" },
-    { label = "_Speed 3", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; box-shadow: 0 0 18px 10px material(mymod:aura, _Speed 3); }" },
+    { label = "the shader's own", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura); }" },
+    { label = "_Inner #ffe14a, _Outer #ff3a1f", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f); }" },
+    { label = "_Inner #eaff6a, _Outer #12a56b", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #eaff6a, _Outer #12a56b); }" },
+    { label = "_Speed 3", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; box-shadow: 0 0 18px 10px material(mymod:aura, _Speed 3); }" },
 ]
-columns = 2
+columns = 1
 
 [[picture]]
 name = "material-shadow-change"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene { width: 320px; height: 220px; align-items: center; justify-content: center; background: #22262d; }
 """
 setup = "large"
 fresh = true
-clip = { seconds = 3.36, fps = 14.285714285714286, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 90, 48, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
-lossy = 85
+clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 125, 75, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
-    { label = "colours blend", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; transition: box-shadow 0.8s; box-shadow: 0 0 18px 10px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #8ff4ff, _Outer #3a52ff); }" },
-    { label = "the shadow grows", first = ".stage .card { width: 180px; height: 96px; background: #22262d; border: 1px solid #ffc840; transition: box-shadow 0.8s; box-shadow: 0 0 6px 2px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura); }" },
+    { label = "colours blend", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 18px 10px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura, _Inner #ffe14a, _Outer #ff3a1f); }" },
+    { label = "the shadow grows", first = ".stage .card { width: 250px; height: 150px; background: #22262d; border: 1px solid #8fefff; transition: box-shadow 0.8s; box-shadow: 0 0 6px 2px material(mymod:aura); } .stage .card:hover { box-shadow: 0 0 18px 10px material(mymod:aura); }" },
 ]
-columns = 2
+columns = 1
 
 # The animation's own 12 frames, 70ms each
 [[picture]]
