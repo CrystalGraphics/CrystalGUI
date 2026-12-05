@@ -18,7 +18,7 @@ of them changes an element's size, or moves the elements around it. [A mask](mas
 
 Here's the same picture of a fountain with each one. The overlay is a gradient that darkens it towards the bottom. The
 mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
-the heart shows. `clip-path` keeps a smaller rectangle in the middle:
+the heart shows. [clip-path](masks-and-clipping.md#clip-path) keeps a smaller rectangle in the middle:
 
 <p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
 
@@ -116,7 +116,7 @@ one is in front.** You can also use one colour, as a hex colour or with `rgb()`,
 So the overlay is in front of everything except the outline, and the elements in the next point.
 
 - **Some elements inside are drawn in front of the overlay:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a `z-index`, a `transform` or an `opacity` below `1`. If their `z-index` is negative,
+  contexts, such as elements with a [z-index](../position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. If their `z-index` is negative,
   they're behind it. To put the overlay in front of them all, add [isolation:
   isolate](../position-and-stacking.md#isolation) to the element with the overlay.
   Here, the gold circle has `position: absolute`, so it's in front of the first overlay. The second card has
@@ -136,7 +136,7 @@ So the overlay is in front of everything except the outline, and the elements in
   <p><img src="../../../../images/css/reference/images/overlays/overlay-colour.webp" alt="Three grey cards. The first has a gold tick. The second has a gold bin. The third has a light blue bin" width="724"></p>
 
 - **At the moment, round corners and [overflow](../scrolling-and-resizing.md#overflow) don't cut off the overlay.** To
-  make it match a `border-radius` of `8px`, use [clip-path: inset(0 round 8px)](masks-and-clipping.md#clip-path).
+  make it match a [border-radius](../borders/borders-and-corners.md#border-radius) of `8px`, use [clip-path: inset(0 round 8px)](masks-and-clipping.md#clip-path).
   Both cards have round corners. At the moment, the first overlay still has square corners. `clip-path` rounds the
   second one:
 
@@ -276,7 +276,7 @@ the card. `none` uses its own size, 32 by 32:
 <details>
 <summary>The rest of the CSS in this picture</summary>
 
-Each card has a picture of a moon gate, and this CSS. `clip-path` cuts off the parts of the badge that go past the card:
+Each card has a picture of a moon gate, and this CSS. [clip-path](masks-and-clipping.md#clip-path) cuts off the parts of the badge that go past the card:
 
 ```css
 .card {

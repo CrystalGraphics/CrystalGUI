@@ -109,11 +109,11 @@ Write one, two or three of these parts, **in any order**, with spaces between th
 
 To remove the border, write `border: none` or `border: 0`.
 
-**How it combines:** `border` is a [shorthand](../shorthands.md) for `border-width`, `border-style` and `border-color` on
+**How it combines:** `border` is a [shorthand](../shorthands.md) for [border-width](#border-width), [border-style](#border-style) and [border-color](#border-color) on
 all four sides. **It always sets all three**, even if you leave some of them out.
 
 - **To make one side different,** put that side's property **below** `border`. If it's above, `border` replaces it.
-- **The border is part of the element's `width` and `height`.** If the borders and padding are too big to fit, the
+- **The border is part of the element's [width](../size.md#width) and [height](../size.md#height).** If the borders and padding are too big to fit, the
   element gets bigger. To add them on top of its `width` and `height` instead, use [box-sizing:
   content-box](../size.md#box-sizing).
 - **CrystalGUI draws the border in front of the background, but behind the contents.**
@@ -125,7 +125,7 @@ all four sides. **It always sets all three**, even if you leave some of them out
 
 - **At the moment, a see-through border doesn't show the element's own background.** If the background is only a colour,
   a gradient or a picture, players see whatever is behind the element through the border. If the element has a gradient
-  or a picture as well as a `background-color`, they see that colour.
+  or a picture as well as a [background-color](../images/backgrounds.md#background-color), they see that colour.
 - **You can't use a picture as a border.** Use one as the [background](../images/backgrounds.md#background), or as an
   [outline](outlines.md#outline).
 
@@ -143,10 +143,10 @@ appear
 <a id="border-bottom"></a>
 <a id="border-left"></a>
 
-`border-top`, `border-right`, `border-bottom` and `border-left` each draw a border on one side, and set its width, style
+`border-top`, [border-right](#border-right), [border-bottom](#border-bottom) and [border-left](#border-left) each draw a border on one side, and set its width, style
 and colour.
 
-The third card has a border on all four sides, then `border-bottom` removes the bottom one:
+The third card has a border on all four sides, then [border-bottom](#border-bottom) removes the bottom one:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-side.webp" alt="Four cards. The first has a very thin gold line along its top. The second has a thick orange-red line down its right side. The third has gold borders on every side except the bottom. The last has a thick cream line down its left side" width="480"></p>
 
@@ -165,15 +165,15 @@ Use the same parts as in [border](#border), in any order. They only change that 
 | Property | Example | What the example does |
 |---|---|---|
 | `border-top` | `border-top: 1px gold` | draws a thin gold line along the top. Its style is `solid`, because the example leaves it out |
-| `border-right` | `border-right: thick solid tomato` | draws an orange-red line down the right side, `5px` thick |
-| `border-bottom` | `border-bottom: none` | removes the bottom border |
-| `border-left` | `border-left: 6px solid currentcolor` | draws a line down the left side, `6px` thick, in the same colour as the element's text |
+| [border-right](#border-right) | `border-right: thick solid tomato` | draws an orange-red line down the right side, `5px` thick |
+| [border-bottom](#border-bottom) | `border-bottom: none` | removes the bottom border |
+| [border-left](#border-left) | `border-left: 6px solid currentcolor` | draws a line down the left side, `6px` thick, in the same colour as the element's text |
 
 **How it combines:** each one is a [shorthand](../shorthands.md) for that side's width, style and colour. `border-top`
-sets `border-top-width`, `border-top-style` and `border-top-color`, for example. **It always sets all three.** If you
+sets [border-top-width](#border-width), [border-top-style](#border-style) and [border-top-color](#border-color), for example. **It always sets all three.** If you
 leave a part out, the width is `3px`, the style is `solid` and the colour is `currentcolor`.
 
-- **Put it below `border`.** If it's above, `border` replaces it.
+- **Put it below [border](#border).** If it's above, `border` replaces it.
 
 **Default:** there's no border, because the width is `auto`, which counts as `0` · **Inherited:** no · **Animates:** the
 width and colour do, but the style doesn't. [border-width](#border-width) says how widths change
@@ -217,8 +217,8 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 | A percentage | sets how thick it is, as a percentage of the **width** of the space inside the element's container. This is the same for the top and bottom | `border-width: 2%` |
 | `0` or `auto` | there's no border on that side | `border-left-width: 0` |
 
-- **`thin`, `medium` and `thick` don't work here.** They only work in `border`, `outline`, and the properties for one
-  side, such as `border-top`.
+- **`thin`, `medium` and `thick` don't work here.** They only work in [border](#border), [outline](outlines.md#outline), and the properties for one
+  side, such as [border-top](#border-top).
 - **CrystalGUI rounds each length down to a whole number of the screen's own pixels,** which keeps the line sharp. Any
   length above `0` is always at least one of those pixels. Percentages aren't rounded like this.
 
@@ -226,7 +226,7 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 
 - **A width is enough to draw a border.** The style starts as `solid`, and the colour as `currentcolor`.
 - **A width has no effect on a side whose style is `none` or `hidden`.** CrystalGUI uses `0` for it instead.
-- **`border` sets the widths too**, so put `border-width`, or a single side's width, below it.
+- **[border](#border) sets the widths too**, so put `border-width`, or a single side's width, below it.
 
 **Default:** `auto`, which counts as `0` · **Inherited:** no · **Animates:** yes. Lengths change in steps,
 because each one is rounded to a whole number of the screen's own pixels. Both widths have to use `px` or `em`, or both
@@ -305,7 +305,7 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 **How it combines:** `border-style` is a [shorthand](../shorthands.md) for the styles of the four sides.
 
 - **A style doesn't give a border its width.** Set a width too, or there's nothing to see.
-- **`border` sets the style too**, so put `border-style`, or a single side's style, below it.
+- **[border](#border) sets the style too**, so put `border-style`, or a single side's style, below it.
 
 **Default:** `solid` · **Inherited:** no · **Animates:** no
 
@@ -345,13 +345,13 @@ values](../shorthands.md#one-to-four-values) says which sides each one sets.
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the border. You can't use a whole number as a colour here | `border-left-color: #d9a93f` |
-| `currentcolor` | uses the element's own `color`, even if the element inherited it | `border-color: currentcolor` |
+| `currentcolor` | uses the element's own [color](../text/effects.md#color), even if the element inherited it | `border-color: currentcolor` |
 | `transparent` | makes the border invisible. **It still takes up space** | `border-color: transparent` |
 
 **How it combines:** `border-color` is a [shorthand](../shorthands.md) for the colours of the four sides.
 
 - **A colour doesn't give a border its width.** Set a width too, or there's nothing to see.
-- **`border` sets the colour too**, so put `border-color`, or a single side's colour, below it.
+- **[border](#border) sets the colour too**, so put `border-color`, or a single side's colour, below it.
 - **To make a border appear smoothly,** start with a colour that hides it, then change that colour. The border takes up
   its space the whole time, so the contents don't move. Here, the border starts in the card's background colour. It
   gradually turns gold when players point at the card:
@@ -400,7 +400,7 @@ Both cards have this CSS, as well as the CSS in the label:
 
 </details>
 
-**Default:** `currentcolor` · **Inherited:** no, but `currentcolor` can use a `color` that the element inherited ·
+**Default:** `currentcolor` · **Inherited:** no, but `currentcolor` can use a [color](../text/effects.md#color) that the element inherited ·
 **Animates:** yes
 
 **Used in:** [Add borders, round corners and outlines](../../styling/add-borders-corners-and-outlines.md)
@@ -478,7 +478,7 @@ half a circle:
   <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-radius-overflow.webp" alt="Two cards with a picture of a cottage inside. With overflow: visible, the cottage has square corners. With overflow: hidden, its corners are round too" width="480"></p>
 
 - **Players can't point at or click the element outside its round corners.** They can still click an element inside it
-  that sticks out there, unless `overflow` cuts that element off.
+  that sticks out there, unless [overflow](../scrolling-and-resizing.md#overflow) cuts that element off.
 - **An [outline](outlines.md#outline) follows round corners,** unless it's a picture or a gradient. The element's own
   [backdrop-filter](../images/filters.md#backdrop-filter) follows them too, except on an open page that fills its
   window.
@@ -521,7 +521,7 @@ Both cards have this CSS:
 <a id="border-bottom-right-radius"></a>
 <a id="border-bottom-left-radius"></a>
 
-`border-top-left-radius`, `border-top-right-radius`, `border-bottom-right-radius` and `border-bottom-left-radius` each
+`border-top-left-radius`, [border-top-right-radius](#border-top-right-radius), [border-bottom-right-radius](#border-bottom-right-radius) and [border-bottom-left-radius](#border-bottom-left-radius) each
 round one corner.
 
 The second and third cards have two values, so their curves go further in one direction. The last one has `20px`
@@ -551,7 +551,7 @@ space between them, not a `/`**:
 **How it combines:** each one is a [shorthand](../shorthands.md) that always sets both directions for its corner. You can't
 set only one direction, because CrystalGUI's names for them, such as `border-top-left-radius-x`, don't work in CSS.
 
-- **Put it below `border-radius`.** If it's above, `border-radius` replaces it.
+- **Put it below [border-radius](#border-radius).** If it's above, `border-radius` replaces it.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes, in the same way as [border-radius](#border-radius)
 
@@ -564,7 +564,7 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 Sets the colour of the lines that a `SceneMarker` draws in a 3D view. To draw lines around text, use
 [text-stroke](../text/effects.md#text-stroke) instead.
 
-Here, a marker draws lines around a block at the top of a tower. The last marker has its own `color`, and
+Here, a marker draws lines around a block at the top of a tower. The last marker has its own [color](../text/effects.md#color), and
 `currentcolor` uses it:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/stroke.webp" alt="A small stone tower, three times, with lines drawn along the edges of one of its top blocks. The lines are gold, then orange-red, then light blue" width="724"></p>
@@ -589,7 +589,7 @@ built-in styles also make the marker see-through while it's behind a block.
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the lines | `stroke: gold` |
-| `currentcolor` | uses the marker's own `color`, even if the marker inherited it | `stroke: currentcolor` |
+| `currentcolor` | uses the marker's own [color](../text/effects.md#color), even if the marker inherited it | `stroke: currentcolor` |
 
 You can't use `none`. To hide the lines, use `stroke: transparent`.
 

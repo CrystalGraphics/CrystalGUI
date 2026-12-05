@@ -19,7 +19,7 @@ add padding on all four sides of an element. In these examples, `.panel` is an e
 }
 ```
 
-`padding` is a shorthand for those four properties, so one line does the same job:
+[padding](spacing.md#padding) is a shorthand for those four properties, so one line does the same job:
 
 ```css
 .panel {
@@ -61,7 +61,7 @@ property below the shorthand**:
 }
 ```
 
-The left border is `6px` wide, and the others are `2px`. If `border-left-width` came first, `border` would replace it,
+The left border is `6px` wide, and the others are `2px`. If [border-left-width](borders/borders-and-corners.md#border-width) came first, [border](borders/borders-and-corners.md#border) would replace it,
 and all four would be `2px`.
 
 ---
@@ -80,11 +80,11 @@ A **margin** is the space around an element. **Padding** is the space between an
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
 | [margin](spacing.md#margin) | `margin-top`, `margin-right`, `margin-bottom` and `margin-left` | `margin: 8px 16px` | adds an `8px` margin above and below the element, and a `16px` margin on its left and right | it uses the value for the [opposite side](#one-to-four-values) |
-| [margin-inline](spacing.md#margin-inline) | `margin-left`, then `margin-right` | `margin-inline: 8px 24px` | adds an `8px` margin on the left, and a `24px` margin on the right | the right uses the same value as the left |
-| [margin-block](spacing.md#margin-block) | `margin-top`, then `margin-bottom` | `margin-block: 4px 12px` | adds a `4px` margin above the element, and a `12px` margin below it | the bottom uses the same value as the top |
+| [margin-inline](spacing.md#margin-inline) | [margin-left](spacing.md#margin), then [margin-right](spacing.md#margin) | `margin-inline: 8px 24px` | adds an `8px` margin on the left, and a `24px` margin on the right | the right uses the same value as the left |
+| [margin-block](spacing.md#margin-block) | [margin-top](spacing.md#margin), then [margin-bottom](spacing.md#margin) | `margin-block: 4px 12px` | adds a `4px` margin above the element, and a `12px` margin below it | the bottom uses the same value as the top |
 | [padding](spacing.md#padding) | `padding-top`, `padding-right`, `padding-bottom` and `padding-left` | `padding: 10px 20px 14px` | adds `10px` of padding at the top, `20px` on the left and right, and `14px` at the bottom | it uses the value for the [opposite side](#one-to-four-values) |
-| [padding-inline](spacing.md#padding-inline) | `padding-left`, then `padding-right` | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
-| [padding-block](spacing.md#padding-block) | `padding-top`, then `padding-bottom` | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
+| [padding-inline](spacing.md#padding-inline) | [padding-left](spacing.md#padding), then [padding-right](spacing.md#padding) | `padding-inline: 12px 32px` | adds `12px` of padding on the left, and `32px` on the right | the right uses the same value as the left |
+| [padding-block](spacing.md#padding-block) | [padding-top](spacing.md#padding), then [padding-bottom](spacing.md#padding) | `padding-block: 6px` | adds `6px` of padding at the top, and `6px` at the bottom | the bottom uses the same value as the top |
 
 ---
 
@@ -92,16 +92,16 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [border](borders/borders-and-corners.md#border) | the width, style and colour of the border on all four sides. Its properties are `border-top-width`, `border-top-style` and `border-top-color`, and the same three for `right`, `bottom` and `left`. The values can go **in any order** | `border: 2px solid gold` | draws a gold line around the element, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-top](borders/borders-and-corners.md#border-top) | `border-top-width`, `border-top-style` and `border-top-color`. The values can go **in any order** | `border-top: 4px solid gold` | draws a gold line along the top, `4px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-right](borders/borders-and-corners.md#border-right) | `border-right-width`, `border-right-style` and `border-right-color`. The values can go **in any order** | `border-right: 1px gold` | draws a gold line down the right side, `1px` thick. Its style is `solid`, because the example leaves it out | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-bottom](borders/borders-and-corners.md#border-bottom) | `border-bottom-width`, `border-bottom-style` and `border-bottom-color`. The values can go **in any order** | `border-bottom: none` | removes the bottom border. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
-| [border-left](borders/borders-and-corners.md#border-left) | `border-left-width`, `border-left-style` and `border-left-color`. The values can go **in any order** | `border-left: 6px solid tomato` | draws an orange-red line down the left side, `6px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border](borders/borders-and-corners.md#border) | the width, style and colour of the border on all four sides. Its properties are [border-top-width](borders/borders-and-corners.md#border-width), [border-top-style](borders/borders-and-corners.md#border-style) and [border-top-color](borders/borders-and-corners.md#border-color), and the same three for `right`, `bottom` and `left`. The values can go **in any order** | `border: 2px solid gold` | draws a gold line around the element, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-top](borders/borders-and-corners.md#border-top) | [border-top-width](borders/borders-and-corners.md#border-width), [border-top-style](borders/borders-and-corners.md#border-style) and [border-top-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-top: 4px solid gold` | draws a gold line along the top, `4px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-right](borders/borders-and-corners.md#border-right) | [border-right-width](borders/borders-and-corners.md#border-width), [border-right-style](borders/borders-and-corners.md#border-style) and [border-right-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-right: 1px gold` | draws a gold line down the right side, `1px` thick. Its style is `solid`, because the example leaves it out | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-bottom](borders/borders-and-corners.md#border-bottom) | [border-bottom-width](borders/borders-and-corners.md#border-width), [border-bottom-style](borders/borders-and-corners.md#border-style) and [border-bottom-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-bottom: none` | removes the bottom border. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [border-left](borders/borders-and-corners.md#border-left) | [border-left-width](borders/borders-and-corners.md#border-width), [border-left-style](borders/borders-and-corners.md#border-style) and [border-left-color](borders/borders-and-corners.md#border-color). The values can go **in any order** | `border-left: 6px solid tomato` | draws an orange-red line down the left side, `6px` thick. The other sides don't change | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [border-width](borders/borders-and-corners.md#border-width) | `border-top-width`, `border-right-width`, `border-bottom-width` and `border-left-width` | `border-width: 1px 4px` | makes the border `1px` thick at the top and bottom, and `4px` thick on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
 | [border-style](borders/borders-and-corners.md#border-style) | `border-top-style`, `border-right-style`, `border-bottom-style` and `border-left-style` | `border-style: none solid` | removes the top and bottom borders, and keeps the ones on the left and right | it uses the value for the [opposite side](#one-to-four-values) |
 | [border-color](borders/borders-and-corners.md#border-color) | `border-top-color`, `border-right-color`, `border-bottom-color` and `border-left-color` | `border-color: gold tomato` | makes the top and bottom borders gold, and the left and right ones orange-red | it uses the value for the [opposite side](#one-to-four-values) |
 
-- **`border-style` and `border-color` don't give a border its width.** Set a width too, or there's nothing to see.
+- **[border-style](borders/borders-and-corners.md#border-style) and [border-color](borders/borders-and-corners.md#border-color) don't give a border its width.** Set a width too, or there's nothing to see.
 - **At the moment, every style looks like `solid`,** even `dashed` and `dotted`. The only exceptions are `none` and
   `hidden`, which remove the border.
 
@@ -111,7 +111,7 @@ A **margin** is the space around an element. **Padding** is the space between an
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [border-radius](borders/borders-and-corners.md#border-radius) | how round the corners are: `border-top-left-radius`, `border-top-right-radius`, `border-bottom-right-radius` and `border-bottom-left-radius` | `border-radius: 12px 4px` | rounds the top left and bottom right corners by `12px`, and the other two by `4px` | it uses the value for the [opposite corner](#one-to-four-values) |
+| [border-radius](borders/borders-and-corners.md#border-radius) | how round the corners are: [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius), [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius), [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) and [border-bottom-left-radius](borders/borders-and-corners.md#border-bottom-left-radius) | `border-radius: 12px 4px` | rounds the top left and bottom right corners by `12px`, and the other two by `4px` | it uses the value for the [opposite corner](#one-to-four-values) |
 | [border-top-left-radius](borders/borders-and-corners.md#border-top-left-radius) | how far the top left corner's curve goes across, then down | `border-top-left-radius: 20px 8px` | makes a wide curve that goes `20px` across and `8px` down | both use the same value |
 | [border-top-right-radius](borders/borders-and-corners.md#border-top-right-radius) | how far the top right corner's curve goes across, then down | `border-top-right-radius: 16px` | makes an even curve that goes `16px` across and `16px` down | both use the same value |
 | [border-bottom-right-radius](borders/borders-and-corners.md#border-bottom-right-radius) | how far the bottom right corner's curve goes across, then up | `border-bottom-right-radius: 0` | makes the corner square. The other corners don't change | both use the same value |
@@ -122,16 +122,16 @@ A **margin** is the space around an element. **Padding** is the space between an
 ### Outlines and backgrounds
 
 An **outline** is a line around an element. Unlike a border, it doesn't take up any space. CrystalGUI's default CSS
-rules, called **built-in styles**, give every element `outline-offset: -2px`. So unless you set `outline-offset`
+rules, called **built-in styles**, give every element `outline-offset: -2px`. So unless you set [outline-offset](borders/outlines.md#outline-offset)
 yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [outline](borders/outlines.md#outline) | `outline-width`, `outline-style` and `outline-color`, **in any order**. You can use a picture or a gradient [instead](#other-ways-to-write-them) | `outline: 2px solid gold` | draws a gold line around the element, just inside its edges, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
+| [outline](borders/outlines.md#outline) | [outline-width](borders/outlines.md#outline-width), [outline-style](borders/outlines.md#outline-style) and [outline-color](borders/outlines.md#outline-color), **in any order**. You can use a picture or a gradient [instead](#other-ways-to-write-them) | `outline: 2px solid gold` | draws a gold line around the element, just inside its edges, `2px` thick | the width is `3px`, the style is `solid` and the colour is `currentcolor` |
 | [outline-offset](borders/outlines.md#outline-offset) | the gap between the element and its outline at the top, right, bottom and left | `outline-offset: 4px` | leaves a `4px` gap between the element and its outline on all four sides. A negative value, such as `-4px`, moves the outline inwards | it uses the value for the [opposite side](#one-to-four-values) |
-| [background](images/backgrounds.md#background) | `background-image` and `background-color`, **in any order**. It also resets `background-tint` | `background: linear-gradient(to right, gold, transparent) #2b2118` | draws a gradient over dark brown. It's gold on the left, and fades until you can only see the brown on the right | without an image, there's no picture or gradient. Without a colour, it's `transparent` |
+| [background](images/backgrounds.md#background) | [background-image](images/backgrounds.md#background-image) and [background-color](images/backgrounds.md#background-color), **in any order**. It also resets [background-tint](images/backgrounds.md#background-tint) | `background: linear-gradient(to right, gold, transparent) #2b2118` | draws a gradient over dark brown. It's gold on the left, and fades until you can only see the brown on the right | without an image, there's no picture or gradient. Without a colour, it's `transparent` |
 
-**`background` always sets `background-tint` back to white,** which doesn't change the image. If you want a tint, put
+**[background](images/backgrounds.md#background) always sets [background-tint](images/backgrounds.md#background-tint) back to white,** which doesn't change the image. If you want a tint, put
 `background-tint` below `background`.
 
 ---
@@ -143,10 +143,10 @@ yourself, a `2px` outline is just inside the element's edges.
 | [flex](flexbox.md#flex) | `flex-grow`, `flex-shrink` and `flex-basis` | `flex: 1 0 120px` | if its container is a row, the element starts `120px` wide. It can grow into empty space (`1`), but it doesn't shrink (`0`). In a column, this changes its height instead | `flex-grow` and `flex-shrink` are `1`, and `flex-basis` is `0` |
 | [overflow](scrolling-and-resizing.md#overflow) | `overflow-x` (across), then `overflow-y` (down) | `overflow: hidden scroll` | on a [ScrollerView](element-types.md#containers-tabs-and-scrolling), shows the scrollbar for going up and down, even if everything fits. It never shows the one for going left and right | both use the same value |
 
-- **In `flex`, the size always goes last.** At the moment, `flex: 120px 1` doesn't work. <!-- wrong -->
-- **In `flex`, a size of `0` always needs a unit, such as `0px`.** Without one, CrystalGUI doesn't use it as the size:
+- **In [flex](flexbox.md#flex), the size always goes last.** At the moment, `flex: 120px 1` doesn't work. <!-- wrong -->
+- **In [flex](flexbox.md#flex), a size of `0` always needs a unit, such as `0px`.** Without one, CrystalGUI doesn't use it as the size:
   - `flex: 1 0px` sets the size to `0`, and lets the element shrink.
-  - In `flex: 1 0`, the `0` sets `flex-shrink`, so **the element can't shrink**. The size is also `0`, but only because
+  - In `flex: 1 0`, the `0` sets [flex-shrink](flexbox.md#flex), so **the element can't shrink**. The size is also `0`, but only because
     you left it out. There's no message in the game's log.
   - To set all three values, write `flex: 1 1 0px`. At the moment, if you write `flex: 1 1 0`, <!-- wrong -->
     CrystalGUI skips the whole line. The game's log has a message that ends with
@@ -165,8 +165,8 @@ yourself, a `2px` outline is just inside the element's edges.
 
 | Shorthand | What it sets | Example | What the example does | If you leave a value out |
 |---|---|---|---|---|
-| [transform-origin](motion-and-transitions.md#transform-origin) | the point that an element turns, resizes and slants around. The first value says how far across that point is, and the second says how far down. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if `transform` turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
-| [text-stroke](text/effects.md#text-stroke) | `text-stroke-width` and `text-stroke-color`, **in any order** | `text-stroke: 2px black` | draws a black line around the outside of each letter, `2px` thick | the width is `0`, so there's no line. The colour is `currentcolor` |
+| [transform-origin](motion-and-transitions.md#transform-origin) | the point that an element turns, resizes and slants around. The first value says how far across that point is, and the second says how far down. Words, such as `left` and `top`, can go **in any order** | `transform-origin: left bottom` | if [transform](motion-and-transitions.md#transform) turns the element, it turns around its bottom left corner instead of its middle | the one you leave out is `center` |
+| [text-stroke](text/effects.md#text-stroke) | [text-stroke-width](text/effects.md#text-stroke-width) and [text-stroke-color](text/effects.md#text-stroke-color), **in any order** | `text-stroke: 2px black` | draws a black line around the outside of each letter, `2px` thick | the width is `0`, so there's no line. The colour is `currentcolor` |
 | [text-offset](text/lines-and-wrapping.md#text-offset) | how far the text moves across, then down | `text-offset: 2px 4px` | moves the text `2px` to the right and `4px` down. Negative values move it left or up | the text doesn't move up or down |
 
 You can also use a shorthand's name in [transition](motion-and-transitions.md#transition). It includes all the
@@ -176,7 +176,7 @@ properties that the shorthand sets.
 
 ## One to four values
 
-With `margin`, `padding`, `border-width`, `border-style`, `border-color` and `outline-offset`, you can set all four
+With [margin](spacing.md#margin), [padding](spacing.md#padding), [border-width](borders/borders-and-corners.md#border-width), [border-style](borders/borders-and-corners.md#border-style), [border-color](borders/borders-and-corners.md#border-color) and [outline-offset](borders/outlines.md#outline-offset), you can set all four
 sides with one to four values. **They start at the top and go clockwise:**
 
 | What you write | Top | Right | Bottom | Left |
@@ -189,11 +189,11 @@ sides with one to four values. **They start at the top and go clockwise:**
 **Any side you leave out uses the value of the opposite side.** If there's only one value, all four sides use it.
 
 - **If CrystalGUI can't use one of the values, it only skips the sides that use that value.** The game's log names each
-  side separately, such as `padding-left`.
+  side separately, such as [padding-left](spacing.md#padding).
 - **If there are more than four values, CrystalGUI skips the whole shorthand.** The game's log has a message with
   `which the shorthand does not take` in it.
 
-**`border-radius` works in the same way, but with corners.** It starts at the top left and goes clockwise. Any corner
+**[border-radius](borders/borders-and-corners.md#border-radius) works in the same way, but with corners.** It starts at the top left and goes clockwise. Any corner
 you leave out uses the value of the opposite corner:
 
 | What you write | Top left | Top right | Bottom right | Bottom left |

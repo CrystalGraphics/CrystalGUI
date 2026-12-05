@@ -114,7 +114,7 @@ child looks the same as an element with an `opacity` of `0.25`.
   picture.
 - **If the element also has a [filter](#filter),** CrystalGUI applies the filter first. Then `opacity` makes the
   result see-through, including any shadow.
-- **To make only the background see-through,** give `background` a see-through colour, such as `#2b211899`. This doesn't
+- **To make only the background see-through,** give [background](backgrounds.md#background) a see-through colour, such as `#2b211899`. This doesn't
   change the element's text.
 
   <img src="../../../../images/css/reference/images/filters/opacity-or-background.webp" alt="Two cards. With opacity: 0.6, both the card and the word on it are see-through. With background: #2b211899, only the card is, and the word stays solid white" width="594">
@@ -153,7 +153,7 @@ this CSS, as well as the CSS in the label:
 }
 ```
 
-In the picture that compares `filter` with `backdrop-filter`, the card only has the word inside it. It's in front of the
+In the picture that compares `filter` with [backdrop-filter](#backdrop-filter), the card only has the word inside it. It's in front of the
 screenshot, and its CSS is the same as in the [opacity](#opacity) pictures, but with a see-through background:
 
 ```css
@@ -204,14 +204,14 @@ also be a percentage, so `140%` is the same as `1.4`.
 | `grayscale(amount)` | turns the element's colours grey, from `0` (unchanged) to `1` (completely grey) | `filter: grayscale(1)` |
 | `sepia(amount)` | makes the element's colours brownish, like an old photo, from `0` (unchanged) to `1` (the full effect) | `filter: sepia(0.6)` |
 | `invert(amount)` | swaps each of the element's colours for its opposite, from `0` (unchanged) to `1` (completely swapped). `0.5` makes every colour the same grey | `filter: invert(1)` |
-| `hue-rotate(angle)` | moves each of the element's colours around the colour wheel, so red can become green or blue. A negative angle goes the other way. **Unlike in `backdrop-filter`, every angle except `0` needs a unit** | `filter: hue-rotate(90deg)` |
+| `hue-rotate(angle)` | moves each of the element's colours around the colour wheel, so red can become green or blue. A negative angle goes the other way. **Unlike in [backdrop-filter](#backdrop-filter), every angle except `0` needs a unit** | `filter: hue-rotate(90deg)` |
 | `opacity(amount)` | makes the element see-through, like the [opacity](#opacity) property. `0` makes it invisible, and `1` doesn't make it see-through at all | `filter: opacity(0.6)` |
 | `material(shader)` | changes the element's picture with a shader of your own, such as making it blocky or wavy. After the shader's name you can set its values, such as `_Size 4`. A value you leave out is the one in the shader or its material file. [A material as a filter](#a-material-as-a-filter) shows how | `filter: material(mymod:pixelate, _Size 4)` |
 
 - **If you use a negative length or amount, CrystalGUI skips the whole filter.** Only angles can be negative. For
-  `grayscale`, `sepia`, `invert` and `opacity`, any amount above `1` counts as `1`.
+  `grayscale`, `sepia`, `invert` and [opacity](#opacity), any amount above `1` counts as `1`.
 - **You can leave the brackets empty.** Then `grayscale()`, `sepia()` and `invert()` have their full effect, as if you
-  wrote `1`. `blur`, `brightness`, `contrast`, `saturate`, `hue-rotate` and `opacity` then leave the
+  wrote `1`. `blur`, `brightness`, `contrast`, `saturate`, `hue-rotate` and [opacity](#opacity) then leave the
   element unchanged. `material()` always needs a shader's name.
 - **The biggest blur is `532` pixels on the player's screen,** even if you use a bigger length. This limit also covers
   blurs in `drop-shadow`.
@@ -310,7 +310,7 @@ The blue shadow is behind both the card and its red shadow.
 
 ### A material as a filter
 
-`filter` can also take a [material()](image-values.md#material), which is a shader of your own, to change the element's
+[filter](#filter) can also take a [material()](image-values.md#material), which is a shader of your own, to change the element's
 picture. Here are two: one makes the card blocky, and one makes it waver.
 
 Each of these shaders has a **property**: a value with a name, which CSS can change without touching the shader. You'll
@@ -651,7 +651,7 @@ These functions blur the backdrop, or change its brightness and colours.
 | `hue-rotate(angle)` | moves each of the backdrop's colours around the colour wheel, so red can become green or blue. An angle with no unit is in degrees | `hue-rotate(90deg)` |
 | `tint(colour)` | draws a tint over the backdrop. A solid colour hides the backdrop completely, so use a see-through colour | `tint(#1f1f2366)` |
 | `luminosity(amount)` | moves the backdrop's brightness towards the tint's brightness, but keeps the backdrop's hue, such as red or blue. It goes from `0` (unchanged) to `1` (the tint's brightness). Without a `tint()`, it makes the backdrop darker | `luminosity(0.5) tint(#1f1f2366)` |
-| `opacity(amount)` | is allowed, but **has no effect on the glass at the moment**. To show more or less of the backdrop, make the `background` or `tint()` more or less see-through | |
+| `opacity(amount)` | is allowed, but **has no effect on the glass at the moment**. To show more or less of the backdrop, make the [background](backgrounds.md#background) or `tint()` more or less see-through | |
 | `material(shader)` | changes the backdrop with a shader of your own, such as making it blocky or wavy. You can write it anywhere in the list, and more than once. [A material as the glass](#a-material-as-the-glass) shows how | `material(mymod:ripple)` |
 
 For `brightness`, `contrast` and `saturate`, any amount below `0` counts as `0`. For functions that go from `0` to `1`,
@@ -722,7 +722,7 @@ the function works by itself.
 | `noise(amount)` | adds grain to the glass. A bigger amount makes the grain stronger | | `noise(0.05)` |
 
 Use `px` for each length. Any length or amount below `0` counts as `0`, except that an `ior` below `1` counts as `1`. A
-`rim-ambient` above `1` counts as `1`. If the element has round corners from `border-radius`, the glass, the bezel and
+`rim-ambient` above `1` counts as `1`. If the element has round corners from [border-radius](../borders/borders-and-corners.md#border-radius), the glass, the bezel and
 the edge line have them too. If the element is an open page that fills its window, they follow the window's corners
 instead.
 
@@ -777,7 +777,7 @@ These panels add its functions, a few at a time:
 
 ### A material as the glass
 
-`backdrop-filter` can also take [material()](image-values.md#material), to change the backdrop with your own shader. These cards use
+[backdrop-filter](#backdrop-filter) can also take [material()](image-values.md#material), to change the backdrop with your own shader. These cards use
 the same `pixelate` and `ripple` shaders as [A material as a filter](#a-material-as-a-filter), on what's behind them.
 Each card has a thin white border here, to show where it is.
 
@@ -801,7 +801,7 @@ Each card has a thin white border here, to show where it is.
 
 - **`_MainTex` is what's behind the card,** after the functions before `material()`, so
   `blur(4px) material(mymod:ripple)` ripples a blurred view.
-- **In `backdrop-filter`, `Reach` is how far outside the card the shader can read.** `ripple`'s wave reads up to `_Wave`
+- **In [backdrop-filter](#backdrop-filter), `Reach` is how far outside the card the shader can read.** `ripple`'s wave reads up to `_Wave`
   CSS pixels to either side. The glass itself stays inside the card and its round corners.
 - **You can write `material()` anywhere in the list, and more than once.** Each function works on what the ones before
   it made. `material(mymod:ripple) blur(2px)` blurs the wavy view, and

@@ -28,8 +28,8 @@ has no caret and no selection:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| `caret-color`, `selection-color` | – | yes | no |
-| `caret-width` | – | yes | yes |
+| [caret-color](#caret-color), [selection-color](#selection-color) | – | yes | no |
+| [caret-width](#caret-width) | – | yes | yes |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -96,7 +96,7 @@ The words players type stay cream, and the caret is gold, so it stands out from 
 | Value | What it does | Try |
 |---|---|---|
 | A colour | colours the caret | `caret-color: gold` |
-| `currentcolor` | uses the text's own `color` | `caret-color: currentcolor` |
+| `currentcolor` | uses the text's own [color](effects.md#color) | `caret-color: currentcolor` |
 
 **How it combines:** the caret blinks, and only shows while the text box has focus, which means it gets the player's key
 presses. It doesn't show while some of the text is selected.
@@ -159,7 +159,7 @@ This puts see-through gold behind the selected letters. The `80` at the end make
 |---|---|---|
 | A colour | colours the space behind the selected letters. A see-through one lets the text box's background show through | `selection-color: #3c8527` |
 
-**How it combines:** only the space behind the letters changes. **The selected letters keep their own `color`.** The
+**How it combines:** only the space behind the letters changes. **The selected letters keep their own [color](effects.md#color).** The
 selection only shows while the text box has focus, which means it gets the player's key presses.
 
 - **In web CSS, this is `::selection { background-color: … }`.** That doesn't work in CrystalGUI, so use

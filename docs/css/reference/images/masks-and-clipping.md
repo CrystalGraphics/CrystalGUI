@@ -10,13 +10,13 @@ kind: reference
 <!-- remake: python tools/studio/studio.py take css/reference/images/masks-and-clipping -->
 
 Two features hide part of an element or its contents, like cutting a shape out of paper. A **mask** uses an image
-to choose what to hide. **`clip-path`** cuts off everything outside a rectangle, which can have round corners. Neither
+to choose what to hide. **[clip-path](#clip-path)** cuts off everything outside a rectangle, which can have round corners. Neither
 of them changes an element's size, or moves the elements around it.
 
 Here's the same picture of a fountain with each one, and with an [overlay](overlays.md#overlay), which draws in front
 instead. The overlay is a gradient that darkens it towards the bottom. The
 mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
-the heart shows. `clip-path` keeps a smaller rectangle in the middle:
+the heart shows. [clip-path](#clip-path) keeps a smaller rectangle in the middle:
 
 <p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
 
@@ -33,7 +33,7 @@ The fountain is an element inside each card. Each card has this CSS:
 }
 ```
 
-**The `clip-path` pictures have this instead:**
+**The [clip-path](#clip-path) pictures have this instead:**
 
 ```css
 .card {
@@ -265,9 +265,9 @@ The CSS is the same as in the clip above, with the mask in each label.
   image. In a list, it counts as completely see-through, and so does `none`.
 - **To turn a mask inside out,** so that it hides what it kept, see
   [Turn a mask inside out](#turn-a-mask-inside-out).
-- **`mask-image` sets only the images.** `mask` also sets [mask-composite](#mask-composite).
+- **`mask-image` sets only the images.** [mask](#mask) also sets [mask-composite](#mask-composite).
 - **[mask-origin](#mask-origin), [mask-size](#mask-size), [mask-position](#mask-position) and
-  [mask-offset](#mask-offset) are the same for every image in a list.** `mask` doesn't set them.
+  [mask-offset](#mask-offset) are the same for every image in a list.** [mask](#mask) doesn't set them.
 - **A stretched picture used as a mask is smoothed.** For sharp pixels, set
   [image-rendering](image-values.md#image-rendering) to `pixelated` on the same element.
 - **Players can still use the parts that a mask hides.**
@@ -356,8 +356,8 @@ This works with any image that [mask](#mask) takes, such as a `material()` or an
 
 ### How the layers combine
 
-- **You can write the value inside `mask`,** after or before its image, as above. A `mask` list without one uses `add`.
-- **`mask` sets `mask-composite` too.** So write `mask-composite` after `mask`, or the `mask` line sets it back to `add`.
+- **You can write the value inside [mask](#mask),** after or before its image, as above. A `mask` list without one uses `add`.
+- **[mask](#mask) sets [mask-composite](#mask-composite) too.** So write `mask-composite` after `mask`, or the `mask` line sets it back to `add`.
 - **With three or more layers,** they're put together from the bottom up. Each value joins its layer to the result of
   everything below it.
 - **The bottom layer's value does nothing,** because there's nothing below it.
@@ -440,7 +440,7 @@ the same size is behind it, so you can see where the card is. `heart.png` is 48 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
 
-In these pictures and the `mask-offset` ones below, each card has this CSS, and `background: image("studio:textures/fountain.png")`:
+In these pictures and the [mask-offset](#mask-offset) ones below, each card has this CSS, and `background: image("studio:textures/fountain.png")`:
 
 ```css
 .card {
@@ -673,7 +673,7 @@ Here's each distance on its own: top, right, bottom, then left:
 **How it combines:**
 
 - **Players can't click the parts that are cut off.** A click there goes to whatever is behind them.
-- **It also cuts off an [overlay](overlays.md#overlay),** even where `border-radius` and `overflow` don't.
+- **It also cuts off an [overlay](overlays.md#overlay),** even where [border-radius](../borders/borders-and-corners.md#border-radius) and [overflow](../scrolling-and-resizing.md#overflow) don't.
 - **[border-radius](../borders/borders-and-corners.md#border-radius) doesn't round the rectangle.** To keep an element's
   round corners when you cut off part of it, use the same size after `round`. Both cards have the same
   `border-radius`. Only the second one also uses `round`:
@@ -690,7 +690,7 @@ Here's each distance on its own: top, right, bottom, then left:
 - **[overflow](../scrolling-and-resizing.md#overflow) is different.** It only cuts off an element's contents, where they
   go past its sides. It doesn't cut off the element itself.
 - **At the moment, some elements inside aren't cut off:** ones with `position: absolute`, and ones that are stacking
-  contexts, such as elements with a `z-index`, a `transform` or an `opacity` below `1`. Players can still see and click
+  contexts, such as elements with a [z-index](../position-and-stacking.md#z-index), a [transform](../motion-and-transitions.md#transform) or an [opacity](filters.md#opacity) below `1`. Players can still see and click
   them. **To cut them off too, add [isolation: isolate](../position-and-stacking.md#isolation) to the element with
   `clip-path`.**
   Here, the gold circle has `position: absolute`. At the moment, the first `clip-path` doesn't cut it off. With

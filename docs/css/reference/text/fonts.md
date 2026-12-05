@@ -27,7 +27,7 @@ The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and lea
 [Use inheritance to pass styles from a container to its contents](../../core/05-pass-styles-down-with-inheritance.md)
 explains how that works.
 
-**`font-size` is different:** CrystalGUI's default CSS rules, called built-in styles, give
+**[font-size](#font-size) is different:** CrystalGUI's default CSS rules, called built-in styles, give
 every element `font-size: 20px`, so a size on a container doesn't reach the text inside it. Put the size on the text.
 
 **At the moment, text boxes and the code editor don't use all of them.** A *no* in this table means the property
@@ -35,8 +35,8 @@ doesn't change that kind of text:
 
 | Properties | `UIText` | Text box | Code editor |
 |---|---|---|---|
-| `font-family`, `font-size` | yes | yes | yes |
-| `font-weight`, `font-style` | yes | no | no |
+| [font-family](#font-family), [font-size](#font-size) | yes | yes | yes |
+| [font-weight](#font-weight), [font-style](#font-style) | yes | no | no |
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -230,13 +230,13 @@ them. CrystalGUI finds them in the computer's usual font folders:
 - **Write the family's name as the computer lists it,** such as `"Segoe UI"`. Capital letters don't matter, and neither
   does the language the name is in. Meiryo, a Japanese font, is also called メイリオ, so `"メイリオ"` chooses it, as
   `"Meiryo"` does.
-- **All of its members are used,** so `font-weight` and `font-style` choose among them, as they do in CrystalGUI's own
+- **All of its members are used,** so [font-weight](#font-weight) and [font-style](#font-style) choose among them, as they do in CrystalGUI's own
   families. An installed variable font draws every weight it holds.
 - **A font the computer doesn't have is skipped,** with no warning, and CrystalGUI tries the next one. Players'
   computers have different fonts, so end the list with a general name, such as `"Cascadia Code", monospace`: every
   player then gets a font of the same kind.
 - **Emoji are drawn in their own colours** from a font that builds each one from coloured shapes, as Segoe UI Emoji
-  and Twemoji do, so `color` doesn't change them. A font whose emoji are only pictures, such as Apple Color Emoji,
+  and Twemoji do, so [color](effects.md#color) doesn't change them. A font whose emoji are only pictures, such as Apple Color Emoji,
   can't be used.
 - **Twemoji is the default emoji font.** It comes with CrystalGUI, and every emoji in an element's text is drawn in it:
   one written in your Java string, such as `"Well done 😂"` or its code point `Character.toString(0x1F602)`, and one a
@@ -299,7 +299,7 @@ equal*, *less or equal* and *greater or equal*; then plus or minus, times, divid
   where the address says, CrystalGUI writes `FontFamilyCache: font asset not found:` and the path in the log.
 - **A file's path isn't a name.** If you write one, such as `"wolfquest:wolf.ttf"`, it's skipped, and the log says the
   path `is a file, which font-family does not take`.
-- **There's no `font` shorthand.** Write `font-family`, `font-size`, `font-weight` and `font-style` on their own.
+- **There's no `font` shorthand.** Write `font-family`, [font-size](#font-size), [font-weight](#font-weight) and [font-style](#font-style) on their own.
 
 **Default:** `"IBM Plex Sans", "Twemoji"` · **Inherited:** yes · **Animates:** no
 
@@ -515,7 +515,7 @@ an element, so they're called **descriptors**.
   over an installed font with the same name. So give your families names that only your mod uses.
 - **Capital letters don't matter** in the family's name: `"quest sans"` is the same family.
 - **When a stylesheet is loaded again, its `@font-face` rules replace the old ones,** so changes to them show.
-- **If your files don't have a letter,** the next font in `font-family`'s list gives it, as for any font.
+- **If your files don't have a letter,** the next font in [font-family](#font-family)'s list gives it, as for any font.
 - **If a rule has no `font-family`, or no `src` CrystalGUI can load,** it's skipped, and the log says
   `Skipping an @font-face with no` and what's missing, with the stylesheet and line. A rule with a value it doesn't
   take, such as `font-weight: 1200`, is skipped too. A descriptor CrystalGUI doesn't read, such as `unicode-range`, is <!-- wrong -->
