@@ -293,7 +293,8 @@ getter**; `Tab.isChecked()` is the whole implementation of `tab:checked`. **One 
 - **A server's files** (a mounted namespace's sheets and `.cgui` inline styles) have every web address marked
   `server+https://…` where it is read (`SheetUrls.isServers`), so it is fetched through that server however it is
   cached or substituted by `var()`, and can name no local file. A new way for a document to name a file must resolve it
-  through `SheetUrls`.
+  through `SheetUrls`, as `@font-face src` does. A value that cannot be resolved where it is read (a bare string such
+  as a `font-family` entry) must name no place at all.
 - **`image-set()`**, quoted names relative like `url()`'s, picks by the GUI's scale: the smallest resolution that
   covers it, else the largest.
 - `StyleSheetRegistry.of("crystalgui:ore")` — loads `assets/{ns}/ui/styles/{path}.css`, lazily parsed

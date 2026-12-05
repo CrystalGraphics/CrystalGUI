@@ -16,8 +16,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -25,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
@@ -42,12 +45,15 @@ public class WebSheetTest {
     /** Answers wait for this; null for none. */
     private volatile CountDownLatch gate;
     private HttpServer site;
+    /** Every path asked of the site. */
+    private final List<String> asked = new CopyOnWriteArrayList<>();
 
     @Before
     public void start() throws IOException {
         site = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0);
         site.createContext("/", exchange -> {
             String path = exchange.getRequestURI().getPath().substring(run.length() + 2);
+            asked.add(path);
             CountDownLatch held = gate;
             if (held != null) {
                 try {
@@ -181,13 +187,38 @@ public class WebSheetTest {
         await("landed", () -> FontFamilyCache.resolve(List.of(family), 16).getPrimaryFont().getLogicalName()
                 .equals(url("mono.ttf")));
         assertTrue(FontFamilyCache.generation() != generation);
+    }
 
-        // Named in the stack itself, with something behind it while it is on its way
-        String named = url("mono.ttf") + "?again";
-        files.put("mono.ttf", files.get("mono.ttf"));
-        List<String> stack = List.of(named, "crystalgui:IBMPlexSans.ttf");
+    @Test
+    public void aFontFamilyEntryNeitherFetchesNorOpensAFileOnThisMachine() throws Exception {
+        File local = File.createTempFile("local-" + run, ".ttf");
+        local.deleteOnExit();
+        try (InputStream in = CgIO.openStream("crystalgui:ui/fonts/JetBrainsMono.ttf")) {
+            byte[] font = in.readAllBytes();
+            Files.write(local.toPath(), font);
+            files.put("named.ttf", font);
+        }
+        List<String> stack = List.of(url("named.ttf"), local.getAbsolutePath(), "crystalgui:IBMPlexSans.ttf");
+
         assertEquals("crystalgui:IBMPlexSans.ttf", FontFamilyCache.resolve(stack, 16).getPrimaryFont().getLogicalName());
-        await("named", () -> FontFamilyCache.resolve(stack, 16).getPrimaryFont().getLogicalName().equals(named));
+        FontFamilyCache.resolveGroup(stack, 16);
+        Thread.sleep(300);                                  // a fetch would have arrived: the server is this machine
+        assertEquals(List.of(), asked);
+    }
+
+    @Test
+    public void aWebSheetsFontIsReadAgainstItsAddress() throws IOException {
+        try (InputStream in = CgIO.openStream("crystalgui:ui/fonts/JetBrainsMono.ttf")) {
+            files.put("ui/fonts/mono.ttf", in.readAllBytes());
+        }
+        String family = "beside-" + run;
+        css("ui/css/fonts.css", "@font-face { font-family: " + family + "; src: url(../fonts/mono.ttf); } .a { width: 1px; }");
+        StyleSheet sheet = StyleSheet.parse("@import url(" + url("ui/css/fonts.css") + ");");
+        await("landed", () -> !sheet.getRules().isEmpty());
+
+        assertEquals(url("ui/fonts/mono.ttf"), FontFaces.family(family).get(0).sources().get(0).name());
+        await("loaded", () -> FontFamilyCache.resolve(List.of(family), 16).getPrimaryFont().getLogicalName()
+                .equals(url("ui/fonts/mono.ttf")));
     }
 
     @Test
@@ -196,11 +227,13 @@ public class WebSheetTest {
             files.put("wide.ttf", in.readAllBytes());
         }
         gate = new CountDownLatch(1);
+        String family = "wide-" + run;
+        StyleSheet.parse("@font-face { font-family: " + family + "; src: url(\"" + url("wide.ttf") + "\"); }", "t:" + run);
         UIDocument document = new UIDocument().markFrameThread();
         UIElement row = new UIElement();
         StyleGroup.inlinePipeline(row.getStyle().getLayoutGroup(), l -> l.flexDirection(FlexDirection.ROW));
         UIText text = new UIText("iiiiiiiiiiiiiiiiiiii");
-        StyleGroup.inlinePipeline(text.getStyle().getGeneralGroup(), g -> g.fontFamily(List.of(url("wide.ttf"))));
+        StyleGroup.inlinePipeline(text.getStyle().getGeneralGroup(), g -> g.fontFamily(List.of(family)));
         row.append(text);
         document.append(row);
         try {

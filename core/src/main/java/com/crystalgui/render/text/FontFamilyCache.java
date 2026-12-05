@@ -21,6 +21,7 @@ import com.crystalgui.style.sheet.FontFaces;
 
 import javax.annotation.Nullable;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -54,8 +55,9 @@ import java.util.regex.Pattern;
  * of them covers comes from the installed fonts, per script, so 日本語 and العربية draw under a
  * Latin-only stack the way they do in any application — see {@link CgSystemFonts}.</p>
  *
- * <p>An {@code http(s)} path, in an entry or an {@code @font-face}'s {@code src}, is fetched and sanitised first. Until
- * it lands, text draws in the next entry; then the caches empty and it is laid out again.</p>
+ * <p>An {@code @font-face}'s {@code src} on the web is fetched and sanitised first. Until it lands, text draws in the
+ * next entry; then the caches empty and it is laid out again. An entry itself never names a web address or an absolute
+ * file path: one that does is skipped with a warning.</p>
  *
  * <ul>
  *   <li>Cached by {@code (stack, targetPx)}; {@code UIText} relies on getting the same instance back.</li>
@@ -271,7 +273,7 @@ public final class FontFamilyCache {
                 return CgFontFamilyGroup.of(faces);
             }
             if (isResourcePath(entry)) {
-                if (loadResource(entry, targetPx, CgFontStyle.REGULAR) != null) return CgFontFamilyGroup.ofRegular(regular);
+                if (!isAPlace(entry) && loadResource(entry, targetPx, CgFontStyle.REGULAR) != null) return CgFontFamilyGroup.ofRegular(regular);
                 continue;
             }
             if (fonts == null) continue;
@@ -449,7 +451,7 @@ public final class FontFamilyCache {
                 sources.add(new CgFontSource(fonts.load(sans, style, targetPx)));
             }
         }
-        if (!anyLoaded(sources) && stack.stream().anyMatch(entry -> CgWebUrl.is(entry) || !FontFaces.family(entry).isEmpty())) {
+        if (!anyLoaded(sources) && stack.stream().anyMatch(entry -> !FontFaces.family(entry).isEmpty())) {
             // A web font on its way, with no installed font to stand in
             CgFont standIn = loadResource(STAND_IN, targetPx, style);
             if (standIn != null) sources.add(new CgFontSource(standIn));
@@ -467,7 +469,10 @@ public final class FontFamilyCache {
             return declaredFont(declared, targetPx, style, fonts);
         }
         if (isResourcePath(entry)) {
-            return loadResource(entry, targetPx, style);
+            if (!isAPlace(entry)) return loadResource(entry, targetPx, style);
+            CrystalGuiCore.LOGGER.warn("FontFamilyCache: font-family '{}' is not read: name a web address or a file on "
+                    + "disk in an @font-face src url()", entry);
+            return null;
         }
         if (fonts == null) {
             return null;
@@ -483,6 +488,12 @@ public final class FontFamilyCache {
             CrystalGuiCore.LOGGER.warn("FontFamilyCache: installed font '{}' failed to load: {}", face, e.getMessage());
             return null;
         }
+    }
+
+    // A font-family value carries no origin (a server's sheet, var(), an inline style), so none of them may reach the
+    // web or this machine's disk through one; @font-face src does, resolved where the sheet is read
+    private static boolean isAPlace(String entry) {
+        return CgWebUrl.is(entry) || entry.startsWith("//") || entry.startsWith("\\\\") || new File(entry).isAbsolute();
     }
 
     /** A path to a font file rather than a family name: {@code crystalgui:IBMPlexSans.ttf}, {@code C:/x.ttf}, {@code x.otf}. */

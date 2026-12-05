@@ -1,6 +1,8 @@
 package com.crystalgui.style.sheet;
 
 import com.crystalgraphics.api.font.CgFontCapabilities;
+import com.crystalgraphics.storage.web.CgDataUrl;
+import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.text.font.CodePointCoverage;
 import com.crystalgui.core.CrystalGuiCore;
 import com.crystalgui.style.property.visual.text.FontStyleValue;
@@ -35,6 +37,9 @@ import java.util.regex.Pattern;
  *   <li>{@code src} is a list tried in order: {@code url("mymod:File.ttf")}, read from {@code assets/mymod/ui/fonts/}
  *       as {@code font-family} reads a path, or {@code local("Arial")}, an installed family. A {@code format()} other
  *       than TrueType, OpenType, a collection, WOFF or WOFF2 skips its source.</li>
+ *   <li>Any other {@code url()} is read as a sheet's is ({@link SheetUrls}): relative to the sheet's folder or web
+ *       address, with no {@code ui/fonts/} added; in a server's sheet a web address is fetched through that server and
+ *       a file of this machine skips its source.</li>
  *   <li>{@code font-weight} is one weight or a range; {@code font-style} {@code normal}, {@code italic}, or
  *       {@code oblique} with an angle or a range. Left out, each is normal: a variable font needs its range written,
  *       {@code font-weight: 100 900}, or its other weights are synthesised.</li>
@@ -70,7 +75,8 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
     private static final List<String> TECHS = List.of("variations", "features-opentype");
 
     /** The rule the descriptors make, or empty with a warning naming what is wrong. */
-    static Optional<FontFaceRule> parse(List<CssSyntax.Declaration> descriptors, SourcePlace place) {
+    static Optional<FontFaceRule> parse(List<CssSyntax.Declaration> descriptors, SourcePlace place,
+                                        @Nullable String file) {
         String family = null;
         List<Source> sources = null;
         float minWeight = 400, maxWeight = 400, minSlope = 0, maxSlope = 0;
@@ -82,7 +88,7 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
             try {
                 switch (name) {
                     case "font-family" -> family = familyName(value);
-                    case "src" -> sources = sources(value);
+                    case "src" -> sources = sources(value, place, file);
                     case "font-weight" -> {
                         float[] range = weights(value);
                         minWeight = range[0];
@@ -155,13 +161,34 @@ public record FontFaceRule(String family, List<Source> sources, CgFontCapabiliti
         return String.join(" ", words);
     }
 
-    private static List<Source> sources(String value) {
+    private static List<Source> sources(String value, SourcePlace place, @Nullable String file) {
         List<Source> out = new ArrayList<>();
         for (String part : CssParsingUtil.splitTopLevelCommas(value)) {
             Source source = source(part.trim());
-            if (source != null) out.add(source);
+            if (source == null) continue;
+            if (source.local() || file == null) {
+                out.add(source);
+                continue;
+            }
+            String found = located(source.name(), file);
+            if (!found.isEmpty()) out.add(new Source(false, found));
+            else CrystalGuiCore.LOGGER.warn("{} names '{}', which this sheet may not — skipping the source",
+                    place.of("src"), source.name());
         }
         return out;
+    }
+
+    // namespace:File, FontFamilyCache's font id; "file:///..." is none
+    private static final Pattern FONT_ID = Pattern.compile("[a-z0-9_.-]{2,}:(?!/).+");
+
+    /** What a {@code url()} in the sheet {@code file} names, or empty where that sheet may not name it. */
+    private static String located(String path, String file) {
+        if (!CgWebUrl.is(path) && !CgDataUrl.is(path) && FONT_ID.matcher(path).matches()) return path;
+        String found = SheetUrls.against(path, file);
+        if (found.equals(path) || found.isEmpty() || CgWebUrl.is(found)) return found;
+        // A relative path, now namespace:folder/name: spelled as the asset itself, or ui/fonts/ would be added to it
+        int colon = found.indexOf(':');
+        return "assets/" + found.substring(0, colon) + "/" + found.substring(colon + 1);
     }
 
     /** One {@code src} entry, or null for one whose format or technology cannot be read. */

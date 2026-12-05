@@ -131,8 +131,9 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
   shadows and glows. Text's through `text/CssTextStyle`, which wraps it in a `CgTextStyle` with the size and raster; a
   picture's (`overlay`, `pictureview`) directly, one per element, its first fill the picture. Also the stroke's and
   shadows' reach (`outwardPx`, `inkOverflow`) for a widget's `inkOverflow`.
-- **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. **A web font** (`url()` or an
-  entry naming `http(s)`) is fetched and sanitised (`text/WebFonts`) before it is read; text draws in the next entry
+- **`FontFamilyCache`** — `(font-family stack, target px)` → `CgFontFamily`, cached. **A web font** (an `@font-face`
+  `url()`; a `font-family` entry naming a web address or an absolute file is refused, since the value has no origin
+  to hold a server to) is fetched and sanitised (`text/WebFonts`) before it is read; text draws in the next entry
   meanwhile, and `generation()` moving makes every document lay out and paint again. Reference
   equality on the result is therefore meaningful and is relied on by `UIText`. **A family a sheet declares with
   `@font-face` comes first**, then installed ones, each a set of faces (`resolveGroup`). An entry is a resource

@@ -376,7 +376,8 @@ public final class StyleSheet {
             }
             leading = false;
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-face")) {
-                FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face")).ifPresent(faces::add);
+                FontFaceRule.parse(rule.declarations(), source.place(line, "@font-face"), source.file(line))
+                        .ifPresent(faces::add);
                 continue;
             }
             if (rule.atRule() != null && rule.atRule().equalsIgnoreCase("@font-palette-values")) {

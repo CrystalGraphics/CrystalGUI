@@ -110,6 +110,30 @@ public class FontFaceRuleTest {
     }
 
     @Test
+    public void aRelativeUrlIsReadFromTheSheetsFolder() {
+        String file = "crystalgui:ui/styles/quest.css";
+        StyleSheet.parse("""
+                @font-face {
+                    font-family: "Quest Relative";
+                    src: url(../fonts/IBMPlexSans.ttf), url("Title.ttf"), url(/fonts/Root.ttf), url("mymod:Id.ttf"),
+                         local("Arial");
+                }
+                """, file);
+        try {
+            assertEquals(List.of(
+                    new FontFaceRule.Source(false, "assets/crystalgui/ui/fonts/IBMPlexSans.ttf"),
+                    new FontFaceRule.Source(false, "assets/crystalgui/ui/styles/Title.ttf"),
+                    new FontFaceRule.Source(false, "assets/crystalgui/fonts/Root.ttf"),
+                    new FontFaceRule.Source(false, "mymod:Id.ttf"),
+                    new FontFaceRule.Source(true, "Arial")), FontFaces.family("Quest Relative").get(0).sources());
+            assertEquals("assets/crystalgui/ui/fonts/IBMPlexSans.ttf",
+                    FontFamilyCache.resolve(List.of("Quest Relative"), 20).getPrimaryFont().getLogicalName());
+        } finally {
+            StyleSheet.parse("", file);
+        }
+    }
+
+    @Test
     public void theRulesAroundItStillApply() {
         StyleSheet sheet = StyleSheet.parse("""
                 .before { color: red; }
