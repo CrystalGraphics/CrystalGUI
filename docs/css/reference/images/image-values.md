@@ -54,10 +54,10 @@ In the examples, `.card` is an element with other elements inside it.
 
 - **A solid colour** is one you can't see through at all. **A see-through colour** is one you can see at least partly
   through.
-- **An angle** is a number and a unit, such as `45deg`. [Units and
-  colours](../units-and-colours.md#numbers-angles-times-and-shares) lists all the units.
+- **An angle** is a number and a unit, such as `45deg`. [Units](../values/units.md#angles)
+  lists all of an angle's units.
 
-For lengths and colours, see [Units and colours](../units-and-colours.md).
+For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
 ---
 

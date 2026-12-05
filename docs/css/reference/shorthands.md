@@ -27,8 +27,8 @@ add padding on all four sides of an element. In these examples, `.panel` is an e
 }
 ```
 
-Many of the examples use lengths, such as `10px`, or colours, such as `gold`. [Units and colours](units-and-colours.md)
-shows all the other ways to write them.
+Many of the examples use lengths, such as `10px`, or colours, such as `gold`. [Units](values/units.md) and [Colours](values/colours.md)
+show all the other ways to write them.
 
 | What you want to know | Where to look |
 |---|---|

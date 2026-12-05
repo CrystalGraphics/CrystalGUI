@@ -1,0 +1,79 @@
+# The pictures in docs/css/reference/values/units.md, in order.
+#   python tools/studio/studio.py take css/reference/values/units
+#
+# Each panel's label is its exact CSS.
+
+page = "docs/css/reference/values/units.md"
+images = "images/css/reference/values/units"
+examples = []
+
+[defaults]
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+bars = """
+.area {
+    width: 300px;
+    height: 60px;
+    align-items: flex-start;
+    justify-content: center;
+    background: #343b47;
+}
+
+.bar {
+    height: 24px;
+    background: #d9a93f;
+}
+"""
+grid = """
+.grid {
+    width: 300px;
+    height: 40px;
+    display: grid;
+}
+"""
+
+# The same number with three units: what a unit is
+[[picture]]
+name = "overview"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "area", children = [{ class = "bar" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 84px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "bars"
+on = ".bar"
+columns = 1
+panel = [{ css = "width: 10px;" }, { css = "width: 10%;" }, { css = "width: 10em;" }]
+
+[[picture]]
+name = "angle"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 100px; height: 40px; background: #d9a93f; }
+"""
+on = ".card"
+columns = 2
+panel = [{ css = "transform: rotate(0deg);" }, { css = "transform: rotate(45deg);" }]
+
+[[picture]]
+name = "share"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "grid", children = [{ class = "first" }, { class = "second" }, { class = "third" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 340px; height: 64px; align-items: center; justify-content: center; background: #22262d; }
+.first { background: #d9a93f; }
+.second { background: #4f7fd9; }
+.third { background: #4f9d69; }
+"""
+setup = "grid"
+on = ".grid"
+columns = 1
+panel = [
+    { css = "grid-template-columns: 1fr 1fr 1fr;" },
+    { css = "grid-template-columns: 1fr 2fr 1fr;" },
+    { css = "grid-template-columns: 60px 1fr 2fr;" },
+]

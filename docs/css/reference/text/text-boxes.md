@@ -58,7 +58,7 @@ textfield {
 
 - **`currentcolor`** means the element's own [color](effects.md#color).
 
-For lengths and colours, see [Units and colours](../units-and-colours.md).
+For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
 ---
 

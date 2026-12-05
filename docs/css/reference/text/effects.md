@@ -147,7 +147,7 @@ Each label is the CSS that's different in that panel, on the title. A label that
 
 - **`currentcolor`** means the element's own [color](#color).
 
-For lengths and colours, see [Units and colours](../units-and-colours.md).
+For lengths and colours, see [Units](../values/units.md) and [Colours](../values/colours.md).
 
 ---
 
@@ -183,7 +183,7 @@ This makes *Feed the wolves* gold.
 
 | Value | What it does | Try |
 |---|---|---|
-| A colour | colours the text. Any colour from [Units and colours](../units-and-colours.md) works, including see-through ones | `color: #d9a93f` |
+| A colour | colours the text. Any colour from [Colours](../values/colours.md) works, including see-through ones | `color: #d9a93f` |
 | `transparent` | makes the text invisible, but it still takes up its space | `color: transparent` |
 
 **How it combines:** `color` is also what `currentcolor` means, on this element and everything that inherits it. So

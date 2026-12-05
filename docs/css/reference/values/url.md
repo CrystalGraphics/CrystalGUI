@@ -1,7 +1,7 @@
 ---
 title: "url(): name a picture, font or stylesheet by where it is"
 description: How to write where a file is in CSS, where url() works, and what happens when the file can't be read.
-sidebar_position: 1
+sidebar_position: 3
 kind: reference
 ---
 
