@@ -354,6 +354,7 @@ public final class CssEffects {
             // CSS's 0deg points up and 90deg right; an effect gradient's 0 runs left to right and 90 down
             case CgUiImage.Gradient g -> CgEffectPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
             case CgUiImage.Material m -> materialPaint(m);
+            case CgUiImage.CrossFade f when MaterialArguments.id(f) != null -> materialPaint(f);
             case CgUiImage.None none -> null;
             default -> {
                 warnOnce("text effects paint in a colour, a gradient or a material: " + image.css() + " is left out");
@@ -362,11 +363,24 @@ public final class CssEffects {
         };
     }
 
-    /** A material layer's paint, drawn as the child its arguments make. */
-    private static CgEffectPaint materialPaint(CgUiImage.Material m) {
-        CgEffectPaint paint = CgEffectPaint.material(m.id());
-        return m.arguments().isEmpty() ? paint
-                : paint.drawnAs(m.arguments(), loaded -> MaterialArguments.child(loaded, m), null);
+    /**
+     * A material layer's paint: the child its arguments make, or, mid-transition and where they change often, one child
+     * written before each draw. Sides that cannot mix swap at halfway.
+     */
+    private static CgEffectPaint materialPaint(CgUiImage image) {
+        CgEffectPaint paint = CgEffectPaint.material(MaterialArguments.id(image));
+        if (image instanceof CgUiImage.Material m && !MaterialArguments.changesOften(m)) {
+            return m.arguments().isEmpty() ? paint
+                    : paint.drawnAs(m.arguments(), loaded -> MaterialArguments.child(loaded, m), null);
+        }
+        MaterialArguments.Moving[] now = new MaterialArguments.Moving[1];
+        return paint.drawnAs(image, loaded -> {
+            now[0] = MaterialArguments.moving(loaded, image);
+            return now[0] != null ? now[0].child()
+                    : MaterialArguments.child(loaded, MaterialArguments.nearer(image, 0f));
+        }, values -> {
+            if (now[0] != null) now[0].write(values);
+        });
     }
 
     private static CgEffectPaint.Space space(PaintBreak span) {

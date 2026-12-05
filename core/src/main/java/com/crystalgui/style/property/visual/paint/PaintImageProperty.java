@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.CssParsingUtil;
 import com.crystalgui.style.property.StyleProperty;
@@ -52,7 +53,10 @@ public final class PaintImageProperty extends StyleProperty<CgUiImage> {
     private static CgUiImage interpolate(CgUiImage from, CgUiImage to, float t) {
         CgUiImage between = CgUiImage.interpolate(from, to, t);
         boolean drawable = true;
-        for (CgUiImage layer : layers(between)) drawable &= !(layer instanceof CgUiImage.CrossFade);
+        // A mix of one material's arguments is that material, so text draws it
+        for (CgUiImage layer : layers(between)) {
+            drawable &= !(layer instanceof CgUiImage.CrossFade) || MaterialArguments.id(layer) != null;
+        }
         return drawable ? between : t < 0.5f ? from : to;
     }
 

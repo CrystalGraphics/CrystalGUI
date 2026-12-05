@@ -2,7 +2,10 @@ package com.crystalgui.render.image;
 
 import com.crystalgraphics.api.material.CgMaterial;
 import com.crystalgraphics.api.material.CgMaterialDefinition;
+import com.crystalgraphics.api.material.CgMaterialInstance;
 import com.crystalgraphics.asset.kind.CgAssetKinds;
+import com.crystalgraphics.material.CgMaterialProperty;
+import com.crystalgraphics.render.CgFrameClock;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -12,6 +15,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -73,5 +77,90 @@ public class MaterialArgumentsTest {
         assertEquals(null, MaterialArguments.pairs("_Speed 1, _Speed 2"));
         assertEquals(null, MaterialArguments.pairs("_Speed"));
         assertEquals("[_First, _Offset]", MaterialArguments.pairs("_First rgb(1, 2, 3), _Offset 1 2").keySet().toString());
+    }
+
+    private static CgUiImage of(String arguments) {
+        return new CgUiImage.Material(base.id(), arguments);
+    }
+
+    private static CgUiImage mix(CgUiImage from, CgUiImage to, float t) {
+        return new CgUiImage.CrossFade(from, to, t);
+    }
+
+    private static float[] moved(CgUiImage image, String name) {
+        MaterialArguments.Moving now = MaterialArguments.moving(base, image);
+        CgMaterialInstance instance = CgMaterial.of(now.child()).instance();
+        now.write(instance);
+        for (CgMaterialProperty p : instance.properties()) {
+            if (p.getName().equals(name)) return p.getFloatValue();
+        }
+        throw new AssertionError(name);
+    }
+
+    @Test
+    public void numbersAndColoursMix() {
+        assertArrayEquals(new float[] {4f}, moved(mix(of("_Speed 1"), of("_Speed 7"), 0.5f), "_Speed"), 1e-5f);
+        assertArrayEquals(new float[] {3f, 5f}, moved(mix(of("_Offset 2 4"), of("_Offset 4 6"), 0.5f), "_Offset"), 1e-5f);
+        // Premultiplied, as CSS: half of opaque blue and half-alpha red
+        float a = 128 / 255f, mixed = (1f + a) / 2f;
+        assertArrayEquals(new float[] {a / 2f / mixed, 0f, 0.5f / mixed, mixed},
+                moved(mix(of("_First #0000ff"), of("_First #ff000080"), 0.5f), "_First"), 1e-5f);
+    }
+
+    @Test
+    public void aNameOneSideLeavesOutMixesWithTheMaterialsOwn() {
+        assertArrayEquals(new float[] {5f}, moved(mix(of(""), of("_Speed 7"), 0.5f), "_Speed"), 1e-5f);
+        assertArrayEquals(new float[] {2f}, moved(mix(of("_Speed 1"), of("_Offset 1 1"), 0.5f), "_Speed"), 1e-5f);
+    }
+
+    @Test
+    public void aFadeInterruptedMixesFromWhereItWas() {
+        CgUiImage first = mix(of("_Speed 1"), of("_Speed 5"), 0.5f);
+        assertArrayEquals(new float[] {7f}, moved(mix(first, of("_Speed 11"), 0.5f), "_Speed"), 1e-5f);
+    }
+
+    @Test
+    public void otherKeywordsCannotMixAndOtherIdsAreNoMix() {
+        CgUiImage keywords = mix(of("GLOW on"), of("_Speed 2"), 0.25f);
+        assertNull(MaterialArguments.moving(base, keywords));
+        assertEquals("the nearer side", of("GLOW on"), MaterialArguments.nearer(keywords, 0f));
+        assertNull(MaterialArguments.id(mix(of(""), new CgUiImage.Material("test:materials/other"), 0.5f)));
+        assertNull(MaterialArguments.id(mix(of(""), CgUiImage.color(0xFF000000), 0.5f)));
+        assertEquals(base.id(), MaterialArguments.id(mix(mix(of(""), of("_Speed 1"), 0.5f), of(""), 0.5f)));
+    }
+
+    @Test
+    public void movingValuesAreNeverWrittenOnAChildSomethingElseDraws() {
+        CgMaterialDefinition moving = MaterialArguments.moving(base, of("_Speed 2")).child();
+        assertNotSame(base, moving);
+        assertNotSame(child("_Speed 2"), moving);
+        assertSame("one child however the numbers move", moving,
+                MaterialArguments.moving(base, of("_Speed 9")).child());
+    }
+
+    @Test
+    public void newValuesAgainAndAgainChangeOften() {
+        CgUiImage.Material once = new CgUiImage.Material("test:materials/hover", "_Speed 2");
+        assertFalse(MaterialArguments.changesOften(once));
+        CgFrameClock.advance();
+        assertFalse("the same value is no change", MaterialArguments.changesOften(once));
+        boolean often = false;
+        for (int i = 0; i < 5; i++) {
+            CgFrameClock.advance();
+            often = MaterialArguments.changesOften(new CgUiImage.Material("test:materials/bar", "_Speed " + i));
+        }
+        assertTrue(often);
+        for (int i = 0; i < 100; i++) CgFrameClock.advance();
+        assertFalse("still again", MaterialArguments.changesOften(
+                new CgUiImage.Material("test:materials/bar", "_Speed 4")));
+        assertFalse("many at once is one change", manyInOneFrame());
+    }
+
+    private static boolean manyInOneFrame() {
+        boolean often = false;
+        for (int i = 0; i < 20; i++) {
+            often |= MaterialArguments.changesOften(new CgUiImage.Material("test:materials/page", "_Speed " + i));
+        }
+        return often;
     }
 }

@@ -4,15 +4,19 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.imageio.ImageIO;
 
 import com.crystalgraphics.harness.FrameInfo;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.harness.ui.UiDocumentScene;
+import com.crystalgraphics.render.CgFrameClock;
 import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
+import com.crystalgui.style.transition.TransitionEngine;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.text.UIText;
 
@@ -25,12 +29,18 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
     private static final int SIZE = 60, STEP = 90, COLUMNS = 6;
     private static final String CARD = "material(cgui_harness:args_card", INK = "material(cgui_harness:args_ink";
     private static final int RED = 0xFF0000, GREEN = 0x00FF00, BLUE = 0x0000FF, BLACK = 0;
+    private static final int PURPLE = 0x800080, GREY = 0x808080, WHITE = 0xFFFFFF;
 
     /** A square's CSS, its text (null for none), and the pixels it must hold: x, y from its corner, then RGB. */
     private record Case(String name, String css, String text, int[]... at) {
     }
 
     private static final List<Case> CASES = new ArrayList<>();
+    /** Squares that change at frame {@value #CHANGE}, 60 frames before the capture: halfway through two seconds. */
+    private static final int CHANGE = 30;
+    private static final Map<Integer, String> CHANGES = new LinkedHashMap<>();
+    private final List<UIElement> squares = new ArrayList<>();
+    private int driven = -1;
 
     private static void add(String name, String css, String text, int[]... at) {
         CASES.add(new Case(name, css, text, at));
@@ -57,6 +67,23 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
         add("text fill, none", ink + "fill-image: " + INK + ");", "█", new int[]{15, 30, GREEN});
         add("text shadow", "color: transparent; font-size: 60px; text-shadow: 0 0 0 " + INK + ", _Tint red);", "█",
                 new int[]{15, 30, RED});
+        change(box + ", _Tint red); transition: background-image 2s linear;", "background-image: " + CARD
+                + ", _Tint blue);");
+        add("halfway on a box", before(), null, new int[]{30, 30, PURPLE});
+        change(ink + "fill-image: " + INK + ", _Tint red); transition: fill-image 2s linear;", "fill-image: " + INK
+                + ", _Tint blue);");
+        add("halfway on text", before(), "█", new int[]{15, 30, PURPLE});
+        add("driven from Java", box + ", _Tint white, _Amount var(--amount, 1));", null, new int[]{30, 30, GREY});
+        add("beside it, still", box + ", _Tint white, _Amount 1);", null, new int[]{30, 30, WHITE});
+    }
+
+    private static String before() {
+        return CHANGES.get(CASES.size()).split("\n")[0];
+    }
+
+    /** The next case's two states. */
+    private static void change(String before, String after) {
+        CHANGES.put(CASES.size(), before + "\n" + after);
     }
 
     @Override
@@ -77,6 +104,8 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
             css.append(".c").append(i).append(" { left: ").append(x(i)).append("px; top: ").append(y(i))
                     .append("px; ").append(CASES.get(i).css()).append(" }\n");
         }
+        CHANGES.forEach((i, states) -> css.append(".c").append(i).append(".go { ").append(states.split("\n")[1])
+                .append(" }\n"));
         styles.addStylesheet(StyleSheet.parse(css.toString()));
     }
 
@@ -90,17 +119,25 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
 
     @Override
     protected UIElement build(HarnessContext ctx) {
+        // Transitions by the frames' own time, so frame 90 is the same instant on every machine
+        TransitionEngine.timeSource(() -> (long) (CgFrameClock.seconds() * 1e9));
         UIElement root = new UIElement().addClass("root");
         for (int i = 0; i < CASES.size(); i++) {
             String text = CASES.get(i).text();
             UIElement square = text == null ? new UIElement() : new UIText(text);
             root.append(square.addClass("box").addClass("c" + i));
+            squares.add(square);
+            if (CASES.get(i).name().startsWith("driven")) driven = i;
         }
         return root;
     }
 
     @Override
     protected void tick(HarnessContext ctx, FrameInfo frame) {
+        int at = (int) frame.getFrameNumber();
+        if (at == CHANGE) document().execute(() -> CHANGES.keySet().forEach(i -> squares.get(i).addClass("go")));
+        // A new value every frame, ending at a half before the capture
+        if (at <= 80) document().execute(() -> squares.get(driven).setVariable("--amount", Float.toString(at / 160f)));
         // Materials and the picture have loaded by then
         if (frame.getFrameNumber() == 90) ctx.getArtifactService().requestCapture("frame");
         if (frame.getFrameNumber() == 93) {

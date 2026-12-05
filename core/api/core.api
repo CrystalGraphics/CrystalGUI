@@ -9821,8 +9821,17 @@ com/crystalgui/render/image/CgUiPainter$ByName
 com/crystalgui/render/image/MaterialArguments
   access public,final
   extends java/lang/Object
+  method public,static changesOften (Lcom/crystalgui/render/image/CgUiImage$Material;)Z
   method public,static child (Lcom/crystalgraphics/api/material/CgMaterialDefinition;Lcom/crystalgui/render/image/CgUiImage$Material;)Lcom/crystalgraphics/api/material/CgMaterialDefinition;
+  method public,static id (Lcom/crystalgui/render/image/CgUiImage;)Ljava/lang/String;
+  method public,static moving (Lcom/crystalgraphics/api/material/CgMaterialDefinition;Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/render/image/MaterialArguments$Moving;
+  method public,static nearer (Lcom/crystalgui/render/image/CgUiImage;F)Lcom/crystalgui/render/image/CgUiImage$Material;
   method public,static pairs (Ljava/lang/String;)Ljava/util/Map;
+com/crystalgui/render/image/MaterialArguments$Moving
+  access public,final
+  extends java/lang/Object
+  method public child ()Lcom/crystalgraphics/api/material/CgMaterialDefinition;
+  method public write (Lcom/crystalgraphics/api/material/CgMaterialValues;)V
 com/crystalgui/render/text/CssTextStyle
   access public,final
   extends java/lang/Object
