@@ -133,7 +133,7 @@ public final class SheetUrls {
         return file.substring(0, space + 1) + String.join("/", parts);
     }
 
-    private static final Pattern RESOURCE_ID = Pattern.compile("[a-z0-9_.-]{2,}:[a-z0-9_.-][a-z0-9_./-]*");
+    private static final Pattern RESOURCE_ID = Pattern.compile("[a-z0-9_.-]{2,}:[A-Za-z0-9_.-][A-Za-z0-9_./-]*");
 
     private static String againstWeb(String path, String sheet) {
         if (CgDataUrl.is(path) || !CgWebUrl.is(path) && RESOURCE_ID.matcher(path).matches()) return path;
