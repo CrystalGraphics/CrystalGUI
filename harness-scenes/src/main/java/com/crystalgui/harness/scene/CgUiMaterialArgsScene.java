@@ -78,6 +78,9 @@ public class CgUiMaterialArgsScene extends UiDocumentScene {
         change(ink + "fill-image: " + INK + ", _Tint red); transition: fill-image 2s linear;", "fill-image: " + INK
                 + ", _Tint blue);");
         add("halfway on text", before(), "█", new int[]{15, 30, PURPLE});
+        change(ink + "color: transparent; text-shadow: 0 0 0 " + INK + ", _Tint red); transition: text-shadow 2s linear;",
+                "text-shadow: 0 0 0 " + INK + ", _Tint blue);");
+        add("halfway on a text shadow", before(), "█", new int[]{15, 30, PURPLE});
         add("driven from Java", box + ", _Tint white, _Amount var(--amount, 1));", null, new int[]{30, 30, GREY});
         add("beside it, still", box + ", _Tint white, _Amount 1);", null, new int[]{30, 30, WHITE});
     }

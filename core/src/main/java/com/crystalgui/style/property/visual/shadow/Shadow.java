@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.shadow;
 
+import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.visual.color.StyleColor;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
@@ -28,10 +29,11 @@ import javax.annotation.Nullable;
  *
  * @param fromFill  {@code fill}: cast from the glyph's fill area alone, even where a stroke grows it
  * @param blend     {@code plus-lighter} adds the shadow to what is under it
- * @param material  {@code material(...)} paints it in place of {@link #color}, arguments and all; null for none
+ * @param material  {@code material(...)} paints it in place of {@link #color}, arguments and all; mid-transition, the
+ *                  {@code cross-fade()} of two of one id, drawn as that material with mixed values; null for none
  */
 public record Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset, boolean fromFill,
-                     PaintBlend blend, @Nullable CgUiImage.Material material) {
+                     PaintBlend blend, @Nullable CgUiImage material) {
 
     /** A shadow as box-shadow and drop-shadow() write it: from the whole shape, blended normally, in a colour. */
     public Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset) {
@@ -67,8 +69,8 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
     }
 
     /**
-     * Pairwise linear, colour included; the caller has already checked {@code inset} matches. {@code fill}, the blend
-     * and a material can't be mixed, so they swap at halfway.
+     * Pairwise linear, colour included; the caller has already checked {@code inset} matches. A material of one id
+     * mixes its arguments; {@code fill}, the blend and other materials can't be mixed, so they swap at halfway.
      */
     public static Shadow lerp(Shadow from, Shadow to, float t) {
         return new Shadow(
@@ -81,7 +83,14 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
                 from.inset,
                 t < 0.5f ? from.fromFill : to.fromFill,
                 t < 0.5f ? from.blend : to.blend,
-                t < 0.5f ? from.material : to.material);
+                lerp(from.material, to.material, t));
+    }
+
+    @Nullable
+    private static CgUiImage lerp(@Nullable CgUiImage from, @Nullable CgUiImage to, float t) {
+        String id = from == null ? null : MaterialArguments.id(from);
+        if (id != null && to != null && id.equals(MaterialArguments.id(to))) return CgUiImage.interpolate(from, to, t);
+        return t < 0.5f ? from : to;
     }
 
     private static float lerp(float from, float to, float t) {
