@@ -1,5 +1,11 @@
 #domain ui
 
+Properties {
+    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)
+    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)
+    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)
+}
+
 // The distance in from the border, with the corner rounded instead of a sharp turn.
 // inset: how far from the left or right border, and from the top or bottom one
 float roundedDistance(vec2 inset, float radius) {
@@ -13,8 +19,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     float t = CG_TIME * 6.2831853 / 3.36;
     float a = 0.5 + 0.5 * sin(i.param.x * 3.0 + i.param.y * 2.0 + t);
     float b = 0.5 + 0.5 * sin(i.param.y * 3.0 - i.param.x * 2.0 - t);
-    vec3 wash = mix(vec3(0.05, 0.85, 1.00), vec3(0.50, 0.25, 1.00), a);      // cyan to violet
-    wash = mix(wash, vec3(1.00, 0.20, 0.65), b * 0.7);                       // with pink
+    vec3 wash = mix(_First.rgb, _Second.rgb, a);                       // first to second
+    wash = mix(wash, _Third.rgb, b * 0.7);                              // with the third
 
     // From edge.shader: the light round the edges
     vec2 p = (i.param - 0.5) * i.size;
@@ -29,8 +35,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     // New: the light changes colour as it goes round
     float c = 0.5 + 0.5 * cos(turn * 6.2831853);
     float d = 0.5 + 0.5 * sin(turn * 6.2831853);
-    vec3 rim = mix(vec3(0.05, 0.85, 1.00), vec3(0.55, 0.25, 1.00), c);
-    rim = mix(rim, vec3(1.00, 0.20, 0.60), d * d);
+    vec3 rim = mix(_First.rgb, _Second.rgb, c);
+    rim = mix(rim, _Third.rgb, d * d);
 
     // Put together: a dark card with a little of the wash in it, and the light on top
     vec3 inside = vec3(0.06, 0.07, 0.12) + wash * 0.13;

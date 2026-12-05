@@ -7,6 +7,10 @@
   "inputs": "4bf72647afbdc97d",
   "file": "ba52fc3f6c386977"
  },
+ "backdrop-filter-material": {
+  "inputs": "ff5f1e2e1266f654",
+  "file": "7128328aa46db339"
+ },
  "backdrop-filter-order": {
   "inputs": "d28015f91f42fda1",
   "file": "8eb73115ca8a972c"
@@ -95,6 +99,10 @@
  "filter-invert": {
   "inputs": "e60bba53f2bc1b70",
   "file": "06100bdb031f3392"
+ },
+ "filter-material": {
+  "inputs": "41cfeabc2b1343f8",
+  "file": "64362cfbb4f27b55"
  },
  "filter-opacity": {
   "inputs": "2487e8e172524237",

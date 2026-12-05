@@ -9,7 +9,7 @@ float roundedDistance(vec2 inset, float radius) {
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
-    vec2 p = (i.param - 0.5) * i.size;                          // from the middle, in pixels
+    vec2 p = (i.param - 0.5) * i.size;                          // from the middle, in CSS pixels
     vec2 inset = i.size * 0.5 - abs(p);                         // how far from each border
     float near = roundedDistance(inset, cg_ui_corner_radius(i));    // follows the card's border-radius
     float edge = exp(-near / 5.0);                              // 1 at the border, fading inwards

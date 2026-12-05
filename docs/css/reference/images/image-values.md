@@ -960,6 +960,10 @@ A **shader** is a small program that your graphics card runs to choose the colou
 small file that names a shader. `material()` draws an element's background with one, so the background can move and
 change in ways a picture file can't.
 
+A material can also [change an element's picture](filters.md#a-material-as-a-filter) or
+[what's behind it](filters.md#a-material-as-the-glass), [draw a box's shadow](#put-a-material-on-a-box-shadow), and
+[draw the change from one picture to another](../motion-and-transitions.md#transition).
+
 <!-- Link CrystalGraphics' shader guides here once they exist. -->
 > **Writing shaders is an intermediate topic, and it takes practice.** Shaders belong to **CrystalGraphics**, the library
 > CrystalGUI draws with. This section shows enough to put one behind an element, and you don't need any of it to use the
@@ -1044,7 +1048,7 @@ float roundedDistance(vec2 inset, float radius) {
 }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
-    vec2 p = (i.param - 0.5) * i.size;                          // from the middle, in pixels
+    vec2 p = (i.param - 0.5) * i.size;                          // from the middle, in CSS pixels
     vec2 inset = i.size * 0.5 - abs(p);                         // how far from each border
     float near = roundedDistance(inset, cg_ui_corner_radius(i));    // follows the card's border-radius
     float edge = exp(-near / 5.0);                              // 1 at the border, fading inwards
@@ -1055,7 +1059,7 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 }
 ```
 
-- **It counts from the middle, in pixels,** using `i.size`, the element's width and height. So `inset` says how far a
+- **It counts from the middle, in [CSS pixels](../values/units.md#how-big-a-css-pixel-is),** using `i.size`, the element's width and height. So `inset` says how far a
   pixel is from the borders, and the light is as thick at the sides as at the top.
 - **`roundedDistance` is how far in from the border a pixel is, going round the corners.** The nearer of `inset.x` and
   `inset.y` alone turns sharply at each corner. That follows a square corner, which a round card then cuts off, and it
@@ -1087,6 +1091,12 @@ This is `assets/mymod/shaders/ui/neon.shader`. Its comments say where each part 
 ```glsl
 #domain ui
 
+Properties {
+    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)
+    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)
+    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)
+}
+
 // The distance in from the border, with the corner rounded instead of a sharp turn.
 // inset: how far from the left or right border, and from the top or bottom one
 float roundedDistance(vec2 inset, float radius) {
@@ -1100,8 +1110,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     float t = CG_TIME * 6.2831853 / 3.36;
     float a = 0.5 + 0.5 * sin(i.param.x * 3.0 + i.param.y * 2.0 + t);
     float b = 0.5 + 0.5 * sin(i.param.y * 3.0 - i.param.x * 2.0 - t);
-    vec3 wash = mix(vec3(0.05, 0.85, 1.00), vec3(0.50, 0.25, 1.00), a);      // cyan to violet
-    wash = mix(wash, vec3(1.00, 0.20, 0.65), b * 0.7);                       // with pink
+    vec3 wash = mix(_First.rgb, _Second.rgb, a);                       // first to second
+    wash = mix(wash, _Third.rgb, b * 0.7);                              // with the third
 
     // From edge.shader: the light round the edges
     vec2 p = (i.param - 0.5) * i.size;
@@ -1116,8 +1126,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
     // New: the light changes colour as it goes round
     float c = 0.5 + 0.5 * cos(turn * 6.2831853);
     float d = 0.5 + 0.5 * sin(turn * 6.2831853);
-    vec3 rim = mix(vec3(0.05, 0.85, 1.00), vec3(0.55, 0.25, 1.00), c);
-    rim = mix(rim, vec3(1.00, 0.20, 0.60), d * d);
+    vec3 rim = mix(_First.rgb, _Second.rgb, c);
+    rim = mix(rim, _Third.rgb, d * d);
 
     // Put together: a dark card with a little of the wash in it, and the light on top
     vec3 inside = vec3(0.06, 0.07, 0.12) + wash * 0.13;
@@ -1126,6 +1136,8 @@ void surface(in CgUiInput i, inout CgUiSurface s) {
 }
 ```
 
+- **Its three colours are `_First`, `_Second` and `_Third`,** named at the top. CSS can change them, as
+  [the next part](#change-a-material-from-css) shows.
 - **The wash gives a colour, `wash`,** now with brighter colours than before.
 - **The edge light gives an amount, `glow`,** from `0` in the middle to `1` at the brightest part of an edge.
 - **`wide` is for the soft light further in.** It's measured like `near`, with a bigger turn at each corner, and with
@@ -1143,6 +1155,120 @@ Its material is `neon.yaml`. It colours every pixel itself, so the card needs no
 }
 ```
 
+### Change a material from CSS
+
+`neon.shader` starts with three **properties**, which are values with names that CSS can change without touching the
+shader:
+
+```glsl
+Properties {
+    _First  ("First colour", color)  = (0.05, 0.85, 1.00, 1)
+    _Second ("Second colour", color) = (0.52, 0.25, 1.00, 1)
+    _Third  ("Third colour", color)  = (1.00, 0.20, 0.63, 1)
+}
+```
+
+The first line makes a colour called `_First`. `"First colour"` is a name for people to read, and the four numbers are
+what it starts as: red, green, blue and how solid. Where the shader wants that colour, it writes `_First.rgb`.
+
+To change one, write its name and a value after the material's name, with a comma before each pair. These are the
+colours of CrystalGUI's own logo:
+
+```css
+.card {
+    background-image: material(mymod:neon, _First #10e8a8, _Second #7c3cf0, _Third #ff3898);
+}
+```
+
+The first card here has the shader's own colours, and the second has the three new ones:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-colours.webp" alt="Two moving cards with light round their edges. The first is cyan, violet and pink. The second, with three colours given in CSS, is mint, purple and pink" width="880"></p>
+
+**A property you leave out keeps the value it starts as.** What you can write depends on what the property is. A shader
+can also have **keywords**, switches in its `Keywords` block that choose which version of its code runs, and you set
+them the same way:
+
+| In the shader | Write | Example, and what it does |
+|---|---|---|
+| a `color` | any CSS colour | `_First gold` makes the first colour gold |
+| a `float` or an `int` | a number | `_Speed 2` sets `_Speed` to `2` |
+| a `vec2` | two numbers with a space between | `_Offset 4 8` sets its two numbers to `4` and `8` |
+| a `vec4` | four numbers, or a colour | `_Area 0 0 16 16` sets its four numbers |
+| a `sampler2D`, which is a picture | [url()](#url) | `_Noise url(textures/noise.png)` gives the shader that picture |
+| a `switched` keyword | `on` or `off` | `GLOW on` turns `GLOW` on |
+| a keyword with a list of choices | one of its choices | `SHAPE soft` picks `SOFT` |
+
+**A value can come from a [CSS variable](../../core/09-reuse-colours-and-sizes-with-variables.md),** so one line
+changes many cards. From Java, `card.setVariable("--accent", "#ffd166");` changes this one:
+
+```css
+.card {
+    --accent: #10e8a8;
+    background-image: material(mymod:neon, _First var(--accent));
+}
+```
+
+- **If the shader has no property with that name, or the value is the wrong kind,** CrystalGUI leaves out only that
+  value and writes a warning in the game's log.
+- **If you write a name twice, or a name with no value,** CrystalGUI skips the whole declaration.
+- **Every place that takes `material()` takes these values,** such as `mask`, `filter` and `box-shadow`.
+
+### Blend between two sets of values
+
+Both looks come from one material, so a [transition](../motion-and-transitions.md#transition) can blend from one to the
+other. These colours change over `0.6s` when the mouse is on the card, and change back when it leaves:
+
+```css
+.card {
+    background-image: material(mymod:neon);
+    transition: background-image 0.6s;
+}
+
+.card:hover {
+    background-image: material(mymod:neon, _First #10e8a8, _Second #7c3cf0, _Third #ff3898);
+}
+```
+
+<p><img src="../../../../images/css/reference/images/image-values/material-blend.webp" alt="A clip of a card with moving light round its edges. The mouse glides onto it, and its colours blend to mint, purple and pink. The mouse leaves, and they blend back" width="440"></p>
+
+- **Numbers and colours blend.** Changing only a variable that the material uses starts the transition too.
+- **Two different materials, or one with another keyword or picture,** fade from one into the other instead.
+
+### Put a material on a box shadow
+
+`box-shadow` draws a soft shadow around an element. You write how far right it goes, how far down, how soft it is and
+how much bigger than the element it is. **`material()` takes the place of the colour**: your shader chooses the
+shadow's colour, and CrystalGUI keeps its soft edge.
+
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow.webp" alt="A clip of a dark card with a thin gold border, and soft gold rings that move outwards around it" width="440"></p>
+
+This is `assets/mymod/shaders/ui/aura.shader`, with its `aura.yaml` made as before:
+
+```glsl
+#domain ui
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float rings = 0.6 + 0.4 * sin(i.distance.x * 0.9 + CG_TIME * 4.0);  // rings that move outwards
+    s.color = vec4(1.0, 0.78, 0.25, rings);
+    s.premultiplied = false;
+}
+```
+
+```css
+.card {
+    box-shadow: 0 0 10px 8px material(mymod:aura);
+}
+```
+
+The card in the picture is also `180px` wide and `96px` tall, with `border: 1px solid #ffc840` and
+`background: #22262d`.
+
+- **`i.distance.x` is how far this pixel is from the shadow's edge,** in CSS pixels. `sin` of it makes the rings, and
+  `CG_TIME` moves them outwards.
+- **The shadow reaches as far as your four lengths say,** whatever the shader does.
+- **Don't write a colour as well.** CrystalGUI skips the whole declaration.
+- **A shadow whose material hasn't loaded isn't drawn.**
+
 ### What your shader is given
 
 These names connect a shader to your element:
@@ -1151,15 +1277,17 @@ These names connect a shader to your element:
 |---|---|
 | `#domain ui` | the first line, which says this shader draws part of a UI |
 | `i.param` | where this pixel is. `i.param.x` goes from `0` at the left edge to `1` at the right edge, and `i.param.y` from `0` at the top to `1` at the bottom |
-| `i.size` | the element's width and height in pixels, so `i.param * i.size` is how many pixels this one is from the top-left corner |
-| `cg_ui_corner_radius(i)` | how round the card's nearest corner is, in pixels: its `border-radius`. It's `0` for a square corner |
+| `i.size` | the element's width and height in [CSS pixels](../values/units.md#how-big-a-css-pixel-is) |
+| `i.local` | where this pixel is, in CSS pixels from the top-left corner |
+| `cg_ui_corner_radius(i)` | how round the card's nearest corner is, in CSS pixels: its `border-radius`. It's `0` for a square corner |
 | `CG_TIME` | the time in seconds, which keeps counting. Anything worked out from it moves |
 | `i.color` | the element's [background-tint](backgrounds.md#background-tint), white unless you set it. Use it, as all three shaders do, and CSS can tint your material |
 | `s.color` | the colour you choose for this pixel: red, green, blue, and how solid it is |
 | `s.premultiplied = false` | says you wrote an ordinary colour, whose red, green and blue haven't been scaled by how solid it is. Without this line, CrystalGUI takes them as already scaled |
 
 **To make one of these yours,** change the numbers. Each `vec3` is a colour, and `3.36` is how many seconds the movement
-takes to come round, so a bigger number is slower. For new looks, see
+takes to come round, so a bigger number is slower. [Make a number a property](#change-a-material-from-css), and CSS can
+change it. For new looks, see
 [Where to find more effects](#where-to-find-more-effects).
 
 ### Where to find more effects
@@ -1205,7 +1333,9 @@ An effect that reads `TEXTURE` or a `sampler2D` changes a picture. That takes mo
 
 ### Loading and limits
 
-- **A material takes a moment to load** the first time, and nothing is drawn until it has.
+- **The game loads your mod's materials while it starts,** so one is normally ready before a player sees it. Until it
+  has loaded, nothing is drawn.
+- **A picture that you give a material in CSS loads when it's first used,** and the material isn't drawn until it has.
 - **If it can't be loaded,** or its shader doesn't have `#domain ui`, nothing is drawn. The game's log has one message,
   such as `[cgui] material(mymod:wash) draws nothing:`, followed by the reason.
 - **The element's border is drawn over it,** as over any background.
