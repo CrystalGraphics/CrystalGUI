@@ -331,7 +331,7 @@ before it.
 - **If CrystalGUI can't use one of the functions, it skips the whole filter.** For example, `blur(4)` doesn't work,
   because the `4` needs a unit. The game's log has a message that ends with
   `is 'blur(4)', which the property does not take — skipping declaration`.
-- **At the moment, you can't use an SVG filter,** so `url()` doesn't work here.
+- **At the moment, you can't use an SVG filter,** so [url()](../values/url.md) doesn't work here.
 - **Filters are extra work for the game,** because CrystalGUI has to make a picture of the element first. Use them only
   where you need them, especially blurs on big elements.
 - Any value except `none` makes the element a stacking context, even a value that doesn't change how the element looks,

@@ -225,7 +225,8 @@ border and the contents.
   border can hide them too. The [border](../borders/borders-and-corners.md#border) entry says what you see instead.
 - **If CrystalGUI can't use one of the images, it skips the whole line.** The log has a message that ends with
   `which the property does not take — skipping declaration`. It starts with the stylesheet's name and the number of the
-  line where the rule starts, such as `mymod:quests:12`. `url()` doesn't work here, so use [image()](image-values.md#image).
+  line where the rule starts, such as `mymod:quests:12`.
+- **A picture's file can also be named with [url()](../values/url.md)**, such as `url("mymod:textures/gui/scroll.png")`.
 - **[background](#background) sets the images too**, so put `background-image` below it.
 
 **Default:** `none` · **Inherited:** no · **Animates:** yes
