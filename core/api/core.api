@@ -9756,6 +9756,8 @@ com/crystalgui/render/image/CgUiImagePainter
   method public,static chosen (Lcom/crystalgui/render/image/CgUiImage$ImageSet;F)Lcom/crystalgui/render/image/CgUiImage;
   method public,static forgetResources ()V
   method public,static loadState (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/render/image/CgUiImagePainter$LoadState;
+  method public,static materialDefinition (Lcom/crystalgui/render/image/CgUiImage$Material;)Lcom/crystalgraphics/api/material/CgMaterialDefinition;
+  method public,static materialFailed (Lcom/crystalgui/render/image/CgUiImage$Material;)Z
 com/crystalgui/render/image/CgUiImagePainter$Draw
   access public,final
   extends java/lang/Object
