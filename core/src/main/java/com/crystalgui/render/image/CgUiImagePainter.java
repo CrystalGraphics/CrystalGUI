@@ -403,7 +403,7 @@ public final class CgUiImagePainter {
                     // The border apart: a material shades everything its box draws, and the border keeps its colour
                     shape(canvas.box(x, y, width, height).tint(CgColor.multiplyArgb(color, pictureTint)).fill(brush),
                             radii, null).draw();
-                } else if (!failedMaterial(m)) {
+                } else if (!materialFailed(m)) {
                     canvas.loading();
                 }
                 borderOnly(canvas, x, y, width, height, radii, border);
@@ -569,7 +569,7 @@ public final class CgUiImagePainter {
             case CgUiImage.Picture p -> resolve(p).image.error() != null;
             case CgUiImage.Sheet s -> sheet(s) == null;
             case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && CgSvg.loading(i.source()));
-            case CgUiImage.Material m -> failedMaterial(m);
+            case CgUiImage.Material m -> materialFailed(m);
             default -> false;
         };
     }
@@ -761,23 +761,37 @@ public final class CgUiImagePainter {
         shape(canvas.box(x, y, w, h).tint(tint).fill(brush), radii, border).draw();
     }
 
+    /** A box's {@code material()} as a brush, or null while it loads or where it failed. */
+    @Nullable
+    private static CgBrush material(CgUiImage.Material m) {
+        return materialDefinition(m) == null ? null : MATERIALS.get(m).brush;
+    }
+
     /**
-     * A box's {@code material(<id>)} as a brush, or null while it loads: asked of the asset loader at the first draw,
-     * never waited on, as a text's material is. The caller counts the draw as loading, so its element paints again.
+     * What {@code m} draws: its material, arguments and all, asked of the asset loader at the first call and never
+     * waited on. Null while it loads, and for good where it failed ({@link #materialFailed}).
+     *
+     * <pre>{@code
+     * CgMaterialDefinition drawn = CgUiImagePainter.materialDefinition(m);
+     * if (drawn != null) box.material(CgMaterial.of(drawn));            // ask each draw, never keep the material
+     * else if (!CgUiImagePainter.materialFailed(m)) canvas.loading();   // so the element paints again
+     * }</pre>
      *
      * <p>One that failed to load, or is not a UI material, is reported once, naming it and why, and draws nothing: a
      * wrong id in a stylesheet must not fail every frame of its window.</p>
      */
     @Nullable
-    private static CgBrush material(CgUiImage.Material m) {
+    public static CgMaterialDefinition materialDefinition(CgUiImage.Material m) {
         MaterialBrush state = MATERIALS.computeIfAbsent(m, k -> new MaterialBrush(CgVfxAssets.ref(CgLookKinds.MATERIAL,
                 k.id())));
-        if (state.brush != null || state.failed) return state.brush;
+        if (state.brush != null || state.failed) return state.definition;
         String failure = state.ref.failure();
         CgMaterialDefinition definition = failure == null ? state.ref.loaded() : null;
         if (definition != null) {
             try {
-                return state.brush = CgBrush.material(MaterialArguments.child(definition, m));
+                CgMaterialDefinition drawn = MaterialArguments.child(definition, m);
+                state.brush = CgBrush.material(drawn);
+                return state.definition = drawn;
             } catch (CgAssetException e) {
                 failure = e.getMessage();
             }
@@ -794,15 +808,17 @@ public final class CgUiImagePainter {
         return null;
     }
 
-    private static boolean failedMaterial(CgUiImage.Material m) {
+    /** Whether {@code m} will never draw. */
+    public static boolean materialFailed(CgUiImage.Material m) {
         MaterialBrush state = MATERIALS.get(m);
         return state != null && state.failed;
     }
 
-    /** A box material's load, and its brush once loaded. Frame thread only. */
+    /** A box material's load, and what it draws once loaded. Frame thread only. */
     private static final class MaterialBrush {
         final CgAssetRef<CgMaterialDefinition> ref;
         boolean asked, failed;
+        CgMaterialDefinition definition;
         CgBrush brush;
 
         MaterialBrush(CgAssetRef<CgMaterialDefinition> ref) {
