@@ -70,8 +70,8 @@
   "file": "f4285cf608851823"
  },
  "image-set-any": {
-  "inputs": "090db634f1125df3",
-  "file": "474d33dc22427947"
+  "inputs": "0f4a9b5e910e0925",
+  "file": "36bccd72481b79c2"
  },
  "image-set-files": {
   "inputs": "7dc69133a1a89e14",
@@ -97,13 +97,26 @@
   "inputs": "da5fbc4eeed4c383",
   "file": "cad4fd1d62a098d6"
  },
+ "material-blend": {
+  "inputs": "e39720db6de92a58",
+  "file": "be334c0b116a89b4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "material-colours": {
+  "inputs": "1ef73fe382e97177",
+  "file": "19a0d96cc738eace"
+ },
  "material-edge": {
-  "inputs": "6bbe6ff8696ea82b",
+  "inputs": "19ad0633795f93b3",
   "file": "ffff83f3f396e6a1"
  },
  "material-neon": {
-  "inputs": "85e6f1b3bdf8221c",
-  "file": "ba2192e49d25eca7"
+  "inputs": "9bc2a9fbd9304d88",
+  "file": "d6ea7ee3caf3b937"
+ },
+ "material-shadow": {
+  "inputs": "cd2f700fbd605b76",
+  "file": "d1469b0a7de257ae"
  },
  "material-wash": {
   "inputs": "159f0c475705450e",
@@ -114,8 +127,8 @@
   "file": "42cc32ef5d9b4b73"
  },
  "overview-moving": {
-  "inputs": "0ed22272bda78dd5",
-  "file": "b4d6a98e69fb8696"
+  "inputs": "26e29e3ddda48663",
+  "file": "dfe525982870004e"
  },
  "paint": {
   "inputs": "f653ab0de9db931c",

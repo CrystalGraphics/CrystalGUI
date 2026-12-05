@@ -304,6 +304,63 @@ The blue shadow is behind both the card and its red shadow.
 
 ---
 
+### A material as a filter
+
+`filter` can also take a [material()](image-values.md#material), which is a shader of your own, to change the element's
+picture. This one makes it blocky:
+
+<img src="../../../../images/css/reference/images/filters/filter-material.webp" alt="Two cards, each with a picture of a rotunda and the word Rotunda. With filter: none, they're sharp. With material(mymod:pixelate, _Size 4), the whole card is made of big square blocks" width="437">
+
+This is `assets/mymod/shaders/ui/pixelate.shader`. Its material, `pixelate.yaml`, is made the way
+[material()](image-values.md#write-a-shader-and-its-material) shows:
+
+```glsl
+#domain ui
+
+Properties { _Size ("Size", float) = 6 }
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    vec2 middle = (floor(i.local / _Size) + 0.5) * _Size;       // the middle of this pixel's block
+    s.color = texture(_MainTex, cg_ui_uv_offset(i, middle - i.local));
+}
+```
+
+```css
+.card {
+    filter: material(mymod:pixelate, _Size 4);
+}
+```
+
+- **`_MainTex` is the element's picture,** as the functions before `material()` left it. `texture` reads one pixel of
+  it.
+- **`i.local` is where this pixel is,** in CSS pixels from the picture's top-left corner. `middle` is the middle of the
+  block it's in.
+- **`cg_ui_uv_offset(i, vec2(right, down))` is where to read** that many CSS pixels from this pixel. So every pixel of a
+  block reads the same spot, and gets the same colour.
+- **`s.color` starts as the picture's own pixel,** so a shader that leaves it alone changes nothing.
+- **To draw outside the element,** such as a halo, say how far on the second line: `Material { Reach 12 }` is 12 CSS
+  pixels. A `float` property's name works there too, so CSS can change it. Without it, nothing shows past the element.
+
+A [transition](../motion-and-transitions.md#transition) between two values of one material blends them:
+
+```css
+.card {
+    filter: material(mymod:pixelate, _Size 1);
+    transition: filter 0.3s;
+}
+
+.card:hover {
+    filter: material(mymod:pixelate, _Size 6);
+}
+```
+
+- **A material and `none`, or two different materials, switch all at once, halfway through.** To fade an effect in, start from a value
+  that changes nothing, as `_Size 1` almost does here.
+- **While a material loads, or if it fails,** the element looks as it would without it.
+- **A material filter is drawn again every frame.** Use it on a few elements, not on every slot of an inventory.
+
+---
+
 ### How the filter functions combine
 
 **How it combines:** CrystalGUI applies the functions from left to right. Each function changes the result of the one
@@ -625,6 +682,41 @@ This filter uses most of these functions together:
 These panels add its functions, a few at a time:
 
 <img src="../../../../images/css/reference/images/filters/backdrop-filter-build-up.webp" alt="Four cards. The first bends the dome along its top edge. The second adds a soft glow. The third adds an edge line, which isn't equally bright all the way round. In the fourth, it's more even" width="744">
+
+---
+
+### A material as the glass
+
+`backdrop-filter` can end in one [material()](image-values.md#material), which draws the glass itself. This one makes
+what's behind the card waver, as air does over a fire. The card has a thin white border here, to show where it is:
+
+<img src="../../../../images/css/reference/images/filters/backdrop-filter-material.webp" alt="A clip of a rotunda behind a card with a thin white border. Inside the card, the pillars wave from side to side" width="360">
+
+This is `assets/mymod/shaders/ui/ripple.shader`, with its `ripple.yaml`:
+
+```glsl
+#domain ui
+Material { Reach 3 }
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float sideways = sin(i.local.y * 0.25 + CG_TIME * 4.0) * 3.0;   // up to 3 CSS pixels
+    s.color = texture(_MainTex, cg_ui_uv_offset(i, vec2(sideways, 0.0)));
+}
+```
+
+```css
+.card {
+    backdrop-filter: material(mymod:ripple);
+}
+```
+
+- **`_MainTex` is what's behind the card,** after the functions before `material()`, so
+  `blur(4px) material(mymod:ripple)` ripples a blurred view.
+- **`Material { Reach 3 }` says how far outside the card the shader reads.** The wave reads up to 3 CSS pixels to
+  either side. The glass itself stays inside the card and its round corners.
+- **Write `material()` last, and only once.** With anything after it, or with a bezel, light or grain function,
+  CrystalGUI skips the whole filter. `fallback()` can be anywhere.
+- **It takes values, blends and loads** as [a material in filter](#a-material-as-a-filter) does.
 
 ---
 

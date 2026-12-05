@@ -307,6 +307,7 @@ they make one **transition item**. To use more than one transition item, put a c
 | **Time** | sets how long the change takes, in seconds (`s`) or milliseconds (`ms`). Always include the unit. For a time below 1, write a `0` before the decimal point, such as `0.2s`. With `0s` or less, the property changes all at once | `opacity 200ms` |
 | **Delay** (optional) | sets how long to wait before the change starts. With a negative delay, the change starts right away, but partway through, as if it had already been happening for that long. If you leave out the delay, there's no wait | `opacity 0.2s 0.1s` |
 | **Easing** (optional) | chooses when the change speeds up or slows down. If you leave it out, it's `ease` | `opacity 0.2s 0.1s ease-out` |
+| **Material** (optional) | draws a change of picture with a shader of your own. It comes last in the item | `background-image 0.8s material(mymod:wipe)` |
 
 These cards have a different **property** in each `transition`:
 
@@ -332,6 +333,47 @@ And these have a different **delay**:
 | `cubic-bezier(x1, y1, x2, y2)` | follows a curve that you make with four numbers. `x1` and `x2` are about how much time has passed, so keep them between `0` and `1`. `y1` and `y2` are about how much of the change has happened, so they can go outside that range. That can make the change go past its final value, then come back, as in `cubic-bezier(0.34, 1.56, 0.64, 1)` |
 
 <img src="../../../images/css/reference/motion-and-transitions/transition-easing.webp" alt="A clip of six cards moving to the right, one for each kind of easing. They all take one second, but they speed up and slow down at different times. The last goes past its final place, then comes back" width="300">
+
+A **material** can draw a change from one picture to another itself, instead of the fade. Here a line sweeps across
+the card, and the new picture follows it:
+
+<img src="../../../images/css/reference/motion-and-transitions/transition-material.webp" alt="A clip of a blue card. The mouse glides onto it, and a leaning line sweeps across, leaving gold behind. The mouse leaves, and the line sweeps again, bringing the blue back" width="600">
+
+```css
+.card {
+    background-image: linear-gradient(135deg, #24405e, #5b3a8e);
+    transition: background-image 0.8s ease material(mymod:wipe);
+}
+
+.card:hover {
+    background-image: linear-gradient(135deg, #d9a93f, #8a3b1f);
+}
+```
+
+This is `assets/mymod/shaders/ui/wipe.shader`, with its
+[wipe.yaml](images/image-values.md#write-a-shader-and-its-material):
+
+```glsl
+#domain ui
+
+Properties {
+    _To       ("To", sampler2D) = "black"
+    _Progress ("Progress", float) = 0
+}
+
+void surface(in CgUiInput i, inout CgUiSurface s) {
+    float edge = i.uv.x + i.uv.y * 0.25;                          // a line that leans
+    if (edge < _Progress * 1.25) s.color = texture(_To, i.uv);
+}
+```
+
+- **`_MainTex` is the old picture, and `_To` the new one.** `s.color` starts as the old one.
+- **`_Progress` goes from `0` to `1`** over the transition, with its easing. The shader has to declare both `_To` and
+  `_Progress`.
+- **`i.uv` is where this pixel is,** from `0` to `1`: across from the left, and up from the bottom.
+- **It works on `background-image`, `overlay`, `outline` and `mask`.** On other properties, CrystalGUI ignores the
+  material. Any image works on both sides, gradients and materials included.
+- **While the material loads, or if it fails,** the pictures fade into each other.
 
 **How it combines:**
 
