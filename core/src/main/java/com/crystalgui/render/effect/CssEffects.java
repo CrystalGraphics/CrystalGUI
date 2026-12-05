@@ -1,5 +1,6 @@
 package com.crystalgui.render.effect;
 
+import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgui.core.CrystalGuiCore;
@@ -352,13 +353,20 @@ public final class CssEffects {
         return switch (image) {
             // CSS's 0deg points up and 90deg right; an effect gradient's 0 runs left to right and 90 down
             case CgUiImage.Gradient g -> CgEffectPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
-            case CgUiImage.Material m -> CgEffectPaint.material(m.id());
+            case CgUiImage.Material m -> materialPaint(m);
             case CgUiImage.None none -> null;
             default -> {
                 warnOnce("text effects paint in a colour, a gradient or a material: " + image.css() + " is left out");
                 yield null;
             }
         };
+    }
+
+    /** A material layer's paint, drawn as the child its arguments make. */
+    private static CgEffectPaint materialPaint(CgUiImage.Material m) {
+        CgEffectPaint paint = CgEffectPaint.material(m.id());
+        return m.arguments().isEmpty() ? paint
+                : paint.drawnAs(m.arguments(), loaded -> MaterialArguments.child(loaded, m), null);
     }
 
     private static CgEffectPaint.Space space(PaintBreak span) {
@@ -382,7 +390,7 @@ public final class CssEffects {
             // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
             layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
                     .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE : CgEffect.Blend.ALPHA);
-            out.add(new Part(s.material() != null ? layer.paint(CgEffectPaint.material(s.material()))
+            out.add(new Part(s.material() != null ? layer.paint(materialPaint(s.material()))
                     : layer.paint(s.color().resolve(currentColor)), scope, 0));
         }
     }

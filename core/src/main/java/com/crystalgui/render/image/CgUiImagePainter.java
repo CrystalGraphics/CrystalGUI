@@ -1,5 +1,7 @@
 package com.crystalgui.render.image;
 
+import java.util.WeakHashMap;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -90,7 +92,9 @@ public final class CgUiImagePainter {
     /** One handle a path, whatever pictures cut it; released by {@link #forgetResources}. */
     private static final Map<String, CgImage> IMAGES = new ConcurrentHashMap<>();
     private static final Map<CgUiImage.Sheet, CgBrush> SHEETS = new ConcurrentHashMap<>();
-    private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS = new ConcurrentHashMap<>();
+    /** Weak, so a set of arguments no style holds any more is forgotten: a value brings neither its key nor itself. */
+    private static final Map<CgUiImage.Material, MaterialBrush> MATERIALS =
+            Collections.synchronizedMap(new WeakHashMap<>());
     /** {@link CgSpriteSheet#generation} when {@link #SHEETS} was filled. */
     private static volatile int sheetGeneration = CgSpriteSheet.generation();
     /** Each icon as the dark themes draw it, and as the light ones do: both can be in one frame. */
@@ -773,7 +777,7 @@ public final class CgUiImagePainter {
         CgMaterialDefinition definition = failure == null ? state.ref.loaded() : null;
         if (definition != null) {
             try {
-                return state.brush = CgBrush.material(definition);
+                return state.brush = CgBrush.material(MaterialArguments.child(definition, m));
             } catch (CgAssetException e) {
                 failure = e.getMessage();
             }

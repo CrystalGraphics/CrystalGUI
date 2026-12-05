@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
@@ -56,7 +57,7 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
         assertSame(PaintBlend.NORMAL, Shadow.lerp(s, plain, 0.75f).blend());
 
         Shadow m = ShadowList.parse("0 0 12px material(a:aura)", ShadowGrammar.TEXT_LEVEL_4).get(0);
-        assertEquals("a:aura", m.material());
+        assertEquals(new CgUiImage.Material("a:aura"), m.material());
         assertEquals("written back as read", "material(a:aura) 0px 0px 12px",
                 ShadowList.parse("material(a:aura) 0 0 12px", ShadowGrammar.TEXT_LEVEL_4).toString());
         assertEquals("#ff0000 1px 2px 0px fill plus-lighter",

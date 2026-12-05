@@ -175,7 +175,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 | `Painted` | `paint(name)` | `CgUiPainter.paint(canvas, w, h, color)`; `CgUiPainter.register` names one for CSS |
 | `CrossFade`, `Layers` | `cross-fade(...)`, a comma list | both added in a layer at `1 - t` and `t`, colour and coverage (`CgBlendMode.PLUS`), the border once; each layer, the first on top |
 | `ImageSet` | `image-set(url(a.png) 1x, url(b.png) 2x)` | the option for the scale `CgUiImagePainter.at` was given, its natural size over its resolution |
-| `Material` | `material(<id>)` in any image property | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
+| `Material` | `material(<id>[, <name> <value>]*)` in any image property (arguments draw a child of the material, `MaterialArguments`) | a UI material loaded at its first draw: `Primitive Element` behind a box (`CgBrush.material`, the border drawn over it apart; the draw counts as `CgCanvas.loading()` until then, and `BoxPainter` paints again), `Primitive Text` on text and a picture's effects (`CssEffects`). A failed one is logged once and draws nothing |
 
 - **A picture is a `CgImage` handle, one per path**: a resource id, a file or a `data:` URL, released by
   `forgetResources()`. A small local still is read on the paint thread (`loadNow`), so it is there on its first

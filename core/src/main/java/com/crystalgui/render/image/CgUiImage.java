@@ -149,21 +149,40 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
      * <pre>{@code
      * .banner  { background-image: material(mymod:aurora); }
      * .inferno { fill-color: transparent; fill-image: material(mymod:fire); }
+     * .badge   { background-image: material(mymod:neon, _Speed 2, _First var(--accent), GLOW on); }
      * }</pre>
+     *
+     * <pre>{@code
+     * element.getStyle().backgroundImage(new CgUiImage.Material("mymod:neon", "_Speed 2, GLOW on"));
+     * }</pre>
+     *
+     * <p>Arguments are {@code <name> <value>} pairs after the id: a property by the shader's name (a number, two or four
+     * numbers, a colour, or {@code url()} of a resource for a sampler), a {@code switched} keyword {@code on} or
+     * {@code off}, or a one-of's choice. They draw as a material file with {@code parent:} and those values would.</p>
      *
      * <ul>
      *   <li>Nothing is drawn until it has loaded; the element paints again then.</li>
+     *   <li>An argument the material does not take is left out, with one warning; a name given twice refuses the whole
+     *       declaration.</li>
      *   <li>As a {@code mask}, its alpha is read from what it draws, and it hides everything until it has loaded.</li>
      * </ul>
      */
-    record Material(String id) implements CgUiImage {
+    record Material(String id, String arguments) implements CgUiImage {
         public Material {
             Objects.requireNonNull(id, "id");
+            if (MaterialArguments.pairs(arguments) == null) {
+                throw new IllegalArgumentException("not <name> <value> pairs, each name once: " + arguments);
+            }
+        }
+
+        /** The material as its file is. */
+        public Material(String id) {
+            this(id, "");
         }
 
         @Override
         public String css() {
-            return "material(" + id + ")";
+            return arguments.isEmpty() ? "material(" + id + ")" : "material(" + id + ", " + arguments + ")";
         }
     }
 
