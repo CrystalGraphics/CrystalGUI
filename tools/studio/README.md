@@ -101,6 +101,16 @@ pictures once took 70 minutes, mostly in failed takes and retakes. Each mistake 
 - **Take a whole series in one run**, such as `take css/core`, rather than a page at a time. Each page's mods get
   their own names in that game, so pages whose mods clash can still share it.
 
+## Make a page's opening cards big enough
+
+**On a reference page, each card in a picture above the first `##` heading is shown at least `340` by `160`.** That's the
+size of the cards at the top of `values/colours.md`. `check` fails when one is smaller, and says how big it is.
+
+- **The size is what the reader sees,** so both the card and the page's `width="…"` decide it. A page's column shows a
+  picture `880` wide at most.
+- **Two columns usually fit.** Three can't: three cards `340` wide don't fit in `880`.
+- **Give a card the shape of the file it draws.** A square file in a wide card is squashed.
+
 ## Add a page's pictures
 
 Make `pages/<page>/pictures.toml`. Each `[[picture]]` becomes `<name>.webp` in the `images` folder:
