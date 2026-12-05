@@ -147,7 +147,7 @@ panel = [
     { css = "font-family: math;\nfont-size: 48px;" },
 ]
 
-# Why @font-face: a family of one file, so its italic is the upright letters slanted; the family ua/fonts.css declares
+# Why @font-face: a path is one file, so its italic is the upright letters slanted; the family ua/fonts.css declares
 # has the italic file too, so its italic letters are their own design
 [[picture]]
 name = "font-face"
@@ -155,7 +155,7 @@ like = "font-family"
 # fangs: Plex Sans Italic's own a has one bowl, and its f reaches below the line, so the two are easy to tell apart
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "fangs" }] }] }] }
 panel = [
-    { first = "@font-face { font-family: \"Upright Only\"; src: url(\"crystalgui:ui/fonts/IBMPlexSans.ttf\"); }", css = "font-family: \"Upright Only\";\nfont-style: italic;" },
+    { css = "font-family:\n  \"crystalgui:IBMPlexSans.ttf\";\nfont-style: italic;" },
     { css = "font-family: \"IBM Plex Sans\";\nfont-style: italic;" },
 ]
 
