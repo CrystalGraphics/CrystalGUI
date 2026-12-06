@@ -18,12 +18,17 @@ the cat's file:
 The effect follows the picture's **silhouette**, which is the part of it you can see. The cat's file is see-through round
 its edges, so the light goes round the cat and its rainbow tail, and not round the rectangle it flies in.
 
-There are three kinds of effect, and the sections below try each on a pixel-art cat, a smooth star and a photo:
+Below, each picture sits on a **card**: an element that shows it as its [overlay](overlays.md#overlay), a
+picture drawn in front of the element's contents. The CSS of each card is in the block called *The rest of the CSS* at
+the end of its section, and each panel's label is the CSS that's different in it.
+
+There are three kinds of effect, and the sections below try each on a pixel-art cat, a smooth star, a photo, an item and
+the player:
 
 - **Outlines** come from [stroke](#stroke). They go round the silhouette, outside it, on its edge or inside it.
 - **Glows and shadows** come from [picture-shadow](#picture-shadow). They are drawn behind the silhouette, or inside it.
-- **Materials** paint an outline or a shadow with a shader, so the effect can move. A
-  [material()](image-values.md#material) goes where a colour would.
+- **Materials** paint an outline or a shadow with a **shader**, a small program that works out the colour of each pixel,
+  so the effect can move. A [material()](image-values.md#material) goes where a colour would.
 
 **If you've used Photoshop, these are its layer styles,** written as CSS. Each one works from the picture's silhouette, as
 a layer style works from the layer's:
@@ -42,15 +47,15 @@ a layer style works from the layer's:
 ## The nyan cat, pixel art that moves
 
 The first picture is a flying nyan cat with no effect, so you can see what the others change. The cat's file is an
-animated picture, so these are clips of it flying, and the card draws it with [image-rendering](image-values.md#image-rendering)
-set to `pixelated`, which keeps its square pixels sharp:
+animated picture, so these are clips of it flying, and its card has [image-rendering](image-values.md#image-rendering)
+set to `pixelated`, which keeps the picture's square pixels sharp:
 
 <p><img src="../../../../images/css/reference/images/effects/cat-source.webp" alt="A clip of a flying nyan cat with its rainbow, with no effects" width="286"></p>
 
 **Outlines** come from [stroke](#stroke). The first cat has `stroke: white` and a [stroke-width](#stroke-width) of `3px`.
 The second gives [stroke-color](#stroke-color) and `stroke-width` three values each, so it has three outlines, from the
-inside out: white, tomato and gold. The third's outline is inside the cat's edge, because of
-[stroke-align](#stroke-align):
+inside out: white, tomato and gold. The third's outline is inside the cat's edge, because its
+[stroke-align](#stroke-align) is `inset`:
 
 <p><img src="../../../../images/css/reference/images/effects/cat-strokes.webp" alt="A clip of three flying nyan cats. The first has a thin white outline. The second has white, red and gold outlines, from the inside out. The third has a thick red outline inside its edge" width="880"></p>
 
@@ -135,8 +140,8 @@ effects follow his cap and head and not the square. It isn't pixel art, so the c
 
 <p><img src="../../../../images/css/reference/images/effects/mario-source.webp" alt="A photo of a smiling man in a red Mario cap, with a Mario moustache and a round nose, on a see-through background" width="286"></p>
 
-The photo ends at the man's shoulders, so the outlines go along its bottom edge too. The first has a white outline, the
-second has white, tomato and gold, and the third has a thick red outline inside the edge:
+The photo ends at the man's shoulders, so the outlines go along its bottom edge too. The first photo has a white
+outline, the second has white, tomato and gold, and the third has a thick red outline inside the edge:
 
 <p><img src="../../../../images/css/reference/images/effects/mario-strokes.webp" alt="Three photos of the man in the cap. The first has a thin white outline. The second has white, red and gold outlines, from the inside out. The third has a thick red outline inside its edge" width="880"></p>
 
@@ -207,8 +212,9 @@ come from this rule:
 ## The player, a picture that changes shape
 
 An [entityview](../../reference/element-types.md) shows a creature as Minecraft draws it. This one shows the player, turned
-30 degrees from you and walking, with its pose set to `body -30 head -30 0 walk 0.421`. Its arms and legs swing, so its
-silhouette changes every frame, and the effect follows it each time:
+30 degrees from you and walking, with its pose set to `body -30 head -30 0 walk 0.421`. The last number is how fast it
+walks, chosen so that one step cycle takes `1.12` seconds and the clips loop. Its arms and legs swing, so its silhouette
+changes every frame, and the effect follows it each time:
 
 <p><img src="../../../../images/css/reference/images/effects/player-source.webp" alt="A clip of the Minecraft player turned a little from the viewer, walking" width="286"></p>
 
@@ -278,7 +284,7 @@ The player is an `entityview`, which is a picture itself, so its cards use the v
 | [paint-order](#paint-order) | chooses whether the picture or its outline is in front |
 | [picture-shadow](#picture-shadow) | draws glows and shadows |
 
-In the examples, `.card` is an element with a picture as its overlay. **These properties also draw text outlines,** and all
+In the examples, `.card` is the card from the start of the page. **These properties also draw text outlines,** and all
 but `picture-shadow` are inherited. So an outline set on a container reaches the pictures and the text inside it. Text has
 its own page for them.
 
@@ -357,7 +363,7 @@ puts first.
 
 Sets how thick the outline is.
 
-These are `1px`, `4px` and `8px`:
+These outlines on the cat are `1px`, `4px` and `8px` thick:
 
 <p><img src="../../../../images/css/reference/images/effects/stroke-width.webp" alt="A clip of three flying nyan cats with white outlines. They are thin, medium and thick" width="880"></p>
 
@@ -403,9 +409,9 @@ with time. The second is an aura of swirling, crackling light. The third is a ne
 }
 ```
 
-**A [material](image-values.md#material) that paints an outline needs `Material { Primitive Text }`.** That line tells CrystalGraphics that the shader
-paints one step of an effect, such as an outline or a shadow, and not a whole element. A shader without it can't be
-used here, and the log says so. This is `flow.shader`, then its material:
+**A [material](image-values.md#material) that paints an outline needs `Material { Primitive Text }`.** That line tells
+CrystalGraphics that the shader paints one step of an effect, such as an outline or a shadow, and not a whole element. A
+shader without it can't be used here, and the log says so. This is `flow.shader`, then its material:
 
 ```glsl
 // assets/mymod/shaders/ui/flow.shader
@@ -431,9 +437,9 @@ _v: 1                                  # the version of the file's format
 shader: mymod:shaders/ui/flow.shader
 ```
 
-`flow.shader` finds the colour by how far round the picture each pixel is. The second is `aura-picture.shader`, which uses noise
-for an aura of cyan and magenta light that swirls and crackles, and has three properties that CSS can change, as [Change a material from
-CSS](image-values.md#change-a-material-from-css) explains:
+`flow.shader` finds the colour by how far round the picture each pixel is. The second is `aura-picture.shader`, which
+uses noise for an aura of cyan and magenta light that swirls and crackles. It has three properties that CSS can change, as
+[Change a material from CSS](image-values.md#change-a-material-from-css) explains:
 
 ```glsl
 // assets/mymod/shaders/ui/aura-picture.shader
@@ -478,7 +484,7 @@ _v: 1                                  # the version of the file's format
 shader: mymod:shaders/ui/aura-picture.shader
 ```
 
-The third is `neon-picture.shader`. It runs a light round the picture, in cyan, violet and pink, that is brightest in four
+The third is `neon-picture.shader`. It runs a light round the picture, in cyan, violet and pink, that is brightest in two
 stretches and fades away from the picture's edge. It has three colour properties:
 
 ```glsl
@@ -609,7 +615,7 @@ the third is wholly inside, over the photo's own edge:
 
 ```css
 .card {
-    stroke-color: white;
+    stroke-color: gold;
     stroke-width: 6px;
     stroke-align: inset;
 }
@@ -747,8 +753,8 @@ The cards have this rule, and each panel's label is the CSS that's different in 
 - **It's not inherited.** A shadow on a container doesn't reach the pictures inside it.
 - **Players can't point at it or click it,** and it doesn't move anything.
 
-**Default:** `none` · **Inherited:** no · **Animates:** yes. The lengths and colours change smoothly, and a material that's
-the same on both sides blends its values, and a different material fades in
+**Default:** `none` · **Inherited:** no · **Animates:** yes. The lengths and colours change smoothly. A material that's
+the same on both sides blends its values, and a different one fades in
 
 ---
 
