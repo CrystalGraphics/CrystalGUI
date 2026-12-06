@@ -36,6 +36,7 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image, ImageColor
 
+import clips
 import compose
 import cursor
 import keepopen
@@ -56,24 +57,54 @@ NODE, GAME_DIR = "forge:1.20.1", "studio"
 RUN = ROOT / "runtime/mc/modern/forge/versions/1.20.1/runs" / GAME_DIR
 # Each backend has its own folder, so the harness and Minecraft can be open at once and a take goes to the one it needs
 BASE = ROOT / "build/studio"
-WORK = BASE / "harness"
-
-
 # The games this run has sent a job to: only those are its to close after it
 USED = set()
 
 
+class _Here(threading.local):
+    """What a thread is doing: which game's folder it works in, and which log its shots' warnings are read from. A take
+    plays the harness's games and Minecraft's at the same time, each in a thread of its own."""
+    path = BASE / "harness"
+    log = None
+
+
+_HERE = _Here()
+
+
+class _Work(os.PathLike):
+    """The folder of the game this thread is working on: use it as a path."""
+
+    def __fspath__(self):
+        return str(_HERE.path)
+
+    def __str__(self):
+        return str(_HERE.path)
+
+    def __truediv__(self, other):
+        return _HERE.path / other
+
+    def __getattr__(self, name):
+        return getattr(_HERE.path, name)
+
+
+WORK = _Work()
+
+
 def use(backend):
-    """Points every path below at `backend`'s game: its inbox, outbox, ready file and logs."""
-    global WORK
-    WORK = BASE / backend
+    """Points every path below at `backend`'s game, for this thread: its inbox, outbox, ready file and logs."""
+    _HERE.path = BASE / backend
 SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
 # A game from any launcher: only one may run while the build's own files are in use
 GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs|FontDebugHarnessMain"
 START_SECONDS, SHOT_SECONDS = 1200, 60
 JOBS = itertools.count()
 # Assets to read again, sent with the next job: what changed in `assets/` while a game was left open
-RELOAD = []
+RELOAD = {}
+
+
+def reloads():
+    """The assets this thread's game has to read again, sent with its next job."""
+    return RELOAD.setdefault(_HERE.path.name, [])
 # Minutes a game waits for its next job. Long when it's left open for more, so the next take finds it
 KEPT = {"open": False, "close": False}
 # Minutes a game waits for its next job before it closes itself: it is a server for takes, not a run. Minecraft holds a lot
@@ -115,7 +146,6 @@ class Submitting:
         self.file = None
 
 
-SUBMIT = Submitting()
 
 
 def stays(backend, keep_open):
@@ -131,7 +161,15 @@ def busy():
     out = WORK / "out"
     return out.is_dir() and any(not (each / "result.json").is_file() for each in out.iterdir() if each.is_dir())
 # The log a shot's warnings are read from: the game's, or the harness run's
-LOG = {"file": None}
+class _Log:
+    def __getitem__(self, key):
+        return _HERE.log
+
+    def __setitem__(self, key, value):
+        _HERE.log = value
+
+
+LOG = _Log()
 # The game's size, in its own pixels: the smallest desktop at scale 2, so it fits on most screens and nothing shrinks it
 SCREEN = (2048, 1280)
 
@@ -322,7 +360,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy", "narrow", "identical"}
+            "edges", "lossy", "lossless", "narrow", "identical"}
 
 
 def measured(picture):
@@ -713,7 +751,7 @@ def renew():
                 shutil.copyfile(ASSETS / name, target)
             else:
                 target.unlink(missing_ok=True)
-        RELOAD[:] = sorted(set(RELOAD) | set(files))
+        reloads()[:] = sorted(set(reloads()) | set(files))
         keepopen.save(WORK / "stamp.json", now)
         print(f"{len(files)} assets changed since the game opened, read again: {', '.join(files[:3])}"
               f"{', ...' if len(files) > 3 else ''}")
@@ -813,8 +851,8 @@ def play(scene_, shots, last=False, sent=None):
     name = f"{time.time_ns():020}-{os.getpid()}-{next(JOBS):04}"
     log = LOG["file"] or RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
-    send(name, {"scene": scene_, "shots": shots, **({"reload": list(RELOAD)} if RELOAD else {})})
-    RELOAD.clear()
+    send(name, {"scene": scene_, "shots": shots, **({"reload": list(reloads())} if reloads() else {})})
+    reloads().clear()
     if sent:
         sent()
     if last:
@@ -901,47 +939,74 @@ def take(names, only, keep_open=False):
     games_ = runs([(page, [shot for _, mine in wanted for shot in mine], backend, world)
                    for page, wanted, backend, world in planned])
     wanted_by = {(page.name, backend, world): wanted for page, wanted, backend, world in planned}
-    for n, (backend, game) in enumerate(games_):
-        final = n == len(games_) - 1
-        together = len(pages) > 1
+    together = len(pages) > 1
+
+    def play_games(backend, mine):
+        """One backend's games, one after another. The harness's and Minecraft's run at the same time: each is a game of its
+        own, in a folder of its own."""
         use(backend)
-        SUBMIT.acquire(backend)
-        if together:
-            names_ = list(dict.fromkeys(page.name for page, *_ in game))
-            print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
-            start(SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list,
-                                  copies=[(example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
-                                          for page, *_ in game for example in page.examples]), backend)
-        else:
-            start(game[0][0], backend)
-        for i, (page, shots, world) in enumerate(game):
+        submit, failures = Submitting(), []
+        for n, game in enumerate(mine):
+            final = n == len(mine) - 1
+            use(backend)
+            submit.acquire(backend)
             if together:
-                print(f"{page.name}:")
-            ids = aliases(page) if together else {}
-            # Every shot of a page first: the game waits for nothing that's made here, and the last job closes it
-            closing = i == len(game) - 1 and not (final and stays(backend, keep_open))
-            # Alone in its game, a take lets the next one in as soon as its job is sent; a game for several pages keeps
-            # the game until the last of them is, or another page could close it between two
-            last_page = i == len(game) - 1
+                names_ = list(dict.fromkeys(page.name for page, *_ in game))
+                print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
+                start(SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list,
+                                      copies=[(example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
+                                              for page, *_ in game for example in page.examples]), backend)
+            else:
+                start(game[0][0], backend)
+            for i, (page, shots, world) in enumerate(game):
+                if together:
+                    print(f"{page.name}:")
+                ids = aliases(page) if together else {}
+                # Every shot of a page first: the game waits for nothing that's made here, and the last job closes it
+                closing = i == len(game) - 1 and not (final and stays(backend, keep_open))
+                # Alone in its game, a take lets the next one in as soon as its job is sent; a game for several pages keeps
+                # the game until the last of them is, or another page could close it between two
+                last_page = i == len(game) - 1
+                try:
+                    out, results = play({**scene(page.list), "world": world}, [renamed(shot, ids) for shot in shots],
+                                        last=closing, sent=submit.release if not together else None)
+                finally:
+                    if last_page or not together:
+                        submit.release()
+                if os.environ.get("STUDIO_RAW"):
+                    # Only the shots as the game took them, for comparing one backend with another: nothing is saved
+                    kept = Path(os.environ["STUDIO_RAW"]) / (backend + ("-world" if world else "")) / page.name.replace("/", "-")
+                    shutil.rmtree(kept, ignore_errors=True)
+                    shutil.copytree(out, kept)
+                    print(f"kept {len(results)} shots in {kept}: {sum(r['ok'] for r in results.values())} ok")
+                    continue
+                mark(f"the {backend} game's job finished; checking its pictures")
+                scenery(out, shots, results)
+                mark("scenery checked")
+                failures += [f"{page.name}: {each}" if together else each
+                             for each in finish(page, wanted_by[(page.name, backend, world)], out, results)]
+            if not final:
+                closed()
+        return failures
+
+    by_backend = {}
+    for backend, game in games_:
+        by_backend.setdefault(backend, []).append(game)
+    if len(by_backend) == 1:
+        (backend, mine), = by_backend.items()
+        failed += play_games(backend, mine)
+    else:
+        # A thread each, so neither waits for the other's start: what one prints and what one fails don't stop the other
+        with ThreadPoolExecutor(max_workers=len(by_backend), thread_name_prefix="game") as pool:
+            running_ = {backend: pool.submit(play_games, backend, mine) for backend, mine in by_backend.items()}
+        problems = []
+        for backend, work in running_.items():
             try:
-                out, results = play({**scene(page.list), "world": world}, [renamed(shot, ids) for shot in shots], last=closing,
-                                    sent=SUBMIT.release if not together else None)
-            finally:
-                if last_page or not together:
-                    SUBMIT.release()
-            if os.environ.get("STUDIO_RAW"):
-                # Only the shots as the game took them, for comparing one backend with another: nothing is saved
-                kept = Path(os.environ["STUDIO_RAW"]) / (backend + ("-world" if world else "")) / page.name.replace("/", "-")
-                shutil.rmtree(kept, ignore_errors=True)
-                shutil.copytree(out, kept)
-                print(f"kept {len(results)} shots in {kept}: {sum(r['ok'] for r in results.values())} ok")
-                continue
-            mark("the game's job finished; checking its pictures")
-            scenery(out, shots, results)
-            mark("scenery checked")
-            failed += [f"{page.name}: {each}" if together else each for each in finish(page, wanted_by[(page.name, backend, world)], out, results)]
-        if not final:
-            closed()
+                failed += work.result()
+            except (Trouble, PageError) as trouble:
+                problems.append(f"{backend}: {trouble}")
+        if problems:
+            raise Trouble(chr(10).join(problems))
     if failed:
         raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:" + "".join(f"{chr(10)}  {each}" for each in failed))
 
@@ -1055,10 +1120,9 @@ def make(page, picture, shots, out, results):
             alike(panels, lambda frame: f" at frame {frame}")
         frames = panels[0] if len(shots) == 1 else [
             compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), picture.get("label_size", 13)) for i in range(count)]
-        if picture.get("lossy"):
-            compose.save_clip_lossy(frames, fps, file, picture["lossy"])
-        else:
-            compose.save_clip(frames, fps, file)
+        if picture.get("lossy") and picture.get("lossless"):
+            raise ValueError("a clip is lossy or lossless, not both")
+        clips.save(frames, fps, file, quality=picture.get("lossy", clips.QUALITY), lossless=bool(picture.get("lossless")))
         return file, bool(drawn)
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
     if picture.get("edges"):
@@ -1084,9 +1148,8 @@ def make(page, picture, shots, out, results):
 
 
 # What each kind of picture uses from compose.py, besides the code every picture uses
-DRAWS = {"panel": ["comparison", "columns_for"], "clip": ["save_clip"], "moment": ["save_clip"],
-         "moments": ["comparison", "columns_for"], "numbered": ["numbered", "covers", "holds"],
-         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"], "edges": ["dashed"], "lossy": ["save_clip_lossy"]}
+DRAWS = {"panel": ["comparison", "columns_for"], "moments": ["comparison", "columns_for"], "numbered": ["numbered", "covers", "holds"],
+         "outline": ["outlines"], "four_parts": ["four_parts", "outer_level"], "edges": ["dashed"]}
 # Never part of a picture: the checks and the contact sheet
 CHECKS = {"same", "looks_the_same", "difference", "contact_sheet"}
 
