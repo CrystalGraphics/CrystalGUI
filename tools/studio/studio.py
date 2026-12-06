@@ -195,6 +195,10 @@ class Page:
         for i, panel in enumerate(panels):
             shot = {**base, **{k: v for k, v in panel.items() if k not in ("css", "label", "quoted", "section", "on", "first", "change", "also", "look")}}
             shot["id"] = "--".join([self.name.replace("/", "-"), picture["name"]] + ([str(i + 1)] if len(panels) > 1 else []))
+            if os.environ.get("STUDIO_EVERY_FRAME") and "clip" in shot:
+                # Every frame of a clip held to two matching reads, to compare with the quick way: what a clip is
+                # unchanged by it (a page's inputs don't include this)
+                shot["every_frame"] = True
             if shot.get("presents") == "screen":
                 shot.pop("window", None)
             if shot.get("app") == "":
@@ -710,6 +714,8 @@ def prepare_game_folder(place):
             if options.count(old) != 1:
                 raise Trouble(f"game-options.txt has to have {old} once")
             options = options.replace(old, new)
+    # How fast frames come can't change a picture, so it isn't in game-options.txt, which every picture's lock hashes
+    options = options.replace("maxFps:120", "maxFps:260")
     (RUN / "options.txt").write_text(options, encoding="utf-8")
     packs = RUN / "resourcepacks"
     if packs.is_dir():

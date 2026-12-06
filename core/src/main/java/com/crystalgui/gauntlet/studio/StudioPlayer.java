@@ -43,6 +43,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -99,6 +100,8 @@ public final class StudioPlayer {
     private static final int FRAMES = 3;
     /** Seconds of the wall a step has before its shot fails. */
     private static final double STEP_SECONDS = 20;
+    /** Seconds a clip's frame after the first has: one takes well under a second, so one that doesn't is stuck. */
+    private static final double CLIP_FRAME_SECONDS = 6;
     /** Seconds the world has to come to rest: chunks built, and the light on them. */
     private static final double SCENE_SECONDS = 90;
     /** Where the pointer waits: the screen's own corner, which no window covers. */
@@ -166,6 +169,8 @@ public final class StudioPlayer {
     /** What the shot being played spent: host frames, nanoseconds in the PNG encode and waiting on pixel reads, and reads. */
     private long shotStart, pngNanos, readNanos, readStart;
     private int shotFrames, shotReads;
+    /** Reads, in a clip held to two that match, that the next read changed: what the one read of a quick clip would miss. */
+    private int unsettled;
 
     private double idle;
     private int poll;
@@ -539,6 +544,7 @@ public final class StudioPlayer {
             shotStart = System.nanoTime();
             shotFrames = 0;
             shotReads = 0;
+            unsettled = 0;
             readNanos = 0;
             pngNanos = 0;
             return true;
@@ -860,17 +866,22 @@ public final class StudioPlayer {
             for (JsonElement each : clip.getAsJsonArray("later")) later.add(Later.of(each.getAsJsonArray(), fps, frames));
         }
         JsonArray pointers = new JsonArray();
+        // Every frame held to two matching reads, as the first is: for comparing with the quick way (STUDIO_EVERY_FRAME=1)
+        boolean everyFrame = flag(next, "every_frame");
+        // A picture that moves by itself (a walking entity) has no still frame to wait for: each is the one read
+        boolean moves = flag(next, "moving") && !everyFrame;
         settle(next);
         if (clip.has("start")) {
             for (JsonElement action : clip.getAsJsonArray("start")) act(action.getAsJsonArray());
         }
         for (int i = 0; i < frames; i++) {
             int frame = i;
-            // The first frame is what started, before it has moved
-            if (frame > 0) then("step the clock", () -> {
+            // The first frame is what started, before it has moved. The step is read the next frame it is still: the frame
+            // that follows it draws the new time, so nothing waits beyond that
+            if (frame > 0) steps.add(new Step("step the clock", STEP_SECONDS, () -> {
                 clock.step(1.0 / fps);
                 return true;
-            });
+            }));
             // As with the first frame, an action's frame is what it started, before it has moved
             for (Later each : later) {
                 if (each.glides()) glide(each, frame);
@@ -878,11 +889,14 @@ public final class StudioPlayer {
             }
             Picture[] first = new Picture[1];
             int[] crop = new int[4];
-            steps.add(new Step("frame " + frame + " holds still", STEP_SECONDS, () -> {
+            steps.add(new Step("frame " + frame + " holds still", frame == 0 ? STEP_SECONDS : CLIP_FRAME_SECONDS, () -> {
                 if (!clock.still()) return false;
                 Picture now = picture(next, crop);
                 if (now == null) return false;
-                if (first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
+                // The first frame is held to two reads that match, so nothing is still loading. After it only the clock
+                // moves, one step at a time, and one read is the frame
+                if (first[0] != null && !Arrays.equals(first[0].pixels(), now.pixels())) unsettled++;
+                if (moves || frame > 0 && !everyFrame || first[0] != null && Arrays.equals(first[0].pixels(), now.pixels())) {
                     png(out(String.format("%s-%04d.png", name(next), frame)), now);
                     pointers.add(pointer(now));
                     if (frame == 0) {
@@ -1014,8 +1028,8 @@ public final class StudioPlayer {
 
     private void timed() {
         long wall = System.nanoTime() - shotStart;
-        CrystalGuiCore.LOGGER.info("[studio] time {}: {} ms wall, {} frames, {} reads {} ms, png {} ms", name(shot),
-                wall / 1_000_000, shotFrames, shotReads, readNanos / 1_000_000, pngNanos / 1_000_000);
+        CrystalGuiCore.LOGGER.info("[studio] time {}: {} ms wall, {} frames, {} reads {} ms, png {} ms, {} reads not final",
+                name(shot), wall / 1_000_000, shotFrames, shotReads, readNanos / 1_000_000, pngNanos / 1_000_000, unsettled);
     }
 
     private void failed(String why) {
@@ -1035,6 +1049,14 @@ public final class StudioPlayer {
             return;
         }
         results.add(name(shot), failure(why));
+        // The picture is made of all its shots, so the others are not worth the time the first one just lost
+        String picture = pictureOf(name(shot));
+        for (Iterator<JsonObject> each = shots.iterator(); each.hasNext(); ) {
+            JsonObject other = each.next();
+            if (!pictureOf(name(other)).equals(picture)) continue;
+            results.add(name(other), failure("not taken: " + name(shot) + " failed first: " + why));
+            each.remove();
+        }
         CrystalGuiCore.LOGGER.error("[studio] {} failed: {}", name(shot), why);
         host.screenshot(out("failed-" + name(shot) + ".png"));
         CrystalGuiCore.LOGGER.info("[studio] end {}", name(shot));
@@ -1043,6 +1065,12 @@ public final class StudioPlayer {
         used = true;
         app = "";
         shot = null;
+    }
+
+    /** A shot's picture: its id without the panel's number, {@code page--picture} from {@code page--picture--2}. */
+    private static String pictureOf(String shotId) {
+        String[] parts = shotId.split("--");
+        return parts.length >= 3 ? parts[0] + "--" + parts[1] : shotId;
     }
 
     private static JsonObject failure(String why) {
