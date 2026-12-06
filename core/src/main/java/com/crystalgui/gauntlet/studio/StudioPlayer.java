@@ -100,6 +100,11 @@ public final class StudioPlayer {
     private static final int FRAMES = 3;
     /** Seconds of the wall a step has before its shot fails. */
     private static final double STEP_SECONDS = 20;
+    /**
+     * Host frames a clip waits after stepping the clock: a picture of the game's (an entity with a stroke) is drawn from
+     * the frame before, so a read taken at once is the step before.
+     */
+    private static final int STEP_LAG = 2;
     /** Seconds a clip's frame after the first has: one takes well under a second, so one that doesn't is stuck. */
     private static final double CLIP_FRAME_SECONDS = 6;
     /** Seconds the world has to come to rest: chunks built, and the light on them. */
@@ -880,6 +885,7 @@ public final class StudioPlayer {
             // that follows it draws the new time, so nothing waits beyond that
             if (frame > 0) steps.add(new Step("step the clock", STEP_SECONDS, () -> {
                 clock.step(1.0 / fps);
+                wait = STEP_LAG;
                 return true;
             }));
             // As with the first frame, an action's frame is what it started, before it has moved

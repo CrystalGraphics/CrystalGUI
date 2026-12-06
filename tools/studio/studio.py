@@ -637,6 +637,8 @@ def start(page, backend="minecraft"):
              "crystalgui.studio.idleMinutes": str(IDLE_MINUTES[backend]), "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
              # Nobody else's saved file changes a picture: the studio reloads its own sheets
              "crystalgraphics.hotReload": "false",
+             # An entity's idle animation follows the studio's clock, so a clip of one can loop
+             "crystalgraphics.pictures.entityAge": "true",
              # Each game frame is a frame of every document
              "crystalgui.ui.async": os.environ.get("STUDIO_ASYNC", "false"), "crystalgui.ui.sequence": "true",
              "crystalgui.ui.screenScale": compose.SCALE}
