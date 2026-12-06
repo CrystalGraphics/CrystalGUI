@@ -1,0 +1,472 @@
+# The pictures in docs/css/reference/images/effects.md, in order.
+#   python tools/studio/studio.py take css/reference/images/effects
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label is the CSS for that card, or for while players point at it.
+
+page = "docs/css/reference/images/effects.md"
+images = "images/css/reference/images/effects"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "badge"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+cat = """
+.card {
+    width: 150px;
+    height: 90px;
+    overlay: url("mymod:textures/gui/nyan-cat.webp");
+    overlay-size: contain;
+    image-rendering: pixelated;
+}
+"""
+star = """
+.card {
+    width: 150px;
+    height: 90px;
+    overlay: url("mymod:textures/gui/star.webp");
+    overlay-size: contain;
+}
+"""
+mario = """
+.card {
+    width: 120px;
+    height: 120px;
+    overlay: url("mymod:textures/gui/mario.png");
+    overlay-size: contain;
+}
+"""
+star-label = """
+.card {
+    width: 170px;
+    height: 70px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 16px;
+    color: #f4e9d8;
+    overlay: url("mymod:textures/gui/star.webp");
+    overlay-size: contain;
+    overlay-position: left;
+}
+"""
+sword = """
+.card {
+    width: 120px;
+    height: 120px;
+}
+"""
+player = """
+.card {
+    width: 80px;
+    height: 112px;
+}
+"""
+
+[[picture]]
+name = "cat-source"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "cat" },
+]
+
+[[picture]]
+name = "cat-strokes"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "cat", css = "stroke: white;\nstroke-width: 3px;" },
+    { setup = "cat", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "cat", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
+]
+columns = 3
+
+[[picture]]
+name = "cat-shadows"
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "cat", css = "picture-shadow:\n  0 0 14px 6px gold;" },
+    { setup = "cat", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+]
+columns = 3
+
+[[picture]]
+name = "cat-materials"
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { setup = "cat", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
+]
+columns = 3
+
+[[picture]]
+name = "star-source"
+narrow = true
+clip = { seconds = 0.84, fps = 25, start = [] }
+panel = [
+    { setup = "star" },
+]
+
+[[picture]]
+name = "star-strokes"
+narrow = true
+clip = { seconds = 0.84, fps = 25, start = [] }
+panel = [
+    { setup = "star", css = "stroke: #4fd8ff;\nstroke-width: 3px;" },
+    { setup = "star", css = "stroke-color:\n  #4fd8ff, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "star", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
+]
+columns = 3
+
+[[picture]]
+name = "star-shadows"
+narrow = true
+clip = { seconds = 0.84, fps = 25, start = [] }
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 14px 6px gold;" },
+    { setup = "star", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
+    { setup = "star", css = "stroke: tomato;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+]
+columns = 3
+
+[[picture]]
+name = "star-materials"
+narrow = true
+clip = { seconds = 3.36, fps = 25, start = [] }
+panel = [
+    { setup = "star", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
+    { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
+]
+columns = 3
+
+[[picture]]
+name = "mario-source"
+narrow = true
+panel = [
+    { setup = "mario", label = "mario.png, no effects" },
+]
+
+[[picture]]
+name = "mario-strokes"
+narrow = true
+panel = [
+    { setup = "mario", css = "stroke: white;\nstroke-width: 3px;" },
+    { setup = "mario", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "mario", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
+]
+columns = 3
+
+[[picture]]
+name = "mario-shadows"
+narrow = true
+panel = [
+    { setup = "mario", css = "picture-shadow:\n  0 0 14px 6px gold;" },
+    { setup = "mario", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
+    { setup = "mario", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+]
+columns = 3
+
+[[picture]]
+name = "mario-materials"
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { setup = "mario", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
+]
+columns = 3
+
+[[picture]]
+name = "sword-source"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+panel = [
+    { setup = "sword" },
+]
+
+[[picture]]
+name = "sword-strokes"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+panel = [
+    { setup = "sword", css = "stroke: white;\nstroke-width: 3px;" },
+    { setup = "sword", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "sword", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
+]
+columns = 3
+
+[[picture]]
+name = "sword-shadows"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+panel = [
+    { setup = "sword", css = "picture-shadow:\n  0 0 14px 6px gold;" },
+    { setup = "sword", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
+    { setup = "sword", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+]
+columns = 3
+
+[[picture]]
+name = "sword-materials"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { setup = "sword", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "sword", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
+    { setup = "sword", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
+]
+columns = 3
+
+[[picture]]
+name = "player-source"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", class = "card", state = { pose = "body -30 head -30 0 walk 0.421" } }] }] }
+on = ".card"
+moving = true
+clip = { seconds = 1.12, fps = 25, start = [] }
+panel = [
+    { setup = "player" },
+]
+
+[[picture]]
+name = "player-strokes"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", class = "card", state = { pose = "body -30 head -30 0 walk 0.421" } }] }] }
+on = ".card"
+moving = true
+clip = { seconds = 1.12, fps = 25, start = [] }
+panel = [
+    { setup = "player", css = "stroke: white;\nstroke-width: 3px;" },
+    { setup = "player", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+    { setup = "player", css = "stroke: #ff5f6d;\nstroke-width: 8px;\nstroke-align: inset;" },
+]
+columns = 3
+
+[[picture]]
+name = "player-shadows"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", class = "card", state = { pose = "body -30 head -30 0 walk 0.421" } }] }] }
+on = ".card"
+moving = true
+clip = { seconds = 1.12, fps = 25, start = [] }
+panel = [
+    { setup = "player", css = "picture-shadow:\n  0 0 14px 6px gold;" },
+    { setup = "player", css = "picture-shadow:\n  6px 6px 0 #8540ff;" },
+    { setup = "player", css = "stroke: white;\nstroke-width: 2px;\npicture-shadow:\n  0 0 10px 4px #4fd8ff;" },
+]
+columns = 3
+
+[[picture]]
+name = "player-materials"
+narrow = true
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", class = "card", state = { pose = "body -30 head -30 0 walk 0.421" } }] }] }
+on = ".card"
+moving = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { setup = "player", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+    { setup = "player", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture);" },
+    { setup = "player", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);" },
+]
+columns = 3
+
+[[picture]]
+name = "files"
+clip = { seconds = 0.84, fps = 50, start = [] }
+panel = [
+    { setup = "cat", label = "nyan-cat.webp" },
+    { setup = "star", label = "star.webp" },
+    { setup = "mario", label = "mario.png" },
+]
+columns = 3
+
+[[picture]]
+name = "stroke"
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { setup = "mario", css = "stroke: none;" },
+    { setup = "mario", css = "stroke: gold;" },
+    { setup = "mario", css = "stroke:\n  material(mymod:flow);\nstroke-width: 6px;" },
+]
+columns = 3
+
+[[picture]]
+name = "stroke-color"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+panel = [
+    { setup = "sword", css = "stroke-color: gold;\nstroke-width: 4px;" },
+    { setup = "sword", css = "stroke-color:\n  white, tomato;\nstroke-width: 3px, 7px;" },
+    { setup = "sword", css = "stroke-color:\n  white, tomato, gold;\nstroke-width:\n  2px, 5px, 8px;" },
+]
+columns = 3
+
+[[picture]]
+name = "stroke-width"
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "cat", css = "stroke-color: white;\nstroke-width: 1px;" },
+    { setup = "cat", css = "stroke-color: white;\nstroke-width: 4px;" },
+    { setup = "cat", css = "stroke-color: white;\nstroke-width: 8px;" },
+]
+columns = 3
+
+[[picture]]
+name = "stroke-image"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "entityview", class = "card", state = { pose = "body -30 head -30 0 walk 0.421" } }] }] }
+on = ".card"
+moving = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { setup = "player", css = "stroke-image:\n  material(mymod:flow);\nstroke-width: 3px;" },
+    { setup = "player", css = "stroke-image:\n  material(mymod:aura-picture);\nstroke-width: 3px;" },
+    { setup = "player", css = "stroke-image:\n  material(mymod:neon-picture);\nstroke-width: 3px;" },
+]
+columns = 3
+
+[[picture]]
+name = "stroke-opacity"
+panel = [
+    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 1;" },
+    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.5;" },
+    { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.2;" },
+]
+columns = 3
+
+[[picture]]
+name = "stroke-blend-mode"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "itemview", class = "card", state = { items = "minecraft:diamond_sword" } }] }] }
+on = "itemview::part(icon)"
+panel = [
+    { setup = "sword", css = "stroke-color: #8540ff;\nstroke-width: 6px;\nstroke-align: inset;\nstroke-blend-mode: normal;" },
+    { setup = "sword", css = "stroke-color: #8540ff;\nstroke-width: 6px;\nstroke-align: inset;\nstroke-blend-mode: plus-lighter;" },
+]
+columns = 2
+
+[[picture]]
+name = "stroke-blend-mode-photo"
+panel = [
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 6px;\nstroke-align: inset;\nstroke-blend-mode: normal;" },
+    { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 6px;\nstroke-align: inset;\nstroke-blend-mode: plus-lighter;" },
+]
+columns = 2
+
+[[picture]]
+name = "stroke-align"
+panel = [
+    { setup = "mario", css = "stroke-color: gold;\nstroke-width: 6px;\nstroke-align: outset;" },
+    { setup = "mario", css = "stroke-color: gold;\nstroke-width: 6px;\nstroke-align: center;" },
+    { setup = "mario", css = "stroke-color: gold;\nstroke-width: 6px;\nstroke-align: inset;" },
+]
+columns = 3
+
+[[picture]]
+name = "paint-order"
+panel = [
+    { setup = "mario", css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-align: center;\npaint-order: normal;" },
+    { setup = "mario", css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-align: center;\npaint-order: stroke;" },
+]
+columns = 2
+
+[[picture]]
+name = "picture-shadow"
+narrow = true
+clip = { seconds = 0.84, fps = 25, start = [] }
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 14px 6px gold;" },
+    { setup = "cat", css = "picture-shadow:\n  6px 8px 6px #8540ff;" },
+    { setup = "star", css = "picture-shadow:\n  inset 6px 6px 8px\n  #c9482b;" },
+    { setup = "cat", css = "stroke: #8540ff;\nstroke-width: 4px;\npicture-shadow: 0 0 12px\n  4px #ff33a1\n  plus-lighter;" },
+    { setup = "star", css = "picture-shadow:\n  0 0 0 4px #4fd8ff,\n  0 0 0 8px tomato,\n  0 0 14px 10px gold;" },
+    { setup = "cat", css = "stroke: white;\nstroke-width: 6px;\npicture-shadow:\n  0 0 8px 4px tomato\n  fill;" },
+]
+columns = 3
+
+[[picture]]
+name = "shadows-compared"
+setup = "star-label"
+clip = { seconds = 0.84, fps = 25, start = [] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Rank" }] }] }] }
+panel = [
+    { css = "box-shadow:\n  0 0 12px 4px gold;" },
+    { css = "filter: drop-shadow(\n  0 0 6px gold);" },
+    { css = "picture-shadow:\n  0 0 12px 4px gold;" },
+]
+columns = 3
+
+[[picture]]
+name = "change"
+on = ".card:hover"
+panel = [
+    { setup = "cat", css = "stroke-width: 8px;", first = ".card { stroke: gold; transition: stroke-width 0.6s; }" },
+    { setup = "star", css = "stroke-color: tomato;", first = ".card { stroke: #4fd8ff; stroke-width: 6px; transition: stroke-color 0.6s; }" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 16px 6px gold;", first = ".card { transition: picture-shadow 0.6s; }" },
+]
+columns = 3
+clip = { seconds = 3.2, fps = 25, start = [["point", ".scene", 110, 146]], later = [
+    [0.2, ["glide", ".card", 75, 45, 0.4]],
+    [2.0, ["glide", ".scene", 110, 146, 0.4]],
+] }
+
+[[picture]]
+name = "change-values"
+on = ".card:hover"
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture,\n    _Inner #ffe14a,\n    _Outer #ff3a1f);", first = ".card { picture-shadow: 0 0 10px 8px material(mymod:aura-picture); transition: picture-shadow 0.8s; }" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture,\n    _First #3ff0b0,\n    _Second #0f9c88,\n    _Third #ee6ab7);", first = ".card { picture-shadow: 0 0 10px 8px material(mymod:neon-picture); transition: picture-shadow 0.8s; }" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture,\n    _Inner #3ff0b0,\n    _Outer #0f9c88);", first = ".card { picture-shadow: 0 0 10px 8px material(mymod:aura-picture); transition: picture-shadow 0.8s; }" },
+]
+columns = 3
+clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 110, 146]], later = [
+    [0.2, ["glide", ".card", 75, 45, 0.4]],
+    [2.2, ["glide", ".scene", 110, 146, 0.4]],
+] }
+
+[[picture]]
+name = "change-materials"
+on = ".card:hover"
+panel = [
+    { setup = "cat", css = "stroke-image:\n  material(\n    mymod:aura-picture);", first = ".card { stroke-image: material(mymod:flow); stroke-width: 6px; transition: stroke-image 0.8s; }" },
+    { setup = "star", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:neon-picture);", first = ".card { picture-shadow: 0 0 10px 8px material(mymod:aura-picture); transition: picture-shadow 0.8s; }" },
+    { setup = "mario", css = "stroke-image:\n  material(\n    mymod:flow);", first = ".card { stroke-image: material(mymod:neon-picture); stroke-width: 6px; transition: stroke-image 0.8s; }" },
+]
+columns = 3
+clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 110, 146]], later = [
+    [0.2, ["glide", ".card", 75, 45, 0.4]],
+    [2.2, ["glide", ".scene", 110, 146, 0.4]],
+] }
+
+[[picture]]
+name = "change-grow"
+on = ".card:hover"
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 12px 10px\n  material(\n    mymod:aura-picture);", first = ".card { picture-shadow: 0 0 4px 0 material(mymod:aura-picture); transition: picture-shadow 0.8s; }" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 14px 10px\n  material(\n    mymod:neon-picture);", first = ".card { picture-shadow: 0 0 4px 0 material(mymod:neon-picture); transition: picture-shadow 0.8s; }" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 10px 8px\n  material(\n    mymod:aura-picture,\n    _Inner #ffe14a,\n    _Outer #ff3a1f);", first = ".card { picture-shadow: 0 0 4px 0 material(mymod:aura-picture, _Inner #ffe14a, _Outer #ff3a1f); transition: picture-shadow 0.8s; }" },
+]
+columns = 3
+clip = { seconds = 3.36, fps = 25, start = [["point", ".scene", 110, 146]], later = [
+    [0.2, ["glide", ".card", 75, 45, 0.4]],
+    [2.2, ["glide", ".scene", 110, 146, 0.4]],
+] }
