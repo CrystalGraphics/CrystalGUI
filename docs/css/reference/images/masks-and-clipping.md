@@ -18,7 +18,7 @@ instead. The overlay is a gradient that darkens it towards the bottom. The
 mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
 the heart shows. [clip-path](#clip-path) keeps a smaller rectangle in the middle:
 
-<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
 
 <details>
 <summary>The rest of the CSS in this picture</summary>
