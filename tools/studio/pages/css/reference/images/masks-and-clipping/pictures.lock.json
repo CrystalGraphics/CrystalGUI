@@ -40,6 +40,10 @@
   "inputs": "35336fca3cf9cf63",
   "file": "2bb5967dcd52e682"
  },
+ "mask-image": {
+  "inputs": "e24c93dfed0109f7",
+  "file": "b2d67d4b496726ff"
+ },
  "mask-invert": {
   "inputs": "688d2496facb9e0d",
   "file": "b0311db2b126d90e"
