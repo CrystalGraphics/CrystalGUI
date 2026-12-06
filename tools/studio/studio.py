@@ -7,16 +7,19 @@
     python tools/studio/studio.py prove css/styling/frosted-glass  # what a page says, checked in the game
     python tools/studio/studio.py preview css/styling/frosted-glass   # the page as a reader sees it; no game
     python tools/studio/studio.py scene rotunda                    # a scene's own pictures, after changing it
-    python tools/studio/studio.py start | stop | list   # start opens a game for takes with --keep-open
+    python tools/studio/studio.py start | stop | list   # the game opens by itself; start and stop are for by hand
 
 `pages/<page>/` has everything a page's pictures and tests are made from. A game for one page has only that page's examples.
 A game for several runs a renamed copy of each page's mods, so no page can change another's pictures. The game closes after
-the last shot, unless it's given --keep-open. A game left open opens again by itself when any Java or engine file it was
-made from has changed, and reads a changed file of assets/ again. README.md says what a shot list can do.
+the last shot, unless it's given --keep-open. The harness is a server for takes: the first take opens it, every take after
+that submits its job to it, and it closes itself after 30 minutes without one. Takes can run at once; each waits its turn.
+It opens again by itself for another page, or when Java or an engine file it was made from has changed, and reads a changed
+file of assets/ again. README.md says what a shot list can do.
 """
 import argparse
 import hashlib
 import itertools
+import msvcrt
 import json
 import os
 import re
@@ -60,7 +63,59 @@ JOBS = itertools.count()
 # Assets to read again, sent with the next job: what changed in `assets/` while a game was left open
 RELOAD = []
 # Minutes a game waits for its next job. Long when it's left open for more, so the next take finds it
-KEPT = {"open": False}
+KEPT = {"open": False, "close": False}
+# Minutes the harness waits for its next job before it closes itself: it is a server for takes, not a run
+HARNESS_IDLE = int(os.environ.get("STUDIO_IDLE_MINUTES", 30))
+
+
+class Submitting:
+    """One script at a time starts the game, or finds it fit for its page, and puts its job in the inbox. A script that
+    comes while another does it waits its turn; the game's own queue then plays the jobs in the order they arrived. It's a
+    file lock the system drops if the script dies."""
+    LOCK = ROOT / "build/studio.lock"
+
+    def __init__(self):
+        self.file = None
+
+    def acquire(self):
+        self.LOCK.parent.mkdir(parents=True, exist_ok=True)
+        self.file = self.LOCK.open("a+b")
+        waited = time.monotonic()
+        while True:
+            try:
+                self.file.seek(0)
+                msvcrt.locking(self.file.fileno(), msvcrt.LK_NBLCK, 1)
+                return
+            except OSError:
+                if time.monotonic() - waited > 2 and waited:
+                    print("another take is starting or sending its job: waiting for it")
+                    waited = 0
+                time.sleep(0.2)
+
+    def release(self):
+        if self.file is None:
+            return
+        self.file.seek(0)
+        msvcrt.locking(self.file.fileno(), msvcrt.LK_UNLCK, 1)
+        self.file.close()
+        self.file = None
+
+
+SUBMIT = Submitting()
+
+
+def stays(backend, keep_open):
+    """Whether a game stays open after the last job: the harness does, as a server for the next take, unless `--close`."""
+    return keep_open or (backend == "harness" and not KEPT["close"])
+
+
+def busy():
+    """A job is waiting for the game, or being played: whoever sent it hasn't seen it finish."""
+    inbox = WORK / "inbox"
+    if inbox.is_dir() and any(inbox.glob("*.json")):
+        return True
+    out = WORK / "out"
+    return out.is_dir() and any(not (each / "result.json").is_file() for each in out.iterdir() if each.is_dir())
 # The log a shot's warnings are read from: the game's, or the harness run's
 LOG = {"file": None}
 # The game's size, in its own pixels: the smallest desktop at scale 2, so it fits on most screens and nothing shrinks it
@@ -513,25 +568,35 @@ def start(page, backend="minecraft"):
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
         if up == wanted and not renew():
             return
-        if up == wanted:
-            pass
-        elif up.get("page") == page.name:
-            raise InUse("the studio is open, but this page's examples or scene have changed since. Close it with "
-                        "`studio.py stop`, then try again")
-        else:
-            raise InUse(f"the studio is open for {up.get('page')}, with {', '.join(up['examples']) or 'no examples'}. "
-                        f"Wait for it to finish, or close it with `studio.py stop`, then try again")
+        if up != wanted:
+            if busy():
+                print(f"the studio is playing jobs for {up.get('page')}: waiting for them to finish")
+                began = time.monotonic()
+                while busy() and running():
+                    if time.monotonic() - began > START_SECONDS:
+                        raise Trouble(f"the studio was still playing jobs for {up.get('page')} after {START_SECONDS} seconds")
+                    time.sleep(1)
+            # Its examples and scene are fixed when it opens, so a different page needs a new one: it's idle, so close it
+            print(f"the studio was open for {up.get('page')}: opening it again for {page.name}")
+            mark("restarting for another page")
+            if running():
+                send("quit", {"quit": True})
+                closed()
     copies = getattr(page, "copies", [])
     examples = [f"studio/{new}" for _, _, new in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
     if others:
         print(f"another game is open (process {', '.join(map(str, others))}). If this build changes files it's using, it "
               "may need restarting")
-    for leftover in ("ready", "inbox", "out", "assets", "mods"):
+    for leftover in ("ready", "inbox", "assets", "mods"):
         path = WORK / leftover
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
+    # A job's folder is its own, and the script that sent it may still be reading it: only old ones go
+    for old in (WORK / "out").glob("*") if (WORK / "out").is_dir() else []:
+        if old.is_dir() and time.time() - old.stat().st_mtime > 3600:
+            shutil.rmtree(old, ignore_errors=True)
     for folder in ("inbox", "out"):
-        (WORK / folder).mkdir(parents=True)
+        (WORK / folder).mkdir(parents=True, exist_ok=True)
     stamp = keepopen.take(ROOT, ASSETS)
     shutil.copytree(ASSETS, WORK / "assets")
     keepopen.save(WORK / "stamp.json", stamp)
@@ -542,7 +607,7 @@ def start(page, backend="minecraft"):
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
-             "crystalgui.studio.idleMinutes": "15" if KEPT["open"] else "1", "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
+             "crystalgui.studio.idleMinutes": str(HARNESS_IDLE) if backend == "harness" else "15" if KEPT["open"] else "1", "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
              # Nobody else's saved file changes a picture: the studio reloads its own sheets
              "crystalgraphics.hotReload": "false",
              # Each game frame is a frame of every document
@@ -681,15 +746,17 @@ def tail(path, lines=25):
     return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]) if path.is_file() else ""
 
 
-def play(scene_, shots, last=False):
+def play(scene_, shots, last=False, sent=None):
     """Sends one job and waits for it: its folder and each shot's result, with what the log says about that shot. After
     the last job, the game closes by itself, without waiting for anything here."""
     # Several jobs can start in one second
-    name = time.strftime("%Y%m%d-%H%M%S") + f"-{next(JOBS):04}"
+    name = f"{time.time_ns():020}-{os.getpid()}-{next(JOBS):04}"
     log = LOG["file"] or RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
     send(name, {"scene": scene_, "shots": shots, **({"reload": list(RELOAD)} if RELOAD else {})})
     RELOAD.clear()
+    if sent:
+        sent()
     if last:
         # The game takes jobs in the order of their names, and this one comes after any date
         send("quit", {"quit": True})
@@ -775,6 +842,7 @@ def take(names, only, keep_open=False):
     for n, (backend, game) in enumerate(games_):
         final = n == len(games_) - 1
         together = len(pages) > 1
+        SUBMIT.acquire()
         if together:
             names_ = [page.name for page, _ in game]
             print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
@@ -788,8 +856,16 @@ def take(names, only, keep_open=False):
                 print(f"{page.name}:")
             ids = aliases(page) if together else {}
             # Every shot of a page first: the game waits for nothing that's made here, and the last job closes it
-            closing = i == len(game) - 1 and not (final and keep_open)
-            out, results = play(scene(page.list), [renamed(shot, ids) for shot in shots], last=closing)
+            closing = i == len(game) - 1 and not (final and stays(backend, keep_open))
+            # Alone in its game, a take lets the next one in as soon as its job is sent; a game for several pages keeps
+            # the game until the last of them is, or another page could close it between two
+            last_page = i == len(game) - 1
+            try:
+                out, results = play(scene(page.list), [renamed(shot, ids) for shot in shots], last=closing,
+                                    sent=SUBMIT.release if not together else None)
+            finally:
+                if last_page or not together:
+                    SUBMIT.release()
             if os.environ.get("STUDIO_RAW"):
                 # Only the shots as the game took them, for comparing one backend with another: nothing is saved
                 kept = Path(os.environ["STUDIO_RAW"]) / backend / page.name.replace("/", "-")
@@ -1187,7 +1263,8 @@ def main():
     one = commands.add_parser("take")
     one.add_argument("pages", nargs="+")
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
-    one.add_argument("--keep-open", action="store_true", help="leave the game open for more pictures")
+    one.add_argument("--keep-open", action="store_true", help="leave a Minecraft game open for more pictures")
+    one.add_argument("--close", action="store_true", help="close the harness after the last shot: it waits 30 minutes otherwise")
     commands.add_parser("check").add_argument("pages", nargs="*")
     again = commands.add_parser("relock", help="mark pictures up to date without retaking them")
     again.add_argument("pages", nargs="*")
@@ -1204,7 +1281,7 @@ def main():
     try:
         if args.command in ("take", "prove", "scene"):
             args.keep_open = getattr(args, "keep_open", False)
-            KEPT["open"] = args.keep_open
+            KEPT["open"], KEPT["close"] = args.keep_open, getattr(args, "close", False)
             try:
                 if args.command == "scene":
                     look(args.name)
@@ -1217,7 +1294,8 @@ def main():
                 raise
             finally:
                 # It has usually closed by now. This also closes one that a problem left open
-                if not args.keep_open and (WORK / "ready").is_file():
+                up = json.loads((WORK / "started.json").read_text(encoding="utf-8")) if (WORK / "started.json").is_file() else {}
+                if not stays(up.get("backend"), args.keep_open) and (WORK / "ready").is_file():
                     if any(ours for _, ours in games()):
                         send("quit", {"quit": True})
                     closed()

@@ -211,6 +211,11 @@ public final class StudioPlayer {
                 + (waitingFor.isEmpty() ? "" : ": " + waitingFor);
     }
 
+    /** Whether it is only looking for its next job: a host can sleep between frames, since nothing is playing. */
+    public boolean waiting() {
+        return clock != null && steps.isEmpty() && shot == null && results == null && !quit;
+    }
+
     /** One host frame, once the desktop can be shown. */
     public void tick(float seconds) {
         if (folder == null) return;
