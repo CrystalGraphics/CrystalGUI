@@ -20,6 +20,7 @@ class KeepOpen(unittest.TestCase):
         write(self.root / "core/src/main/Thing.java", "class Thing {}")
         write(self.root / "examples/mod/Mod.java", "class Mod {}")
         write(self.assets / "mymod/materials/glow.yaml", "a: 1")
+        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/text.shader", "a")
         self.was = keepopen.take(self.root, self.assets)
 
     def tearDown(self):
@@ -59,6 +60,29 @@ class KeepOpen(unittest.TestCase):
     def test_a_deleted_asset_is_named(self):
         (self.assets / "mymod/materials/glow.yaml").unlink()
         self.assertEqual(self.what(), ("reload", ["assets/mymod/materials/glow.yaml"]))
+
+    SHADER = "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/shaders/ui/text.shader"
+
+    def test_an_engine_shader_reloads_by_its_id(self):
+        write(self.root / self.SHADER, "b, longer")
+        self.assertEqual(self.what(), ("reload", ["crystalgraphics:shaders/ui/text.shader"]))
+
+    def test_an_engine_shader_and_a_studio_asset_reload_together(self):
+        write(self.root / self.SHADER, "b, longer")
+        write(self.assets / "mymod/materials/glow.yaml", "a: 3")
+        self.assertEqual(self.what(), ("reload", ["crystalgraphics:shaders/ui/text.shader",
+                                                  "assets/mymod/materials/glow.yaml"]))
+
+    def test_an_engine_shader_with_java_restarts_for_the_java(self):
+        write(self.root / self.SHADER, "b, longer")
+        write(self.root / "core/src/main/Thing.java", "class Thing { int y; }")
+        self.assertEqual(self.what(), ("restart", ["core/src/main/Thing.java"]))
+
+    def test_other_engine_resources_are_still_code(self):
+        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/lang/en_us.json", "{}")
+        self.was = keepopen.take(self.root, self.assets)
+        write(self.root / "CrystalGraphics/core/src/main/resources/assets/crystalgraphics/lang/en_us.json", "{ }")
+        self.assertEqual(self.what()[0], "restart")
 
     def test_code_wins_over_assets(self):
         write(self.assets / "mymod/materials/glow.yaml", "a: 3")

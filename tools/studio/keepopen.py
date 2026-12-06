@@ -9,6 +9,7 @@ over and read again. Nothing that changed is ever left out: a stamp that's missi
 """
 import json
 import os
+import re
 from pathlib import Path
 
 # Everything a game is built from, relative to the repository: folders and build scripts. Never a folder a run writes into
@@ -46,19 +47,32 @@ def take(root, assets):
     return {"code": code, "assets": files(assets)}
 
 
-def compare(old, new):
-    """`("same", [])`, `("restart", [files that changed])`, or `("reload", [assets/ paths, deleted ones too])`.
+# An engine resource a game reads from its source folder and can read again: a shader or a material, with its id
+ENGINE_RESOURCE = re.compile(r"^(?:.+/)?src/main/resources/assets/([^/]+)/((?:shaders|materials)/.+)$")
 
-    A new game for anything outside `assets/`, since only that is read again. Paths are as the game's reloader names
-    them: "assets/mymod/materials/x.yaml", from the studio's folder."""
+
+def engine_id(path):
+    """The id the reloader knows an engine resource by ("crystalgraphics:shaders/ui/text.shader"), or None for code."""
+    found = ENGINE_RESOURCE.match(path)
+    return f"{found.group(1)}:{found.group(2)}" if found else None
+
+
+def compare(old, new):
+    """`("same", [])`, `("restart", [files that changed])`, or `("reload", [what to read again, deleted ones too])`.
+
+    A new game for any code, since only resources are read again: the studio's `assets/`, named as the game's reloader
+    names them ("assets/mymod/materials/x.yaml", from the studio's folder), and an engine shader or material, by its id
+    ("crystalgraphics:shaders/ui/text.shader"). An edit of both sorts is a reload; one of any code is a restart."""
     if not old or "code" not in old or "assets" not in old:
         return "restart", ["no record of what the game was made from"]
     moved = sorted(name for name in old["code"].keys() | new["code"].keys() if old["code"].get(name) != new["code"].get(name))
-    if moved:
-        return "restart", moved
+    if moved and not all(engine_id(name) for name in moved):
+        return "restart", [name for name in moved if not engine_id(name)]
+    engine = [engine_id(name) for name in moved]
     changed = sorted(name for name in old["assets"].keys() | new["assets"].keys()
                      if old["assets"].get(name) != new["assets"].get(name))
-    return ("reload", [f"assets/{name}" for name in changed]) if changed else ("same", [])
+    both = engine + [f"assets/{name}" for name in changed]
+    return ("reload", both) if both else ("same", [])
 
 
 def save(path, stamp):
