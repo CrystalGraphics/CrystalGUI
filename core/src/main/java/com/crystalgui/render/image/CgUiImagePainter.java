@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.annotation.Nullable;
 
+import com.crystalgraphics.material.CgMaterialProxy;
+import com.crystalgraphics.render.draw.CgInstanceKind;
 import com.crystalgraphics.storage.web.CgWebUrl;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgCanvasBox;
@@ -902,8 +904,8 @@ public final class CgUiImagePainter {
      * else if (!CgUiImagePainter.materialFailed(m)) canvas.loading();   // so the element paints again
      * }</pre>
      *
-     * <p>One that failed to load, or is not a UI material, is reported once, naming it and why, and draws nothing: a
-     * wrong id in a stylesheet must not fail every frame of its window.</p>
+     * <p>One that failed to load, is not a UI material or is not on {@code Primitive Element}, is reported once,
+     * naming it and why, and draws nothing: a wrong id in a stylesheet must not fail every frame of its window.</p>
      */
     @Nullable
     public static CgMaterialDefinition materialDefinition(CgUiImage.Material m) {
@@ -916,8 +918,13 @@ public final class CgUiImagePainter {
             try {
                 CgMaterialDefinition drawn = MaterialArguments.child(definition, m);
                 if (drawn == null) return null;   // an argument's picture is still loading
-                state.brush = CgBrush.material(drawn);
-                return state.definition = drawn;
+                // A canvas draws no other primitive behind a box, and says nothing
+                if (CgMaterialProxy.of(CgMaterial.of(drawn)).canvasKind() != CgInstanceKind.ELEMENT) {
+                    failure = "it needs Material { Primitive Element } (" + drawn.permutation().shader() + ")";
+                } else {
+                    state.brush = CgBrush.material(drawn);
+                    return state.definition = drawn;
+                }
             } catch (CgAssetException e) {
                 failure = e.getMessage();
             }
