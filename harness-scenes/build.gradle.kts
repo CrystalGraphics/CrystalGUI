@@ -62,6 +62,19 @@ harness.tasks.named<JavaExec>("runHarness") {
         .forEach { systemProperty(it, System.getProperty(it)) }
 }
 
+// -PcgExample=<name>,<name>: the example mods on a run, as on a Minecraft dev run (a path under examples/, or
+// studio/<folder> for the picture studio's copies). Their classes and resources join the harness's, so the plugin each
+// names registers its applications.
+(findProperty("cgExample") as String?)?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() && it != "none" }?.forEach { name ->
+    val path = ":examples:" + name.replace('/', ':')
+    evaluationDependsOn(path)
+    val mod = project(path)
+    harness.tasks.named<JavaExec>("runHarness") {
+        dependsOn(mod.tasks.named("classes"))
+        classpath += mod.extensions.getByType<SourceSetContainer>()["main"].output
+    }
+}
+
 // ── Raw GL guard ─────────────────────────────────────────────────────────────
 //
 // A scene draws through the device: no file but none imports org.lwjgl.opengl.
