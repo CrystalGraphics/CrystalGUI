@@ -276,6 +276,8 @@ its brackets, **with spaces between them, not commas**:
 - **The lengths can use `px` or `em`,** but not percentages. `0` doesn't need a unit.
 - **A shadow can't be drawn inside the element, or made bigger without blurring it.** So `inset` and a fourth length
   don't work.
+- **For a shadow in the shape of the element's box,** use [box-shadow](../borders/box-shadow.md#box-shadow), which can
+  also be bigger than the element, be drawn inside it, and use a material.
 
 #### The first two lengths move the shadow
 

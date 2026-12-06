@@ -66,6 +66,8 @@ The last two properties only change the lines that markers draw in a 3D view, su
 | [stroke](#stroke) | sets the colour of a marker's lines in a 3D view |
 | [stroke-width](#stroke-width) | sets how thick those lines are |
 
+For shadows and glows round an element, see [Box shadows](box-shadow.md).
+
 In the examples, `.card` is an element with other elements inside it. Its **padding** is the space between its border
 and its contents.
 

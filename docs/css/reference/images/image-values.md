@@ -1364,7 +1364,7 @@ other. These colours change over `0.6s` when the mouse is on the card, and chang
 
 ### Put a material on a box shadow
 
-`box-shadow` draws a soft shadow around an element. You write how far right it goes, how far down, how soft it is and
+[box-shadow](../borders/box-shadow.md#box-shadow) draws a soft shadow around an element. You write how far right it goes, how far down, how soft it is and
 how much bigger than the element it is. **`material()` takes the place of the colour**: your shader chooses the
 shadow's colour, and CrystalGUI keeps its soft edge.
 
