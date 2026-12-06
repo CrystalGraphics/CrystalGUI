@@ -65,9 +65,12 @@ Chrome or Chromium. It runs Forge 1.20.1.
   job, and the game plays them in the order they came. A take for another page waits until the jobs already sent are
   done, then opens the game again for its page. While the game waits, it looks frozen, because the studio holds the scene
   still.
-- **Minecraft takes its shots on the main menu**, with no save and no world to come to rest, after the loading screen.
-  It enters a world only for a scene built from blocks (`studio.py scene`) or a shot that runs a game command, and
-  `STUDIO_WORLD=1` forces it. What is behind a window is then the menu's background, not the world.
+- **Minecraft takes its shots on the main menu**, with no world to come to rest, after the loading screen. A job loads
+  a world, in the game that is already open and with no restart, only if a picture needs one: it shows an `entityview`
+  (the local player has to exist), runs a game command, sits on a scene built from blocks (`studio.py scene`), or says
+  `world = true`, on the picture or in the page's defaults. `STUDIO_WORLD=1` forces it. Once a game is in a world it
+  stays there, so what is behind a window is the world, not the menu's background. In a world the player is in
+  creative mode for a picture with an `entityview`, because a spectator is drawn as a floating head.
 - **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
   what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
   file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it

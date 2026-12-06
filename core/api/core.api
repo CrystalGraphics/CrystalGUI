@@ -8827,6 +8827,7 @@ com/crystalgui/gauntlet/studio/StudioHost
   method public command (Ljava/lang/String;)Z
   method public end ()V
   method public enterDesktop ()V
+  method public enterWorld ()V
   method public info (Ljava/lang/String;Ljava/lang/String;)V
   method public leaveDesktop ()V
   method public world ()Z

@@ -308,7 +308,7 @@ public final class StudioPlayer {
         for (JsonElement each : read.getAsJsonArray("shots")) shots.add(each.getAsJsonObject());
         host.busy(job + ": " + shots.size() + " shots");
         scene = read.getAsJsonObject("scene");
-        if (!text(scene, "name").equals(sceneUp)) setScene(scene);
+        if (!sceneKey(scene).equals(sceneUp)) setScene(scene);
     }
 
     /**
@@ -345,9 +345,14 @@ public final class StudioPlayer {
     // ── The world ────────────────────────────────────────────────────────────────────────────────
 
     /** The scene's commands run with the desktop down, then the world photographed once it is as asked and at rest. */
+    /** What a scene is: its name, whether it needs a world, and its commands, so any of them changing sets it up again. */
+    private static String sceneKey(JsonObject scene) {
+        return text(scene, "name") + "|" + flag(scene, "world") + "|" + (scene.has("commands") ? scene.get("commands") : "");
+    }
+
     private void setScene(JsonObject wanted) {
         sceneUp = "";
-        if (!host.world()) {
+        if (!flag(wanted, "world")) {
             // No world to set or to wait for, and what is behind the desktop (a menu's panorama) may move: the desktop is the scene
             then("open the desktop", () -> {
                 host.enterDesktop();
@@ -356,10 +361,19 @@ public final class StudioPlayer {
             });
             then("the desktop is up", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted() && wrong(wanted) == null);
             then("the scene is up", () -> {
-                sceneUp = text(wanted, "name");
+                sceneUp = sceneKey(wanted);
                 return true;
             });
             return;
+        }
+        if (!host.world()) {
+            // From the main menu: the desktop comes down, the game loads its world, and the scene's commands run in it
+            then("leave the menu", () -> {
+                host.leaveDesktop();
+                host.enterWorld();
+                return true;
+            });
+            steps.add(new Step("the world is entered", SCENE_SECONDS, () -> host.world()));
         }
         then("close the desktop", () -> {
             host.leaveDesktop();
@@ -397,8 +411,8 @@ public final class StudioPlayer {
             same[1] = at;
             last[0] = now;
             if (same[0] < number(wanted, "rest", 1)) return false;
-            sceneUp = text(wanted, "name");
-            png(out("scene-" + sceneUp + ".png"), now);
+            sceneUp = sceneKey(wanted);
+            png(out("scene-" + text(wanted, "name") + ".png"), now);
             return true;
         }));
         then("open the desktop", () -> {
@@ -458,7 +472,7 @@ public final class StudioPlayer {
         if (width != size.get(0).getAsInt() || height != size.get(1).getAsInt()) {
             return "the game is " + width + "x" + height + ", not " + size + ": was its window resized?";
         }
-        return host.wrong(wanted);
+        return flag(wanted, "world") ? host.wrong(wanted) : null;
     }
 
     // ── A shot ───────────────────────────────────────────────────────────────────────────────────

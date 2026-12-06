@@ -7,6 +7,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgInputListener;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.platform.service.CgGameSession;
 import com.crystalgraphics.platform.service.CgHostWindow;
 import com.crystalgraphics.platform.world.CgEntityMovement;
 import com.crystalgraphics.platform.world.CgPlayers;
@@ -40,11 +41,6 @@ public final class StudioTest extends CgGauntletController {
 
     public static final String ID = "crystalgui:studio";
 
-    /** Whether the shots play in a world the scene sets, rather than on the main menu. */
-    private static final boolean WORLD = CgVar.bool("crystalgui.studio.world", false, CgVar.DEV | CgVar.RESTART,
-            "The picture studio plays in a world its scene sets (its commands, view, time and weather), not on the main menu.")
-            .get();
-
     /** Whether the game's window is taken off the screen for the run: nobody watches it, and it draws all the same. */
     private static final boolean HIDDEN = CgVar.bool("crystalgui.studio.hidden", true, CgVar.DEV | CgVar.RESTART,
             "The picture studio hides the game's window, as the harness runs without showing its own.").get();
@@ -64,7 +60,7 @@ public final class StudioTest extends CgGauntletController {
 
     @Override
     protected void onStateChange(CgGauntletState from, CgGauntletState to) {
-        if (WORLD && to.equals(CgGauntletState.TITLE)) enterWorld();
+        // Nothing enters a world here: a job whose scene needs one asks the host (Game.enterWorld), and the menu is where it starts
     }
 
     @Override
@@ -74,7 +70,7 @@ public final class StudioTest extends CgGauntletController {
 
     @Override
     protected void onTick(float seconds) {
-        if (!state().equals(WORLD ? CgGauntletState.IN_WORLD : CgGauntletState.TITLE)) return;
+        if (!state().equals(CgGauntletState.TITLE) && !state().equals(CgGauntletState.IN_WORLD)) return;
         player.tick(seconds);
     }
 
@@ -123,21 +119,24 @@ public final class StudioTest extends CgGauntletController {
 
         @Override
         public boolean world() {
-            return WORLD;
+            return CgGameSession.inWorld();
+        }
+
+        @Override
+        public void enterWorld() {
+            StudioTest.this.enterWorld();
+            CgPlatform.get(CgWorldStimulus.SERVICE).keepRunning();
         }
 
         @Override
         public void begin() {
-            if (WORLD) {
-                CgPlatform.get(CgWorldStimulus.SERVICE).keepRunning();
-                CgRenderStage.OVERLAY.register(0, frame -> {
-                    if (frame.view() != CgView.main()) return;
-                    CgHostEnvironment world = CgStageHost.frame(CgStageHost.WORLD_OPAQUE).environment();
-                    dayTime = world.dayTime();
-                    rain = world.rain();
-                    thunder = world.thunder();
-                });
-            }
+            CgRenderStage.OVERLAY.register(0, frame -> {
+                if (frame.view() != CgView.main() || !world()) return;
+                CgHostEnvironment world = CgStageHost.frame(CgStageHost.WORLD_OPAQUE).environment();
+                dayTime = world.dayTime();
+                rain = world.rain();
+                thunder = world.thunder();
+            });
             // Alt-Tab's Alt is the key that opens the desktop. hostKey comes after this stage, so the studio's own keys pass
             keyboard = CgInputStage.SCREEN.register(Integer.MIN_VALUE, new CgInputListener() {
                 @Override
@@ -155,7 +154,7 @@ public final class StudioTest extends CgGauntletController {
         @Override
         public void end() {
             if (keyboard != null) keyboard.close();
-            if (WORLD) CgEntityMovement.holdInput(false);
+            if (world()) CgEntityMovement.holdInput(false);
             CgUiScreen.holdHostPointer(false);
             if (CgUiScreen.isInstalled() && CgUiScreen.isOpen()) CgUiScreen.close();
         }
@@ -164,7 +163,7 @@ public final class StudioTest extends CgGauntletController {
         public void leaveDesktop() {
             CgUiScreen.holdHostPointer(false);
             if (CgUiScreen.isOpen()) CgUiScreen.close();
-            CgEntityMovement.holdInput(true);
+            if (world()) CgEntityMovement.holdInput(true);
         }
 
         @Override
@@ -175,18 +174,17 @@ public final class StudioTest extends CgGauntletController {
 
         @Override
         public void clearToasts() {
-            if (WORLD) CgPlatform.get(CgWorldStimulus.SERVICE).clearToasts();
+            if (world()) CgPlatform.get(CgWorldStimulus.SERVICE).clearToasts();
         }
 
         @Override
         public boolean command(String command) {
-            return WORLD && CgPlatform.get(CgWorldStimulus.SERVICE).command(command);
+            return world() && CgPlatform.get(CgWorldStimulus.SERVICE).command(command);
         }
 
         @Nullable
         @Override
         public String wrong(JsonObject wanted) {
-            if (!WORLD) return null;
             Object who = CgPlayers.local();
             float yaw = CgEntityMovement.yaw(who), pitch = CgEntityMovement.pitch(who);
             JsonArray view = wanted.getAsJsonArray("view");
