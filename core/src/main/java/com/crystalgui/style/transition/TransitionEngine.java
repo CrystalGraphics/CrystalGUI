@@ -81,7 +81,7 @@ public final class TransitionEngine {
     /** The images a transition's {@code material()} can change one into another. */
     private static boolean drivenByMaterial(StyleProperty<?> property) {
         return property == StylePropertyRegistry.BACKGROUND_IMAGE || property == StylePropertyRegistry.OVERLAY
-                || property == StylePropertyRegistry.OUTLINE || property == StylePropertyRegistry.MASK;
+                || property == StylePropertyRegistry.OUTLINE_IMAGE_SOURCE || property == StylePropertyRegistry.MASK;
     }
 
     /**

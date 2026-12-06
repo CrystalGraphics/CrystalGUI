@@ -147,7 +147,7 @@ A host never writes that by hand: `CgUiViewport.frame(stage, content)` records i
 
 ### Images — `render/image/`
 
-**`CgUiImage` is what `background`, `overlay`, `mask`, `outline` and `border-image` hold**: CSS's `<image>`, a sealed set of
+**`CgUiImage` is what `background`, `overlay`, `mask`, `outline-image-source` and `border-image-source` hold**: CSS's `<image>`, a sealed set of
 records, immutable and equal by value, each writing its own CSS (`css()`). **`CgUiImagePainter` is the one place an
 image becomes draws**; `BoxPainter` owns one.
 
@@ -197,6 +197,9 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   any other image is drawn whole per piece, clipped. A cross-fade or material change fades two finished borders, each
   sliced by its own size, `none` being the ordinary border. `border-image-outset` grows the box's ink bounds. Under
   `border-radius` (past CSS) it is laid square in a layer and bent round the curves, `CgFilter.bend`.
+- **`outline-image`** (ours) is the same painter over the outline's area, the offset edge grown by `outline-width`
+  (`BoxPainter.outlineArea`, which the stroke rings too). With `outline-image-slice: none`, its initial, the image
+  stretches whole and is clipped to the area's curves.
 - **`mask` takes any image** and covers the whole element, hiding what is outside its rect. A colour, a gradient and a
   stretched picture or sheet entry are the layer's mask paint (`CgUiImagePainter.maskBrush`); anything else is drawn
   into a `CgBlendMode.MASK` layer. A list composites there by `mask-composite`, bottom layer first, `none` and an

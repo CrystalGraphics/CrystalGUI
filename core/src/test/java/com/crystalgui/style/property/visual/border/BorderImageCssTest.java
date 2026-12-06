@@ -17,7 +17,7 @@ import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgui.style.sheet.StyleRule;
 import com.crystalgui.style.sheet.StyleSheet;
 
-/** {@code border-image}, its longhands, and {@code mask-image}. */
+/** {@code border-image}, {@code outline-image}, their longhands, and {@code mask-image}. */
 public class BorderImageCssTest {
 
     private static Map<String, Object> declared(String body) {
@@ -65,6 +65,32 @@ public class BorderImageCssTest {
         assertEquals(new BorderImageRepeat(CgTiling.REPEAT, CgTiling.SPACE), BorderImageRepeat.parse("repeat space"));
         assertNull(BorderImageRepeat.parse("repeat-x"));
         assertNull(BorderImageRepeat.parse("round round round"));
+    }
+
+    @Test
+    public void outlineImageIsTheSameShapeWithoutAnOutsetAndUncutByDefault() {
+        Map<String, Object> d = declared("outline-image: url(mymod:a.png) 16 fill / 2 round;");
+        assertEquals(4, d.size());
+        assertEquals(BorderImageSlice.parse("16 fill"), d.get("outline-image-slice"));
+        assertEquals(BorderImageSides.parse("2", false), d.get("outline-image-width"));
+        assertEquals(BorderImageRepeat.parse("round"), d.get("outline-image-repeat"));
+        assertEquals(BorderImageSlice.NONE, declared("outline-image: url(mymod:a.png);").get("outline-image-slice"));
+        assertEquals(BorderImageSlice.NONE, declared("outline-image-slice: none;").get("outline-image-slice"));
+        assertEquals("none", BorderImageSlice.NONE.write());
+        assertEquals(0, declared("outline-image: url(mymod:a.png) 4 / 2 / 3px;").size());
+        assertEquals(0, declared("border-image-slice: none;").values().stream().filter(v -> v != null).count());
+    }
+
+    @Test
+    public void everyOutlineFormResetsTheOutlineImage() {
+        for (String form : new String[] {"2px red", "none", "url(mymod:b.png)"}) {
+            Map<String, Object> d = declared("outline-image: url(mymod:a.png) 16 / 2 round; outline: " + form + ";");
+            assertEquals(form, BorderImageSlice.NONE, d.get("outline-image-slice"));
+            assertEquals(form, BorderImageSides.WIDTH, d.get("outline-image-width"));
+            assertEquals(form, BorderImageRepeat.INITIAL, d.get("outline-image-repeat"));
+        }
+        assertEquals("mymod:b.png",
+                ((CgUiImage.Picture) declared("outline: url(mymod:b.png);").get("outline-image-source")).path());
     }
 
     @Test

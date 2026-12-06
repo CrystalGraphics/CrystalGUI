@@ -176,7 +176,7 @@ public final class StyleFields implements Declarations {
                     "border-left-width"), Spelling.SIDES),
             new Group(OUTLINE_OFFSET, List.of("outline-offset-top", "outline-offset-right", "outline-offset-bottom",
                     "outline-offset-left"), Spelling.SIDES),
-            new Group(OUTLINE, List.of("outline-width", "outline-color", OUTLINE), Spelling.STROKE),
+            new Group(OUTLINE, List.of("outline-width", "outline-color", "outline-image-source"), Spelling.STROKE),
             new Group(TEXT_STROKE, List.of(STROKE_WIDTH, STROKE_COLOR), Spelling.STROKE));
 
     /** The group a longhand belongs to, or null. */

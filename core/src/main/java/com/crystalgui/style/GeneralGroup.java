@@ -116,12 +116,13 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     // ── outline: layout-free focus/decoration ring, drawn above overlay ──────────────────────────
 
+    /** {@code outline-image-source}, drawn in place of the stroke. */
     public CgUiImage outline() {
-        return getValueSave(StylePropertyRegistry.OUTLINE);
+        return getValueSave(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE);
     }
 
     public GeneralGroup outline(CgUiImage image) {
-        set(StylePropertyRegistry.OUTLINE, image);
+        set(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE, image);
         return this;
     }
 

@@ -246,7 +246,7 @@ headless tests; `layout(w, h)` is the box tree alone.
 
 ## 5. Images & Compositing Channels
 
-`render/image/`, `ui/box/BoxPainter.java`. `background`, `overlay`, `mask` and `outline` hold a **`CgUiImage`**:
+`render/image/`, `ui/box/BoxPainter.java`. `background`, `overlay`, `mask` and `outline-image-source` hold a **`CgUiImage`**:
 CSS's `<image>`, immutable and equal by value: a colour, a gradient, a grid, a picture (`image`/`sprite`), a sheet
 entry (`asset`), an icon, a mark (`shape`), a painter (`paint(name)`), a cross-fade, or a stack. **`CgUiImagePainter`
 is the one place an image becomes canvas draws** (`render/CLAUDE.md` § *Images*).
@@ -330,7 +330,7 @@ All `ImageProperty`, none costing a layout node:
 |---|---|---|
 | `background` | before children | none (§9) |
 | `overlay` | after children | `overlay-origin`, `overlay-size`, `overlay-position`, `overlay-tint` |
-| `outline` | last | `outline-offset`, `outline-width`, `outline-color` |
+| `outline` | last | `outline-offset`, `outline-width`, `outline-color`, `outline-image-*` |
 
 - **`overlay-origin`** (`border-box`\|`padding-box`\|`content-box`): CSS `background-origin`.
 - **`overlay-size`** (`fill`\|`contain`\|`cover`\|`none`): CSS `object-fit`. Needs the natural size
@@ -345,13 +345,26 @@ All `ImageProperty`, none costing a layout node:
 - **`outline`**: a ring above everything at the border box grown by `outline-offset`, without touching layout (unlike
   `border-width`). `outline-offset` takes 1–4 values, clockwise from the top: a 9-slice ring's transparent padding
   need not be symmetric (`tab:checked:focus-visible { outline-offset: -2px 0 0 0; }`). Two forms, the image winning:
-  1. **Image**: `outline: asset("crystalgui:ore", "focus-ring")`, a 9-slice ring.
+  1. **Image**: `outline: asset("crystalgui:ore", "focus-ring")`, which sets `outline-image-source` (below).
   2. **Stroke**: `outline: 2px #4488ff`: a canvas box with a transparent fill and a border, following
      `border-radius`. The fill is the outline's rgb at zero alpha, or the inner edge fringes dark.
 
-  `OutlineShorthand` dispatches on shape: a non-colour function → the image; `none` → `outline-width: 0`; otherwise
-  lengths and colours in any order. A bare colour means `outline-color`. Radii resolve against the element's own box,
-  then expand (`CornerRadii.expand`), so an element's radius shapes its focus ring even with no background.
+  `OutlineShorthand` dispatches on shape: a non-colour function → the image; otherwise a style, lengths and colours
+  in any order, `none` being `outline-style: none`. A bare colour means `outline-color`. Either form resets what it
+  leaves out, every `outline-image-*` longhand included, and never `outline-offset`. Radii resolve against the
+  element's own box, then grow or shrink with the ring, so an element's radius shapes its focus ring even with no
+  background.
+- **`outline-image`** (ours): `<source> || <slice> [/ <width>]? || <repeat>`, `border-image`'s shape and painter,
+  with no outset. The shorthand resets its four longhands and nothing else of the outline.
+  - The **area** is the box moved out by `outline-offset`, then grown by `outline-width` on every side: the ring a
+    stroke of that width fills. `outline-width` counts whatever `outline-style` says.
+  - **`outline-image-slice: none`**, the initial: the image stretches whole over the area, clipped to its corners.
+    `outline: <image>` leaves the width at 0, so the area is the offset edge.
+  - **Sliced**: `outline-image-width` goes inwards from the area's edge, a number being that many times
+    `outline-width` (so it draws nothing at width 0), a percentage of the area. The ring is bent round the corners as
+    `border-image` is, and the stroke is drawn instead where the source cannot be read or a fade's side is `none`.
+  - Under `clip-path` it goes round what shows, as the stroke does. `transition: outline` fades the source, each side
+    sliced on its own; slice, width and repeat switch at once.
 
 The fit maths is `CgUiImagePainter.fit(...)`.
 
@@ -872,9 +885,10 @@ it rose out of.
 - **No `background-position`/`-size`/`-origin`**: `image()`/`sprite()` carry a crop at parse time. `overlay` and
   `outline` have their own geometry longhands (§5).
 - **Tiling belongs to the sprite value**, not a cascading `background-repeat`, and applies only to 9-slice sprites.
+- **No `outline-image-outset`**: `outline-offset`, per edge, moves the area.
 - **No `outline-clip`/`background-clip`**: the outline ignores the element's own radius clip and `overflow`, but an
   ancestor's clip cuts it, as in CSS.
-- **No `outline-style`**: solid only.
+- **`outline-style`**: `none` draws no stroke, every other value draws solid.
 - **`UIText` measures at the font's own metrics** rather than honouring a non-`normal` `line-height`.
 - **The SDF border stroke is one scalar width**, though per-edge `border-width` grows the box correctly.
 - **A cross-fade between two pictures is two draws** at crossing opacities.

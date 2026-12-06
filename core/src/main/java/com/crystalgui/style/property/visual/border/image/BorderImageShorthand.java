@@ -5,37 +5,70 @@ import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_R
 import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_SLICE;
 import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_SOURCE;
 import static com.crystalgui.style.property.StylePropertyRegistry.BORDER_IMAGE_WIDTH;
+import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_REPEAT;
+import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_SLICE;
+import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_SOURCE;
+import static com.crystalgui.style.property.StylePropertyRegistry.OUTLINE_IMAGE_WIDTH;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.StringJoiner;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.crystalgui.style.property.Shorthand;
 import com.crystalgui.style.property.StyleProperty;
 import com.crystalgui.style.sheet.StyleRule;
 
 /**
- * CSS {@code border-image: <source> || <slice> [/ <width>? [/ <outset>]?]? || <repeat>}. What is left out is set to
- * its initial value.
+ * CSS {@code border-image: <source> || <slice> [/ <width>? [/ <outset>]?]? || <repeat>}, and ours,
+ * {@code outline-image}, the same without the outset. What is left out is set to its initial value.
  *
  * <pre>{@code
  * border-image: url(frame.png) 16 fill / 16px round;
  * border-image: url(glow.webp) 24 / 12px / 8px;
  * border-image: none;
+ * outline-image: url(frame.png) 16 / 2 round;   // twice outline-width
+ * outline-image: url(frame.png);                // no slice: the picture stretches whole
  * }</pre>
  */
 public final class BorderImageShorthand implements Shorthand {
 
+    private final String name;
+    private final StyleProperty<?> sourceProperty, sliceProperty, widthProperty, repeatProperty;
+    @Nullable
+    private final StyleProperty<?> outsetProperty;
+
+    private BorderImageShorthand(String name, StyleProperty<?> source, StyleProperty<?> slice, StyleProperty<?> width,
+                                 @Nullable StyleProperty<?> outset, StyleProperty<?> repeat) {
+        this.name = name;
+        this.sourceProperty = source;
+        this.sliceProperty = slice;
+        this.widthProperty = width;
+        this.outsetProperty = outset;
+        this.repeatProperty = repeat;
+    }
+
+    public static BorderImageShorthand border() {
+        return new BorderImageShorthand("border-image", BORDER_IMAGE_SOURCE, BORDER_IMAGE_SLICE, BORDER_IMAGE_WIDTH,
+                BORDER_IMAGE_OUTSET, BORDER_IMAGE_REPEAT);
+    }
+
+    public static BorderImageShorthand outline() {
+        return new BorderImageShorthand("outline-image", OUTLINE_IMAGE_SOURCE, OUTLINE_IMAGE_SLICE,
+                OUTLINE_IMAGE_WIDTH, null, OUTLINE_IMAGE_REPEAT);
+    }
+
     @Override
     public String name() {
-        return "border-image";
+        return name;
     }
 
     @Override
     public List<StyleProperty<?>> longhands() {
-        return List.of(BORDER_IMAGE_SOURCE, BORDER_IMAGE_SLICE, BORDER_IMAGE_WIDTH, BORDER_IMAGE_OUTSET,
-                BORDER_IMAGE_REPEAT);
+        return outsetProperty == null ? List.of(sourceProperty, sliceProperty, widthProperty, repeatProperty)
+                : List.of(sourceProperty, sliceProperty, widthProperty, outsetProperty, repeatProperty);
     }
 
     @Override
@@ -48,7 +81,7 @@ public final class BorderImageShorthand implements Shorthand {
         for (String token : tokens(value)) {
             if (token.equals("/")) {
                 // A slice has to come before the first slash
-                if (++slot > 2 || counts[0] == 0) return false;
+                if (++slot > (outsetProperty == null ? 1 : 2) || counts[0] == 0) return false;
             } else if (BorderImageRepeat.keyword(token.toLowerCase(Locale.ROOT)) != null) {
                 repeat.add(token);
                 repeats++;
@@ -70,16 +103,18 @@ public final class BorderImageShorthand implements Shorthand {
         if (repeats > 0 && BorderImageRepeat.parse(repeat.toString()) == null) return false;
 
         List<StyleRule.Declaration> made = new ArrayList<>(5);
-        made.add(source != null ? Shorthand.declaration(BORDER_IMAGE_SOURCE, source, important)
-                : Shorthand.initial(BORDER_IMAGE_SOURCE, important));
-        made.add(counts[0] > 0 ? Shorthand.declaration(BORDER_IMAGE_SLICE, slice, important)
-                : Shorthand.initial(BORDER_IMAGE_SLICE, important));
-        made.add(counts[1] > 0 ? Shorthand.declaration(BORDER_IMAGE_WIDTH, width, important)
-                : Shorthand.initial(BORDER_IMAGE_WIDTH, important));
-        made.add(counts[2] > 0 ? Shorthand.declaration(BORDER_IMAGE_OUTSET, outset, important)
-                : Shorthand.initial(BORDER_IMAGE_OUTSET, important));
-        made.add(repeats > 0 ? Shorthand.declaration(BORDER_IMAGE_REPEAT, repeat.toString(), important)
-                : Shorthand.initial(BORDER_IMAGE_REPEAT, important));
+        made.add(source != null ? Shorthand.declaration(sourceProperty, source, important)
+                : Shorthand.initial(sourceProperty, important));
+        made.add(counts[0] > 0 ? Shorthand.declaration(sliceProperty, slice, important)
+                : Shorthand.initial(sliceProperty, important));
+        made.add(counts[1] > 0 ? Shorthand.declaration(widthProperty, width, important)
+                : Shorthand.initial(widthProperty, important));
+        if (outsetProperty != null) {
+            made.add(counts[2] > 0 ? Shorthand.declaration(outsetProperty, outset, important)
+                    : Shorthand.initial(outsetProperty, important));
+        }
+        made.add(repeats > 0 ? Shorthand.declaration(repeatProperty, repeat.toString(), important)
+                : Shorthand.initial(repeatProperty, important));
         out.addAll(made);
         return true;
     }

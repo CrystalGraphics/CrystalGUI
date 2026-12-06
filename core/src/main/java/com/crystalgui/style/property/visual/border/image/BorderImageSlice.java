@@ -16,6 +16,7 @@ import com.crystalgui.style.property.StyleValue;
  * <pre>{@code
  * border-image-slice: 16;            // 16 image pixels on every side, the middle left empty
  * border-image-slice: 30% 8 fill;    // top and bottom 30%, left and right 8px, the middle drawn
+ * outline-image-slice: none;         // not cut: the picture stretches whole (outline-image only, its initial)
  * }</pre>
  */
 public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset left, boolean fill) {
@@ -42,7 +43,14 @@ public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset l
 
     public static final BorderImageSlice INITIAL = of(new Offset(1f, true), false);
 
-    private static BorderImageSlice of(Offset all, boolean fill) {
+    /** {@code outline-image-slice: none}, no cut at all; its offsets are null. */
+    public static final BorderImageSlice NONE = of(null, false);
+
+    public boolean isNone() {
+        return top == null;
+    }
+
+    private static BorderImageSlice of(@Nullable Offset all, boolean fill) {
         return new BorderImageSlice(all, all, all, all, fill);
     }
 
@@ -67,6 +75,7 @@ public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset l
     }
 
     public String write() {
+        if (isNone()) return "none";
         String out = top.write() + " " + right.write() + " " + bottom.write() + " " + left.write();
         return fill ? out + " fill" : out;
     }
@@ -80,6 +89,19 @@ public record BorderImageSlice(Offset top, Offset right, Offset bottom, Offset l
         @Override
         protected @Nullable BorderImageSlice doCompute(String raw) {
             return BorderImageSlice.parse(raw);
+        }
+    }
+
+    /** {@code outline-image-slice}: a slice, or {@code none}. */
+    public static final class OutlineValue extends StyleValue<BorderImageSlice> {
+
+        public OutlineValue(String raw) {
+            super(raw);
+        }
+
+        @Override
+        protected @Nullable BorderImageSlice doCompute(String raw) {
+            return raw.trim().equalsIgnoreCase("none") ? NONE : BorderImageSlice.parse(raw);
         }
     }
 }

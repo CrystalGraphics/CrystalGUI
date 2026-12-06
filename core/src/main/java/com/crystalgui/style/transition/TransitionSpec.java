@@ -25,7 +25,7 @@ import javax.annotation.Nullable;
  * transition: background-image 0.6s ease material(mymod:burn, _Edge 2), opacity 0.2s;
  * }</pre>
  *
- * <p>The material, ours, drives a change of {@code background-image}, {@code overlay}, {@code outline} or
+ * <p>The material, ours, drives a change of {@code background-image}, {@code overlay}, {@code outline-image-source} or
  * {@code mask}: see {@link CgUiImage.Change}. Any other property ignores it.</p>
  *
  * @param material what drives an image's change; null for the ordinary transition
