@@ -200,6 +200,7 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `of = "margin"` | takes the same shot as another picture, to label it. It can have its own `crop` and `around` |
 | `like = "transform"` | copies an earlier picture's settings, except its name and panels |
 | `may_match = true` | it's meant to look exactly the same as another picture. Otherwise, that's an error |
+| `identical = true` | its panels are meant to look exactly the same, such as values of a property that does nothing to a picture. The take then fails if two differ (every frame of a clip), and says which and where; otherwise two that match is an error. It is part of the picture's lock |
 
 `[defaults]` holds keys that every picture shares.
 

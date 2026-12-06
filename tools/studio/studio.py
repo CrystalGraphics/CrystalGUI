@@ -309,7 +309,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy", "narrow"}
+            "edges", "lossy", "narrow", "identical"}
 
 
 def measured(picture):
@@ -988,6 +988,19 @@ def look(name):
     print("look at", *made, sep="\n  ")
 
 
+def alike(panels, where):
+    """For a picture that says `identical = true`: its panels have to look exactly the same, every frame of a clip. It is the
+    page's claim that a property does nothing, so the take fails when the property starts to, and says which panels."""
+    if len(panels) < 2:
+        raise ValueError("identical needs two panels or more to compare")
+    for k in range(len(panels) - 1):
+        for frame, (a, b) in enumerate(zip(panels[k], panels[k + 1])):
+            if not compose.same(a, b):
+                box = compose.difference(a, b)
+                raise ValueError(f"panels {k + 1} and {k + 2} differ{where(frame)}, but `identical` says they don't"
+                                 + (f": in {box}" if box else ""))
+
+
 def make(page, picture, shots, out, results):
     """The finished picture, beside the shots until every check has passed, and whether it shows the cursor."""
     file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
@@ -1016,6 +1029,8 @@ def make(page, picture, shots, out, results):
     if "frames" in results[shots[0]["id"]]:
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
         panels = [[taken(shot, i) for i in range(count)] for shot in shots]
+        if picture.get("identical"):
+            alike(panels, lambda frame: f" at frame {frame}")
         frames = panels[0] if len(shots) == 1 else [
             compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), picture.get("label_size", 13)) for i in range(count)]
         if picture.get("lossy"):
@@ -1026,9 +1041,11 @@ def make(page, picture, shots, out, results):
     panels = [compose.zoomed(taken(shot), picture.get("zoom", 1)) for shot in shots]
     if picture.get("edges"):
         panels = [compose.dashed(panel, results[shot["id"]]["places"][picture["edges"]]) for panel, shot in zip(panels, shots)]
+    if picture.get("identical"):
+        alike([[panel] for panel in panels], lambda frame: "")
     if len(panels) > 1:
         for i in range(len(panels) - 1):
-            if compose.same(panels[i], panels[i + 1]):
+            if not picture.get("identical") and compose.same(panels[i], panels[i + 1]):
                 raise ValueError(f"panels {i + 1} and {i + 2} are exactly the same")
         done = compose.comparison(panels, labels(picture), picture.get("columns"), picture.get("label_size", 13))
     elif "outline" in picture:
