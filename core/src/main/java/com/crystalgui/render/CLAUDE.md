@@ -195,7 +195,8 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 - **`border-image`** replaces the border once its picture loads, and the border stays where it cannot be read.
   `BorderImageGrid` (Chromium's nine-piece) cuts it; a picture's or sheet's pieces are one `CgCanvas.pieces` call,
   any other image is drawn whole per piece, clipped. A cross-fade or material change fades two finished borders, each
-  sliced by its own size, `none` being the ordinary border. `border-image-outset` grows the box's ink bounds.
+  sliced by its own size, `none` being the ordinary border. `border-image-outset` grows the box's ink bounds. Under
+  `border-radius` (past CSS) it is laid square in a layer and bent round the curves, `CgFilter.bend`.
 - **`mask` takes any image** and covers the whole element, hiding what is outside its rect. A colour, a gradient and a
   stretched picture or sheet entry are the layer's mask paint (`CgUiImagePainter.maskBrush`); anything else is drawn
   into a `CgBlendMode.MASK` layer. A list composites there by `mask-composite`, bottom layer first, `none` and an

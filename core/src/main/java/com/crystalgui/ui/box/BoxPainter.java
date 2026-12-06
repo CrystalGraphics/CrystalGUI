@@ -996,12 +996,28 @@ public final class BoxPainter {
         images.borderImage(ctx, source, style.get(StylePropertyRegistry.BORDER_IMAGE_SLICE),
                 style.get(StylePropertyRegistry.BORDER_IMAGE_WIDTH), style.get(StylePropertyRegistry.BORDER_IMAGE_REPEAT),
                 -outsets[0], -outsets[1], box.width() + outsets[0] + outsets[2], box.height() + outsets[1] + outsets[3],
-                b.left, b.top, b.right, b.bottom, WHITE, rendering(style),
+                b.left, b.top, b.right, b.bottom, WHITE, rendering(style), outsetCorners(corners(box, radii), outsets),
                 () -> border(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
                         .radii(corners(box, radii)), box, style).draw());
     }
 
     private final float[] outsets = new float[4];
+
+    /** The box's curves carried out to the border image area: each radius grown by its side's outset. */
+    @Nullable
+    private static CgCornerRadii outsetCorners(@Nullable CgCornerRadii r, float[] ltrb) {
+        if (r == null || ltrb[0] == 0f && ltrb[1] == 0f && ltrb[2] == 0f && ltrb[3] == 0f) return r;
+        float left = ltrb[0], top = ltrb[1], right = ltrb[2], bottom = ltrb[3];
+        return new CgCornerRadii(
+                grown(r.topLeftX(), left), grown(r.topLeftY(), top), grown(r.topRightX(), right), grown(r.topRightY(), top),
+                grown(r.bottomRightX(), right), grown(r.bottomRightY(), bottom), grown(r.bottomLeftX(), left),
+                grown(r.bottomLeftY(), bottom));
+    }
+
+    /** A square corner stays square however far it is carried out. */
+    private static float grown(float radius, float by) {
+        return radius > 0f ? radius + by : 0f;
+    }
 
     /** How far {@code border-image-outset} grows the box on each side, as {@code left, top, right, bottom}. */
     private static void borderImageOutsets(Box box, ComputedStyle style, float[] ltrb) {

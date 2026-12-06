@@ -98,6 +98,23 @@ public final class BorderImageGrid {
 
     private static final float EPSILON = 1f / 64f;
 
+    /** The laid widths of the area's sides, after {@link #over}, in the box's units. */
+    float topWidth() {
+        return topWidth;
+    }
+
+    float rightWidth() {
+        return rightWidth;
+    }
+
+    float bottomWidth() {
+        return bottomWidth;
+    }
+
+    float leftWidth() {
+        return leftWidth;
+    }
+
     /** Every tile of every piece: corners, edges, then the middle when the slice says {@code fill}. */
     public void pieces(Tiles out) {
         float sourceWidth = imageWidth - left - right, sourceHeight = imageHeight - top - bottom;
