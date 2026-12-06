@@ -194,7 +194,8 @@ On the page, give each picture alt text, and say once how to remake them all:
 | `moment = 1.0` | a still picture, exactly that many seconds after `start`, such as partway through a transition: `start = [["point", "#accept"]]` |
 | `moments = [[0, "straight away"], [1, "after 1 second"]]` | several stills from one movement, side by side, each with its label: the clock moves the same way for all of them, from `start` |
 | `edges = ".title"` | draws that element's edges as a thin dashed line in every panel, so readers can see where it ends, such as a `UIText` that's narrower than its card |
-| `lossy = 85` | saves a clip with lossy compression at that quality, from 0 to 100. Only for a clip whose every frame differs, such as glass with grain, which lossless saving makes many megabytes |
+| `lossy = 85` | saves a clip at that WebP quality, from 0 to 100, instead of the default 95 |
+| `lossless = true` | saves a clip with every pixel exactly the game's, for one where that matters. Lossless clips are three times the size or more |
 | `cursor = false` | leaves out the mouse cursor. It's normally drawn wherever the pointer is, as the arrow or hand that CrystalGUI shows there |
 | `zoom = 3` | shows each pixel as a square 3 pixels wide and tall, for a detail that's too small to see |
 | `moving = true` | the shot never stops moving, so it's taken without checking that it has |
@@ -282,7 +283,11 @@ outline = [
 A picture that uses `of` can have its own `crop` and `around`, to zoom in on what it labels.
 
 **A clip** moves the game's clock exactly one frame at a time, so it's the same every time, and every panel of a
-comparison shows the same moment. `start` is what starts the movement. Don't use `wait` there, because it lets time run:
+comparison shows the same moment. A clip is saved as a WebP at quality 95, which looks the same in a
+browser as lossless and is about a third of the size; `lossy = <quality>` changes that and `lossless = true` keeps every
+pixel. How a clip is saved isn't in a picture's lock (`clips.py` is outside it), so changing the default never marks
+pictures out of date. Its time on a 1352 x 464 clip of 84 frames is about 8 s (the slowest WebP method takes ten times as
+long for a file 2% smaller). `start` is what starts the movement. Don't use `wait` there, because it lets time run:
 
 ```toml
 clip = { seconds = 1.0, fps = 30, start = [["point", ".card"]] }
@@ -434,8 +439,8 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
 - **The scenery around the window** is exactly the same as in the page's other pictures of that size.
 - **No two pictures on the page are exactly the same**, and neither are two panels next to each other in a comparison.
 - **A stage shows its own elements**, not the ones from an earlier shot.
-- **The saved file** has exactly the game's pixels. (A clip's frames are saved without losing detail too, but this check
-  doesn't read them back.)
+- **The saved file** has exactly the game's pixels. (A clip is saved lossy at quality 95 unless it says `lossless = true`;
+  the check doesn't read a clip's frames back.)
 
 `check` uses each page's `pictures.lock.json`, which says what each picture was made from. It finds pictures that
 are missing, out of date, changed by hand or not on their page. It also finds pictures without alt text, and pages that
