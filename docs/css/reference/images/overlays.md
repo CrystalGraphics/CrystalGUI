@@ -16,22 +16,21 @@ Two other features hide part of an element or its contents, like cutting a shape
 to choose what to hide. **`clip-path`** cuts off everything outside a rectangle, which can have round corners. Neither
 of them changes an element's size, or moves the elements around it. [A mask](masks-and-clipping.md#mask) and [clip-path](masks-and-clipping.md#clip-path) have a page of their own.
 
-Here's the same picture of a fountain with each one. The overlay is a gradient that darkens it towards the bottom. The
-mask is `heart.png`, a picture of a white heart that's see-through around it, so only the part of the fountain inside
-the heart shows. [clip-path](masks-and-clipping.md#clip-path) keeps a smaller rectangle in the middle:
+An overlay can move. Each card here has a different one on the same screenshot of a moon gate: a magic circle that
+turns, cherry petals that fall, a target that locks on, and a shield of hexagons. Each is a
+[material](image-values.md#material), which is a small program of your own, called a shader, that draws the image:
 
-<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="Four pictures of a fountain. The first is plain. The second gets darker towards the bottom. The third is cut into a heart shape. The fourth is cut down to a smaller rectangle in the middle" width="810"></p>
+<p><img src="../../../../images/css/reference/images/overlays/overview.webp" alt="A clip of four screenshots of a moon gate, each with something moving in front. The first has a glowing blue circle with two triangles turning inside it. The second has pink petals falling. The third has a gold target with corners that move in and out, spinning dashes and a line sweeping down. The fourth has a blue dome made of hexagons, with light spreading across it" width="880"></p>
 
 <details>
-<summary>The rest of the CSS in this picture</summary>
+<summary>The rest of the CSS in this clip</summary>
 
-The fountain is an element inside each card. Each card has this CSS:
+Each card has a picture of a moon gate, and this CSS:
 
 ```css
 .card {
-    width: 150px;
-    height: 100px;
-    overflow: hidden;
+    width: 180px;
+    height: 120px;
 }
 ```
 
