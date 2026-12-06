@@ -45,6 +45,10 @@
   "inputs": "781981e89ff09257",
   "file": "f353f48a66ad03fd"
  },
+ "border-radius-pill": {
+  "inputs": "93f32cf0e91a71e3",
+  "file": "484858a846726307"
+ },
  "border-side": {
   "inputs": "d80dcd070cc4bafb",
   "file": "35cf6059d12576cc"
@@ -67,8 +71,8 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "round-corners": {
-  "inputs": "cdda98bcfdbcdd5c",
-  "file": "391af29e88cbd93a"
+  "inputs": "9499b36e965da784",
+  "file": "e1e8524100f275e0"
  },
  "stroke": {
   "inputs": "c7f4ad1236bcb6a5",

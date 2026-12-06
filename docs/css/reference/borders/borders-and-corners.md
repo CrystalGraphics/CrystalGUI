@@ -47,10 +47,10 @@ panel. Except in the clips and the marker pictures, the card has this CSS too:
 </details>
 
 **Round corners change the element's shape.** The border and the background follow the curve, and they can turn an
-element into an oval or a circle. Here's the same card with a `2px` gold border, first with square corners, then round
-ones, then as an oval. `overflow: hidden` cuts the cottage along the curve too:
+element into a [pill](#make-a-pill), an oval or a circle. Here's the same card with a `2px` gold border, first with
+square corners, then round ones, then as an oval and as a pill. `overflow: hidden` cuts the cottage along the curve too:
 
-<p><img src="../../../../images/css/reference/borders/borders-and-corners/round-corners.webp" alt="Three cards with a picture of a cottage and a thin gold border. The first has square corners. The second has round corners, and the cottage is round there too. The third is an oval, with the cottage cut into an oval" width="724"></p>
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/round-corners.webp" alt="Four cards with a picture of a cottage and a thin gold border. The first has square corners. The second has round corners, and the cottage is round there too. The third is an oval, with the cottage cut into an oval. The fourth is a pill, with half circles at its left and right ends" width="724"></p>
 
 The last two properties only change the lines that markers draw in a 3D view, such as the ones around a block.
 
@@ -442,6 +442,30 @@ three, the second one is for the top right **and** bottom left:
 
 You can't use `em` here.
 
+### Make a pill
+
+A **pill** is a rectangle whose two short ends are half circles, like a medicine capsule. Buttons, tags and health bars
+often have this shape. **Write `border-radius: 999px`:**
+
+```css
+.card {
+    border-radius: 999px;
+}
+```
+
+`999px` is far too big to fit, so CrystalGUI makes all four curves smaller together until they fit, and each short end
+becomes half a circle. `50%` doesn't do this. It makes an oval, because its curves go across by half the width and up or
+down by half the height. Here is the same card with each:
+
+<p><img src="../../../../images/css/reference/borders/borders-and-corners/border-radius-pill.webp" alt="Two brown cards. With 50%, the card is an oval, curved all the way round. With 999px, it's a pill, with a straight top and bottom and a half circle at each end" width="480"></p>
+
+- **It stays a pill at any size,** as long as the number is at least half of the element's shorter side. That's why
+  people write a big one such as `999px`.
+- **On an element that's taller than it is wide,** the top and bottom are the round ends.
+- **On an element whose width and height are the same,** you get a circle.
+
+### Make curves wide or tall
+
 **To make curves wider than they are tall, or taller than they are wide, put a `/` between two sets of values.** The
 ones before it say how far each curve goes across. The ones after it say how far each curve goes up or down. Each set
 can have one to four values:
@@ -453,8 +477,7 @@ can have one to four values:
 | `border-radius: 40px 0 / 12px 0` | makes wide curves in the top left and bottom right corners, and keeps the other two square |
 | `border-radius: 50%` | makes an oval. If the element's width and height are the same, it's a circle |
 
-Here are the first three. The last card's corners are too big to fit, so CrystalGUI makes them smaller until each end is
-half a circle:
+Here are the first three, and then the [pill](#make-a-pill) from above:
 
 <p><img src="../../../../images/css/reference/borders/borders-and-corners/border-radius-curves.webp" alt="Four cards. The first has wide, shallow curves. The second has narrow, tall curves. The third has wide curves in only its top left and bottom right corners. The last has completely round left and right ends" width="480"></p>
 
@@ -462,8 +485,8 @@ half a circle:
 [border-top-left-radius](#border-top-left-radius). **To make one corner different, put its property below
 `border-radius`.**
 
-- **If the curves are too big to fit, CrystalGUI scales them all down together,** so each one keeps its shape. If an
-  element is wider than it is tall, `border-radius: 999px` makes its left and right ends round.
+- **If the curves are too big to fit, CrystalGUI scales them all down together,** so each one keeps its shape. That's
+  what makes a [pill](#make-a-pill).
 - **The border's inner corners are round too,** but their curves are smaller. Each one is smaller by the border's
   thickness. If the border is as thick as the curve, or thicker, the inner corner is square.
   In each of these, the outer curve is `20px`. The last border is `20px` thick too, so its inner corners are square:
