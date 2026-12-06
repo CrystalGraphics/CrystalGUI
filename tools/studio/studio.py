@@ -51,9 +51,11 @@ RUN = ROOT / "runtime/mc/modern/forge/versions/1.20.1/runs" / GAME_DIR
 WORK = ROOT / "build/studio"
 SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
 # A game from any launcher: only one may run while the build's own files are in use
-GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs"
+GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs|FontDebugHarnessMain"
 START_SECONDS, SHOT_SECONDS = 1200, 60
 JOBS = itertools.count()
+# The log a shot's warnings are read from: the game's, or the harness run's
+LOG = {"file": None}
 # The game's size, in its own pixels: the smallest desktop at scale 2, so it fits on most screens and nothing shrinks it
 SCREEN = (2048, 1280)
 
@@ -179,7 +181,8 @@ class Page:
         if "css" in picture:
             css = picture["css"]
         if picture.get("setup"):
-            css = (css or "") + "\n" + self.setups[picture["setup"]]
+            css = (css or "") + "
+" + self.setups[picture["setup"]]
         for old, new in picture.get("change", []) + panel.get("change", []):
             if (css or "").count(old) != 1:
                 raise Trouble(f"{picture['name']} changes {old!r}, which is in its CSS {(css or '').count(old)} times, not once")
@@ -399,16 +402,36 @@ def shares_sheets(shots, ids):
     return any(sheet.removeprefix("theme/").split(":", 1)[0] not in own for shot in shots for sheet in shot.get("sheets", {}))
 
 
+GAME_WIDGETS = re.compile("ItemView|EntityView|ItemSlot|SceneView|BlockView")
+
+
+def needs_minecraft(shots, place, page=None):
+    """Whether these shots need the game: an item or an entity (in a stage, or in the Java of the page's example mods), a
+    command, a game screen, or blocks behind the window. Anything else is taken on the GL harness, which starts in
+    seconds. STUDIO_GAME=minecraft takes everything in the game."""
+    if "blocks" in place or os.environ.get("STUDIO_GAME") == "minecraft":
+        return True
+    for example in getattr(page, "examples", []):
+        if any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
+               for file in (ROOT / "examples" / example / "src/main").rglob("*.java")):
+            return True
+    for shot in shots:
+        text = json.dumps(shot)
+        if shot.get("presents") == "screen" or '"itemview"' in text or '"entityview"' in text or '"command"' in text:
+            return True
+    return False
+
+
 def runs(pages):
-    """The games that take these pages, each with the pages it takes: one game for each scene, and a page that changes a
-    stylesheet other pages use ends its game."""
+    """The games that take these pages, each as (backend, the pages it takes): one game for each scene and backend, and a
+    page that changes a stylesheet other pages use ends its game. A page's pictures are `(page, shots, backend)`."""
     games_, open_ = [], {}
-    for page, shots in pages:
+    for page, shots, backend in pages:
         place = scene(page.list)
-        key = (place["name"], place.get("blocks"))
+        key = (place["name"], place.get("blocks"), backend)
         if key not in open_:
             open_[key] = []
-            games_.append(open_[key])
+            games_.append((backend, open_[key]))
         open_[key].append((page, shots))
         if len(pages) > 1 and shares_sheets(shots, aliases(page)):
             del open_[key]
@@ -436,11 +459,13 @@ def running():
     return (WORK / "ready").is_file() and any(ours for _, ours in games())
 
 
-def start(page):
+def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
     can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's)."""
     place = scene(page.list)
-    wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks")}
+    wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
+              "backend": backend}
+    LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
         if up == wanted:
@@ -464,7 +489,8 @@ def start(page):
     shutil.copytree(ASSETS, WORK / "assets")
     for example, old, new in copies:
         copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new)
-    prepare_game_folder(place)
+    if backend == "minecraft":
+        prepare_game_folder(place)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
@@ -474,18 +500,30 @@ def start(page):
              # Each game frame is a frame of every document
              "crystalgui.ui.async": os.environ.get("STUDIO_ASYNC", "false"), "crystalgui.ui.sequence": "true",
              "crystalgui.ui.screenScale": compose.SCALE}
-    command = [gradle(), f":runtime:mc:modern:{NODE}:runClient",
-               f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}", "--console=plain",
-               *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
-               *(f"-D{name}={value}" for name, value in flags.items())]
+    if backend == "harness":
+        # No Minecraft: the harness's own desktop and window, hidden, and the same player
+        flags = {name: value for name, value in flags.items()
+                 if not name.startswith("crystalgraphics.gauntlet") and name != "crystalgraphics.demo"}
+        flags.update({"crystalgraphics.harness.background": "true", "crystalgraphics.harness.fps": "0",
+                      "crystalgraphics.harness.keyAt": "1:F1"})
+        command = [gradle(), ":gl-debug-harness:runHarness", f"-PcgExample={','.join(examples) or 'none'}",
+                   "--console=plain", *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
+                   f"--args=--mode=studio --width={SCREEN[0]} --height={SCREEN[1]}",
+                   *(f"-D{name}={value}" for name, value in flags.items())]
+    else:
+        command = [gradle(), f":runtime:mc:modern:{NODE}:runClient",
+                   f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}", "--console=plain",
+                   *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
+                   *(f"-D{name}={value}" for name, value in flags.items())]
     log = WORK / "gradle.log"
-    print(f"starting the game; its build is in {log}")
+    print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
     with log.open("w", encoding="utf-8") as out:
         game = subprocess.Popen(command, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
     began = time.monotonic()
     while not (WORK / "ready").is_file():
         if game.poll() is not None:
-            raise Trouble(f"the game stopped before it was ready:\n{tail(log)}\n{tail(RUN / 'logs/latest.log')}")
+            raise Trouble(f"the game stopped before it was ready:\n{tail(log)}\n"
+                          f"{tail(RUN / 'logs/latest.log') if backend == 'minecraft' else ''}")
         if time.monotonic() - began > START_SECONDS:
             raise Trouble(f"the game wasn't ready after {START_SECONDS} seconds; see {log}")
         time.sleep(0.1)
@@ -566,7 +604,7 @@ def play(scene_, shots, last=False):
     the last job, the game closes by itself, without waiting for anything here."""
     # Several jobs can start in one second
     name = time.strftime("%Y%m%d-%H%M%S") + f"-{next(JOBS):04}"
-    log = RUN / "logs/latest.log"
+    log = LOG["file"] or RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
     send(name, {"scene": scene_, "shots": shots})
     if last:
@@ -640,12 +678,16 @@ def take(names, only, keep_open=False):
             raise Trouble(chr(10).join(f"{page.name}: {each}" if len(pages) > 1 else each for each in troubles))
         wanted = [(picture, page.shots(picture)) for picture in page.pictures
                   if "same_as" not in picture and (not only or picture["name"] in only)]
-        if wanted:
-            planned.append((page, wanted))
+        # A page can be taken in both: each picture goes where its shots can be taken
+        for backend in ("harness", "minecraft"):
+            mine = [(picture, shots) for picture, shots in wanted
+                    if (backend == "minecraft") == needs_minecraft(shots, scene(page.list), page)]
+            if mine:
+                planned.append((page, mine, backend))
     failed = []
-    games_ = runs([(page, [shot for _, mine in wanted for shot in mine]) for page, wanted in planned])
-    wanted_by = {page.name: wanted for page, wanted in planned}
-    for n, game in enumerate(games_):
+    games_ = runs([(page, [shot for _, mine in wanted for shot in mine], backend) for page, wanted, backend in planned])
+    wanted_by = {(page.name, backend): wanted for page, wanted, backend in planned}
+    for n, (backend, game) in enumerate(games_):
         final = n == len(games_) - 1
         together = len(pages) > 1
         if together:
@@ -653,9 +695,9 @@ def take(names, only, keep_open=False):
             print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
             start(SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list,
                                   copies=[(example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
-                                          for page, _ in game for example in page.examples]))
+                                          for page, _ in game for example in page.examples]), backend)
         else:
-            start(game[0][0])
+            start(game[0][0], backend)
         for i, (page, shots) in enumerate(game):
             if together:
                 print(f"{page.name}:")
@@ -663,8 +705,15 @@ def take(names, only, keep_open=False):
             # Every shot of a page first: the game waits for nothing that's made here, and the last job closes it
             closing = i == len(game) - 1 and not (final and keep_open)
             out, results = play(scene(page.list), [renamed(shot, ids) for shot in shots], last=closing)
+            if os.environ.get("STUDIO_RAW"):
+                # Only the shots as the game took them, for comparing one backend with another: nothing is saved
+                kept = Path(os.environ["STUDIO_RAW"]) / backend / page.name.replace("/", "-")
+                shutil.rmtree(kept, ignore_errors=True)
+                shutil.copytree(out, kept)
+                print(f"kept {len(results)} shots in {kept}: {sum(r['ok'] for r in results.values())} ok")
+                continue
             scenery(out, shots, results)
-            failed += [f"{page.name}: {each}" if together else each for each in finish(page, wanted_by[page.name], out, results)]
+            failed += [f"{page.name}: {each}" if together else each for each in finish(page, wanted_by[(page.name, backend)], out, results)]
         if not final:
             closed()
     if failed:

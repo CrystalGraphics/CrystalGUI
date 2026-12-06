@@ -31,6 +31,7 @@ import com.crystalgui.harness.scene.CgUiThemesScene;
 import com.crystalgui.harness.scene.CgUiTimelineScene;
 import com.crystalgui.harness.scene.CgUiVisualLayersScene;
 import com.crystalgui.harness.scene.RpgConsoleScene;
+import com.crystalgui.harness.scene.StudioScene;
 import com.crystalgui.harness.scene.VfxLabScene;
 
 import java.util.List;
@@ -290,6 +291,17 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .needsDepthBuffer(true)
                 .build(),
             () -> new CgUiDesktopScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("studio")
+                .description("The docs' picture studio on the harness: takes tools/studio/studio.py's jobs from crystalgui.studio.folder over the desktop, with no Minecraft")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(true)
+                .build(),
+            () -> new StudioScene()
         );
 
         reg.register(
