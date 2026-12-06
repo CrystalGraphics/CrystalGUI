@@ -85,7 +85,7 @@ panel = [
     { css = "outline: 10px solid gold;\noutline-offset: 0;" },
 ]
 
-# Round corners change the card's shape: the same cottage, with a 2px gold border, square, round and oval. overflow
+# Round corners change the card's shape: the same cottage, with a 2px gold border, square, round, oval and pill. overflow
 # cuts the cottage along the round corners, as border-radius-overflow shows later
 [[picture]]
 name = "round-corners"
@@ -94,6 +94,7 @@ panel = [
     { css = "border: 2px solid gold;" },
     { css = "border: 2px solid gold;\nborder-radius: 20px;\noverflow: hidden;" },
     { css = "border: 2px solid gold;\nborder-radius: 50%;\noverflow: hidden;" },
+    { css = "border: 2px solid gold;\nborder-radius: 999px;\noverflow: hidden;" },
 ]
 
 # ── border ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -187,6 +188,14 @@ panel = [
     { css = "border-radius: 12px;" },
     { css = "border-radius: 20%;" },
     { css = "border-radius: 50%;" },
+]
+columns = 2
+
+[[picture]]
+name = "border-radius-pill"
+panel = [
+    { css = "border-radius: 50%;" },
+    { css = "border-radius: 999px;" },
 ]
 columns = 2
 
