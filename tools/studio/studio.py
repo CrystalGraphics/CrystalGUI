@@ -745,7 +745,17 @@ def renew():
     if what == "reload":
         for path in files:
             if ":" in path:
-                continue   # an engine shader or material: the game reads it from its source folder, only told it changed
+                # An engine shader or material: the game reads its built copy, so the new file goes where it reads the
+                # studio's own, ahead of the engine's, and it is told this one changed
+                space, rest = path.split(":", 1)
+                target = WORK / "assets" / space / rest
+                source = next((ROOT / key for key in now["code"] if keepopen.engine_id(key) == path), None)
+                if source is not None and source.is_file():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(source, target)
+                else:
+                    target.unlink(missing_ok=True)
+                continue
             name = path.removeprefix("assets/")
             target = WORK / "assets" / name
             if (ASSETS / name).is_file():

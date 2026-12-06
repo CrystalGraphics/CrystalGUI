@@ -83,9 +83,10 @@ Chrome or Chromium. It runs Forge 1.20.1.
 - **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
   what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
   file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it
-  reaches is built. So is a changed engine shader or material (`shaders/` or `materials/` under an engine's
-  `src/main/resources/assets/`): the game reads it from its source folder, so it's only told which one changed, by id, and
-  nothing restarts. Any other engine resource is code. `test_keepopen.py` checks all three.
+  reaches is built. So is a changed engine `.shader`, `.compute`, `.glsl` or material (under an engine's
+  `src/main/resources/assets/`): the new file is put where the game reads the studio's own, ahead of the engine's, and the
+  game is told which one changed, by id, so nothing restarts. A `.primitive` is code: the reloader doesn't track it, and
+  an open game keeps showing the old one. Every other engine resource is code too. `test_keepopen.py` checks all three.
 - **Every take prints where its time went**, and saves it in `build/studio/timeline.txt`: Gradle, loading, each shot (its
   frames, pixel reads and PNG writing), the pictures made afterwards, and the close. The harness skips the engine's own Goku
   kit and the effects' rehearsal (`crystalgraphics.assets.skip`, `crystalgraphics.vfx.rehearse`), which no picture shows.
