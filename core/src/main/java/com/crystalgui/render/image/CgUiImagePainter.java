@@ -448,25 +448,59 @@ public final class CgUiImagePainter {
      * {@link BorderImageGrid#cut} and {@link BorderImageGrid#over} this calls.
      *
      * <pre>{@code
-     * boolean replaced = images.borderImage(ctx, source, slice, widths, repeat,
+     * images.borderImage(ctx, source, slice, widths, repeat,
      *         -out, -out, width + 2 * out, height + 2 * out, border.left, border.top, border.right, border.bottom,
-     *         color, ImageRendering.AUTO);
-     * if (!replaced) drawTheOrdinaryBorder();
+     *         color, ImageRendering.AUTO, () -> drawTheOrdinaryBorder());
      * }</pre>
      *
      * <ul>
-     *   <li>False for an image that cannot be read: CSS shows the border-style border instead.</li>
-     *   <li>True while it loads, having drawn nothing: neither it nor the ordinary border shows.</li>
+     *   <li>{@code none} and an image that cannot be read run {@code ordinary}, the border-style border, as in CSS.</li>
+     *   <li>While it loads nothing is drawn: neither it nor the ordinary border.</li>
      *   <li>An image with no size of its own (a gradient) is as large as the border image area.</li>
+     *   <li>A cross-fade or a material change fades between each side's finished border, each sliced by its own size,
+     *       so a side that is {@code none} fades into the ordinary one.</li>
      * </ul>
      */
-    public boolean borderImage(CgUiPaintContext ctx, CgUiImage image, BorderImageSlice slice, BorderImageSides widths,
-                               BorderImageRepeat repeat, float x, float y, float width, float height, float borderLeft,
-                               float borderTop, float borderRight, float borderBottom, int color,
-                               ImageRendering rendering) {
-        if (image == CgUiImage.NONE) return false;
-        if (!(width > 0f && height > 0f)) return true;
+    public void borderImage(CgUiPaintContext ctx, CgUiImage image, BorderImageSlice slice, BorderImageSides widths,
+                            BorderImageRepeat repeat, float x, float y, float width, float height, float borderLeft,
+                            float borderTop, float borderRight, float borderBottom, int color,
+                            ImageRendering rendering, Runnable ordinary) {
+        if (image == CgUiImage.NONE) {
+            ordinary.run();
+            return;
+        }
+        if (!(width > 0f && height > 0f)) return;
         CgCanvas canvas = ctx.canvas();
+        // A material() pair of one id mixes in one draw, below
+        if (image instanceof CgUiImage.CrossFade f && MaterialArguments.id(f) == null) {
+            try (CgCanvasLayer both = canvas.layer(x, y, width, height)) {
+                try (CgCanvasLayer from = canvas.layer(x, y, width, height).opacity(1f - f.t())) {
+                    borderImage(ctx, f.from(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
+                            borderRight, borderBottom, color, rendering, ordinary);
+                }
+                try (CgCanvasLayer to = canvas.layer(x, y, width, height).opacity(f.t()).blend(CgBlendMode.PLUS)) {
+                    borderImage(ctx, f.to(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
+                            borderRight, borderBottom, color, rendering, ordinary);
+                }
+            }
+            return;
+        }
+        if (image instanceof CgUiImage.Change c) {
+            CgMaterialInterface via = changing(canvas, c);
+            if (via == null) {
+                borderImage(ctx, c.faded(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
+                        borderRight, borderBottom, color, rendering, ordinary);
+                return;
+            }
+            try (CgCanvasLayer change = canvas.layer(x, y, width, height).transition(via, c.t())) {
+                borderImage(ctx, c.from(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
+                        borderRight, borderBottom, color, rendering, ordinary);
+                change.next();
+                borderImage(ctx, c.to(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
+                        borderRight, borderBottom, color, rendering, ordinary);
+            }
+            return;
+        }
         // An image-set's natural size is in logical pixels: the chosen file's over its resolution
         float density = 1f;
         if (image instanceof CgUiImage.ImageSet s) {
@@ -482,10 +516,13 @@ public final class CgUiImagePainter {
         float imageWidth, imageHeight;
         if (image instanceof CgUiImage.Picture p) {
             Picture r = resolve(p);
-            if (r.image.error() != null) return false;
+            if (r.image.error() != null) {
+                ordinary.run();
+                return;
+            }
             if (!r.laid()) {
                 canvas.loading();
-                return true;
+                return;
             }
             cut = r;
             cutTint = CgColor.multiplyArgb(p.tint(), color);
@@ -495,7 +532,10 @@ public final class CgUiImagePainter {
             ky = r.fileH / imageHeight;
         } else if (image instanceof CgUiImage.Sheet s) {
             brush = sheet(s);
-            if (brush == null || !brush.hasRegion()) return false;
+            if (brush == null || !brush.hasRegion()) {
+                ordinary.run();
+                return;
+            }
             if (color != WHITE) brush = brush.tint(CgColor.multiplyArgb(brush.tint(), color));
             imageWidth = brush.regionWidth() / density;
             imageHeight = brush.regionHeight() / density;
@@ -516,7 +556,7 @@ public final class CgUiImagePainter {
             float sx = kx, sy = ky;
             canvas.pieces(brush, x, y, width, height, sink -> borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
                     sink.piece(dx, dy, dw, dh, u * sx, v * sy, uw * sx, vh * sy)));
-            return true;
+            return;
         }
         // Anything else is drawn whole, scaled so its piece lands on the rect, and clipped to it
         float wholeWidth = imageWidth, wholeHeight = imageHeight;
@@ -531,7 +571,6 @@ public final class CgUiImagePainter {
                 canvas.restore();
             }
         });
-        return true;
     }
 
     private final BorderImageGrid borderGrid = new BorderImageGrid();
@@ -1184,6 +1223,8 @@ public final class CgUiImagePainter {
                 CgSvg svg = iconDocument(i);
                 yield svg == null ? -1f : svg.width();
             }
+            case CgUiImage.CrossFade f -> faded(f.from(), intrinsicWidth(f.from()), f.to(), intrinsicWidth(f.to()), f.t());
+            case CgUiImage.Change c -> faded(c.from(), intrinsicWidth(c.from()), c.to(), intrinsicWidth(c.to()), c.t());
             default -> -1f;
         };
     }
@@ -1208,8 +1249,17 @@ public final class CgUiImagePainter {
                 CgSvg svg = iconDocument(i);
                 yield svg == null ? -1f : svg.height();
             }
+            case CgUiImage.CrossFade f -> faded(f.from(), intrinsicHeight(f.from()), f.to(), intrinsicHeight(f.to()), f.t());
+            case CgUiImage.Change c -> faded(c.from(), intrinsicHeight(c.from()), c.to(), intrinsicHeight(c.to()), c.t());
             default -> -1f;
         };
+    }
+
+    /** CSS's cross-fade() size: the two sizes mixed, one side's alone against {@code none}, none if either has none. */
+    private static float faded(CgUiImage from, float a, CgUiImage to, float b, float t) {
+        if (from == CgUiImage.NONE) return b;
+        if (to == CgUiImage.NONE) return a;
+        return a < 0f || b < 0f ? -1f : a + (b - a) * t;
     }
 
     @Nullable
