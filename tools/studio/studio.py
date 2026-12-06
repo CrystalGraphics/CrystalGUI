@@ -67,7 +67,7 @@ KEPT = {"open": False, "close": False}
 # Minutes a game waits for its next job before it closes itself: it is a server for takes, not a run. Minecraft holds a lot
 # more memory than the harness, so it waits less
 IDLE_MINUTES = {"harness": int(os.environ.get("STUDIO_IDLE_MINUTES", 30)),
-                "minecraft": int(os.environ.get("STUDIO_IDLE_MINUTES", 15))}
+                "minecraft": int(os.environ.get("STUDIO_IDLE_MINUTES", 30))}
 
 
 class Submitting:
@@ -248,9 +248,10 @@ class Page:
             css = self.lesson.answer("" if picture["answer"] is True else picture["answer"])
         if "css" in picture:
             css = picture["css"]
-        if picture.get("setup"):
-            css = (css or "") + "
-" + self.setups[picture["setup"]]
+        # A panel can name its own setup, such as the picture it shows
+        setup = panel.get("setup", picture.get("setup"))
+        if setup:
+            css = (css or "") + "\n" + self.setups[setup]
         for old, new in picture.get("change", []) + panel.get("change", []):
             if (css or "").count(old) != 1:
                 raise Trouble(f"{picture['name']} changes {old!r}, which is in its CSS {(css or '').count(old)} times, not once")

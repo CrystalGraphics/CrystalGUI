@@ -60,7 +60,7 @@ It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. `previ
 Chrome or Chromium. It runs Forge 1.20.1.
 
 - **A game is a server for takes.** The first `take` opens it, and every take after that sends its job to it, so no take
-  pays for a start. The harness closes itself after 30 minutes without a job, and Minecraft after 15, since it holds far
+  pays for a start. The harness closes itself after 30 minutes without a job, and Minecraft after 30 as well, though it holds far
   more memory. `--close` closes it after a take. Scripts can run `take` at the same time: each waits its turn to send its
   job, and the game plays them in the order they came. A take for another page waits until the jobs already sent are
   done, then opens the game again for its page. While the game waits, it looks frozen, because the studio holds the scene
