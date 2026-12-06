@@ -9756,7 +9756,7 @@ com/crystalgui/render/image/CgUiImagePainter
   extends java/lang/Object
   method public <init> ()V
   method public at (F)V
-  method public borderImage (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;FFFFFFFFILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
+  method public borderImage (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/border/image/BorderImageSlice;Lcom/crystalgui/style/property/visual/border/image/BorderImageSides;Lcom/crystalgui/style/property/visual/border/image/BorderImageRepeat;FFFFFFFFILcom/crystalgui/style/property/visual/image/ImageRendering;Ljava/lang/Runnable;)V
   method public failed (Lcom/crystalgui/render/image/CgUiImage;)Z
   method public fill (Lcom/crystalgui/render/CgUiPaintContext;IFFFF)Lcom/crystalgui/render/image/CgUiImagePainter$Draw;
   method public fit (Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgui/style/property/visual/DrawableFit;Lcom/crystalgui/style/property/visual/DrawableAlign;[F)V

@@ -993,14 +993,12 @@ public final class BoxPainter {
         images.at(ctx.canvas().deviceScale());
         borderImageOutsets(box, style, outsets);
         FloatRect b = box.border();
-        boolean replaced = images.borderImage(ctx, source, style.get(StylePropertyRegistry.BORDER_IMAGE_SLICE),
+        images.borderImage(ctx, source, style.get(StylePropertyRegistry.BORDER_IMAGE_SLICE),
                 style.get(StylePropertyRegistry.BORDER_IMAGE_WIDTH), style.get(StylePropertyRegistry.BORDER_IMAGE_REPEAT),
                 -outsets[0], -outsets[1], box.width() + outsets[0] + outsets[2], box.height() + outsets[1] + outsets[3],
-                b.left, b.top, b.right, b.bottom, WHITE, rendering(style));
-        if (!replaced) {
-            border(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
-                    .radii(corners(box, radii)), box, style).draw();
-        }
+                b.left, b.top, b.right, b.bottom, WHITE, rendering(style),
+                () -> border(images.image(ctx, CgUiImage.NONE, 0f, 0f, box.width(), box.height())
+                        .radii(corners(box, radii)), box, style).draw());
     }
 
     private final float[] outsets = new float[4];

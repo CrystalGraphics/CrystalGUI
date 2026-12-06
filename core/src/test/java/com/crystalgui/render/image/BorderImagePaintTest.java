@@ -1,5 +1,6 @@
 package com.crystalgui.render.image;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
@@ -113,6 +114,13 @@ public class BorderImagePaintTest extends UiDocumentTestBase {
         // ore's button has 2px sides, drawn twice that
         assertEquals("0,0 4x4", corner("background-image: asset(\"crystalgui:ore\", \"button\");"));
         assertEquals("0,0 2x2", corner("background-image: image-set(asset(\"crystalgui:ore\", \"button\") 2x);"));
+    }
+
+    @Test
+    public void aCrossFadeSlicesEachSideAsItWouldAlone() {
+        List<String> drawn = painted("border: 10px solid #FFFFFF; border-image: cross-fade(url(" + RIM
+                + ") 50%, linear-gradient(red, blue)) 16;");
+        assertTrue(drawn.toString(), drawn.containsAll(RING));
     }
 
     @Test
