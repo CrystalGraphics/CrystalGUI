@@ -238,7 +238,7 @@ def assets_in(text):
 
 NOT_SHOT = {"name", "panel", "css", "css_file", "step", "answer", "on", "columns", "outline", "numbered", "four_parts", "same_as", "of", "measure",
             "moment", "start", "change", "section", "setup", "zoom", "cursor", "label_size", "list_columns", "label_rule", "moments", "also", "before_deleting",
-            "edges", "lossy"}
+            "edges", "lossy", "narrow"}
 
 
 def measured(picture):
@@ -1016,6 +1016,9 @@ def small_openings(page):
         file = (page.page.parent / (m[2] or attribute(m[0], "src"))).resolve()
         # Another page's picture counts too: the reader sees it here
         if not file.is_file() or not file.is_relative_to(ROOT / "images"):
+            continue
+        # `narrow`: cards the user asked for three across, which the column cannot show that big
+        if any(p["name"] == file.stem and p.get("narrow") for p in page.pictures):
             continue
         across, down, whole = card_size(file)
         given = "" if m[2] else attribute(m[0], "width")

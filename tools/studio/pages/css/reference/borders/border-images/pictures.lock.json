@@ -1,0 +1,76 @@
+{
+ "border-image-change": {
+  "inputs": "1def6d0170bf4665",
+  "file": "94c8ae6b2f67a91f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "border-image-fade": {
+  "inputs": "172335d225321f91",
+  "file": "bc3c4a7970b59702",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "energy-map": {
+  "inputs": "724624fc7ee98fed",
+  "file": "9cb77bcb21fdaeeb"
+ },
+ "jewels-png": {
+  "inputs": "51590fcacbe287fb",
+  "file": "db7951d48bc7ebcd"
+ },
+ "no-slice": {
+  "inputs": "0585e8c13da8ab4d",
+  "file": "ba488914ba548e18"
+ },
+ "nyan-frame-map": {
+  "inputs": "50b977475eb27074",
+  "file": "1562ef39194fc6aa"
+ },
+ "outset": {
+  "inputs": "4e611f689c24298b",
+  "file": "da2d05e97270d1f3"
+ },
+ "radius-energy": {
+  "inputs": "c056751a4a9ebad1",
+  "file": "0b8f82dd21229d5c"
+ },
+ "radius-gradient": {
+  "inputs": "61af66f22769c576",
+  "file": "38343f2fb1cc5453"
+ },
+ "radius-jewels": {
+  "inputs": "15ae28bd3674c78b",
+  "file": "ac6392604e7a30b4"
+ },
+ "radius-jewels-fill": {
+  "inputs": "d980f0e15400cd4a",
+  "file": "14d208fb3022170d"
+ },
+ "radius-neon": {
+  "inputs": "cc3cbed95543b262",
+  "file": "db145da159419d80"
+ },
+ "radius-neon-before": {
+  "inputs": "6555560fc8adbfd1",
+  "file": "9794b09fa5a3748d"
+ },
+ "radius-nyan": {
+  "inputs": "2b8357b2f282dd5c",
+  "file": "f4e6625590ec8aba"
+ },
+ "repeat": {
+  "inputs": "ea6626c66a7b1a9b",
+  "file": "e6286108ba5082b7"
+ },
+ "slice": {
+  "inputs": "b663175de75d371e",
+  "file": "b11ab959b5821427"
+ },
+ "source": {
+  "inputs": "5384b1c92283f79c",
+  "file": "43614d197b46c85a"
+ },
+ "width": {
+  "inputs": "50b13a95fe84814f",
+  "file": "2a5fd6a418db8c87"
+ }
+}

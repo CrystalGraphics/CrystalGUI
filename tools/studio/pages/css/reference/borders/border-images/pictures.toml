@@ -1,0 +1,427 @@
+# The pictures in docs/css/reference/borders/border-images.md, in order.
+#   python tools/studio/studio.py take css/reference/borders/border-images
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label is the CSS for that card, or for while players point at it. The rest only arranges the
+# picture.
+
+page = "docs/css/reference/borders/border-images.md"
+images = "images/css/reference/borders/border-images"
+examples = []
+
+# A brown card with a 16px border, on a dark background
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+round-jewels = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 16px solid;
+    border-image: url("mymod:textures/gui/jewels.png") 16 round;
+}
+"""
+round-energy = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 16px solid;
+    border-image: url("mymod:textures/gui/energy.webp") 16 round;
+}
+"""
+round-jewels-fill = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 16px solid;
+    border-image: url("mymod:textures/gui/jewels.png") 16 fill round;
+}
+"""
+round-gradient = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 16px solid;
+    border-image: linear-gradient(45deg, #ff5f6d, #ffc371, #47cf73, #1fb6ff) 16;
+}
+"""
+round-nyan = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 24px solid;
+    border-image: url("mymod:textures/gui/nyan-frame.webp") 24 round;
+    image-rendering: pixelated;
+}
+"""
+round-neon = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 16px solid;
+    border-image: material(mymod:neon-border) 16;
+}
+"""
+round-neon-before = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    border: 16px solid;
+    border-image: material(mymod:neon) 16;
+}
+"""
+card = """
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+}
+"""
+changing = """
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+    border-image: linear-gradient(90deg, gold, tomato) 16;
+    transition: border-image-source 1s;
+}
+"""
+fading = """
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    border: 16px solid #8a6a3a;
+    border-image: url("mymod:textures/gui/jewels.png") 16 round;
+    transition: border-image-source 1s;
+}
+"""
+
+# jewels.png four times as big, its pixels counted, and white lines where a slice of 16 cuts it
+[[picture]]
+name = "jewels-png"
+setup = ""
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "16", class = "tick across a1" }, { kind = "text", text = "32", class = "tick across a2" }, { kind = "text", text = "48", class = "tick across a3" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "16", class = "tick down d1" }, { kind = "text", text = "32", class = "tick down d2" }, { kind = "text", text = "48", class = "tick down d3" }, { class = "cut v1" }, { class = "cut v2" }, { class = "cut h1" }, { class = "cut h2" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 192px; height: 192px; background-image: image("mymod:textures/gui/jewels.png"); }
+.cut { position: absolute; background: #ffffff; }
+.v1 { left: 94px; top: 22px; width: 1px; height: 192px; }
+.v2 { left: 158px; top: 22px; width: 1px; height: 192px; }
+.h1 { left: 30px; top: 86px; width: 192px; height: 1px; }
+.h2 { left: 30px; top: 150px; width: 192px; height: 1px; }
+.tick { position: absolute; font-size: 13px; color: #c8ccd4; }
+.across { top: 2px; width: 32px; text-align: center; }
+.down { left: 0; width: 24px; text-align: right; }
+.a0 { left: 14px; }
+.a1 { left: 78px; }
+.a2 { left: 142px; }
+.a3 { left: 206px; }
+.d0 { top: 13px; }
+.d1 { top: 77px; }
+.d2 { top: 141px; }
+.d3 { top: 205px; }
+"""
+crop = ".scene"
+
+# nyan-frame.webp three times as big, moving, with white lines where a slice of 24 cuts it
+# energy.webp the same way, moving
+[[picture]]
+name = "energy-map"
+setup = ""
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "16", class = "tick across a1" }, { kind = "text", text = "32", class = "tick across a2" }, { kind = "text", text = "48", class = "tick across a3" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "16", class = "tick down d1" }, { kind = "text", text = "32", class = "tick down d2" }, { kind = "text", text = "48", class = "tick down d3" }, { class = "cut v1" }, { class = "cut v2" }, { class = "cut h1" }, { class = "cut h2" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 192px; height: 192px; background-image: image("mymod:textures/gui/energy.webp"); }
+.cut { position: absolute; background: #ffffff; }
+.v1 { left: 94px; top: 22px; width: 1px; height: 192px; }
+.v2 { left: 158px; top: 22px; width: 1px; height: 192px; }
+.h1 { left: 30px; top: 86px; width: 192px; height: 1px; }
+.h2 { left: 30px; top: 150px; width: 192px; height: 1px; }
+.tick { position: absolute; font-size: 13px; color: #c8ccd4; }
+.across { top: 2px; width: 32px; text-align: center; }
+.down { left: 0; width: 24px; text-align: right; }
+.a0 { left: 14px; }
+.a1 { left: 78px; }
+.a2 { left: 142px; }
+.a3 { left: 206px; }
+.d0 { top: 13px; }
+.d1 { top: 77px; }
+.d2 { top: 141px; }
+.d3 { top: 205px; }
+"""
+crop = ".scene"
+
+[[picture]]
+name = "nyan-frame-map"
+setup = ""
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "24", class = "tick across a1" }, { kind = "text", text = "70", class = "tick across a2" }, { kind = "text", text = "94", class = "tick across a3" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "24", class = "tick down d1" }, { kind = "text", text = "70", class = "tick down d2" }, { kind = "text", text = "94", class = "tick down d3" }, { class = "cut v1" }, { class = "cut v2" }, { class = "cut h1" }, { class = "cut h2" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 188px; height: 188px; image-rendering: pixelated; background-image: image("mymod:textures/gui/nyan-frame.webp"); }
+.cut { position: absolute; background: #ffffff; }
+.v1 { left: 78px; top: 22px; width: 1px; height: 188px; }
+.v2 { left: 170px; top: 22px; width: 1px; height: 188px; }
+.h1 { left: 30px; top: 70px; width: 188px; height: 1px; }
+.h2 { left: 30px; top: 162px; width: 188px; height: 1px; }
+.tick { position: absolute; font-size: 13px; color: #c8ccd4; }
+.across { top: 2px; width: 32px; text-align: center; }
+.down { left: 0; width: 24px; text-align: right; }
+.a0 { left: 14px; }
+.a1 { left: 62px; }
+.a2 { left: 154px; }
+.a3 { left: 202px; }
+.d0 { top: 13px; }
+.d1 { top: 61px; }
+.d2 { top: 153px; }
+.d3 { top: 201px; }
+"""
+crop = ".scene"
+
+[[picture]]
+name = "source"
+panel = [
+    { css = "border-image-source:\n  none;" },
+    { css = "border-image-source: url(\n  \"mymod:textures/gui/jewels.png\");\nborder-image-slice: 16;" },
+    { css = "border-image-source:\n  linear-gradient(\n    gold, tomato);\nborder-image-slice: 16;" },
+]
+columns = 3
+
+[[picture]]
+name = "no-slice"
+panel = [
+    { css = "border-image: url(\n  \"mymod:textures/gui/jewels.png\");" },
+    { css = "border-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16;" },
+]
+columns = 2
+
+[[picture]]
+name = "slice"
+panel = [
+    { css = "border-image-slice: 8;" },
+    { css = "border-image-slice: 16;" },
+    { css = "border-image-slice: 16 fill;" },
+]
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { border-image-source: url("mymod:textures/gui/jewels.png"); }
+"""
+
+[[picture]]
+name = "width"
+panel = [
+    { css = "border-image-width: 8px;" },
+    { css = "border-image-width: 1;" },
+    { css = "border-image-width: 24px;" },
+]
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { border-image: url("mymod:textures/gui/jewels.png") 16 round; }
+"""
+
+[[picture]]
+name = "outset"
+like = "width"
+panel = [
+    { css = "border-image-outset: 0;" },
+    { css = "border-image-outset: 8px;" },
+    { css = "border-image-outset: 1;" },
+]
+
+[[picture]]
+name = "repeat"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { border-image: url("mymod:textures/gui/jewels.png") 16 / 24px; }
+.card { width: 188px; }
+"""
+panel = [
+    { css = "border-image-repeat: stretch;" },
+    { css = "border-image-repeat: repeat;" },
+    { css = "border-image-repeat: round;" },
+    { css = "border-image-repeat: space;" },
+]
+columns = 2
+
+[[picture]]
+name = "radius-jewels"
+narrow = true
+setup = "round-jewels"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "radius-jewels-fill"
+narrow = true
+setup = "round-jewels-fill"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "radius-gradient"
+narrow = true
+setup = "round-gradient"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "radius-energy"
+narrow = true
+setup = "round-energy"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "radius-nyan"
+narrow = true
+setup = "round-nyan"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "radius-neon"
+narrow = true
+setup = "round-neon"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "radius-neon-before"
+setup = "round-neon-before"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+columns = 3
+
+[[picture]]
+name = "border-image-change"
+setup = "changing"
+on = ".card:hover"
+panel = [
+    { css = "border-image-source:\n  linear-gradient(\n    90deg, #1fb6ff, #47cf73);" },
+    { css = "border-image-source:\n  linear-gradient(\n    0deg, #8540ff, #ff33a1);" },
+]
+columns = 2
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 146]], later = [
+    [0.2, ["glide", ".card", 80, 78, 0.4]],
+    [2.4, ["glide", ".scene", 118, 146, 0.4]],
+] }
+
+[[picture]]
+name = "border-image-fade"
+setup = "fading"
+on = ".card:hover"
+panel = [
+    { css = "border-image-source:\n  linear-gradient(\n    gold, tomato);" },
+    { css = "border-image-source:\n  none;" },
+]
+columns = 2
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 118, 146]], later = [
+    [0.2, ["glide", ".card", 80, 78, 0.4]],
+    [2.4, ["glide", ".scene", 118, 146, 0.4]],
+] }
