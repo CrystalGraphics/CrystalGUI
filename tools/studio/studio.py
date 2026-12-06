@@ -54,7 +54,19 @@ ASSETS = HERE / "assets"
 STILL = HERE / "still-pack"
 NODE, GAME_DIR = "forge:1.20.1", "studio"
 RUN = ROOT / "runtime/mc/modern/forge/versions/1.20.1/runs" / GAME_DIR
-WORK = ROOT / "build/studio"
+# Each backend has its own folder, so the harness and Minecraft can be open at once and a take goes to the one it needs
+BASE = ROOT / "build/studio"
+WORK = BASE / "harness"
+
+
+# The games this run has sent a job to: only those are its to close after it
+USED = set()
+
+
+def use(backend):
+    """Points every path below at `backend`'s game: its inbox, outbox, ready file and logs."""
+    global WORK
+    WORK = BASE / backend
 SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
 # A game from any launcher: only one may run while the build's own files are in use
 GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs|FontDebugHarnessMain"
@@ -74,14 +86,14 @@ class Submitting:
     """One script at a time starts the game, or finds it fit for its page, and puts its job in the inbox. A script that
     comes while another does it waits its turn; the game's own queue then plays the jobs in the order they arrived. It's a
     file lock the system drops if the script dies."""
-    LOCK = ROOT / "build/studio.lock"
-
     def __init__(self):
         self.file = None
 
-    def acquire(self):
-        self.LOCK.parent.mkdir(parents=True, exist_ok=True)
-        self.file = self.LOCK.open("a+b")
+    def acquire(self, backend):
+        """The lock of `backend`'s game: a take for the other one doesn't wait for it."""
+        lock = ROOT / f"build/studio-{backend}.lock"
+        lock.parent.mkdir(parents=True, exist_ok=True)
+        self.file = lock.open("a+b")
         waited = time.monotonic()
         while True:
             try:
@@ -528,11 +540,12 @@ def runs(pages):
 
 # ── The game ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def games():
-    """Every Minecraft running, as (process id, whether it's the studio's)."""
+def games(folder=None):
+    """Every game running, as (process id, whether it's a studio's, or the one with this folder if given)."""
+    mine = f"$_.CommandLine.Contains('crystalgui.studio.folder={folder}')" if folder else "$_.CommandLine -match 'crystalgui.studio.folder'"
     script = ("Get-CimInstance Win32_Process -Filter \"Name='java.exe' or Name='javaw.exe'\" | "
               f"Where-Object {{ $_.CommandLine -match '{GAMES}' -and $_.CommandLine -notmatch 'GradleDaemon|GradleWrapper' }} | "
-              "ForEach-Object { \"$($_.ProcessId) $($_.CommandLine -match 'crystalgui.studio.folder')\" }")
+              f"ForEach-Object {{ \"$($_.ProcessId) $({mine})\" }}")
     if os.name != "nt":
         return []
     said = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True).stdout
@@ -544,7 +557,7 @@ def gradle():
 
 
 def running():
-    return (WORK / "ready").is_file() and any(ours for _, ours in games())
+    return (WORK / "ready").is_file() and any(ours for _, ours in games(WORK))
 
 
 # What a take spent, in order: (seconds since the first mark, what). `mark` is for this program, `pump` for the game's log.
@@ -577,7 +590,7 @@ def timeline():
     for at, what in TIMELINE:
         lines.append(f"{at - TIMELINE[0][0]:7.1f} s  +{at - last:5.1f}  {what}")
         last = at
-    (WORK / "timeline.txt").write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
+    (BASE / "timeline.txt").write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
     print("where the time went (seconds since the take began, and since the line before):")
     print(*lines, sep=chr(10))
     TIMELINE.clear()
@@ -586,6 +599,8 @@ def timeline():
 def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
     can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's)."""
+    use(backend)
+    USED.add(backend)
     place = scene(page.list)
     wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
               "backend": backend, "hidden": not os.environ.get("STUDIO_SHOW")}
@@ -749,18 +764,23 @@ def prepare_game_folder(place):
 
 
 def stop():
-    if not running():
+    """Closes every game the studio has open, the harness's and Minecraft's."""
+    up = False
+    for backend in IDLE_MINUTES:
+        use(backend)
+        if running():
+            up = True
+            send("quit", {"quit": True})
+            closed()
+    if not up:
         print("the studio isn't up")
-        return
-    send("quit", {"quit": True})
-    closed()
 
 
 def closed():
     """Waits for a game that has been told to close."""
     mark("told to close")
     for _ in range(60):
-        if not any(ours for _, ours in games()):
+        if not any(ours for _, ours in games(WORK)):
             (WORK / "ready").unlink(missing_ok=True)
             mark("closed")
             print("the studio has closed")
@@ -884,7 +904,8 @@ def take(names, only, keep_open=False):
     for n, (backend, game) in enumerate(games_):
         final = n == len(games_) - 1
         together = len(pages) > 1
-        SUBMIT.acquire()
+        use(backend)
+        SUBMIT.acquire(backend)
         if together:
             names_ = list(dict.fromkeys(page.name for page, *_ in game))
             print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
@@ -1354,11 +1375,13 @@ def main():
                 raise
             finally:
                 # It has usually closed by now. This also closes one that a problem left open
-                up = json.loads((WORK / "started.json").read_text(encoding="utf-8")) if (WORK / "started.json").is_file() else {}
-                if not stays(up.get("backend"), args.keep_open) and (WORK / "ready").is_file():
-                    if any(ours for _, ours in games()):
-                        send("quit", {"quit": True})
-                    closed()
+                for backend in sorted(USED):
+                    use(backend)
+                    up = json.loads((WORK / "started.json").read_text(encoding="utf-8")) if (WORK / "started.json").is_file() else {}
+                    if not stays(up.get("backend"), args.keep_open) and (WORK / "ready").is_file():
+                        if any(ours for _, ours in games(WORK)):
+                            send("quit", {"quit": True})
+                        closed()
                 timeline()
         elif args.command == "check":
             return check(args.pages or page_names())
@@ -1378,7 +1401,7 @@ def main():
                 if not page.is_file():
                     raise Trouble(f"there's no page at {page}")
                 try:
-                    print(*preview.preview(page, WORK / "preview" / name.replace("/", "-")), sep="\n")
+                    print(*preview.preview(page, BASE / "preview" / name.replace("/", "-")), sep="\n")
                 except ValueError as missing:
                     raise Trouble(str(missing)) from None
         elif args.command == "stop":
