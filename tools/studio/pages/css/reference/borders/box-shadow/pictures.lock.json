@@ -1,0 +1,43 @@
+{
+ "blur": {
+  "inputs": "ae11f999f570edce",
+  "file": "a4f8c7016ee979f1"
+ },
+ "box-shadow-change": {
+  "inputs": "16957bef99caaf69",
+  "file": "56ecb6900800fa04",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "colour": {
+  "inputs": "9449dd496cf39715",
+  "file": "5a2c5b8a74b8a6f7"
+ },
+ "inset": {
+  "inputs": "75c7b663f87066dd",
+  "file": "c538433dfed4cd22"
+ },
+ "offset": {
+  "inputs": "85bf14029cf7a10c",
+  "file": "e54a34c67d45973a"
+ },
+ "or-drop-shadow": {
+  "inputs": "d4dbe0dc0762e6de",
+  "file": "ee45e33c821b2b17"
+ },
+ "overview": {
+  "inputs": "9c82f0e95e7322e5",
+  "file": "b295454234efd799"
+ },
+ "several": {
+  "inputs": "92dd74741663cc58",
+  "file": "b006932907e4aeea"
+ },
+ "shape": {
+  "inputs": "e22d8d94c9c2027a",
+  "file": "166549e4698c3a07"
+ },
+ "spread": {
+  "inputs": "818aad8fc6a64b98",
+  "file": "12011b94aabfe4ce"
+ }
+}
