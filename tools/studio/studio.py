@@ -744,6 +744,8 @@ def renew():
         return True
     if what == "reload":
         for path in files:
+            if ":" in path:
+                continue   # an engine shader or material: the game reads it from its source folder, only told it changed
             name = path.removeprefix("assets/")
             target = WORK / "assets" / name
             if (ASSETS / name).is_file():
@@ -753,7 +755,7 @@ def renew():
                 target.unlink(missing_ok=True)
         reloads()[:] = sorted(set(reloads()) | set(files))
         keepopen.save(WORK / "stamp.json", now)
-        print(f"{len(files)} assets changed since the game opened, read again: {', '.join(files[:3])}"
+        print(f"{len(files)} resources changed since the game opened, read again: {', '.join(files[:3])}"
               f"{', ...' if len(files) > 3 else ''}")
     return False
 
