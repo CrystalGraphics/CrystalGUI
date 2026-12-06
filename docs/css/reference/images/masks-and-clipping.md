@@ -78,6 +78,7 @@ shaders:
 | Property | What it does |
 |---|---|
 | [mask](#mask) | uses an image to hide or fade the elements inside an element |
+| [mask-image](#mask-image) | chooses the picture a mask uses, and changes nothing else |
 | [mask-composite](#mask-composite) | chooses how two or more mask images are put together, which can turn a mask inside out |
 | [mask-origin](#mask-origin) | chooses how much of the element the mask can use |
 | [mask-size](#mask-size) | stretches the mask, or keeps its shape |
@@ -265,7 +266,7 @@ The CSS is the same as in the clip above, with the mask in each label.
   image. In a list, it counts as completely see-through, and so does `none`.
 - **To turn a mask inside out,** so that it hides what it kept, see
   [Turn a mask inside out](#turn-a-mask-inside-out).
-- **`mask-image` sets only the images.** [mask](#mask) also sets [mask-composite](#mask-composite).
+- **[mask-image](#mask-image) sets only the images.** [mask](#mask) also sets [mask-composite](#mask-composite).
 - **[mask-origin](#mask-origin), [mask-size](#mask-size), [mask-position](#mask-position) and
   [mask-offset](#mask-offset) are the same for every image in a list.** [mask](#mask) doesn't set them.
 - **A stretched picture used as a mask is smoothed.** For sharp pixels, set
@@ -279,6 +280,55 @@ gradually into another colour, and one image fades into another
 
 **Used in:** [Use overlays, masks and clip-path to draw over elements or cut them into
 shapes](../../styling/draw-and-cut-shapes-with-overlays-masks-and-clip-path.md)
+
+---
+
+## mask-image
+
+Chooses the picture that a mask uses.
+
+A mask works like a stencil. CrystalGUI lays a picture over the element: where the picture is solid, you see the
+element, and where the picture is see-through, the element is hidden. `mask-image` is where you say which picture that
+is.
+
+Here, the first card has no mask. The second uses `heart.png`, the white heart shown under [mask](#mask), so only a
+heart-shaped part of the card is left:
+
+<p><img src="../../../../images/css/reference/images/masks-and-clipping/mask-image.webp" alt="Two cards with a fountain, a gold border and the word Fountain. The first is whole. The second is cut into the shape of a heart" width="480"></p>
+
+```css
+.card {
+    mask-image: url("mymod:textures/gui/heart.png");
+}
+```
+
+The heart's white isn't drawn. It only matters which parts of the picture are solid.
+
+**Values**
+
+Any image that [mask](#mask) takes, or `none`. To use several, put commas between them.
+
+**mask-image or mask?** With one picture, they do the same thing. They differ in what else they change:
+
+- **[mask](#mask) also sets [mask-composite](#mask-composite),** which says how two or more mask pictures combine. If
+  you don't write that part, it goes back to `add`.
+- **`mask-image` only changes the pictures,** and leaves `mask-composite` as it was:
+
+```css
+.card {
+    mask-composite: exclude;
+}
+
+.card:hover {
+    mask-image: url("mymod:textures/gui/heart.png"), url("mymod:textures/gui/spotlight.png");
+}
+```
+
+While players point at this card, its two pictures still combine with `exclude`. With `mask:` in place of `mask-image:`,
+they would combine with `add`.
+
+**Default:** `none` · **Inherited:** no, but it also changes the elements inside · **Animates:** yes, in the same way as
+[mask](#mask)
 
 ---
 
