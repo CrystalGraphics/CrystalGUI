@@ -109,6 +109,8 @@ size of the cards at the top of `values/colours.md`. `check` fails when one is s
 - **The size is what the reader sees,** so both the card and the page's `width="…"` decide it. A page's column shows a
   picture `880` wide at most.
 - **Two columns usually fit.** Three can't: three cards `340` wide don't fit in `880`.
+- **`narrow = true`** on a picture leaves it out of this check, for a comparison the user wants three across at the top,
+  such as border-images' square, round and pill rows.
 - **Give a card the shape of the file it draws.** A square file in a wide card is squashed.
 
 ## Add a page's pictures
