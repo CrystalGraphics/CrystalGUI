@@ -131,6 +131,11 @@
   "file": "9b735f8ab2c20999",
   "cursor": "40b74ba2c589d5ac"
  },
+ "material-shadow-fade": {
+  "inputs": "224cfd94254e0285",
+  "file": "b80578661339a70e",
+  "cursor": "40b74ba2c589d5ac"
+ },
  "material-shadow-values": {
   "inputs": "84cac5cd95712bda",
   "file": "e1c141e989837a22"

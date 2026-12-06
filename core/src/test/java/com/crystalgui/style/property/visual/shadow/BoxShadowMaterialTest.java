@@ -28,6 +28,21 @@ public class BoxShadowMaterialTest {
     }
 
     @Test
+    public void aTransitionBetweenTwoMaterialsIsACrossFadeAndOneBetweenTwoOfOneIdMixesValues() {
+        Shadow aura = read("0 0 12px 6px material(mymod:aura)").get(0);
+        Shadow neon = read("0 0 12px 6px material(mymod:neon)").get(0);
+        CgUiImage mixed = Shadow.lerp(aura, neon, 0.25f).material();
+        CgUiImage.CrossFade fade = (CgUiImage.CrossFade) mixed;
+        assertEquals(aura.material(), fade.from());
+        assertEquals(neon.material(), fade.to());
+        assertEquals(0.25f, fade.t(), 0f);
+
+        Shadow warm = read("0 0 12px 6px material(mymod:aura, _Speed 2)").get(0);
+        // One id: a mix of its values, which is that material and not a fade of two
+        assertEquals("mymod:aura", com.crystalgui.render.image.MaterialArguments.id(Shadow.lerp(aura, warm, 0.5f).material()));
+    }
+
+    @Test
     public void refusesAColourBesideItASecondOneAndTextsOwnWords() {
         assertNull(ShadowList.parse("0 0 8px red material(mymod:aura)", ShadowGrammar.BOX));
         assertNull(ShadowList.parse("0 0 8px material(mymod:aura) material(mymod:aura)", ShadowGrammar.BOX));

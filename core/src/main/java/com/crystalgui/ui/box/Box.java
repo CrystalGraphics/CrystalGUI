@@ -459,32 +459,55 @@ public final class Box {
         return inset ? insetShadows : outerShadows;
     }
 
-    /** Takes each shadow's material for this frame into {@link #shadowMaterials}; whether any is another one. */
+    /**
+     * Takes each shadow's material for this frame into {@link #shadowMaterials}; whether any is another one. A
+     * transition between two different materials takes both, the one going out in the shadow's first slot and the one
+     * coming in in its second, with {@link #shadowFades} saying how far.
+     */
     private boolean materialsChanged(ShadowList list) {
         shadowLoading = false;
         boolean changed = false;
-        for (int i = 0; i < list.size(); i++) {
+        int n = list.size();
+        if (shadowMaterials.length < 2 * n) {
+            shadowMaterials = Arrays.copyOf(shadowMaterials, 2 * n);
+            shadowMovers = Arrays.copyOf(shadowMovers, 2 * n);
+            shadowFades = Arrays.copyOf(shadowFades, n);
+        }
+        for (int i = 0; i < n; i++) {
             CgUiImage image = list.get(i).material();
+            shadowFades[i] = Float.NaN;
             if (image == null) continue;
-            if (shadowMaterials.length < list.size()) {
-                shadowMaterials = Arrays.copyOf(shadowMaterials, list.size());
-                shadowMovers = Arrays.copyOf(shadowMovers, list.size());
+            if (image instanceof CgUiImage.CrossFade f && MaterialArguments.id(f) == null) {
+                changed |= take(f.from(), 2 * i);
+                changed |= take(f.to(), 2 * i + 1);
+                shadowFades[i] = f.t();
+            } else {
+                changed |= take(image, 2 * i);
+                // A fade that has ended leaves its second slot to nobody
+                if (shadowMovers[2 * i + 1] != null) shadowMovers[2 * i + 1].delete();
+                shadowMovers[2 * i + 1] = null;
+                shadowMaterials[2 * i + 1] = null;
             }
-            CgMaterialInterface now = moved(image, i);
-            if (now == null) {
-                CgUiImage.Material m = MaterialArguments.nearer(image, 0f);
-                CgMaterialDefinition definition = CgUiImagePainter.materialDefinition(m);
-                now = definition == null ? null : CgMaterial.of(definition);
-                if (definition == null && !CgUiImagePainter.materialFailed(m)) shadowLoading = true;
-            }
-            changed |= shadowMaterials[i] != now;
-            shadowMaterials[i] = now;
         }
         return changed;
     }
 
+    /** {@code image}'s material for this frame into slot {@code slot}; whether it is another one than last frame's. */
+    private boolean take(CgUiImage image, int slot) {
+        CgMaterialInterface now = moved(image, slot);
+        if (now == null) {
+            CgUiImage.Material m = MaterialArguments.nearer(image, 0f);
+            CgMaterialDefinition definition = CgUiImagePainter.materialDefinition(m);
+            now = definition == null ? null : CgMaterial.of(definition);
+            if (definition == null && !CgUiImagePainter.materialFailed(m)) shadowLoading = true;
+        }
+        boolean changed = shadowMaterials[slot] != now;
+        shadowMaterials[slot] = now;
+        return changed;
+    }
+
     /**
-     * Shadow {@code i}'s own instance holding {@code image}'s values, where they move (mid-transition, or set again and
+     * Slot {@code i}'s own instance holding {@code image}'s values, where they move (mid-transition, or set again and
      * again); null where it is drawn as its child. This box's alone, so nothing else writes between here and its draw.
      */
     @Nullable
@@ -513,9 +536,14 @@ public final class Box {
             Shadow s = list.get(i);
             if (s.inset() != inset) continue;
             if (s.material() != null) {
-                CgMaterialInterface material = shadowMaterials[i];
-                if (material != null) {
-                    out.add(new CgShadow(s.x(), s.y(), s.blur(), s.spread(), 0xFFFFFFFF, inset, material));
+                float fade = shadowFades[i];
+                if (Float.isNaN(fade)) {
+                    addMaterial(out, s, shadowMaterials[2 * i], 1f, inset);
+                } else {
+                    // Two materials mid-transition: the first of the list is on top, so the one coming in is, and
+                    // the shader multiplies each one's alpha after its surface, which dissolves them
+                    addMaterial(out, s, shadowMaterials[2 * i + 1], fade, inset);
+                    addMaterial(out, s, shadowMaterials[2 * i], 1f - fade, inset);
                 }
                 continue;
             }
@@ -525,14 +553,24 @@ public final class Box {
         return out.isEmpty() ? null : out.toArray(new CgShadow[0]);
     }
 
+    /** {@code s}'s shape painted by {@code material} at {@code opacity}; nothing where it is not there or not shown. */
+    private static void addMaterial(List<CgShadow> out, Shadow s, @Nullable CgMaterialInterface material, float opacity,
+                                    boolean inset) {
+        if (material == null || opacity <= 0f) return;
+        int alpha = Math.min(255, Math.round(opacity * 255f));
+        out.add(new CgShadow(s.x(), s.y(), s.blur(), s.spread(), alpha << 24 | 0xFFFFFF, inset, material));
+    }
+
     @Nullable
     private ShadowList shadowList;
     private int shadowColor;
     @Nullable
     private CgShadow[] outerShadows, insetShadows;
-    /** Each shadow's material, by its place in the list. */
+    /** Each shadow's material, two slots to its place in the list: the second only while another is fading in. */
     private CgMaterialInterface[] shadowMaterials = {};
     private CgMaterialInstance[] shadowMovers = {};
+    /** How far a shadow's second material has faded in, or NaN where it has one. */
+    private float[] shadowFades = {};
     boolean shadowLoading;
 
     /** Where its opacity, filter or mask layer was composited into a surface. @see BoxPainter */

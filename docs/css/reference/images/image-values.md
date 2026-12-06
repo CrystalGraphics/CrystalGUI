@@ -1465,6 +1465,23 @@ turn to fire, and the aura of the other grows:
 }
 ```
 
+**A different material fades in instead.** Two materials have different properties, so there are no values to blend. The
+old one fades out as the new one fades in, over the transition's time. Here the shadow's `aura` becomes the `neon` from
+earlier as the pointer reaches the card:
+
+<p><img src="../../../../images/css/reference/images/image-values/material-shadow-fade.webp" alt="A clip of a dark card with a thin cyan border. As the pointer reaches it, the crackling cyan and magenta aura round it fades into a soft neon glow of cyan, violet and pink. When the pointer leaves, the aura fades back" width="640"></p>
+
+```css
+.card {
+    box-shadow: 0 0 18px 10px material(mymod:aura);
+    transition: box-shadow 0.8s;
+}
+
+.card:hover {
+    box-shadow: 0 0 18px 10px material(mymod:neon);
+}
+```
+
 - **The shadow reaches as far as your four lengths say,** whatever the shader does.
 - **Don't write a colour as well.** CrystalGUI skips the whole declaration.
 - **A shadow whose material hasn't loaded isn't drawn.**
