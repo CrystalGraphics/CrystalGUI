@@ -47,8 +47,10 @@ def take(root, assets):
     return {"code": code, "assets": files(assets)}
 
 
-# An engine resource a game reads from its source folder and can read again: a shader or a material, with its id
-ENGINE_RESOURCE = re.compile(r"^(?:.+/)?src/main/resources/assets/([^/]+)/((?:shaders|materials)/.+)$")
+# An engine resource a game can read again, with its id
+# Only what the reloader tracks: a `.shader`, `.compute` or `.glsl` (the files its compile read) and a material. A `.primitive` is
+# not tracked, so a game that read an edited one shows the old shader until it restarts
+ENGINE_RESOURCE = re.compile(r"^(?:.+/)?src/main/resources/assets/([^/]+)/((?:shaders/.+\.(?:shader|compute|glsl))|(?:materials/.+))$")
 
 
 def engine_id(path):
