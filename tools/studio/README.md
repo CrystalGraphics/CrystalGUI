@@ -71,6 +71,14 @@ Chrome or Chromium. It runs Forge 1.20.1.
   `world = true`, on the picture or in the page's defaults. `STUDIO_WORLD=1` forces it. Once a game is in a world it
   stays there, so what is behind a window is the world, not the menu's background. In a world the player is in
   creative mode for a picture with an `entityview`, because a spectator is drawn as a floating head.
+- **A clip's frames are cheap**: the clock steps once, and a frame is one read of the screen: 4 host frames on the
+  harness, 6 in Minecraft, where there were 14. Only the first frame is held to two reads that match, so what is loading
+  has loaded; the rest trust the stepped clock, and a picture with `moving = true` has no still frame to wait for at all.
+  A frame that doesn't come in 6 seconds fails its shot, and the rest of that picture's shots are not taken. Measured on
+  the harness, with every frame held to two reads, none of 402 reads changed. `STUDIO_EVERY_FRAME=1` brings the old check
+  back, with the count of reads that changed logged beside each shot, to see it again.
+  A clip costs frames, so give one the length of its loop: `clip.seconds` of a walking player is 1.2 (its cycle is
+  1.18 s), not 3.36.
 - **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
   what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
   file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it
