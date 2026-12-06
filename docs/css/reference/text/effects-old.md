@@ -7,14 +7,14 @@ kind: reference
 
 # Text effects
 
-<!-- remake: python tools/studio/studio.py take css/reference/text/effects -->
+<!-- remake: python tools/studio/studio.py take css/reference/text/effects-old -->
 
 These properties choose text's colour, and effects on its letters, such as shadows and outlines.
 
 Here are six looks you can make with these properties. Each is labelled with its name, and its CSS is in the block
 under the picture:
 
-<p><img src="../../../../images/css/reference/text/effects/text-at-a-glance.webp" alt="Six cards with the word Wolves in six looks. Neon: white letters with a blue glow on a dark card. Game title: gold blocky letters with a thick dark outline and a hard black shadow. Retro 3D: white letters with a stack of crimson, orange and gold shadows. Fire: pale yellow letters with an orange and red glow rising above them. Hollow: no fill, a cyan outline and a cyan glow. Terminal: green letters, all the same width, with a soft green glow on a black card" width="700"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-at-a-glance.webp" alt="Six cards with the word Wolves in six looks. Neon: white letters with a blue glow on a dark card. Game title: gold blocky letters with a thick dark outline and a hard black shadow. Retro 3D: white letters with a stack of crimson, orange and gold shadows. Fire: pale yellow letters with an orange and red glow rising above them. Hollow: no fill, a cyan outline and a cyan glow. Terminal: green letters, all the same width, with a soft green glow on a black card" width="700"></p>
 
 <details>
 <summary>The CSS for these six looks</summary>
@@ -159,7 +159,7 @@ game's logo.
 
 Four of the looks from the top of the page: neon, a game title, fire, and hollow letters:
 
-<p><img src="../../../../images/css/reference/text/effects/effects.webp" alt="Four cards with the word Wolves: white with a blue glow, gold blocky letters with a dark outline and a hard shadow, pale yellow with an orange and red glow above, and a cyan outline with a cyan glow and no fill" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/effects.webp" alt="Four cards with the word Wolves: white with a blue glow, gold blocky letters with a dark outline and a hard shadow, pale yellow with an orange and red glow above, and a cyan outline with a cyan glow and no fill" width="608"></p>
 
 ---
 
@@ -169,7 +169,7 @@ Sets the text's colour.
 
 *Wolves* in three colours:
 
-<p><img src="../../../../images/css/reference/text/effects/color.webp" alt="Three slate cards with the word Wolves in white, gold and orange-red" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/color.webp" alt="Three slate cards with the word Wolves in white, gold and orange-red" width="608"></p>
 
 ```css
 .title {
@@ -210,7 +210,7 @@ Adds shadows behind the letters, or inside them.
 A sharp shadow, a soft one and a gold glow, then two looks made only with shadows. *Neon* is four glows of different
 sizes. *Retro 3D* is four sharp shadows, each `1px` further down and to the right, in a different colour:
 
-<p><img src="../../../../images/css/reference/text/effects/text-shadow.webp" alt="Five cards with the word Wolves: with a sharp black shadow down and to the right, with a soft one, with a gold glow all around the letters, white with a blue glow on a dark card, and white with a stack of crimson, orange and gold shadows" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-shadow.webp" alt="Five cards with the word Wolves: with a sharp black shadow down and to the right, with a soft one, with a gold glow all around the letters, white with a blue glow on a dark card, and white with a stack of crimson, orange and gold shadows" width="608"></p>
 
 ```css
 .title {
@@ -236,7 +236,7 @@ Write these parts for each shadow, **with spaces between them**:
 A spread makes a shadow thicker than the letters. `inset` puts it inside each letter, so the letters look darker on one
 side:
 
-<p><img src="../../../../images/css/reference/text/effects/text-shadow-spread-inset.webp" alt="Two slate cards with the word Wolves. In the first, a thick soft black shadow surrounds the letters. In the second, a dark edge runs along the inside of each letter" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-shadow-spread-inset.webp" alt="Two slate cards with the word Wolves. In the first, a thick soft black shadow surrounds the letters. In the second, a dark edge runs along the inside of each letter" width="608"></p>
 
 - **Always write both across and down,** even if one of them is `0`. With both at `0` and a blur, the shadow is a glow
   all around the letters: `text-shadow: 0 0 6px gold`.
@@ -274,7 +274,7 @@ edge of a shape, like tracing it with a pen. Here the shapes are the letters, so
 No outline, a black one, and a tomato one around hollow letters. Then two looks: *game title* puts a thick dark outline
 behind gold letters in Minecraft's font, with a hard shadow. *Hollow* is a cyan outline with a cyan glow, and no fill:
 
-<p><img src="../../../../images/css/reference/text/effects/text-stroke.webp" alt="Five cards with the word Wolves: with no outline, with a black outline, as hollow letters with an orange-red outline, as gold blocky letters with a thick dark outline and a hard shadow, and as hollow letters with a cyan outline and glow" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-stroke.webp" alt="Five cards with the word Wolves: with no outline, with a black outline, as hollow letters with an orange-red outline, as gold blocky letters with a thick dark outline and a hard shadow, and as hollow letters with a cyan outline and glow" width="608"></p>
 
 ```css
 .title {
@@ -316,7 +316,7 @@ Sets how thick the outline around the letters is.
 
 *Wolves* at `96px`, with a black outline `1px`, `3px`, `6px` and `12px` thick:
 
-<p><img src="../../../../images/css/reference/text/effects/text-stroke-width.webp" alt="Four slate cards with a big word Wolves and a black outline that gets thicker from one card to the next, until the last is very heavy" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-stroke-width.webp" alt="Four slate cards with a big word Wolves and a black outline that gets thicker from one card to the next, until the last is very heavy" width="880"></p>
 
 ```css
 .title {
@@ -342,7 +342,7 @@ grows. Below about `16px`, `2px` is more than the font can carry, so the outline
 **Underneath, with `text-stroke: 0.1em black`, the outline is always a tenth of the text's size,** from under `1px` to
 about `10px`, so it grows and shrinks with the word, and the word looks the same at every size:
 
-<p><img src="../../../../images/css/reference/text/effects/text-stroke-width-change.webp" alt="A clip of two slate cards, one above the other. In both, the word Wolves grows from tiny to very big, then shrinks back. In the top card, its black outline stays the same thickness, heavy on the small word and a thin line on the big one. In the bottom card, the outline grows and shrinks with the word, so it keeps the same look" width="440"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-stroke-width-change.webp" alt="A clip of two slate cards, one above the other. In both, the word Wolves grows from tiny to very big, then shrinks back. In the top card, its black outline stays the same thickness, heavy on the small word and a thin line on the big one. In the bottom card, the outline grows and shrinks with the word, so it keeps the same look" width="440"></p>
 
 - **A font can only carry an outline up to about `0.13em`,** which is about `2.3px` on `18px` text and about `12.6px`
   on `96px` text. If you ask for more, CrystalGUI draws the thickest outline it can, and writes a warning in the log.
@@ -360,7 +360,7 @@ Sets the colour of the outline around the letters.
 
 A `3px` outline in `currentcolor`, which is the letters' own white, so they look bold. Then in black, and in tomato:
 
-<p><img src="../../../../images/css/reference/text/effects/text-stroke-color.webp" alt="Three slate cards with the word Wolves. In the first, a white outline makes the letters look very bold. In the second, the outline is black, and in the third, orange-red" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-stroke-color.webp" alt="Three slate cards with the word Wolves. In the first, a white outline makes the letters look very bold. In the second, the outline is black, and in the third, orange-red" width="608"></p>
 
 ```css
 .title {
@@ -396,7 +396,7 @@ bigger. With `center`, it covers their edges, so a white line is left down the m
 fills the letters from their edges inwards, so they stay their usual size and turn orange-red. Only a hairline of white
 is left in the middle of the widest strokes, where the outline from each edge doesn't quite meet:
 
-<p><img src="../../../../images/css/reference/text/effects/stroke-align.webp" alt="Three slate cards with a big word Wolves and an orange-red outline. In the first, the outline goes around the white letters, which look bigger. In the second, it covers their edges, leaving a white line down the middle of each stroke. In the third, the letters are orange-red at their usual size, with only a hairline of white in the middle of the widest strokes" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/stroke-align.webp" alt="Three slate cards with a big word Wolves and an orange-red outline. In the first, the outline goes around the white letters, which look bigger. In the second, it covers their edges, leaving a white line down the middle of each stroke. In the third, the letters are orange-red at their usual size, with only a hairline of white in the middle of the widest strokes" width="880"></p>
 
 ```css
 .title {
@@ -436,7 +436,7 @@ covering the edges of each letter, so a white line is left down the middle of ea
 it's behind them, so the white letters keep their full shape. The *game
 title* look's thick outline is `outset` and its letters are solid, so the outline is behind them:
 
-<p><img src="../../../../images/css/reference/text/effects/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, so a white line is left down the middle of each stroke, then behind them, so the white letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/paint-order.webp" alt="Three cards. In the first two, a big word Wolves has an orange-red outline: over the edges of the white letters, so a white line is left down the middle of each stroke, then behind them, so the white letters are their full size. The third is gold blocky letters with a thick dark outline behind them" width="880"></p>
 
 ```css
 .title {
@@ -480,7 +480,7 @@ Gold letters with a `3px` outline that has no colour of its own, so it's the whi
 tomato outline, and underlined gold letters, where the line is gold too. *Hollow neon* fills nothing, and gives a cyan
 outline a cyan glow:
 
-<p><img src="../../../../images/css/reference/text/effects/text-fill-color.webp" alt="Four cards with the word Wolves: gold with a white outline, hollow with an orange-red outline, gold with a gold underline, and hollow with a glowing cyan outline on a dark card" width="608"></p>
+<p><img src="../../../../images/css/reference/text/effects-old/text-fill-color.webp" alt="Four cards with the word Wolves: gold with a white outline, hollow with an orange-red outline, gold with a gold underline, and hollow with a glowing cyan outline on a dark card" width="608"></p>
 
 ```css
 .title {

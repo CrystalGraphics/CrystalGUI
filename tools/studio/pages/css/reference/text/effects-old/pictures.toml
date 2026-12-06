@@ -1,12 +1,12 @@
-# The pictures in docs/css/reference/text/effects.md, in order.
-#   python tools/studio/studio.py take css/reference/text/effects
+# The pictures in docs/css/reference/text/effects-old.md, in order.
+#   python tools/studio/studio.py take css/reference/text/effects-old
 #
 # Three kinds. Close-ups show one word on a slate card: 44px, or 96px where a few pixels have to show. Layout pictures
 # show a sentence at its usual size, left-aligned in the card, with the UIText's own edges dashed. A panel's label is its
 # exact CSS, on the title or the text box, except the named looks: their CSS is in the page's block under the picture.
 
-page = "docs/css/reference/text/effects.md"
-images = "images/css/reference/text/effects"
+page = "docs/css/reference/text/effects-old.md"
+images = "images/css/reference/text/effects-old"
 examples = []
 
 [defaults]
