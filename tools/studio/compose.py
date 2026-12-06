@@ -54,7 +54,7 @@ def save_clip(frames, fps, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     part = path.with_suffix(".part")
     frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
-                   lossless=True, quality=100, method=4)
+                   lossless=True, quality=100, method=1)
     part.replace(path)
 
 

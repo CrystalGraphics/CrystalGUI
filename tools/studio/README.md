@@ -60,8 +60,15 @@ It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. `previ
 Chrome or Chromium. It runs Forge 1.20.1.
 
 - **The game closes as soon as it has taken the last shot**, before the finished pictures are made. Add `--keep-open` to
-  leave it open, so the next `take` starts straight away. `start` leaves it open too. Either way, it closes by itself
-  after a minute without work. While it waits, it looks frozen, because the studio holds the scene still.
+  leave it open, so the next `take` starts straight away. `start` leaves it open too. A game left open waits 15 minutes
+  for work; one that isn't waits a minute. While it waits, it looks frozen, because the studio holds the scene still.
+- **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
+  what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
+  file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it
+  reaches is built. `test_keepopen.py` checks both.
+- **Every take prints where its time went**, and saves it in `build/studio/timeline.txt`: Gradle, loading, each shot (its
+  frames, pixel reads and PNG writing), the pictures made afterwards, and the close. The harness skips the engine's own Goku
+  kit and the effects' rehearsal (`crystalgraphics.assets.skip`, `crystalgraphics.vfx.rehearse`), which no picture shows.
 - **Several pages, or a folder of them, share one game**, so there's no restart between pages. Every example mod is
   `wolfquest`, so they can't load together. Instead, the game runs a copy of each page's mods, in `build/studio/mods/`,
   renamed for that page: `wolfquest_core08`, in `com.example.wolfquest_core08`, with its assets and ids, such as
