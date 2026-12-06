@@ -233,6 +233,10 @@ to fire, and the glow of the other grows:
 - **A shadow whose material hasn't loaded isn't drawn.**
 - **To grow a material's shadow from nothing,** start from the same material with `0 0 0 0` as its lengths, not from
   `none`.
+- **A shadow can change from one material to a different one.** The old one fades out as the new one fades in, over the
+  transition's time, as the last clip in [Put a material on a box
+  shadow](../images/image-values.md#put-a-material-on-a-box-shadow) shows. The same material with other values blends,
+  as above.
 
 ---
 
