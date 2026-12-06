@@ -347,6 +347,20 @@ public final class StudioPlayer {
     /** The scene's commands run with the desktop down, then the world photographed once it is as asked and at rest. */
     private void setScene(JsonObject wanted) {
         sceneUp = "";
+        if (!host.world()) {
+            // No world to set or to wait for, and what is behind the desktop (a menu's panorama) may move: the desktop is the scene
+            then("open the desktop", () -> {
+                host.enterDesktop();
+                clock.run();
+                return true;
+            });
+            then("the desktop is up", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted() && wrong(wanted) == null);
+            then("the scene is up", () -> {
+                sceneUp = text(wanted, "name");
+                return true;
+            });
+            return;
+        }
         then("close the desktop", () -> {
             host.leaveDesktop();
             command(wanted);
