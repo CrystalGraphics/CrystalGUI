@@ -587,8 +587,7 @@ set only one direction, because CrystalGUI's names for them, such as `border-top
 
 ## stroke
 
-Sets the colour of the lines that a `SceneMarker` draws in a 3D view. To draw lines around text, use
-[text-stroke](../text/effects.md#text-stroke) instead.
+Sets the colour of the lines that a `SceneMarker` draws in a 3D view. The same property also outlines [pictures](../images/effects.md#stroke) and text.
 
 Here, a marker draws lines around a block at the top of a tower. The last marker has its own [color](../text/effects.md#color), and
 `currentcolor` uses it:
@@ -617,13 +616,12 @@ built-in styles also make the marker see-through while it's behind a block.
 | A colour | colours the lines | `stroke: gold` |
 | `currentcolor` | uses the marker's own [color](../text/effects.md#color), even if the marker inherited it | `stroke: currentcolor` |
 
-You can't use `none`. To hide the lines, use `stroke: transparent`.
+To hide the lines, use `stroke: none` or `stroke: transparent`.
 
 **How it combines:** the marker's [opacity](../images/filters.md#opacity) makes its lines see-through too.
 
 - **A marker for a single point doesn't have any lines,** so `stroke` doesn't change it.
-- **Only a `SceneMarker` uses `stroke`.** It has no effect on other elements, but they can still pass it down to a
-  marker inside them.
+- **A `SceneMarker` draws its lines with `stroke`,** and so do [pictures](../images/effects.md#stroke) and text. It has no effect on other elements, but they pass it down to a marker, a picture or a word inside them.
 - **The built-in styles set it on every marker,** so to change it, choose the markers themselves. They make a marker's
   lines white, or orange while players point at it. A theme can change these colours by setting the variables
   `--scene-marker` and `--scene-marker-hover`. None of CrystalGUI's own themes set them.
@@ -636,7 +634,7 @@ You can't use `none`. To hide the lines, use `stroke: transparent`.
 
 ## stroke-width
 
-Sets how thick a `SceneMarker`'s lines are in a 3D view.
+Sets how thick a `SceneMarker`'s lines are in a 3D view. It also sets how thick the outlines of [pictures](../images/effects.md#stroke-width) and text are.
 
 All three use the same gold. `1.5px` is the built-in width:
 
@@ -658,8 +656,7 @@ This makes a marker's lines `3px` thick. They stay that thick, however far away 
 
 You can't use `em`. A percentage always counts as `0`, so there aren't any lines.
 
-**How it combines:** only a `SceneMarker` uses `stroke-width`. It has no effect on other elements, but they can still
-pass it down to a marker inside them.
+**How it combines:** a `SceneMarker` draws its lines with the first width, and [pictures](../images/effects.md#stroke-width) and text use the whole list. It has no effect on other elements, but they pass it down to a marker, a picture or a word inside them.
 
 - **The built-in styles set it to `1.5px` on every marker,** so to change it, choose the markers themselves.
 

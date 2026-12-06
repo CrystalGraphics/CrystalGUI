@@ -44,6 +44,8 @@ Each card has a picture of a moon gate, and this CSS:
 | [overlay-position](#overlay-position) | chooses where the overlay goes, if it doesn't fill its area |
 | [overlay-tint](#overlay-tint) | changes the colours of pictures and icons in the overlay |
 
+To draw an outline or a glow round an overlay picture, see [Picture effects](effects.md).
+
 In the examples, `.card` is an element with other elements inside it.
 
 - **The overlay's area** is the part of the element that the image can use. Normally, that's

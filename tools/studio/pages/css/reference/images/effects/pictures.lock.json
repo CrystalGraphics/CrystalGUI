@@ -1,0 +1,150 @@
+{
+ "cat-materials": {
+  "inputs": "a188be491bfddc63",
+  "file": "3b49e5ebd22d0a2d"
+ },
+ "cat-shadows": {
+  "inputs": "2fec4971e56d5713",
+  "file": "f074a4eeb88fbaab"
+ },
+ "cat-source": {
+  "inputs": "0f1d77a213b36359",
+  "file": "358292364c504398"
+ },
+ "cat-strokes": {
+  "inputs": "6047a82464cdc49d",
+  "file": "2e1513ab34659ed8"
+ },
+ "change": {
+  "inputs": "fb67b8f1bc356774",
+  "file": "e85dc091396bf9c4",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-grow": {
+  "inputs": "f4dc9f9e159dd42c",
+  "file": "24e43c7cf2c5141f",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-materials": {
+  "inputs": "613071255b990225",
+  "file": "63193333e798c4c1",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-values": {
+  "inputs": "515d4a18914409fc",
+  "file": "b54504db12d8ec6b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "files": {
+  "inputs": "a03d3245663d3abb",
+  "file": "61f67df6350e95cc"
+ },
+ "mario-materials": {
+  "inputs": "01d39715a3580dfe",
+  "file": "5313964c764a504e"
+ },
+ "mario-shadows": {
+  "inputs": "d758600fabd84833",
+  "file": "01fdf4f2d2853661"
+ },
+ "mario-source": {
+  "inputs": "2c2f39caf6bfb57e",
+  "file": "dddd242ad753f7ce"
+ },
+ "mario-strokes": {
+  "inputs": "25805ed769a1a455",
+  "file": "6e8a30f9763ff1b4"
+ },
+ "paint-order": {
+  "inputs": "1f965d047cf92384",
+  "file": "19f73e8c94646f28"
+ },
+ "picture-shadow": {
+  "inputs": "f35f2842537cc3f3",
+  "file": "99293709f5f20031"
+ },
+ "player-materials": {
+  "inputs": "678d68a6afcd6bdb",
+  "file": "95aea67ee5e46f3d"
+ },
+ "player-shadows": {
+  "inputs": "b01a2fcd6cda40f1",
+  "file": "e6c03e5cae08945f"
+ },
+ "player-source": {
+  "inputs": "a4b92fd37356f888",
+  "file": "40f5402f6b2674b1"
+ },
+ "player-strokes": {
+  "inputs": "afc6e394312e4389",
+  "file": "6f49ef03f0123b97"
+ },
+ "shadows-compared": {
+  "inputs": "8c9db53143542158",
+  "file": "5ad8a66c4bf761b5"
+ },
+ "star-materials": {
+  "inputs": "eface3f6608853ae",
+  "file": "2cd09e4291399bfb"
+ },
+ "star-shadows": {
+  "inputs": "dcc94f4ffde9a9bd",
+  "file": "9c1ae2823200271e"
+ },
+ "star-source": {
+  "inputs": "cbfe5a81de51a3dc",
+  "file": "30e476caf93d1338"
+ },
+ "star-strokes": {
+  "inputs": "6aa1be1552e2d862",
+  "file": "7154dd806e745395"
+ },
+ "stroke": {
+  "inputs": "1d1b2ca98f4137a3",
+  "file": "63c39fbfd0fff54b"
+ },
+ "stroke-align": {
+  "inputs": "f62a5e0431de0751",
+  "file": "61f52ad42f6144a8"
+ },
+ "stroke-blend-mode": {
+  "inputs": "3b5ec3e7128e33ca",
+  "file": "29f026c1ffa32136"
+ },
+ "stroke-blend-mode-photo": {
+  "inputs": "b4f464bae8d5c050",
+  "file": "f7e282ec042dd6db"
+ },
+ "stroke-color": {
+  "inputs": "3e908dcb61358fe7",
+  "file": "e690332ce4cbf6e5"
+ },
+ "stroke-image": {
+  "inputs": "0c5ec7625a23e3a4",
+  "file": "21c83aa3edff4d1c"
+ },
+ "stroke-opacity": {
+  "inputs": "e5e79854ae954422",
+  "file": "6482250ab8e23758"
+ },
+ "stroke-width": {
+  "inputs": "90884b5d9b388a2c",
+  "file": "a88b98f1610ea82c"
+ },
+ "sword-materials": {
+  "inputs": "7e3578acf187c1e4",
+  "file": "347c4c97f144b17f"
+ },
+ "sword-shadows": {
+  "inputs": "654056aad965fe35",
+  "file": "e18ab8208c7a7bae"
+ },
+ "sword-source": {
+  "inputs": "38c85942f3ee8fd5",
+  "file": "299ea662e1df14ff"
+ },
+ "sword-strokes": {
+  "inputs": "4280701e8c75b35b",
+  "file": "03aeea88ca498d9e"
+ }
+}
