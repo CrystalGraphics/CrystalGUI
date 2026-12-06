@@ -7,11 +7,12 @@
     python tools/studio/studio.py prove css/styling/frosted-glass  # what a page says, checked in the game
     python tools/studio/studio.py preview css/styling/frosted-glass   # the page as a reader sees it; no game
     python tools/studio/studio.py scene rotunda                    # a scene's own pictures, after changing it
-    python tools/studio/studio.py start | stop | list
+    python tools/studio/studio.py start | stop | list   # start opens a game for takes with --keep-open
 
 `pages/<page>/` has everything a page's pictures and tests are made from. A game for one page has only that page's examples.
 A game for several runs a renamed copy of each page's mods, so no page can change another's pictures. The game closes after
-the last shot, unless it's given --keep-open. Restart it after changing any Java. README.md says what a shot list can do.
+the last shot, unless it's given --keep-open. A game left open opens again by itself when any Java or engine file it was
+made from has changed, and reads a changed file of assets/ again. README.md says what a shot list can do.
 """
 import argparse
 import hashlib
@@ -23,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
+import threading
 import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +35,7 @@ from PIL import Image, ImageColor
 
 import compose
 import cursor
+import keepopen
 import preview
 import prove
 import scenes
@@ -54,6 +57,10 @@ SAID = re.compile(r"/(WARN|ERROR|FATAL)\] \[([^\]]*?)/?\]: (.*)")
 GAMES = "devlaunch|KnotClient|GradleStart|NewLaunch|BootstrapLauncher|clientRunProgramArgs|FontDebugHarnessMain"
 START_SECONDS, SHOT_SECONDS = 1200, 60
 JOBS = itertools.count()
+# Assets to read again, sent with the next job: what changed in `assets/` while a game was left open
+RELOAD = []
+# Minutes a game waits for its next job. Long when it's left open for more, so the next take finds it
+KEPT = {"open": False}
 # The log a shot's warnings are read from: the game's, or the harness run's
 LOG = {"file": None}
 # The game's size, in its own pixels: the smallest desktop at scale 2, so it fits on most screens and nothing shrinks it
@@ -459,6 +466,42 @@ def running():
     return (WORK / "ready").is_file() and any(ours for _, ours in games())
 
 
+# What a take spent, in order: (seconds since the first mark, what). `mark` is for this program, `pump` for the game's log.
+TIMELINE = []
+LOG_MARKS = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient|NativeLoader\] Library|"
+                       r"\[loading\] the view is ready|\[loading\] loaded after|\[loading\] hidden after|"
+                       r"desktop rehearsal|\[studio\] (ready|begin|end|time)|job \S+ done|BUILD |Indexed \d+ font")
+
+
+def mark(what):
+    TIMELINE.append((time.monotonic(), what))
+
+
+def pump(stream, file):
+    """Copies the game's output to its log, and notes when the lines that say how far it has got arrive."""
+    with file.open("w", encoding="utf-8") as out:
+        for raw in stream:
+            line = raw.decode("utf-8", errors="replace")
+            out.write(line)
+            out.flush()
+            if LOG_MARKS.search(line):
+                mark("game: " + line.strip()[:150])
+
+
+def timeline():
+    """Prints the take's phases, each with the seconds since the one before, and saves them beside the log."""
+    if not TIMELINE:
+        return
+    lines, last = [], TIMELINE[0][0]
+    for at, what in TIMELINE:
+        lines.append(f"{at - TIMELINE[0][0]:7.1f} s  +{at - last:5.1f}  {what}")
+        last = at
+    (WORK / "timeline.txt").write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
+    print("where the time went (seconds since the take began, and since the line before):")
+    print(*lines, sep=chr(10))
+    TIMELINE.clear()
+
+
 def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
     can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's)."""
@@ -468,13 +511,16 @@ def start(page, backend="minecraft"):
     LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
-        if up == wanted:
+        if up == wanted and not renew():
             return
-        if up.get("page") == page.name:
+        if up == wanted:
+            pass
+        elif up.get("page") == page.name:
             raise InUse("the studio is open, but this page's examples or scene have changed since. Close it with "
                         "`studio.py stop`, then try again")
-        raise InUse(f"the studio is open for {up.get('page')}, with {', '.join(up['examples']) or 'no examples'}. "
-                    f"Wait for it to finish, or close it with `studio.py stop`, then try again")
+        else:
+            raise InUse(f"the studio is open for {up.get('page')}, with {', '.join(up['examples']) or 'no examples'}. "
+                        f"Wait for it to finish, or close it with `studio.py stop`, then try again")
     copies = getattr(page, "copies", [])
     examples = [f"studio/{new}" for _, _, new in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
@@ -486,7 +532,9 @@ def start(page, backend="minecraft"):
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
     for folder in ("inbox", "out"):
         (WORK / folder).mkdir(parents=True)
+    stamp = keepopen.take(ROOT, ASSETS)
     shutil.copytree(ASSETS, WORK / "assets")
+    keepopen.save(WORK / "stamp.json", stamp)
     for example, old, new in copies:
         copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new)
     if backend == "minecraft":
@@ -494,7 +542,7 @@ def start(page, backend="minecraft"):
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
-             "crystalgui.studio.idleMinutes": "1", "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
+             "crystalgui.studio.idleMinutes": "15" if KEPT["open"] else "1", "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
              # Nobody else's saved file changes a picture: the studio reloads its own sheets
              "crystalgraphics.hotReload": "false",
              # Each game frame is a frame of every document
@@ -505,7 +553,9 @@ def start(page, backend="minecraft"):
         flags = {name: value for name, value in flags.items()
                  if not name.startswith("crystalgraphics.gauntlet") and name != "crystalgraphics.demo"}
         flags.update({"crystalgraphics.harness.background": "true", "crystalgraphics.harness.fps": "0",
-                      "crystalgraphics.harness.keyAt": "1:F1"})
+                      "crystalgraphics.harness.keyAt": "1:F1",
+                      # The engine's own Goku kit and the effects' rehearsal: nothing a picture of CSS shows
+                      "crystalgraphics.assets.skip": "kk", "crystalgraphics.vfx.rehearse": "false"})
         command = [gradle(), ":gl-debug-harness:runHarness", f"-PcgExample={','.join(examples) or 'none'}",
                    "--console=plain", *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
                    f"--args=--mode=studio --width={SCREEN[0]} --height={SCREEN[1]}",
@@ -517,8 +567,9 @@ def start(page, backend="minecraft"):
                    *(f"-D{name}={value}" for name, value in flags.items())]
     log = WORK / "gradle.log"
     print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
-    with log.open("w", encoding="utf-8") as out:
-        game = subprocess.Popen(command, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    mark("gradle started")
+    game = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    threading.Thread(target=pump, args=(game.stdout, log), daemon=True).start()
     began = time.monotonic()
     while not (WORK / "ready").is_file():
         if game.poll() is not None:
@@ -527,7 +578,36 @@ def start(page, backend="minecraft"):
         if time.monotonic() - began > START_SECONDS:
             raise Trouble(f"the game wasn't ready after {START_SECONDS} seconds; see {log}")
         time.sleep(0.1)
+    mark("the studio is ready")
     print(f"the game is ready ({time.monotonic() - began:.0f} s)")
+
+
+def renew():
+    """Called with a game already up for what's wanted: closes it if what it was made from changed, so a new one opens, or
+    sends the changed files of `assets/` with the next job. True if the game has to open again."""
+    now = keepopen.take(ROOT, ASSETS)
+    what, files = keepopen.compare(keepopen.load(WORK / "stamp.json"), now)
+    if what == "restart":
+        print(f"{len(files)} files the game was made from changed ({', '.join(files[:3])}{', ...' if len(files) > 3 else ''}): "
+              "opening it again")
+        mark("restarting for changed code")
+        send("quit", {"quit": True})
+        closed()
+        return True
+    if what == "reload":
+        for path in files:
+            name = path.removeprefix("assets/")
+            target = WORK / "assets" / name
+            if (ASSETS / name).is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ASSETS / name, target)
+            else:
+                target.unlink(missing_ok=True)
+        RELOAD[:] = sorted(set(RELOAD) | set(files))
+        keepopen.save(WORK / "stamp.json", now)
+        print(f"{len(files)} assets changed since the game opened, read again: {', '.join(files[:3])}"
+              f"{', ...' if len(files) > 3 else ''}")
+    return False
 
 
 def prepare_game_folder(place):
@@ -580,9 +660,11 @@ def stop():
 
 def closed():
     """Waits for a game that has been told to close."""
+    mark("told to close")
     for _ in range(60):
         if not any(ours for _, ours in games()):
             (WORK / "ready").unlink(missing_ok=True)
+            mark("closed")
             print("the studio has closed")
             return
         time.sleep(1)
@@ -606,7 +688,8 @@ def play(scene_, shots, last=False):
     name = time.strftime("%Y%m%d-%H%M%S") + f"-{next(JOBS):04}"
     log = LOG["file"] or RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
-    send(name, {"scene": scene_, "shots": shots})
+    send(name, {"scene": scene_, "shots": shots, **({"reload": list(RELOAD)} if RELOAD else {})})
+    RELOAD.clear()
     if last:
         # The game takes jobs in the order of their names, and this one comes after any date
         send("quit", {"quit": True})
@@ -623,6 +706,7 @@ def play(scene_, shots, last=False):
             raise Trouble(f"{len(shots)} shots weren't finished after {limit} seconds:\n{tail(log)}")
         time.sleep(0.1)
     took = time.monotonic() - began
+    mark(f"job of {len(shots)} shots finished")
     print(f"{len(shots)} shots in {took:.1f} s ({took / len(shots):.2f} s each)")
     results = json.loads((out / "result.json").read_text(encoding="utf-8"))
     with log.open("rb") as f:
@@ -667,6 +751,7 @@ def warnings(log):
 def take(names, only, keep_open=False):
     """Every picture on these pages, or only the ones `only` names, from any of them. Pages that can share a game do
     (`runs`), so a folder such as css/core is one game, with no restart between its pages."""
+    mark("take began")
     pages = [Page(name) for name in pages_named(names)]
     unknown = set(only) - {picture["name"] for page in pages for picture in page.pictures}
     if unknown:
@@ -712,7 +797,9 @@ def take(names, only, keep_open=False):
                 shutil.copytree(out, kept)
                 print(f"kept {len(results)} shots in {kept}: {sum(r['ok'] for r in results.values())} ok")
                 continue
+            mark("the game's job finished; checking its pictures")
             scenery(out, shots, results)
+            mark("scenery checked")
             failed += [f"{page.name}: {each}" if together else each for each in finish(page, wanted_by[(page.name, backend)], out, results)]
         if not final:
             closed()
@@ -737,7 +824,9 @@ def finish(page, wanted, out, results):
             made.append((picture, done))
         except (ValueError, KeyError) as wrong:
             failed.append(f"{picture['name']}: {wrong}")
+    mark("pictures composed and saved")
     matching = unchanged(page, made)
+    mark("compared with the page's other pictures")
     failed += [f"{picture}: {what}" for picture, what in matching.items()]
     changed = []
     for picture, file in made:
@@ -750,10 +839,12 @@ def finish(page, wanted, out, results):
             changed.append(picture["name"])
         record(page, picture, final, cursors[picture["name"]])
         sheets.append((f"{picture['name']}  ({final.stat().st_size // 1024} KB)", final))
+    mark("finished pictures copied")
     if sheets:
         sheet = WORK / "sheets" / f"{page.name}.png"
         sheet.parent.mkdir(parents=True, exist_ok=True)
         compose.contact_sheet(sheets, sheet)
+        mark("contact sheet made")
         print(f"{len(sheets)} pictures taken, {sum(p.stat().st_size for _, p in sheets) // 1024} KB. "
               + (f"{len(changed)} changed: {', '.join(changed)}" if changed else "None of them changed"))
         print(f"look at them all in {sheet}")
@@ -1113,6 +1204,7 @@ def main():
     try:
         if args.command in ("take", "prove", "scene"):
             args.keep_open = getattr(args, "keep_open", False)
+            KEPT["open"] = args.keep_open
             try:
                 if args.command == "scene":
                     look(args.name)
@@ -1129,12 +1221,19 @@ def main():
                     if any(ours for _, ours in games()):
                         send("quit", {"quit": True})
                     closed()
+                timeline()
         elif args.command == "check":
             return check(args.pages or page_names())
         elif args.command == "relock":
             relock(pages_named(args.pages) if args.pages else page_names(), args.why)
         elif args.command == "start":
-            start(Page(args.page))
+            # Left open for takes of this page: the harness, unless a picture on it needs Minecraft
+            KEPT["open"] = True
+            opening = Page(args.page)
+            minecraft = any(needs_minecraft(opening.shots(picture), scene(opening.list), opening)
+                            for picture in opening.pictures if "same_as" not in picture)
+            start(opening, "minecraft" if minecraft else "harness")
+            timeline()
         elif args.command == "preview":
             for name in args.pages:
                 page = ROOT / "docs" / f"{name}.md"

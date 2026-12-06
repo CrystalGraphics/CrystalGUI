@@ -6,6 +6,7 @@ import com.crystalgraphics.platform.input.CgKeyCodes;
 import com.crystalgraphics.platform.input.CgSystemInput;
 import com.crystalgraphics.platform.io.CgAtomicFile;
 import com.crystalgraphics.platform.service.CgScreens;
+import com.crystalgraphics.render.precache.CgPipelinePrecache;
 import com.crystalgraphics.serialization.format.CgJsonOps;
 import com.crystalgraphics.variable.CgVar;
 import com.crystalgui.core.CrystalGuiCore;
@@ -162,6 +163,10 @@ public final class StudioPlayer {
     private volatile String readFailed = "";
     private boolean reading;
 
+    /** What the shot being played spent: host frames, nanoseconds in the PNG encode and waiting on pixel reads, and reads. */
+    private long shotStart, pngNanos, readNanos, readStart;
+    private int shotFrames, shotReads;
+
     private double idle;
     private int poll;
     private boolean quit;
@@ -217,6 +222,7 @@ public final class StudioPlayer {
             ready0();
         }
         clock.frame(seconds);
+        shotFrames++;
         if (wait > 0) {
             wait--;
             return;
@@ -293,10 +299,22 @@ public final class StudioPlayer {
             return;
         }
         results = new JsonObject();
+        if (read.has("reload")) reload(read.getAsJsonArray("reload"));
         for (JsonElement each : read.getAsJsonArray("shots")) shots.add(each.getAsJsonObject());
         host.busy(job + ": " + shots.size() + " shots");
         scene = read.getAsJsonObject("scene");
         if (!text(scene, "name").equals(sceneUp)) setScene(scene);
+    }
+
+    /**
+     * Files of the studio's {@code assets/} that changed since the game opened ({@code "assets/mymod/materials/x.yaml"}):
+     * read again before the job's shots, which wait until what they reach is built.
+     */
+    private void reload(JsonArray paths) {
+        for (JsonElement each : paths) CgAssetReloader.changed(each.getAsString());
+        CrystalGuiCore.LOGGER.info("[studio] reloading {} changed assets", paths.size());
+        then("read the changed assets", () -> true);
+        steps.add(new Step("the changed assets are built", STEP_SECONDS, () -> CgPipelinePrecache.remaining() == 0));
     }
 
     @Nullable
@@ -485,6 +503,11 @@ public final class StudioPlayer {
         // Only now: until its own sheets load, a warning is about the last shot's
         then("begin", () -> {
             CrystalGuiCore.LOGGER.info("[studio] begin {}", name(next));
+            shotStart = System.nanoTime();
+            shotFrames = 0;
+            shotReads = 0;
+            readNanos = 0;
+            pngNanos = 0;
             return true;
         });
         if (next.has("sheets")) {
@@ -952,7 +975,14 @@ public final class StudioPlayer {
         result.add("ok", new JsonPrimitive(true));
         results.add(name(shot), result);
         CrystalGuiCore.LOGGER.info("[studio] end {}", name(shot));
+        timed();
         shot = null;
+    }
+
+    private void timed() {
+        long wall = System.nanoTime() - shotStart;
+        CrystalGuiCore.LOGGER.info("[studio] time {}: {} ms wall, {} frames, {} reads {} ms, png {} ms", name(shot),
+                wall / 1_000_000, shotFrames, shotReads, readNanos / 1_000_000, pngNanos / 1_000_000);
     }
 
     private void failed(String why) {
@@ -1020,6 +1050,8 @@ public final class StudioPlayer {
         if (!reading) {
             if (width <= 0 || height <= 0) return null;   // nothing has drawn yet
             reading = true;
+            readStart = System.nanoTime();
+            shotReads++;
             read = null;
             readFailed = "";
             host.pixels(x, y, width, height, new StudioHost.Pixels() {
@@ -1037,7 +1069,10 @@ public final class StudioPlayer {
         }
         if (!readFailed.isEmpty()) throw new StudioFault("the screen couldn't be read: " + readFailed);
         Picture arrived = read;
-        if (arrived != null) reading = false;
+        if (arrived != null) {
+            reading = false;
+            readNanos += System.nanoTime() - readStart;
+        }
         return arrived;
     }
 
@@ -1070,10 +1105,13 @@ public final class StudioPlayer {
     }
 
     private void png(Path file, Picture picture) {
+        long began = System.nanoTime();
         try {
             CgAtomicFile.write(file, host.png(picture.pixels(), picture.width(), picture.height()));
         } catch (IOException failed) {
             throw new StudioFault("couldn't write " + file + ": " + failed);
+        } finally {
+            pngNanos += System.nanoTime() - began;
         }
     }
 
