@@ -574,7 +574,7 @@ def start(page, backend="minecraft"):
     place = scene(page.list)
     world = backend == "minecraft" and needs_world(page, place)
     wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
-              "backend": backend, "world": world}
+              "backend": backend, "world": world, "hidden": not os.environ.get("STUDIO_SHOW")}
     LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
@@ -619,6 +619,8 @@ def start(page, backend="minecraft"):
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
              "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio", "crystalgui.studio.world": str(world).lower(),
+             # STUDIO_SHOW=1 leaves the game's window on the screen, to watch it
+             "crystalgui.studio.hidden": str(not os.environ.get("STUDIO_SHOW")).lower(),
              "crystalgui.studio.idleMinutes": str(IDLE_MINUTES[backend]), "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
              # Nobody else's saved file changes a picture: the studio reloads its own sheets
              "crystalgraphics.hotReload": "false",

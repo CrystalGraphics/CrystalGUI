@@ -7,6 +7,7 @@ import com.crystalgraphics.platform.CgPlatform;
 import com.crystalgraphics.platform.input.CgInputListener;
 import com.crystalgraphics.platform.input.CgInputStage;
 import com.crystalgraphics.platform.input.CgSystemInput;
+import com.crystalgraphics.platform.service.CgHostWindow;
 import com.crystalgraphics.platform.world.CgEntityMovement;
 import com.crystalgraphics.platform.world.CgPlayers;
 import com.crystalgraphics.platform.world.CgWorldStimulus;
@@ -44,6 +45,10 @@ public final class StudioTest extends CgGauntletController {
             "The picture studio plays in a world its scene sets (its commands, view, time and weather), not on the main menu.")
             .get();
 
+    /** Whether the game's window is taken off the screen for the run: nobody watches it, and it draws all the same. */
+    private static final boolean HIDDEN = CgVar.bool("crystalgui.studio.hidden", true, CgVar.DEV | CgVar.RESTART,
+            "The picture studio hides the game's window, as the harness runs without showing its own.").get();
+
     private final StudioPlayer player = new StudioPlayer(new Game());
 
     @Override
@@ -53,6 +58,7 @@ public final class StudioTest extends CgGauntletController {
 
     @Override
     protected void onInit() {
+        if (HIDDEN) CgHostWindow.hide();
         player.init();
     }
 
