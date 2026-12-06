@@ -89,8 +89,11 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
 
     @Nullable
     private static CgUiImage lerp(@Nullable CgUiImage from, @Nullable CgUiImage to, float t) {
-        String id = from == null ? null : MaterialArguments.id(from);
-        if (id != null && to != null && id.equals(MaterialArguments.id(to))) return CgUiImage.interpolate(from, to, t);
+        // Two materials of one id mix their arguments; two others cross-fade, which a picture's or text's effect draws
+        // as both (a box's shadow takes the nearer, Box.moved)
+        if (from != null && to != null && MaterialArguments.id(from) != null && MaterialArguments.id(to) != null) {
+            return CgUiImage.interpolate(from, to, t);
+        }
         return t < 0.5f ? from : to;
     }
 

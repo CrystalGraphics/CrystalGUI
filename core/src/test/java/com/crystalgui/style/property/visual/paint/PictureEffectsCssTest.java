@@ -3,6 +3,7 @@ package com.crystalgui.style.property.visual.paint;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgui.render.effect.CssEffects;
+import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.GeneralGroup;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.testsupport.UiDocumentTestBase;
@@ -70,6 +71,20 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
         assertTrue("only the picture: a gradient can't paint a picture's stroke", CssEffects.isPlain(gradient));
         CgEffect material = effect("", "stroke-image: material(mymod:flames); stroke-width: 2px;");
         assertEquals(CgEffectPaint.Kind.MATERIAL, material.steps().get(0).paint().kind());
+    }
+
+    @Test
+    public void aFadeBetweenTwoMaterialsPaintsBothAtTheirShares() {
+        effect("", "stroke-width: 2px;");
+        CgUiImage fade = CgUiImage.interpolate(new CgUiImage.Material("mymod:flow"),
+                new CgUiImage.Material("mymod:aura"), 0.25f);
+        icon.getStyle().getGeneralGroup().strokeImage(fade);
+        frame();
+        CgEffect effect = new CssEffects().pictureEffect(icon.getStyle().getGeneralGroup(), icon.computedStyle(), 0xFFFFFFFF);
+        List<CgEffect.Step> strokes = effect.steps().stream().filter(s -> s.kind() == CgEffect.Kind.STROKE).toList();
+        assertEquals("the material going out, then the one coming in over it", 2, strokes.size());
+        assertEquals(0.75f, strokes.get(0).opacity(), 1e-4f);
+        assertEquals(0.25f, strokes.get(1).opacity(), 1e-4f);
     }
 
     @Test

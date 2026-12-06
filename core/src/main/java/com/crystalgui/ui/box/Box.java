@@ -494,8 +494,9 @@ public final class Box {
             shadowMovers[i] = null;
             return null;
         }
-        CgMaterialDefinition loaded = CgUiImagePainter.materialDefinition(
-                new CgUiImage.Material(MaterialArguments.id(image)));
+        String id = MaterialArguments.id(image);
+        if (id == null) return null;   // two materials mid-transition: a box's shadow draws the nearer one
+        CgMaterialDefinition loaded = CgUiImagePainter.materialDefinition(new CgUiImage.Material(id));
         MaterialArguments.Moving moving = loaded == null ? null : MaterialArguments.moving(loaded, image);
         if (moving == null) return null;
         CgMaterial child = CgMaterial.of(moving.child());
