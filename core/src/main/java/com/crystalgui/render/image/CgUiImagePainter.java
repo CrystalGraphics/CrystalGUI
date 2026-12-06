@@ -1,5 +1,6 @@
 package com.crystalgui.render.image;
 
+import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.material.CgMaterialInterface;
 import com.crystalgraphics.api.material.CgMaterialInstance;
 import com.crystalgraphics.api.material.CgMaterial;
@@ -450,7 +451,7 @@ public final class CgUiImagePainter {
      * <pre>{@code
      * images.borderImage(ctx, source, slice, widths, repeat,
      *         -out, -out, width + 2 * out, height + 2 * out, border.left, border.top, border.right, border.bottom,
-     *         color, ImageRendering.AUTO, () -> drawTheOrdinaryBorder());
+     *         color, ImageRendering.AUTO, radii, () -> drawTheOrdinaryBorder());
      * }</pre>
      *
      * <ul>
@@ -459,12 +460,14 @@ public final class CgUiImagePainter {
      *   <li>An image with no size of its own (a gradient) is as large as the border image area.</li>
      *   <li>A cross-fade or a material change fades between each side's finished border, each sliced by its own size,
      *       so a side that is {@code none} fades into the ordinary one.</li>
+     *   <li>{@code radii}, the curves of the border image area, bend the border round them ({@link CgFilter#bend}); null
+     *       for square. Past CSS, which leaves a border image square. {@code ordinary} rounds itself.</li>
      * </ul>
      */
     public void borderImage(CgUiPaintContext ctx, CgUiImage image, BorderImageSlice slice, BorderImageSides widths,
                             BorderImageRepeat repeat, float x, float y, float width, float height, float borderLeft,
                             float borderTop, float borderRight, float borderBottom, int color,
-                            ImageRendering rendering, Runnable ordinary) {
+                            ImageRendering rendering, @Nullable CgCornerRadii radii, Runnable ordinary) {
         if (image == CgUiImage.NONE) {
             ordinary.run();
             return;
@@ -476,11 +479,11 @@ public final class CgUiImagePainter {
             try (CgCanvasLayer both = canvas.layer(x, y, width, height)) {
                 try (CgCanvasLayer from = canvas.layer(x, y, width, height).opacity(1f - f.t())) {
                     borderImage(ctx, f.from(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
-                            borderRight, borderBottom, color, rendering, ordinary);
+                            borderRight, borderBottom, color, rendering, radii, ordinary);
                 }
                 try (CgCanvasLayer to = canvas.layer(x, y, width, height).opacity(f.t()).blend(CgBlendMode.PLUS)) {
                     borderImage(ctx, f.to(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
-                            borderRight, borderBottom, color, rendering, ordinary);
+                            borderRight, borderBottom, color, rendering, radii, ordinary);
                 }
             }
             return;
@@ -489,15 +492,15 @@ public final class CgUiImagePainter {
             CgMaterialInterface via = changing(canvas, c);
             if (via == null) {
                 borderImage(ctx, c.faded(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
-                        borderRight, borderBottom, color, rendering, ordinary);
+                        borderRight, borderBottom, color, rendering, radii, ordinary);
                 return;
             }
             try (CgCanvasLayer change = canvas.layer(x, y, width, height).transition(via, c.t())) {
                 borderImage(ctx, c.from(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
-                        borderRight, borderBottom, color, rendering, ordinary);
+                        borderRight, borderBottom, color, rendering, radii, ordinary);
                 change.next();
                 borderImage(ctx, c.to(), slice, widths, repeat, x, y, width, height, borderLeft, borderTop,
-                        borderRight, borderBottom, color, rendering, ordinary);
+                        borderRight, borderBottom, color, rendering, radii, ordinary);
             }
             return;
         }
@@ -547,30 +550,35 @@ public final class CgUiImagePainter {
         }
         borderGrid.cut(slice, widths, repeat, imageWidth, imageHeight)
                 .over(x, y, width, height, borderLeft, borderTop, borderRight, borderBottom);
-        if (cut != null) {
-            boolean shrunk = rendering == ImageRendering.AUTO && piecesShrunk(canvas.deviceScale(), kx, ky);
-            brush = rendering.smooth(shrunk) ? cut.cutSmooth : cut.cutPixels;
-            if (cutTint != WHITE) brush = brush.tint(cutTint);
-        }
-        if (brush != null) {
-            float sx = kx, sy = ky;
-            canvas.pieces(brush, x, y, width, height, sink -> borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
-                    sink.piece(dx, dy, dw, dh, u * sx, v * sy, uw * sx, vh * sy)));
-            return;
-        }
-        // Anything else is drawn whole, scaled so its piece lands on the rect, and clipped to it
-        float wholeWidth = imageWidth, wholeHeight = imageHeight;
-        CgUiImage source = image;
-        borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) -> {
-            canvas.save();
-            try {
-                canvas.clip(dx, dy, dw, dh);
-                canvas.translate(dx - u * dw / uw, dy - v * dh / vh).scale(dw / uw, dh / vh);
-                paint(ctx, source, 0f, 0f, wholeWidth, wholeHeight, color, WHITE, rendering, null, null);
-            } finally {
-                canvas.restore();
+        // Laid square, then bent: the widths are the grid's, read before anything else cuts with it
+        try (CgCanvasLayer bent = radii == null || radii.isNone() ? null : canvas.layer(x, y, width, height).filter(
+                CgFilter.bend(radii.fitted(width, height), borderGrid.topWidth(), borderGrid.rightWidth(),
+                        borderGrid.bottomWidth(), borderGrid.leftWidth()))) {
+            if (cut != null) {
+                boolean shrunk = rendering == ImageRendering.AUTO && piecesShrunk(canvas.deviceScale(), kx, ky);
+                brush = rendering.smooth(shrunk) ? cut.cutSmooth : cut.cutPixels;
+                if (cutTint != WHITE) brush = brush.tint(cutTint);
             }
-        });
+            if (brush != null) {
+                float sx = kx, sy = ky;
+                canvas.pieces(brush, x, y, width, height, sink -> borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) ->
+                        sink.piece(dx, dy, dw, dh, u * sx, v * sy, uw * sx, vh * sy)));
+                return;
+            }
+            // Anything else is drawn whole, scaled so its piece lands on the rect, and clipped to it
+            float wholeWidth = imageWidth, wholeHeight = imageHeight;
+            CgUiImage source = image;
+            borderGrid.pieces((dx, dy, dw, dh, u, v, uw, vh) -> {
+                canvas.save();
+                try {
+                    canvas.clip(dx, dy, dw, dh);
+                    canvas.translate(dx - u * dw / uw, dy - v * dh / vh).scale(dw / uw, dh / vh);
+                    paint(ctx, source, 0f, 0f, wholeWidth, wholeHeight, color, WHITE, rendering, null, null);
+                } finally {
+                    canvas.restore();
+                }
+            });
+        }
     }
 
     private final BorderImageGrid borderGrid = new BorderImageGrid();

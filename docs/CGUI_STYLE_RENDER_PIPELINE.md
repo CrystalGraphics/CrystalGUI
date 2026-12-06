@@ -294,6 +294,11 @@ still picture or an animation (GIF, APNG, WebP), decoded for the size it is draw
 - **A server's sheets fetch through that server**, and can name no local file (`style/CLAUDE.md` § *Stylesheets*).
 - The cache, the limits and the player's settings are CrystalGraphics' (`docs/STORAGE.md` § *The web*).
 
+**`border-image` follows `border-radius`**, where CSS leaves it square: it is laid square and then bent round the
+curves (`CgFilter.bend`), so a ring stays whole on a pill and corner art bends with it. The outer curve is the element's
+radius (grown by `border-image-outset`), the inner one the radius less the border image's width, and `fill` follows
+both. A `material()` source is drawn on the square, so its box is the square one.
+
 
 A `sprite(...)` with a non-zero border is a 9-slice. Regions stretch by default; CSS `border-image-repeat`'s modes are
 a trailing keyword (one value, or two per axis). Corners never tile.
