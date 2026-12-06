@@ -964,7 +964,6 @@ A material can also [change an element's picture](filters.md#a-material-as-a-fil
 [what's behind it](filters.md#a-material-as-the-glass), [draw a box's shadow](#put-a-material-on-a-box-shadow), and
 [draw the change from one picture to another](../motion-and-transitions.md#transition).
 
-<!-- Link CrystalGraphics' shader guides here once they exist. -->
 > **Writing shaders is an intermediate topic, and it takes practice.** Shaders belong to **CrystalGraphics**, the engine
 > CrystalGUI draws with. This section shows enough to put one behind an element, and you don't need any of it to use the
 > rest of CSS. If you want to go further, see [Where to find more effects](#where-to-find-more-effects).
@@ -983,7 +982,30 @@ Our first one fills the card with colours that drift slowly into each other:
 
 <p><img src="../../../../images/css/reference/images/image-values/material-wash.webp" alt="A card filled with navy, teal and plum, slowly drifting" width="440"></p>
 
-First, the shader. It's written in **GLSL**, the language of shaders:
+First, the shader. A `.shader` file is written in **CrystalGraphics' material format**. You only describe what each
+pixel looks like, and CrystalGraphics does the rest of the drawing: your shader stops at the edge of a scrolled panel,
+fades with its element and gets smooth edges without any code for it. These are the parts of our first one:
+
+| Part of a `.shader` file | What it's for |
+|---|---|
+| `#domain ui` | always the first line of a shader for CSS. It says that the shader draws on a UI element |
+| `Properties { }` | values with names, which CSS can change |
+| `surface` | the function you write, which says what colour one pixel is. The code inside it is **GLSL**, a language that many shaders are written in |
+
+Later shaders on this page also use `#include`, which brings in ready-made GLSL functions, and `Keywords { }`, which
+holds [switches](#switch-parts-of-a-shader-with-keywords).
+
+**CrystalGraphics' two guides have the whole format.** They're written for programmers:
+
+- [Writing materials](https://github.com/CrystalGraphics/CrystalGraphics/blob/master/docs/MATERIAL_FORMAT.md) covers
+  every part of a `.shader` file. For shaders that CSS uses, start at its
+  [UI materials](https://github.com/CrystalGraphics/CrystalGraphics/blob/master/docs/MATERIAL_FORMAT.md#8-ui-materials)
+  section, which lists everything `surface` is given and can set.
+- [Shaders and kernels](https://github.com/CrystalGraphics/CrystalGraphics/blob/master/docs/SHADERS.md) covers what any
+  shader can read, such as the time, and the
+  [ready-made GLSL functions](https://github.com/CrystalGraphics/CrystalGraphics/blob/master/docs/SHADERS.md#glsl-standard-library).
+
+Here's the whole shader:
 
 ```glsl
 // assets/mymod/shaders/ui/wash.shader
