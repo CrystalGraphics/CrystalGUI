@@ -445,7 +445,8 @@ public final class CgUiImagePainter {
     // ── Border images ─────────────────────────────────────────────────────────
 
     /**
-     * CSS {@code border-image}: {@code image} cut and laid over the border image area by {@code grid}, whose
+     * CSS {@code border-image}, and ours, a sliced {@code outline-image}: {@code image} cut and laid over the area by
+     * {@code grid}, whose
      * {@link BorderImageGrid#cut} and {@link BorderImageGrid#over} this calls.
      *
      * <pre>{@code

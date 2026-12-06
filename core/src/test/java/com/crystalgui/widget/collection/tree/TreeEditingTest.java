@@ -399,8 +399,8 @@ public class TreeEditingTest extends UiDocumentTestBase {
         rowElement(c).addClass(TreeDragAndDrop.DROP_AFTER_CLASS);
         rowElement(a1).addClass(TreeEditing.CUT_CLASS);
         settle();
-        assertTrue(rowElement(b).getStyle().computed().get(StylePropertyRegistry.OUTLINE) instanceof CgUiImage.Gradient);
-        assertTrue(rowElement(c).getStyle().computed().get(StylePropertyRegistry.OUTLINE) instanceof CgUiImage.Gradient);
+        assertTrue(rowElement(b).getStyle().computed().get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) instanceof CgUiImage.Gradient);
+        assertTrue(rowElement(c).getStyle().computed().get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) instanceof CgUiImage.Gradient);
         assertEquals(0.5f, rowElement(a1).getStyle().computed().get(StylePropertyRegistry.OPACITY), 0.001f);
     }
 

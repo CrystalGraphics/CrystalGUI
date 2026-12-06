@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgraphics.api.material.CgMaterialInterface;
 import com.crystalgui.style.property.visual.image.ImageRendering;
 import com.crystalgui.render.effect.CssEffects;
@@ -528,9 +529,13 @@ public final class BoxPainter {
     }
 
     /** The stroked outline's width: zero under {@code outline-style: none}. */
-    // In the box's CSS pixels, snapped to whole device pixels at its zoom (ZoomedLengths.lineWidth)
     private static float outlineStroke(ComputedStyle style, float width) {
-        if (!style.get(StylePropertyRegistry.OUTLINE_STYLE).draws()) return 0f;
+        return style.get(StylePropertyRegistry.OUTLINE_STYLE).draws() ? outlineBand(style, width) : 0f;
+    }
+
+    /** {@code outline-width}, whatever the style: an outline picture's area and number widths go by it. */
+    // In the box's CSS pixels, snapped to whole device pixels at its zoom (ZoomedLengths.lineWidth)
+    private static float outlineBand(ComputedStyle style, float width) {
         LengthPercent lp = style.get(StylePropertyRegistry.OUTLINE_WIDTH);
         if (lp == null) return 0f;
         float zoom = style.effectiveZoom();
@@ -543,15 +548,22 @@ public final class BoxPainter {
         return ZoomedLengths.offset(resolve(style.get(side), against), zoom) / zoom;
     }
 
-    /** How far past its edge a box's stroked outline reaches, offsets included; zero with none. */
+    /** How far past its offset edge the box's outline is drawn; negative for no outline. */
+    private static float outlineGrowth(ComputedStyle style, float width) {
+        if (style.get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE) != CgUiImage.NONE) return outlineBand(style, width);
+        float stroke = outlineStroke(style, width);
+        return stroke > 0f ? stroke : -1f;
+    }
+
+    /** How far past its edge a box's outline reaches, offsets included; zero with none, and never inwards. */
     private static float outlineReach(Box box, ComputedStyle style) {
-        float stroke = outlineStroke(style, box.width());
-        if (stroke <= 0f) return 0f;
+        float growth = outlineGrowth(style, box.width());
+        if (growth < 0f) return 0f;
         float w = box.width(), h = box.height();
-        return stroke + Math.max(Math.max(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, h),
+        return Math.max(0f, growth + Math.max(Math.max(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, h),
                         outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, h)),
                 Math.max(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, w),
-                        outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, w)));
+                        outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, w))));
     }
 
     /** @see #clipPath -- {@code left, top, width, height, rx, ry}. */
@@ -696,7 +708,7 @@ public final class BoxPainter {
         if (style.get(StylePropertyRegistry.BORDER_IMAGE_SOURCE) != CgUiImage.NONE) return false;
         if ((style.get(StylePropertyRegistry.BACKGROUND_COLOR) >>> 24) != 0) primitives++;
         if (overlay != CgUiImage.NONE) primitives++;
-        if (style.get(StylePropertyRegistry.OUTLINE) != CgUiImage.NONE || outlineStroke(style, box.width()) > 0f) {
+        if (outlineGrowth(style, box.width()) >= 0f) {
             primitives++;
         }
         return primitives <= 1;
@@ -1133,28 +1145,61 @@ public final class BoxPainter {
         paintAgainIfLoading(box, ctx, loading);
     }
 
+    /** {@code outline-image-source} where there is one, else the stroke ring. */
     private void paintOutline(Box box, ComputedStyle style, CgUiPaintContext ctx) {
-        float width = box.width(), height = box.height();
-        CgUiImage outline = style.get(StylePropertyRegistry.OUTLINE);
-        float stroke = outlineStroke(style, width);
-        boolean hasDrawable = outline != CgUiImage.NONE;
-        if (!hasDrawable && stroke <= 0f) return;
-        float top = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height);
-        float bottom = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height);
-        float left = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width);
-        float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width);
-        if (hasDrawable) {
-            images.in(box.node().getStyle().environment().theme());
-            images.at(ctx.canvas().deviceScale());
-            long loading = ctx.canvas().incompleteDraws();
-            images.image(ctx, outline, -left, -top, Math.max(0f, width + left + right),
-                    Math.max(0f, height + top + bottom)).rendering(rendering(style)).draw();
-            paintAgainIfLoading(box, ctx, loading);
-            return;
+        CgUiImage source = style.get(StylePropertyRegistry.OUTLINE_IMAGE_SOURCE);
+        if (source == CgUiImage.NONE) paintOutlineStroke(box, style, ctx);
+        else paintOutlineImage(box, style, ctx, source);
+    }
+
+    /** Nothing under {@code outline-style: none} or with no width. */
+    private void paintOutlineStroke(Box box, ComputedStyle style, CgUiPaintContext ctx) {
+        float stroke = outlineStroke(style, box.width());
+        if (stroke <= 0f) return;
+        // The stroke measures inward from the shape's outer edge, a CSS outline grows outward from the offset edge: the
+        // area is the offset edge grown by the width, and the inward stroke lands in the band
+        Radii ring = outlineArea(box, style, stroke);
+        int color = style.argb(StylePropertyRegistry.OUTLINE_COLOR);
+        CgCanvasBox rim = ctx.canvas().box(outlineArea[0], outlineArea[1], outlineArea[2], outlineArea[3])
+                .fill(color & 0x00FFFFFF).border(stroke, color);
+        if (!ring.isZero()) rim.radii(ringRadii = keep(ringRadii, ring));
+        rim.draw();
+    }
+
+    /**
+     * Over the offset edge grown by {@code outline-width}, so sliced edges of one width each fill the stroke's ring.
+     * Whole, it is clipped to the area's curves; sliced, bent round them, and the stroke where it cannot be read.
+     */
+    private void paintOutlineImage(Box box, ComputedStyle style, CgUiPaintContext ctx, CgUiImage source) {
+        float band = outlineBand(style, box.width());
+        Radii ring = outlineArea(box, style, band);
+        float x = outlineArea[0], y = outlineArea[1];
+        float width = Math.max(0f, outlineArea[2]), height = Math.max(0f, outlineArea[3]);
+        CgCornerRadii corners = ring.isZero() ? null : (ringRadii = keep(ringRadii, ring));
+        images.in(box.node().getStyle().environment().theme());
+        images.at(ctx.canvas().deviceScale());
+        long loading = ctx.canvas().incompleteDraws();
+        BorderImageSlice slice = style.get(StylePropertyRegistry.OUTLINE_IMAGE_SLICE);
+        if (slice.isNone()) {
+            images.image(ctx, source, x, y, width, height).radii(corners).rendering(rendering(style)).draw();
+        } else {
+            images.borderImage(ctx, source, slice, style.get(StylePropertyRegistry.OUTLINE_IMAGE_WIDTH),
+                    style.get(StylePropertyRegistry.OUTLINE_IMAGE_REPEAT), x, y, width, height, band, band, band, band,
+                    WHITE, rendering(style), corners, () -> paintOutlineStroke(box, style, ctx));
         }
-        // The stroke measures inward from the shape's outer edge; a CSS outline grows outward from the offset edge --
-        // so inflate by offset + width and let the inward stroke land in the band.
-        float insetTop = top + stroke, insetBottom = bottom + stroke, insetLeft = left + stroke, insetRight = right + stroke;
+        paintAgainIfLoading(box, ctx, loading);
+    }
+
+    /**
+     * Lays the outline's outer rect into {@link #outlineArea} as {@code x, y, width, height}, the offset edge grown by
+     * {@code band}, and answers its radii: the box's, each grown or shrunk by as much.
+     */
+    private Radii outlineArea(Box box, ComputedStyle style, float band) {
+        float width = box.width(), height = box.height();
+        float top = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height) + band;
+        float bottom = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_BOTTOM, height) + band;
+        float left = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width) + band;
+        float right = outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + band;
         // AROUND WHAT SHOWS while a clip-path cuts the box, its corners the clip's: the rim follows the reveal.
         float x = 0f, y = 0f;
         Radii ring;
@@ -1167,21 +1212,22 @@ public final class BoxPainter {
             ring = radii;
             ring.rxTL = ring.rxTR = ring.rxBR = ring.rxBL = rx;
             ring.ryTL = ring.ryTR = ring.ryBR = ring.ryBL = ry;
-            ring.expand((insetLeft + insetRight) * 0.5f, (insetTop + insetBottom) * 0.5f);
         } else {
             // RESOLVED AGAIN rather than carried from paintBox: the children painted in between share the one scratch.
-            ring = radiiOf(style, width, height)
-                    .expand((insetLeft + insetRight) * 0.5f, (insetTop + insetBottom) * 0.5f);
+            ring = radiiOf(style, width, height);
         }
-        int color = style.argb(StylePropertyRegistry.OUTLINE_COLOR);
-        CgCanvasBox rim = ctx.canvas().box(x - insetLeft, y - insetTop, width + insetLeft + insetRight,
-                height + insetTop + insetBottom).fill(color & 0x00FFFFFF).border(stroke, color);
-        if (!ring.isZero()) rim.radii(ringRadii = keep(ringRadii, ring));
-        rim.draw();
+        outlineArea[0] = x - left;
+        outlineArea[1] = y - top;
+        outlineArea[2] = width + left + right;
+        outlineArea[3] = height + top + bottom;
+        return ring.expand((left + right) * 0.5f, (top + bottom) * 0.5f);
     }
 
-    /** @see #paintOutline -- the clip it rings, apart from {@link #clipPathRect}, which a child overwrites. */
+    /** @see #outlineArea -- the clip it rings, apart from {@link #clipPathRect}, which a child overwrites. */
     private final float[] outlineClip = new float[6];
+
+    /** @see #outlineArea */
+    private final float[] outlineArea = new float[4];
 
     /** {@code box}'s overlay picture's effect, or null when it draws the picture alone. */
     @Nullable
@@ -1209,13 +1255,9 @@ public final class BoxPainter {
         float width = box.width(), height = box.height();
         float left = 0f, top = 0f, right = width, bottom = height;
 
-        CgUiImage outline = style.get(StylePropertyRegistry.OUTLINE);
-        float stroke = outlineStroke(style, width);
-        boolean hasDrawable = outline != CgUiImage.NONE;
-        if (hasDrawable || stroke > 0f) {
-            // A drawable outline fills the offset rect; a stroked one grows outward from it by its own width. Offsets
-            // are commonly NEGATIVE here (`*` sets -1px), so this can subtract.
-            float grow = hasDrawable ? 0f : stroke;
+        float grow = outlineGrowth(style, width);
+        if (grow >= 0f) {
+            // Offsets are commonly NEGATIVE here (`*` sets -2px), so this can subtract
             left = Math.min(left, -(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_LEFT, width) + grow));
             right = Math.max(right, width + outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_RIGHT, width) + grow);
             top = Math.min(top, -(outlineOffset(style, StylePropertyRegistry.OUTLINE_OFFSET_TOP, height) + grow));

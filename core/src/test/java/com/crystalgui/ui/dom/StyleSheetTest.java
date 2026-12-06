@@ -246,21 +246,21 @@ public class StyleSheetTest extends UiDocumentTestBase {
                 .orElseThrow(() -> new AssertionError("not set: " + property.name)).value().compute();
     }
 
-    /** Every form sets all four longhands, as a CSS shorthand resets what it omits. */
+    /** Every form sets all seven longhands, as a CSS shorthand resets what it omits. */
     @Test
     public void outlineWithFunctionValueResolvesToTheDrawableSlot() {
         var decls = outlineDecls("asset(\"crystalgui:ore\", \"focus-ring\")");
-        assertEquals(4, decls.size());
-        assertNotEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE));
+        assertEquals(7, decls.size());
+        assertNotEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
     }
 
     @Test
     public void outlineWithWidthAndColorExpandsToBothLonghands() {
         var decls = outlineDecls("2px #4488ff");
-        assertEquals(4, decls.size());
+        assertEquals(7, decls.size());
         assertEquals(LengthPercent.px(2f), valueOf(decls, StylePropertyRegistry.OUTLINE_WIDTH));
         assertEquals(StyleColor.of(0xFF4488FF), valueOf(decls, StylePropertyRegistry.OUTLINE_COLOR));
-        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE));
+        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
     }
 
     @Test
@@ -284,7 +284,7 @@ public class StyleSheetTest extends UiDocumentTestBase {
     public void outlineBareColorExpandsToColorNotDrawable() {
         var decls = outlineDecls("#4488ff");
         assertEquals(StyleColor.of(0xFF4488FF), valueOf(decls, StylePropertyRegistry.OUTLINE_COLOR));
-        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE));
+        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
         assertEquals("an omitted width is CSS's medium", LengthPercent.px(3f),
                 valueOf(decls, StylePropertyRegistry.OUTLINE_WIDTH));
     }
@@ -294,14 +294,14 @@ public class StyleSheetTest extends UiDocumentTestBase {
     public void outlineRgbFunctionIsTreatedAsColorNotDrawable() {
         var decls = outlineDecls("2px rgb(68, 136, 255)");
         assertEquals(StyleColor.of(0xFF4488FF), valueOf(decls, StylePropertyRegistry.OUTLINE_COLOR));
-        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE));
+        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
     }
 
     @Test
     public void outlineNoneIsStyleNone() {
         var decls = outlineDecls("none");
         assertEquals(OutlineStyle.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_STYLE));
-        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE));
+        assertEquals(CgUiImage.NONE, valueOf(decls, StylePropertyRegistry.OUTLINE_IMAGE_SOURCE));
     }
 
     /** {@code outline-offset} is edge shorthand (4 longhands); width/colour are single properties. */
@@ -368,7 +368,7 @@ public class StyleSheetTest extends UiDocumentTestBase {
     public void maskShorthandStillParsesAlongsideItsLonghands() {
         var decls = StyleSheet.parse(".a { mask: #FFFFFF; mask-offset: -2px; }")
                 .getRules().get(0).declarations();
-        assertEquals(2, decls.size());
+        assertEquals(3, decls.size());
         assertTrue(declares(decls, StylePropertyRegistry.MASK));
         assertTrue(declares(decls, StylePropertyRegistry.MASK_OFFSET));
     }

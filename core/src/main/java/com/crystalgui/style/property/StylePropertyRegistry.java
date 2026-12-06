@@ -697,7 +697,6 @@ public class StylePropertyRegistry {
     // Taffy — completely layout-free. That's exactly why CSS has `outline`: it's the standard way to
     // mark focus without resizing the element. Also frees `overlay` to stay a widget's own
     // decoration (e.g. a checkbox's check mark) instead of being fought over for focus rings.
-    public static final StyleProperty<CgUiImage> OUTLINE = image("outline");
 
     // CSS border-image: drawn over the background in place of the border once it loads
     public static final StyleProperty<CgUiImage> BORDER_IMAGE_SOURCE =
@@ -714,6 +713,19 @@ public class StylePropertyRegistry {
     public static final StyleProperty<BorderImageRepeat> BORDER_IMAGE_REPEAT =
             create("border-image-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL, BorderImageRepeat.Value::new)
                     .setWriter(BorderImageRepeat::write);
+    // Ours: border-image's shape over the outline's area. `outline: <image>` sets the source; with no slice the
+    // picture stretches whole. No outset: outline-offset moves the area.
+    public static final StyleProperty<CgUiImage> OUTLINE_IMAGE_SOURCE =
+            create(new ImageProperty("outline-image-source"));
+    public static final StyleProperty<BorderImageSlice> OUTLINE_IMAGE_SLICE =
+            create("outline-image-slice", BorderImageSlice.class, BorderImageSlice.NONE,
+                    BorderImageSlice.OutlineValue::new).setWriter(BorderImageSlice::write);
+    public static final StyleProperty<BorderImageSides> OUTLINE_IMAGE_WIDTH =
+            create("outline-image-width", BorderImageSides.class, BorderImageSides.WIDTH, BorderImageSides.Width::new)
+                    .setWriter(BorderImageSides::write);
+    public static final StyleProperty<BorderImageRepeat> OUTLINE_IMAGE_REPEAT =
+            create("outline-image-repeat", BorderImageRepeat.class, BorderImageRepeat.INITIAL,
+                    BorderImageRepeat.Value::new).setWriter(BorderImageRepeat::write);
     // Positive expands the ring outward, negative insets it. Defaults to 0 (drawn exactly at the
     // border box) — both because that's what every LDLib2 `focus-overlay` does, and because an
     // outward ring is clipped by any ancestor with `overflow: hidden` (the scissor is real
@@ -739,7 +751,7 @@ public class StylePropertyRegistry {
             create(new LengthPercentProperty("outline-offset-left", LengthPercent.ZERO))
                     .setAuthoredThrough("outline-offset");
     // Stroke form of the outline, drawn as an SDF ring that follows border-radius. Used only when
-    // OUTLINE (the drawable) is EMPTY — same precedence CSS gives border-image over border.
+    // outline-image-source is none — same precedence CSS gives border-image over border.
     // LengthPercent, not Taffy's LengthPercentageAuto: like border-radius, this is a paint-time
     // quantity Taffy must never see (an outline is layout-free by definition).
     public static final StyleProperty<LengthPercent> OUTLINE_WIDTH =
