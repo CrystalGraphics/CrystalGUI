@@ -309,15 +309,18 @@ public final class CssEffects {
                 out.add(new Part(CgEffect.stroke("stroke" + (i + 1)).width(width).paint(argb).join(join).align(edge)
                         .opacity(in.strokeOpacity()).blend(blend), -1, i + 1));
             }
-            CgEffectPaint paint = m >= 0 ? paint(images.get(m), in.strokeBreak()) : null;
-            if (paint != null && in.picture() && paint.kind() == CgEffectPaint.Kind.GRADIENT) {
-                warnOnce("a picture's effects paint in a colour or a material: its stroke-image " + images.get(m).css()
-                        + " is left out");
-                paint = null;
-            }
-            if (paint != null) {
-                out.add(new Part(CgEffect.stroke("stroke" + (i + 1) + "image").width(width).paint(paint).join(join)
-                        .align(edge).opacity(in.strokeOpacity()).blend(blend), -1, i + 1));
+            List<Weighted> paints = new ArrayList<>(2);
+            if (m >= 0) weighted(images.get(m), in.strokeBreak(), 1f, paints);
+            for (int k = 0; k < paints.size(); k++) {
+                CgEffectPaint paint = paints.get(k).paint();
+                if (in.picture() && paint.kind() == CgEffectPaint.Kind.GRADIENT) {
+                    warnOnce("a picture's effects paint in a colour or a material: its stroke-image "
+                            + images.get(m).css() + " is left out");
+                    continue;
+                }
+                out.add(new Part(CgEffect.stroke("stroke" + (i + 1) + "image" + (k == 0 ? "" : "-" + k)).width(width)
+                        .paint(paint).join(join).align(edge).opacity(in.strokeOpacity() * paints.get(k).weight())
+                        .blend(blend), -1, i + 1));
             }
         }
         if (in.webkitPx() > 0f) {
@@ -339,13 +342,36 @@ public final class CssEffects {
             out.add(new Part(CgEffect.fill("fill").paint(in.fill()).opacity(in.fillOpacity()), -1, images.size() + 1));
         }
         for (int i = images.size() - 1; i >= 0; i--) {
-            CgEffectPaint paint = paint(images.get(i), in.fillBreak());
-            if (paint == null) continue;
-            out.add(new Part(CgEffect.fill("fill" + (i + 1)).paint(paint).opacity(in.fillOpacity())
-                    .blend(in.fillBlend().at(i) == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE
-                            : CgEffect.Blend.ALPHA), -1, i + 1));
+            List<Weighted> paints = new ArrayList<>(2);
+            weighted(images.get(i), in.fillBreak(), 1f, paints);
+            for (int k = 0; k < paints.size(); k++) {
+                out.add(new Part(CgEffect.fill("fill" + (i + 1) + (k == 0 ? "" : "-" + k)).paint(paints.get(k).paint())
+                        .opacity(in.fillOpacity() * paints.get(k).weight())
+                        .blend(in.fillBlend().at(i) == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE
+                                : CgEffect.Blend.ALPHA), -1, i + 1));
+            }
         }
         return out;
+    }
+
+    /** One paint of a layer and how much of it shows: a transition's cross-fade is two, the one going out first. */
+    private record Weighted(CgEffectPaint paint, float weight) {
+    }
+
+    /**
+     * {@code image}'s paints, bottom to top, each at its share. A cross-fade of two materials (a transition between
+     * different ones) is {@code from} at {@code 1 - t} under {@code to} at {@code t}, which an alpha-blended pair
+     * shows as a dissolve; one of a single material's arguments is that material, drawn once.
+     */
+    private static void weighted(CgUiImage image, PaintBreak span, float weight, List<Weighted> out) {
+        if (weight <= 0f) return;
+        if (image instanceof CgUiImage.CrossFade f && MaterialArguments.id(f) == null) {
+            weighted(f.from(), span, weight * (1f - f.t()), out);
+            weighted(f.to(), span, weight * f.t(), out);
+            return;
+        }
+        CgEffectPaint paint = paint(image, span);
+        if (paint != null) out.add(new Weighted(paint, weight));
     }
 
     /** A {@code <paint>} layer as an effect paints it; null for {@code none} and for an image effects cannot paint. */
@@ -397,15 +423,23 @@ public final class CssEffects {
             Shadow s = shadows.get(i);
             if (s.inset() != inset) continue;
             // A shadow with no offset is a glow, as Photoshop's layer styles name it
-            String id = prefix + i;
-            CgEffect.Step.Builder layer = s.x() == 0f && s.y() == 0f
-                    ? inset ? CgEffect.innerGlow(id) : CgEffect.outerGlow(id)
-                    : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(s.x(), s.y());
-            // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
-            layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
-                    .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE : CgEffect.Blend.ALPHA);
-            out.add(new Part(s.material() != null ? layer.paint(materialPaint(s.material()))
-                    : layer.paint(s.color().resolve(currentColor)), scope, 0));
+            List<Weighted> paints = new ArrayList<>(2);
+            if (s.material() != null) weighted(s.material(), PaintBreak.BOUNDING_BOX, 1f, paints);
+            int count = s.material() != null ? paints.size() : 1;
+            for (int k = 0; k < count; k++) {
+                String id = prefix + i + (k == 0 ? "" : "-" + k);
+                CgEffect.Step.Builder layer = s.x() == 0f && s.y() == 0f
+                        ? inset ? CgEffect.innerGlow(id) : CgEffect.outerGlow(id)
+                        : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(s.x(), s.y());
+                // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
+                layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
+                        .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE : CgEffect.Blend.ALPHA);
+                if (s.material() != null) {
+                    out.add(new Part(layer.paint(paints.get(k).paint()).opacity(paints.get(k).weight()), scope, 0));
+                } else {
+                    out.add(new Part(layer.paint(s.color().resolve(currentColor)), scope, 0));
+                }
+            }
         }
     }
 

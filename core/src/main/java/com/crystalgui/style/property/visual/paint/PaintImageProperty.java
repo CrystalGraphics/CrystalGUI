@@ -53,11 +53,16 @@ public final class PaintImageProperty extends StyleProperty<CgUiImage> {
     private static CgUiImage interpolate(CgUiImage from, CgUiImage to, float t) {
         CgUiImage between = CgUiImage.interpolate(from, to, t);
         boolean drawable = true;
-        // A mix of one material's arguments is that material, so text draws it
-        for (CgUiImage layer : layers(between)) {
-            drawable &= !(layer instanceof CgUiImage.CrossFade) || MaterialArguments.id(layer) != null;
-        }
+        // A mix of one material's arguments is that material; any other cross-fade is its two ends, one over the other
+        for (CgUiImage layer : layers(between)) drawable &= paintable(layer);
         return drawable ? between : t < 0.5f ? from : to;
+    }
+
+    private static boolean paintable(CgUiImage image) {
+        if (image instanceof CgUiImage.CrossFade f) {
+            return MaterialArguments.id(f) != null || paintable(f.from()) && paintable(f.to());
+        }
+        return image instanceof CgUiImage.Material || image instanceof CgUiImage.Gradient || image instanceof CgUiImage.None;
     }
 
     /** Parses {@code <paint>#}, refusing what text can't draw. */
