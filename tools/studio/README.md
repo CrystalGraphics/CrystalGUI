@@ -41,7 +41,7 @@ last lesson's result. The Introduction has a folder of pictures for each page.
 
 **Each run is for one page, in a game with only that page's examples.** Another page's examples would change its pictures.
 For example, their apps would be in its launcher. If the studio is already open for another page, the run stops, and
-leaves that game alone. Each page has its own contact sheet too, `build/studio/sheets/<page>.png`.
+leaves that game alone. Each page has its own contact sheet too, `build/studio/<harness or minecraft>/sheets/<page>.png`.
 
 ## Run it
 
@@ -59,6 +59,7 @@ python tools/studio/studio.py stop                               # closes one th
 It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. `preview` also needs markdown-it-py, and Edge,
 Chrome or Chromium. It runs Forge 1.20.1.
 
+- **The harness and Minecraft can be open at once.** Each has its own folder (`build/studio/harness`, `build/studio/minecraft`), lock and idle timer, and a take goes to the one its pictures need, so a harness take never closes Minecraft and the other way round. A page open for another page, or changed code, still restarts only that backend's game. `stop` closes both; `--close` closes only the ones that take used.
 - **A game is a server for takes.** The first `take` opens it, and every take after that sends its job to it, so no take
   pays for a start. The harness closes itself after 30 minutes without a job, and Minecraft after 30 as well, though it holds far
   more memory. `--close` closes it after a take. Scripts can run `take` at the same time: each waits its turn to send its
@@ -87,7 +88,7 @@ Chrome or Chromium. It runs Forge 1.20.1.
   frames, pixel reads and PNG writing), the pictures made afterwards, and the close. The harness skips the engine's own Goku
   kit and the effects' rehearsal (`crystalgraphics.assets.skip`, `crystalgraphics.vfx.rehearse`), which no picture shows.
 - **Several pages, or a folder of them, share one game**, so there's no restart between pages. Every example mod is
-  `wolfquest`, so they can't load together. Instead, the game runs a copy of each page's mods, in `build/studio/mods/`,
+  `wolfquest`, so they can't load together. Instead, the game runs a copy of each page's mods, in `build/studio/<backend>/mods/`,
   renamed for that page: `wolfquest_core08`, in `com.example.wolfquest_core08`, with its assets and ids, such as
   `wolfquest_core08:quest`, renamed too. The page's shots are renamed the same way, so its pictures don't change. A page
   whose mod is the starter gets its own copy too, because a shot's sheets are saved files that later shots still see. A
@@ -445,7 +446,7 @@ of files it takes for text, so `.gitattributes` has to say that each kind of pic
 ## How it works
 
 `studio.py` builds and starts the game with `-Dcrystalgraphics.gauntlet=crystalgui:studio` (see CrystalGraphics'
-`docs/GAUNTLET.md`). It puts a job in `build/studio/inbox/`, and the gauntlet
+`docs/GAUNTLET.md`). It puts a job in `build/studio/<backend>/inbox/`, and the gauntlet
 (`com.crystalgui.gauntlet.studio.StudioTest`) plays it. The game only knows simple actions, so most new kinds of picture
 only need Python.
 
