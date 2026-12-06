@@ -53,6 +53,14 @@ public final class StudioScene implements InteractiveSceneLifecycle {
         if (!started && (frames < 3 || !CgUiScreen.isOpen() || !CgUiScreen.hasPainted())) return;
         started = true;
         if (player.ready()) player.tick(frame.getDeltaTime());
+        // Open for the next job, which can be half an hour away: not a core spinning on frames of nothing
+        if (player.waiting()) {
+            try {
+                Thread.sleep(16);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     @Override

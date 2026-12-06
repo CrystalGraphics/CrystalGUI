@@ -59,9 +59,12 @@ python tools/studio/studio.py stop                               # closes one th
 It needs Python 3.11 or newer with Pillow and NumPy, and Windows for now. `preview` also needs markdown-it-py, and Edge,
 Chrome or Chromium. It runs Forge 1.20.1.
 
-- **The game closes as soon as it has taken the last shot**, before the finished pictures are made. Add `--keep-open` to
-  leave it open, so the next `take` starts straight away. `start` leaves it open too. A game left open waits 15 minutes
-  for work; one that isn't waits a minute. While it waits, it looks frozen, because the studio holds the scene still.
+- **The harness is a server for takes.** The first `take` opens it, and every take after that sends its job to it, so no
+  take pays for a start. It closes itself after 30 minutes without a job, and `--close` closes it after a take. Scripts
+  can run `take` at the same time: each waits its turn to send its job, and the game plays them in the order they came.
+  A take for another page waits until the jobs already sent are done, then opens the game again for its page. A
+  Minecraft game still closes after the last shot, unless it's given `--keep-open`. While the game waits, it looks frozen,
+  because the studio holds the scene still.
 - **A game left open is never stale.** Before each `take`, `keepopen.py` compares everything the game was made from with
   what it was made from at the start. A changed Java file, engine file, example or build script opens a new game. A changed
   file in `assets/`, such as a shader or a material, is copied over and read again, and the shots wait until what it
