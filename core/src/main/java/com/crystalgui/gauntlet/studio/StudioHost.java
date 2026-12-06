@@ -46,6 +46,15 @@ public interface StudioHost {
         return null;
     }
 
+    /**
+     * Whether the host has a world behind the desktop that a scene sets and waits for: its commands run, its view, time
+     * and weather are read back, and the screen must come to rest. A host with none (the harness, Minecraft's title
+     * screen): false, and the desktop alone is the scene.
+     */
+    default boolean world() {
+        return false;
+    }
+
     /** Runs a world command; false if the game took none. */
     default boolean command(String command) {
         return false;

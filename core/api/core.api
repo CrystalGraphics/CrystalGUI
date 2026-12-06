@@ -8829,6 +8829,7 @@ com/crystalgui/gauntlet/studio/StudioHost
   method public enterDesktop ()V
   method public info (Ljava/lang/String;Ljava/lang/String;)V
   method public leaveDesktop ()V
+  method public world ()Z
   method public wrong (Lcom/google/gson/JsonObject;)Ljava/lang/String;
   method public,abstract fail (Ljava/lang/String;Ljava/lang/String;)V
   method public,abstract finish ()V
@@ -8852,6 +8853,7 @@ com/crystalgui/gauntlet/studio/StudioPlayer
   method public status ()Ljava/lang/String;
   method public tick (F)V
   method public typing ()Z
+  method public waiting ()Z
 com/crystalgui/gauntlet/studio/StudioTest
   access public,final
   extends com/crystalgraphics/gauntlet/CgGauntletController

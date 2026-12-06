@@ -11,8 +11,8 @@
 
 `pages/<page>/` has everything a page's pictures and tests are made from. A game for one page has only that page's examples.
 A game for several runs a renamed copy of each page's mods, so no page can change another's pictures. The game closes after
-the last shot, unless it's given --keep-open. The harness is a server for takes: the first take opens it, every take after
-that submits its job to it, and it closes itself after 30 minutes without one. Takes can run at once; each waits its turn.
+the last shot, unless it's given --close. A game is a server for takes: the first take opens it, every take after
+that submits its job to it, and it closes itself after 30 minutes without one (15 for Minecraft, which holds more). Takes can run at once; each waits its turn.
 It opens again by itself for another page, or when Java or an engine file it was made from has changed, and reads a changed
 file of assets/ again. README.md says what a shot list can do.
 """
@@ -64,8 +64,10 @@ JOBS = itertools.count()
 RELOAD = []
 # Minutes a game waits for its next job. Long when it's left open for more, so the next take finds it
 KEPT = {"open": False, "close": False}
-# Minutes the harness waits for its next job before it closes itself: it is a server for takes, not a run
-HARNESS_IDLE = int(os.environ.get("STUDIO_IDLE_MINUTES", 30))
+# Minutes a game waits for its next job before it closes itself: it is a server for takes, not a run. Minecraft holds a lot
+# more memory than the harness, so it waits less
+IDLE_MINUTES = {"harness": int(os.environ.get("STUDIO_IDLE_MINUTES", 30)),
+                "minecraft": int(os.environ.get("STUDIO_IDLE_MINUTES", 15))}
 
 
 class Submitting:
@@ -105,8 +107,8 @@ SUBMIT = Submitting()
 
 
 def stays(backend, keep_open):
-    """Whether a game stays open after the last job: the harness does, as a server for the next take, unless `--close`."""
-    return keep_open or (backend == "harness" and not KEPT["close"])
+    """Whether a game stays open after the last job, as a server for the next take, unless `--close`."""
+    return keep_open or (backend in IDLE_MINUTES and not KEPT["close"])
 
 
 def busy():
@@ -484,6 +486,15 @@ def needs_minecraft(shots, place, page=None):
     return False
 
 
+def needs_world(page, place):
+    """Whether Minecraft has to enter a world for these pictures: blocks built behind the window, or a shot that runs a
+    game command. Anything else is taken on the main menu, which needs no save and no scene to come to rest."""
+    if "blocks" in place or os.environ.get("STUDIO_WORLD") == "1":
+        return True
+    return any('"command"' in json.dumps(page.shots(picture)) for picture in getattr(page, "pictures", [])
+               if "same_as" not in picture)
+
+
 def runs(pages):
     """The games that take these pages, each as (backend, the pages it takes): one game for each scene and backend, and a
     page that changes a stylesheet other pages use ends its game. A page's pictures are `(page, shots, backend)`."""
@@ -561,8 +572,9 @@ def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
     can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's)."""
     place = scene(page.list)
+    world = backend == "minecraft" and needs_world(page, place)
     wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
-              "backend": backend}
+              "backend": backend, "world": world}
     LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
@@ -603,11 +615,11 @@ def start(page, backend="minecraft"):
     for example, old, new in copies:
         copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new)
     if backend == "minecraft":
-        prepare_game_folder(place)
+        prepare_game_folder(place, world)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
     flags = {"crystalgraphics.demo": "false", "crystalgraphics.gauntlet": "crystalgui:studio",
-             "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio",
-             "crystalgui.studio.idleMinutes": str(HARNESS_IDLE) if backend == "harness" else "15" if KEPT["open"] else "1", "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
+             "crystalgraphics.gauntlet.out": WORK / "run", "crystalgraphics.gauntlet.world": "studio", "crystalgui.studio.world": str(world).lower(),
+             "crystalgui.studio.idleMinutes": str(IDLE_MINUTES[backend]), "crystalgui.studio.folder": WORK, "crystalgraphics.resourceOverrideDirs": WORK,
              # Nobody else's saved file changes a picture: the studio reloads its own sheets
              "crystalgraphics.hotReload": "false",
              # Each game frame is a frame of every document
@@ -675,8 +687,9 @@ def renew():
     return False
 
 
-def prepare_game_folder(place):
-    """The same settings and world every time. Shader and font caches stay, since they don't change a picture."""
+def prepare_game_folder(place, in_world=True):
+    """The same settings and world every time (no world when the shots are taken on the main menu). Shader and font caches
+    stay, since they don't change a picture."""
     RUN.mkdir(parents=True, exist_ok=True)
     options, built = (HERE / "game-options.txt").read_text(encoding="utf-8"), "blocks" in place
     if built:
@@ -701,6 +714,8 @@ def prepare_game_folder(place):
     (RUN / "config").mkdir(exist_ok=True)
     (RUN / "config/fml.toml").write_text(f"earlyWindowWidth = {SCREEN[0]}\nearlyWindowHeight = {SCREEN[1]}\n"
                                          "earlyWindowMaximized = false\n", encoding="utf-8")
+    if not in_world:
+        return
     # Always a new copy: a shot's commands can change the world, and the game saves it
     world = RUN / "saves/studio"
     if world.is_dir():
@@ -932,7 +947,7 @@ def look(name):
     page = SimpleNamespace(name=f"the {name} scene", examples=[], list={"scene": name})
     place = scene(page.list)
     start(page)
-    out, results = play(place, [{"id": "desktop", "crop": "screen"}], last=True)
+    out, results = play(place, [{"id": "desktop", "crop": "screen"}], last=not stays("minecraft", False))
     if not results["desktop"]["ok"]:
         raise Trouble(results["desktop"]["error"])
     picture = compose.load(out / f"scene-{name}.png")
@@ -1263,8 +1278,9 @@ def main():
     one = commands.add_parser("take")
     one.add_argument("pages", nargs="+")
     one.add_argument("--only", nargs="+", default=[], metavar="NAME")
-    one.add_argument("--keep-open", action="store_true", help="leave a Minecraft game open for more pictures")
-    one.add_argument("--close", action="store_true", help="close the harness after the last shot: it waits 30 minutes otherwise")
+    one.add_argument("--keep-open", action="store_true", help="no longer needed: the game stays open for the next take")
+    one.add_argument("--close", action="store_true", help="close the game after the last shot: it closes itself otherwise, "
+                     "after 30 minutes without a take (15 for Minecraft)")
     commands.add_parser("check").add_argument("pages", nargs="*")
     again = commands.add_parser("relock", help="mark pictures up to date without retaking them")
     again.add_argument("pages", nargs="*")
