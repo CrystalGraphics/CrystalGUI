@@ -1,5 +1,6 @@
 package com.crystalgui.harness.scene;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.canvas.CgCanvas;
 import com.crystalgraphics.api.canvas.CgPicture;
 import com.crystalgraphics.api.canvas.CgPictureField;
@@ -59,7 +60,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
                     .align(CgEffect.Align.OUTSIDE),
             CgEffect.fill("picture"));
     private static final CgEffect GLOW = CgEffect.of(
-            CgEffect.outerGlow("glow").blur(5f).spread(2f).paint(0xFF30C0FF).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.outerGlow("glow").blur(5f).spread(2f).paint(0xFF30C0FF).blend(CgBlendMode.ADDITIVE),
             CgEffect.fill("picture"));
     private static final CgEffect DROP = CgEffect.of(
             CgEffect.dropShadow("shadow").offset(6f, 7f).blur(3f).paint(0xA0000000),
@@ -68,7 +69,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             CgEffect.fill("picture"),
             CgEffect.innerShadow("inner").offset(4f, 4f).blur(2f).paint(0xC0401000));
     private static final CgEffect ALL = CgEffect.of(
-            CgEffect.outerGlow("glow").blur(6f).spread(1f).paint(0xFFFF60C0).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.outerGlow("glow").blur(6f).spread(1f).paint(0xFFFF60C0).blend(CgBlendMode.ADDITIVE),
             CgEffect.dropShadow("shadow").offset(5f, 6f).blur(2f).paint(0x90000000).outlined(true),
             CgEffect.stroke("stroke").width(3f).paint(0xFFFFFFFF).join(CgEffect.Join.ROUND)
                     .align(CgEffect.Align.OUTSIDE),
@@ -78,7 +79,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
     private static final CgMaterialDefinition FLAMES = fire("flames", 0, 0.12f), BURNING = fire("burning", 1, 0.06f),
             FLICKER = fire("flicker", 2, 0f);
     private static final CgEffect FLAMES_TEXT = CgEffect.of(
-            CgEffect.outerGlow("flames").paint(CgEffectPaint.material(FLAMES)).stencil(true).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.outerGlow("flames").paint(CgEffectPaint.material(FLAMES)).stencil(true).blend(CgBlendMode.ADDITIVE),
             CgEffect.fill("fill").paint(0xFFFFE6B0));
     private static final CgEffect BURNING_TEXT = CgEffect.of(
             CgEffect.fill("fill").paint(CgEffectPaint.material(BURNING)).stencil(true));
@@ -86,7 +87,7 @@ public class CgUiPictureEffectsScene extends UiDocumentScene {
             CgEffect.stroke("edge").width(3f).paint(CgEffectPaint.material(FLICKER)).stencil(true),
             CgEffect.fill("fill").paint(0xFF101828));
     private static final CgEffect FLAMES_STAR = CgEffect.of(
-            CgEffect.outerGlow("flames").paint(CgEffectPaint.material(FLAMES)).stencil(true).blend(CgEffect.Blend.ADDITIVE),
+            CgEffect.outerGlow("flames").paint(CgEffectPaint.material(FLAMES)).stencil(true).blend(CgBlendMode.ADDITIVE),
             CgEffect.fill("picture"));
     private static final CgEffect BURNING_STAR = CgEffect.of(CgEffect.fill("picture"),
             CgEffect.fill("burn").paint(CgEffectPaint.material(BURNING)).stencil(true));

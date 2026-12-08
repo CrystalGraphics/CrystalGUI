@@ -1,5 +1,6 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.material.CgMaterialInstance;
 import java.util.Arrays;
@@ -351,6 +352,7 @@ public final class Box {
                 || style.get(StylePropertyRegistry.BACKDROP_FILTER) != CgBackdropFilter.NONE
                 || style.get(StylePropertyRegistry.MASK) != CgUiImage.NONE
                 || style.get(StylePropertyRegistry.ISOLATION) == Isolation.ISOLATE
+                || style.get(StylePropertyRegistry.MIX_BLEND_MODE) != PaintBlend.NORMAL
                 || willChange(style, WillChange.TRANSFORM) || willChange(style, WillChange.OPACITY)
                 || willChange(style, WillChange.FILTER)
                 || followsPointer() || animatesOnCompositor();

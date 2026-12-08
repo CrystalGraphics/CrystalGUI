@@ -40,7 +40,7 @@ final class ShadowParser {
         private final boolean[] currentColor;
         private final boolean[] inset;
         private final boolean[] fromFill;
-        private final boolean[] additive;
+        private final PaintBlend[] blend;
         private final CgUiImage[] material;
         private final boolean[] colourGiven;
 
@@ -51,7 +51,7 @@ final class ShadowParser {
             currentColor = new boolean[count];
             inset = new boolean[count];
             fromFill = new boolean[count];
-            additive = new boolean[count];
+            blend = new PaintBlend[count];
             material = new CgUiImage[count];
             colourGiven = new boolean[count];
         }
@@ -70,7 +70,7 @@ final class ShadowParser {
                 float blur = px(i, BLUR, fontSize), spread = px(i, SPREAD, fontSize);
                 StyleColor color = currentColor[i] ? StyleColor.CURRENT : StyleColor.of(argb[i]);
                 out[i] = new Shadow(x, y, blur, spread, color, inset[i], fromFill[i],
-                        additive[i] ? PaintBlend.PLUS_LIGHTER : PaintBlend.NORMAL, material[i]);
+                        blend[i] != null ? blend[i] : PaintBlend.NORMAL, material[i]);
             }
             return ShadowList.of(out);
         }
@@ -106,7 +106,7 @@ final class ShadowParser {
 
     /**
      * Takes our own words out of a shadow's tokens, wherever they stand, before Blink's grammar reads the rest:
-     * {@code fill}, {@code plus-lighter} and {@code material(...)}, each at most once and only where the grammar takes
+     * {@code fill}, a blend mode and {@code material(...)}, each at most once and only where the grammar takes
      * it.
      */
     private static boolean takeTextPaint(List<String> tokens, ShadowGrammar grammar, Parsed out, int index) {
@@ -115,9 +115,9 @@ final class ShadowParser {
             if (lower.equals("fill")) {
                 if (!grammar.textPaint || out.fromFill[index]) return false;
                 out.fromFill[index] = true;
-            } else if (lower.equals("plus-lighter")) {
-                if (!grammar.textPaint || out.additive[index]) return false;
-                out.additive[index] = true;
+            } else if (PaintBlend.parse(lower) != null) {
+                if (!grammar.textPaint || out.blend[index] != null) return false;
+                out.blend[index] = PaintBlend.parse(lower);
             } else if (isPaint(lower) && token.endsWith(")")) {
                 // A material anywhere one paints; a gradient or picture on text and pictures only
                 boolean material = lower.startsWith("material(");
@@ -264,7 +264,7 @@ final class ShadowParser {
             if (s.spread() != 0f) out.append(' ').append(px(s.spread()));
             if (s.inset()) out.append(" inset");
             if (s.fromFill()) out.append(" fill");
-            if (s.blend() == PaintBlend.PLUS_LIGHTER) out.append(" plus-lighter");
+            if (s.blend() != PaintBlend.NORMAL) out.append(' ').append(s.blend().css());
         }
         return out.toString();
     }

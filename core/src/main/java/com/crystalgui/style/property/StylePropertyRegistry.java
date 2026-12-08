@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.text.style.CgTextStyle;
@@ -328,6 +329,19 @@ public class StylePropertyRegistry {
                     .setAuthoredThrough("text-offset");
     /** {@code auto} or a number; a number makes the box a stacking context. @see ZIndex */
     public static final StyleProperty<ZIndex> Z_INDEX = create(new ZIndexProperty("z-index"));
+    /**
+     * CSS's: how the element, as one picture, blends with what is drawn under it in its stacking context. Anything but
+     * {@code normal} makes the box a stacking context. Ours adds Photoshop's modes. @see PaintBlend
+     */
+    public static final StyleProperty<PaintBlend> MIX_BLEND_MODE =
+            create("mix-blend-mode", PaintBlend.class, PaintBlend.NORMAL).setWriter(PaintBlend::css);
+    /**
+     * CSS's: how each {@code background-image} layer blends with the layers under it and the {@code background-color},
+     * never with what is behind the element. A list lines up with the images, the first with the top one. @see PaintBlend
+     */
+    public static final StyleProperty<PaintBlendList> BACKGROUND_BLEND_MODE =
+            create("background-blend-mode", PaintBlendList.class, PaintBlendList.NORMAL, PaintBlendList.Value::new)
+                    .setWriter(PaintBlendList::css);
     /** {@code isolate} makes the box a stacking context and does nothing else. */
     public static final StyleProperty<Isolation> ISOLATION = create("isolation", Isolation.class, Isolation.AUTO);
     /**

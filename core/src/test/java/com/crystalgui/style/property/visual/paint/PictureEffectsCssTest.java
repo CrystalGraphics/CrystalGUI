@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgui.render.effect.CssEffects;
@@ -20,6 +21,15 @@ import static org.junit.Assert.assertTrue;
 public class PictureEffectsCssTest extends UiDocumentTestBase {
 
     private UIElement icon;
+
+    /** As CSS has it: a blended element composites as one picture, so it stacks its own. */
+    @Test
+    public void aBlendModeMakesAStackingContext() {
+        effect("", "");
+        assertFalse(icon.box().isStackingContext());
+        effect("", "mix-blend-mode: multiply;");
+        assertTrue(icon.box().isStackingContext());
+    }
 
     private CgEffect effect(String parent, String declarations) {
         UIElement root = new UIElement().addClass("p");
@@ -44,7 +54,7 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
         assertEquals("a glow under, the stroke under the picture, the picture, the inner shadow over it",
                 List.of(CgEffect.Kind.OUTER_GLOW, CgEffect.Kind.STROKE, CgEffect.Kind.FILL, CgEffect.Kind.INNER_SHADOW),
                 kinds(effect));
-        assertEquals(CgEffect.Blend.ADDITIVE, effect.steps().get(0).blend());
+        assertEquals(CgBlendMode.ADDITIVE, effect.steps().get(0).blend());
         assertEquals(3f, effect.steps().get(1).width(), 1e-4f);
         assertEquals("the picture's own fill: white, the canvas draws it", 0xFFFFFFFF,
                 effect.steps().get(2).paint().colour());

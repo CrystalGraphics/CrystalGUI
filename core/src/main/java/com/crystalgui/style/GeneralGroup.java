@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
 import com.crystalgraphics.text.style.CgTextStyle;
@@ -374,6 +375,24 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup fillOpacity(float opacity) {
         set(StylePropertyRegistry.FILL_OPACITY, opacity);
+        return this;
+    }
+
+    public PaintBlend mixBlendMode() {
+        return getValueSave(StylePropertyRegistry.MIX_BLEND_MODE);
+    }
+
+    public GeneralGroup mixBlendMode(PaintBlend blend) {
+        set(StylePropertyRegistry.MIX_BLEND_MODE, blend);
+        return this;
+    }
+
+    public PaintBlendList backgroundBlendMode() {
+        return getValueSave(StylePropertyRegistry.BACKGROUND_BLEND_MODE);
+    }
+
+    public GeneralGroup backgroundBlendMode(PaintBlendList blends) {
+        set(StylePropertyRegistry.BACKGROUND_BLEND_MODE, blends);
         return this;
     }
 

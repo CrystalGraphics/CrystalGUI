@@ -1,5 +1,6 @@
 package com.crystalgui.app.effectgallery;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
 import com.crystalgraphics.asset.codec.CgAssetVersions;
@@ -130,7 +131,7 @@ public final class EffectStations {
     }
 
     /** What a step draws: every field but its id, a colour's opacity folded into its 8-bit alpha. */
-    public record Look(CgEffect.Kind kind, CgEffectPaint paint, float opacity, CgEffect.Blend blend, float width,
+    public record Look(CgEffect.Kind kind, CgEffectPaint paint, float opacity, CgBlendMode blend, float width,
                         CgEffect.Join join, CgEffect.Align align, float offsetX, float offsetY, boolean outlined,
                         float spread, float blur, boolean inset) {
 

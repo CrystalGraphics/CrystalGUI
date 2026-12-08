@@ -1,5 +1,6 @@
 package com.crystalgui.render.effect;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
@@ -12,7 +13,6 @@ import com.crystalgui.style.HighlightStyle;
 import com.crystalgui.style.property.StylePropertyRegistry;
 import com.crystalgui.style.property.visual.border.LengthPercent;
 import com.crystalgui.style.property.visual.color.StyleColor;
-import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.style.property.visual.paint.PaintBlendList;
 import com.crystalgui.style.property.visual.paint.PaintBreak;
 import com.crystalgui.style.property.visual.paint.PaintImageProperty;
@@ -310,8 +310,7 @@ public final class CssEffects {
         for (int i = n - 1; i >= 0; i--) {
             float width = in.strokeWidths().at(i).resolve(in.fontSize());
             if (width <= 0f) continue;
-            CgEffect.Blend blend = in.strokeBlend().at(i) == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE
-                    : CgEffect.Blend.ALPHA;
+            CgBlendMode blend = in.strokeBlend().at(i).mode();
             int c = i - (n - colors.size()), m = i - (n - images.size());
             int argb = c >= 0 ? colors.get(c).resolve(in.currentColor()) : 0;
             if ((argb >>> 24) != 0) {
@@ -351,8 +350,7 @@ public final class CssEffects {
             for (int k = 0; k < paints.size(); k++) {
                 out.add(new Part(CgEffect.fill("fill" + (i + 1) + (k == 0 ? "" : "-" + k)).paint(paints.get(k).paint())
                         .opacity(in.fillOpacity() * paints.get(k).weight())
-                        .blend(in.fillBlend().at(i) == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE
-                                : CgEffect.Blend.ALPHA), -1, i + 1));
+                        .blend(in.fillBlend().at(i).mode()), -1, i + 1));
             }
         }
         return out;
@@ -445,7 +443,7 @@ public final class CssEffects {
                         : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(s.x(), s.y());
                 // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
                 layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
-                        .blend(s.blend() == PaintBlend.PLUS_LIGHTER ? CgEffect.Blend.ADDITIVE : CgEffect.Blend.ALPHA);
+                        .blend(s.blend().mode());
                 if (s.material() != null) {
                     out.add(new Part(layer.paint(paints.get(k).paint()).opacity(paints.get(k).weight()), scope, 0));
                 } else {

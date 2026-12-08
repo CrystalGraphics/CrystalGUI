@@ -798,8 +798,8 @@ unless it is transparent, then each `fill-image` layer with the first on top, as
 - **`material(<id>)` loads where it draws**: the style holds the id, and `CgEffectPaint.drawnMaterial()` answers it once
   loaded; until then the layer is skipped and the draw is incomplete, so the canvas paints it again. It must be a UI
   material on `Primitive Text`.
-- **`fill-opacity` fades each layer, and `fill-blend-mode` (ours) blends each `fill-image` layer**, `normal` or
-  `plus-lighter`, the list repeating.
+- **`fill-opacity` fades each layer, and `fill-blend-mode` (ours) blends each `fill-image` layer**, with any blend mode
+  (*Blend modes*, below), the list repeating.
 - **A style with no layer at all gets one transparent fill**: an empty `CgTextStyle` would draw CrystalGraphics' default
   white fill.
 - **A transition slides two gradients of one shape; any other change swaps at the halfway point**, as CSS does for
@@ -822,7 +822,7 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
 
 - **`stroke-*` apply to pictures and inherit, as SVG's do**; `paint-order` places them, `fill` meaning the picture.
   `fill-color` doesn't apply: a picture's fill is the picture.
-- **`picture-shadow` is ours, in `text-shadow`'s grammar** (spread, `inset`, `plus-lighter`, `fill`, `material()`),
+- **`picture-shadow` is ours, in `text-shadow`'s grammar** (spread, `inset`, a blend mode, `fill`, `material()`),
   and not inherited, as `box-shadow` isn't. `filter: drop-shadow()` is the web's, over everything the element draws.
 - **The silhouette is a distance field**, built on the GPU at the frame's end from the texture the picture is drawn
   from (`CgUiImagePainter.pictureField`, CrystalGraphics' `CgPictureFields.of(texture, x, y, w, h)`); an icon's from its
@@ -841,6 +841,28 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
   over the pictures inside.
 - **They reach past the box**: the box's ink grows by the effect's reach (`CgEffect.reach()`), so an `opacity` or
   mask layer holds the glow whole.
+
+### Blend modes
+
+```css
+.panel  { mix-blend-mode: multiply; }                                /* the element, as one picture */
+.card   { background-color: #3050A0; background-image: url(mymod:textures/grain.png);
+          background-blend-mode: overlay; }                          /* its background layers among themselves */
+.title  { stroke-width: 3px; stroke-color: white; stroke-blend-mode: difference;
+          text-shadow: 0 0 8px #FF9040 screen, 4px 4px 3px #8060C0 multiply; }
+```
+
+- **The names are Compositing 2's** (`multiply` to `luminosity`, `plus-lighter`), and ours are Photoshop's:
+  `linear-burn`, `linear-dodge`, `vivid-light`, `linear-light`, `pin-light`, `hard-mix`, `subtract`, `divide`,
+  `darker-color`, `lighter-color` (`PaintBlend`, which maps each to a CrystalGraphics `CgBlendMode`).
+- **`mix-blend-mode`** composites the element as a group layer and makes it a stacking context, as on the web.
+- **`background-blend-mode`** draws the colour and the image layers in a group of their own, so they never blend with
+  what is behind the element.
+- **A blend sees what the UI has drawn into the same layer.** Over a see-through part, such as the game behind a
+  page, the paint draws as `normal`.
+- **Each draw of a mode other than `screen` and `plus-lighter` copies what is behind it first**: about 11 µs of GPU
+  each. A handful on a screen costs nothing that shows; hundreds do.
+- `box-shadow` takes no blend mode.
 
 ### Kept equal to CrystalGraphics' text styles
 

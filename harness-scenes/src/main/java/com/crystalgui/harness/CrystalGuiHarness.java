@@ -5,6 +5,8 @@ import com.crystalgraphics.harness.SceneRegistry;
 import com.crystalgraphics.harness.config.SceneDescriptor;
 import com.crystalgui.harness.scene.CgGpuTraceProbeScene;
 import com.crystalgui.harness.scene.CgUiClientSurfaceProbeScene;
+import com.crystalgui.harness.scene.CgSceneBlendScene;
+import com.crystalgui.harness.scene.CgUiBlendScene;
 import com.crystalgui.harness.scene.CgUiMaskScene;
 import com.crystalgui.harness.scene.CgUiMaterialArgsScene;
 import com.crystalgui.harness.scene.CgUiMaterialFiltersScene;
@@ -184,6 +186,29 @@ public final class CrystalGuiHarness implements HarnessExtension {
                 .clearColor(0f, 0f, 0f, 1f)
                 .build(),
             () -> new CgUiMaskScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("ui-blend").checksPixels()
+                .description("Every blend mode over known colours, read back against the web's formulas; ends itself")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(false)
+                .clearColor(0f, 0f, 0f, 1f)
+                .build(),
+            () -> new CgUiBlendScene()
+        );
+
+        reg.register(
+            SceneDescriptor.builder("scene-blend").checksPixels()
+                .description("Materials under MULTIPLY, DARKEN and LIGHTEN in a 3D scene, read back; ends itself")
+                .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
+                .category(SceneDescriptor.Category.SCENE)
+                .needsFbo(false)
+                .needsDepthBuffer(true)
+                .build(),
+            () -> new CgSceneBlendScene()
         );
 
         reg.register(
