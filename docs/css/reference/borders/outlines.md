@@ -110,10 +110,13 @@ there:
 | A ready-made picture | uses a picture that already has a name. This thin white frame comes with Ore, CrystalGUI's Minecraft look. You can use it without Ore's stylesheet | `outline: asset("crystalgui:ore", "focus-ring")` |
 | A gradient | blends from one colour into another. Here, the middle is see-through, and it blends into gold at the corners | `outline: radial-gradient(transparent 60%, gold)` |
 
-**A picture or gradient covers the whole element, in front of its contents.** It doesn't only go around the edges, so
-use one with a see-through middle. Otherwise, it hides the contents. It doesn't use the outline's width, style or
-colour, and it doesn't follow the element's round corners.
+**A picture or gradient used this way covers the element, in front of its contents.** It stretches over the whole area
+instead of only going round the edges, so use one with a see-through middle. Otherwise, it hides the contents. It follows
+the element's round corners, and it doesn't use the outline's style or colour.
 [background-image](../images/backgrounds.md#background-image) explains every kind of picture and gradient in full.
+
+**To cut a picture into a frame that goes round the element,** without covering it, use an
+[outline image](outline-images.md).
 
 Here's one of each. With `outline-offset: 0`, they cover the whole card. The frame's red corners stay the same size,
 and its gold sides stretch to fit:
@@ -138,8 +141,7 @@ change [outline-offset](#outline-offset).
 - **The element's own [overflow](../scrolling-and-resizing.md#overflow) doesn't cut off its outline,** but a container's can.
 - **[opacity](../images/filters.md#opacity) and [filter](../images/filters.md#filter) change the outline too.**
 - **If the element has [clip-path](../images/masks-and-clipping.md#clip-path),** the outline goes around the area that
-  `clip-path` shows. A picture or gradient doesn't. It still fills the element's whole area, and `clip-path` can cut it
-  off.
+  `clip-path` shows. So does a picture or gradient.
 - **The outline isn't part of the element's size.** Clicking it outside the element's edges doesn't click the element.
 
 **Default:** there's no outline, because the width is `0` and there's no picture · **Inherited:** no · **Animates:** the
@@ -182,7 +184,9 @@ This draws a gold line, `3px` thick. You can't choose a different width for each
 **How it combines:** a width is enough to draw an outline. The style starts as `solid`, and the colour as
 `currentcolor`.
 
-- **It has no effect if [outline-style](#outline-style) is `none`,** or if the outline is a picture or a gradient.
+- **It draws no line if [outline-style](#outline-style) is `none`.**
+- **With a picture or a gradient,** a width makes its area bigger on every side. For one cut into a frame, the width is how
+  thick the frame is: [Outline images](outline-images.md).
 - **[outline](#outline) sets the width too**, so put `outline-width` below it.
 
 **Default:** `0` · **Inherited:** no · **Animates:** yes, if both widths use `px`, or both use `%`. It changes in steps,

@@ -1,0 +1,368 @@
+# The pictures in docs/css/reference/borders/outline-images.md, in order. border-images.md shows the compare-* ones too.
+#   python tools/studio/studio.py take css/reference/borders/outline-images
+#
+# Each panel's label is its exact CSS. The page shows each [setups] rule too.
+
+page = "docs/css/reference/borders/outline-images.md"
+images = "images/css/reference/borders/outline-images"
+examples = []
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Card" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+round-jewels = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    outline-width: 16px;
+    outline-offset: 0;
+    outline-image: url("mymod:textures/gui/jewels.png") 16 round;
+}
+"""
+round-jewels-fill = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    outline-width: 16px;
+    outline-offset: 0;
+    outline-image: url("mymod:textures/gui/jewels.png") 16 fill round;
+}
+"""
+round-gradient = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    outline-width: 16px;
+    outline-offset: 0;
+    outline-image: linear-gradient(45deg, #ff5f6d, #ffc371, #47cf73, #1fb6ff) 16;
+}
+"""
+round-energy = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    outline-width: 16px;
+    outline-offset: 0;
+    outline-image: url("mymod:textures/gui/energy.webp") 16 round;
+}
+"""
+round-nyan = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    outline-width: 24px;
+    outline-offset: 0;
+    outline-image: url("mymod:textures/gui/nyan-frame.webp") 24 round;
+    image-rendering: pixelated;
+}
+"""
+round-neon = """
+.card {
+    width: 180px;
+    height: 110px;
+    background: #5c4526;
+    outline-width: 16px;
+    outline-offset: 0;
+    outline-image: material(mymod:neon-border) 16;
+}
+"""
+card = """
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+}
+"""
+compare = """
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+"""
+changing = """
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline-width: 16px;
+    outline-offset: 0;
+    outline-image: linear-gradient(90deg, gold, tomato) 16;
+    transition: outline-image-source 1s;
+}
+"""
+fading = """
+.card {
+    width: 160px;
+    height: 100px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+    outline: 16px solid #8a6a3a;
+    outline-offset: 0;
+    outline-image: url("mymod:textures/gui/jewels.png") 16 round;
+    transition: outline-image-source 1s;
+}
+"""
+
+[[picture]]
+name = "radius-jewels"
+setup = "round-jewels"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+columns = 3
+narrow = true
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+
+[[picture]]
+name = "radius-jewels-fill"
+setup = "round-jewels-fill"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+columns = 3
+narrow = true
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+
+[[picture]]
+name = "radius-gradient"
+setup = "round-gradient"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+columns = 3
+narrow = true
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+
+[[picture]]
+name = "radius-energy"
+setup = "round-energy"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+columns = 3
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+
+[[picture]]
+name = "radius-nyan"
+setup = "round-nyan"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+columns = 3
+narrow = true
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+
+[[picture]]
+name = "radius-neon"
+setup = "round-neon"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+columns = 3
+narrow = true
+clip = { seconds = 3.36, fps = 20, start = [] }
+panel = [
+    { css = "border-radius: 0;" },
+    { css = "border-radius: 30px;" },
+    { css = "border-radius: 999px;" },
+]
+
+[[picture]]
+name = "compare-space"
+setup = "compare"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.picture { width: 100%; height: 100%; background: image("studio:textures/cottage.png"); }
+"""
+columns = 3
+panel = [
+    { css = "border: none;\noutline: none;" },
+    { css = "border: 16px solid;\nborder-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;" },
+    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;" },
+]
+
+[[picture]]
+name = "compare-hover"
+setup = "compare"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ class = "picture" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+.picture { width: 100%; height: 100%; background: image("studio:textures/cottage.png"); }
+"""
+columns = 2
+on = ".card:hover"
+lossless = true
+clip = { seconds = 3.2, fps = 20, start = [["point", ".scene", 8, 8]], later = [
+    [0.4, ["glide", ".card", 70, 40, 0.4]],
+    [2.0, ["glide", ".scene", 8, 8, 0.4]],
+] }
+panel = [
+    { css = "border: 16px solid;\nborder-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;" },
+    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 round;" },
+]
+
+[[picture]]
+name = "compare-contents"
+setup = "compare"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 140px; align-items: center; justify-content: center; background: #22262d; }
+"""
+columns = 2
+panel = [
+    { css = "border: 16px solid;\nborder-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 fill round;" },
+    { css = "outline-width: 16px;\noutline-offset: 0;\noutline-image: url(\n  \"mymod:textures/gui/jewels.png\")\n  16 fill round;" },
+]
+
+[[picture]]
+name = "source"
+columns = 3
+panel = [
+    { css = "outline-image-source:\n  none;" },
+    { css = "outline-image-source: url(\n  \"mymod:textures/gui/jewels.png\");\noutline-image-slice: 16;" },
+    { css = "outline-image-source:\n  linear-gradient(\n    gold, tomato);\noutline-image-slice: 16;" },
+]
+
+[[picture]]
+name = "slice"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); }
+"""
+columns = 2
+panel = [
+    { css = "outline-image-slice: none;" },
+    { css = "outline-image-slice: 8;" },
+    { css = "outline-image-slice: 16;" },
+    { css = "outline-image-slice: 16 fill;" },
+]
+
+[[picture]]
+name = "width"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 250px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; outline-image-repeat: round; }
+"""
+columns = 3
+panel = [
+    { css = "outline-image-width: 8px;" },
+    { css = "outline-image-width: 1;" },
+    { css = "outline-image-width: 24px;" },
+]
+
+[[picture]]
+name = "offset"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 250px; height: 190px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; outline-image-repeat: round; }
+"""
+columns = 3
+panel = [
+    { css = "outline-offset: -16px;" },
+    { css = "outline-offset: 0;" },
+    { css = "outline-offset: 8px;" },
+]
+
+[[picture]]
+name = "repeat"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 264px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.scene .card { outline-image-source: url("mymod:textures/gui/jewels.png"); outline-image-slice: 16; width: 188px; outline-width: 24px; }
+"""
+columns = 2
+panel = [
+    { css = "outline-image-repeat: stretch;" },
+    { css = "outline-image-repeat: repeat;" },
+    { css = "outline-image-repeat: round;" },
+    { css = "outline-image-repeat: space;" },
+]
+
+[[picture]]
+name = "change"
+setup = "changing"
+columns = 2
+on = ".card:hover"
+lossless = true
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 125, 174]], later = [
+    [0.2, ["glide", ".card", 80, 78, 0.4]],
+    [2.4, ["glide", ".scene", 125, 174, 0.4]],
+] }
+panel = [
+    { css = "outline-image-source:\n  linear-gradient(\n    90deg, #1fb6ff, #47cf73);" },
+    { css = "outline-image-source:\n  linear-gradient(\n    0deg, #8540ff, #ff33a1);" },
+]
+
+[[picture]]
+name = "fade"
+setup = "fading"
+columns = 2
+on = ".card:hover"
+lossless = true
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 125, 174]], later = [
+    [0.2, ["glide", ".card", 80, 78, 0.4]],
+    [2.4, ["glide", ".scene", 125, 174, 0.4]],
+] }
+panel = [
+    { css = "outline-image-source:\n  linear-gradient(\n    gold, tomato);" },
+    { css = "outline-image-source:\n  none;" },
+]
+
+[[picture]]
+name = "wipe"
+setup = "changing"
+columns = 1
+on = ".card:hover"
+lossless = true
+clip = { seconds = 4.4, fps = 20, start = [["point", ".scene", 125, 174]], later = [
+    [0.2, ["glide", ".card", 80, 78, 0.4]],
+    [2.4, ["glide", ".scene", 125, 174, 0.4]],
+] }
+panel = [
+    { css = "outline-image-source:\n  linear-gradient(\n    0deg, #8540ff, #ff33a1);\ntransition:\n  outline-image-source 1s\n  material(mymod:wipe);" },
+]

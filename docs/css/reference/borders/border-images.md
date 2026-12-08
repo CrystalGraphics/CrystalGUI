@@ -146,6 +146,62 @@ The cards in the pictures further down have this:
 
 ---
 
+## Border image or outline image
+
+Both cut an image into nine pieces in the same way, repeat its sides in the same way and bend round the same corners. They
+differ in what they do to the element.
+
+**A border image takes up space, and an outline image doesn't.** Each of these cards has a picture of a cottage inside it,
+which fills the space that's left. The first has no frame. The second has the jewel frame as a
+[border image](#border-image), so the cottage gets smaller. The third has it as an
+[outline image](outline-images.md#outline-image), so the cottage stays the same size and the frame goes round the outside:
+
+<p><img src="../../../../images/css/reference/borders/outline-images/compare-space.webp" alt="Three cards with a picture of a cottage. The first has no frame. The second has the jewel frame inside its edges, and its cottage is smaller. The third has the jewel frame outside its edges, and its cottage is the same size as the first one's" width="880"></p>
+
+So when a frame appears while the pointer is on an element, the border one moves the contents, and the outline one moves
+nothing:
+
+<p><img src="../../../../images/css/reference/borders/outline-images/compare-hover.webp" alt="A clip of the pointer moving onto two cottage cards, then away. On the first, the jewel frame appears inside the card and the cottage shrinks. On the second, the frame appears round the card and the cottage doesn't move" width="592"></p>
+
+**A border image is behind the contents, and an outline image is in front.** Both of these have `fill`, which draws the
+middle piece too. The border image's middle is behind the word *Card*. The outline image's covers it:
+
+<p><img src="../../../../images/css/reference/borders/outline-images/compare-contents.webp" alt="Two cards with the jewel frame and its dotted blue middle. In the first, the word Card is on top of the blue. In the second, the blue covers the whole card and no word shows" width="592"></p>
+
+| | Border image | Outline image |
+|---|---|---|
+| Takes up space | yes, the border's width | no |
+| How thick it is | [border-width](borders-and-corners.md#border-width), or [border-image-width](#border-image-width) | [outline-width](outlines.md#outline-width), or [outline-image-width](outline-images.md#outline-image-width) |
+| Where it goes | inside the element's edges. [border-image-outset](#border-image-outset) moves it out | where [outline-offset](outlines.md#outline-offset) says, in or out |
+| The contents | are in front of it | are behind it |
+| Without a slice | the slice is `100%`, so each corner gets the whole picture | the slice is `none`, so the picture stretches whole |
+| In browsers | yes | no, it's CrystalGUI's own |
+
+**Use a border image** for a frame that's part of how an element looks, such as a window's or a panel's: its contents stay
+inside it. **Use an outline image** for a frame that comes and goes, such as one that shows which item is selected, or one
+that reaches outside the element.
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+The cards have this CSS, and each label is the CSS that's different in that panel. In the clip, the labels are the CSS for
+while the pointer is on the card:
+
+```css
+.card {
+    width: 140px;
+    height: 80px;
+    align-items: center;
+    justify-content: center;
+    color: #f4e9d8;
+    background: #5c4526;
+}
+```
+
+</details>
+
+---
+
 ## The properties
 
 | Property | What it does |
