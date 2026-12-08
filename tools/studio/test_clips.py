@@ -52,5 +52,16 @@ class ClipsTest(unittest.TestCase):
             self.assertEqual(back.n_frames, 4)
 
 
+class HeldFramesTest(unittest.TestCase):
+    def test_a_clip_that_holds_still_for_a_while_saves(self):
+        still, moved = Image.new("RGB", (64, 32), (10, 20, 30)), Image.new("RGB", (64, 32), (200, 90, 20))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "held.webp"
+            clips.save([still] * 10 + [moved] * 10, 20, path)
+            self.assertTrue(path.is_file())
+            clips.save([still] * 10, 20, path)
+            self.assertTrue(path.is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

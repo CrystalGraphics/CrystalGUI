@@ -210,7 +210,12 @@ def shifted(card, picture=(2048, 1280)):
     where the shot put it, out of a `picture` that size."""
     shot = dict(card.shot)
     # A command changes the world, so such a shot shows the world itself, not the scene's picture
-    if "window" not in shot or shot.get("presents") == "screen" or "command" in verbs(shot):
+    if shot.get("presents") == "screen" or "command" in verbs(shot):
+        return shot
+    if "window" not in shot:
+        # The desktop's own picture: the whole scene behind it
+        if picture != (0, 0):
+            shot["under"] = [0, 0, picture[0], picture[1], 0, 0]
         return shot
     left, top, right, bottom = footprint(card.shot)
     left, top, right, bottom = max(left, 0), max(top, 0), min(right, picture[0]), min(bottom, picture[1])
