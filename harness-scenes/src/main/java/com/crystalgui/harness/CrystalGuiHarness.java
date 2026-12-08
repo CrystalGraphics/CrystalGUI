@@ -11,7 +11,7 @@ import com.crystalgui.harness.scene.CgUiMaterialFiltersScene;
 import com.crystalgui.harness.scene.CgUiMaterialPrecacheScene;
 import com.crystalgui.harness.scene.CgUiMaterialsScene;
 import com.crystalgui.harness.scene.CgUiPictureEffectsScene;
-import com.crystalgui.harness.scene.CgUiPictureStressScene;
+import com.crystalgui.harness.scene.CgUiPictureMontageScene;
 import com.crystalgui.harness.scene.CgUiPictureZoomScene;
 import com.crystalgui.app.effectgallery.EffectGallery;
 import com.crystalgui.app.gamegallery.GameGallery;
@@ -70,15 +70,15 @@ public final class CrystalGuiHarness implements HarnessExtension {
             () -> new CgUiPictureZoomScene()
         );
         reg.register(
-            SceneDescriptor.builder("cgui-picture-stress")
-                .description("Every picture effect kind on many shapes, a row each, into one PNG")
+            SceneDescriptor.builder("cgui-picture-montage")
+                .description("A montage of effect looks over many shapes into one PNG (-Dcrystalgui.harness.montage)")
                 .lifecycleMode(SceneDescriptor.LifecycleMode.INTERACTIVE)
                 .category(SceneDescriptor.Category.SCENE)
                 .needsFbo(false)
                 .needsDepthBuffer(false)
                 .clearColor(0.1f, 0.1f, 0.1f, 1.0f)
                 .build(),
-            () -> new CgUiPictureStressScene()
+            () -> new CgUiPictureMontageScene()
         );
 
         reg.register(
