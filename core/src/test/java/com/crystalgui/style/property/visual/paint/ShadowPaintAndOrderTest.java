@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -63,6 +64,10 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
         assertEquals("#ff0000 1px 2px 0px fill plus-lighter",
                 ShadowList.parse("1px 2px red plus-lighter fill", ShadowGrammar.TEXT_LEVEL_4).toString());
 
+        assertEquals("a shadow takes any blend mode", "#ff0000 1px 2px 0px color-dodge",
+                ShadowList.parse("1px 2px red color-dodge", ShadowGrammar.TEXT_LEVEL_4).toString());
+        assertNull("and one of them", ShadowList.parse("0 0 red multiply screen", ShadowGrammar.TEXT_LEVEL_4));
+
         assertNull("box-shadow has no fill", ShadowList.parse("0 0 4px red fill", ShadowGrammar.BOX));
         assertNull(ShadowList.parse("0 0 4px red plus-lighter", ShadowGrammar.BOX));
         assertNull("one fill each", ShadowList.parse("0 0 red fill fill", ShadowGrammar.TEXT_LEVEL_4));
@@ -75,11 +80,11 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
         List<CgEffect.Step> layers = style("stroke-color: #000; stroke-width: 3px;"
                 + " text-shadow: 0 0 6px red plus-lighter fill, 4px 4px material(a:aura);").effect().steps();
         CgEffect.Step top = layers.get(1), bottom = layers.get(0);
-        assertEquals(CgEffect.Blend.ADDITIVE, top.blend());
+        assertEquals(CgBlendMode.ADDITIVE, top.blend());
         assertFalse("fill casts from the glyph, not its stroke", top.outlined());
         assertEquals(CgEffectPaint.material("a:aura"), bottom.paint());
         assertTrue("without fill a shadow includes the stroke", bottom.outlined());
-        assertEquals(CgEffect.Blend.ALPHA, bottom.blend());
+        assertEquals(CgBlendMode.ALPHA, bottom.blend());
     }
 
     @Test

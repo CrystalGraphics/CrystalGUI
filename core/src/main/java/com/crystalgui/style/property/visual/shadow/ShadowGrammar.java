@@ -37,7 +37,7 @@ public enum ShadowGrammar {
     public final boolean spreadNonNegative;
     /** Whether a number with no unit is a pixel length. CSS takes only 0 without one. */
     public final boolean bareNumbers;
-    /** Whether {@code fill} and {@code plus-lighter} are accepted: text's alone. */
+    /** Whether {@code fill} and a blend mode are accepted: text's alone. */
     public final boolean textPaint;
     /** Whether {@code material(<id>)} may stand where the colour does. */
     public final boolean material;

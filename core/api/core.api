@@ -164,9 +164,9 @@ com/crystalgui/app/effectgallery/EffectStations
 com/crystalgui/app/effectgallery/EffectStations$Look
   access public,final,record
   extends java/lang/Record
-  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgEffect$Kind;Lcom/crystalgraphics/api/paint/effect/CgEffectPaint;FLcom/crystalgraphics/api/paint/effect/CgEffect$Blend;FLcom/crystalgraphics/api/paint/effect/CgEffect$Join;Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;FFZFFZ)V
+  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgEffect$Kind;Lcom/crystalgraphics/api/paint/effect/CgEffectPaint;FLcom/crystalgraphics/api/material/CgBlendMode;FLcom/crystalgraphics/api/paint/effect/CgEffect$Join;Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;FFZFFZ)V
   method public align ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Align;
-  method public blend ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Blend;
+  method public blend ()Lcom/crystalgraphics/api/material/CgBlendMode;
   method public blur ()F
   method public inset ()Z
   method public join ()Lcom/crystalgraphics/api/paint/effect/CgEffect$Join;
@@ -10224,6 +10224,8 @@ com/crystalgui/style/GeneralGroup
   method public backdropFilter (Lcom/crystalgraphics/api/paint/effect/CgBackdropFilter;)Lcom/crystalgui/style/GeneralGroup;
   method public background ()Lcom/crystalgui/render/image/CgUiImage;
   method public background (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/style/GeneralGroup;
+  method public backgroundBlendMode ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
+  method public backgroundBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlendList;)Lcom/crystalgui/style/GeneralGroup;
   method public backgroundColor ()I
   method public backgroundColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public borderBottomColor ()I
@@ -10290,6 +10292,8 @@ com/crystalgui/style/GeneralGroup
   method public maskPosition (Lcom/crystalgui/style/property/visual/DrawableAlign;)Lcom/crystalgui/style/GeneralGroup;
   method public maskSize ()Lcom/crystalgui/style/property/visual/DrawableFit;
   method public maskSize (Lcom/crystalgui/style/property/visual/DrawableFit;)Lcom/crystalgui/style/GeneralGroup;
+  method public mixBlendMode ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public mixBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlend;)Lcom/crystalgui/style/GeneralGroup;
   method public opacity ()F
   method public opacity (F)Lcom/crystalgui/style/GeneralGroup;
   method public outline ()Lcom/crystalgui/render/image/CgUiImage;
@@ -10640,11 +10644,11 @@ com/crystalgui/style/StyleEngine
   method public rematchedForTesting ()Ljava/util/List;
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;)V
   method public removeStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/StyleScope;)V
+  method public replaceStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public resetRematchCountForTesting ()V
   method public setZoom (FF)V
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
-  method public replaceStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public takeComputedDropped ()Ljava/util/Set;
   method public,static declarationIndexOf (J)I
   method public,static reloadStylesheets ()I
@@ -11037,6 +11041,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   access public
   extends java/lang/Object
   field public,static,final BACKDROP_FILTER Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BACKGROUND_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_TINT Lcom/crystalgui/style/property/StyleProperty;
@@ -11082,6 +11087,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final MASK_ORIGIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_POSITION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_SIZE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final MIX_BLEND_MODE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OBJECT_FIT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OPACITY Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final OUTLINE_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -12045,9 +12051,35 @@ com/crystalgui/style/property/visual/paint/FillShorthand
 com/crystalgui/style/property/visual/paint/PaintBlend
   access public,final,enum
   extends java/lang/Enum
+  field public,static,final COLOR Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final COLOR_BURN Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final COLOR_DODGE Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final DARKEN Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final DARKER_COLOR Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final DIFFERENCE Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final DIVIDE Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final EXCLUSION Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final HARD_LIGHT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final HARD_MIX Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final HUE Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final LIGHTEN Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final LIGHTER_COLOR Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final LINEAR_BURN Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final LINEAR_DODGE Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final LINEAR_LIGHT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final LUMINOSITY Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final MULTIPLY Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   field public,static,final NORMAL Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final OVERLAY Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final PIN_LIGHT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   field public,static,final PLUS_LIGHTER Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final SATURATION Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final SCREEN Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final SOFT_LIGHT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final SUBTRACT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  field public,static,final VIVID_LIGHT Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public css ()Ljava/lang/String;
+  method public mode ()Lcom/crystalgraphics/api/material/CgBlendMode;
   method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public,static valueOf (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public,static values ()[Lcom/crystalgui/style/property/visual/paint/PaintBlend;

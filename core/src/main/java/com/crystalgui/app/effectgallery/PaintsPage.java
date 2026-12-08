@@ -1,5 +1,6 @@
 package com.crystalgui.app.effectgallery;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -60,7 +61,7 @@ final class PaintsPage extends UIElement {
         edges.append(GalleryKit.row("gg-tiles",
                 GalleryKit.tile(edge(style(CgEffect.of(
                         CgEffect.outerGlow("flames").paint(CgEffectPaint.material(fire("flames", 0, 0.12f))).stencil(true)
-                                .blend(CgEffect.Blend.ADDITIVE),
+                                .blend(CgBlendMode.ADDITIVE),
                         CgEffect.fill("fill").paint(0xFFFFE6B0))), "FIRE"), "Flames off a glow",
                         "outerGlow(...).paint(material(shape_fire)).stencil(true)"),
                 GalleryKit.tile(edge(style(CgEffect.of(

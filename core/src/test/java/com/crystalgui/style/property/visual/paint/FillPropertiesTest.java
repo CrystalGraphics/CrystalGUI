@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgEffectPaint;
@@ -63,7 +64,13 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         }
         assertNull("a colour is fill-color's", computed("fill-image: gold;"));
         assertNull("an id names its namespace", computed("fill-image: material(fire);"));
-        assertNull("no blend text can't draw", computed("fill-blend-mode: multiply;"));
+        assertNull(computed("fill-blend-mode: brighten;"));
+        for (PaintBlend blend : PaintBlend.values()) {
+            for (String property : new String[] {"fill-blend-mode", "stroke-blend-mode", "background-blend-mode"}) {
+                assertEquals(property, List.of(blend), ((PaintBlendList) computed(property + ": " + blend.css() + ";")).blends());
+            }
+            assertEquals(blend, computed("mix-blend-mode: " + blend.css() + ";"));
+        }
     }
 
     @Test
@@ -76,9 +83,9 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         assertEquals(CgEffectPaint.Kind.GRADIENT, gradient.kind());
         assertEquals("to bottom, CSS's 180", 180f, gradient.gradient().geometry(0), 0f);
         assertEquals("fill-break's initial spans the whole text", CgEffectPaint.Space.RUN, gradient.space());
-        assertEquals(CgEffect.Blend.ALPHA, layers.get(1).blend());
+        assertEquals(CgBlendMode.ALPHA, layers.get(1).blend());
         assertEquals(CgEffectPaint.material("mymod:fire"), layers.get(2).paint());
-        assertEquals("the first blend is the first image's", CgEffect.Blend.ADDITIVE, layers.get(2).blend());
+        assertEquals("the first blend is the first image's", CgBlendMode.ADDITIVE, layers.get(2).blend());
     }
 
     @Test

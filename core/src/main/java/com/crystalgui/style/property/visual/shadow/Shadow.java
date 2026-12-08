@@ -29,7 +29,7 @@ import javax.annotation.Nullable;
  * }</pre>
  *
  * @param fromFill  {@code fill}: cast from the glyph's fill area alone, even where a stroke grows it
- * @param blend     {@code plus-lighter} adds the shadow to what is under it
+ * @param blend     how it lands on what is under it: {@code plus-lighter} adds it, {@code screen}, {@code multiply}, ...
  * @param material  {@code material(...)} paints it in place of {@link #color}, arguments and all; mid-transition, the
  *                  {@code cross-fade()} of two of one id, drawn as that material with mixed values; null for none
  */

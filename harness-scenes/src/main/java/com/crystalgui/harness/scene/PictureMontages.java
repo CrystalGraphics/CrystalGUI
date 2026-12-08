@@ -120,6 +120,18 @@ final class PictureMontages {
                 look("On the canvas", "fill-image: pattern(url(cgui_stress:patterns/weave.png), fixed);"),
                 look("Shifted weave", "fill-image: pattern(url(cgui_stress:patterns/weave.png), 2, 8px 8px);"),
                 look("Stretched art", "fill-image: url(crystalgui:textures/gallery/star.png);"));
+        // Blend modes over a colourful backdrop, which each cell paints behind its shape
+        put("blend-modes", ".txt { color: #FFFFFF; }"
+                        + " .cell { background-image: linear-gradient(135deg, #2060C0, #E04080, #F0C020, #30B070); }",
+                look("Multiply shadow", "%s: 7px 8px 3px #9060E0 multiply;"),
+                look("Screen leak", "%s: 0 0 12px 5px #FF9040 screen;"),
+                look("Overlay tint", "fill-image: linear-gradient(#FF3000, #FF3000); fill-blend-mode: overlay;"),
+                look("Dodge glow", "%s: 0 0 10px 5px #A08040 color-dodge;"),
+                look("Difference stroke", "stroke-width: 4px; stroke-color: white; stroke-blend-mode: difference;"),
+                look("Recolour", "fill-image: linear-gradient(#20D0C0, #20D0C0); fill-blend-mode: color;"),
+                look("Hard mix", "fill-image: linear-gradient(90deg, #303030, #D0D0D0); fill-blend-mode: hard-mix;"),
+                look("Hard light element", "mix-blend-mode: hard-light;"),
+                look("Difference element", "mix-blend-mode: difference;"));
         // What the image element does that an overlay cannot: fits, corners, padding and its own size
         content("image-fit", ".pic { background-color: #00000040; }",
                 look("Contain", "object-fit: contain; width: 80px; height: 48px;"),

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.paint;
 
+import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgui.render.effect.CssEffects;
 import com.crystalgraphics.api.font.CgFontFamily;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -85,7 +86,7 @@ public class StrokePropertiesTest extends UiDocumentTestBase {
         for (CgEffect.Step l : strokes) {
             assertEquals(3f, l.width(), 0f);
             assertEquals(0.5f, l.opacity(), 0f);
-            assertEquals(CgEffect.Blend.ADDITIVE, l.blend());
+            assertEquals(CgBlendMode.ADDITIVE, l.blend());
         }
     }
 

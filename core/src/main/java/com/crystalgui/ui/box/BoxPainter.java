@@ -1,5 +1,7 @@
 package com.crystalgui.ui.box;
 
+import com.crystalgui.style.property.visual.paint.PaintBlendList;
+import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgui.style.property.visual.border.image.BorderImageSlice;
 import com.crystalgraphics.api.material.CgMaterialInterface;
 import com.crystalgui.style.property.visual.image.ImageRendering;
@@ -155,6 +157,8 @@ public final class BoxPainter {
                 // holds only the box. Unless its picture is all that is shown of it
                 Surface.Owner owner = box.node() instanceof Surface.Owner o ? o : null;
                 boolean inFrame = box.hasBackdrop() && (owner == null || !owner.shownAsPicture());
+                // A surface holds only the box: a blend mode has to be drawn where what it blends with is
+                inFrame |= blendOf(box.node().computedStyle()) != PaintBlend.NORMAL;
                 if (inFrame || !paintSurface(box, ctx, inner, asContext, opacity, true)) {
                     paintBoxIn(box, ctx, inner, asContext, opacity, false);
                 }
@@ -272,7 +276,10 @@ public final class BoxPainter {
             }
             // A compositor fading the box needs its effect node even at full opacity.
             boolean fades = !surface && box.animatesOnCompositor();
-            boolean group = opacity < 1f || fades;
+            // In a surface of its own there is nothing under it to blend with
+            PaintBlend blend = surface ? PaintBlend.NORMAL : blendOf(style);
+            boolean blended = blend != PaintBlend.NORMAL;
+            boolean group = opacity < 1f || fades || blended;
             CgFilter filter = box.filter(style);
             boolean filtered = !filter.isNone();
             if (box.filterLoading) canvas.loading();
@@ -280,7 +287,7 @@ public final class BoxPainter {
             // AN OPACITY THAT CANNOT SELF-OVERLAP folds into the draw instead of grouping a subtree: Skia's rule, and
             // Flutter's advice to colour a container rather than wrap it in an `Opacity`. Group opacity differs from
             // per-primitive opacity only where two primitives cover the same pixel.
-            if (group && !shaped && !fades && !filtered && !masked && foldsOpacity(box, style, node)) {
+            if (group && !blended && !shaped && !fades && !filtered && !masked && foldsOpacity(box, style, node)) {
                 CgTrace.add(UiTrace.FRAME, "layers-elided", 1);
                 canvas.opacity(opacity);
                 ctx.beginSegment();
@@ -327,6 +334,8 @@ public final class BoxPainter {
             float x1 = glass ? box.inkX1 : box.sourceX1, y1 = glass ? box.inkY1 : box.sourceY1;
             try (CgCanvasLayer layer = canvas.layer(x0, y0, x1 - x0, y1 - y0)) {
                 if (!fades) layer.opacity(opacity);
+                // Added with its coverage, as the web's plus-lighter composites an element
+                if (blended) layer.blend(blend == PaintBlend.PLUS_LIGHTER ? CgBlendMode.PLUS : blend.mode());
                 pose(canvas, poseScratch.set(base).mul(box.localToWorld()));
                 if (glass || masked) {
                     paintMasked(box, style, filter, ctx, base, radii, shaped, square, asContext, glass);
@@ -714,6 +723,10 @@ public final class BoxPainter {
         return primitives <= 1;
     }
 
+    private static PaintBlend blendOf(ComputedStyle style) {
+        return style.get(StylePropertyRegistry.MIX_BLEND_MODE);
+    }
+
     /**
      * The box's subtree ink bounds carried through {@code base} into the device pixels of the node drawn in, written to
      * {@link #ink} as {@code x0, y0, x1, y1}. Asked per box by the cull, so into scratch rather than a new rectangle.
@@ -1060,10 +1073,45 @@ public final class BoxPainter {
             else draw.radii(corners).draw();
             return;
         }
+        PaintBlendList blends = painted.get(StylePropertyRegistry.BACKGROUND_BLEND_MODE);
+        if (!blends.equals(PaintBlendList.NORMAL)) {
+            paintBlendedBackground(box, painted, ctx, background, backgroundColor, blends, corners);
+            if (bordered) border(images.image(ctx, CgUiImage.NONE, 0f, 0f, width, height).radii(corners), box, style).draw();
+            return;
+        }
         if (filled) images.fill(ctx, backgroundColor, 0f, 0f, width, height).radii(corners).draw();
         CgUiImagePainter.Draw draw = images.image(ctx, background, 0f, 0f, width, height)
                 .color(painted.get(StylePropertyRegistry.BACKGROUND_TINT)).radii(corners).rendering(rendering(style));
         (bordered ? border(draw, box, style) : draw).draw();
+    }
+
+    /**
+     * The colour and the image layers in a group of their own, each layer blended with what the group holds under it:
+     * CSS's isolated background.
+     */
+    private void paintBlendedBackground(Box box, ComputedStyle painted, CgUiPaintContext ctx, CgUiImage background,
+                                        int color, PaintBlendList blends, @Nullable CgCornerRadii corners) {
+        CgCanvas canvas = ctx.canvas();
+        float width = box.width(), height = box.height();
+        int tint = painted.get(StylePropertyRegistry.BACKGROUND_TINT);
+        List<CgUiImage> layers = background instanceof CgUiImage.Layers l ? l.layers() : List.of(background);
+        try (CgCanvasLayer group = canvas.layer(0f, 0f, width, height)) {
+            if ((color >>> 24) != 0) images.fill(ctx, color, 0f, 0f, width, height).radii(corners).draw();
+            for (int i = layers.size() - 1; i >= 0; i--) {
+                PaintBlend blend = blends.at(i);
+                CgUiImagePainter.Draw draw;
+                if (blend == PaintBlend.NORMAL) {
+                    draw = images.image(ctx, layers.get(i), 0f, 0f, width, height);
+                    draw.color(tint).radii(corners).rendering(rendering(painted)).draw();
+                    continue;
+                }
+                try (CgCanvasLayer layer = canvas.layer(0f, 0f, width, height)
+                        .blend(blend == PaintBlend.PLUS_LIGHTER ? CgBlendMode.PLUS : blend.mode())) {
+                    draw = images.image(ctx, layers.get(i), 0f, 0f, width, height);
+                    draw.color(tint).radii(corners).rendering(rendering(painted)).draw();
+                }
+            }
+        }
     }
 
     /** The filter {@code node} draws over what is behind it: none where its window does. @see UIElement#isBackdropBehind */
