@@ -204,17 +204,30 @@ public final class UiTemplates {
         for (String id : sheets) TemplateSheets.install(window, id, null);
     }
 
-    // Every string of every inline style, so a server's address is fetched through it and never names a file here
+    // Every string of every inline style, and an image's src, so a server's address is fetched through it and never names
+    // a file here
     private static void asServers(JsonElement node, String origin) {
         if (node.isJsonArray()) {
             for (JsonElement each : node.getAsJsonArray()) asServers(each, origin);
         } else if (node.isJsonObject()) {
+            serversPicture(node.getAsJsonObject(), origin);
             for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
                 JsonElement value = entry.getValue();
                 if (entry.getKey().equals("style") && value.isJsonObject()) servers(value, origin);
                 else asServers(value, origin);
             }
         }
+    }
+
+    // An image node's src is a file it names. A "$name" is a parameter, filled in later
+    private static void serversPicture(JsonObject node, String origin) {
+        JsonElement kind = node.get("kind"), state = node.get("state");
+        if (kind == null || state == null || !kind.isJsonPrimitive() || !state.isJsonObject()) return;
+        String name = kind.getAsString();
+        if (!name.equals("image") && !name.equals("crystalgui:image")) return;
+        JsonElement src = state.getAsJsonObject().get("src");
+        if (src == null || !src.isJsonPrimitive() || src.getAsString().startsWith("$")) return;
+        state.getAsJsonObject().addProperty("src", SheetUrls.resolvePath(src.getAsString(), origin));
     }
 
     private static void servers(JsonElement style, String origin) {

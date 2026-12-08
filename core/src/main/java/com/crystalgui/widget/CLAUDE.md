@@ -16,6 +16,7 @@
 | `Slider` | `slider` | `cgui-gallery` (Slider page) |
 | `TextField` | `textfield` | `cgui-gallery` (TextField page) |
 | `UIText` | `text` | `cgui-text`, `cgui-text-stress` |
+| `UIImage` | `image` | `cgui-picture-montage` — a picture as content, effects round its shape (`widget.display`); CGUI_WIDGETS § 6c |
 | `PictureView` | `pictureview` | `game-gallery` — a `CgPicture` Minecraft draws (`widget.game`); CGUI_WIDGETS § 12g |
 | `SceneView` | `sceneview` | `game-gallery` (Scenes page) — a 3D scene with a pocket level, a camera, navigation, tools (`widget.scene`); CGUI_WIDGETS § 12h |
 | `SceneMarker` | `scenemarker` | `game-gallery` (Scenes page) — a hotspot pinned to a block or point of a `SceneView`, its children its label, `:occluded` behind blocks |

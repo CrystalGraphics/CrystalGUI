@@ -1132,13 +1132,8 @@ public final class BoxPainter {
         // A picture's strokes and picture-shadow, from its silhouette: those under it, the picture, those over it
         CgEffect effect = pictureEffect(box, style, color);
         ImageRendering rendering = rendering(style);
-        CgPictureField field = null;
-        if (effect != null) {
-            int size = ctx.canvas().deviceSize(laid[2], laid[3]);
-            field = images.pictureField(overlay, size, ctx.canvas().deviceLength(effect.reach()), rendering);
-            if (images.pictureFieldBuilding(overlay, size, rendering)) ctx.canvas().loading();
-        }
-        if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, false);
+        CgPictureField field = images.pictureEffectsUnder(ctx, overlay, laid[0], laid[1], laid[2], laid[3], effect,
+                rendering);
         images.image(ctx, overlay, laid[0], laid[1], laid[2], laid[3]).color(color)
                 .pictureTint(style.get(StylePropertyRegistry.OVERLAY_TINT)).rendering(rendering).draw();
         if (field != null) ctx.canvas().pictureEffects(field, laid[0], laid[1], laid[2], laid[3], effect, WHITE, true);
@@ -1354,6 +1349,34 @@ public final class BoxPainter {
         return new CgCornerRadii(r.rxTL, r.ryTL, r.rxTR, r.ryTR, r.rxBR, r.ryBR, r.rxBL, r.ryBL);
     }
 
+
+    /**
+     * The corners of a box's content box, as CSS clips replaced content such as an {@code <img>}: each outer radius less
+     * the border and padding on its side. Null when every corner is square.
+     *
+     * <pre>{@code
+     * corners = BoxPainter.contentCorners(box, computedStyle(), corners);   // keeps it while nothing moved
+     * canvas.clip(left, top, width, height, corners);
+     * }</pre>
+     */
+    @Nullable
+    public static CgCornerRadii contentCorners(Box box, ComputedStyle style, @Nullable CgCornerRadii kept) {
+        Radii r = radiiOf(style, box.width(), box.height(), new Radii());
+        if (r.isZero()) return null;
+        FloatRect b = box.border(), p = box.padding();
+        float left = b.left + p.left, top = b.top + p.top, right = b.right + p.right, bottom = b.bottom + p.bottom;
+        float tlx = Math.max(0f, r.rxTL - left), tly = Math.max(0f, r.ryTL - top);
+        float trx = Math.max(0f, r.rxTR - right), try_ = Math.max(0f, r.ryTR - top);
+        float brx = Math.max(0f, r.rxBR - right), bry = Math.max(0f, r.ryBR - bottom);
+        float blx = Math.max(0f, r.rxBL - left), bly = Math.max(0f, r.ryBL - bottom);
+        if (tlx + tly + trx + try_ + brx + bry + blx + bly == 0f) return null;
+        if (kept != null && kept.topLeftX() == tlx && kept.topLeftY() == tly && kept.topRightX() == trx
+                && kept.topRightY() == try_ && kept.bottomRightX() == brx && kept.bottomRightY() == bry
+                && kept.bottomLeftX() == blx && kept.bottomLeftY() == bly) {
+            return kept;
+        }
+        return new CgCornerRadii(tlx, tly, trx, try_, brx, bry, blx, bly);
+    }
 
     /** The eight resolved corner radii of a box. Filled by {@link #radiiOf}. */
     static final class Radii {

@@ -593,6 +593,22 @@ empty.setLine(0, "— Go to File", chord == null ? null : chord.toString());
   (`dockgroup emptystate::part(line)`, `--editor-watermark-fg`)
 - Scenes: `cgui-desktop` (the Run, Hierarchy or Library panel with no `.cgui` in front; every editor tab closed)
 
+## 6c. `UIImage` — a picture as content (`widget.display`)
+
+CSS's `<img>`: type `image`, sized by its picture, and `stroke-*` and `picture-shadow` follow the picture's shape.
+
+```java
+panel.append(new UIImage("mymod:textures/gui/mario.png"));
+// .portrait { width: 64px; object-fit: cover; border-radius: 32px; stroke: white; stroke-width: 2px; }
+```
+
+- `src` (state, `.cgui` and the wire) is a path, or one CSS image: `icon(...)`, `sprite(...)`, `asset(...)`.
+- One side `auto` keeps the picture's shape. `object-fit` is centred; there is no `object-position`.
+- `max-width`/`max-height` shrink it in proportion. A fit or `border-radius` that cuts the picture cuts its effects too.
+- A server's document has its `src` resolved as its `url()`s are (`SheetUrls.resolvePath`). Inline styles and `src`
+  sent over the network are not marked, as before.
+- Use it where a picture is the content; `background` and `overlay` are decoration, and only `overlay` takes effects.
+
 ## 7. `Scroller` and `ScrollerView`
 
 **Scrolling is an ordinary `UINode` capability**: an element with `overflow: hidden`/`auto` scrolls

@@ -1,5 +1,6 @@
 package com.crystalgui.render.image;
 
+import com.crystalgraphics.api.paint.effect.CgEffect;
 import com.crystalgraphics.api.paint.effect.CgFilter;
 import com.crystalgraphics.api.material.CgMaterialInterface;
 import com.crystalgraphics.api.material.CgMaterialInstance;
@@ -1129,6 +1130,28 @@ public final class CgUiImagePainter {
         }
         FieldSource src = fieldSource(image, rendering, size);
         return src == null ? null : CgPictureFields.of(src.texture, src.x, src.y, src.w, src.h, size, reach);
+    }
+
+    /**
+     * Draws what an element's picture effect puts under {@code image} at this rect (outer shadows, an outset stroke), and
+     * answers the field to draw the rest with once the picture is down; null where there is no effect, no single
+     * silhouette, or the field is still building, which counts the canvas as loading so the element paints again.
+     *
+     * <pre>{@code
+     * CgPictureField field = images.pictureEffectsUnder(ctx, image, x, y, w, h, effect, rendering);
+     * images.image(ctx, image, x, y, w, h).rendering(rendering).draw();
+     * if (field != null) ctx.canvas().pictureEffects(field, x, y, w, h, effect, WHITE, true);
+     * }</pre>
+     */
+    @Nullable
+    public CgPictureField pictureEffectsUnder(CgUiPaintContext ctx, CgUiImage image, float x, float y, float width,
+                                              float height, @Nullable CgEffect effect, ImageRendering rendering) {
+        if (effect == null) return null;
+        int size = ctx.canvas().deviceSize(width, height);
+        CgPictureField field = pictureField(image, size, ctx.canvas().deviceLength(effect.reach()), rendering);
+        if (pictureFieldBuilding(image, size, rendering)) ctx.canvas().loading();
+        if (field != null) ctx.canvas().pictureEffects(field, x, y, width, height, effect, WHITE, false);
+        return field;
     }
 
     /**
