@@ -186,6 +186,8 @@ public final class StudioPlayer {
     /** Pictures one of whose shots failed: the rest of their shots are not worth taking. */
     private final Set<String> lost = new HashSet<>();
 
+    /** The game has shown a batch once already. */
+    private boolean warm;
     private float pointerX = AWAY, pointerY = AWAY;
     private boolean buttonDown;
     private final List<Integer> keysDown = new ArrayList<>();
@@ -330,9 +332,40 @@ public final class StudioPlayer {
             shots += of.size();
             batches.add(of);
         }
+        if (!warm) warmUp();
         host.busy(job + ": " + shots + " shots in " + batches.size() + " batches");
         scene = read.getAsJsonObject("scene");
         if (!sceneKey(scene).equals(sceneUp)) setScene(scene);
+    }
+
+    /**
+     * Takes the first batch that opens an application once to throw away: what a game draws the first time can put text
+     * a pixel or two elsewhere than every later time. Its ids are its own, which nobody asked for. A batch that runs
+     * commands is left for a later one, since they'd run twice.
+     */
+    private void warmUp() {
+        List<List<StudioCard>> queued = new ArrayList<>(batches);
+        for (int i = 0; i < queued.size(); i++) {
+            List<StudioCard> first = queued.get(i);
+            boolean opens = false, commands = false;
+            for (StudioCard card : first) {
+                opens |= card.shot.has("app") || card.shot.has("stage");
+                commands |= CgJsonOps.toText(card.shot).contains("\"command\"");
+            }
+            if (!opens || commands) continue;
+            List<StudioCard> throwaway = new ArrayList<>();
+            for (StudioCard card : first) {
+                JsonObject shot = CgJsonOps.fromText(CgJsonOps.toText(card.shot)).getAsJsonObject();
+                shot.add("id", new JsonPrimitive("warm-up--" + card.id));
+                shot.remove("clip");
+                throwaway.add(new StudioCard(shot));
+            }
+            queued.add(i, throwaway);
+            batches.clear();
+            batches.addAll(queued);
+            warm = true;
+            return;
+        }
     }
 
     /**
@@ -382,7 +415,11 @@ public final class StudioPlayer {
                 clock.run();
                 return true;
             });
-            batch.then("the desktop is up", () -> CgUiScreen.isOpen() && CgUiScreen.hasPainted() && wrong(wanted) == null);
+            batch.then("the desktop is up", () -> {
+                String wrong = wrong(wanted);
+                batch.waitingFor = wrong == null ? "" : wrong;
+                return CgUiScreen.isOpen() && CgUiScreen.hasPainted() && wrong == null;
+            });
             batch.then("the scene is up", () -> {
                 sceneUp = sceneKey(wanted);
                 return true;
@@ -696,7 +733,9 @@ public final class StudioPlayer {
         Application[] opened = new Application[1];
         card.steps.then("open " + card.wants, () -> {
             ApplicationKind kind = StudioElements.applications().byId(card.wants);
-            if (kind == null) return false;
+            // A stage lane's kind is installed by the step before, which may not have run yet
+            if (kind == null && card.stage != null) return false;
+            if (kind == null) throw new StudioFault("no application is called " + card.wants);
             ApplicationRuntime runtime = ApplicationRuntime.client();
             // Another of it, where another card of the batch has one open
             runtime.host().execute(() -> opened[0] = runtime.applications().openAnother(kind, runtime.workspace()));
@@ -1128,7 +1167,8 @@ public final class StudioPlayer {
                     }
                     card.last = taken.pixels();
                     if (now - began[0] > StudioSteps.SECONDS) {
-                        throw new StudioFault("two pictures never matched" + (waiting
+                        throw new StudioFault("'two pictures match' took longer than " + (int) StudioSteps.SECONDS
+                                + " seconds" + (waiting
                                 ? ": a transition is still running, or waiting to start" : ""));
                     }
                 });
