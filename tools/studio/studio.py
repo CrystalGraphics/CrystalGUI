@@ -693,6 +693,12 @@ def start(page, backend="minecraft"):
             if running():
                 send("quit", {"quit": True})
                 closed()
+    # One left behind by a run that died, with nothing to take its jobs: it holds this folder's files, and a close would
+    # wait on it for ever. Only a game of this backend's folder, and only while this run holds its lock
+    for pid, ours in games(WORK):
+        if ours:
+            print(f"closing a studio game a run left behind (process {pid})")
+            subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
     copies = getattr(page, "copies", [])
     examples = [f"studio/{new}" for _, _, new in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
@@ -924,6 +930,14 @@ def play(scene_, shots, last=False, sent=None, done=None):
     return out, results
 
 
+def read_json(file):
+    """A file the game wrote, or None while it isn't there yet, or is still being moved into place."""
+    try:
+        return json.loads(file.read_text(encoding="utf-8"))
+    except (FileNotFoundError, PermissionError):
+        return None
+
+
 def job(scene_, batches, sent=None, done=None):
     """Sends one job and waits for it: its folder and each shot's result."""
     name = f"{time.time_ns():020}-{os.getpid()}-{next(JOBS):04}"
@@ -937,13 +951,13 @@ def job(scene_, batches, sent=None, done=None):
     out, began = WORK / "out" / name, time.monotonic()
     limit, looked = 180 + SHOT_SECONDS * len(shots), began
     waiting = {shot["id"] for shot in shots}
-    while not (out / "result.json").is_file():
+    while (answer := read_json(out / "result.json")) is None:
         if done:
             for shot in sorted(waiting):
-                report = out / f"{shot}.done"
-                if report.is_file():
+                report = read_json(out / f"{shot}.done")
+                if report is not None:
                     waiting.discard(shot)
-                    done(shot, {**json.loads(report.read_text(encoding="utf-8")), "dir": str(out)}, out)
+                    done(shot, {**report, "dir": str(out)}, out)
         # games() starts PowerShell, so it's asked far less often than the folder is
         if time.monotonic() - looked > 5:
             # It can finish and close while games() looks, so its results are looked for again
@@ -957,8 +971,7 @@ def job(scene_, batches, sent=None, done=None):
     mark(f"job of {len(shots)} shots finished")
     print(f"{len(shots)} shots in {len(batches)} batches in {took:.1f} s ({took / len(shots):.2f} s a shot)")
     # Each result says where its files are, since a picture's shots can come from more than one job
-    results = {shot: {**result, "dir": str(out)}
-               for shot, result in json.loads((out / "result.json").read_text(encoding="utf-8")).items()}
+    results = {shot: {**result, "dir": str(out)} for shot, result in answer.items()}
     with log.open("rb") as f:
         f.seek(before)
         said = f.read().decode("utf-8", errors="replace").splitlines()
@@ -1143,12 +1156,18 @@ def take(names, only, keep_open=False):
         count = sum(len(each) for each in moved.values())
         if count:
             print(f"{count} shots show something only Minecraft draws: taking them there")
-        play_games("minecraft", minecraft, in_game)
+    trouble = None
+    if any(asks.values()) or any(moved.values()):
+        try:
+            play_games("minecraft", minecraft, in_game)
+        except Trouble as lost:
+            # What the harness took is still good: finish every page that has all its shots, then say what happened
+            trouble = lost
 
     failed = []
     for page in pages:
         mine, said = wanted[page.name], results[page.name]
-        if page.name not in folders:
+        if page.name not in folders or any(shot["id"] not in said for _, shots in mine for shot in shots):
             continue
         if os.environ.get("STUDIO_RAW"):
             keep_raw(page, said)
@@ -1160,6 +1179,8 @@ def take(names, only, keep_open=False):
     for said in results.values():
         for folder in {result["dir"] for result in said.values()}:
             spent(Path(folder))
+    if trouble:
+        raise Trouble(f"Minecraft stopped, so the pages that needed it weren't finished: {trouble}")
     if failed:
         raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:" + "".join(f"{chr(10)}  {each}" for each in failed))
 
