@@ -9,66 +9,82 @@ import com.crystalgui.ui.dom.ShadowRoot;
 import com.crystalgui.ui.dom.UIElement;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The application a picture with no application of its own is taken in: its page is the UI document the shot sends, and
- * its sheet is {@link #SHEET}, which the shot sends too.
+ * The applications a picture with no application of its own is taken in: a lane each, so a batch shows several at once.
+ * A lane's page is the UI document its shot sends, and its sheets are its own.
  *
  * <pre>{@code
- * StudioStage.document(json);      // before it opens: each launch shows the newest
- * StudioStage.KIND.open().show();
+ * StudioStage lane = StudioStage.lane(2);   // made the first time, then installed by whoever opens it
+ * lane.document(json);                      // before it opens: each launch shows the newest
+ * lane.sheet("studio:stage")                // "studio:stage-2": where the shot's CSS for the stage goes
  * }</pre>
  *
  * <p>An element with the class {@value #SHADOW} keeps its children in its shadow tree, not its light tree, and one with
- * {@value #SCOPED} has the sheet {@value #SCOPED_SHEET} in its shadow root, as Java gives a widget a scoped stylesheet:
- * a document can say neither itself.</p>
+ * {@value #SCOPED} has the lane's {@code studio:scoped} sheet in its shadow root, as Java gives a widget a scoped
+ * stylesheet: a document can say neither itself.</p>
  */
 final class StudioStage {
 
-    static final String ID = "crystalgui:studio-stage", SHEET = "studio:stage", SHADOW = "studio-shadow",
-            SCOPED = "studio-scoped", SCOPED_SHEET = "studio:scoped";
+    static final String SHADOW = "studio-shadow", SCOPED = "studio-scoped";
+    private static final String SHEET = "studio:stage", SCOPED_SHEET = "studio:scoped";
 
-    private static volatile String document = "";
+    private static final List<StudioStage> LANES = new ArrayList<>();
+
+    final ApplicationKind kind;
+    private final String suffix;
+    private volatile String document = "";
     /** The document the page on screen was made from. */
-    private static volatile String shown;
+    private volatile String shown;
 
-    // Routes, not content(): a page shown with content() doesn't get its kind's sheet
-    static final ApplicationKind KIND = ApplicationKind.define(ID)
-            .title("Studio")
-            // Larger than any shot's window: every shot sizes it, and a first layout in less room warns that it overflows
-            .window(w -> w.size(960f, 720f))
-            .sheet(SHEET)
-            .routes(r -> r.page("main", app -> new Page()))
-            .start("main")
-            .build();
-
-    private StudioStage() {
+    private StudioStage(int lane) {
+        suffix = lane == 0 ? "" : "-" + lane;
+        // Routes, not content(): a page shown with content() doesn't get its kind's sheet
+        kind = ApplicationKind.define("crystalgui:studio-stage" + suffix)
+                .title("Studio")
+                // Larger than any shot's window: every shot sizes it, and a first layout in less room warns that it overflows
+                .window(w -> w.size(960f, 720f))
+                .sheet(SHEET + suffix)
+                .routes(r -> r.page("main", app -> new Page(this)))
+                .start("main")
+                .build();
     }
 
-    static void document(String json) {
+    static synchronized StudioStage lane(int lane) {
+        while (LANES.size() <= lane) LANES.add(new StudioStage(LANES.size()));
+        return LANES.get(lane);
+    }
+
+    /** This lane's id for a sheet a shot names, or the name itself when it isn't one of the stage's. */
+    String sheet(String named) {
+        return named.equals(SHEET) || named.equals(SCOPED_SHEET) ? named + suffix : named;
+    }
+
+    void document(String json) {
         shown = null;
         document = json;
     }
 
     /** Whether the page on screen is the newest document's, not one an earlier shot left. */
-    static boolean current() {
+    boolean current() {
         return document.equals(shown);
     }
 
     private static final class Page extends UIElement {
-        Page() {
-            String made = document;
+        Page(StudioStage lane) {
+            String made = lane.document;
             UIElement root = UiTemplates.parse(made, "the studio's stage").inflate();
-            shadow(root);
+            shadow(root, lane.sheet(SCOPED_SHEET));
             append(root);
-            shown = made;
+            lane.shown = made;
         }
 
-        private static void shadow(UIElement element) {
-            for (UIElement child : new ArrayList<>(element.children())) shadow(child);
+        private static void shadow(UIElement element, String scoped) {
+            for (UIElement child : new ArrayList<>(element.children())) shadow(child, scoped);
             if (element.hasClass(SCOPED)) {
                 element.whileConnected(() -> {
-                    StyleSheet sheet = StyleSheetRegistry.of(SCOPED_SHEET);
+                    StyleSheet sheet = StyleSheetRegistry.of(scoped);
                     StyleEngine styles = element.document().styles();
                     styles.addStylesheet(sheet, element.shadowRoot());
                     return () -> styles.removeStylesheet(sheet, element.shadowRoot());

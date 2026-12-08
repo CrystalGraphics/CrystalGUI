@@ -339,7 +339,7 @@ public final class ApplicationRegistry {
     @Nullable
     public Application launch(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open) {
-        return start(kind, workspace, storage, cacheRoot, open, null, null, false);
+        return start(kind, workspace, storage, cacheRoot, open, null, null, false, false);
     }
 
     /**
@@ -367,7 +367,7 @@ public final class ApplicationRegistry {
             return answer;
         }
         int sent = buildsSent;
-        Application now = start(kind, workspace, storage, runtime.cacheRoot(), List.of(), null, answer, false);
+        Application now = start(kind, workspace, storage, runtime.cacheRoot(), List.of(), null, answer, false, false);
         // answered here unless its build went out
         if (buildsSent == sent) answer.resolve(now);
         return answer;
@@ -390,7 +390,7 @@ public final class ApplicationRegistry {
                     + "Call useStorage(installation) first.", kind.id());
             return null;
         }
-        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null, false);
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null, false, false);
     }
 
     /**
@@ -412,7 +412,28 @@ public final class ApplicationRegistry {
                     + "Call useStorage(installation) first.", kind.id());
             return null;
         }
-        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null, true);
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), as, null, true, false);
+    }
+
+    /**
+     * Opens one more of {@code kind} in a window, beside any already running, even where the kind allows only one: for a
+     * tool that shows an application several times at once, as the documentation's picture studio does. A kind holding
+     * state is asked of its server as any launch is.
+     *
+     * <pre>{@code
+     * Application second = applications.openAnother(Quest.KIND, runtime.workspace());
+     * }</pre>
+     */
+    @Nullable
+    public Application openAnother(ApplicationKind kind, @Nullable WorkspaceClient workspace) {
+        requireListed(kind);
+        CgConfigStorage storage = runtime.config();
+        if (storage == null) {
+            CrystalGuiCore.LOGGER.warn("[cgui] '{}' was not opened: the runtime has nowhere to write. "
+                    + "Call useStorage(installation) first.", kind.id());
+            return null;
+        }
+        return start(kind, workspace, storage, runtime.cacheRoot(), List.of(), Presentation.WINDOW, null, false, true);
     }
 
     /** Builds {@link #launchLater} has sent to their own thread, counted. */
@@ -425,9 +446,9 @@ public final class ApplicationRegistry {
     @Nullable
     private Application start(ApplicationKind kind, @Nullable WorkspaceClient workspace, CgConfigStorage storage,
                               @Nullable Path cacheRoot, List<Resource> open, @Nullable Presentation as,
-                              @Nullable CgPendingReply<Application> later, boolean here) {
+                              @Nullable CgPendingReply<Application> later, boolean here, boolean another) {
         requireListed(kind);
-        if (kind.isSingleInstance()) {
+        if (kind.isSingleInstance() && !another) {
             Application already = firstRunning(kind);
             if (already != null) {
                 if (as != null) runtime.host().present(already, as);

@@ -56,19 +56,22 @@ def zoomed(picture, by):
 
 
 def same(a, b):
-    return a.size == b.size and np.array_equal(np.asarray(a), np.asarray(b))
+    """Whether two shots show the same: no pixel apart by more than one step of 255, which a gradient's dithering is when
+    a card sits elsewhere on the screen."""
+    return a.size == b.size and np.abs(np.asarray(a, np.int16) - np.asarray(b, np.int16)).max() <= 1
 
 
 def looks_the_same(new, old):
-    """Whether a new picture differs from the saved one only by what nobody can see: a few pixels, by one step of 255.
-    Two games can draw text that differently, and saving it again would change the file for nothing."""
+    """Whether a new picture differs from the saved one only by what nobody can see: by one step of 255, anywhere. Two
+    games can draw text that differently, and a gradient dithers by where it is on the screen, so saving it again would
+    change the file for nothing."""
     with Image.open(new) as a, Image.open(old) as b:
         if getattr(a, "n_frames", 1) > 1 or getattr(b, "n_frames", 1) > 1:
             return new.read_bytes() == old.read_bytes()
         if a.size != b.size:
             return False
         steps = np.abs(np.asarray(a.convert("RGB")).astype(int) - np.asarray(b.convert("RGB")).astype(int)).max(axis=2)
-    return int(steps.max()) <= 1 and int(np.count_nonzero(steps)) <= 64
+    return int(steps.max()) <= 1
 
 
 def difference(a, b, skip=None):

@@ -42,15 +42,17 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(1, len(batches))
         self.assertNoOverlap(batches[0], area)
 
-    def test_one_input_card_a_batch(self):
-        shots = [shot(str(i), do=[["point", ".card"]]) for i in range(3)] + [shot("still")]
+    def test_one_card_a_batch_has_the_real_pointer_or_the_keyboard(self):
+        shots = [shot(str(i), do=[["type", "a"]]) for i in range(3)] + [shot("still")]
         batches = planner.plan(shots, AREA)
         self.assertEqual(3, len(batches))
-        self.assertTrue(all(sum(planner.takes_input(c.shot) for c in b.cards) == 1 for b in batches))
+        self.assertTrue(all(sum(planner.host_input(c.shot) for c in b.cards) == 1 for b in batches))
 
-    def test_input_inside_a_clip_counts(self):
-        clip = {"seconds": 1, "later": [[0.3, ["glide", ".card", 0.5]]]}
-        self.assertTrue(planner.takes_input(shot(clip=clip)))
+    def test_pointing_in_an_application_shares_a_batch(self):
+        shots = [shot(str(i), do=[["click", ".card"]]) for i in range(3)]
+        self.assertEqual(1, len(planner.plan(shots, AREA)))
+        clip = {"seconds": 1, "later": [[0.3, ["glide", "window", 0.5]]]}
+        self.assertTrue(planner.host_input(shot(clip=clip)))
 
     def test_stills_join_clips_but_rates_do_not_mix(self):
         shots = [shot("a", clip={"fps": 30}), shot("b"), shot("c", clip={"fps": 10})]
@@ -72,12 +74,16 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual([176, 96, 1264, 944], planner.footprint(shot(around=32)))
         self.assertEqual([0, 0, 1200, 880], planner.footprint(shot(crop=[0, 0, 100, 100])))
 
+    def test_under_is_cut_to_the_scenes_picture(self):
+        moved = planner.shifted(planner.Card(shot(window=(900, 500, 480, 360), around=8), 48, 0))
+        self.assertEqual([1784, 984, 264, 296, 48, 0], moved["under"])
+
     def test_shifted_moves_the_window_in_the_desktops_units(self):
         card = planner.Card(shot(crop=[130, 90, 10, 10], scale=1.5), 96, 48)
         moved = planner.shifted(card)
         self.assertEqual([184, 112, 480, 360], moved["window"])
         self.assertEqual([194, 122, 10, 10], moved["crop"])
-        self.assertEqual([96, 48], moved["moved"])
+        self.assertEqual([180, 120, 720, 540, 96, 48], moved["under"])
         self.assertEqual([120, 80, 480, 360], card.shot["window"])
 
 

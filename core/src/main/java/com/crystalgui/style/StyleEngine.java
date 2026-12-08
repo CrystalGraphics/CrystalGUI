@@ -218,6 +218,31 @@ public final class StyleEngine {
 
     private int sheetsRevision;
 
+    /**
+     * Puts {@code replacement} wherever {@code sheet} is installed here, each keeping its scope and its place in the
+     * order, so it wins and loses the ties the old one did. False if {@code sheet} is installed nowhere.
+     *
+     * <pre>{@code
+     * styles.replaceStylesheet(StyleSheetRegistry.of("mymod:quest"), StyleSheet.parse(css));  // this document only
+     * }</pre>
+     */
+    public boolean replaceStylesheet(StyleSheet sheet, StyleSheet replacement) {
+        replacement.warmValues();
+        boolean found = false;
+        for (int i = 0; i < sheets.size(); i++) {
+            Installed installed = sheets.get(i);
+            if (installed.sheet() != sheet) continue;
+            sheets.set(i, new Installed(replacement, replacement.revision(), installed.root()));
+            found = true;
+        }
+        if (found) {
+            sheetsRevision++;
+            asked = null;
+            markAllDirty();
+        }
+        return found;
+    }
+
     /** Changes whenever a sheet is installed or removed — so a mirror of the list can tell, per frame, that nothing did. */
     public int sheetsRevision() {
         return sheetsRevision;

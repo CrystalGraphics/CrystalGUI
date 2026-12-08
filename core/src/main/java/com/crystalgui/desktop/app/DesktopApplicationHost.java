@@ -299,6 +299,12 @@ public final class DesktopApplicationHost implements ApplicationHost {
         }
     }
 
+    /** The window {@code application} shows in, or null when it has none here (a game screen has none). Any thread. */
+    @Nullable
+    public static WindowFrame windowOf(Application application) {
+        return frameOf(application) instanceof WindowHost window ? window.window().frame() : null;
+    }
+
     private AppWindow openMain(ApplicationKind kind, @Nullable AppDocument own, WindowSpec spec, UIElement content) {
         AppWindow main = AppWindows.open(desktop, kind, own, spec);
         main.setContent(content);

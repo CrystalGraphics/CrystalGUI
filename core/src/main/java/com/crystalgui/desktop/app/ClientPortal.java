@@ -291,6 +291,20 @@ public final class ClientPortal extends UIElement implements CursorSource, Minim
         if (veil != veilTarget) repaint();
     }
 
+    /**
+     * A pointer of its own for this application, at {@code x, y} in the desktop's pixels, whatever the real pointer is
+     * doing: a script's gesture in one window beside another's, as the documentation's picture studio makes. A move is
+     * {@code button} -1; a position outside this leaves the application with nothing hovered. On the desktop's thread.
+     *
+     * <pre>{@code
+     * portal.scriptPointer(x, y, -1, false, 0f);   // hover
+     * portal.scriptPointer(x, y, 0, true, 0f);     // press, then false to release
+     * }</pre>
+     */
+    public void scriptPointer(float x, float y, int button, boolean pressed, float wheel) {
+        pointer(new ReadOnlyVec2f(new Vector2f(x, y)), button, pressed, wheel);
+    }
+
     private void pointer(ReadOnlyVec2f at, int button, boolean pressed, float wheel) {
         UIDocument shell = document();
         if (shell == null) return;

@@ -22,6 +22,7 @@ import importlib.util
 import numpy as np
 
 import compose
+import raws
 from lesson import PageError
 
 
@@ -84,7 +85,9 @@ class Proof:
         self.queued.append(shot)
 
     def play(self, last):
-        self.out, self.results = self.studio.play(self.studio.scene(self.page.list), self.queued, last)
+        # Each alone: a proof compares one shot with another
+        self.out, self.results = self.studio.play(self.studio.picture_of(self.studio.scene(self.page.list)),
+                                                  [{**shot, "solo": True} for shot in self.queued], last)
         self.studio.scenery(self.out, self.queued, self.results)
         for shot in self.queued:
             name, result = shot["id"], self.results[shot["id"]]
@@ -100,7 +103,7 @@ class Proof:
     def picture(self, shot, frame=None):
         name = shot if frame is None else f"{shot}-{frame:04}"
         if name not in self.pixels:
-            self.pixels[name] = np.asarray(compose.load(self.out / f"{name}.png")).astype(int)
+            self.pixels[name] = np.asarray(raws.load(raws.path(self.out, name))).astype(int)
         return self.pixels[name]
 
     def place(self, shot, element):
