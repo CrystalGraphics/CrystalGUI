@@ -93,6 +93,33 @@ final class PictureMontages {
                 look("All", "stroke-color: #FFFFFF; stroke-width: 2px; %s: 0 0 10px 2px #FF60C0 plus-lighter,"
                         + " 5px 6px 4px #00000099, inset -3px -3px 2px #FFFFFF90;"));
         asContent("stress-image", "stress");
+        put("gradients", ".txt { color: #FFFFFF; }",
+                look("Rainbow burst", "stroke-width: 4px; stroke-color: white; stroke-image: distance-gradient(#FF2040,"
+                        + " #FF9000, #FFE000, #30D060, #2090FF, #9040FF);"),
+                look("Fire glow", "%s: 0 0 5px 5px distance-gradient(#FFFFFF, #FFE040 25%, #FF4010 60%,"
+                        + " #80000000);"),
+                look("Holo rim", "stroke-width: 3px; stroke-color: white; stroke-image: conic-gradient(#60F0FF,"
+                        + " #FF80E0, #FFF080, #80FFB0, #60F0FF);"),
+                look("Metal bar", "fill-image: reflected-gradient(#FFFFFF 0%, #B8C4D0 15%, #3A4450 45%, #E0E8F0 70%,"
+                        + " #50586A); stroke-width: 1px; stroke-color: #20242C;"),
+                look("Spotlight", "fill-image: radial-gradient(circle at 30% 25%, #FFFFFFF0, #FFFFFF00 40%,"
+                        + " #000000D0);"),
+                look("Sparkle", "%s: 0 0 5px 3px diamond-gradient(#FFFFFF, #80E0FF 60%, #2040FF00) plus-lighter;"),
+                look("Candy cane", "fill-image: linear-gradient(45deg, #E01030 0% 10%, #FFF 10% 20%, #E01030 20% 30%,"
+                        + " #FFF 30% 40%, #E01030 40% 50%, #FFF 50% 60%, #E01030 60% 70%, #FFF 70% 80%,"
+                        + " #E01030 80% 90%, #FFF 90% 100%); stroke-width: 2px; stroke-color: #500010;"),
+                look("Sunset drop", "%s: 6px 7px 3px linear-gradient(#FF2060, #6020C0);"));
+        put("patterns", ".txt { color: #FFFFFF; }",
+                look("Checker", "fill-image: pattern(url(cgui_stress:patterns/checker.png));"),
+                look("Hazard stroke", "stroke-width: 3px; stroke-color: white;"
+                        + " stroke-image: pattern(url(cgui_stress:patterns/hazard.png));"),
+                look("Scales", "fill-image: pattern(url(cgui_stress:patterns/scales.png), 0.75, 30deg);"
+                        + " stroke-width: 2px; stroke-color: #06281C;"),
+                look("Glitter glow", "%s: 0 0 6px 2px pattern(url(cgui_stress:patterns/glitter.png));"),
+                look("On the shape", "fill-image: pattern(url(cgui_stress:patterns/weave.png));"),
+                look("On the canvas", "fill-image: pattern(url(cgui_stress:patterns/weave.png), fixed);"),
+                look("Shifted weave", "fill-image: pattern(url(cgui_stress:patterns/weave.png), 2, 8px 8px);"),
+                look("Stretched art", "fill-image: url(crystalgui:textures/gallery/star.png);"));
         // What the image element does that an overlay cannot: fits, corners, padding and its own size
         content("image-fit", ".pic { background-color: #00000040; }",
                 look("Contain", "object-fit: contain; width: 80px; height: 48px;"),

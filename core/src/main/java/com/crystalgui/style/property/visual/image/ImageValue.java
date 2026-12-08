@@ -168,6 +168,51 @@ public class ImageValue extends StyleValue<CgUiImage> {
         return corner != null ? Gradient.linear(corner, stops) : Gradient.linear(angle, stops);
     }
 
+    /** {@code reflected-gradient([<angle> | to <side>], <stop>...)}: ours, Photoshop's Reflected. */
+    @Nullable
+    static CgUiImage parseReflectedGradient(String args) {
+        return parseLinearGradient(args) instanceof Gradient g ? g.as(Gradient.Variant.REFLECTED) : null;
+    }
+
+    /** {@code diamond-gradient([at <position>], <stop>...)}: ours, Photoshop's Diamond. */
+    @Nullable
+    static CgUiImage parseDiamondGradient(String args) {
+        return parseRadialGradient(args) instanceof Gradient g ? g.as(Gradient.Variant.DIAMOND) : null;
+    }
+
+    /** {@code distance-gradient(<stop>...)}: ours, from the shape's edge to the step's reach. */
+    @Nullable
+    static CgUiImage parseDistanceGradient(String args) {
+        return parseLinearGradient(args) instanceof Gradient g ? g.as(Gradient.Variant.DISTANCE) : null;
+    }
+
+    /** {@code pattern(<url>[, <scale>][, <angle>][, <x> <y>][, fixed])}: ours. */
+    @Nullable
+    static CgUiImage parsePattern(String args) {
+        List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
+        if (parts.isEmpty() || !(parse(parts.get(0).trim()) instanceof CgUiImage.Picture picture)) return null;
+        float scale = 1f, angle = 0f, x = 0f, y = 0f;
+        boolean fixed = false;
+        for (int i = 1; i < parts.size(); i++) {
+            String part = parts.get(i).trim().toLowerCase(Locale.ROOT);
+            Float radians = CssAngle.parse(part);
+            String[] words = part.split("\\s+");
+            if (part.equals("fixed")) {
+                fixed = true;
+            } else if (words.length == 2 && words[0].endsWith("px") && words[1].endsWith("px")) {
+                x = Float.parseFloat(words[0].substring(0, words[0].length() - 2));
+                y = Float.parseFloat(words[1].substring(0, words[1].length() - 2));
+            } else if (part.matches("[0-9.]+")) {
+                scale = Float.parseFloat(part);
+            } else if (radians != null) {
+                angle = (float) Math.toDegrees(radians);
+            } else {
+                return null;
+            }
+        }
+        return scale > 0f ? new CgUiImage.Tiled(picture, scale, angle, x, y, fixed) : null;
+    }
+
     /** {@code radial-gradient([circle | ellipse] [<extent> | <length>{1,2}] [at <position>], <stop>...)}. */
     @Nullable
     static CgUiImage parseRadialGradient(String args) {
@@ -335,8 +380,18 @@ public class ImageValue extends StyleValue<CgUiImage> {
                     stop = stop.substring(0, lastSpace).trim();
                 }
             }
+            // CSS's two positions, `red 10% 20%`: two stops of one colour
+            float before = Float.NaN;
+            lastSpace = stop.lastIndexOf(' ');
+            if (!Float.isNaN(position) && lastSpace > 0 && stop.endsWith("%")) {
+                Float fraction = fraction(stop.substring(lastSpace + 1, stop.length() - 1).trim());
+                if (fraction == null) return null;
+                before = fraction;
+                stop = stop.substring(0, lastSpace).trim();
+            }
             Integer color = ColorValue.parseColor(stop);
             if (color == null) return null;
+            if (!Float.isNaN(before)) stops.add(new Gradient.Stop(before, color));
             stops.add(new Gradient.Stop(position, color));
         }
         return stops;

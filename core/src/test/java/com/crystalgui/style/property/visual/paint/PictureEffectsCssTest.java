@@ -66,9 +66,13 @@ public class PictureEffectsCssTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void aGradientStrokeImageIsLeftOutAndAMaterialKept() {
+    public void aStrokeImagePaintsAPicturesStrokeAndAFillImageOverlaysIt() {
         CgEffect gradient = effect("", "stroke-image: linear-gradient(red, blue); stroke-width: 2px;");
-        assertTrue("only the picture: a gradient can't paint a picture's stroke", CssEffects.isPlain(gradient));
+        assertEquals(CgEffectPaint.Kind.GRADIENT, gradient.steps().get(0).paint().kind());
+        CgEffect overlay = effect("", "fill-image: linear-gradient(red, blue);");
+        int top = overlay.steps().size() - 1;
+        assertEquals("the overlay goes over the picture", "picture", overlay.steps().get(top - 1).id());
+        assertEquals(CgEffectPaint.Kind.GRADIENT, overlay.steps().get(top).paint().kind());
         CgEffect material = effect("", "stroke-image: material(mymod:flames); stroke-width: 2px;");
         assertEquals(CgEffectPaint.Kind.MATERIAL, material.steps().get(0).paint().kind());
     }

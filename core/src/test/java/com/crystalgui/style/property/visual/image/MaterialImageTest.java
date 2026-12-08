@@ -46,9 +46,10 @@ public class MaterialImageTest {
     }
 
     @Test
-    public void textStillTakesAMaterialAndNothingElseNew() {
+    public void textTakesAMaterialAndAPicture() {
         assertEquals(new CgUiImage.Material("mymod:fire"), computed("fill-image: material(mymod:fire);"));
-        assertNull("text draws no picture", computed("fill-image: image(\"mymod:textures/a.png\");"));
+        assertTrue(computed("fill-image: url(mymod:textures/a.png);") instanceof CgUiImage.Picture);
+        assertNull("an icon is no paint", computed("fill-image: icon(\"crystalgui:general/warningDialog\");"));
     }
 
     @Test

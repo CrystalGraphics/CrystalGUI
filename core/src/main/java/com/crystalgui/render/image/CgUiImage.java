@@ -36,7 +36,7 @@ import com.crystalgui.render.texture.asset.FileIconTheme;
  */
 public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiImage.Gradient, CgUiImage.Grid,
         CgUiImage.Picture, CgUiImage.Sheet, CgUiImage.Icon, CgUiImage.Mark, CgUiImage.Painted, CgUiImage.Paint,
-        CgUiImage.CrossFade, CgUiImage.Change, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet {
+        CgUiImage.CrossFade, CgUiImage.Change, CgUiImage.Layers, CgUiImage.Material, CgUiImage.ImageSet, CgUiImage.Tiled {
 
     /** CSS's {@code none}. */
     None NONE = None.NONE;
@@ -220,6 +220,13 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                     new Radial(false, Extent.FARTHEST_CORNER, null, null, Length.CENTRE, Length.CENTRE);
         }
 
+        /**
+         * A gradient CSS does not have: {@code reflected-gradient()} (Photoshop's Reflected), {@code diamond-gradient()}
+         * (its Diamond), and {@code distance-gradient()}, which text and pictures' effects run from the shape's edge
+         * (Shape Burst) and a box draws as a linear one.
+         */
+        public enum Variant { NONE, REFLECTED, DIAMOND, DISTANCE }
+
         /** A conic gradient's start, in degrees clockwise from up, and its centre. */
         public record Conic(float fromDegrees, Length centreX, Length centreY) {
             public static final Conic DEFAULT = new Conic(0f, Length.CENTRE, Length.CENTRE);
@@ -232,6 +239,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         private final Radial radial;
         @Nullable
         private final Conic conic;
+        private final Variant variant;
         /** As written, positions {@code NaN} where CSS spreads them: what {@link #css} writes and equality compares. */
         private final List<Stop> declared;
         private final float[] positions;
@@ -245,6 +253,12 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         private Gradient(float angle, @Nullable Corner corner, @Nullable Radial radial, @Nullable Conic conic,
                          List<Stop> stops) {
+            this(angle, corner, radial, conic, stops, Variant.NONE);
+        }
+
+        private Gradient(float angle, @Nullable Corner corner, @Nullable Radial radial, @Nullable Conic conic,
+                         List<Stop> stops, Variant variant) {
+            this.variant = variant;
             if (stops.size() < 2) throw new IllegalArgumentException("a gradient needs at least two stops");
             this.angle = Float.isNaN(angle) ? angle : ((angle % 360f) + 360f) % 360f;
             this.corner = corner;
@@ -280,9 +294,32 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
             return declared;
         }
 
+        /** Whether it reads the same whatever it spans: no corner, and no size or centre in pixels. */
+        public boolean fitsAnySpan() {
+            if (corner != null) return false;
+            if (radial != null && !(radial.centreX().percent() && radial.centreY().percent()
+                    && (radial.sizeX() == null || radial.sizeX().percent())
+                    && (radial.sizeY() == null || radial.sizeY().percent()))) {
+                return false;
+            }
+            return conic == null || conic.centreX().percent() && conic.centreY().percent();
+        }
+
+        public Variant variant() {
+            return variant;
+        }
+
+        /**
+         * This gradient's stops as one of ours: from a linear one at an angle for {@code REFLECTED}, from a radial one
+         * for {@code DIAMOND} (its centre kept, its size the box's half), from a plain linear one for {@code DISTANCE}.
+         */
+        public Gradient as(Variant variant) {
+            return new Gradient(angle, corner, radial, conic, declared, variant);
+        }
+
         /** Whether it is a {@code linear-gradient} at an angle or toward a side: one direction whatever the box. */
         public boolean linearAtAnAngle() {
-            return radial == null && conic == null && corner == null;
+            return radial == null && conic == null && corner == null && variant == Variant.NONE;
         }
 
         /** A linear gradient's angle in CSS degrees: 0 toward the top, 90 toward the right. NaN for any other. */
@@ -307,7 +344,12 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                     && (conic == null || conic.centreX().percent() && conic.centreY().percent());
             if (r != null && (anyBox || r.width == width && r.height == height)) return r.paint;
             CgGradient shape;
-            if (radial != null) {
+            if (variant == Variant.DIAMOND) {
+                shape = CgGradient.diamond(radial.centreX().resolve(width) / width,
+                        radial.centreY().resolve(height) / height, 0.5f, 0.5f);
+            } else if (variant == Variant.REFLECTED) {
+                shape = CgGradient.reflected(angleFor(width, height));
+            } else if (radial != null) {
                 float cx = radial.centreX().resolve(width), cy = radial.centreY().resolve(height);
                 float[] radii = radii(width, height, cx, cy);
                 // A zero radius draws the last colour everywhere, as CSS does; the paint takes only positive radii
@@ -360,7 +402,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
         }
 
         boolean sameShape(Gradient other) {
-            return Float.compare(angle, other.angle) == 0 && corner == other.corner
+            return variant == other.variant && Float.compare(angle, other.angle) == 0 && corner == other.corner
                     && Objects.equals(radial, other.radial) && Objects.equals(conic, other.conic)
                     && declared.size() == other.declared.size();
         }
@@ -372,7 +414,7 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
                 stops.add(new Stop(positions[i] + (other.positions[i] - positions[i]) * t,
                         CgColor.lerpArgbPremultiplied(colours[i], other.colours[i], t)));
             }
-            return new Gradient(angle, corner, radial, conic, stops);
+            return new Gradient(angle, corner, radial, conic, stops, variant);
         }
 
         /** CSS's rule for missing positions: first 0, last 1, the rest evenly between neighbours; never backwards. */
@@ -399,8 +441,9 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         @Override
         public String css() {
-            StringBuilder out = new StringBuilder(radial != null ? "radial-gradient("
-                    : conic != null ? "conic-gradient(" : "linear-gradient(");
+            StringBuilder out = new StringBuilder(variant != Variant.NONE
+                    ? variant.name().toLowerCase(Locale.ROOT) + "-gradient("
+                    : radial != null ? "radial-gradient(" : conic != null ? "conic-gradient(" : "linear-gradient(");
             if (radial != null) {
                 String head = radialCss(radial);
                 if (!head.isEmpty()) out.append(head).append(", ");
@@ -452,18 +495,36 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Gradient g && Float.compare(angle, g.angle) == 0 && corner == g.corner
+            return o instanceof Gradient g && variant == g.variant && Float.compare(angle, g.angle) == 0 && corner == g.corner
                     && Objects.equals(radial, g.radial) && Objects.equals(conic, g.conic) && declared.equals(g.declared);
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(angle, corner, radial, conic, declared);
+            return Objects.hash(angle, corner, radial, conic, declared, variant);
         }
 
         @Override
         public String toString() {
             return css();
+        }
+    }
+
+    /**
+     * {@code pattern(<url>[, <scale>][, <angle>][, <x> <y>][, fixed])}: ours, a picture repeated over what text or a
+     * picture's effect paints, at its natural size times the scale, turned and shifted; {@code fixed} tiles it from the
+     * canvas, as {@code background-attachment: fixed} holds a background. A box draws the picture itself.
+     */
+    record Tiled(Picture source, float scale, float angle, float phaseX, float phaseY, boolean fixed)
+            implements CgUiImage {
+        @Override
+        public String css() {
+            StringBuilder out = new StringBuilder("pattern(").append(source.css());
+            if (scale != 1f) out.append(", ").append(scale);
+            if (angle != 0f) out.append(", ").append(angle).append("deg");
+            if (phaseX != 0f || phaseY != 0f) out.append(", ").append(phaseX).append("px ").append(phaseY).append("px");
+            if (fixed) out.append(", fixed");
+            return out.append(')').toString();
         }
     }
 

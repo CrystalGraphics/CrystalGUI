@@ -41,7 +41,7 @@ final class ShadowParser {
         private final boolean[] inset;
         private final boolean[] fromFill;
         private final boolean[] additive;
-        private final CgUiImage.Material[] material;
+        private final CgUiImage[] material;
         private final boolean[] colourGiven;
 
         private Parsed(int count) {
@@ -52,7 +52,7 @@ final class ShadowParser {
             inset = new boolean[count];
             fromFill = new boolean[count];
             additive = new boolean[count];
-            material = new CgUiImage.Material[count];
+            material = new CgUiImage[count];
             colourGiven = new boolean[count];
         }
 
@@ -118,18 +118,26 @@ final class ShadowParser {
             } else if (lower.equals("plus-lighter")) {
                 if (!grammar.textPaint || out.additive[index]) return false;
                 out.additive[index] = true;
-            } else if (lower.startsWith("material(") && token.endsWith(")")) {
-                if (!grammar.material || out.material[index] != null
-                        || !(ImageValue.parse(token) instanceof CgUiImage.Material material)) {
-                    return false;
-                }
-                out.material[index] = material;
+            } else if (isPaint(lower) && token.endsWith(")")) {
+                // A material anywhere one paints; a gradient or picture on text and pictures only
+                boolean material = lower.startsWith("material(");
+                if (!grammar.material || !material && !grammar.textPaint || out.material[index] != null) return false;
+                CgUiImage paint = ImageValue.parse(token);
+                if (paint == null || paint == CgUiImage.NONE) return false;
+                out.material[index] = paint;
             } else {
                 continue;
             }
             tokens.remove(t);
         }
         return true;
+    }
+
+    private static boolean isPaint(String lower) {
+        return lower.startsWith("material(") || lower.startsWith("url(") || lower.startsWith("pattern(")
+                || lower.startsWith("linear-gradient(") || lower.startsWith("radial-gradient(")
+                || lower.startsWith("conic-gradient(") || lower.startsWith("reflected-gradient(")
+                || lower.startsWith("diamond-gradient(") || lower.startsWith("distance-gradient(");
     }
 
     /** {@code ParseSingleShadow}, token for token. */

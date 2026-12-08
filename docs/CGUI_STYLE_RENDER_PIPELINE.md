@@ -777,11 +777,24 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
 unless it is transparent, then each `fill-image` layer with the first on top, as `background-color` and
 `background-image` stack on a box. `text-fill-color` is a shorthand of `fill-color` alone; `fill` sets both.
 
-- **A layer is a `linear-gradient` at an angle or toward a side, or `material(<id>)`**: anything else is refused at
-  parse (`PaintImageProperty`), since `CgEffectPaint` draws neither pictures nor radial, conic or corner gradients.
-- **`fill-break` picks what a gradient spans**: `bounding-box` the whole text, `clone` each line, `glyph` (ours) each
-  letter, `CgEffectPaint.Space`'s `RUN`, `LINE` and `GLYPH`. CSS's angle is turned to a text gradient's: 0 up becomes
-  -90, 90 right becomes 0.
+- **A layer, and a shadow of `text-shadow` or `picture-shadow`, is a paint**: any gradient, a `url()` picture (an
+  animated one plays), `pattern()` or `material(<id>)`, `PaintImageProperty` refusing the rest at parse. All of them
+  become one `CgEffectPaint`, a gradient holding the engine's own `CgGradient`.
+
+  ```css
+  .metal { fill-image: reflected-gradient(#fff, #3a4450 45%, #e0e8f0); }      /* ours: Photoshop's Reflected */
+  .spark { text-shadow: 0 0 6px diamond-gradient(white, transparent); }       /* ours: Diamond */
+  .burst { stroke-image: distance-gradient(red, gold, blue); stroke-width: 4px; }  /* ours: from the edge out */
+  .fire  { text-shadow: 0 0 5px 5px distance-gradient(white, gold 25%, #ff4010 60%, transparent); }
+  .scale { fill-image: pattern(url(mymod:textures/scales.png), 0.75, 30deg, 4px 2px); }  /* ours: tiled */
+  .wall  { fill-image: pattern(url(mymod:textures/weave.png), fixed); }        /* the text moves over it */
+  ```
+
+- **`fill-break` picks what a gradient or picture spans**: `bounding-box` the whole text, `clone` each line, `glyph`
+  (ours) each letter, `CgEffectPaint.Space`'s `RUN`, `LINE` and `GLYPH`; a `distance-gradient` spans the distance from
+  the edge instead. On a picture all three are its box. A gradient is read as over a square: a `circle` follows the
+  span's shape, and a corner direction or a size in px is refused.
+- **A distance reaches no farther than the shape's distance field**, a few pixels past the edge of small text.
 - **`material(<id>)` loads where it draws**: the style holds the id, and `CgEffectPaint.drawnMaterial()` answers it once
   loaded; until then the layer is skipped and the draw is incomplete, so the canvas paints it again. It must be a UI
   material on `Primitive Text`.
@@ -808,7 +821,7 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
 ```
 
 - **`stroke-*` apply to pictures and inherit, as SVG's do**; `paint-order` places them, `fill` meaning the picture.
-  `fill-*` don't apply: a picture's fill is the picture.
+  `fill-color` doesn't apply: a picture's fill is the picture.
 - **`picture-shadow` is ours, in `text-shadow`'s grammar** (spread, `inset`, `plus-lighter`, `fill`, `material()`),
   and not inherited, as `box-shadow` isn't. `filter: drop-shadow()` is the web's, over everything the element draws.
 - **The silhouette is a distance field**, built on the GPU at the frame's end from the texture the picture is drawn
@@ -823,7 +836,9 @@ itemview::part(icon) { picture-shadow: 0 0 6px gold; }                  /* an it
   alpha, and takes no effects (logged once). A monochrome icon's widened stroke is not in its silhouette.
 - **`CssEffects` builds the effect** (`new CssEffects()`, one per element, kept on the `Box` and in `PictureView`):
   `pictureEffectOrNull` answers null for the picture alone, which is nearly every element, before building anything.
-- **Colours and materials paint them**, a stencil material its own edge; a gradient `stroke-image` is left out.
+- **Anything that paints text paints them** (above), a stencil material its own edge. **`fill-image` is an overlay on
+  a picture**, over it and cut to its shape; it is inherited, so a gradient set on a container for its text also lies
+  over the pictures inside.
 - **They reach past the box**: the box's ink grows by the effect's reach (`CgEffect.reach()`), so an `opacity` or
   mask layer holds the glow whole.
 

@@ -374,6 +374,9 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.Picture p -> picture(canvas, p, rendering, x, y, width, height,
                     CgColor.multiplyArgb(CgColor.multiplyArgb(p.tint(), color), pictureTint), radii, border);
+            // A box draws the picture itself; the tiling is for effect paints
+            case CgUiImage.Tiled t -> paint(ctx, t.source(), x, y, width, height, color, pictureTint, rendering, radii,
+                    border);
             case CgUiImage.Sheet s -> {
                 CgBrush brush = sheet(s);
                 if (brush == null) return;
