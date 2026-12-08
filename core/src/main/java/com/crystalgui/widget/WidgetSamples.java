@@ -71,6 +71,7 @@ import com.crystalgui.widget.game.FluidView;
 import com.crystalgui.widget.game.ItemSlot;
 import com.crystalgui.widget.game.ItemView;
 import com.crystalgui.widget.display.SymbolIcon;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.layout.PageStack;
 import com.crystalgui.widget.layout.SplitView;
 import com.crystalgui.widget.layout.TabView;
@@ -197,6 +198,10 @@ public final class WidgetSamples {
             bar.setFraction(0.6f);
             return bar;
         }).width(108f);
+    }
+
+    public static Preview image() {
+        return Preview.sample(() -> new UIImage("crystalgui:textures/gallery/star.png"));
     }
 
     public static Preview symbolIcon() {

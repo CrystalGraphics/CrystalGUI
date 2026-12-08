@@ -97,6 +97,20 @@ public final class SheetUrls {
         return out == null ? value : out.append(value, copied, value.length()).toString();
     }
 
+    /**
+     * A bare file name a document of {@code file} wrote, such as an {@code image}'s {@code src}, read as a {@code url()}
+     * there would be. A CSS function is resolved as {@link #resolve} does.
+     *
+     * <pre>{@code
+     * SheetUrls.resolvePath("art.png", "srv:ui/panel");                       // srv:ui/art.png
+     * SheetUrls.resolvePath("https://example.com/a.png", "srv:ui/panel");     // marked as the server's
+     * SheetUrls.resolvePath("C:/secret.png", "srv:ui/panel");                 // "": a server names no file here
+     * }</pre>
+     */
+    public static String resolvePath(String path, String file) {
+        return path.indexOf('(') >= 0 && !CgWebUrl.is(path) ? resolve(path, file) : against(path.trim(), file);
+    }
+
     /** Which strings of a function are URLs: {@code url("a")}, {@code image-set("a" 1x)}, {@code sprite("a", ...)}. */
     private enum Strings {
         NONE, FIRST, ALL

@@ -9802,6 +9802,7 @@ com/crystalgui/render/image/CgUiImagePainter
   method public intrinsicHeight (Lcom/crystalgui/render/image/CgUiImage;)F
   method public intrinsicWidth (Lcom/crystalgui/render/image/CgUiImage;)F
   method public maskBrush (Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/paint/brush/CgBrush;
+  method public pictureEffectsUnder (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/render/image/CgUiImage;FFFFLcom/crystalgraphics/api/paint/effect/CgEffect;Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureField (Lcom/crystalgui/render/image/CgUiImage;IILcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgraphics/api/canvas/CgPictureField;
   method public pictureFieldBuilding (Lcom/crystalgui/render/image/CgUiImage;ILcom/crystalgui/style/property/visual/image/ImageRendering;)Z
   method public texture (Lcom/crystalgui/render/image/CgUiImage$Picture;)Lcom/crystalgraphics/gpu/resource/CgTexture2D;
@@ -12643,6 +12644,7 @@ com/crystalgui/style/sheet/SheetUrls
   extends java/lang/Object
   method public,static isServers (Ljava/lang/String;)Z
   method public,static resolve (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+  method public,static resolvePath (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 com/crystalgui/style/sheet/SourcePlace
   access public,final,record
   extends java/lang/Record
@@ -15078,6 +15080,7 @@ com/crystalgui/ui/box/Box$Reach
 com/crystalgui/ui/box/BoxPainter
   access public,final
   extends java/lang/Object
+  method public,static contentCorners (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/style/ComputedStyle;Lcom/crystalgraphics/api/vector/CgCornerRadii;)Lcom/crystalgraphics/api/vector/CgCornerRadii;
   method public,static paintSubtree (Lcom/crystalgui/ui/box/Box;Lcom/crystalgui/render/CgUiPaintContext;)V
 com/crystalgui/ui/box/BoxStyle
   access public,final
@@ -16804,6 +16807,7 @@ com/crystalgui/widget/WidgetSamples
   method public,static formHeader ()Lcom/crystalgui/ui/dom/Preview;
   method public,static formInfo ()Lcom/crystalgui/ui/dom/Preview;
   method public,static formNote ()Lcom/crystalgui/ui/dom/Preview;
+  method public,static image ()Lcom/crystalgui/ui/dom/Preview;
   method public,static itemSlot ()Lcom/crystalgui/ui/dom/Preview;
   method public,static itemView ()Lcom/crystalgui/ui/dom/Preview;
   method public,static labelView ()Lcom/crystalgui/ui/dom/Preview;
@@ -18670,6 +18674,23 @@ com/crystalgui/widget/display/TimelineTrack
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
   method public paintsDynamically ()Z
   method public setNavigable (Z)Lcom/crystalgui/widget/display/TimelineTrack;
+com/crystalgui/widget/display/UIImage
+  access public
+  extends com/crystalgui/ui/dom/UIElement
+  field public,static,final CONTRACT Lcom/crystalgui/ui/contract/WidgetContract;
+  field public,static,final NAME Lcom/crystalgui/ui/dom/Name;
+  field public,static,final SRC Lcom/crystalgui/ui/contract/State;
+  implements com/crystalgui/ui/box/Measurable
+  method public <init> ()V
+  method public <init> (Lcom/crystalgui/render/image/CgUiImage;)V
+  method public <init> (Ljava/lang/String;)V
+  method public inkOverflow ()Lcom/crystalgui/render/InkOverflow;
+  method public measure (Lcom/crystalgui/ui/box/Measurable$Constraints;)Lcom/crystalgui/ui/box/Measurable$Size;
+  method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public paintsDynamically ()Z
+  method public source ()Lcom/crystalgui/render/image/CgUiImage;
+  method public source (Lcom/crystalgui/render/image/CgUiImage;)Lcom/crystalgui/widget/display/UIImage;
+  method public src ()Lcom/crystalgui/core/property/Property;
 com/crystalgui/widget/dnd/CanvasOverlayMove
   access public,final
   extends java/lang/Object

@@ -60,6 +60,7 @@ import com.crystalgui.widget.composite.RadarChart;
 import com.crystalgui.widget.control.Slider;
 import com.crystalgui.widget.control.Switch;
 import com.crystalgui.widget.display.SymbolIcon;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.widget.control.TextField;
 import com.crystalgui.widget.dnd.DragGhost;
 import com.crystalgui.widget.dnd.DragGhostPresenter;
@@ -211,6 +212,10 @@ public final class Widgets implements NodeKinds {
                 NodeContract.INERT, KindInfo.hidden());
         UIElementRegistry.register(FrameScrollbar.NAME, () -> new FrameScrollbar(new FrameStripTrack()),
                 NodeContract.INERT, KindInfo.hidden());
+        UIElementRegistry.register(UIImage.NAME, UIImage::new, UIImage.CONTRACT,
+                KindInfo.named("Image").inCategory(DISPLAY)
+                        .synonyms("picture", "photo", "img").describedAs("A picture, sized by itself.")
+                        .preview(WidgetSamples.image()));
         UIElementRegistry.register(SymbolIcon.NAME, SymbolIcon::new, NodeContract.INERT,
                 KindInfo.named("Symbol Icon").glyph(GlyphRole.TEXT).inCategory(DISPLAY)
                         .synonyms("icon", "image", "glyph").describedAs("A small icon drawn in the text color.")

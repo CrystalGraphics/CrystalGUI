@@ -92,6 +92,17 @@ public class ServerContentUrlsTest {
     }
 
     @Test
+    public void aServersImageSrcIsMarkedAndNamesNoLocalFile() {
+        assertEquals("server+https://example.com/p.png",
+                SheetUrls.resolvePath("https://example.com/p.png", "srvweb:ui/p"));
+        assertEquals("srvweb:ui/art.png", SheetUrls.resolvePath("art.png", "srvweb:ui/p"));
+        assertEquals("", SheetUrls.resolvePath("C:/secret.png", "srvweb:ui/p"));
+        assertEquals("", SheetUrls.resolvePath("file:///etc/passwd", "srvweb:ui/p"));
+        assertEquals("url(\"server+https://example.com/p.png\")",
+                SheetUrls.resolvePath("url(https://example.com/p.png)", "srvweb:ui/p"));
+    }
+
+    @Test
     public void aServersFontFaceIsMarkedAndNamesNoLocalFile() {
         String file = "srvweb:ui/styles/fonts.css";
         StyleSheet.parse("""
