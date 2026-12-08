@@ -53,7 +53,14 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         assertTrue(computed("fill-image: material(a:b), linear-gradient(90deg, red, blue);") instanceof CgUiImage.Layers);
         assertNull("a corner depends on a box text doesn't have",
                 computed("fill-image: linear-gradient(to top right, gold, orange);"));
-        assertNull(computed("fill-image: radial-gradient(gold, orange);"));
+        assertTrue(computed("fill-image: radial-gradient(gold, orange);") instanceof CgUiImage.Gradient);
+        assertNull("nor a size in pixels", computed("fill-image: radial-gradient(circle 8px, gold, orange);"));
+        assertTrue(computed("fill-image: pattern(url(a:b.png), 0.5, 30deg, 4px 2px, fixed);") instanceof CgUiImage.Tiled);
+        for (String ours : new String[] {"reflected-gradient(90deg, red, blue)", "diamond-gradient(at 20% 30%, red, blue)",
+                "distance-gradient(red, gold 25% 50%, blue)"}) {
+            CgUiImage image = (CgUiImage) computed("fill-image: " + ours + ";");
+            assertEquals("writes back what parses to the same", image, computed("fill-image: " + image.css() + ";"));
+        }
         assertNull("a colour is fill-color's", computed("fill-image: gold;"));
         assertNull("an id names its namespace", computed("fill-image: material(fire);"));
         assertNull("no blend text can't draw", computed("fill-blend-mode: multiply;"));
@@ -67,7 +74,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         assertEquals(CgEffectPaint.colour(0xFF102030), layers.get(0).paint());
         CgEffectPaint gradient = layers.get(1).paint();
         assertEquals(CgEffectPaint.Kind.GRADIENT, gradient.kind());
-        assertEquals("to bottom is a text gradient's 90", 90f, gradient.angle(), 0f);
+        assertEquals("to bottom, CSS's 180", 180f, gradient.gradient().geometry(0), 0f);
         assertEquals("fill-break's initial spans the whole text", CgEffectPaint.Space.RUN, gradient.space());
         assertEquals(CgEffect.Blend.ALPHA, layers.get(1).blend());
         assertEquals(CgEffectPaint.material("mymod:fire"), layers.get(2).paint());
@@ -80,7 +87,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
                 + " fill-break: glyph; fill-opacity: 0.5;").effect().steps();
         assertEquals(1, layers.size());
         assertEquals(CgEffectPaint.Space.GLYPH, layers.get(0).paint().space());
-        assertEquals("90deg points right: a text gradient's 0", 0f, layers.get(0).paint().angle(), 0f);
+        assertEquals("90deg, as written", 90f, layers.get(0).paint().gradient().geometry(0), 0f);
         assertEquals(0.5f, layers.get(0).opacity(), 0f);
     }
 

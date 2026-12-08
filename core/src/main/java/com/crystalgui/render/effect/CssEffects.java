@@ -86,15 +86,22 @@ public final class CssEffects {
     }
 
     /**
-     * {@link #pictureEffect}, or null where nothing is drawn around the picture: no stroke and no {@code picture-shadow},
+     * {@link #pictureEffect}, or null where nothing is drawn around or over the picture: no stroke, no
+     * {@code picture-shadow} and no {@code fill-image} (an overlay on a picture; inherited, as {@code stroke-image} is),
      * which is most elements, and which this checks before building anything.
      */
     @Nullable
     public CgEffect pictureEffectOrNull(GeneralGroup general, ComputedStyle computed, int color) {
-        ShadowList shadows = computed.get(StylePropertyRegistry.PICTURE_SHADOW);
-        if ((shadows == null || shadows.size() == 0) && !strokes(computed)) return null;
+        if (!affectsPictures(computed)) return null;
         CgEffect e = pictureEffect(general, computed, color);
         return isPlain(e) ? null : e;
+    }
+
+    /** Whether {@code computed} may draw anything round or over a picture: what to check before building an effect. */
+    public static boolean affectsPictures(ComputedStyle computed) {
+        ShadowList shadows = computed.get(StylePropertyRegistry.PICTURE_SHADOW);
+        return shadows != null && shadows.size() > 0 || strokes(computed)
+                || computed.get(StylePropertyRegistry.FILL_IMAGE) != CgUiImage.NONE;
     }
 
     /**
@@ -198,8 +205,10 @@ public final class CssEffects {
             addShadows(inner, "highlight" + h + ".inset", in.highlightShadows().get(h), in.highlightColors().get(h), true,
                     stroked, h);
         }
-        // A picture's one fill is the picture itself, which the canvas draws between what is under it and over it
-        List<Part> fills = in.picture() ? List.of(new Part(CgEffect.fill("picture").paint(0xFFFFFFFF), -1, 1)) : fills(in);
+        // A picture's own fill is the picture itself, which the canvas draws between what is under it and over it; its
+        // fill-image layers are overlays on it
+        List<Part> fills = fills(in);
+        if (in.picture()) fills.add(0, new Part(CgEffect.fill("picture").paint(0xFFFFFFFF), -1, 1));
 
         List<Part> stack = new ArrayList<>(outer);
         PaintOrder order = in.order();
@@ -313,11 +322,6 @@ public final class CssEffects {
             if (m >= 0) weighted(images.get(m), in.strokeBreak(), 1f, paints);
             for (int k = 0; k < paints.size(); k++) {
                 CgEffectPaint paint = paints.get(k).paint();
-                if (in.picture() && paint.kind() == CgEffectPaint.Kind.GRADIENT) {
-                    warnOnce("a picture's effects paint in a colour or a material: its stroke-image "
-                            + images.get(m).css() + " is left out");
-                    continue;
-                }
                 out.add(new Part(CgEffect.stroke("stroke" + (i + 1) + "image" + (k == 0 ? "" : "-" + k)).width(width)
                         .paint(paint).join(join).align(edge).opacity(in.strokeOpacity() * paints.get(k).weight())
                         .blend(blend), -1, i + 1));
@@ -338,7 +342,7 @@ public final class CssEffects {
     private static List<Part> fills(Inputs in) {
         List<Part> out = new ArrayList<>();
         List<CgUiImage> images = PaintImageProperty.layers(in.fillImage());
-        if ((in.fill() >>> 24) != 0) {
+        if (!in.picture() && (in.fill() >>> 24) != 0) {
             out.add(new Part(CgEffect.fill("fill").paint(in.fill()).opacity(in.fillOpacity()), -1, images.size() + 1));
         }
         for (int i = images.size() - 1; i >= 0; i--) {
@@ -377,13 +381,21 @@ public final class CssEffects {
     /** A {@code <paint>} layer as an effect paints it; null for {@code none} and for an image effects cannot paint. */
     private static CgEffectPaint paint(CgUiImage image, PaintBreak span) {
         return switch (image) {
-            // CSS's 0deg points up and 90deg right; an effect gradient's 0 runs left to right and 90 down
-            case CgUiImage.Gradient g -> CgEffectPaint.gradient(space(span), g.angle() - 90f, g.positions(), g.colours());
+            // The span's size is not known here, so a corner, an extent or a length is read as over a square
+            case CgUiImage.Gradient g -> CgEffectPaint.gradient(
+                    g.variant() == CgUiImage.Gradient.Variant.DISTANCE ? CgEffectPaint.Space.DISTANCE : space(span),
+                    g.paint(1f, 1f));
+            case CgUiImage.Picture p -> CgEffectPaint.image(p.path()).spanning(space(span));
+            case CgUiImage.Tiled t -> {
+                CgEffectPaint tiled = CgEffectPaint.image(t.source().path()).spanning(space(span))
+                        .tiled(t.scale(), t.angle(), t.phaseX(), t.phaseY());
+                yield t.fixed() ? tiled.fixedToCanvas() : tiled;
+            }
             case CgUiImage.Material m -> materialPaint(m);
             case CgUiImage.CrossFade f when MaterialArguments.id(f) != null -> materialPaint(f);
             case CgUiImage.None none -> null;
             default -> {
-                warnOnce("text effects paint in a colour, a gradient or a material: " + image.css() + " is left out");
+                warnOnce("effects paint in a colour, a gradient, a picture or a material: " + image.css() + " is left out");
                 yield null;
             }
         };

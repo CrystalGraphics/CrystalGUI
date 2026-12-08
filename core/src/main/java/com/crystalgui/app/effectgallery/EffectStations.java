@@ -138,7 +138,7 @@ public final class EffectStations {
             CgEffectPaint paint = l.paint();
             float opacity = l.opacity();
             if (paint.kind() == CgEffectPaint.Kind.COLOUR && opacity != 1f) {
-                int argb = paint.at(0f);
+                int argb = paint.colour();
                 int alpha = Math.round((argb >>> 24) * opacity);
                 paint = CgEffectPaint.colour(alpha << 24 | (argb & 0xFFFFFF));
                 opacity = 1f;

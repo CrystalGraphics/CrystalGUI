@@ -12,19 +12,23 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * CSS Fill and Stroke 3's {@code fill-image} and {@code stroke-image}: {@code <paint>#}, layers painted on text, the
- * first on top, as {@code background-image} layers a box.
+ * CSS Fill and Stroke 3's {@code fill-image} and {@code stroke-image}: {@code <paint>#}, layers painted on text and on
+ * pictures' strokes and overlays, the first on top, as {@code background-image} layers a box.
  *
  * <pre>{@code
  * .title   { fill-color: transparent; fill-image: linear-gradient(to bottom, #FFF8D0, #FFC840 50%, #D08A10 52%); }
  * .inferno { fill-color: transparent; fill-image: material(mymod:fire); }
  * .sheen   { fill-image: material(mymod:sheen), linear-gradient(90deg, gold, orange); }
+ * .burst   { stroke-image: distance-gradient(red, gold, transparent); stroke-width: 4px; }
+ * .scales  { fill-image: pattern(url(mymod:textures/scales.png), 0.5, 30deg); }
  * }</pre>
  *
  * <ul>
- *   <li>A layer is {@code none}, a {@code linear-gradient} at an angle or toward a side, or {@code material(<id>)}.
- *       Anything else, a gradient toward a corner, a radial or conic one or a picture included, is refused, so the
- *       declaration is skipped: text has nothing to draw them with.</li>
+ *   <li>A layer is {@code none}, a gradient ({@code linear-}, {@code radial-}, {@code conic-}, and ours
+ *       {@code reflected-}, {@code diamond-}, {@code distance-gradient}), a {@code url()} picture, {@code pattern()} or
+ *       {@code material(<id>)}. Anything else is refused and the declaration skipped.</li>
+ *   <li>A gradient toward a corner is refused, and what a gradient spans is read as square: a {@code circle} follows the
+ *       span's shape, and a length in px is refused.</li>
  *   <li>{@code fill-color} draws under every layer, as {@code background-color} does: write {@code transparent} where
  *       an image should stand alone.</li>
  *   <li>Two gradients of one shape slide in a transition; any other change swaps at the halfway point, as CSS does for
@@ -62,7 +66,8 @@ public final class PaintImageProperty extends StyleProperty<CgUiImage> {
         if (image instanceof CgUiImage.CrossFade f) {
             return MaterialArguments.id(f) != null || paintable(f.from()) && paintable(f.to());
         }
-        return image instanceof CgUiImage.Material || image instanceof CgUiImage.Gradient || image instanceof CgUiImage.None;
+        return image instanceof CgUiImage.Material || image instanceof CgUiImage.Gradient || image instanceof CgUiImage.Picture
+                || image instanceof CgUiImage.Tiled || image instanceof CgUiImage.None;
     }
 
     /** Parses {@code <paint>#}, refusing what text can't draw. */
@@ -84,11 +89,12 @@ public final class PaintImageProperty extends StyleProperty<CgUiImage> {
             String lower = css.toLowerCase(Locale.ROOT);
             if (lower.equals("none")) return CgUiImage.NONE;
             CgUiImage image = ImageValue.parse(css);
-            if (image instanceof CgUiImage.Material || image instanceof CgUiImage.Gradient g && g.linearAtAnAngle()) {
+            if (image instanceof CgUiImage.Material || image instanceof CgUiImage.Picture
+                    || image instanceof CgUiImage.Tiled || image instanceof CgUiImage.Gradient g && g.fitsAnySpan()) {
                 return image;
             }
-            throw new IllegalArgumentException("text draws a linear gradient at an angle or toward a side, or a"
-                    + " material(), not " + css);
+            throw new IllegalArgumentException("an effect paints a gradient (not toward a corner, nor sized in px), a"
+                    + " url() picture, pattern() or material(), not " + css);
         }
     }
 }

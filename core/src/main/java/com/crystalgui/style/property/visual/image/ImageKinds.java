@@ -77,6 +77,13 @@ public final class ImageKinds {
                     Kind kind = linear.matches().test(lower) ? linear : radial.matches().test(lower) ? radial : conic;
                     return kind.parse().apply(css);
                 }));
+        register(Kind.function("reflected-gradient", "Reflected gradient", "reflected-gradient",
+                ImageValue::parseReflectedGradient));
+        register(Kind.function("diamond-gradient", "Diamond gradient", "diamond-gradient",
+                ImageValue::parseDiamondGradient));
+        register(Kind.function("distance-gradient", "Distance gradient", "distance-gradient",
+                ImageValue::parseDistanceGradient));
+        register(Kind.function("pattern", "Pattern", "pattern", ImageValue::parsePattern));
         register(Kind.function("grid", "Grid", "grid", ImageValue::parseGrid));
         register(Kind.function("paint", "Painter", "paint", ImageValue::parsePaint));
         register(Kind.function("cross-fade", "Cross-fade", "cross-fade", ImageValue::parseCrossFade));

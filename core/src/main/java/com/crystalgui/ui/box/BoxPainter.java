@@ -1227,8 +1227,7 @@ public final class BoxPainter {
     /** {@code box}'s overlay picture's effect, or null when it draws the picture alone. */
     @Nullable
     private static CgEffect pictureEffect(Box box, ComputedStyle style, int color) {
-        ShadowList shadows = style.get(StylePropertyRegistry.PICTURE_SHADOW);
-        if ((shadows == null || shadows.size() == 0) && !CssEffects.strokes(style)) return null;   // most boxes
+        if (!CssEffects.affectsPictures(style)) return null;   // most boxes
         if (box.pictureEffects == null) box.pictureEffects = new CssEffects();
         return box.pictureEffects.pictureEffectOrNull(box.node().getStyle().getGeneralGroup(), style, color);
     }
