@@ -417,7 +417,7 @@ shader without it can't be used here, and the log says so. This is `flow.shader`
 // assets/mymod/shaders/ui/flow.shader
 #domain ui
 
-// For a picture's stroke or shadow, which draws with the Text primitive
+// For an outline, a fill or a shadow, which draw with the Text primitive
 Material { Primitive Text }
 
 void surface(in CgUiInput i, inout CgUiSurface s) {
@@ -446,7 +446,7 @@ uses noise for an aura of cyan and magenta light that swirls and crackles. It ha
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For a picture's stroke or shadow, which draws with the Text primitive
+// For an outline, a fill or a shadow, which draw with the Text primitive
 Material { Primitive Text }
 
 Properties {
@@ -491,7 +491,7 @@ stretches and fades away from the picture's edge. It has three colour properties
 // assets/mymod/shaders/ui/neon-picture.shader
 #domain ui
 
-// For a picture's stroke or shadow, which draws with the Text primitive
+// For an outline, a fill or a shadow, which draw with the Text primitive
 Material { Primitive Text }
 
 Properties {
@@ -561,7 +561,7 @@ These outlines on the photo are fully solid, half see-through and mostly see-thr
 |---|---|---|
 | A number from `0` to `1` | `1` is solid, and `0` is invisible | `stroke-opacity: 0.5` |
 
-**Default:** `1` · **Inherited:** yes · **Animates:** no
+**Default:** `1` · **Inherited:** yes · **Animates:** yes
 
 **Used in:** no guides at the moment
 
