@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 # Pixels a window moves by are a multiple of this: whole pixels, and whole units of the desktop at scales 1, 1.5 and 2
 STEP = 48
 SCALE = 2
-# Actions that use the one pointer or keyboard: at most one card of a batch has any
-INPUT = {"point", "away", "click", "press", "release", "scroll", "type", "key", "keydown", "keyup", "glide"}
+# Actions that use the keyboard, of which there is one
+KEYS = {"type", "key", "keydown", "keyup"}
 # Actions that change what every card sees: the world, the clock or a theme
 ALONE = {"command", "wait", "theme"}
 
@@ -57,8 +57,12 @@ def verbs(shot):
     return {action[0] for action in actions(shot)}
 
 
-def takes_input(shot):
-    return bool(verbs(shot) & INPUT)
+def host_input(shot):
+    """Whether it needs the one real pointer or the keyboard: it types, presses keys, or points at its window's frame or
+    the desktop. Anything else it points at is in its application, which takes a pointer of its own, so any number of
+    those share a batch."""
+    return any(action[0] in KEYS or len(action) > 1 and isinstance(action[1], str)
+               and (action[1] == "window" or action[1].startswith("desktop ")) for action in actions(shot))
 
 
 def alone(shot):
@@ -157,7 +161,7 @@ class _Open:
     def add(self, shot):
         """Puts the shot on this screen if it may and can, and says whether it did."""
         fps = rate(shot)
-        if takes_input(shot) and self.input or fps is not None and self.fps not in (None, fps):
+        if host_input(shot) and self.input or fps is not None and self.fps not in (None, fps):
             return False
         box = footprint(shot)
         at = self.screen.place(box)
@@ -165,7 +169,7 @@ class _Open:
             return False
         self.screen.use(box, at)
         self.batch.cards.append(Card(shot, *at))
-        self.input |= takes_input(shot)
+        self.input |= host_input(shot)
         self.fps = self.fps or fps
         return True
 
@@ -199,18 +203,25 @@ def plan(shots, area, step=STEP, most=None):
     return out
 
 
-def shifted(card):
-    """The shot to send for a card: its window, and any crop given as a part of the screen, moved by (dx, dy)."""
-    if not card.dx and not card.dy:
-        return card.shot
+def shifted(card, picture=(2048, 1280)):
+    """The shot to send for a card: its window, and any crop given as a part of the screen, moved by (dx, dy).
+
+    `under` is the part of the scene's picture to lay behind it, [x, y, width, height, dx, dy]: what is behind its window
+    where the shot put it, out of a `picture` that size."""
     shot = dict(card.shot)
+    if "window" not in shot or shot.get("presents") == "screen":
+        return shot
+    left, top, right, bottom = footprint(card.shot)
+    left, top, right, bottom = max(left, 0), max(top, 0), min(right, picture[0]), min(bottom, picture[1])
+    if right > left and bottom > top:
+        shot["under"] = [left, top, right - left, bottom - top, card.dx, card.dy]
+    if not card.dx and not card.dy:
+        return shot
     scale = shot.get("scale", SCALE)
     dx, dy = card.dx / scale, card.dy / scale
-    left, top, width, height = shot["window"]
-    shot["window"] = [left + dx, top + dy, width, height]
+    x, y, width, height = shot["window"]
+    shot["window"] = [x + dx, y + dy, width, height]
     if isinstance(shot.get("crop"), list):
         x, y, w, h = shot["crop"]
         shot["crop"] = [x + dx, y + dy, w, h]
-    # Where the shot put its window: what's behind it there has to be behind it here
-    shot["moved"] = [card.dx, card.dy]
     return shot

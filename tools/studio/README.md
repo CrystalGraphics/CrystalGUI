@@ -72,9 +72,9 @@ Chrome or Chromium. It runs Forge 1.20.1.
   `world = true`, on the picture or in the page's defaults. `STUDIO_WORLD=1` forces it. Once a game is in a world it
   stays there, so what is behind a window is the world, not the menu's background. In a world the player is in
   creative mode for a picture with an `entityview`, because a spectator is drawn as a floating head.
-- **A clip's frames are cheap**: the clock steps once, and a frame is one read of the screen: 4 host frames on the
-  harness, 6 in Minecraft, where there were 14. Only the first frame is held to two reads that match, so what is loading
-  has loaded; the rest trust the stepped clock, and a picture with `moving = true` has no still frame to wait for at all.
+- **A clip's frames are cheap**: the clock steps once, the screen is copied, and the clock goes on without waiting for
+  the pixels. Only the first frame is held to two reads that match, so what is loading has loaded; the rest trust the
+  stepped clock, and a picture with `moving = true` has no still frame to wait for at all.
   A frame that doesn't come in 6 seconds fails its shot, and the rest of that picture's shots are not taken. Measured on
   the harness, with every frame held to two reads, none of 402 reads changed. `STUDIO_EVERY_FRAME=1` brings the old check
   back, with the count of reads that changed logged beside each shot, to see it again.
@@ -106,6 +106,37 @@ Chrome or Chromium. It runs Forge 1.20.1.
   desktop closes anyway, that shot fails, and the next one opens it again.
 - **Look at every picture before it goes on a page.** `take` puts them all on the page's contact sheet. The checks
   can't tell whether a picture explains its page well.
+
+## Shots are taken in batches
+
+A game takes as many shots at once as fit on its screen: each is a **card**, with a window and an application of its
+own, on one clock. `planner.py` groups and packs them. The harness draws into a target larger than any window
+(4096x4096; `STUDIO_AREA=2560x1440` for another), and Minecraft into its window.
+
+- **Cards that point, click or hover share a batch**: each has its own pointer, sent into its application.
+- **One card a batch has the real pointer or the keyboard**: it types, presses keys, or points at its window's frame or
+  the desktop.
+- **A shot is a batch of its own** if it is a game screen or a picture of the desktop, uses `wait`, `command` or
+  `theme`, changes a theme file or a stylesheet other apps read, expects a warning, or says `solo = true`.
+- **A batch with a failure or a warning is taken again one card at a time**, which says which shot it was.
+- `STUDIO_MOST=1` takes everything alone; use it to see whether a difference comes from sharing the screen.
+- `STUDIO_DRY=<folder>` takes and checks everything but saves nothing: the pictures that would change go to that folder.
+
+A card that has moved can differ from the same shot taken alone. One step in a gradient is let through. Where more
+follows the position (glass grain, pixel-art scaling, a picture's effect edges), the shot is named in `alone.txt` with
+why, and is taken alone.
+
+**Behind every window is a picture of the scene**, `scenes/<name>.png` (`flat.png` for the default grass and sky), laid
+so a card has behind it what its shot's window has. `studio.py scene <name>` takes it again; do that after changing a
+scene. No scene needs a world or Minecraft any more: only an entity, a command or `world = true` does.
+
+## Where a shot is taken
+
+**Shot by shot, and Minecraft only where it has to be.** A shot that says it needs the game (a game widget in its stage
+or CSS, a command, a game screen, `world = true`) goes to Minecraft. Every other shot is tried on the harness, which is
+far quicker. On a page whose mods use game widgets, a card that turns out to have an item, entity, block or fluid
+inside its crop (or fails) is taken again in Minecraft. So a close-up of a checkbox on a page with item rewards stays on
+the harness, and a picture's panels can come from both. `STUDIO_GAME=minecraft` takes everything in Minecraft.
 
 ## Don't waste runs
 
@@ -435,7 +466,8 @@ A shot that fails any of these doesn't replace its old picture, and `take` says 
   element, or nothing.
 - **CrystalGUI's desktop is open.**
 - **Nothing is still loading or moving.** Two pictures in a row, half a second of animation apart, are exactly the same,
-  and no transition is running or waiting out its delay.
+  and no transition is running or waiting out its delay. The batch has also been up a moment with nothing left to
+  compile (longer for items, entities and scene views): two matching reads can't tell finished from not yet started.
 - **The game's window is the right size** (2048×1280). If you resize it, the shots fail until you change it back.
 - **The player faces the right way, and the time and weather are right.** These are read from the game, not assumed.
   For the default scene, that's yaw 180, pitch 0, `/time set day` and `/weather clear`.
@@ -453,6 +485,9 @@ of files it takes for text, so `.gitattributes` has to say that each kind of pic
 
 ## How it works
 
+The game writes each shot's pixels raw (`raws.py`) from a thread of its own, and a `<id>.done` after them, so a picture
+is composed while the game takes the rest. A take deletes the raw files once its pictures are saved: they are large.
+
 `studio.py` builds and starts the game with `-Dcrystalgraphics.gauntlet=crystalgui:studio` (see CrystalGraphics'
 `docs/GAUNTLET.md`). It puts a job in `build/studio/<backend>/inbox/`, and the gauntlet
 (`com.crystalgui.gauntlet.studio.StudioTest`) plays it. The game only knows simple actions, so most new kinds of picture
@@ -468,8 +503,8 @@ Every picture is the same each time because:
 - **The studio controls the clock.** It skips to the end of animations, then holds time still.
 - **Documents run in step with the game** (`crystalgui.ui.sequence`), so each game frame is one frame of every document.
 
-**Two games can still differ in a few pixels, by the smallest step a colour can change.** Nobody can see that. If a new
-picture differs from the saved one by 64 pixels or fewer, each by one step, `take` keeps the saved file.
+**Two takes can differ by the smallest step a colour can change.** Nobody can see that. If a new picture differs from
+the saved one by one step at most, anywhere, `take` keeps the saved file.
 
 `scenes/` builds the gardens, `compose.py` makes the finished pictures, and `cursor.py` draws the mouse cursor.
 `lesson.py` reads a lesson's CSS and files, `prove.py` runs the proofs, and `preview.py` draws a whole page.

@@ -1,0 +1,56 @@
+# Shots that differ when they are not where the shot put them, so each is taken alone: one a line, then why.
+# Not a page's `solo = true`, which would mark its picture out of date. Found by comparing every shot batched
+# with the same shot taken alone.
+css-reference-borders-borders-and-corners--border-color--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-borders-borders-and-corners--border-color--4  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-borders-outline-images--repeat--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-borders-outline-images--slice--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-backgrounds--overview--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-effects--mario-shadows--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-effects--mario-strokes--1  # a picture's effect edges follow the screen position
+css-reference-images-effects--mario-strokes--2  # a picture's effect edges follow the screen position
+css-reference-images-effects--mario-strokes--3  # a picture's effect edges follow the screen position
+css-reference-images-filters--backdrop-filter-presets--1  # glass grain follows the screen position
+css-reference-images-filters--backdrop-filter-presets--3  # glass grain follows the screen position
+css-reference-images-filters--backdrop-filter-presets--4  # glass grain follows the screen position
+css-reference-images-filters--backdrop-filter-presets--5  # glass grain follows the screen position
+css-reference-images-filters--noise--2  # glass grain follows the screen position
+css-reference-images-filters--noise--3  # glass grain follows the screen position
+css-reference-images-image-values--image--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--image--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--image--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--image--4  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--image-rendering--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--image-size--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--image-size--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-image-values--overview--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-size--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-size--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-size--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-tint--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-tint--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-tint--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-images-overlays--overlay-tint--4  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-motion-and-transitions--transform--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-text-effects-old--text-at-a-glance--6  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--colour-and-font--3  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-face--1  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-face--2  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-family--2  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-style--2  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-style--6  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-weight--2  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-weight--4  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--font-weight--5  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--general-names--10  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--general-names--2  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--general-names--3  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--general-names--6  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--general-names--7  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--general-names--8  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--italic-or-oblique--1  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--italic-or-oblique--2  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--italic-or-oblique--3  # text edges round differently elsewhere on the screen
+css-reference-text-fonts--math  # text edges round differently elsewhere on the screen
+css-reference-values-url--missing--1  # pixel-art scaling or an edge rounds differently elsewhere on the screen
+css-reference-values-url--missing--2  # pixel-art scaling or an edge rounds differently elsewhere on the screen

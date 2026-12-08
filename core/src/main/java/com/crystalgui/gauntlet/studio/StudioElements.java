@@ -6,6 +6,7 @@ import com.crystalgui.application.ApplicationRegistry;
 import com.crystalgui.core.data.Transform2D;
 import com.crystalgui.desktop.Desktop;
 import com.crystalgui.desktop.app.ClientPortal;
+import com.crystalgui.desktop.app.DesktopApplicationHost;
 import com.crystalgui.desktop.window.WindowFrame;
 import com.crystalgui.screen.CgUiScreen;
 import com.crystalgui.style.selector.Selector;
@@ -14,6 +15,9 @@ import com.crystalgui.ui.dom.UIDocument;
 import com.crystalgui.ui.dom.UIElement;
 import com.crystalgui.widget.control.Button;
 import com.crystalgui.widget.control.TextField;
+import com.crystalgui.widget.game.FluidView;
+import com.crystalgui.widget.game.ItemView;
+import com.crystalgui.widget.game.PictureView;
 import com.crystalgui.widget.text.UIText;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -30,7 +34,7 @@ import java.util.List;
  * Finds what a shot names, on the desktop or in an application's window, and says where it is on the game's screen.
  *
  * <pre>{@code
- * StudioElements elements = new StudioElements("wolfquest:quest");
+ * StudioElements elements = new StudioElements(application);
  * Place accept = elements.find("#accept");                          // in the application's window
  * Place row = elements.find("desktop .__app-row__ @ Wolf quest");   // on the desktop, the one showing that text
  * Place frame = elements.find("window");                            // the window itself, title bar included
@@ -41,6 +45,7 @@ import java.util.List;
  *   <li>A name nothing matches, or one with no size, throws {@link StudioFault}: a shot never carries on without it.
  *       Of several, it takes the first in the tree.</li>
  *   <li>Render thread. Each call waits for the documents it reads.</li>
+ *   <li>One instance's: two of one kind, as a batch opens, each have their own.</li>
  * </ul>
  */
 final class StudioElements {
@@ -78,13 +83,15 @@ final class StudioElements {
     }
 
     static final String WINDOW = "window";
-    private static final String DESKTOP = "desktop ", SHOWING = " @ ", PART = "::part(";
+    static final String DESKTOP = "desktop ";
+    private static final String SHOWING = " @ ", PART = "::part(";
 
-    private final String kind;
+    @Nullable
+    private final Application application;
 
-    /** @param kind the application whose window a plain name looks in */
-    StudioElements(String kind) {
-        this.kind = kind;
+    /** @param application whose window a plain name looks in; null for the desktop alone */
+    StudioElements(@Nullable Application application) {
+        this.application = application;
     }
 
     Place find(String name) {
@@ -98,15 +105,15 @@ final class StudioElements {
     Place look(String name) {
         Place[] found = new Place[1];
         if (name.equals(WINDOW)) {
-            CgUiScreen.run(() -> found[0] = at(window(kind), 0f, 0f));
+            CgUiScreen.run(() -> found[0] = at(window(), 0f, 0f));
         } else if (name.startsWith(DESKTOP)) {
             String selector = name.substring(DESKTOP.length());
             CgUiScreen.run(() -> found[0] = at(select(CgUiScreen.document(), selector), 0f, 0f));
         } else {
             // A page is drawn in its window's portal, from the portal's corner
-            CgUiScreen.run(() -> found[0] = at(portal(kind), 0f, 0f));
+            CgUiScreen.run(() -> found[0] = at(portal(), 0f, 0f));
             Place portal = found[0];
-            ApplicationDocument document = document(kind);
+            ApplicationDocument document = document();
             found[0] = null;
             if (portal == null || document == null) return null;
             document.run(() -> found[0] = at(select(document.document(), name), portal.x(), portal.y()));
@@ -114,9 +121,35 @@ final class StudioElements {
         return found[0];
     }
 
+    /**
+     * Whether something only the game draws (an item, an entity, a block, a fluid) is in this part of the screen: what
+     * a host with no game can only stand in for.
+     */
+    boolean showsGame(int left, int top, int width, int height) {
+        ApplicationDocument document = document();
+        if (document == null) return false;
+        Place[] portal = new Place[1];
+        CgUiScreen.run(() -> portal[0] = at(portal(), 0f, 0f));
+        return portal[0] != null && document.ask(() -> gameIn(document.document(), portal[0].x(), portal[0].y(), left, top,
+                left + width, top + height));
+    }
+
+    private static boolean gameIn(UIElement in, float originX, float originY, int left, int top, int right, int bottom) {
+        if (in instanceof ItemView || in instanceof PictureView || in instanceof FluidView) {
+            Place at = at(in, originX, originY);
+            if (at != null && at.x() < right && at.x() + at.width() > left && at.y() < bottom && at.y() + at.height() > top) {
+                return true;
+            }
+        }
+        for (UIElement child : in.composedChildren()) {
+            if (gameIn(child, originX, originY, left, top, right, bottom)) return true;
+        }
+        return false;
+    }
+
     /** Gives the first element {@code name} matches the theme {@code id}, on its document's thread; false until it's there. */
     boolean setTheme(String name, String id) {
-        ApplicationDocument document = document(kind);
+        ApplicationDocument document = document();
         return document != null && document.ask(() -> {
             UIElement found = select(document.document(), name);
             if (found == null) return false;
@@ -127,7 +160,7 @@ final class StudioElements {
 
     /** Stops every text box in the application's window blinking its caret, so a shot shows it and can hold still. */
     void steadyCarets() {
-        ApplicationDocument document = document(kind);
+        ApplicationDocument document = document();
         if (document != null) document.run(() -> steady(document.document()));
     }
 
@@ -138,7 +171,7 @@ final class StudioElements {
 
     /** Whether the pointer is over anything inside the application's window. */
     boolean anythingHovered() {
-        ApplicationDocument document = document(kind);
+        ApplicationDocument document = document();
         return document != null && document.ask(() -> {
             UIElement over = document.document().input().hoverTarget();
             return over != null && over.isHovered();
@@ -149,26 +182,22 @@ final class StudioElements {
     boolean transitioning() {
         boolean[] found = new boolean[1];
         CgUiScreen.run(() -> found[0] = CgUiScreen.document().styles().isTransitioning());
-        ApplicationDocument document = document(kind);
+        ApplicationDocument document = document();
         return found[0] || document != null && document.ask(() -> document.document().styles().isTransitioning());
     }
 
-    /** {@code kind}'s window, on the desktop's thread; null while it has none. */
+    /** Its window, on the desktop's thread; null while it has none. */
     @Nullable
-    static WindowFrame window(String kind) {
-        Desktop desktop = CgUiScreen.desktop();
-        if (desktop == null) return null;
-        String wears = WindowFrame.applicationClass(kind);
-        for (WindowFrame frame : desktop.windowManager().windows()) {
-            if (frame.hasClass(wears) && !frame.content().hasClass(Desktop.LOADING_CLASS)) return frame;
-        }
-        return null;
+    WindowFrame window() {
+        if (application == null) return null;
+        WindowFrame frame = DesktopApplicationHost.windowOf(application);
+        return frame == null || frame.content().hasClass(Desktop.LOADING_CLASS) ? null : frame;
     }
 
-    /** Where {@code kind}'s window shows its page, on the desktop's thread; null until it does. */
+    /** Where its window shows its page, on the desktop's thread; null until it does. */
     @Nullable
-    static ClientPortal portal(String kind) {
-        WindowFrame frame = window(kind);
+    ClientPortal portal() {
+        WindowFrame frame = window();
         return frame == null ? null : portalIn(frame.content());
     }
 
@@ -182,13 +211,13 @@ final class StudioElements {
         return null;
     }
 
-    /** The document {@code kind} runs in; null while it isn't running. */
+    /** The document it runs in; null for the desktop alone. */
     @Nullable
-    static ApplicationDocument document(String kind) {
-        Application running = running(kind);
-        return running == null ? null : applications().documentOf(running);
+    ApplicationDocument document() {
+        return application == null ? null : applications().documentOf(application);
     }
 
+    /** The first running instance of {@code kind}, or null. */
     @Nullable
     static Application running(String kind) {
         ApplicationRegistry applications = applications();

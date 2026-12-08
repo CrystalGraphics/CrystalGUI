@@ -40,8 +40,10 @@ import clips
 import compose
 import cursor
 import keepopen
+import planner
 import preview
 import prove
+import raws
 import scenes
 from lesson import FENCE, EpisodeLesson, Guide, Lesson, PageError, SeriesLesson, quoted, read
 
@@ -172,6 +174,27 @@ class _Log:
 LOG = _Log()
 # The game's size, in its own pixels: the smallest desktop at scale 2, so it fits on most screens and nothing shrinks it
 SCREEN = (2048, 1280)
+# Where each scene's picture is: the whole screen as its world looks, laid behind the windows
+PICTURES = HERE / "scenes"
+
+
+def area(backend):
+    """The pixels a backend's cards share. The harness draws into a target of any size; Minecraft's is its window's.
+    STUDIO_AREA=2560x1440 overrides the harness's."""
+    if backend == "minecraft":
+        return SCREEN
+    return tuple(int(each) for each in os.environ.get("STUDIO_AREA", "4096x4096").split("x"))
+
+
+def listed_alone():
+    """The shot ids `alone.txt` names: ones whose pixels follow where they are on the screen."""
+    return {line.split()[0] for line in (HERE / "alone.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")}
+
+
+def most():
+    """The cards a batch may hold, or None for as many as fit. STUDIO_MOST=1 takes every shot alone."""
+    return int(os.environ["STUDIO_MOST"]) if os.environ.get("STUDIO_MOST") else None
 
 
 class Trouble(Exception):
@@ -397,6 +420,13 @@ def stage(root):
     return {"cgui": 2, "root": node(root)}
 
 
+def picture_of(place):
+    """A scene with the picture the game lays behind its windows, if it has been taken."""
+    name = "flat" if place["name"] == "default" else place["name"]
+    return ({**place, "picture": f"studio:textures/scenes/{name}.png"} if (PICTURES / f"{name}.png").is_file()
+            else place)
+
+
 def scene_list():
     return tomllib.loads((HERE / "scenes.toml").read_text(encoding="utf-8"))
 
@@ -522,13 +552,15 @@ def shares_sheets(shots, ids):
 
 
 GAME_WIDGETS = re.compile("ItemView|EntityView|ItemSlot|SceneView|BlockView")
+# What a shot shows that takes a moment to appear: the game's pictures, whose meshes and shaders come after the page does
+SLOW = re.compile(r'"(item|entity|scene|block)(view|slot|marker)|image\(\\?"(item|entity|block)', re.I)
 
 
 def needs_minecraft(shots, place, page=None):
     """Whether these shots need the game: an item or an entity (in a stage, or in the Java of the page's example mods), a
     command, a game screen, or blocks behind the window. Anything else is taken on the GL harness, which starts in
     seconds. STUDIO_GAME=minecraft takes everything in the game."""
-    if "blocks" in place or os.environ.get("STUDIO_GAME") == "minecraft":
+    if "blocks" in place and "picture" not in picture_of(place) or os.environ.get("STUDIO_GAME") == "minecraft":
         return True
     for example in getattr(page, "examples", []):
         if any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
@@ -545,7 +577,7 @@ def needs_world(shots, place, page=None):
     """Whether Minecraft has to enter a world for these shots: blocks built behind the window, an entity (the local player
     has to exist, and a level to hold the rest), a game command, or `world = true` on the picture or the page. Anything
     else is taken on the main menu, which needs no save and no scene to come to rest."""
-    if "blocks" in place or os.environ.get("STUDIO_WORLD") == "1":
+    if "blocks" in place and "picture" not in picture_of(place) or os.environ.get("STUDIO_WORLD") == "1":
         return True
     for example in getattr(page, "examples", []):
         if any(re.search("EntityView", file.read_text(encoding="utf-8", errors="replace"))
@@ -641,7 +673,7 @@ def start(page, backend="minecraft"):
     USED.add(backend)
     place = scene(page.list)
     wanted = {"page": page.name, "examples": page.examples, "scene": place["name"], "blocks": place.get("blocks"),
-              "backend": backend, "hidden": not os.environ.get("STUDIO_SHOW")}
+              "backend": backend, "hidden": not os.environ.get("STUDIO_SHOW"), "area": list(area(backend))}
     LOG["file"] = WORK / "gradle.log" if backend == "harness" else RUN / "logs/latest.log"
     if running():
         up = json.loads((WORK / "started.json").read_text(encoding="utf-8"))
@@ -678,6 +710,10 @@ def start(page, backend="minecraft"):
         (WORK / folder).mkdir(parents=True, exist_ok=True)
     stamp = keepopen.take(ROOT, ASSETS)
     shutil.copytree(ASSETS, WORK / "assets")
+    laid = WORK / "assets/studio/textures/scenes"
+    laid.mkdir(parents=True, exist_ok=True)
+    for file in PICTURES.glob("*.png"):
+        shutil.copyfile(file, laid / file.name)
     keepopen.save(WORK / "stamp.json", stamp)
     for example, old, new in copies:
         copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new)
@@ -701,6 +737,8 @@ def start(page, backend="minecraft"):
         flags = {name: value for name, value in flags.items()
                  if not name.startswith("crystalgraphics.gauntlet") and name != "crystalgraphics.demo"}
         flags.update({"crystalgraphics.harness.background": "true", "crystalgraphics.harness.fps": "0",
+                      # The cards' screen, which no window has to be as big as
+                      "crystalgraphics.harness.targetSize": "x".join(map(str, area(backend))),
                       "crystalgraphics.harness.keyAt": "1:F1",
                       # The engine's own Goku kit and the effects' rehearsal: nothing a picture of CSS shows
                       "crystalgraphics.assets.skip": "kk", "crystalgraphics.vfx.rehearse": "false"})
@@ -713,6 +751,8 @@ def start(page, backend="minecraft"):
                    f"-PcgExample={','.join(examples) or 'none'}", f"-PcgGameDir={GAME_DIR}", "--console=plain",
                    *([f"-PcgStudioMods={WORK / 'mods'}"] if copies else []),
                    *(f"-D{name}={value}" for name, value in flags.items())]
+    # STUDIO_FLAGS="name=value name=value": more system properties for the game, such as a trace's, to profile it
+    command += [f"-D{each}" for each in os.environ.get("STUDIO_FLAGS", "").split()]
     log = WORK / "gradle.log"
     print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
     mark("gradle started")
@@ -849,9 +889,11 @@ def tail(path, lines=25):
     return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:]) if path.is_file() else ""
 
 
-def play(scene_, shots, last=False, sent=None):
-    """Sends one job and waits for it: its folder and each shot's result, with what the log says about that shot. After
-    the last job, the game closes by itself, without waiting for anything here."""
+def play(scene_, shots, last=False, sent=None, done=None):
+    """Takes `shots`, in batches, and waits: the job's folder and each shot's result, with what the log says about it.
+    `done(shot_id, result, folder)` hears of each as its files are written, before anything is known to be wrong with it.
+    A batch of several with anything wrong is taken again one at a time, which says which shot it was. After the last
+    job the game is told to close."""
     # Whether its scene needs a world is the job's to say: a game on the main menu loads one when a job asks, and a game in
     # one keeps it
     if "world" not in scene_:
@@ -860,19 +902,48 @@ def play(scene_, shots, last=False, sent=None):
         # A spectator is drawn as a floating head: a player in a picture is one the game draws whole
         scene_ = {**scene_, "commands": [command.replace("gamemode spectator", "gamemode creative")
                                          for command in scene_["commands"]]}
+    shots = [{**shot, "slow": True} if SLOW.search(json.dumps(shot)) or _HERE.path.name == "minecraft" else shot
+             for shot in shots]
+    backend = _HERE.path.name
+    screen = area(backend)
+    # `asks` is for the self-test, which asks for a screen the game isn't
+    scene_ = {**scene_, "screen": scene_.get("asks", screen)}
+    picture = scene_.get("picture")
+    batches = planner.plan(shots, planner.Area(*screen), most=most())
+    jobs = [[planner.shifted(card) if picture else planner.shifted(card, (0, 0)) for card in batch.cards]
+            for batch in batches]
+    alone = {card.shot["id"] for batch in batches if len(batch.cards) == 1 for card in batch.cards}
+    out, results = job(scene_, jobs, sent=sent, done=done)
+    again = [shot for shot in shots if shot["id"] not in alone and not results[shot["id"]]["ok"]]
+    if again:
+        print(f"{len(again)} shots failed or warned in a batch: taking each alone")
+        retaken = [[planner.shifted(planner.Card(shot), screen if picture else (0, 0))] for shot in again]
+        results.update(job(scene_, retaken)[1])
+    if last:
+        send("quit", {"quit": True})
+    return out, results
+
+
+def job(scene_, batches, sent=None, done=None):
+    """Sends one job and waits for it: its folder and each shot's result."""
     name = f"{time.time_ns():020}-{os.getpid()}-{next(JOBS):04}"
+    shots = [shot for batch in batches for shot in batch]
     log = LOG["file"] or RUN / "logs/latest.log"
     before = log.stat().st_size if log.is_file() else 0
-    send(name, {"scene": scene_, "shots": shots, **({"reload": list(reloads())} if reloads() else {})})
+    send(name, {"scene": scene_, "batches": batches, **({"reload": list(reloads())} if reloads() else {})})
     reloads().clear()
     if sent:
         sent()
-    if last:
-        # The game takes jobs in the order of their names, and this one comes after any date
-        send("quit", {"quit": True})
     out, began = WORK / "out" / name, time.monotonic()
     limit, looked = 180 + SHOT_SECONDS * len(shots), began
+    waiting = {shot["id"] for shot in shots}
     while not (out / "result.json").is_file():
+        if done:
+            for shot in sorted(waiting):
+                report = out / f"{shot}.done"
+                if report.is_file():
+                    waiting.discard(shot)
+                    done(shot, {**json.loads(report.read_text(encoding="utf-8")), "dir": str(out)}, out)
         # games() starts PowerShell, so it's asked far less often than the folder is
         if time.monotonic() - looked > 5:
             # It can finish and close while games() looks, so its results are looked for again
@@ -881,11 +952,13 @@ def play(scene_, shots, last=False, sent=None):
             looked = time.monotonic()
         if time.monotonic() - began > limit:
             raise Trouble(f"{len(shots)} shots weren't finished after {limit} seconds:\n{tail(log)}")
-        time.sleep(0.1)
+        time.sleep(0.05)
     took = time.monotonic() - began
     mark(f"job of {len(shots)} shots finished")
-    print(f"{len(shots)} shots in {took:.1f} s ({took / len(shots):.2f} s each)")
-    results = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    print(f"{len(shots)} shots in {len(batches)} batches in {took:.1f} s ({took / len(shots):.2f} s a shot)")
+    # Each result says where its files are, since a picture's shots can come from more than one job
+    results = {shot: {**result, "dir": str(out)}
+               for shot, result in json.loads((out / "result.json").read_text(encoding="utf-8")).items()}
     with log.open("rb") as f:
         f.seek(before)
         said = f.read().decode("utf-8", errors="replace").splitlines()
@@ -907,133 +980,253 @@ def play(scene_, shots, last=False, sent=None):
 def warnings(log):
     """What's wrong while each shot played: any warning from CrystalGUI, such as a style it can't read, and any error
     from CrystalGraphics. Its warnings are mostly about speed, which doesn't change a picture."""
-    out, shot = {}, None
+    out, shots = {}, []
     for line in log:
         if "[studio] begin " in line:
-            shot = line.split("[studio] begin ", 1)[1].strip()
-            out[shot] = []
+            # A batch's shots: what's said while they're up could be any of theirs
+            shots = line.split("[studio] begin ", 1)[1].split()
+            out.update({shot: [] for shot in shots})
         elif "[studio] end " in line:
-            shot = None
-        elif shot and (said := SAID.search(line)) and not said[3].startswith("[studio]"):
+            shots = []
+        elif shots and (said := SAID.search(line)) and not said[3].startswith("[studio]"):
             level, logger, text = said.groups()
             gui = re.search(r"crystal_?gui", logger, re.I)
             graphics = re.match(r"Cg[A-Z]|CrystalGraphics|com\.crystalgraphics", logger)
             if gui or graphics and level != "WARN":
-                out[shot].append(text[:300])
+                for shot in shots:
+                    out[shot].append(text[:300])
     return out
 
 
 # ── Taking pictures ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+# CSS that draws one of the game's pictures, such as image("item:minecraft/diamond")
+GAME_CSS = re.compile(r'image\(\\?"(item|entity|block):', re.I)
+
+
+def says_game(page, shot):
+    """Whether a shot says itself that it needs the game: a game widget in its stage or its CSS, a command, a game
+    screen, a world. Anything else is tried on the harness."""
+    return needs_minecraft([shot], scene(page.list)) or bool(GAME_CSS.search(json.dumps(shot)))
+
+
+def uses_game(page):
+    """Whether any of the page's mods uses a widget only the game draws, so an application's shot may show one."""
+    return any(GAME_WIDGETS.search(file.read_text(encoding="utf-8", errors="replace"))
+               for example in page.examples for file in (ROOT / "examples" / example / "src/main").rglob("*.java"))
+
+
+def one_game(game, together):
+    """What `start` opens for the pages of one game."""
+    if not together:
+        return game[0][0]
+    names_ = list(dict.fromkeys(page.name for page, *_ in game))
+    # Once each: a page in the game twice, on the menu and in the world, has one copy of its mods
+    copies = dict.fromkeys((example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
+                           for page, *_ in game for example in page.examples)
+    return SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list, copies=list(copies))
+
+
 def take(names, only, keep_open=False):
     """Every picture on these pages, or only the ones `only` names, from any of them. Pages that can share a game do
-    (`runs`), so a folder such as css/core is one game, with no restart between its pages."""
+    (`runs`), so a folder such as css/core is one game, with no restart between its pages.
+
+    Each shot goes where it has to: one that says it needs Minecraft goes there, and every other is tried on the harness,
+    which is far quicker. A shot that turns out there to show something only the game draws, or fails on a page whose
+    mods use such widgets, is then taken in Minecraft."""
     mark("take began")
     pages = [Page(name) for name in pages_named(names)]
     unknown = set(only) - {picture["name"] for page in pages for picture in page.pictures}
     if unknown:
         raise Trouble(f"no picture is called {', '.join(sorted(unknown))}")
-    planned = []
+    together = len(pages) > 1
+    wanted, asks, tries = {}, {}, {}
     for page in pages:
         troubles = page.problems()
         if troubles:
-            raise Trouble(chr(10).join(f"{page.name}: {each}" if len(pages) > 1 else each for each in troubles))
-        wanted = [(picture, page.shots(picture)) for picture in page.pictures
-                  if "same_as" not in picture and (not only or picture["name"] in only)]
-        # A page can be taken in all three: each picture goes where its shots can be taken
-        for backend, world in (("harness", False), ("minecraft", False), ("minecraft", True)):
-            mine = [(picture, shots) for picture, shots in wanted
-                    if (backend == "minecraft") == needs_minecraft(shots, scene(page.list), page)
-                    and (backend == "harness" or world == needs_world(shots, scene(page.list), page))]
-            if mine:
-                planned.append((page, mine, backend, world))
-    failed = []
-    games_ = runs([(page, [shot for _, mine in wanted for shot in mine], backend, world)
-                   for page, wanted, backend, world in planned])
-    wanted_by = {(page.name, backend, world): wanted for page, wanted, backend, world in planned}
-    together = len(pages) > 1
+            raise Trouble(chr(10).join(f"{page.name}: {each}" if together else each for each in troubles))
+        wanted[page.name] = [(picture, page.shots(picture)) for picture in page.pictures
+                             if "same_as" not in picture and (not only or picture["name"] in only)]
+        every = [shot for _, mine in wanted[page.name] for shot in mine]
+        asks[page.name] = [shot for shot in every if says_game(page, shot)]
+        tries[page.name] = [shot for shot in every if not says_game(page, shot)]
+    early = {page.name: Early(page, wanted[page.name]) for page in pages}
+    results = {page.name: {} for page in pages}
+    folders = {}
+    moved = {page.name: [] for page in pages}
+    named = listed_alone()
+    by_name = {page.name: page for page in pages}
 
-    def play_games(backend, mine):
-        """One backend's games, one after another. The harness's and Minecraft's run at the same time: each is a game of its
-        own, in a folder of its own."""
+    def sending(page, shots):
+        ids = aliases(page) if together else {}
+        out = [renamed(shot, ids) for shot in shots]
+        # One that changes a stylesheet other apps read can't be on screen beside them
+        return [{**shot, "solo": True} if shot["id"] in named or shares_sheets([shot], aliases(page)) else shot
+                for shot in out]
+
+    def play_games(backend, mine, jobs_of):
+        """One backend's games, one after another; `jobs_of(page)` is that page's jobs, as (shots, in a world)."""
         use(backend)
-        submit, failures = Submitting(), []
+        submit = Submitting()
+        mine = [game for game in mine if any(jobs_of(page) for page, *_ in game)]
         for n, game in enumerate(mine):
             final = n == len(mine) - 1
             use(backend)
             submit.acquire(backend)
             if together:
-                names_ = list(dict.fromkeys(page.name for page, *_ in game))
-                print(f"one game for {len(names_)} page(s): {', '.join(names_)}")
-                start(SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list,
-                                      copies=[(example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
-                                              for page, *_ in game for example in page.examples]), backend)
-            else:
-                start(game[0][0], backend)
-            for i, (page, shots, world) in enumerate(game):
+                print(f"one game for {len({page.name for page, *_ in game})} page(s): "
+                      + ", ".join(dict.fromkeys(page.name for page, *_ in game)))
+            start(one_game(game, together), backend)
+            jobs = [(page, shots, world) for page in dict.fromkeys(page for page, *_ in game)
+                    for shots, world in jobs_of(page)]
+            for i, (page, shots, world) in enumerate(jobs):
                 if together:
                     print(f"{page.name}:")
-                ids = aliases(page) if together else {}
-                # Every shot of a page first: the game waits for nothing that's made here, and the last job closes it
-                closing = i == len(game) - 1 and not (final and stays(backend, keep_open))
-                # Alone in its game, a take lets the next one in as soon as its job is sent; a game for several pages keeps
-                # the game until the last of them is, or another page could close it between two
-                last_page = i == len(game) - 1
+                last_job = i == len(jobs) - 1
+                closing = last_job and not (final and stays(backend, keep_open))
+                # A shot that may turn out to need the game isn't finished with until it's known not to
+                probe = backend == "harness" and uses_game(page)
+
+                def done(shot, result, out, page=page, probe=probe):
+                    if not os.environ.get("STUDIO_RAW") and not (probe and (result.get("game") or not result["ok"])):
+                        early[page.name].done(shot, result, out)
+
                 try:
-                    out, results = play({**scene(page.list), "world": world}, [renamed(shot, ids) for shot in shots],
-                                        last=closing, sent=submit.release if not together else None)
+                    out, said = play({**picture_of(scene(page.list)), "world": world}, sending(page, shots),
+                                     last=closing, sent=submit.release if not together else None, done=done)
                 finally:
-                    if last_page or not together:
+                    if last_job or not together:
                         submit.release()
-                if os.environ.get("STUDIO_RAW"):
-                    # Only the shots as the game took them, for comparing one backend with another: nothing is saved
-                    kept = Path(os.environ["STUDIO_RAW"]) / (backend + ("-world" if world else "")) / page.name.replace("/", "-")
-                    shutil.rmtree(kept, ignore_errors=True)
-                    shutil.copytree(out, kept)
-                    print(f"kept {len(results)} shots in {kept}: {sum(r['ok'] for r in results.values())} ok")
-                    continue
-                mark(f"the {backend} game's job finished; checking its pictures")
-                scenery(out, shots, results)
-                mark("scenery checked")
-                failures += [f"{page.name}: {each}" if together else each
-                             for each in finish(page, wanted_by[(page.name, backend, world)], out, results)]
+                folders.setdefault(page.name, out)
+                for shot in shots:
+                    result = said[shot["id"]]
+                    if probe and (result.get("game") or not result["ok"]):
+                        moved[page.name].append(shot)
+                    else:
+                        results[page.name][shot["id"]] = {**result, "backend": backend}
+                mark(f"the {backend} game finished {page.name}")
             if not final:
                 closed()
-        return failures
 
-    by_backend = {}
-    for backend, game in games_:
-        by_backend.setdefault(backend, []).append(game)
-    if len(by_backend) == 1:
-        (backend, mine), = by_backend.items()
-        failed += play_games(backend, mine)
-    else:
-        # A thread each, so neither waits for the other's start: what one prints and what one fails don't stop the other
-        with ThreadPoolExecutor(max_workers=len(by_backend), thread_name_prefix="game") as pool:
-            running_ = {backend: pool.submit(play_games, backend, mine) for backend, mine in by_backend.items()}
-        problems = []
-        for backend, work in running_.items():
-            try:
-                failed += work.result()
-            except (Trouble, PageError) as trouble:
-                problems.append(f"{backend}: {trouble}")
-        if problems:
-            raise Trouble(chr(10).join(problems))
+    def games_for(shots_of, backend):
+        return [game for _, game in runs([(page, shots_of(page), backend, False) for page in pages if shots_of(page)])]
+
+    # What may end up in Minecraft decides its games, so one opened early is the one used
+    may = lambda page: asks[page.name] + (tries[page.name] if uses_game(page) else [])
+    minecraft = games_for(may, "minecraft")
+
+    def open_early():
+        # While the harness takes its shots: Minecraft takes the longest to open
+        use("minecraft")
+        first = next(game for game in minecraft if any(asks[page.name] for page, *_ in game))
+        submit = Submitting()
+        submit.acquire("minecraft")
+        try:
+            start(one_game(first, together), "minecraft")
+        finally:
+            submit.release()
+
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="minecraft") as pool:
+        opening = pool.submit(open_early) if any(asks.values()) else None
+        here = games_for(lambda page: tries[page.name], "harness")
+        play_games("harness", here, lambda page: [(tries[page.name], False)] if tries[page.name] else [])
+        if opening:
+            opening.result()
+
+    def in_game(page):
+        every = asks[page.name] + moved[page.name]
+        place = scene(page.list)
+        split = [([shot for shot in every if needs_world([shot], place, page) == world], world) for world in (False, True)]
+        return [(shots, world) for shots, world in split if shots]
+
+    if any(asks.values()) or any(moved.values()):
+        count = sum(len(each) for each in moved.values())
+        if count:
+            print(f"{count} shots show something only Minecraft draws: taking them there")
+        play_games("minecraft", minecraft, in_game)
+
+    failed = []
+    for page in pages:
+        mine, said = wanted[page.name], results[page.name]
+        if page.name not in folders:
+            continue
+        if os.environ.get("STUDIO_RAW"):
+            keep_raw(page, said)
+            continue
+        scenery(folders[page.name], [shot for _, shots in mine for shot in shots], said)
+        mark("scenery checked")
+        failed += [f"{page.name}: {each}" if together else each
+                   for each in finish(page, mine, folders[page.name], said, early[page.name])]
+    for said in results.values():
+        for folder in {result["dir"] for result in said.values()}:
+            spent(Path(folder))
     if failed:
         raise Trouble(f"{len(failed)} failed, so their pictures weren't changed:" + "".join(f"{chr(10)}  {each}" for each in failed))
 
 
-def finish(page, wanted, out, results):
+def keep_raw(page, results):
+    """STUDIO_RAW: only the shots as the games took them, by backend, for comparing runs; nothing is saved."""
+    for backend in {result["backend"] for result in results.values()}:
+        kept = Path(os.environ["STUDIO_RAW"]) / backend / page.name.replace("/", "-")
+        shutil.rmtree(kept, ignore_errors=True)
+        kept.mkdir(parents=True)
+        mine = {shot: result for shot, result in results.items() if result["backend"] == backend}
+        for shot, result in mine.items():
+            folder = Path(result["dir"])
+            for file in [*folder.glob(f"{shot}.*"), *folder.glob(f"{shot}-*"), *folder.glob(f"failed-{shot}.*")]:
+                shutil.copyfile(file, kept / file.name)
+        (kept / "result.json").write_text(json.dumps(mine), encoding="utf-8")
+        print(f"kept {len(mine)} shots in {kept}: {sum(r['ok'] for r in mine.values())} ok")
+
+
+def spent(out):
+    """Removes a job's raw frames once what is made of them is saved: each is the pixels uncompressed, so a folder of
+    pages is gigabytes. Failed shots' screenshots and the finished pictures stay."""
+    for file in out.glob("*.rgb"):
+        file.unlink(missing_ok=True)
+
+
+def savers():
+    # Saving is the slow part, and half the cores leaves the rest for whoever is using this computer
+    return ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2))
+
+
+class Early:
+    """Starts a picture as soon as all its shots are written, while the game takes the rest. `finish` uses what is still
+    true once the whole job is known."""
+
+    def __init__(self, page, wanted):
+        self.page, self.wanted = page, wanted
+        self.pool, self.results, self.made = savers(), {}, {}
+
+    def done(self, shot, result, out):
+        self.results[shot] = result
+        for picture, mine in self.wanted:
+            ids = [each["id"] for each in mine]
+            if shot in ids and all(each in self.results and self.results[each]["ok"] for each in ids):
+                known = {each: self.results[each] for each in ids}
+                self.made[picture["name"]] = (known, self.pool.submit(make, self.page, picture, mine, out, known))
+
+    def of(self, picture, mine, out, results):
+        """The finished picture of these results: the early one where nothing has changed since."""
+        known, early = self.made.get(picture["name"], (None, None))
+        if early and known == {shot["id"]: results[shot["id"]] for shot in mine}:
+            return early
+        if early:
+            early.exception()   # it writes the same file
+        return self.pool.submit(make, self.page, picture, mine, out, results)
+
+
+def finish(page, wanted, out, results, early=None):
     """Saves a page's pictures that passed every check, and says what failed."""
     failed, ready, made, sheets, cursors = [], [], [], [], {}
+    early = early or Early(page, wanted)
     for picture, mine in wanted:
         errors = [f"{shot['id']}: {results[shot['id']]['error']}" for shot in mine if not results[shot["id"]]["ok"]]
         failed += errors
         if not errors:
             ready.append((picture, mine))
-    # Saving is the slow part, and half the cores leaves the rest for whoever is using this computer
-    with ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2)) as pool:
-        saving = [(picture, pool.submit(make, page, picture, mine, out, results)) for picture, mine in ready]
+    saving = [(picture, early.of(picture, mine, out, results)) for picture, mine in ready]
     for picture, file in saving:
         try:
             done, cursors[picture["name"]] = file.result()
@@ -1049,11 +1242,20 @@ def finish(page, wanted, out, results):
         if picture["name"] in matching:
             continue
         final = page.images / file.name
-        final.parent.mkdir(parents=True, exist_ok=True)
-        if not final.is_file() or not compose.looks_the_same(file, final):
-            shutil.copyfile(file, final)
-            changed.append(picture["name"])
-        record(page, picture, final, cursors[picture["name"]])
+        differs = not final.is_file() or not compose.looks_the_same(file, final)
+        if os.environ.get("STUDIO_DRY"):
+            # Everything but saving: which pictures a real take would replace
+            if differs:
+                changed.append(picture["name"])
+                kept = Path(os.environ["STUDIO_DRY"]) / page.name.replace("/", "-") / file.name
+                kept.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(file, kept)
+        else:
+            final.parent.mkdir(parents=True, exist_ok=True)
+            if differs:
+                shutil.copyfile(file, final)
+                changed.append(picture["name"])
+            record(page, picture, final, cursors[picture["name"]])
         sheets.append((f"{picture['name']}  ({final.stat().st_size // 1024} KB)", final))
     mark("finished pictures copied")
     if sheets:
@@ -1072,18 +1274,22 @@ def look(name):
     page = SimpleNamespace(name=f"the {name} scene", examples=[], list={"scene": name})
     place = scene(page.list)
     start(page)
-    out, results = play(place, [{"id": "desktop", "crop": "screen"}], last=not stays("minecraft", False))
+    # In its world, even the flat one, which no blocks ask for
+    out, results = play({**place, "world": True}, [{"id": "desktop", "crop": "screen"}], last=not stays("minecraft", False))
     if not results["desktop"]["ok"]:
         raise Trouble(results["desktop"]["error"])
     picture = compose.load(out / f"scene-{name}.png")
-    made = [HERE / "scenes" / f"{name}.webp"]
-    picture.resize((picture.width // 2, picture.height // 2), Image.LANCZOS).save(made[0], quality=90, method=6)
+    # Whole, to lay behind the windows, and half for scenes/README.md
+    whole = PICTURES / f"{'flat' if name == 'default' else name}.png"
+    picture.save(whole, optimize=True)
+    made = [whole, HERE / "scenes" / f"{name}.webp"]
+    picture.resize((picture.width // 2, picture.height // 2), Image.LANCZOS).save(made[1], quality=90, method=6)
     crop = scene_list()[name].get("stage")
     if crop:
         left, top, width, height = crop
         made.append(ASSETS / "studio/textures" / f"{name}.png")
         # Two game pixels for each CSS pixel of a 180x126 stage
-        picture.crop((left, top, left + width, top + height)).resize((360, 252), Image.LANCZOS).save(made[1], optimize=True)
+        picture.crop((left, top, left + width, top + height)).resize((360, 252), Image.LANCZOS).save(made[-1], optimize=True)
     print("look at", *made, sep="\n  ")
 
 
@@ -1108,7 +1314,7 @@ def make(page, picture, shots, out, results):
     def taken(shot, frame=None):
         """What a shot looked like, with the cursor where its pointer was."""
         result = results[shot["id"]]
-        plain = compose.load(out / (f"{shot['id']}.png" if frame is None else f"{shot['id']}-{frame:04}.png"))
+        plain = raws.load(raws.path(Path(result.get("dir", out)), shot["id"], frame))
         # The game leaves a still's pointer out of its result when it's away
         pointer = result.get("pointer") if frame is None else result["pointers"][frame]
         shown = cursor.with_cursor(plain, pointer) if allowed else plain
@@ -1218,7 +1424,7 @@ def scenery(out, shots, results):
         result = results[shot["id"]]
         if not result["ok"] or "frames" in result or not shot.get("around") or shot.get("crop", "window") != "window":
             continue
-        picture = compose.load(out / f"{shot['id']}.png")
+        picture = raws.load(raws.path(Path(result.get("dir", out)), shot["id"]))
         window = result["places"]["window"]
         # Glass also smooths the pixels just outside the window's edges
         inside = (round(window["x"]) - 2, round(window["y"]) - 2, round(window["x"] + window["width"]) + 2,

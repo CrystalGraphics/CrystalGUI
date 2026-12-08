@@ -3477,6 +3477,7 @@ com/crystalgui/application/ApplicationRegistry
   method public open (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/Application;
   method public open (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;)Lcom/crystalgui/application/Application;
   method public open (Lcom/crystalgui/fs/Resource;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgraphics/storage/config/CgConfigStorage;Ljava/nio/file/Path;)Lcom/crystalgui/application/Application;
+  method public openAnother (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;)Lcom/crystalgui/application/Application;
   method public openDropped (Lcom/crystalgui/application/Application;Ljava/util/List;)V
   method public openHere (Lcom/crystalgui/application/ApplicationKind;Lcom/crystalgui/fs/client/WorkspaceClient;Lcom/crystalgui/application/Presentation;)Lcom/crystalgui/application/Application;
   method public primary ()Lcom/crystalgui/application/ApplicationKind;
@@ -6263,6 +6264,7 @@ com/crystalgui/desktop/app/ClientPortal
   method public cursorImageAt (FF)Lcom/crystalgraphics/platform/service/CgCursorService$Image;
   method public minimumSize (Z)F
   method public paintContent (Lcom/crystalgui/render/CgUiPaintContext;Lcom/crystalgui/ui/box/Box;)V
+  method public scriptPointer (FFIZF)V
   method public textInputArea ()[F
 com/crystalgui/desktop/app/ClientRoot
   access public,final
@@ -6312,6 +6314,7 @@ com/crystalgui/desktop/app/DesktopApplicationHost
   method public useScreens (Lcom/crystalgui/desktop/app/DesktopApplicationHost$Screens;)V
   method public,static frameOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/application/ApplicationFrame;
   method public,static mainOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/desktop/app/AppWindow;
+  method public,static windowOf (Lcom/crystalgui/application/Application;)Lcom/crystalgui/desktop/window/WindowFrame;
 com/crystalgui/desktop/app/DesktopApplicationHost$Releasable
   access public,abstract,interface
   extends java/lang/Object
@@ -10641,6 +10644,7 @@ com/crystalgui/style/StyleEngine
   method public setZoom (FF)V
   method public sheetsRevision ()I
   method public siblingsReached (Lcom/crystalgui/style/invalidation/SiblingGroup;ILcom/crystalgui/style/invalidation/InvalidationReach;)V
+  method public replaceStylesheet (Lcom/crystalgui/style/sheet/StyleSheet;Lcom/crystalgui/style/sheet/StyleSheet;)Z
   method public takeComputedDropped ()Ljava/util/Set;
   method public,static declarationIndexOf (J)I
   method public,static reloadStylesheets ()I

@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image
 
 import compose
+import raws
 
 # Whose app and scene these use
 PAGE = "css/introduction/09-finish-the-quest-panel"
@@ -111,8 +112,8 @@ def claims(p):
     p.differs("enabled", "disabled", "attrs disables the button")
 
     print("-- which differences keep the saved picture")
-    saved = compose.load(p.out / "start.png")
-    for what, pixels, by, keeps in (("64 pixels by one step", 64, 1, True), ("65 pixels by one step", 65, 1, False),
+    saved = raws.load(raws.path(p.out, "start"))
+    for what, pixels, by, keeps in (("64 pixels by one step", 64, 1, True), ("65 pixels by one step", 65, 1, True),
                                     ("one pixel by two steps", 1, 2, False)):
         changed = np.asarray(saved).astype(int).reshape(-1, 3).copy()
         changed[:pixels] += np.where(changed[:pixels] >= by, -by, by)
@@ -132,7 +133,7 @@ def claims(p):
     p.ok("desktop" not in results["uncovered"].get("error", ""), "the next shot gets the desktop back")
 
     print("-- the wrong game size, which takes 20 seconds")
-    _, results = studio.play({**studio.scene(p.page.list), "screen": [2000, 1280]},
+    _, results = studio.play({**studio.scene(p.page.list), "asks": [2000, 1280]},
                              [{**base, "id": "size"}], last=True)
     p.ok("not [2000,1280]" in results["size"].get("error", ""), "a resized game fails")
     sys.stdout.flush()

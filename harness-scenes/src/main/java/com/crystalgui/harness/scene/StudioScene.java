@@ -5,6 +5,7 @@ import com.crystalgraphics.harness.InteractiveSceneLifecycle;
 import com.crystalgraphics.harness.capture.HarnessCapture;
 import com.crystalgraphics.harness.config.HarnessContext;
 import com.crystalgraphics.gpu.resource.CgReadback;
+import com.crystalgraphics.platform.rhi.resource.CgTextureView;
 import com.crystalgui.gauntlet.studio.StudioHost;
 import com.crystalgui.gauntlet.studio.StudioPlayer;
 import com.crystalgui.screen.CgUiScreen;
@@ -15,6 +16,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The docs' picture studio on the harness: the same {@link StudioPlayer} that {@code crystalgui:studio} plays in
@@ -36,6 +39,53 @@ public final class StudioScene implements InteractiveSceneLifecycle {
     private boolean running = true;
     private int frames;
     private boolean started;
+
+    private record Wanted(int x, int y, int width, int height, StudioHost.Pixels sink) {
+    }
+
+    /** Reads asked for since the last frame ended. */
+    private final List<Wanted> wanted = new ArrayList<>();
+
+    /** Copies each part as the frame left it; the pixels arrive frames later, and the GPU is not waited for. */
+    private void read() {
+        CgTextureView colour = ctx.getTarget().color();
+        int total = ctx.getTarget().height();
+        for (Wanted each : wanted) {
+            try {
+                // The texture's rows are bottom first
+                CgReadback.texture(colour.texture(),
+                        CgReadback.region(colour, each.x(), total - each.y() - each.height(), each.width(), each.height()),
+                        new CgReadback.Sink() {
+                            @Override
+                            public void accept(ByteBuffer rgba) {
+                                each.sink().accept(topDown(rgba, each.width(), each.height()));
+                            }
+
+                            @Override
+                            public void failed(String reason) {
+                                each.sink().failed(reason);
+                            }
+                        });
+            } catch (RuntimeException broken) {
+                each.sink().failed(broken.toString());
+            }
+        }
+        wanted.clear();
+    }
+
+    /** Rows bottom first, RGBA, as {@code 0xRRGGBB}, rows top first. */
+    private static int[] topDown(ByteBuffer rgba, int width, int height) {
+        int[] out = new int[width * height];
+        for (int row = 0; row < height; row++) {
+            int from = (height - 1 - row) * width * 4;
+            for (int column = 0; column < width; column++) {
+                int i = from + column * 4;
+                out[row * width + column] = (rgba.get(i) & 0xFF) << 16 | (rgba.get(i + 1) & 0xFF) << 8
+                        | (rgba.get(i + 2) & 0xFF);
+            }
+        }
+        return out;
+    }
 
     @Override
     public void init(HarnessContext context) {
@@ -97,25 +147,9 @@ public final class StudioScene implements InteractiveSceneLifecycle {
 
         @Override
         public void pixels(int x, int y, int width, int height, Pixels sink) {
-            ctx.getRuntimeServices().setPostRenderCallback(() -> {
-                try {
-                    // Only the part asked for: a frame's whole readback costs a few hundred milliseconds
-                    int total = ctx.getTarget().height();
-                    ByteBuffer rgba = CgReadback.now(ctx.getTarget().color(), x, total - y - height, width, height, false);
-                    int[] out = new int[width * height];
-                    for (int row = 0; row < height; row++) {
-                        int from = (height - 1 - row) * width * 4;
-                        for (int column = 0; column < width; column++) {
-                            int i = from + column * 4;
-                            out[row * width + column] = (rgba.get(i) & 0xFF) << 16 | (rgba.get(i + 1) & 0xFF) << 8
-                                    | (rgba.get(i + 2) & 0xFF);
-                        }
-                    }
-                    sink.accept(out);
-                } catch (RuntimeException broken) {
-                    sink.failed(broken.toString());
-                }
-            });
+            // The runner keeps one callback a frame, so a frame's reads are gathered and asked for together
+            if (wanted.isEmpty()) ctx.getRuntimeServices().setPostRenderCallback(StudioScene.this::read);
+            wanted.add(new Wanted(x, y, width, height, sink));
         }
 
         @Override
