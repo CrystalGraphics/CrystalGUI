@@ -119,6 +119,8 @@ own, on one clock. `planner.py` groups and packs them. The harness draws into a 
 - **A shot is a batch of its own** if it is a game screen or a picture of the desktop, uses `wait`, `command` or
   `theme`, changes a theme file or a stylesheet other apps read, expects a warning, or says `solo = true`.
 - **A batch with a failure or a warning is taken again one card at a time**, which says which shot it was.
+- **A stylesheet every card of a batch wants the same** is saved before they open. One that differs between cards is
+  put into each card's document once it is open, so for a moment it shows the mod's own sheet.
 - `STUDIO_MOST=1` takes everything alone; use it to see whether a difference comes from sharing the screen.
 - `STUDIO_DRY=<folder>` takes and checks everything but saves nothing: the pictures that would change go to that folder.
 
@@ -128,7 +130,8 @@ why, and is taken alone.
 
 **Behind every window is a picture of the scene**, `scenes/<name>.png` (`flat.png` for the default grass and sky), laid
 so a card has behind it what its shot's window has. `studio.py scene <name>` takes it again; do that after changing a
-scene. No scene needs a world or Minecraft any more: only an entity, a command or `world = true` does.
+scene. No scene needs a world or Minecraft any more: only an entity, a command or `world = true` does, and a game screen,
+which is drawn over the game itself.
 
 ## Where a shot is taken
 

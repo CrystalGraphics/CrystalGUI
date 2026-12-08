@@ -500,8 +500,9 @@ def aliases(page):
     return out
 
 
-def copy_mod(source, old, new, into):
-    """`source`'s src/main as the mod `new`: its id, Java packages and asset folder renamed. The original doesn't change."""
+def copy_mod(source, old, new, into, ids):
+    """`source`'s src/main as the mod `new`: its id, Java packages and asset folder renamed, and every id in `ids`, since
+    a mod may name a sheet of the page's other mod. The original doesn't change."""
     main = source / "src/main"
     plugins = main / PLUGINS
     packages = sorted({line.strip().rsplit(".", 1)[0] for line in read(plugins).splitlines() if line.strip()}
@@ -526,7 +527,7 @@ def copy_mod(source, old, new, into):
             continue
         for package, renamed_ in moved.items():
             text = re.sub(rf"\b{re.escape(package)}(?=[.;\s]|$)", renamed_, text, flags=re.M)
-        text = ids_of(old).sub(new + ":", text)
+        text = renamed(text, ids)
         if file.name == "mods.toml":
             text = re.sub(rf"\b{re.escape(old)}\b", new, text)
         target.write_text(text, encoding="utf-8", newline="\n")
@@ -578,6 +579,9 @@ def needs_world(shots, place, page=None):
     has to exist, and a level to hold the rest), a game command, or `world = true` on the picture or the page. Anything
     else is taken on the main menu, which needs no save and no scene to come to rest."""
     if "blocks" in place and "picture" not in picture_of(place) or os.environ.get("STUDIO_WORLD") == "1":
+        return True
+    # A game screen is drawn over the game, not the desktop, so only the blocks themselves can be behind it
+    if "blocks" in place and any(shot.get("presents") == "screen" for shot in shots):
         return True
     for example in getattr(page, "examples", []):
         if any(re.search("EntityView", file.read_text(encoding="utf-8", errors="replace"))
@@ -641,8 +645,13 @@ def mark(what):
     TIMELINE.append((time.monotonic(), what))
 
 
-def pump(stream, file):
-    """Copies the game's output to its log, and notes when the lines that say how far it has got arrive."""
+# The line Gradle prints as it starts the game itself: everything it builds is built
+LAUNCHING = re.compile(r"Task :gl-debug-harness:runHarness|Task :runtime:\S+:runClient")
+
+
+def pump(stream, file, built):
+    """Copies the game's output to its log, notes when the lines that say how far it has got arrive, and sets `built`
+    once the build is over."""
     with file.open("w", encoding="utf-8") as out:
         for raw in stream:
             line = raw.decode("utf-8", errors="replace")
@@ -650,6 +659,9 @@ def pump(stream, file):
             out.flush()
             if LOG_MARKS.search(line):
                 mark("game: " + line.strip()[:150])
+            if LAUNCHING.search(line):
+                built.set()
+    built.set()
 
 
 def timeline():
@@ -668,7 +680,7 @@ def timeline():
 
 def start(page, backend="minecraft"):
     """Opens the game for one page, or for several (`runs`). Another page's examples would be in its launcher, so its game
-    can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's)."""
+    can't be used. `page.copies` has the renamed mods a game for several pages runs: (example, its id, the copy's, the page's ids)."""
     use(backend)
     USED.add(backend)
     place = scene(page.list)
@@ -700,7 +712,7 @@ def start(page, backend="minecraft"):
             print(f"closing a studio game a run left behind (process {pid})")
             subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True)
     copies = getattr(page, "copies", [])
-    examples = [f"studio/{new}" for _, _, new in copies] if copies else page.examples
+    examples = [f"studio/{new}" for _, _, new, _ in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
     if others:
         print(f"another game is open (process {', '.join(map(str, others))}). If this build changes files it's using, it "
@@ -721,8 +733,8 @@ def start(page, backend="minecraft"):
     for file in PICTURES.glob("*.png"):
         shutil.copyfile(file, laid / file.name)
     keepopen.save(WORK / "stamp.json", stamp)
-    for example, old, new in copies:
-        copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new)
+    for example, old, new, ids in copies:
+        copy_mod(ROOT / "examples" / example, old, new, WORK / "mods" / new, dict(ids))
     if backend == "minecraft":
         prepare_game_folder(place)
     (WORK / "started.json").write_text(json.dumps(wanted), encoding="utf-8")
@@ -760,10 +772,18 @@ def start(page, backend="minecraft"):
     # STUDIO_FLAGS="name=value name=value": more system properties for the game, such as a trace's, to profile it
     command += [f"-D{each}" for each in os.environ.get("STUDIO_FLAGS", "").split()]
     log = WORK / "gradle.log"
-    print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
-    mark("gradle started")
-    game = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-    threading.Thread(target=pump, args=(game.stdout, log), daemon=True).start()
+    # One build at a time, whichever game it is for: two writing the same jars and classes break each other. A game that is
+    # up doesn't hold the next one's build back
+    building, built = Submitting(), threading.Event()
+    building.acquire("gradle")
+    try:
+        print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
+        mark("gradle started")
+        game = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        threading.Thread(target=pump, args=(game.stdout, log, built), daemon=True).start()
+        built.wait(START_SECONDS)
+    finally:
+        building.release()
     began = time.monotonic()
     while not (WORK / "ready").is_file():
         if game.poll() is not None:
@@ -1035,7 +1055,8 @@ def one_game(game, together):
         return game[0][0]
     names_ = list(dict.fromkeys(page.name for page, *_ in game))
     # Once each: a page in the game twice, on the menu and in the world, has one copy of its mods
-    copies = dict.fromkeys((example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)])
+    copies = dict.fromkeys((example, mod_id(ROOT / "examples" / example), aliases(page)[mod_id(ROOT / "examples" / example)],
+                            tuple(aliases(page).items()))
                            for page, *_ in game for example in page.examples)
     return SimpleNamespace(name=", ".join(names_), examples=[], list=game[0][0].list, copies=list(copies))
 
@@ -1207,9 +1228,9 @@ def spent(out):
         file.unlink(missing_ok=True)
 
 
-def savers():
-    # Saving is the slow part, and half the cores leaves the rest for whoever is using this computer
-    return ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) // 2))
+# One for the whole run, however many pages it has: composing goes on beside the games, which need the cores, and so does
+# whoever is using this computer. A clip's own encoder is outside it (clips.py)
+SAVERS = ThreadPoolExecutor(max_workers=2, thread_name_prefix="save")
 
 
 class Early:
@@ -1218,7 +1239,7 @@ class Early:
 
     def __init__(self, page, wanted):
         self.page, self.wanted = page, wanted
-        self.pool, self.results, self.made = savers(), {}, {}
+        self.pool, self.results, self.made = SAVERS, {}, {}
 
     def done(self, shot, result, out):
         self.results[shot] = result

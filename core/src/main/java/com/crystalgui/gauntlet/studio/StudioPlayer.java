@@ -588,6 +588,7 @@ public final class StudioPlayer {
             lay(scale);
             return true;
         });
+        Map<String, String> shared = sharedSheets();
         // Only now: until their own sheets load, a warning is about the last batch's
         batch.then("begin", () -> {
             CrystalGuiCore.LOGGER.info("[studio] begin {}", ids());
@@ -595,10 +596,14 @@ public final class StudioPlayer {
             batchStart = System.nanoTime();
             batchFrames = 0;
             batchReads = 0;
+            return true;
+        });
+        shared.forEach((id, css) -> load(batch, id, css));
+        batch.then("set the cards up", () -> {
             for (int i = 0; i < cards.size(); i++) {
                 StudioCard card = cards.get(i);
                 int lane = i;
-                guard(card, () -> setUp(card, card.shot.has("stage") ? StudioStage.lane(lane) : null));
+                guard(card, () -> setUp(card, card.shot.has("stage") ? StudioStage.lane(lane) : null, shared.keySet()));
             }
             return true;
         });
@@ -624,6 +629,28 @@ public final class StudioPlayer {
             capture();
             return true;
         });
+    }
+
+    /**
+     * The applications' sheets that every card of one wants as the same text. They are saved before anything opens, so
+     * no card is first laid out with its mod's own sheet; the rest are put into each card's document once it has one.
+     */
+    private Map<String, String> sharedSheets() {
+        List<JsonObject> wanted = new ArrayList<>();
+        for (StudioCard card : cards) {
+            if (card.shot.has("stage") || !card.shot.has("app")) continue;
+            wanted.add(card.shot.has("sheets") ? card.shot.getAsJsonObject("sheets") : new JsonObject());
+        }
+        Map<String, String> shared = new java.util.LinkedHashMap<>();
+        for (JsonObject sheets : wanted) {
+            for (Map.Entry<String, JsonElement> sheet : sheets.entrySet()) {
+                String id = sheet.getKey();
+                if (!id.startsWith(THEME) && wanted.stream().allMatch(each -> sheet.getValue().equals(each.get(id)))) {
+                    shared.put(id, sheet.getValue().getAsString());
+                }
+            }
+        }
+        return shared;
     }
 
     private boolean lostScene() {
@@ -671,7 +698,7 @@ public final class StudioPlayer {
     }
 
     /** The card's own steps: its sheets, its application, its theme and its window's place. */
-    private void setUp(StudioCard card, @Nullable StudioStage lane) {
+    private void setUp(StudioCard card, @Nullable StudioStage lane, Set<String> loaded) {
         JsonObject next = card.shot;
         card.stage = lane;
         card.wants = lane != null ? lane.kind.id() : next.has("app") ? text(next, "app") : "";
@@ -697,13 +724,13 @@ public final class StudioPlayer {
                 // A stage lane's sheets are its own, so the file may hold them. An app's are shared with every other
                 // card of it: those go into this card's document alone, once it has one
                 else if (lane != null || card.wants.isEmpty()) load(card.steps, id, css);
-                else sheets.put(id, css);
+                else if (!loaded.contains(id)) sheets.put(id, css);
             }
         }
+        // A game screen has no window to restyle in before it shows, and it is a batch of its own: the files hold them
+        if (card.gameScreen() || card.wants.isEmpty()) sheets.forEach((id, css) -> load(card.steps, id, css));
         if (card.gameScreen()) openScreen(card);
         else if (!card.wants.isEmpty()) open(card, sheets);
-        if (!card.wants.isEmpty()) return;
-        sheets.forEach((id, css) -> load(card.steps, id, css));
     }
 
     private void openScreen(StudioCard card) {
@@ -1242,9 +1269,11 @@ public final class StudioPlayer {
      */
     private void frame(List<StudioCard> moving, int frame, Deque<Asked> flying) {
         Map<StudioCard, Read> reads = new java.util.LinkedHashMap<>();
+        boolean slow = moving.stream().anyMatch(card -> flag(card.shot, "slow"));
         batch.add("frame " + frame + " holds still", frame == 0 ? StudioSteps.SECONDS : CLIP_FRAME_SECONDS, 0, () -> {
             if (!clock.still()) return false;
-            if (frame > 0 && !written(flying, IN_FLIGHT)) return false;
+            // A game's picture is redrawn as the game gets round to it, so a batch with one takes each frame in turn
+            if (frame > 0 && !written(flying, slow ? 0 : IN_FLIGHT)) return false;
             if (reads.isEmpty()) {
                 for (StudioCard card : moving) {
                     if (!card.failed.isEmpty() || frame >= card.frames || card.framesTaken > frame) continue;

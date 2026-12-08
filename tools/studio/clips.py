@@ -99,12 +99,18 @@ def save_lossy(frames, fps, path, quality):
     part = path.with_suffix(".part")
     frames[0].save(part, "WEBP", save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0,
                    lossless=False, quality=quality, method=METHOD)
+    # The encoder merges frames that are the same, so what has to be right is how long it plays
+    want, plays = len(frames) * round(1000 / fps), 0
     with Image.open(part) as back:
-        if back.n_frames != len(frames):
-            count = back.n_frames
-            back.close()
-            part.unlink()
-            raise ValueError(f"{path.name} has {count} frames, not {len(frames)}")
+        for i in range(back.n_frames):
+            back.seek(i)
+            back.load()
+            plays += back.info.get("duration", 0)
+        count = back.n_frames
+    # A clip that is one picture all through is one frame, which has no duration
+    if count > 1 and plays != want:
+        part.unlink()
+        raise ValueError(f"{path.name} plays for {plays} ms, not {want}")
     part.replace(path)
 
 
