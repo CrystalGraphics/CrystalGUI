@@ -1,0 +1,74 @@
+{
+ "change": {
+  "inputs": "7b3aba27ddf9b400",
+  "file": "4aa8da7ff0b2d7c2",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "compare-contents": {
+  "inputs": "21a905725bdaee6b",
+  "file": "a62e2878f126a0db"
+ },
+ "compare-hover": {
+  "inputs": "fa24f5f86e59b534",
+  "file": "30ebe0114aef18ac",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "compare-space": {
+  "inputs": "1be3a7e74bfdf6f8",
+  "file": "87c0998f5b67b091"
+ },
+ "fade": {
+  "inputs": "aad1b7dd9fbe3653",
+  "file": "93504dd04f2e1d94",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "offset": {
+  "inputs": "5c021adce5bf60c9",
+  "file": "262cb64ca69f1efa"
+ },
+ "radius-energy": {
+  "inputs": "3265e6c278c79041",
+  "file": "ca09948c9f6f1a53"
+ },
+ "radius-gradient": {
+  "inputs": "14d534da6d0c35a5",
+  "file": "5bb8f65f52642e7a"
+ },
+ "radius-jewels": {
+  "inputs": "ddc10d68cb27c617",
+  "file": "ae3103fe25d45c8f"
+ },
+ "radius-jewels-fill": {
+  "inputs": "b24bf10fbc9076d2",
+  "file": "69295cbb33def0fe"
+ },
+ "radius-neon": {
+  "inputs": "a0d2612717b93474",
+  "file": "7eb76d25fbd30500"
+ },
+ "radius-nyan": {
+  "inputs": "9ba435d0dff4c271",
+  "file": "e5c6e8251cc4b589"
+ },
+ "repeat": {
+  "inputs": "e22b53931d71471a",
+  "file": "c8b046db3ca11ba9"
+ },
+ "slice": {
+  "inputs": "3926989a5c9f71bb",
+  "file": "bd76b06ba6f22e39"
+ },
+ "source": {
+  "inputs": "e870f262ea23cb41",
+  "file": "0e4f66eadddb8d89"
+ },
+ "width": {
+  "inputs": "90107097c309e787",
+  "file": "c797837c0b73e271"
+ },
+ "wipe": {
+  "inputs": "a49ecf48df4d4422",
+  "file": "61479671dbd31365",
+  "cursor": "40b74ba2c589d5ac"
+ }
+}
