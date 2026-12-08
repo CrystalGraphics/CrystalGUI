@@ -1,0 +1,9 @@
+cat.png: File:Sitting cat silhouette with eye.svg (Public domain), https://commons.wikimedia.org/wiki/File:Sitting_cat_silhouette_with_eye.svg
+tree.png: File:Silhouette of a Tree.svg (Public domain), https://commons.wikimedia.org/wiki/File:Silhouette_of_a_Tree.svg
+gear.png: File:Gear logo icon.svg (CC0), https://commons.wikimedia.org/wiki/File:Gear_logo_icon.svg
+leaf.png: File:Maple Leaf (Pantone).svg (Public domain), https://commons.wikimedia.org/wiki/File:Maple_Leaf_(Pantone).svg
+horse.png: File:Pahonia-contour (horse silhouette).svg (CC0), https://commons.wikimedia.org/wiki/File:Pahonia-contour_(horse_silhouette).svg
+skull.png: File:GHS-pictogram-skull.svg (Public domain), https://commons.wikimedia.org/wiki/File:GHS-pictogram-skull.svg
+hand.png: File:Cupped-Hand-Silhouette.svg (CC0), https://commons.wikimedia.org/wiki/File:Cupped-Hand-Silhouette.svg
+bolt.png: File:Yellow Lightning Bolt with Black Outline.svg (CC0), https://commons.wikimedia.org/wiki/File:Yellow_Lightning_Bolt_with_Black_Outline.svg
+snowflake.png: File:3PMSF.svg (Public domain), https://commons.wikimedia.org/wiki/File:3PMSF.svg

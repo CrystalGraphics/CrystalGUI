@@ -9,6 +9,7 @@ import com.crystalgui.style.StyleEngine;
 import com.crystalgui.style.sheet.StyleSheet;
 import com.crystalgui.ui.box.Box;
 import com.crystalgui.ui.dom.UIElement;
+import com.crystalgui.widget.display.UIImage;
 import com.crystalgui.viewport.CgUiViewport;
 import com.crystalgui.widget.text.UIText;
 
@@ -22,40 +23,29 @@ import java.util.logging.Logger;
 import javax.imageio.ImageIO;
 
 /**
- * Every effect kind on many shapes, one row a picture and a last row of text, a column each kind: plain, a stroke
- * outside, centred and inside, an outer glow, a blurred drop shadow, a hard spread shadow, an inner shadow, an inner
- * glow, and all of them. A stress test of the silhouette fields and the blurred cells, read row by row for what goes
- * wrong on which shape.
+ * One montage of effect looks: a column each look, a row each shape and a last row of text, into {@code <montage>.png}.
  *
- * <p>Pictures from {@code -Dcrystalgui.harness.stress.images}, resource ids separated by commas (a folder of them is
- * added with {@code -Pharness.assetRoots}); the gallery's star and warning icon without it. Each row is shown alone,
- * captured once its fields and blurs are built, and the rows are stacked under the column names into
- * {@code stress-<tag>.png} in the scene's output folder ({@code -Dcrystalgui.harness.stress.tag}, {@code latest}).
- * Ends itself.</p>
+ * <pre>
+ * --mode=cgui-picture-montage                                          stress.png, every effect kind
+ * --mode=cgui-picture-montage -Dcrystalgui.harness.montage=blend-modes
+ * </pre>
+ *
+ * <p>A montage is a hand-written list of {@link Look}s in {@link PictureMontages}: what the effect makes possible, not a
+ * sweep of its settings. Rows are the stress shapes under {@code assets/cgui_stress} (public domain and CC0,
+ * {@code SOURCES.txt}), the gallery's star and a warning icon; {@code -Dcrystalgui.harness.montage.images} replaces
+ * them with resource ids separated by commas. Each row is shown alone and captured once its fields and blurred cells are
+ * built. {@code -Dcrystalgui.harness.montage.tag=before} writes {@code <montage>-before.png}. Ends itself.</p>
  */
-public class CgUiPictureStressScene extends UiDocumentScene {
+public class CgUiPictureMontageScene extends UiDocumentScene {
 
-    private static final Logger LOGGER = Logger.getLogger(CgUiPictureStressScene.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(CgUiPictureMontageScene.class.getName());
 
     private static final float SCALE = 2f;
     private static final int SETTLE = 120;
     private static final String SHOT = "row";
 
-    /** Each column: its name, and its declarations with {@code %s} where the shadow property goes. */
-    private static final String[][] KINDS = {
-            {"Plain", ""},
-            {"Stroke out", "stroke-color: #140A30; stroke-width: 3px; stroke-align: outset;"},
-            {"Stroke centre", "stroke-color: #140A30; stroke-width: 3px; stroke-align: center;"},
-            {"Stroke in", "stroke-color: #140A30; stroke-width: 3px; stroke-align: inset;"},
-            {"Outer glow", "%s: 0 0 8px 2px #FFB020 plus-lighter;"},
-            {"Drop shadow", "%s: 6px 7px 6px #000000C0;"},
-            {"Hard spread", "%s: 4px 4px 0 3px #E01E3C;"},
-            {"Inner shadow", "%s: inset 4px 4px 4px #000000C0;"},
-            {"Inner glow", "%s: inset 0 0 6px 1px #FFFFFF;"},
-            {"All", "stroke-color: #FFFFFF; stroke-width: 2px; %s: 0 0 10px 2px #FF60C0 plus-lighter,"
-                    + " 5px 6px 4px #00000099, inset -3px -3px 2px #FFFFFF90;"},
-    };
-    private static final String[] DEFAULT_IMAGES = {"crystalgui:textures/gallery/star.png", "icon:crystalgui:general/warningDialog"};
+    private final String montage = System.getProperty("crystalgui.harness.montage", "stress");
+    private final PictureMontages.Montage looks = PictureMontages.get(montage);
 
     private final List<UIElement> rows = new ArrayList<>();
     private UIElement header;
@@ -85,17 +75,16 @@ public class CgUiPictureStressScene extends UiDocumentScene {
                 .pic { width: 72px; height: 72px; overlay-size: contain; image-rendering: smooth; }
                 .txt { font-size: 40px; font-weight: bold; color: #F0C040; }
                 """);
+        css.append(looks.sheet()).append('\n');
         String[] images = images();
-        for (int i = 0; i < images.length; i++) {
-            String id = images[i];
-            String overlay = id.startsWith("icon:") ? "icon(\"" + id.substring(5) + "\")" : "image(\"" + id + "\")";
-            css.append(".r").append(i).append(" .pic { overlay: ").append(overlay).append("; }\n");
+        for (int i = 0; i < images.length && !looks.content(); i++) {
+            css.append(".r").append(i).append(" .pic { overlay: ").append(source(images[i])).append("; }\n");
         }
-        for (int k = 0; k < KINDS.length; k++) {
-            css.append(".pic.k").append(k).append(" { ").append(KINDS[k][1].replace("%s", "picture-shadow")).append(" }\n");
-            css.append(".txt.k").append(k).append(" { ").append(KINDS[k][1].replace("%s", "text-shadow")).append(" }\n");
+        for (int k = 0; k < looks.size(); k++) {
+            css.append(".pic.k").append(k).append(" { ").append(looks.css(k, "picture-shadow")).append(" }\n");
+            css.append(".txt.k").append(k).append(" { ").append(looks.css(k, "text-shadow")).append(" }\n");
         }
-        styles.addStylesheet(StyleSheet.parse(css.toString(), "the picture stress scene"));
+        styles.addStylesheet(StyleSheet.parse(css.toString(), "the picture montage " + montage));
     }
 
     @Override
@@ -103,15 +92,16 @@ public class CgUiPictureStressScene extends UiDocumentScene {
         UIElement page = new UIElement().addClass("page");
         header = new UIElement().addClass("line");
         header.append(new UIText("").addClass("name"));
-        for (String[] k : KINDS) header.append(new UIText(k[0]).addClass("head"));
+        for (int k = 0; k < looks.size(); k++) header.append(new UIText(looks.name(k)).addClass("head"));
         page.append(header);
         String[] images = images();
         for (int i = 0; i < images.length; i++) {
             UIElement line = new UIElement().addClass("line").addClass("hidden").addClass("r" + i);
             line.append(new UIText(label(images[i])).addClass("name"));
-            for (int k = 0; k < KINDS.length; k++) {
-                UIElement cell = new UIElement().addClass("cell");
-                cell.append(new UIElement().addClass("pic").addClass("k" + k));
+            for (int k = 0; k < looks.size(); k++) {
+                UIElement cell = new UIElement().addClass("cell").addClass("c" + k);
+                UIElement pic = looks.content() ? new UIImage(source(images[i])) : new UIElement();
+                cell.append(pic.addClass("pic").addClass("k" + k));
                 line.append(cell);
             }
             rows.add(line);
@@ -119,8 +109,8 @@ public class CgUiPictureStressScene extends UiDocumentScene {
         }
         UIElement text = new UIElement().addClass("line").addClass("hidden");
         text.append(new UIText("text").addClass("name"));
-        for (int k = 0; k < KINDS.length; k++) {
-            UIElement cell = new UIElement().addClass("cell");
+        for (int k = 0; k < looks.size(); k++) {
+            UIElement cell = new UIElement().addClass("cell").addClass("c" + k);
             cell.append(new UIText("Wolf").addClass("txt").addClass("k" + k));
             text.append(cell);
         }
@@ -129,13 +119,18 @@ public class CgUiPictureStressScene extends UiDocumentScene {
         return page;
     }
 
-    /** The pictures, one a row: the flag's ids, trimmed, or the gallery's star and icon. */
+    /** The pictures, one a row. */
     private static String[] images() {
-        String flag = System.getProperty("crystalgui.harness.stress.images", "");
-        if (flag.isBlank()) return DEFAULT_IMAGES;
+        String flag = System.getProperty("crystalgui.harness.montage.images", "");
+        if (flag.isBlank()) return PictureMontages.SHAPES;
         String[] ids = flag.split(",");
         for (int i = 0; i < ids.length; i++) ids[i] = ids[i].trim();
         return ids;
+    }
+
+    /** A row's picture as a CSS image. */
+    private static String source(String id) {
+        return id.startsWith("icon:") ? "icon(\"" + id.substring(5) + "\")" : "image(\"" + id + "\")";
     }
 
     /** A picture's name for its row: its file's name, or an icon's. */
@@ -174,13 +169,13 @@ public class CgUiPictureStressScene extends UiDocumentScene {
             if (row == 0) shots.add(crop(screen, header));
             shots.add(crop(screen, rows.get(row)));
         } catch (Exception e) {
-            LOGGER.warning("[picture-stress] row " + row + " not captured: " + e);
+            LOGGER.warning("[picture-montage] row " + row + " not captured: " + e);
         }
         row++;
         rowFrom = -1;
         if (row < rows.size()) return;
-        String tag = System.getProperty("crystalgui.harness.stress.tag", "latest");
-        HarnessCapture.write(stack(shots), dir, "stress-" + tag + ".png");
+        String tag = System.getProperty("crystalgui.harness.montage.tag", "");
+        HarnessCapture.write(stack(shots), dir, montage + (tag.isEmpty() ? "" : "-" + tag) + ".png");
         finish();
     }
 
