@@ -49,13 +49,13 @@ def shots(p):
     # Names, and the CSS
     add("missing-point", do=[["point", "#nothing"]], fails="nothing matches '#nothing'")
     add("missing-measure", measure=[".nothing"], fails="nothing matches '.nothing'")
-    add("bad-property", "\n.panel { boarder-radius: 3px; }\n", fails="Unknown style property 'boarder-radius'")
+    add("bad-property", "\n.panel { boarder-radius: 3px; }\n", fails="is no style property")
     add("bad-property-again", "\n.panel { boarder-radius: 3px; }\n", fails="boarder-radius")
     add("after-bad-property")
-    add("bad-value", "\n.title { font-size: 28; }\n", fails="failed to parse")
+    add("bad-value", "\n.title { font-size: 28; }\n", fails="which the property does not take")
     add("bad-border", "\n.panel { border: 2pxsolid red; }\n", fails="border")
     # Wrong only for what's hovered, so leaving it restyles with the bad sheet still in
-    add("bad-hover", "\n#accept:hover { font-size: 28; }\n", do=[OVER], fails="failed to parse")
+    add("bad-hover", "\n#accept:hover { font-size: 28; }\n", do=[OVER], fails="which the property does not take")
     add("after-bad-hover")
 
     # Movement
