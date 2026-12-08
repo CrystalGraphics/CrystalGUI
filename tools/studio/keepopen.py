@@ -29,6 +29,9 @@ def files(folder):
     for place, folders, names in os.walk(folder):
         folders[:] = [each for each in folders if each not in SKIP]
         for name in names:
+            # Notes about the code, which no game is built from
+            if name.endswith(".md"):
+                continue
             path = Path(place) / name
             try:
                 info = path.stat()
