@@ -1,7 +1,7 @@
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For a picture's stroke or shadow, which draws with the Text primitive
+// For an outline, a fill or a shadow, which draw with the Text primitive
 Material { Primitive Text }
 
 Properties {

@@ -1,6 +1,6 @@
 {
  "cat-materials": {
-  "inputs": "a188be491bfddc63",
+  "inputs": "897e9573529d984e",
   "file": "3b49e5ebd22d0a2d"
  },
  "cat-shadows": {
@@ -21,17 +21,17 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "change-grow": {
-  "inputs": "f4dc9f9e159dd42c",
+  "inputs": "e89e6b6a515f9fc9",
   "file": "24e43c7cf2c5141f",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-materials": {
-  "inputs": "613071255b990225",
+  "inputs": "ba045ca12903e012",
   "file": "63193333e798c4c1",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-values": {
-  "inputs": "515d4a18914409fc",
+  "inputs": "3d6e7dbb4c076063",
   "file": "b54504db12d8ec6b",
   "cursor": "40b74ba2c589d5ac"
  },
@@ -40,7 +40,7 @@
   "file": "61f67df6350e95cc"
  },
  "mario-materials": {
-  "inputs": "01d39715a3580dfe",
+  "inputs": "256d791df7f06e3b",
   "file": "5313964c764a504e"
  },
  "mario-shadows": {
@@ -64,7 +64,7 @@
   "file": "99293709f5f20031"
  },
  "player-materials": {
-  "inputs": "678d68a6afcd6bdb",
+  "inputs": "d77667ca8365759b",
   "file": "95aea67ee5e46f3d"
  },
  "player-shadows": {
@@ -84,7 +84,7 @@
   "file": "5ad8a66c4bf761b5"
  },
  "star-materials": {
-  "inputs": "eface3f6608853ae",
+  "inputs": "df7d504a6d277b90",
   "file": "2cd09e4291399bfb"
  },
  "star-shadows": {
@@ -100,7 +100,7 @@
   "file": "7154dd806e745395"
  },
  "stroke": {
-  "inputs": "1d1b2ca98f4137a3",
+  "inputs": "ed13ab67eed0b45b",
   "file": "63c39fbfd0fff54b"
  },
  "stroke-align": {
@@ -120,7 +120,7 @@
   "file": "e690332ce4cbf6e5"
  },
  "stroke-image": {
-  "inputs": "0c5ec7625a23e3a4",
+  "inputs": "73ceee615497b8cf",
   "file": "21c83aa3edff4d1c"
  },
  "stroke-opacity": {
@@ -132,7 +132,7 @@
   "file": "a88b98f1610ea82c"
  },
  "sword-materials": {
-  "inputs": "7e3578acf187c1e4",
+  "inputs": "0543a964b9012552",
   "file": "347c4c97f144b17f"
  },
  "sword-shadows": {

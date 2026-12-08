@@ -1,0 +1,190 @@
+{
+ "change": {
+  "inputs": "5ada57188af7d855",
+  "file": "fc505425f9343e38",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-grow": {
+  "inputs": "0ae7a89ceaeba524",
+  "file": "f7e9c3e304c0236b",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-materials": {
+  "inputs": "f9f621e6220579f0",
+  "file": "b177f4b865d7a748",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "change-values": {
+  "inputs": "227590ccb5a9d6bd",
+  "file": "bd48d85bc3f76b71",
+  "cursor": "40b74ba2c589d5ac"
+ },
+ "color": {
+  "inputs": "97adfc04379afcd5",
+  "file": "0c09c40355c54be6"
+ },
+ "fill": {
+  "inputs": "543f580913bd586f",
+  "file": "b36efbbe5c5281f9"
+ },
+ "fill-blend-mode": {
+  "inputs": "1952173bff7ef100",
+  "file": "a80acd1118488102"
+ },
+ "fill-break": {
+  "inputs": "8e8b68a3b4e79134",
+  "file": "4b0d65562e951872"
+ },
+ "fill-color": {
+  "inputs": "9ccdc96f4bb3a10e",
+  "file": "47089f4c0ee39aaa"
+ },
+ "fill-image": {
+  "inputs": "01a047a79ba25e9f",
+  "file": "40244cd4c53170cf"
+ },
+ "fill-image-materials": {
+  "inputs": "fca13797af8a6ebf",
+  "file": "5d6fd306b8e18388"
+ },
+ "fill-opacity": {
+  "inputs": "73a149543d546d9b",
+  "file": "d078b27848159958"
+ },
+ "looks": {
+  "inputs": "01604c3031ecff77",
+  "file": "369ccef639598ec2"
+ },
+ "paint-order": {
+  "inputs": "8574be533724aa82",
+  "file": "feeb10546ebdda94"
+ },
+ "paint-order-layers": {
+  "inputs": "56ff0123471a75d5",
+  "file": "3d50f30e9cbda653"
+ },
+ "sentence-fills": {
+  "inputs": "97f13d5a791eb804",
+  "file": "ea4edf49f8d3c692"
+ },
+ "sentence-materials": {
+  "inputs": "150595b5a4693a5d",
+  "file": "299b7ff956d3909d"
+ },
+ "sentence-shadows": {
+  "inputs": "be10616ed0ce5d82",
+  "file": "6954acf0dbbfb2a2"
+ },
+ "sentence-source": {
+  "inputs": "3d73cfe0b1c8c88a",
+  "file": "abe22eb51c6acb6b"
+ },
+ "sentence-strokes": {
+  "inputs": "65b4e32369c453b0",
+  "file": "de84e1092e3c9c85"
+ },
+ "shadows-compared": {
+  "inputs": "835aab2c20d401f6",
+  "file": "7e3c35a03b674201"
+ },
+ "stroke": {
+  "inputs": "61c79f56138e5a95",
+  "file": "7136e4747523f868"
+ },
+ "stroke-align": {
+  "inputs": "458fafa69e2208dd",
+  "file": "3e56bd4eb09335eb"
+ },
+ "stroke-blend-mode": {
+  "inputs": "dd0379d6e25f3a02",
+  "file": "698a9f1055cbc249"
+ },
+ "stroke-break": {
+  "inputs": "8f24d18e15d7eac8",
+  "file": "700aa53778a82c0c"
+ },
+ "stroke-color": {
+  "inputs": "0a416e0c0808be39",
+  "file": "fdc87b0ac6178f7c"
+ },
+ "stroke-image": {
+  "inputs": "9d1f01556726aae2",
+  "file": "ae592546e9dcb4bd"
+ },
+ "stroke-linejoin": {
+  "inputs": "f5117ae3d3e7064f",
+  "file": "9d444d89975788f5"
+ },
+ "stroke-opacity": {
+  "inputs": "7566a36423c51de4",
+  "file": "553337089216878b"
+ },
+ "stroke-width": {
+  "inputs": "e8cf731c120e5db6",
+  "file": "e01e2558f4e1dfc3"
+ },
+ "text-shadow": {
+  "inputs": "da60dbc9a7571e2c",
+  "file": "751f9c773700fc34"
+ },
+ "text-shadow-list": {
+  "inputs": "5667b76fd3b73d00",
+  "file": "fbcc119dc09b77e4"
+ },
+ "text-shadow-materials": {
+  "inputs": "1d20a82d92dfd1bb",
+  "file": "01668ea5c477431b"
+ },
+ "text-shadow-parts": {
+  "inputs": "574c7967da410ed7",
+  "file": "711263c0a730d8c9"
+ },
+ "text-stroke": {
+  "inputs": "6919361cf58ce64b",
+  "file": "6ccae7a2f8bf688a"
+ },
+ "text-stroke-width": {
+  "inputs": "7a999e9b94c787d8",
+  "file": "a0e7f51d46015978"
+ },
+ "title-fills": {
+  "inputs": "aa0862e914b2b93c",
+  "file": "fff1e6d3fa3b1849"
+ },
+ "title-materials": {
+  "inputs": "7d12c06775d83010",
+  "file": "56c055c58a653191"
+ },
+ "title-shadows": {
+  "inputs": "43a6c6fff4effba2",
+  "file": "71dca72ce4f86414"
+ },
+ "title-source": {
+  "inputs": "5ab276e1f8efdf12",
+  "file": "7157448a6016cd3a"
+ },
+ "title-strokes": {
+  "inputs": "4753ed1a8c74c6cb",
+  "file": "0c4f36c6a5b4904d"
+ },
+ "word-fills": {
+  "inputs": "cdfa89c42994fa7a",
+  "file": "bb06bc8a8e949e77"
+ },
+ "word-materials": {
+  "inputs": "572ff6b15fb0237b",
+  "file": "9ea28325ba470a1d"
+ },
+ "word-shadows": {
+  "inputs": "e21004af18bd7327",
+  "file": "6c9870c9a476fbe1"
+ },
+ "word-source": {
+  "inputs": "e70c11bc4d61b74d",
+  "file": "43c6fc74a4ec687d"
+ },
+ "word-strokes": {
+  "inputs": "bb6f745d94bfb798",
+  "file": "222a92e3c61c0ea5"
+ }
+}
