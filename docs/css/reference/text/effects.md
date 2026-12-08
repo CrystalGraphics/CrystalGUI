@@ -151,7 +151,7 @@ Every title comes from these rules, and each panel's label is the CSS that's dif
 
 ## A sentence that wraps
 
-The third object is a sentence at `34px`, too long for one line, so it wraps onto more:
+The third object is a sentence at `34px`, too long for one line, so it wraps onto three:
 
 <p><img src="../../../../images/css/reference/text/effects/sentence-source.webp" alt="The sentence Feed the wolves before the moon comes up, in white over three lines" width="400"></p>
 
