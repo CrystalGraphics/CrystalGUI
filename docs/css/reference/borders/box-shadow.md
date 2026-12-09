@@ -170,7 +170,8 @@ All four can make a glow, but each follows a different shape. This card has no b
 - **`box-shadow` follows the card's box,** whatever is in it. The box has no background, so only the part of its glow
   outside the card shows.
 - **[drop-shadow()](../images/filters.md#the-drop-shadow-function) follows everything the card draws,** the star and the
-  word. It goes in [filter](../images/filters.md#filter) and has no spread, so it has `0 0 12px gold`.
+  word. It goes in [filter](../images/filters.md#filter), where the same blur length is twice as soft, so its glow is
+  wider and fainter.
 - **[picture-shadow](../images/effects.md#picture-shadow) follows the star alone.**
 - **[text-shadow](../text/effects.md#text-shadow) follows the word alone.**
 

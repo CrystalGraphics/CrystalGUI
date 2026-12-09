@@ -93,6 +93,8 @@ public class FilterWptTest {
         computed("drop-shadow(red 1px 2px 3px)", "drop-shadow(#ff0000 1px 2px 3px)");
         computed("drop-shadow(1px 2px 3px red)", "drop-shadow(#ff0000 1px 2px 3px)");
         computed("drop-shadow(#abc 0 0 0)", "drop-shadow(#aabbcc 0px 0px 0px)");
+        // Ours, past Filter Effects 1: a spread
+        computed("drop-shadow(0 0 12px 6px red)", "drop-shadow(#ff0000 0px 0px 12px 6px)");
     }
 
     // ── filter-parsing-invalid.html ──────────────────────────────────────────────────────────────
@@ -105,9 +107,9 @@ public class FilterWptTest {
                 "blur(10px, 10px)", "blur(1em,)", "blur(-2px)",
                 "brightness(-20)", "brightness(-2)", "brightness(-1.1)", "brightness(-0.6)", "contrast(-0.2)",
                 "contrast(-0.8)", "grayscale(-0.2)", "sepia(-0.01)", "sepia(0.5 0.5 3.0)", "sepia(0.1, 0.1)",
-                "drop-shadow(10 20)", "drop-shadow(10% 20%)", "drop-shadow(1px)", "drop-shadow(1px 2px 3px 4px)",
+                "drop-shadow(10 20)", "drop-shadow(10% 20%)", "drop-shadow(1px)", "drop-shadow(1px 2px 3px 4px 5px)",
                 "drop-shadow(rgb(4, 5, 6))", "drop-shadow()", "drop-shadow(red)", "drop-shadow(red 1px)",
-                "drop-shadow(red 1 2 3)", "drop-shadow(red 1px 2px 3px inset)", "drop-shadow(red 1px 2px 3px 4px)",
+                "drop-shadow(red 1 2 3)", "drop-shadow(red 1px 2px 3px inset)",
                 "drop-shadow(red, 1px, 2px, 3px)", "drop-shadow(10px 10px -1px red)",
                 "hue-rotate(90)", "hue-rotate(10)", "hue-rotate(10px)", "hue-rotate(10deg 4)",
                 "hue-rotate(10deg, 5deg)", "hue-rotate(10deg,)", "url(#a #b)"}) {
@@ -235,5 +237,7 @@ public class FilterWptTest {
     public void aShadowsLastLengthIsItsSigmaAndItsColourTheElements() {
         CgFilter.Step step = read("drop-shadow(1px 2px 6px)").toCg(0xFF112233).steps().get(0);
         assertEquals(CgFilter.dropShadow(1f, 2f, 6f, 6f, 0xFF112233).steps().get(0), step);
+        assertEquals(CgFilter.dropShadow(1f, 2f, 6f, 6f, 4f, 0xFF112233).steps().get(0),
+                read("drop-shadow(1px 2px 6px 4px)").toCg(0xFF112233).steps().get(0));
     }
 }

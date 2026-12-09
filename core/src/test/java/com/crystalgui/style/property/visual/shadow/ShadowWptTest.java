@@ -104,10 +104,12 @@ public class ShadowWptTest {
     }
 
     @Test
-    public void dropShadowTakesOneShadowWithoutSpreadOrNone() {
+    public void dropShadowTakesOneShadowWithoutInsetOrNone() {
         assertNotNull(ShadowList.parse("1px 2px 3px red", ShadowGrammar.DROP_SHADOW));
         assertNull(ShadowList.parse("1px 2px, 3px 4px", ShadowGrammar.DROP_SHADOW));
-        assertNull(ShadowList.parse("1px 2px 3px 4px", ShadowGrammar.DROP_SHADOW));
+        // Past Filter Effects 1, which has no spread
+        assertNotNull(ShadowList.parse("1px 2px 3px -4px", ShadowGrammar.DROP_SHADOW));
+        assertNull(ShadowList.parse("1px 2px 3px 4px 5px", ShadowGrammar.DROP_SHADOW));
         assertNull(ShadowList.parse("none", ShadowGrammar.DROP_SHADOW));
     }
 

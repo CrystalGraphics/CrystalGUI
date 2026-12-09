@@ -268,16 +268,17 @@ its brackets, **with spaces between them, not commas**:
 | **Across** | moves the shadow to the right. A negative length moves it to the left | `filter: drop-shadow(8px 0)` |
 | **Down** | moves the shadow down. A negative length moves it up | `filter: drop-shadow(0 8px)` |
 | **Blur** (optional) | softens the shadow, like `blur()` does. A bigger length makes it softer and spreads it further. It can't be negative. If you leave it out, it's `0`, so the shadow has sharp edges | `filter: drop-shadow(0 4px 6px)` |
+| **Spread** (optional) | makes the shadow's shape bigger on every side before it's softened. A negative length makes it smaller. If you leave it out, it's `0` | `filter: drop-shadow(0 0 4px 6px)` |
 | **Colour** (optional) | sets the shadow's colour. If you leave it out, it's the element's [color](../text/effects.md#color), the same as `currentcolor` | `filter: drop-shadow(0 4px 6px #00000080)` |
 
 - **Always write both across and down,** even if one of them is `0`.
-- **Always keep the lengths in this order:** across, down, then the blur if you want one. The colour can go before or
-  after all of them.
+- **Always keep the lengths in this order:** across, down, blur, then spread. To have a spread, write the blur too,
+  even if it's `0`. The colour can go before or after all of them.
 - **The lengths can use `px` or `em`,** but not percentages. `0` doesn't need a unit.
-- **A shadow can't be drawn inside the element, or made bigger without blurring it.** So `inset` and a fourth length
-  don't work.
+- **A shadow can't be drawn inside the element,** so `inset` doesn't work.
+- **The spread is CrystalGUI's own.** Web browsers don't allow a fourth length here.
 - **For a shadow in the shape of the element's box,** use [box-shadow](../borders/box-shadow.md#box-shadow), which can
-  also be bigger than the element, be drawn inside it, and use a material.
+  also be drawn inside the element, and use a material.
 
 #### The first two lengths move the shadow
 
@@ -286,6 +287,13 @@ its brackets, **with spaces between them, not commas**:
 #### The third length softens the shadow
 
 <p><img src="../../../../images/css/reference/images/filters/drop-shadow-blur.webp" alt="Three cards, each with a black shadow below it. It has sharp edges without a third length. It's softer and spreads further with 3px, and even more so with 8px" width="880"></p>
+
+#### The fourth length grows the shadow
+
+With no blur, a spread makes an outline round everything the element draws, with round corners. With a blur, the glow
+starts further out and is stronger near the element.
+
+<p><img src="../../../../images/css/reference/images/filters/drop-shadow-spread.webp" alt="Three cards without a background, each with a red shadow round its picture and word. A spread of 2px makes a thin outline, 6px a thick one, and a blur of 6px with a spread of 4px makes a soft glow" width="880"></p>
 
 #### The shadow has the same shape as what the element draws
 
