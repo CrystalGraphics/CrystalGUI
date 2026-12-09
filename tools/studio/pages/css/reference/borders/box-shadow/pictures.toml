@@ -53,6 +53,26 @@ changing = """
 }
 """
 
+star-label = """
+.card {
+    width: 200px;
+    height: 90px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 14px;
+    color: #f4e9d8;
+    overlay: url("mymod:textures/gui/star.webp");
+    overlay-size: contain;
+    overlay-position: left;
+}
+
+.title {
+    font-size: 36px;
+    font-weight: bold;
+}
+"""
+
 [[picture]]
 name = "overview"
 setup = "big"
@@ -133,12 +153,22 @@ panel = [
 columns = 3
 
 [[picture]]
-name = "or-drop-shadow"
-panel = [
-    { css = "background: none;\nbox-shadow:\n  8px 8px 4px black;" },
-    { css = "background: none;\nfilter: drop-shadow(\n  8px 8px 2px black);" },
-]
+name = "shadows-compared"
+setup = "star-label"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Rank" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 260px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
 columns = 2
+clip = { seconds = 0.84, fps = 25, start = [] }
+moving = true
+panel = [
+    { css = "box-shadow:\n  0 0 12px 6px gold;" },
+    { css = "filter: drop-shadow(\n  0 0 12px gold);" },
+    { css = "picture-shadow:\n  0 0 12px 6px gold;" },
+    { css = "text-shadow:\n  0 0 12px 6px gold;" },
+]
 
 [[picture]]
 name = "box-shadow-change"

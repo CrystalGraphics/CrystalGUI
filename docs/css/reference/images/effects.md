@@ -718,33 +718,12 @@ same as [text-shadow](../text/effects.md#text-shadow)'s, with spaces between the
 
 ### picture-shadow, box-shadow or drop-shadow()
 
-All three can make a glow, but they follow different shapes. This card has a star and a word. [box-shadow](../borders/box-shadow.md#box-shadow)
-follows the card's box. [drop-shadow()](filters.md#the-drop-shadow-function) follows everything the card draws, including
-the word. `picture-shadow` follows the picture alone:
+All three can make a glow, but they follow different shapes. [box-shadow](../borders/box-shadow.md#box-shadow) follows the
+card's box, [drop-shadow()](filters.md#the-drop-shadow-function) follows everything the card draws, including the word,
+and `picture-shadow` follows the picture alone. [box-shadow's page](../borders/box-shadow.md#box-shadow-drop-shadow-picture-shadow-or-text-shadow) compares them, and
+[text-shadow](../text/effects.md#text-shadow), on one card with the same glow:
 
-<p><img src="../../../../images/css/reference/images/effects/shadows-compared.webp" alt="A clip of three cards with a turning star and the word Rank, each with a gold glow. With box-shadow, the glow is round the whole card. With drop-shadow, it is round the star and the word. With picture-shadow, it is round the star only" width="880"></p>
-
-<details>
-<summary>The rest of the CSS in these pictures</summary>
-
-The cards have this rule, and each panel's label is the CSS that's different in it:
-
-```css
-.card {
-    width: 170px;
-    height: 70px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 16px;
-    color: #f4e9d8;
-    overlay: url("mymod:textures/gui/star.webp");
-    overlay-size: contain;
-    overlay-position: left;
-}
-```
-
-</details>
+<p><img src="../../../../images/css/reference/borders/box-shadow/shadows-compared.webp" alt="A clip of four cards with a turning star and the word Rank, each with a gold glow. With box-shadow, the glow is round the whole card. With drop-shadow, it is round the star and the word. With picture-shadow, it is round the star. With text-shadow, it is round the word" width="592"></p>
 
 ---
 

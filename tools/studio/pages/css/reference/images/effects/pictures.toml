@@ -45,20 +45,6 @@ mario = """
     overlay-size: contain;
 }
 """
-star-label = """
-.card {
-    width: 170px;
-    height: 70px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-end;
-    padding-right: 16px;
-    color: #f4e9d8;
-    overlay: url("mymod:textures/gui/star.webp");
-    overlay-size: contain;
-    overlay-position: left;
-}
-"""
 sword = """
 .card {
     width: 120px;
@@ -400,18 +386,6 @@ panel = [
     { setup = "cat", css = "stroke: #8540ff;\nstroke-width: 4px;\npicture-shadow: 0 0 12px\n  4px #ff33a1\n  plus-lighter;" },
     { setup = "star", css = "picture-shadow:\n  0 0 0 4px #4fd8ff,\n  0 0 0 8px tomato,\n  0 0 14px 10px gold;" },
     { setup = "cat", css = "stroke: white;\nstroke-width: 6px;\npicture-shadow:\n  0 0 8px 4px tomato\n  fill;" },
-]
-columns = 3
-
-[[picture]]
-name = "shadows-compared"
-setup = "star-label"
-clip = { seconds = 0.84, fps = 25, start = [] }
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Rank" }] }] }] }
-panel = [
-    { css = "box-shadow:\n  0 0 12px 4px gold;" },
-    { css = "filter: drop-shadow(\n  0 0 6px gold);" },
-    { css = "picture-shadow:\n  0 0 12px 4px gold;" },
 ]
 columns = 3
 
