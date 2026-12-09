@@ -346,8 +346,11 @@ tasks.register("mergeDevServices") {
     // ORDERING, which declaring the inputs does not give: without it this can run before the resources
     // are copied and union an empty directory.
     dependsOn(cgBundledProjects.map { "${it.path}:processResources" })
+    // Locals, not the script's: an action holding the script cannot be kept by the configuration cache
+    val serviceDirs = cgServiceDirs
+    val mergedDir = cgMergedServicesDir
     doLast {
-        val sources = cgServiceDirs.filter { it.isDirectory }
+        val sources = serviceDirs.filter { it.isDirectory }
         val byService = linkedMapOf<String, MutableList<String>>()
         for (directory in sources) {
             for (file in directory.listFiles().orEmpty()) {
@@ -358,7 +361,7 @@ tasks.register("mergeDevServices") {
                     .forEach { providers.add(it) }
             }
         }
-        val out = File(cgMergedServicesDir, "META-INF/services")
+        val out = File(mergedDir, "META-INF/services")
         out.mkdirs()
         out.listFiles().orEmpty().forEach { it.delete() }
         byService.forEach { (service, providers) ->

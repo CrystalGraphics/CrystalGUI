@@ -233,7 +233,9 @@ if (!providers.gradleProperty("cgNoRunCopies").isPresent) {
     }
 }
 
-if (!providers.gradleProperty("cgNoRunCopies").isPresent) gradle.taskGraph.whenReady {
+// With the configuration cache a Minecraft run reads the build folders: its copy is named when the build is set up,
+// and a later run would find the first one's. The harness's copy, above, is named as it starts.
+if (!providers.gradleProperty("cgNoRunCopies").isPresent && !gradle.startParameter.isConfigurationCacheRequested) gradle.taskGraph.whenReady {
     for (run in allTasks.filterIsInstance<JavaExec>().filter(::covered)) {
         val property = environmentOf(run)
         property?.getting("MOD_CLASSES")?.orNull?.let { property.put("MOD_CLASSES", moved(it)) }

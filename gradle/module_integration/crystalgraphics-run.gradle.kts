@@ -118,12 +118,15 @@ val mergeDevListeners = tasks.register("mergeDevListeners") {
     inputs.files(files).withPropertyName("listenerFiles").optional()
     outputs.dir(mergedListenersDir)
     dependsOn(resourceTasks)
+    // Locals, not the script's: an action holding the script cannot be kept by the configuration cache
+    val outDir = mergedListenersDir
+    val relative = devListenersFile
     doLast {
         val lines = linkedSetOf<String>()
         for (file in files.filter { it.isFile }) {
             file.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { lines.add(it) }
         }
-        val out = File(mergedListenersDir, devListenersFile)
+        val out = File(outDir, relative)
         out.parentFile.mkdirs()
         out.writeText(lines.joinToString("\n", postfix = "\n"))
     }

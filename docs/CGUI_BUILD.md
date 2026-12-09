@@ -116,11 +116,13 @@ common node and the engines, and skips the 1.7.10 host and every other version. 
 game's JVM in about 10–13 s instead of 16–25 s. A node of another version also loads the 1.20.1 forge node, which
 Stonecutter keeps active. `-PcgAllNodes` restores every node; any other task, or a mix of nodes, loads them all.
 
-**`--configuration-cache` takes a warm harness run from about 7 s to 4 s**: Gradle keeps the set-up it did and skips it
-on the next run. It is opt-in, for harness runs (and an IDE's run configuration: add it to its Gradle arguments), because
-a build that includes the Minecraft nodes (`checkAllTargets`, a `runClient`) is not compatible with it and fails. The
-three scripts above (`output-locks`, `run-copies` for `runHarness`, `cpu-ceiling`) keep their actions in classes
-holding no script reference, which is what the cache can store; a new action in them needs the same.
+**`--configuration-cache` takes a warm harness run from about 7 s to 4 s, and a warm Forge 1.20.1 `runClient` to its
+game's JVM from about 9 s to 5 s**: Gradle keeps the set-up it did and skips it on the next run. It is opt-in: add it to
+the Gradle arguments of the IDE's run configuration. A build that names several nodes (`checkAllTargets`) fails under
+it, and a Minecraft run then reads the build folders, not a copy (the copy's folder is named when the build is set up,
+which a cache hit would reuse), so do not rebuild under an open game. The scripts (`output-locks`, `run-copies`,
+`cpu-ceiling`) keep their actions in classes holding no script reference, which is what the cache can store; the
+lock service is called through a JDK type, since the cache can restore it from another load of the same script.
 
 ## Building while something else builds or runs
 
