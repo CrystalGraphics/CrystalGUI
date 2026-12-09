@@ -24,6 +24,9 @@ import com.crystalgraphics.api.canvas.CgCanvasBox;
 import com.crystalgraphics.api.canvas.CgCanvasLayer;
 import com.crystalgraphics.api.canvas.CgPictureField;
 import com.crystalgraphics.api.canvas.CgPictureFields;
+import com.crystalgraphics.api.canvas.CgVectorTiles;
+import com.crystalgraphics.gpu.resource.CgTexture2DArray;
+import com.crystalgraphics.text.render.CgTextMaterials;
 import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgraphics.api.material.CgMaterialDefinition;
 import com.crystalgraphics.api.paint.brush.CgBrush;
@@ -182,6 +185,8 @@ public final class CgUiImagePainter {
                 for (CgUiImage layer : l.layers()) worst = worse(worst, loadState(layer));
                 yield worst;
             }
+            case CgUiImage.Tiled t when CgTextMaterials.vector(t.source().path()) ->
+                    loadState(new CgUiImage.Icon(t.source().path(), false, WHITE, false, 0f, null));
             case CgUiImage.Tiled t -> loadState(t.source());
             case CgUiImage.CrossFade f -> worse(loadState(f.from()), loadState(f.to()));
             case CgUiImage.Change c -> worse(loadState(c.from()), loadState(c.to()));
@@ -666,6 +671,8 @@ public final class CgUiImagePainter {
     public boolean failed(CgUiImage image) {
         return switch (image) {
             case CgUiImage.Picture p -> resolve(p).image.error() != null;
+            case CgUiImage.Tiled t when CgTextMaterials.vector(t.source().path()) ->
+                    CgSvg.of(t.source().path()) == null && !CgSvg.loading(t.source().path());
             case CgUiImage.Tiled t -> failed(t.source());
             case CgUiImage.Sheet s -> sheet(s) == null;
             case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && CgSvg.loading(i.source()));
@@ -889,12 +896,27 @@ public final class CgUiImagePainter {
      */
     private void tiled(CgCanvas canvas, CgUiImage.Tiled t, ImageRendering rendering, float x, float y, float w,
                        float h, int tint, @Nullable CgCornerRadii radii) {
-        Picture r = resolve(t.source());
-        if (r.image.error() != null) {
-            picture(canvas, t.source(), rendering, x, y, w, h, tint, radii, null);
-            return;
+        String path = t.source().path();
+        Picture r = null;
+        CgSvg svg = null;
+        int fileWidth, fileHeight;
+        if (CgTextMaterials.vector(path)) {
+            svg = CgSvg.of(path);
+            if (svg == null) {
+                if (CgSvg.loading(path)) canvas.loading();
+                return;
+            }
+            fileWidth = (int) Math.ceil(svg.width());
+            fileHeight = (int) Math.ceil(svg.height());
+        } else {
+            r = resolve(t.source());
+            if (r.image.error() != null) {
+                picture(canvas, t.source(), rendering, x, y, w, h, tint, radii, null);
+                return;
+            }
+            fileWidth = r.image.width();
+            fileHeight = r.image.height();
         }
-        int fileWidth = r.image.width(), fileHeight = r.image.height();
         if (fileWidth <= 0 || fileHeight <= 0) {
             canvas.loading();
             return;
@@ -926,8 +948,21 @@ public final class CgUiImagePainter {
         int across = Math.max(1, (int) Math.ceil(maxX / tileWidth - left));
         int down = Math.max(1, (int) Math.ceil(maxY / tileHeight - top));
         float scale = canvas.deviceScale();
-        boolean smooth = rendering.smooth(tileWidth * scale < fileWidth - 0.5f || tileHeight * scale < fileHeight - 0.5f);
-        CgBrush brush = r.tiles(across, down, smooth);
+        CgBrush brush;
+        if (svg != null) {
+            // Drawn at its size on screen, so it is sharp at any scale; image-rendering has no pixels to choose for
+            CgTexture2DArray tile = CgVectorTiles.of(svg, Math.round(tileWidth * scale), Math.round(tileHeight * scale));
+            if (tile == null) {
+                canvas.loading();
+                return;
+            }
+            brush = CgBrush.texture(tile).layer(0).premultiplied(true).sampler(CgSampler.BILINEAR_WRAP)
+                    .region(0, 0, across * tile.getWidth(), down * tile.getHeight());
+        } else {
+            boolean smooth = rendering.smooth(
+                    tileWidth * scale < fileWidth - 0.5f || tileHeight * scale < fileHeight - 0.5f);
+            brush = r.tiles(across, down, smooth);
+        }
         canvas.save();
         try {
             if (radii == null) canvas.clip(x, y, w, h);
