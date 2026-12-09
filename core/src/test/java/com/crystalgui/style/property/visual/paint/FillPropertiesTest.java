@@ -116,7 +116,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
     }
 
     @Test
-    public void gradientsSlideAndOtherChangesSwapAtHalfway() {
+    public void gradientsSlideAndOtherChangesCrossFade() {
         CgUiImage red = CgUiImage.Gradient.linear(180f, List.of(new CgUiImage.Gradient.Stop(0f, 0xFFFF0000),
                 new CgUiImage.Gradient.Stop(1f, 0xFFFF0000)));
         CgUiImage blue = CgUiImage.Gradient.linear(180f, List.of(new CgUiImage.Gradient.Stop(0f, 0xFF0000FF),
@@ -126,7 +126,7 @@ public class FillPropertiesTest extends UiDocumentTestBase {
         assertArrayEquals(new float[]{0f, 1f}, ((CgUiImage.Gradient) between).positions(), 0f);
 
         CgUiImage fire = new CgUiImage.Material("a:fire");
-        assertSame(red, StylePropertyRegistry.FILL_IMAGE.getInterpolator().interpolate(red, fire, 0.4f));
-        assertSame(fire, StylePropertyRegistry.FILL_IMAGE.getInterpolator().interpolate(red, fire, 0.6f));
+        CgUiImage fading = StylePropertyRegistry.FILL_IMAGE.getInterpolator().interpolate(red, fire, 0.4f);
+        assertTrue(fading instanceof CgUiImage.CrossFade f && f.from() == red && f.to() == fire && f.t() == 0.4f);
     }
 }
