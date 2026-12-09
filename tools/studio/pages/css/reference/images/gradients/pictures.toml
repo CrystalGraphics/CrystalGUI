@@ -58,6 +58,7 @@ mario = """
 # One card for each gradient. distance-gradient() follows a shape, so it is on letters
 [[picture]]
 name = "overview"
+scale = 4
 setup = ""
 columns = 2
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Wolves", class = "word" }] }] }] }
@@ -79,6 +80,7 @@ panel = [
 # Skies and light: gradients layered on one card
 [[picture]]
 name = "skies"
+scale = 4
 setup = ""
 columns = 3
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -101,6 +103,7 @@ panel = [
 # Wheels, charts and surfaces
 [[picture]]
 name = "shapes"
+scale = 4
 setup = ""
 columns = 3
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -153,6 +156,7 @@ panel = [
 
 [[picture]]
 name = "pictures-mario"
+scale = 4
 narrow = true
 columns = 3
 css = """
@@ -168,6 +172,7 @@ panel = [
 # Letters: fills, outlines and glows, one word so only the gradient changes
 [[picture]]
 name = "letters-fills"
+scale = 4
 setup = ""
 columns = 3
 narrow = true
@@ -186,6 +191,7 @@ panel = [
 
 [[picture]]
 name = "letters-outlines"
+scale = 4
 setup = ""
 columns = 3
 narrow = true
@@ -204,6 +210,7 @@ panel = [
 
 [[picture]]
 name = "letters-glows"
+scale = 4
 setup = ""
 columns = 3
 narrow = true
@@ -223,6 +230,7 @@ panel = [
 # Two positions on one colour make a band of it
 [[picture]]
 name = "stops-bands"
+scale = 4
 columns = 3
 panel = [
     { css = "background-image:\n  linear-gradient(to right,\n  gold 0% 33%,\n  tomato 33% 66%,\n  navy 66% 100%);" },
@@ -239,6 +247,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "linear-gradient-direction"
+scale = 4
 panel = [{ css = """
 background-image:
   linear-gradient(
@@ -281,6 +290,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "linear-gradient-angle"
+scale = 4
 panel = [{ css = """
 background-image:
   linear-gradient(
@@ -302,6 +312,7 @@ columns = 2
 
 [[picture]]
 name = "linear-gradient-colours"
+scale = 4
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
 panel = [
     { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato,\n  navy);" },
@@ -318,6 +329,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "radial-gradient-shape"
+scale = 4
 panel = [{ css = """
 background-image:
   radial-gradient(
@@ -343,6 +355,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "radial-gradient-size"
+scale = 4
 panel = [{ css = """
 background-image:
   radial-gradient(
@@ -397,6 +410,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "radial-gradient-position"
+scale = 4
 panel = [{ css = """
 background-image:
   radial-gradient(
@@ -426,6 +440,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "conic-gradient-start"
+scale = 4
 panel = [{ css = """
 background-image:
   conic-gradient(
@@ -456,6 +471,7 @@ css = """
 .scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
 """
 name = "conic-gradient-colours"
+scale = 4
 panel = [{ css = """
 background-image:
   conic-gradient(
@@ -480,6 +496,7 @@ columns = 2
 # The first colour is along the middle, and the gradient is the same both ways from it
 [[picture]]
 name = "reflected"
+scale = 4
 columns = 2
 panel = [
     { css = "background-image:\n  reflected-gradient(\n  gold, navy);" },
@@ -491,6 +508,7 @@ panel = [
 # A diamond from a point outwards
 [[picture]]
 name = "diamond"
+scale = 4
 columns = 2
 panel = [
     { css = "background-image:\n  diamond-gradient(\n  gold, navy);" },
@@ -502,6 +520,7 @@ panel = [
 # distance-gradient(): where it is measured, how far it reaches, and what to do with it
 [[picture]]
 name = "distance"
+scale = 4
 columns = 4
 setup = ""
 on = ".title"
@@ -550,6 +569,7 @@ panel = [
 
 [[picture]]
 name = "distance-inside"
+scale = 4
 columns = 3
 setup = ""
 on = ".title"
@@ -567,6 +587,7 @@ panel = [
 
 [[picture]]
 name = "distance-outline"
+scale = 4
 columns = 3
 setup = ""
 on = ".title"

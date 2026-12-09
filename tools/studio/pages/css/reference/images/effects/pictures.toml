@@ -142,6 +142,7 @@ columns = 3
 
 [[picture]]
 name = "mario-source"
+scale = 4
 narrow = true
 panel = [
     { setup = "mario", label = "mario.png, no effects" },
@@ -149,6 +150,7 @@ panel = [
 
 [[picture]]
 name = "mario-strokes"
+scale = 4
 narrow = true
 panel = [
     { setup = "mario", css = "stroke: white;\nstroke-width: 3px;" },
@@ -159,6 +161,7 @@ columns = 3
 
 [[picture]]
 name = "mario-shadows"
+scale = 4
 narrow = true
 panel = [
     { setup = "mario", css = "picture-shadow:\n  0 0 14px 6px gold;" },
@@ -333,6 +336,7 @@ columns = 3
 
 [[picture]]
 name = "stroke-opacity"
+scale = 4
 panel = [
     { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 1;" },
     { setup = "mario", css = "stroke-color: white;\nstroke-width: 6px;\nstroke-opacity: 0.5;" },
@@ -352,6 +356,7 @@ columns = 2
 
 [[picture]]
 name = "stroke-blend-mode-photo"
+scale = 4
 panel = [
     { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 6px;\nstroke-align: inset;\nstroke-blend-mode: normal;" },
     { setup = "mario", css = "stroke-color: #8540ff;\nstroke-width: 6px;\nstroke-align: inset;\nstroke-blend-mode: plus-lighter;" },
@@ -360,6 +365,7 @@ columns = 2
 
 [[picture]]
 name = "stroke-align"
+scale = 4
 panel = [
     { setup = "mario", css = "stroke-color: gold;\nstroke-width: 6px;\nstroke-align: outset;" },
     { setup = "mario", css = "stroke-color: gold;\nstroke-width: 6px;\nstroke-align: center;" },
@@ -369,6 +375,7 @@ columns = 3
 
 [[picture]]
 name = "paint-order"
+scale = 4
 panel = [
     { setup = "mario", css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-align: center;\npaint-order: normal;" },
     { setup = "mario", css = "stroke-color: tomato;\nstroke-width: 12px;\nstroke-align: center;\npaint-order: stroke;" },
