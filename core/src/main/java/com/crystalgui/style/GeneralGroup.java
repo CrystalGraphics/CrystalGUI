@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
 import com.crystalgraphics.api.paint.effect.CgBackdropFilter;
@@ -619,6 +620,16 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup boxShadow(ShadowList shadows) {
         set(StylePropertyRegistry.BOX_SHADOW, shadows);
+        return this;
+    }
+
+    /** Photoshop's Bevel &amp; Emboss on this element's text and pictures: {@code bevel}. */
+    public Bevel bevel() {
+        return getValueSave(StylePropertyRegistry.BEVEL);
+    }
+
+    public GeneralGroup bevel(Bevel bevel) {
+        set(StylePropertyRegistry.BEVEL, bevel);
         return this;
     }
 
