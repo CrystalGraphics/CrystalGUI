@@ -622,6 +622,16 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
         return this;
     }
 
+    /** Where the light is that {@code light()} shadows are cast from, in degrees: {@code light-angle}. */
+    public float lightAngle() {
+        return getValueSave(StylePropertyRegistry.LIGHT_ANGLE);
+    }
+
+    public GeneralGroup lightAngle(float degrees) {
+        set(StylePropertyRegistry.LIGHT_ANGLE, degrees);
+        return this;
+    }
+
     /** The shadows of the picture this element shows: {@code picture-shadow}. */
     public ShadowList pictureShadow() {
         return getValueSave(StylePropertyRegistry.PICTURE_SHADOW);

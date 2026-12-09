@@ -771,6 +771,9 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
   named goes after what is written, fills first.
 - A shadow's words stand anywhere in it, each once; `box-shadow` and `drop-shadow()` take none of them. A transition
   between shadows swaps them at halfway.
+- On `text-shadow` and `picture-shadow` (ours): `contour(<preset | points> [anti-aliased]?)` reshapes the falloff
+  (`CgContour`), `noise(<amount>)` speckles it, and `light(<length>)` stands where x and y do, casting away from the
+  inherited `light-angle`. `Shadow.Falloff` holds all three; `CssEffects` works the offset out.
 
 ### Fills: a colour, then images and materials
 

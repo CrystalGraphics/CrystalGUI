@@ -9416,7 +9416,7 @@ com/crystalgui/render/effect/CssEffects
 com/crystalgui/render/effect/CssEffects$Inputs
   access public,final,record
   extends java/lang/Record
-  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Z)V
+  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZF)V
   method public align ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public currentColor ()I
   method public fill ()I
@@ -9428,6 +9428,7 @@ com/crystalgui/render/effect/CssEffects$Inputs
   method public highlightColors ()Ljava/util/List;
   method public highlightShadows ()Ljava/util/List;
   method public join ()Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  method public lightAngle ()F
   method public order ()Lcom/crystalgui/style/property/visual/text/PaintOrder;
   method public picture ()Z
   method public shadows ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
@@ -10279,6 +10280,8 @@ com/crystalgui/style/GeneralGroup
   method public imageRendering (Lcom/crystalgui/style/property/visual/image/ImageRendering;)Lcom/crystalgui/style/GeneralGroup;
   method public isolation ()Lcom/crystalgui/style/property/visual/stacking/Isolation;
   method public isolation (Lcom/crystalgui/style/property/visual/stacking/Isolation;)Lcom/crystalgui/style/GeneralGroup;
+  method public lightAngle ()F
+  method public lightAngle (F)Lcom/crystalgui/style/GeneralGroup;
   method public lineHeight ()F
   method public lineHeight (F)Lcom/crystalgui/style/GeneralGroup;
   method public mask ()Lcom/crystalgui/render/image/CgUiImage;
@@ -11081,6 +11084,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LIGHT_ANGLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK_COMPOSITE Lcom/crystalgui/style/property/StyleProperty;
@@ -12170,9 +12174,11 @@ com/crystalgui/style/property/visual/shadow/Shadow
   extends java/lang/Record
   method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;Z)V
   method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Lcom/crystalgui/render/image/CgUiImage;)V
+  method public <init> (FFFFLcom/crystalgui/style/property/visual/color/StyleColor;ZZLcom/crystalgui/style/property/visual/paint/PaintBlend;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/shadow/Shadow$Falloff;)V
   method public blend ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
   method public blur ()F
   method public color ()Lcom/crystalgui/style/property/visual/color/StyleColor;
+  method public falloff ()Lcom/crystalgui/style/property/visual/shadow/Shadow$Falloff;
   method public fromFill ()Z
   method public inset ()Z
   method public material ()Lcom/crystalgui/render/image/CgUiImage;
@@ -12187,6 +12193,18 @@ com/crystalgui/style/property/visual/shadow/Shadow
   method public,static lerp (Lcom/crystalgui/style/property/visual/shadow/Shadow;Lcom/crystalgui/style/property/visual/shadow/Shadow;F)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static neutralLike (Lcom/crystalgui/style/property/visual/shadow/Shadow;)Lcom/crystalgui/style/property/visual/shadow/Shadow;
   method public,static of (FFFFIZ)Lcom/crystalgui/style/property/visual/shadow/Shadow;
+com/crystalgui/style/property/visual/shadow/Shadow$Falloff
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgContour;ZFF)V
+  method public antiAliased ()Z
+  method public cast ()Z
+  method public contour ()Lcom/crystalgraphics/api/paint/effect/CgContour;
+  method public lightDistance ()F
+  method public noise ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/visual/shadow/ShadowGrammar
   access public,final,enum
   extends java/lang/Enum

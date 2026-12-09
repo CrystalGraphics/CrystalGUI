@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.shadow;
 
+import com.crystalgraphics.api.paint.effect.CgContour;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgui.render.image.CgUiImage;
 import com.crystalgui.style.property.visual.color.StyleColor;
@@ -34,7 +35,27 @@ import javax.annotation.Nullable;
  *                  {@code cross-fade()} of two of one id, drawn as that material with mixed values; null for none
  */
 public record Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset, boolean fromFill,
-                     PaintBlend blend, @Nullable CgUiImage material) {
+                     PaintBlend blend, @Nullable CgUiImage material, @Nullable Falloff falloff) {
+
+    /**
+     * Ours, on text's and pictures' shadows: the curve the shadow fades by ({@code contour()}), its speckle
+     * ({@code noise()}) and how far it is cast from the light ({@code light()}, in place of x and y).
+     *
+     * <pre>{@code
+     * new Shadow.Falloff(CgContour.RING, false, 0f, Float.NaN);     // contour(ring)
+     * new Shadow.Falloff(null, false, 0.3f, 6f);                    // light(6px) ... noise(30%)
+     * }</pre>
+     */
+    public record Falloff(@Nullable CgContour contour, boolean antiAliased, float noise, float lightDistance) {
+        public boolean cast() {
+            return !Float.isNaN(lightDistance);
+        }
+    }
+
+    public Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset, boolean fromFill,
+                  PaintBlend blend, @Nullable CgUiImage material) {
+        this(x, y, blur, spread, color, inset, fromFill, blend, material, null);
+    }
 
     /** A shadow as box-shadow and drop-shadow() write it: from the whole shape, blended normally, in a colour. */
     public Shadow(float x, float y, float blur, float spread, StyleColor color, boolean inset) {
@@ -56,8 +77,10 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
      * {@code inset} so the pair can still interpolate. Blink's {@code InterpolableShadow::RawCloneAndZero}.
      */
     public static Shadow neutralLike(Shadow counterpart) {
+        Falloff f = counterpart.falloff();
         return new Shadow(0f, 0f, 0f, 0f, StyleColor.TRANSPARENT, counterpart.inset(), counterpart.fromFill(),
-                counterpart.blend(), null);
+                counterpart.blend(), null, f == null ? null
+                : new Falloff(f.contour(), f.antiAliased(), 0f, f.cast() ? 0f : Float.NaN));
     }
 
     /**
@@ -85,7 +108,8 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
                 from.inset,
                 t < 0.5f ? from.fromFill : to.fromFill,
                 t < 0.5f ? from.blend : to.blend,
-                lerp(from.material, to.material, t));
+                lerp(from.material, to.material, t),
+                lerp(from.falloff, to.falloff, t));
     }
 
     @Nullable
@@ -97,6 +121,18 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
             return CgUiImage.interpolate(from, to, t);
         }
         return t < 0.5f ? from : to;
+    }
+
+    // Numbers blend; the curve, and a cast beside an offset of its own, change over halfway
+    @Nullable
+    private static Falloff lerp(@Nullable Falloff from, @Nullable Falloff to, float t) {
+        if (from == null && to == null) return null;
+        Falloff near = t < 0.5f ? from : to;
+        float noise = lerp(from == null ? 0f : from.noise(), to == null ? 0f : to.noise(), t);
+        boolean both = from != null && to != null && from.cast() && to.cast();
+        float distance = both ? lerp(from.lightDistance(), to.lightDistance(), t)
+                : near == null ? Float.NaN : near.lightDistance();
+        return new Falloff(near == null ? null : near.contour(), near != null && near.antiAliased(), noise, distance);
     }
 
     private static float lerp(float from, float to, float t) {
