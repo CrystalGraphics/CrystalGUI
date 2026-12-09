@@ -9,71 +9,108 @@
 
 import java.io.File
 
-val runTasks = setOf("runClient", "runServer", "runHarness")
-fun covered(task: Task) = task.name in runTasks && (task.name == "runHarness" || task.path.startsWith(":runtime:mc:"))
+val runTasks = setOf("runClient", "runServer")
+fun covered(task: Task) = task.name in runTasks && task.path.startsWith(":runtime:mc:")
 val repository: File = rootDir
-val copies: File = repository.resolve("build/run-copies")
 // A run starts reading its copies well within this; after it, a folder nothing holds open is finished with
 val minutesKept = 10
 
-/** Removes finished runs' copies. A running game's jars are open, so Windows refuses to move its folder aside. */
-fun clearFinished() {
-    val old = System.currentTimeMillis() - minutesKept * 60_000L
-    for (folder in copies.listFiles().orEmpty()) {
-        if (folder.name.endsWith("-done")) folder.deleteRecursively()
-        else if (folder.lastModified() < old) {
-            val aside = File(copies, folder.name + "-done")
-            if (folder.renameTo(aside)) aside.deleteRecursively()
+/**
+ * One run's copies, under build/run-copies/<run>/, and where each file is. A class of its own, holding no script
+ * reference, so the configuration cache can store the action that uses it.
+ */
+class Copies(val repository: File, val into: File) {
+    private val copies: File = repository.resolve("build/run-copies")
+
+    /** Removes finished runs' copies. A running game's jars are open, so Windows refuses to move its folder aside. */
+    fun clearFinished(minutesKept: Int) {
+        val old = System.currentTimeMillis() - minutesKept * 60_000L
+        for (folder in copies.listFiles().orEmpty()) {
+            if (folder.name.endsWith("-done")) folder.deleteRecursively()
+            else if (folder.lastModified() < old) {
+                val aside = File(copies, folder.name + "-done")
+                if (folder.renameTo(aside)) aside.deleteRecursively()
+            }
         }
+    }
+
+    /** Whether a build in this repository writes {@code file}. */
+    fun built(file: File) =
+        file.toPath().startsWith(repository.toPath()) && "/${file.relativeTo(repository).invariantSeparatorsPath}".contains("/build/")
+
+    /** Where this run reads {@code file} from. */
+    fun place(file: File): File = if (built(file)) into.resolve(file.relativeTo(repository)) else file
+
+    // Earlier runs' copies, newest first. A copy is never written to, so a file unchanged since is linked to, not copied again
+    private val earlier: List<File> by lazy {
+        copies.listFiles { f -> f.isDirectory && f != into && !f.name.endsWith("-done") && !f.name.startsWith("test-") }
+            .orEmpty().sortedByDescending { it.lastModified() }.take(2)
+    }
+
+    private fun copyFile(file: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes, target: java.nio.file.Path) {
+        // The copy keeps the original's time, so the same size and time means the same bytes
+        val same = earlier.firstNotNullOfOrNull { before ->
+            val candidate = before.toPath().resolve(repository.toPath().relativize(file))
+            try {
+                java.nio.file.Files.readAttributes(candidate, java.nio.file.attribute.BasicFileAttributes::class.java)
+                    .takeIf { it.size() == attributes.size() && it.lastModifiedTime() == attributes.lastModifiedTime() }?.let { candidate }
+            } catch (_: java.io.IOException) { null }
+        }
+        if (same != null) try { java.nio.file.Files.createLink(target, same); return } catch (_: java.io.IOException) {}
+        java.nio.file.Files.copy(file, target, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+    }
+
+    fun bring(file: File) {
+        if (!built(file) || !file.exists() || place(file).exists()) return
+        java.nio.file.Files.walkFileTree(file.toPath(), object : java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
+            override fun preVisitDirectory(dir: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
+                place(dir.toFile()).mkdirs()
+                return java.nio.file.FileVisitResult.CONTINUE
+            }
+
+            override fun visitFile(path: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
+                val target = place(path.toFile()).toPath()
+                target.parent.toFile().mkdirs()
+                copyFile(path, attributes, target)
+                return java.nio.file.FileVisitResult.CONTINUE
+            }
+        })
+    }
+
+    /** {@code file}'s copy, made now if this run has none. */
+    fun taken(file: File): File {
+        bring(file)
+        return place(file)
     }
 }
 
-// Named once for this invocation: where a path is going has to be known before the task that copies it runs
-val into: File = copies.resolve(java.lang.Long.toString(System.currentTimeMillis(), 36))
+/** A run's folder, named for the moment it starts: where a path is going has to be known before the task that copies it runs. */
+fun newRun(): Copies = Copies(repository, repository.resolve("build/run-copies/" + java.lang.Long.toString(System.currentTimeMillis(), 36)))
 
-/** Whether a build in this repository writes {@code file}. */
-fun built(file: File) =
-    file.toPath().startsWith(repository.toPath()) && "/${file.relativeTo(repository).invariantSeparatorsPath}".contains("/build/")
-
-/** Where this run reads {@code file} from. */
-fun place(file: File): File = if (built(file)) into.resolve(file.relativeTo(repository)) else file
-
-// Earlier runs' copies, newest first. A copy is never written to, so a file unchanged since is linked to, not copied again
-val earlier: List<File> by lazy {
-    copies.listFiles { f -> f.isDirectory && f != into && !f.name.endsWith("-done") && !f.name.startsWith("test-") }
-        .orEmpty().sortedByDescending { it.lastModified() }.take(2)
-}
-
-fun copyFile(file: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes, target: java.nio.file.Path) {
-    // The copy keeps the original's time, so the same size and time means the same bytes
-    val same = earlier.firstNotNullOfOrNull { before ->
-        val candidate = before.toPath().resolve(repository.toPath().relativize(file))
-        try {
-            java.nio.file.Files.readAttributes(candidate, java.nio.file.attribute.BasicFileAttributes::class.java)
-                .takeIf { it.size() == attributes.size() && it.lastModifiedTime() == attributes.lastModifiedTime() }?.let { candidate }
-        } catch (_: java.io.IOException) { null }
+/**
+ * The harness's run, read from copies of its own. Its classpath is plain files, so nothing here needs the script, and the
+ * configuration cache can keep the action: where the folder is named when the run starts, not when the build is set up.
+ */
+class HarnessCopies(val repository: File, val minutesKept: Int, val files: ObjectFactory) : Action<Task> {
+    override fun execute(task: Task) {
+        val run = task as JavaExec
+        val began = System.currentTimeMillis()
+        val copies = Copies(repository, repository.resolve("build/run-copies/" + java.lang.Long.toString(began, 36)))
+        copies.clearFinished(minutesKept)
+        run.classpath = files.fileCollection().from(run.classpath.files.map(copies::taken))
+        run.systemProperties["crystalgui.engines.dir"]?.let {
+            run.systemProperty("crystalgui.engines.dir", copies.taken(File(it.toString())).path)
+        }
+        run.logger.lifecycle("[run-copies] copied to ${copies.into} in ${System.currentTimeMillis() - began} ms")
     }
-    if (same != null) try { java.nio.file.Files.createLink(target, same); return } catch (_: java.io.IOException) {}
-    java.nio.file.Files.copy(file, target, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
 }
 
-fun bring(file: File) {
-    if (!built(file) || !file.exists() || place(file).exists()) return
-    val root = file.toPath()
-    java.nio.file.Files.walkFileTree(root, object : java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
-        override fun preVisitDirectory(dir: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
-            place(dir.toFile()).mkdirs()
-            return java.nio.file.FileVisitResult.CONTINUE
-        }
-
-        override fun visitFile(path: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
-            val target = place(path.toFile()).toPath()
-            target.parent.toFile().mkdirs()
-            copyFile(path, attributes, target)
-            return java.nio.file.FileVisitResult.CONTINUE
-        }
-    })
-}
+val copier: Copies by lazy { newRun() }
+val into: File get() = copier.into
+fun clearFinished() = copier.clearFinished(minutesKept)
+fun built(file: File) = copier.built(file)
+fun place(file: File) = copier.place(file)
+fun bring(file: File) = copier.bring(file)
 
 // ForgeGradle and ModDevGradle name each mod's folders in MOD_CLASSES, as modid%%path
 fun entries(mods: String) = mods.split(File.pathSeparator)
@@ -84,11 +121,7 @@ fun moved(mods: String) = entries(mods).joinToString(File.pathSeparator) { entry
     entry.substringBefore("%%", "").let { mod -> if (mod.isEmpty()) "" else "$mod%%" } + place(folder(entry)).path
 }
 
-/** {@code file}'s copy, made now if this run has none. */
-fun taken(file: File): File {
-    bring(file)
-    return place(file)
-}
+fun taken(file: File) = copier.taken(file)
 
 /** A JVM option naming code, naming the copies instead; any other option as it is. */
 fun option(argument: String): String = when {
@@ -187,6 +220,17 @@ fun beforeLaunch(run: JavaExec, action: Action<Task>) {
     check(launch >= 0) { "no launch step found in ${run.path}: its game would read the build folders" }
     actions.add(launch, action)
     if (release != null) actions.add(launch + 1, release)
+}
+
+if (!providers.gradleProperty("cgNoRunCopies").isPresent) {
+    val minutes = minutesKept
+    val repo = repository
+    allprojects {
+        val objectsHere = objects
+        tasks.configureEach {
+            if (name == "runHarness" && this is JavaExec) doFirst("run from copies", HarnessCopies(repo, minutes, objectsHere))
+        }
+    }
 }
 
 if (!providers.gradleProperty("cgNoRunCopies").isPresent) gradle.taskGraph.whenReady {
