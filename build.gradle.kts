@@ -49,8 +49,6 @@ apply(from = rootProject.file((System.getProperty("crystalgraphics.dir") ?: "Cry
 apply(from = rootProject.file("gradle/run-copies.gradle.kts").toURI())
 // All builds together stay off half the machine's threads. @see CrystalGraphics/gradle/cpu-ceiling.gradle.kts
 apply(from = rootProject.file((System.getProperty("crystalgraphics.dir") ?: "CrystalGraphics") + "/gradle/cpu-ceiling.gradle.kts").toURI())
-// IntelliJ skips the build output of every node, loaded or not. @see CrystalGraphics/gradle/ide-excludes.gradle.kts
-apply(from = rootProject.file((System.getProperty("crystalgraphics.dir") ?: "CrystalGraphics") + "/gradle/ide-excludes.gradle.kts").toURI())
 
 // ── One compiler ─────────────────────────────────────────────────────────────────────────────────
 //
