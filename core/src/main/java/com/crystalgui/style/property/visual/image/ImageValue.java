@@ -192,6 +192,11 @@ public class ImageValue extends StyleValue<CgUiImage> {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
         if (parts.isEmpty()) return null;
         CgUiImage source = parse(parts.get(0).trim());
+        // A plain .svg tiles as a file, from a tile the canvas draws, rather than as the icon url() makes of it
+        if (source instanceof CgUiImage.Icon icon
+                && icon.equals(new CgUiImage.Icon(icon.source(), false, 0xFFFFFFFF, false, 0f, null))) {
+            source = CgUiImage.Picture.of(icon.source());
+        }
         // Effect paints read the file alone, so an area, slices or a tint is refused rather than dropped
         if (!(source instanceof CgUiImage.Picture picture) || !picture.equals(CgUiImage.Picture.of(picture.path()))) {
             return null;
