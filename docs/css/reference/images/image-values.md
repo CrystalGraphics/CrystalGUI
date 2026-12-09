@@ -706,12 +706,33 @@ file. Here are the same card and letters with it, without the turn:
 
 ---
 
+### Repeat an SVG file
+
+An SVG file works too. It's a drawing made of shapes instead of pixels, so its copies stay sharp however big they are.
+`star.svg` is a gold star and a small blue dot, and its own size is 32 pixels by 32 pixels. In the second card, each copy
+is three times as big:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-svg.webp" alt="Three dark blue cards of gold stars with small blue dots. The first has rows of small stars. The second has one big sharp star and part of another. The third has the small stars tilted clockwise" width="942"></p>
+
+It paints letters in the same way:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-svg-letters.webp" alt="A dark blue card of tilted gold stars, and the word Wolves with a white outline filled with the same stars" width="443"></p>
+
+```css
+.card {
+    background-color: #003366;
+    background-image: pattern(url("mymod:textures/gui/star.svg"), 30deg);
+}
+```
+
+---
+
 ### What pattern() takes
 
-- **It only takes a whole picture file.** A gradient, an `.svg` file, or [image()](#image) with an area or a colour
+- **It only takes a whole picture file.** A gradient, an [icon()](#icon), or [image()](#image) with an area or a colour
   doesn't work here, and the line is left out.
-- **[image-rendering](#image-rendering) works on the copies.** Normally, copies the file's size or bigger keep sharp
-  pixels, and smaller ones are smoothed.
+- **[image-rendering](#image-rendering) works on the copies of a picture made of pixels.** Normally, copies the file's
+  size or bigger keep sharp pixels, and smaller ones are smoothed. An SVG file's copies are always drawn smooth.
 
 ---
 
