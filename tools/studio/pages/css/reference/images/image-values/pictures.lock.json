@@ -156,6 +156,30 @@
   "inputs": "f653ab0de9db931c",
   "file": "94393b8ed3f673d4"
  },
+ "pattern": {
+  "inputs": "1df4bbb033365ebf",
+  "file": "83c72d75c01bed84"
+ },
+ "pattern-animated": {
+  "inputs": "1566232b382d23d5",
+  "file": "9a7f7068a081e6d5"
+ },
+ "pattern-colour": {
+  "inputs": "5ea9b032f6ec0e27",
+  "file": "4afcf16c961e77bd"
+ },
+ "pattern-fixed": {
+  "inputs": "4005402809eda70a",
+  "file": "d4baf91d2ff1d48f"
+ },
+ "pattern-letters": {
+  "inputs": "67962a3dfa78c0bd",
+  "file": "3005f847d859c260"
+ },
+ "pattern-png": {
+  "inputs": "d2bf09b7e066a39d",
+  "file": "d211f75fac7e5a4a"
+ },
  "radial-gradient-position": {
   "inputs": "e25960fe9a51bafb",
   "file": "acee3870442a9c3b"

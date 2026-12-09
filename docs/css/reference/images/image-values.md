@@ -30,6 +30,7 @@ Each card here is a different kind of image, with its CSS above it. The last two
 | [image-set()](#image-set) | one of several pictures, picked to suit how big a pixel is on the player's screen |
 | [sprite()](#sprite) | a picture whose corners don't stretch, such as a button or a frame |
 | [asset()](#asset) | a named picture from a **sprite sheet**, a file that lists several pictures |
+| [pattern()](#pattern) | a picture from a file, repeated like wallpaper |
 | [icon()](#icon) | an icon from an SVG file |
 | [cross-fade()](#cross-fade) | a mix of two images |
 | [shape()](#shape) | a simple shape, such as an arrow or a tick |
@@ -593,6 +594,124 @@ fields in their labels. The cards are **shown at twice their real size**:
 - **The numbers in `sprite` and `border` are always for the picture's real size.** At the moment, a sheet can't have a
   picture size like the one in [image()](#image). If a resource pack replaces the picture with a bigger version, the
   sheet uses the wrong part of it.
+
+---
+
+## pattern()
+
+Repeats a picture side by side until it fills the element, like wallpaper:
+
+```css
+.card {
+    background-image: pattern(url("mymod:textures/gui/nyan-cat.png"));
+}
+```
+
+The examples use `nyan-cat.png`, a file 53 pixels wide and 22 pixels tall: Nyan Cat and its rainbow, with nothing
+around them. Here it is as it is, eight times as big, with its pixels counted along the top and the left. The thin line
+only shows where the file ends:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-png.webp" alt="nyan-cat.png enlarged: Nyan Cat, a grey cat with a pink pastry body, with a rainbow behind it. The numbers 0, 10, 20, 30, 40 and 53 run along its top, and 0, 11 and 22 down its left" width="492"></p>
+
+Each copy of the picture keeps the file's own size, so every copy of `nyan-cat.png` is 53 pixels wide and 22 pixels
+tall. A bigger element has more copies, and the ones at its edges are cut off. Copies side by side join the next cat's
+rainbow to the cat before it.
+
+After the picture, you can say how big the copies are, which way they're turned and where they start. Put a comma
+before each part you add. Written in full, it's `pattern(picture, scale, angle, x y, fixed)`:
+
+| Part | What it does | If you leave it out | Try |
+|---|---|---|---|
+| **Picture** | the file to repeat, written as [url()](#url) or as [image()](#image) with only the path | you can't leave it out | `pattern(url("mymod:textures/gui/nyan-cat.png"))` |
+| **Scale** | multiplies the size of each copy. `0.5` makes each copy of `nyan-cat.png` half as wide and tall, and `2` makes it 106 pixels wide and 44 pixels tall. It's a number above `0`, with no unit | the file's own size, as with `1` | `pattern(url("mymod:textures/gui/nyan-cat.png"), 0.5)` |
+| **Angle** | turns all the copies together. `30deg` turns them clockwise, and `-30deg` the other way | they aren't turned | `pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg)` |
+| **x y** | moves all the copies. `16px 8px` moves them 16 pixels right and 8 pixels down, and negative lengths move them left and up. Write both lengths, in `px` | the first copy starts at the element's top-left corner | `pattern(url("mymod:textures/gui/nyan-cat.png"), 16px 8px)` |
+| **fixed** | starts the copies from one shared place instead of each element's own corner, so elements can line up | each element starts its own copies | `pattern(url("mymod:textures/gui/nyan-cat.png"), fixed)` |
+
+You only write the parts you want, such as a scale and an angle with no `x y`. Here's each one on a card, and then two
+together. Each card also has `outline: 1px solid #ffffff40` and `outline-offset: 0`, a thin line just outside it, so you can see
+where it ends:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern.webp" alt="Six cards of Nyan Cats. With only the picture, there are rows of cats. With 0.5, the cats are half as big and there are many more. With 2, they're twice as big. With 30deg, the rows are tilted clockwise. With 26px 11px, the cats have moved right and down, so cut-off cats show along the top and left. With 0.5 and -45deg, there are small cats tilted anticlockwise" width="1035"></p>
+
+### Line up the copies on two elements
+
+Normally, each element's first copy starts at its own top-left corner. So when one card is lower than the card beside
+it, its rows of cats are lower too. With `fixed`, both cards show their own part of the same rows:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-fixed.webp" alt="Two pairs of cards, the right card of each pair a little lower than the left one. Without fixed, each card's cats start at its own corner, so the rows don't line up. With fixed, the cats are in the same rows and columns across both cards" width="687"></p>
+
+---
+
+### Put a colour behind the copies
+
+The empty parts of `nyan-cat.png` stay empty, so whatever is behind the element shows through them. To fill them, give the
+element a [background-color](backgrounds.md#background-color) too. CrystalGUI draws the colour first, then the copies
+over it. These copies are twice as big, so you can see more of the blue between them:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-colour.webp" alt="A card of Nyan Cats on dark blue" width="236"></p>
+
+```css
+.card {
+    background-color: #003366;
+    background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 2);
+}
+```
+
+---
+
+### Repeat a picture in letters
+
+The same value can paint letters, with [fill-image](../text/effects.md#fill-image). The copies are placed the same way
+as on a card. Here, both have `pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg)`, with the same dark blue between the
+cats. The letters also have a white [outline](../text/effects.md#stroke), so the word is easy to read:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-letters.webp" alt="A dark blue card of tilted Nyan Cats, and the word Wolves with a white outline and the same tilted cats inside its letters" width="443"></p>
+
+```css
+.title {
+    fill-color: #003366;
+    fill-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg);
+    stroke-color: white;
+    stroke-width: 3px;
+    paint-order: stroke;
+}
+```
+
+---
+
+### Repeat a picture that moves
+
+The picture can be an animated file, and every copy moves together. `nyan-cat.webp` is the same cat as an animated
+file. Here are the same card and letters with it, without the turn:
+
+<p><img src="../../../../images/css/reference/images/image-values/pattern-animated.webp" alt="A dark blue card filled with rows of running Nyan Cats and their rainbows, and the word Wolves with a white outline, filled with the same cats. All of the cats run in step" width="443"></p>
+
+```css
+.card {
+    background-color: #003366;
+    background-image: pattern(url("mymod:textures/gui/nyan-cat.webp"));
+}
+
+.title {
+    fill-color: #003366;
+    fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp"));
+    stroke-color: white;
+    stroke-width: 3px;
+    paint-order: stroke;
+}
+```
+
+[Animated pictures](#animated-pictures) lists the other kinds of file that move.
+
+---
+
+### What pattern() takes
+
+- **It only takes a whole picture file.** A gradient, an `.svg` file, or [image()](#image) with an area or a colour
+  doesn't work here, and the line is left out.
+- **[image-rendering](#image-rendering) works on the copies.** Normally, copies the file's size or bigger keep sharp
+  pixels, and smaller ones are smoothed.
 
 ---
 
