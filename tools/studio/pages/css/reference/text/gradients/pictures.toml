@@ -55,6 +55,7 @@ sentence = """
 [[picture]]
 name = "overview"
 columns = 2
+scale = 4
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
@@ -67,6 +68,7 @@ panel = [
 [[picture]]
 name = "inside"
 columns = 3
+scale = 4
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
@@ -83,6 +85,7 @@ panel = [
 
 [[picture]]
 name = "spans"
+scale = 4
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 300px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
@@ -104,6 +107,7 @@ panel = [
 
 [[picture]]
 name = "spans-outlines"
+scale = 4
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
 .scene { width: 300px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
@@ -119,6 +123,7 @@ panel = [
 
 [[picture]]
 name = "letters"
+scale = 4
 columns = 3
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
@@ -136,6 +141,7 @@ panel = [
 
 [[picture]]
 name = "outlines"
+scale = 4
 columns = 3
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
@@ -153,6 +159,7 @@ panel = [
 
 [[picture]]
 name = "layers"
+scale = 4
 columns = 3
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
@@ -170,6 +177,7 @@ panel = [
 
 [[picture]]
 name = "game"
+scale = 4
 columns = 2
 setup = ""
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "word w0", text = "Iron Sword" }, { kind = "text", class = "word w1", text = "Sapphire" }, { kind = "text", class = "word w2", text = "Void Staff" }, { kind = "text", class = "word w3", text = "Dragonfire" }, { kind = "text", class = "word w4", text = "LEVEL UP" }, { kind = "text", class = "word w5", text = "VICTORY" }, { kind = "text", class = "word w6", text = "YOU DIED" }, { kind = "text", class = "word w7", text = "-128" }, { kind = "text", class = "word w8", text = "Ender Lord" }] }] }] }
@@ -193,6 +201,7 @@ panel = [
 
 [[picture]]
 name = "shadows"
+scale = 4
 columns = 3
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
@@ -210,6 +219,7 @@ panel = [
 
 [[picture]]
 name = "titles"
+scale = 4
 columns = 3
 setup = "word"
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }

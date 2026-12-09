@@ -48,20 +48,20 @@
   "file": "5313964c764a504e"
  },
  "mario-shadows": {
-  "inputs": "d758600fabd84833",
-  "file": "01fdf4f2d2853661"
+  "inputs": "5c88ca4051b1dd18",
+  "file": "56414e54ff2466fe"
  },
  "mario-source": {
-  "inputs": "2c2f39caf6bfb57e",
-  "file": "dddd242ad753f7ce"
+  "inputs": "d17b726188093c35",
+  "file": "6ea2f5eddd5dd87f"
  },
  "mario-strokes": {
-  "inputs": "25805ed769a1a455",
-  "file": "6e8a30f9763ff1b4"
+  "inputs": "6225741bd76591e5",
+  "file": "69434c58d00f01c1"
  },
  "paint-order": {
-  "inputs": "1f965d047cf92384",
-  "file": "19f73e8c94646f28"
+  "inputs": "831f7a02290b37f2",
+  "file": "6ca93fff2b66eff9"
  },
  "picture-shadow": {
   "inputs": "f35f2842537cc3f3",
@@ -104,28 +104,28 @@
   "file": "63c39fbfd0fff54b"
  },
  "stroke-align": {
-  "inputs": "f62a5e0431de0751",
-  "file": "61f52ad42f6144a8"
+  "inputs": "95aa1a3950b00844",
+  "file": "595d96399138f0ad"
  },
  "stroke-blend-mode": {
   "inputs": "3b5ec3e7128e33ca",
-  "file": "29f026c1ffa32136"
+  "file": "3851c4ed52aece64"
  },
  "stroke-blend-mode-photo": {
-  "inputs": "b4f464bae8d5c050",
-  "file": "f7e282ec042dd6db"
+  "inputs": "8a6e2a18c0809b9c",
+  "file": "e4913a2a85c802c1"
  },
  "stroke-color": {
   "inputs": "3e908dcb61358fe7",
-  "file": "e690332ce4cbf6e5"
+  "file": "c29e1cbb217b7d46"
  },
  "stroke-image": {
   "inputs": "73ceee615497b8cf",
   "file": "21c83aa3edff4d1c"
  },
  "stroke-opacity": {
-  "inputs": "e5e79854ae954422",
-  "file": "6482250ab8e23758"
+  "inputs": "d49fad77fd95a326",
+  "file": "fd3644b817b59743"
  },
  "stroke-width": {
   "inputs": "90884b5d9b388a2c",
@@ -137,7 +137,7 @@
  },
  "sword-shadows": {
   "inputs": "654056aad965fe35",
-  "file": "e18ab8208c7a7bae"
+  "file": "288ad9582e6941fd"
  },
  "sword-source": {
   "inputs": "38c85942f3ee8fd5",
@@ -145,6 +145,6 @@
  },
  "sword-strokes": {
   "inputs": "4280701e8c75b35b",
-  "file": "03aeea88ca498d9e"
+  "file": "8f12c3dccad19060"
  }
 }

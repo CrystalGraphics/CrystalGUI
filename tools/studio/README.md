@@ -176,6 +176,10 @@ size of the cards at the top of `values/colours.md`. `check` fails when one is s
 - **Two columns usually fit.** Three can't: three cards `340` wide don't fit in `880`.
 - **`narrow = true`** on a picture leaves it out of this check, for a comparison the user wants three across at the top,
   such as border-images' square, round and pill rows.
+- **A picture needs about 1.5 of its own pixels for each pixel the page shows.** The studio takes a picture at scale `2`, so
+  a card shown wider than `1.5` times its CSS width (`440` or more for a `220`-wide card) is shown at about one of its own
+  pixels for each screen pixel, and its letters' edges look stair-stepped on a high-resolution screen or when zoomed.
+  Add `scale = 3` to that picture, as `text/gradients`' overview and `images/gradients`' two-by-two montages have.
 - **Give a card the shape of the file it draws.** A square file in a wide card is squashed.
 
 ## Add a page's pictures

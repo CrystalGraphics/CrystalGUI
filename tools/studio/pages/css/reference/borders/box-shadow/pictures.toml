@@ -75,6 +75,7 @@ star-label = """
 
 [[picture]]
 name = "overview"
+scale = 4
 setup = "big"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
@@ -90,6 +91,7 @@ columns = 2
 
 [[picture]]
 name = "offset"
+scale = 4
 panel = [
     { css = "box-shadow:\n  10px 0 black;" },
     { css = "box-shadow:\n  0 10px black;" },
@@ -99,6 +101,7 @@ columns = 3
 
 [[picture]]
 name = "blur"
+scale = 4
 panel = [
     { css = "box-shadow:\n  0 8px black;" },
     { css = "box-shadow:\n  0 8px 8px black;" },
@@ -108,6 +111,7 @@ columns = 3
 
 [[picture]]
 name = "spread"
+scale = 4
 panel = [
     { css = "box-shadow:\n  0 0 10px black;" },
     { css = "box-shadow:\n  0 0 10px 8px black;" },
@@ -118,6 +122,7 @@ columns = 2
 
 [[picture]]
 name = "colour"
+scale = 4
 panel = [
     { css = "box-shadow:\n  0 0 12px 4px;" },
     { css = "box-shadow:\n  0 0 12px 4px gold;" },
@@ -127,6 +132,7 @@ columns = 3
 
 [[picture]]
 name = "inset"
+scale = 4
 panel = [
     { css = "box-shadow:\n  inset 0 0 14px black;" },
     { css = "box-shadow:\n  inset 8px 8px 8px black;" },
@@ -136,6 +142,7 @@ columns = 3
 
 [[picture]]
 name = "several"
+scale = 4
 panel = [
     { css = "box-shadow:\n  0 0 0 4px gold,\n  0 0 0 8px tomato;" },
     { css = "box-shadow:\n  0 0 0 8px tomato,\n  0 0 0 4px gold;" },
@@ -145,6 +152,7 @@ columns = 3
 
 [[picture]]
 name = "shape"
+scale = 4
 panel = [
     { css = "border-radius: 0;\nbox-shadow:\n  0 0 8px 6px gold;" },
     { css = "border-radius: 16px;\nbox-shadow:\n  0 0 8px 6px gold;" },

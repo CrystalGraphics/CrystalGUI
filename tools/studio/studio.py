@@ -1332,6 +1332,11 @@ def alike(panels, where):
                                  + (f": in {box}" if box else ""))
 
 
+
+def label_size(picture, shots):
+    """A label's CSS size. A picture taken at a bigger scale grows it, so it stays as big on the page."""
+    return picture.get("label_size", 13) * shots[0].get("scale", compose.SCALE) / compose.SCALE
+
 def make(page, picture, shots, out, results):
     """The finished picture, beside the shots until every check has passed, and whether it shows the cursor."""
     file = out / "finished" / page.name.replace("/", "-") / f"{picture['name']}.webp"
@@ -1355,7 +1360,7 @@ def make(page, picture, shots, out, results):
         step = moment_step(picture)
         frames = [taken(shots[0], round(at / step)) for at, _ in picture["moments"]]
         compose.save(compose.comparison(frames, [label for _, label in picture["moments"]], picture.get("columns"),
-                                        picture.get("label_size", 13)), file)
+                                        label_size(picture, shots)), file)
         return file, bool(drawn)
     if "frames" in results[shots[0]["id"]]:
         count, fps = results[shots[0]["id"]]["frames"], results[shots[0]["id"]]["fps"]
@@ -1363,7 +1368,7 @@ def make(page, picture, shots, out, results):
         if picture.get("identical"):
             alike(panels, lambda frame: f" at frame {frame}")
         frames = panels[0] if len(shots) == 1 else [
-            compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), picture.get("label_size", 13)) for i in range(count)]
+            compose.comparison([panel[i] for panel in panels], labels(picture), picture.get("columns"), label_size(picture, shots)) for i in range(count)]
         if picture.get("lossy") and picture.get("lossless"):
             raise ValueError("a clip is lossy or lossless, not both")
         clips.save(frames, fps, file, quality=picture.get("lossy", clips.QUALITY), lossless=bool(picture.get("lossless")))
@@ -1377,7 +1382,7 @@ def make(page, picture, shots, out, results):
         for i in range(len(panels) - 1):
             if not picture.get("identical") and compose.same(panels[i], panels[i + 1]):
                 raise ValueError(f"panels {i + 1} and {i + 2} are exactly the same")
-        done = compose.comparison(panels, labels(picture), picture.get("columns"), picture.get("label_size", 13))
+        done = compose.comparison(panels, labels(picture), picture.get("columns"), label_size(picture, shots))
     elif "outline" in picture:
         places = results[shots[0]["id"]]["places"]
         done = (compose.numbered(panels[0], places, picture["outline"], picture.get("list_columns", 1)) if picture.get("numbered")
