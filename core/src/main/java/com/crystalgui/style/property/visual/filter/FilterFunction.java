@@ -16,6 +16,7 @@ import java.util.Objects;
  * FilterFunction.grayscale(1f);                                            // grayscale(1)
  * FilterFunction.hueRotate(90f);                                           // hue-rotate(90deg)
  * FilterFunction.dropShadow(Shadow.of(0f, 4f, 6f, 0f, 0x80000000, false)); // drop-shadow(0 4px 6px #00000080)
+ * FilterFunction.dropShadow(Shadow.of(0f, 0f, 6f, 4f, 0xFFFFD700, false)); // drop-shadow(0 0 6px 4px gold)
  * FilterFunction.material(new CgUiImage.Material("mymod:glitch", "_Amount 1"));   // material(mymod:glitch, _Amount 1)
  * }</pre>
  *
@@ -24,7 +25,7 @@ import java.util.Objects;
  *       function's range: none but a hue is negative, and {@code grayscale}, {@code invert}, {@code opacity} and
  *       {@code sepia} stop at 1.</li>
  *   <li>A drop shadow's {@link Shadow#blur()} is its sigma, not the radius it is in {@code text-shadow}: use it as it
- *       is, never {@link Shadow#sigma()}. Its spread and {@code inset} are ignored, as CSS has neither here.</li>
+ *       is, never {@link Shadow#sigma()}. Its spread grows the shape before the blur, past CSS; its {@code inset} is ignored.</li>
  *   <li>A material is a {@code #domain ui} one of {@code Primitive Element}; its {@code Material { Reach }} is how far
  *       it draws past the element. It does nothing while it loads or where it fails.</li>
  * </ul>
@@ -153,7 +154,7 @@ public record FilterFunction(Kind kind, float amount, @Nullable Shadow shadow,
             case BRIGHTNESS -> CgFilter.brightness(amount);
             case CONTRAST -> CgFilter.contrast(amount);
             case DROP_SHADOW -> CgFilter.dropShadow(shadow.x(), shadow.y(), shadow.blur(), shadow.blur(),
-                    shadow.color().resolve(currentArgb));
+                    shadow.spread(), shadow.color().resolve(currentArgb));
             case GRAYSCALE -> CgFilter.grayscale(amount);
             case HUE_ROTATE -> CgFilter.hueRotate(amount);
             case INVERT -> CgFilter.invert(amount);

@@ -1,6 +1,6 @@
 {
  "cat-materials": {
-  "inputs": "897e9573529d984e",
+  "inputs": "791dc8d8baea0248",
   "file": "3b49e5ebd22d0a2d"
  },
  "cat-shadows": {
@@ -21,17 +21,17 @@
   "cursor": "40b74ba2c589d5ac"
  },
  "change-grow": {
-  "inputs": "e89e6b6a515f9fc9",
+  "inputs": "6828692162f05929",
   "file": "24e43c7cf2c5141f",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-materials": {
-  "inputs": "ba045ca12903e012",
+  "inputs": "f926a28ebefca199",
   "file": "63193333e798c4c1",
   "cursor": "40b74ba2c589d5ac"
  },
  "change-values": {
-  "inputs": "3d6e7dbb4c076063",
+  "inputs": "c8272de6cc8cbd52",
   "file": "b54504db12d8ec6b",
   "cursor": "40b74ba2c589d5ac"
  },
@@ -40,11 +40,11 @@
   "file": "61f67df6350e95cc"
  },
  "inset-shadows": {
-  "inputs": "44d736feafefd626",
+  "inputs": "2e91e8fc7bea3f85",
   "file": "ecf576b46c196b4c"
  },
  "mario-materials": {
-  "inputs": "256d791df7f06e3b",
+  "inputs": "a00d7df608c8564c",
   "file": "5313964c764a504e"
  },
  "mario-shadows": {
@@ -68,7 +68,7 @@
   "file": "99293709f5f20031"
  },
  "player-materials": {
-  "inputs": "d77667ca8365759b",
+  "inputs": "011ef2fb4bf4ca41",
   "file": "95aea67ee5e46f3d"
  },
  "player-shadows": {
@@ -84,7 +84,7 @@
   "file": "6f49ef03f0123b97"
  },
  "star-materials": {
-  "inputs": "df7d504a6d277b90",
+  "inputs": "86039ab724a5e4e0",
   "file": "2cd09e4291399bfb"
  },
  "star-shadows": {
@@ -100,7 +100,7 @@
   "file": "7154dd806e745395"
  },
  "stroke": {
-  "inputs": "ed13ab67eed0b45b",
+  "inputs": "93321d0411f3694a",
   "file": "63c39fbfd0fff54b"
  },
  "stroke-align": {
@@ -120,7 +120,7 @@
   "file": "c29e1cbb217b7d46"
  },
  "stroke-image": {
-  "inputs": "73ceee615497b8cf",
+  "inputs": "5062502c18faf3e1",
   "file": "21c83aa3edff4d1c"
  },
  "stroke-opacity": {
@@ -132,7 +132,7 @@
   "file": "a88b98f1610ea82c"
  },
  "sword-materials": {
-  "inputs": "0543a964b9012552",
+  "inputs": "41522b89b69ef8c5",
   "file": "347c4c97f144b17f"
  },
  "sword-shadows": {

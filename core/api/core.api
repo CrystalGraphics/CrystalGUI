@@ -12194,6 +12194,7 @@ com/crystalgui/style/property/visual/shadow/ShadowGrammar
   field public,final insetAndSpread Z
   field public,final list Z
   field public,final material Z
+  field public,final spread Z
   field public,final spreadNonNegative Z
   field public,final textPaint Z
   field public,static,final BOX Lcom/crystalgui/style/property/visual/shadow/ShadowGrammar;

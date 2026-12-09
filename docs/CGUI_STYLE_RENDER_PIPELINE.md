@@ -532,7 +532,8 @@ CSS Backgrounds 3's: a list, the first on top, of `inset? && <x> <y> <blur>? <sp
 
 - **Not a layer**: `BoxPainter` draws the outer shadows before the background and the inset ones after it, as canvas
   boxes (`CgCanvasBox.shadows`), which clips them. `filter: drop-shadow()` is the other: it draws the element into a
-  layer and casts from every pixel painted, with no spread or `inset`, and its third length is a sigma.
+  layer and casts from every pixel painted, with no `inset`; its third length is a sigma, and a fourth, ours, grows
+  the layer's alpha before the blur (`CgGpuOps.dilate`).
 - **Takes no space and is not hit.** The box's ink grows by an outer shadow's offset, spread and 1.5 blur radii, so a
   layer or kept surface round it holds it; an ancestor's `overflow` clips it.
 - **A box with one never folds its opacity into its draws**: a faded panel and its shadow composite as one picture.

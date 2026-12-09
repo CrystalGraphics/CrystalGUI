@@ -157,7 +157,7 @@ final class ShadowParser {
         if (!consumeLength(cursor, grammar, false, out, index, Y)) return false;
 
         boolean blur = consumeLength(cursor, grammar, true, out, index, BLUR);
-        if (blur && grammar.insetAndSpread) {
+        if (blur && grammar.spread) {
             consumeLength(cursor, grammar, grammar.spreadNonNegative, out, index, SPREAD);
         }
 
