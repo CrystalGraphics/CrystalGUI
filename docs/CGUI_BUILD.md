@@ -111,6 +111,12 @@ run's time. `./gradlew :gl-debug-harness:runHarness …` as the only task create
 instead of 13, a new Gradle process about 25 s instead of 45. Any other task, or one mixed with it, gets every node.
 `-PcgNodes=none` does the same for another engine-only task, such as `:core:compileJava`.
 
+**`--configuration-cache` takes a warm harness run from about 7 s to 4 s**: Gradle keeps the set-up it did and skips it
+on the next run. It is opt-in, for harness runs (and an IDE's run configuration: add it to its Gradle arguments), because
+a build that includes the Minecraft nodes (`checkAllTargets`, a `runClient`) is not compatible with it and fails. The
+three scripts above (`output-locks`, `run-copies` for `runHarness`, `cpu-ceiling`) keep their actions in classes
+holding no script reference, which is what the cache can store; a new action in them needs the same.
+
 ## Building while something else builds or runs
 
 - **Builds may run at once, any number of sessions of them**: never wait for another's, or ask one to hold off. A task
