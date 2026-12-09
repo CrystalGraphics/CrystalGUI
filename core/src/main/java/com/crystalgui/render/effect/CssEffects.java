@@ -135,7 +135,7 @@ public final class CssEffects {
                          List<Integer> highlightColors, CgUiImage fillImage, PaintBreak fillBreak, float fillOpacity,
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
                          StrokeWidthList strokeWidths, StrokeLinejoin join, PaintBreak strokeBreak,
-                         float strokeOpacity, PaintBlendList strokeBlend, boolean picture) {
+                         float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle) {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
@@ -173,7 +173,8 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.STROKE_IMAGE), computed.get(StylePropertyRegistry.STROKE_WIDTH),
                     computed.get(StylePropertyRegistry.STROKE_LINEJOIN), computed.get(StylePropertyRegistry.STROKE_BREAK),
                     computed.get(StylePropertyRegistry.STROKE_OPACITY),
-                    computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture);
+                    computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture,
+                    computed.get(StylePropertyRegistry.LIGHT_ANGLE));
         }
     }
 
@@ -197,13 +198,13 @@ public final class CssEffects {
         int highlights = in.highlightShadows().size();
         for (int h = highlights - 1; h >= 0; h--) {
             addShadows(outer, "highlight" + h + ".", in.highlightShadows().get(h), in.highlightColors().get(h), false,
-                    stroked, h);
+                    stroked, h, in.lightAngle());
         }
-        addShadows(outer, "shadow", in.shadows(), in.fill(), false, stroked, -1);
-        addShadows(inner, "inset", in.shadows(), in.fill(), true, stroked, -1);
+        addShadows(outer, "shadow", in.shadows(), in.fill(), false, stroked, -1, in.lightAngle());
+        addShadows(inner, "inset", in.shadows(), in.fill(), true, stroked, -1, in.lightAngle());
         for (int h = highlights - 1; h >= 0; h--) {
             addShadows(inner, "highlight" + h + ".inset", in.highlightShadows().get(h), in.highlightColors().get(h), true,
-                    stroked, h);
+                    stroked, h, in.lightAngle());
         }
         // A picture's own fill is the picture itself, which the canvas draws between what is under it and over it; its
         // fill-image layers are overlays on it
@@ -428,7 +429,7 @@ public final class CssEffects {
     }
 
     private static void addShadows(List<Part> out, String prefix, ShadowList shadows, int currentColor, boolean inset,
-                                   boolean stroked, int scope) {
+                                   boolean stroked, int scope, float lightAngle) {
         for (int i = shadows.size() - 1; i >= 0; i--) {
             Shadow s = shadows.get(i);
             if (s.inset() != inset) continue;
@@ -438,9 +439,20 @@ public final class CssEffects {
             int count = s.material() != null ? paints.size() : 1;
             for (int k = 0; k < count; k++) {
                 String id = prefix + i + (k == 0 ? "" : "-" + k);
-                CgEffect.Step.Builder layer = s.x() == 0f && s.y() == 0f
+                Shadow.Falloff falloff = s.falloff();
+                float x = s.x(), y = s.y();
+                if (falloff != null && falloff.cast()) {
+                    // Away from the light, y down
+                    double radians = Math.toRadians(lightAngle);
+                    x = (float) (-Math.cos(radians) * falloff.lightDistance());
+                    y = (float) (Math.sin(radians) * falloff.lightDistance());
+                }
+                CgEffect.Step.Builder layer = x == 0f && y == 0f && (falloff == null || !falloff.cast())
                         ? inset ? CgEffect.innerGlow(id) : CgEffect.outerGlow(id)
-                        : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(s.x(), s.y());
+                        : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(x, y);
+                if (falloff != null) {
+                    layer.contour(falloff.contour()).contourSmooth(falloff.antiAliased()).noise(falloff.noise());
+                }
                 // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
                 layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())
                         .blend(s.blend().mode());
@@ -496,6 +508,8 @@ public final class CssEffects {
             Shadow s = shadows.get(i);
             if (s.inset()) continue;
             float blurAndSpread = (float) Math.ceil(3.0 * s.sigma()) + Math.max(0f, s.spread()) + stroke;
+            // A shadow cast from the light may fall any way
+            if (s.falloff() != null && s.falloff().cast()) blurAndSpread += Math.abs(s.falloff().lightDistance());
             left = Math.max(left, blurAndSpread - s.x());
             right = Math.max(right, blurAndSpread + s.x());
             top = Math.max(top, blurAndSpread - s.y());

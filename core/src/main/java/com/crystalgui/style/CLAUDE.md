@@ -75,7 +75,7 @@ property straight through to `TaffyBridge`.
 entry is visible rather than merely absent: `backdrop-filter`, `background-blend-mode`, `background-color`, `background-image`, `background-tint`,
 `border-image-{source,slice,width,outset,repeat}`, `border-{top,right,bottom,left}-color`, `border-{top,right,bottom,left}-style`, `box-shadow`, `caret-color`, `caret-width`, `clip-path`, `color`,
 `cursor`, `cursor-image`, `cycle-period`, `fill-blend-mode`, `fill-break`, `fill-color`, `fill-image`, `fill-opacity`, `filter`,
-`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `line-height`, `mask`, `mask-composite`, `mask-size`,
+`font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `light-angle`, `line-height`, `mask`, `mask-composite`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `opacity`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
 `overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `scroll-behavior`, `scroll-duration`,

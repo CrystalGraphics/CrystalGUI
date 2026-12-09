@@ -132,6 +132,26 @@ final class PictureMontages {
                 look("Hard mix", "fill-image: linear-gradient(90deg, #303030, #D0D0D0); fill-blend-mode: hard-mix;"),
                 look("Hard light element", "mix-blend-mode: hard-light;"),
                 look("Difference element", "mix-blend-mode: difference;"));
+        // A falloff through a curve: halos, tubes and ripples a plain glow cannot make
+        put("contours", ".txt { color: #FFFFFF; }",
+                look("Neon tube", "stroke-width: 1px; stroke-color: white;"
+                        + " %s: 0 0 14px 2px #FF30C0 contour(ring-double anti-aliased);"),
+                look("Halo", "%s: 0 0 16px 2px #40E0FF contour(ring);"),
+                look("Sonar", "%s: 0 0 22px 2px #60FF90 contour(sawtooth anti-aliased);"),
+                look("Pinstripe", "%s: inset 0 0 10px 1px #FFFFFF contour(ring);"),
+                look("Chrome", "%s: inset 0 0 14px 2px #FFFFFF contour(rolling-slope);"),
+                look("Own curve", "%s: 0 0 18px 3px gold contour(0 0, 20% 100% corner, 40% 10% corner, 100% 60%);"),
+                look("Smoke", "%s: 6px 8px 10px 2px #000000 noise(60%);"),
+                look("Stardust", "%s: 0 0 18px 6px #FFD87080 noise(90%);"));
+        // One light at six angles over one look: every cast part turns together
+        put("light", ".txt { color: #E8E0D0; } .cell { background-color: #8A93A6; }"
+                        + " .pic, .txt { stroke-width: 1px; stroke-color: #20242C; }",
+                look("0", "light-angle: 0deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
+                look("60", "light-angle: 60deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
+                look("120", "light-angle: 120deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
+                look("180", "light-angle: 180deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
+                look("240", "light-angle: 240deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
+                look("300", "light-angle: 300deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"));
         // What the image element does that an overlay cannot: fits, corners, padding and its own size
         content("image-fit", ".pic { background-color: #00000040; }",
                 look("Contain", "object-fit: contain; width: 80px; height: 48px;"),
