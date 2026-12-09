@@ -14,7 +14,7 @@ text only needs these, and [color](effects.md#color), which is with the effects.
 
 The word *Wolves* in white, then gold, then in JetBrains Mono, then bold and leaning:
 
-<p><img src="../../../../images/css/reference/text/fonts/colour-and-font.webp" alt="Four slate cards with the word Wolves: in white, in gold, in a font where every letter is the same width, and bold and leaning" width="812"></p>
+<p><img src="../../../../images/css/reference/text/fonts/colour-and-font.webp" alt="Four slate cards with the word Wolves: in white, in gold, in a font where every letter is the same width, and bold and leaning" width="880"></p>
 
 **They change three kinds of text:**
 
@@ -44,12 +44,13 @@ doesn't change that kind of text:
 In these pictures, the card is slate grey, and it's on a dark background. Its text is a `UIText` with the class `title`.
 Each label is the CSS that's different in that panel, on the title.
 
-**Most pictures show one word, *Wolves*, big enough to see a small difference.** Their card and title have this CSS too:
+**Every picture shows one word, *Wolves*, big enough to see a small difference.** Their card and title have this CSS
+too:
 
 ```css
 .card {
-    width: 240px;
-    height: 100px;
+    width: 330px;
+    height: 140px;
     align-items: center;
     justify-content: center;
     background: #475569;
@@ -57,24 +58,7 @@ Each label is the CSS that's different in that panel, on the title.
 
 .title {
     color: #f8fafc;
-    font-size: 44px;
-}
-```
-
-**Where the word has to be big, such as to show sizes or an outline's width, it's on a bigger card:**
-
-```css
-.card {
-    width: 380px;
-    height: 150px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-size: 96px;
+    font-size: 80px;
 }
 ```
 
@@ -100,7 +84,7 @@ For lengths and colours, see [Units](../values/units.md) and [Colours](../values
 
 Sets how big the letters are.
 
-*Wolves* at four sizes, on the bigger card:
+*Wolves* at four sizes:
 
 <p><img src="../../../../images/css/reference/text/fonts/font-size.webp" alt="Four slate cards with the word Wolves, from small to very big, where it nearly fills the card" width="880"></p>
 
@@ -143,7 +127,7 @@ styles from a container to its contents](../../core/05-pass-styles-down-with-inh
 
 Chooses the font family that draws the text.
 
-*Wolves* at `96px` in the three families that come with CrystalGUI, big enough to compare their letters:
+*Wolves* at `80px` in the three families that come with CrystalGUI, big enough to compare their letters:
 
 <p><img src="../../../../images/css/reference/text/fonts/font-family.webp" alt="Three slate cards with the word Wolves: in IBM Plex Sans, in JetBrains Mono, where every letter is the same width, and in Minecraft's blocky font" width="880"></p>
 
@@ -276,14 +260,14 @@ Five emoji: crying loudly, laughing with tears, a victory hand, a broken heart a
 then in `emoji`, which is Segoe UI Emoji on Windows. Each font draws its own colours. The Segoe UI Emoji on the
 computer that took this picture has no pregnant man, so that one comes from Twemoji:
 
-<p><img src="../../../../images/css/reference/text/fonts/emoji.webp" alt="Two slate cards with five emoji, a face crying loudly, a face laughing with tears, a victory hand, a broken heart and a pregnant man: in Twemoji's flat colours, touching each other, and in Windows' Segoe UI Emoji with its black outlines and gaps between them, its pregnant man in Twemoji's colours" width="880"></p>
+<p><img src="../../../../images/css/reference/text/fonts/emoji.webp" alt="Two slate cards, one above the other, with five emoji, a face crying loudly, a face laughing with tears, a victory hand, a broken heart and a pregnant man: in Twemoji's flat colours, touching each other, and in Windows' Segoe UI Emoji with its black outlines and gaps between them, its pregnant man in Twemoji's colours" width="650"></p>
 
 `math` is the computer's font for mathematical symbols, Cambria Math on Windows, which has 4,650 characters in all.
 Here are eighteen common ones: an integral, a sum and a product, a square root, infinity, *approximately equal*, *not
 equal*, *less or equal* and *greater or equal*; then plus or minus, times, divided by, a partial derivative, nabla, pi,
 *is in*, *for all* and *there is*:
 
-<p><img src="../../../../images/css/reference/text/fonts/math.webp" alt="A wide slate card with eighteen mathematical symbols in Cambria Math, in one row: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal, plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="880"></p>
+<p><img src="../../../../images/css/reference/text/fonts/math.webp" alt="A wide slate card with eighteen mathematical symbols in Cambria Math, on two lines: integral, sum, product, square root, infinity, approximately equal, not equal, less or equal, greater or equal, plus or minus, times, divided by, partial derivative, nabla, pi, element of, for all and there exists" width="880"></p>
 
 **How it combines:** CrystalGUI tries each font from left to right, and uses the first one it can load for the text.
 
@@ -312,7 +296,7 @@ equal*, *less or equal* and *greater or equal*; then plus or minus, times, divid
 Sets how thick the letters are, which is called their **weight**: from very thin, through their usual thickness, to
 bold.
 
-*Wolves* at `96px` with the weights `100`, `300`, `400`, `550` and `700`. `400` is the usual thickness, and `700` is
+*Wolves* at `80px` with the weights `100`, `300`, `400`, `550` and `700`. `400` is the usual thickness, and `700` is
 bold:
 
 <p><img src="../../../../images/css/reference/text/fonts/font-weight.webp" alt="Five slate cards with a big word Wolves, from hairline-thin at 100, through 300 and the usual 400, to thicker at 550 and heavy at 700" width="880"></p>
@@ -436,7 +420,7 @@ Sans's upright file, `IBMPlexSans.ttf`, has no italic letters in it. They're dra
 `IBMPlexSans-Italic.ttf`. So if a family has only the upright file and you ask for italic, there are no italic letters
 to draw, and CrystalGUI slants the upright ones instead.
 
-Here *fangs* is italic twice, at `96px`. On the left is *Upright Only*, a family declared from the upright file alone:
+Here *fangs* is italic twice, at `80px`. On the left is *Upright Only*, a family declared from the upright file alone:
 
 ```css
 @font-face {

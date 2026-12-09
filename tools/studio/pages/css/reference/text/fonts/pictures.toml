@@ -1,9 +1,8 @@
 # The pictures in docs/css/reference/text/fonts.md, in order.
 #   python tools/studio/studio.py take css/reference/text/fonts
 #
-# Three kinds. Close-ups show one word on a slate card: 44px, or 96px where a few pixels have to show. Layout pictures
-# show a sentence at its usual size, left-aligned in the card, with the UIText's own edges dashed. A panel's label is its
-# exact CSS, on the title or the text box, except the named looks: their CSS is in the page's block under the picture.
+# Every picture shows its word on a slate card, and a panel's label is its exact CSS, on the title. The stills are taken
+# at scale 4, so the big letters stay sharp, and the clips at 2. The cards are as big on the page as text/effects'.
 
 page = "docs/css/reference/text/fonts.md"
 images = "images/css/reference/text/fonts"
@@ -13,18 +12,19 @@ examples = []
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 140px; align-items: center; justify-content: center; background: #1e2227; }
+.scene { width: 360px; height: 180px; align-items: center; justify-content: center; background: #1e2227; }
 """
 setup = "card"
 on = ".title"
-window = [120, 80, 480, 360]
+window = [20, 40, 700, 420]
 crop = ".scene"
+scale = 4
 
 [setups]
 card = """
 .card {
-    width: 240px;
-    height: 100px;
+    width: 330px;
+    height: 140px;
     align-items: center;
     justify-content: center;
     background: #475569;
@@ -32,21 +32,7 @@ card = """
 
 .title {
     color: #f8fafc;
-    font-size: 44px;
-}
-"""
-large = """
-.card {
-    width: 380px;
-    height: 150px;
-    align-items: center;
-    justify-content: center;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-size: 96px;
+    font-size: 80px;
 }
 """
 
@@ -64,27 +50,16 @@ panel = [
 
 [[picture]]
 name = "font-size"
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 440px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
-"""
-setup = "large"
 columns = 2
 panel = [
     { css = "font-size: 24px;" },
     { css = "font-size: 36px;" },
     { css = "font-size: 48px;" },
-    { css = "font-size: 96px;" },
+    { css = "font-size: 80px;" },
 ]
 
 [[picture]]
 name = "font-family"
-# The 96px word, so each font's letter shapes are easy to compare
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 440px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
-"""
-setup = "large"
 columns = 2
 panel = [
     { css = "font-family: \"IBM Plex Sans\";" },
@@ -95,11 +70,6 @@ panel = [
 # The general names on the studio's computer, Windows: each is whichever installed font Windows has for that kind
 [[picture]]
 name = "general-names"
-css = """
-.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 440px; height: 172px; align-items: center; justify-content: center; background: #1e2227; }
-"""
-setup = "large"
 columns = 2
 panel = [
     { css = "font-family: serif;" },
@@ -116,42 +86,39 @@ panel = [
 
 # Five emoji in Twemoji's colours, then in the computer's emoji font, Segoe UI Emoji on Windows, in its own colours.
 # Windows 10's Segoe UI Emoji has no pregnant man, so that card falls back to Twemoji for it. At 64px, Segoe's five are
-# about 390px wide, so the card is wider than general-names'
+# about 390px wide, so the card is wider than the word cards, and the two sit one above the other
 [[picture]]
 name = "emoji"
-like = "general-names"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 480px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
+.scene { width: 460px; height: 170px; align-items: center; justify-content: center; background: #1e2227; }
 """
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", style = { width = "440px" }, children = [{ kind = "text", class = "title", text = "😭 😂✌💔🫃" }] }] }] }
-columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", style = { width = "430px", height = "130px" }, children = [{ kind = "text", class = "title", text = "😭 😂✌💔🫃" }] }] }] }
+columns = 1
 panel = [
     { css = "font-family: \"Twemoji\";\nfont-size: 64px;" },
     { css = "font-family: emoji;\nfont-size: 64px;" },
 ]
 
-# Mathematical symbols in the computer's math font, Cambria Math on Windows, on one wide card
+# Mathematical symbols in the computer's math font, Cambria Math on Windows, on one wide card that wraps onto two lines
 [[picture]]
 name = "math"
-like = "general-names"
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 960px; height: 190px; align-items: center; justify-content: center; background: #1e2227; }
+.scene { width: 640px; height: 200px; align-items: center; justify-content: center; background: #1e2227; }
 """
-# One line of all eighteen, in a window as wide as the emoji picture's two cards
-window = [20, 80, 980, 320]
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", style = { width = "920px" }, children = [{ kind = "text", class = "title", text = "∫ ∑ ∏ √ ∞ ≈ ≠ ≤ ≥ ± × ÷ ∂ ∇ π ∈ ∀ ∃" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", style = { width = "580px", height = "160px" }, children = [{ kind = "text", class = "title", text = "∫ ∑ ∏ √ ∞ ≈ ≠ ≤ ≥ ± × ÷ ∂ ∇ π ∈ ∀ ∃" }] }] }] }
 columns = 1
+scale = 3
 panel = [
-    { css = "font-family: math;\nfont-size: 48px;" },
+    { css = "font-family: math;\nfont-size: 52px;" },
 ]
 
 # Why @font-face: a family of one file, so its italic is the upright letters slanted; the family ua/fonts.css declares
 # has the italic file too, so its italic letters are their own design
 [[picture]]
 name = "font-face"
-like = "font-family"
+columns = 2
 # fangs: Plex Sans Italic's own a has one bowl, and its f reaches below the line, so the two are easy to tell apart
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "fangs" }] }] }] }
 panel = [
@@ -159,10 +126,10 @@ panel = [
     { css = "font-family: \"IBM Plex Sans\";\nfont-style: italic;" },
 ]
 
-# The variable IBM Plex Sans: every weight from 100 to 700 is its own design, on the 96px word
+# The variable IBM Plex Sans: every weight from 100 to 700 is its own design
 [[picture]]
 name = "font-weight"
-like = "font-size"
+columns = 2
 panel = [
     { css = "font-weight: 100;" },
     { css = "font-weight: 300;" },
@@ -174,7 +141,7 @@ panel = [
 # The pointer glides onto the card, and the word goes from 100 to 700, then back when it leaves
 [[picture]]
 name = "font-weight-change"
-like = "font-size"
+scale = 2
 columns = 1
 fresh = true
 clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 24, 24, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
@@ -186,7 +153,8 @@ panel = [
 # every upright letter's shape and only tips it over
 [[picture]]
 name = "italic-or-oblique"
-like = "font-face"
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "fangs" }] }] }] }
 panel = [
     { css = "font-style: normal;" },
     { css = "font-style: italic;" },
@@ -195,7 +163,7 @@ panel = [
 
 [[picture]]
 name = "font-style"
-like = "font-size"
+columns = 2
 # IBM Plex Sans's real italic, then oblique angles, which lean its upright letters by exactly that angle. The 60deg word is
 # wider than the card once it leans, so it starts at the card's left edge
 panel = [
@@ -211,7 +179,10 @@ panel = [
 # picture, so both move on one clock
 [[picture]]
 name = "font-style-change"
-like = "font-weight-change"
+scale = 2
+columns = 1
+fresh = true
+clip = { seconds = 3.0, fps = 30, start = [["point", ".stage", 4, 4]], later = [[0.1, ["glide", ".card", 24, 24, 0.3]], [1.6, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { look = "font-style from normal to oblique 20deg", first = ".card:hover .title { font-style: oblique 20deg; }", css = "font-style: normal;\ntransition: font-style 1s;" },
     { look = "font-style from normal to oblique 60deg", first = ".card:hover .title { font-style: oblique 60deg; }\n.scene .card { align-items: flex-start; }", css = "font-style: normal;\ntransition: font-style 1s;" },

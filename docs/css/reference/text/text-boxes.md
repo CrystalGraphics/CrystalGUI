@@ -40,8 +40,10 @@ Each label is the CSS that's different in that panel, on the text box.
 
 ```css
 textfield {
-    width: 240px;
+    width: 340px;
+    height: 56px;
     color: #f8fafc;
+    font-size: 30px;
 }
 ```
 
@@ -70,7 +72,7 @@ the **selection** is the text players have marked, such as by dragging across it
 A text box showing a gold caret after the words, then with all the words selected in see-through gold. A text box shows
 one or the other, never both at once:
 
-<p><img src="../../../../images/css/reference/text/text-boxes/where-players-type.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. In the first, a gold line stands after the words. In the second, the words have a gold background" width="608"></p>
+<p><img src="../../../../images/css/reference/text/text-boxes/where-players-type.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. In the first, a gold line stands after the words. In the second, the words have a gold background" width="560"></p>
 
 ---
 
@@ -80,7 +82,7 @@ Sets the colour of the **caret**, the thin line in a text box that shows where t
 
 The caret after *wolves*, in the text's white, then in gold:
 
-<p><img src="../../../../images/css/reference/text/text-boxes/caret-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. A thin line stands after the words: white in the first, gold in the second" width="608"></p>
+<p><img src="../../../../images/css/reference/text/text-boxes/caret-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. A thin line stands after the words: white in the first, gold in the second" width="560"></p>
 
 ```css
 textfield {
@@ -115,7 +117,7 @@ Sets how thick the caret is.
 
 A caret `1px` thick, then `3px` thick:
 
-<p><img src="../../../../images/css/reference/text/text-boxes/caret-width.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. The line after the words is thin in the first and thicker in the second" width="608"></p>
+<p><img src="../../../../images/css/reference/text/text-boxes/caret-width.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. The line after the words is thin in the first and thicker in the second" width="560"></p>
 
 ```css
 textfield {
@@ -143,7 +145,7 @@ Sets the colour behind the text that players select in a text box.
 
 All the words selected, behind the default see-through green, then see-through gold:
 
-<p><img src="../../../../images/css/reference/text/text-boxes/selection-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. Behind the words is a green background in the first, and a gold one in the second" width="608"></p>
+<p><img src="../../../../images/css/reference/text/text-boxes/selection-color.webp" alt="Two dark text boxes with a blue edge and the words Feed the wolves. Behind the words is a green background in the first, and a gold one in the second" width="560"></p>
 
 ```css
 textfield {
