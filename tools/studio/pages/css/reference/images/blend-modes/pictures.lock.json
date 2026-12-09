@@ -1,0 +1,62 @@
+{
+ "background-blend-mode": {
+  "inputs": "da88a9c50b3cdf63",
+  "file": "85ca3d8c27a66f96"
+ },
+ "background-colour": {
+  "inputs": "4ce3c867f7682652",
+  "file": "87c70c02c6cc26a7"
+ },
+ "colour": {
+  "inputs": "2fd156b3821691e3",
+  "file": "4f96ee49ec0bbe77"
+ },
+ "compare": {
+  "inputs": "a7f146d09f7f2176",
+  "file": "646a7b447e3c9704"
+ },
+ "contrast": {
+  "inputs": "bf96c70c5a230f44",
+  "file": "9565d2f91f967541"
+ },
+ "darken": {
+  "inputs": "0e520238dcc7dd30",
+  "file": "1ce9e2f06b7c89dd"
+ },
+ "letters": {
+  "inputs": "cdc0af7ad348badc",
+  "file": "2cb7287db986ebae"
+ },
+ "letters-darken": {
+  "inputs": "1b1b678bf045039e",
+  "file": "532814ad125027ae"
+ },
+ "letters-lighten": {
+  "inputs": "00059b07f54e19f0",
+  "file": "4775f89d2599acf0"
+ },
+ "letters-outline": {
+  "inputs": "7cd7bd5faa5b19cd",
+  "file": "a01d3197939575ae"
+ },
+ "letters-shadow": {
+  "inputs": "be2e17aded676e0a",
+  "file": "94d23854b4f4729e"
+ },
+ "lighten": {
+  "inputs": "745793c264dfae5e",
+  "file": "17e994611c15edd9"
+ },
+ "overview": {
+  "inputs": "537cadbbdb0bab44",
+  "file": "a964c30c90b7c3cd"
+ },
+ "stripes": {
+  "inputs": "d1349006e2654b1e",
+  "file": "ed536204dfe81e6b"
+ },
+ "whole-element": {
+  "inputs": "b6835307ea84606b",
+  "file": "6b68ee1a0b422284"
+ }
+}

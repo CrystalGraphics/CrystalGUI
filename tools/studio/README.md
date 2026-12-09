@@ -33,6 +33,7 @@ pages/css/styling/frosted-glass/
 | Overlays, masks and clipping | [`pages/css/reference/overlays-masks-and-clipping/`](pages/css/reference/overlays-masks-and-clipping/) |
 | Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
 | Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
+| Blend modes | [`pages/css/reference/images/blend-modes/`](pages/css/reference/images/blend-modes/) |
 
 Add each new page to this table. `studio.py list` shows every page that has a folder.
 
