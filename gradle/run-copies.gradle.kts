@@ -3,13 +3,14 @@
 // under build/run-copies/<run>/ with the same paths, which CgDevResourceRoots maps back for hot reload.
 // -PcgNoRunCopies runs from the build folders as before.
 //
-// The harness and modern Forge's runs. NeoForge, Fabric and the older hosts name their mods' folders in other ways,
-// which nothing here moves, so their runs read the build folders.
+// Every dev run: the harness, and each Minecraft node's runClient and runServer. What a launch names its code by is
+// copied: its classpaths, its mod folders and CrystalGUI's engines. Anything else under build/ is left where it is,
+// as a game writes into some of it.
 
 import java.io.File
 
 val runTasks = setOf("runClient", "runServer", "runHarness")
-fun covered(task: Task) = task.name in runTasks && (task.name == "runHarness" || task.path.startsWith(":runtime:mc:modern:forge:"))
+fun covered(task: Task) = task.name in runTasks && (task.name == "runHarness" || task.path.startsWith(":runtime:mc:"))
 val repository: File = rootDir
 val copies: File = repository.resolve("build/run-copies")
 // A run starts reading its copies well within this; after it, a folder nothing holds open is finished with
@@ -50,42 +51,118 @@ fun moved(mods: String) = entries(mods).joinToString(File.pathSeparator) { entry
     entry.substringBefore("%%", "").let { mod -> if (mod.isEmpty()) "" else "$mod%%" } + place(folder(entry)).path
 }
 
+/** {@code file}'s copy, made now if this run has none. */
+fun taken(file: File): File {
+    bring(file)
+    return place(file)
+}
+
+/** A JVM option naming code, naming the copies instead; any other option as it is. */
+fun option(argument: String): String = when {
+    argument.startsWith("-Dfml.modFolders=") -> argument.substringAfter("=").let { mods ->
+        entries(mods).forEach { bring(folder(it)) }
+        "-Dfml.modFolders=" + moved(mods)
+    }
+    argument.startsWith("-Dcrystalgui.engines.dir=") -> "-Dcrystalgui.engines.dir=" + taken(File(argument.substringAfter("=")))
+    else -> argument
+}
+
+/**
+ * Loom's run task keeps its classpath in a property that is final once the task starts, and hands the game an argument
+ * file it writes as it starts it. Below Java 9 there is no such file, and the run reads the build folders.
+ */
+fun isLoom(task: Task) = generateSequence<Class<*>>(task.javaClass) { it.superclass }
+    .any { it.name == "net.fabricmc.loom.task.AbstractRunTask" }
+
+/** Points an argument file at the copies of {@code named}, as it spells them: plain, or each backslash doubled. */
+fun repoint(listed: File, named: Collection<File>) {
+    var text = listed.readText()
+    // The longest first, so one path that begins another does not take it apart
+    for (file in named.filter(::built).sortedByDescending { it.path.length }) {
+        val copy = taken(file)
+        text = text.replace(file.path, copy.path).replace(file.path.replace("\\", "\\\\"), copy.path.replace("\\", "\\\\"))
+    }
+    listed.writeText(text)
+}
+
 /** ModDevGradle's run tasks keep their environment in a property of their own, which is final once the task starts. */
 @Suppress("UNCHECKED_CAST")
 fun environmentOf(task: Task) = task.javaClass.methods
     .firstOrNull { it.name == "getEnvironmentProperty" && it.parameterCount == 0 }
     ?.invoke(task) as MapProperty<String, String>?
 
+/**
+ * ModDevGradle leaves a run's classpath empty and adds all of it as the task starts, from a property that is final by
+ * then. It is taken over before that, and stays an input of the task, so the output locks still see what it reads.
+ */
+fun takeOver(run: JavaExec): FileCollection? {
+    val getter = run.javaClass.methods.firstOrNull { it.name == "getClasspathProvider" && it.parameterCount == 0 } ?: return null
+    val property = getter.invoke(run) as ConfigurableFileCollection
+    val held = run.project.files(property.from.toList())
+    property.setFrom()
+    run.inputs.files(held).withPropertyName("cgClasspathBeforeCopies")
+    return held
+}
+
+/** Everything the launch names its code by, copied and named by its copy. */
+fun runFromCopies(run: JavaExec, files: ObjectFactory, moddev: Provider<Directory>, held: FileCollection?) {
+    val began = System.currentTimeMillis()
+    clearFinished()
+    // ModDevGradle's own environment was moved when the graph was ready; only its folders are left to copy
+    environmentOf(run)?.getting("MOD_CLASSES")?.orNull?.let { mods ->
+        entries(mods).map(::folder).forEach { moved -> if (moved.startsWith(into)) bring(repository.resolve(moved.relativeTo(into))) }
+    }
+    run.environment["MOD_CLASSES"]?.toString()?.let { mods ->
+        entries(mods).forEach { bring(folder(it)) }
+        run.environment("MOD_CLASSES", moved(mods))
+    }
+    val loom = isLoom(run)
+    val named = run.classpath.files + (held?.files ?: emptySet())
+    if (loom) named.forEach(::bring) else run.classpath = files.fileCollection().from(named.map(::taken))
+    run.systemProperties["crystalgui.engines.dir"]?.let {
+        run.systemProperty("crystalgui.engines.dir", taken(File(it.toString())).path)
+    }
+    run.jvmArgs = run.jvmArgs.orEmpty().map(::option)
+    val providers = run.jvmArgumentProviders.toList()
+    run.jvmArgumentProviders.clear()
+    for (each in providers) run.jvmArgumentProviders.add(CommandLineArgumentProvider {
+        val given = each.asArguments().map(::option)
+        if (loom) given.filter { it.startsWith("@") }.forEach { repoint(File(it.drop(1)), named) }
+        given
+    })
+    // The libraries ModDevGradle hands the game in a file, which Gradle writes again before the next run
+    val side = if (run.name == "runServer") "server" else "client"
+    val listed = moddev.get().file("${side}LegacyClasspath.txt").asFile
+    if (run.name != "runHarness" && listed.isFile) {
+        listed.writeText(listed.readLines().joinToString("\n") { taken(File(it)).path })
+    }
+    run.logger.lifecycle("[run-copies] copied to $into in ${System.currentTimeMillis() - began} ms")
+}
+
+/**
+ * Puts {@code action} right before the task starts its process, after everything its plugins do first: Unimined's own
+ * doFirst writes the classpath and MOD_CLASSES again, and no order of registration reliably runs after it.
+ * output-locks' release moves behind it, so the build folders are still locked while they are copied.
+ */
+fun beforeLaunch(run: JavaExec, action: Action<Task>) {
+    val actions = run.actions
+    fun named(each: Any) = each.javaClass.methods.firstOrNull { it.name == "getDisplayName" && it.parameterCount == 0 }
+        ?.also { it.isAccessible = true }?.invoke(each)?.toString().orEmpty()
+    val release = actions.firstOrNull { "hold nothing while it runs" in named(it) }
+    if (release != null) actions.remove(release)
+    val launch = actions.indexOfFirst { it.javaClass.name.startsWith("org.gradle.api.internal.project.taskfactory.") }
+    check(launch >= 0) { "no launch step found in ${run.path}: its game would read the build folders" }
+    actions.add(launch, action)
+    if (release != null) actions.add(launch + 1, release)
+}
+
 if (!providers.gradleProperty("cgNoRunCopies").isPresent) gradle.taskGraph.whenReady {
     for (run in allTasks.filterIsInstance<JavaExec>().filter(::covered)) {
-        val originals = mutableListOf<File>()
         val property = environmentOf(run)
-        property?.getting("MOD_CLASSES")?.orNull?.let { mods ->
-            originals += entries(mods).map(::folder)
-            property.put("MOD_CLASSES", moved(mods))
-        }
-        run.environment["MOD_CLASSES"]?.toString()?.let { mods ->
-            originals += entries(mods).map(::folder)
-            run.environment("MOD_CLASSES", moved(mods))
-        }
+        property?.getting("MOD_CLASSES")?.orNull?.let { property.put("MOD_CLASSES", moved(it)) }
+        val held = takeOver(run)
         val files = run.project.objects
         val moddev = run.project.layout.buildDirectory.dir("moddev")
-        run.doFirst("run from copies") {
-            val began = System.currentTimeMillis()
-            clearFinished()
-            originals.forEach(::bring)
-            val classpath = run.classpath.files
-            classpath.forEach(::bring)
-            run.classpath = files.fileCollection().from(classpath.map(::place))
-            // The libraries ModDevGradle hands Forge in a file, which Gradle writes again before the next run
-            val side = if (run.name == "runServer") "server" else "client"
-            val listed = moddev.get().file("${side}LegacyClasspath.txt").asFile
-            if (run.name != "runHarness" && listed.isFile) {
-                val named = listed.readLines().map(::File)
-                named.forEach(::bring)
-                listed.writeText(named.joinToString("\n") { place(it).path })
-            }
-            run.logger.lifecycle("[run-copies] copied to $into in ${System.currentTimeMillis() - began} ms")
-        }
+        beforeLaunch(run) { runFromCopies(run, files, moddev, held) }
     }
 }
