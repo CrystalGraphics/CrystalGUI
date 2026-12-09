@@ -100,8 +100,8 @@ Chrome or Chromium. It runs Forge 1.20.1.
   another. So does a page in another scene.
 - **If you left it open and then changed any Java, run `stop` first**, so the next `take` builds it. Changing CSS or a
   shot list doesn't need that.
-- **Other games and Gradle builds can keep running.** Dev games share compiled files, so if a build changes them,
-  an open game can fail. Restart the game and try again.
+- **Other games and Gradle builds can keep running.** The harness and Forge games read their own copy of what the
+  build wrote, and builds take turns at what they share, so neither breaks the other.
 - **You can use other windows while it works.** Its game ignores your mouse and the movement keys. While the desktop's
   open, it ignores every other key too, including the Alt in Alt-Tab, which would close or open the desktop. If the
   desktop closes anyway, that shot fails, and the next one opens it again.

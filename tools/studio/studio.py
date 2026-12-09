@@ -716,8 +716,8 @@ def start(page, backend="minecraft"):
     examples = [f"studio/{new}" for _, _, new, _ in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
     if others:
-        print(f"another game is open (process {', '.join(map(str, others))}). If this build changes files it's using, it "
-              "may need restarting")
+        print(f"another game is open (process {', '.join(map(str, others))}). If it is a NeoForge, Fabric or 1.7.10 game, "
+              "it may need restarting after this build")
     for leftover in ("ready", "inbox", "assets", "mods"):
         path = WORK / leftover
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)

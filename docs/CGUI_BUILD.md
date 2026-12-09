@@ -104,6 +104,17 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 | `-PcgUser=<name>`, `-PcgClientDir=<dir>` | a `runClient`'s player name, and its own game directory for a second client (copy the first client's `options.txt` in, or a modern first-launch screen stops it joining) |
 | `-PcgExtraMods=<jar>,…` | deploy another mod beside ours — into the `-PcgTargets` instances only, and removed by the next deploy |
 
+## Building while something else builds or runs
+
+- **Two builds at once are safe**: a task locks the `build/` folders it writes or reads while it runs
+  (CrystalGraphics' [`docs/BUILD.md`](../CrystalGraphics/docs/BUILD.md) § *Building while something else builds or
+  runs*). `-PcgNoOutputLocks` turns it off.
+- **The harness and modern Forge runs read their own copy** of every jar and class folder the build wrote
+  (`gradle/run-copies.gradle.kts`, under `build/run-copies/`), so rebuilding under an open game does not touch it.
+  Hot reload still reads the sources. `-PcgNoRunCopies` turns it off.
+- **NeoForge, Fabric, legacy Forge and 1.7.10 runs read the build folders**: rebuilding under one can still end in a
+  `NoClassDefFoundError` for a class that exists. Close the game before building, or restart it after.
+
 ## Releasing
 
 **One button: Actions → Release → Run workflow** (`.github/workflows/release.yml`). It runs from `master`
