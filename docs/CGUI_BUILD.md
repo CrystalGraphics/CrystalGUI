@@ -116,15 +116,18 @@ common node and the engines, and skips the 1.7.10 host and every other version. 
 game's JVM in about 10–13 s instead of 16–25 s. A node of another version also loads the 1.20.1 forge node, which
 Stonecutter keeps active. `-PcgAllNodes` restores every node; any other task, or a mix of nodes, loads them all.
 
-**`--configuration-cache` takes a warm harness run from about 7 s to 4 s, and a warm Forge 1.20.1 `runClient` to its
-game's JVM from about 9 s to 5 s**: Gradle keeps the set-up it did and skips it on the next run. It is opt-in: add it to
-the Gradle arguments of the IDE's run configuration. It works on every Fabric, NeoForge and Forge 1.17+ node
-that has a `runClient`; Forge 1.8 to 1.16 (Unimined) and 1.7.10 (RetroFuturaGradle) are marked incompatible, so
-the flag there runs a plain build and prints a long list of problems it did not act on. A build that names several nodes (`checkAllTargets`) fails under
-it, and a Minecraft run then reads the build folders, not a copy (the copy's folder is named when the build is set up,
-which a cache hit would reuse), so do not rebuild under an open game. The scripts (`output-locks`, `run-copies`,
-`cpu-ceiling`) keep their actions in classes holding no script reference, which is what the cache can store; the
-lock service is called through a JDK type, since the cache can restore it from another load of the same script.
+**`runClient` and `runHarness` use the configuration cache**: Gradle keeps the set-up it did and skips it on the next
+run, taking a warm harness run from about 7 s to 4 s and a warm Forge 1.20.1 `runClient` to its game's JVM from about
+9 s to 5 s. `gradle.properties` turns it on and `CrystalGraphics/gradle/client-run-cache.gradle.kts` opts every task of
+any other build out, so those run without it. It works on every Fabric, NeoForge and Forge 1.17+ node that has a
+`runClient`; Forge 1.8 to 1.16 (Unimined) and 1.7.10 (RetroFuturaGradle) build without it and print problems they did
+not act on.
+
+- **A modern node's `runClient` reads the build folders, not a copy** (the copy's folder is named when the build is set
+  up, which a cache hit would reuse): do not rebuild under an open game, or run it with `--no-configuration-cache`.
+- The scripts (`output-locks`, `run-copies`, `cpu-ceiling`) keep their actions in classes holding no script reference,
+  which is what the cache can store; the lock service is called through a JDK type, since the cache can restore it from
+  another load of the same script.
 
 ## Building while something else builds or runs
 
