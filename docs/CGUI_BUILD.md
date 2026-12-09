@@ -118,7 +118,9 @@ Stonecutter keeps active. `-PcgAllNodes` restores every node; any other task, or
 
 **`--configuration-cache` takes a warm harness run from about 7 s to 4 s, and a warm Forge 1.20.1 `runClient` to its
 game's JVM from about 9 s to 5 s**: Gradle keeps the set-up it did and skips it on the next run. It is opt-in: add it to
-the Gradle arguments of the IDE's run configuration. A build that names several nodes (`checkAllTargets`) fails under
+the Gradle arguments of the IDE's run configuration. It works on every Fabric, NeoForge and Forge 1.17+ node
+that has a `runClient`; Forge 1.8 to 1.16 (Unimined) and 1.7.10 (RetroFuturaGradle) are marked incompatible, so
+the flag there runs a plain build and prints a long list of problems it did not act on. A build that names several nodes (`checkAllTargets`) fails under
 it, and a Minecraft run then reads the build folders, not a copy (the copy's folder is named when the build is set up,
 which a cache hit would reuse), so do not rebuild under an open game. The scripts (`output-locks`, `run-copies`,
 `cpu-ceiling`) keep their actions in classes holding no script reference, which is what the cache can store; the
