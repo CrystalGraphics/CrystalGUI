@@ -106,9 +106,11 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 
 ## Building while something else builds or runs
 
-- **Two builds at once are safe**: a task locks the `build/` folders it writes or reads while it runs
-  (CrystalGraphics' [`docs/BUILD.md`](../CrystalGraphics/docs/BUILD.md) § *Building while something else builds or
-  runs*). `-PcgNoOutputLocks` turns it off.
+- **Builds may run at once, any number of sessions of them**: never wait for another's, or ask one to hold off. A task
+  locks the `build/` folders it writes or reads while it runs (CrystalGraphics'
+  [`docs/BUILD.md`](../CrystalGraphics/docs/BUILD.md) § *Building while something else builds or runs*).
+  `-PcgNoOutputLocks` turns it off.
+- **Together they stay on half the machine's threads**; games get all of them. `-PcgCpus=<n>` changes it, `0` lifts it.
 - **A dev run reads its own copy** of what the build wrote: its classpath, its mod folders and CrystalGUI's engines
   (`gradle/run-copies.gradle.kts`, under `build/run-copies/`). So rebuilding under an open harness or `runClient`,
   on any loader, does not touch it. Hot reload still reads the sources. `-PcgNoRunCopies` turns it off.
