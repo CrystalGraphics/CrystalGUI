@@ -169,6 +169,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
 |---|---|---|
 | `Color`, `Paint`, `Gradient`, `Grid` | a colour, `linear-`/`radial-`/`conic-gradient(...)`, `grid(...)` | one canvas box filled with the paint, the element's radii and border on it |
 | `Picture` | `url(...)`, `image(...)`, `sprite(...)` | a `CgImage`, still or animated (GIF, WebP, APNG): a box filled with its `CgBrush` (region, `CgNineSlice`, `CgTiling`), sampled as `image-rendering` says |
+| `Tiled` | `pattern(url(...), scale, angle, x y, fixed)` | over a box, one quad of whole tiles under the tiling's transform, clipped, with a wrapping sampler; over text and picture effects, `CgEffectPaint.tiled`. Both place it the same way |
 | `Sheet` | `asset("sheet", "element")` | `CgSpriteSheet`'s brush, re-read when a reload moves `CgSpriteSheet.generation()` |
 | `Icon` | `icon("name", ...)` | `canvas.image(CgBrush.svg(...))`, its document re-read on a variant or `CgSvg.generation()` change; snapped where a hinted icon is |
 | `Mark` | `shape("checkmark")` | `CgUiMark`'s path, in `color` |
@@ -206,7 +207,7 @@ images.fit(image, x, y, w, h, DrawableFit.CONTAIN, align, out);            // wh
   unreadable layer transparent (`BoxPainter.drawMask`).
 - **Transitions interpolate**: two colours mix premultiplied, two gradients of one shape slide; anything else is a
   `CrossFade`. Equal values never retarget a transition.
-- **A colour with no image is `background-color`**; with an image it tints it. `overlay-tint` multiplies an icon's or
+- **`background-color` is filled under the image**, and `background-tint` multiplies the image. `overlay-tint` multiplies an icon's or
   a picture's own colours.
 - **Every layer is clipped to the element's corners and the border is drawn once over them**, as in CSS.
 - An image built in Java with no CSS spelling (a painter, a `Paint`) throws from `css()`; the builder's copy

@@ -65,8 +65,8 @@ public class ImageSamplingTest extends UiDocumentTestBase {
                     CgMaterialBindings bound = chunk.binding(d);
                     for (int t = 0; bound != null && t < bound.textures(); t++) {
                         CgSampler s = bound.sampler(t);
-                        if (s != null) out.add((s.filter() == CgSampler.Filter.NEAREST ? NEAREST : LINEAR) + " x"
-                                + chunk.instances(d));
+                        if (s != null) out.add((s.filter() == CgSampler.Filter.NEAREST ? NEAREST : LINEAR)
+                                + (s.u() == CgSampler.Address.WRAP ? " wrap" : "") + " x" + chunk.instances(d));
                     }
                 }
             }
@@ -89,6 +89,12 @@ public class ImageSamplingTest extends UiDocumentTestBase {
         assertEquals(List.of("LINEAR x1"), sampled(96, picture("smooth")));
         assertEquals(List.of("NEAREST x1"), sampled(30, picture("pixelated")));
         assertEquals(List.of("NEAREST x1"), sampled(30, picture("crisp-edges")));
+    }
+
+    @Test
+    public void aPatternIsOneWrappingDrawFilteredByItsTilesSize() {
+        assertEquals(List.of("NEAREST wrap x1"), sampled(200, "background-image: pattern(url(" + RIM + "));"));
+        assertEquals(List.of("LINEAR wrap x1"), sampled(201, "background-image: pattern(url(" + RIM + "), 0.5, 30deg);"));
     }
 
     @Test

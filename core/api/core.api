@@ -9812,6 +9812,7 @@ com/crystalgui/render/image/CgUiImage$Tiled
   method public angle ()F
   method public css ()Ljava/lang/String;
   method public fixed ()Z
+  method public onePrimitive ()Z
   method public phaseX ()F
   method public phaseY ()F
   method public scale ()F

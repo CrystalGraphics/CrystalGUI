@@ -182,6 +182,7 @@ public final class CgUiImagePainter {
                 for (CgUiImage layer : l.layers()) worst = worse(worst, loadState(layer));
                 yield worst;
             }
+            case CgUiImage.Tiled t -> loadState(t.source());
             case CgUiImage.CrossFade f -> worse(loadState(f.from()), loadState(f.to()));
             case CgUiImage.Change c -> worse(loadState(c.from()), loadState(c.to()));
             case CgUiImage.ImageSet s -> {
@@ -374,9 +375,11 @@ public final class CgUiImagePainter {
             }
             case CgUiImage.Picture p -> picture(canvas, p, rendering, x, y, width, height,
                     CgColor.multiplyArgb(CgColor.multiplyArgb(p.tint(), color), pictureTint), radii, border);
-            // A box draws the picture itself; the tiling is for effect paints
-            case CgUiImage.Tiled t -> paint(ctx, t.source(), x, y, width, height, color, pictureTint, rendering, radii,
-                    border);
+            case CgUiImage.Tiled t -> {
+                tiled(canvas, t, rendering, x, y, width, height,
+                        CgColor.multiplyArgb(color, pictureTint), radii);
+                borderOnly(canvas, x, y, width, height, radii, border);
+            }
             case CgUiImage.Sheet s -> {
                 CgBrush brush = sheet(s);
                 if (brush == null) return;
@@ -663,6 +666,7 @@ public final class CgUiImagePainter {
     public boolean failed(CgUiImage image) {
         return switch (image) {
             case CgUiImage.Picture p -> resolve(p).image.error() != null;
+            case CgUiImage.Tiled t -> failed(t.source());
             case CgUiImage.Sheet s -> sheet(s) == null;
             case CgUiImage.Icon i -> iconDocument(i) == null && !(!i.named() && CgSvg.loading(i.source()));
             case CgUiImage.Material m -> materialFailed(m);
@@ -739,6 +743,26 @@ public final class CgUiImagePainter {
         Picture(CgUiImage.Picture source, CgImage image) {
             this.source = source;
             this.image = image;
+        }
+
+        /** The brushes a {@code pattern()} last drew with, by their counts of tiles; the oldest is replaced. */
+        private final CgBrush[] tiled = new CgBrush[4];
+        private final boolean[] tiledSmooth = new boolean[4];
+        private int nextTiled;
+
+        /** The whole file wrapped {@code across} by {@code down} times. */
+        synchronized CgBrush tiles(int across, int down, boolean filtered) {
+            int w = across * image.width(), h = down * image.height();
+            for (int i = 0; i < tiled.length; i++) {
+                CgBrush b = tiled[i];
+                if (b != null && tiledSmooth[i] == filtered && b.regionWidth() == w && b.regionHeight() == h) return b;
+            }
+            CgBrush made = CgBrush.image(image).region(0, 0, w, h)
+                    .sampler(filtered ? CgSampler.BILINEAR_WRAP : CgSampler.NEAREST_WRAP);
+            tiled[nextTiled] = made;
+            tiledSmooth[nextTiled] = filtered;
+            nextTiled = (nextTiled + 1) % tiled.length;
+            return made;
         }
 
         /** Whether it can be laid: false while its header is unread. */
@@ -856,6 +880,67 @@ public final class CgUiImagePainter {
         }
         shape(canvas.box(x, y, w, h).tint(tint).fill(brush), radii, border).draw();
     }
+
+    /**
+     * {@code pattern()} over a box: one quad of whole tiles under the tiling's transform, clipped to the box, sampled
+     * with a wrapping sampler, so no seam and one draw at any size. Placed as an effect paint places it
+     * ({@code CgEffectPaintQuads}): the whole file at its size times the scale, from the box's corner (the canvas's when
+     * {@code fixed}) plus the shift, turned about that point.
+     */
+    private void tiled(CgCanvas canvas, CgUiImage.Tiled t, ImageRendering rendering, float x, float y, float w,
+                       float h, int tint, @Nullable CgCornerRadii radii) {
+        Picture r = resolve(t.source());
+        if (r.image.error() != null) {
+            picture(canvas, t.source(), rendering, x, y, w, h, tint, radii, null);
+            return;
+        }
+        int fileWidth = r.image.width(), fileHeight = r.image.height();
+        if (fileWidth <= 0 || fileHeight <= 0) {
+            canvas.loading();
+            return;
+        }
+        float originX = x, originY = y;
+        if (t.fixed()) {
+            float[] m = canvas.transform(transform);
+            float det = m[0] * m[3] - m[1] * m[2];
+            if (det == 0f) return;
+            originX = (m[2] * m[5] - m[3] * m[4]) / det;
+            originY = (m[1] * m[4] - m[0] * m[5]) / det;
+        }
+        originX += t.phaseX();
+        originY += t.phaseY();
+        // The box's corners in the tiling's own space, and the whole tiles that cover them
+        double radians = Math.toRadians(t.angle());
+        float cos = (float) Math.cos(radians), sin = (float) Math.sin(radians);
+        float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+        for (int corner = 0; corner < 4; corner++) {
+            float dx = x + ((corner & 1) != 0 ? w : 0f) - originX, dy = y + ((corner & 2) != 0 ? h : 0f) - originY;
+            float u = cos * dx + sin * dy, v = cos * dy - sin * dx;
+            minX = Math.min(minX, u);
+            maxX = Math.max(maxX, u);
+            minY = Math.min(minY, v);
+            maxY = Math.max(maxY, v);
+        }
+        float tileWidth = fileWidth * t.scale(), tileHeight = fileHeight * t.scale();
+        float left = (float) Math.floor(minX / tileWidth), top = (float) Math.floor(minY / tileHeight);
+        int across = Math.max(1, (int) Math.ceil(maxX / tileWidth - left));
+        int down = Math.max(1, (int) Math.ceil(maxY / tileHeight - top));
+        float scale = canvas.deviceScale();
+        boolean smooth = rendering.smooth(tileWidth * scale < fileWidth - 0.5f || tileHeight * scale < fileHeight - 0.5f);
+        CgBrush brush = r.tiles(across, down, smooth);
+        canvas.save();
+        try {
+            if (radii == null) canvas.clip(x, y, w, h);
+            else canvas.clip(x, y, w, h, radii);
+            canvas.translate(originX, originY).rotate(t.angle());
+            canvas.box(left * tileWidth, top * tileHeight, across * tileWidth, down * tileHeight).tint(tint).fill(brush)
+                    .draw();
+        } finally {
+            canvas.restore();
+        }
+    }
+
+    private final float[] transform = new float[6];
 
     /** One instance a moving child, remade with its material. Frame thread only. */
     private static final Map<CgMaterialDefinition, Mover> MOVERS = Collections.synchronizedMap(new WeakHashMap<>());

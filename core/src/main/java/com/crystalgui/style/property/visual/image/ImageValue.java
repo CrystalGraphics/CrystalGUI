@@ -190,7 +190,12 @@ public class ImageValue extends StyleValue<CgUiImage> {
     @Nullable
     static CgUiImage parsePattern(String args) {
         List<String> parts = CssParsingUtil.splitTopLevelCommas(args);
-        if (parts.isEmpty() || !(parse(parts.get(0).trim()) instanceof CgUiImage.Picture picture)) return null;
+        if (parts.isEmpty()) return null;
+        CgUiImage source = parse(parts.get(0).trim());
+        // Effect paints read the file alone, so an area, slices or a tint is refused rather than dropped
+        if (!(source instanceof CgUiImage.Picture picture) || !picture.equals(CgUiImage.Picture.of(picture.path()))) {
+            return null;
+        }
         float scale = 1f, angle = 0f, x = 0f, y = 0f;
         boolean fixed = false;
         for (int i = 1; i < parts.size(); i++) {
