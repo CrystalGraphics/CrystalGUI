@@ -231,12 +231,12 @@ use [background-color](#background-color) instead.
 **How it combines:** CrystalGUI draws the images in front of [background-color](#background-color), but behind the
 border and the contents.
 
-- **At the moment, you can't choose the size or position of a background image, or repeat it.** `background-size` ,
-  `background-position` and `background-repeat` don't work. For a picture that keeps its shape, use
-  [overlay](overlays.md#overlay), which has
+- **At the moment, `background-size` , `background-position` and `background-repeat` don't work.** To repeat a
+  picture, and to choose the size and position of its copies, use [pattern()](image-values.md#pattern). For one picture
+  that keeps its shape, use [overlay](overlays.md#overlay), which has
   [overlay-size](overlays.md#overlay-size) and
   [overlay-position](overlays.md#overlay-position). It's drawn in front of the contents, instead of
-  behind them. To repeat a picture, use [sprite()](image-values.md#sprite).
+  behind them.
 - **[border-radius](../borders/borders-and-corners.md#border-radius) rounds the corners of the images,** except for
   icons, shapes and `paint()` . Those can be drawn past the round corners.
 - **The border is drawn in front of the images, so a thick border hides their edges.** At the moment, a see-through

@@ -470,6 +470,104 @@ panel = [
 ]
 columns = 2
 
+# ── pattern() ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+# nyan-cat.png eight times as big, with its pixels counted along the top and the left
+[[picture]]
+name = "pattern-png"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "board", children = [{ class = "file" }, { kind = "text", text = "0", class = "tick across a0" }, { kind = "text", text = "10", class = "tick across a1" }, { kind = "text", text = "20", class = "tick across a2" }, { kind = "text", text = "30", class = "tick across a3" }, { kind = "text", text = "40", class = "tick across a4" }, { kind = "text", text = "53", class = "tick across a5" }, { kind = "text", text = "0", class = "tick down d0" }, { kind = "text", text = "11", class = "tick down d1" }, { kind = "text", text = "22", class = "tick down d2" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { padding: 12px 26px 14px 12px; background: #22262d; }
+.board { position: relative; padding-left: 30px; padding-top: 22px; }
+.file { width: 424px; height: 176px; background-image: image("mymod:textures/gui/nyan-cat.png"); outline: 1px solid #ffffff40; outline-offset: 0; }
+.tick { position: absolute; font-size: 12px; color: #c8ccd4; }
+.across { top: 2px; width: 30px; text-align: center; }
+.down { left: 0px; width: 25px; text-align: right; }
+.a0 { left: 15px; }
+.a1 { left: 95px; }
+.a2 { left: 175px; }
+.a3 { left: 255px; }
+.a4 { left: 335px; }
+.a5 { left: 439px; }
+.d0 { top: 15px; }
+.d1 { top: 103px; }
+.d2 { top: 191px; }
+"""
+
+# One card for each thing the value can say
+[[picture]]
+name = "pattern"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 190px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.card { outline: 1px solid #ffffff40; outline-offset: 0; }
+"""
+setup = "card"
+columns = 3
+panel = [
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"));" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  0.5);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  2);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  30deg);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  26px 11px);" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  0.5, -45deg);" },
+]
+
+# Two cards side by side, one lower than the other: each starts its own copies, or both share one sheet of them
+[[picture]]
+name = "pattern-fixed"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { class = "card lower" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; gap: 12px; width: 316px; height: 125px; padding: 12px; background: #22262d; }
+.card { outline: 1px solid #ffffff40; outline-offset: 0; }
+.lower { margin-top: 11px; }
+"""
+on = ".card"
+columns = 2
+panel = [
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"));" },
+    { css = "background-image: pattern(\n  url(\"mymod:textures/gui/nyan-cat.png\"),\n  fixed);" },
+]
+
+# The see-through parts of the copies filled by the background colour
+[[picture]]
+name = "pattern-colour"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 236px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+"""
+setup = "card"
+panel = [
+    { css = "background-color: #003366;\nbackground-image:\n  pattern(url(\"mymod:textures/gui/nyan-cat.png\"), 2);" },
+]
+
+# The same value on a card's background and on a word's letters
+[[picture]]
+name = "pattern-letters"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { kind = "text", text = "Wolves", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
+.card { width: 140px; height: 90px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); }
+.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.png"), 30deg); }
+"""
+
+# The letters picture again with a moving file, at its own 70 ms a frame, on the sky blue behind it
+[[picture]]
+name = "pattern-animated"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }, { kind = "text", text = "Wolves", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { flex-direction: row; align-items: center; gap: 24px; padding: 18px 24px; background: #22262d; }
+.card { width: 140px; height: 88px; border-radius: 8px; background-color: #003366; background-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); }
+.title { font-size: 72px; font-weight: bold; stroke-color: white; stroke-width: 3px; paint-order: stroke; fill-color: #003366; fill-image: pattern(url("mymod:textures/gui/nyan-cat.webp")); }
+"""
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+
 # The potion's bottle uses currentColor, and what's in it has a colour of its own
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
