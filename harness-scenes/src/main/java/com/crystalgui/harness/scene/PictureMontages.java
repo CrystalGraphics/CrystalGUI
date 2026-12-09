@@ -152,6 +152,19 @@ final class PictureMontages {
                 look("180", "light-angle: 180deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
                 look("240", "light-angle: 240deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"),
                 look("300", "light-angle: 300deg; %s: light(7px) 3px #000000B0, inset light(3px) 2px #FFFFFF;"));
+        // A raised surface: facets, grooves and glints no shadow can fake
+        put("bevel", ".txt { color: #C8CCD8; } .cell { background-color: #8A93A6; }",
+                look("Rounded", "bevel: inner 7px;"),
+                look("Chisel", "bevel: inner 8px chisel 200%;"),
+                look("Gold", "fill-image: linear-gradient(#FFE080, #B07810); bevel: inner 6px chisel 200%"
+                        + " gloss(ring) highlight(#FFF8D0 screen) shadow(#603800 80% multiply);"),
+                look("Plinth", "stroke-width: 1px; stroke-color: #20242C; bevel: outer 6px 200%;"),
+                look("Emboss", "bevel: emboss 8px 200%;"),
+                look("Pressed", "bevel: inner 6px down 150%;"),
+                look("Groove", "bevel: pillow 8px 200%;"),
+                look("Rim", "stroke-width: 6px; stroke-color: #C0A050; bevel: stroke 6px 250%;"),
+                look("Candy", "fill-image: linear-gradient(#FF6090, #C01050); bevel: inner 10px soften(2px) 200%"
+                        + " highlight(white 100% screen) shadow(#600028 multiply);"));
         // What the image element does that an overlay cannot: fits, corners, padding and its own size
         content("image-fit", ".pic { background-color: #00000040; }",
                 look("Contain", "object-fit: contain; width: 80px; height: 48px;"),

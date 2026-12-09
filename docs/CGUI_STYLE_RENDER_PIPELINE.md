@@ -774,6 +774,9 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
 - On `text-shadow` and `picture-shadow` (ours): `contour(<preset | points> [anti-aliased]?)` reshapes the falloff
   (`CgContour`), `noise(<amount>)` speckles it, and `light(<length>)` stands where x and y do, casting away from the
   inherited `light-angle`. `Shadow.Falloff` holds all three; `CssEffects` works the offset out.
+- `bevel` (ours, inherited): `<style> <size>` and in any order a depth %, `smooth|chisel`, `up|down`, `soften()`,
+  `gloss()`, `profile()`, `highlight()`, `shadow()`; lit by `light-angle` and `light-altitude`. `CssEffects` adds a
+  highlight and a shadow step over everything else.
 
 ### Fills: a colour, then images and materials
 

@@ -9416,8 +9416,9 @@ com/crystalgui/render/effect/CssEffects
 com/crystalgui/render/effect/CssEffects$Inputs
   access public,final,record
   extends java/lang/Record
-  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZF)V
+  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZFLcom/crystalgui/style/property/visual/paint/Bevel;F)V
   method public align ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
+  method public bevel ()Lcom/crystalgui/style/property/visual/paint/Bevel;
   method public currentColor ()I
   method public fill ()I
   method public fillBlend ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
@@ -9428,6 +9429,7 @@ com/crystalgui/render/effect/CssEffects$Inputs
   method public highlightColors ()Ljava/util/List;
   method public highlightShadows ()Ljava/util/List;
   method public join ()Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;
+  method public lightAltitude ()F
   method public lightAngle ()F
   method public order ()Lcom/crystalgui/style/property/visual/text/PaintOrder;
   method public picture ()Z
@@ -10230,6 +10232,8 @@ com/crystalgui/style/GeneralGroup
   method public backgroundBlendMode (Lcom/crystalgui/style/property/visual/paint/PaintBlendList;)Lcom/crystalgui/style/GeneralGroup;
   method public backgroundColor ()I
   method public backgroundColor (I)Lcom/crystalgui/style/GeneralGroup;
+  method public bevel ()Lcom/crystalgui/style/property/visual/paint/Bevel;
+  method public bevel (Lcom/crystalgui/style/property/visual/paint/Bevel;)Lcom/crystalgui/style/GeneralGroup;
   method public borderBottomColor ()I
   method public borderBottomColor (I)Lcom/crystalgui/style/GeneralGroup;
   method public borderColor (I)Lcom/crystalgui/style/GeneralGroup;
@@ -11049,6 +11053,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final BACKGROUND_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_IMAGE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BACKGROUND_TINT Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final BEVEL Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_COLOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_BOTTOM_STYLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final BORDER_IMAGE_OUTSET Lcom/crystalgui/style/property/StyleProperty;
@@ -11084,6 +11089,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final FONT_WEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final IMAGE_RENDERING Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final ISOLATION Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final LIGHT_ALTITUDE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LIGHT_ANGLE Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final LINE_HEIGHT Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final MASK Lcom/crystalgui/style/property/StyleProperty;
@@ -12045,6 +12051,40 @@ com/crystalgui/style/property/visual/image/MaskComposite$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/paint/Bevel
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final HIGHLIGHT Lcom/crystalgui/style/property/visual/paint/Bevel$Side;
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/paint/Bevel;
+  field public,static,final SHADOW Lcom/crystalgui/style/property/visual/paint/Bevel$Side;
+  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgBevel$Style;FZFZZFLcom/crystalgraphics/api/paint/effect/CgContour;Lcom/crystalgraphics/api/paint/effect/CgContour;Lcom/crystalgui/style/property/visual/paint/Bevel$Side;Lcom/crystalgui/style/property/visual/paint/Bevel$Side;)V
+  method public depth ()F
+  method public engine (F)Lcom/crystalgraphics/api/paint/effect/CgBevel;
+  method public gloss ()Lcom/crystalgraphics/api/paint/effect/CgContour;
+  method public highlight ()Lcom/crystalgui/style/property/visual/paint/Bevel$Side;
+  method public isNone ()Z
+  method public profile ()Lcom/crystalgraphics/api/paint/effect/CgContour;
+  method public shadow ()Lcom/crystalgui/style/property/visual/paint/Bevel$Side;
+  method public size ()F
+  method public sizeEm ()Z
+  method public smooth ()Z
+  method public soften ()F
+  method public style ()Lcom/crystalgraphics/api/paint/effect/CgBevel$Style;
+  method public toString ()Ljava/lang/String;
+  method public up ()Z
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/Bevel;
+com/crystalgui/style/property/visual/paint/Bevel$Side
+  access public,final,record
+  extends java/lang/Record
+  method public <init> (IFLcom/crystalgui/style/property/visual/paint/PaintBlend;)V
+  method public argb ()I
+  method public blend ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public opacity ()F
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,final toString ()Ljava/lang/String;
 com/crystalgui/style/property/visual/paint/FillShorthand
   access public,final
   extends java/lang/Object

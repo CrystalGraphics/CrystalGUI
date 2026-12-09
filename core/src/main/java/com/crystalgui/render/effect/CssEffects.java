@@ -1,5 +1,7 @@
 package com.crystalgui.render.effect;
 
+import com.crystalgui.style.property.visual.paint.Bevel;
+import com.crystalgraphics.api.paint.effect.CgBevel;
 import com.crystalgraphics.api.material.CgBlendMode;
 import com.crystalgui.render.image.MaterialArguments;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -101,6 +103,7 @@ public final class CssEffects {
     public static boolean affectsPictures(ComputedStyle computed) {
         ShadowList shadows = computed.get(StylePropertyRegistry.PICTURE_SHADOW);
         return shadows != null && shadows.size() > 0 || strokes(computed)
+                || !computed.get(StylePropertyRegistry.BEVEL).isNone()
                 || computed.get(StylePropertyRegistry.FILL_IMAGE) != CgUiImage.NONE;
     }
 
@@ -135,7 +138,8 @@ public final class CssEffects {
                          List<Integer> highlightColors, CgUiImage fillImage, PaintBreak fillBreak, float fillOpacity,
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
                          StrokeWidthList strokeWidths, StrokeLinejoin join, PaintBreak strokeBreak,
-                         float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle) {
+                         float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle, Bevel bevel,
+                         float lightAltitude) {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
@@ -174,7 +178,8 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.STROKE_LINEJOIN), computed.get(StylePropertyRegistry.STROKE_BREAK),
                     computed.get(StylePropertyRegistry.STROKE_OPACITY),
                     computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture,
-                    computed.get(StylePropertyRegistry.LIGHT_ANGLE));
+                    computed.get(StylePropertyRegistry.LIGHT_ANGLE), computed.get(StylePropertyRegistry.BEVEL),
+                    computed.get(StylePropertyRegistry.LIGHT_ALTITUDE));
         }
     }
 
@@ -225,6 +230,13 @@ public final class CssEffects {
             stack.addAll(inner);
         } else {
             stack = ordered(order, outer, fills, strokes, inner);
+        }
+        // A bevel lights everything under it, as Photoshop stacks it: over the fills, strokes and inner shadows
+        if (!in.bevel().isNone()) {
+            if (stack.isEmpty() && !in.picture()) stack.add(new Part(CgEffect.fill("fill").paint(in.fill()), -1, 0));
+            CgBevel bevel = in.bevel().engine(in.fontSize());
+            stack.add(new Part(side(CgEffect.bevelHighlight("bevel-highlight"), in.bevel().highlight(), bevel, in), -1, 0));
+            stack.add(new Part(side(CgEffect.bevelShadow("bevel-shadow"), in.bevel().shadow(), bevel, in), -1, 0));
         }
         if (stack.isEmpty()) stack.add(new Part(CgEffect.fill("fill").paint(0), -1, 0));   // CSS asked for nothing
 
@@ -426,6 +438,11 @@ public final class CssEffects {
             case CLONE -> CgEffectPaint.Space.LINE;
             case GLYPH -> CgEffectPaint.Space.GLYPH;
         };
+    }
+
+    private static CgEffect.Step.Builder side(CgEffect.Step.Builder step, Bevel.Side side, CgBevel bevel, Inputs in) {
+        return step.bevel(bevel).paint(side.argb()).opacity(side.opacity()).blend(side.blend().mode())
+                .light(in.lightAngle(), in.lightAltitude());
     }
 
     private static void addShadows(List<Part> out, String prefix, ShadowList shadows, int currentColor, boolean inset,
