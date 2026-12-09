@@ -8,10 +8,10 @@ images = "images/css/reference/text/gradients"
 examples = []
 
 [defaults]
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 400px; height: 170px; align-items: center; justify-content: center; background: #1e2227; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #1e2227; }
 """
 setup = "word"
 on = ".title"
@@ -21,7 +21,7 @@ crop = ".scene"
 [setups]
 word = """
 .card {
-    width: 380px;
+    width: 220px;
     height: 150px;
     align-items: center;
     justify-content: center;
@@ -29,23 +29,23 @@ word = """
 }
 
 .title {
-    font-size: 88px;
+    font-size: 90px;
     font-weight: bold;
     color: #f8fafc;
 }
 """
 sentence = """
 .card {
-    width: 380px;
-    height: 150px;
+    width: 300px;
+    height: 230px;
     align-items: center;
     justify-content: center;
     background: #14161b;
 }
 
 .title {
-    width: 340px;
-    font-size: 34px;
+    width: 270px;
+    font-size: 48px;
     font-weight: bold;
     color: #f8fafc;
     text-align: center;
@@ -56,7 +56,7 @@ sentence = """
 name = "overview"
 columns = 2
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { label = "Gold", first = ".card .title { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; text-shadow: 0 3px 0 #7a5200, 0 8px 12px #000000; }" },
     { label = "Neon", first = ".card .title { fill-color: transparent; stroke: white; stroke-width: 2px; stroke-align: center; text-shadow: 0 0 0 7px distance-gradient(#ff2bd6, #ff2bd600), 0 0 14px #ff2bd6, 0 0 34px #8a2be2; }" },
@@ -68,7 +68,7 @@ panel = [
 name = "inside"
 columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { css = "fill-image:\n  linear-gradient(\n  #4b2a7b, #d9487a 40%,\n  #ff9a52 65%,\n  #ffe08a);" },
     { css = "fill-image:\n  linear-gradient(\n  #4fd8ff 50%,\n  #ff3d9a 50%);" },
@@ -83,9 +83,13 @@ panel = [
 
 [[picture]]
 name = "spans"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+"""
 columns = 3
 setup = "sentence"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "The wolves hunt at night when the moon is up" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "The wolves hunt at night" }] }] }] }
 panel = [
     { css = "fill-image:\n  linear-gradient(135deg,\n  red, gold,\n  lime, aqua, magenta);\nfill-break: bounding-box;" },
     { css = "fill-image:\n  linear-gradient(135deg,\n  red, gold,\n  lime, aqua, magenta);\nfill-break: clone;" },
@@ -100,9 +104,13 @@ panel = [
 
 [[picture]]
 name = "spans-outlines"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 300px; height: 230px; align-items: center; justify-content: center; background: #1e2227; }
+"""
 columns = 3
 setup = "sentence"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "The wolves hunt at night when the moon is up" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "The wolves hunt at night" }] }] }] }
 panel = [
     { css = "color: #14161b;\nstroke-width: 6px;\nstroke-image:\n  linear-gradient(135deg,\n  red, gold,\n  lime, aqua, magenta);\nstroke-break: bounding-box;" },
     { css = "color: #14161b;\nstroke-width: 6px;\nstroke-image:\n  linear-gradient(135deg,\n  red, gold,\n  lime, aqua, magenta);\nstroke-break: clone;" },
@@ -113,7 +121,7 @@ panel = [
 name = "letters"
 columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { css = "fill-image:\n  distance-gradient(\n  #3a2400, #c8860a 25%,\n  #fff3b0 55%,\n  #c8860a);" },
     { css = "fill-image:\n  distance-gradient(\n  white 0% 12%,\n  #e5195f 12% 26%,\n  white 26%);" },
@@ -130,7 +138,7 @@ panel = [
 name = "outlines"
 columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { css = "fill-color: transparent;\nstroke-width: 4px;\nstroke-image:\n  linear-gradient(\n  gold, tomato,\n  #7a3bff);" },
     { css = "color: #14161b;\nstroke-width: 2px, 8px;\nstroke-color:\n  white,\n  transparent;\nstroke-image:\n  none,\n  linear-gradient(\n  90deg, aqua, magenta);" },
@@ -147,7 +155,7 @@ panel = [
 name = "layers"
 columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { css = "fill-image:\n  linear-gradient(\n  white 50%,\n  #303030 50%),\n  linear-gradient(90deg,\n  red, gold, lime,\n  aqua, magenta);\nfill-blend-mode:\n  overlay, normal;" },
     { css = "fill-image:\n  radial-gradient(\n  circle, white,\n  transparent 40%),\n  linear-gradient(\n  #ff9a2f, #8a1f6a);\nfill-blend-mode:\n  screen, normal;" },
@@ -162,31 +170,32 @@ panel = [
 
 [[picture]]
 name = "game"
-columns = 3
-setup = "word"
+columns = 2
+setup = ""
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "word w0", text = "Iron Sword" }, { kind = "text", class = "word w1", text = "Sapphire" }, { kind = "text", class = "word w2", text = "Void Staff" }, { kind = "text", class = "word w3", text = "Dragonfire" }, { kind = "text", class = "word w4", text = "LEVEL UP" }, { kind = "text", class = "word w5", text = "VICTORY" }, { kind = "text", class = "word w6", text = "YOU DIED" }, { kind = "text", class = "word w7", text = "-128" }, { kind = "text", class = "word w8", text = "Ender Lord" }] }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 400px; height: 170px; align-items: center; justify-content: center; background: #1e2227; }
-.card .word { display: none; font-family: "Minecraft"; font-size: 52px; }
+.scene { width: 300px; height: 150px; align-items: center; justify-content: center; background: #14161b; }
+.card { align-items: center; justify-content: center; }
+.card .word { display: none; font-family: "Minecraft"; }
 """
 panel = [
-    { label = "Iron Sword", first = ".stage .card .w0 { display: flex; fill-image: linear-gradient(#ffffff, #aab4c4); text-shadow: 2px 2px 0 #3a4050; }" },
-    { label = "Sapphire", first = ".stage .card .w1 { display: flex; fill-image: linear-gradient(#d8f4ff, #3d8bff); text-shadow: 2px 2px 0 #0a1f5a, 0 0 10px #3d8bff; }" },
-    { label = "Void Staff", first = ".stage .card .w2 { display: flex; fill-image: linear-gradient(#f0c8ff, #b13dff 60%, #6a0fb0); text-shadow: 2px 2px 0 #24004a, 0 0 14px #b13dff; }" },
-    { label = "Dragonfire", first = ".stage .card .w3 { display: flex; fill-image: linear-gradient(#fff3a0, #ffb300 50%, #e5390d); stroke: #3a1000; stroke-width: 2px; text-shadow: 0 -3px 6px #ff9a2f, 0 -8px 12px #e5390d; }" },
-    { label = "LEVEL UP", first = ".stage .card .w4 { display: flex; fill-image: linear-gradient(#f4ffb0, #5aff3d); stroke: #0f3a08; stroke-width: 3px; text-shadow: 0 4px 0 #1f6a14, 0 0 16px #8aff2a; }" },
-    { label = "VICTORY", first = ".stage .card .w5 { display: flex; fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #b87d0e 52%, #ffe28a); stroke: #5a3a05; stroke-width: 3px; text-shadow: 0 4px 0 #7a5200, 0 0 18px #ffd54a; }" },
-    { label = "YOU DIED", first = ".stage .card .w6 { display: flex; fill-image: linear-gradient(#ff6a6a, #8a0010); stroke: #1a0000; stroke-width: 3px; text-shadow: 0 5px 8px #000000, 0 0 20px #c4101080; }" },
-    { label = "-128", first = ".stage .card .w7 { display: flex; fill-image: linear-gradient(white, #ffe14a 40%, #ff5a00); stroke: #4a1500; stroke-width: 3px; text-shadow: 3px 3px 0 #000000; }" },
-    { label = "Ender Lord", first = ".stage .card .w8 { display: flex; fill-image: linear-gradient(90deg, #7affd8, #3ddcb0 30%, #b13dff); stroke: #0a1f1a; stroke-width: 2px; text-shadow: 0 0 12px #3ddcb0, 0 0 26px #b13dff; }" },
+    { label = "Iron Sword", first = ".stage .card .w0 { display: flex; font-size: 48px; fill-image: linear-gradient(#ffffff, #aab4c4); text-shadow: 2px 2px 0 #3a4050; }" },
+    { label = "Sapphire", first = ".stage .card .w1 { display: flex; font-size: 60px; fill-image: linear-gradient(#d8f4ff, #3d8bff); text-shadow: 2px 2px 0 #0a1f5a, 0 0 10px #3d8bff; }" },
+    { label = "Void Staff", first = ".stage .card .w2 { display: flex; font-size: 48px; fill-image: linear-gradient(#f0c8ff, #b13dff 60%, #6a0fb0); text-shadow: 2px 2px 0 #24004a, 0 0 14px #b13dff; }" },
+    { label = "Dragonfire", first = ".stage .card .w3 { display: flex; font-size: 48px; fill-image: linear-gradient(#fff3a0, #ffb300 50%, #e5390d); stroke: #3a1000; stroke-width: 2px; text-shadow: 0 -3px 6px #ff9a2f, 0 -8px 12px #e5390d; }" },
+    { label = "LEVEL UP", first = ".stage .card .w4 { display: flex; font-size: 60px; fill-image: linear-gradient(#f4ffb0, #5aff3d); stroke: #0f3a08; stroke-width: 3px; text-shadow: 0 4px 0 #1f6a14, 0 0 16px #8aff2a; }" },
+    { label = "VICTORY", first = ".stage .card .w5 { display: flex; font-size: 66px; fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #b87d0e 52%, #ffe28a); stroke: #5a3a05; stroke-width: 3px; text-shadow: 0 4px 0 #7a5200, 0 0 18px #ffd54a; }" },
+    { label = "YOU DIED", first = ".stage .card .w6 { display: flex; font-size: 60px; fill-image: linear-gradient(#ff6a6a, #8a0010); stroke: #1a0000; stroke-width: 3px; text-shadow: 0 5px 8px #000000, 0 0 20px #c4101080; }" },
+    { label = "-128", first = ".stage .card .w7 { display: flex; font-size: 80px; fill-image: linear-gradient(white, #ffe14a 40%, #ff5a00); stroke: #4a1500; stroke-width: 3px; text-shadow: 3px 3px 0 #000000; }" },
+    { label = "Ender Lord", first = ".stage .card .w8 { display: flex; font-size: 48px; fill-image: linear-gradient(90deg, #7affd8, #3ddcb0 30%, #b13dff); stroke: #0a1f1a; stroke-width: 2px; text-shadow: 0 0 12px #3ddcb0, 0 0 26px #b13dff; }" },
 ]
 
 [[picture]]
 name = "shadows"
 columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { css = "text-shadow:\n  3px 3px 0 #ff9a3d,\n  6px 6px 0 #ff5a5f,\n  9px 9px 0 #c43d8f,\n  12px 12px 0 #6a2fa0;" },
     { css = "color: #14161b;\ntext-shadow:\n  -6px 0 6px #00e5ff,\n  6px 0 6px #ff2bd6,\n  -12px 0 18px #00e5ff,\n  12px 0 18px #ff2bd6;" },
@@ -201,9 +210,9 @@ panel = [
 
 [[picture]]
 name = "titles"
-columns = 2
+columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 panel = [
     { label = "Gold", first = ".card .title { fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #a86f08 52%, #ffe28a); stroke: #3a2400; stroke-width: 3px; text-shadow: 0 3px 0 #7a5200, 0 8px 12px #000000; }" },
     { label = "Chrome", first = ".card .title { fill-image: linear-gradient(#ffffff, #8fb8e8 48%, #1c2c48 52%, #6a86b0 80%, #e8f2ff); stroke: #e8f2ff; stroke-width: 1px; text-shadow: 3px 3px 0 #101828, 0 0 18px #4a8fff80; }" },
@@ -217,9 +226,9 @@ panel = [
 name = "change"
 columns = 3
 setup = "word"
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Quest" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolf" }] }] }] }
 lossless = true
-clip = { seconds = 2.8, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 190, 75, 0.3]], [1.7, ["glide", ".stage", 4, 4, 0.3]]] }
+clip = { seconds = 2.8, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 110, 75, 0.3]], [1.7, ["glide", ".stage", 4, 4, 0.3]]] }
 panel = [
     { label = "fill-image", first = ".card .title { fill-image: linear-gradient(90deg, gold, tomato, gold); transition: fill-image 0.8s; } .stage .card:hover .title { fill-image: linear-gradient(90deg, aqua, blue, aqua); }" },
     { label = "stroke-image", first = ".card .title { color: #14161b; stroke-width: 6px; stroke-image: linear-gradient(gold, tomato); transition: stroke-image 0.8s; } .stage .card:hover .title { stroke-image: linear-gradient(aqua, magenta); }" },

@@ -13,7 +13,7 @@ A [gradient](../images/gradients.md) is colours that blend from one into the nex
 inside of the letters, a line round their edges, and the glows and shadows behind them. Put them together and a plain
 word becomes a title:
 
-<p><img src="../../../../images/css/reference/text/gradients/overview.webp" alt="The word Quest four times: gold, a pink neon sign, ice with a blue glow, and a retro sunset with stripes cut through it" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/overview.webp" alt="The word Wolf four times: gold, a pink neon sign, ice with a blue glow, and a retro sunset with stripes cut through it" width="880"></p>
 
 | To colour | Write the gradient in | What it can also do |
 |---|---|---|
@@ -31,7 +31,7 @@ This page shows what you can make. [Gradients](../images/gradients.md) explains 
 Each word has one change from plain white text, in [fill-image](effects.md#fill-image). Sharp lines come from
 [two positions](../images/gradients.md#colour-stops) on a colour, and a comma between gradients stacks them, the first in front:
 
-<p><img src="../../../../images/css/reference/text/gradients/inside.webp" alt="The word Quest nine times with different fills: a sunset from violet to pale yellow, cyan on top and pink below with a sharp line, three upright bands of red, white and green, a violet glow from the top, a rainbow fanning up from below, white fading away downwards inside a faint outline, red letters with a glossy top half, gold letters with a soft check, and violet letters lit cyan from the left and pink from the right" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/inside.webp" alt="The word Wolf nine times with different fills: a sunset from violet to pale yellow, cyan on top and pink below with a sharp line, three upright bands of red, white and green, a violet glow from the top, a rainbow fanning up from below, white fading away downwards inside a faint outline, red letters with a glossy top half, gold letters with a soft check, and violet letters lit cyan from the left and pink from the right" width="880"></p>
 
 ---
 
@@ -41,7 +41,7 @@ A gradient round the letters goes in [stroke-image](effects.md#stroke-image), wi
 give several outlines, one outside the next, and [stroke-align](effects.md#stroke-align) moves an outline inside the
 letters or over their edges:
 
-<p><img src="../../../../images/css/reference/text/gradients/outlines.webp" alt="The word Quest nine times with gradient outlines: hollow letters edged from gold to violet, a thin white line inside a wide ring from aqua to magenta, red and white stripes, a glow of colour from the middle outwards, orange letters edged in dark brown, violet letters edged inside from white to cyan, a pink neon tube, rings of gold, tomato and violet one outside the next, and a brushed metal edge" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/outlines.webp" alt="The word Wolf nine times with gradient outlines: hollow letters edged from gold to violet, a thin white line inside a wide ring from aqua to magenta, red and white stripes, a glow of colour from the middle outwards, orange letters edged in dark brown, violet letters edged inside from white to cyan, a pink neon tube, rings of gold, tomato and violet one outside the next, and a brushed metal edge" width="880"></p>
 
 ---
 
@@ -51,7 +51,7 @@ letters or over their edges:
 [distance-gradient()](../images/gradients.md#distance-gradient) changes colour as it leaves the letters' edges, or goes into
 them with `inset`:
 
-<p><img src="../../../../images/css/reference/text/gradients/shadows.webp" alt="The word Quest nine times with shadows: stepped layers from orange to violet, a cyan light from the left and pink from the right, a soft shadow below that runs from aqua to magenta, letters glowing inwards from white through orange, two coloured rings with a gap, a rainbow halo, flames rising from pale letters, chrome letters with a deep edge, and a mint glow" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/shadows.webp" alt="The word Wolf nine times with shadows: stepped layers from orange to violet, a cyan light from the left and pink from the right, a soft shadow below that runs from aqua to magenta, letters glowing inwards from white through orange, two coloured rings with a gap, a rainbow halo, flames rising from pale letters, chrome letters with a deep edge, and a mint glow" width="880"></p>
 
 ---
 
@@ -61,7 +61,7 @@ Some gradients take their shape from each letter. A [distance-gradient()](../ima
 follows each letter's edge on its own. Any other gradient normally stretches over all the text, but with
 [fill-break](effects.md#fill-break) set to `glyph` it starts again on every letter:
 
-<p><img src="../../../../images/css/reference/text/gradients/letters.webp" alt="The word Quest nine times: letters like rounded gold, letters lined in white and red, each letter lit down its middle in blue, each letter with a pink diamond glint, each letter like a blue bead, each letter cut into four orange quarters, each letter half red and half yellow, each letter striped like brushed steel, and each letter outlined with its own rainbow" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/letters.webp" alt="The word Wolf nine times: letters like rounded gold, letters lined in white and red, each letter lit down its middle in blue, each letter with a pink diamond glint, each letter like a blue bead, each letter cut into four orange quarters, each letter half red and half yellow, each letter striped like brushed steel, and each letter outlined with its own rainbow" width="880"></p>
 
 ---
 
@@ -89,7 +89,7 @@ Gradients written with commas stack in the same letters or outline, the first on
 [fill-blend-mode](effects.md#fill-blend-mode) and [stroke-blend-mode](effects.md#stroke-blend-mode) choose how each
 mixes with what's under it, and see-through colours let lower layers show without any mode:
 
-<p><img src="../../../../images/css/reference/text/gradients/layers.webp" alt="The word Quest nine times with gradients stacked: a rainbow lighter above and darker below, a sunset with a white spot, gold cut with inverted bars, colour laid over rounded grey letters, blue letters with a diamond shading on each, three soft spots of colour, an outline that is white at the top over aqua and magenta, gold letters with an inner line that turns dark, and gold letters with a dark edge and an orange glow" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/layers.webp" alt="The word Wolf nine times with gradients stacked: a rainbow lighter above and darker below, a sunset with a white spot, gold cut with inverted bars, colour laid over rounded grey letters, blue letters with a diamond shading on each, three soft spots of colour, an outline that is white at the top over aqua and magenta, gold letters with an inner line that turns dark, and gold letters with a dark edge and an orange glow" width="880"></p>
 
 ---
 
@@ -97,7 +97,7 @@ mixes with what's under it, and see-through colours let lower layers show withou
 
 Each title is a fill, then an outline, then one or more shadows:
 
-<p><img src="../../../../images/css/reference/text/gradients/titles.webp" alt="Six titles reading Quest: gold, chrome, ice, a pink neon sign, a retro sunset with stripes and a toxic green" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/titles.webp" alt="Six titles reading Wolf: gold, chrome, ice, a pink neon sign, a retro sunset with stripes and a toxic green" width="880"></p>
 
 <details>
 <summary>The CSS for these titles</summary>
@@ -170,29 +170,33 @@ A colour for each rarity reads at a glance:
 <details>
 <summary>The CSS for these words</summary>
 
-Each also has `font-family: "Minecraft"` and `font-size: 52px`:
+Each also has `font-family: "Minecraft"`, and a `font-size` that fills its card on one line:
 
 ```css
 /* Iron Sword */
 .iron-sword {
+    font-size: 48px;
     fill-image: linear-gradient(#ffffff, #aab4c4);
     text-shadow: 2px 2px 0 #3a4050;
 }
 
 /* Sapphire */
 .sapphire {
+    font-size: 60px;
     fill-image: linear-gradient(#d8f4ff, #3d8bff);
     text-shadow: 2px 2px 0 #0a1f5a, 0 0 10px #3d8bff;
 }
 
 /* Void Staff */
 .void-staff {
+    font-size: 48px;
     fill-image: linear-gradient(#f0c8ff, #b13dff 60%, #6a0fb0);
     text-shadow: 2px 2px 0 #24004a, 0 0 14px #b13dff;
 }
 
 /* Dragonfire */
 .dragonfire {
+    font-size: 48px;
     fill-image: linear-gradient(#fff3a0, #ffb300 50%, #e5390d);
     stroke: #3a1000;
     stroke-width: 2px;
@@ -201,6 +205,7 @@ Each also has `font-family: "Minecraft"` and `font-size: 52px`:
 
 /* LEVEL UP */
 .level-up {
+    font-size: 60px;
     fill-image: linear-gradient(#f4ffb0, #5aff3d);
     stroke: #0f3a08;
     stroke-width: 3px;
@@ -209,6 +214,7 @@ Each also has `font-family: "Minecraft"` and `font-size: 52px`:
 
 /* VICTORY */
 .victory {
+    font-size: 66px;
     fill-image: linear-gradient(#fff8d0, #ffd54a 45%, #b87d0e 52%, #ffe28a);
     stroke: #5a3a05;
     stroke-width: 3px;
@@ -217,6 +223,7 @@ Each also has `font-family: "Minecraft"` and `font-size: 52px`:
 
 /* YOU DIED */
 .you-died {
+    font-size: 60px;
     fill-image: linear-gradient(#ff6a6a, #8a0010);
     stroke: #1a0000;
     stroke-width: 3px;
@@ -225,6 +232,7 @@ Each also has `font-family: "Minecraft"` and `font-size: 52px`:
 
 /* -128 */
 .damage {
+    font-size: 80px;
     fill-image: linear-gradient(white, #ffe14a 40%, #ff5a00);
     stroke: #4a1500;
     stroke-width: 3px;
@@ -233,6 +241,7 @@ Each also has `font-family: "Minecraft"` and `font-size: 52px`:
 
 /* Ender Lord */
 .ender-lord {
+    font-size: 48px;
     fill-image: linear-gradient(90deg, #7affd8, #3ddcb0 30%, #b13dff);
     stroke: #0a1f1a;
     stroke-width: 2px;
@@ -249,7 +258,7 @@ Each also has `font-family: "Minecraft"` and `font-size: 52px`:
 A [transition](../motion-and-transitions.md#transition) slides one gradient into another, and grows a shadow's colours.
 As the pointer reaches each word:
 
-<p><img src="../../../../images/css/reference/text/gradients/change.webp" alt="A clip of the pointer reaching the word Quest three times. The first fill slides from gold to blue. The second outline slides from gold to aqua and magenta. A glow grows round the third" width="880"></p>
+<p><img src="../../../../images/css/reference/text/gradients/change.webp" alt="A clip of the pointer reaching the word Wolf three times. The first fill slides from gold to blue. The second outline slides from gold to aqua and magenta. A glow grows round the third" width="880"></p>
 
 ```css
 .fill {
@@ -302,7 +311,7 @@ The words have this rule, and each panel's label is the CSS that's different in 
 
 ```css
 .card {
-    width: 380px;
+    width: 220px;
     height: 150px;
     align-items: center;
     justify-content: center;
@@ -310,7 +319,7 @@ The words have this rule, and each panel's label is the CSS that's different in 
 }
 
 .title {
-    font-size: 88px;
+    font-size: 90px;
     font-weight: bold;
     color: #f8fafc;
 }
@@ -320,16 +329,16 @@ The sentences have this one:
 
 ```css
 .card {
-    width: 380px;
-    height: 150px;
+    width: 300px;
+    height: 230px;
     align-items: center;
     justify-content: center;
     background: #14161b;
 }
 
 .title {
-    width: 340px;
-    font-size: 34px;
+    width: 270px;
+    font-size: 48px;
     font-weight: bold;
     color: #f8fafc;
     text-align: center;

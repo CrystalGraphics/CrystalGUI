@@ -272,7 +272,7 @@ background-image:
   linear-gradient(
   to top left,
   gold, tomato);""" }]
-columns = 4
+columns = 3
 
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -298,7 +298,7 @@ background-image:
   linear-gradient(
   -45deg,
   gold, navy);""" }]
-columns = 4
+columns = 2
 
 [[picture]]
 name = "linear-gradient-colours"
@@ -309,7 +309,7 @@ panel = [
     { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 50%,\n  tomato 50%);" },
     { css = "background-image:\n  linear-gradient(\n  to right,\n  gold,\n  transparent);" },
 ]
-columns = 4
+columns = 2
 
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -333,7 +333,7 @@ background-image:
   radial-gradient(
   gold 50%,
   navy 50%);""" }]
-columns = 4
+columns = 2
 
 # The same starting point each time, so only how far it goes changes
 [[picture]]
@@ -388,7 +388,7 @@ background-image:
   60px 25%
   at 35% 40%,
   gold, navy);""" }]
-columns = 4
+columns = 3
 
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -416,7 +416,7 @@ background-image:
   circle
   at 30% 40px,
   gold, navy);""" }]
-columns = 4
+columns = 2
 
 # Each goes around and back to gold, so only where it starts and what it goes around change
 [[picture]]
@@ -447,7 +447,7 @@ background-image:
   at 25% 25%,
   gold, tomato,
   navy, gold);""" }]
-columns = 4
+columns = 2
 
 [[picture]]
 stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
@@ -474,13 +474,13 @@ background-image:
   tomato 25%,
   tomato 50%,
   navy 50%);""" }]
-columns = 4
+columns = 2
 
 
 # The first colour is along the middle, and the gradient is the same both ways from it
 [[picture]]
 name = "reflected"
-columns = 4
+columns = 2
 panel = [
     { css = "background-image:\n  reflected-gradient(\n  gold, navy);" },
     { css = "background-image:\n  reflected-gradient(\n  to right,\n  gold, navy);" },
@@ -491,7 +491,7 @@ panel = [
 # A diamond from a point outwards
 [[picture]]
 name = "diamond"
-columns = 4
+columns = 2
 panel = [
     { css = "background-image:\n  diamond-gradient(\n  gold, navy);" },
     { css = "background-image:\n  diamond-gradient(\n  at 25% 30%,\n  gold, navy);" },

@@ -50,7 +50,7 @@ scene: a round [radial-gradient()](#radial-gradient) makes a sun, a moon or a gl
 [conic-gradient()](#conic-gradient) makes beams of light, and a [linear-gradient()](#linear-gradient) makes the sky,
 the sea or the ground behind them. Every card here is one element:
 
-<p><img src="../../../../images/css/reference/images/gradients/skies.webp" alt="Nine scenes, each drawn on one element with gradients: a sunset, a moonlit night, a synthwave sun with stripes across it, an aurora, a pink and violet nebula, a blue planet with a halo, a spotlight on a floor, light beams under the sea, and a rainbow over grass" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/skies.webp" alt="Nine scenes, each drawn on one element with gradients: a sunset, a moonlit night, a synthwave sun with stripes across it, an aurora, a pink and violet nebula, a blue planet with a halo, a spotlight on a floor, light beams under the sea, and a rainbow over grass" width="880"></p>
 
 Two things do most of the work. A colour that fades to the same colour fully see-through, such as `#3dffb0cc` to
 `#3dffb000`, is a soft light that lets the layers behind it show. [Two positions](#colour-stops) on a colour make a
@@ -177,7 +177,7 @@ A [conic-gradient()](#conic-gradient) goes round a point, so on a round element 
 [reflected-gradient()](#reflected-gradient) catches the light along one line, as metal does, and
 [diamond-gradient()](#diamond-gradient) makes gems and glints:
 
-<p><img src="../../../../images/css/reference/images/gradients/shapes.webp" alt="Nine cards: a colour wheel, a four-slice pie chart, a ring showing progress, a green radar sweep with two circles, an orange and yellow starburst, a shiny disc, a gold bar, a pink diamond-shaped gem, and a sparkle on violet" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/shapes.webp" alt="Nine cards: a colour wheel, a four-slice pie chart, a ring showing progress, a green radar sweep with two circles, an orange and yellow starburst, a shiny disc, a gold bar, a pink diamond-shaped gem, and a sparkle on violet" width="880"></p>
 
 <details>
 <summary>The CSS for these cards</summary>
@@ -294,20 +294,20 @@ copy.
 **Inside the letters** is [fill-image](../text/effects.md#fill-image). Colours close in hue look like fire, a whole
 spread of hues makes a rainbow, and [two positions](#colour-stops) make stripes:
 
-<p><img src="../../../../images/css/reference/images/gradients/letters-fills.webp" alt="The word Quest three times, each with a different gradient inside its letters: fire from pale yellow to red, a rainbow from left to right, and diagonal pink and white stripes" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/letters-fills.webp" alt="The word Quest three times, each with a different gradient inside its letters: fire from pale yellow to red, a rainbow from left to right, and diagonal pink and white stripes" width="880"></p>
 
 **Round the letters** is [stroke-image](../text/effects.md#stroke-image), on an outline with a
 [stroke-width](../text/effects.md#stroke-width). A `linear-gradient()` runs down the whole word, a `conic-gradient()`
 goes round its middle, and a `reflected-gradient()` puts a bright line along it:
 
-<p><img src="../../../../images/css/reference/images/gradients/letters-outlines.webp" alt="The dark word Quest three times with a thick outline. The first outline goes from gold to tomato. The second has rainbow colours going round the middle of the word. The third is white along the middle and blue at the top and bottom" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/letters-outlines.webp" alt="The dark word Quest three times with a thick outline. The first outline goes from gold to tomato. The second has rainbow colours going round the middle of the word. The third is white along the middle and blue at the top and bottom" width="880"></p>
 
 **Behind the letters** is [text-shadow](../text/effects.md#text-shadow). With a
 [distance-gradient()](#distance-gradient), its colours run outwards from the edge of every letter. The first word has a
 glow that fades away. The other two have a distance gradient inside the letters too, running inwards. Outside, theirs run
 from white-hot to a dark shade, with a wide, soft glow behind everything. One is molten, and the other is electric blue:
 
-<p><img src="../../../../images/css/reference/images/gradients/letters-glows.webp" alt="The word Burn three times. The first is white with a glow from yellow to orange to red. The second looks molten: bands of dark red, orange and yellow inside the letters, and bands from white through yellow, orange and pink to purple outside them. The third is the same in blues: navy to cyan inside the letters, white through cyan and blue to navy outside them, and a wide blue glow" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/letters-glows.webp" alt="The word Burn three times. The first is white with a glow from yellow to orange to red. The second looks molten: bands of dark red, orange and yellow inside the letters, and bands from white through yellow, orange and pink to purple outside them. The third is the same in blues: navy to cyan inside the letters, white through cyan and blue to navy outside them, and a wide blue glow" width="880"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -353,18 +353,18 @@ different in it.
 **Round Nyan Cat:** a [distance-gradient()](#distance-gradient) aura that changes colour as it spreads, a
 `conic-gradient()` outline, and a `distance-gradient()` with see-through gaps, which makes rings that fade:
 
-<p><img src="../../../../images/css/reference/images/gradients/pictures-cat.webp" alt="A clip of three flying nyan cats. The first has an aura from white through yellow, orange and pink to violet. The second has a rainbow outline going round it. The third has three cyan rings that follow its shape, each fainter than the one inside it" width="707"></p>
+<p><img src="../../../../images/css/reference/images/gradients/pictures-cat.webp" alt="A clip of three flying nyan cats. The first has an aura from white through yellow, orange and pink to violet. The second has a rainbow outline going round it. The third has three cyan rings that follow its shape, each fainter than the one inside it" width="880"></p>
 
 **Round a star:** a molten distance gradient over a soft glow, an outline whose colours run from its inner edge to its
 outer one, and a `distance-gradient()` of every hue, which makes a rainbow halo:
 
-<p><img src="../../../../images/css/reference/images/gradients/pictures-star.webp" alt="Three turning stars. The first has a glow from white through yellow, orange and red to purple. The second has an outline from white through cyan to blue with a blue glow. The third has a rainbow halo that follows its points" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/pictures-star.webp" alt="Three turning stars. The first has a glow from white through yellow, orange and red to purple. The second has an outline from white through cyan to blue with a blue glow. The third has a rainbow halo that follows its points" width="880"></p>
 
 **On a photo:** a green aura round its see-through shape, a gradient blended over the photo itself with
 [fill-image](../text/effects.md#fill-image) and [fill-blend-mode](../text/effects.md#fill-blend-mode), and a cyan and
 magenta light from the two sides:
 
-<p><img src="../../../../images/css/reference/images/gradients/pictures-mario.webp" alt="Mario three times. The first has a green aura round him. The second is tinted pink at the top left, gold in the middle and cyan at the bottom right. The third is lit cyan from the left and magenta from the right" width="707"></p>
+<p><img src="../../../../images/css/reference/images/gradients/pictures-mario.webp" alt="Mario three times. The first has a green aura round him. The second is tinted pink at the top left, gold in the middle and cyan at the bottom right. The third is lit cyan from the left and magenta from the right" width="880"></p>
 
 <details>
 <summary>The rest of the CSS in these pictures</summary>
@@ -426,7 +426,7 @@ card:
 **Two positions on one colour make a band of it.** `gold 0% 33%` is plain gold from the start to a third of the way.
 Bands that touch make sharp stripes, and gaps between them blend:
 
-<p><img src="../../../../images/css/reference/images/gradients/stops-bands.webp" alt="Three cards. The first has three sharp stripes, gold, tomato and navy. The second has a band of gold and a band of navy with a soft blend between. The third has sharp gold and navy rings" width="684"></p>
+<p><img src="../../../../images/css/reference/images/gradients/stops-bands.webp" alt="Three cards. The first has three sharp stripes, gold, tomato and navy. The second has a band of gold and a band of navy with a soft blend between. The third has sharp gold and navy rings" width="880"></p>
 
 [linear-gradient()](#linear-gradient) below has every rule about positions, and they apply to the other gradients too.
 
@@ -463,14 +463,14 @@ Blends colours into each other in a straight line. Write these parts inside the 
 
 Each gradient starts gold and ends orange-red:
 
-<p><img src="../../../../images/css/reference/images/gradients/linear-gradient-direction.webp" alt="Eight cards that go from gold to orange-red: to the top, right, bottom and left sides, then to the top right, bottom right, bottom left and top left corners" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/linear-gradient-direction.webp" alt="Eight cards that go from gold to orange-red: to the top, right, bottom and left sides, then to the top right, bottom right, bottom left and top left corners" width="880"></p>
 
 ### A bigger angle turns the gradient clockwise
 
 `0deg` goes up, and `90deg` goes right. `45deg` is halfway between them, and `-45deg` turns the other way. Each of these
 gradients starts gold and ends dark blue:
 
-<p><img src="../../../../images/css/reference/images/gradients/linear-gradient-angle.webp" alt="Four cards that go from gold to dark blue. With 0deg, it goes up. With 45deg, it goes up and to the right. With 90deg, it goes right. With -45deg, it goes up and to the left" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/linear-gradient-angle.webp" alt="Four cards that go from gold to dark blue. With 0deg, it goes up. With 45deg, it goes up and to the right. With 90deg, it goes right. With -45deg, it goes up and to the left" width="592"></p>
 
 ### Colours can have positions, sharp lines and see-through parts
 
@@ -478,7 +478,7 @@ The first gradient has three colours. The second has plain gold up to 20%, and p
 both colours are at 50%, so there's a sharp line between them. The last one fades out, so you can see the bridge on its
 right side:
 
-<p><img src="../../../../images/css/reference/images/gradients/linear-gradient-colours.webp" alt="Four cards. The first goes from gold to orange-red, then dark blue. The second has plain strips of gold and orange-red at its sides, and blends between them. The third is gold on its left half and orange-red on its right half, with a sharp line between them. The last is gold on the left, and fades out until you can see the bridge on the right" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/linear-gradient-colours.webp" alt="Four cards. The first goes from gold to orange-red, then dark blue. The second has plain strips of gold and orange-red at its sides, and blends between them. The third is gold on its left half and orange-red on its right half, with a sharp line between them. The last is gold on the left, and fades out until you can see the bridge on the right" width="592"></p>
 
 ---
 
@@ -522,20 +522,20 @@ and where it starts. **Put spaces between those parts, then a comma before the c
 The first gradient has no shape, so it's an oval. The second is a circle. The last two have positions after their
 colours. In the last one, both colours are at 50%, so there's a sharp line between them:
 
-<p><img src="../../../../images/css/reference/images/gradients/radial-gradient-shape.webp" alt="Four cards that are gold in the middle and dark blue around it. The first is an oval blend, and the second is a circle. The third has a bigger area of plain gold in the middle. The last is a gold oval with a sharp edge, on dark blue" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/radial-gradient-shape.webp" alt="Four cards that are gold in the middle and dark blue around it. The first is an oval blend, and the second is a circle. The third has a bigger area of plain gold in the middle. The last is a gold oval with a sharp edge, on dark blue" width="592"></p>
 
 ### The size says how far the gradient goes
 
 Each gradient starts at the same point, above and to the left of the middle. The first four are circles, and the next
 two are ovals. The last two have one length, then a length and a percentage:
 
-<p><img src="../../../../images/css/reference/images/gradients/radial-gradient-size.webp" alt="Eight cards with gold that blends into dark blue from a point above and to the left of the middle. The first four are circles, and the gold spreads further or less far, depending on which side or corner they reach. The next two are ovals. The last two are a small circle, and a wide, flat oval" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/radial-gradient-size.webp" alt="Eight cards with gold that blends into dark blue from a point above and to the left of the middle. The first four are circles, and the gold spreads further or less far, depending on which side or corner they reach. The next two are ovals. The last two are a small circle, and a wide, flat oval" width="880"></p>
 
 ### The position says where the gradient starts
 
 Each gradient is gold where it starts:
 
-<p><img src="../../../../images/css/reference/images/gradients/radial-gradient-position.webp" alt="Four cards with a gold circle that blends into dark blue. The first starts at the middle of the left side, and the second at the middle of the bottom. The third starts in the top right corner. The last starts above and to the left of the middle" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/radial-gradient-position.webp" alt="Four cards with a gold circle that blends into dark blue. The first starts at the middle of the left side, and the second at the middle of the bottom. The third starts in the top right corner. The last starts above and to the left of the middle" width="592"></p>
 
 ---
 
@@ -562,14 +562,14 @@ it goes around. **Put a space between those two parts, then a comma before the c
 
 Each gradient goes around from gold to orange-red, then dark blue, and back to gold:
 
-<p><img src="../../../../images/css/reference/images/gradients/conic-gradient-start.webp" alt="Four cards with colours that go around a point, from gold to orange-red, dark blue and back to gold. In the first, gold is straight up from the middle. In the second, it's to the right. In the third and fourth, the point is near the top left corner, and gold is straight up from it, then to the right of it" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/conic-gradient-start.webp" alt="Four cards with colours that go around a point, from gold to orange-red, dark blue and back to gold. In the first, gold is straight up from the middle. In the second, it's to the right. In the third and fourth, the point is near the top left corner, and gold is straight up from it, then to the right of it" width="592"></p>
 
 ### Colours can have positions and sharp lines
 
 The first gradient only has two colours, so there's a sharp line where dark blue meets gold. The second goes back to
 gold, so there isn't one. The last two have sharp lines between all their colours:
 
-<p><img src="../../../../images/css/reference/images/gradients/conic-gradient-colours.webp" alt="Four cards with colours that go around the middle. The first goes from gold to dark blue, with a sharp line straight up from the middle. The second goes from gold to dark blue and back, with no sharp line. The third is a gold quarter at the top right, and the rest is dark brown. The last has a gold quarter, then an orange-red quarter, then dark blue for the other half" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/conic-gradient-colours.webp" alt="Four cards with colours that go around the middle. The first goes from gold to dark blue, with a sharp line straight up from the middle. The second goes from gold to dark blue and back, with no sharp line. The third is a gold quarter at the top right, and the rest is dark brown. The last has a gold quarter, then an orange-red quarter, then dark blue for the other half" width="592"></p>
 
 ---
 
@@ -581,7 +581,7 @@ spread both ways from it, ending at both edges. CrystalGUI's own.
 It takes the same parts as `linear-gradient()`: a direction if you want one, then the colours. The direction says which
 way the colours spread from the middle line.
 
-<p><img src="../../../../images/css/reference/images/gradients/reflected.webp" alt="Four cards. With only colours, gold runs across the middle and navy is at the top and bottom. With to right, the gold line stands upright in the middle. With 45deg, it is slanted. With two colours at 30%, there is a sharp gold stripe across the middle" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/reflected.webp" alt="Four cards. With only colours, gold runs across the middle and navy is at the top and bottom. With to right, the gold line stands upright in the middle. With 45deg, it is slanted. With two colours at 30%, there is a sharp gold stripe across the middle" width="592"></p>
 
 ```css
 .card {
@@ -599,7 +599,7 @@ It takes a position if you want one, written as in [radial-gradient()](#radial-g
 one, the diamond is in the middle. Its points reach half the element's width to each side, and half its height up and
 down.
 
-<p><img src="../../../../images/css/reference/images/gradients/diamond.webp" alt="Four cards. A gold diamond fading to navy from the middle. The same from a point near the top left. The same from the middle of the left side. Sharp gold and navy diamonds one inside another" width="744"></p>
+<p><img src="../../../../images/css/reference/images/gradients/diamond.webp" alt="Four cards. A gold diamond fading to navy from the middle. The same from a point near the top left. The same from the middle of the left side. Sharp gold and navy diamonds one inside another" width="592"></p>
 
 ```css
 .card {
@@ -654,7 +654,7 @@ shadow uses `22%` and `44%` of its `9px`. Put your most important colours near `
 In a shadow, the percentages are of its `spread` plus its `blur`. Each of these has the same colours, and only the spread
 changes, so every band grows with it:
 
-<p><img src="../../../../images/css/reference/images/gradients/distance-reach.webp" alt="Three turning stars with gold, tomato and blue bands round them. The bands are thin with a spread of 6px, wider with 14px and widest with 24px" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/distance-reach.webp" alt="Three turning stars with gold, tomato and blue bands round them. The bands are thin with a spread of 6px, wider with 14px and widest with 24px" width="880"></p>
 
 So to make a halo wider, change the shadow's numbers. The gradient doesn't need to change.
 
@@ -665,7 +665,7 @@ So to make a halo wider, change the shadow's numbers. The gradient doesn't need 
 [Two positions](#colour-stops) on a colour make a solid band, and bands that touch make sharp lines. A `transparent` band
 is a gap you can see through, which turns bands into separate rings. A colour that ends see-through fades away:
 
-<p><img src="../../../../images/css/reference/images/gradients/distance-bands.webp" alt="Three turning stars. The first has white and cyan bands that follow its shape. The second has three thin gold rings with gaps between them. The third has a pink glow that fades away" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/distance-bands.webp" alt="Three turning stars. The first has white and cyan bands that follow its shape. The second has three thin gold rings with gaps between them. The third has a pink glow that fades away" width="880"></p>
 
 ---
 
@@ -675,7 +675,7 @@ In `fill-image` the colours run inwards, which makes letters look rounded or hol
 reads as a shine on a curved surface, and bands make lines inside the letters. An `inset` shadow does the same over the
 letters' own [color](../text/effects.md#color), and you choose its depth:
 
-<p><img src="../../../../images/css/reference/images/gradients/distance-inside.webp" alt="The letters Ag three times. The first looks like rounded gold, with a pale shine along the middle of each stroke. The second has a red edge, a white line inside it and a dark middle. The third is dark with a cyan and blue glow inside its edges" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/distance-inside.webp" alt="The letters Ag three times. The first looks like rounded gold, with a pale shine along the middle of each stroke. The second has a red edge, a white line inside it and a dark middle. The third is dark with a cyan and blue glow inside its edges" width="880"></p>
 
 ---
 
@@ -684,7 +684,7 @@ letters' own [color](../text/effects.md#color), and you choose its depth:
 An outline's colours run from its inner edge to its outer one. [stroke-align](../text/effects.md#stroke-align) moves the
 outline, and the colours move with it. Gold is always on the inner side:
 
-<p><img src="../../../../images/css/reference/images/gradients/distance-outline.webp" alt="The letters Ag three times with a thick outline that goes from gold through tomato to blue. The first outline is outside the letters, the second is half over their edges, and the third is inside them. Gold is always on the inner side" width="676"></p>
+<p><img src="../../../../images/css/reference/images/gradients/distance-outline.webp" alt="The letters Ag three times with a thick outline that goes from gold through tomato to blue. The first outline is outside the letters, the second is half over their edges, and the third is inside them. Gold is always on the inner side" width="880"></p>
 
 ---
 
@@ -693,7 +693,7 @@ outline, and the colours move with it. Gold is always on the inner side:
 A [transition](../motion-and-transitions.md#transition) on a shadow's numbers grows its colours smoothly. As the pointer
 reaches these cards, Nyan Cat's spread goes from `3px` to `26px`, and the word's from `2px` to `10px`:
 
-<p><img src="../../../../images/css/reference/images/gradients/distance-grow.webp" alt="A clip of the pointer reaching Nyan Cat and the word Burn. A thin blue edge round each grows into a glow from white through cyan to dark blue, and shrinks again when the pointer leaves" width="448"></p>
+<p><img src="../../../../images/css/reference/images/gradients/distance-grow.webp" alt="A clip of the pointer reaching Nyan Cat and the word Burn. A thin blue edge round each grows into a glow from white through cyan to dark blue, and shrinks again when the pointer leaves" width="592"></p>
 
 ```css
 .card {
@@ -770,7 +770,7 @@ the same function, with the same direction, size and position, and the same numb
 one fades into the other. As the pointer reaches these cards, the first
 changes to another `linear-gradient()` and the second to a `radial-gradient()`:
 
-<p><img src="../../../../images/css/reference/images/gradients/change.webp" alt="A clip of the pointer reaching two cards that run from gold to tomato. The first card slides to a gradient from navy to cyan. The second fades into a round gradient of navy and cyan. Each goes back when the pointer leaves" width="528"></p>
+<p><img src="../../../../images/css/reference/images/gradients/change.webp" alt="A clip of the pointer reaching two cards that run from gold to tomato. The first card slides to a gradient from navy to cyan. The second fades into a round gradient of navy and cyan. Each goes back when the pointer leaves" width="592"></p>
 
 ```css
 .card {
@@ -788,7 +788,7 @@ changes to another `linear-gradient()` and the second to a `radial-gradient()`:
 [picture-shadow](effects.md#picture-shadow). Here the first word has a `linear-gradient()` inside its letters, and the
 second a `distance-gradient()` round them:
 
-<p><img src="../../../../images/css/reference/images/gradients/change-text.webp" alt="A clip of the pointer reaching the word Blaze twice. The gradient inside the first word slides from gold and tomato to cyan and blue. The glow round the second word slides the same way. Each goes back when the pointer leaves" width="528"></p>
+<p><img src="../../../../images/css/reference/images/gradients/change-text.webp" alt="A clip of the pointer reaching the word Blaze twice. The gradient inside the first word slides from gold and tomato to cyan and blue. The glow round the second word slides the same way. Each goes back when the pointer leaves" width="592"></p>
 
 ```css
 .inside {
