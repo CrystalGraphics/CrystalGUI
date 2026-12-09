@@ -9416,7 +9416,7 @@ com/crystalgui/render/effect/CssEffects
 com/crystalgui/render/effect/CssEffects$Inputs
   access public,final,record
   extends java/lang/Record
-  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZFLcom/crystalgui/style/property/visual/paint/Bevel;F)V
+  method public <init> (FIIFILcom/crystalgui/style/property/visual/text/StrokeAlign;Lcom/crystalgui/style/property/visual/text/PaintOrder;Lcom/crystalgui/style/property/visual/shadow/ShadowList;Ljava/util/List;Ljava/util/List;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;Lcom/crystalgui/style/property/visual/paint/StrokeColorList;Lcom/crystalgui/render/image/CgUiImage;Lcom/crystalgui/style/property/visual/paint/StrokeWidthList;Lcom/crystalgui/style/property/visual/paint/StrokeLinejoin;Lcom/crystalgui/style/property/visual/paint/PaintBreak;FLcom/crystalgui/style/property/visual/paint/PaintBlendList;ZFLcom/crystalgui/style/property/visual/paint/Bevel;FLcom/crystalgui/style/property/visual/paint/Satin;)V
   method public align ()Lcom/crystalgui/style/property/visual/text/StrokeAlign;
   method public bevel ()Lcom/crystalgui/style/property/visual/paint/Bevel;
   method public currentColor ()I
@@ -9433,6 +9433,7 @@ com/crystalgui/render/effect/CssEffects$Inputs
   method public lightAngle ()F
   method public order ()Lcom/crystalgui/style/property/visual/text/PaintOrder;
   method public picture ()Z
+  method public satin ()Lcom/crystalgui/style/property/visual/paint/Satin;
   method public shadows ()Lcom/crystalgui/style/property/visual/shadow/ShadowList;
   method public strokeBlend ()Lcom/crystalgui/style/property/visual/paint/PaintBlendList;
   method public strokeBreak ()Lcom/crystalgui/style/property/visual/paint/PaintBreak;
@@ -10335,6 +10336,8 @@ com/crystalgui/style/GeneralGroup
   method public pictureShadow (Lcom/crystalgui/style/property/visual/shadow/ShadowList;)Lcom/crystalgui/style/GeneralGroup;
   method public resize ()Lcom/crystalgui/style/property/visual/Resize;
   method public resize (Lcom/crystalgui/style/property/visual/Resize;)Lcom/crystalgui/style/GeneralGroup;
+  method public satin ()Lcom/crystalgui/style/property/visual/paint/Satin;
+  method public satin (Lcom/crystalgui/style/property/visual/paint/Satin;)Lcom/crystalgui/style/GeneralGroup;
   method public scrollBehavior ()Lcom/crystalgui/style/property/visual/ScrollBehavior;
   method public scrollBehavior (Lcom/crystalgui/style/property/visual/ScrollBehavior;)Lcom/crystalgui/style/GeneralGroup;
   method public scrollDuration ()F
@@ -11123,6 +11126,7 @@ com/crystalgui/style/property/StylePropertyRegistry
   field public,static,final PAINT_ORDER Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final PICTURE_SHADOW Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final RESIZE Lcom/crystalgui/style/property/StyleProperty;
+  field public,static,final SATIN Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_BEHAVIOR Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SCROLL_DURATION Lcom/crystalgui/style/property/StyleProperty;
   field public,static,final SELECTION_COLOR Lcom/crystalgui/style/property/StyleProperty;
@@ -12161,6 +12165,24 @@ com/crystalgui/style/property/visual/paint/PaintImageProperty$Value
   access public,final
   extends com/crystalgui/style/property/StyleValue
   method public <init> (Ljava/lang/String;)V
+com/crystalgui/style/property/visual/paint/Satin
+  access public,final,record
+  extends java/lang/Record
+  field public,static,final NONE Lcom/crystalgui/style/property/visual/paint/Satin;
+  method public <init> (FFFIFLcom/crystalgui/style/property/visual/paint/PaintBlend;Lcom/crystalgraphics/api/paint/effect/CgContour;Z)V
+  method public angle ()F
+  method public argb ()I
+  method public blend ()Lcom/crystalgui/style/property/visual/paint/PaintBlend;
+  method public contour ()Lcom/crystalgraphics/api/paint/effect/CgContour;
+  method public distance ()F
+  method public invert ()Z
+  method public isNone ()Z
+  method public opacity ()F
+  method public size ()F
+  method public toString ()Ljava/lang/String;
+  method public,final equals (Ljava/lang/Object;)Z
+  method public,final hashCode ()I
+  method public,static parse (Ljava/lang/String;)Lcom/crystalgui/style/property/visual/paint/Satin;
 com/crystalgui/style/property/visual/paint/StrokeColorList
   access public,final,record
   extends java/lang/Record

@@ -1,5 +1,6 @@
 package com.crystalgui.style.property;
 
+import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.CssAngle;
 import com.crystalgraphics.api.paint.effect.CgEffect;
@@ -277,6 +278,14 @@ public class StylePropertyRegistry {
                 @Override
                 protected Bevel doCompute(String value) {
                     return Bevel.parse(value);
+                }
+            })).setInheritable(true);
+    /** Ours: Photoshop's Satin on text and pictures. Inherited, initially {@code none}. @see Satin */
+    public static final StyleProperty<Satin> SATIN = create(new StyleProperty<>("satin", Satin.class, Satin.NONE,
+            raw -> new StyleValue<Satin>(raw) {
+                @Override
+                protected Satin doCompute(String value) {
+                    return Satin.parse(value);
                 }
             })).setInheritable(true);
     /** Ours: how high a {@code bevel}'s light stands, flat at 0 and overhead at 90. Inherited, initially {@code 30deg}. */
