@@ -38,8 +38,41 @@ fun built(file: File) =
 /** Where this run reads {@code file} from. */
 fun place(file: File): File = if (built(file)) into.resolve(file.relativeTo(repository)) else file
 
+// Earlier runs' copies, newest first. A copy is never written to, so a file unchanged since is linked to, not copied again
+val earlier: List<File> by lazy {
+    copies.listFiles { f -> f.isDirectory && f != into && !f.name.endsWith("-done") && !f.name.startsWith("test-") }
+        .orEmpty().sortedByDescending { it.lastModified() }.take(2)
+}
+
+fun copyFile(file: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes, target: java.nio.file.Path) {
+    // The copy keeps the original's time, so the same size and time means the same bytes
+    val same = earlier.firstNotNullOfOrNull { before ->
+        val candidate = before.toPath().resolve(repository.toPath().relativize(file))
+        try {
+            java.nio.file.Files.readAttributes(candidate, java.nio.file.attribute.BasicFileAttributes::class.java)
+                .takeIf { it.size() == attributes.size() && it.lastModifiedTime() == attributes.lastModifiedTime() }?.let { candidate }
+        } catch (_: java.io.IOException) { null }
+    }
+    if (same != null) try { java.nio.file.Files.createLink(target, same); return } catch (_: java.io.IOException) {}
+    java.nio.file.Files.copy(file, target, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+}
+
 fun bring(file: File) {
-    if (built(file) && file.exists() && !place(file).exists()) file.copyRecursively(place(file))
+    if (!built(file) || !file.exists() || place(file).exists()) return
+    val root = file.toPath()
+    java.nio.file.Files.walkFileTree(root, object : java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
+        override fun preVisitDirectory(dir: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
+            place(dir.toFile()).mkdirs()
+            return java.nio.file.FileVisitResult.CONTINUE
+        }
+
+        override fun visitFile(path: java.nio.file.Path, attributes: java.nio.file.attribute.BasicFileAttributes): java.nio.file.FileVisitResult {
+            val target = place(path.toFile()).toPath()
+            target.parent.toFile().mkdirs()
+            copyFile(path, attributes, target)
+            return java.nio.file.FileVisitResult.CONTINUE
+        }
+    })
 }
 
 // ForgeGradle and ModDevGradle name each mod's folders in MOD_CLASSES, as modid%%path
