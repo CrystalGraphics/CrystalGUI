@@ -1,6 +1,6 @@
 // The ui-material-args gate's text material: one colour.
 #domain ui
-Material { Primitive Text }
+Material { Primitive Effect }
 
 Properties { _Tint ("Tint", color) = (0.0, 1.0, 0.0, 1.0) }
 

@@ -1,8 +1,8 @@
 #domain ui
 #include "crystalgraphics:shaders/lib/noise.glsl"
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 // Flames licking up from the letters, in a fill, an outline or a shadow alike. close is the layer's coverage
 // (CgUiInput.distance.w): 1 on a fill or outline, and in a shadow 1 at the letter's edge falling to 0 at its far end, so

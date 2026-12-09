@@ -386,7 +386,7 @@ backs every multi-argument form.
 | `grid(cell, #colour, width?)` | `CgUiImage.Grid` | lines every `cell` px (`cell` or `cellX cellY`) |
 | `paint(ns:name)` | `CgUiImage.Painted` | a painter registered with `CgUiPainter.register` (the CSS Paint API's spelling) |
 | `cross-fade(a p%, b)` | `CgUiImage.CrossFade` | what a transition between unlike images writes |
-| `material(ns:id)` | `CgUiImage.Material` | a `#domain ui` material, its id without the `materials/` folder: `Primitive Element` behind a box, its UVs 0 to 1 and the tint its colour; `Primitive Text` on text. Loaded at its first draw, the element painting again once it has; one that fails is logged once and draws nothing. The border is drawn over it, unshaded. `mask` refuses it |
+| `material(ns:id)` | `CgUiImage.Material` | a `#domain ui` material, its id without the `materials/` folder: `Primitive Element` behind a box, its UVs 0 to 1 and the tint its colour; `Primitive Effect` on text. Loaded at its first draw, the element painting again once it has; one that fails is logged once and draws nothing. The border is drawn over it, unshaded. `mask` refuses it |
 
 **Glass is `backdrop-filter`**: `backdrop-filter: blur(8px) saturate(1.2) tint(#1C1D21CC)` is a `CgBackdropFilter`
 painted **under** the element's background (`NONE` when unset; `blur()` and `saturate()` are CSS's, the other twelve
@@ -797,7 +797,7 @@ unless it is transparent, then each `fill-image` layer with the first on top, as
 - **A distance reaches no farther than the shape's distance field**, a few pixels past the edge of small text.
 - **`material(<id>)` loads where it draws**: the style holds the id, and `CgEffectPaint.drawnMaterial()` answers it once
   loaded; until then the layer is skipped and the draw is incomplete, so the canvas paints it again. It must be a UI
-  material on `Primitive Text`.
+  material on `Primitive Effect`.
 - **`fill-opacity` fades each layer, and `fill-blend-mode` (ours) blends each `fill-image` layer**, with any blend mode
   (*Blend modes*, below), the list repeating.
 - **A style with no layer at all gets one transparent fill**: an empty `CgTextStyle` would draw CrystalGraphics' default

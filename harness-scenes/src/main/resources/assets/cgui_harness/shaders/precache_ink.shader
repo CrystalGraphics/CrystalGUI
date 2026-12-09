@@ -1,6 +1,6 @@
-// The ui-material-precache gate's text material: its own switched keyword beside the Text primitive's two.
+// The ui-material-precache gate's text material: its own switched keyword beside the Effect primitive's two.
 #domain ui
-Material { Primitive Text }
+Material { Primitive Effect }
 
 Keywords { WAVES ("Waves", switched) }
 
