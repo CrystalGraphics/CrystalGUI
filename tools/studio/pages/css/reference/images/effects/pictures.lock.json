@@ -39,6 +39,10 @@
   "inputs": "a03d3245663d3abb",
   "file": "61f67df6350e95cc"
  },
+ "inset-shadows": {
+  "inputs": "44d736feafefd626",
+  "file": "ecf576b46c196b4c"
+ },
  "mario-materials": {
   "inputs": "256d791df7f06e3b",
   "file": "5313964c764a504e"
@@ -78,10 +82,6 @@
  "player-strokes": {
   "inputs": "afc6e394312e4389",
   "file": "6f49ef03f0123b97"
- },
- "shadows-compared": {
-  "inputs": "8c9db53143542158",
-  "file": "5ad8a66c4bf761b5"
  },
  "star-materials": {
   "inputs": "df7d504a6d277b90",

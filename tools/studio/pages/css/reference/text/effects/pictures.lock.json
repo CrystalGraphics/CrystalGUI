@@ -95,9 +95,21 @@
   "inputs": "4b529c59af19a7fd",
   "file": "508d12b06922bd8f"
  },
- "looks": {
-  "inputs": "f9e374e1bf9028fe",
-  "file": "2c748a6ddbf69371"
+ "inset-bevel": {
+  "inputs": "5014425da5c9d8d8",
+  "file": "9f7c41fbb20e2e4d"
+ },
+ "inset-glows": {
+  "inputs": "659040d8da334b79",
+  "file": "c12e43236af6a3bb"
+ },
+ "inset-order": {
+  "inputs": "1b90d5054c1d7e14",
+  "file": "8176efddc2837146"
+ },
+ "inset-paints": {
+  "inputs": "50166e4bc95f7a9c",
+  "file": "574d9425682dc957"
  },
  "mc-fill-colours": {
   "inputs": "dd3431538d966e2b",
@@ -146,10 +158,6 @@
  "paint-order-layers": {
   "inputs": "af3df004a072c1f6",
   "file": "50d2b4fa62ce845e"
- },
- "shadows-compared": {
-  "inputs": "abda395da4f57ef8",
-  "file": "6cad0dacf308e410"
  },
  "stroke": {
   "inputs": "b8e97cdc2b115574",

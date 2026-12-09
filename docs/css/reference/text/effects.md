@@ -1174,7 +1174,7 @@ Write `none`, or one or more shadows with commas between them. Each has these pa
 | **Blur** | softens its edge. A bigger length is softer, and reaches further. It can't be negative | `0`, a sharp edge | `text-shadow: 0 2px 6px black` |
 | **Spread** | makes it thicker than the letters before it's softened. It can't be negative | `0` | `text-shadow: 0 0 2px 1px black` |
 | **Colour** | sets its colour | the [fill-color](#fill-color) | `text-shadow: 0 2px 4px #00000080` |
-| `inset` | draws it inside the letters | behind them | `text-shadow: 1px 1px 0 black inset` |
+| `inset` | draws it inside the letters, in front of the fill. [Inner glows and shadows](#inner-glows-and-shadows) shows it | behind them | `text-shadow: 1px 1px 0 black inset` |
 | `fill` | casts it from the letters alone, not from their outline | the outline is part of the shape | `text-shadow: 6px 6px 0 black fill` |
 | A [blend mode](../images/blend-modes.md#every-mode) | mixes it with what's under it in that way | `normal`, which covers it | `text-shadow: 0 0 12px gold screen` |
 | An image: a gradient, a picture, `pattern()` or a material | paints it, in place of the colour | | `text-shadow: 8px 8px 0 linear-gradient(90deg, aqua, magenta)` |
@@ -1203,6 +1203,61 @@ colours:
     text-shadow: 4px 4px 0 tomato, 8px 8px 0 gold;
 }
 ```
+
+---
+
+### Inner glows and shadows
+
+Write `inset` and the shadow is drawn inside the letters, in front of the fill, instead of behind them. It's the same
+shadow turned inside out: it starts at each letter's edge and fades towards the middle. These are steel-grey letters:
+
+<p><img src="../../../../images/css/reference/text/effects/inset-glows.webp" alt="Three cards with the word Wolf in steel grey. The first has a thin red rim along the inside of every letter. The second is dark along the top and left insides of the letters. The third has a thicker, sharper purple rim" width="880"></p>
+
+- **A shadow with no offset is an inner glow:** a rim round the inside of each letter, like the first card.
+- **An offset moves where the shadow comes from,** so it darkens the edges on that side. With `4px 4px`, they're the top and
+  left insides, like the second card.
+- **A spread grows inwards,** so the rim gets thicker. On the third card, `4px` of spread and `2px` of blur give a sharp
+  rim. **A spread wider than half a letter's stem fills the whole letter.**
+- **A blur softens the rim,** as it does for any shadow.
+
+```css
+.title {
+    text-shadow: 0 0 6px #ff3a1f inset;
+}
+```
+
+**Several inner shadows make a bevel.** A light one on one side and a dark one on the opposite side make the letters look
+raised, and swapping them makes them look engraved. The third card has an inner glow and an ordinary one together:
+
+<p><img src="../../../../images/css/reference/text/effects/inset-bevel.webp" alt="Three cards with the word Wolf in gold. The first looks raised: a pale edge on the top and left insides and a dark one on the bottom and right. The second looks engraved: the other way round. The third is glowing orange inside and red outside, like hot metal" width="880"></p>
+
+```css
+.title {
+    color: gold;
+    text-shadow: 3px 3px 0 #ffffffc0 inset, -3px -3px 0 #00000090 inset;
+}
+```
+
+**An inner shadow takes any image, as an outer one does.** A gradient, a
+[distance-gradient()](../images/gradients.md#distance-gradient), a repeated picture or a material is painted in place of
+the colour, inside the letters. These letters are dark, on a slate card. The jewels card is
+`text-shadow: 0 0 10px 2px pattern(url("mymod:textures/gui/jewels.png"), 0.5) inset`:
+
+<p><img src="../../../../images/css/reference/text/effects/inset-paints.webp" alt="A clip of six cards with the word Wolf in dark letters. Inside their edges: a gradient from cyan to magenta, an orange glow, a repeated jewel tile, flames, lightning and a swirling cyan and magenta aura" width="880"></p>
+
+**Inner shadows are in front of the fill unless [paint-order](#paint-order) says otherwise.** With `inset-shadow fill`, the
+glow is painted first and the solid gold fill covers it, so it's hidden:
+
+<p><img src="../../../../images/css/reference/text/effects/inset-order.webp" alt="Two cards with the word Wolf in gold. The first has a red glow inside its edges. The second is plain gold, because its glow is behind the fill" width="592"></p>
+
+<details>
+<summary>The rest of the CSS in these pictures</summary>
+
+Each card's label is the CSS that's different in it. The glows are on `color: #8aa0b8` letters, and the paints on
+`color: #14161b` letters on a `#475569` card. The bevels and the last pair are on `color: gold` letters. Every word is
+`font-size: 90px` and `font-weight: bold`.
+
+</details>
 
 ---
 

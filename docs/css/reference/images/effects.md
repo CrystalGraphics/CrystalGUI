@@ -707,7 +707,7 @@ same as [text-shadow](../text/effects.md#text-shadow)'s, with spaces between the
 | **Blur** | softens its edge. A bigger length is softer, and reaches further. It can't be negative | `0`, a sharp edge | `picture-shadow: 0 0 12px` |
 | **Spread** | makes it bigger than the picture on every side. It can't be negative | `0` | `picture-shadow: 0 0 12px 6px` |
 | **Colour** | sets its colour | the element's [color](../text/effects.md#color) | `picture-shadow: 0 0 12px gold` |
-| `inset` | draws it inside the picture, in front of it | outside, behind it | `picture-shadow: inset 4px 4px 6px black` |
+| `inset` | draws it inside the picture, in front of it. [Inner glows and shadows](#inner-glows-and-shadows) shows it | outside, behind it | `picture-shadow: inset 4px 4px 6px black` |
 | `plus-lighter` | adds its light to what's under it, as a glow does | covers it | `picture-shadow: 0 0 12px 4px gold plus-lighter` |
 | `fill` | casts it from the picture alone, not from its outline | the outline is part of the shape | `picture-shadow: 0 0 8px red fill` |
 | A [material()](image-values.md#material) | paints it, in place of the colour. It needs [`Material { Primitive Text }`](#stroke-image) | | `picture-shadow: 0 0 10px 8px material(mymod:aura-picture)` |
@@ -715,6 +715,31 @@ same as [text-shadow](../text/effects.md#text-shadow)'s, with spaces between the
 - **A shadow with no offset is a glow.**
 - **A shadow includes the outline,** unless it has `fill`.
 - **A shadow doesn't take up any space,** and players can't click it.
+
+### Inner glows and shadows
+
+Write `inset` and the shadow is drawn inside the picture's silhouette, in front of it. It starts at the silhouette's edge
+and fades towards the middle:
+
+<p><img src="../../../../images/css/reference/images/effects/inset-shadows.webp" alt="A clip of six pictures. A white star with a cyan rim inside its edge. A white star that is dark along its top and left insides. A white star with a swirling cyan and magenta aura inside its edge. A pixel-art cat with a gold rim inside its silhouette. Mario's face with a red rim inside it, and Mario's face darkened towards its edges" width="880"></p>
+
+- **A shadow with no offset is an inner glow:** a rim along the inside of the silhouette, like the first star, the cat and
+  the first Mario.
+- **An offset darkens the edges on the side the shadow comes from.** With `4px 4px`, those are the top and left insides,
+  like the second star.
+- **A big blur and no spread make a vignette,** as on the last Mario: the picture darkens towards its edges and stays
+  as it is in the middle.
+- **A material takes the place of the colour,** as the swirling aura on the third star does. It needs
+  [`Material { Primitive Text }`](#stroke-image), as an outer shadow's does.
+
+```css
+.card {
+    picture-shadow: 0 0 10px 3px #4fd8ff inset;
+}
+```
+
+[Inner glows and shadows](../text/effects.md#inner-glows-and-shadows) has more on what an inner shadow can be painted
+with, how several make a bevel, and how [paint-order](#paint-order) moves them.
 
 ### picture-shadow, box-shadow or drop-shadow()
 
