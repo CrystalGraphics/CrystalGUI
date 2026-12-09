@@ -1,30 +1,33 @@
 # The pictures in docs/css/reference/text/text-boxes.md, in order.
 #   python tools/studio/studio.py take css/reference/text/text-boxes
 #
-# Three kinds. Close-ups show one word on a slate card: 44px, or 96px where a few pixels have to show. Layout pictures
-# show a sentence at its usual size, left-aligned in the card, with the UIText's own edges dashed. A panel's label is its
-# exact CSS, on the title or the text box, except the named looks: their CSS is in the page's block under the picture.
+# Each picture shows a text box with focus, its caret drawn steadily by the studio. A panel's label is its exact CSS, on
+# the text box. The stills are taken at scale 4, and the boxes are as big on the page as text/effects' cards.
 
 page = "docs/css/reference/text/text-boxes.md"
 images = "images/css/reference/text/text-boxes"
 examples = []
 
 [defaults]
-stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", class = "title", text = "Wolves" }] }] }] }
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves" }] }] }
 css = """
 .stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
-.scene { width: 300px; height: 140px; align-items: center; justify-content: center; background: #1e2227; }
+.scene { width: 400px; height: 130px; align-items: center; justify-content: center; background: #1e2227; }
 """
-setup = "card"
-on = ".title"
-window = [120, 80, 480, 360]
+setup = "field"
+on = "textfield"
+window = [20, 40, 700, 420]
 crop = ".scene"
+scale = 4
+cursor = false
 
 [setups]
 field = """
 textfield {
-    width: 240px;
+    width: 340px;
+    height: 56px;
     color: #f8fafc;
+    font-size: 30px;
 }
 """
 
@@ -32,11 +35,8 @@ textfield {
 
 [[picture]]
 name = "caret-color"
-stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "textfield", class = "field", text = "Feed the wolves" }] }] }
-setup = "field"
-on = "textfield"
-do = [["click", ".field", 232, 16]]
-cursor = false
+columns = 1
+do = [["click", ".field", 330, 28]]
 panel = [
     { css = "caret-color: currentcolor;" },
     { css = "caret-color: gold;" },
@@ -45,15 +45,16 @@ panel = [
 # A text box shows a caret or a selection, never both, so each has its own panel
 [[picture]]
 name = "where-players-type"
-like = "caret-color"
+columns = 1
 panel = [
-    { css = "caret-color: gold;", do = [["click", ".field", 232, 16]] },
-    { css = "selection-color: #d9a93f80;", do = [["press", ".field", 232, 16], ["point", ".field", 2, 16], ["release", ".field"]] },
+    { css = "caret-color: gold;", do = [["click", ".field", 330, 28]] },
+    { css = "selection-color: #d9a93f80;", do = [["press", ".field", 330, 28], ["point", ".field", 2, 28], ["release", ".field"]] },
 ]
 
 [[picture]]
 name = "caret-width"
-like = "caret-color"
+columns = 1
+do = [["click", ".field", 330, 28]]
 panel = [
     { css = "caret-width: 1px;" },
     { css = "caret-width: 3px;" },
@@ -62,8 +63,8 @@ panel = [
 # Dragged from past the end of the words back to the box's left edge, so all of them are selected
 [[picture]]
 name = "selection-color"
-like = "caret-color"
-do = [["press", ".field", 232, 16], ["point", ".field", 2, 16], ["release", ".field"]]
+columns = 1
+do = [["press", ".field", 330, 28], ["point", ".field", 2, 28], ["release", ".field"]]
 panel = [
     { css = "selection-color: #3C852780;" },
     { css = "selection-color: #d9a93f80;" },

@@ -1,52 +1,52 @@
 {
  "colour-and-font": {
-  "inputs": "15d93ec4a1af54b5",
-  "file": "112ed081fe356ff1"
+  "inputs": "7e5c5e54bbb5fadb",
+  "file": "082a6436030f4d43"
  },
  "emoji": {
-  "inputs": "f731bb16a9d294a8",
-  "file": "1a6a1f83eee71095"
+  "inputs": "901c72e26defe8d0",
+  "file": "274055b6150ef763"
  },
  "font-face": {
-  "inputs": "533ba4d2b2d58d30",
-  "file": "a99068544cf3d87e"
+  "inputs": "bf59baa5e4bc9e38",
+  "file": "83369857bfb75231"
  },
  "font-family": {
-  "inputs": "f51ca4db0c70c74e",
-  "file": "c7aac946dd00abab"
+  "inputs": "1112c11156b50971",
+  "file": "d4f10fdab8bdb849"
  },
  "font-size": {
-  "inputs": "813a09c4bd19820b",
-  "file": "adc215728d9b9efa"
+  "inputs": "9043f1d18d77ded3",
+  "file": "5d1d5c488991644a"
  },
  "font-style": {
-  "inputs": "cbfafd4f99868904",
-  "file": "8082400a66fac8ac"
+  "inputs": "e72b2b88f357f87d",
+  "file": "d0b9a5a2c65f2ed0"
  },
  "font-style-change": {
-  "inputs": "7898157afa021536",
-  "file": "6cb00be33541e087",
+  "inputs": "f13cdd85bd8c8eaa",
+  "file": "84e820dca75d79e7",
   "cursor": "40b74ba2c589d5ac"
  },
  "font-weight": {
-  "inputs": "5bf124302cf03401",
-  "file": "a1da6d115945df57"
+  "inputs": "e92a75b5b55eeb5c",
+  "file": "a995bbf0188fcc8b"
  },
  "font-weight-change": {
-  "inputs": "7ecc29674f81accc",
-  "file": "4dfae77ce6cc1dc8",
+  "inputs": "da9995b22390c3ef",
+  "file": "b4b5860cf6f92e84",
   "cursor": "40b74ba2c589d5ac"
  },
  "general-names": {
-  "inputs": "fa47fb47bf26c620",
-  "file": "6cafd94832d100f3"
+  "inputs": "d4d7c3a3227c6f08",
+  "file": "b4955c5f59822240"
  },
  "italic-or-oblique": {
-  "inputs": "a6484bcebb77971b",
-  "file": "1e2874525702d0d1"
+  "inputs": "04cf30d92b78162f",
+  "file": "85ad599b627715c1"
  },
  "math": {
-  "inputs": "02bd260f4543b77e",
-  "file": "898d867bfed045c0"
+  "inputs": "036f1bb8e4915e3b",
+  "file": "e8a6c8c1edcc4281"
  }
 }

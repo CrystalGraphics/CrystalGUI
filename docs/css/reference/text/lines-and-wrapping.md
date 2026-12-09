@@ -38,12 +38,13 @@ doesn't change that kind of text:
 In these pictures, the card is slate grey, and it's on a dark background. Its text is a `UIText` with the class `title`.
 Each label is the CSS that's different in that panel, on the title or the text box.
 
-**The pictures of lines on the text show one word, *Wolves*.** Their card and title have this CSS too:
+**The pictures of lines on the text, and the ones of `text-offset`, show one word, *Wolves*.** Their card and title have
+this CSS too:
 
 ```css
 .card {
-    width: 240px;
-    height: 100px;
+    width: 330px;
+    height: 140px;
     align-items: center;
     justify-content: center;
     background: #475569;
@@ -51,42 +52,25 @@ Each label is the CSS that's different in that panel, on the title or the text b
 
 .title {
     color: #f8fafc;
-    font-size: 44px;
+    font-size: 80px;
 }
 ```
 
-**The pictures about lines and wrapping show a sentence at its usual size.** The `UIText`'s own edges are drawn as a
-thin dashed line, so you can see where the element ends. They have this CSS instead:
+**The pictures about lines and wrapping show a sentence.** The `UIText`'s own edges are drawn as a thin dashed line, so
+you can see where the element ends. They have this CSS instead:
 
 ```css
 .card {
-    width: 240px;
-    height: 100px;
-    justify-content: center;
-    padding: 0 12px;
-    background: #475569;
-}
-
-.title {
-    color: #f8fafc;
-    font-size: 20px;
-}
-```
-
-**Where the word has to be big, it's on a bigger card:**
-
-```css
-.card {
-    width: 380px;
+    width: 300px;
     height: 150px;
-    align-items: center;
     justify-content: center;
+    padding: 0 14px;
     background: #475569;
 }
 
 .title {
     color: #f8fafc;
-    font-size: 96px;
+    font-size: 28px;
 }
 ```
 
@@ -94,8 +78,10 @@ thin dashed line, so you can see where the element ends. They have this CSS inst
 
 ```css
 textfield {
-    width: 240px;
+    width: 340px;
+    height: 56px;
     color: #f8fafc;
+    font-size: 30px;
 }
 ```
 
@@ -130,7 +116,7 @@ A long quest title in a slate card. The dashed line is the `UIText`'s own edges.
 wraps onto two lines. On one line and `120px` wide, it ends with *…*. With `nowrap`, it goes past its `UIText` and the
 card:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-and-wrapping.webp" alt="Three slate cards with the words Feed the wolves at the frozen lake, and a dashed line around the text's element. In the first, the words wrap onto two lines inside it. In the second, the element is narrow and the words end with three dots. In the third, the words stay on one line and run past the element and the card" width="400"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-and-wrapping.webp" alt="Three slate cards with the words Feed the wolves at the frozen lake, and a dashed line around the text's element. In the first, the words wrap onto two lines inside it. In the second, the element is narrow and the words end with three dots. In the third, the words stay on one line and run past the element and the card" width="700"></p>
 
 ---
 
@@ -140,7 +126,7 @@ Sets how tall each line of text is, compared with the letters' size.
 
 A text box whose [height](../size.md#height) is `auto`, with `line-height: normal`, then `2`. With `2`, the box is taller:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="608"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/line-height.webp" alt="Two dark text boxes with the words Feed the wolves. The second box is taller" width="560"></p>
 
 ```css
 texteditor {
@@ -179,7 +165,7 @@ Puts the text on the left of its element, in the centre or on the right.
 The title in a `UIText` as wide as the card, shown by the dashed line. The text sits on the left of it, in the centre,
 then on the right:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align.webp" alt="Three slate cards with the words Feed the wolves inside a dashed line as wide as the card: against its left edge, in the middle, and against its right edge" width="400"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align.webp" alt="Three slate cards with the words Feed the wolves inside a dashed line as wide as the card: against its left edge, in the middle, and against its right edge" width="700"></p>
 
 ```css
 .title {
@@ -207,7 +193,7 @@ containers stretch each element to their own width unless [align-items](../flexb
   wide, with `center`, then `right`. The two lines move across together, and the short first line always starts where
   the long second one does:
 
-  <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Two wide slate cards with a two-line title inside a dashed line as wide as the card. With center, both lines sit a little right of the left edge, and with right, they sit further right. In both, the short first line starts right above the start of the long second line, instead of being centred or against the right edge on its own" width="460"></p>
+  <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-align-wrapped.webp" alt="Two wide slate cards with a two-line title inside a dashed line as wide as the card. With center, both lines sit a little right of the left edge, and with right, they sit further right. In both, the short first line starts right above the start of the long second line, instead of being centred or against the right edge on its own" width="750"></p>
 
 - **To move the whole `UIText` instead,** use its container's [align-items](../flexbox.md#align-items) or
   [justify-content](../flexbox.md#justify-content).
@@ -227,7 +213,7 @@ decides whether a line can end at one of them.
 With `normal`, the long title wraps onto two lines inside its `UIText`, the dashed line. With `nowrap`, it stays on one
 line and goes past the `UIText` and the card:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/white-space.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake. In the first, they wrap onto two lines inside the dashed line. In the second, they stay on one line and run past the dashed line and the card's right edge" width="400"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/white-space.webp" alt="Two slate cards with the words Feed the wolves at the frozen lake. In the first, they wrap onto two lines inside the dashed line. In the second, they stay on one line and run past the dashed line and the card's right edge" width="700"></p>
 
 ```css
 .title {
@@ -265,7 +251,7 @@ Ends text that doesn't fit with *…*.
 The title's `UIText` is `120px` wide, shown by the dashed line. With `clip`, the text goes past it. With `ellipsis`, it
 ends with *…* inside it:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-overflow.webp" alt="Two slate cards with a long title on one line and a narrow dashed line around its element. In the first, the words run past the dashed line. In the second, they read Feed the w and three dots, inside it" width="400"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-overflow.webp" alt="Two slate cards with a long title on one line and a narrow dashed line around its element. In the first, the words run past the dashed line. In the second, they read Feed the w and three dots, inside it" width="700"></p>
 
 ```css
 .title {
@@ -306,7 +292,7 @@ after it.
 
 Moves the letters without moving their element.
 
-*Wolves* at `96px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
+*Wolves* at `80px`. The dashed line is the `UIText`'s edges, which never move. `0 8px` draws the letters lower inside
 it, and `8px 0` further right. The last card has Minecraft's font with the `0 2px` that `crystalgui:ore` uses:
 
 <p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-offset.webp" alt="Four slate cards with a big word Wolves inside a dashed line. In the second, the letters sit lower inside the line. In the third, they're further right, past its edge. In the last, the word is in Minecraft's blocky font" width="880"></p>
@@ -354,7 +340,7 @@ These draw a line under the text, over it or through it, such as a line through 
 
 *Wolves* underlined, then with a line through it:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-on-the-text.webp" alt="Two slate cards with the word Wolves. In the first, it's underlined. In the second, a line goes through it" width="608"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/lines-on-the-text.webp" alt="Two slate cards with the word Wolves. In the first, it's underlined. In the second, a line goes through it" width="880"></p>
 
 ---
 
@@ -365,7 +351,7 @@ property's name, and [text-decoration-color](#text-decoration-color)'s, come fro
 
 `underline`, `overline`, `line-through`, and all three together:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-line.webp" alt="Four slate cards with the word Wolves: with a line under it, a line over it, a line through it, and all three lines at once" width="608"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-line.webp" alt="Four slate cards with the word Wolves: with a line under it, a line over it, a line through it, and all three lines at once" width="880"></p>
 
 ```css
 .title {
@@ -405,7 +391,7 @@ Sets the colour of the lines that [text-decoration-line](#text-decoration-line) 
 
 An underline in the text's own white, then in orange-red:
 
-<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-color.webp" alt="Two slate cards with the word Wolves underlined. The first line is white, like the word. The second is orange-red" width="608"></p>
+<p><img src="../../../../images/css/reference/text/lines-and-wrapping/text-decoration-color.webp" alt="Two slate cards with the word Wolves underlined. The first line is white, like the word. The second is orange-red" width="880"></p>
 
 ```css
 .title {
