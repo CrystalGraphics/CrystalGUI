@@ -32,7 +32,6 @@ css-reference-images-overlays--overlay-tint--2  # pixel-art scaling or an edge r
 css-reference-images-overlays--overlay-tint--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
 css-reference-images-overlays--overlay-tint--4  # pixel-art scaling or an edge rounds differently elsewhere on the screen
 css-reference-motion-and-transitions--transform--3  # pixel-art scaling or an edge rounds differently elsewhere on the screen
-css-reference-text-effects-old--text-at-a-glance--6  # text edges round differently elsewhere on the screen
 css-reference-text-fonts--colour-and-font--3  # text edges round differently elsewhere on the screen
 css-reference-text-fonts--font-face--1  # text edges round differently elsewhere on the screen
 css-reference-text-fonts--font-face--2  # text edges round differently elsewhere on the screen
