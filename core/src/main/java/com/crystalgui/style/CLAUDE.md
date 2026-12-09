@@ -78,7 +78,7 @@ entry is visible rather than merely absent: `backdrop-filter`, `background-blend
 `font-family`, `font-palette`, `font-size`, `font-style`, `font-variant-emoji`, `font-weight`, `image-rendering`, `isolation`, `light-altitude`, `light-angle`, `line-height`, `mask`, `mask-composite`, `mask-size`,
 `mask-offset`, `mask-origin`, `mask-position`, `mix-blend-mode`, `object-fit`, `opacity`, `outline-color`, `outline-image-{source,slice,width,repeat}`, `outline-style`,
 `outline-offset-{top,right,bottom,left}`, `outline-width`, `overflow-x`, `overflow-y`, `overlay`, `overlay-size`,
-`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `scroll-behavior`, `scroll-duration`,
+`overlay-origin`, `overlay-position`, `overlay-tint`, `overscroll-behavior`, `paint-order`, `picture-shadow`, `resize`, `satin`, `scroll-behavior`, `scroll-duration`,
 `selection-color`, `stroke-align`, `stroke-blend-mode`, `stroke-break`, `stroke-color`, `stroke-image`,
 `stroke-linejoin`, `stroke-opacity`, `stroke-width`, `text-align`, `text-decoration-color`, `text-decoration-line`,
 `text-offset-x`, `text-offset-y`, `text-overflow`, `text-raster`, `text-shadow`, `text-stroke-color`, `text-stroke-width`, `tooltip-delay`,

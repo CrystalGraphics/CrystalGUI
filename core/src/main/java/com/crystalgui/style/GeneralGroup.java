@@ -1,5 +1,6 @@
 package com.crystalgui.style;
 
+import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgui.style.property.visual.paint.PaintBlend;
 import com.crystalgraphics.api.text.CgFontVariantEmoji;
@@ -620,6 +621,16 @@ public class GeneralGroup extends StyleGroup<GeneralGroup> {
 
     public GeneralGroup boxShadow(ShadowList shadows) {
         set(StylePropertyRegistry.BOX_SHADOW, shadows);
+        return this;
+    }
+
+    /** Photoshop's Satin on this element's text and pictures: {@code satin}. */
+    public Satin satin() {
+        return getValueSave(StylePropertyRegistry.SATIN);
+    }
+
+    public GeneralGroup satin(Satin satin) {
+        set(StylePropertyRegistry.SATIN, satin);
         return this;
     }
 

@@ -165,6 +165,19 @@ final class PictureMontages {
                 look("Rim", "stroke-width: 6px; stroke-color: #C0A050; bevel: stroke 6px 250%;"),
                 look("Candy", "fill-image: linear-gradient(#FF6090, #C01050); bevel: inner 10px soften(2px) 200%"
                         + " highlight(white 100% screen) shadow(#600028 multiply);"));
+        // Folds of light that follow the outline
+        put("satin", ".txt { color: #FFFFFF; }",
+                look("Silk", "fill-image: linear-gradient(#E04080, #E04080); satin: 19deg 14px 10px #400020 70%;"),
+                look("Brushed metal", "fill-image: reflected-gradient(#FFFFFF, #8890A0 40%, #E8ECF4 70%, #606878);"
+                        + " satin: 90deg 10px 8px #202830 60% contour(gaussian);"),
+                look("Mercury", "fill-image: linear-gradient(#C8D0DC, #707888); satin: 45deg 12px 8px white 90% screen"
+                        + " contour(ring) invert; bevel: inner 6px 200%;"),
+                look("Oil slick", "fill-image: conic-gradient(#40F0C0, #6060FF, #F040C0, #FFC040, #40F0C0);"
+                        + " satin: 135deg 16px 10px #101828 80% multiply contour(ring-double);"),
+                look("Velvet", "fill-image: linear-gradient(#601080, #601080); satin: 0deg 6px 12px #E0A0FF 80% screen"
+                        + " invert;"),
+                look("Marble", "fill-image: radial-gradient(circle at 35% 30%, #C0F0FF, #2060A0);"
+                        + " satin: 60deg 14px 6px white 80% screen contour(rolling-slope);"));
         // What the image element does that an overlay cannot: fits, corners, padding and its own size
         content("image-fit", ".pic { background-color: #00000040; }",
                 look("Contain", "object-fit: contain; width: 80px; height: 48px;"),

@@ -1,5 +1,6 @@
 package com.crystalgui.render.effect;
 
+import com.crystalgui.style.property.visual.paint.Satin;
 import com.crystalgui.style.property.visual.paint.Bevel;
 import com.crystalgraphics.api.paint.effect.CgBevel;
 import com.crystalgraphics.api.material.CgBlendMode;
@@ -104,6 +105,7 @@ public final class CssEffects {
         ShadowList shadows = computed.get(StylePropertyRegistry.PICTURE_SHADOW);
         return shadows != null && shadows.size() > 0 || strokes(computed)
                 || !computed.get(StylePropertyRegistry.BEVEL).isNone()
+                || !computed.get(StylePropertyRegistry.SATIN).isNone()
                 || computed.get(StylePropertyRegistry.FILL_IMAGE) != CgUiImage.NONE;
     }
 
@@ -139,7 +141,7 @@ public final class CssEffects {
                          PaintBlendList fillBlend, StrokeColorList strokeColors, CgUiImage strokeImage,
                          StrokeWidthList strokeWidths, StrokeLinejoin join, PaintBreak strokeBreak,
                          float strokeOpacity, PaintBlendList strokeBlend, boolean picture, float lightAngle, Bevel bevel,
-                         float lightAltitude) {
+                         float lightAltitude, Satin satin) {
 
         /** Text's: its fills, strokes, {@code text-shadow} and the highlights' shadows. */
         public static Inputs text(GeneralGroup general, ComputedStyle computed, int color, List<HighlightStyle> highlights) {
@@ -179,7 +181,8 @@ public final class CssEffects {
                     computed.get(StylePropertyRegistry.STROKE_OPACITY),
                     computed.get(StylePropertyRegistry.STROKE_BLEND_MODE), picture,
                     computed.get(StylePropertyRegistry.LIGHT_ANGLE), computed.get(StylePropertyRegistry.BEVEL),
-                    computed.get(StylePropertyRegistry.LIGHT_ALTITUDE));
+                    computed.get(StylePropertyRegistry.LIGHT_ALTITUDE),
+                    computed.get(StylePropertyRegistry.SATIN));
         }
     }
 
@@ -230,6 +233,15 @@ public final class CssEffects {
             stack.addAll(inner);
         } else {
             stack = ordered(order, outer, fills, strokes, inner);
+        }
+        if (!in.satin().isNone()) {
+            if (stack.isEmpty() && !in.picture()) stack.add(new Part(CgEffect.fill("fill").paint(in.fill()), -1, 0));
+            Satin satin = in.satin();
+            double radians = Math.toRadians(satin.angle());
+            stack.add(new Part(CgEffect.satin("satin")
+                    .offset((float) (Math.cos(radians) * satin.distance()), (float) (-Math.sin(radians) * satin.distance()))
+                    .blur(satin.size() * 0.4f).paint(satin.argb()).opacity(satin.opacity()).blend(satin.blend().mode())
+                    .contour(satin.contour()).invert(satin.invert()), -1, 0));
         }
         // A bevel lights everything under it, as Photoshop stacks it: over the fills, strokes and inner shadows
         if (!in.bevel().isNone()) {
