@@ -47,6 +47,8 @@ apply(from = rootProject.file("gradle/local-settings.gradle.kts").toURI())
 apply(from = rootProject.file((System.getProperty("crystalgraphics.dir") ?: "CrystalGraphics") + "/gradle/output-locks.gradle.kts").toURI())
 // Every dev run reads its own copy of what the build writes. @see gradle/run-copies.gradle.kts
 apply(from = rootProject.file("gradle/run-copies.gradle.kts").toURI())
+// All builds together stay off half the machine's threads. @see CrystalGraphics/gradle/cpu-ceiling.gradle.kts
+apply(from = rootProject.file((System.getProperty("crystalgraphics.dir") ?: "CrystalGraphics") + "/gradle/cpu-ceiling.gradle.kts").toURI())
 
 // ── One compiler ─────────────────────────────────────────────────────────────────────────────────
 //
