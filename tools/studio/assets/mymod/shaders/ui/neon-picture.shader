@@ -1,7 +1,7 @@
 #domain ui
 
-// For an outline, a fill or a shadow, which draw with the Text primitive
-Material { Primitive Text }
+// For an outline, a fill or a shadow, which draw with the Effect primitive
+Material { Primitive Effect }
 
 Properties {
     _First  ("First colour", color)  = #0dd9ff   // cyan
