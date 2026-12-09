@@ -645,14 +645,8 @@ def mark(what):
     TIMELINE.append((time.monotonic(), what))
 
 
-# The line a dev run prints once it has its own copy of everything built (gradle/run-copies.gradle.kts): after it,
-# another build may start
-LAUNCHING = re.compile(r"\[run-copies\] copied")
-
-
-def pump(stream, file, built):
-    """Copies the game's output to its log, notes when the lines that say how far it has got arrive, and sets `built`
-    once the build is over."""
+def pump(stream, file):
+    """Copies the game's output to its log, and notes when the lines that say how far it has got arrive."""
     with file.open("w", encoding="utf-8") as out:
         for raw in stream:
             line = raw.decode("utf-8", errors="replace")
@@ -660,9 +654,6 @@ def pump(stream, file, built):
             out.flush()
             if LOG_MARKS.search(line):
                 mark("game: " + line.strip()[:150])
-            if LAUNCHING.search(line):
-                built.set()
-    built.set()
 
 
 def timeline():
@@ -716,8 +707,8 @@ def start(page, backend="minecraft"):
     examples = [f"studio/{new}" for _, _, new, _ in copies] if copies else page.examples
     others = [pid for pid, ours in games() if not ours]
     if others:
-        print(f"another game is open (process {', '.join(map(str, others))}). If it is a NeoForge, Fabric or 1.7.10 game, "
-              "it may need restarting after this build")
+        print(f"another game is open (process {', '.join(map(str, others))}). If an IDE started it rather than a Gradle "
+              "run task, it may need restarting after this build")
     for leftover in ("ready", "inbox", "assets", "mods"):
         path = WORK / leftover
         shutil.rmtree(path) if path.is_dir() else path.unlink(missing_ok=True)
@@ -773,18 +764,10 @@ def start(page, backend="minecraft"):
     # STUDIO_FLAGS="name=value name=value": more system properties for the game, such as a trace's, to profile it
     command += [f"-D{each}" for each in os.environ.get("STUDIO_FLAGS", "").split()]
     log = WORK / "gradle.log"
-    # One build at a time, whichever game it is for: two writing the same jars and classes break each other. A game that is
-    # up doesn't hold the next one's build back
-    building, built = Submitting(), threading.Event()
-    building.acquire("gradle")
-    try:
-        print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
-        mark("gradle started")
-        game = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
-        threading.Thread(target=pump, args=(game.stdout, log, built), daemon=True).start()
-        built.wait(START_SECONDS)
-    finally:
-        building.release()
+    print(f"starting the {'harness' if backend == 'harness' else 'game'}; its build is in {log}")
+    mark("gradle started")
+    game = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    threading.Thread(target=pump, args=(game.stdout, log), daemon=True).start()
     began = time.monotonic()
     while not (WORK / "ready").is_file():
         if game.poll() is not None:
