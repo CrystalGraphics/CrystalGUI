@@ -778,6 +778,8 @@ text-shadow: 0 0 12px material(mymod:aura);     /* a material paints it, in plac
   `gloss()`, `profile()`, `highlight()`, `shadow()`; lit by `light-angle` and `light-altitude`. `CssEffects` adds a
   highlight and a shadow step over everything else.
 - `satin` (ours, inherited): `<angle> <distance> <size>` then a colour, opacity %, blend, `contour()`, `invert`.
+- `picture-shadow` and `text-shadow` also take `range(<%>)`, `jitter(<%>)`, `precise`, `from-center` (inset) and
+  `knockout` (outer). Ours.
 
 ### Fills: a colour, then images and materials
 
