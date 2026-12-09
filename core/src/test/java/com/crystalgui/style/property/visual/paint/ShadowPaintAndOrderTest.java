@@ -76,6 +76,17 @@ public class ShadowPaintAndOrderTest extends UiDocumentTestBase {
     }
 
     @Test
+    public void aGradientInAShadowSlidesOrCrossFades() {
+        Shadow red = ShadowList.parse("0 0 12px linear-gradient(red, red)", ShadowGrammar.TEXT_LEVEL_4).get(0);
+        Shadow blue = ShadowList.parse("0 0 12px linear-gradient(blue, blue)", ShadowGrammar.TEXT_LEVEL_4).get(0);
+        Shadow round = ShadowList.parse("0 0 12px radial-gradient(blue, blue)", ShadowGrammar.TEXT_LEVEL_4).get(0);
+        assertEquals("one shape: a gradient between them", CgUiImage.Gradient.class,
+                Shadow.lerp(red, blue, 0.25f).material().getClass());
+        assertEquals("two shapes: both, faded", CgUiImage.CrossFade.class,
+                Shadow.lerp(red, round, 0.25f).material().getClass());
+    }
+
+    @Test
     public void theWordsReachTheLayers() {
         List<CgEffect.Step> layers = style("stroke-color: #000; stroke-width: 3px;"
                 + " text-shadow: 0 0 6px red plus-lighter fill, 4px 4px material(a:aura);").effect().steps();

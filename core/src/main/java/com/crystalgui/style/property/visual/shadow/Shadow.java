@@ -71,7 +71,8 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
 
     /**
      * Pairwise linear, colour included; the caller has already checked {@code inset} matches. A material of one id
-     * mixes its arguments; {@code fill}, the blend and other materials can't be mixed, so they swap at halfway.
+     * mixes its arguments and a gradient of one shape its stops; two other materials or two other gradients cross-fade.
+     * {@code fill}, the blend and any other paint swap at halfway.
      */
     public static Shadow lerp(Shadow from, Shadow to, float t) {
         return new Shadow(
@@ -89,9 +90,10 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
 
     @Nullable
     private static CgUiImage lerp(@Nullable CgUiImage from, @Nullable CgUiImage to, float t) {
-        // Two materials of one id mix their arguments; two others cross-fade, which a picture's or text's effect draws
-        // as both (a box's shadow takes the nearer, Box.moved)
-        if (from != null && to != null && MaterialArguments.id(from) != null && MaterialArguments.id(to) != null) {
+        // A cross-fade is drawn as both by a picture's or text's effect, and a box's shadow, which holds only materials,
+        // takes the nearer (Box.moved)
+        if (from instanceof CgUiImage.Gradient && to instanceof CgUiImage.Gradient
+                || from != null && to != null && MaterialArguments.id(from) != null && MaterialArguments.id(to) != null) {
             return CgUiImage.interpolate(from, to, t);
         }
         return t < 0.5f ? from : to;
