@@ -109,11 +109,14 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 - **Two builds at once are safe**: a task locks the `build/` folders it writes or reads while it runs
   (CrystalGraphics' [`docs/BUILD.md`](../CrystalGraphics/docs/BUILD.md) § *Building while something else builds or
   runs*). `-PcgNoOutputLocks` turns it off.
-- **The harness and modern Forge runs read their own copy** of every jar and class folder the build wrote
-  (`gradle/run-copies.gradle.kts`, under `build/run-copies/`), so rebuilding under an open game does not touch it.
-  Hot reload still reads the sources. `-PcgNoRunCopies` turns it off.
-- **NeoForge, Fabric, legacy Forge and 1.7.10 runs read the build folders**: rebuilding under one can still end in a
-  `NoClassDefFoundError` for a class that exists. Close the game before building, or restart it after.
+- **A dev run reads its own copy** of what the build wrote: its classpath, its mod folders and CrystalGUI's engines
+  (`gradle/run-copies.gradle.kts`, under `build/run-copies/`). So rebuilding under an open harness or `runClient`,
+  on any loader, does not touch it. Hot reload still reads the sources. `-PcgNoRunCopies` turns it off.
+- **Still read from the build folders**, so rebuilding under one can end in a `NoClassDefFoundError` for a class that
+  exists: Fabric below 1.17, and a game an IDE starts itself rather than through the Gradle run task.
+- A game holds `CrystalGraphics/build/shader-toolchain`, which it downloads into: `clean` fails on it while one is open.
+- A mod that includes this checkout gets the locks for CrystalGUI's tasks, not for its own: its compile and its dev
+  runs read the jars here unlocked and uncopied.
 
 ## Releasing
 
