@@ -755,3 +755,61 @@ panel = [
     { css = "text-stroke: black;\ntext-stroke-width: 0.08em;" },
     { css = "font-size: 45px;\ntext-stroke: black;\ntext-stroke-width: 0.08em;" },
 ]
+
+[[picture]]
+name = "inset-glows"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 90px; font-weight: bold; color: #8aa0b8; }
+"""
+panel = [
+    { css = "text-shadow:\n  0 0 6px\n  #ff3a1f inset;" },
+    { css = "text-shadow:\n  4px 4px 6px\n  black inset;" },
+    { css = "text-shadow:\n  0 0 2px 4px\n  #8540ff inset;" },
+]
+
+[[picture]]
+name = "inset-bevel"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 90px; font-weight: bold; color: gold; }
+"""
+panel = [
+    { css = "text-shadow:\n  3px 3px 0\n  #ffffffc0 inset,\n  -3px -3px 0\n  #00000090 inset;" },
+    { css = "text-shadow:\n  -3px -3px 0\n  #ffffffc0 inset,\n  3px 3px 0\n  #00000090 inset;" },
+    { css = "text-shadow:\n  0 0 10px 2px\n  #ff6a00 inset,\n  0 0 14px 6px\n  #ff3a1f;" },
+]
+
+[[picture]]
+name = "inset-paints"
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #475569; }
+.title { font-size: 90px; font-weight: bold; color: #14161b; }
+"""
+columns = 3
+clip = { seconds = 3.36, fps = 20, start = [] }
+moving = true
+panel = [
+    { css = "text-shadow:\n  0 0 10px 2px\n  linear-gradient(\n  90deg, aqua,\n  magenta) inset;" },
+    { css = "text-shadow:\n  0 0 0 8px\n  distance-gradient(\n  #ffffff00, #ff6a00,\n  #8b1c00) inset;" },
+    { label = "text-shadow:\n  0 0 10px 2px pattern(\n  url(jewels.png), 0.5)\n  inset;", first = ".stage .title { text-shadow: 0 0 10px 2px pattern(url(\"mymod:textures/gui/jewels.png\"), 0.5) inset; }" },
+    { css = "text-shadow:\n  0 0 10px 2px\n  material(\n  mymod:fire-text)\n  inset;" },
+    { css = "text-shadow:\n  0 0 10px 2px\n  material(\n  mymod:lightning-text)\n  inset;" },
+    { css = "text-shadow:\n  0 0 10px 2px\n  material(\n  mymod:aura-picture)\n  inset;" },
+]
+
+[[picture]]
+name = "inset-order"
+columns = 2
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 90px; font-weight: bold; color: gold; }
+"""
+panel = [
+    { css = "text-shadow:\n  0 0 10px 3px\n  #ff3a1f inset;\npaint-order: normal;" },
+    { css = "text-shadow:\n  0 0 10px 3px\n  #ff3a1f inset;\npaint-order:\n  inset-shadow fill;" },
+]

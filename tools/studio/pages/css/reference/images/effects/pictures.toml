@@ -390,6 +390,21 @@ panel = [
 columns = 3
 
 [[picture]]
+name = "inset-shadows"
+narrow = true
+columns = 3
+clip = { seconds = 3.36, fps = 20, start = [] }
+moving = true
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 10px 3px\n  #4fd8ff inset;" },
+    { setup = "star", css = "picture-shadow:\n  4px 4px 6px\n  black inset;" },
+    { setup = "star", css = "picture-shadow:\n  0 0 10px 3px\n  material(\n  mymod:aura-picture)\n  inset;" },
+    { setup = "cat", css = "picture-shadow:\n  0 0 6px 2px\n  gold inset;" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 12px 4px\n  #ff3a1f inset;" },
+    { setup = "mario", css = "picture-shadow:\n  0 0 20px\n  black inset;" },
+]
+
+[[picture]]
 name = "change"
 on = ".card:hover"
 panel = [
