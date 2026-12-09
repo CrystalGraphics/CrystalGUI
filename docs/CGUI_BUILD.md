@@ -111,6 +111,11 @@ run's time. `./gradlew :gl-debug-harness:runHarness …` as the only task create
 instead of 13, a new Gradle process about 25 s instead of 45. Any other task, or one mixed with it, gets every node.
 `-PcgNodes=none` does the same for another engine-only task, such as `:core:compileJava`.
 
+**A task of one node loads only that node**: `:runtime:mc:modern:forge:1.20.1:runClient` configures that node, its
+common node and the engines, and skips the 1.7.10 host and every other version. A warm launch of 1.20.1 reaches the
+game's JVM in about 10–13 s instead of 16–25 s. A node of another version also loads the 1.20.1 forge node, which
+Stonecutter keeps active. `-PcgAllNodes` restores every node; any other task, or a mix of nodes, loads them all.
+
 **`--configuration-cache` takes a warm harness run from about 7 s to 4 s**: Gradle keeps the set-up it did and skips it
 on the next run. It is opt-in, for harness runs (and an IDE's run configuration: add it to its Gradle arguments), because
 a build that includes the Minecraft nodes (`checkAllTargets`, a `runClient`) is not compatible with it and fails. The
