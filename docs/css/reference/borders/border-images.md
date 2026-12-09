@@ -330,7 +330,7 @@ Any image value on [Image values](../images/image-values.md) works here, as well
 | `none` | uses the ordinary border | `border-image-source: none` |
 | a picture: [url()](../images/image-values.md#url) or [image()](../images/image-values.md#image) | cuts the picture into the border. An animated one moves | `border-image-source: url("mymod:textures/gui/jewels.png")` |
 | [sprite()](../images/image-values.md#sprite) or [asset()](../images/image-values.md#asset) | the same, with the area they choose. Their own sides aren't used: the [slice](#border-image-slice) cuts it | `border-image-source: asset("mymod:theme", "panel")` |
-| a [gradient](../images/image-values.md#linear-gradient) | blends colours round the border | `border-image-source: linear-gradient(90deg, gold, tomato)` |
+| a [gradient](../images/gradients.md#linear-gradient) | blends colours round the border | `border-image-source: linear-gradient(90deg, gold, tomato)` |
 | [material()](../images/image-values.md#material) | draws what the shader draws, as it moves | `border-image-source: material(mymod:neon)` |
 | [image-set()](../images/image-values.md#image-set) | picks the choice that suits the player's scale | `border-image-source: image-set("mymod:textures/gui/jewels.png" 1x)` |
 | [cross-fade()](../images/image-values.md#cross-fade) | blends two images into one border | `border-image-source: cross-fade(url("mymod:textures/gui/jewels.png") 50%, linear-gradient(gold, tomato))` |

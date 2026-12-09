@@ -34,9 +34,7 @@ Each card here is a different kind of image, with its CSS above it. The last two
 | [icon()](#icon) | an icon from an SVG file |
 | [cross-fade()](#cross-fade) | a mix of two images |
 | [shape()](#shape) | a simple shape, such as an arrow or a tick |
-| [linear-gradient()](#linear-gradient) | colours that blend into each other in a straight line |
-| [radial-gradient()](#radial-gradient) | colours that blend into each other from a point outwards |
-| [conic-gradient()](#conic-gradient) | colours that blend into each other around a point, like the hands of a clock |
+| [Gradients](gradients.md), such as [linear-gradient()](gradients.md#linear-gradient) | colours that blend into each other |
 | [grid()](#grid) | a pattern of lines, like squared paper |
 | [paint()](#paint) | anything your Java draws |
 | [material()](#material) | anything a **shader** draws, which is a program for the graphics card |
@@ -370,7 +368,7 @@ The mark goes after the whole image, with a space before it. These can all be ch
 | [sprite()](#sprite) | `sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4") 1x` |
 | [asset()](#asset) | `asset("mymod:theme", "panel") 1x` |
 | [icon()](#icon) or [shape()](#shape) | `icon("crystalgui:general/greenCheckmark") 1x` |
-| a [gradient](#linear-gradient) or a [grid()](#grid) | `linear-gradient(gold, tomato) 1x` |
+| a [gradient](gradients.md#linear-gradient) or a [grid()](#grid) | `linear-gradient(gold, tomato) 1x` |
 | [cross-fade()](#cross-fade) | `cross-fade(url("mymod:textures/gui/crest.png") 50%, gold) 1x` |
 | [paint()](#paint) | `paint(mymod:stripes) 1x` |
 | [material()](#material) | `material(mymod:neon) 2x` |
@@ -891,147 +889,12 @@ use the element's `color` .
 
 ---
 
-## linear-gradient()
+## Gradients
 
-Blends colours into each other in a straight line. Write these parts inside the brackets, **with commas between them**:
-
-| Part | What it does | If you leave it out | Try |
-|---|---|---|---|
-| **Direction** (optional) | says which way the gradient goes | it goes from top to bottom | `linear-gradient(to right, gold, tomato)` |
-| **Colours** | two or more colours, in order. You can add a percentage after each one, to say how far along the gradient it goes | the first is at `0%` and the last is at `100%`. Any others are spread evenly between the colours beside them | `linear-gradient(gold 20%, tomato 80%)` |
-
-**The direction** can be one of these:
-
-| Direction | What it does | Try |
-|---|---|---|
-| `to top`, `to right`, `to bottom`, `to left` | goes straight to that side | `linear-gradient(to left, gold, tomato)` |
-| `to top left`, `to top right`, `to bottom left`, `to bottom right` | goes to that corner. The other two corners are both exactly halfway along | `linear-gradient(to top right, gold, tomato)` |
-| An angle | `0deg` goes up, and `90deg` goes right. A bigger angle turns it further clockwise, so `180deg` goes down. A negative angle turns it anticlockwise | `linear-gradient(45deg, gold, tomato)` |
-
-- **Always give the angle a unit**, unless it's `0`. Without one, CrystalGUI thinks that the angle is a colour.
-- **If you give a percentage,** the first colour fills everything before its percentage, and the last colour fills
-  everything after its one. So `gold 20%, tomato 80%` starts with a strip of plain gold, and ends with a strip of plain
-  orange-red.
-- **To get a sharp line instead of a blend, give two colours the same percentage.**
-  `linear-gradient(to right, gold 50%, tomato 50%)` is gold on the left half and orange-red on the right half.
-- **A colour's position can only use `%`**, not `px`. If it's lower than the one before it, CrystalGUI uses the earlier
-  colour's position instead. Anything below `0%` counts as `0%`, and anything above `100%` counts as `100%`.
-- **A colour that fades out can be `transparent`.** You can't use `currentcolor`.
-
-### A direction says where the gradient ends
-
-Each gradient starts gold and ends orange-red:
-
-<p><img src="../../../../images/css/reference/images/image-values/linear-gradient-direction.webp" alt="Eight cards that go from gold to orange-red: to the top, right, bottom and left sides, then to the top right, bottom right, bottom left and top left corners" width="744"></p>
-
-### A bigger angle turns the gradient clockwise
-
-`0deg` goes up, and `90deg` goes right. `45deg` is halfway between them, and `-45deg` turns the other way. Each of these
-gradients starts gold and ends dark blue:
-
-<p><img src="../../../../images/css/reference/images/image-values/linear-gradient-angle.webp" alt="Four cards that go from gold to dark blue. With 0deg, it goes up. With 45deg, it goes up and to the right. With 90deg, it goes right. With -45deg, it goes up and to the left" width="744"></p>
-
-### Colours can have positions, sharp lines and see-through parts
-
-The first gradient has three colours. The second has plain gold up to 20%, and plain orange-red from 80%. In the third,
-both colours are at 50%, so there's a sharp line between them. The last one fades out, so you can see the bridge on its
-right side:
-
-<p><img src="../../../../images/css/reference/images/image-values/linear-gradient-colours.webp" alt="Four cards. The first goes from gold to orange-red, then dark blue. The second has plain strips of gold and orange-red at its sides, and blends between them. The third is gold on its left half and orange-red on its right half, with a sharp line between them. The last is gold on the left, and fades out until you can see the bridge on the right" width="744"></p>
-
----
-
-## radial-gradient()
-
-Blends colours into each other from a point outwards, like the light around a torch. You can change its shape, its size
-and where it starts. **Put spaces between those parts, then a comma before the colours:**
-
-| Part | What it does | If you leave it out | Try |
-|---|---|---|---|
-| **Shape** (optional) | `circle` goes the same distance in every direction. `ellipse` is an oval | it's an `ellipse`. If the size is one length, it's a `circle` | `radial-gradient(circle, gold, tomato)` |
-| **Size** (optional) | says how far it is from the starting point to `100%` | it's `farthest-corner` | `radial-gradient(closest-side, gold, tomato)` |
-| **Position** (optional) | `at`, then the starting point. Put this after the shape and size | it starts in the middle | `radial-gradient(circle at top left, gold, tomato)` |
-| **Colours** | the same as in [linear-gradient()](#linear-gradient). The first colour is at the starting point | the same as in `linear-gradient()` | `radial-gradient(gold 30%, tomato)` |
-
-**The size** can be one of these:
-
-| Size | How far it goes | Try |
-|---|---|---|
-| `closest-side` | a circle reaches the nearest side. An oval reaches the nearer of the left and right sides, and the nearer of the top and bottom ones | `radial-gradient(closest-side, gold, tomato)` |
-| `farthest-side` | a circle reaches the furthest side. An oval reaches the further of the left and right sides, and the further of the top and bottom ones | `radial-gradient(farthest-side, gold, tomato)` |
-| `closest-corner` | it reaches the nearest corner | `radial-gradient(closest-corner at 20% 20%, gold, tomato)` |
-| `farthest-corner` | it reaches the furthest corner | `radial-gradient(farthest-corner at 20% 20%, gold, tomato)` |
-| One length | makes a circle that goes that far in every direction. You can't use a percentage | `radial-gradient(40px, gold, tomato)` |
-| Two lengths or percentages | makes an oval. The first is how far it goes left and right. The second is how far it goes up and down. A percentage uses the element's own width for the first, and its own height for the second | `radial-gradient(60px 25%, gold, tomato)` |
-
-**The position** has one or two parts after `at`:
-
-| Position | Where the gradient starts | Try |
-|---|---|---|
-| `left`, `center`, `right` | at that point across the element | `radial-gradient(at left, gold, tomato)` |
-| `top`, `center`, `bottom` | at that point down the element | `radial-gradient(at right top, gold, tomato)` |
-| A length or percentage | that far from the left, then that far from the top | `radial-gradient(at 30% 40px, gold, tomato)` |
-
-- **With one part,** `top` and `bottom` set how far down the starting point is. Any other value sets how far across it
-  is. The direction you leave out is in the middle.
-- **Lengths use `px`, but not `em`.** Lengths and percentages can't be negative.
-
-### A shape, and colours with positions
-
-The first gradient has no shape, so it's an oval. The second is a circle. The last two have positions after their
-colours. In the last one, both colours are at 50%, so there's a sharp line between them:
-
-<p><img src="../../../../images/css/reference/images/image-values/radial-gradient-shape.webp" alt="Four cards that are gold in the middle and dark blue around it. The first is an oval blend, and the second is a circle. The third has a bigger area of plain gold in the middle. The last is a gold oval with a sharp edge, on dark blue" width="744"></p>
-
-### The size says how far the gradient goes
-
-Each gradient starts at the same point, above and to the left of the middle. The first four are circles, and the next
-two are ovals. The last two have one length, then a length and a percentage:
-
-<p><img src="../../../../images/css/reference/images/image-values/radial-gradient-size.webp" alt="Eight cards with gold that blends into dark blue from a point above and to the left of the middle. The first four are circles, and the gold spreads further or less far, depending on which side or corner they reach. The next two are ovals. The last two are a small circle, and a wide, flat oval" width="744"></p>
-
-### The position says where the gradient starts
-
-Each gradient is gold where it starts:
-
-<p><img src="../../../../images/css/reference/images/image-values/radial-gradient-position.webp" alt="Four cards with a gold circle that blends into dark blue. The first starts at the middle of the left side, and the second at the middle of the bottom. The third starts in the top right corner. The last starts above and to the left of the middle" width="744"></p>
-
----
-
-## conic-gradient()
-
-Blends colours into each other around a point, like the hands of a clock. You can change where it starts and the point
-it goes around. **Put a space between those two parts, then a comma before the colours:**
-
-| Part | What it does | If you leave it out | Try |
-|---|---|---|---|
-| **Start** (optional) | `from`, then an angle: where the first colour is. `0deg` is straight up, and a bigger angle turns it further clockwise | it starts straight up | `conic-gradient(from 90deg, gold, tomato)` |
-| **Position** (optional) | `at`, then the point it goes around, as in [radial-gradient()](#radial-gradient). Put this after the start | it goes around the middle | `conic-gradient(at 25% 25%, gold, tomato)` |
-| **Colours** | two or more colours, in order, going clockwise. You can add a percentage or an angle after each one, to say how far around it goes. `25%` is a quarter of the way around, the same as `90deg` | the first is at `0%`, and the last is at `100%`, all the way around. Any others are spread evenly between the colours beside them | `conic-gradient(gold, tomato 90deg, navy)` |
-
-- **The last colour meets the first one with a sharp line.** To blend all the way around instead, end with the first
-  colour again, as in `conic-gradient(gold, tomato, navy, gold)`.
-- **To get sharp lines, like a pie chart, give two colours the same position.**
-  `conic-gradient(gold 25%, #2b2118 25%)` is a gold quarter, and the rest is dark brown.
-- **A colour's position can be a percentage or an angle, but not `px`.** Give an angle a unit, unless it's `0`. If a
-  position is lower than the one before it, CrystalGUI uses the earlier colour's position instead. Anything below `0%`
-  counts as `0%`, and anything above `100%` counts as `100%`.
-
-At the moment, CrystalGUI doesn't have `repeating-linear-gradient()`, `repeating-radial-gradient()` or
-`repeating-conic-gradient()`.
-
-### The start and the position turn it and move it
-
-Each gradient goes around from gold to orange-red, then dark blue, and back to gold:
-
-<p><img src="../../../../images/css/reference/images/image-values/conic-gradient-start.webp" alt="Four cards with colours that go around a point, from gold to orange-red, dark blue and back to gold. In the first, gold is straight up from the middle. In the second, it's to the right. In the third and fourth, the point is near the top left corner, and gold is straight up from it, then to the right of it" width="744"></p>
-
-### Colours can have positions and sharp lines
-
-The first gradient only has two colours, so there's a sharp line where dark blue meets gold. The second goes back to
-gold, so there isn't one. The last two have sharp lines between all their colours:
-
-<p><img src="../../../../images/css/reference/images/image-values/conic-gradient-colours.webp" alt="Four cards with colours that go around the middle. The first goes from gold to dark blue, with a sharp line straight up from the middle. The second goes from gold to dark blue and back, with no sharp line. The third is a gold quarter at the top right, and the rest is dark brown. The last has a gold quarter, then an orange-red quarter, then dark blue for the other half" width="744"></p>
+Colours that blend into each other. [Gradients](gradients.md) has all six, with what each can do:
+[linear-gradient()](gradients.md#linear-gradient), [radial-gradient()](gradients.md#radial-gradient),
+[conic-gradient()](gradients.md#conic-gradient), [reflected-gradient()](gradients.md#reflected-gradient),
+[diamond-gradient()](gradients.md#diamond-gradient) and [distance-gradient()](gradients.md#distance-gradient).
 
 ---
 

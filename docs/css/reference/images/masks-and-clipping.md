@@ -156,7 +156,7 @@ A mask can be any image on [Images](image-values.md), or a colour.
 | [sprite()](image-values.md#sprite) | the same, with the sprite's sides kept as it stretches | `mask: sprite("mymod:textures/gui/panel.png", "0 0 16 16", "4 4 4 4")` |
 | [asset()](image-values.md#asset) | the same, using that one entry of the sheet | `mask: asset("mymod:theme", "panel")` |
 | an SVG, or [icon()](image-values.md#icon) | keeps the shape of the drawing, without stretching it | `mask: icon("crystalgui:general/greenCheckmark")` |
-| a [gradient](image-values.md#linear-gradient) | fades with the gradient's colours: solid colours keep, `transparent` hides | `mask: linear-gradient(90deg, black, transparent)` |
+| a [gradient](gradients.md#linear-gradient) | fades with the gradient's colours: solid colours keep, `transparent` hides | `mask: linear-gradient(90deg, black, transparent)` |
 | a colour | makes the whole element as see-through as the colour. Use a hex colour or a function such as `rgb()`, not a colour name | `mask: #ffffff80` |
 | [grid()](image-values.md#grid), [shape()](image-values.md#shape) or [paint()](image-values.md#paint) | keeps what they draw | `mask: grid(16px, white, 8px)` |
 | [material()](image-values.md#material) | keeps what the shader draws, as it moves. The element is hidden until the material has loaded | `mask: material(mymod:edge)` |
@@ -245,7 +245,7 @@ picture is only partly see-through, the element shows faintly. Here are three pi
 - **`brush.png`** is three strokes of paint with bristle marks and splashes, for a title or a banner.
 - **`halftone.png`** is dots that shrink to nothing, which fades a picture out towards one side.
 - **`hexagons.png`** is a honeycomb. Its outer tiles are partly see-through, so the fountain is fainter in them.
-- **A [conic gradient](image-values.md#conic-gradient)** goes round a circle, which makes a pie such as a cooldown
+- **A [conic gradient](gradients.md#conic-gradient)** goes round a circle, which makes a pie such as a cooldown
   timer.
 - **`sunburst.svg`** and **`shield.svg`** are SVG files, which are drawings made of shapes, so their edges stay sharp
   at any size. Every other ray, and the face of the shield, are partly see-through.

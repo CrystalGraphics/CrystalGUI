@@ -1,0 +1,636 @@
+# The pictures in docs/css/reference/images/gradients.md.
+#   python tools/studio/studio.py take css/reference/images/gradients
+#
+# Each panel's label is its exact CSS. The page shows each `[setups]` rule too, because a reader needs it for the same
+# result. In the clips, the label is the CSS for while players point at the card.
+
+page = "docs/css/reference/images/gradients.md"
+images = "images/css/reference/images/gradients"
+
+[defaults]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: image("studio:textures/bridge.png"); }
+"""
+setup = "card"
+on = ".card"
+window = [120, 80, 480, 360]
+crop = ".scene"
+
+[setups]
+card = """
+.card {
+    width: 140px;
+    height: 90px;
+    border-radius: 8px;
+}
+"""
+cat = """
+.card {
+    width: 150px;
+    height: 90px;
+    overlay: url("mymod:textures/gui/nyan-cat.webp");
+    overlay-size: contain;
+    image-rendering: pixelated;
+}
+"""
+
+star = """
+.card {
+    width: 150px;
+    height: 90px;
+    overlay: url("mymod:textures/gui/star.webp");
+    overlay-size: contain;
+}
+"""
+
+mario = """
+.card {
+    width: 120px;
+    height: 120px;
+    overlay: url("mymod:textures/gui/mario.png");
+    overlay-size: contain;
+}
+"""
+
+
+# One card for each gradient. distance-gradient() follows a shape, so it is on letters
+[[picture]]
+name = "overview"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Wolves", class = "word" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 346px; height: 170px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 346px; height: 170px; align-items: center; justify-content: center; border-radius: 10px; }
+.word { display: none; font-size: 80px; font-weight: bold; }
+"""
+panel = [
+    { label = "linear-gradient(gold, tomato, navy)", first = ".card { background-image: linear-gradient(gold, tomato, navy); }" },
+    { label = "radial-gradient(circle, gold, tomato, navy)", first = ".card { background-image: radial-gradient(circle, gold, tomato, navy); }" },
+    { label = "conic-gradient(gold, tomato, navy, gold)", first = ".card { background-image: conic-gradient(gold, tomato, navy, gold); }" },
+    { label = "reflected-gradient(gold, tomato, navy)", first = ".card { background-image: reflected-gradient(gold, tomato, navy); }" },
+    { label = "diamond-gradient(gold, tomato, navy)", first = ".card { background-image: diamond-gradient(gold, tomato, navy); }" },
+    { label = "distance-gradient(gold, tomato, navy)", first = ".card .word { display: flex; fill-image: distance-gradient(gold, tomato, navy); }" },
+]
+
+# Skies and light: gradients layered on one card
+[[picture]]
+name = "skies"
+setup = ""
+columns = 3
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { label = "Sunset", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(circle at 50% 76%, #fff6c2 0% 8%, #ffd24a 8% 11%, #ff8a3d80 20%, transparent 45%), linear-gradient(to bottom, #1b1f4a, #7a3b8f 45%, #ff7a59 76%, #ffd27f); }" },
+    { label = "Moonlight", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(65% 34% at 22% 104%, #010208 0% 98%, #01020800), radial-gradient(80% 26% at 84% 105%, #060a1c 0% 98%, #060a1c00), radial-gradient(circle at 72% 30%, #fdfbe8 0% 9%, #fdfbe840 12%, transparent 36%), linear-gradient(to bottom, #03061c, #14245c 55%, #3d5a9e); }" },
+    { label = "Synthwave sun", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: linear-gradient(to bottom, transparent 0% 58%, #2a0a52 58% 61%, transparent 61% 66%, #2a0a52 66% 71%, #120024 71%), radial-gradient(circle at 50% 55%, #ffe45c, #ff7a2f 22%, #ff2d95 34%, #ff2d9500 35%), linear-gradient(to bottom, #0d0221, #2a0a52 45%, #ff2d95); }" },
+    { label = "Aurora", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: linear-gradient(to bottom, #020818 0% 6%, #02081800 38% 55%, #020818 82%), linear-gradient(104deg, transparent 12%, #3dffb0dd 24%, #3dffb022 33%, #3dffb0aa 39%, transparent 48%, #39c6ffcc 58%, transparent 66%, #b45cffcc 76%, transparent 88%), linear-gradient(to bottom, #05122a, #0d3040); }" },
+    { label = "Nebula", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(circle at 46% 50%, #ffffff 0% 2%, #ffd0f080 8%, transparent 22%), radial-gradient(70% 45% at 40% 55%, #ff3d9acc, #ff3d9a00), radial-gradient(50% 70% at 66% 42%, #5a3dffcc, #5a3dff00), radial-gradient(40% 40% at 22% 25%, #1fd8d080, #1fd8d000), linear-gradient(135deg, #070314, #140a2e); }" },
+    { label = "Planet", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(circle 24px at 43% 40%, #e8fbffcc, #e8fbff00), radial-gradient(circle 46px, #4fb4f0, #2570c0 45%, #123a7a 75%, #071433 99%, transparent), radial-gradient(circle 64px, #5ab8ffaa 70%, #5ab8ff00), linear-gradient(135deg, #050510, #111133); }" },
+    { label = "Spotlight", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(34% 11% at 50% 84%, #fff2b0, #fff2b080 60%, #fff2b000), conic-gradient(from 150deg at 50% 0%, transparent, #fff2b066 6%, #fff2b066 11%, transparent 17%), linear-gradient(to bottom, #15161c 0% 70%, #2a2420 70%); }" },
+    { label = "Deep sea", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: conic-gradient(from 140deg at 40% 0%, transparent, #bff6ff55 3%, transparent 6%, #bff6ff40 9%, transparent 12%, #bff6ff33 15%, transparent 18%), linear-gradient(to bottom, #36c8d8, #0b5f8a 40%, #042443 75%, #010a18); }" },
+    { label = "Rainbow", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: linear-gradient(to top, #2f7d3a 0% 18%, transparent 18%), radial-gradient(circle 120px at 50% 100%, transparent 0% 58%, #8a4fff 61%, #3d7bff 65%, #3ddc5a 69%, #ffe93d 73%, #ff9a2f 77%, #ff3d3d 81%, transparent 85%), linear-gradient(to bottom, #4a9be8, #c4e8ff); }" },
+]
+
+# Wheels, charts and surfaces
+[[picture]]
+name = "shapes"
+setup = ""
+columns = 3
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { label = "Colour wheel", first = ".card { width: 118px; height: 118px; border-radius: 50%; background-image: radial-gradient(circle, white 0%, #ffffff00 70%), conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }" },
+    { label = "Pie chart", first = ".card { width: 118px; height: 118px; border-radius: 50%; background-image: conic-gradient(#ffb300 0% 45%, #ff5a7a 45% 70%, #4fd8ff 70% 88%, #8a5cff 88%); }" },
+    { label = "Progress ring", first = ".card { width: 118px; height: 118px; border-radius: 50%; background-image: conic-gradient(#35e0a1, #4fd8ff 72%, #3a4150 72%); mask: radial-gradient(circle closest-side, transparent 0% 68%, black 70%); }" },
+    { label = "Radar sweep", first = ".card { width: 118px; height: 118px; border-radius: 50%; background-image: radial-gradient(circle closest-side, transparent 0% 31%, #3dff7a80 32% 34%, transparent 35% 64%, #3dff7a80 65% 67%, transparent 68%), conic-gradient(from 40deg, #03200c, #03200c 55%, #1a8f45 88%, #8dffb0); }" },
+    { label = "Starburst", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: radial-gradient(circle, #fff6c2 0% 8%, #fff6c200 45%), conic-gradient(#ff7a1a 0% 5%, #ffc22e 5% 10%, #ff7a1a 10% 15%, #ffc22e 15% 20%, #ff7a1a 20% 25%, #ffc22e 25% 30%, #ff7a1a 30% 35%, #ffc22e 35% 40%, #ff7a1a 40% 45%, #ffc22e 45% 50%, #ff7a1a 50% 55%, #ffc22e 55% 60%, #ff7a1a 60% 65%, #ffc22e 65% 70%, #ff7a1a 70% 75%, #ffc22e 75% 80%, #ff7a1a 80% 85%, #ffc22e 85% 90%, #ff7a1a 90% 95%, #ffc22e 95%); }" },
+    { label = "Shiny disc", first = ".card { width: 118px; height: 118px; border-radius: 50%; background-image: radial-gradient(circle closest-side, #cfd6e0 0% 28%, transparent 29%), conic-gradient(#8d96a6, #ffffff 8%, #ff9ad5 14%, #8d96a6 25%, #9affe0 38%, #8d96a6 50%, #ffffff 58%, #ffe28a 64%, #8d96a6 75%, #9ab8ff 88%, #8d96a6); mask: radial-gradient(circle closest-side, transparent 0% 14%, black 15%); }" },
+    { label = "Gold bar", first = ".card { width: 200px; height: 70px; border-radius: 10px; background-image: reflected-gradient(to bottom, #fffbe0, #ffd54a 30%, #b87d0e 70%, #5a3a05); }" },
+    { label = "Cut gem", first = ".card { width: 130px; height: 130px; background-image: diamond-gradient(#ffffffee, #ffd0ec99 46%, #ffffff00 46%), conic-gradient(#ffb3de 0% 12.5%, #ff6ec0 12.5% 25%, #c4146f 25% 37.5%, #8f0f58 37.5% 50%, #6a0a40 50% 62.5%, #a81060 62.5% 75%, #f03d9c 75% 87.5%, #ffd6ee 87.5%); mask: diamond-gradient(black 0% 99%, transparent 99%); }" },
+    { label = "Sparkle", first = ".card { width: 200px; height: 130px; border-radius: 10px; background-image: diamond-gradient(at 50% 50%, #ffffff 0% 4%, #fff2a800 30%), reflected-gradient(to right, #fff2a8, #fff2a800 5%), reflected-gradient(to bottom, #fff2a8, #fff2a800 5%), radial-gradient(circle, #5a4a9e, #120d2a 70%); }" },
+]
+
+# Pictures: gradients round and behind a picture's own shape
+[[picture]]
+name = "pictures-cat"
+narrow = true
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+clip = { seconds = 0.84, fps = 14.285714285714286, start = [] }
+panel = [
+    { setup = "cat", css = "picture-shadow: 0 0 6px 24px\n  distance-gradient(\n  white, #ffe14d 15%,\n  #ff7a18 35%,\n  #e5195f 60%,\n  #6a1bd100);" },
+    { setup = "cat", css = "stroke-width: 6px;\nstroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);" },
+    { setup = "cat", css = "picture-shadow: 0 0 0 22px\n  distance-gradient(\n  #00f0ff 0% 20%,\n  transparent 20% 40%,\n  #00f0ffaa 40% 58%,\n  transparent 58% 78%,\n  #00f0ff55 78% 92%,\n  transparent 92%);" },
+]
+
+[[picture]]
+name = "pictures-star"
+narrow = true
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+clip = { seconds = 0.84, fps = 25, start = [] }
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 0 16px\n  distance-gradient(\n  white, #ffe600 15%,\n  #ff6a00 40%,\n  #e5004c 70%,\n  #4a0050),\n  0 0 20px 16px #ff2a00;" },
+    { setup = "star", css = "stroke-width: 8px;\nstroke-image:\n  distance-gradient(\n  white, #7ffcff 25%,\n  #0048ff);\npicture-shadow:\n  0 0 18px 10px #008cff;" },
+    { setup = "star", css = "picture-shadow:\n  0 0 5px 18px\n  distance-gradient(\n  white, red 12%,\n  yellow 28%,\n  lime 44%,\n  aqua 60%,\n  blue 74%,\n  magenta 88%,\n  #ff00ff00);" },
+]
+
+[[picture]]
+name = "pictures-mario"
+narrow = true
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { setup = "mario", css = "picture-shadow: 0 0 4px 14px\n  distance-gradient(\n  white, #b8ff3d 25%,\n  #12b85a 60%,\n  #0a6a2a00);" },
+    { setup = "mario", css = "fill-image:\n  linear-gradient(\n  135deg, #ff2bd6,\n  #ffd000 50%,\n  #00e5ff);\nfill-blend-mode: color;" },
+    { setup = "mario", css = "picture-shadow:\n  -8px 0 8px 2px #00e5ff,\n  8px 0 8px 2px #ff2bd6;\nstroke-width: 3px;\nstroke-image:\n  linear-gradient(\n  90deg, aqua, white,\n  magenta);" },
+]
+
+# Letters: fills, outlines and glows, one word so only the gradient changes
+[[picture]]
+name = "letters-fills"
+setup = ""
+columns = 3
+narrow = true
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Quest", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 64px; font-weight: bold; }
+"""
+panel = [
+    { css = "fill-image:\n  linear-gradient(\n  #fff3a0,\n  #ffb300 55%,\n  #e5390d);" },
+    { css = "fill-image:\n  linear-gradient(\n  90deg, red,\n  yellow, lime,\n  aqua, magenta);" },
+    { css = "fill-image:\n  linear-gradient(\n  45deg,\n  white 0% 20%,\n  #ff4f70 20% 40%,\n  white 40% 60%,\n  #ff4f70 60% 80%,\n  white 80%);" },
+]
+
+[[picture]]
+name = "letters-outlines"
+setup = ""
+columns = 3
+narrow = true
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Quest", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 130px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 64px; font-weight: bold; color: #14161b; stroke-width: 5px; }
+"""
+panel = [
+    { css = "stroke-image:\n  linear-gradient(\n  gold, tomato);" },
+    { css = "stroke-image:\n  conic-gradient(\n  red, yellow, lime,\n  aqua, blue,\n  magenta, red);" },
+    { css = "stroke-image:\n  reflected-gradient(\n  white, #4fd8ff 40%,\n  #1b3fd1);" },
+]
+
+[[picture]]
+name = "letters-glows"
+setup = ""
+columns = 3
+narrow = true
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Burn", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 160px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 80px; font-weight: bold; color: #ffffff; }
+"""
+panel = [
+    { css = "text-shadow: 0 0 4px 10px\n  distance-gradient(\n  #ffd54a,\n  #ff6a00 45%,\n  #c4180c00);" },
+    { css = "fill-image:\n  distance-gradient(\n  #2a0008, #b3001e 20%,\n  #ff5a00 45%,\n  #ffd000 70%, white);\ntext-shadow:\n  0 0 0 10px\n  distance-gradient(\n  white, #ffe600 15%,\n  #ff6a00 40%,\n  #e5004c 70%,\n  #4a0050),\n  0 0 20px 10px #ff2a00;" },
+    { css = "fill-image:\n  distance-gradient(\n  #00083a, #0033b3 20%,\n  #008cff 45%,\n  #00f0ff 70%, white);\ntext-shadow:\n  0 0 0 10px\n  distance-gradient(\n  white, #7ffcff 15%,\n  #00b4ff 40%,\n  #0048ff 70%,\n  #00104a),\n  0 0 20px 10px #008cff;" },
+]
+
+# Two positions on one colour make a band of it
+[[picture]]
+name = "stops-bands"
+columns = 3
+panel = [
+    { css = "background-image:\n  linear-gradient(to right,\n  gold 0% 33%,\n  tomato 33% 66%,\n  navy 66% 100%);" },
+    { css = "background-image:\n  linear-gradient(to right,\n  gold 20% 40%,\n  navy 60% 80%);" },
+    { css = "background-image:\n  radial-gradient(circle,\n  gold 0% 25%,\n  navy 25% 50%,\n  gold 50% 75%,\n  navy 75% 100%);" },
+]
+
+# ── Gradients ─────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "linear-gradient-direction"
+panel = [{ css = """
+background-image:
+  linear-gradient(
+  to top,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to right,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to bottom,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to left,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to top right,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to bottom right,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to bottom left,
+  gold, tomato);""" }, { css = """
+background-image:
+  linear-gradient(
+  to top left,
+  gold, tomato);""" }]
+columns = 4
+
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "linear-gradient-angle"
+panel = [{ css = """
+background-image:
+  linear-gradient(
+  0deg,
+  gold, navy);""" }, { css = """
+background-image:
+  linear-gradient(
+  45deg,
+  gold, navy);""" }, { css = """
+background-image:
+  linear-gradient(
+  90deg,
+  gold, navy);""" }, { css = """
+background-image:
+  linear-gradient(
+  -45deg,
+  gold, navy);""" }]
+columns = 4
+
+[[picture]]
+name = "linear-gradient-colours"
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+panel = [
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold, tomato,\n  navy);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 20%,\n  tomato 80%);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold 50%,\n  tomato 50%);" },
+    { css = "background-image:\n  linear-gradient(\n  to right,\n  gold,\n  transparent);" },
+]
+columns = 4
+
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "radial-gradient-shape"
+panel = [{ css = """
+background-image:
+  radial-gradient(
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  gold 30%, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  gold 50%,
+  navy 50%);""" }]
+columns = 4
+
+# The same starting point each time, so only how far it goes changes
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "radial-gradient-size"
+panel = [{ css = """
+background-image:
+  radial-gradient(
+  circle
+  closest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  farthest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  closest-corner
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  farthest-corner
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  closest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  farthest-side
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  40px
+  at 35% 40%,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  60px 25%
+  at 35% 40%,
+  gold, navy);""" }]
+columns = 4
+
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "radial-gradient-position"
+panel = [{ css = """
+background-image:
+  radial-gradient(
+  circle at left,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle at bottom,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  at right top,
+  gold, navy);""" }, { css = """
+background-image:
+  radial-gradient(
+  circle
+  at 30% 40px,
+  gold, navy);""" }]
+columns = 4
+
+# Each goes around and back to gold, so only where it starts and what it goes around change
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "conic-gradient-start"
+panel = [{ css = """
+background-image:
+  conic-gradient(
+  gold, tomato,
+  navy, gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  from 90deg,
+  gold, tomato,
+  navy, gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  at 25% 25%,
+  gold, tomato,
+  navy, gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  from 90deg
+  at 25% 25%,
+  gold, tomato,
+  navy, gold);""" }]
+columns = 4
+
+[[picture]]
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 180px; height: 126px; align-items: center; justify-content: center; background: #22262d; }
+"""
+name = "conic-gradient-colours"
+panel = [{ css = """
+background-image:
+  conic-gradient(
+  gold, navy);""" }, { css = """
+background-image:
+  conic-gradient(
+  gold, navy,
+  gold);""" }, { css = """
+background-image:
+  conic-gradient(
+  gold 25%,
+  #2b2118 25%);""" }, { css = """
+background-image:
+  conic-gradient(
+  gold 25%,
+  tomato 25%,
+  tomato 50%,
+  navy 50%);""" }]
+columns = 4
+
+
+# The first colour is along the middle, and the gradient is the same both ways from it
+[[picture]]
+name = "reflected"
+columns = 4
+panel = [
+    { css = "background-image:\n  reflected-gradient(\n  gold, navy);" },
+    { css = "background-image:\n  reflected-gradient(\n  to right,\n  gold, navy);" },
+    { css = "background-image:\n  reflected-gradient(\n  45deg,\n  gold, navy);" },
+    { css = "background-image:\n  reflected-gradient(\n  gold 30%,\n  navy 30%);" },
+]
+
+# A diamond from a point outwards
+[[picture]]
+name = "diamond"
+columns = 4
+panel = [
+    { css = "background-image:\n  diamond-gradient(\n  gold, navy);" },
+    { css = "background-image:\n  diamond-gradient(\n  at 25% 30%,\n  gold, navy);" },
+    { css = "background-image:\n  diamond-gradient(\n  at left,\n  gold, navy);" },
+    { css = "background-image:\n  diamond-gradient(\n  gold 0% 30%,\n  navy 30% 60%,\n  gold 60% 100%);" },
+]
+
+# distance-gradient(): where it is measured, how far it reaches, and what to do with it
+[[picture]]
+name = "distance"
+columns = 4
+setup = ""
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Ag", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 100px; font-weight: bold; color: #ffffff; }
+"""
+panel = [
+    { css = "fill-image:\n  distance-gradient(\n  gold 0% 13%,\n  tomato 13% 26%,\n  #4a5cff 26%);" },
+    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+    { css = "text-shadow:\n  0 0 0 12px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+    { css = "text-shadow:\n  inset 0 0 0 9px\n  distance-gradient(\n  gold 0% 22%,\n  tomato 22% 44%,\n  #4a5cff 44%);" },
+]
+
+[[picture]]
+name = "distance-reach"
+narrow = true
+clip = { seconds = 0.84, fps = 25, start = [] }
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 0 6px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+    { setup = "star", css = "picture-shadow:\n  0 0 0 14px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+    { setup = "star", css = "picture-shadow:\n  0 0 0 24px\n  distance-gradient(\n  gold 0% 33%,\n  tomato 33% 66%,\n  #4a5cff 66%);" },
+]
+
+[[picture]]
+name = "distance-bands"
+narrow = true
+clip = { seconds = 0.84, fps = 25, start = [] }
+columns = 3
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+"""
+panel = [
+    { setup = "star", css = "picture-shadow:\n  0 0 0 24px\n  distance-gradient(\n  white 0% 25%,\n  #00c8ff 25% 50%,\n  white 50% 75%,\n  #00c8ff 75%);" },
+    { setup = "star", css = "picture-shadow:\n  0 0 0 24px\n  distance-gradient(\n  transparent 0% 20%,\n  gold 20% 30%,\n  transparent 30% 55%,\n  gold 55% 65%,\n  transparent 65% 90%,\n  gold 90%);" },
+    { setup = "star", css = "picture-shadow:\n  0 0 0 24px\n  distance-gradient(\n  #ff2bd6,\n  #ff2bd600);" },
+]
+
+[[picture]]
+name = "distance-inside"
+columns = 3
+setup = ""
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Ag", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 100px; font-weight: bold; color: #ffffff; }
+"""
+panel = [
+    { css = "fill-image:\n  distance-gradient(\n  #5a3a05, #e8a317 30%,\n  #fff6c0 55%,\n  #e8a317);" },
+    { css = "fill-image:\n  distance-gradient(\n  #ff0055 0% 13%,\n  #ffffff 13% 26%,\n  #1a0030 26%);" },
+    { css = "color: #14161b;\ntext-shadow:\n  inset 0 0 0 9px\n  distance-gradient(\n  #7ffcff,\n  #0077ff 45%,\n  #14161b);" },
+]
+
+[[picture]]
+name = "distance-outline"
+columns = 3
+setup = ""
+on = ".title"
+stage = { class = "stage", children = [{ class = "scene", children = [{ kind = "text", text = "Ag", class = "title" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.title { font-size: 100px; font-weight: bold; color: #ffffff; }
+"""
+panel = [
+    { css = "stroke-width: 9px;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
+    { css = "stroke-width: 9px;\nstroke-align: center;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
+    { css = "stroke-width: 9px;\nstroke-align: inset;\nstroke-image:\n  distance-gradient(\n  gold, tomato 50%,\n  #4a5cff);" },
+]
+
+[[picture]]
+name = "distance-grow"
+lossless = true
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Burn", class = "title" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 220px; height: 150px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 200px; height: 110px; align-items: center; justify-content: center; }
+.title { display: none; }
+"""
+clip = { seconds = 2.8, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 75, 45, 0.3]], [1.7, ["glide", ".stage", 4, 4, 0.3]]] }
+panel = [
+    { label = "picture-shadow: 3px to 26px", first = ".stage .card { width: 150px; height: 90px; overlay: url('mymod:textures/gui/nyan-cat.png'); overlay-size: contain; image-rendering: pixelated; picture-shadow: 0 0 0 3px distance-gradient(white, #00e5ff 25%, #0048ff 60%, #00104a00); transition: picture-shadow 0.8s; } .stage .scene .card:hover { picture-shadow: 0 0 0 26px distance-gradient(white, #00e5ff 25%, #0048ff 60%, #00104a00); }" },
+    { label = "text-shadow: 2px to 10px", first = ".card .title { display: flex; font-size: 80px; font-weight: bold; color: #ffffff; text-shadow: 0 0 0 2px distance-gradient(white, #00e5ff 25%, #0048ff 60%, #00104a00); transition: text-shadow 0.8s; } .stage .card:hover .title { text-shadow: 0 0 0 10px distance-gradient(white, #00e5ff 25%, #0048ff 60%, #00104a00); }" },
+]
+
+# Colours slide between two gradients of one shape; two shapes cross-fade
+[[picture]]
+name = "change"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card" }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 260px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 220px; height: 140px; border-radius: 10px; background-image: linear-gradient(gold, tomato); transition: background-image 1s; }
+"""
+clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 110, 70, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
+panel = [
+    { label = "linear-gradient(navy, aqua)", first = ".stage .card:hover { background-image: linear-gradient(navy, aqua); }" },
+    { label = "radial-gradient(navy, aqua)", first = ".stage .card:hover { background-image: radial-gradient(navy, aqua); }" },
+]
+
+# The same on letters: a gradient inside them, and a distance gradient round them
+[[picture]]
+name = "change-text"
+setup = ""
+columns = 2
+stage = { class = "stage", children = [{ class = "scene", children = [{ class = "card", children = [{ kind = "text", text = "Blaze", class = "title" }] }] }] }
+css = """
+.stage { width: 100%; height: 100%; align-items: center; justify-content: center; }
+.scene { width: 260px; height: 180px; align-items: center; justify-content: center; background: #22262d; }
+.card { width: 240px; height: 150px; align-items: center; justify-content: center; }
+.title { font-size: 80px; font-weight: bold; color: #ffffff; }
+"""
+clip = { seconds = 3.36, fps = 20, start = [["point", ".stage", 4, 4]], later = [[0.2, ["glide", ".card", 110, 70, 0.3]], [2.2, ["glide", ".stage", 4, 4, 0.3]]] }
+panel = [
+    { label = "fill-image", first = ".title { fill-image: linear-gradient(gold, tomato); transition: fill-image 1s; }\n.stage .card:hover .title { fill-image: linear-gradient(aqua, blue); }" },
+    { label = "text-shadow", first = ".title { text-shadow: 0 0 0 10px distance-gradient(gold, tomato, #ff634700); transition: text-shadow 1s; }\n.stage .card:hover .title { text-shadow: 0 0 0 10px distance-gradient(aqua, blue, #0000ff00); }" },
+]
