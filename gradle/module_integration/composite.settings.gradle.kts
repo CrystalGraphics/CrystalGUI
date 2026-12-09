@@ -100,9 +100,10 @@ val modernNodes = extra["cgModernNodes"] as Map<String, List<String>>
 // substitution naming a missing project then fails configuration for every task -- "Project with path
 // ':runtime:mc:modern:common' not found in build ':CrystalGUI:CrystalGraphics'".
 val embeddedHere = gradle.parent != null
+val enginesOnly = extra["cgEnginesOnly"] as Boolean
 
 fun isPresent(projectPath: String): Boolean = when {
-    projectPath == ":runtime:mc:1710" -> !embeddedHere
+    projectPath == ":runtime:mc:1710" -> !embeddedHere && !enginesOnly
     projectPath.startsWith(":runtime:mc:modern:") -> projectPath.removePrefix(":runtime:mc:modern:").split(':')
         .let { (branch, version) -> modernNodes[branch].orEmpty().contains(version) }
     else -> true

@@ -155,6 +155,7 @@ singlejar {
 
 // Read by composite.settings.gradle.kts, which substitutes CrystalGraphics' node of each version.
 extra["cgModernNodes"] = singlejar.modernNodes
+extra["cgEnginesOnly"] = singlejar.enginesOnly
 
 // CrystalGraphics, and the ONE place it is included from.
 //
