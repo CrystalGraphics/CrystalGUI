@@ -180,6 +180,14 @@
   "inputs": "d2bf09b7e066a39d",
   "file": "d211f75fac7e5a4a"
  },
+ "pattern-svg": {
+  "inputs": "da96481acca9141e",
+  "file": "a03065f7ce971768"
+ },
+ "pattern-svg-letters": {
+  "inputs": "7f592001ba4c9453",
+  "file": "0825286c38404b29"
+ },
  "radial-gradient-position": {
   "inputs": "e25960fe9a51bafb",
   "file": "acee3870442a9c3b"
