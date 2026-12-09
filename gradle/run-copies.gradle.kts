@@ -233,10 +233,13 @@ if (!providers.gradleProperty("cgNoRunCopies").isPresent) {
     }
 }
 
-// With the configuration cache a Minecraft run reads the build folders: its copy is named when the build is set up,
-// and a later run would find the first one's. The harness's copy, above, is named as it starts.
-if (!providers.gradleProperty("cgNoRunCopies").isPresent && !gradle.startParameter.isConfigurationCacheRequested) gradle.taskGraph.whenReady {
-    for (run in allTasks.filterIsInstance<JavaExec>().filter(::covered)) {
+// A modern node's client runs from the configuration cache (client-run-cache.gradle.kts) and so reads the build folders:
+// its copy is named when the build is set up, and a later run would find the first one's. The harness's, above, is named
+// as it starts.
+val cached = gradle.startParameter.isConfigurationCacheRequested
+fun fromCache(task: Task) = cached && task.name == "runClient" && task.path.startsWith(":runtime:mc:modern:")
+if (!providers.gradleProperty("cgNoRunCopies").isPresent) gradle.taskGraph.whenReady {
+    for (run in allTasks.filterIsInstance<JavaExec>().filter { covered(it) && !fromCache(it) }) {
         val property = environmentOf(run)
         property?.getting("MOD_CLASSES")?.orNull?.let { property.put("MOD_CLASSES", moved(it)) }
         val held = takeOver(run)
