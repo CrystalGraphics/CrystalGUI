@@ -766,3 +766,6 @@ tasks.register("connectionProbe") {
         logger.lifecycle(file.readText())
     }
 }
+
+// Its plugin's objects are not storable: a build naming any task here runs without the configuration cache, not fails
+tasks.configureEach { notCompatibleWithConfigurationCache("RetroFuturaGradle (Forge 1.7.10) cannot be stored") }
