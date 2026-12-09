@@ -332,7 +332,7 @@ Any image value on [Image values](../images/image-values.md) works here, as well
 | `none` | uses the ordinary outline | `outline-image-source: none` |
 | a picture: [url()](../images/image-values.md#url) or [image()](../images/image-values.md#image) | draws the picture. An animated one moves | `outline-image-source: url("mymod:textures/gui/jewels.png")` |
 | [sprite()](../images/image-values.md#sprite) or [asset()](../images/image-values.md#asset) | draws the area they choose. Without an outline slice, their own sides stretch it | `outline-image-source: asset("crystalgui:ore", "focus-ring")` |
-| a [gradient](../images/image-values.md#linear-gradient) | blends colours over the outline | `outline-image-source: linear-gradient(90deg, gold, tomato)` |
+| a [gradient](../images/gradients.md#linear-gradient) | blends colours over the outline | `outline-image-source: linear-gradient(90deg, gold, tomato)` |
 | [material()](../images/image-values.md#material) | draws what the shader draws, as it moves | `outline-image-source: material(mymod:neon-border)` |
 | [image-set()](../images/image-values.md#image-set) | picks the choice that suits the player's scale | `outline-image-source: image-set("mymod:textures/gui/jewels.png" 1x)` |
 | [cross-fade()](../images/image-values.md#cross-fade) | blends two images into one | `outline-image-source: cross-fade(url("mymod:textures/gui/jewels.png") 50%, linear-gradient(gold, tomato))` |

@@ -388,7 +388,7 @@ A gradient from top to bottom, one from left to right, and one whose two colours
 | Value | What it does | Try |
 |---|---|---|
 | `none` | no image | `fill-image: none` |
-| A [linear-gradient](../images/image-values.md#linear-gradient) at an angle or toward a side | paints the letters with it | `fill-image: linear-gradient(90deg, gold, tomato)` |
+| A [linear-gradient](../images/gradients.md#linear-gradient) at an angle or toward a side | paints the letters with it | `fill-image: linear-gradient(90deg, gold, tomato)` |
 | A [material()](../images/image-values.md#material) | paints them with a shader | `fill-image: material(mymod:flow)` |
 | Several, with commas | stacks them as layers. The first is on top | `fill-image: linear-gradient(white, #ffffff00), material(mymod:flow)` |
 
@@ -674,7 +674,7 @@ The first outline is a gradient from cyan to pink. The second is the turning col
 | Value | What it does | Try |
 |---|---|---|
 | `none` | no image | `stroke-image: none` |
-| A [linear-gradient](../images/image-values.md#linear-gradient) at an angle or toward a side | paints the outline with it | `stroke-image: linear-gradient(90deg, gold, tomato)` |
+| A [linear-gradient](../images/gradients.md#linear-gradient) at an angle or toward a side | paints the outline with it | `stroke-image: linear-gradient(90deg, gold, tomato)` |
 | A [material()](../images/image-values.md#material) | paints it with a shader, which needs [`Material { Primitive Text }`](#fill-letters-with-a-material) | `stroke-image: material(mymod:flow)` |
 | Several, with commas | gives each outline its own. The first is on top | `stroke-image: material(mymod:flow), none` |
 

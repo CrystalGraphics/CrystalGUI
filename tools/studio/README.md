@@ -34,6 +34,7 @@ pages/css/styling/frosted-glass/
 | Filters and effects | [`pages/css/reference/filters-and-effects/`](pages/css/reference/filters-and-effects/) |
 | Motion and transitions | [`pages/css/reference/motion-and-transitions/`](pages/css/reference/motion-and-transitions/) |
 | Blend modes | [`pages/css/reference/images/blend-modes/`](pages/css/reference/images/blend-modes/) |
+| Gradients | [`pages/css/reference/images/gradients/`](pages/css/reference/images/gradients/) |
 
 Add each new page to this table. `studio.py list` shows every page that has a folder.
 
