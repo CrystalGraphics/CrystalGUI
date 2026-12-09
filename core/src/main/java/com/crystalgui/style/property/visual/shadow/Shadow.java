@@ -46,7 +46,13 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
      * new Shadow.Falloff(null, false, 0.3f, 6f);                    // light(6px) ... noise(30%)
      * }</pre>
      */
-    public record Falloff(@Nullable CgContour contour, boolean antiAliased, float noise, float lightDistance) {
+    public record Falloff(@Nullable CgContour contour, boolean antiAliased, float noise, float lightDistance,
+                          float range, float jitter, boolean precise, boolean fromCentre, boolean knockout) {
+
+        public Falloff(@Nullable CgContour contour, boolean antiAliased, float noise, float lightDistance) {
+            this(contour, antiAliased, noise, lightDistance, 1f, 0f, false, false, false);
+        }
+
         public boolean cast() {
             return !Float.isNaN(lightDistance);
         }
@@ -80,7 +86,8 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
         Falloff f = counterpart.falloff();
         return new Shadow(0f, 0f, 0f, 0f, StyleColor.TRANSPARENT, counterpart.inset(), counterpart.fromFill(),
                 counterpart.blend(), null, f == null ? null
-                : new Falloff(f.contour(), f.antiAliased(), 0f, f.cast() ? 0f : Float.NaN));
+                : new Falloff(f.contour(), f.antiAliased(), 0f, f.cast() ? 0f : Float.NaN, f.range(), 0f, f.precise(),
+                f.fromCentre(), f.knockout()));
     }
 
     /**
@@ -132,7 +139,11 @@ public record Shadow(float x, float y, float blur, float spread, StyleColor colo
         boolean both = from != null && to != null && from.cast() && to.cast();
         float distance = both ? lerp(from.lightDistance(), to.lightDistance(), t)
                 : near == null ? Float.NaN : near.lightDistance();
-        return new Falloff(near == null ? null : near.contour(), near != null && near.antiAliased(), noise, distance);
+        float range = lerp(from == null ? 1f : from.range(), to == null ? 1f : to.range(), t);
+        float jitter = lerp(from == null ? 0f : from.jitter(), to == null ? 0f : to.jitter(), t);
+        return new Falloff(near == null ? null : near.contour(), near != null && near.antiAliased(), noise, distance,
+                range, jitter, near != null && near.precise(), near != null && near.fromCentre(),
+                near != null && near.knockout());
     }
 
     private static float lerp(float from, float to, float t) {

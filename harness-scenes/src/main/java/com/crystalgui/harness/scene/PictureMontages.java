@@ -91,7 +91,8 @@ final class PictureMontages {
                 look("Inner shadow", "%s: inset 4px 4px 4px #000000C0;"),
                 look("Inner glow", "%s: inset 0 0 6px 1px #FFFFFF;"),
                 look("All", "stroke-color: #FFFFFF; stroke-width: 2px; %s: 0 0 10px 2px #FF60C0 plus-lighter,"
-                        + " 5px 6px 4px #00000099, inset -3px -3px 2px #FFFFFF90;"));
+                        + " 5px 6px 4px #00000099, inset -3px -3px 2px #FFFFFF90; satin: 19deg 10px 8px #300060 50%;"
+                        + " bevel: inner 5px 150%;"));
         asContent("stress-image", "stress");
         put("gradients", ".txt { color: #FFFFFF; }",
                 look("Rainbow burst", "stroke-width: 4px; stroke-color: white; stroke-image: distance-gradient(#FF2040,"
@@ -178,6 +179,16 @@ final class PictureMontages {
                         + " invert;"),
                 look("Marble", "fill-image: radial-gradient(circle at 35% 30%, #C0F0FF, #2060A0);"
                         + " satin: 60deg 14px 6px white 80% screen contour(rolling-slope);"));
+        // What the rest of Photoshop's glow and shadow settings add
+        put("glows", ".txt { color: #283048; }",
+                look("Rim light", "%s: 0 0 14px 2px #A0E0FF range(40%) plus-lighter;"),
+                look("Fairy dust", "%s: 0 0 10px 8px distance-gradient(#FFFFFF, #FFD040 40%, #FF406000)"
+                        + " jitter(60%) plus-lighter;"),
+                look("From within", "%s: inset 0 0 18px #FFE080 from-center;"),
+                look("Softer", "%s: 0 0 14px 3px #FF60C0;"),
+                look("Precise", "%s: 0 0 14px 3px #FF60C0 precise;"),
+                look("Cut out", "fill-opacity: 0.3; color: #FFFFFF50; %s: 6px 8px 5px #000000E0 knockout;"),
+                look("Not cut", "fill-opacity: 0.3; color: #FFFFFF50; %s: 6px 8px 5px #000000E0;"));
         // What the image element does that an overlay cannot: fits, corners, padding and its own size
         content("image-fit", ".pic { background-color: #00000040; }",
                 look("Contain", "object-fit: contain; width: 80px; height: 48px;"),

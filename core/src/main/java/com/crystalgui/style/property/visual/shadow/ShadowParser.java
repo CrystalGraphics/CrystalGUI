@@ -1,5 +1,6 @@
 package com.crystalgui.style.property.visual.shadow;
 
+import java.util.Arrays;
 import com.crystalgraphics.api.paint.effect.CgContour;
 import com.crystalgui.style.property.visual.image.ImageValue;
 import com.crystalgui.render.image.CgUiImage;
@@ -48,6 +49,8 @@ final class ShadowParser {
         private final boolean[] antiAliased;
         private final float[] noise;
         private final boolean[] cast;
+        private final float[] range, jitter;
+        private final boolean[] precise, fromCentre, knockout;
 
         private Parsed(int count) {
             lengths = new float[count][5];
@@ -56,6 +59,12 @@ final class ShadowParser {
             antiAliased = new boolean[count];
             noise = new float[count];
             cast = new boolean[count];
+            range = new float[count];
+            Arrays.fill(range, 1f);
+            jitter = new float[count];
+            precise = new boolean[count];
+            fromCentre = new boolean[count];
+            knockout = new boolean[count];
             argb = new int[count];
             currentColor = new boolean[count];
             inset = new boolean[count];
@@ -78,9 +87,11 @@ final class ShadowParser {
                 float x = px(i, X, fontSize), y = px(i, Y, fontSize);
                 float blur = px(i, BLUR, fontSize), spread = px(i, SPREAD, fontSize);
                 StyleColor color = currentColor[i] ? StyleColor.CURRENT : StyleColor.of(argb[i]);
-                Shadow.Falloff falloff = contour[i] == null && noise[i] == 0f && !cast[i] ? null
-                        : new Shadow.Falloff(contour[i], antiAliased[i], noise[i],
-                                cast[i] ? px(i, DISTANCE, fontSize) : Float.NaN);
+                boolean plain = contour[i] == null && noise[i] == 0f && !cast[i] && range[i] == 1f && jitter[i] == 0f
+                        && !precise[i] && !fromCentre[i] && !knockout[i];
+                Shadow.Falloff falloff = plain ? null : new Shadow.Falloff(contour[i], antiAliased[i], noise[i],
+                        cast[i] ? px(i, DISTANCE, fontSize) : Float.NaN, range[i], jitter[i], precise[i], fromCentre[i],
+                        knockout[i]);
                 out[i] = new Shadow(x, y, blur, spread, color, inset[i], fromFill[i],
                         blend[i] != null ? blend[i] : PaintBlend.NORMAL, material[i], falloff);
             }
@@ -140,6 +151,23 @@ final class ShadowParser {
                 Float amount = amount(lower.substring("noise(".length(), lower.length() - 1).trim());
                 if (!grammar.textPaint || out.noise[index] != 0f || amount == null) return false;
                 out.noise[index] = amount;
+            } else if (lower.startsWith("range(") && lower.endsWith(")")) {
+                Float amount = amount(lower.substring("range(".length(), lower.length() - 1).trim());
+                if (!grammar.textPaint || out.range[index] != 1f || amount == null || amount == 0f) return false;
+                out.range[index] = amount;
+            } else if (lower.startsWith("jitter(") && lower.endsWith(")")) {
+                Float amount = amount(lower.substring("jitter(".length(), lower.length() - 1).trim());
+                if (!grammar.textPaint || out.jitter[index] != 0f || amount == null) return false;
+                out.jitter[index] = amount;
+            } else if (lower.equals("precise")) {
+                if (!grammar.textPaint || out.precise[index]) return false;
+                out.precise[index] = true;
+            } else if (lower.equals("from-center")) {
+                if (!grammar.textPaint || out.fromCentre[index]) return false;
+                out.fromCentre[index] = true;
+            } else if (lower.equals("knockout")) {
+                if (!grammar.textPaint || out.knockout[index]) return false;
+                out.knockout[index] = true;
             } else if (lower.startsWith("light(") && lower.endsWith(")")) {
                 CssLength distance = CssLength.parse(lower.substring("light(".length(), lower.length() - 1).trim());
                 if (!grammar.textPaint || out.cast[index] || distance == null
@@ -232,6 +260,8 @@ final class ShadowParser {
         // ConsumeCommaSeparatedList requires each item to be consumed up to its comma.
         if (!cursor.atEnd()) return false;
 
+        // from-center is an inset one's, knockout an outer one's
+        if (out.fromCentre[index] && !inset || out.knockout[index] && inset) return false;
         out.inset[index] = inset;
         out.colourGiven[index] = color != null;
         if (color == null || color.current) {
@@ -331,6 +361,11 @@ final class ShadowParser {
                 out.append(" contour(").append(f.contour().text()).append(f.antiAliased() ? " anti-aliased)" : ")");
             }
             if (f != null && f.noise() > 0f) out.append(" noise(").append(Math.round(f.noise() * 1000f) / 10f).append("%)");
+            if (f != null && f.range() != 1f) out.append(" range(").append(Math.round(f.range() * 1000f) / 10f).append("%)");
+            if (f != null && f.jitter() > 0f) out.append(" jitter(").append(Math.round(f.jitter() * 1000f) / 10f).append("%)");
+            if (f != null && f.precise()) out.append(" precise");
+            if (f != null && f.fromCentre()) out.append(" from-center");
+            if (f != null && f.knockout()) out.append(" knockout");
         }
         return out.toString();
     }

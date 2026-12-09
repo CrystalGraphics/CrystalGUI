@@ -480,7 +480,9 @@ public final class CssEffects {
                         ? inset ? CgEffect.innerGlow(id) : CgEffect.outerGlow(id)
                         : (inset ? CgEffect.innerShadow(id) : CgEffect.dropShadow(id)).offset(x, y);
                 if (falloff != null) {
-                    layer.contour(falloff.contour()).contourSmooth(falloff.antiAliased()).noise(falloff.noise());
+                    layer.contour(falloff.contour()).contourSmooth(falloff.antiAliased()).noise(falloff.noise())
+                            .range(falloff.range()).jitter(falloff.jitter()).precise(falloff.precise())
+                            .fromCentre(falloff.fromCentre()).knockout(falloff.knockout());
                 }
                 // `fill` casts from the shape alone; without it a shadow includes the stroke, as browsers draw it
                 layer.blur(s.sigma()).spread(s.spread()).outlined(stroked && !s.fromFill())

@@ -12259,11 +12259,17 @@ com/crystalgui/style/property/visual/shadow/Shadow$Falloff
   access public,final,record
   extends java/lang/Record
   method public <init> (Lcom/crystalgraphics/api/paint/effect/CgContour;ZFF)V
+  method public <init> (Lcom/crystalgraphics/api/paint/effect/CgContour;ZFFFFZZZ)V
   method public antiAliased ()Z
   method public cast ()Z
   method public contour ()Lcom/crystalgraphics/api/paint/effect/CgContour;
+  method public fromCentre ()Z
+  method public jitter ()F
+  method public knockout ()Z
   method public lightDistance ()F
   method public noise ()F
+  method public precise ()Z
+  method public range ()F
   method public,final equals (Ljava/lang/Object;)Z
   method public,final hashCode ()I
   method public,final toString ()Ljava/lang/String;
