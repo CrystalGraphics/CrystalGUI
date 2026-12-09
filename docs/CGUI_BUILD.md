@@ -104,6 +104,13 @@ python runtime/mc/legacy/server_smoke.py --java <java8> 1.12.2 1.10.2 1.8.9  # l
 | `-PcgUser=<name>`, `-PcgClientDir=<dir>` | a `runClient`'s player name, and its own game directory for a second client (copy the first client's `options.txt` in, or a modern first-launch screen stops it joining) |
 | `-PcgExtraMods=<jar>,…` | deploy another mod beside ours — into the `-PcgTargets` instances only, and removed by the next deploy |
 
+## Why `runHarness` starts faster than the other tasks
+
+A build creates every Minecraft node (about 100 projects) before any task runs, and that is a third of a harness
+run's time. `./gradlew :gl-debug-harness:runHarness …` as the only task creates none: a warm run takes about 9 s
+instead of 13, a new Gradle process about 25 s instead of 45. Any other task, or one mixed with it, gets every node.
+`-PcgNodes=none` does the same for another engine-only task, such as `:core:compileJava`.
+
 ## Building while something else builds or runs
 
 - **Builds may run at once, any number of sessions of them**: never wait for another's, or ask one to hold off. A task
