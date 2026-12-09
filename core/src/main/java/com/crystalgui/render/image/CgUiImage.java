@@ -511,12 +511,23 @@ public sealed interface CgUiImage permits CgUiImage.None, CgUiImage.Color, CgUiI
     }
 
     /**
-     * {@code pattern(<url>[, <scale>][, <angle>][, <x> <y>][, fixed])}: ours, a picture repeated over what text or a
-     * picture's effect paints, at its natural size times the scale, turned and shifted; {@code fixed} tiles it from the
-     * canvas, as {@code background-attachment: fixed} holds a background. A box draws the picture itself.
+     * {@code pattern(<url>[, <scale>][, <angle>][, <x> <y>][, fixed])}: ours, a picture repeated over a box, text or a
+     * picture's effect, at its file's size times the scale, turned and shifted; {@code fixed} tiles it from the canvas,
+     * as {@code background-attachment: fixed} holds a background. The picture is a whole file (CSS refuses an area, slices
+     * or a tint), and the pattern has no natural size of its own.
+     *
+     * <pre>{@code
+     * background-image: pattern(url(mymod:textures/scales.png), 0.5, 30deg);
+     * }</pre>
      */
     record Tiled(Picture source, float scale, float angle, float phaseX, float phaseY, boolean fixed)
             implements CgUiImage {
+        /** Clipped, with the border drawn over it: two draws that overlap. */
+        @Override
+        public boolean onePrimitive() {
+            return false;
+        }
+
         @Override
         public String css() {
             StringBuilder out = new StringBuilder("pattern(").append(source.css());

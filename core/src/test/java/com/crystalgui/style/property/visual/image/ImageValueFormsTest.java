@@ -228,4 +228,15 @@ public class ImageValueFormsTest {
         }
         assertNull(ImageValue.repeatPair(null));
     }
+
+    @Test
+    public void aPatternTakesAWholeFileAndWritesItselfBack() {
+        CgUiImage tiled = ImageValue.parse("pattern(url(mymod:textures/gui/nyan-cat.png), 0.5, -30deg, 4px -2px, fixed)");
+        assertTrue(tiled instanceof CgUiImage.Tiled);
+        assertEquals(tiled, ImageValue.parse(tiled.css()));
+        for (String bad : new String[]{"pattern(image(\"a.png\", \"0 0 8 8\"))", "pattern(image(\"a.png\", #ff0000))",
+                "pattern(linear-gradient(red, blue))", "pattern(url(a.svg))", "pattern(url(a.png), 0)", "pattern(url(a.png), 50%)"}) {
+            assertNull(bad, ImageValue.parse(bad));
+        }
+    }
 }
